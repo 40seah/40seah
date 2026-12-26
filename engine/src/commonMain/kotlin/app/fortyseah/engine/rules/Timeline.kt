@@ -1,14 +1,14 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.time.EngineOnly
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.HalachicMoment
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.dayNumberOn
-import app.fortyseah.engine.time.dayOfNightAfter
-import app.fortyseah.engine.time.eveningBefore
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.EngineOnly
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.HalachicMoment
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.dayNumberOn
+import app.fortyseah.zmanim.dayOfNightAfter
+import app.fortyseah.zmanim.eveningBefore
+import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration
@@ -584,7 +584,7 @@ data class Timeline(
     val periods: List<Period>,
     /**
      * Onahs on which a period is expected, overlapping the range, in order. Each is a different onah; with the
-     * stricter onah edges in [app.fortyseah.engine.time.TimeRules] their times can overlap.
+     * stricter onah edges in [app.fortyseah.zmanim.TimeRules] their times can overlap.
      */
     val onahs: List<VesesOnah>,
     /** Cycles overlapping the range, in order. */

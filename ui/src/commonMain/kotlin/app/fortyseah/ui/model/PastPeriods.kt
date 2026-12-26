@@ -1,6 +1,6 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.time.Onah
+import app.fortyseah.zmanim.Onah
 import kotlinx.datetime.LocalDate
 
 /** One past period for the Past periods card: the date it began and whether by day or at night. */

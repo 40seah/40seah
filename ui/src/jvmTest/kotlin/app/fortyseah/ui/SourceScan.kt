@@ -22,8 +22,12 @@ internal object SourceScan {
     val screenModules: List<File> =
         root.listFiles { f -> File(f, "src/commonMain/composeResources").isDirectory }!!.sortedBy { it.name }
 
-    /** Each of those modules' package folder; a file's path under it (`parts/Lists.kt`) is the same in every one. */
-    val screenFolders: List<File> = screenModules.map { File(it, "src/commonMain/kotlin/app/fortyseah/ui") }
+    /** Each of those modules' folder for its own package, as its build file names it. */
+    val screenFolders: List<File> =
+        screenModules.map { module ->
+            val name = firstGroup(Regex("""(?m)^\s*namespace = "(.+)"$"""), "${module.name}/build.gradle.kts")
+            File(module, "src/commonMain/kotlin/${name.replace('.', '/')}")
+        }
 
     /** String literals (raw ones first), char literals, then comments; one pass, so a "//" in one is no comment. */
     private val stringOrComment =

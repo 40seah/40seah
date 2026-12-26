@@ -1,6 +1,6 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.Onah
+import app.fortyseah.zmanim.Onah
 import kotlin.time.Instant
 
 /** The kinds of vest kavua the engine looks for (Shulchan Aruch YD 189). */

@@ -1,7 +1,7 @@
 package app.fortyseah.ui.model
 
 import androidx.compose.ui.graphics.luminance
-import app.fortyseah.ui.theme.color
+import app.fortyseah.design.theme.color
 import kotlin.test.assertTrue
 
 /** WCAG relative luminance of a color, alpha left out: Compose's own. */

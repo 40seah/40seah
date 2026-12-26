@@ -11,7 +11,7 @@ kotlin {
 
 dependencies {
     // The file format and search keys come from the shared module, so the app reads exactly what this writes.
-    implementation(project(":zmanim"))
+    implementation(project(":places"))
     testImplementation(libs.kotlin.test)
 }
 

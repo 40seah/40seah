@@ -1,7 +1,6 @@
 package app.fortyseah.data
 
 import app.fortyseah.data.db.Settings
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
@@ -9,11 +8,12 @@ import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.CalendarTime
-import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.Shita
-import app.fortyseah.engine.time.ZmanimTable
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Shita
+import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.validOrNull
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray

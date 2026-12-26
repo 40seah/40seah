@@ -1,7 +1,7 @@
 package app.fortyseah.ui
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.places.Place
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import kotlinx.coroutines.runBlocking

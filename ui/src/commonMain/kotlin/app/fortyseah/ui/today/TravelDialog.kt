@@ -2,14 +2,14 @@ package app.fortyseah.ui.today
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.parts.NoticeDialog
+import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.ok
+import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.model.zoneCity
-import app.fortyseah.ui.parts.NoticeDialog
-import app.fortyseah.ui.parts.plainTerms
-import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.moved_plain
 import app.fortyseah.ui.res.moved_title
@@ -18,7 +18,7 @@ import app.fortyseah.ui.res.travel_still
 import app.fortyseah.ui.res.travel_title
 import app.fortyseah.ui.res.travel_update
 import app.fortyseah.ui.text.statusText
-import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.zmanim.ui.place.placeLabel
 import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.design.res.Res as DesignRes
 

@@ -1,8 +1,8 @@
 package app.fortyseah.tools.placelist
 
-import app.fortyseah.engine.place.CityRecord
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.place.ZipRecord
+import app.fortyseah.places.CityRecord
+import app.fortyseah.places.Place
+import app.fortyseah.places.ZipRecord
 
 /** Readers for GeoNames' tab-separated dumps (https://download.geonames.org/export/). */
 object GeoNames {

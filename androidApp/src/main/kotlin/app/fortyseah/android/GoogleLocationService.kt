@@ -5,9 +5,9 @@ import android.location.Address
 import android.location.Geocoder
 import android.os.Build
 import androidx.annotation.RequiresApi
-import app.fortyseah.engine.place.LocationService
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.place.PlaceMatch
+import app.fortyseah.places.LocationService
+import app.fortyseah.places.Place
+import app.fortyseah.places.PlaceMatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext

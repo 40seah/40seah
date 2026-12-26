@@ -1,6 +1,6 @@
 package app.fortyseah.tools.placelist
 
-import app.fortyseah.engine.place.PlaceFile
+import app.fortyseah.places.PlaceFile
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

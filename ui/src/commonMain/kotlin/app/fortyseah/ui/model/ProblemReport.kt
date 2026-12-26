@@ -5,7 +5,7 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.diagnostics.ReportSection
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.place.Place
+import app.fortyseah.places.Place
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant

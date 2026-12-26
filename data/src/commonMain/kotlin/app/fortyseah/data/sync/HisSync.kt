@@ -5,7 +5,7 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.TIMES
 import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.zmanim.validOrNull
 import kotlin.time.Duration.Companion.days
 
 // Showing her calendar, on his phone.

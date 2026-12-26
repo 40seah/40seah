@@ -5,11 +5,11 @@ import app.fortyseah.engine.facts.Shade
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
-import app.fortyseah.engine.time.KosherZmanim
-import app.fortyseah.engine.time.hebrewMonthDays
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.sampleCycle
+import app.fortyseah.zmanim.KosherZmanim
+import app.fortyseah.zmanim.hebrewMonthDays
+import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate

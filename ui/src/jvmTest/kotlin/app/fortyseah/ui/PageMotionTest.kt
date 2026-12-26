@@ -2,6 +2,8 @@ package app.fortyseah.ui
 
 import androidx.navigationevent.NavigationEvent
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res

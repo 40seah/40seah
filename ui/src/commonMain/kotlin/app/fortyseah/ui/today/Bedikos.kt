@@ -1,6 +1,17 @@
 package app.fortyseah.ui.today
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.parts.CardPage
+import app.fortyseah.design.parts.Chip
+import app.fortyseah.design.parts.ChipsBlock
+import app.fortyseah.design.parts.ChoiceDialog
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.text.dateLineText
+import app.fortyseah.design.text.shortDateText
+import app.fortyseah.design.text.timeText
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.color
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.SeparationRules
@@ -9,11 +20,6 @@ import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.status
-import app.fortyseah.ui.parts.CardPage
-import app.fortyseah.ui.parts.Chip
-import app.fortyseah.ui.parts.ChipsBlock
-import app.fortyseah.ui.parts.ChoiceDialog
-import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_after_sunset
 import app.fortyseah.ui.res.bedikah_week
@@ -24,15 +30,9 @@ import app.fortyseah.ui.res.missing_bedikah_missed
 import app.fortyseah.ui.res.missing_bedikah_note
 import app.fortyseah.ui.res.missing_bedikah_title
 import app.fortyseah.ui.settings.textNamed
-import app.fortyseah.ui.text.dateLineText
-import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.textInPlace
-import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
-import app.fortyseah.ui.theme.LineIcon
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 

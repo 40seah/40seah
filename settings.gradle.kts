@@ -51,6 +51,7 @@ dependencyResolutionManagement {
     }
 }
 
+include(":places")
 include(":zmanim")
 include(":engine")
 include(":data")

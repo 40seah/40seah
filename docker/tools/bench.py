@@ -19,7 +19,7 @@ METHODS = [
     "app.fortyseah.engine.Engine.computeTimeline",
     "app.fortyseah.engine.Engine.status",
     "app.fortyseah.data.SettingsRepository.halachic",
-    "app.fortyseah.engine.place.OfflineLocationService.search",
+    "app.fortyseah.places.OfflineLocationService.search",
 ]
 # The day's two bedikah slots, by BedikahSlot.OfDay key (data/.../StoredEntry.kt), and their hours.
 BEDIKOS = (("1", 8), ("2", 15))

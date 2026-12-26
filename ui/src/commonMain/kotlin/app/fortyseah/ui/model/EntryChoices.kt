@@ -1,8 +1,8 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.data.StoredEntry
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.places.Place
 import kotlin.math.roundToLong
 
 /** The type chips on the entry screen, in order. Shailah is a main type; the rest wait under More…. */

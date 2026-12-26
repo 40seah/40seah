@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import app.fortyseah.data.SettingScope
 import app.fortyseah.data.SettingsRepository
+import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.WhatsNew

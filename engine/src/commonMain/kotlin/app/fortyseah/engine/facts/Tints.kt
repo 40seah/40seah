@@ -2,7 +2,7 @@ package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.time.civilDays
+import app.fortyseah.zmanim.civilDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant

@@ -2,10 +2,10 @@ package app.fortyseah.ui
 
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus

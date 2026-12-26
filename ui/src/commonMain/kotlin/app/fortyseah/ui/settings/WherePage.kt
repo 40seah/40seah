@@ -2,21 +2,21 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import app.fortyseah.engine.place.Place
+import app.fortyseah.design.parts.CardPage
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.places.Place
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.Travel
-import app.fortyseah.ui.parts.CardPage
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.place.LocationChoices
-import app.fortyseah.ui.place.LocationSource
-import app.fortyseah.ui.place.PhoneLocation
-import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.rememberFromPhone
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.res.where_title_then
+import app.fortyseah.zmanim.ui.place.LocationChoices
+import app.fortyseah.zmanim.ui.place.LocationSource
+import app.fortyseah.zmanim.ui.place.PhoneLocation
+import app.fortyseah.zmanim.ui.place.placeLabel
 import org.jetbrains.compose.resources.stringResource
 
 /**

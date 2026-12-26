@@ -1,7 +1,7 @@
 # City list build script
 
 Builds `places.bin`, the offline city list that ships inside the app (ADR 0033). It reads GeoNames files and
-writes the format in `zmanim/src/commonMain/kotlin/app/fortyseah/engine/place/PlaceFile.kt`.
+writes the format in `places/src/commonMain/kotlin/app/fortyseah/places/PlaceFile.kt`.
 
 Data: [GeoNames](https://www.geonames.org/), licensed under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The app's about screen must credit GeoNames.

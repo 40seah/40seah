@@ -36,13 +36,13 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.openDriver
 import app.fortyseah.data.readAtMost
-import app.fortyseah.engine.place.LocationService
+import app.fortyseah.design.text.appLanguageOf
+import app.fortyseah.places.LocationService
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.BackupRecord
-import app.fortyseah.ui.place.LocationFixes
-import app.fortyseah.ui.text.appLanguageOf
+import app.fortyseah.zmanim.ui.place.LocationFixes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

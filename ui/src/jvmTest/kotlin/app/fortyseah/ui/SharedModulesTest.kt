@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 /** The modules a zmanim app will share with 40seah stay free of niddah rules and text (ADR 0039). */
 class SharedModulesTest {
     private val shared =
-        listOf("zmanim", "design", "zmanim-ui", "diagnostics", "screenkit").map(SourceScan::file)
+        listOf("places", "zmanim", "design", "zmanim-ui", "diagnostics", "screenkit").map(SourceScan::file)
 
     /**
      * Words of 40seah's own rules, in English; the other languages hold the same keys (StringsTest). The day's two
@@ -47,17 +47,17 @@ class SharedModulesTest {
 
     /** Two files of one package and name in two modules would make two classes of one name in the app. */
     @Test
-    fun noSourceFileIsInTwoModules() {
-        val paths =
+    fun noPackageIsInTwoModules() {
+        val packages =
             SourceScan.root.listFiles()!!.flatMap { module ->
                 SourceScan
                     .mainFolders(module)
                     .flatMap { folder ->
                         val kotlin = File(folder, "kotlin")
-                        SourceScan.kotlinFiles(kotlin).map { SourceScan.path(it, kotlin) }.toList()
+                        SourceScan.kotlinFiles(kotlin).map { SourceScan.path(it.parentFile, kotlin) }.toList()
                     }.distinct()
             }
-        val twice = paths.repeated()
-        assertTrue(twice.isEmpty(), "Give these files a name of their own in each module: $twice")
+        val twice = packages.repeated()
+        assertTrue(twice.isEmpty(), "Give each module packages of its own (ADR 0107): $twice")
     }
 }

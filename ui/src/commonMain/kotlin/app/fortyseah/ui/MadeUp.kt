@@ -1,7 +1,7 @@
 package app.fortyseah.ui
 
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.time.instantIn
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.instantIn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime

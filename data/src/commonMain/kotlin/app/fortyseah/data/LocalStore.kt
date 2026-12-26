@@ -5,7 +5,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.data.sync.ShareState
 import app.fortyseah.data.sync.Showing
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.zmanim.validOrNull
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.plusAssign

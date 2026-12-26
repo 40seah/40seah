@@ -1,14 +1,14 @@
 package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.text.named
+import app.fortyseah.design.text.namedOrNull
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
-import app.fortyseah.ui.text.named
-import app.fortyseah.ui.text.namedOrNull
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

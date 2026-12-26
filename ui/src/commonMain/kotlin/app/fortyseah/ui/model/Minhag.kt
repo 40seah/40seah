@@ -3,8 +3,8 @@ package app.fortyseah.ui.model
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.ZmanimTable
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.ZmanimTable
 
 /** Whether the calendar's times differ between [a] and [b]; dawn, a rule of the preset or of her rav, is not one. */
 fun timesDiffer(

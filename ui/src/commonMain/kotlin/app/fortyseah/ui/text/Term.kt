@@ -1,10 +1,10 @@
 package app.fortyseah.ui.text
 
 import androidx.compose.runtime.Composable
-import app.fortyseah.ui.parts.ExplainPage
-import app.fortyseah.ui.parts.Explanation
-import app.fortyseah.ui.parts.Glossary
-import app.fortyseah.ui.parts.termWords
+import app.fortyseah.design.parts.ExplainPage
+import app.fortyseah.design.parts.Explanation
+import app.fortyseah.design.parts.Glossary
+import app.fortyseah.design.parts.termWords
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_key_niddah
 import app.fortyseah.ui.res.calendar_key_onah

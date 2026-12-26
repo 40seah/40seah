@@ -1,6 +1,6 @@
 package app.fortyseah.diagnostics
 
-import app.fortyseah.engine.time.utcDate
+import app.fortyseah.zmanim.utcDate
 import kotlin.time.Clock
 import kotlin.time.Instant
 

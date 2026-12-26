@@ -1,4 +1,4 @@
-// Zmanim, Hebrew dates and the city list: shared by 40seah and the zmanim app, so no niddah rule goes here (ADR 0039).
+// Zmanim and Hebrew dates: shared by 40seah and the zmanim app, so no niddah rule goes here (ADR 0039).
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
@@ -11,8 +11,8 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
-            // Dates and instants are part of the module's public API.
-            api(libs.kotlinx.datetime)
+            // Zmanim are worked out for a place, and dates are KosherKotlin's.
+            api(project(":places"))
             api(libs.kosherkotlin)
         }
         jvmTest.dependencies {

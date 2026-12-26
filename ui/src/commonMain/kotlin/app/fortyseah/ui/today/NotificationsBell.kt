@@ -6,12 +6,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import app.fortyseah.design.parts.BottomSheet
+import app.fortyseah.design.parts.IconAction
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.Section
 import app.fortyseah.ui.CardKind
-import app.fortyseah.ui.parts.BottomSheet
-import app.fortyseah.ui.parts.IconAction
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notifications_earlier
 import app.fortyseah.ui.res.notifications_next

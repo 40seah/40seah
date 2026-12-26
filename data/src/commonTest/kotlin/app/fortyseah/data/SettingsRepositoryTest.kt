@@ -1,6 +1,5 @@
 package app.fortyseah.data
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.KavuaActivation
@@ -12,14 +11,15 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.CalendarTime
-import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.TwilightRule
-import app.fortyseah.engine.time.ZmanimTable
+import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.ZmanimTable
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals

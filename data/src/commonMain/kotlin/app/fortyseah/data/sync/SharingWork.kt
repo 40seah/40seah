@@ -3,7 +3,7 @@ package app.fortyseah.data.sync
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
 import app.fortyseah.data.recordJson
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.zmanim.validOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock

@@ -3,9 +3,9 @@ package app.fortyseah.testing
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.db.FortyseahDatabase
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.Shita
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Shita
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant

@@ -3,8 +3,8 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.civilDays
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.civilDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant

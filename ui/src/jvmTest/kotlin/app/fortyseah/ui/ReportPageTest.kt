@@ -16,6 +16,13 @@ import app.fortyseah.diagnostics.res.report_mail_failed
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.diagnostics.res.report_prompt_problem
 import app.fortyseah.diagnostics.res.report_public
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapText
+import app.fortyseah.screenkit.texts
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore

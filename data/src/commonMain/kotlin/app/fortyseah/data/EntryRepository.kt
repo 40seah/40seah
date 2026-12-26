@@ -1,10 +1,10 @@
 package app.fortyseah.data
 
 import app.fortyseah.data.db.Entries
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.places.Place
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlin.concurrent.Volatile

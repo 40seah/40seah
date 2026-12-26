@@ -1,9 +1,5 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.instantIn
-import app.fortyseah.engine.time.plusDays
-import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.customVestos
@@ -15,6 +11,10 @@ import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.slots
 import app.fortyseah.testing.uprootedByPasses
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.instantIn
+import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.plusHebrewMonths
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test

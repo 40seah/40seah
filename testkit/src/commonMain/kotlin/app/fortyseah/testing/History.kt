@@ -4,7 +4,6 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.TodayView
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
@@ -24,10 +23,11 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestosRules
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.instantIn
-import app.fortyseah.engine.time.monthLength
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.instantIn
+import app.fortyseah.zmanim.monthLength
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlin.time.Duration.Companion.minutes

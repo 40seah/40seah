@@ -1,6 +1,6 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.place.Place
+import app.fortyseah.places.Place
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
 

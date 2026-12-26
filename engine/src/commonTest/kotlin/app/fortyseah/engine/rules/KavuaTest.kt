@@ -1,7 +1,5 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.plusDays
-import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.flagKinds
@@ -10,6 +8,8 @@ import app.fortyseah.testing.kinds
 import app.fortyseah.testing.onah
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
+import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.plusHebrewMonths
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
