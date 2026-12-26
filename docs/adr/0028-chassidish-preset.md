@@ -51,9 +51,8 @@ differed, and seven behaviours were missing or differed.
      its third date passes. `Kavua.uprootedFrom` says when, so the Vest kavua card shows it uprooted only once that
      time has passed. A fix, with no setting.
 - **Where the source is credited.** This record is the one home for the source, with the page for each value;
-  `Presets.chassidish` points here. Nothing in the app names the booklet or a reviewer until the owner agrees on the
-  wording. The booklet's title says what the app is for, so it is never shown on a locked phone, in a notification or in
-  a file name.
+  `Presets.chassidish` points here. Nothing in the app names the booklet or a reviewer until the wording is agreed. The
+  booklet's title says what the app is for, so it is never shown on a locked phone, in a notification or in a file name.
 - **Test cases** are the booklet's own worked examples as golden fixtures 09 to 19 (Appendix A, examples 1 to 5;
   Appendix B, examples 1 to 3; the sample chart, with the hefsek after and before the monthly date), with unit tests for
   the rules it states without a history.

@@ -41,8 +41,5 @@ Yom Kippur and Tisha B'Av. Luach was read only as a reference; none of its code 
 
 ## Consequences
 
-Whoever reviews the presets has one place to see every rule. Questions where the research or Luach disagree with
-the spec default (or zarua on day 31, the 30th in a 29-day month, the Taz on haflagah, a 24-hour onah beinonis,
-a bedikah to end onah separation, automatic simple kavua, mikvah night on a fast day) are listed in the spec for
-the rabbis. Changing any of them later is a value change plus fixtures. This supersedes the "phase 2" note in
-ADR 0011 for dilug and haflagah in onahs.
+Whoever reviews the presets has one place to see every rule. Changing a default later is a value change plus fixtures.
+This supersedes the "phase 2" note in ADR 0011 for dilug and haflagah in onahs.

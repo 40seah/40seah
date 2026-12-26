@@ -19,4 +19,4 @@ The spec leaves the nightfall zman, havdalah, candle lighting and the day bounda
 
 ## Consequences
 
-Moving to KosherJava 3's numbers means porting its change into KosherKotlin upstream or a fork, then moving this suite to KosherJava 3. The differences are seconds, well inside the minute that calendars print. The defaults change by editing `TimeRules` and the tests that pin them, once a rav answers the spec's questions.
+Moving to KosherJava 3's numbers means porting its change into KosherKotlin upstream or a fork, then moving this suite to KosherJava 3. The differences are seconds, well inside the minute that calendars print. The defaults change by editing `TimeRules` and the tests that pin them.

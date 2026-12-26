@@ -6,8 +6,8 @@
 
 ## Context
 
-ADR 0086 made every question left to her rav take its stricter side, as a setting, with a `STRICTER_DEFAULT` notice. Those
-notices had nowhere to show, and a woman whose rav answers had no way to save his answer short of making her own
+ADR 0086 made every question left to her rav take its stricter side, as a setting, with a `STRICTER_DEFAULT` notice.
+Those notices had nowhere to show, and a woman whose rav answers had no way to save his answer short of making her own
 Custom preset. The owner asked that each question have a popup and that the new settings not clutter Settings ("It
 should be there just in case a custom needs it in the future", 20 December 2026), that an answer once saved not be
 raised again, and that a rav who rules case by case can be asked each time.

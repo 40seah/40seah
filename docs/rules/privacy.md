@@ -25,6 +25,6 @@ Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, ADRs 0005, 001
   The exceptions are what PRIVACY.md has to tell and what the relay's open code does. `relay/wrangler.toml` is an
   example with made-up numbers.
 - Nothing public lists what is open for the project's rav: no question, no "for the rav" mark, no review still owed, in a
-  file, a comment, a commit message or a pull request. Such notes go to the owner. What the app itself tells her to ask
-  her own rav (ADRs 0086 and 0087) is not one.
+  file, a comment, a commit message or a pull request. Such notes go to the owner. What the app itself says is not one:
+  what she is to ask her own rav (ADRs 0086 and 0087), and that the presets are not yet reviewed (ADR 0057).
 - No secret or signing key in the repository. The only keystore allowed is the public debug key.

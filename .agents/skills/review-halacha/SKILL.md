@@ -38,4 +38,5 @@ For each rule the change adds, changes or removes, check:
     (`docs/rules/privacy.md`).
 
 Report one line per finding with `path:line`, the item above it fails and what is missing. End with the list of
-sources the rav should check, each with the value the code now gives.
+sources the rav should check, each with the value the code now gives: it goes to the owner privately, not into the
+pull request.

@@ -61,10 +61,10 @@ calculation has one source of truth, with no hard-coded value where a setting or
 Nothing on screen changes but these. In the niddah days of a cycle begun by a first sighting, with the Chassidish
 setting, Today's niddah count changes each evening at Rabbeinu Tam's bein hashmashos rather than at sunset, so a
 sighting a few minutes after sunset no longer reads "day 2" right after it is saved. Today's date line keeps the
-calendar's weekday until midnight, and names Shabbat, Yom Tov and the night after them. A bedikah after sunset no
-longer answers for the next day's question. An onah that spans the mikvah no longer tints the calendar as waiting
-for its bedikah. A day card lists a hefsek or mikvah under the day it is for, as the entry screen shows it: a mikvah
-at 00:30 under the evening before. A sighting that ends the seven days, mikvah night's evening and the end of the
-seven days now go by the time zone the entry was made in, not the phone's, which differs only after travel. Every
-other screen shows what it showed before, now read from the snapshot. A screen that needs a new fact gets it from the
-snapshot, added in the engine. The project's rav reviews the change to the count's day and to a bedikah's day.
+calendar's weekday until midnight, and names Shabbat, Yom Tov and the night after them. A bedikah after sunset no longer
+answers for the next day's question. An onah that spans the mikvah no longer tints the calendar as waiting for its
+bedikah. A day card lists a hefsek or mikvah under the day it is for, as the entry screen shows it: a mikvah at 00:30
+under the evening before. A sighting that ends the seven days, mikvah night's evening and the end of the seven days now
+go by the time zone the entry was made in, not the phone's, which differs only after travel. Every other screen shows
+what it showed before, now read from the snapshot. A screen that needs a new fact gets it from the snapshot, added in
+the engine.

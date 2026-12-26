@@ -28,9 +28,9 @@ and the Hebrew calendar for every day of 1900 to 2149.
   - Times by degrees stay, but for a day or two at each end of the season in which the sun does not get so low (dawn in
     London in May and June). The library now finds a time there that it used to miss, where the app fell back.
   - Beyond the Arctic Circle sunrise and sunset are found on a few more days, in place of the fallback.
-- **Two answers stay as they were, though the library's changed.** An answer does not change by a library's update. ADR
+- **Two answers stay as they were, though the library's changed.** These two do not follow the library's update. ADR
   0086 would give each the stricter side; these two are an exception. The owner said on 26 December 2026 to change
-  nothing in the pregnancy count, and accepts the rest by merging:
+  nothing yet in the pregnancy count, and accepts the rest by merging:
   - **Candle lighting is the set minutes before sunset**, whatever the day's length (`TimeRules.candleLighting`). The
     library now never gives it before plag hamincha (Orach Chaim 267:2, as KosherJava cites it). By that a setting of
     about 58 minutes or more would move in Brooklyn's winter, and one of about 37 in Helsinki's, and with it the hefsek

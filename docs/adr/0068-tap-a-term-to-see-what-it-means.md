@@ -52,7 +52,6 @@ on its first run.
 ## Consequences
 
 Users can learn any term where they meet it, without leaving the screen. Nothing stored changes. Contributors mark a
-term in a string instead of explaining it in place; a new term is one `Term` entry and its strings. Notifications
-never hold marks. The zmanim tab, a shared module that cannot name niddah terms, does not link its times yet; their
-explanations are in the Terms list. The explanations' Hebrew and Yiddish need a native speaker's check, and their
-halachic content a rav's review.
+term in a string instead of explaining it in place; a new term is one `Term` entry and its strings. Notifications never
+hold marks. The zmanim tab, a shared module that cannot name niddah terms, does not link its times yet; their
+explanations are in the Terms list. The explanations' Hebrew and Yiddish need a native speaker's check.

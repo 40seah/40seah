@@ -173,7 +173,7 @@ internal class TimelineCalculator(
         if (sep.missedBedikahDay.asksHer) {
             missedDays += clock.missedBedikahDates(entries)
             // A day whose bedikos all count for no day, too early or late, is missed too, once it is over (an entry made on
-            // a later Hebrew day): the stricter side of both questions. Only day 1 and the last move it.
+            // a later Hebrew day): the stricter side. Only day 1 and the last move it.
             val over = entered?.dayDate
             overUncounted += bedikahDates.values.uncountedDays.filter { over != null && it < over }
             missedDays += overUncounted
@@ -1427,7 +1427,6 @@ internal class TimelineCalculator(
                         if (pattern.fromFindings) kavuaAfterFindings else kavuaSources,
                     )
                     pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
-                    // Each pass with no bedikah raises its question.
                     for (onah in k.unchecked) {
                         flags +=
                             Flag.ask(RavQuestion.UPROOTING_WITHOUT_BEDIKAH, onah.window().end)

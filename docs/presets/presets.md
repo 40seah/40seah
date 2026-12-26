@@ -17,7 +17,8 @@ leaves its cell out where it takes its root's, so a ruling they share is written
 - **The preset files are views of it.** One file per preset, named by its key (`chassidish.md` and the rest), is
   written from this file by `docker/dev.sh gradle :ui:presetDocs`. `PresetDocsTest` fails until they match it.
 - **A "Fixed in code" row** is a ruling kept in the engine rather than as a setting: one nobody disputes (ADR 0075),
-  or, where it says so, one the owner fixed until it becomes a setting (ADR 0082) or one kept as it was (ADR 0105); it is here for its sources.
+  or, where it says so, one the owner fixed until it becomes a setting (ADR 0082) or one kept as it was (ADR
+  0105); it is here for its sources.
 - **To change a value,** use the `rule-change` skill.
 
 ## Preset `chassidish`: Chassidish
@@ -48,9 +49,8 @@ the Alter Rebbe and the Tzemach Tzedek. Beside it: R. Yekusiel Farkash, טהרה
 rules for those who follow the Shulchan Aruch Harav, and R. Yisroel Yosef HaKohen Hendel's מדריך לטהרת המשפחה לפי
 שיטת חב"ד. It is a root preset: it names every rule. For each rule: the value chosen, who holds it, and who holds
 otherwise, with the key of its Custom setting. Where these sefarim are silent or disagree, the value is the cautious
-option, marked **(cautious default)** with its reason; a value read off what they say rather than stated
-is marked **(inferred)**. Proposed in
-[ADR 0085](../adr/0085-the-chabad-preset.md).
+option, marked **(cautious default)** with its reason; a value read off what they say rather than stated is marked
+**(inferred)**. Proposed in [ADR 0085](../adr/0085-the-chabad-preset.md).
 
 Sources were read from the page images in Otzar HaChochma unless marked (OCR only) or (website). Editions: KDT, Kehot,
 eleventh printing, 5772 (Otzar id 181658); TK, Jerusalem 5758 (vol. 1: 26965; vol. 2: 26966; cited from vol. 2 unless
@@ -774,7 +774,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 - `chassidish`: 24 Hebrew months from the birth's Hebrew date, a leap month counted; a notice to ask her rav where a leap month falls in them, the same for every preset **(owner's decision until it becomes a setting, ADR 0086)**
   - Who holds it: SA 189:33 ("עשרים וארבעה חודש"), counted in Hebrew months as all halachic dates are in the app
-  - Who holds otherwise: Whether the 24 months are Hebrew months, and how a leap month counts: no sefer read on it yet; the Chabad cell of `vestos.kavua-after-birth` asks it, and TK n. 152 on the months of pregnancy may bear on it
+  - Who holds otherwise: Whether the 24 months are Hebrew months, and how a leap month counts: no sefer read on it yet; TK n. 152 on the months of pregnancy may bear on it
 - `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish

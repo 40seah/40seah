@@ -9,9 +9,8 @@ the Alter Rebbe and the Tzemach Tzedek. Beside it: R. Yekusiel Farkash, טהרה
 rules for those who follow the Shulchan Aruch Harav, and R. Yisroel Yosef HaKohen Hendel's מדריך לטהרת המשפחה לפי
 שיטת חב"ד. It is a root preset: it names every rule. For each rule: the value chosen, who holds it, and who holds
 otherwise, with the key of its Custom setting. Where these sefarim are silent or disagree, the value is the cautious
-option, marked **(cautious default)** with its reason; a value read off what they say rather than stated
-is marked **(inferred)**. Proposed in
-[ADR 0085](../adr/0085-the-chabad-preset.md).
+option, marked **(cautious default)** with its reason; a value read off what they say rather than stated is marked
+**(inferred)**. Proposed in [ADR 0085](../adr/0085-the-chabad-preset.md).
 
 Sources were read from the page images in Otzar HaChochma unless marked (OCR only) or (website). Editions: KDT, Kehot,
 eleventh printing, 5772 (Otzar id 181658); TK, Jerusalem 5758 (vol. 1: 26965; vol. 2: 26966; cited from vol. 2 unless
@@ -106,7 +105,7 @@ preset (`FixedRules`, SA 189:2).
 
 | Rule | Key | Chabad | Who holds it | Who holds otherwise |
 |---|---|---|---|---|
-| The months after a birth | fixed in code | As Chassidish **(owner's decision until it becomes a setting, ADR 0086; not searched in the Chabad sefarim)** | SA 189:33 ("עשרים וארבעה חודש"), counted in Hebrew months as all halachic dates are in the app | Whether the 24 months are Hebrew months, and how a leap month counts: no sefer read on it yet; the Chabad cell of `vestos.kavua-after-birth` asks it, and TK n. 152 on the months of pregnancy may bear on it |
+| The months after a birth | fixed in code | As Chassidish **(owner's decision until it becomes a setting, ADR 0086; not searched in the Chabad sefarim)** | SA 189:33 ("עשרים וארבעה חודש"), counted in Hebrew months as all halachic dates are in the app | Whether the 24 months are Hebrew months, and how a leap month counts: no sefer read on it yet; TK n. 152 on the months of pregnancy may bear on it |
 | Months counted from a 30th | fixed in code | As Chassidish **(ADR 0105; not searched in the Chabad sefarim)** | No sefer found on a count from a 30th. After a birth, ending sooner cuts both ways: an older vest returns sooner, but a sighting on that day can already set a full vest kavua, which drops onah beinonis. In a pregnancy it is the lenient side, as vestos stop sooner | Whether they end on the 30th where the last month has one: no sefer found on it |
 | Pregnancy | `vestos.in-pregnancy` | From three months (`AT_THREE_MONTHS`), counted in Hebrew months, not ninety days | KDT 11:1, p. לז [181658:53] ("מעוברת שעברו עליה ג' חדשים והוכר עוברה": a vest kavua does not apply); Hendel (from the 4th month; OCR only); SA 189:33 to 34. How the three months are counted is open: TK n. 152, p. תרנב [26966:294], brings the Tzemach Tzedek (Shu"t EH 316:11), ninety days, and the Tosfos Yom Tov and the Gra, months, without deciding; the app counts three Hebrew months from the last mikvah | Once the pregnancy is clear: Igros Moshe YD 3:52. A pregnant woman sets a vest: Bach 189:44 |
 | Onah beinonis in early pregnancy when no period comes | `vestos.beinonis-in-early-pregnancy` | Day 30 only (`DAY_30`) **(inferred)** | Not named in the Chabad sefarim (searched "ששים", "תשעים", "לבוש"). TK 24:96 to 97, pp. תרנב to תרנג [26966:294 to 295]: in the first three months she is as any woman; Mivtza: "The Onah Beinonis is NEVER carried over" (website); SA 189:1 with Shach 189:30 against the Levush | Days 60 and 90 too, until three months: RME DT p. פד; the Levush 189:13, as some read him; R. M. A. Freund (BB haskamah note ט) |

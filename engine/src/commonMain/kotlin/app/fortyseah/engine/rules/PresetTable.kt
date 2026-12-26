@@ -49,9 +49,9 @@ class PresetTable private constructor(
      * The questions whose rule [preset]'s cell leaves to her rav ([LEFT_TO_HER_RAV]), taking the stricter side until he
      * answers (ADR 0087); a question its own posek rules is not among them.
      */
-    fun leftToRav(preset: PresetId): Set<RavQuestion> = awaiting.getValue(preset)
+    fun leftToRav(preset: PresetId): Set<RavQuestion> = left.getValue(preset)
 
-    private val awaiting: Map<PresetId, Set<RavQuestion>> by lazy {
+    private val left: Map<PresetId, Set<RavQuestion>> by lazy {
         PresetId.entries.associateWith { preset ->
             topics
                 .flatMap { it.rows }
