@@ -52,8 +52,8 @@ import platform.UniformTypeIdentifiers.UTTypeData
 import platform.darwin.NSObject
 
 /**
- * What the iPhone supplies to the shared screens. Nothing leaves the phone; location is approximate and only while the
- * app is open. [recreate] draws the screens again, in a newly chosen language.
+ * What the iPhone supplies to the shared screens. It sends nothing off the phone; location is approximate and only
+ * while the app is open. [recreate] draws the screens again, in a newly chosen language.
  */
 @OptIn(ExperimentalForeignApi::class)
 internal class IosPlatform(

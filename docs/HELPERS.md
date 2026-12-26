@@ -501,6 +501,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   a card, so a row to it is shown.
 - `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
   A screen asks nothing first: every writer in the model begins with its private `mayEdit`, which sets it.
+- `sawNotReceived`: she read on the Sharing page that the other phone never got her calendar.
 - `syncs`, `sync`, `syncNow`, `syncing`, `share`, `lookForCalendar`, `stopSharing`, `removeNow`: every pairing, sync and
   stop of `sharing` goes through these, so the open screens and the phone's reminders (`onSynced`, given when the model
   is made) follow it. Where `syncs` is false a sync has nothing to do, and asks nothing. `syncInBackground` is the one no
@@ -1265,13 +1266,15 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   `opens` is how many roots its key still opens.
 - `Couple`: two phones and the relay between them, `pair`ed as they would in person, with his app's own `Sharing` if
   given; `sheAdds` changes her calendar, `sheAddsTooMuch` past what the relay takes; `heHasHisOwn` gives his phone an
-  entry and `hisEntries` lists what is on it; `anotherPhone` is a new one on the same relay.
+  entry and `hisEntries` lists what is on it; `anotherPhone` is a new one on the same relay;
+  `shareUnsent` and `shareUnheard` share by a phone's code as her answer, or the word that it came, is lost, and give
+  the code; `shareTooLate` is `shareUnsent` with the connection back only once the code is over.
 - `SharingTestPhone`: one such phone, which a test can close and `open` again, fill up (`room`) or give a `background`;
   `onArrival` runs as her calendar first comes. `phone` is what an app opened on it is given (`AppModel`'s `phone`).
 - `WatchedDriver`: a database driver that a test hears each write from, and can stop one of.
 - `PhoneFull`: what every write throws on a phone that is full. `discard` closes a phone that a long loop made.
-- `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request (`before`,
-  `after`, `holdRequests`), or do late what a phone gave up (`landLate`, `loseGivenUp`); its `calls`.
+- `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose a request or its answer, or hold one
+  (`before`, `after`, `holdRequests`), or do late what a phone gave up (`landLate`, `loseGivenUp`); its `calls`.
 - `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
 - `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
 - `withUnknownType`, `withUnknownField`, `inANewerFormat`: a record or a sealed file as a later version might write it.
@@ -1328,7 +1331,8 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `data/src/jvmTest/kotlin/app/fortyseah/data/sync/CoupleFiles.kt`
 
 - `paired`: a test on a `Couple` that has paired.
-- `shareUnheard`: she pairs, but does not hear that her answer arrived; gives the code.
+- `lineAndDot`: what a phone says, and whether with a dot.
+- `box`: where her answer to a code goes.
 - `someoneAnswers`: someone else answers a code before her.
 - `ALL_IS_WELL`: the two lines his page can have while all is well, her calendar just come or here already.
 - `bothSync`, `assertBothMatch`: a change reaches his phone and his receipt hers; the lines, dots and calendars match.

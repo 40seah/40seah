@@ -655,6 +655,7 @@
     <string name="sharing_new_code">Show a new code</string>
     <string name="sharing_update_new_code">Update the app on this phone, then show a new code.</string>
     <string name="sharing_stop_failed">This phone could not stop sharing. Restart it and try again.</string>
+    <string name="sharing_status_not_received">The other phone did not get your calendar. Show a new code there, then share again.</string>
     <string name="sharing_status_stopped_there">The other phone stopped showing your calendar.</string>
     <string name="sharing_status_ending">Sharing will end when this phone is online.</string>
     <string name="sharing_status_update_both">Update the app on both phones</string>

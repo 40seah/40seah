@@ -84,7 +84,7 @@ class SharingTest {
             relay.files.putAll(first)
             couple.hisSharing.sync()
             assertEquals(shown, couple.his.currentCalendar())
-            assertEquals(SharingLine.CHECK_FAILED to true, his.line to his.dot)
+            assertEquals(SharingLine.CHECK_FAILED to true, his.lineAndDot)
             assertEquals(3, couple.showing.number)
         }
 
@@ -202,7 +202,7 @@ class SharingTest {
                 couple.herSharing.sync()
                 assertEquals(3, couple.sending.receipt?.number)
             }
-            assertEquals(SharingLine.SENT to true, hers.line to hers.dot)
+            assertEquals(SharingLine.SENT to true, hers.lineAndDot)
         }
 
     @Test
@@ -233,7 +233,7 @@ class SharingTest {
                 put()
                 couple.hisSharing.sync()
                 assertEquals(records, couple.his.currentCalendar(), name)
-                assertEquals(SharingLine.UPDATE_THIS to true, his.line to his.dot, name)
+                assertEquals(SharingLine.UPDATE_THIS to true, his.lineAndDot, name)
                 assertEquals(Call.GET, asked { couple.hisSharing.sync() }.first(), "$name is asked for again")
                 assertEquals(SharingLine.UPDATE_THIS, his.line, name)
             }
@@ -315,7 +315,7 @@ class SharingTest {
             val box = couple.showing.link.calendarBox
             val file = relay.files.getValue(box)
 
-            suspend fun check() = couple.hisSharing.sync().let { his.line to his.dot }
+            suspend fun check() = couple.hisSharing.sync().let { his.lineAndDot }
 
             relay.forget(box)
             assertEquals(SharingLine.MAY_BE_OLD to false, check())
@@ -363,7 +363,7 @@ class SharingTest {
             val before = couple.sending
             couple.sheAddsTooMuch()
             assertFalse(Call.PUT in asked { couple.herSharing.sync() })
-            assertEquals(SharingLine.TOO_BIG to true, hers.line to hers.dot)
+            assertEquals(SharingLine.TOO_BIG to true, hers.lineAndDot)
             assertFalse(couple.herSharing.plan().soon)
             clock.advance(8.days)
             assertFalse(couple.herSharing.plan().soon)
@@ -383,7 +383,7 @@ class SharingTest {
         couple.paired {
             relay.down = true
             couple.herSharing.sync()
-            assertEquals(SharingLine.NOT_CHECKED to false, hers.line to hers.dot)
+            assertEquals(SharingLine.NOT_CHECKED to false, hers.lineAndDot)
             relay.down = false
             couple.herSharing.sync()
             assertEquals(SharingLine.MATCHED, hers.line)
@@ -391,10 +391,10 @@ class SharingTest {
             couple.sheAdds()
             couple.herSharing.sync()
             clock.advance(1.days)
-            assertEquals(SharingLine.SENT to true, hers.line to hers.dot)
+            assertEquals(SharingLine.SENT to true, hers.lineAndDot)
             relay.down = true
             couple.herSharing.sync()
-            assertEquals(SharingLine.NOT_CHECKED to true, hers.line to hers.dot, "a day with no receipt")
+            assertEquals(SharingLine.NOT_CHECKED to true, hers.lineAndDot, "a day with no receipt")
             relay.down = false
             couple.bothSync()
             couple.assertBothMatch()
@@ -432,7 +432,7 @@ class SharingTest {
             // Full from the first write, and with room for a few: what failed cannot be saved, and then it can.
             couple.herPhone.room = 0
             couple.herSharing.sync()
-            assertEquals(SharingLine.WAITING to true, hers.line to hers.dot)
+            assertEquals(SharingLine.WAITING to true, hers.lineAndDot)
             assertFalse(Call.PUT in relay.calls, "no number is sent that was not saved")
             assertTrue(couple.herSharing.reportLines().any { "PhoneFull" in it })
             couple.herPhone.room = null
@@ -442,7 +442,7 @@ class SharingTest {
                 couple.hisPhone.room = room
                 couple.hisSharing.sync()
                 assertEquals(before, couple.his.currentCalendar())
-                assertEquals(SharingLine.CHECK_FAILED to true, his.line to his.dot, "room for $room")
+                assertEquals(SharingLine.CHECK_FAILED to true, his.lineAndDot, "room for $room")
                 assertTrue(couple.hisSharing.reportLines().any { "PhoneFull" in it }, "room for $room")
             }
             couple.hisPhone.room = null
@@ -507,17 +507,15 @@ class SharingTest {
             relay.down = false
             relay.someoneAnswers(code)
             assertEquals(ShareResult.SOMEONE_ANSWERED, couple.herSharing.share(code.text))
+            couple.herSharing.sawNotReceived()
             assertEquals(before.copy(tried = null), hers)
 
             // The same, but found out only by a later sync.
             couple.bothSync()
-            val lost = couple.anotherPhone().sharing.newCode()
-            relay.before = { relay.down = it == Call.PUT_PAIRING }
-            assertEquals(ShareResult.WAITING, couple.herSharing.share(lost.text))
-            relay.before = {}
-            relay.down = false
-            relay.someoneAnswers(lost)
+            relay.someoneAnswers(couple.shareUnsent(couple.anotherPhone()))
             couple.herSharing.sync()
+            assertEquals(SharingLine.NOT_RECEIVED to true, hers.lineAndDot)
+            couple.herSharing.sawNotReceived()
             assertEquals(before.copy(tried = null), hers)
             couple.herSharing.sync()
             assertEquals(before.copy(tried = clock.now()), hers)
@@ -553,10 +551,10 @@ class SharingTest {
         couple.paired {
             relay.forget(couple.showing.link.calendarBox)
             couple.hisSharing.sync()
-            assertEquals(SharingLine.MAY_BE_OLD to false, his.line to his.dot)
+            assertEquals(SharingLine.MAY_BE_OLD to false, his.lineAndDot)
             relay.down = true
             couple.hisSharing.sync()
-            assertEquals(SharingLine.MAY_BE_OLD to true, his.line to his.dot)
+            assertEquals(SharingLine.MAY_BE_OLD to true, his.lineAndDot)
         }
 
     @Test
@@ -619,9 +617,9 @@ class SharingTest {
             couple.herSharing.sync()
             clock.advance((-40).days)
             couple.herSharing.sync()
-            assertEquals(SharingLine.SENT to false, hers.line to hers.dot)
+            assertEquals(SharingLine.SENT to false, hers.lineAndDot)
             clock.advance(1.days)
-            assertEquals(SharingLine.SENT to true, hers.line to hers.dot)
+            assertEquals(SharingLine.SENT to true, hers.lineAndDot)
         }
 
     @Test
@@ -688,7 +686,7 @@ class SharingTest {
             assertEquals(SharingLine.SENT, hers.line)
             couple.answerByHand(wrong.copy(number = 2))
             assertEquals(listOf(Call.GET, Call.HAS), asked { couple.herSharing.sync() })
-            assertEquals(SharingLine.SET_UP_AGAIN to true, hers.line to hers.dot)
+            assertEquals(SharingLine.SET_UP_AGAIN to true, hers.lineAndDot)
             couple.hisSharing.sync()
             couple.herSharing.sync()
             couple.assertBothMatch()
@@ -713,7 +711,7 @@ class SharingTest {
             relay.before = { if (it == Call.PUT) relay.down = true }
             couple.hisSharing.sync()
             assertEquals(2, couple.showing.number)
-            assertEquals(SharingLine.UPDATED to false, his.line to his.dot, "the calendar did come")
+            assertEquals(SharingLine.UPDATED to false, his.lineAndDot, "the calendar did come")
             assertEquals("no connection", couple.his.shareState.lastFailure)
             assertTrue(couple.hisSharing.plan().soon)
             relay.before = {}
@@ -732,13 +730,13 @@ class SharingTest {
             val receipt = assertNotNull(couple.sending.receipt)
             couple.answerByHand(receipt.copy(rules = Engine.RULES_NUMBER + 1))
             couple.herSharing.sync()
-            assertEquals(SharingLine.UPDATE_BOTH to true, hers.line to hers.dot)
+            assertEquals(SharingLine.UPDATE_BOTH to true, hers.lineAndDot)
             couple.sheAdds()
             couple.herSharing.sync()
             couple.hisSharing.sync()
             couple.sendByHand(number = 3, rules = Engine.RULES_NUMBER + 1)
             couple.hisSharing.sync()
-            assertEquals(SharingLine.UPDATE_BOTH to true, his.line to his.dot)
+            assertEquals(SharingLine.UPDATE_BOTH to true, his.lineAndDot)
             assertEquals(3, couple.showing.number)
         }
 
@@ -770,8 +768,8 @@ class SharingTest {
             couple.hisPhone.lock.lost = true
             assertEquals(emptyList(), asked { couple.herSharing.sync() })
             assertEquals(listOf(Call.HAS), asked { couple.hisSharing.sync() })
-            assertEquals(SharingLine.SET_UP_AGAIN to true, hers.line to hers.dot)
-            assertEquals(SharingLine.SHOW_AGAIN to true, his.line to his.dot)
+            assertEquals(SharingLine.SET_UP_AGAIN to true, hers.lineAndDot)
+            assertEquals(SharingLine.SHOW_AGAIN to true, his.lineAndDot)
             assertEquals("key lost", couple.hers.shareState.lastFailure)
             couple.herPhone.lock.lost = false
             couple.hisPhone.lock.lost = false

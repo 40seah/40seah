@@ -106,6 +106,8 @@ internal class SharingWork(
         kind: Note,
     ) = WaitingNote(relay, box, note, kind, CountedDays(counted = now()))
 
+    fun Link.endedNote() = waitingNote(calendarBox, Note.ENDED)
+
     /** Runs [use] with the pairing's keys, wiped after it; false when the key store does not give the root now. */
     suspend fun withKeys(
         link: Link,
@@ -207,8 +209,14 @@ internal class SharingWork(
         request: suspend Relay.() -> T,
     ): T {
         asked = true
-        return inBackground { phone.relay(relay.ifEmpty { STANDARD_RELAY }).request() }
+        return request(relay, request)
     }
+
+    /** [ask], for what is no try of this turn. */
+    suspend fun <T> request(
+        relay: String,
+        request: suspend Relay.() -> T,
+    ): T = inBackground { phone.relay(relay.ifEmpty { STANDARD_RELAY }).request() }
 
     suspend fun <T> inBackground(work: suspend () -> T): T = withContext(phone.background) { work() }
 

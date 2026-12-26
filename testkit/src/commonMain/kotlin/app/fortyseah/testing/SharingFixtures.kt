@@ -20,6 +20,7 @@ import app.fortyseah.data.sync.ShareResult
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingPhone
 import app.fortyseah.data.sync.ShowResult
+import app.fortyseah.data.sync.ShownCode
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
@@ -191,9 +192,15 @@ class MemoryRelay : Relay {
     /** What was given up is lost for good. */
     fun loseGivenUp() = givenUp.clear()
 
+    private var losesRequest: Call? = null
     private var losesAnswerTo: Call? = null
     private var stopAt: Int? = null
     private var stopsOnceDone = false
+
+    /** The next [call] does not get through, as the connection drops; null takes that back. */
+    fun loseRequest(call: Call?) {
+        losesRequest = call
+    }
 
     /** The next [call] is done, but the phone does not hear of it. */
     fun loseAnswerTo(call: Call) {
@@ -225,7 +232,9 @@ class MemoryRelay : Relay {
             before(call)
             stops = calls.size == stopAt
             if (stops && !stopsOnceDone) throw AppStopped()
-            if (down) throw RelayUnreachable(refused = false)
+            val lost = losesRequest == call
+            if (lost) losesRequest = null
+            if (down || lost) throw RelayUnreachable(refused = false)
         } catch (e: Throwable) {
             if (call == Call.PUT || call == Call.DELETE) givenUp += { val _ = work() }
             throw e
@@ -367,6 +376,30 @@ class Couple(
         val code = his.newCode()
         check(herSharing.share(code.text) == ShareResult.SHARED)
         check(his.lookForCalendar(code) == ShowResult.SHOWN)
+        herSharing.sync()
+    }
+
+    /** She shares by the code of [phone], but her answer does not go, as the connection drops. Gives the code. */
+    suspend fun shareUnsent(phone: SharingTestPhone = hisPhone): ShownCode {
+        relay.loseRequest(MemoryRelay.Call.PUT_PAIRING)
+        return shareWaiting(phone)
+    }
+
+    /** She shares by the code of [phone], and does not hear that her answer to it arrived. Gives the code. */
+    suspend fun shareUnheard(phone: SharingTestPhone = hisPhone): ShownCode {
+        relay.loseAnswerTo(MemoryRelay.Call.PUT_PAIRING)
+        return shareWaiting(phone)
+    }
+
+    private suspend fun shareWaiting(phone: SharingTestPhone): ShownCode {
+        val code = phone.sharing.newCode()
+        check(herSharing.share(code.text) == ShareResult.WAITING)
+        return code
+    }
+
+    /** As [shareUnsent], and the connection is back only once the code is over. */
+    suspend fun shareTooLate(phone: SharingTestPhone = hisPhone) {
+        clock.time = shareUnsent(phone).until
         herSharing.sync()
     }
 

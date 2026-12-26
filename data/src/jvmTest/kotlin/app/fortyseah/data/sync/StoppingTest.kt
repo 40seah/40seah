@@ -326,7 +326,7 @@ class StoppingTest {
         sync.cancel()
         relay.before = {}
         phone.sharing.stop()
-        assertEquals(SharingLine.OFF to false, phone.sharing.status().run { line to dot })
+        assertEquals(SharingLine.OFF to false, phone.sharing.status().lineAndDot)
         assertTrue(relay.landLate())
     }
 
@@ -337,7 +337,7 @@ class StoppingTest {
             couple.sheAdds()
             stopThenLandLate(couple.herPhone)
             couple.hisSharing.sync()
-            assertEquals(SharingLine.UPDATED to false, couple.hisSharing.status().run { line to dot })
+            assertEquals(SharingLine.UPDATED to false, couple.hisSharing.status().lineAndDot)
             relay.calls.clear()
             clock.advance(59.minutes)
             couple.herSharing.sync()
@@ -696,7 +696,7 @@ class StoppingTest {
             couple.sheAdds()
             stopDuringASync(couple.herPhone, Call.PUT) { sync, stop ->
                 assertFalse(couple.herSharing.on)
-                assertEquals(SharingLine.ENDING to true, couple.herSharing.status().run { line to dot })
+                assertEquals(SharingLine.ENDING to true, couple.herSharing.status().lineAndDot)
                 assertTrue(couple.herSharing.plan().soon)
                 sync.cancel()
                 stop.cancel()
@@ -728,7 +728,7 @@ class StoppingTest {
             couple.sheAdds()
             couple.herSharing.sync()
             stopDuringASync(couple.hisPhone, Call.GET) { sync, stop ->
-                assertEquals(SharingLine.REMOVING to true, couple.hisSharing.status().run { line to dot })
+                assertEquals(SharingLine.REMOVING to true, couple.hisSharing.status().lineAndDot)
                 assertTrue(couple.hisSharing.plan().soon)
                 sync.cancel()
                 stop.cancel()

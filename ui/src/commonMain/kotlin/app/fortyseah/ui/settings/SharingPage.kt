@@ -14,6 +14,7 @@ import app.fortyseah.data.sync.STANDARD_RELAY
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.SharingStatus
 import app.fortyseah.design.res.file_working
+import app.fortyseah.design.res.ok
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -76,13 +77,15 @@ fun SharingPage(model: AppModel) {
         Note(stringResource(Res.string.sharing_explain))
     } else {
         StatusCard(status)
-        if (model.syncs) {
+        if (status.line == SharingLine.NOT_RECEIVED) {
+            MainButton(stringResource(DesignRes.string.ok), model::sawNotReceived, afterFields = true)
+        } else if (model.syncs) {
             val now = stringResource(if (model.syncing) DesignRes.string.file_working else Res.string.sharing_now)
             MainButton(now, model::syncNow, !model.syncing, afterFields = true)
         }
     }
-    // A look at his phone's receipt every few seconds for two minutes, while the two may still be together.
-    if (status.line == SharingLine.SENT || status.line == SharingLine.NOT_CHECKED) {
+    // Every few seconds for two minutes, while the two may still be together: her answer to his code, then his receipt.
+    if (sharing.answering || status.line == SharingLine.SENT || status.line == SharingLine.NOT_CHECKED) {
         LaunchedEffect(Unit) {
             repeat((2.minutes / LOOK_EVERY).toInt()) {
                 delay(LOOK_EVERY)

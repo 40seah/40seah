@@ -623,8 +623,8 @@ class AppModel(
     platform: Platform = NoPlatform,
     private val clock: Clock = Clock.System,
     phone: SharingPhone? = sharingPhone(),
-    /** Where what no screen waits for runs, on the main thread. */
-    private val scope: CoroutineScope = MainScope(),
+    /** Where sharing runs, on the main thread, and nothing else: [removeNow] ends all that is in it. */
+    private val sharingScope: CoroutineScope = MainScope(),
     /**
      * The calendar here or how sharing stands may have changed with no tap: the phone sets its reminders and its next
      * syncs again, and gives the job that does. Not the [Platform]'s, which goes with the screens while a sync goes on.
@@ -697,6 +697,12 @@ class AppModel(
         revision++
     }
 
+    /** She read that the other phone never got her calendar. */
+    fun sawNotReceived() {
+        sharing?.sawNotReceived()
+        revision++
+    }
+
     /** Whether a sync has anything to do: the two phones share, or the relay may not have word that this one stopped. */
     val syncs: Boolean get() = sharing?.plan()?.run { soon || every != null } == true
 
@@ -722,11 +728,15 @@ class AppModel(
     }
 
     /** Shares this phone's calendar with the one whose code was [scanned]. */
-    suspend fun share(scanned: String): ShareResult = follow { share(scanned) }
+    suspend fun share(scanned: String): ShareResult =
+        follow { share(scanned) }.also {
+            // Her page says it now. Had it closed before, the Sharing page would.
+            if (it == ShareResult.SOMEONE_ANSWERED) sawNotReceived()
+        }
 
     /** One look for the calendar that [code] asks for. It goes on without its page, which closes as the calendar comes. */
     suspend fun lookForCalendar(code: ShownCode): ShowResult =
-        scope
+        sharingScope
             .async {
                 checkNotNull(sharing).lookForCalendar(code).also { if (it != ShowResult.NOTHING_YET) synced() }
             }.await()
@@ -744,7 +754,7 @@ class AppModel(
     fun syncNow() {
         if (syncing || !syncs) return
         syncing = true
-        scope.launch {
+        sharingScope.launch {
             try {
                 sync()
             } finally {
@@ -761,19 +771,19 @@ class AppModel(
         sending?.cancel()
         if (!syncs) return
         // The sync is a job of its own, so that a change made during it does not cancel it.
-        sending = scope.launch { delay(SEND_AFTER).also { syncInBackground() } }
+        sending = sharingScope.launch { delay(SEND_AFTER).also { syncInBackground() } }
     }
 
     /** One sync that no screen waits for. It is done once [onSynced]'s job is; [removeNow] ends it like any other. */
     fun syncInBackground(): Job {
         sending?.cancel()
-        return scope.launch { sync(look = false) }
+        return sharingScope.launch { sync(look = false) }
     }
 
     /** Stops sharing, from either phone; false when the phone could not save that, and nothing changed. */
     fun stopSharing(): Boolean {
         // What it saves before it asks the server anything shows at once.
-        scope.launch(start = CoroutineStart.UNDISPATCHED) { follow { stop() } }
+        sharingScope.launch(start = CoroutineStart.UNDISPATCHED) { follow { stop() } }
         revision++
         val sharing = checkNotNull(sharing)
         return if (viewing) !sharing.goesOn else !sharing.on
@@ -782,8 +792,8 @@ class AppModel(
     /** Removes another phone's calendar without telling that phone, once stopping has begun. */
     fun removeNow() {
         // A request with no answer would keep it waiting.
-        scope.coroutineContext.cancelChildren()
-        scope.launch { follow { removeNow() } }
+        sharingScope.coroutineContext.cancelChildren()
+        sharingScope.launch { follow { removeNow() } }
     }
 
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */

@@ -7,7 +7,6 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
 import app.fortyseah.testing.Couple
-import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
@@ -81,11 +80,17 @@ internal suspend fun Couple.bothSync() {
     herSharing.sync()
 }
 
+/** Where her answer to this code goes. */
+internal val ShownCode.box get() = pairingBox(JcaPhoneCrypto, keys.publicKey)
+
 /** Someone else answers [code] on this relay, with [key]; whether they were the first. */
 internal suspend fun Relay.someoneAnswers(
     code: ShownCode,
     key: ByteArray = Random.nextBytes(65),
-) = putPairing(pairingBox(JcaPhoneCrypto, code.keys.publicKey), key)
+) = putPairing(code.box, key)
+
+/** What a phone says, and whether with a dot. */
+internal val SharingStatus.lineAndDot get() = line to dot
 
 /** What his page says while all is well: her calendar just came, or was here already. */
 internal val ALL_IS_WELL = setOf(SharingLine.UPDATED, SharingLine.NO_CHANGES)
@@ -95,17 +100,9 @@ internal fun Couple.assertBothMatch(
     his: SharingTestPhone = hisPhone,
     message: String? = null,
 ) {
-    assertEquals(SharingLine.MATCHED to false, herSharing.status().run { line to dot }, message)
+    assertEquals(SharingLine.MATCHED to false, herSharing.status().lineAndDot, message)
     assertEquals(true to false, his.sharing.status().run { (line in ALL_IS_WELL) to dot }, message)
     assertEquals(hers.currentCalendar(), his.store.currentCalendar(), message)
-}
-
-/** She shares by the code of [other], and does not hear that her answer to it arrived. Gives the code. */
-internal suspend fun Couple.shareUnheard(other: SharingTestPhone = hisPhone): ShownCode {
-    val code = other.sharing.newCode()
-    relay.loseAnswerTo(Call.PUT_PAIRING)
-    assertEquals(ShareResult.WAITING, herSharing.share(code.text))
-    return code
 }
 
 /** The relay holds the [note] in [box]. */

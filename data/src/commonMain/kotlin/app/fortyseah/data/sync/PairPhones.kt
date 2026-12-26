@@ -71,7 +71,7 @@ private suspend fun SharingWork.begin(
                     sentLog = file.log,
                     silentSince = file.sentAt,
                 )
-            copy(pairing = sending, endedThere = false)
+            copy(pairing = sending, endedThere = false, notReceived = false)
         }
     } finally {
         beginning = null
@@ -81,7 +81,7 @@ private suspend fun SharingWork.begin(
 
 private suspend fun SharingWork.answered(): ShareResult {
     var taken = false
-    val sent = attempt { taken = answerTaken() }
+    val sent = attempt { taken = answerTaken(scanned = true) }
     return when {
         !sent -> ShareResult.WAITING
         taken -> ShareResult.SHARED
@@ -89,13 +89,15 @@ private suspend fun SharingWork.answered(): ShareResult {
     }
 }
 
-/** A code for her phone to scan. Throws [RelayUnreachable] with no connection, as his phone could not go on. */
+/**
+ * A code for her phone to scan. Throws [RelayUnreachable] with no connection, as his phone could not go on. It does not
+ * wait its turn, so it leaves alone what a running call keeps, all but the last failure.
+ */
 internal suspend fun SharingWork.newCode(): ShownCode {
     check(!on) { "This phone shares already" }
-    beginTry()
     val relay = state.server
     try {
-        ask(relay) { has(randomName()) }
+        request(relay) { has(randomName()) }
     } catch (e: RelayUnreachable) {
         keep(e)
         throw e
@@ -195,4 +197,4 @@ private suspend fun SharingWork.agree(
     secrets: Secrets,
 ): ByteArray? = inBackground { crypto.agree(mine.privateKey, theirs)?.let(secrets::keep) }
 
-private val CODE_SHOWN = 5.minutes
+internal val CODE_SHOWN = 5.minutes

@@ -183,9 +183,9 @@ private class History(
     private suspend fun giveUpAWrite(phone: SharingTestPhone) {
         sheAdds()
         if (phone != her) sync(her).join()
-        relay.before = { if (it == Call.PUT) throw RelayUnreachable(refused = false).also { tell("given up") } }
+        relay.loseRequest(Call.PUT)
         sync(phone, look = true).join()
-        relay.before = {}
+        relay.loseRequest(null)
         (if (stops) stop(phone) else sync(phone)).join()
         landLate()
     }
@@ -501,6 +501,7 @@ private class History(
             ) {
                 // Whatever she sent last gets its receipt.
                 (phones + her).forEach { sync(it, look = true).join() }
+                her.sharing.sawNotReceived()
                 val wrong = wrong() ?: return
                 // Her weekly file puts these right, and what became of that one is known a day later.
                 assertTrue((restored || noteForgotten) && day < 10, wrong)
