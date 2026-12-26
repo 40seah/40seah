@@ -1,7 +1,6 @@
 package app.fortyseah.engine.time
 
-import io.github.kdroidfilter.kosherkotlin.AstronomicalCalendar
-import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
+import io.github.kdroidfilter.kosherkotlin.ComprehensiveZmanimCalendar
 import kotlin.math.roundToInt
 import kotlin.time.Instant
 
@@ -80,22 +79,16 @@ enum class Dawn(
     /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier; for the rav. */
     val fallbackMinutes: Int,
     /** Its time on a day, or null where the sun stays above it. */
-    internal val at: (ZmanimCalendar) -> Instant?,
+    internal val at: (ComprehensiveZmanimCalendar) -> Instant?,
 ) {
-    /**
-     * The earlier dawn, or 90 minutes. KosherKotlin's `alos19Point8Degrees` is on the `ComplexZmanimCalendar` only,
-     * which [KosherZmanim] does not build, so it is found by degrees here.
-     */
-    DEGREES_19_8(EARLY_DAWN_MINUTES, {
-        it.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + EARLY_DAWN_DEGREES)
-    }),
+    /** The earlier dawn, or 90 minutes. */
+    DEGREES_19_8(EARLY_DAWN_MINUTES, { it.alos19Point8Degrees.momentOfOccurrence }),
 
-    /** The luach's first dawn ([FIRST_DAWN]), or 72 minutes, as `alos72`. */
+    /** The luach's first dawn ([FIRST_DAWN]), or 72 minutes, as `alos72Minutes`. */
     DEGREES_16_1(DAWN_MINUTES, { FIRST_DAWN.time(it).momentOfOccurrence }),
 }
 
-// The earlier dawn and its fallback: no sefer read yet, for the rav (rav question 26, ADR 0086).
-private const val EARLY_DAWN_DEGREES = 19.8
+// The fallback of the earlier dawn, like 19.8° itself: no sefer read yet, for the rav (rav question 26, ADR 0086).
 private const val EARLY_DAWN_MINUTES = 90
 private const val DAWN_MINUTES = 72
 
@@ -109,7 +102,7 @@ data class TimeRules(
      * Rabbeinu Tam's [RABBEINU_TAM_MINUTES] minutes after sunset.
      */
     val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(RABBEINU_TAM_MINUTES),
-    /** Minutes before sea-level sunset for candle lighting. */
+    /** Minutes before sea-level sunset for candle lighting; plag hamincha where that is later, on a very short day. */
     val candleLightingMinutes: Int = CANDLE_LIGHTING_DEFAULT,
     /** Set by each preset, not in the zmanim table; the luach's first dawn for a clock made without one. */
     val dawn: Dawn = Dawn.DEGREES_16_1,

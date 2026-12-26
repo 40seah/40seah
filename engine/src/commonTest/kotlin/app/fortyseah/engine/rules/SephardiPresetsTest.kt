@@ -14,7 +14,7 @@ import app.fortyseah.testing.slots
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -446,7 +446,10 @@ class SephardiPresetsTest {
         val kavua = h.timeline("2027-07-23", "2027-08-30", rme).kavuahs.single()
         assertEquals(KavuaKind.HAFLAGAH to 28, kavua.pattern.kind to kavua.pattern.value)
         val end = LocalDate.parse("2027-01-10").plusHebrewMonths(24)
-        assertEquals(end, assertNotNull(kavua.uprootedFrom).toLocalDateTime(TimeZone.of("America/New_York")).date)
+        assertEquals(
+            end,
+            assertNotNull(kavua.uprootedFrom).toLocalDateTime(TimeZoneContext.System.get("America/New_York")).date,
+        )
     }
 
     private val birth = LocalDate.parse("2027-11-01")

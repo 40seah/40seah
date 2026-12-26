@@ -1,19 +1,17 @@
 package app.fortyseah.engine.time
 
 import app.fortyseah.engine.place.Place
-import com.kdroid.gematria.converter.toHebrewNumeral
 import io.github.kdroidfilter.kosherkotlin.AstronomicalCalendar
-import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
+import io.github.kdroidfilter.kosherkotlin.ComprehensiveZmanimCalendar
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewDateFormatter
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import io.github.kdroidfilter.kosherkotlin.util.GeoLocation
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** [Zmanim] from KosherKotlin, on the plain `ZmanimCalendar`: a `ComplexZmanimCalendar` costs ~1000x more to build. */
+/** [Zmanim] from KosherKotlin. */
 class KosherZmanim(
     private val rules: TimeRules = TimeRules(),
 ) : Zmanim {
@@ -31,7 +29,7 @@ class KosherZmanim(
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
-            // KosherKotlin subtracts candleLightingOffset (set in calendarFor) from sea-level sunset.
+            // candleLightingOffset (set in calendarFor) before sea-level sunset, but never before plag hamincha.
             candleLighting = calendar.candleLighting.momentOfOccurrence,
         )
     }
@@ -40,7 +38,7 @@ class KosherZmanim(
      * Dawn by [TimeRules.dawn], and whether the sun stays above it: then the shallower dawn it reaches, if any, and the
      * clock takes the earlier of that and the fallback minutes ([HalachicClock.boundaries]).
      */
-    private fun dawn(calendar: ZmanimCalendar): Pair<Instant?, Boolean> {
+    private fun dawn(calendar: ComprehensiveZmanimCalendar): Pair<Instant?, Boolean> {
         val dawn = rules.dawn
         dawn.at(calendar)?.let { return it to false }
         // The entries are declared deepest first, so the shallower dawns are those after it.
@@ -83,7 +81,7 @@ class KosherZmanim(
     }
 
     private fun twilight(
-        calendar: ZmanimCalendar,
+        calendar: ComprehensiveZmanimCalendar,
         sunset: Instant?,
         rule: TwilightRule,
     ): Instant? =
@@ -100,21 +98,12 @@ class KosherZmanim(
     private fun calendarFor(
         date: LocalDate,
         place: Place,
-    ): ZmanimCalendar {
-        val location =
-            GeoLocation(
-                place.label ?: "",
-                place.latitude,
-                place.longitude,
-                0.0,
-                place.timeZone,
-            )
-        return ZmanimCalendar(location).apply {
-            candleLightingOffset = rules.candleLightingMinutes.toDouble()
-            // Midday, so the date is the same in every time zone and on both sides of a DST change.
-            localDateTime = LocalDateTime(date, NOON)
-        }
-    }
+    ): ComprehensiveZmanimCalendar =
+        ComprehensiveZmanimCalendar(
+            GeoLocation(place.label.orEmpty(), place.latitude, place.longitude, 0.0, place.timeZone),
+            date,
+            candleLightingOffset = rules.candleLightingMinutes.toDouble(),
+        )
 
     private fun JewishCalendar.yomTovOrNull(): YomTov? =
         when (yomTovIndex) {
@@ -138,11 +127,8 @@ fun hebrewNumeral(
     marks: Boolean = true,
 ): String {
     require(number > 0) { "Hebrew numerals start at 1, was $number" }
-    // The library writes the thousands too (ה׳תשפ״ז). A round thousand keeps them: it has nothing else to write.
-    val short = if (number % THOUSAND == 0) number else number % THOUSAND
-    return short.toHebrewNumeral(marks)
+    return (if (marks) WITH_MARKS else WITHOUT_MARKS).formatHebrewNumber(number)
 }
 
-private val NOON = LocalTime(12, 0)
-
-private const val THOUSAND = 1000
+private val WITH_MARKS = HebrewDateFormatter()
+private val WITHOUT_MARKS = HebrewDateFormatter().apply { isUseGershGershayim = false }

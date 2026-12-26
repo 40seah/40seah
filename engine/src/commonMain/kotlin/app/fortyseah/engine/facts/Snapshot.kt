@@ -31,6 +31,7 @@ import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.engine.time.DayBoundaries
 import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.engine.time.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.DateTimeUnit
@@ -38,7 +39,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.yearMonth
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -466,5 +466,5 @@ object Estimates {
     fun noon(
         date: LocalDate,
         place: Place,
-    ): Instant = date.atTime(NOON, 0).toInstant(place.timeZone)
+    ): Instant = date.atTime(NOON, 0).instantIn(place.timeZone)
 }

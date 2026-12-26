@@ -38,6 +38,7 @@ import app.fortyseah.zmanim.ui.res.shabbos
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
@@ -269,7 +270,7 @@ suspend fun recentNotifications(
 }
 
 /** The place's time zone, or the phone's with no place yet. */
-private fun AppModel.reminderZone(): TimeZone = place()?.timeZone ?: TimeZone.currentSystemDefault()
+private fun AppModel.reminderZone(): TimeZone = place()?.timeZone ?: TimeZoneContext.System.currentTimeZone()
 
 /** Done on a bedikah reminder: checks off the bedikah its [done] names, as the phone kept it. */
 fun AppModel.checkOffReminder(done: Map<*, *>) {

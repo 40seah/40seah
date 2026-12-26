@@ -18,6 +18,7 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
@@ -72,7 +73,7 @@ internal class IosPlatform(
     private val defaults = NSUserDefaults.standardUserDefaults
 
     // kotlinx-datetime clears NSTimeZone's cache on every read, so a zone changed while the app runs is seen.
-    override val timeZone: TimeZone get() = TimeZone.currentSystemDefault()
+    override val timeZone: TimeZone get() = TimeZoneContext.System.currentTimeZone()
 
     override val appVersion: String get() = infoString("CFBundleShortVersionString")
 

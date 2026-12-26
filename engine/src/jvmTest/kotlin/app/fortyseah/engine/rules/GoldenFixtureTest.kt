@@ -2,11 +2,11 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toInstant
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -56,7 +56,7 @@ class GoldenFixtureTest {
                 Entry(
                     id = o["id"]?.jsonPrimitive?.content ?: "${i + 1}",
                     type = EntryType.valueOf(o.str("type").uppercase()),
-                    at = LocalDateTime.parse(o.str("at")).toInstant(place.timeZone),
+                    at = LocalDateTime.parse(o.str("at")).instantIn(place.timeZone),
                     place = place,
                     outcome = ShailahOutcome.valueOf((o["outcome"]?.jsonPrimitive?.content ?: "pending").uppercase()),
                     countsForVestos = o["countsForVestos"]?.jsonPrimitive?.boolean ?: true,

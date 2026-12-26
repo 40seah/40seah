@@ -71,6 +71,7 @@ import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.engine.time.utcDate
 import app.fortyseah.engine.time.validOrNull
 import app.fortyseah.ui.entry.DraftCountdown
@@ -159,10 +160,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -1630,7 +1631,7 @@ class AppModel(
     /** When to ask her to open the app, by the phone's clock, where [which] may stop reminders; none with no place. */
     fun backups(which: Set<BackupReminders>): List<LocalDateTime> {
         val snapshot = snapshot() ?: return emptyList()
-        val phones = TimeZone.currentSystemDefault()
+        val phones = TimeZoneContext.System.currentTimeZone()
         val opened = lastOpened()?.toLocalDateTime(phones) ?: return emptyList()
         return Reminders.backups(
             snapshot,
@@ -2051,7 +2052,7 @@ class AppModel(
                     .toLocalDateTime(tz)
                     .date
                     .atTime(time)
-                    .toInstant(tz)
+                    .instantIn(tz)
             d.copy(at = at, ownTime = at)
         }
     }

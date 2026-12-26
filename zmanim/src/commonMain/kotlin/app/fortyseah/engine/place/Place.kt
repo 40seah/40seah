@@ -1,8 +1,8 @@
 package app.fortyseah.engine.place
 
-import kotlinx.datetime.IllegalTimeZoneException
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
@@ -19,8 +19,7 @@ data class Place(
         require(isValidTimeZoneId(tzId)) { "Not a known IANA time zone ID: $tzId" }
     }
 
-    // Kept, not looked up per call: on iOS each TimeZone.of reads and parses the zone's file again.
-    val timeZone: TimeZone by lazy { TimeZone.of(ON_ISRAELS_CLOCK[tzId] ?: tzId) }
+    val timeZone: TimeZone get() = TimeZoneContext.System.get(ON_ISRAELS_CLOCK[tzId] ?: tzId)
 
     /** The calendar date [instant] falls on here. */
     fun dateOf(instant: Instant): LocalDate = instant.toLocalDateTime(timeZone).date
@@ -41,12 +40,7 @@ data class Place(
             if (id.startsWith("UTC+") || id.startsWith("UTC-") || id.startsWith("GMT+") || id.startsWith("GMT-")) {
                 return false
             }
-            return try {
-                TimeZone.of(id)
-                true
-            } catch (_: IllegalTimeZoneException) {
-                false
-            }
+            return TimeZoneContext.System.getOrNull(id) != null
         }
     }
 }

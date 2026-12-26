@@ -5,8 +5,7 @@ import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.thorough
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -16,6 +15,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class HalachicClockTest {
@@ -25,7 +25,7 @@ class HalachicClockTest {
     private fun at(
         place: Place,
         dateTime: String,
-    ): Instant = LocalDateTime.parse(dateTime).toInstant(TimeZone.of(place.tzId))
+    ): Instant = LocalDateTime.parse(dateTime).instantIn(TimeZoneContext.System.get(place.tzId))
 
     private fun window(moment: HalachicMoment): OnahWindow = clock.onahWindow(moment.dayDate, moment.onah, moment.place)
 
@@ -232,5 +232,25 @@ class HalachicClockTest {
         assertEquals(seaLevelSunset - 40.minutes, day.candleLighting)
     }
 
-    private fun Instant.toLocalDateTimeAt(place: Place) = toLocalDateTime(TimeZone.of(place.tzId))
+    @Test
+    fun aTimeTheClockSkipsOrRepeatsIsReadByTheClockBeforeTheChange() {
+        // New York skips 2:00 to 3:00 on 14 March 2027 and repeats 1:00 to 2:00 on 1 November 2026.
+        assertEquals(Instant.parse("2027-03-14T07:30:00Z"), at(brooklyn, "2027-03-14T02:30"))
+        assertEquals(Instant.parse("2026-11-01T05:30:00Z"), at(brooklyn, "2026-11-01T01:30"))
+    }
+
+    @Test
+    fun candlesAreNotLitBeforePlagHamincha() {
+        val day =
+            HalachicClock(
+                TimeRules(candleLightingMinutes = 40),
+            ).boundaries(LocalDate(2026, 12, 18), TestPlaces.helsinki)
+        // Plag is an hour and a quarter of the day's twelve before sunset: under 37 minutes on so short a day.
+        val plag = day.sunset - (day.sunset - day.sunrise) * 5 / 48
+        assertTrue((day.candleLighting - plag).absoluteValue < 1.seconds)
+        assertTrue(day.sunset - day.candleLighting < 40.minutes)
+        assertFalse(day.isApproximate)
+    }
+
+    private fun Instant.toLocalDateTimeAt(place: Place) = toLocalDateTime(TimeZoneContext.System.get(place.tzId))
 }

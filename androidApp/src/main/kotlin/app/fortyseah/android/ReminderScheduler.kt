@@ -13,6 +13,7 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.core.content.edit
 import androidx.core.os.bundleOf
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.text.NotificationText
@@ -25,8 +26,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
+import kotlinx.datetime.TimeZoneContext
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -102,7 +102,7 @@ object ReminderScheduler {
                 codes += code.toString()
             }
             scheduled.forEach { set(it, it.reminder.at, it.reminder.ends, it.reminder.exact) }
-            backups.forEach { set(it, it.at.toInstant(TimeZone.currentSystemDefault())) }
+            backups.forEach { set(it, it.at.instantIn(TimeZoneContext.System.currentTimeZone())) }
             prefs.edit { putStringSet(CODES, codes) }
 
             // Roll the schedule forward once a day.

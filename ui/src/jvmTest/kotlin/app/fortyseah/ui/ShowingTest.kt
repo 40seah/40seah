@@ -68,7 +68,7 @@ import app.fortyseah.ui.text.typeNameResource
 import app.fortyseah.ui.tour.TourPage
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -482,7 +482,7 @@ class ShowingTest {
         hisModel.press().also { hisModel.leaveApp() }
         hisModel.returnToApp()
         assertTrue(hisModel.confirming.isNotEmpty())
-        hisPhone.timeZone = TimeZone.of(jerusalem.tzId)
+        hisPhone.timeZone = TimeZoneContext.System.get(jerusalem.tzId)
         hisModel.checkTravel()
         assertNotNull(hisModel.travel)
         pair()

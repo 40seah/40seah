@@ -2,7 +2,6 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.place.Place
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.offsetAt
 import kotlin.time.Instant
 
 /** What the travel window says. */

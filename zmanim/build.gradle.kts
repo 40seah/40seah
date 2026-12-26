@@ -14,7 +14,6 @@ kotlin {
             // Dates and instants are part of the module's public API.
             api(libs.kotlinx.datetime)
             api(libs.kosherkotlin)
-            implementation(libs.hebrewnumerals)
         }
         jvmTest.dependencies {
             // Reference implementation for the KosherKotlin comparison suite; never shipped.

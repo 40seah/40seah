@@ -25,11 +25,11 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toInstant
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -39,7 +39,7 @@ class History(
 ) {
     val entries = mutableListOf<Entry>()
 
-    fun at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).toInstant(place.timeZone)
+    fun at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).instantIn(place.timeZone)
 
     /** The user's answers to suggested kavua patterns, passed to every calculation. */
     val kavuaDecisions = mutableListOf<KavuaDecision>()

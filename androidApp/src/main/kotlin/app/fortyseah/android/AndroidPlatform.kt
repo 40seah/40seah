@@ -50,6 +50,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import java.io.File
 import java.io.IOException
 
@@ -175,7 +176,7 @@ class AndroidPlatform(
 
     override val locationAllowed: Boolean get() = location.allowed
 
-    override val timeZone: TimeZone get() = TimeZone.currentSystemDefault()
+    override val timeZone: TimeZone get() = TimeZoneContext.System.currentTimeZone()
 
     override val appVersion: String
         get() =

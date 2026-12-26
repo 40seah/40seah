@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.days147
@@ -22,7 +23,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
@@ -59,7 +59,7 @@ class RemindersTest {
         now: LocalDateTime = LocalDateTime(opened, LocalTime(12, 0)),
         prefs: NotificationPrefs = everyReminderOn,
     ): List<LocalDateTime> {
-        val snapshot = Engine.snapshot(cycle, settings, brooklyn, now.toInstant(brooklyn.timeZone), clock)
+        val snapshot = Engine.snapshot(cycle, settings, brooklyn, now.instantIn(brooklyn.timeZone), clock)
         return Reminders.backups(snapshot, prefs, opened, now, setOf(which))
     }
 

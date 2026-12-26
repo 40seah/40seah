@@ -819,6 +819,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Dates.kt`
 
 - `utcDate`: the date an instant falls on in UTC, for a file's name or a date picker.
+- `instantIn`: when clocks in a time zone show a local date and time, and what a time that they skip or show twice
+  means. Use it rather than kotlinx-datetime's `toInstant`, which asks for that at every call.
 - `plusDays`: a date some days later or earlier.
 - `dayOfNightAfter`, `eveningBefore`: the civil date of the Hebrew day whose night begins on a civil evening, and the
   evening on which a Hebrew day's night begins.
@@ -892,8 +894,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/KosherZmanim.kt` _(selected)_
 
 - `hebrewNumeral`: a number in Hebrew letters, with or without the geresh marks, as Hebrew dates write it (the
-  thousands left out), from the numerals library KosherKotlin uses. On screen, use `hebrewNumber`, which follows
-  the language.
+  thousands left out), from KosherKotlin's `HebrewDateFormatter`. On screen, use `hebrewNumber`, which follows the
+  language.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Timeline.kt` _(selected)_
 

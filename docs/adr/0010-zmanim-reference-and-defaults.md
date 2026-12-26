@@ -1,7 +1,7 @@
 # 0010. KosherJava 2.5 as the zmanim reference, working time defaults, and polar fallbacks
 
 - Status: Accepted; havdalah as its own time, elevation and the comparison at high elevation are removed by
-  [0031](0031-booklet-rules-fixed-in-code.md)
+  [0031](0031-booklet-rules-fixed-in-code.md); amended by [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md)
 - Date: 2026-12-12
 
 ## Context

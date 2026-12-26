@@ -15,7 +15,7 @@ class Shita internal constructor(
 }
 
 /** The luach's first dawn, which [Dawn.DEGREES_16_1] reads too. */
-internal val FIRST_DAWN = Shita("16.1-degrees") { it.alosHashachar }
+internal val FIRST_DAWN = Shita("16.1-degrees") { it.alos16Point1Degrees }
 
 /**
  * The luach times: the times shown, which the calendar does not count by, in the order of the day, each with its
@@ -25,8 +25,8 @@ enum class LuachZman(
     val key: String,
     vararg shitos: Shita,
 ) {
-    DAWN("dawn", FIRST_DAWN, Shita("72-minutes") { it.alos72 }),
-    MIDDAY("midday", Shita("chatzos") { it.chatzos }),
+    DAWN("dawn", FIRST_DAWN, Shita("72-minutes") { it.alos72Minutes }),
+    MIDDAY("midday", Shita("chatzos") { it.chatzosHayom }),
     ;
 
     val shitos: List<Shita> = shitos.toList()
