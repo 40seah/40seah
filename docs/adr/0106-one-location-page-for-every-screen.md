@@ -16,10 +16,11 @@ the way back from another city to be on it, as "Use current location".
 
 ## Decision
 
-- **One page.** `LocationChoices` in `:zmanim-ui` is the whole of it, with its text. It knows nothing of 40seah: the app
-  passes what the phone says (`PhoneLocation`), its search and the recent places, and hears what was picked. The search
-  alone can no longer be used by itself. `Location` and `LocationSource` moved there with it. Everything is in the
-  `place` package, so it can move to another shared module in one piece.
+- **One page.** `LocationChoices` in `:zmanim-ui` is the whole of it, with its text. It knows nothing of 40seah: the
+  app passes what the phone says (`PhoneLocation`), its search and the recent places, and hears what was picked. The
+  search alone can no longer be used by itself. `Location` and `LocationSource` moved there with it; the settings
+  rows they are kept in stay in 40seah. Everything is in the `place` package, so it can move to another shared
+  module in one piece.
 - **40seah fills it in once.** `WhereChoices` reads the model for Settings, the first run, an entry's place and the
   Zmanim tab.
 - **The globe always opens the page,** also while another city shows. The page then offers her own place: as "Use

@@ -38,12 +38,10 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Where a [Location] came from: she picked it, or the phone found it. */
 enum class LocationSource(
-    /** The settings row its place is kept in. */
-    val key: String,
     val title: StringResource,
 ) {
-    CHOSEN("home-place", Res.string.location_default),
-    PHONE("last-place", Res.string.location_last_known),
+    CHOSEN(Res.string.location_default),
+    PHONE(Res.string.location_last_known),
 }
 
 /** Where she is, as last known. */

@@ -475,6 +475,14 @@ data class Card(
     val howTo: HowTo? = null,
 )
 
+/** The settings row a place from this source is kept in. */
+internal val LocationSource.key: String
+    get() =
+        when (this) {
+            LocationSource.CHOSEN -> "home-place"
+            LocationSource.PHONE -> "last-place"
+        }
+
 /** The Vest kavua card's content, as of [now]. */
 data class KavuaState(
     val suggestions: List<KavuaPattern> = emptyList(),

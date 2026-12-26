@@ -804,7 +804,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   phone's place, the search and recent places. Never build another; a page that asks for a city shows this one.
 - `PhoneLocation`: what the phone can say of where it is, for `LocationChoices`.
 - `Location`, `LocationSource`: a place kept as where she is, and whether she chose it or the phone found it, with the
-  title and settings row of each.
+  title of each.
 - `placeName`: a place's name, or "Current location" while it has none.
 - `placeLabel`: the same, but a place with no name shows its coordinates unless it is the one passed as `current`.
 

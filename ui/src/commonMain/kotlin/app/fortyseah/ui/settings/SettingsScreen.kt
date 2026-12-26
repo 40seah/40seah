@@ -402,7 +402,7 @@ fun SettingCard(
             }
 
             CardKind.ZMANIM_CITY -> {
-                // Read once, so the page keeps its rows while it slides away after a pick.
+                // Read once, so the way back does not come in as the page slides away after the first pick.
                 val another = remember { model.zmanimPlace != null }
                 WhereChoices(model, platform, showsAnotherCity = another) {
                     model.showZmanimAt(it)

@@ -51,6 +51,7 @@ import app.fortyseah.zmanim.ui.res.location_last_known
 import app.fortyseah.zmanim.ui.res.location_recent
 import app.fortyseah.zmanim.ui.res.location_recommended
 import app.fortyseah.zmanim.ui.res.place_current
+import app.fortyseah.zmanim.ui.res.place_search_hint
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
@@ -290,6 +291,34 @@ class LocationTest : ScreenshotTests() {
         }
         assertNull(model.zmanimPlace)
         assertEquals(Location(brooklyn, LocationSource.CHOSEN), model.location)
+    }
+
+    @Test
+    fun theWayBackDoesNotComeInWhileThePageSlidesAway() {
+        val model = model().pastFirstRun()
+        model.chooseDefaultPlace(brooklyn)
+        model.pickingZmanimCity {
+            model.showZmanimAt(jerusalem)
+            model.back()
+            render(frames = 4)
+            assertTrue(string(ZmanimRes.string.place_search_hint) in texts(), "still sliding")
+            assertFalse(string(ZmanimRes.string.location_default) in texts())
+        }
+    }
+
+    @Test
+    fun theTravelQuestionWaitsUntilTheZmanimCityIsPicked() {
+        val model = inLondon()
+        val title = string(Res.string.travel_title)
+        model.open(Card(CardKind.ZMANIM_CITY))
+        assertEquals(ask, model.onReturnIn(london.timeZone))
+        drawingApp(model) {
+            render()
+            assertFalse(title in texts())
+            model.back()
+            render()
+            assertTrue(title in texts())
+        }
     }
 
     @Test
