@@ -22,6 +22,7 @@ import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.ui.model.Progress
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.how_to_sharing_1_detail
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.sharing_agree
 import app.fortyseah.ui.res.sharing_agreement
@@ -202,6 +203,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             tapOn(Res.string.sharing_agree)
             assertEquals(1, camera.opened)
             assertTrue(string(Res.string.sharing_scan_hint) in texts())
+            assertTrue(string(Res.string.how_to_sharing_1_detail) in texts(), "a new phone has no Settings yet")
             assertEquals(emptyList(), relay.calls)
         }
 

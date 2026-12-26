@@ -40,6 +40,7 @@ import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.codeSquare
 import app.fortyseah.ui.parts.sayChanges
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.how_to_sharing_1_detail
 import app.fortyseah.ui.res.sharing_agree
 import app.fortyseah.ui.res.sharing_agreement
 import app.fortyseah.ui.res.sharing_answered_hers
@@ -137,6 +138,7 @@ internal fun CodeScanner(
             it.background(color(LocalPalette.current.surfaceMuted)).codeSquare(),
         )
     }
+    Note(stringResource(Res.string.how_to_sharing_1_detail))
     QuietButton(stringResource(DesignRes.string.cancel), onClose, Modifier.fillMaxWidth())
 }
 
