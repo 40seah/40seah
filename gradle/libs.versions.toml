@@ -16,7 +16,7 @@ kosherkotlin = "4.0.1"
 hebrewnumerals = "0.2.6"
 kotlinx-datetime = "0.8.0"
 # Test-only reference for the KosherKotlin comparison suite: the KosherJava release KosherKotlin ports (ADR 0010).
-kosherjava = "2.5.0"
+kosherjava = "3.1.0"
 # Reads the engine's golden JSON fixtures in tests, and writes stored rows and change records as JSON in `data`.
 kotlinx-serialization = "1.13.0"
 # Local database: typed SQL, migrations checked at build time, drivers for Android, iOS and the JVM.
