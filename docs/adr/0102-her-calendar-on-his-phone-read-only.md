@@ -156,6 +156,8 @@ unknown fields, which a phone ignores and keeps.
   more later. If his phone had not read the note by then, her calendar stays on it for about 60 days more.
 - A false calendar with thousands of entries spread over 300 years makes his app slow: 8 seconds for 5,000 on a
   computer.
+- After a false calendar or file with a time at the end of those years, restoring the phone's backup can bring back an
+  older value. No honest phone writes one.
 - If a clock is wrong by over a month, his phone can say that the calendar may be old though it has the last file. It
   does not remove it as long as new files come.
 - If his phone lost its key, it cannot see that new files come. It removes the calendar about 60 days after the last
