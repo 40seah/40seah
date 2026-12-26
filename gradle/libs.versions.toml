@@ -14,7 +14,7 @@ licensee = "1.14.1"
 kosherkotlin = "4.0.1"
 # Numbers in Hebrew letters (MIT). KosherKotlin brings it in for its own dates; the zmanim module calls it directly.
 hebrewnumerals = "0.2.6"
-kotlinx-datetime = "0.8.0"
+kotlinx-datetime = "0.9.1"
 # Test-only reference for the KosherKotlin comparison suite: the KosherJava release KosherKotlin ports (ADR 0010).
 kosherjava = "2.5.0"
 # Reads the engine's golden JSON fixtures in tests, and writes stored rows and change records as JSON in `data`.
