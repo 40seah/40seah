@@ -782,6 +782,7 @@ class PairingScreenshotTest : ScreenshotTests() {
 
     @Test
     fun backFromTheCodeStartsACalendarOfHisOwn() {
+        hisPlatform.memoryDriver = tourDriver
         drawingApp(newApp, waits = waits) {
             toTheCode()
             assertEquals(listOf(SetupStep.WELCOME, SetupStep.CODE), newApp.setupSteps)
@@ -797,6 +798,8 @@ class PairingScreenshotTest : ScreenshotTests() {
             assertEquals(SetupStep.REMINDERS, newApp.setup)
         }
         newApp.nextStep()
+        assertEquals(listOf(SetupStep.FINISH), newApp.setupSteps)
+        newApp.endSetup(SetupStep.FINISH)
         assertNull(newApp.setup)
         assertFalse(newApp.viewing)
         assertTrue(newApp.flag(Flag.PAST_PERIODS_OFFER))

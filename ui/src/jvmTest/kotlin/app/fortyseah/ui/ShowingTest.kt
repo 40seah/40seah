@@ -602,6 +602,22 @@ class ShowingTest {
         }
     }
 
+    @Test
+    fun onceHersGoesAPhoneAskedWhatWasNewIsAskedAllOfSetup() {
+        hisPhone.memoryDriver = tourDriver
+        his.settings.put(AppModel.ASKED_KEY, JsonPrimitive(SetupStep.TOUR.number - 1))
+        hisModel.sawWhatsNew()
+        hisModel.askNew()
+        hisModel.endSetup(SetupStep.TOUR)
+        pair()
+        assertNull(hisModel.setup)
+        runBlocking { hisModel.shares.stop() }
+        assertEquals(
+            SetupStep.entries - setOf(SetupStep.LANGUAGE, SetupStep.ANOTHER_CITY, SetupStep.CODE),
+            generateSequence(hisModel.setup) { hisModel.run { nextStep().let { setup } } }.toList(),
+        )
+    }
+
     /** The app started afresh on his phone. */
     private fun appAgain(platform: Platform = hisPhone) = AppModel(his, platform, clock, couple.hisPhone.phone)
 
