@@ -176,7 +176,8 @@ class SharingScreenshotTest : ScreenshotTests() {
                 at,
                 listOf("This calendar may be old.", "$updated\n$checked\nOpen the app on her phone to update it."),
             ),
-            timed(SharingLine.UPDATED, null, listOf("Showing her calendar", checked)),
+            timed(SharingLine.NO_CHANGES, null, listOf("No new changes", checked)),
+            timed(SharingLine.UPDATED, null, listOf("Her calendar was updated", checked)),
         ) + failed(SharingLine.WAITING, "Changes are waiting to be sent.", null) +
             failed(SharingLine.NOT_CHECKED, "Could not check that both phones match.", null) +
             failed(SharingLine.CHECK_FAILED, "Could not check for changes.", updated)

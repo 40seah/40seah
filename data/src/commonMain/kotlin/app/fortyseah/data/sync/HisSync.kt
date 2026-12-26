@@ -135,7 +135,7 @@ private suspend fun SharingWork.sawSameFile(also: Showing.() -> Showing = { this
 }
 
 private fun SharingWork.sawFile(also: Showing.() -> Showing = { this }) =
-    change<Showing> { copy(noFile = null, unreadable = false).also() }
+    change<Showing> { copy(noFile = null, nothingNew = true, unreadable = false).also() }
 
 /** Only for a check that the relay answered: no connection counts no day. */
 private suspend fun SharingWork.sawNoFile() {

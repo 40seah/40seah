@@ -80,13 +80,16 @@ internal suspend fun Couple.bothSync() {
     herSharing.sync()
 }
 
+/** What his page says while all is well: her calendar just came, or was here already. */
+internal val ALL_IS_WELL = setOf(SharingLine.UPDATED, SharingLine.NO_CHANGES)
+
 /** Both phones say, with no dot, that they hold the same calendar, and they do. */
 internal fun Couple.assertBothMatch(
     his: SharingTestPhone = hisPhone,
     message: String? = null,
 ) {
     assertEquals(SharingLine.MATCHED to false, herSharing.status().run { line to dot }, message)
-    assertEquals(SharingLine.UPDATED to false, his.sharing.status().run { line to dot }, message)
+    assertEquals(true to false, his.sharing.status().run { (line in ALL_IS_WELL) to dot }, message)
     assertEquals(hers.currentCalendar(), his.store.currentCalendar(), message)
 }
 

@@ -1329,6 +1329,7 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `paired`: a test on a `Couple` that has paired.
 - `shareUnheard`: she pairs, but does not hear that her answer arrived; gives the code.
+- `ALL_IS_WELL`: the two lines his page can have while all is well, her calendar just come or here already.
 - `bothSync`, `assertBothMatch`: a change reaches his phone and his receipt hers; the lines, dots and calendars match.
 - `sending`, `showing`, `keys`, `opened`: each phone's state, the keys of both, and what the relay holds in a box.
 - `sendByHand`, `answerByHand`, `putByHand`: a calendar, a receipt or any text sealed as the other phone would.

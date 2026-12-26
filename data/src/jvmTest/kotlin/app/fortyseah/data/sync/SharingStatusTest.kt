@@ -168,6 +168,10 @@ class SharingStatusTest {
     }
 
     @Test
+    fun hisLastCheckFoundNothingNew() =
+        check(shown.copy(nothingNew = true), SharingLine.NO_CHANGES, dot = false, later = 20.days)
+
+    @Test
     fun otherwiseItIsUpdated() = check(shown, SharingLine.UPDATED, dot = false, later = 20.days)
 
     @Test
@@ -229,6 +233,7 @@ class SharingStatusTest {
                 noFile = CountedDays(1, sentAt),
                 theirRules = Engine.RULES_NUMBER + 1,
                 failed = Failure.NO_ANSWER,
+                nothingNew = true,
             )
 
         fun his(
@@ -246,7 +251,8 @@ class SharingStatusTest {
         his(SharingLine.MAY_BE_OLD, sent) { copy(noFile = null) }
         his(SharingLine.UPDATE_BOTH, sent) { copy(theirRules = Engine.RULES_NUMBER) }
         his(SharingLine.CHECK_FAILED, sent, Failure.NO_ANSWER) { copy(failed = null) }
-        check(his, SharingLine.UPDATED, dot = false)
+        check(his, SharingLine.NO_CHANGES, dot = false)
+        check(his.copy(nothingNew = false), SharingLine.UPDATED, dot = false)
     }
 
     @Test

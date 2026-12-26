@@ -533,7 +533,7 @@ private class History(
                 "$lines, that matched".takeIf { hers.line != SharingLine.MATCHED }
             }
 
-            hers.line != SharingLine.MATCHED || his.line != SharingLine.UPDATED || hers.dot || his.dot -> {
+            hers.line != SharingLine.MATCHED || his.line !in ALL_IS_WELL || hers.dot || his.dot -> {
                 lines
             }
 

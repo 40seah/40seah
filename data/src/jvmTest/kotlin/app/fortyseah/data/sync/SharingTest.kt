@@ -322,7 +322,7 @@ class SharingTest {
             clock.advance(23.hours)
             assertEquals(SharingLine.MAY_BE_OLD to false, check())
             relay.files[box] = file
-            assertEquals(SharingLine.UPDATED to false, check())
+            assertEquals(SharingLine.NO_CHANGES to false, check())
             relay.forget(box)
             clock.advance(23.hours)
             assertEquals(SharingLine.MAY_BE_OLD to false, check(), "it starts from none again")

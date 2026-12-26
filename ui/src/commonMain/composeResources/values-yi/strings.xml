@@ -660,7 +660,8 @@
     <string name="sharing_status_show_again">מען דארף נאכאמאל אויפשטעלן דאס שעירן. הערט אויף, און ווייזט א נייעם קאד.</string>
     <string name="sharing_status_may_be_old">דער קאלענדאר קען זיין אן אלטער.</string>
     <string name="sharing_status_check_failed">מען האט נישט געקענט נאכקוקן צי עס זענען דא ענדערונגען.</string>
-    <string name="sharing_status_updated">מען ווייזט איר קאלענדאר</string>
+    <string name="sharing_status_no_changes">נישטא קיין נייע ענדערונגען</string>
+    <string name="sharing_status_updated">איר קאלענדאר האט באקומען אן אפדעיט</string>
     <string name="sharing_last_updated">לעצטער אפדעיט: %1$s</string>
     <string name="sharing_last_checked">לעצט נאכגעקוקט: %1$s</string>
     <string name="sharing_last_tried">לעצט פרובירט: %1$s</string>

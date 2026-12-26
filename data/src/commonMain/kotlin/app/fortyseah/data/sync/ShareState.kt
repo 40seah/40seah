@@ -169,6 +169,8 @@ internal data class Showing(
     val stopping: Boolean = false,
     /** The days without a file; null while there is one. */
     val noFile: CountedDays? = null,
+    /** The last check that found a file found the one shown. */
+    val nothingNew: Boolean = false,
     /** The relay holds a file this version cannot read. */
     val unreadable: Boolean = false,
     override val triedAt: Long? = null,

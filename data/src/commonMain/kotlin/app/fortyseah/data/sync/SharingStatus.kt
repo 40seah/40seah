@@ -42,6 +42,7 @@ enum class SharingLine {
     SHOW_AGAIN,
     MAY_BE_OLD,
     CHECK_FAILED,
+    NO_CHANGES,
     UPDATED,
 }
 
@@ -105,6 +106,7 @@ private fun Showing.status(): SharingStatus {
         noFile != null -> SharingStatus(SharingLine.MAY_BE_OLD, dot = noFile.days > 0 || failed != null, at = updated)
         theirRules != Engine.RULES_NUMBER -> SharingStatus(SharingLine.UPDATE_BOTH, dot = true, at = updated)
         failed != null -> SharingStatus(SharingLine.CHECK_FAILED, dot = true, updated, failed)
+        nothingNew -> SharingStatus(SharingLine.NO_CHANGES, dot = false)
         else -> SharingStatus(SharingLine.UPDATED, dot = false)
     }
 }
