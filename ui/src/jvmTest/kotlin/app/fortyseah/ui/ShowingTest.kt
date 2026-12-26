@@ -3,7 +3,6 @@ package app.fortyseah.ui
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.StoredEntry
-import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.data.sync.currentCalendar
 import app.fortyseah.design.res.ok
@@ -27,7 +26,6 @@ import app.fortyseah.testing.Couple
 import app.fortyseah.testing.DELETED_ENTRY
 import app.fortyseah.testing.History
 import app.fortyseah.testing.SAMPLE_KAVUA
-import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -64,9 +62,7 @@ import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.text.scheduledReminders
 import app.fortyseah.ui.text.typeNameResource
 import app.fortyseah.ui.tour.TourPage
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.serialization.json.JsonPrimitive
@@ -82,7 +78,6 @@ import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
 /** A phone that shows another's calendar: the same screens, which refuse a change. Synthetic histories throughout. */
-@OptIn(ExperimentalCoroutinesApi::class)
 class ShowingTest {
     /** Noon in Brooklyn on day 5 of her seven days, with a day not recorded and a shailah still open. */
     private val couple = Couple(TestClock(Instant.parse("2027-01-05T17:00:00Z")))
@@ -114,8 +109,6 @@ class ShowingTest {
             shailah("2027-01-04T09:00")
         }
 
-    private val AppModel.shares: Sharing get() = checkNotNull(sharing)
-
     private fun pair() = runBlocking { couple.pair(hisModel.shares) }
 
     /** Her phone sends what is new, and his takes it. */
@@ -134,7 +127,7 @@ class ShowingTest {
             val entry = hers.entries.active().first { it.type == EntryType.HEFSEK }
             val pattern = KavuaPattern(KavuaKind.HAFLAGAH, Onah.DAY, 28, 0, listOf(entry.id), inOnahs = false)
             mapOf(
-                "press" to { press(checkNotNull(today()).view.action).also { leaveApp() } },
+                "press" to { press().also { leaveApp() } },
                 "pressOn" to { pressOn(NOT_RECORDED, checkNotNull(day(NOT_RECORDED)).action).also { entry(this) } },
                 "tapBedikah" to
                     { bedikahDays().flatMap { it.ticks }.forEach { tapBedikah(it, NOT_RECORDED) }.also { cancel() } },
@@ -219,16 +212,10 @@ class ShowingTest {
         assertEquals(brooklyn, hisModel.place())
     }
 
-    /** The app for [model] with its delays standing still, so the calendar's one-time hint does not come and go. */
-    private fun <T> drawn(
-        model: AppModel,
-        act: AppScene.() -> T,
-    ): T = drawingApp(model, waits = UnconfinedTestDispatcher(), act = act)
-
     private fun textsOn(
         model: AppModel,
         open: AppModel.() -> Unit = {},
-    ): List<String> = drawn(model.apply(open)) { render().let { texts() } }
+    ): List<String> = drawnStill(model.apply(open)) { texts() }
 
     @Test
     fun theStatusBeforeShabbosReadsTheSameAsHers() {
@@ -308,8 +295,7 @@ class ShowingTest {
         hers.settings.saveHalachic(Presets.of(PresetId.CHASSIDISH))
         pair()
         val add = { action: Action -> string(typeNameResource(action.type)) }
-        drawn(hisModel) {
-            render()
+        drawnStill(hisModel) {
             assertRefused(add(checkNotNull(hisModel.today()).view.action))
             assertRefused(string(Res.string.slot_morning))
             assertRefused(ASKED, string(Res.string.missing_bedikah_checked))
@@ -360,7 +346,7 @@ class ShowingTest {
         assertTrue(hisModel.refused)
         runBlocking { hisModel.shares.stop() }
         assertFalse(hisModel.refused)
-        hisModel.pastFirstRun().press(checkNotNull(hisModel.today()).view.action)
+        hisModel.pastFirstRun().press()
         assertNotNull(hisModel.entry.draft)
         assertFalse(hisModel.refused)
     }
@@ -370,8 +356,7 @@ class ShowingTest {
         val sighting = hers.entries.active().last { it.type == EntryType.SIGHTING }
         hers.entries.edit(sighting.id, place = miami, note = "her own words")
         pair()
-        drawn(hisModel.apply { showDay(LocalDate.parse(SIGHTED)) }) {
-            render()
+        drawnStill(hisModel.apply { showDay(LocalDate.parse(SIGHTED)) }) {
             tap(string(Res.string.type_sighting))
             assertTrue(texts().any { "her own words" in it } && texts().any { "Miami" in it }, "${texts()}")
             assertFalse(checkNotNull(hisModel.entry.draft).autoSave.running)
@@ -389,7 +374,7 @@ class ShowingTest {
 
     @Test
     fun anEntryLeftOpenIsDroppedWhenHerCalendarArrives() {
-        hisModel.press(checkNotNull(hisModel.today()).view.action)
+        hisModel.press()
         hisModel.open(Card(CardKind.AUTO_SAVE))
         pair()
         assertNull(hisModel.entry.draft)
@@ -403,8 +388,7 @@ class ShowingTest {
     @Test
     fun aSaveLeftToConfirmIsNotAskedAboutAfterHersCame() {
         val edit = string(Res.string.saved_edit)
-        drawn(hisModel.apply { checkOff(BedikahSlot.OfDay(1)) }) {
-            render()
+        drawnStill(hisModel.apply { checkOff(BedikahSlot.OfDay(1)) }) {
             assertTrue(edit in texts())
             pair()
             render()
@@ -489,7 +473,7 @@ class ShowingTest {
     @Test
     fun noWindowOpensOnHisPhone() {
         hisModel.checkOff(BedikahSlot.OfDay(1))
-        hisModel.press(checkNotNull(hisModel.today()).view.action).also { hisModel.leaveApp() }
+        hisModel.press().also { hisModel.leaveApp() }
         hisModel.returnToApp()
         assertTrue(hisModel.confirming.isNotEmpty())
         hisPhone.timeZone = TimeZone.of(jerusalem.tzId)
@@ -619,7 +603,7 @@ class ShowingTest {
     }
 
     /** The app started afresh on his phone. */
-    private fun appAgain(platform: Platform = hisPhone) = AppModel(his, platform, clock, couple.hisPhone.phone)
+    private fun appAgain(platform: Platform = hisPhone) = appOn(couple.hisPhone, clock, platform, setUp = false)
 
     @Test
     fun whatHisPhoneKeptAboutACalendarGoesWithEachChangeOfIt() {
@@ -667,8 +651,7 @@ class ShowingTest {
             object : ReminderPhone() {
                 override val appVersion = "9.9.9"
             }
-        val fresh = SharingTestPhone(clock, relay = { couple.relay })
-        val model = AppModel(fresh.store, updated, clock, fresh.phone)
+        val model = appOn(couple.anotherPhone(), clock, updated, setUp = false)
         runBlocking { couple.pair(model.shares) }
         assertNull(model.whatsNew())
         // One that was in use before sees what its update brought.
@@ -705,8 +688,7 @@ class ShowingTest {
     fun hersAlreadyOnCustomOpensNoPageBehindTheWindow() {
         hers.settings.saveHalachic(Presets.custom(PresetId.CHASSIDISH))
         pair()
-        drawn(hisModel.apply { open(Card(CardKind.MINHAG)) }) {
-            render()
+        drawnStill(hisModel.apply { open(Card(CardKind.MINHAG)) }) {
             assertRefused(string(Res.string.preset_custom))
         }
     }
@@ -743,16 +725,14 @@ class ShowingTest {
             val read = textsOn(hisModel) { selectTab(tab) }
             assertFalse(asks in read, "$tab: $read")
         }
-        drawn(hisModel.apply { selectTab(Tab.Zmanim) }) {
-            render()
+        drawnStill(hisModel.apply { selectTab(Tab.Zmanim) }) {
             assertTrue(asks in texts() && texts().containsAll(tabs), "asked, with the tabs to leave by: ${texts()}")
             hisModel.chooseDefaultPlace(jerusalem)
             render()
             assertFalse(asks in texts())
         }
         // With nothing of hers to go by and no city of his own, no screen can be worked out.
-        val fresh = SharingTestPhone(clock, relay = { couple.relay })
-        val model = AppModel(fresh.store, hisPhone, clock, fresh.phone)
+        val model = appOn(couple.anotherPhone(), clock, hisPhone, setUp = false)
         hers.entries.active().forEach { hers.entries.delete(it.id) }
         runBlocking { couple.pair(model.shares) }
         assertFalse(tabs.any { it in textsOn(model) })
@@ -761,21 +741,23 @@ class ShowingTest {
     @Test
     fun hisPhoneIsAskedNoQuestionOfSetupWhileItShowsHers() {
         // Her calendar comes in the middle of his first run, where his code is shown.
-        val fresh = SharingTestPhone(clock, relay = { couple.relay })
-        val model = AppModel(fresh.store, hisPhone, clock, fresh.phone)
+        val fresh = couple.anotherPhone()
+
+        fun open() = appOn(fresh, clock, hisPhone, setUp = false)
+        val model = open()
         assertEquals(SetupStep.WELCOME, model.setup)
         runBlocking { couple.pair(model.shares) }
         assertNull(model.setup)
         model.askNew()
         assertNull(model.setup)
-        assertNull(AppModel(fresh.store, hisPhone, clock, fresh.phone).setup)
+        assertNull(open().setup)
         assertFalse(model.flag(Flag.PAST_PERIODS_OFFER))
         // Nor, with a reminder on, whether they may come while the phone pauses the app.
         hisPhone.notificationsAllowed = true
         model.turnOn(ReminderKind.ONAH)
         model.askNew()
         assertNull(model.setup)
-        assertNull(AppModel(fresh.store, hisPhone, clock, fresh.phone).setup)
+        assertNull(open().setup)
     }
 
     @Test
@@ -785,7 +767,7 @@ class ShowingTest {
         val model = appAgain()
         assertFalse(model.shares.on || model.viewing)
         assertTrue(model.canEdit)
-        model.press(checkNotNull(model.today()).view.action)
+        model.press()
         model.leaveApp()
         assertFalse("== Sharing" in reportOf(model))
         assertEquals(emptyList(), couple.relay.calls)

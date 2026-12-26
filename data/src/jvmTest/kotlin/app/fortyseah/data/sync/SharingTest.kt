@@ -16,7 +16,6 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.testing.withUnknownField
 import app.fortyseah.testing.withUnknownType
-import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.test.Test
@@ -39,13 +38,6 @@ class SharingTest {
     private val hers get() = couple.herSharing.status()
     private val his get() = couple.hisSharing.status()
 
-    private fun paired(test: suspend TestScope.() -> Unit) =
-        runTest {
-            couple.pair()
-            relay.calls.clear()
-            test()
-        }
-
     /** The requests made by [work]. */
     private suspend fun asked(work: suspend () -> Unit): List<Call> {
         relay.calls.clear()
@@ -55,21 +47,9 @@ class SharingTest {
 
     private suspend fun bothTry() = couple.herSharing.sync().also { couple.hisSharing.sync() }
 
-    private suspend fun bothSync() {
-        couple.herSharing.sync()
-        couple.hisSharing.sync()
-        couple.herSharing.sync()
-    }
-
-    private fun assertBothMatch() {
-        assertEquals(SharingLine.MATCHED to false, hers.line to hers.dot)
-        assertEquals(SharingLine.UPDATED to false, his.line to his.dot)
-        assertEquals(couple.hers.currentCalendar(), couple.his.currentCalendar())
-    }
-
     @Test
     fun nothingButTheCalendarIsSent() =
-        paired {
+        couple.paired {
             val text = assertIs<Opened.Content>(couple.opened(couple.keys().calendar)).text
             val file = recordJson.decodeFromString<CalendarFile>(text)
             val (_, records) = RecordsFile.read(file.records)
@@ -94,11 +74,11 @@ class SharingTest {
 
     @Test
     fun anOlderFileNeverReplacesANewerOne() =
-        paired {
+        couple.paired {
             val first = relay.files.toMap()
             repeat(2) {
                 couple.sheAdds()
-                bothSync()
+                couple.bothSync()
             }
             val shown = couple.his.currentCalendar()
             relay.files.putAll(first)
@@ -176,12 +156,12 @@ class SharingTest {
 
     @Test
     fun anOldReceiptIsNoSignOfLife() =
-        paired {
+        couple.paired {
             val box = couple.keys().receipt.name
             val old = mutableListOf(relay.files.getValue(box))
             repeat(2) {
                 couple.sheAdds()
-                bothSync()
+                couple.bothSync()
                 old += relay.files.getValue(box)
             }
             couple.sheAdds()
@@ -197,7 +177,7 @@ class SharingTest {
 
     @Test
     fun aFileThatCannotBeReadChangesNothing() =
-        paired {
+        couple.paired {
             val box = couple.keys().calendar
             val good = relay.files.getValue(box.name)
             val records = couple.hers.currentCalendar()
@@ -228,21 +208,21 @@ class SharingTest {
                 assertEquals(SharingLine.UPDATE_THIS, his.line, name)
             }
             couple.sheAdds()
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
     fun whatSheDeletesIsGoneAtTheNextSync() =
-        paired {
+        couple.paired {
             val deleted =
                 couple.hers.entries
                     .active()
                     .last()
                     .id
             couple.hers.entries.delete(deleted)
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
             assertFalse(
                 deleted in
                     couple.his.entries
@@ -253,7 +233,7 @@ class SharingTest {
 
     @Test
     fun withNoChangeSheSendsOnceAWeek() =
-        paired {
+        couple.paired {
             repeat(6) {
                 clock.advance(1.days)
                 assertEquals(listOf(Call.HAS), asked { couple.herSharing.sync(look = false) }, "day ${it + 1}")
@@ -268,20 +248,20 @@ class SharingTest {
 
     @Test
     fun aForgottenFileIsPutBack() =
-        paired {
+        couple.paired {
             val before = couple.his.currentCalendar()
             relay.forget(couple.sending.link.calendarBox)
             couple.herSharing.sync(look = false)
             couple.hisSharing.sync()
             assertEquals(SharingLine.UPDATED, his.line)
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
             assertEquals(before, couple.his.currentCalendar())
         }
 
     @Test
     fun aForgottenReceiptIsPutBack() =
-        paired {
+        couple.paired {
             val box = couple.showing.link.receiptBox
             val receipt = relay.files.getValue(box)
             relay.forget(box)
@@ -295,13 +275,13 @@ class SharingTest {
             clock.advance((-10).days)
             assertEquals(listOf(Call.GET, Call.HAS), asked { couple.hisSharing.sync() }, "the clock was set back")
             assertEquals(listOf(Call.GET), asked { couple.hisSharing.sync() })
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
     fun theDotWaitsADayWithoutAFile() =
-        paired {
+        couple.paired {
             val box = couple.showing.link.calendarBox
             val file = relay.files.getValue(box)
 
@@ -322,7 +302,7 @@ class SharingTest {
 
     @Test
     fun onlyAnsweredChecksCountDays() =
-        paired {
+        couple.paired {
             relay.forget(couple.showing.link.calendarBox)
             couple.hisSharing.sync()
             relay.down = true
@@ -349,7 +329,7 @@ class SharingTest {
 
     @Test
     fun aCalendarOverTheLimitSaysSo() =
-        paired {
+        couple.paired {
             val before = couple.sending
             couple.sheAddsTooMuch()
             assertFalse(Call.PUT in asked { couple.herSharing.sync() })
@@ -364,13 +344,13 @@ class SharingTest {
                     .active()
                     .maxBy { it.note.orEmpty().length }
             couple.hers.entries.delete(big.id)
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
     fun aFailedCheckIsSaidOnHerPhone() =
-        paired {
+        couple.paired {
             relay.down = true
             couple.herSharing.sync()
             assertEquals(SharingLine.NOT_CHECKED to false, hers.line to hers.dot)
@@ -386,13 +366,13 @@ class SharingTest {
             couple.herSharing.sync()
             assertEquals(SharingLine.NOT_CHECKED to true, hers.line to hers.dot, "a day with no receipt")
             relay.down = false
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
     fun aRefusalIsNotBlamedOnTheConnection() =
-        paired {
+        couple.paired {
             relay.refuses = true
             couple.herSharing.sync()
             couple.hisSharing.sync()
@@ -409,14 +389,14 @@ class SharingTest {
             assertEquals(Failure.NO_ANSWER to Failure.NO_ANSWER, hers.why to his.why)
             assertEquals("no connection", couple.hers.shareState.lastFailure)
             relay.down = false
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
             assertNull(couple.hers.shareState.lastFailure ?: couple.his.shareState.lastFailure)
         }
 
     @Test
     fun aFullPhoneIsAFailedTry() =
-        paired {
+        couple.paired {
             couple.sheAdds()
             val before = couple.his.currentCalendar()
             // Full from the first write, and with room for a few: what failed cannot be saved, and then it can.
@@ -436,13 +416,13 @@ class SharingTest {
                 assertTrue(couple.hisSharing.reportLines().any { "PhoneFull" in it }, "room for $room")
             }
             couple.hisPhone.room = null
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
     fun aFailedCheckPutsTheDotOnACalendarThatMayBeOld() =
-        paired {
+        couple.paired {
             relay.forget(couple.showing.link.calendarBox)
             couple.hisSharing.sync()
             assertEquals(SharingLine.MAY_BE_OLD to false, his.line to his.dot)
@@ -453,7 +433,7 @@ class SharingTest {
 
     @Test
     fun sendingEveryDayDoesNotHideThatNoReceiptComes() =
-        paired {
+        couple.paired {
             couple.sheAdds()
             couple.herSharing.sync()
             assertFalse(hers.dot)
@@ -465,7 +445,7 @@ class SharingTest {
             }
             couple.hisSharing.sync()
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
             couple.sheAdds()
             couple.herSharing.sync()
             assertFalse(hers.dot, "a day from his last sign of life")
@@ -482,7 +462,7 @@ class SharingTest {
 
     @Test
     fun aClockThatWasAheadDoesNotHideThatNoReceiptComes() =
-        paired {
+        couple.paired {
             clock.advance(40.days)
             couple.sheAdds()
             couple.herSharing.sync()
@@ -495,17 +475,17 @@ class SharingTest {
 
     @Test
     fun aClockSetBackDoesNotStopTheSending() =
-        paired {
+        couple.paired {
             clock.advance((-40).days)
             assertTrue(Call.PUT in asked { couple.herSharing.sync(look = false) })
             couple.hisSharing.sync()
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 
     @Test
     fun noNumberIsUsedTwice() =
-        paired {
+        couple.paired {
             couple.sheAdds()
             relay.loseAnswerTo(Call.PUT)
             couple.herSharing.sync()
@@ -519,12 +499,12 @@ class SharingTest {
             assertEquals(SharingLine.SENT, hers.line)
             couple.hisSharing.sync()
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 
     @Test
     fun aFileCutShortWithItsAppIsSentAgain() =
-        paired {
+        couple.paired {
             couple.sheAdds()
             // Before the receipt, and before the file.
             relay.stopBefore(call = 2)
@@ -532,25 +512,25 @@ class SharingTest {
             couple.herPhone.open()
             assertEquals(SharingLine.SENDING, hers.line)
             assertTrue(couple.herSharing.plan().soon)
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
             assertEquals(3, couple.sending.number)
         }
 
     @Test
     fun aChangeMadeDuringASendIsSentNext() =
-        paired {
+        couple.paired {
             couple.sheAdds()
             relay.before = { if (it == Call.PUT) couple.sheAdds().also { relay.before = {} } }
             couple.herSharing.sync()
             assertEquals(SharingLine.SENDING, hers.line)
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
     fun aDifferentChecksumSendsOnceMore() =
-        paired {
+        couple.paired {
             val wrong = assertNotNull(couple.sending.receipt).copy(checksum = "synthetic")
             couple.answerByHand(wrong)
             assertEquals(listOf(Call.GET, Call.PUT), asked { couple.herSharing.sync() })
@@ -560,7 +540,7 @@ class SharingTest {
             assertEquals(SharingLine.SET_UP_AGAIN to true, hers.line to hers.dot)
             couple.hisSharing.sync()
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
             assertFalse(couple.sending.sentAgain, "a match puts it right")
         }
 
@@ -570,13 +550,13 @@ class SharingTest {
             val newer = couple.hers.currentCalendar().map { it.withUnknownField() }
             couple.hers.replaceCalendar(newer, LocalStore.SYNC_FORMAT_VERSION) {}
             couple.pair()
-            assertBothMatch()
+            couple.assertBothMatch()
             assertEquals(newer, couple.his.currentCalendar())
         }
 
     @Test
     fun aLostReceiptIsSentAgain() =
-        paired {
+        couple.paired {
             couple.sheAdds()
             couple.herSharing.sync()
             relay.before = { if (it == Call.PUT) relay.down = true }
@@ -592,12 +572,12 @@ class SharingTest {
             assertEquals(listOf(Call.GET, Call.PUT), asked { couple.hisSharing.sync() })
             assertFalse(couple.hisSharing.plan().soon)
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 
     @Test
     fun differentRulesNumbersNeverMatch() =
-        paired {
+        couple.paired {
             val receipt = assertNotNull(couple.sending.receipt)
             couple.answerByHand(receipt.copy(rules = Engine.RULES_NUMBER + 1))
             couple.herSharing.sync()
@@ -613,7 +593,7 @@ class SharingTest {
 
     @Test
     fun anUpdateOfEitherAppIsToldToTheOther() =
-        paired {
+        couple.paired {
             // As the versions before left them.
             val older = Engine.RULES_NUMBER - 1
             couple.hers.shareState = ShareState(couple.sending.copy(rules = older))
@@ -633,7 +613,7 @@ class SharingTest {
 
     @Test
     fun aKeyThatComesBackPutsSharingRight() =
-        paired {
+        couple.paired {
             couple.sheAdds()
             couple.herPhone.lock.lost = true
             couple.hisPhone.lock.lost = true
@@ -644,13 +624,13 @@ class SharingTest {
             assertEquals("key lost", couple.hers.shareState.lastFailure)
             couple.herPhone.lock.lost = false
             couple.hisPhone.lock.lost = false
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
     fun aKeyStoreThatFailsForADayHasToBeSetUpAgain() =
-        paired {
+        couple.paired {
             couple.herPhone.lock.busy = true
             couple.hisPhone.lock.busy = true
 
@@ -664,13 +644,13 @@ class SharingTest {
             assertEquals(SharingLine.SET_UP_AGAIN to SharingLine.SHOW_AGAIN, hers.line to his.line)
             couple.herPhone.lock.busy = false
             couple.hisPhone.lock.busy = false
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
     fun aBusyKeyStoreIsAFailedTryAndNotALostKey() =
-        paired {
+        couple.paired {
             couple.sheAdds()
             couple.herPhone.lock.busy = true
             couple.hisPhone.lock.busy = true
@@ -688,8 +668,8 @@ class SharingTest {
             assertEquals(SharingLine.SHOW_AGAIN, his.line)
             couple.herPhone.lock.busy = false
             couple.hisPhone.lock.busy = false
-            bothSync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
@@ -715,35 +695,35 @@ class SharingTest {
 
     @Test
     fun howOftenHeChecksIsOnHerPageToo() =
-        paired {
+        couple.paired {
             assertEquals(240.minutes to 1.days, couple.hisSharing.plan().every to couple.herSharing.plan().every)
             val taken = couple.sending.receipt?.takenAt
             clock.advance(5.minutes)
             couple.hisSharing.every = 15.minutes
             assertEquals(15.minutes, couple.hisSharing.plan().every)
             assertTrue(couple.hisSharing.plan().soon)
-            bothSync()
+            couple.bothSync()
             assertEquals(15.minutes, couple.herSharing.every)
             assertEquals(taken, couple.sending.receipt?.takenAt, "when he took the calendar has not changed")
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 
     @Test
     fun aChoiceMadeWhileTheReceiptIsSentIsToldNext() =
-        paired {
+        couple.paired {
             couple.sheAdds()
             couple.herSharing.sync()
             relay.before = { if (it == Call.PUT) couple.hisSharing.every = 15.minutes }
             couple.hisSharing.sync()
             relay.before = {}
             assertTrue(couple.hisSharing.plan().soon)
-            bothSync()
+            couple.bothSync()
             assertEquals(15.minutes, couple.herSharing.every)
         }
 
     @Test
     fun aForgottenFileIsNotPutBackForAPhoneThatStopped() =
-        paired {
+        couple.paired {
             couple.hisSharing.stop()
             relay.forget(couple.sending.link.calendarBox)
             assertEquals(listOf(Call.HAS, Call.GET, Call.DELETE), asked { couple.herSharing.sync(look = false) })
@@ -752,7 +732,7 @@ class SharingTest {
 
     @Test
     fun oneBusyTryLongAgoIsNoLostKey() =
-        paired {
+        couple.paired {
             couple.herPhone.lock.busy = true
             couple.hisPhone.lock.busy = true
 
@@ -765,7 +745,7 @@ class SharingTest {
 
     @Test
     fun aFailureIsKeptWithoutThePhonesOwnWords() =
-        paired {
+        couple.paired {
             couple.herPhone.lock.busy = true
             couple.herSharing.sync()
             assertEquals("IllegalStateException 7", couple.hers.shareState.lastFailure)
@@ -792,7 +772,7 @@ class SharingTest {
 
     @Test
     fun aReportHoldsNoSecret() =
-        paired {
+        couple.paired {
             relay.refuses = true
             couple.herSharing.sync()
             couple.hisSharing.sync()

@@ -1,6 +1,5 @@
--- Facts about this database rather than the user's data: schema_version, sync_format_version, this phone's
--- random device_id, the last hybrid logical clock value, so the clock never runs backward after a restart, what
--- sharing keeps between runs, and whether the file has yet to be cleaned of what was removed.
+-- Facts about this database rather than the user's data: its versions, this phone's random id, its last clock value,
+-- what sharing keeps between runs, and whether what was removed has yet to be cleaned out of the file.
 CREATE TABLE meta (
     key TEXT NOT NULL PRIMARY KEY,
     value TEXT NOT NULL

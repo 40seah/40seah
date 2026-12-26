@@ -11,7 +11,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlin.time.Instant
 
-/** Who made a change. Only the wife until the husband view comes after the MVP. */
+/** Who made a change. Only the wife: a phone that shows her calendar changes nothing in it. */
 enum class AuthorRole(
     val key: String,
 ) {

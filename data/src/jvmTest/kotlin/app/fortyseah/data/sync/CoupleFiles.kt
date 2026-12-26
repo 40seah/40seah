@@ -7,8 +7,10 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
 import app.fortyseah.testing.Couple
+import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
-import kotlin.random.Random
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -62,5 +64,41 @@ internal suspend fun Couple.assertNotesAreOut(
 internal fun Couple.opened(box: Box): Opened =
     SealedFile.open(assertNotNull(relay.files[box.name]), box, JcaPhoneCrypto)
 
-/** An entry whose synthetic note no compression makes small enough for the relay. */
-internal fun Couple.sheAddsTooMuch() = sheAdds(note = base64Url.encode(Random.nextBytes(2 * SealedFile.MAX_BYTES)))
+/** [test] on a couple that has paired, with no request counted yet. */
+internal fun Couple.paired(test: suspend TestScope.() -> Unit) =
+    runTest {
+        pair()
+        relay.calls.clear()
+        test()
+    }
+
+/** Her phone sends, his takes it, and hers reads his receipt. */
+internal suspend fun Couple.bothSync() {
+    herSharing.sync()
+    hisSharing.sync()
+    herSharing.sync()
+}
+
+/** Both phones say, with no dot, that they hold the same calendar, and they do. */
+internal fun Couple.assertBothMatch(
+    his: SharingTestPhone = hisPhone,
+    message: String? = null,
+) {
+    assertEquals(SharingLine.MATCHED to false, herSharing.status().run { line to dot }, message)
+    assertEquals(SharingLine.UPDATED to false, his.sharing.status().run { line to dot }, message)
+    assertEquals(hers.currentCalendar(), his.store.currentCalendar(), message)
+}
+
+/** She shares by the code of [other], and does not hear that her answer to it arrived. Gives the code. */
+internal suspend fun Couple.shareUnheard(other: SharingTestPhone = hisPhone): ShownCode {
+    val code = other.sharing.newCode()
+    relay.loseAnswerTo(Call.PUT_PAIRING)
+    assertEquals(ShareResult.WAITING, herSharing.share(code.text))
+    return code
+}
+
+/** The relay holds the [note] in [box]. */
+internal fun Couple.assertNote(
+    note: Note,
+    box: Box,
+) = assertEquals(note, assertIs<Opened.Over>(opened(box)).note)

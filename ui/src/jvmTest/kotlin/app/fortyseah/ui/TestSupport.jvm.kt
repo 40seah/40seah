@@ -15,6 +15,8 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.openDriver
+import app.fortyseah.data.sync.Sharing
+import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
@@ -73,15 +75,35 @@ fun AppModel.pastFirstRun() =
         while (setup != null) nextStep()
     }
 
-/** The app on a [phone] that can share, [pastFirstRun]; its syncs and their waits run on [waits], in virtual time. */
+/**
+ * The app on a [phone] that can share, [pastFirstRun] unless it is not [setUp]; its syncs and their waits run on
+ * [waits], in virtual time.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 fun appOn(
     phone: SharingTestPhone,
     clock: TestClock,
     platform: Platform = NoPlatform,
     waits: TestDispatcher = UnconfinedTestDispatcher(),
+    setUp: Boolean = true,
     onSynced: () -> Job? = { null },
-) = AppModel(phone.store, platform, clock, phone.phone, CoroutineScope(waits), onSynced).pastFirstRun()
+) = AppModel(phone.store, platform, clock, phone.phone, CoroutineScope(waits), onSynced)
+    .apply { if (setUp) pastFirstRun() }
+
+/** What the app on a phone that can share shares with. */
+val AppModel.shares: Sharing get() = checkNotNull(sharing)
+
+/** What the Sharing page says first. */
+val AppModel.line: SharingLine get() = shares.status().line
+
+/** Presses the round button, which opens an entry that counts down until it is saved. */
+fun AppModel.press() = press(checkNotNull(today()).view.action)
+
+/** Opens the Sharing page as from Settings, and then the page of [kind] if that is another. */
+fun AppModel.openSharing(kind: CardKind = CardKind.SHARING) {
+    selectTab(Tab.Settings)
+    listOf(CardKind.SHARING, kind).forEach { open(Card(it)) }
+}
 
 /**
  * Draws the app for [model] and presses the phone's Back once, running [whileHeld] while the gesture is held: true
@@ -109,6 +131,14 @@ fun <T> drawingApp(
         app.on(it).act()
     }
 }
+
+/** [drawingApp] once it has settled, its delays standing still but for [waits]. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun <T> drawnStill(
+    model: AppModel,
+    waits: TestDispatcher = UnconfinedTestDispatcher(),
+    act: AppScene.() -> T,
+): T = drawingApp(model, waits = waits) { render().let { act() } }
 
 /** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
 class AppScene internal constructor(

@@ -134,27 +134,11 @@ class AppleRelayTest {
                 )
             }
             repeat(2) { assertFalse(relay.get(name, "\"tag\"") is Fetched.File) }
-            val allowed =
-                setOf(
-                    "user-agent",
-                    "sync-box-key",
-                    "accept-language",
-                    "host",
-                    "connection",
-                    "accept",
-                    "accept-encoding",
-                    "if-none-match",
-                    // iOS's own, the same for everyone: how urgent the request is (RFC 9218).
-                    "priority",
-                )
             assertEquals(2, server.heads.size)
             for (head in server.heads) {
                 val headers = head.drop(1).associate { it.substringBefore(": ").lowercase() to it.substringAfter(": ") }
-                assertEquals(emptySet(), headers.keys - allowed)
-                assertEquals("LdhUFrWBcyD5ziwHyNGf", headers["user-agent"])
-                assertEquals("en", headers["accept-language"])
-                assertEquals("identity", headers["accept-encoding"])
-                assertEquals(name, headers["sync-box-key"])
+                // iOS's own, the same for everyone: how urgent the request is (RFC 9218).
+                assertHeadersSayNothing(headers, name, "priority")
                 assertEquals("\"tag\"", headers["if-none-match"])
             }
         }

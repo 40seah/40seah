@@ -1,8 +1,6 @@
 package app.fortyseah.data.sync
 
-import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
-import app.cash.sqldelight.db.SqlPreparedStatement
 import app.fortyseah.data.JcaPhoneCrypto
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.openDriver
@@ -10,6 +8,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestKeyLock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.WatchedDriver
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
@@ -87,7 +86,9 @@ class RemovedForGoodTest {
     @Test
     fun aCleanUpCutShortIsDoneAtTheNextOpen() =
         onEachPhone {
-            open(StoppedBeforeCleanUp(driver())).fill().removeCalendar {}
+            // The app is stopped once the removal is saved, before its clean-up.
+            val stops = WatchedDriver(driver()) { check(it != "VACUUM") { "Synthetic: the app was stopped" } }
+            open(stops).fill().removeCalendar {}
             assertTrue(holds(NOTE), "removed, but its bytes are still in the file")
             val again = open()
             assertFalse(holds(NOTE))
@@ -126,21 +127,6 @@ class RemovedForGoodTest {
                 assertFalse(phone.holds(NOTE) || cleanUpIsDue(store))
             }
         }
-
-    /** The app is stopped once the removal is saved, before its clean-up. */
-    private class StoppedBeforeCleanUp(
-        private val driver: SqlDriver,
-    ) : SqlDriver by driver {
-        override fun execute(
-            identifier: Int?,
-            sql: String,
-            parameters: Int,
-            binders: (SqlPreparedStatement.() -> Unit)?,
-        ): QueryResult<Long> {
-            check(sql != "VACUUM") { "Synthetic: the app was stopped" }
-            return driver.execute(identifier, sql, parameters, binders)
-        }
-    }
 
     private companion object {
         const val NOTE = "a-synthetic-note-that-must-go"

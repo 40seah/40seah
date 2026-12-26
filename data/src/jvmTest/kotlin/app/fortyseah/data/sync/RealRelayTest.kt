@@ -27,25 +27,17 @@ class RealRelayTest {
     private fun paired(test: suspend () -> Unit) =
         runBlocking {
             couple.pair()
-            assertBothMatch()
+            couple.assertBothMatch()
             test()
         }
-
-    private fun assertBothMatch() {
-        assertEquals(SharingLine.MATCHED, couple.herSharing.status().line)
-        assertEquals(SharingLine.UPDATED, couple.hisSharing.status().line)
-        assertEquals(couple.hers.currentCalendar(), couple.his.currentCalendar())
-    }
 
     @Test
     fun aChangeReachesHisPhone() =
         paired {
             couple.hisSharing.sync()
             couple.sheAdds()
-            couple.herSharing.sync()
-            couple.hisSharing.sync()
-            couple.herSharing.sync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
         }
 
     @Test
@@ -88,6 +80,6 @@ class RealRelayTest {
             couple.herSharing.sync(look = false)
             couple.hisSharing.sync()
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 }

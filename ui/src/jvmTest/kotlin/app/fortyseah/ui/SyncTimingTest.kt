@@ -1,7 +1,6 @@
 package app.fortyseah.ui
 
 import app.fortyseah.data.StoredEntry
-import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.Couple
@@ -53,10 +52,9 @@ class SyncTimingTest {
         val model: AppModel =
             appOn(phone, couple.clock, platform, waits) {
                 told++
-                soon = shares.plan().soon
+                soon = model.shares.plan().soon
                 CoroutineScope(waits).launch { delay(takes) }
             }
-        val shares: Sharing get() = checkNotNull(model.sharing)
     }
 
     private val her = CountingPhone(couple.herPhone)
@@ -70,7 +68,7 @@ class SyncTimingTest {
     }
 
     private fun paired(test: () -> Unit) {
-        runBlocking { couple.pair(his.shares) }
+        runBlocking { couple.pair(his.model.shares) }
         her.told = 0
         his.told = 0
         test()
@@ -107,7 +105,7 @@ class SyncTimingTest {
 
     @Test
     fun aFileOfHerOwnIsSentToo() {
-        val another = SharingTestPhone(couple.clock) { relay }
+        val another = couple.anotherPhone()
         another.store.entries.add(EntryType.BEDIKAH, couple.clock.now(), brooklyn)
         val file = runBlocking { appOn(another, couple.clock).exportFile(PASSPHRASE) }
         paired {
@@ -247,8 +245,7 @@ class SyncTimingTest {
     @Test
     fun aNewFileRedrawsTodayAndSetsTheReminders() =
         paired {
-            drawingApp(his.model, waits = UnconfinedTestDispatcher()) {
-                render()
+            drawnStill(his.model) {
                 val before = texts()
                 couple.hers.add(History().apply { sighting("2026-12-14T06:30") })
                 runBlocking { couple.herSharing.sync() }
@@ -261,7 +258,7 @@ class SyncTimingTest {
 
     @Test
     fun hisRemindersAreSetAgainWhenHerCalendarComesAndGoes() {
-        runBlocking { couple.pair(his.shares) }
+        runBlocking { couple.pair(his.model.shares) }
         assertEquals(1, his.told)
         his.model.stopSharing()
         assertEquals(2, his.told)
@@ -275,7 +272,7 @@ class SyncTimingTest {
             val held = relay.holdRequests()
             val before = his.model.revision
             his.model.stopSharing()
-            assertEquals(SharingLine.REMOVING, his.shares.status().line)
+            assertEquals(SharingLine.REMOVING, his.model.line)
             assertTrue(his.model.revision > before, "the open page shows it before the server answers")
             assertTrue(his.model.viewing)
             his.model.syncNow()
@@ -291,10 +288,10 @@ class SyncTimingTest {
         paired {
             relay.down = true
             her.model.stopSharing()
-            assertEquals(SharingLine.ENDING, her.shares.status().line)
+            assertEquals(SharingLine.ENDING, her.model.line)
             relay.down = false
             her.model.returnToApp()
-            assertEquals(SharingLine.OFF, her.shares.status().line)
+            assertEquals(SharingLine.OFF, her.model.line)
             assertEquals(emptyList(), asked { her.model.leaveApp() } + asked { her.model.returnToApp() })
         }
 
@@ -315,9 +312,6 @@ class SyncTimingTest {
         assertEquals(0, alone.told)
         assertFalse(alone.model.syncing)
     }
-
-    /** Presses the round button, which opens an entry that counts down until it is saved. */
-    private fun AppModel.press() = press(checkNotNull(today()).view.action)
 
     private companion object {
         const val PASSPHRASE = "correct horse"

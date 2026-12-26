@@ -179,28 +179,12 @@ class HttpRelayTest {
                 it.answer(404)
             }
             repeat(2) { askEach() }
-            val allowed =
-                setOf(
-                    "User-agent",
-                    "Sync-box-key",
-                    "Accept-language",
-                    "Host",
-                    "Connection",
-                    "Accept",
-                    "Accept-encoding",
-                    "If-none-match",
-                    "Content-length",
-                    "Content-type",
-                )
             assertEquals(2 * calls.size, requests.size)
             for (request in requests) {
-                assertEquals(emptySet(), request.headers.keys - allowed)
-                assertEquals(listOf("LdhUFrWBcyD5ziwHyNGf"), request.headers["User-agent"])
-                assertEquals(listOf("en"), request.headers["Accept-language"])
-                assertEquals(listOf("identity"), request.headers["Accept-encoding"])
-                assertEquals(listOf(name), request.headers["Sync-box-key"])
-                val type = if (request.method == "PUT") listOf("application/octet-stream") else null
-                assertEquals(type, request.headers["Content-type"])
+                val headers = request.headers.entries.associate { (key, values) -> key.lowercase() to values.single() }
+                assertHeadersSayNothing(headers, name, "content-length", "content-type")
+                val type = if (request.method == "PUT") "application/octet-stream" else null
+                assertEquals(type, headers["content-type"])
             }
         }
 

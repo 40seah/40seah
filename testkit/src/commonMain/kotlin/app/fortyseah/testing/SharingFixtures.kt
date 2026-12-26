@@ -214,7 +214,7 @@ class MemoryRelay : Relay {
             if (stops && !stopsOnceDone) throw AppStopped()
             if (down) throw RelayUnreachable(refused = false)
         } catch (e: Throwable) {
-            if (call == Call.PUT || call == Call.DELETE) givenUp += { work() }
+            if (call == Call.PUT || call == Call.DELETE) givenUp += { val _ = work() }
             throw e
         }
         if (refuses) throw RelayUnreachable(refused = true, IllegalStateException("status 503"))
@@ -264,19 +264,18 @@ class MemoryRelay : Relay {
 /** The database's own error, on a phone with no room left. */
 class PhoneFull : Exception("Synthetic words of the database")
 
-/** The [driver] of a phone that is full after so many more writes as [room] says; null for never. */
-private class FillingDriver(
+/** A [driver] that runs [beforeWrite] with the SQL of each write first, which may throw in its place. */
+class WatchedDriver(
     private val driver: SqlDriver,
+    private val beforeWrite: (sql: String) -> Unit,
 ) : SqlDriver by driver {
-    var room: Int? = null
-
     override fun execute(
         identifier: Int?,
         sql: String,
         parameters: Int,
         binders: (SqlPreparedStatement.() -> Unit)?,
     ): QueryResult<Long> {
-        room?.let { room = if (it > 0) it - 1 else throw PhoneFull() }
+        beforeWrite(sql)
         return driver.execute(identifier, sql, parameters, binders)
     }
 }
@@ -291,7 +290,12 @@ class SharingTestPhone(
     background: CoroutineContext = Dispatchers.Unconfined,
     relay: (String) -> Relay,
 ) {
-    private val driver = FillingDriver(emptyDriver()).also { FortyseahDatabase.Schema.create(it) }
+    /** How many more writes the phone has room for; null for no limit. */
+    var room: Int? = null
+
+    private val driver =
+        WatchedDriver(emptyDriver()) { room?.let { room = if (it > 0) it - 1 else throw PhoneFull() } }
+            .also { FortyseahDatabase.Schema.create(it) }
     val lock = TestKeyLock()
 
     /** What an app opened on it shares with; [sharing] is for a test that opens none. */
@@ -305,9 +309,6 @@ class SharingTestPhone(
 
     /** What else its app does when another phone's calendar first comes. */
     var onArrival: () -> Unit = {}
-
-    /** How many more writes the phone has room for; null for no limit. */
-    var room: Int? by driver::room
 
     lateinit var store: LocalStore
         private set
@@ -335,7 +336,7 @@ class Couple(
     crypto: PhoneCrypto = checkNotNull(phoneCrypto()),
     val hisClock: TestClock = clock,
     background: CoroutineContext = Dispatchers.Unconfined,
-    server: (String) -> Relay = { relay },
+    private val server: (String) -> Relay = { relay },
 ) {
     val herPhone = SharingTestPhone(clock, crypto, background, server)
     val hisPhone = SharingTestPhone(hisClock, crypto, background, server)
@@ -361,4 +362,17 @@ class Couple(
         clock.advance(1.minutes)
         hers.entries.add(EntryType.BEDIKAH, clock.now(), TestPlaces.brooklyn, note = note)
     }
+
+    /** She enters a synthetic note that no compression makes small enough for the relay. */
+    fun sheAddsTooMuch() = sheAdds(note = Random.nextBytes(2 * SealedFile.MAX_BYTES).toHexString())
+
+    /** Another phone, new and with no calendar, on the same relay. */
+    fun anotherPhone() = SharingTestPhone(clock, relay = server)
+
+    /** Saves an entry of his phone's own, which only her calendar may replace, and gives its id. */
+    fun heHasHisOwn(): String =
+        his.entries.add(EntryType.SIGHTING, clock.now(), TestPlaces.brooklyn, note = "his own").id
+
+    /** The ids of the entries on his phone. */
+    fun hisEntries(): List<String> = his.entries.active().map { it.id }
 }

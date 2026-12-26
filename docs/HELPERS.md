@@ -1264,9 +1264,11 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `TestKeyLock`: a phone's key store in memory, whose key a test can lose (`lost`) or keep from answering (`busy`);
   `opens` is how many roots its key still opens.
 - `Couple`: two phones and the relay between them, `pair`ed as they would in person, with his app's own `Sharing` if
-  given; `sheAdds` changes her calendar.
+  given; `sheAdds` changes her calendar, `sheAddsTooMuch` past what the relay takes; `heHasHisOwn` gives his phone an
+  entry and `hisEntries` lists what is on it; `anotherPhone` is a new one on the same relay.
 - `SharingTestPhone`: one such phone, which a test can close and `open` again, fill up (`room`) or give a `background`;
   `onArrival` runs as her calendar first comes. `phone` is what an app opened on it is given (`AppModel`'s `phone`).
+- `WatchedDriver`: a database driver that a test hears each write from, and can stop one of.
 - `PhoneFull`: what every write throws on a phone that is full. `discard` closes a phone that a long loop made.
 - `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request (`before`,
   `after`, `holdRequests`), or do late what a phone gave up (`landLate`, `loseGivenUp`); its `calls`.
@@ -1317,6 +1319,19 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `KeyAgreementTest`: the published answers every phone's key agreement and hashes must give. Each platform's test
   passes its `PhoneCrypto` to it.
+
+### `data/src/commonTest/kotlin/app/fortyseah/data/sync/RequestHeaders.kt`
+
+- `assertHeadersSayNothing`: the one check of what a request to the relay may say in its headers, on each platform.
+
+### `data/src/jvmTest/kotlin/app/fortyseah/data/sync/CoupleFiles.kt`
+
+- `paired`: a test on a `Couple` that has paired.
+- `shareUnheard`: she pairs, but does not hear that her answer arrived; gives the code.
+- `bothSync`, `assertBothMatch`: a change reaches his phone and his receipt hers; the lines, dots and calendars match.
+- `sending`, `showing`, `keys`, `opened`: each phone's state, the keys of both, and what the relay holds in a box.
+- `sendByHand`, `answerByHand`, `putByHand`: a calendar, a receipt or any text sealed as the other phone would.
+- `assertNote`, `assertNotesAreOut`: a note is on the relay, and a phone that saw it there keeps nothing of it.
 
 ### `engine/src/jvmTest/kotlin/app/fortyseah/engine/rules/GoldenFixtureTest.kt` _(selected)_
 
@@ -1427,7 +1442,12 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `lockAfterAway`: locks the app as she would, by leaving it long enough.
 - `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
-- `appOn`: the app on a `SharingTestPhone`, past its first run, whose syncs and waits run in virtual time.
+- `appOn`: the app on a `SharingTestPhone`, past its first run unless told not, whose syncs and waits run in virtual
+  time.
+- `shares`, `line`: the app's `Sharing`, and what the Sharing page says first.
+- `openSharing`: opens the Sharing page, or one after it, as from Settings.
+- `press`: presses the round button.
+- `drawnStill`: `drawingApp` once it has settled, with every delay standing still.
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.

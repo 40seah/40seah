@@ -7,13 +7,12 @@
          user taps "Allow location", and never required. No background location and no precise location. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- The app's only network use: Google place lookup, if the user picks it, which is sent nothing about the user
-         (the city list ships in the app, ADR 0033); and the sync server, if they share the calendar, which is sent
-         it sealed. -->
+    <!-- The app's only network use: Google place lookup, if picked, which is sent nothing about the user (ADR 0033),
+         and the sync server, if the calendar is shared, which is sent it sealed (ADR 0102). -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Syncing a shared calendar while the app is closed: from Android 14 a job that waits for a connection needs it
-         (SyncJob). It is granted without a prompt, and shows the app only whether there is a connection. -->
+         (SyncJob, ADR 0102). -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <!-- Reminders (M8): posting them, an exact alarm for the hefsek deadline (USE_EXACT_ALARM, which Android

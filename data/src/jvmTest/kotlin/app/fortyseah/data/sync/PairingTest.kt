@@ -3,12 +3,9 @@ package app.fortyseah.data.sync
 import app.fortyseah.data.JcaPhoneCrypto
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.AppStopped
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
-import app.fortyseah.testing.SharingTestPhone
-import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.fiveYears
 import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.testing.withUnknownType
@@ -29,48 +26,20 @@ class PairingTest {
     private val couple = Couple()
     private val relay = couple.relay
 
-    /** An entry of his phone's own, which only her calendar may replace. */
-    private fun heHasHisOwn() =
-        couple.his.entries
-            .add(EntryType.SIGHTING, couple.clock.now(), brooklyn, note = "his own")
-            .id
-
-    private fun hisEntries() =
-        couple.his.entries
-            .active()
-            .map { it.id }
-
-    /** Another phone that shows a code, on the same relay. */
-    private fun anotherPhone() = SharingTestPhone(couple.clock) { relay }
-
-    private fun assertBothMatch(couple: Couple) {
-        couple.run { assertEquals(hers.currentCalendar(), his.currentCalendar()) }
-        assertFalse(couple.herSharing.status().dot || couple.hisSharing.status().dot)
-    }
-
-    private fun assertBothMatch(his: SharingTestPhone = couple.hisPhone) {
-        assertEquals(SharingLine.MATCHED, couple.herSharing.status().line)
-        assertEquals(SharingLine.UPDATED, his.sharing.status().line)
-        assertEquals(couple.hers.currentCalendar(), his.store.currentCalendar())
-    }
-
     @Test
     fun herCalendarAppearsOnHisPhone() =
         runTest {
-            heHasHisOwn()
+            couple.heHasHisOwn()
             couple.pair()
             val now = couple.clock.now()
             assertEquals(couple.hers.workings(now), couple.his.workings(now))
-            assertBothMatch()
-            assertFalse(couple.herSharing.status().dot || couple.hisSharing.status().dot)
+            couple.assertBothMatch()
             assertTrue(couple.his.viewing && couple.hers.canEdit)
             assertEquals(1, couple.hisPhone.arrived)
 
             couple.sheAdds()
-            couple.herSharing.sync()
-            couple.hisSharing.sync()
-            couple.herSharing.sync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
             assertEquals(1, couple.hisPhone.arrived, "only the first is an arrival")
         }
 
@@ -102,7 +71,7 @@ class PairingTest {
                     }
                     if (couple.his.viewing) {
                         viewing++
-                        assertBothMatch(couple)
+                        couple.assertBothMatch(message = closed)
                     } else {
                         // His code was gone with his app: hers waits for him, or never began.
                         val line = couple.herSharing.status().line
@@ -127,7 +96,7 @@ class PairingTest {
             couple.pair()
             couple.hisSharing.stop()
             couple.herSharing.sync()
-            val second = anotherPhone().sharing.newCode()
+            val second = couple.anotherPhone().sharing.newCode()
             // The new one falls through, and leaves nothing of the old.
             relay.putPairing(pairingBox(JcaPhoneCrypto, second.keys.publicKey), Random.nextBytes(65))
             assertEquals(ShareResult.SOMEONE_ANSWERED, couple.herSharing.share(second.text))
@@ -143,7 +112,7 @@ class PairingTest {
                     val closed = "closed at request $call, once done: $onceDone"
                     val couple = Couple()
                     couple.pair()
-                    val code = SharingTestPhone(couple.clock) { couple.relay }.sharing.newCode()
+                    val code = couple.anotherPhone().sharing.newCode()
                     couple.relay.stopBefore(call, onceDone)
                     assertFailsWith<AppStopped>(closed) { couple.herSharing.share(code.text) }
                     couple.herPhone.open()
@@ -199,7 +168,7 @@ class PairingTest {
         runTest {
             couple.pair()
             val his = couple.hers.shareState.pairing
-            val code = anotherPhone().sharing.newCode()
+            val code = couple.anotherPhone().sharing.newCode()
             // Someone else's answer to it is there first.
             assertTrue(relay.putPairing(pairingBox(JcaPhoneCrypto, code.keys.publicKey), Random.nextBytes(65)))
             val files = relay.files.keys.toSet()
@@ -207,13 +176,11 @@ class PairingTest {
             assertEquals(files, relay.files.keys, "the file for it is deleted")
             assertEquals(his, couple.hers.shareState.pairing, "the earlier one is as it was")
             couple.sheAdds()
-            couple.herSharing.sync()
-            couple.hisSharing.sync()
-            couple.herSharing.sync()
-            assertBothMatch()
+            couple.bothSync()
+            couple.assertBothMatch()
 
             val alone = Couple()
-            val other = SharingTestPhone(alone.clock) { alone.relay }.sharing.newCode()
+            val other = alone.anotherPhone().sharing.newCode()
             alone.relay.putPairing(pairingBox(JcaPhoneCrypto, other.keys.publicKey), Random.nextBytes(65))
             assertEquals(ShareResult.SOMEONE_ANSWERED, alone.herSharing.share(other.text))
             assertFalse(alone.herSharing.on)
@@ -224,9 +191,7 @@ class PairingTest {
     @Test
     fun aLostAnswerIsFoundOut() =
         runTest {
-            val code = couple.hisSharing.newCode()
-            relay.loseAnswerTo(Call.PUT_PAIRING)
-            assertEquals(ShareResult.WAITING, couple.herSharing.share(code.text))
+            val code = couple.shareUnheard()
             assertTrue(couple.herSharing.on)
             assertEquals(SharingLine.WAITING, couple.herSharing.status().line)
             assertTrue(couple.herSharing.plan().soon)
@@ -234,28 +199,24 @@ class PairingTest {
             assertEquals(SharingLine.SENT, couple.herSharing.status().line)
             assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 
     @Test
     fun theSameCodeScannedAgainGoesOnWithIt() =
         runTest {
-            val code = couple.hisSharing.newCode()
-            relay.loseAnswerTo(Call.PUT_PAIRING)
-            assertEquals(ShareResult.WAITING, couple.herSharing.share(code.text))
+            val code = couple.shareUnheard()
             assertEquals(ShareResult.SHARED, couple.herSharing.share(code.text))
             assertEquals(1, relay.files.size)
             assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 
     @Test
     fun theSameCodeScannedOnceItIsSharedIsNoFailure() =
         runTest {
-            val code = couple.hisSharing.newCode()
-            relay.loseAnswerTo(Call.PUT_PAIRING)
-            assertEquals(ShareResult.WAITING, couple.herSharing.share(code.text))
+            val code = couple.shareUnheard()
             couple.herSharing.sync()
             relay.down = true
             couple.herSharing.sync()
@@ -275,7 +236,7 @@ class PairingTest {
     @Test
     fun leavingThePageEndsALookUnderWay() =
         runTest {
-            val own = heHasHisOwn()
+            val own = couple.heHasHisOwn()
             for (call in listOf(Call.PAIRING, Call.GET)) {
                 val code = couple.hisSharing.newCode()
                 couple.herSharing.share(code.text)
@@ -283,7 +244,7 @@ class PairingTest {
                 assertEquals(ShowResult.NOTHING_YET, couple.hisSharing.lookForCalendar(code), "$call")
                 relay.after = {}
                 assertFalse(couple.hisSharing.on, "$call")
-                assertEquals(listOf(own), hisEntries(), "$call")
+                assertEquals(listOf(own), couple.hisEntries(), "$call")
                 assertEquals(0, couple.hisPhone.arrived, "$call")
                 assertTrue(couple.hisSharing.reportLines().none { "failure" in it }, "$call: its key was not used")
             }
@@ -339,7 +300,7 @@ class PairingTest {
     @Test
     fun aFullPhonePairsWithNone() =
         runTest {
-            val own = heHasHisOwn()
+            val own = couple.heHasHisOwn()
             val code = couple.hisSharing.newCode()
             for (room in 0..1) {
                 couple.herPhone.room = room
@@ -351,7 +312,7 @@ class PairingTest {
             for (room in 0..5) {
                 couple.hisPhone.room = room
                 assertEquals(ShowResult.PHONE_FAILED, couple.hisSharing.lookForCalendar(code), "room for $room")
-                assertEquals(listOf(own), hisEntries())
+                assertEquals(listOf(own), couple.hisEntries())
             }
             couple.hisPhone.room = null
             assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
@@ -360,12 +321,12 @@ class PairingTest {
     @Test
     fun anArrivalThatGoesWrongIsNoReasonToUpdate() =
         runTest {
-            val own = heHasHisOwn()
+            val own = couple.heHasHisOwn()
             val code = couple.hisSharing.newCode()
             couple.herSharing.share(code.text)
             couple.hisPhone.onArrival = { error("Synthetic") }
             assertEquals(ShowResult.PHONE_FAILED, couple.hisSharing.lookForCalendar(code))
-            assertEquals(listOf(own), hisEntries())
+            assertEquals(listOf(own), couple.hisEntries())
             assertEquals(emptyList(), couple.his.shareState.waitingNotes)
             couple.hisPhone.onArrival = {}
             assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
@@ -374,7 +335,7 @@ class PairingTest {
     @Test
     fun aFalseKeyShowsNothing() =
         runTest {
-            val own = heHasHisOwn()
+            val own = couple.heHasHisOwn()
             val keys = listOf(JcaPhoneCrypto.newKeyPair().publicKey, Random.nextBytes(65), ByteArray(0))
             for (key in keys) {
                 val code = couple.hisSharing.newCode()
@@ -385,20 +346,20 @@ class PairingTest {
                 assertEquals(ShowResult.SOMEONE_ANSWERED, couple.hisSharing.lookForCalendar(code), "and stays so")
                 assertEquals(emptyList(), relay.calls)
             }
-            assertEquals(listOf(own), hisEntries())
+            assertEquals(listOf(own), couple.hisEntries())
             assertFalse(couple.hisSharing.on)
         }
 
     @Test
     fun aCalendarHisAppCannotReadTellsHerPhone() =
         runTest {
-            val own = heHasHisOwn()
+            val own = couple.heHasHisOwn()
             val code = couple.hisSharing.newCode()
             couple.herSharing.share(code.text)
             val box = relay.files.keys.single()
             relay.files[box] = relay.files.getValue(box).inANewerFormat()
             assertEquals(ShowResult.UPDATE_THIS, couple.hisSharing.lookForCalendar(code))
-            assertEquals(listOf(own), hisEntries())
+            assertEquals(listOf(own), couple.hisEntries())
             assertFalse(couple.hisSharing.on)
             assertEquals(0, couple.hisPhone.arrived)
             couple.assertNotesAreOut(couple.hisPhone)
@@ -409,19 +370,19 @@ class PairingTest {
     @Test
     fun aRecordHisAppCannotReadTellsHerPhone() =
         runTest {
-            val own = heHasHisOwn()
+            val own = couple.heHasHisOwn()
             val code = couple.hisSharing.newCode()
             couple.herSharing.share(code.text)
             couple.sendByHand(number = 1, couple.hers.currentCalendar().map { it.withUnknownType() })
             assertEquals(ShowResult.UPDATE_THIS, couple.hisSharing.lookForCalendar(code))
-            assertEquals(listOf(own), hisEntries())
+            assertEquals(listOf(own), couple.hisEntries())
         }
 
     @Test
     fun sharingWithAnotherPhoneEndsTheFirst() =
         runTest {
             couple.pair()
-            val second = anotherPhone()
+            val second = couple.anotherPhone()
             val code = second.sharing.newCode()
             relay.before = { if (it == Call.PUT_PAIRING) relay.down = true }
             assertEquals(ShareResult.WAITING, couple.herSharing.share(code.text))
@@ -436,13 +397,13 @@ class PairingTest {
             assertTrue(couple.hisSharing.endedThere)
             assertEquals(ShowResult.SHOWN, second.sharing.lookForCalendar(code))
             couple.herSharing.sync()
-            assertBothMatch(second)
+            couple.assertBothMatch(second)
         }
 
     @Test
     fun aKeyStoreThatFailsWhilePairingSharesNothing() =
         runTest {
-            val own = heHasHisOwn()
+            val own = couple.heHasHisOwn()
             val code = couple.hisSharing.newCode()
             relay.calls.clear()
             couple.herPhone.lock.busy = true
@@ -455,12 +416,12 @@ class PairingTest {
 
             couple.hisPhone.lock.busy = true
             assertEquals(ShowResult.PHONE_FAILED, couple.hisSharing.lookForCalendar(code))
-            assertEquals(listOf(own), hisEntries())
+            assertEquals(listOf(own), couple.hisEntries())
             assertFalse(couple.hisSharing.on)
             couple.hisPhone.lock.busy = false
             assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 
     @Test
@@ -483,7 +444,7 @@ class PairingTest {
         runTest {
             couple.pair()
             val before = couple.hers.shareState.pairing
-            val code = anotherPhone().sharing.newCode()
+            val code = couple.anotherPhone().sharing.newCode()
             relay.down = true
             assertEquals(ShareResult.NO_CONNECTION, couple.herSharing.share(code.text))
             assertEquals(before, couple.hers.shareState.pairing)
@@ -503,14 +464,11 @@ class PairingTest {
     @Test
     fun aForgottenPairingBoxStillPairs() =
         runTest {
-            val code = couple.hisSharing.newCode()
-            val box = pairingBox(JcaPhoneCrypto, code.keys.publicKey)
-            relay.loseAnswerTo(Call.PUT_PAIRING)
-            assertEquals(ShareResult.WAITING, couple.herSharing.share(code.text))
+            val code = couple.shareUnheard()
             assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
-            relay.forget(box)
+            relay.forget(pairingBox(JcaPhoneCrypto, code.keys.publicKey))
             couple.herSharing.sync()
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 
     @Test
@@ -530,7 +488,7 @@ class PairingTest {
             assertTrue(text > SealedFile.MAX_BYTES, "$text")
             couple.hers.changeLog.apply(fiveYears.changeLog.all())
             couple.pair()
-            assertBothMatch()
+            couple.assertBothMatch()
         }
 
     private companion object {

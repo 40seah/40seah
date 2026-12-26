@@ -6,7 +6,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import app.fortyseah.data.sync.Failure
 import app.fortyseah.data.sync.STANDARD_RELAY
-import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.SharingStatus
 import app.fortyseah.design.res.cancel
@@ -37,9 +36,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.StatusCard
 import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.today.SyncIcon
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -50,15 +47,13 @@ import kotlin.time.Duration.Companion.minutes
 import app.fortyseah.design.res.Res as DesignRes
 
 /** The Sharing page and Today's sync icon, on each phone of a synthetic couple. */
-@OptIn(ExperimentalComposeUiApi::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 class SharingScreenshotTest : ScreenshotTests() {
     private val couple = Couple()
     private val relay = couple.relay
     private val herModel = appOn(couple.herPhone, couple.clock)
     private val hisModel = appOn(couple.hisPhone, couple.clock)
     private val both = listOf(herModel, hisModel)
-
-    private val AppModel.shares: Sharing get() = checkNotNull(sharing)
 
     private fun pair() = runBlocking { couple.pair(hisModel.shares) }
 
@@ -68,16 +63,11 @@ class SharingScreenshotTest : ScreenshotTests() {
         pair()
     }
 
-    private fun <T> drawn(
-        model: AppModel,
-        act: AppScene.() -> T,
-    ): T = drawingApp(model, waits = UnconfinedTestDispatcher()) { render().let { act() } }
-
     /** The Sharing page of [model], opened as from Settings. */
     private fun <T> onPage(
         model: AppModel,
         act: AppScene.() -> T,
-    ): T = drawn(model.apply { selectTab(Tab.Settings).also { open(Card(CardKind.SHARING)) } }, act)
+    ): T = drawnStill(model.apply { openSharing() }, act = act)
 
     private val icon by lazy { string(Res.string.sharing_title) }
     private val iconWithDot by lazy {
@@ -87,7 +77,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     private fun assertIcon(
         shown: String?,
         model: AppModel,
-    ) = assertEquals(listOfNotNull(shown), drawn(model) { syncIcons() })
+    ) = assertEquals(listOfNotNull(shown), drawnStill(model) { syncIcons() })
 
     /** What a screen reader calls the sync icon, where there is one. */
     private fun AppScene.syncIcons() = icons().filter { icon in it }
@@ -109,7 +99,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     fun theIconOpensTheSharingPage() {
         pair()
         both.forEach { model ->
-            drawn(model) { tapIcon(icon) }
+            drawnStill(model) { tapIcon(icon) }
             assertEquals(Page.Setting(Card(CardKind.SHARING)), model.pages.last())
         }
     }
@@ -119,7 +109,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         pair()
         couple.sheAdds()
         both.forEach { model ->
-            drawn(model) {
+            drawnStill(model) {
                 assertEquals(listOf(icon), syncIcons())
                 relay.down = true
                 model.syncNow()
@@ -340,8 +330,6 @@ class SharingScreenshotTest : ScreenshotTests() {
         assertEquals(SetupStep.WELCOME, hisModel.setup)
     }
 
-    private val AppModel.line get() = shares.status().line
-
     private val checksOften by lazy { string(Res.string.sharing_how_often, "4 hours") }
 
     @Test
@@ -469,7 +457,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         listOf(herModel to true, cannot to false).forEach { (model, can) ->
             assertEquals(
                 can,
-                string(Res.string.sharing_title) in drawn(model.apply { selectTab(Tab.Settings) }) { texts() },
+                string(Res.string.sharing_title) in drawnStill(model.apply { selectTab(Tab.Settings) }) { texts() },
             )
         }
     }

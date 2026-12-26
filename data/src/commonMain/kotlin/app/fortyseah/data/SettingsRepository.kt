@@ -27,7 +27,7 @@ import kotlinx.serialization.json.encodeToJsonElement
 enum class SettingScope(
     val key: String,
 ) {
-    /** The custom and its rule values: backed up, and synced between spouses after the MVP. */
+    /** The custom and its rule values: backed up, and sent to a phone she shares with. */
     SHARED("shared"),
 
     /** Notifications, Shabbos mode, app lock, location, role: never leave the phone. */

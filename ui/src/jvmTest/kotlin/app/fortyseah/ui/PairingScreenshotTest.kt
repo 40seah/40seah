@@ -15,10 +15,8 @@ import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.currentCalendar
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
-import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.ui.model.Progress
@@ -45,19 +43,18 @@ import app.fortyseah.ui.res.sharing_unreachable
 import app.fortyseah.ui.res.welcome_other_phone
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.CodeScanner
+import app.fortyseah.ui.settings.LOOK_EVERY
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.setup.FirstRun
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.decoder.Decoder
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Color
-import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -123,15 +120,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         model: AppModel,
         kind: CardKind = CardKind.SHARING,
         act: AppScene.() -> T,
-    ): T {
-        model.goTo(kind)
-        return drawingApp(model, waits = waits) { render().let { act() } }
-    }
-
-    private fun AppModel.goTo(kind: CardKind) {
-        selectTab(Tab.Settings)
-        listOf(CardKind.SHARING, kind).forEach { open(Card(it)) }
-    }
+    ): T = drawnStill(model.apply { openSharing(kind) }, waits, act)
 
     private fun page(kind: CardKind) = Page.Setting(Card(kind))
 
@@ -179,16 +168,6 @@ class PairingScreenshotTest : ScreenshotTests() {
 
     /** She shares with the phone whose [code] this is, wherever her app is. */
     private fun sheScans(code: String) = runBlocking { herModel.share(code) }
-
-    private fun heHasHisOwn() =
-        couple.his.entries
-            .add(EntryType.SIGHTING, couple.clock.now(), brooklyn)
-            .id
-
-    private fun hisEntries() =
-        couple.his.entries
-            .active()
-            .map { it.id }
 
     @Test
     fun theCodeOnScreenReadsBack() =
@@ -264,7 +243,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             pressBack()
             held.complete(Unit)
             render()
-            assertTrue(checkNotNull(herModel.sharing).on)
+            assertTrue(herModel.shares.on)
             assertEquals(page(CardKind.SHARING), herModel.pages.last())
         }
     }
@@ -323,7 +302,7 @@ class PairingScreenshotTest : ScreenshotTests() {
                     (
                         "The other phone uses a different sync server. Set the same one on both phones first." to
                             { code ->
-                                runBlocking { checkNotNull(herModel.sharing).useServer("https://sync.example") }
+                                runBlocking { herModel.shares.useServer("https://sync.example") }
                                 listOf(code)
                             }
                     ),
@@ -331,7 +310,7 @@ class PairingScreenshotTest : ScreenshotTests() {
                     (
                         "Someone else answered this code. On the other phone, show a new code." to
                             { code ->
-                                runBlocking { SharingTestPhone(couple.clock) { relay }.sharing.share(code) }
+                                runBlocking { couple.anotherPhone().sharing.share(code) }
                                 listOf(code)
                             }
                     ),
@@ -348,10 +327,7 @@ class PairingScreenshotTest : ScreenshotTests() {
                 ShareResult.TOO_BIG to
                     (
                         "This calendar is too big to share." to
-                            { code ->
-                                couple.sheAdds(note = Random.nextBytes(400_000).toHexString())
-                                listOf(code)
-                            }
+                            { code -> listOf(code).also { couple.sheAddsTooMuch() } }
                     ),
                 ShareResult.PHONE_FAILED to
                     (
@@ -406,7 +382,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             render()
             held.complete(Unit)
             render()
-            assertFalse(checkNotNull(herModel.sharing).on)
+            assertFalse(herModel.shares.on)
         }
     }
 
@@ -444,7 +420,7 @@ class PairingScreenshotTest : ScreenshotTests() {
     fun theCameraAndWhatCameOfItComeIntoView() =
         TestWindow.TINY.run {
             val code = runBlocking { couple.hisSharing.newCode() }.text
-            herModel.goTo(CardKind.SHARE_AGREE)
+            herModel.openSharing(CardKind.SHARE_AGREE)
             // With text at its largest, a failure takes more lines than "working" in its place did.
             val large = Density(1f, LARGEST_FONT)
             whileComposed(width, height, large, content = {
@@ -509,11 +485,9 @@ class PairingScreenshotTest : ScreenshotTests() {
         }
     }
 
-    private val AppModel.line get() = checkNotNull(sharing).status().line
-
     @Test
     fun sheSeesTheMatchWhileStillTogether() {
-        val code = runBlocking { checkNotNull(hisModel.sharing).newCode() }
+        val code = runBlocking { hisModel.shares.newCode() }
         sheScans(code.text)
         onPage(herModel) {
             pass(6.seconds)
@@ -521,7 +495,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             pass(3.seconds)
             assertEquals(SharingLine.NOT_CHECKED, herModel.line)
             relay.down = false
-            runBlocking { checkNotNull(hisModel.sharing).lookForCalendar(code) }
+            runBlocking { hisModel.shares.lookForCalendar(code) }
             pass(3.seconds)
             assertTrue("Both phones match" in texts(), "${texts()}")
             relay.calls.clear()
@@ -625,7 +599,7 @@ class PairingScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aPhoneWithEntriesAsksBeforeReplacingThem() {
-        val own = heHasHisOwn()
+        val own = couple.heHasHisOwn()
         onPage(hisModel) {
             tapOn(Res.string.sharing_show)
             assertTrue("This phone’s own calendar will be replaced by the one from the other phone." in texts())
@@ -639,7 +613,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             assertEquals(emptyList(), relay.calls)
             tapOn(Res.string.sharing_show_code)
             sheScans(code())
-            assertEquals(listOf(own), hisEntries(), "until hers comes")
+            assertEquals(listOf(own), couple.hisEntries(), "until hers comes")
             pass(3.seconds)
             assertEquals(couple.hers.currentCalendar(), couple.his.currentCalendar())
             assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), hisModel.pages.toList())
@@ -648,7 +622,7 @@ class PairingScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aPhoneThatCannotSaveAFileIsNotToldTo() {
-        heHasHisOwn()
+        couple.heHasHisOwn()
         val model = appOn(couple.hisPhone, couple.clock, CameraPhone(canPickFiles = false), waits)
         onPage(model, CardKind.SHARE_CODE) {
             assertTrue(string(Res.string.sharing_replace) in texts())
@@ -663,7 +637,7 @@ class PairingScreenshotTest : ScreenshotTests() {
                 "Someone else answered this code. Show a new code." to { it.copyOf().apply { this[size - 1]++ } },
                 "Update the app on this phone, then show a new code." to { it.inANewerFormat() },
             )
-        val own = heHasHisOwn()
+        val own = couple.heHasHisOwn()
         onPage(hisModel, CardKind.SHARE_CODE) {
             tapOn(Res.string.sharing_show_code)
             spoils.forEach { (says, spoil) ->
@@ -674,7 +648,7 @@ class PairingScreenshotTest : ScreenshotTests() {
                 pass(3.seconds)
                 assertTrue(says in texts(), "${texts()}")
                 assertFalse(showsCode())
-                assertEquals(listOf(own), hisEntries())
+                assertEquals(listOf(own), couple.hisEntries())
                 tapOn(Res.string.sharing_new_code)
                 assertFalse(says in texts())
             }
@@ -739,13 +713,11 @@ class PairingScreenshotTest : ScreenshotTests() {
 
     /** His app, new on his phone. */
     private val newApp by lazy {
-        couple.hisPhone.run {
-            var app: AppModel? = null
-            AppModel(store, hisPlatform, couple.clock, phone, CoroutineScope(waits)) {
-                told += checkNotNull(app?.sharing).plan().soon
-                null
-            }.also { app = it }
-        }
+        var app: AppModel? = null
+        appOn(couple.hisPhone, couple.clock, hisPlatform, waits, setUp = false) {
+            told += checkNotNull(app).shares.plan().soon
+            null
+        }.also { app = it }
     }
 
     /** From Welcome to the code, past his language and his city. */
@@ -809,7 +781,7 @@ class PairingScreenshotTest : ScreenshotTests() {
     fun welcomeSaysOnceThatSharingWasStopped() {
         val ended = string(Res.string.sharing_ended)
         runBlocking {
-            couple.pair(checkNotNull(hisModel.sharing))
+            couple.pair(hisModel.shares)
             couple.herSharing.stop()
         }
         hisModel.syncNow()
@@ -836,9 +808,8 @@ class PairingScreenshotTest : ScreenshotTests() {
     /** Every page of pairing: whole in every window, and in both themes. */
     @Test
     fun thePagesOfPairingAreWhole() {
-        heHasHisOwn()
-        val newPhone = SharingTestPhone(couple.clock) { relay }
-        val fresh = AppModel(newPhone.store, hisPlatform, couple.clock, newPhone.phone)
+        couple.heHasHisOwn()
+        val fresh = appOn(couple.anotherPhone(), couple.clock, hisPlatform, setUp = false)
         val without = CameraPhone(canScan = false)
         val card = { kind: CardKind, model: AppModel, on: Platform ->
             @Composable { SettingCard(Card(kind), model, on) }
@@ -867,7 +838,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         // A share that waits for the server.
         val code = runBlocking { couple.hisSharing.newCode() }.text
         camera.sees = { listOf(code) }
-        herModel.goTo(CardKind.SHARE_AGREE)
+        herModel.openSharing(CardKind.SHARE_AGREE)
         val _ = relay.holdRequests(Call.PUT)
         inEveryLanguage { language, rtl ->
             pages.forEach { (name, page) ->
@@ -884,10 +855,9 @@ class PairingScreenshotTest : ScreenshotTests() {
     }
 
     /** A phone set up with no entry of its own. */
-    private fun setUpModel() = appOn(SharingTestPhone(couple.clock) { relay }, couple.clock, hisPlatform, waits)
+    private fun setUpModel() = appOn(couple.anotherPhone(), couple.clock, hisPlatform, waits)
 
     private companion object {
-        val LOOK_EVERY = 3.seconds
         const val FINDER = 7
         const val CAMERA = "camera"
     }
