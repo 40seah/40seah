@@ -16,9 +16,9 @@
 ## Context
 
 Where poskim differ, the app ran on whatever value it had, often the lenient one with a note. On 20 December 2026 the
-owner decided that every such question except the dilug ones and late entries defaults to the chumra, as a setting her
-rav can change, with an "ask your rav" notice, and that where Bneh Beisecha rules, the app follows it ("accept what BB
-rules").
+owner decided that every question the app leaves to her rav, except the dilug ones and late entries, defaults to the
+chumra, as a setting her rav can change, with an "ask your rav" notice, and that where Bneh Beisecha rules, the app
+follows it ("accept what BB rules").
 
 ## Decision
 
