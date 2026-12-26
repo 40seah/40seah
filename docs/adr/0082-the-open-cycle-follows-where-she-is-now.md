@@ -46,19 +46,18 @@ which agrees with local times.
   hefsek drops the earlier one's flag.
 - **Fixed for now, a setting later.** The strict views (waiting out the hours, keeping both places' onah) are not built
   in, and the policy is fixed in code with the notice, as the owner decided, though others hold otherwise; this amends
-  the rule that only what nobody disputes is fixed (ADRs 0041, 0075, 0083), for a row marked so. It is to
-  become a setting in the preset table (ADR 0083), whose default is this policy, with Kinyan Torah's and Migdalos
-  Merkachim's views as options; meanwhile the table has it as a "Fixed in code" row, with its sources and who holds
-  otherwise (ADR 0083). It awaits the rav (question 31 of the owner's rulings log, kept outside the repository). A vest
-  onah reached by travel east is marked in a later change. `TravelTest` holds the cases; the golden fixtures hold one
-  place per history, so they cannot.
+  the rule that only what nobody disputes is fixed (ADRs 0041, 0075, 0083), for a row marked so. It is to become a
+  setting in the preset table (ADR 0083), whose default is this policy, with Kinyan Torah's and Migdalos Merkachim's
+  views as options; meanwhile the table has it as a "Fixed in code" row, with its sources and who holds otherwise (ADR
+  0083). A vest onah reached by travel east is marked in a later change. `TravelTest` holds the cases; the golden
+  fixtures hold one place per history, so they cannot.
 
 ## Consequences
 
 - Someone who is not travelling but whose phone is not where she recorded the hefsek, such as in another part of town,
   sees mikvah night move by seconds or minutes, with no caution.
 - One day of Yom Tov or two (ADR 0031) now follows where she is for the open cycle's mikvah night and preparation, so a
-  visitor to Eretz Yisrael gets one day. This awaits the rav (question 29 of the owner's rulings log).
+  visitor to Eretz Yisrael gets one day.
 - Each phone works out the open cycle where it is, so two phones sharing her entries in different places (ADR 0051) can
   show different mikvah nights. Spouse sync is to work it out where she is, not where his phone is.
 - A mikvah recorded somewhere other than its hefsek is now judged by nightfall where she immersed, in closed cycles too.

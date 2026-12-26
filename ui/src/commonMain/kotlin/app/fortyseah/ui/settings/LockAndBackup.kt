@@ -30,7 +30,7 @@ import app.fortyseah.ui.res.backup_phone_choices
 import app.fortyseah.ui.res.lock_unlock
 import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.text.shortDateText
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -101,6 +101,6 @@ fun backupLastText(
     short: Boolean,
 ): String {
     val last = record.last ?: return stringResource(Res.string.backup_not_yet)
-    val zone = TimeZone.currentSystemDefault()
+    val zone = TimeZoneContext.System.currentTimeZone()
     return stringResource(Res.string.backup_last, if (short) shortDateText(last, zone) else dateTimeText(last, zone))
 }

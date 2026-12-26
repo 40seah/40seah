@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
@@ -31,7 +32,6 @@ import app.fortyseah.ui.text.reminderText
 import app.fortyseah.ui.text.scheduledReminders
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -206,8 +206,8 @@ class ScheduledRemindersTest {
             at: String,
             ends: String = "2027-02-01T12:00",
         ): Boolean {
-            clock.time = LocalDateTime.parse(at).toInstant(brooklyn.timeZone)
-            return model.mayRemind(LocalDateTime.parse(ends).toInstant(brooklyn.timeZone))
+            clock.time = LocalDateTime.parse(at).instantIn(brooklyn.timeZone)
+            return model.mayRemind(LocalDateTime.parse(ends).instantIn(brooklyn.timeZone))
         }
         assertTrue(mayRemind("2027-01-07T12:00"))
         assertFalse(mayRemind("2027-01-07T12:00", ends = "2027-01-07T12:00"), "what it is about is over")

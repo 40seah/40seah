@@ -52,8 +52,8 @@ data class KavuaPattern(
     /** An interval counted in onahs from the hefsek ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]), not in days. */
     val inOnahs: Boolean,
     /**
-     * The open question by which it is kept only lechumra, if it is: its onahs are kept, it cancels no other vest, and
-     * three misses uproot it (BB 10:9 n. יא).
+     * The question for her rav by which it is kept only lechumra, if it is: its onahs are kept, it cancels no other
+     * vest, and three misses uproot it (BB 10:9 n. יא).
      */
     val lechumraBy: RavQuestion? = null,
     /** Set by blood found on bedikahs, not by sightings (BB 10:7; TH 1, 8:37). */
@@ -103,7 +103,7 @@ data class Kavua(
      * the last entry: the onah that would be its last miss, if no period is entered.
      */
     val uprootedFrom: Instant?,
-    /** A pass with no bedikah since its last period on it leaves it in doubt: onah beinonis is kept too (question 8). */
+    /** A pass with no bedikah since its last period on it leaves it in doubt: onah beinonis is kept too. */
     val inDoubt: Boolean = false,
     /** Kept only lechumra, it gave way to the same vest kavua in full, not to passes with no period. */
     val gaveWay: Boolean = false,

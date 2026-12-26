@@ -16,6 +16,7 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.ZmanimTable
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -67,7 +68,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
-import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.skia.Bitmap
 import kotlin.math.abs
@@ -455,7 +455,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 LocalDate(2026, 12, 1) to LocalDate(2026, 12, 29),
             )
         for ((today, selected) in cases) {
-            val at = today.atTime(NOON, 0).toInstant(brooklyn.timeZone)
+            val at = today.atTime(NOON, 0).instantIn(brooklyn.timeZone)
             val model = model(at)
             val page = @Composable { CalendarScreen(today, selected, 0, { model.month(it, hebrew = false, at) }, {}) }
             val shown = selected ?: today

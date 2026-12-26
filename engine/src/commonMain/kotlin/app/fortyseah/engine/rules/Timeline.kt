@@ -323,8 +323,8 @@ enum class BedikahOnOnah(
     val awaitedFor: Duration?,
 ) {
     /**
-     * A reminder only, for a day after the onah, after which the vest lapses (Code of Jewish Family Purity, p. 69; for
-     * the rav); it never changes the status.
+     * A reminder only, for a day after the onah, after which the vest lapses (Code of Jewish Family Purity, p. 69);
+     * it never changes the status.
      */
     REMINDER_ONLY(1.days),
 
@@ -397,8 +397,8 @@ data class Cycle(
     /** Civil dates of days 1 to 7, once there is a hefsek. */
     val sevenDays: List<LocalDate> = emptyList(),
     /**
-     * Day 1 or the last whose recorded bedikos all counted for no day, so it was missed (rav questions 15 and 16), with
-     * the number it had then, 1 or the last.
+     * Day 1 or the last whose recorded bedikos all counted for no day, so it was missed, with the
+     * number it had then, 1 or the last.
      */
     val countedAsMissed: Map<LocalDate, Int> = emptyMap(),
     /** Nightfall after day 7, where its times are (ADR 0082): when the seven days end. */
@@ -538,7 +538,7 @@ enum class FlagKind {
     /** Mikvah night fell on Yom Kippur or Tisha B'Av, or after Shabbos or Yom Tov, and was moved to the next night. */
     MIKVAH_NIGHT_MOVED,
 
-    /** The app took the stricter side of an open question for the rav, [Flag.question]: ask your rav (ADR 0086). */
+    /** The app took the stricter side of a question for her rav, [Flag.question]: ask your rav (ADR 0086). */
     STRICTER_DEFAULT,
 
     /**
@@ -558,7 +558,7 @@ data class Flag(
     val kind: FlagKind,
     val at: Instant,
     val entryId: String? = null,
-    /** The open question a [FlagKind.STRICTER_DEFAULT] is about. */
+    /** The question a [FlagKind.STRICTER_DEFAULT] is about. */
     val question: RavQuestion? = null,
 ) {
     companion object {

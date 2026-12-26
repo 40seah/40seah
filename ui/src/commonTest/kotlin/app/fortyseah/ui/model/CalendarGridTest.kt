@@ -31,7 +31,7 @@ class CalendarGridTest {
     private val snapshot = Engine.snapshot(entries, settings, brooklyn, Instant.parse("2026-12-12T17:00:00Z"))
 
     private fun grid(month: YearMonth): MonthGrid =
-        spanGrid(month.days, false, LocalDate(2026, 12, 12), zmanim::hebrewDate, { null }, snapshot::tints)
+        spanGrid(month.days, false, LocalDate(2026, 12, 12), { null }, snapshot::tints)
 
     @Test
     fun gridIsWholeWeeksFromSunday() {
@@ -64,33 +64,33 @@ class CalendarGridTest {
     @Test
     fun hebrewMonthsRunFromTheFirstToTheLastHebrewDay() {
         // Tevet 5787 has 29 days: 1 Tevet is Friday 11 December 2026.
-        val tevet = hebrewMonthDays(LocalDate(2026, 12, 12), zmanim::hebrewDate)
+        val tevet = hebrewMonthDays(LocalDate(2026, 12, 12))
         assertEquals(LocalDate(2026, 12, 11)..LocalDate(2027, 1, 8), tevet)
-        assertEquals(LocalDate(2027, 1, 9), hebrewMonthAt(LocalDate(2026, 12, 12), 1, zmanim::hebrewDate).start)
+        assertEquals(LocalDate(2027, 1, 9), hebrewMonthAt(LocalDate(2026, 12, 12), 1).start)
         assertEquals(
             LocalDate(2026, 12, 10),
-            hebrewMonthAt(LocalDate(2026, 12, 12), -1, zmanim::hebrewDate).endInclusive,
+            hebrewMonthAt(LocalDate(2026, 12, 12), -1).endInclusive,
         )
-        assertEquals(tevet, hebrewMonthAt(LocalDate(2027, 1, 8), 0, zmanim::hebrewDate))
+        assertEquals(tevet, hebrewMonthAt(LocalDate(2027, 1, 8), 0))
     }
 
     @Test
     fun hebrewMonthsBetweenIsTheOffsetOfTheMonthADayFallsIn() {
         val today = LocalDate(2026, 12, 12)
-        assertEquals(0, hebrewMonthsBetween(today, LocalDate(2027, 1, 8), zmanim::hebrewDate))
-        assertEquals(1, hebrewMonthsBetween(today, LocalDate(2027, 1, 9), zmanim::hebrewDate))
-        assertEquals(-1, hebrewMonthsBetween(today, LocalDate(2026, 12, 10), zmanim::hebrewDate))
+        assertEquals(0, hebrewMonthsBetween(today, LocalDate(2027, 1, 8)))
+        assertEquals(1, hebrewMonthsBetween(today, LocalDate(2027, 1, 9)))
+        assertEquals(-1, hebrewMonthsBetween(today, LocalDate(2026, 12, 10)))
         listOf(-3, 2, 7).forEach { offset ->
-            val start = hebrewMonthAt(today, offset, zmanim::hebrewDate).start
-            assertEquals(offset, hebrewMonthsBetween(today, start, zmanim::hebrewDate))
+            val start = hebrewMonthAt(today, offset).start
+            assertEquals(offset, hebrewMonthsBetween(today, start))
         }
     }
 
     @Test
     fun civilMonthsCountFromTodaysMonth() {
         val today = LocalDate(2026, 12, 12)
-        assertEquals(YearMonth(2027, 2).days, monthAt(today, 2, hebrew = false, zmanim::hebrewDate))
-        assertEquals(-13, monthsBetween(today, LocalDate(2025, 11, 30), hebrew = false, zmanim::hebrewDate))
+        assertEquals(YearMonth(2027, 2).days, monthAt(today, 2, hebrew = false))
+        assertEquals(-13, monthsBetween(today, LocalDate(2025, 11, 30), hebrew = false))
     }
 
     /** The calendar's picker offers the first day of its earliest page to the last of its latest: both reachable. */
@@ -98,19 +98,19 @@ class CalendarGridTest {
     fun theEdgesOfTheCalendarsReachAreItsFirstAndLastPages() {
         val today = LocalDate(2026, 12, 12)
         for (hebrew in listOf(false, true)) {
-            val first = monthAt(today, -120, hebrew, zmanim::hebrewDate).start
-            val last = monthAt(today, 120, hebrew, zmanim::hebrewDate).endInclusive
-            assertEquals(-120, monthsBetween(today, first, hebrew, zmanim::hebrewDate), "hebrew=$hebrew")
-            assertEquals(120, monthsBetween(today, last, hebrew, zmanim::hebrewDate), "hebrew=$hebrew")
-            assertEquals(-121, monthsBetween(today, first.plusDays(-1), hebrew, zmanim::hebrewDate), "hebrew=$hebrew")
+            val first = monthAt(today, -120, hebrew).start
+            val last = monthAt(today, 120, hebrew).endInclusive
+            assertEquals(-120, monthsBetween(today, first, hebrew), "hebrew=$hebrew")
+            assertEquals(120, monthsBetween(today, last, hebrew), "hebrew=$hebrew")
+            assertEquals(-121, monthsBetween(today, first.plusDays(-1), hebrew), "hebrew=$hebrew")
         }
     }
 
     @Test
     fun aHebrewMonthGridCarriesHebrewDaysAndTheParsha() {
-        val days = hebrewMonthDays(LocalDate(2026, 12, 12), zmanim::hebrewDate)
+        val days = hebrewMonthDays(LocalDate(2026, 12, 12))
         val grid =
-            spanGrid(days, true, LocalDate(2026, 12, 12), zmanim::hebrewDate, {
+            spanGrid(days, true, LocalDate(2026, 12, 12), {
                 zmanim.parsha(it, inIsrael = false)
             }, snapshot::tints)
         val cells = grid.weeks.flatten()

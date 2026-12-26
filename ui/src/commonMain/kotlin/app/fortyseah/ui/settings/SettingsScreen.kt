@@ -538,7 +538,7 @@ private fun RuleSections(
     Section(stringResource(Res.string.group_times)) {
         CalendarTimeRows(settings.time) { model.open(Card(CardKind.ZMAN, it)) }
     }
-    // A rule this preset leaves to the rav, or that he answered, is changed only on the questions page (ADR 0087).
+    // A rule this preset leaves to her rav, or that he answered, is changed only on the questions page (ADR 0087).
     SettingsCodec.rules.filter { !it.setByRav(settings) }.groupBy { it.group }.forEach { (group, rules) ->
         Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it, short = true) } }
     }
@@ -546,7 +546,7 @@ private fun RuleSections(
 
 /**
  * A rule with its value in [settings], marked when her rav's answer set it; under Custom it opens the rule's card,
- * unless an open question for the rav sets it. The Custom list, under its topics' headings, shows it [short].
+ * unless a question for her rav sets it. The Custom list, under its topics' headings, shows it [short].
  */
 @Composable
 internal fun RuleRow(

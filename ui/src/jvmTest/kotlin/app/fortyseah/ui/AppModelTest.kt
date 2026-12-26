@@ -68,7 +68,7 @@ class AppModelTest {
 
     @Test
     fun herAnswerAboutAMissedDayOneMovesMikvahNight() {
-        // Synthetic: the seven days from Friday 4 December 2026, no bedikah on day 1 (rav question 16).
+        // Synthetic: the seven days from Friday 4 December 2026, no bedikah on day 1.
         store.add(sampleSeparation())
         now = Instant.parse("2026-12-05T15:00:00Z")
         val asked =
@@ -149,7 +149,7 @@ class AppModelTest {
 
     @Test
     fun herRavsAnswerEndsItsQuestionAndCanBeTakenBack() {
-        // Synthetic: a night sighting keeps day 29's day onah by the stricter default (rav question 11).
+        // Synthetic: a night sighting keeps day 29's day onah by the stricter default.
         store.add(History(brooklyn).apply { sighting("2026-11-29T21:00") })
         now = Instant.parse("2026-12-30T15:00:00Z")
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))

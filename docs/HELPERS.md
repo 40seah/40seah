@@ -486,7 +486,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `optionLabel`: an option's label.
 - `shortRuleTitle`, `shortOptionLabel`: the same two in the few words a row of the Custom list has room for
   (`rule_<key>_short`, `option_<value>_short`), or the full text where there is no short one.
-- `ravQuestionTitle`: a question for the rav's title, its rule's or `rav_question_<key>`.
+- `ravQuestionTitle`: the title of a question for her rav, its rule's or `rav_question_<key>`.
 - `presetTitle`, `presetName`: a preset's name (`preset_<key>`, so a new preset needs only its strings), as a resource
   and as shown.
 
@@ -555,7 +555,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
 - `Source`, `ofRule`: a ruling under Help, Sources, with its title, the ruling, its source and the rule that sets
-  it (on Custom's page, or by her rav's answer for a rule that awaits the rav). A new source is one entry here, naming
+  it (on Custom's page, or by her rav's answer for a rule left to him). A new source is one entry here, naming
   its rule, and its three `source_<name>` strings.
 - `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
   option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
@@ -737,7 +737,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TodayScreen.kt` _(selected)_
 
-- `StatusWord`: Today's word, apart or permitted, with its mark for a question for the rav.
+- `StatusWord`: Today's word, apart or permitted, with its mark for a question for her rav.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DaySquare.kt` _(selected)_
 
@@ -822,12 +822,15 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Dates.kt`
 
 - `utcDate`: the date an instant falls on in UTC, for a file's name or a date picker.
+- `instantIn`: when clocks in a time zone show a local date and time, and what a time that they skip or show twice
+  means. Use it rather than kotlinx-datetime's `toInstant`, which asks for that at every call.
 - `plusDays`: a date some days later or earlier.
 - `dayOfNightAfter`, `eveningBefore`: the civil date of the Hebrew day whose night begins on a civil evening, and the
   evening on which a Hebrew day's night begins.
 - `dayNumberOn`, `dayNumbered`: the number a date has in a count that starts with this day as day 1, and the date
   that has a number. Halacha counts both days: count forward with these, never with a +1 or -1 of your own.
-- `plusHebrewMonths`: the same Hebrew day some Hebrew months later. Halacha never counts civil months.
+- `plusHebrewMonths`: the same Hebrew day some Hebrew months later, a 30th on the 29th once a month had none. Halacha
+  never counts civil months.
 - `civilDays`: the span of one or more civil days. For the start of one day, use `atStartOfDayIn` from
   kotlinx-datetime.
 - `hebrewMonthDays`: the civil days of the Hebrew month a date falls in.
@@ -871,6 +874,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `measure`: how a twilight is measured, for its label.
 - `roundToTenth`, `STEPS_PER_DEGREE`: a number to a tenth, as fine as a degree setting goes, and the steps in a degree.
 - `RABBEINU_TAM_MINUTES`: Rabbeinu Tam's minutes from sunset to nightfall.
+- `TimeRules.candleLighting`: the time of candle lighting for a sunset.
 - `Dawn`: dawn by the sun's depression, with its fallback minutes, as `TimeRules.dawn`; set by each preset, not by
   the zmanim table.
 
@@ -895,14 +899,14 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/KosherZmanim.kt` _(selected)_
 
 - `hebrewNumeral`: a number in Hebrew letters, with or without the geresh marks, as Hebrew dates write it (the
-  thousands left out), from the numerals library KosherKotlin uses. On screen, use `hebrewNumber`, which follows
-  the language.
+  thousands left out), from KosherKotlin's `HebrewDateFormatter`. On screen, use `hebrewNumber`, which follows the
+  language.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Timeline.kt` _(selected)_
 
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
-- `Flag.ask`: a notice that the stricter side of a question for the rav decided something (ADR 0086).
+- `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
 - `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,
@@ -917,7 +921,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   everything else reads its result as `Timeline.bedikahDates`.
 - `missedBedikahDates`: the days she said she did not check on.
 - `bedikahStart`: when a day's bedikah may begin, sunrise or dawn by the setting.
-- `ravQuestions`: the open questions for her rav that a timeline's notices raise, each once, up to a moment.
+- `ravQuestions`: the questions for her rav that a timeline's notices raise, each once, up to a moment.
 - `dayOf`, `dayInDoubt`: the Hebrew day a moment counts as in the days before the hefsek of a cycle (after a first
   sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;
   and whether a sighting then asks a rav. Never work out the day of a moment anywhere else.
@@ -1000,12 +1004,12 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/RavQuestion.kt` _(selected)_
 
-- `RavQuestion`: an open question for the rav whose stricter side is a default (ADRs 0086, 0087), named on a rule as
+- `RavQuestion`: a question for her rav whose stricter side is a default (ADRs 0086, 0087), named on a rule as
   `Rule.question` or carried by a `STRICTER_DEFAULT` flag.
 - `RAV_NOTED`, `RAV_EACH_TIME`, `settled`: his answer to a question with no rule, that he is to be asked each time,
   and the questions a set of answers settles.
-- `leavesToRav`: whether settings leave a question to the rav: one with no rule always, one with a rule where its
-  preset's cell does (`HalachicSettings.awaitingRav`). The engine raises only these.
+- `leavesToRav`: whether settings leave a question to her rav: one with no rule always, one with a rule where its
+  preset's cell does (`HalachicSettings.leftToRav`). The engine raises only these.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
@@ -1019,8 +1023,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
 - `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
-  `cell` gives a preset's own cell or its root's, `values` a preset's value of every rule, and `awaitingRav` the
-  questions its cells leave to the rav.
+  `cell` gives a preset's own cell or its root's, `values` a preset's value of every rule, and `leftToRav` the
+  questions its cells leave to her rav.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 
@@ -1039,7 +1043,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
   zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
-- `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule an open question sets, what her rav may answer to
+- `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule a question sets, what her rav may answer to
   it, the answers that still fit, and settings with his answers applied (ADR 0087).
 - `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
   them.

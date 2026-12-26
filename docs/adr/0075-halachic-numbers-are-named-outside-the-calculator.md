@@ -4,7 +4,7 @@
   [0078](0078-the-days-of-onah-beinonis-are-fixed-rules.md),
   [0081](0081-the-number-guard-covers-the-engines-timeline-and-facts.md),
   [0082](0082-the-open-cycle-follows-where-she-is-now.md) and
-  [0086](0086-open-rav-questions-take-the-stricter-side.md), which makes the weekday threshold `vestos.weekday-vest`
+  [0086](0086-the-stricter-side-until-her-rav-answers.md), which makes the weekday threshold `vestos.weekday-vest`
 - Date: 2026-12-20
 - Amends: [0031](0031-booklet-rules-fixed-in-code.md), [0041](0041-presets-as-layers-bneh-beisecha.md)
 
@@ -46,17 +46,16 @@ a future preset needs another value.
   through for a 30th, is named there too, but it does decide results: after 30 Tishrei in a year whose Cheshvan, Kislev
   and Teves all have 29 days, the next 30th is four months on and is not found. This change keeps that result; fixing it
   is a rule change of its own.
-- **Sources.** The constants keep the sources they had. These are new or changed and wait for the rav's review: the
-  clean days (Vayikra 15:28; YD 196), the long cycles' count (Igros Moshe YD 3:46 with YT 189:1 and DT p. סז) and their
-  days from day 30 (DT p. סז), the Aviasaf's twelve hours (Shach 184:7), and one bedikah after an onah (SA 184:9; RME
-  asks for one at its start and one at its end, DT p. ס, which may be a difference for any onah). A sirug's step of two
-  months has no source quoted yet. The old `KAVUA_TIMES` was three numbers in one: the times that set a vest kavua (SA
-  189:2; BB 8:1, 8:7), the misses that uproot it (SA 189:2; Code of Jewish Family Purity, p. 69), and the periods of
-  blood on a bedikah (THK 2:8); each is now its own. The periods without that end the onahs before a vest are counted as
-  misses, as the code already did, from THK 16:8 with SA 189:2. The rav should also see that the times that set a kavua
-  count intervals for a haflagah, its dilug and a weekday (four periods) but periods for a date, its dilug and a sirug
-  (three), while docs/presets/chassidish.md records Bneh Beisecha setting a dilug by three as a stringency and by four
-  fully (29:1) and a weekday by three (30:1 to 2).
+- **Sources.** The constants keep the sources they had. These are new or changed: the clean days (Vayikra 15:28; YD
+  196), the long cycles' count (Igros Moshe YD 3:46 with YT 189:1 and DT p. סז) and their days from day 30 (DT p. סז),
+  the Aviasaf's twelve hours (Shach 184:7), and one bedikah after an onah (SA 184:9; RME asks for one at its start and
+  one at its end, DT p. ס, which may be a difference for any onah). A sirug's step of two months has no source quoted
+  yet. The old `KAVUA_TIMES` was three numbers in one: the times that set a vest kavua (SA 189:2; BB 8:1, 8:7), the
+  misses that uproot it (SA 189:2; Code of Jewish Family Purity, p. 69), and the periods of blood on a bedikah (THK
+  2:8); each is now its own. The periods without that end the onahs before a vest are counted as misses, as the code
+  already did, from THK 16:8 with SA 189:2. The times that set a kavua count intervals for a haflagah, its dilug and a
+  weekday (four periods) but periods for a date, its dilug and a sirug (three), while docs/presets/chassidish.md records
+  Bneh Beisecha setting a dilug by three as a stringency and by four fully (29:1) and a weekday by three (30:1 to 2).
 - **Pinned and tested.** `FixedRulesTest` lists every number above and checks that every preset and a stored Custom hold
   `FixedRules.SHARED`. It runs histories under a changed clean days, missing-entries days, kavua times, uprooting misses
   and sirug step, to show the calculator follows each.

@@ -7,7 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Her rav's answers to the open questions (ADR 0087). Synthetic histories. */
+/** Her rav's answers to the questions left to him (ADR 0087). Synthetic histories. */
 class RavAnswersTest {
     private val chassidish = Presets.of(PresetId.CHASSIDISH)
 
@@ -24,7 +24,7 @@ class RavAnswersTest {
 
     @Test
     fun anAnswerSetsItsRuleOverANamedPresetAndEndsItsNotice() {
-        // A night sighting keeps the day onah of day 29 by the stricter default (rav question 11). Shevat has 30 days, so
+        // A night sighting keeps the day onah of day 29 by the stricter default. Shevat has 30 days, so
         // no Or Zarua of yom hachodesh keeps it anyway: day 29 is 7 February, yom hachodesh 9 February.
         val h = History().apply { sighting(nightInShevat) }
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in h.status("2027-02-07T12:00").ravQuestions)

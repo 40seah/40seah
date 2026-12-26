@@ -1,6 +1,6 @@
 package app.fortyseah.engine.place
 
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 
 /** Every place lookup goes through this, offline or Google or Apple. Coordinates stay the source of truth. */
 interface LocationService {
@@ -61,6 +61,6 @@ const val SAME_PLACE_KM: Double = 3.0
 
 /** The phone's time zone ID, or UTC if the phone reports something that is not a region zone. */
 fun phoneTimeZoneId(): String {
-    val id = TimeZone.currentSystemDefault().id
+    val id = TimeZoneContext.System.currentTimeZoneId()
     return if (Place.isValidTimeZoneId(id)) id else "UTC"
 }

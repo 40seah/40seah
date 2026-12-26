@@ -1,18 +1,23 @@
 package app.fortyseah.engine.time
 
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
 
 /** The date this instant falls on in UTC, such as for a file's name or a date picker's day. */
 fun Instant.utcDate(): LocalDate = toLocalDateTime(TimeZone.UTC).date
+
+/** When clocks in [tz] show this. A time they skip or show twice is read by the clock as it was before the change. */
+fun LocalDateTime.instantIn(tz: TimeZone): Instant = toInstant(tz, TransitionHandler.USE_OFFSET_BEFORE)
 
 /** The civil date [days] after this one, or before it when [days] is negative. */
 fun LocalDate.plusDays(days: Int): LocalDate = plus(days, DateTimeUnit.DAY)
@@ -33,10 +38,12 @@ fun LocalDate.dayNumberOn(date: LocalDate): Int = daysUntil(date) + 1
 @EngineOnly
 fun LocalDate.dayNumbered(number: Int): LocalDate = plusDays(number - 1)
 
-/** The same day [months] Hebrew months later (a missing 30th becomes the 29th): halacha counts no civil months. */
+/**
+ * The same day [months] Hebrew months later, counted month by month: a 30th becomes the 29th in a month without one and
+ * stays there. KosherKotlin's `plusMonths(months)` gives the 30th back (ADR 0105).
+ */
 fun LocalDate.plusHebrewMonths(months: Int): LocalDate =
-    // KosherKotlin's forward takes 1 or more.
-    if (months == 0) this else JewishDate(this).forward(DateTimeUnit.MONTH, months).gregorianLocalDate
+    JewishDate(this).apply { repeat(months) { plusMonths(1) } }.gregorianLocalDate
 
 /**
  * The civil days from this one through [last] (this day alone by default) in [tz]: from the start of the first to
@@ -47,12 +54,9 @@ fun LocalDate.civilDays(
     last: LocalDate = this,
 ): Pair<Instant, Instant> = atStartOfDayIn(tz) to last.plusDays(1).atStartOfDayIn(tz)
 
-/** The civil days of the Hebrew month that [date] falls in, by the Hebrew date of each day's daytime. */
-fun hebrewMonthDays(
-    date: LocalDate,
-    hebrewDate: (LocalDate) -> HebrewLocalDate,
-): ClosedRange<LocalDate> {
-    val hebrew = hebrewDate(date)
+/** The civil days of the Hebrew month that [date] falls in. */
+fun hebrewMonthDays(date: LocalDate): ClosedRange<LocalDate> {
+    val hebrew = date.hebrewDate()
     val first = date.plusDays(1 - hebrew.dayOfMonth)
     return first..first.dayNumbered(hebrew.monthLength)
 }

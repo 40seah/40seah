@@ -44,13 +44,12 @@ calculation has one source of truth, with no hard-coded value where a setting or
   at midnight ("nobody says it's Tuesday when it's Monday 9 PM"), except Shabbat and Yom Tov from candle lighting to
   nightfall, and Motzei Shabbat and Motzei Yom Tov from nightfall to midnight (`DayName`). The Hebrew date beside it
   changes at sunset, as a luach does. The owner decided this on 20 December 2026.
-- **A bedikah's day.** `bedikahDate` gives the day of the seven days a bedikah is for: the calendar date she checked
-  it off on, counting only before that day's sunset (`bedikahDeadline`; Shulchan Aruch, Yoreh De'ah 196:4). The
-  ticks, the week page, the reminders and the missing-bedikah question all read it. This is the cautious reading,
-  put to the owner on 20 December 2026; before, the question counted a bedikah after sunset for the next day. The
-  source names the bedikah near sunset lechatchilah, not that one after it fails bedieved, and the Ovadia Yosef
-  preset's notes count a moch dachuk kept into the night as day 1's: the rav decides whether this stays fixed or
-  becomes a setting.
+- **A bedikah's day.** `bedikahDate` gives the day of the seven days a bedikah is for: the calendar date she checked it
+  off on, counting only before that day's sunset (`bedikahDeadline`; Shulchan Aruch, Yoreh De'ah 196:4). The ticks, the
+  week page, the reminders and the missing-bedikah question all read it. This is the cautious reading, put to the owner
+  on 20 December 2026; before, the question counted a bedikah after sunset for the next day. The source names the
+  bedikah near sunset lechatchilah, not that one after it fails bedieved, and the Ovadia Yosef preset's notes count a
+  moch dachuk kept into the night as day 1's.
 - **An onah's bedikah.** An onah holds her separated until its bedikah only when it began and ended in one
   permitted period, as Today asked before; the calendar, the Shabbat notice and the reminders now follow the same
   rule (`onahsAwaitingBedikah`). An onah that spans the mikvah calls for no bedikah after it. The
@@ -62,10 +61,10 @@ calculation has one source of truth, with no hard-coded value where a setting or
 Nothing on screen changes but these. In the niddah days of a cycle begun by a first sighting, with the Chassidish
 setting, Today's niddah count changes each evening at Rabbeinu Tam's bein hashmashos rather than at sunset, so a
 sighting a few minutes after sunset no longer reads "day 2" right after it is saved. Today's date line keeps the
-calendar's weekday until midnight, and names Shabbat, Yom Tov and the night after them. A bedikah after sunset no
-longer answers for the next day's question. An onah that spans the mikvah no longer tints the calendar as waiting
-for its bedikah. A day card lists a hefsek or mikvah under the day it is for, as the entry screen shows it: a mikvah
-at 00:30 under the evening before. A sighting that ends the seven days, mikvah night's evening and the end of the
-seven days now go by the time zone the entry was made in, not the phone's, which differs only after travel. Every
-other screen shows what it showed before, now read from the snapshot. A screen that needs a new fact gets it from the
-snapshot, added in the engine. The project's rav reviews the change to the count's day and to a bedikah's day.
+calendar's weekday until midnight, and names Shabbat, Yom Tov and the night after them. A bedikah after sunset no longer
+answers for the next day's question. An onah that spans the mikvah no longer tints the calendar as waiting for its
+bedikah. A day card lists a hefsek or mikvah under the day it is for, as the entry screen shows it: a mikvah at 00:30
+under the evening before. A sighting that ends the seven days, mikvah night's evening and the end of the seven days now
+go by the time zone the entry was made in, not the phone's, which differs only after travel. Every other screen shows
+what it showed before, now read from the snapshot. A screen that needs a new fact gets it from the snapshot, added in
+the engine.

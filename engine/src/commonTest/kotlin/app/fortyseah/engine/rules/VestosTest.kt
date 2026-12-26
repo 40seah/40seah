@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
@@ -16,7 +17,6 @@ import app.fortyseah.testing.slots
 import app.fortyseah.testing.uprootedByPasses
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -59,7 +59,7 @@ class VestosTest {
             ),
             t.slots(),
         )
-        // Yom hachodesh's, and day 29's by the stricter default after a night onset (rav question 11), which asks
+        // Yom hachodesh's, and day 29's by the stricter default after a night onset, which asks
         // nothing here: yom hachodesh's Or Zarua keeps that onah anyway.
         assertEquals(listOf("or-zarua", "or-zarua"), t.kinds("day of 2027-02-01"))
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS !in h.timeline("2027-01-03", "2027-02-28").ravQuestions())
@@ -115,7 +115,7 @@ class VestosTest {
         val t = h.timeline("2027-06-28", "2027-08-31", Presets.of(PresetId.CHASSIDISH).uprootedByPasses())
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
         assertTrue(t.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis }, "beinonis returns")
-        // By the Chassidish default, a pass counts only with a bedikah during it (BB 11:9 n. יח; rav question 8).
+        // By the Chassidish default, a pass counts only with a bedikah during it (BB 11:9 n. יח).
         val unchecked = h.timeline("2027-04-01", "2027-08-31")
         assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah }, "still in effect")
         // While whether it still stands is in doubt, onah beinonis is kept beside it, as are both sides.
@@ -153,7 +153,7 @@ class VestosTest {
         // Checked in Jerusalem during each onah; the timeline is worked out in Brooklyn (ADR 0082).
         val h = haflagahOf28ThenThreeMisses()
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach {
-            val at = LocalDateTime.parse("${it}T08:00").toInstant(TestPlaces.jerusalem.timeZone)
+            val at = LocalDateTime.parse("${it}T08:00").instantIn(TestPlaces.jerusalem.timeZone)
             h.add(EntryType.BEDIKAH, at, where = TestPlaces.jerusalem)
         }
         val t =
@@ -173,7 +173,7 @@ class VestosTest {
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { h.bedikah("${it}T12:00") }
         val t = h.timeline("2027-06-28", "2027-08-31")
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
-        // A bedikah only after each onah, that night, does not count: it is a question for the rav (BB 11:9 n. כ).
+        // A bedikah only after each onah, that night, does not count: it is a question for her rav (BB 11:9 n. כ).
         val after = haflagahOf28ThenThreeMisses()
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { after.bedikah("${it}T21:00") }
         val late = after.timeline("2027-04-01", "2027-08-31")

@@ -63,7 +63,7 @@ class NextThirtiethTest {
 
     @Test
     fun aKavuaOfThe30thPastAShortMonthIsKeptOnlyLechumraByTheStricterDefault() {
-        // Through Tammuz, which has no 30th (BB 10:9 n. יא; rav question 12).
+        // Through Tammuz, which has no 30th (BB 10:9 n. יא).
         val h = History().apply { sightings("10:00", "$sivan30", "$av30", "$tishrei30") }
 
         fun kavua(settings: HalachicSettings) =
@@ -78,7 +78,7 @@ class NextThirtiethTest {
 
     @Test
     fun aSightingOnThe30thBeforeTwoShortMonthsAsksAboutTheNext30th() {
-        // 30 Tishrei 5784, then Cheshvan, Kislev and Teves of 29 days: the next 30th is 30 Shevat (rav question 12).
+        // 30 Tishrei 5784, then Cheshvan, Kislev and Teves of 29 days: the next 30th is 30 Shevat.
         val h = History().apply { sightings("10:00", "$tishrei30") }
         assertTrue(RavQuestion.NEXT_THIRTIETH in h.timeline("$tishrei30", "$shevat30").ravQuestions())
         val av = History().apply { sightings("10:00", "$av30") }

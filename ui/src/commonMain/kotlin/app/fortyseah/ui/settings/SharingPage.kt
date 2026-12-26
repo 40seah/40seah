@@ -57,7 +57,7 @@ import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.text.minutesText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -152,7 +152,7 @@ private fun AskedRow(
 internal fun StatusCard(status: SharingStatus) {
     @Composable
     fun Instant?.after(label: StringResource) =
-        this?.let { stringResource(label, dateTimeText(it, TimeZone.currentSystemDefault())) }
+        this?.let { stringResource(label, dateTimeText(it, TimeZoneContext.System.currentTimeZone())) }
     val under =
         listOfNotNull(
             when (status.why) {

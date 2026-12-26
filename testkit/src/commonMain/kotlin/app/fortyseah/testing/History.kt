@@ -25,11 +25,11 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.engine.time.monthLength
 import app.fortyseah.engine.time.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toInstant
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -39,7 +39,7 @@ class History(
 ) {
     val entries = mutableListOf<Entry>()
 
-    fun at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).toInstant(place.timeZone)
+    fun at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).instantIn(place.timeZone)
 
     /** The user's answers to suggested kavua patterns, passed to every calculation. */
     val kavuaDecisions = mutableListOf<KavuaDecision>()
@@ -224,7 +224,7 @@ fun customVestos(
     change: (VestosRules) -> VestosRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
 
-/** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them (rav question 8). */
+/** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them. */
 fun HalachicSettings.uprootedByPasses(): HalachicSettings =
     copy(vestos = vestos.copy(kavuaUprooting = KavuaUprooting.BY_ITSELF))
 

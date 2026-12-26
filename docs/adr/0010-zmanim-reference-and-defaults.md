@@ -1,14 +1,14 @@
 # 0010. KosherJava 2.5 as the zmanim reference, working time defaults, and polar fallbacks
 
 - Status: Accepted; havdalah as its own time, elevation and the comparison at high elevation are removed by
-  [0031](0031-booklet-rules-fixed-in-code.md)
+  [0031](0031-booklet-rules-fixed-in-code.md); amended by [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md)
 - Date: 2026-12-12
 
 ## Context
 
 ADR 0004 put KosherKotlin behind a `Zmanim` interface and asked for a test suite that compares it with KosherJava. KosherKotlin 4.0.1 (`io.github.kdroidfilter:kosherkotlin`) ports KosherJava 2.5. KosherJava 3 changed its sunrise, sunset and solar noon calculation: over 1990 to 2060 in five cities, its sunrise and sunset differ from KosherKotlin by up to about 4 seconds and solar noon by up to 15 seconds. Twilight times measured in degrees agree to within 10 ms.
 
-The spec leaves the nightfall zman, havdalah, candle lighting and the day boundary as open questions for a rav, and the far north has dates where the sun never reaches those positions.
+The spec leaves the nightfall zman, havdalah, candle lighting and the day boundary open, and the far north has dates where the sun never reaches those positions.
 
 ## Decision
 
@@ -19,4 +19,4 @@ The spec leaves the nightfall zman, havdalah, candle lighting and the day bounda
 
 ## Consequences
 
-Moving to KosherJava 3's numbers means porting its change into KosherKotlin upstream or a fork, then moving this suite to KosherJava 3. The differences are seconds, well inside the minute that calendars print. The defaults change by editing `TimeRules` and the tests that pin them, once a rav answers the spec's questions.
+Moving to KosherJava 3's numbers means porting its change into KosherKotlin upstream or a fork, then moving this suite to KosherJava 3. The differences are seconds, well inside the minute that calendars print. The defaults change by editing `TimeRules` and the tests that pin them.

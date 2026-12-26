@@ -1,26 +1,24 @@
 package app.fortyseah.engine.time
 
 import app.fortyseah.engine.place.Place
-import com.kosherjava.zmanim.ComplexZmanimCalendar
+import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.plus
 import kotlinx.datetime.toJavaLocalDate
-import java.util.Date
-import java.util.GregorianCalendar
-import java.util.TimeZone
+import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
-import kotlin.time.Instant
+import kotlin.time.toKotlinInstant
+import java.time.Instant as JavaInstant
 
 /**
- * Checks KosherKotlin against KosherJava 2.5.0, the release it ports (ADR 0010), to the second. The full run takes
- * half a minute, so it runs with `FORTYSEAH_ORACLE=full`, set by CI when zmanim code changes; others compare a sample.
+ * Checks KosherKotlin against KosherJava 3.1.0, the release it ports (ADR 0105), to the second. The full
+ * run goes with `FORTYSEAH_ORACLE=full`, set by CI when zmanim code changes; others compare a sample.
  */
 class KosherJavaOracleTest {
     private val full = System.getProperty("fortyseah.oracle") == "full"
@@ -34,11 +32,11 @@ class KosherJavaOracleTest {
     private val everyShita = LuachZman.entries.associateWith { it.shitos }
 
     /** KosherJava's time for each shita in the catalog, by its zman's key and its own. */
-    private val kosherJava: Map<String, (ComplexZmanimCalendar) -> Date?> =
+    private val kosherJava: Map<String, (ComprehensiveZmanimCalendar) -> JavaInstant?> =
         mapOf(
             "dawn 16.1-degrees" to { it.alos16Point1Degrees },
-            "dawn 72-minutes" to { it.alos72 },
-            "midday chatzos" to { it.chatzos },
+            "dawn 72-minutes" to { it.alos72Minutes },
+            "midday chatzos" to { it.chatzosHayom },
         )
 
     @Test
@@ -126,7 +124,6 @@ class KosherJavaOracleTest {
             listOf(
                 Triple("sea-level sunrise", ours.sunrise, theirs.seaLevelSunrise),
                 Triple("sea-level sunset", ours.sunset, theirs.seaLevelSunset),
-                Triple("candle lighting", ours.candleLighting, theirs.candleLighting),
                 Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
                 Triple("dawn 16.1", ours.dawn, theirs.alos16Point1Degrees),
                 // The clock's dawn: where the sun never reaches 19.8°, the earlier of 16.1° and 90 minutes. Checked only
@@ -134,8 +131,10 @@ class KosherJavaOracleTest {
                 Triple(
                     "dawn 19.8",
                     earlyDawn.boundaries(date, place).dawn.takeIf { theirs.seaLevelSunrise != null },
-                    (theirs.alos19Point8Degrees ?: listOfNotNull(theirs.alos16Point1Degrees, theirs.alos90).minOrNull())
-                        .takeIf { theirs.seaLevelSunrise != null },
+                    (
+                        theirs.alos19Point8Degrees
+                            ?: listOfNotNull(theirs.alos16Point1Degrees, theirs.alos90Minutes).minOrNull()
+                    ).takeIf { theirs.seaLevelSunrise != null },
                 ),
                 Triple(
                     "bein hashmashos RT",
@@ -144,7 +143,7 @@ class KosherJavaOracleTest {
                 ),
             ) + luach
         for ((name, our, their) in pairs) {
-            val expected: Instant? = their?.toKotlinInstant()
+            val expected = their?.toKotlinInstant()
             val ok =
                 if (our == null || expected == null) {
                     our == expected
@@ -160,18 +159,10 @@ class KosherJavaOracleTest {
     private fun calendarAt(
         place: Place,
         date: LocalDate,
-    ): ComplexZmanimCalendar {
-        val zone = TimeZone.getTimeZone(place.tzId)
-        return ComplexZmanimCalendar(GeoLocation(place.label, place.latitude, place.longitude, 0.0, zone)).apply {
-            calendar =
-                GregorianCalendar(zone).apply {
-                    clear()
-                    set(date.year, date.month.ordinal, date.day, 12, 0)
-                }
-        }
+    ): ComprehensiveZmanimCalendar {
+        val location = GeoLocation(place.label, place.latitude, place.longitude, 0.0, ZoneId.of(place.tzId))
+        return ComprehensiveZmanimCalendar(location).apply { localDate = date.toJavaLocalDate() }
     }
-
-    private fun Date.toKotlinInstant(): Instant = Instant.fromEpochMilliseconds(time)
 
     private fun JewishCalendar.yomTovOrNull(): YomTov? =
         when (yomTovIndex) {

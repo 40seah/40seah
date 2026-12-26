@@ -35,7 +35,7 @@ data class DayZmanim(
     val sunset: Instant?,
     /** By [TimeRules.nightfall]; also the end of Shabbos and Yom Tov. */
     val nightfall: Instant?,
-    /** By [TimeRules.candleLightingMinutes] before sea-level sunset; given for every day. */
+    /** By [TimeRules.candleLighting]; given for every day. */
     val candleLighting: Instant?,
 ) {
     init {

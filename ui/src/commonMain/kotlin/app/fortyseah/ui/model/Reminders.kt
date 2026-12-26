@@ -7,6 +7,7 @@ import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notif_bedikah_lead
@@ -23,7 +24,6 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -208,7 +208,7 @@ data class NotificationPrefs(
         if (time == BedikahTime.BEFORE_SUNSET) {
             sunset - lead(ReminderKind.BEDIKAH)
         } else {
-            maxOf(LocalDateTime(date, bedikahTime).toInstant(tz), start)
+            maxOf(LocalDateTime(date, bedikahTime).instantIn(tz), start)
         }
 
     companion object {

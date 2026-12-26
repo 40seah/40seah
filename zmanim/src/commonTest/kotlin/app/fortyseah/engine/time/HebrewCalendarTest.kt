@@ -45,6 +45,21 @@ class HebrewCalendarTest {
     }
 
     @Test
+    fun aDayMonthsLaterStaysOnThe29thOnceAMonthHadNo30th() {
+        val first = LocalDate(2024, 2, 9) // 30 Shevat 5784, a leap year: Adar I has 30 days, Adar II 29 and Nisan 30.
+        assertEquals(30, zmanim.hebrewDate(first).dayOfMonth)
+        val later = (1..3).map { zmanim.hebrewDate(first.plusHebrewMonths(it)) }
+        assertEquals(
+            listOf(
+                HebrewLocalDate(5784, HebrewMonth.ADAR, 30),
+                HebrewLocalDate(5784, HebrewMonth.ADAR_II, 29),
+                HebrewLocalDate(5784, HebrewMonth.NISSAN, 29),
+            ),
+            later,
+        )
+    }
+
+    @Test
     fun hebrewNumeralsOfDaysAndYears() {
         val days = mapOf(1 to "א׳", 10 to "י׳", 11 to "י״א", 15 to "ט״ו", 16 to "ט״ז", 29 to "כ״ט", 30 to "ל׳")
         days.forEach { (day, letters) -> assertEquals(letters, hebrewNumeral(day)) }
@@ -53,7 +68,7 @@ class HebrewCalendarTest {
         // Years leave out the thousands.
         assertEquals("תשפ״ז", hebrewNumeral(5787))
         assertEquals("תת״ק", hebrewNumeral(900))
-        assertEquals("ו׳", hebrewNumeral(6000))
+        assertEquals("ו׳ אלפים", hebrewNumeral(6000))
         assertFailsWith<IllegalArgumentException> { hebrewNumeral(0) }
     }
 

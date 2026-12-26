@@ -39,7 +39,7 @@ import app.fortyseah.ui.settings.StatusCard
 import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.today.SyncIcon
 import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -140,7 +140,7 @@ class SharingScreenshotTest : ScreenshotTests() {
 
     private val at = couple.clock.now()
 
-    private fun time() = composed { keep -> keep(dateTimeText(at, TimeZone.currentSystemDefault())) }
+    private fun time() = composed { keep -> keep(dateTimeText(at, TimeZoneContext.System.currentTimeZone())) }
 
     /** Every line with what it says in English, and under it. */
     private fun lines(): List<Pair<SharingStatus, List<String>>> {

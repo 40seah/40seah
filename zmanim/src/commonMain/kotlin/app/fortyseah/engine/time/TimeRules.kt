@@ -1,8 +1,8 @@
 package app.fortyseah.engine.time
 
-import io.github.kdroidfilter.kosherkotlin.AstronomicalCalendar
-import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
+import io.github.kdroidfilter.kosherkotlin.ComprehensiveZmanimCalendar
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** How a time after sunset is found: a depression of the sun below the horizon, or fixed minutes after sunset. */
@@ -77,25 +77,19 @@ inline fun <T> validOrNull(read: () -> T): T? =
 
 /** Dawn, for the rules that count from it, deepest first; the Zmanim page shows the luach's own dawns. */
 enum class Dawn(
-    /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier; for the rav. */
+    /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier. */
     val fallbackMinutes: Int,
     /** Its time on a day, or null where the sun stays above it. */
-    internal val at: (ZmanimCalendar) -> Instant?,
+    internal val at: (ComprehensiveZmanimCalendar) -> Instant?,
 ) {
-    /**
-     * The earlier dawn, or 90 minutes. KosherKotlin's `alos19Point8Degrees` is on the `ComplexZmanimCalendar` only,
-     * which [KosherZmanim] does not build, so it is found by degrees here.
-     */
-    DEGREES_19_8(EARLY_DAWN_MINUTES, {
-        it.getSunriseOffsetByDegrees(AstronomicalCalendar.GEOMETRIC_ZENITH + EARLY_DAWN_DEGREES)
-    }),
+    /** The earlier dawn, or 90 minutes. */
+    DEGREES_19_8(EARLY_DAWN_MINUTES, { it.alos19Point8Degrees.momentOfOccurrence }),
 
-    /** The luach's first dawn ([FIRST_DAWN]), or 72 minutes, as `alos72`. */
+    /** The luach's first dawn ([FIRST_DAWN]), or 72 minutes, as `alos72Minutes`. */
     DEGREES_16_1(DAWN_MINUTES, { FIRST_DAWN.time(it).momentOfOccurrence }),
 }
 
-// The earlier dawn and its fallback: no sefer read yet, for the rav (rav question 26, ADR 0086).
-private const val EARLY_DAWN_DEGREES = 19.8
+// The fallback of the earlier dawn, like 19.8° itself: no sefer read yet (ADR 0086).
 private const val EARLY_DAWN_MINUTES = 90
 private const val DAWN_MINUTES = 72
 
@@ -120,6 +114,9 @@ data class TimeRules(
         ) { "Candle lighting must be in $CANDLE_LIGHTING_MINUTES minutes before sunset" }
     }
 
+    /** Not the library's own, which is never before plag hamincha (ADR 0105). */
+    fun candleLighting(sunset: Instant): Instant = sunset - candleLightingMinutes.minutes
+
     companion object {
         val CANDLE_LIGHTING_MINUTES = 0..90
 
@@ -128,10 +125,10 @@ data class TimeRules(
         /** A twilight's depression is less than this, and more than 0. */
         internal const val DEGREES_LIMIT = 30.0
 
-        /** Rabbeinu Tam's minutes from sunset to nightfall (ADRs 0010, 0031); no sefer cited yet, for the rav. */
+        /** Rabbeinu Tam's minutes from sunset to nightfall (ADRs 0010, 0031); no sefer cited yet. */
         const val RABBEINU_TAM_MINUTES = 72
 
-        /** The default minutes before sunset for candle lighting (ADRs 0010, 0042); no sefer cited, for the rav. */
+        /** The default minutes before sunset for candle lighting (ADRs 0010, 0042); no sefer cited. */
         private const val CANDLE_LIGHTING_DEFAULT = 18
     }
 }

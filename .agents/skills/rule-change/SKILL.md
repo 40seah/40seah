@@ -41,4 +41,5 @@ pull request says so at the top, with the source.
 
 - `docker/dev.sh quick` passes.
 - The `review-halacha` skill, run in a fresh agent, finds nothing missing.
-- The pull request lists each source for the rav and says the change needs the rav's review.
+- The pull request lists each source. What the rav has to review goes to the owner privately, never in the repository
+  or a pull request (`docs/rules/privacy.md`).

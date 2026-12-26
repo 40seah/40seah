@@ -1,7 +1,7 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.testing.TestPlaces.brooklyn
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -10,12 +10,12 @@ import kotlin.time.Instant
 
 /** When the phone's clock is another than her place's, and what its zone is called. */
 class TravelTest {
-    private val newYork = TimeZone.of("America/New_York")
+    private val newYork = TimeZoneContext.System.get("America/New_York")
 
     private fun differs(
         zone: String,
         day: String,
-    ) = onAnotherClock(TimeZone.of(zone), brooklyn, Instant.parse("${day}T12:00:00Z"))
+    ) = onAnotherClock(TimeZoneContext.System.get(zone), brooklyn, Instant.parse("${day}T12:00:00Z"))
 
     @Test
     fun londonIsOnAnotherClockThanBrooklyn() = assertTrue(differs("Europe/London", "2026-12-21"))
@@ -33,6 +33,6 @@ class TravelTest {
     @Test
     fun aZoneIsNamedForItsCity() {
         assertEquals("New York", zoneCity(newYork))
-        assertEquals("London", zoneCity(TimeZone.of("Europe/London")))
+        assertEquals("London", zoneCity(TimeZoneContext.System.get("Europe/London")))
     }
 }

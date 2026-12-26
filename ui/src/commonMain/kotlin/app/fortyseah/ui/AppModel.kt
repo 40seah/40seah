@@ -71,6 +71,7 @@ import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.Shita
 import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.engine.time.instantIn
 import app.fortyseah.engine.time.utcDate
 import app.fortyseah.engine.time.validOrNull
 import app.fortyseah.ui.entry.DraftCountdown
@@ -161,10 +162,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -1541,7 +1542,7 @@ class AppModel(
 
     /**
      * Her answer about a day of the seven with no bedikah: she [checked] it, saved as a bedikah at a time that counts
-     * for it, or missed it, saved so the engine adds a day or starts again, by her preset (question 16).
+     * for it, or missed it, saved so the engine adds a day or starts again, by her preset.
      */
     fun answerMissingBedikah(
         date: LocalDate,
@@ -1631,7 +1632,7 @@ class AppModel(
     /** When to ask her to open the app, by the phone's clock, where [which] may stop reminders; none with no place. */
     fun backups(which: Set<BackupReminders>): List<LocalDateTime> {
         val snapshot = snapshot() ?: return emptyList()
-        val phones = TimeZone.currentSystemDefault()
+        val phones = TimeZoneContext.System.currentTimeZone()
         val opened = lastOpened()?.toLocalDateTime(phones) ?: return emptyList()
         return Reminders.backups(
             snapshot,
@@ -1901,9 +1902,6 @@ class AppModel(
     /** When in the day the bedikah is; null for the one after an onah. */
     private val BedikahSlot.ofDay: BedikahTime? get() = (this as? BedikahSlot.OfDay)?.time
 
-    /** The Hebrew date whose daytime falls on [date]. */
-    fun hebrewDate(date: LocalDate): HebrewLocalDate = halachicClock().hebrewDate(date)
-
     /** The month [offset] months from this one, a Hebrew month with [hebrew]; null with no place to work out times for. */
     fun month(
         offset: Int,
@@ -1911,7 +1909,7 @@ class AppModel(
         now: Instant = clock.now(),
     ): MonthGrid? {
         val snapshot = snapshot(now) ?: return null
-        return grid(monthAt(snapshot.date, offset, hebrew) { hebrewDate(it) }, hebrew, now)
+        return grid(monthAt(snapshot.date, offset, hebrew), hebrew, now)
     }
 
     /** Kept with the snapshot they were drawn from, so paging back costs nothing. Not thread-safe. */
@@ -1928,7 +1926,7 @@ class AppModel(
         return grids.getOrPut(days to hebrew) {
             val parshas = KosherZmanim(halachic().time)
             val inIsrael = halachicClock().inIsrael(snapshot.place)
-            spanGrid(days, hebrew, snapshot.date, { hebrewDate(it) }, { parshas.parsha(it, inIsrael) }, snapshot::tints)
+            spanGrid(days, hebrew, snapshot.date, { parshas.parsha(it, inIsrael) }, snapshot::tints)
         }
     }
 
@@ -2052,7 +2050,7 @@ class AppModel(
                     .toLocalDateTime(tz)
                     .date
                     .atTime(time)
-                    .toInstant(tz)
+                    .instantIn(tz)
             d.copy(at = at, ownTime = at)
         }
     }

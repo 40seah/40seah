@@ -5,7 +5,6 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -84,7 +83,7 @@ class HalachicClock(
         ): Instant =
             value ?: run {
                 approximate = true
-                date.atTime(time).toInstant(tz)
+                date.atTime(time).instantIn(tz)
             }
         val sunrise = orClock(z.sunrise, FALLBACK_SUNRISE)
         // Where the sun stays above it, the earlier of a shallower dawn and the fallback minutes; flagged on its own.
@@ -109,19 +108,14 @@ class HalachicClock(
             }
         }
         val nightfall = afterSunset(z.nightfall, rules.nightfall)
-        val candleLighting =
-            z.candleLighting ?: run {
-                approximate = true
-                sunset - rules.candleLightingMinutes.minutes
-            }
         return DayBoundaries(
             date,
             dawn,
             sunrise,
             sunset,
             nightfall,
-            candleLighting,
-            approximate,
+            candleLighting = rules.candleLighting(sunset),
+            isApproximate = approximate,
             dawnIsApproximate = z.dawnIsFallback,
         )
     }
@@ -330,8 +324,8 @@ data class DayBoundaries(
     fun isBeinHashmashos(instant: Instant): Boolean = instant in sunset..<nightfall
 
     /**
-     * Rabbeinu Tam's bein hashmashos: 3¼ of the 4 mil to nightfall, 58.5 minutes at 72 as KosherJava has it; its
-     * `ComplexZmanimCalendar` costs ~1000x more. The app scales it the same way for any other nightfall (ADR 0047).
+     * Rabbeinu Tam's bein hashmashos: 3¼ of the 4 mil to nightfall, 58.5 minutes at 72 as KosherJava has it.
+     * The app scales it the same way for any other nightfall (ADR 0047).
      */
     val rabbeinuTamBeinHashmashos: Instant get() = sunset + (nightfall - sunset) * MIL_SIXTEENTHS / SIXTEENTHS
 
@@ -345,6 +339,6 @@ private fun halfway(
 
 private const val HALVES = 2
 
-/** 13 of 16: 3¼ of 4 mil (ADR 0047); no sefer cited yet, for the rav. */
+/** 13 of 16: 3¼ of 4 mil (ADR 0047); no sefer cited yet. */
 private const val MIL_SIXTEENTHS = 13
 private const val SIXTEENTHS = 16

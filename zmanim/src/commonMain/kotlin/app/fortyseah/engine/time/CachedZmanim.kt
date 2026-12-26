@@ -1,28 +1,17 @@
 package app.fortyseah.engine.time
 
 import app.fortyseah.engine.place.Place
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 
 /**
- * Callers ask for the same days many times, at half a millisecond each. Not thread-safe; a full cache is
- * cleared, which bounds memory without bookkeeping.
+ * Callers ask for the same days many times, and a day's zmanim take over ten times as long as its Hebrew date, which is
+ * not kept. Not thread-safe; a full cache is cleared, which bounds memory without bookkeeping.
  */
 class CachedZmanim(
     private val zmanim: Zmanim,
     private val capacity: Int = CAPACITY,
-) : Zmanim {
+) : Zmanim by zmanim {
     private val days = HashMap<Pair<LocalDate, Place>, DayZmanim>()
-    private val calendarDays = HashMap<Pair<LocalDate, Boolean>, CalendarDay>()
-
-    /** Hebrew months already seen, as their civil days. */
-    private val months = ArrayList<MonthSpan>()
-
-    private class MonthSpan(
-        val span: ClosedRange<LocalDate>,
-        val first: HebrewLocalDate,
-    )
 
     init {
         require(capacity > 0) { "Capacity must be positive" }
@@ -31,45 +20,14 @@ class CachedZmanim(
     override fun day(
         date: LocalDate,
         place: Place,
-    ): DayZmanim = days.remember(date to place) { zmanim.day(date, place) }
-
-    /**
-     * Converting a date to the Hebrew calendar costs about a hundred times more than a day's zmanim, so this asks
-     * the library once per Hebrew month and counts days within a month it has seen.
-     */
-    override fun hebrewDate(date: LocalDate): HebrewLocalDate {
-        months.firstOrNull { date in it.span }?.let { return it.first.withDayOfMonth(it.span.start.dayNumberOn(date)) }
-        val hebrew = zmanim.hebrewDate(date)
-        if (months.size >= capacity) months.clear()
-        months += MonthSpan(hebrewMonthDays(date) { hebrew }, hebrew.withDayOfMonth(1))
-        return hebrew
-    }
-
-    /**
-     * Only Tishrei, Nisan, Sivan and Av hold a Yom Tov or Tisha B'Av, so other months need no library call: their
-     * days are Shabbos or plain days, which the date's weekday tells.
-     */
-    override fun calendarDay(
-        date: LocalDate,
-        inIsrael: Boolean,
-    ): CalendarDay {
-        val hebrew = hebrewDate(date)
-        if (hebrew.month !in HOLIDAY_MONTHS) return CalendarDay(date, hebrew, yomTov = null, isTishaBav = false)
-        return calendarDays.remember(date to inIsrael) { zmanim.calendarDay(date, inIsrael) }
+    ): DayZmanim {
+        val key = date to place
+        if (days.size >= capacity && key !in days) days.clear()
+        return days.getOrPut(key) { zmanim.day(date, place) }
     }
 
     private companion object {
-        val HOLIDAY_MONTHS = setOf(HebrewMonth.TISHREI, HebrewMonth.NISSAN, HebrewMonth.SIVAN, HebrewMonth.AV)
-
-        /** By default, the entries each of its caches holds before it is cleared. */
+        /** By default, the days it holds before it is cleared. */
         const val CAPACITY = 4096
-    }
-
-    private inline fun <K, V> HashMap<K, V>.remember(
-        key: K,
-        compute: () -> V,
-    ): V {
-        if (size >= capacity && key !in this) clear()
-        return getOrPut(key, compute)
     }
 }

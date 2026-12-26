@@ -24,9 +24,8 @@ December 2026 that times are always where she is, with "ask your rav" only after
 - **What she sees.** Under the day's onahs, the day card shows a note: an onah begins sooner here than where her last
   period was; ask your rav. A move inside one time zone, or between two zones on one clock, shows none, by the owner's
   choice; nor does travel west, except across the date line (0082).
-- **For the rav.** Question 31 of the owner's rulings log, with 0082. Taking the latest period as where she was, and
-  showing the note on the day card only, are this change's readings of the owner's decision, for the rav with the strict
-  views. `TravelTest` holds the cases; the golden fixtures hold one place per history.
+- **Readings.** Taking the latest period as where she was, and showing the note on the day card only, are this change's
+  readings of the owner's decision. `TravelTest` holds the cases; the golden fixtures hold one place per history.
 
 ## Consequences
 

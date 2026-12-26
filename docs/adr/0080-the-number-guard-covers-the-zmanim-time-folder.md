@@ -35,7 +35,7 @@ numbered 0078 by that day's merges; the earlier-merged one, on onah beinonis's d
   `HalachicClock.FALLBACK_DAWN_MINUTES`, 72 minutes before sunrise as the luach's `alos72`, is a different zman and has
   its own constant. `HalachicClock.kt`'s `MIL_SIXTEENTHS` over `SIXTEENTHS` is Rabbeinu Tam's bein hashmashos, 3¼ of 4
   mil (ADR 0047). The 18 minutes of candle lighting are `TimeRules`' too (ADRs 0010 and 0042). None of the 72s, the 18
-  and the 13/16 has a sefer cited yet; all are for the rav.
+  and the 13/16 has a sefer cited yet.
 
 ## Consequences
 

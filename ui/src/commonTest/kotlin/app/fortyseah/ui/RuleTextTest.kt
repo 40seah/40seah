@@ -37,7 +37,7 @@ class RuleTextTest {
         }
         RuleGroup.entries.forEach { assertEquals("group_" + it.name.lowercase(), groupTitle(it).key) }
         PresetId.entries.forEach { assertEquals("preset_" + it.key.replace('-', '_'), presetTitle(it).key) }
-        // Each question for the rav has a title, its rule's or its own, for its page and dialog.
+        // Each question for her rav has a title, its rule's or its own, for its page and dialog.
         RavQuestion.entries.forEach { assertNotNull(ravQuestionTitle(it)) }
         // Each of the calendar's times says, on its card, what the calendar counts from it.
         CalendarTime.entries.forEach { Res.allStringResources.named(it.key + ".note") }
