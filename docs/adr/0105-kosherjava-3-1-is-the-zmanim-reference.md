@@ -2,8 +2,10 @@
 
 - Status: Accepted
 - Date: 2026-12-26
-- Amends: [0010](0010-zmanim-reference-and-defaults.md), [0025](0025-built-ins-first.md),
-  [0047](0047-a-sighting-after-sunset-counts-the-day-before.md)
+- Amends: [0009](0009-ci-and-ios-project.md) (a place's time zone is looked up at each use),
+  [0010](0010-zmanim-reference-and-defaults.md), [0025](0025-built-ins-first.md),
+  [0047](0047-a-sighting-after-sunset-counts-the-day-before.md),
+  [0086](0086-open-rav-questions-take-the-stricter-side.md) (two open questions stay as they were)
 
 ## Context
 
@@ -26,13 +28,16 @@ and the Hebrew calendar for every day of 1900 to 2149.
   - Times by degrees stay, but for a day or two at each end of the season in which the sun does not get so low (dawn in
     London in May and June). The library now finds a time there that it used to miss, where the app fell back.
   - Beyond the Arctic Circle sunrise and sunset are found on a few more days, in place of the fallback.
-- **Two answers stay as they were, though the library's changed.** Neither the owner nor a rav has decided them, and an
-  open question does not move by a library's update:
+- **Two answers stay as they were, though the library's changed.** No rav has decided them, and an open
+  question does not move by a library's update. ADR 0086 would give an open question the stricter side; these two are
+  an exception until they are decided. The owner decided on 26 December 2026 to change nothing yet in the pregnancy
+  count, and accepts the rest by merging:
   - **Candle lighting is the set minutes before sunset**, whatever the day's length (`TimeRules.candleLighting`). The
     library now never gives it before plag hamincha (Orach Chaim 267:2, as KosherJava cites it). By that a setting of
     about 58 minutes or more would move in Brooklyn's winter, and one of 40 in Helsinki's, and with it the hefsek
     deadline before Shabbat, to a later time: the lenient side. So the app does not use the library's candle lighting,
-    and the comparison leaves it out. Question 48 of the owner's rulings log.
+    and the comparison leaves it out. Question 48 of the owner's rulings log, and
+    the row "Candle lighting before plag hamincha" in `docs/presets/presets.md`.
   - **Months from a 30th are counted month by month** (`plusHebrewMonths`), so they end on the 29th once a month of 29
     days came between. The library's `plusMonths` now gives the 30th back where the last month has one. It matters for
     the 24 months after a birth and the three of a pregnancy (questions 28 and 47). The 29th is the lenient side in a
@@ -46,6 +51,8 @@ and the Hebrew calendar for every day of 1900 to 2149.
   `CachedZmanim` keeps only the zmanim of a day.
 - **Hebrew numerals are KosherKotlin's** (`HebrewDateFormatter`). It no longer brings the numerals library of ADR 0025,
   which is gone. Only a round thousand reads differently, 6000 as ו׳ אלפים and not ו׳; no date the app shows has one.
+- **`Place.timeZone` is looked up at each use.** ADR 0009 kept it once per place, since on iOS every lookup parsed the
+  zone's file. kotlinx-datetime 0.9 keeps the zones it has read.
 - **A clock time that is skipped or shown twice** is read by the clock as it was before the change, as it always was.
   kotlinx-datetime now asks for that at every call, so `instantIn` says it once.
 

@@ -1902,9 +1902,6 @@ class AppModel(
     /** When in the day the bedikah is; null for the one after an onah. */
     private val BedikahSlot.ofDay: BedikahTime? get() = (this as? BedikahSlot.OfDay)?.time
 
-    /** The Hebrew date whose daytime falls on [date]. */
-    fun hebrewDate(date: LocalDate): HebrewLocalDate = halachicClock().hebrewDate(date)
-
     /** The month [offset] months from this one, a Hebrew month with [hebrew]; null with no place to work out times for. */
     fun month(
         offset: Int,
@@ -1912,7 +1909,7 @@ class AppModel(
         now: Instant = clock.now(),
     ): MonthGrid? {
         val snapshot = snapshot(now) ?: return null
-        return grid(monthAt(snapshot.date, offset, hebrew) { hebrewDate(it) }, hebrew, now)
+        return grid(monthAt(snapshot.date, offset, hebrew), hebrew, now)
     }
 
     /** Kept with the snapshot they were drawn from, so paging back costs nothing. Not thread-safe. */
@@ -1929,7 +1926,7 @@ class AppModel(
         return grids.getOrPut(days to hebrew) {
             val parshas = KosherZmanim(halachic().time)
             val inIsrael = halachicClock().inIsrael(snapshot.place)
-            spanGrid(days, hebrew, snapshot.date, { hebrewDate(it) }, { parshas.parsha(it, inIsrael) }, snapshot::tints)
+            spanGrid(days, hebrew, snapshot.date, { parshas.parsha(it, inIsrael) }, snapshot::tints)
         }
     }
 

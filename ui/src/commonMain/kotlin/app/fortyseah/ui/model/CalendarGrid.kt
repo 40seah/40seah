@@ -3,6 +3,7 @@ package app.fortyseah.ui.model
 import app.fortyseah.engine.facts.DayTints
 import app.fortyseah.engine.facts.Shade
 import app.fortyseah.engine.rules.SeparatedBy
+import app.fortyseah.engine.time.hebrewDate
 import app.fortyseah.engine.time.hebrewMonthDays
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.res.Res
@@ -125,10 +126,9 @@ data class MonthGrid(
 fun hebrewMonthAt(
     today: LocalDate,
     offset: Int,
-    hebrewDate: (LocalDate) -> HebrewLocalDate,
 ): ClosedRange<LocalDate> {
-    var days = hebrewMonthDays(today, hebrewDate)
-    repeat(kotlin.math.abs(offset)) { days = adjacentHebrewMonth(days, offset > 0, hebrewDate) }
+    var days = hebrewMonthDays(today)
+    repeat(kotlin.math.abs(offset)) { days = adjacentHebrewMonth(days, offset > 0) }
     return days
 }
 
@@ -136,16 +136,15 @@ fun hebrewMonthAt(
 fun hebrewMonthsBetween(
     today: LocalDate,
     date: LocalDate,
-    hebrewDate: (LocalDate) -> HebrewLocalDate,
 ): Int {
-    var days = hebrewMonthDays(today, hebrewDate)
+    var days = hebrewMonthDays(today)
     var months = 0
     while (date > days.endInclusive) {
-        days = adjacentHebrewMonth(days, forward = true, hebrewDate)
+        days = adjacentHebrewMonth(days, forward = true)
         months++
     }
     while (date < days.start) {
-        days = adjacentHebrewMonth(days, forward = false, hebrewDate)
+        days = adjacentHebrewMonth(days, forward = false)
         months--
     }
     return months
@@ -156,25 +155,21 @@ fun monthAt(
     today: LocalDate,
     offset: Int,
     hebrew: Boolean,
-    hebrewDate: (LocalDate) -> HebrewLocalDate,
 ): ClosedRange<LocalDate> =
-    if (hebrew) hebrewMonthAt(today, offset, hebrewDate) else today.yearMonth.plus(offset, DateTimeUnit.MONTH).days
+    if (hebrew) hebrewMonthAt(today, offset) else today.yearMonth.plus(offset, DateTimeUnit.MONTH).days
 
 /** How many months [date] is from [today]'s, in Hebrew months with [hebrew]: the offset [monthAt] takes. */
 fun monthsBetween(
     today: LocalDate,
     date: LocalDate,
     hebrew: Boolean,
-    hebrewDate: (LocalDate) -> HebrewLocalDate,
-): Int = if (hebrew) hebrewMonthsBetween(today, date, hebrewDate) else today.yearMonth.monthsUntil(date.yearMonth)
+): Int = if (hebrew) hebrewMonthsBetween(today, date) else today.yearMonth.monthsUntil(date.yearMonth)
 
 /** The Hebrew month after the one running over [days], or with [forward] false the one before it. */
 private fun adjacentHebrewMonth(
     days: ClosedRange<LocalDate>,
     forward: Boolean,
-    hebrewDate: (LocalDate) -> HebrewLocalDate,
-): ClosedRange<LocalDate> =
-    hebrewMonthDays(if (forward) days.endInclusive.plusDays(1) else days.start.plusDays(-1), hebrewDate)
+): ClosedRange<LocalDate> = hebrewMonthDays(if (forward) days.endInclusive.plusDays(1) else days.start.plusDays(-1))
 
 /** The days to calculate for a month running over [days]: whole weeks, Sunday to Shabbos. */
 fun gridRange(days: ClosedRange<LocalDate>): LocalDateRange {
@@ -189,7 +184,6 @@ fun spanGrid(
     days: ClosedRange<LocalDate>,
     hebrew: Boolean,
     today: LocalDate,
-    hebrewDate: (LocalDate) -> HebrewLocalDate,
     parsha: (LocalDate) -> JewishCalendar.Parsha?,
     tints: (LocalDate) -> DayTints,
 ): MonthGrid {
@@ -202,14 +196,14 @@ fun spanGrid(
                 shades = dayTints.shades,
                 pending = dayTints.pending,
                 isToday = date == today,
-                hebrewDay = hebrewDate(date).dayOfMonth,
+                hebrewDay = date.hebrewDate().dayOfMonth,
                 parsha = if (date.dayOfWeek == DayOfWeek.SATURDAY) parsha(date) else null,
             )
         }
     return MonthGrid(
         weeks = cells.chunked(7),
-        hebrewFirst = hebrewDate(days.start),
-        hebrewLast = hebrewDate(days.endInclusive),
+        hebrewFirst = days.start.hebrewDate(),
+        hebrewLast = days.endInclusive.hebrewDate(),
         hebrew = hebrew,
         first = days.start,
         last = days.endInclusive,

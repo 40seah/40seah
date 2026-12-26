@@ -808,9 +808,9 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### Fixed in code: Months counted from a 30th
 
-- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for every preset **(as the app has always counted; not decided yet, for the owner and the rav, rulings-log questions 28 and 47, ADR 0105)**
-  - Who holds it: No sefer read on it yet. Where no vest kavua is set in the months after a birth, ending sooner is the stricter side; where one is set that holds only within them (`KAVUA_WITHIN_24_MONTHS`), it cuts both ways; in a pregnancy it is the lenient side, as vestos stop sooner
-  - Who holds otherwise: Whether they end on the 30th where the last month has one: no sefer read on it yet
+- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for every preset **(as the app has always counted; the owner kept it on 26 December 2026 until it is decided, for the rav, rulings-log questions 28 and 47, ADR 0105)**
+  - Who holds it: No sefer found on a count from a 30th. Where no vest kavua is set in the months after a birth, ending sooner is the stricter side; where one is set that holds only within them (`KAVUA_WITHIN_24_MONTHS`), it cuts both ways; in a pregnancy it is the lenient side, as vestos stop sooner
+  - Who holds otherwise: Whether they end on the 30th where the last month has one: no sefer found on it
 - `chabad`: As Chassidish **(for the rav, ADR 0105; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
@@ -1047,6 +1047,18 @@ period, so a flow more than 7 days later does not add its own vestos; for the ra
 - `mordechai-eliyahu`: About ten minutes before sunset, not more than half an hour lechatchilah, bedieved from mincha ketanah if the moch dachuk goes in at once; moch dachuk through bein hashmashos (about 18 minutes); with no moch at all, ask a chacham
   - Who holds it: DT pp. קכז, קל, קלא [136, 139, 140]
   - Who holds otherwise: The same in the root and ROY, with ROY's bedieved margins. KDH 159 n. ב, p. תרו [628]: about half an hour before sunset ("ותבדק עצמה כחצי שעה לפני השקיעה. ואחר כך תניח מוך דחוק באותו מקום עד אחרי צאת הכוכבים")
+
+### Fixed in code: Candle lighting before plag hamincha
+
+- `chassidish`: Candle lighting is the set minutes before sunset, even where that is before plag hamincha, and the last time for the hefsek on Erev Shabbat goes by it; the same for every preset **(as the app has always counted, until it is decided; for the rav, rulings-log question 48, ADR 0105)**
+  - Who holds it: No sefer read on it yet. Only long settings on short days reach it: about 58 minutes in Brooklyn's winter, 40 in Helsinki's. For the hefsek it is the stricter side, as the last time is earlier
+  - Who holds otherwise: Not before plag hamincha: Orach Chaim 267:2, as KosherJava cites it, not read; and by which plag
+- `chabad`: As Chassidish **(for the rav, ADR 0105; not searched in the Chabad sefarim)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish **(for the rav, ADR 0105)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
 
 ### Fixed in code: Mikvah night on Yom Kippur or Tisha B'Av
 

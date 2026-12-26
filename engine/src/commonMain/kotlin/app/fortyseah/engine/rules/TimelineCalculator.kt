@@ -1835,8 +1835,7 @@ internal class TimelineCalculator(
     }
 
     /** The first day of the Hebrew month after the one containing [date]. */
-    private fun nextMonthStart(date: LocalDate): LocalDate =
-        hebrewMonthDays(date, clock::hebrewDate).endInclusive.plusDays(1)
+    private fun nextMonthStart(date: LocalDate): LocalDate = hebrewMonthDays(date).endInclusive.plusDays(1)
 
     /** Day [day] of the Hebrew month that starts on [first], or null when the month is too short to have it. */
     private fun dayOfMonth(

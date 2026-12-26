@@ -34,7 +34,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.engine.time.hebrewDate
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.Tint
@@ -97,9 +96,9 @@ fun CalendarScreen(
     onTapCalendar: (Boolean) -> Unit = {},
     onStripHinted: (() -> Unit)? = null,
 ) {
-    fun days(offset: Int) = monthAt(today, offset, hebrew, LocalDate::hebrewDate)
+    fun days(offset: Int) = monthAt(today, offset, hebrew)
 
-    fun offsetOf(date: LocalDate) = monthsBetween(today, date, hebrew, LocalDate::hebrewDate)
+    fun offsetOf(date: LocalDate) = monthsBetween(today, date, hebrew)
     val pager = key(hebrew) { rememberHomePager(remember { selected?.let(::offsetOf) ?: 0 }, MONTHS_EACH_WAY) }
     CapFontScale(GRID_FONT_SCALE) {
         PullDown(

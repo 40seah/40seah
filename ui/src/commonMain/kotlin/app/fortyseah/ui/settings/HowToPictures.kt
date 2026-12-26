@@ -20,7 +20,6 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
-import app.fortyseah.engine.time.hebrewDate
 import app.fortyseah.ui.MadeUp
 import app.fortyseah.ui.calendar.GRID_FONT_SCALE
 import app.fortyseah.ui.calendar.Swatch
@@ -86,7 +85,6 @@ internal fun madeUpWeeks(): List<List<DayCell>> {
         days,
         hebrew = false,
         shown.date,
-        LocalDate::hebrewDate,
         parsha = { null },
         shown::tints,
     ).weeks
