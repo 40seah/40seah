@@ -12,10 +12,11 @@ actual fun httpRelay(address: String): Relay =
     HttpRelay(address) { method, url, headers, body ->
         suspendCancellableCoroutine { waiting ->
             val connection = relayConnection(url, method, headers)
-            // A blocked call does not see that it is cancelled, but fails once its connection is closed.
-            waiting.invokeOnCancellation { connection.disconnect() }
+            val io = Dispatchers.IO.asExecutor()
+            // A blocked call fails once its connection is closed. Not on this thread: Android's main one may not do it.
+            waiting.invokeOnCancellation { io.execute(connection::disconnect) }
             // Not waited for once cancelled, as nothing ends a call that is still connecting.
-            Dispatchers.IO.asExecutor().execute {
+            io.execute {
                 waiting.resumeWith(runCatching { connection.exchange(body) { waiting.isActive } })
             }
         }
