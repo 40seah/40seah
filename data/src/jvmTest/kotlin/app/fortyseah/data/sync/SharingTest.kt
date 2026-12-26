@@ -18,7 +18,6 @@ import app.fortyseah.testing.withUnknownField
 import app.fortyseah.testing.withUnknownType
 import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.EmptyCoroutineContext
-import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -506,9 +505,22 @@ class SharingTest {
             assertEquals(ShareResult.NO_CONNECTION, couple.herSharing.share(code.text))
             assertEquals(before, hers)
             relay.down = false
-            relay.putPairing(pairingBox(JcaPhoneCrypto, code.keys.publicKey), Random.nextBytes(65))
+            relay.someoneAnswers(code)
             assertEquals(ShareResult.SOMEONE_ANSWERED, couple.herSharing.share(code.text))
-            assertEquals(before, hers)
+            assertEquals(before.copy(tried = null), hers)
+
+            // The same, but found out only by a later sync.
+            couple.bothSync()
+            val lost = couple.anotherPhone().sharing.newCode()
+            relay.before = { relay.down = it == Call.PUT_PAIRING }
+            assertEquals(ShareResult.WAITING, couple.herSharing.share(lost.text))
+            relay.before = {}
+            relay.down = false
+            relay.someoneAnswers(lost)
+            couple.herSharing.sync()
+            assertEquals(before.copy(tried = null), hers)
+            couple.herSharing.sync()
+            assertEquals(before.copy(tried = clock.now()), hers)
         }
 
     @Test

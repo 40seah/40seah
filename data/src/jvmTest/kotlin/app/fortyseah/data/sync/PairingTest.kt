@@ -98,7 +98,7 @@ class PairingTest {
             couple.herSharing.sync()
             val second = couple.anotherPhone().sharing.newCode()
             // The new one falls through, and leaves nothing of the old.
-            relay.putPairing(pairingBox(JcaPhoneCrypto, second.keys.publicKey), Random.nextBytes(65))
+            relay.someoneAnswers(second)
             assertEquals(ShareResult.SOMEONE_ANSWERED, couple.herSharing.share(second.text))
             assertFalse(couple.herSharing.on)
             assertEquals(emptyList(), couple.hers.shareState.waitingNotes)
@@ -170,7 +170,7 @@ class PairingTest {
             val his = couple.hers.shareState.pairing
             val code = couple.anotherPhone().sharing.newCode()
             // Someone else's answer to it is there first.
-            assertTrue(relay.putPairing(pairingBox(JcaPhoneCrypto, code.keys.publicKey), Random.nextBytes(65)))
+            assertTrue(relay.someoneAnswers(code))
             val files = relay.files.keys.toSet()
             assertEquals(ShareResult.SOMEONE_ANSWERED, couple.herSharing.share(code.text))
             assertEquals(files, relay.files.keys, "the file for it is deleted")
@@ -181,7 +181,7 @@ class PairingTest {
 
             val alone = Couple()
             val other = alone.anotherPhone().sharing.newCode()
-            alone.relay.putPairing(pairingBox(JcaPhoneCrypto, other.keys.publicKey), Random.nextBytes(65))
+            alone.relay.someoneAnswers(other)
             assertEquals(ShareResult.SOMEONE_ANSWERED, alone.herSharing.share(other.text))
             assertFalse(alone.herSharing.on)
             assertEquals(0, alone.herPhone.lock.opens, "her key is forgotten")
@@ -339,7 +339,7 @@ class PairingTest {
             val keys = listOf(JcaPhoneCrypto.newKeyPair().publicKey, Random.nextBytes(65), ByteArray(0))
             for (key in keys) {
                 val code = couple.hisSharing.newCode()
-                relay.putPairing(pairingBox(JcaPhoneCrypto, code.keys.publicKey), key)
+                relay.someoneAnswers(code, key)
                 assertEquals(ShowResult.SOMEONE_ANSWERED, couple.hisSharing.lookForCalendar(code))
                 assertTrue(code.keys.privateKey.all { it == 0.toByte() }, "the code is used up")
                 relay.calls.clear()

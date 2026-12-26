@@ -41,7 +41,7 @@ internal class SharingWork(
             return timed.copy(pairing = state.pairing?.tried(failed = Failure.PHONE), lastFailure = kind)
         }
 
-    /** Whether the relay was asked anything in this turn. */
+    /** Whether this turn asked the relay anything about the sharing there is. */
     var asked = false
 
     /** Runs [step], and keeps when it was if it asked the relay anything, until all is sent after a stop. */

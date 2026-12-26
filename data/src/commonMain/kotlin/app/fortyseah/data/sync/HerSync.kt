@@ -88,7 +88,8 @@ internal suspend fun SharingWork.answerTaken(): Boolean {
             }
 
             is Sending -> {
-                copy(pairing = pairing.earlier)
+                // The last try was not of this one.
+                copy(pairing = pairing.earlier, lastTry = null)
             }
 
             else -> {
@@ -96,6 +97,7 @@ internal suspend fun SharingWork.answerTaken(): Boolean {
             }
         }
     }
+    if (!taken) asked = false
     if (!on) forgetKey()
     return taken
 }

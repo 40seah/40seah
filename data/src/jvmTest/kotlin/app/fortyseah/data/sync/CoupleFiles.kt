@@ -11,6 +11,7 @@ import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.SharingTestPhone
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import kotlin.random.Random
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -79,6 +80,12 @@ internal suspend fun Couple.bothSync() {
     hisSharing.sync()
     herSharing.sync()
 }
+
+/** Someone else answers [code] on this relay, with [key]; whether they were the first. */
+internal suspend fun Relay.someoneAnswers(
+    code: ShownCode,
+    key: ByteArray = Random.nextBytes(65),
+) = putPairing(pairingBox(JcaPhoneCrypto, code.keys.publicKey), key)
 
 /** What his page says while all is well: her calendar just came, or was here already. */
 internal val ALL_IS_WELL = setOf(SharingLine.UPDATED, SharingLine.NO_CHANGES)
