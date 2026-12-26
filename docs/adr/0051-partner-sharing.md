@@ -1,6 +1,6 @@
 # 0051. Partner sharing: one scan, typed digits, and a relay that cannot read
 
-- Status: Proposed, amended by [0098](0098-the-sync-relay-forgets-its-oldest-box.md)
+- Status: Superseded by [0102](0102-her-calendar-on-his-phone-read-only.md), amended by [0098](0098-the-sync-relay-forgets-its-oldest-box.md)
 - Date: 2026-12-16
 
 ## Context

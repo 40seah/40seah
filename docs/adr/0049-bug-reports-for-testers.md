@@ -1,6 +1,6 @@
 # 0049. Bug reports for testers, saved and sent by the tester
 
-- Status: Accepted, amended by [0095](0095-anyone-can-report-a-problem-by-email.md)
+- Status: Accepted, amended by [0095](0095-anyone-can-report-a-problem-by-email.md), amended by [0102](0102-her-calendar-on-his-phone-read-only.md)
 - Date: 2026-12-16
 
 ## Context

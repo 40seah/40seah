@@ -8,6 +8,7 @@ each item on one line, since GitHub shows every line break in release notes and 
 
 ## 0.1.4
 
+- Your calendar can be shown on your husband's phone, with Share with partner in Settings. He can see everything in it, and change nothing.
 - Every entry you save is confirmed with its time and city, and a wrong city is corrected right there.
 - The app asks to use your approximate location; if you decline, pick a city and everything works.
 - Setup has a new look, asks your minhag, and shows the times in your city.

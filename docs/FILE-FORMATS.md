@@ -88,8 +88,10 @@ starts with a line `==` and its title, then its text, with a blank line between 
 ```
 == Report           App and version, phone, language, when it was made
 == What happened    the tester's own words
-== <app sections>   40seah: Settings (key = value), Records (the RecordsFile JSON), Worked out
+== <app sections>   40seah: Settings (key = value), Records (the RecordsFile JSON), Worked out,
+                    Sharing (while the phone shares: how syncing stands)
 == Debug log        the log's lines, oldest first
 ```
 
-Section titles and the app's sections are in English, whatever the app's language: the file is for the developer.
+Section titles and the app's sections are in English, whatever the app's language: the file is for the developer. While
+the phone shows another's calendar, Settings lists only its own, and there is no Records or Worked out.

@@ -3,8 +3,8 @@
 A private, local-first calendar for the laws of family purity. It shows at a glance whether a couple is
 apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbat and Yom Tov on the phone.
 
-- **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone. See the
-  [privacy policy](PRIVACY.md).
+- **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone unless you choose to share,
+  back up or export them. See the [privacy policy](PRIVACY.md).
 - **Free and open source** under the GNU GPL v3.0.
 - **Android and iPhone**, on one shared engine.
 

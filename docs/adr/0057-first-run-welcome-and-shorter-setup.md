@@ -1,6 +1,6 @@
 # 0057. The first run opens on a welcome screen and asks only for the language and the home location
 
-- Status: Accepted; amended by [0091](0091-one-location-and-every-entry-confirmed.md), amended by [0093](0093-reminders-keep-coming-when-the-app-is-not-opened.md), amended by [0100](0100-setup-asks-the-minhag-and-shows-how-far-along-it-is.md)
+- Status: Accepted; amended by [0091](0091-one-location-and-every-entry-confirmed.md), amended by [0093](0093-reminders-keep-coming-when-the-app-is-not-opened.md), amended by [0100](0100-setup-asks-the-minhag-and-shows-how-far-along-it-is.md), amended by [0102](0102-her-calendar-on-his-phone-read-only.md)
 - Date: 2026-12-16
 - Amends: [0015](0015-calendar-settings-first-run-and-reminders.md)
 

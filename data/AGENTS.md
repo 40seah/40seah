@@ -2,7 +2,7 @@
 
 These rules add to the root AGENTS.md, which applies here too.
 
-Source: ADRs 0003, 0012, 0016, 0051, PRIVACY.md. `MigrationTest` and `verifyMigrations` check part of this.
+Source: ADRs 0003, 0012, 0016, 0102, PRIVACY.md. `MigrationTest` and `verifyMigrations` check part of this.
 
 - Store only what the user entered. Never store anything the engine can work out again.
 - Times are Unix epoch milliseconds with an IANA time zone name. Never a fixed offset.

@@ -1,6 +1,6 @@
 # 0093. Reminders keep coming when the app is not opened
 
-- Status: Accepted; amended by [0100](0100-setup-asks-the-minhag-and-shows-how-far-along-it-is.md)
+- Status: Accepted; amended by [0100](0100-setup-asks-the-minhag-and-shows-how-far-along-it-is.md), amended by [0102](0102-her-calendar-on-his-phone-read-only.md)
 - Date: 2026-12-24
 - Amends: [0015](0015-calendar-settings-first-run-and-reminders.md), [0040](0040-iphone-platform.md),
   [0057](0057-first-run-welcome-and-shorter-setup.md) and [0091](0091-one-location-and-every-entry-confirmed.md)
