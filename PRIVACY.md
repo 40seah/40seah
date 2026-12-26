@@ -148,12 +148,6 @@ problem is found, then deleted; to have yours deleted sooner, write to help@40se
 tester list stays there until you ask to be removed, by writing to invite@40seah.org, or until the app is open to
 everyone on Google Play.
 
-## Children
-
-The app is not directed at children. The 40seah project receives nothing about anyone who uses it except what this
-policy describes: a locked copy on the sync server and the record of connections, if you share, and an invite request or
-a problem report that you choose to send.
-
 ## Changes
 
 If this policy changes, the new version is published at this address with a new date. The full history of the file
