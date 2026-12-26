@@ -20,6 +20,15 @@ internal data class ShareState(
     val endedThere: Boolean = false,
     /** Its kind, for a problem report; never a name or a key. */
     val lastFailure: String? = null,
+    /** Null while not sharing, once the other phone can know it. */
+    val lastTry: LastTry? = null,
+)
+
+/** When the relay was last asked anything, and whether that try [went] well. */
+@Serializable
+internal data class LastTry(
+    val at: Long,
+    val went: Boolean,
 )
 
 /** The one sharing a phone has: it sends its calendar, or shows another phone's. */
@@ -27,10 +36,7 @@ internal data class ShareState(
 internal sealed interface Pairing {
     val link: Link
 
-    /** When the last try ended. */
-    val triedAt: Long?
-
-    /** Why it failed. */
+    /** Why the last try failed. */
     val failed: Failure?
 
     /** The phone's key no longer opens the root. Not final: the root is kept and tried again. */
@@ -61,14 +67,13 @@ internal fun CountedDays?.withTry(now: Long): CountedDays =
 
 /** This pairing with what its last try found, the same on both phones. */
 internal fun Pairing.tried(
-    triedAt: Long? = this.triedAt,
     failed: Failure? = this.failed,
     keyLost: Boolean = this.keyLost,
     keyBusy: CountedDays? = this.keyBusy,
 ): Pairing =
     when (this) {
-        is Sending -> copy(triedAt = triedAt, failed = failed, keyLost = keyLost, keyBusy = keyBusy)
-        is Showing -> copy(triedAt = triedAt, failed = failed, keyLost = keyLost, keyBusy = keyBusy)
+        is Sending -> copy(failed = failed, keyLost = keyLost, keyBusy = keyBusy)
+        is Showing -> copy(failed = failed, keyLost = keyLost, keyBusy = keyBusy)
     }
 
 /** Why a try failed. */
@@ -123,7 +128,6 @@ internal data class Sending(
     val silentSince: Long? = null,
     /** The last file went a second time, since his checksum was another. */
     val sentAgain: Boolean = false,
-    override val triedAt: Long? = null,
     override val failed: Failure? = null,
     val tooBig: Boolean = false,
     val receiptUnreadable: Boolean = false,
@@ -169,11 +173,10 @@ internal data class Showing(
     val stopping: Boolean = false,
     /** The days without a file; null while there is one. */
     val noFile: CountedDays? = null,
-    /** The last check that found a file found the one shown. */
+    /** The last check that found a file found no change in it. */
     val nothingNew: Boolean = false,
     /** The relay holds a file this version cannot read. */
     val unreadable: Boolean = false,
-    override val triedAt: Long? = null,
     override val failed: Failure? = null,
     override val keyLost: Boolean = false,
     override val keyBusy: CountedDays? = null,

@@ -283,7 +283,7 @@ class SharingTest {
             relay.forget(couple.sending.link.calendarBox)
             couple.herSharing.sync(look = false)
             couple.hisSharing.sync()
-            assertEquals(SharingLine.UPDATED, his.line)
+            assertEquals(SharingLine.NO_CHANGES, his.line)
             couple.herSharing.sync()
             couple.assertBothMatch()
             assertEquals(before, couple.his.currentCalendar())
@@ -448,6 +448,62 @@ class SharingTest {
             couple.hisPhone.room = null
             couple.bothSync()
             couple.assertBothMatch()
+        }
+
+    @Test
+    fun aFullPhoneStillSaysThatACheckFoundNothingNew() =
+        couple.paired {
+            couple.bothSync()
+            for (phone in listOf(couple.herPhone, couple.hisPhone)) {
+                clock.advance(1.minutes)
+                val before = phone.sharing.status()
+                phone.room = 0
+                phone.sharing.sync()
+                assertEquals(before.copy(tried = clock.now()), phone.sharing.status(), "only the time is not saved")
+                phone.room = null
+            }
+        }
+
+    @Test
+    fun theTimeOfTheLastTryIsOfOneThatAskedTheRelay() =
+        couple.paired {
+            couple.bothSync()
+            val asked = clock.now()
+            clock.advance(1.minutes)
+            couple.herPhone.lock.lost = true
+            couple.hisPhone.lock.lost = true
+            couple.herSharing.sync()
+            assertEquals(asked, hers.tried, "without her key she asks for nothing")
+            relay.down = true
+            couple.hisSharing.sync()
+            assertEquals(clock.now() to false, his.tried to his.went)
+            relay.down = false
+            couple.hisSharing.sync()
+            assertEquals(clock.now() to true, his.tried to his.went, "he still asks whether there is a file")
+
+            relay.before = { throw AppStopped() }
+            clock.advance(1.minutes)
+            assertFailsWith<AppStopped> { couple.hisSharing.stop() }
+            assertEquals(SharingLine.REMOVING to clock.now() - 1.minutes, his.line to his.tried)
+            relay.before = {}
+
+            relay.down = true
+            couple.herSharing.stop()
+            assertEquals(SharingLine.ENDING, hers.line)
+            assertEquals(clock.now() to false, hers.tried to hers.went)
+        }
+
+    @Test
+    fun aFileSentAgainWithNoChangeIsNoChangeOnHisPage() =
+        couple.paired {
+            couple.sheAdds()
+            couple.bothSync()
+            assertEquals(SharingLine.UPDATED, his.line)
+            clock.advance(7.days)
+            val number = couple.showing.number
+            couple.bothSync()
+            assertEquals(number + 1, couple.showing.number)
+            assertEquals(SharingLine.NO_CHANGES, his.line)
         }
 
     @Test

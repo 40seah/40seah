@@ -99,7 +99,7 @@ class Sharing(
     /** Her shares that are not done, which a [stop] ends wherever they are. */
     private val shares = mutableSetOf<Job>()
 
-    private suspend fun <T> inTurn(step: suspend SharingWork.() -> T): T = turn.withLock { work.step() }
+    private suspend fun <T> inTurn(step: suspend SharingWork.() -> T): T = turn.withLock { work.timed(step) }
 
     val on: Boolean get() = work.on
 
@@ -162,18 +162,15 @@ class Sharing(
     suspend fun lookForCalendar(code: ShownCode): ShowResult = inTurn { lookForCalendar(code) }
 
     /**
-     * Sends what waits, or asks for her new calendar; with [look], her phone looks for his receipt even with nothing to
-     * send. [status] says how it went. True when more than [SharingStatus.tried] changed, the calendar here too.
+     * Sends what waits, or on his phone asks for a new calendar. With [look], her phone looks for his receipt even when it
+     * has nothing to send. [status] says if it failed. True when anything is other than before, the calendar here too.
      */
     suspend fun sync(look: Boolean = true): Boolean =
         inTurn {
-            val before = shownState.withoutTime()
+            val before = shownState
             orFailed { syncNow(look) }
-            shownState.withoutTime() != before
+            shownState != before
         }
-
-    /** As a try that found nothing new changes only its time. */
-    private fun ShareState.withoutTime() = copy(pairing = pairing?.tried(triedAt = null))
 
     private suspend fun SharingWork.syncNow(look: Boolean) {
         store.cleanUpIfDue()

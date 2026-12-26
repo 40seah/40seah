@@ -28,7 +28,7 @@ private suspend fun SharingWork.askForCalendar(box: Box) {
     val shown = state.pairing as Showing
     when (val file = ask(shown.link.relay) { get(box.name, shown.tag) }) {
         Fetched.Same -> {
-            sawSameFile()
+            sawSameFile { copy(nothingNew = true) }
         }
 
         Fetched.Missing -> {
@@ -40,7 +40,7 @@ private suspend fun SharingWork.askForCalendar(box: Box) {
                 Taken.SHOWN, Taken.UNWANTED -> {}
 
                 Taken.SAME -> {
-                    sawSameFile { copy(tag = file.tag) }
+                    sawSameFile { copy(tag = file.tag, nothingNew = true) }
                 }
 
                 Taken.OVER -> {
@@ -112,11 +112,12 @@ private fun SharingWork.replaced(
     shown: Showing,
 ): Boolean {
     val first = !on
+    val nothingNew = calendar.records == store.currentCalendar()
     var read = false
     try {
         store.replaceCalendar(calendar.records, calendar.syncFormatVersion) {
             read = true
-            update { copy(pairing = shown, endedThere = false) }
+            update { copy(pairing = shown.copy(nothingNew = nothingNew), endedThere = false) }
             if (first) arrived()
         }
     } catch (e: RuntimeException) {
@@ -135,7 +136,7 @@ private suspend fun SharingWork.sawSameFile(also: Showing.() -> Showing = { this
 }
 
 private fun SharingWork.sawFile(also: Showing.() -> Showing = { this }) =
-    change<Showing> { copy(noFile = null, nothingNew = true, unreadable = false).also() }
+    change<Showing> { copy(noFile = null, unreadable = false).also() }
 
 /** Only for a check that the relay answered: no connection counts no day. */
 private suspend fun SharingWork.sawNoFile() {

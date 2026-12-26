@@ -30,12 +30,42 @@ internal class SharingWork(
     /** What went wrong on a phone too full to save even that; until a try ends otherwise, or the app closes. */
     private var unsaved: String? = null
 
+    /** The last try's time on a phone too full to save it, which is no failure of the try. */
+    private var unsavedTry: LastTry? = null
+
     /** The [state] for the pages: with what could not be saved. */
     val shownState: ShareState
         get() {
-            val kind = unsaved ?: return state
-            return state.copy(pairing = state.pairing?.tried(failed = Failure.PHONE), lastFailure = kind)
+            val timed = state.copy(lastTry = unsavedTry ?: state.lastTry)
+            val kind = unsaved ?: return timed
+            return timed.copy(pairing = state.pairing?.tried(failed = Failure.PHONE), lastFailure = kind)
         }
+
+    /** Whether the relay was asked anything in this turn. */
+    private var asked = false
+
+    /** Runs [step], and keeps when it was if it asked the relay anything, until all is sent after a stop. */
+    suspend fun <T> timed(step: suspend SharingWork.() -> T): T {
+        asked = false
+        return step().also { keepTime() }
+    }
+
+    private fun keepTime() {
+        val (pairing, notes) = shownState
+        val last =
+            when {
+                pairing == null && notes.all { it.left != null } -> null
+                asked -> LastTry(now(), went = pairing != null && pairing.failed == null)
+                else -> shownState.lastTry
+            }
+        unsavedTry =
+            try {
+                update { copy(lastTry = last) }
+                null
+            } catch (_: Exception) {
+                last
+            }
+    }
 
     /** One note that fails keeps back neither the next nor the sync. */
     suspend fun sendNotes() =
@@ -91,10 +121,10 @@ internal class SharingWork(
                     }
                 } catch (e: KeyLockBusy) {
                     val failure = keep(e)
-                    change<Pairing> { tried(now(), failure, keyBusy = keyBusy.withTry(now())) }
+                    change<Pairing> { tried(failure, keyBusy = keyBusy.withTry(now())) }
                     return@wiping false
                 }
-            change<Pairing> { tried(keyLost = keys == null, keyBusy = null) }
+            change<Pairing> { tried(failed.takeIf { keys != null }, keyLost = keys == null, keyBusy = null) }
             if (keys == null) update { copy(lastFailure = "key lost") } else use(keys)
             keys != null
         }
@@ -142,7 +172,7 @@ internal class SharingWork(
     fun ended(failure: Failure?) {
         val kind = unsaved.takeIf { failure != null }
         unsaved = null
-        record { copy(pairing = pairing?.tried(now(), failure), lastFailure = kind ?: lastFailure) }
+        record { copy(pairing = pairing?.tried(failed = failure), lastFailure = kind ?: lastFailure) }
     }
 
     /** Keeps the kind of [e] for a problem report. */
@@ -175,7 +205,10 @@ internal class SharingWork(
     suspend fun <T> ask(
         relay: String,
         request: suspend Relay.() -> T,
-    ): T = inBackground { phone.relay(relay.ifEmpty { STANDARD_RELAY }).request() }
+    ): T {
+        asked = true
+        return inBackground { phone.relay(relay.ifEmpty { STANDARD_RELAY }).request() }
+    }
 
     suspend fun <T> inBackground(work: suspend () -> T): T = withContext(phone.background) { work() }
 

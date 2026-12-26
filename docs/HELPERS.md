@@ -1136,8 +1136,8 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareState.kt`
 
-- `ShareState`, `Pairing`, `Sending`, `Showing`, `Link`, `WaitingNote`, `Failure`: what sharing keeps between
-  runs, read and written as `LocalStore.shareState`. `Failure` is also what the status page says of a failed try.
+- `ShareState`, `Pairing`, `Sending`, `Showing`, `Link`, `WaitingNote`, `LastTry`, `Failure`: what sharing keeps
+  between runs, read and written as `LocalStore.shareState`. `Failure` is also what the status page says of a failed try.
 - `CountedDays`, `withTry`: days counted by tries, at most one a day whatever the clock does: for the days without a
   file, a waiting note and a key store that fails.
 - `tried`: a pairing with what its last try found, the same on both phones.
@@ -1158,7 +1158,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharingStatus.kt`
 
-- `SharingStatus`, `SharingLine`, `status`: the Sharing page's one line and its red dot, decided only here.
+- `SharingStatus`, `SharingLine`, `status`: the Sharing page's one line, its red dot and the last try's time, decided only here.
 - `SyncPlan`, `plan`: what the phone should wake the app for.
 - `goesOn`: whether the two phones share, and neither stopped.
 - `fileDue`, `matched`, `otherChecksum`: whether her calendar has to be sent, and what his receipt says of the last file.

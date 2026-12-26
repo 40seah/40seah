@@ -14,7 +14,7 @@ data class SharingStatus(
     val at: Instant? = null,
     /** For a line that says a try failed. */
     val why: Failure? = null,
-    /** When the last try ended, whatever the line says, and whether it [went] well. */
+    /** When the server was last asked anything, whatever the line says, and whether that try [went] well. */
     val tried: Instant? = null,
     val went: Boolean = true,
 )
@@ -76,7 +76,7 @@ internal fun ShareState.status(
             val ending = waitingNotes.any { it.kind == Note.ENDED && it.left == null }
             SharingStatus(if (ending) SharingLine.ENDING else SharingLine.OFF, dot = ending)
         }
-    }.copy(tried = pairing?.triedAt?.asTime(), went = pairing?.failed == null)
+    }.copy(tried = lastTry?.at?.asTime(), went = lastTry?.went != false)
 
 private fun Sending.status(
     log: Long,

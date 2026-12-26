@@ -9,6 +9,7 @@ import app.fortyseah.data.sync.STANDARD_RELAY
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.SharingStatus
 import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
@@ -252,7 +253,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         relay.calls.clear()
         onPage(hisModel) {
             assertEquals(listOf(Call.GET), relay.calls, "opening the page checks once")
-            assertTrue(isOff(string(Res.string.sharing_now)))
+            assertTrue(isOff(string(DesignRes.string.file_working)), "it says that it is on its way")
             held.complete(Unit)
             render()
             assertFalse(isOff(string(Res.string.sharing_now)))

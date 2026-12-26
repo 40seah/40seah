@@ -176,21 +176,14 @@ class SharingStatusTest {
 
     @Test
     fun anyLineSaysWhenTheLastTryWasAndHowItWent() {
-        fun tried(pairing: Pairing?) = ShareState(pairing).status(LOG, sentAt + DAY).run { tried to went }
-        for (pairing in listOf(
-            matched,
-            waitingForHim,
-            matched.copy(tooBig = true),
-            shown,
-            shown.copy(stopping = true),
-        )) {
-            assertEquals(null to true, tried(pairing))
-            assertEquals(sent + 1.hours to true, tried(pairing.tried(sentAt + HOUR)))
-            for (why in Failure.entries) {
-                assertEquals(sent + 1.hours to false, tried(pairing.tried(sentAt + HOUR, why)))
+        val ending = WaitingNote("", "box", "note", Note.ENDED, CountedDays(counted = sentAt))
+        for (went in listOf(true, false)) {
+            for (pairing in listOf(null, matched, matched.copy(tooBig = true), shown, shown.copy(stopping = true))) {
+                val state = ShareState(pairing, listOf(ending), lastTry = LastTry(sentAt, went))
+                assertEquals(sent to went, state.status(LOG, sentAt + DAY).run { tried to this.went })
             }
         }
-        assertEquals(null to true, tried(null))
+        assertEquals(null, ShareState(matched).status(LOG, sentAt).tried)
     }
 
     @Test

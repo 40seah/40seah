@@ -13,6 +13,7 @@ import app.fortyseah.data.sync.Failure
 import app.fortyseah.data.sync.STANDARD_RELAY
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.SharingStatus
+import app.fortyseah.design.res.file_working
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -62,6 +63,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** The Sharing page, one for both phones: how sharing stands, which it checks as it opens, and what can be done. */
 @Composable
@@ -75,7 +77,8 @@ fun SharingPage(model: AppModel) {
     } else {
         StatusCard(status)
         if (model.syncs) {
-            MainButton(stringResource(Res.string.sharing_now), model::syncNow, !model.syncing, afterFields = true)
+            val now = stringResource(if (model.syncing) DesignRes.string.file_working else Res.string.sharing_now)
+            MainButton(now, model::syncNow, !model.syncing, afterFields = true)
         }
     }
     // A look at his phone's receipt every few seconds for two minutes, while the two may still be together.
