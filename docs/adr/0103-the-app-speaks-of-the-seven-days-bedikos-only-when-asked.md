@@ -54,7 +54,8 @@ needed by the same sources; BB 16:1, as the rulings log reads it, sends it to a 
 
 - Whoever ticked days herself keeps them. A phone that had every bedikah by default, and one that never ticked any, now
   has none. The bedikah notifications start off on every phone, under a new stored name, since the old one also covered
-  the bedikah after an onah, which now goes by Onah start whichever way that is set. What's new in 0.1.4 says so.
+  the bedikah after an onah, which now goes by Onah start whichever way that is set: the
+  switch says so. What's new in 0.1.4 says to check the bedikah reminders.
 - Turning Reminders off turns its notifications off too (`AppModel.notificationPrefs`), so a switch not shown never
   counts as a reminder that is on. Once she leaves the page, the ticks she had are gone too.
 - A row stored for the retired setting is ignored. The version of the app's answers goes up, `Engine.RULES_NUMBER`.

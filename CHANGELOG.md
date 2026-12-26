@@ -8,7 +8,7 @@ each item on one line, since GitHub shows every line break in release notes and 
 
 ## 0.1.4
 
-- Check your bedikah reminders: that setting has changed. The app now says nothing about the bedikos of the seven clean days unless you turn on Reminders under Bedikos in Settings; only a bedikah you recorded that does not count is still noted. A bedikah missing on days 2 to 6 no longer says to ask your rav. The phone reminds you of them only if you turn on Notifications there too. The reminder of the bedikah after an onah now goes with Onah start, under Notifications.
+- Bedikah reminders are now off unless you turn them on. Check yours in Settings, under Bedikos.
 - Your calendar can be shown on your husband's phone, with Share with partner in Settings. He can see everything in it, and change nothing.
 - Every entry you save is confirmed with its time and city, and a wrong city is corrected right there.
 - The app asks to use your approximate location; if you decline, pick a city and everything works.
