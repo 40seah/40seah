@@ -33,6 +33,10 @@ kotlin {
             implementation(libs.navigation3.ui)
             implementation(libs.navigationevent.compose)
         }
+        jvmTest.dependencies {
+            // Reads the QR code back from the drawn page.
+            implementation(libs.zxing.core)
+        }
     }
 }
 
@@ -53,6 +57,9 @@ tasks.named<Sync>("aliasLanguageResources") {
 // The tests that read the project's own files (SourceScan's users) see every module's code, text, the helper list,
 // the presets' tables, each app's manifest, resources and versions, and CI's workflow; a change to any reruns them.
 tasks.named<Test>("jvmTest") {
+    // Most of its time is drawing screens on one thread. Four processes take about 3 GB in all, and Gradle runs fewer
+    // on a machine with fewer processors.
+    maxParallelForks = 4
     val read =
         listOf(
             "**/*.kt",

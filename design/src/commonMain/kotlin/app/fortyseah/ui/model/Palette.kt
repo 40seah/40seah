@@ -16,10 +16,13 @@ data class Palette(
     val onAccent: Int,
     /** The accent as text on the page or a card, such as an offer's action: lighter on the dark page, so it reads. */
     val accentText: Int,
-    /** The Undo bar. */
-    val snackbar: Int,
-    val onSnackbar: Int,
-    val snackbarAction: Int,
+    /** The triangle beside the title of a window she has to act on. */
+    val warning: Int,
+    /** A step's picture and the parts of its bar still to come, and what is drawn on it and the parts done. */
+    val picture: Int,
+    val onPicture: Int,
+    /** The dot on an icon when something is wrong, such as a phone that does not sync. */
+    val problem: Int,
     /** Whether a shadow takes the color of what casts it; on the dark page color would glow, so it stays black. */
     val tintedShadows: Boolean,
     /** How much lighter a calendar tint is at its top. None on the dark page, where it would dim the muted dates. */
@@ -50,9 +53,10 @@ data class Palette(
                 accent = 0x2F6FB3,
                 onAccent = 0xFFFFFF,
                 accentText = 0x2F6FB3,
-                snackbar = 0x1F1D24,
-                onSnackbar = 0xFFFFFF,
-                snackbarAction = 0x9FD6D6,
+                warning = 0x9A5B00,
+                picture = 0xE5E2EC,
+                onPicture = MARK,
+                problem = 0xC62828,
                 tintedShadows = true,
                 sheen = 0.16f,
             )
@@ -69,9 +73,10 @@ data class Palette(
                 accent = 0x2B629E,
                 onAccent = 0xFFFFFF,
                 accentText = 0x6AA3E4,
-                snackbar = 0xECE9F0,
-                onSnackbar = 0x1F1D24,
-                snackbarAction = 0x1F6F6F,
+                warning = 0xF2B84B,
+                picture = 0x2F2C3A,
+                onPicture = 0xA9A4C2,
+                problem = 0xFF6B60,
                 tintedShadows = false,
                 sheen = 0f,
             )

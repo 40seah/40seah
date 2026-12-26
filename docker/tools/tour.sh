@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# tour.sh <lang>...: screenshots the first run and six screens per language into $TOUR_DIR/<lang>/.
+# tour.sh <lang>...: screenshots three pages of the first run and six screens per language into $TOUR_DIR/<lang>/.
 # All data is synthetic: three made-up start dates and a place search, never a real history.
 set -euo pipefail
 
@@ -24,23 +24,29 @@ add_past_date() {
   step @past_add
 }
 
-# The offer card on Today, not a setup step, leads to the past-periods dates; Save closes its card.
+# The offer card on Today, not a setup step, leads to the past-periods dates; Save closes its card, and OK its window.
 first_run() {
   step @welcome_start
+  step @setup_continue
+  snap minhag-setup
   step @setup_continue
   step @place_search_hint 1
   ui type Brooklyn
   sleep 3
-  # The first result row has no text of its own; it is centred, so it is the same in both directions.
-  ui at 540 867
-  sleep 1.5
+  # City names are in English letters in every language.
+  step "Brooklyn, NY"
+  snap city-setup
   step @setup_continue
+  step @setup_continue
+  snap tour-offer
+  step @offer_dismiss
   step @offer_past_add
   add_past_date 2026 11 18
   add_past_date 2026 10 20
   add_past_date 2026 09 21
   step @past_went 1
   step @past_save
+  step @ok
 }
 
 # Saves the phone's screen as <screen>.png of this language's tour.

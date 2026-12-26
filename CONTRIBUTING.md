@@ -55,7 +55,8 @@ so the bar for privacy and correctness is high.
 5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal to
    `versionName`) and `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, and add the version's section to
    `CHANGELOG.md`, `CHANGELOG.he.md` and `CHANGELOG.yi.md` on `develop` (the app shows it after an update, ADR
-   0073), then the owner opens a pull request from `develop` to `main` and squashes it.
+   0073). A version whose micro number is not 0 is a beta, and What's new says so (ADR 0090). Then the owner
+   opens a pull request from `develop` to `main` and squashes it.
    CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the Play bundle and the
    changelog section as its notes (ADRs 0050 and 0054). It never changes the version; if that tag exists or the
    section is missing, the release job fails and publishes nothing.
@@ -66,8 +67,10 @@ so the bar for privacy and correctness is high.
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
 | JVM tests (zmanim, engine, data, design, zmanim-ui, diagnostics, ui, city list tool) | yes | yes | yes |
+| Two phones syncing over the relay itself (`RealRelayTest`) | by hand ([docker/README.md](docker/README.md#the-relay)) | yes | yes |
 | KosherJava comparison | sample | sample, full when zmanim code changes | the same |
 | Database migration check | yes | yes | yes |
+| Relay tests (Deno, in a container) | | when `relay/` or `ci.yml` changes | the same |
 | Android lint, license check | | yes | yes |
 | Debug app build, iOS code compiles | | when their code changes | when their code changes |
 | Release build with R8 | | | yes |

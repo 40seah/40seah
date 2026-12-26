@@ -1,9 +1,11 @@
 package app.fortyseah.ui
 
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.model.changelog
 import app.fortyseah.ui.parts.markedTerms
 import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.parts.termWords
+import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.text.Term
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
 import java.io.File
@@ -58,6 +60,17 @@ class StringsTest {
         assertTrue(twice.isEmpty(), "Keep each text in one module, the lowest that shows it: $twice")
     }
 
+    @Test
+    fun noTwoOptionsOfARuleReadTheSameInTheCustomList() {
+        (listOf(ENGLISH) + TRANSLATIONS).forEach { language ->
+            val texts = texts(language)
+            SettingsCodec.rules.forEach { rule ->
+                val same = rule.options.map { texts.getValue(shortOptionLabel(it).key) }.repeated()
+                assertTrue(same.isEmpty(), "$language ${rule.key} has options that read the same: $same")
+            }
+        }
+    }
+
     /** All of [language]'s text and its changelog, which What's new shows too (ADR 0073). */
     private fun shown(language: String): String =
         text(language) + SourceScan.file(changelog(language.substringAfter("values-", ENGLISH_CODE))).readText()
@@ -106,6 +119,19 @@ class StringsTest {
             }
         }
     }
+
+    /** Hebrew and Yiddish quote a button's or a page's name; English writes it with a capital, which none can check. */
+    @Test
+    fun howToAndTheTourNameEachButtonAsTheScreenDoes() =
+        TRANSLATIONS.forEach { language ->
+            val (told, others) =
+                texts(language).entries.partition { (key) -> listOf("how_to_", "tour_").any(key::startsWith) }
+            // The calendar's icon for Hebrew dates is a letter, not a text.
+            val shown = others.map { it.value }.toSet() + "א"
+            val quoted = told.flatMap { text -> Regex("\"([^\"]+)\"").findAll(text.value).map { it.groupValues[1] } }
+            assertTrue(quoted.size > 20, "the names they quote are found")
+            assertEquals(emptyList(), quoted.filterNot { it in shown }, "$language names what no screen shows")
+        }
 
     @Test
     fun noNotificationTextMarksATerm() {

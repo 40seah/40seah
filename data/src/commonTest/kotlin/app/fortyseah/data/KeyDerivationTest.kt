@@ -6,7 +6,7 @@ import kotlin.test.assertFailsWith
 
 /** Each phone's PBKDF2 must give the same key from the same passphrase, so an export opens on either phone. */
 abstract class KeyDerivationTest(
-    /** The phone's [ExportCipher.deriveKey]: passphrase, salt, iterations and size in bytes. */
+    /** The phone's [PhoneCrypto.deriveKey]: passphrase, salt, iterations and size in bytes. */
     private val deriveKey: (String, ByteArray, Int, Int) -> ByteArray,
 ) {
     @Test

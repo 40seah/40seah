@@ -14,21 +14,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Space
 import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.launch
+import androidx.compose.material3.BottomSheet as MaterialBottomSheet
 
 /**
  * The entry screen's page, a task to finish or cancel: Close and a small title, a scrolling body and a [footer] pinned
@@ -42,14 +45,11 @@ fun SheetPage(
     footer: @Composable () -> Unit,
     body: @Composable () -> Unit,
 ) {
-    val p = LocalPalette.current
     val quiet = remember { MutableInteractionSource() }
     Column(
         Modifier
-            .fillMaxSize()
-            .background(color(p.background))
             .clickable(interactionSource = quiet, indication = null, onClick = onTap)
-            .safeDrawingPadding()
+            .wholePage()
             .padding(start = Space.Large, end = Space.Large, top = Space.Page, bottom = Space.Section),
     ) {
         PageHeader(title, onClose, sheet = true)
@@ -87,26 +87,43 @@ internal fun ExplainingSheet(
 ) {
     val state = rememberModalBottomSheetState()
     val scope = rememberCoroutineScope()
-    val lower = { scope.launch { state.hide() }.invokeOnCompletion { onClose() } }
-    // Kept below the top inset Material pads by: a sheet that rises into it grows while settling, and Material's drag
-    // then never stops animating and takes every tap in the sheet.
-    ModalBottomSheet(
-        onClose,
-        Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
-        sheetState = state,
-        containerColor = color(LocalPalette.current.background),
-    ) {
-        ExplanationHost(start, { lower() }) {
+    val lower: () -> Unit = { scope.launch { state.hide() }.invokeOnCompletion { onClose() } }
+    val paper = color(LocalPalette.current.background)
+    val sheet: @Composable ColumnScope.() -> Unit = {
+        ExplanationHost(start, lower) {
             if (title == null) {
                 content()
             } else {
-                Box(Modifier.pageSides()) { PageHeader(title, { lower() }, sheet = true) }
+                Box(Modifier.pageSides()) { PageHeader(title, lower, sheet = true) }
                 Column(
                     Modifier.scrollingPage(),
                     verticalArrangement = Arrangement.spacedBy(Space.Medium),
                     content = content,
                 )
             }
+        }
+    }
+    if (LocalShowcase.current == null) {
+        // Kept below the top inset Material pads by: a sheet that rises into it grows while settling, and Material's
+        // drag then never stops animating and takes every tap in the sheet.
+        ModalBottomSheet(
+            onClose,
+            Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top)),
+            sheetState = state,
+            containerColor = paper,
+            content = sheet,
+        )
+    } else {
+        // In a picture of the app the sheet rises inside the picture, not in a window over the phone.
+        LaunchedEffect(state) { state.show() }
+        Box(Modifier.fillMaxSize().background(BottomSheetDefaults.ScrimColor), Alignment.TopCenter) {
+            MaterialBottomSheet(
+                state = state,
+                onDismissRequest = onClose,
+                backHandlerEnabled = false,
+                containerColor = paper,
+                content = sheet,
+            )
         }
     }
 }

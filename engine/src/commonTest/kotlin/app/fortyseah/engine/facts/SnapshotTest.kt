@@ -1,14 +1,20 @@
 package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.place.Place
+import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
+import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import kotlinx.datetime.DateTimeUnit
@@ -18,9 +24,11 @@ import kotlinx.datetime.YearMonth
 import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -54,6 +62,19 @@ class SnapshotTest {
     }
 
     @Test
+    fun theNextOnahBeinonisIsTheDayItsCardGivesThatReasonFor() {
+        val history = sampleSighting()
+        val now = snapshot(history, "2026-12-05T12:00")
+        val next = assertNotNull(now.nextOnahBeinonis())
+
+        fun beinonis(date: LocalDate) =
+            now.day(date).onahs.any { onah -> onah.onah == Onah.DAY && onah.why.any { it is WhyLine.OnahBeinonis } }
+        assertTrue(beinonis(next), "$next")
+        assertEquals(emptyList(), (now.date..next.plusDays(-1)).filter(::beinonis), "none sooner")
+        assertNull(snapshot(History(), "2026-12-05T12:00").nextOnahBeinonis())
+    }
+
+    @Test
     fun theDayCardFilesEntriesAndBedikosByTheEnginesDay() {
         // Synthetic: day 1 of the seven days is Friday Dec 4; a bedikah after its sunset is too late for it.
         val history = sampleSeparation().apply { bedikah("2026-12-04T09:00") }
@@ -67,9 +88,11 @@ class SnapshotTest {
 
     @Test
     fun todayShowsTheBedikosOfTheDayOrThoseAnOnahCallsFor() {
-        val seven = snapshot(sampleSeparation(), "2026-12-06T10:00").today
+        val history = sampleSeparation()
+        val seven = history.snapshot(history.at("2026-12-06T10:00"), REMINDED).today
         assertEquals(3, seven.sevenDay?.day)
         assertNull(seven.afterOnah)
+        assertNull(snapshot(history, "2026-12-06T10:00").today.sevenDay, "not reminded of any (ADR 0103)")
         assertNull(snapshot(sampleSighting(), "2026-12-01T10:00").today.sevenDay)
     }
 
@@ -101,6 +124,69 @@ class SnapshotTest {
         assertTrue(mikvah.id !in snapshot.day(LocalDate(2026, 12, 11)).entryIds)
     }
 
+    /** Where [entry], recorded in Brooklyn, goes in [to] by the snapshot at [now], and the day it is of there. */
+    private fun History.moved(
+        entry: Entry,
+        to: Place,
+        now: String,
+    ): Pair<Instant, LocalDate> {
+        val snapshot = snapshot(this, now)
+        val at = snapshot.timeInPlace(entry.type, entry.at, entry.place, to, entry.id)
+        return at to snapshot.entryDate(entry.type, at, to)
+    }
+
+    @Test
+    fun aHefsekOrMikvahInAnotherCityIsOfItsOwnDayAtThatDaysUsualTime() {
+        val history = sampleSeparation()
+        val hefsek = history.entries.last()
+        val mikvah = history.mikvah("2026-12-10T20:00")
+        val now = "2026-12-13T10:00"
+        val snapshot = snapshot(history, now)
+        for (entry in listOf(hefsek, mikvah)) {
+            val day = snapshot.entryDate(entry.type, entry.at, brooklyn)
+            val usual = snapshot.usualTime(entry.type, day, jerusalem, except = entry.id)
+            assertEquals(usual to day, history.moved(entry, jerusalem, now), "${entry.type}")
+            // One not saved yet has no place among the others to keep.
+            assertEquals(usual, snapshot.timeInPlace(entry.type, entry.at, brooklyn, jerusalem), "a new ${entry.type}")
+        }
+    }
+
+    @Test
+    fun aSavedHefsekPassesNoOtherEntryInAnotherCity() {
+        // Synthetic: 1 PM in Brooklyn is after sunset in Jerusalem, and 3 PM is before Miami's usual time.
+        val history = sampleSighting().apply { sighting("2026-12-04T13:00") }
+        val hefsek = history.hefsek("2026-12-04T14:00")
+        val next = history.sighting("2026-12-04T15:00")
+        val now = "2026-12-05T21:00"
+        assertEquals(next.at - 1.milliseconds, history.moved(hefsek, miami, now).first)
+        val (at, day) = history.moved(hefsek, jerusalem, now)
+        assertEquals(history.at("2026-12-04T13:00") + 1.milliseconds, at)
+        assertEquals(LocalDate(2026, 12, 5), day, "its order wins over its day")
+    }
+
+    @Test
+    fun aMikvahIsHeldInItsOrderButNeverBeforeNightfall() {
+        // Synthetic: nightfall in Miami is later than in Brooklyn, after the first of these and before the second.
+        val now = "2026-12-13T10:00"
+        val nightfall = clock.boundaries(LocalDate(2026, 12, 10), miami).nightfall
+        for ((next, held) in listOf(nightfall - 5.minutes to false, nightfall + 5.minutes to true)) {
+            val history = sampleSeparation()
+            val mikvah = history.add(EntryType.MIKVAH, next - 1.minutes)
+            history.add(EntryType.SIGHTING, next)
+            val at = history.moved(mikvah, miami, now).first
+            assertTrue(at >= nightfall)
+            assertEquals(held, at == next - 1.milliseconds)
+        }
+    }
+
+    @Test
+    fun anEntryStillWaitingForItsTimeIsAtNoonOfItsDayInAnotherCity() {
+        val snapshot = snapshot(History(), "2026-12-13T10:00")
+        val noon = History().at("2026-12-04T12:00")
+        val there = snapshot.timeInPlace(EntryType.SIGHTING, noon, brooklyn, jerusalem)
+        assertEquals(History(jerusalem).at("2026-12-04T12:00"), there)
+    }
+
     @Test
     fun afterTheMikvahTodayHasNothingToCheckOffWhileTheCardKeepsItsRecord() {
         // Synthetic: mikvah night is the evening of day 7, Thursday Dec 10; once she has gone, Today shows no ticks.
@@ -108,6 +194,22 @@ class SnapshotTest {
         val snapshot = snapshot(history, "2026-12-10T20:00")
         assertNull(snapshot.today.sevenDay)
         assertEquals(7, snapshot.day(LocalDate(2026, 12, 10)).sevenDay?.day)
+    }
+
+    @Test
+    fun theWeekdayByADateIsTheDayItselfOrTheLastBeforeShabbosAndYomTov() {
+        val snapshot = snapshot(History(), "2027-01-07T12:00")
+        assertEquals(LocalDate(2027, 1, 7), snapshot.weekdayBy(LocalDate(2027, 1, 7)))
+        assertEquals(LocalDate(2027, 1, 8), snapshot.weekdayBy(LocalDate(2027, 1, 9)))
+        // Pesach is on Thursday and Friday, then Shabbos: all three go back to Wednesday.
+        for (day in 22..24) assertEquals(LocalDate(2027, 4, 21), snapshot.weekdayBy(LocalDate(2027, 4, day)))
+    }
+
+    @Test
+    fun occasionsNeverLookPastWhatTheEngineWorksOut() {
+        val snapshot = snapshot(sampleSighting(), "2026-12-01T12:00")
+        assertTrue(snapshot.occasions(Engine.LOOK_AHEAD_DAYS).isNotEmpty())
+        assertFailsWith<IllegalArgumentException> { snapshot.occasions(Engine.LOOK_AHEAD_DAYS + 1) }
     }
 
     @Test

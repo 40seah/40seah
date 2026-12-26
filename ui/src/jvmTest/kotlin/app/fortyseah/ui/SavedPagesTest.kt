@@ -1,7 +1,6 @@
 package app.fortyseah.ui
 
 import app.fortyseah.testing.TestClock
-import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.past_add
@@ -21,8 +20,7 @@ import kotlin.time.Instant
 class SavedPagesTest {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
     private val store = freshStore(clock)
-    private val model =
-        AppModel(store, NoPlatform, clock).pastFirstRun().also { it.currentPlace = brooklyn }
+    private val model = AppModel(store, NoPlatform, clock).pastFirstRun()
     private val minhag = Card(CardKind.MINHAG)
     private val custom = Card(CardKind.CUSTOM)
 
@@ -115,12 +113,8 @@ class SavedPagesTest {
     fun theLockKeepsEachPagesState() =
         drawingApp(model) {
             settingsUnder(minhag)
-            model.setFlag(Flag.APP_LOCK, true)
-            model.leaveApp()
-            clock.time += AppModel.LOCK_GRACE
-            model.returnToApp()
+            model.lockAfterAway(clock)
             render()
-            assertTrue(model.locked)
             model.unlock()
             render()
             assertEquals(Page.Setting(minhag), model.pages.last())

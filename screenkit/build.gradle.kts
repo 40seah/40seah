@@ -10,6 +10,7 @@ kotlin {
         jvmMain.dependencies {
             api(project(":design"))
             api(libs.kotlin.test.junit)
+            api(libs.kotlinx.coroutines.test)
             // Skia's native library for this machine, so the tests can draw off screen.
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.core)

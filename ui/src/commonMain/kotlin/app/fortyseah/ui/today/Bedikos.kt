@@ -23,10 +23,11 @@ import app.fortyseah.ui.res.missing_bedikah_checked
 import app.fortyseah.ui.res.missing_bedikah_missed
 import app.fortyseah.ui.res.missing_bedikah_note
 import app.fortyseah.ui.res.missing_bedikah_title
-import app.fortyseah.ui.res.saved_line
 import app.fortyseah.ui.settings.textNamed
+import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.slotName
+import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.theme.LineIcon
@@ -36,8 +37,8 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * One bedikah as a chip: open, checked off (filled, with its time), or held by a shailah about it. Today and the week
- * page both use it, so a tick looks the same wherever it is.
+ * One bedikah as a chip: open, checked off (filled, with its time and city), or held by a shailah about it. Today and
+ * the week page both use it, so a tick looks the same wherever it is.
  */
 @Composable
 fun BedikahChip(
@@ -47,7 +48,7 @@ fun BedikahChip(
     val p = LocalPalette.current
     val name = slotName(tick.slot)
     Chip(
-        text = tickValue(tick)?.let { stringResource(Res.string.saved_line, name, it) } ?: name,
+        text = tickValue(tick)?.let { dateLineText(name, it) } ?: name,
         onClick = onClick,
         filled = tick.state == TickState.DONE,
         tint = color(p.status.shailah),
@@ -62,8 +63,8 @@ fun BedikahChip(
 }
 
 /**
- * Where a tick stands, beside its name: the time it was checked off (with "after sunset" when the one before sunset
- * was checked off after it), "Shailah" while one holds it, else null.
+ * Where a tick stands, beside its name: the time it was checked off, with "after sunset" when it was after it, and its
+ * city; "Shailah" while one holds it; else null.
  */
 @Composable
 fun tickValue(tick: BedikahTick): String? {
@@ -76,19 +77,21 @@ fun tickValue(tick: BedikahTick): String? {
         TickState.DONE -> {
             val time = timeText(entry.at, entry.place.timeZone)
             val early = tick.fact?.timing?.tooEarly
-            when {
-                tick.fact?.timing?.afterSunset == true -> {
-                    stringResource(Res.string.bedikah_after_sunset, time)
-                }
+            val text =
+                when {
+                    tick.fact?.timing?.afterSunset == true -> {
+                        stringResource(Res.string.bedikah_after_sunset, time)
+                    }
 
-                early != null -> {
-                    stringResource(textNamed("bedikah_before_${early.name.lowercase()}"), time)
-                }
+                    early != null -> {
+                        stringResource(textNamed("bedikah_before_${early.name.lowercase()}"), time)
+                    }
 
-                else -> {
-                    time
+                    else -> {
+                        time
+                    }
                 }
-            }
+            textInPlace(text, entry.place)
         }
 
         TickState.QUESTION -> {

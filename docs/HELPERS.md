@@ -40,15 +40,20 @@ A value or piece that is missing is added here, once.
   - `Section` (24): between sections.
   - `End` (32): the foot of a scrolling page.
 - `Corner`: rounding.
-  - `Tiny`, `Small`: a key's swatch; icon tiles and chips.
+  - `Tiny`, `Small`: a key's swatch; icon tiles.
+  - `Chip`: a chip of one line or more.
   - `Card`, `Sheet`: a section's card; the calendar's month sheet.
-  - `AppMark`: the app icon's tile on Welcome.
+  - `AppMark`: the app icon's tile, on Welcome and a locked phone.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
     and the tile behind a row's icon.
-  - `RoundButton`, `SmallRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round buttons, their ring, and
-    Today's check.
+  - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
+    buttons, the one in a picture under Help, their ring, and Today's check.
+  - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
+  - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
+  - `Showcase`, `ShowcaseFloor`, `Finger`: the widest and the lowest a picture that plays the app's own screen is, and
+    the finger in it.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -56,7 +61,7 @@ A value or piece that is missing is added here, once.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
-  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke.
+  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke; other sizes follow from them.
 
 For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
 
@@ -67,6 +72,7 @@ For fully rounded ends, as on chips and one-line buttons, use Compose's own `Cir
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
   columns, and can slow its growth, so secondary text such as a row's value stays smaller than its title.
+- `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, or Skip beside the bar of steps.
 - `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
 
 Text sizes come from the theme's `MaterialTheme.typography`; `displaySmall` is the Today status word's alone. Never
@@ -75,7 +81,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/theme/LineIcon.kt`
 
 - `LineIcon`: every icon in the app, drawn on one 24-unit grid with one stroke. This includes the tab icons
-  (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `OPEN` (a bedikah not yet checked off), `QUESTION`,
+  (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `OPEN` (a bedikah not yet checked off), `QUESTION`, `WARNING`,
   `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and `CLOSE`. Add an icon here, never a `Canvas` of your own.
 - `LineIconView`: shows a `LineIcon` in a tint, at `Sizes.Icon` unless a size is given.
 
@@ -83,8 +89,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `OneLine`: text on one line that steps down through the theme's sizes until it fits, such as a month's name;
   past the smallest it wraps.
-- `WholeWords`: text that may wrap between words but never inside one, stepping down to fit, such as the round
-  button's label.
+- `WholeWords`: text that may wrap between words, or after a dash, but never inside a word, stepping down to fit, such as
+  the round button's label or a row's title. Centered unless told otherwise.
 - `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use, internal for
   `FitTextTest`. Screens never call them; `breaksInsideAWord` is public for screen tests that check a line's breaks.
 
@@ -98,6 +104,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `LocalReduceMotion`: whether animations are off on the phone.
 - `motion`: an animation spec that jumps straight to its end when animations are off. Pass a spec through it
   whenever you give one, taking it from `MaterialTheme.motionScheme` where one fits.
+- `underFinger`: the spec for what a held gesture moves, step for step with the finger, such as a page swiped away.
 - `fadingColor`: a color that fades to its new value as a status changes, at once when animations are off.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Lists.kt`
@@ -118,8 +125,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   of `RowFrame`, and Today's date line with its bell.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
-  and under the title otherwise, so no word of the title breaks.
+  and under the title otherwise, so no word of the title breaks. `start` stands where the icon would.
+- `NumberTile`: a step's number in the tile an icon has, as a row's `start`, for a list to follow in order.
 - `PageTitle`: the title at the top of a tab's page.
+- `wholePage`: a page over the whole window: its background, clear of the system bars, the camera and the keyboard.
 - `scrollingPage`, `pagePadding`, `pageSides`: a full-width page that scrolls, at least `minHeight` tall if given, a
   page's margins (a row's at the sides, room at the foot) on their own, and the side margins alone, for what sits
   above a scrolling page.
@@ -137,12 +146,12 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
   whether it was saved, such as an export or a problem report, with an optional step once it is, such as clearing a
   passphrase.
-- `MainButtonOrSkip`: the same, with a quiet Skip under it, or another `skipLabel` such as Later.
-- `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons, Undo and "All
-  times".
+- `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons and "All times". It can
+  be off, as Cancel is while what it would stop cannot be.
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
 - `StepButton`: − or + beside a number.
-- `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc.
+- `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc, and `dot`
+  marks it when something is wrong, such as Today's sync icon.
 - `IconToggle`: an on/off setting as a `LineIcon` alone, in full ink while on and outlined while off, read aloud
   with its state, such as the zmanim strip's Another city and All times.
 - `LinkLine`: a short line of text with a chevron that opens something, such as "2 Shailos" or a day ahead on
@@ -150,16 +159,32 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Links.kt`
 
-- `linkOpener`: opens a link outside the app, in the browser or the GitHub app, doing nothing where no app can open
-  it, such as About's links and What's new's link to the changelogs. Never call `openUri` in a screen.
+- `linkOpener`: opens a link outside the app, in the browser, the GitHub app or an email app, and hands back false when
+  Android has no app for it (an iPhone never tells), such as About's links and What's new's link to the changelogs.
+  Never call `openUri` in a screen.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Clip.kt`
+
+- `textCopier`, `plainClip`: copies a text to the phone's clipboard, then calls back, such as Report a problem's prompt;
+  and the clipboard's entry for a text, on each phone.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/QrCode.kt`
+
+- `QrCode`: a text as a QR code for another phone's camera, black on white in either theme, with a name for a screen
+  reader.
+- `codeSquare`: the square it is drawn in, whole on its page, or the camera's picture that one is read from.
+- `qrModules`, `QrModules`: its squares, worked out on each phone by what that phone has.
+- `readQrCode`: what a QR code in a camera's picture says, on Android; the iPhone's camera reads one by itself.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Press.kt`
 
 - `Modifier.press`: the one tap, with the theme's touch feedback, for anything that is not already a shared button,
   chip or row (a day square, a calendar icon, the round button), with an optional name said aloud. A piece can
   follow the press through its interaction source, as the round button does to squeeze. Never call `clickable` in a
-  screen.
+  screen. With no tap it adds nothing, for a piece that is sometimes only shown, such as a picture under Help.
 - `Modifier.holdOrTap`: a long hold and a tap on the same spot.
+- `rememberPastDoubleTap`: wraps a button's tap so a double tap on what was here before does not press it too, in
+  `NoticeDialog`, on the first run's steps and in the tour.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/RoundButton.kt`
 
@@ -167,7 +192,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `RoundButton`: the round main button on Today, its fill and outline the next action (a cookie of nine, four or
   twelve lobes that morphs on a spring), with an optional ring whose tone can quiet the fill (ADR 0071). At any size
-  from the small to the full one it is the full one scaled, and its label fits its face.
+  from the small to the full one it is the full one scaled, and its label fits its face. With no tap it is a picture
+  of one, such as How to's.
 - `StatusRing`: the ring around it, in segments for the status.
 - `INNER_SHARE`: the share of a ringed button's width its face takes, for tests that find the button by its face.
 
@@ -177,7 +203,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   floating note: the app's soft shadow under a surface-colored shape with a hairline. Never build a card of your
   own.
 - `Modifier.sunken`: a quiet muted surface set into the page rather than raised from it, such as the calendar's
-  switch or the testing notice.
+  switch or the testing notice; in another `fill`, a step's picture.
 - `softTintColors`: a calendar tint's color at its top and its foot, lit from above by the palette's `sheen`.
 - `drawSoftTint`: a calendar tint with soft depth, those colors from top to foot over a faint unblurred shade, for
   a tint drawn in a `Canvas` such as a day's bands.
@@ -189,29 +215,24 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `SwipeRow`, `SwipeAction`: a row that answers when swiped one way or the other, showing the answer's color and
   name under it and offering both to screen readers (the open-shailos list).
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/Bars.kt`
-
-40seah's own bar, so it stays in the `ui` module.
-
-- `BoxScope.UndoBar`: Undo along the foot of a screen after a save, delete or answer, on Material's snackbar.
-
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Window.kt`
 
 The app's frame, as Material's navigation suite places it for the window (ADR 0062).
 
 - `TabFrame`, `FrameTab`: an app's tabs around its screen: a short bar along a phone's foot, its labels beside the
-  icons on its side (600 dp wide or more), a rail on a tablet; the screen gets the room left, clear of the system bars
-  and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon (40seah's `Tab`). Material hides
-  the bar or rail while a page covers the whole window.
+  icons on its side (600 dp wide or more), a rail on a tablet; the screen gets `wholePage` for the
+  room left, clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon
+  (40seah's `Tab`). Material hides the bar or rail while a page covers the whole window.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
-- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions, as on Welcome.
+- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions at any size, as on
+  Welcome and the picture of a locked phone.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
-- `TestingNotice`: says the minhag presets are not yet reviewed by a rav, until `Presets.REVIEWED_BY_RAV`; on Welcome
-  and the Minhag card.
+- `TestingNotice`: says the minhag presets are not yet reviewed by a rav, until `Presets.REVIEWED_BY_RAV`; on Welcome,
+  the Minhag card and setup's Minhag step.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/PullDown.kt`
 
@@ -231,7 +252,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Chip.kt`
 
 - `Chip`: the one chip. It can be one of a few choices, or a small button. It can be outlined or filled, with an
-  optional dot or `LineIcon` and its own tint.
+  optional dot or `LineIcon` and its own tint. A long text wraps inside it.
 - `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title with
   a row's gap above it.
   With `choices` they are one set of choices for screen readers; `centered` puts them in the middle.
@@ -242,6 +263,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `TitledNote`: a title over a `Note`, then any buttons: the body of a notice or an offer on a card.
 - `Hint`: a small muted line beside what it explains, such as "Saving automatically".
 - `FloatingNote`: a short message on a card floating over the page, such as the celebration's line.
+- `Modifier.sayChanges`: has a screen reader say a text when it appears or changes in place, such as "Copied".
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Fields.kt`
 
@@ -254,9 +276,10 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
   with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
-  keyboard is open. With no title, the body sits in the middle, as on Welcome.
-- `LocalPageFoot`: what Today and every `CardPage` show at the foot of their body, above a bottom row and clear of the
-  system bars: the Undo that `App` provides, so every page gone into offers Undo as Today does (ADR 0070).
+  keyboard is open.
+- `PageFrame`, `HeaderRow`, `PageFoot`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row
+  at the foot, the top row itself, Back or Close with what each page puts after it, and the row at the foot itself.
+- `LocalPageHeight`: how much a page's body shows at once, for what has to be seen whole, such as `QrCode`.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
@@ -270,6 +293,32 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `CheckGrid`: rows of check boxes under named columns, such as the bedikos of each day by time.
 - `Stepper`: a number with − and + beside it.
 
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/StepPage.kt`
+
+- `StepPage`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
+  its content, with its button, if any, always at the foot, a bar with a part for each step, Back and, given one, Skip.
+  The keyboard, a short window and large text take the picture's room. A screen reader says the heading as the page
+  comes.
+- `StepHeader`, `StepTitle`: a step's top row and its heading with the line under it, for `StepPage` and `StepPager`'s
+  pages.
+- `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
+- `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/StepPager.kt`
+
+- `StepPager`: pages swiped through in order, as a tour's, on Compose's `HorizontalPager`: Back, the bar, Skip and the
+  button stay as in a `StepPage` while the pages move between them. Pages round a home page are a `HomePager`.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Showcase.kt`
+
+- `Showcase`: plays the app's own screen in a frame, smaller or from close. It takes no touch and no focus, a screen
+  reader passes it by, and a sheet in it (`BottomSheet`, a term's page) opens inside it.
+- `ShowcaseState`, `rememberShowcase`: what plays in it: `rest` waits, `tap` has a finger tap a piece, `closeOn` and
+  `wide` move in and out. A paused one draws no frames; with less motion, `still`, there is no wait and no finger.
+- `showcased`, `ShowcasedNode`, `LocalShowcase`: how the finger finds a piece, by what a screen reader calls it.
+  `Modifier.press`, `TermText` and `FoldingRow` have it already, so a piece drawn with them needs nothing more.
+- `SHOWCASE`: the test tag on the frame, by which the sweeps leave out what the frame cuts off on purpose.
+
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
 - `DateDialog`: picks a date, on Material's picker, optionally between an earliest and a latest day. Its title shows
@@ -277,11 +326,16 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `GoToDate`: the calendar icon in a paged screen's pull-down that opens `DateDialog` on the page on show, limited to
   the pages the screen reaches. Used by the calendar and the zmanim page.
 - `TimeDialog`: picks a time of day, on the language's clock.
-- `ChoiceDialog`: picks one of a short list, under an optional note.
+- `ChoiceDialog`: picks one of a short list, under an optional note, with an optional last line that opens something
+  else, such as a search.
 - `TextDialog`: a line of text to type.
 - `askFirst`: asks before a step that changes much, such as resetting Custom or answering a shailah Niddah from
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
-  value until she confirms. Every confirmation uses it, never a sheet of its own.
+  value until she confirms, and its Cancel can say something else. Every confirmation uses it, never a sheet of its own.
+- `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
+  pressed, and a double tap on the window before does not answer it. It takes an optional `LineIcon` in the palette's
+  `warning` color beside its title. All of it scrolls, so its buttons can be reached at the largest text on a short
+  screen.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Sheets.kt`
 
@@ -319,7 +373,14 @@ its page.
 - `DraftCountdown`: the entry screen's draft, and the holder that edits, ticks and saves it and keeps its page on the
   back stack exactly while it is open.
 - `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, and Delete when
-  editing. A Back gesture held over it pauses the countdown.
+  editing, which asks first. A Back gesture held over it pauses the countdown.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/SavedDialog.kt`
+
+- `SavedDialog`: the window that confirms every saved entry, or past periods saved together, with the city and a
+  button to correct it.
+- `entryLines`: a saved entry in words, for a dialog about it: its type, its day or night, any time and answer, and its
+  city. The saved window and Delete's question both show it.
 
 ## Text
 
@@ -341,7 +402,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `shortDateText`: "Thu, Dec 17".
   - `dateTimeText`: "Sat, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
-  - `dateLineText`: two parts of a line about a date, joined: "Friday · 26 Kislev".
+  - `dateLineText`: two parts of one line, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
   - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".
 - Months, in either calendar:
   - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Tevet 5787".
@@ -377,13 +438,17 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `answerName`: a shailah's answer as a choice.
 - `answerState`: a shailah's state on a line of its own, such as under it on the day card.
 - `onahName`: "Night onah" or "Day onah".
-- `slotName`: a bedikah's place in the day: "Morning", "Afternoon" or "After onah".
+- `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `kavuaText`: a kavua pattern in words.
-- `statusText`: one status line.
+- `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
+  never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
+  unless it is passed as `current` too.
+- `statusText`: one status line on screen: given a place, with its city when it says a time, a day or a night; given a
+  time zone, without, as Today shows it. Never for a notification.
 - `dayNameText`: what people call the day, for Today's date line.
 - `text`: a caution's line and an onah's rule on Today, found by name (`status_caution_<name>`, `reason_<name>`).
-- `onahText`, `onahTimes`, `onahReasons`: what Today's Why says of an onah under its name, its times then every
-  reason, one to a line; and the two apart, for the day card's folding rows.
+- `onahText`: what Today's Why says of an onah under its name, its times then every reason, one to a line.
+- `onahTimes`, `onahReasons`: the two apart, the times with their city, for the day card's folding rows.
 - `parshaName`: a parsha's name.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Term.kt`
@@ -399,11 +464,14 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 - `NotificationText`, `title`, `body`: a notification's locked and unlocked faces, and its unlocked text split
   into a title and a body for phones that show them apart.
-- `reminderText`: a reminder's words.
+- `reminderText`: a reminder's words, each time with its city where one is given ("5:17 PM - Brooklyn").
 - `reminderChannelName`: the channel's name.
 - `reminderDoneLabel`: the Done action that checks a bedikah off from its reminder.
+- `ScheduledNotification`: what both kinds below give a phone's scheduler: a key, the text and what Done checks off.
 - `ScheduledReminder`, `scheduledReminders`: the reminder schedule in words, read from the model, for each phone's
-  scheduler, with what a bedikah's Done checks off.
+  scheduler, with what a bedikah's Done checks off; over as many days as the phone needs set ahead.
+- `ScheduledBackup`, `backupReminders`: the reminders to open the app, for a phone that may stop the others while it
+  goes unopened.
 - `RecentNotifications`, `recentNotifications`, `CardNotification`: Today's notifications card in words, the next
   notification and those already due that still matter, each with when it goes or went, in full words even with
   Hide notification details on.
@@ -416,6 +484,8 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
 - `optionLabel`: an option's label.
+- `shortRuleTitle`, `shortOptionLabel`: the same two in the few words a row of the Custom list has room for
+  (`rule_<key>_short`, `option_<value>_short`), or the full text where there is no short one.
 - `ravQuestionTitle`: a question for the rav's title, its rule's or `rav_question_<key>`.
 - `presetTitle`, `presetName`: a preset's name (`preset_<key>`, so a new preset needs only its strings), as a resource
   and as shown.
@@ -427,22 +497,55 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/AppModel.kt` _(selected)_
 
-- `CardKind`, `title`, `icon`: every setting card, with its title and its icon.
-- `JustSaved`: the entry just saved, deleted or answered, for Undo.
-- `EntryDraft`, `placeOr`, `zone`: an entry being made, and its place or time zone (else the current one).
+- `CardKind`, `title`, `icon`: every setting card, with its title and its icon. `offers` says whether this phone has
+  a card, so a row to it is shown.
+- `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
+  A screen asks nothing first: every writer in the model begins with its private `mayEdit`, which sets it.
+- `sawNotReceived`: she read on the Sharing page that the other phone never got her calendar.
+- `syncs`, `sync`, `syncNow`, `syncing`, `share`, `lookForCalendar`, `stopSharing`, `removeNow`: every pairing, sync and
+  stop of `sharing` goes through these, so the open screens and the phone's reminders (`onSynced`, given when the model
+  is made) follow it. Where `syncs` is false a sync has nothing to do, and asks nothing. `syncInBackground` is the one no
+  screen waits for, as a job.
+- `place`, `ownPlace`: where the calendar's times are worked out for, and where this phone is. They differ only while
+  it shows another phone's calendar, which is worked out for the city of its latest entry.
+- `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
+  per phone until she answers it. Every save goes through the model's `saved`, which writes the entries and adds them
+  in one transaction.
+- `correctPlace`, `confirmingIsForNow`, `isForNow`: moves the entries the window shows to the city she was in, and
+  whether an entry is of today, so its city is where she is.
+- `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
+- `SetupStep`, `askNew`: what the first run shows, numbered. Something to show every phone once after an update, or to
+  ask again, goes last with the next number, and says in `applies` whom it is for. One for new phones only shares the
+  number of the one after it.
+- `nextStep`, `stepBack`, `endSetup`, `progress`: on to the next step, back, or out of the rest for good, only from the
+  one on screen, and a question's place in the bar. `changeCity` opens the search over the city found. From Welcome,
+  `nextStep` may go on to a calendar from another phone, which asks less.
+- `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
-- `rememberHalachic`, `rememberShitos`, `rememberPlace`: the halachic settings, the luach list and the place times
-  are worked out for, read again in a screen when settings (or, for the place, the current place) change.
+- `rememberHalachic`, `rememberNotificationPrefs`, `rememberShitos`, `rememberPlace`: the halachic settings, the
+  notification settings, the luach list and the place times are worked out for, read again in a screen when settings
+  (or, for the place, the location) change.
+- `Location`, `LocationSource`, `location`, `chooseDefaultPlace`, `foundPlace`: the one location kept on the phone,
+  and whether she picked it or the phone found it. `ownPlace` is its place. `ownPlaceNeeded` says that it has to be
+  asked for, and `placeNeeded` that no screen can be drawn before it is.
+- `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
+  where she is when the phone's clock is another than her place's, or tells her a found place is on another clock or
+  ends the seven days sooner. `timesFound` counts the phone's reports and `lastFound` is the last,
+  even one not taken.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
+- `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
+  hefsek or mikvah is.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
 - `search`: place search through the chosen lookup, with the city list behind it.
 - `NoPlatform`: where the phone supplies nothing (desktop, tests).
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
 - `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
-- `report`: a tester's problem report as of now (ADR 0049).
+- `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
+- `reportedApp`: 40seah as a problem report names it, with the address reports go to (ADR 0095).
+- `report`: a tester's full report as of now (ADR 0049).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
@@ -457,27 +560,82 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
   option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
   Chassidish's, shown only where Chassidish's own value is in force: other presets, edits and rav answers get none.
-- `SourceCard`: a source's card, ending with its rule's row, as Settings lists it.
+- `SourceCard`: a source's card, ending with its rule's row, in full.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/HowTo.kt`
+
+- `HowToGroup`, `HowTo`: the pages under Help, How to, and their headings, each with the tab and the cards it leads
+  to. A new page is one entry and its strings, found by name (ADR 0096).
+- `HowToList`, `HowToPage`: the list of the pages, and one page.
+- `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/MadeUp.kt`
+
+- `MadeUp`, `CITY`, `AFTERNOON`, `at`: where and when made-up entries shown in the app are. Tests use `TestPlaces`.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/App.kt`
+
+- `App`: the whole app: the lock, setup, "Where are you?" or the pages.
+- `AppPages`: a model's pages over one another, as the app and the tour's pictures both show them.
+- `RefusedDialog`: the window after a tap that would change another phone's calendar.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/Tour.kt`
+
+- `Tour`, `TourPage`: the tour, and its pages, each with its title, its sentence, the calendar it starts on and what the
+  finger does on it. A new page is one entry and its strings (ADR 0101). A phone that shows another's calendar has no
+  page on recording.
+- `TourPicture`, `TourNames`: one page's picture with its Pause or Play again, and the names its finger looks for.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/TourCalendar.kt`
+
+- `TourCalendar`: the app's model over a made-up calendar in memory, at a clock the tour moves.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
 
 - `Page`, `Home`, `Setting`, `Entry`, `ShailahList`, `BedikahWeek`: each page the app's back stack
   (`AppModel.pages`) holds. A new page is one case here, pushed by the model and drawn in `App`'s `PageContent`; it
-  gets Back, saved state and its motion from Navigation 3 (ADR 0065).
+  gets Back, saved state and its motion from Navigation 3 (ADRs 0065 and 0099).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/PageMotion.kt`
+
+- `pageMotion`: how a page of a back stack comes and goes, given to each `NavEntry` as its metadata: sliding, with the
+  finger on a held Back, or at once when the phone asks for less motion. The app's pages and the first run's steps use
+  it.
+- `TAPPED_AT_ONCE`: added to it for a tab's page, so a tapped tab shows at once.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
 - `Tab`, `label`, `icon`: the four tabs, each with its name and icon.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
+
+- `Offer`: what the card at the top of Today can say, with its texts and its `Flag`. `AppModel.offer` picks one,
+  `take` and `dismiss` answer it, and `OfferCard` draws it.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
 
 - `ReminderKind`, `title`, `leadTitle`: each kind of reminder. It carries its stored keys, its default lead time,
-  and its switch and lead titles.
-- `NotificationPrefs`, `on`, `lead`, `turned`, `withLead`: which kinds are on, and how long before.
+  and its switch and lead titles. `startsOn` and `START_OFF`: which are on, or off, until she says otherwise.
+- `NotificationPrefs`, `on`, `allOff`, `lead`, `turned`, `withLead`: which kinds are on, if any, and how long before.
 - `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
   due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card. `Reminders.schedule`
   turns the engine's `occasions` into notifications by her settings; it decides no time of its own.
+- `ReminderSpan`: how many days ahead each phone is given its reminders, and at most how many.
+- `BackupReminders`, `Reminders.backups`: why a phone may stop the reminders while the app goes unopened, and when each
+  asks her to open it.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ToConfirm.kt`
+
+- `Waiting`, `AppTime`, `TimeChoice`: the entries of one save waiting to be confirmed, and the day and way the app chose
+  an entry's time by, so another city gets its own time.
+- `ToConfirmCodec`, `encode`, `decode`: the stored row of those saves, under fixed keys.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Travel.kt`
+
+- `Travel`, `Ask`, `Moved`: what the travel window says, a question or news.
+- `onAnotherClock`: whether a time zone and a place show another time at a moment.
+- `zoneCity`: the city a time zone is named for, "New York".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
@@ -519,12 +677,19 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
 
+### `design/src/commonMain/kotlin/app/fortyseah/ui/model/Progress.kt`
+
+- `Progress`: which step of how many a page is, for the bar of a `StepPage`.
+
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/model/Palette.kt` _(selected)_
 
 - `Palette`: the colors every screen is built from, light and dark.
   - `of`: the dark palette or the light one.
   - `accent`, `onAccent`: the theme's main color and the text on it.
+  - `picture`, `onPicture`: a step's picture and what is drawn on it, and its bar's parts to come and done.
   - `accentText`: the accent as text on the page or a card, lighter on the dark page so it reads.
+  - `problem`: the dot on an icon when something is wrong.
+  - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
   - `MARK`, `MARK_BACKGROUND`: the app icon's ring and tile, the same on both pages, as in androidApp's launcher
@@ -542,7 +707,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
   shows (ADR 0073).
-- `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items.
+- `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items;
+  `beta`: a release whose micro number, the third, is not 0, which What's new marks as a beta.
 - `release`: the platform's app version without the `+` build CI adds to a test build, as the changelogs name it.
 - `changelog`: a language's changelog file, as the repository and the app's files name it.
 
@@ -550,11 +716,51 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
-- `cardTitle`: a card's title on screen, including a rule's, a time's or a source's.
+- `cardTitle`: a card's title on screen, including a rule's short name, a time's or a source's.
 - `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
-- `HomeChoices`: the home location card's search and current place; the first run's Home step shows the same.
+- `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
+  card and the first run's Minhag step show the same.
 - `languageName`: the language row's value.
-- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page and a source's card show it.
+- `CardRow`: the row to a setting's card, with the card's own title and icon.
+- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
+  full.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DayCard.kt` _(selected)_
+
+- `DayTimes`: a day's sunrise, sunset and nightfall in its place, and whether they are only approximate there; the day
+  card and the first run's city page show the same.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/CalendarScreen.kt` _(selected)_
+
+- `Weekdays`: the names of the days over the calendar's weeks.
+- `Swatch`, `TintSwatch`: a small sample of what the squares show, for a key, and one filled with a tint.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TodayScreen.kt` _(selected)_
+
+- `StatusWord`: Today's word, apart or permitted, with its mark for a question for the rav.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DaySquare.kt` _(selected)_
+
+- `WeekRow`: a week of the calendar's day squares, tinted and tapped as the calendar does, or a picture of one with
+  no tap.
+- `dayCircle`: the circle around a day's number, which grows with the phone's font size.
+- `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
+
+- `ReminderSwitch`, `PermissionRow`: one kind of reminder, with its switch and times, and one thing for the phone to
+  allow; the Notifications and Bedikos cards draw them.
+- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming, and what a locked phone
+  shows of them; the Notifications card and the first run's Reminders step show the same.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
+
+- `WhereChoices`: what "Where are you?" shows, in Settings, on the first run and whenever no location is known: the
+  advice to allow location, the last known location, the city search and recent places.
+- `EntryPlacePage`: `WhereChoices` for one entry, from the entry screen or the confirmation window: "Where are you?",
+  or "Where were you?" for an earlier day.
+- `rememberLocationOff`: whether the phone offers location and it is not allowed.
+- `LocationRow`: the location kept, titled by whether she picked it or the phone found it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
 
@@ -576,6 +782,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `BedikahWeekScreen`: the seven days' bedikos, to check off a missed one or ask about one.
 - `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TravelDialog.kt`
+
+- `TravelDialog`: the window for a `Travel`, drawn by `App` before the one that confirms an entry.
+
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/zmanim/ZmanimScreen.kt` _(selected)_
 
 - `ZmanRows`: a list of named times, the next one in full ink.
@@ -590,8 +800,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/PlaceSearch.kt` _(selected)_
 
-- `PlaceSearch`: picks a place, from the current location or by search.
-- `placeName`: a place's display name.
+- `PlaceSearch`: picks a place by search, with a row for the current location where the host gives one.
+- `pickOnceFound`: a call that picks the phone's place, once it arrives when it is not known yet.
+- `placeName`: a place's name, or "Current location" while it has none.
+- `placeLabel`: the same, but a place with no name shows its coordinates unless it is the one passed as `current`.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/BundledPlaces.kt`
 
@@ -599,8 +811,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/LocationFixes.kt`
 
-- `LocationFixes`, `publish`: turns the phone's location fixes into the current place, the latest fix winning. Each
-  phone's platform passes its fixes here.
+- `LocationFixes`, `publish`: turns the phone's location fixes into places, the latest fix winning; a fix
+  near the known place reports it again. Each phone's platform passes its fixes here.
 
 ## Zmanim, engine and storage
 
@@ -634,7 +846,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov; `calendarDayOfNightAfter`, the facts of
   the Hebrew day whose night begins on a civil evening; `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`, whether
   candles are lit before sunset on an evening, and the Shabbos or Yom Tov that ends on it; `yomTovOnOneSideOnly`,
-  whether a date is Yom Tov in Israel or abroad but not both.
+  whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date.
 - `DayBoundaries`: a day's times, with `midday` and `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and
   `isRabbeinuTamBeinHashmashos`.
 
@@ -692,10 +904,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,
   on a `HalachicClock`.
-- `bedikahMatters`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether a day's missing bedikah matters, the
+- `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
-- `keptOn`, `missingIsRaised`: the bedikos she keeps on a date (ADR 0088), and whether a day with none that counts
-  is asked about or noted. The engine, the occasions and the snapshot all go through them.
+- `keptOn`: the bedikos she is reminded of on a date (ADR 0103). The status, the occasions and the snapshot all go
+  through it.
 - `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
   seven days a bedikah is for, whether it came after that day's sunset or before its bedikah may begin, every bedikah
   entry's day by id, the days they count for or not, and a day's deadline. The calculator alone calls `bedikahDates`;
@@ -725,18 +937,24 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `Snapshot`: the engine's one answer about the entries at a place and moment (`Engine.snapshot`). Every screen,
   notification and card reads it and only formats it; a missing fact is added here, never worked out beside it.
-  - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now.
+  - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now; `sevenDaysEndSooner`:
+    the caution after travel, even when Today shows something else in its place.
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `occasions`: what reminders can be about.
+  - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
+  - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbat or Yom Tov it falls in; and whether a
+    moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
+  - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
+    in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
-- `Estimates`, `beforeDeadline`, `intoNight`, and internal to the engine `hefsekBefore`, `mikvahBefore` and `MOMENT`:
-  where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, or just before a
-  limit; and a moment past an entry.
+- `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
+  `MOMENT`: where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, at noon
+  until she chooses a time, or just before a limit; and a moment past an entry.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Today.kt` _(selected)_
 
@@ -768,11 +986,14 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `asksAboutBedikah`: a shailah about a bedikah with a given answer; pending, it holds that bedikah's tick and
   counts as asked for the missing-bedikah warning.
 - `isOfADay`: a hefsek or mikvah, of a day or a night, with no time row of its own.
+- `hasTime`: whether an entry's saved time may be shown: not a missed bedikah's, which only stands for its day.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/Engine.kt` _(selected)_
 
 - `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache. `status` from a
   timeline already worked out answers for another moment without a second run.
+- `RULES_NUMBER`: the version of the app's answers, for telling whether two phones may differ; engine/AGENTS.md says
+  when it goes up.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/RavQuestion.kt` _(selected)_
 
@@ -787,9 +1008,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
 - `Presets.of`, `Presets.custom`: a preset's settings, read from `Presets.table`; never build one by hand.
-- `BedikahPlan`, `of`, `on`, `keeping`, `keepsNone`, `BedikahTime`, `BedikahTime.of`: the bedikos of the seven days
-  she keeps (ADR 0088), read as `settings.bedikos`. The engine asks and reminds only of a day she keeps; Today, the
-  week and reminders read its `SevenDay.times` and `Occasion.BedikahDay.times`, never the plan.
+- `BedikahPlan`, `START`, `of`, `on`, `keeping`, `keepsNone`, `leavesOutARequiredDay`, `BedikahTime`, `BedikahTime.of`:
+  the bedikos of the seven days she is reminded of, none until she asks (ADRs 0088 and 0103), read as
+  `settings.bedikos`. `START` is what turning reminders on ticks. Only the Bedikos card reads the plan; Today, the week
+  and reminders read the engine's `SevenDay.times` and `Occasion.BedikahDay.times`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
@@ -809,18 +1031,35 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `SettingsCodec`: a new halachic rule is one field in the rules class (no defaults), set in `Presets`' start,
   plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
-  the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, and its row in
-  docs/presets/presets.md, with a cell for every root preset; a new topic also needs a `group_` string. A time
-  is not a rule: it goes in the zmanim table.
+  the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, with a `_short` one
+  beside each too long for one line of the Custom list (docs/rules/text.md), and its row in docs/presets/presets.md,
+  with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
+  zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
 - `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule an open question sets, what her rav may answer to
   it, the answers that still fit, and settings with his answers applied (ADR 0087).
 - `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
   them.
 
+### `data/src/commonMain/kotlin/app/fortyseah/data/LocalStore.kt` _(selected)_
+
+- `canEdit`, `viewing`: whether this phone may change its calendar, decided only here, and whether it shows another
+  phone's. The store refuses every change to the calendar while it may not.
+- `onLogged`: called for each change to the calendar made on this phone, once it is saved; not for the records of a file.
+- `shareState`: what sharing keeps between runs. Written in a transaction that fails, it is as it was.
+- `transaction`: saves several writes together, all or none (data/AGENTS.md says when).
+- `onceCommitted`: runs something once the transaction it is called in is saved, and never if that is undone.
+- `write`, `log`, `cleanUpOnceCommitted`: how a repository changes a row, logs the change, and has the file cleaned of
+  rows it removed.
+- `cleanUpIfDue`: tries that clean-up again when it did not get done.
+
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 
 - `active`, `forEngine`: the entries, read once until the next write.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/ChangeLog.kt` _(selected)_
+
+- `TIMES`: the only times that a record from elsewhere may give.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/StoredEntry.kt` _(selected)_
 
@@ -830,15 +1069,17 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
-- `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times.
+- `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times; `minhagRules` leaves out her
+  own answers, for a calendar that is not hers.
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
-- `bedikahPlan`, `saveBedikahPlan`, `startsWithNone`: the bedikos of the seven days she keeps, one shared row
-  (ADR 0088), and a new phone's start with none, on that phone only; `RecordsFile.apply` clears it on a restore.
+- `bedikahPlan`, `saveBedikahPlan`: the bedikos of the seven days she is reminded of, one shared row, none until she
+  turns them on (ADR 0103).
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
-- `place`, `putPlace`: a place kept under a setting's key: home, and the last place used.
-- `all`: every setting kept, this phone's own too, for a problem report.
+- `place`, `putPlace`: a place kept under a setting's key; `putPlace` can remove
+  another in the same transaction.
+- `all`: every setting kept, for a problem report: this phone's own, and the calendar's too unless it is told not to.
 - `text`: the text a setting holds, or null when it holds none.
 
 Code for both the desktop JVM and Android (javax, java.\*) goes in a module's `javaMain` source set, which every
@@ -846,7 +1087,8 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
 
-- `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`).
+- `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`). In memory with no name on
+  Android, by `openMemoryDriver` on iOS, and as `:memory:` on a computer.
 
 ### `data/src/iosMain/kotlin/app/fortyseah/data/Driver.ios.kt` _(selected)_
 
@@ -857,9 +1099,117 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `toNSData`, `toByteArray`: copies between Kotlin's `ByteArray` and Apple's `NSData`.
 
-### `androidApp/src/main/kotlin/app/fortyseah/android/Streams.kt`
+### `data/src/iosMain/kotlin/app/fortyseah/data/CoreFoundation.kt`
+
+- `owned`, `cfDictionary`, `cfData`, `toByteArray`: what Apple's C frameworks take and give, released when the
+  `memScoped` around them ends.
+
+### `data/src/javaMain/kotlin/app/fortyseah/data/Streams.java.kt`
 
 - `readAtMost`: reads a stream with a size limit.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/PhoneCrypto.kt`
+
+- `PhoneCrypto`, `phoneCrypto`: the phone's own AES-GCM, PBKDF2, SHA-256, HMAC, P-256 and random bytes, the app's only
+  crypto. Null on an iPhone until `useAesGcm`, and in a Kotlin test on the simulator.
+- `KeyPair`, `isPublicKeyForm`: a P-256 key pair as bytes, and whether bytes have a public key's form.
+- `sealWithNonce`, `openWithNonce`: AES-GCM with a new random nonce in front, so no caller picks one.
+- `bigEndian`: a number as the four bytes that are sealed or hashed.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareCode.kt`
+
+- `ShareCode`, `serverAddress`: the QR code's text, and the one check of a server's address.
+- `base64Url`: base64url without padding, as the code and the boxes' names are written.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareKeys.kt`
+
+- `shareRoot`, `shareKeys`, `pairingBox`, `ShareKeys`, `Box`: every key and box name of sharing, from the two public
+  keys. Never derive one elsewhere.
+- `wiping`, `Secrets`: runs a step and overwrites every key it kept, also when it fails or is cancelled.
+- `hkdfExtract`, `hkdfExpand`: HKDF over the phone's HMAC, which these are built on.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SealedFile.kt`
+
+- `SealedFile`, `MAX_BYTES`, `seal`, `open`, `Opened`, `Note`: the file the relay holds, a text or a note that sharing is
+  over. `open` never throws.
+- `CalendarFile`, `Receipt`: what is written in it.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharedCalendar.kt`
+
+- `currentCalendar`: the calendar as it is now, what is sent when sharing; `RecordsFile.write` has the whole log.
+- `checksum`: tells whether two phones hold the same calendar.
+- `replaceCalendar`, `removeCalendar`: puts another phone's calendar in place of the whole one here, or removes it, in one
+  transaction with what else has to be saved, and leaves nothing of the old one in the file.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareState.kt`
+
+- `ShareState`, `Pairing`, `Sending`, `Showing`, `Link`, `WaitingNote`, `LastTry`, `Failure`: what sharing keeps
+  between runs, read and written as `LocalStore.shareState`. `Failure` is also what the status page says of a failed try.
+- `CountedDays`, `withTry`: days counted by tries, at most one a day whatever the clock does: for the days without a
+  file, a waiting note and a key store that fails.
+- `tried`: a pairing with what its last try found, the same on both phones.
+- `withReceipt`: her sharing with a receipt just read, and what a new one says of his phone.
+- `NOT_TAKEN`: the mark of a file on its way, which the relay may not have.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Sharing.kt`
+
+- `Sharing`: the one way to share, show, sync and stop, on either phone, with `status`, `plan` and `reportLines` for the
+  screens, the background and a problem report. `goesOn` is whether neither phone stopped. Call it on the main thread.
+- `SharingPhone`, `sharingPhone`: what it takes from the phone (crypto, key store, relay, background), null on the desktop.
+- `ShownCode`, `ShareResult`, `ShowResult`: the code on his screen, and what came of pairing on each phone.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharingWork.kt`
+
+- `SharingWork`: what the steps of pairing (`PairPhones.kt`), her sync (`HerSync.kt`) and his (`HisSync.kt`) are made of:
+  the saved state, requests to the relay, the keys, the waiting notes, and what became of a try. Only `Sharing` runs them.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharingStatus.kt`
+
+- `SharingStatus`, `SharingLine`, `status`: the Sharing page's one line, its red dot and the last try's time, decided only here.
+- `SyncPlan`, `plan`: what the phone should wake the app for.
+- `goesOn`: whether the two phones share, and neither stopped.
+- `fileDue`, `matched`, `otherChecksum`: whether her calendar has to be sent, and what his receipt says of the last file.
+- `DAY`, `asTime`: a day in milliseconds, and a stored time as an `Instant`.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Relay.kt`
+
+- `Relay`, `Fetched`, `RelayUnreachable`, `STANDARD_RELAY`: the server that holds the sealed files, and its one failure.
+- `httpRelay`: the relay at an address, over the phone's own HTTP (`HttpRelay.java.kt`, `HttpRelay.ios.kt`).
+- `HttpRelay`, `HttpExchange`, `HttpAnswer`: what is asked and how an answer is read, once for both phones, which only
+  carry one request each.
+- `FIXED_HEADERS`, `MARK`, `PATIENCE`: the headers every request has, the one only the relay answers with, and how long a
+  phone waits.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Deflate.kt`
+
+- `deflate`, `inflate`: the phone's own zlib, with a limit on what bytes may open to.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/sync/KeyLock.kt`
+
+- `KeyLock`, `KeyLockBusy`: seals sharing's root key with a key of the phone's key store (`AndroidKeyLock`,
+  `AppleKeyLock`).
+
+### `androidApp/src/main/kotlin/app/fortyseah/android/PhonePauses.kt`
+
+- `pausesWhenUnused`, `isSamsung`, `neverSleepingList`: whether Android may pause the app when it goes unused, and
+  Samsung's own list of apps that never sleep.
+
+### `androidApp/src/main/kotlin/app/fortyseah/android/FortySeahApplication.kt` _(selected)_
+
+- `planAhead`: what Android does while the app is closed, set again: the reminders, and the jobs of `SyncJob` when the
+  phone shares. Call it after any change that no screen saw.
+
+### `ui/src/iosMain/kotlin/app/fortyseah/ui/MainViewController.kt` _(selected)_
+
+- `planAhead`: the same on the iPhone: the reminders, and the next sync of `IosSync` when the phone shares.
+
+### `ui/src/iosMain/kotlin/app/fortyseah/ui/IosSync.kt` _(selected)_
+
+- `finishedInBackground`: has iOS let the app run until a job is done, should it leave the screen meanwhile.
+
+### `androidApp/src/main/kotlin/app/fortyseah/android/MainActivity.kt` _(selected)_
+
+- `toFront`: the intent that brings the app to the front as its icon does, for a notification or a link.
 
 ### `androidApp/src/main/kotlin/app/fortyseah/android/AndroidPlatform.kt` _(selected)_
 
@@ -868,30 +1218,35 @@ multiplatform module has (root `build.gradle.kts`).
 
 ## Bug reports
 
-The `diagnostics` module: debug mode, its log and a problem report the tester saves and sends, shared by every app
-on this base (ADR 0049). It holds no niddah rule or text (`SharedModulesTest`). An app adds its own sections to the
-report.
+The `diagnostics` module: the page that reports a problem by email (ADR 0095), debug mode, its log and the full report a
+tester saves and sends (ADR 0049), shared by every app on this base. It holds no niddah rule or text
+(`SharedModulesTest`). An app adds its own sections to the report.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/DebugLog.kt`
 
 - `DebugLog`, `KEEP`, `on`, `available`, `start`, `turn`, `note`, `lines`: debug mode (`on`, read as state) and its
   log on the phone, the last lines kept and deleted when it is turned off, with crashes noted. Each app calls
-  `start` once at launch and `note` for what is worth knowing, never what the report's records already hold.
+  `start` once at launch (a test ends it with no folder) and `note` for what is worth knowing, never what the report's
+  records already hold.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
 
-- `Report`, `text`, `fileName`: a problem report as one text file, and the name it is saved under.
+- `ReportedApp`, `facts`, `mail`: the app a report is about, its facts (version, phone, language) as every report and
+  the AI prompt state them, and the link that opens an email with the person's words and those facts.
+- `PERCENT`: a link's percent encoding, for the stdlib's `toHexString` and, in a test, `hexToByteArray`.
+- `Report`, `text`, `fileName`: a full report as one text file, and the name it is saved under.
 - `ReportSection`: a part of a report from the app.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/ui/diagnostics/ReportScreens.kt`
 
-- `AdvancedSection`: Settings' last section, the Debug mode switch and, while it is on, the app's row to Report a
-  problem.
-- `ReportPage`: the report's page: what it holds, the tester's own words, and saving it as a file.
+- `AdvancedSection`: Settings' last section, the Debug mode switch.
+- `ReportPage`: Report a problem: the person's own words, emailed; the app's prompt to copy into an AI app; the public
+  issues; and in debug mode the full report, saved as a file.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
 
-- `problemSections`: 40seah's sections of a report: settings, records and what is worked out, as the phone has them.
+- `problemSections`: 40seah's sections of a report: settings, records and what is worked out, as the phone has them,
+  and how sharing stands where it is on. Of another phone's calendar it holds nothing.
 
 ## Test fixtures
 
@@ -902,13 +1257,36 @@ Fixtures are synthetic and say so. Never commit a real history.
 The `:testkit` module holds the fixtures every module's tests share. Every multiplatform module's `commonTest`
 depends on it (root `build.gradle.kts`), and nothing else does, so it never ships.
 
-- `TestPlaces`, `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`: places used across
-  the tests.
-- `TestClock`: a clock the test moves by hand.
+- `TestPlaces`: places used across the tests.
+- `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`, `miami`: each a city of `TestPlaces`.
+- `losAngeles`: another, far to the west.
+- `TestClock`: a clock the test moves by hand. `beforeRead` can stop the app at a look at the time.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
 - `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
+
+### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`
+
+- `TestKeyLock`: a phone's key store in memory, whose key a test can lose (`lost`) or keep from answering (`busy`);
+  `opens` is how many roots its key still opens.
+- `Couple`: two phones and the relay between them, `pair`ed as they would in person, with his app's own `Sharing` if
+  given; `sheAdds` changes her calendar, `sheAddsTooMuch` past what the relay takes; `heHasHisOwn` gives his phone an
+  entry and `hisEntries` lists what is on it; `anotherPhone` is a new one on the same relay;
+  `shareUnsent` and `shareUnheard` share by a phone's code as her answer, or the word that it came, is lost, and give
+  the code; `shareTooLate` is `shareUnsent` with the connection back only once the code is over.
+- `SharingTestPhone`: one such phone, which a test can close and `open` again, fill up (`room`) or give a `background`;
+  `onArrival` runs as her calendar first comes. `phone` is what an app opened on it is given (`AppModel`'s `phone`).
+- `WatchedDriver`: a database driver that a test hears each write from, and can stop one of.
+- `PhoneFull`: what every write throws on a phone that is full. `discard` closes a phone that a long loop made.
+- `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose a request or its answer, or hold one
+  (`before`, `after`, `holdRequests`), or do late what a phone gave up (`landLate`, `loseGivenUp`); its `calls`.
+- `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
+- `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
+- `withUnknownType`, `withUnknownField`, `inANewerFormat`: a record or a sealed file as a later version might write it.
+- `fileThatSets`: a records file that sets one of the phone's own settings, as a false calendar or a false file might.
+- `workings`: all that the engine works out from a store, as text, to compare two phones.
+- `fiveYears`: a store with five synthetic years of entries, for what depends on a full calendar's size.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
@@ -916,9 +1294,11 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah;
   `timeline` works it out where she is now; `todayView` is what Today shows at a local time; `snapshot` is the
   engine's snapshot at an instant, where she is then.
+- `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
-- `days147`: the bedikos of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088).
+- `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
+  those of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088). A preset by itself has none (ADR 0103).
 - `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
@@ -943,8 +1323,33 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 ### `data/src/commonTest/kotlin/app/fortyseah/data/KeyDerivationTest.kt`
 
-- `KeyDerivationTest`: the PBKDF2 keys every phone's export cipher must derive, so an export opens on any phone. Each
+- `KeyDerivationTest`: the PBKDF2 keys every phone's crypto must derive, so an export opens on any phone. Each
   platform's test passes its key derivation to it.
+
+### `data/src/commonTest/kotlin/app/fortyseah/data/sync/KeyAgreementTest.kt`
+
+- `KeyAgreementTest`: the published answers every phone's key agreement and hashes must give. Each platform's test
+  passes its `PhoneCrypto` to it.
+
+### `data/src/commonTest/kotlin/app/fortyseah/data/sync/RequestHeaders.kt`
+
+- `assertHeadersSayNothing`: the one check of what a request to the relay may say in its headers, on each platform.
+
+### `data/src/jvmTest/kotlin/app/fortyseah/data/sync/CoupleFiles.kt`
+
+- `paired`: a test on a `Couple` that has paired.
+- `lineAndDot`: what a phone says, and whether with a dot.
+- `box`: where her answer to a code goes.
+- `someoneAnswers`: someone else answers a code before her.
+- `ALL_IS_WELL`: the two lines his page can have while all is well, her calendar just come or here already.
+- `bothSync`, `assertBothMatch`: a change reaches his phone and his receipt hers; the lines, dots and calendars match.
+- `sending`, `showing`, `keys`, `opened`: each phone's state, the keys of both, and what the relay holds in a box.
+- `sendByHand`, `answerByHand`, `putByHand`: a calendar, a receipt or any text sealed as the other phone would.
+- `assertNote`, `assertNotesAreOut`: a note is on the relay, and a phone that saw it there keeps nothing of it.
+
+### `engine/src/jvmTest/kotlin/app/fortyseah/engine/rules/GoldenFixtureTest.kt` _(selected)_
+
+- `goldenFixtures`: the golden fixtures' files, by name.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/Thorough.kt`
 
@@ -953,6 +1358,16 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
+
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/LocationPhone.kt`
+
+- `LocationPhone`: a phone that can be asked for location, allowed or not, with a clock a test can set.
+
+### `ui/src/commonTest/kotlin/app/fortyseah/ui/ReminderPhone.kt`
+
+- `ReminderPhone`: a phone that may let reminders come, stop an app left unopened, keep a list as Samsung does, and let
+  an app choose its language.
+- `everyReminderOn`, `everyReminderOff`: her notification settings with every kind turned on, or off.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`
 
@@ -970,33 +1385,42 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 `jvmTest` depends on `:screenkit`.
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
-  light and dark (either after a `tap`), in a language. Each test starts in English. Images go to the module's
-  `build/screenshots`; `lightAndDark` returns each with its `Palette`, for tests that read pixels.
-- `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size, and fails
-  on anything it shows only in part: clipped by anything but a list scrolling up and down, squeezed to no size, under
-  the camera's cutout or the side buttons, or a text cut short, running past its box or broken inside a word. A page a
-  pager keeps out of view is not on show.
-- `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open,
-  on its side either way, small and smallest phones on their side, half of a split screen upright and on its side,
-  a seven-inch and a ten-inch tablet, and a foldable open.
+  light and dark (either after a `tap` or some `frames`), in a language. Each test starts in English. Images go to
+  the module's `build/screenshots`, and a test that checks pixels passes `read`; none gets an image it must close.
+- `pixels`: what a scene draws on, which `whileComposed` and the drawings close with it, as Compose does not.
+- `usePixels`: what a test reads from the pixels of a frame of a scene kept on screen; closes it after.
+- `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size and one
+  pixel per dp, and fails on anything it shows only in part: clipped by anything but a list scrolling up and down,
+  squeezed to no size, under the camera's cutout or the side buttons, or a text cut short, running past its box or
+  broken inside a word. A page a pager keeps out of view is not on show. Pass `check` to look at more in the same
+  drawing, instead of sweeping the same pages twice.
+- `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open, on
+  its side either way, a small phone on its side, the smallest upright and on its side, half of a split screen upright
+  and on its side, a seven-inch and a ten-inch tablet, and a foldable open.
 - `inEveryWindow`: a check on each of some pages in every `TestWindow`, at the normal and the largest font size, in
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
-  names them.
+  names them. With a `check`, looks at more in each of those drawings.
 - `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around an empty page
   with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
-- `SETTLING_FRAMES`: two seconds of frames, enough for any of the app's motion to settle; pass it as `frames` to
-  `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
+- `SETTLING_FRAMES`: two seconds of frames, enough for all the app's motion but the celebration; pass it as `frames`
+  to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
-  kept on screen across steps.
+  kept on screen across steps. `runOn` stops once nothing moves (a `delay` is no motion: end it with `advance`), and
+  closes every image it is given or draws except the one it hands back, so read an image before passing it in.
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
-- `tapOn`, `tapAt`: a finger's tap at the middle of a node of a scene kept on screen, or at a point of it.
+- `tapOn`, `doubleTapOn`, `tapAt`: a finger's tap, or two quick ones, at the middle of a node of a scene kept on screen,
+  or a tap at a point of it.
+- `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
+- `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
+- `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
 - `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a
   text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node.
+- `heard`: every text and description a screen reader finds on a scene kept on screen, without what a picture hides.
 - `boundsOf`, `middleOf`: where a screen draws a node, and its middle, such as a button's text, to pass as `tap` to
   `themed`.
 - `middle`, `firstWord`: the middle of a node's bounds, and a point on the first word of its text drawn left to
@@ -1007,8 +1431,11 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
+- `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
+  `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Never wait in real time.
 - `textsDrawn`: every text a composed screen places, to check a piece is on it.
-- `string`: a resource's text in the language the test is in, to compare with what `textsDrawn` found.
+- `string`: a resource's text in the language the test is in, its placeholders filled if given, to compare with what
+  `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
 - `texts`: every text a scene kept on screen shows now, such as after a tap.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
@@ -1017,22 +1444,36 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   drawn.
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
+- `scrollPageBy`, `pageScroll`: scrolls the page on top of a scene, and reads how far down it is.
 - `tagged`: whether a node carries a test tag.
+- `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
-  keeps aside.
+  keeps aside. Also on a scene already on screen.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
-- `pastFirstRun`: a model with the first run finished, so the app shows its tabs.
-- `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it.
+- `tourDriver`: opens the tour's database in memory, as a real phone does; give it to a `ReminderPhone` for the tour.
+- `lockAfterAway`: locks the app as she would, by leaving it long enough.
+- `nextStep`: goes on from the setup question on screen, as its button does.
+- `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
+- `appOn`: the app on a `SharingTestPhone`, past its first run unless told not, whose syncs and waits run in virtual
+  time.
+- `shares`, `line`: the app's `Sharing`, and what the Sharing page says first.
+- `openSharing`: opens the Sharing page, or one after it, as from Settings.
+- `press`: presses the round button.
+- `drawnStill`: `drawingApp` once it has settled, with every delay standing still.
+- `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.
-- `drawingApp`, `AppScene`: the app kept on a phone's screen while a test works it: draws frames, presses Back,
-  taps a text, reads the texts on screen, scrolls the page on top and reads its scroll, and saves its state to draw
-  it again as after a recreation.
+- `drawingApp`, `AppScene`: the app kept on screen, a phone's unless given a window, while a test works it: draws
+  frames, reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or
+  twice as a double tap, or an icon by its name, types in a field, says if a button is off, reads the texts and the
+  icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
+  recreation.
+- `type`: types into a text field of a scene, after a text already in it.
 - `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
-- `add`: saves a synthetic `History` in a store.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
+- `shows`: whether any pixel of a drawing is exactly a palette color.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

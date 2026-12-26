@@ -1,6 +1,6 @@
 # 0005. Privacy: no accounts and a minimal attack surface
 
-- Status: Accepted
+- Status: Accepted, amended by [0102](0102-her-calendar-on-his-phone-read-only.md)
 - Date: 2026-12-11
 
 ## Context

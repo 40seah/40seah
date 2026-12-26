@@ -1,6 +1,9 @@
 package app.fortyseah.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.fortyseah.data.ExportFile
+import app.fortyseah.data.openMemoryDriver
 import app.fortyseah.data.toByteArray
 import app.fortyseah.data.toNSData
 import app.fortyseah.ui.place.LocationFixes
@@ -10,9 +13,11 @@ import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
@@ -47,8 +52,8 @@ import platform.UniformTypeIdentifiers.UTTypeData
 import platform.darwin.NSObject
 
 /**
- * What the iPhone supplies to the shared screens. Nothing leaves the phone; location is approximate and only while the
- * app is open. [recreate] draws the screens again, in a newly chosen language.
+ * What the iPhone supplies to the shared screens. It sends nothing off the phone; location is approximate and only
+ * while the app is open. [recreate] draws the screens again, in a newly chosen language.
  */
 @OptIn(ExperimentalForeignApi::class)
 internal class IosPlatform(
@@ -57,7 +62,7 @@ internal class IosPlatform(
     private val recreate: () -> Unit,
 ) : Platform {
     private val scope = MainScope()
-    private val fixes = LocationFixes(scope, { model.currentPlace }) { model.currentPlace = it }
+    private val fixes = LocationFixes(scope, model::ownPlace, model::foundPlace)
     private val locationEvents = LocationEvents(fixes::publish, ::permissionChanged)
     private val locations =
         CLLocationManager().apply {
@@ -66,13 +71,35 @@ internal class IosPlatform(
         }
     private val defaults = NSUserDefaults.standardUserDefaults
 
+    // kotlinx-datetime clears NSTimeZone's cache on every read, so a zone changed while the app runs is seen.
+    override val timeZone: TimeZone get() = TimeZone.currentSystemDefault()
+
     override val appVersion: String get() = infoString("CFBundleShortVersionString")
+
+    override val memoryDriver = ::openMemoryDriver
 
     override val reduceMotion: Boolean get() = UIAccessibilityIsReduceMotionEnabled()
 
+    override val pagesSlide: Boolean get() = true
+
     override val uses24HourClock: Boolean get() = phoneUses24HourClock()
 
+    override val canScan: Boolean get() = camera() != null
+
+    @Composable
+    override fun CodeCamera(
+        onRead: (String) -> Unit,
+        onFailed: (refused: Boolean) -> Unit,
+        modifier: Modifier,
+    ) = PhoneCamera(onRead, onFailed, modifier)
+
     override val canRequestLocation: Boolean get() = true
+
+    override val locationAllowed: Boolean
+        get() =
+            locations.authorizationStatus.let {
+                it == kCLAuthorizationStatusAuthorizedWhenInUse || it == kCLAuthorizationStatusAuthorizedAlways
+            }
 
     /** The phone's prompt the first time; after a refusal, only the app's page in Settings can allow it. */
     override fun requestLocation() {
@@ -81,7 +108,7 @@ internal class IosPlatform(
                 locations.requestWhenInUseAuthorization()
             }
 
-            locationAllowed() -> {
+            locationAllowed -> {
                 refreshLocation()
             }
 
@@ -98,7 +125,13 @@ internal class IosPlatform(
     }
 
     // Entries or settings may have changed: the reminders follow.
-    override fun onLeave() = IosReminders.rebuild()
+    override fun onLeave() {
+        planAhead()
+    }
+
+    override fun finishAfterLeaving(job: Job) {
+        job.finishedInBackground()
+    }
 
     /** The manager reports the permission when it is made too; only a change asks for a fix. */
     private var permission = locations.authorizationStatus
@@ -109,13 +142,8 @@ internal class IosPlatform(
         refreshLocation()
     }
 
-    private fun locationAllowed(): Boolean =
-        locations.authorizationStatus.let {
-            it == kCLAuthorizationStatusAuthorizedWhenInUse || it == kCLAuthorizationStatusAuthorizedAlways
-        }
-
     private fun refreshLocation() {
-        if (locationAllowed()) locations.requestLocation()
+        if (locationAllowed) locations.requestLocation()
     }
 
     /** iOS keeps a language per app, also set from the app's page in Settings. */
@@ -138,7 +166,7 @@ internal class IosPlatform(
         recreate()
     }
 
-    override val notificationsAllowed: Boolean get() = IosReminders.allowed
+    override val notificationsAllowed: Boolean? get() = IosReminders.allowed
 
     override fun requestNotifications() = IosReminders.request()
 

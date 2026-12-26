@@ -32,8 +32,11 @@ object Space {
 
 /** Corner rounding, from the smallest to the largest surface. */
 object Corner {
-    /** An icon's tile, a chip. */
+    /** An icon's tile. */
     val Small = 10.dp
+
+    /** A chip: one line has round ends, and more lines are not cut at the corners. */
+    val Chip = Sizes.Touch / 2
 
     /** A calendar key's swatch. */
     val Tiny = 4.dp
@@ -44,7 +47,7 @@ object Corner {
     /** The calendar's month sheet. */
     val Sheet = 20.dp
 
-    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon. */
+    /** The app icon's tile on Welcome, rounded about as a phone rounds the icon; a tile of another size scales it. */
     val AppMark = 22.dp
 }
 
@@ -59,8 +62,14 @@ object Sizes {
     /** Today's round button. */
     val RoundButton = 280.dp
 
+    /** The widest a QR code is drawn, its white margin included, or the camera's picture that one is read from. */
+    val QrCode = 280.dp
+
     /** The small round button on the day card. */
     val SmallRoundButton = 72.dp
+
+    /** A round button in a picture of Today, under Help. */
+    val PictureRoundButton = 144.dp
 
     /** The status ring around a round button, and its gap from the button's edge. */
     val RingWidth = 8.dp
@@ -78,8 +87,24 @@ object Sizes {
     /** A line icon on its own as a button, such as Back. */
     val ToolbarIcon = 24.dp
 
-    /** The height of a page's main button: a card's, and the entry screen's Submit. */
+    /** The least height of a page's main button, and the height of the entry screen's Submit. */
     val Button = 56.dp
+
+    /** The soft shape at the top of a step's page, and the icon in it. */
+    val Picture = 172.dp
+    val PictureIcon = 76.dp
+
+    /** The widest a picture that plays the app's own screen is, as a large phone. */
+    val Showcase = 400.dp
+
+    /** The least height it takes on a short page, which then scrolls. */
+    val ShowcaseFloor = 200.dp
+
+    /** The finger in it. */
+    val Finger = 32.dp
+
+    /** How thick the bar is that shows which step this is. */
+    val ProgressBar = 6.dp
 
     /** A small colored dot, such as the one on an entry type's chip. */
     val Dot = 10.dp
@@ -134,8 +159,8 @@ object Sizes {
     val TintDrop = 2.dp
 
     /**
-     * The app icon's tile on Welcome, and its ring's stroke, a twelfth of the tile as in androidApp's
-     * ic_launcher_foreground.xml and the README's icon command.
+     * The app icon's tile on Welcome and its ring's stroke, a twelfth of the tile as in androidApp's
+     * ic_launcher_foreground.xml and the README's icon command. A tile of another size scales them.
      */
     val AppMark = 96.dp
     val AppMarkStroke = AppMark / 12

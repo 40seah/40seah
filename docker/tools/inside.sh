@@ -363,7 +363,7 @@ cmd=${1:-shell}
 shift $(($# > 0))
 
 case $cmd in
-  install | logcat | ui | phone | date | shot | record | app | tour | bench) need_phone ;;
+  install | devicetest | logcat | ui | phone | date | shot | record | app | tour | bench) need_phone ;;
 esac
 
 case $cmd in
@@ -390,6 +390,7 @@ case $cmd in
     ./gradlew :androidApp:installDebug "$@"
     launch_app
     ;;
+  devicetest) ./gradlew :data:connectedAndroidDeviceTest "$@" ;;
   logcat) adb logcat --pid="$(app_pid)" "$@" ;;
   ui)
     sub=${1:-}

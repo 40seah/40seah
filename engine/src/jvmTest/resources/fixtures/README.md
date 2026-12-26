@@ -29,6 +29,7 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
 }
 ```
 
+- Each file has a line in `../rules-number.txt`; `RulesNumberTest` fails with the line to write (engine/AGENTS.md).
 - `settings` is optional; without it the Chassidish preset applies. `"preset"` names any preset (`chabad`,
   `shulchan-aruch`, `ovadia-yosef`, `mordechai-eliyahu`). Keys are those of `SettingsCodec`, and any value other than
   the preset's needs `"preset": "custom"`.

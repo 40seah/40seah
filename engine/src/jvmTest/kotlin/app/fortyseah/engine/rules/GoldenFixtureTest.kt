@@ -4,7 +4,6 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
-import app.fortyseah.testing.onah
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.toInstant
@@ -22,16 +21,20 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
 
+/** The golden fixtures' files, by name. */
+internal fun goldenFixtures(): List<File> {
+    val dir = File(checkNotNull(Engine::class.java.getResource("/fixtures")) { "No fixtures directory" }.toURI())
+    return dir.listFiles { f -> f.extension == "json" }!!.sortedBy { it.name }
+}
+
 /**
  * Runs every history in `resources/fixtures`: entries in, expected cycles, onahs and flags out. The format is in
  * `resources/fixtures/README.md`. Patterns a rav signed off on go here, with dates and place changed.
  */
 class GoldenFixtureTest {
-    private val dir = File(checkNotNull(javaClass.getResource("/fixtures")) { "No fixtures directory" }.toURI())
-
     @Test
     fun everyFixturePasses() {
-        val files = dir.listFiles { f -> f.extension == "json" }!!.sortedBy { it.name }
+        val files = goldenFixtures()
         assertTrue(files.isNotEmpty())
         val failures =
             files.mapNotNull { file ->

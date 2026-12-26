@@ -1,3 +1,3 @@
 package app.fortyseah.data
 
-class JcaKeyDerivationTest : KeyDerivationTest(JcaExportCipher::deriveKey)
+class JcaKeyDerivationTest : KeyDerivationTest(JcaPhoneCrypto::deriveKey)

@@ -1,6 +1,5 @@
--- One row per setting; one card in Settings edits one row. `value` is JSON.
--- `scope` is 'shared' (the custom and its rule values: backed up, and synced between spouses after the MVP)
--- or 'device' (never leave the phone; SettingScope.DEVICE lists them).
+-- One row per setting, its `value` as JSON. `scope` is 'shared' (the custom and its rule values: backed up, and sent to
+-- a phone she shares with) or 'device' (never leaves the phone; SettingScope.DEVICE lists them).
 CREATE TABLE settings (
     key TEXT NOT NULL PRIMARY KEY,
     value TEXT NOT NULL,
@@ -21,3 +20,6 @@ SELECT * FROM settings WHERE deleted = 0 ORDER BY key;
 
 everything:
 SELECT * FROM settings ORDER BY key;
+
+removeShared:
+DELETE FROM settings WHERE scope = 'shared';

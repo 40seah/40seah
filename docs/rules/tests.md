@@ -11,6 +11,17 @@ Source: CONTRIBUTING.md "Before you start", docs/HELPERS.md "Test fixtures", ADR
 - A long loop runs in full only when `thorough` says so, so the iPhone simulator stays fast.
 - Screen tests draw with `ScreenshotTests`, `themed`, `lightAndDark` and `inLanguage` from `:screenkit`, and check
   pixels or text, never whole images. A screen-drawing fixture two modules' tests need goes in `:screenkit`.
+- Sweep pages through windows, font sizes or languages once. Put every check on them in the `check` of `drawnWhole` or
+  `wholeInEveryWindow`, or read one scene from `whileInWindow`; never repeat a sweep for another check.
+- Never create an `ImageComposeScene` of your own; the helpers in `:screenkit` close theirs, and
+  `DesignRulesTest.onlyScreenkitOpensAScene` checks it. Close every frame `render` or `runOn` hands you, with `use` or
+  `usePixels`: unclosed ones once filled the machine's memory.
+- Never wait in real time. `settle` or `SETTLING_FRAMES` runs all motion but the celebration to its end, but not a
+  `delay`. For one, pass `waits = UnconfinedTestDispatcher()` to `whileComposed` or `drawingApp`, move it with
+  `advance`, then draw again. Do so before asserting that something does not appear.
+- Sweep only when the layout is what the test checks. Test what a screen does once, in one window.
+- See a new test fail before you trust it: run it without the fix or feature, or with the code it checks broken on
+  purpose, and say in the pull request which you did.
 - Fixtures are synthetic and say so. Never commit a real history.
 - A test name says what holds, as a sentence: `aShailahAnsweredNiddahSetsNoVestos`, not `testShailah2`.
 - Never weaken, skip or delete a check test (`DesignRulesTest`, `StringsTest`, `HelpersDocTest` and the like) to

@@ -1,6 +1,5 @@
 -- Every change to an entry or a shared setting appends one record here, in the same transaction as the change.
--- `contents` is the whole row after the change, as JSON. Backup, restore, spouse sync and moving phones copy
--- these records and replay them. A record is never edited, and the same change is never logged twice.
+-- `contents` is the whole row after it, as JSON. A record is never edited, and goes only with the whole calendar.
 CREATE TABLE change_log (
     seq INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
     table_name TEXT NOT NULL,
@@ -17,7 +16,20 @@ INSERT OR IGNORE INTO change_log(table_name, row_id, hlc, device_id, contents) V
 all:
 SELECT * FROM change_log ORDER BY seq;
 
-
+current:
+SELECT * FROM change_log
+WHERE (table_name = 'entries' AND EXISTS (
+    SELECT 1 FROM entries
+    WHERE id = row_id AND deleted = 0 AND entries.hlc = change_log.hlc AND entries.device_id = change_log.device_id
+)) OR (table_name = 'settings' AND EXISTS (
+    SELECT 1 FROM settings
+    WHERE key = row_id AND scope = 'shared' AND deleted = 0
+        AND settings.hlc = change_log.hlc AND settings.device_id = change_log.device_id
+))
+ORDER BY table_name, row_id;
 
 count:
 SELECT count(*) FROM change_log;
+
+removeAll:
+DELETE FROM change_log;

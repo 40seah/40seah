@@ -1,0 +1,42 @@
+# An example, not our own server's settings. README.md says what to change.
+name = "sync-relay"
+main = "src/worker.ts"
+compatibility_date = "2026-12-22"
+workers_dev = false
+preview_urls = false
+
+[[routes]]
+pattern = "sync.example.org"
+custom_domain = true
+
+[observability]
+enabled = false
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "sync-relay"
+
+# The one object that every write and deletion goes through. It stores nothing.
+[[durable_objects.bindings]]
+name = "WRITER"
+class_name = "Writer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Writer"]
+
+# Left out, each is what src/forgetting.ts says.
+[vars]
+MOST_BOXES = 1000
+SHARE = 100
+
+# Workers in one account that give the same namespace_id share its counts.
+[[ratelimits]]
+name = "ADDRESS_LIMIT"
+namespace_id = "1001"
+simple = { limit = 100, period = 60 }
+
+[[ratelimits]]
+name = "NAME_LIMIT"
+namespace_id = "1002"
+simple = { limit = 100, period = 60 }

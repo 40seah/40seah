@@ -14,6 +14,7 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
@@ -34,8 +35,10 @@ import app.fortyseah.engine.time.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.yearMonth
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -71,9 +74,12 @@ data class Today(
     val hebrewDate: HebrewLocalDate,
     /** The bedikos an onah calls for now; when null, the day's own in the seven days ([sevenDay]). */
     val afterOnah: BedikahAfterOnah?,
+    /** Today's bedikos on a day of the seven days, while she is reminded of any. */
     val sevenDay: SevenDay?,
     /** In the 24 months after a birth, still counted as nursing. */
     val nursing: Boolean,
+    /** The period in progress calls for [Caution.SEVEN_DAYS_END_SOONER_HERE], even when [view] shows something else. */
+    val sevenDaysEndSooner: Boolean,
 )
 
 /** One day's card. */
@@ -132,8 +138,9 @@ class Snapshot internal constructor(
             dayName = dayName(now, place, clock),
             hebrewDate = clock.classify(now, place).hebrewDate,
             afterOnah = status.bedikahNeeded?.let { BedikahAfterOnah(it.bedikos, it.start) },
-            sevenDay = sevenDaysNow?.let { sevenDay(it, date) },
+            sevenDay = sevenDaysNow?.takeUnless { settings.bedikos.keepsNone }?.let { sevenDay(it, date) },
             nursing = status.nursing,
+            sevenDaysEndSooner = Caution.SEVEN_DAYS_END_SOONER_HERE.calledFor(status.warnings),
         )
     }
 
@@ -207,6 +214,29 @@ class Snapshot internal constructor(
             ?: before
     }
 
+    /**
+     * An entry of [type] at [at] in [from], with no time she gave, moved [to] a place: its day's [usualTime] or noon
+     * there. If saved ([id]) it passes no other entry, unless a mikvah would be before nightfall and so not count.
+     */
+    fun timeInPlace(
+        type: EntryType,
+        at: Instant,
+        from: Place,
+        to: Place,
+        id: String? = null,
+    ): Instant {
+        val date = entryDate(type, at, from)
+        val time = usualTime(type, date, to, except = id) ?: Estimates.noon(date, to)
+        if (id == null) return time
+        val (before, after) = entries.filter { it.id != id }.map { it.at }.partition { it < at }
+        val held =
+            time
+                .coerceAtMost((after.minOrNull() ?: Instant.DISTANT_FUTURE) - 1.milliseconds)
+                .coerceAtLeast((before.maxOrNull() ?: Instant.DISTANT_PAST) + 1.milliseconds)
+        val beforeNight = type == EntryType.MIKVAH && held < clock.boundaries(date, to).nightfall
+        return if (beforeNight) time else held
+    }
+
     /** A day's card: today's from what Today shows now, another's from the middle of its day. */
     fun day(date: LocalDate): Day {
         val zmanim = clock.boundaries(date, place)
@@ -233,6 +263,15 @@ class Snapshot internal constructor(
         )
     }
 
+    /** The next day from today on whose day onah is onah beinonis; null when none is, as far ahead as is worked out. */
+    fun nextOnahBeinonis(): LocalDate? =
+        timeline.onahs
+            .firstOrNull { onah ->
+                onah.slot.onah == Onah.DAY && onah.slot.dayDate >= date &&
+                    onah.reasons.any { it is Reason.OnahBeinonis }
+            }?.slot
+            ?.dayDate
+
     /** The calendar's tints of [date]; the days ahead show the next steps on time. */
     fun tints(date: LocalDate): DayTints {
         val range =
@@ -241,9 +280,16 @@ class Snapshot internal constructor(
         return dayTints(date, range.timeline, tz, now, range.projection)
     }
 
-    /** Reminder occasions from yesterday through [days] days ahead. */
-    fun occasions(days: Int): List<Occasion> =
-        occasions(
+    /** It is Shabbos or Yom Tov at [place] now, from candle lighting to nightfall. */
+    val resting: Boolean get() = dayName(now, place, clock).let { it == DayName.Shabbos || it == DayName.YomTov }
+
+    /** [date], or the last weekday before it when it is Shabbos or Yom Tov at [place]. */
+    fun weekdayBy(date: LocalDate): LocalDate = clock.weekdayBy(date, place)
+
+    /** Reminder occasions from yesterday through [days] days ahead, at most as far as the onahs are worked out. */
+    fun occasions(days: Int): List<Occasion> {
+        require(days <= Engine.LOOK_AHEAD_DAYS) { "onahs are worked out ${Engine.LOOK_AHEAD_DAYS} days ahead" }
+        return occasions(
             timeline,
             status,
             place,
@@ -253,6 +299,7 @@ class Snapshot internal constructor(
             date.plusDays(days),
             settings,
         )
+    }
 
     /** What Today would show if the shailah [shailahId] were answered [outcome]. */
     fun preview(
@@ -398,6 +445,8 @@ class Snapshot internal constructor(
 object Estimates {
     private val MARGIN = 30.minutes
 
+    private const val NOON = 12
+
     /** A step past an entry, to place or check the next; the mikvah is held one before a limit, the hefsek two. */
     internal val MOMENT = 1.minutes
 
@@ -412,4 +461,10 @@ object Estimates {
 
     /** An entry with no time of its own at night, such as a mikvah: half an hour after [nightfall], well inside it. */
     fun intoNight(nightfall: Instant): Instant = nightfall + MARGIN
+
+    /** An entry of [date] at [place] whose time she has still to choose: noon. */
+    fun noon(
+        date: LocalDate,
+        place: Place,
+    ): Instant = date.atTime(NOON, 0).toInstant(place.timeZone)
 }

@@ -1,21 +1,18 @@
 package app.fortyseah.ui.parts
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -29,12 +26,13 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -43,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
@@ -56,23 +55,32 @@ import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * What Today and every [CardPage] show at the foot of their body, above a bottom row: the Undo `App` provides. Not
- * Scaffold's snackbarHost, as Undo is the app's state, not a queued message, and stays as pages open over each other.
- */
-val LocalPageFoot = staticCompositionLocalOf<@Composable BoxScope.() -> Unit> { {} }
-
-/**
- * A place gone into, such as a setting card, a list or a first-run step: a title with Back, a scrolling body, and a
- * [bottom] row that scrolls after the body while the keyboard is open. With no [title], the body sits in the middle.
+ * A place gone into, such as a setting card or a list: a title with Back, a scrolling body, and a [bottom] row that
+ * scrolls after the body while the keyboard is open.
  */
 @Composable
 fun CardPage(
-    title: String?,
+    title: String,
     onBack: (() -> Unit)?,
     bottom: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val p = LocalPalette.current
+    PageFrame(top = { PageHeader(title, onBack) }, bottom) { content() }
+}
+
+/** The height a page's body shows at once, for what has to be seen whole; none outside a page. */
+internal val LocalPageHeight = compositionLocalOf { Dp.Infinity }
+
+/**
+ * What a [CardPage] and a [StepPage] stand on: a [top] row, a scrolling body told whether it is roomy enough for a
+ * picture, and a [bottom] row at the foot, which scrolls after the body while the keyboard is open.
+ */
+@Composable
+internal fun PageFrame(
+    top: @Composable () -> Unit,
+    bottom: (@Composable () -> Unit)?,
+    content: @Composable ColumnScope.(roomy: Boolean) -> Unit,
+) {
     val ime = WindowInsets.ime
     val density = LocalDensity.current
     // Compose's isImeVisible is Android's alone; the inset is on every platform. Derived, so the keyboard's slide
@@ -81,23 +89,26 @@ fun CardPage(
     // Movable, so what the bottom row remembers survives the move when the keyboard opens or closes.
     val latestBottom by rememberUpdatedState(bottom)
     val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
-    Column(Modifier.fillMaxSize().background(color(p.background)).safeDrawingPadding()) {
-        if (title != null) PageHeader(title, onBack)
+    Column(Modifier.wholePage()) {
+        top()
         BoxWithConstraints(Modifier.weight(1f)) {
-            Column(
-                Modifier.scrollingPage(minHeight = maxHeight),
-                verticalArrangement = if (title == null) Arrangement.Center else Arrangement.Top,
-            ) {
-                content()
-                if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
+            // The picture, and as much again for the text, which larger letters fill both across and down.
+            val roomy = !typing && maxHeight >= Sizes.Picture * (1 + density.fontScale * density.fontScale)
+            CompositionLocalProvider(LocalPageHeight provides maxHeight) {
+                Column(Modifier.scrollingPage(minHeight = maxHeight)) {
+                    content(roomy)
+                    if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
+                }
             }
-            LocalPageFoot.current(this)
         }
-        if (!typing && bottom != null) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottomRow() }
-        }
+        if (!typing && bottom != null) PageFoot(bottomRow)
     }
 }
+
+/** The row pinned at the foot of a page, such as a step's button. */
+@Composable
+internal fun PageFoot(row: @Composable () -> Unit) =
+    Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { row() }
 
 /**
  * The top row of a page: Back and a large [title] at the start, or on a [sheet] Close on a disc and a small centered
@@ -111,6 +122,26 @@ fun PageHeader(
     closes: Boolean = sheet,
 ) {
     val type = MaterialTheme.typography
+    HeaderRow(onClose, sheet, closes) {
+        Text(
+            title,
+            style = if (sheet) type.titleSmall else type.titleLarge,
+            color = color(LocalPalette.current.text),
+            textAlign = if (sheet) TextAlign.Center else null,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (sheet) Spacer(Modifier.width(Sizes.Touch))
+    }
+}
+
+/** The top row of a page: Back, or Close on a disc where it [closes], if there is an [onClose], then [content]. */
+@Composable
+internal fun HeaderRow(
+    onClose: (() -> Unit)?,
+    sheet: Boolean = false,
+    closes: Boolean = sheet,
+    content: @Composable RowScope.() -> Unit,
+) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -123,14 +154,7 @@ fun PageHeader(
             closes -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
             else -> IconAction(LineIcon.BACK, stringResource(Res.string.back), onClose)
         }
-        Text(
-            title,
-            style = if (sheet) type.titleSmall else type.titleLarge,
-            color = color(LocalPalette.current.text),
-            textAlign = if (sheet) TextAlign.Center else null,
-            modifier = Modifier.weight(1f).semantics { heading() },
-        )
-        if (sheet) Spacer(Modifier.width(Sizes.Touch))
+        content()
     }
 }
 

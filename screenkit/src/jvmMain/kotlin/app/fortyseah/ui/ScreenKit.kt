@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
@@ -39,20 +40,27 @@ import app.fortyseah.design.res.go_to_date
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.parts.FrameTab
+import app.fortyseah.ui.parts.SHOWCASE
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.text.APP_LANGUAGES
 import app.fortyseah.ui.text.LocalUses24HourClock
 import app.fortyseah.ui.theme.FortySeahTheme
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.breaksInsideAWord
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.TestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
+import org.jetbrains.skia.Surface
 import java.awt.ComponentOrientation
 import java.io.File
 import java.util.Locale
+import kotlin.coroutines.CoroutineContext
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -60,6 +68,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.nanoseconds
 
 /**
@@ -71,7 +80,7 @@ enum class TestWindow(
     val height: Int,
     val insets: TestInsets = TestInsets(),
 ) {
-    /** A phone upright, which [ScreenshotTests.render] draws at unless told otherwise. */
+    /** A phone upright, which [ScreenshotTests.themed] draws at unless told otherwise. */
     PHONE(390, 844),
 
     /** [PHONE] with its keyboard open over the foot of the page. */
@@ -86,7 +95,10 @@ enum class TestWindow(
     /** A small phone (360 by 640) on its side, with its status bar. */
     SMALL_SIDE(640, 360, TestInsets(statusBar = 24.dp)),
 
-    /** The smallest phone (320 by 568, or a larger one at its largest display size) on its side. */
+    /** The smallest phone, or a larger one at its largest display size, upright. */
+    TINY(320, 568, TestInsets(statusBar = 24.dp)),
+
+    /** [TINY] on its side. */
     TINY_SIDE(568, 320, TestInsets(statusBar = 24.dp)),
 
     /** Half of [SIDE] in a split screen, the half by the camera: short, and narrower than a phone held upright. */
@@ -206,29 +218,9 @@ abstract class ScreenshotTests {
     fun restoreLocale() = Locale.setDefault(savedLocale)
 
     /**
-     * Draws [content] in [window], or [width] by [height] of it, and saves it as [name].png. [fontScale] is the
-     * phone's font-size setting, up to [LARGEST_FONT]. With [tap], drawn once what it opens settles.
+     * Draws [content] in [window], or [width] by [height] of it, in the app's theme, light or [dark], and saves it as
+     * [name].png: [frames] frames on, or with [tap], once what it opens settles. [read] gets its pixels.
      */
-    protected fun render(
-        name: String,
-        window: TestWindow = TestWindow.PHONE,
-        width: Int = window.width,
-        height: Int = window.height,
-        rtl: Boolean = false,
-        fontScale: Float = 1f,
-        tap: DpOffset? = null,
-        insets: TestInsets = window.insets,
-        content: @Composable () -> Unit,
-    ): Image {
-        val density = Density(SCALE.toFloat(), fontScale)
-        val image =
-            testScene(width * SCALE, height * SCALE, density, rtl, insets, content)
-                .use { scene -> tap?.let { scene.tapAndSettle(it, density) } ?: scene.render() }
-        File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)
-        return image
-    }
-
-    /** [render] in the app's theme, light or [dark]. */
     protected fun themed(
         name: String,
         rtl: Boolean = false,
@@ -238,13 +230,29 @@ abstract class ScreenshotTests {
         height: Int = window.height,
         fontScale: Float = 1f,
         tap: DpOffset? = null,
-        insets: TestInsets = window.insets,
+        frames: Int = 0,
+        read: ((Bitmap) -> Unit)? = null,
         content: @Composable () -> Unit,
-    ): Image = render(name, window, width, height, rtl, fontScale, tap, insets) { FortySeahTheme(dark) { content() } }
+    ) {
+        val density = Density(SCALE.toFloat(), fontScale)
+        val page = @Composable { FortySeahTheme(dark) { content() } }
+        // Megabytes outside the Java heap, so it is closed here, never handed to the test.
+        onScene(width * SCALE, height * SCALE, density, rtl, window.insets, content = page) { scene ->
+            tap?.let { scene.tapAndSettle(it, density) } ?: scene.runOn(frames, scene.render())
+        }.use { image ->
+            save(name, image)
+            read?.let(image::readPixels)
+        }
+    }
+
+    private fun save(
+        name: String,
+        image: Image,
+    ) = File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.use { it.bytes })
 
     /**
-     * Draws [content] in [window], or [asPage] in its page's room, at [fontScale], as [name], in the theme, and fails
-     * on anything it shows only in part, or a word it breaks across two lines.
+     * Draws [content] in [window], or [asPage] in its page's room, at [fontScale] and one pixel per dp, as [name], and
+     * fails on anything it shows only in part, or a word broken across two lines; then runs [check] on the same scene.
      */
     protected fun drawnWhole(
         name: String,
@@ -252,35 +260,40 @@ abstract class ScreenshotTests {
         rtl: Boolean = false,
         fontScale: Float = 1f,
         asPage: Boolean = false,
+        check: (ImageComposeScene) -> Unit = {},
         content: @Composable () -> Unit,
     ) {
-        val (width, height, insets) = scene(window, asPage, fontScale)
-        themed(name, rtl, false, window, width, height, fontScale, insets = insets, content = content)
-        assertEquals(emptyList(), cutOff(window, rtl, fontScale, asPage, content), "cut off in $name")
+        val (width, _, insets) = scene(window, asPage, fontScale)
+        whileInWindow(window, rtl, fontScale, asPage, content = content) { scene ->
+            scene.render().use { save(name, it) }
+            assertEquals(emptyList(), scene.cutOff(insets.clearAcross(width.toFloat())), "cut off in $name")
+            check(scene)
+        }
     }
 
-    /** [themed] twice, as [name]-light and [name]-dark, after [tap] if given: each image with its palette. */
+    /** [themed] twice, as [name]-light and [name]-dark; [read] gets the pixels of each with its palette. */
     protected fun lightAndDark(
         name: String,
         rtl: Boolean = false,
         width: Int = TestWindow.PHONE.width,
         height: Int = TestWindow.PHONE.height,
         tap: DpOffset? = null,
+        frames: Int = 0,
+        read: ((Palette, Bitmap) -> Unit)? = null,
         content: @Composable () -> Unit,
-    ): List<Pair<Palette, Image>> =
-        listOf(false, true).map { dark ->
-            val image =
-                themed(
-                    "$name-${if (dark) "dark" else "light"}",
-                    rtl,
-                    dark,
-                    width = width,
-                    height = height,
-                    tap = tap,
-                    content = content,
-                )
-            Palette.of(dark) to image
-        }
+    ) = listOf(false, true).forEach { dark ->
+        themed(
+            "$name-${if (dark) "dark" else "light"}",
+            rtl,
+            dark,
+            width = width,
+            height = height,
+            tap = tap,
+            frames = frames,
+            read = read?.let { { bitmap -> it(Palette.of(dark), bitmap) } },
+            content = content,
+        )
+    }
 
     /** Switches the app to the language [tag] and draws [shots] in it, with the tag as the names' suffix. */
     protected fun inLanguage(
@@ -315,12 +328,18 @@ abstract class ScreenshotTests {
         }
     }
 
-    /** Each of [pages] whole, or a scroll away, in the room a page gets in every window ([inEveryWindow]). */
+    /**
+     * Each of [pages] whole, or a scroll away, in the room a page gets in every window ([inEveryWindow]); then runs
+     * [check] on each drawing, given its name, window and font size.
+     */
     protected fun wholeInEveryWindow(
         prefix: String,
         pages: Map<String, @Composable () -> Unit>,
+        check: (name: String, window: TestWindow, fontScale: Float, scene: ImageComposeScene) -> Unit =
+            { _, _, _, _ -> },
     ) = inEveryWindow(prefix, pages) { name, window, fontScale, rtl, page ->
-        drawnWhole(name, window, rtl, fontScale, asPage = true, content = page)
+        val checked = { scene: ImageComposeScene -> check(name, window, fontScale, scene) }
+        drawnWhole(name, window, rtl, fontScale, asPage = true, check = checked, content = page)
     }
 
     /** Once what shows has settled, such as a sheet rising, taps [at] with a finger, then lets that settle too. */
@@ -333,15 +352,24 @@ abstract class ScreenshotTests {
     }
 
     protected companion object {
-        /** Pixels per dp in the images. */
+        /** Pixels per dp in the images [themed] saves; [drawnWhole] saves the one it checks, at one. */
         const val SCALE = 2
     }
 }
 
-/** The text of [key] in the language the test is in. */
-fun string(key: StringResource): String = runBlocking { getString(key) }
+/** What [read] makes of this image's pixels; closes the image and its bitmap after. */
+fun <T> Image.usePixels(read: (Bitmap) -> T): T = use { it.readPixels(read) }
 
-/** Two seconds of frames at 60 a second: long enough for any of the app's motion to settle. */
+/** What [read] makes of this image's pixels, the image left open. */
+private fun <T> Image.readPixels(read: (Bitmap) -> T): T = Bitmap.makeFromImage(this).use(read)
+
+/** The text of [key] in the language the test is in, its placeholders filled with [args] or, with none, left in it. */
+fun string(
+    key: StringResource,
+    vararg args: Any,
+): String = runBlocking { if (args.isEmpty()) getString(key) else getString(key, *args) }
+
+/** Two seconds of frames at 60 a second, enough for all the app's motion but the celebration; [runOn] stops sooner. */
 const val SETTLING_FRAMES = 120
 
 /** One frame at 60 a second, in nanoseconds, for a scene's clock. */
@@ -354,15 +382,32 @@ const val LARGEST_FONT = 2f
 val FONT_SCALES = listOf(1f, LARGEST_FONT)
 
 /**
- * Draws [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, so what it set
- * going runs on; hands back the last.
+ * Draws up to [frames] more frames at 60 a second after the [first], drawn at [start] on the scene's clock, until
+ * nothing moves (a `delay` is no motion: see [advance]); closes [first] and each frame but the last, handed back open.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 fun ImageComposeScene.runOn(
     frames: Int,
     first: Image,
     start: Long = 0L,
-): Image = (1..frames).fold(first) { _, i -> render(start + i * FRAME_NANOS) }
+): Image {
+    var shown = first
+    for (i in 1..frames) {
+        if (isStill()) break
+        // A frame is megabytes outside the Java heap, which a collection would free only much later.
+        shown.close()
+        shown = render(start + i * FRAME_NANOS)
+    }
+    return shown
+}
+
+/** Whether nothing is moving or waits to be drawn. Compose does not count a `delay` still running. */
+@OptIn(ExperimentalComposeUiApi::class)
+private fun ImageComposeScene.isStill(): Boolean {
+    // A state written since the last frame counts only once it is sent.
+    Snapshot.sendApplyNotifications()
+    return !hasInvalidations()
+}
 
 /**
  * A finger pressed at [from] px at [time], moved [step] a frame for [frames] frames and lifted (a tap with none, a fling
@@ -384,7 +429,7 @@ fun ImageComposeScene.touch(
         at += step
         now += FRAME_NANOS
         finger(PointerEventType.Move)
-        render(now)
+        render(now).close()
     }
     finger(PointerEventType.Release)
     return now
@@ -396,6 +441,15 @@ fun ImageComposeScene.tapOn(
     time: Long,
 ): Long = tapAt(node.boundsInRoot.middle(), time)
 
+/** Two taps at the middle of [node] in a tenth of a second, whatever the first put there; hands back the time after. */
+fun ImageComposeScene.doubleTapOn(
+    node: SemanticsNode,
+    time: Long,
+): Long {
+    val at = node.boundsInRoot.middle()
+    return tapAt(at, settle(tapAt(at, time), frames = 6))
+}
+
 /** A finger's tap [at] a point of a scene at [density], 1 as [whileComposed] draws; hands back the time after it. */
 fun ImageComposeScene.tapAt(
     at: DpOffset,
@@ -403,14 +457,24 @@ fun ImageComposeScene.tapAt(
     density: Density = Density(1f),
 ): Long = touch(with(density) { Offset(at.x.toPx(), at.y.toPx()) }, Offset.Zero, 0, time)
 
+/** A finger's tap on the first text reading exactly [text] at [time], let settle; hands back the time after. */
+fun ImageComposeScene.tapText(
+    text: String,
+    time: Long,
+): Long = settle(tapOn(nodeShowing(text), time))
+
 /** Presses the one Back on this scene at [time] and lets it settle; hands back the time after. */
 fun ImageComposeScene.pressBack(time: Long): Long {
-    placedNodes().single { descriptionsOf(it) == listOf(string(Res.string.back)) }.perform(SemanticsActions.OnClick)
+    nodeNamed(string(Res.string.back)).perform(SemanticsActions.OnClick)
     return settle(time)
 }
 
 /** The first node of this scene that shows exactly [text], such as a row's word. */
 fun ImageComposeScene.nodeShowing(text: String): SemanticsNode = placedNodes().first { textsOf(it) == listOf(text) }
+
+/** The one node of this scene a screen reader calls exactly [description], such as an icon alone. */
+fun ImageComposeScene.nodeNamed(description: String): SemanticsNode =
+    placedNodes().single { descriptionsOf(it) == listOf(description) }
 
 /** The nodes of this scene a screen reader can act on with [action], such as `SemanticsActions.Expand`. */
 fun ImageComposeScene.nodesThatCan(action: SemanticsAction): List<SemanticsNode> =
@@ -425,14 +489,14 @@ fun SemanticsNode.perform(action: SemanticsAction) {
 typealias SemanticsAction = SemanticsPropertyKey<AccessibilityAction<() -> Boolean>>
 
 /**
- * Draws [frames] from [time] on this scene's clock, by default until what the last step set going has settled; hands
- * back the time after them, for the next step.
+ * Draws up to [frames] from [time] on this scene's clock, by default until what the last step set going has settled;
+ * hands back the time after all of them, drawn or not, for the next step.
  */
 fun ImageComposeScene.settle(
     time: Long,
     frames: Int = SETTLING_FRAMES,
 ): Long {
-    runOn(frames, render(time), time)
+    runOn(frames, render(time), time).close()
     return time + frames * FRAME_NANOS
 }
 
@@ -449,8 +513,8 @@ fun <T> composed(
 }
 
 /**
- * Composes [content] in a [width] by [height] px scene, a phone's by default, at [density] with [insets], light, right
- * to left if [rtl], [frames] frames on, then hands back what [then] makes of the scene while it is still on screen.
+ * Composes [content] in a [width] by [height] px scene, a phone's by default, at [density] with [insets], light, right to
+ * left if [rtl], [frames] frames on, its delays on [waits], then hands back what [then] makes of it while on screen.
  */
 fun <T> whileComposed(
     width: Int = TestWindow.PHONE.width,
@@ -459,29 +523,72 @@ fun <T> whileComposed(
     rtl: Boolean = false,
     insets: TestInsets = TestInsets(),
     frames: Int = 0,
+    waits: CoroutineContext = Dispatchers.Unconfined,
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,
 ): T =
-    testScene(width, height, density, rtl, insets) { FortySeahTheme(false) { content() } }.use {
-        it.runOn(frames, it.render())
+    onScene(width, height, density, rtl, insets, waits, { FortySeahTheme(false) { content() } }) {
+        it.settle(0L, frames)
         then(it)
     }
 
-/** A scene [width] by [height] px at [density] with [insets], right to left if [rtl], Hebrew on the 24 hour clock. */
+/** Draws from [from] until [done], with [each] after every frame; hands back the time after. */
+fun ImageComposeScene.playUntil(
+    from: Long = 0L,
+    each: () -> Unit = {},
+    done: () -> Boolean,
+): Long {
+    var time = from
+    repeat(LONGEST_PLAY) {
+        if (done()) return time
+        time += FRAME_NANOS
+        render(time).close()
+        each()
+    }
+    error("it played for $LONGEST_PLAY frames")
+}
+
+/** Far more frames than anything plays before it ends. */
+private const val LONGEST_PLAY = 1200
+
+/** Moves the clock of a scene's delays on [by], ending every one that is over by then; none waits in real time. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun TestDispatcher.advance(by: Duration) {
+    scheduler.advanceTimeBy(by)
+    // The line above stops just before what is due at that very moment.
+    scheduler.runCurrent()
+}
+
+/**
+ * What [then] makes of a scene [width] by [height] px at [density] with [insets], right to left if [rtl], Hebrew on the
+ * 24 hour clock; closes the scene and its pixels after.
+ */
 @OptIn(ExperimentalComposeUiApi::class)
-private fun testScene(
+private fun <T> onScene(
     width: Int,
     height: Int,
     density: Density,
     rtl: Boolean,
     insets: TestInsets,
+    waits: CoroutineContext = Dispatchers.Unconfined,
     content: @Composable () -> Unit,
-) = ImageComposeScene(width, height, density) {
-    CompositionLocalProvider(
-        LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
-        LocalUses24HourClock provides (Locale.getDefault().language == "he"),
-    ) { WithInsets(insets, content) }
+    then: (ImageComposeScene) -> T,
+): T {
+    val scene =
+        ImageComposeScene(width, height, density, coroutineContext = waits) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                LocalUses24HourClock provides (Locale.getDefault().language == "he"),
+            ) { WithInsets(insets, content) }
+        }
+    return scene.pixels().use { scene.use(then) }
 }
+
+// The close() of Compose 1.13.0 leaves this open, and its megabytes wait outside the Java heap for a collection.
+private val scenePixels = ImageComposeScene::class.java.getDeclaredField("surface").apply { isAccessible = true }
+
+/** What this scene draws on, which Compose keeps private; closed once the scene is done with. */
+fun ImageComposeScene.pixels(): Surface = scenePixels.get(this) as Surface
 
 /**
  * What [read] finds in each placed node of [content]'s semantics, drawn in [window] or, [asPage], its page's room, in
@@ -495,11 +602,20 @@ fun <T> nodesDrawn(
     asPage: Boolean = false,
     frames: Int = 0,
     read: (SemanticsNode) -> List<T>,
-): List<T> {
+): List<T> = whileInWindow(window, rtl, fontScale, asPage, frames, content) { it.placedNodes().flatMap(read) }
+
+/** [whileComposed] in [window] or, [asPage], its page's room, one pixel per dp, at [fontScale]. */
+fun <T> whileInWindow(
+    window: TestWindow,
+    rtl: Boolean = false,
+    fontScale: Float = 1f,
+    asPage: Boolean = false,
+    frames: Int = 0,
+    content: @Composable () -> Unit,
+    then: (ImageComposeScene) -> T,
+): T {
     val (width, height, insets) = scene(window, asPage, fontScale)
-    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content) {
-        it.placedNodes().flatMap(read)
-    }
+    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content = content, then = then)
 }
 
 /** Every text this scene shows now, such as after a tap. */
@@ -545,20 +661,19 @@ fun ImageComposeScene.placedNodes(): List<SemanticsNode> =
         .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }
         .filter { it.layoutInfo.isPlaced }
 
+/** Every text and description a screen reader finds, without what a picture hides, which [placedNodes] has too. */
+@OptIn(InternalComposeUiApi::class)
+fun ImageComposeScene.heard(): List<String> =
+    semanticsOwners
+        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = true) }
+        .flatMap { textsOf(it) + descriptionsOf(it) }
+
 /**
- * The texts and descriptions [content] shows only in part in [window]: clipped by anything but a list the user can
- * scroll, squeezed to no size, under the camera or side buttons, or a text cut short or broken inside a word.
+ * The texts and descriptions this scene shows only in part: clipped by anything but a list the user can scroll,
+ * squeezed to no size, outside [clearAcross] (the camera, side buttons), or a text cut short or broken inside a word.
  */
-private fun cutOff(
-    window: TestWindow,
-    rtl: Boolean,
-    fontScale: Float,
-    asPage: Boolean,
-    content: @Composable () -> Unit,
-): List<String> {
-    val (width, _, insets) = scene(window, asPage, fontScale)
-    val clearAcross = insets.clearAcross(width.toFloat())
-    return nodesDrawn(rtl, fontScale, content, window, asPage) { node ->
+private fun ImageComposeScene.cutOff(clearAcross: ClosedFloatingPointRange<Float>): List<String> =
+    placedNodes().flatMap { node ->
         val drawn = node.drawnBounds()
         // A list that scrolls up and down leaves a text a scroll away at its top and foot; any other cut is a cut.
         val lists = node.scrollers(SemanticsProperties.VerticalScrollAxisRange)
@@ -572,9 +687,11 @@ private fun cutOff(
         val whole =
             !drawn.isEmpty && (inView.isEmpty || clear) &&
                 layoutsOf(node).none { it.cutShort() || breaksInsideAWord(it) }
-        if (whole || node.onAPageAside()) emptyList() else textsOf(node) + descriptionsOf(node)
+        if (whole || node.onAPageAside() || node.inAShowcase()) emptyList() else textsOf(node) + descriptionsOf(node)
     }
-}
+
+/** Whether this node is in a `Showcase`'s screen, which its frame shows a part of at a time. */
+private fun SemanticsNode.inAShowcase(): Boolean = generateSequence(parent) { it.parent }.any { it.tagged(SHOWCASE) }
 
 /** Whether this node is on a page a pager keeps aside, wholly to one side of it; one a scroll down is not. */
 private fun SemanticsNode.onAPageAside(): Boolean =
@@ -596,9 +713,16 @@ fun whereDrawn(
     content: @Composable () -> Unit,
     first: (SemanticsNode) -> Boolean,
     second: (SemanticsNode) -> Boolean,
+): Pair<List<Rect>, List<Rect>> =
+    whileInWindow(window, rtl, fontScale, asPage, frames, content) { it.whereDrawn(first, second) }
+
+/** [whereDrawn] on a scene already on screen, such as in the `check` of `drawnWhole`. */
+fun ImageComposeScene.whereDrawn(
+    first: (SemanticsNode) -> Boolean,
+    second: (SemanticsNode) -> Boolean,
 ): Pair<List<Rect>, List<Rect>> {
     val found =
-        nodesDrawn(rtl, fontScale, content, window, asPage, frames) { node ->
+        placedNodes().flatMap { node ->
             val at = node.drawnBounds()
             when {
                 node.onAPageAside() -> emptyList()
@@ -617,6 +741,20 @@ fun SemanticsNode.tagged(tag: String): Boolean = config.getOrNull(SemanticsPrope
 /** Whether this node scrolls up and down: what it holds is taller than its view. */
 fun SemanticsNode.scrollsUpAndDown(): Boolean =
     (config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.maxValue?.invoke() ?: 0f) > 0f
+
+/** The page on top: the largest node that scrolls up and down, or would with more in it. */
+private fun ImageComposeScene.topPage(): SemanticsNode =
+    placedNodes()
+        .filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
+        .maxBy { it.size.width * it.size.height }
+
+/** Scrolls the page on top by [px], as a finger would; draw frames after it to let it settle. */
+fun ImageComposeScene.scrollPageBy(px: Float) {
+    val _ = assertNotNull(topPage().config[SemanticsActions.ScrollBy].action).invoke(0f, px)
+}
+
+/** How far the page on top is scrolled down, in px. */
+fun ImageComposeScene.pageScroll(): Float = topPage().config[SemanticsProperties.VerticalScrollAxisRange].value()
 
 /** The nodes around this one that scroll along [axis], such as a pager across or a page down, nearest first. */
 fun SemanticsNode.scrollers(axis: SemanticsPropertyKey<ScrollAxisRange>): Sequence<SemanticsNode> =

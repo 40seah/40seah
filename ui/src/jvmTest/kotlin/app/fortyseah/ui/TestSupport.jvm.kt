@@ -8,35 +8,102 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.AnnotatedString
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import app.fortyseah.data.LocalStore
+import app.fortyseah.data.openDriver
+import app.fortyseah.data.sync.Sharing
+import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.testing.History
+import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
+import org.jetbrains.skia.Bitmap
+import kotlin.coroutines.CoroutineContext
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
 
-/** [this] model with the first run finished, so the app shows its tabs. */
-fun AppModel.pastFirstRun() = apply { while (setup != null) nextStep() }
+/** Opens the tour's database in memory, as a real phone does. */
+val tourDriver = { openDriver(":memory:") }
+
+/** Locks the app as she would: app lock on, then away from it long enough by [clock], and back. */
+fun AppModel.lockAfterAway(clock: TestClock) {
+    setFlag(Flag.APP_LOCK, true)
+    leaveApp()
+    clock.time += AppModel.LOCK_GRACE
+    returnToApp()
+    assertTrue(locked)
+}
+
+/** Goes on from the setup question on screen, if there is one, as its button does. */
+fun AppModel.nextStep() {
+    setup?.let(::nextStep)
+}
+
+/** [this] model with every setup question answered, in Brooklyn unless it has a place, so the app shows its tabs. */
+fun AppModel.pastFirstRun() =
+    apply {
+        if (place() == null) chooseDefaultPlace(brooklyn)
+        askNew()
+        while (setup != null) nextStep()
+    }
+
+/**
+ * The app on a [phone] that can share, [pastFirstRun] unless it is not [setUp]; its syncs and their waits run on
+ * [waits], in virtual time.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun appOn(
+    phone: SharingTestPhone,
+    clock: TestClock,
+    platform: Platform = NoPlatform,
+    waits: TestDispatcher = UnconfinedTestDispatcher(),
+    setUp: Boolean = true,
+    onSynced: () -> Job? = { null },
+) = AppModel(phone.store, platform, clock, phone.phone, CoroutineScope(waits), onSynced)
+    .apply { if (setUp) pastFirstRun() }
+
+/** What the app on a phone that can share shares with. */
+val AppModel.shares: Sharing get() = checkNotNull(sharing)
+
+/** What the Sharing page says first. */
+val AppModel.line: SharingLine get() = shares.status().line
+
+/** Presses the round button, which opens an entry that counts down until it is saved. */
+fun AppModel.press() = press(checkNotNull(today()).view.action)
+
+/** Opens the Sharing page as from Settings, and then the page of [kind] if that is another. */
+fun AppModel.openSharing(kind: CardKind = CardKind.SHARING) {
+    selectTab(Tab.Settings)
+    listOf(CardKind.SHARING, kind).forEach { open(Card(it)) }
+}
 
 /**
  * Draws the app for [model] and presses the phone's Back once, running [whileHeld] while the gesture is held: true
@@ -48,17 +115,30 @@ fun pressBack(
 ): Boolean = drawingApp(model) { pressBack(whileHeld) }
 
 /**
- * The app for [model] kept on a phone's screen while [act] works it, its saved state [restored] from an earlier
- * [AppScene.save], as the phone gives it back after the activity is recreated.
+ * The app for [model] kept on screen in [window], right to left if [rtl], while [act] works it, its saved state
+ * [restored] from an earlier [AppScene.save], as after the activity is recreated. Its delays run on [waits].
  */
 fun <T> drawingApp(
     model: AppModel,
     restored: Map<String, List<Any?>>? = null,
+    waits: CoroutineContext = Dispatchers.Unconfined,
+    window: TestWindow = TestWindow.PHONE,
+    rtl: Boolean = false,
     act: AppScene.() -> T,
 ): T {
     val app = AppScene(restored)
-    return whileComposed(content = { app.Content(model) }) { app.on(it).act() }
+    return whileComposed(window.width, window.height, rtl = rtl, waits = waits, content = { app.Content(model) }) {
+        app.on(it).act()
+    }
 }
+
+/** [drawingApp] once it has settled, its delays standing still but for [waits]. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun <T> drawnStill(
+    model: AppModel,
+    waits: TestDispatcher = UnconfinedTestDispatcher(),
+    act: AppScene.() -> T,
+): T = drawingApp(model, waits = waits) { render().let { act() } }
 
 /** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
 class AppScene internal constructor(
@@ -89,10 +169,29 @@ class AppScene internal constructor(
         time = scene.settle(time, frames)
     }
 
+    /** Holds the phone's Back, the finger [progress] of the way across from [edge], and lets what it moves settle. */
+    fun holdBack(
+        progress: Float = 0f,
+        edge: Int = NavigationEvent.EDGE_LEFT,
+    ) {
+        // A finger always starts at the edge: Compose moves the page wrongly when the first event is already part way.
+        back.backStarted(NavigationEvent(swipeEdge = edge))
+        render()
+        if (progress > 0f) {
+            back.backProgressed(NavigationEvent(swipeEdge = edge, progress = progress))
+            render()
+        }
+    }
+
+    /** Lets a held Back go early, before it counts, and what it moved settle. */
+    fun letBackGo() {
+        back.backCancelled()
+        render()
+    }
+
     /** Presses the phone's Back once, running [whileHeld] while the gesture is held: true when it was the phone's. */
     fun pressBack(whileHeld: () -> Unit = {}): Boolean {
-        back.backStarted(NavigationEvent())
-        render()
+        holdBack()
         whileHeld()
         back.backCompleted()
         return leftToThePhone
@@ -100,71 +199,102 @@ class AppScene internal constructor(
 
     /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
     fun tap(text: String) {
-        time = scene.tapOn(scene.placedNodes().last { text in textsOf(it) }, time)
+        time = scene.tapOn(topmost(text)!!, time)
         render()
     }
+
+    /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
+    fun doubleTap(text: String) {
+        time = scene.doubleTapOn(topmost(text)!!, time)
+        render()
+    }
+
+    /** What [read] makes of the app's pixels as it is drawn now. */
+    fun <T> pixels(read: (Bitmap) -> T): T = scene.render(time).usePixels(read)
+
+    /** Taps the icon that a screen reader calls [name], and lets what it opens settle. */
+    fun tapIcon(name: String) {
+        time = scene.tapOn(scene.nodeNamed(name), time)
+        render()
+    }
+
+    /** Whether the button that says [text] is drawn as one that cannot be tapped. */
+    fun isOff(text: String): Boolean =
+        generateSequence(scene.placedNodes().last { text in textsOf(it) }) { it.parent }
+            .any { SemanticsProperties.Disabled in it.config }
 
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()
 
+    /** How far across the window [text] stands, in px, a page still sliding counted where it is; null when not drawn. */
+    fun across(text: String): Float? = topmost(text)?.positionInRoot?.x
+
+    /** What a screen reader calls each icon drawn now. */
+    fun icons(): List<String> = scene.placedNodes().flatMap(::descriptionsOf)
+
+    /** Types [text] into the one field on screen. */
+    fun type(text: String) = scene.type(0, text)
+
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {
-        page().config[SemanticsActions.ScrollBy].action?.invoke(0f, px)
+        scene.scrollPageBy(px)
         render()
     }
 
     /** How far the page on top is scrolled down, in px. */
-    fun pageScroll(): Float = page().config[SemanticsProperties.VerticalScrollAxisRange].value()
+    fun pageScroll(): Float = scene.pageScroll()
 
     /** The app's saved state, as the phone keeps it when the activity is recreated. */
     fun save(): Map<String, List<Any?>> = registry.performSave()
 
-    /** The page on top: the largest node that scrolls up and down. */
-    private fun page(): SemanticsNode =
-        scene
-            .placedNodes()
-            .filter { SemanticsProperties.VerticalScrollAxisRange in it.config }
-            .maxBy { it.size.width * it.size.height }
+    /** The node showing [text] on the topmost layer that does. */
+    private fun topmost(text: String): SemanticsNode? = scene.placedNodes().lastOrNull { text in textsOf(it) }
 }
 
-/** [this] model with one past period saved, by day on [date], with the mikvah after it. */
+/** Types [text] into the [field]th text field, counted from 0, after what [after] ends, or at its start. */
+fun ImageComposeScene.type(
+    field: Int,
+    text: String,
+    after: String = "",
+) {
+    val config = placedNodes().filter { SemanticsActions.SetText in it.config }[field].config
+    val typed = config[SemanticsProperties.EditableText].text.replaceFirst(after, after + text)
+    val _ = assertNotNull(config[SemanticsActions.SetText].action).invoke(AnnotatedString(typed))
+}
+
+/** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */
 fun AppModel.withPastPeriod(date: LocalDate) =
-    apply { savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true) }
+    apply {
+        savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true)
+        confirmed()
+    }
 
 /** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */
 fun sampleModel(
     at: Instant,
     bedikos: BedikahPlan? = null,
+    phone: Platform = NoPlatform,
 ): AppModel {
     val clock = TestClock(at)
     val store = freshStore(clock).also { it.add(sampleCycle()) }
     bedikos?.let(store.settings::saveBedikahPlan)
-    return AppModel(store, NoPlatform, clock).also {
-        it.currentPlace = brooklyn
-        it.setHomePlace(brooklyn)
-    }
+    return AppModel(store, phone, clock).pastFirstRun()
 }
-
-fun LocalStore.add(history: History) =
-    history.entries.forEach {
-        require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
-        entries.add(it.type, it.at, it.place, outcome = it.outcome)
-    }
 
 /** Today as drawn in a test: nothing happens on a tap. */
 @Composable
 fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
-    pastPeriodsOffer: Boolean = false,
+    offer: Offer? = null,
+    onChangeLocation: (() -> Unit)? = null,
 ) = TodayScreen(
     state,
     {},
-    false,
-    {},
     openShailahs = openShailahs,
-    pastPeriodsOffer = pastPeriodsOffer,
+    offer = offer,
     notifications = { RecentNotifications(null, emptyList(), allOff = false) },
+    onChangeLocation = onChangeLocation,
 )
 
 /** A countdown that does nothing, for drawing the screens that have one. */
@@ -192,3 +322,7 @@ object NoEntryActions : EntryActions {
 
     override fun deleteEditing() {}
 }
+
+/** Whether any pixel is exactly the palette's [rgb]. */
+fun Bitmap.shows(rgb: Int): Boolean =
+    (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }

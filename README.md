@@ -3,8 +3,8 @@
 A private, local-first calendar for the laws of family purity. It shows at a glance whether a couple is
 apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbat and Yom Tov on the phone.
 
-- **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone. See the
-  [privacy policy](PRIVACY.md).
+- **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone unless you choose to share,
+  back up or export them, or, as a tester, save a full report. See the [privacy policy](PRIVACY.md).
 - **Free and open source** under the GNU GPL v3.0.
 - **Android and iPhone**, on one shared engine.
 
@@ -32,7 +32,7 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `data` | Local storage in SQLite (SQLDelight): the user's entries and settings, and the change log that backup and sync replay. |
 | `design` | The design system in Compose Multiplatform: the theme, the shared pieces, and date and time text. Shared like `zmanim`. |
 | `zmanim-ui` | The zmanim page, place search and the city list file. Shared like `zmanim`. |
-| `diagnostics` | Bug reports for testers: debug mode, its log and a report the tester saves. Shared like `zmanim`. |
+| `diagnostics` | Reporting a problem: the page, and for testers debug mode, its log and a full report they save. Shared like `zmanim`. |
 | `ui` | 40seah's own screens, built on `design` and `zmanim-ui` and used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
@@ -40,6 +40,7 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `screenkit` | What screen tests share to draw off screen, 40seah's and the zmanim app's. Not shipped. |
 | `tools/placelist` | Builds the city list that ships in the app from GeoNames data (the tool is not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
+| `relay` | The sync server for partner sharing, which holds sealed calendars it cannot read. TypeScript with no packages. |
 
 Decisions and the reasons for them are in [`docs/adr/`](docs/adr/).
 

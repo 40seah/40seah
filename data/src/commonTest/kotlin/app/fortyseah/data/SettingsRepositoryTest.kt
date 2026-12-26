@@ -17,6 +17,7 @@ import app.fortyseah.engine.time.LuachZman
 import app.fortyseah.engine.time.TwilightRule
 import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
 import kotlinx.serialization.json.JsonPrimitive
@@ -112,6 +113,37 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun theMinhagsRulesLeaveOutWhatIsHers() {
+        val rules = herOwnCustom()
+        val answer = KavuaDecision("haflagah:28:0:day:a", KavuaChoice.ACCEPTED)
+        settings.saveHalachic(rules)
+        settings.decideKavua(answer.key, answer)
+        settings.answerRav(RavQuestion.YOM_TOV_FOR_A_VISITOR, RAV_NOTED)
+        settings.saveBedikahPlan(days147())
+        assertEquals(rules, settings.minhagRules())
+        assertEquals(days147(), settings.halachic().bedikos)
+        assertEquals(listOf(answer), settings.halachic().kavuaDecisions.toList())
+        assertEquals(setOf(RavQuestion.YOM_TOV_FOR_A_VISITOR), settings.halachic().ravAnswers.keys)
+    }
+
+    @Test
+    fun theMinhagsRulesSavedInAnotherStoreReadTheSame() =
+        (PresetId.bases.map(Presets::of) + herOwnCustom()).forEach { rules ->
+            settings.saveHalachic(rules)
+            val other = freshStore().settings.apply { saveHalachic(settings.minhagRules()) }
+            assertEquals(rules, other.minhagRules())
+        }
+
+    /** Custom with a rule and a time she changed. */
+    private fun herOwnCustom() =
+        Presets.custom().let {
+            it.copy(
+                vestos = it.vestos.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS),
+                time = it.time.copy(candleLightingMinutes = 40),
+            )
+        }
+
+    @Test
     fun theLuachListStaysOnThePhone() {
         val dawn = LuachZman.DAWN
         assertEquals(dawn.starting, settings.shitos().getValue(dawn))
@@ -164,9 +196,8 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun theBedikosSheKeepsAreASharedRowAndANewPhoneStartsWithNone() {
-        // None stored, as on a phone set up before the plan (ADR 0088): every one, as before.
-        assertEquals(BedikahPlan.EVERY, settings.halachic().bedikos)
+    fun theBedikosSheIsRemindedOfAreASharedRowAndNoneUntilSheAsks() {
+        assertEquals(BedikahPlan.NONE, settings.halachic().bedikos)
         val plan = BedikahPlan.NONE.keeping(1, BedikahTime.MORNING, true).keeping(7, BedikahTime.BEFORE_SUNSET, true)
         settings.saveBedikahPlan(plan)
         assertEquals(plan, settings.halachic().bedikos)
@@ -178,19 +209,11 @@ class SettingsRepositoryTest {
                 .executeAsOne()
                 .value_,
         )
-        // Days or times this version does not know are skipped; a row it cannot read at all keeps every one.
+        // Days or times this version does not know are skipped; a row it cannot read at all is none.
         settings.put(SettingsRepository.BEDIKOS_KEY, JsonPrimitive("every"))
-        assertEquals(BedikahPlan.EVERY, settings.bedikahPlan())
+        assertEquals(BedikahPlan.NONE, settings.bedikahPlan())
         settings.put(SettingsRepository.BEDIKOS_KEY, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1]}"""))
         assertEquals(BedikahPlan(mapOf(1 to setOf(BedikahTime.MORNING))), settings.bedikahPlan())
-
-        // A new phone keeps none until she ticks one, a mark that stays on the phone; cleared, every one again.
-        val newPhone = freshStore()
-        newPhone.settings.startsWithNone(true)
-        assertEquals(BedikahPlan.NONE, newPhone.settings.bedikahPlan())
-        assertEquals(0L, newPhone.changeLog.size(), "never in a backup")
-        newPhone.settings.startsWithNone(false)
-        assertEquals(BedikahPlan.EVERY, newPhone.settings.bedikahPlan())
     }
 
     @Test

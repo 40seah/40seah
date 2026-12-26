@@ -30,9 +30,11 @@ For each rule the change adds, changes or removes, check:
    finding you can report.
 7. **Fixtures.** Golden fixtures cover the new behaviour and the old one where a setting keeps it. Each says
    "Synthetic" in `notes` and holds no real history, name or note.
-8. **Strings.** `rule_<key>`, `option_<value>` and any new text are in English, Hebrew and Yiddish.
-9. **ADR.** A new record says what changed, the source, who decided and when.
-10. **Rav.** The pull request says the change needs the rav's review.
+8. **Rules number.** Each digest that changed in `engine/src/jvmTest/resources/rules-number.txt` has the raised
+   `Engine.RULES_NUMBER` beside it. `RulesNumberTest` sees no history, so it passes with the old number there.
+9. **Strings.** `rule_<key>`, `option_<value>` and any new text are in English, Hebrew and Yiddish.
+10. **ADR.** A new record says what changed, the source, who decided and when.
+11. **Rav.** The pull request says the change needs the rav's review.
 
 Report one line per finding with `path:line`, the item above it fails and what is missing. End with the list of
 sources the rav should check, each with the value the code now gives.

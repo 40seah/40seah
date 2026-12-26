@@ -34,6 +34,15 @@ class DebugLogTest {
     }
 
     @Test
+    fun withNoFolderThereIsNoLog() {
+        DebugLog.turn(true)
+        DebugLog.start(null)
+        assertFalse(DebugLog.available || DebugLog.on)
+        DebugLog.start(folder.toString())
+        assertTrue(DebugLog.on)
+    }
+
+    @Test
     fun onKeepsTheLastLinesAcrossARestartAndOffDeletesThem() {
         DebugLog.turn(true)
         repeat(3 * DebugLog.KEEP) { DebugLog.note("line $it") }

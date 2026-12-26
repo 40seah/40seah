@@ -4,9 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +25,7 @@ import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.LocalReduceMotion
+import app.fortyseah.ui.theme.SHARED_ROW_FONT_SCALE
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.StringResource
@@ -40,7 +39,7 @@ interface FrameTab {
 
 /**
  * [tabs], unless [showTabs] is off, around [content]: Material's bar along a phone's foot or its side, a rail on a
- * tablet. [content] gets a modifier filling the room left, clear of bars and camera.
+ * tablet. [content] gets [wholePage] for the room left, which it must use, or a page moving over it shows through.
  */
 @Composable
 fun <T : FrameTab> TabFrame(
@@ -78,7 +77,7 @@ fun <T : FrameTab> TabFrame(
                     icon = { LineIconView(tab.icon, LocalContentColor.current, size = Sizes.ToolbarIcon) },
                     // A tab has a quarter of a phone's width, so its name grows only so far: past it, a word breaks.
                     label = {
-                        CapFontScale(TAB_FONT_SCALE) {
+                        CapFontScale(SHARED_ROW_FONT_SCALE) {
                             Text(stringResource(tab.label), style = MaterialTheme.typography.labelSmall)
                         }
                     },
@@ -91,9 +90,6 @@ fun <T : FrameTab> TabFrame(
             ),
         state = state,
     ) {
-        content(Modifier.fillMaxSize().safeDrawingPadding())
+        content(Modifier.wholePage())
     }
 }
-
-/** The largest a tab's name grows with the phone's font size, the most four names fit across a phone in each language. */
-private const val TAB_FONT_SCALE = 1.3f

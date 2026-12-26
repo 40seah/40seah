@@ -6,6 +6,23 @@ under the same heading in Hebrew in [CHANGELOG.he.md](CHANGELOG.he.md) and in Yi
 [CHANGELOG.yi.md](CHANGELOG.yi.md). After an update, the app shows the section's `- ` items in its language. Write
 each item on one line, since GitHub shows every line break in release notes and the app reads one line per item.
 
+## 0.1.4
+
+- Bedikah reminders are now off unless you turn them on. Check yours in Settings, under Bedikos.
+- Your calendar can be shown on your husband's phone, with Share with partner in Settings. He can see everything in it, and change nothing.
+- Every entry you save is confirmed with its time and city, and a wrong city is corrected right there.
+- The app asks to use your approximate location; if you decline, pick a city and everything works.
+- Setup has a new look, asks your minhag, and shows the times in your city.
+- Times on the day cards, your entries and reminders say which city they are for.
+- A short tour plays the app's own screens. It opens once, and Help keeps it.
+- Reminders keep coming even when you don't open the app for weeks.
+- Help in Settings has How to: short steps for each thing in the app, with a button to where you do it.
+- When the phone's time zone changes, the app asks where you are, and says when to ask your rav.
+- Undo is gone: Edit is on the confirmation, and Delete asks first.
+- A mikvah recorded before nightfall now counts. One saved in an earlier version stays as it was.
+- The Custom list is easier to scan: a short name and value for each rule, explained on its own page.
+- Report a problem, under About, opens an email to us with your words; if you use an AI app, a prompt there helps you write them.
+
 ## 0.1.3
 
 - What's new shows once after an update, and again under Settings, About.

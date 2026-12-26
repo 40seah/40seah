@@ -5,6 +5,7 @@ import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
+import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.flagKinds
@@ -14,6 +15,7 @@ import app.fortyseah.testing.sampleSighting
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
@@ -211,7 +213,7 @@ class TravelTest {
     /** What Today shows an hour into mikvah night, in Jerusalem, with no bedikah recorded. */
     private fun History.onMikvahNightInJerusalem(): List<StatusLine> {
         val night = timelineAt(TestPlaces.jerusalem).cycles.last().mikvahNight!!
-        return snapshot(night + 1.hours, where = TestPlaces.jerusalem).today.view.lines
+        return snapshot(night + 1.hours, REMINDED, where = TestPlaces.jerusalem).today.view.lines
     }
 
     @Test
@@ -222,6 +224,21 @@ class TravelTest {
         val moved = movedByAVestOnah().onMikvahNightInJerusalem()
         assertTrue(moved.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$moved")
         assertTrue(moved.none { it is StatusLine.Cautioned }, "$moved")
+    }
+
+    @Test
+    fun theSevenDaysEndingSoonerIsAFactEvenWhenTodayAsksAboutABedikah() {
+        // Day 3, no bedikah recorded.
+        val now = Instant.parse("2026-12-06T13:00:00Z")
+        val h = sampleSeparation()
+        val there = h.snapshot(now, REMINDED, where = TestPlaces.jerusalem).today
+        assertTrue(there.view.lines.any { it is StatusLine.BedikahMissing }, "${there.view.lines}")
+        assertTrue(there.view.lines.none { it is StatusLine.Cautioned }, "${there.view.lines}")
+        assertTrue(there.sevenDaysEndSooner)
+        assertFalse(h.snapshot(now).today.sevenDaysEndSooner, "before the trip")
+        assertFalse(h.snapshot(now, where = TestPlaces.boston).today.sevenDaysEndSooner, "on one clock")
+        val closed = sampleCycle().snapshot(Instant.parse("2026-12-12T13:00:00Z"), where = TestPlaces.jerusalem)
+        assertFalse(closed.today.sevenDaysEndSooner, "after the mikvah")
     }
 
     @Test

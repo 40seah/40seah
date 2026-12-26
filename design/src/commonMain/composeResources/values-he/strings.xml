@@ -5,9 +5,10 @@
     <string name="cancel">ביטול</string>
     <string name="ok">אישור</string>
     <string name="back">חזרה</string>
+    <string name="skip">דילוג</string>
+    <string name="step_of">%1$s מתוך %2$s</string>
     <string name="increase">הגדלה</string>
     <string name="decrease">הקטנה</string>
-    <string name="setup_skip">דילוג</string>
     <string name="tab_today">היום</string>
     <string name="go_to_date">מעבר לתאריך</string>
 
@@ -85,9 +86,9 @@
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
 
-    <string name="value_on">פעיל</string>
+    <string name="value_on">מופעל</string>
     <string name="value_off">כבוי</string>
-    <string name="file_working">עובד…</string>
+    <string name="file_working">מעבד…</string>
     <string name="file_saved">נשמר.</string>
     <string name="file_not_saved">הקובץ לא נשמר.</string>
 </resources>

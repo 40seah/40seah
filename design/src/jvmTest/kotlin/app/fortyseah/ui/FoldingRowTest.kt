@@ -29,10 +29,10 @@ class FoldingRowTest {
         whileComposed(content = row) { scene ->
             assertTrue("Dusk comes first" !in scene.texts(), "folded, only the row shows: ${scene.texts()}")
             assertEquals(1, scene.nodesThatCan(SemanticsActions.Expand).size, "folded, it can be expanded")
-            val time = scene.settle(scene.tapOn(scene.nodeShowing("Why"), 0))
+            val time = scene.tapText("Why", 0)
             assertTrue("Dusk comes first" in scene.texts(), "open, the text shows: ${scene.texts()}")
             assertEquals(1, scene.nodesThatCan(SemanticsActions.Collapse).size, "open, it can be collapsed")
-            scene.settle(scene.tapOn(scene.nodeShowing("Why"), time))
+            scene.tapText("Why", time)
             assertTrue("Dusk comes first" !in scene.texts(), "folded again: ${scene.texts()}")
         }
 

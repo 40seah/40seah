@@ -1,0 +1,111 @@
+package app.fortyseah.ui.settings
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import app.fortyseah.data.slot
+import app.fortyseah.engine.rules.BedikahPlan
+import app.fortyseah.engine.rules.BedikahTime
+import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.Platform
+import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.parts.CheckGrid
+import app.fortyseah.ui.parts.Chip
+import app.fortyseah.ui.parts.ChipsBlock
+import app.fortyseah.ui.parts.SwitchCard
+import app.fortyseah.ui.parts.TimeDialog
+import app.fortyseah.ui.parts.askFirst
+import app.fortyseah.ui.rememberHalachic
+import app.fortyseah.ui.rememberNotificationPrefs
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.bedikos_day
+import app.fortyseah.ui.res.bedikos_explain
+import app.fortyseah.ui.res.bedikos_keep
+import app.fortyseah.ui.res.bedikos_leave_out
+import app.fortyseah.ui.res.bedikos_required
+import app.fortyseah.ui.res.bedikos_required_note
+import app.fortyseah.ui.res.notif_allow
+import app.fortyseah.ui.res.section_reminders
+import app.fortyseah.ui.text.slotName
+import app.fortyseah.ui.text.timeText
+import kotlinx.datetime.LocalTime
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * The Bedikos card (ADR 0103): whether the app reminds her of the bedikos of the seven days at all, which ones, and
+ * whether the phone does too. With the last one unticked, reminders are off.
+ */
+@Composable
+fun BedikosChoices(
+    model: AppModel,
+    platform: Platform,
+) {
+    val plan = model.rememberHalachic().bedikos
+    val leaveOut =
+        askFirst<BedikahPlan>(
+            stringResource(Res.string.bedikos_required),
+            stringResource(Res.string.bedikos_leave_out),
+            { listOf(stringResource(Res.string.bedikos_required_note)) },
+            cancel = stringResource(Res.string.bedikos_keep),
+            onConfirm = model::remindOfBedikos,
+        )
+    // Turned off and on again before she leaves the page, by a slip of the finger, her own ticks come back.
+    var ticked by remember { mutableStateOf(BedikahPlan.START) }
+    val turn = { on: Boolean ->
+        if (!on) ticked = plan
+        model.remindOfBedikos(if (on) ticked else BedikahPlan.NONE)
+    }
+    SwitchCard(
+        stringResource(Res.string.section_reminders),
+        !plan.keepsNone,
+        turn,
+        stringResource(Res.string.bedikos_explain),
+    )
+    if (plan.keepsNone) return
+    CheckGrid(
+        BedikahPlan.DAYS.toList(),
+        BedikahTime.entries,
+        { stringResource(Res.string.bedikos_day, it.toString()) },
+        { slotName(it.slot) },
+        { day, time -> time in plan.on(day) },
+    ) { day, time, on ->
+        val next = plan.keeping(day, time, on)
+        if (plan.leavesOutARequiredDay(next)) leaveOut(next) else model.remindOfBedikos(next)
+    }
+    // The phone's own reminders are for the one who does them.
+    if (!model.viewing) BedikahNotifications(model, platform)
+}
+
+/** The phone's reminders of the bedikos: the clock time of the morning one, and how long before sunset the other goes. */
+@Composable
+private fun BedikahNotifications(
+    model: AppModel,
+    platform: Platform,
+) {
+    val prefs = model.rememberNotificationPrefs()
+    val allowed = model.rememberNotificationsAllowed(platform)
+    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs) {
+        if (!allowed) PermissionRow(Res.string.notif_allow, done = false, platform::requestNotifications)
+        ChipsBlock(slotName(BedikahTime.MORNING.slot), choices = false) {
+            TimeChip(prefs.bedikahTime) { model.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
+        }
+    }
+}
+
+/** A bedikah time; tapping it opens a time picker. */
+@Composable
+private fun TimeChip(
+    time: LocalTime,
+    onPick: (LocalTime) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Chip(timeText(time), { open = true })
+    if (open) {
+        TimeDialog(time) { picked ->
+            if (picked != null) onPick(picked)
+            open = false
+        }
+    }
+}

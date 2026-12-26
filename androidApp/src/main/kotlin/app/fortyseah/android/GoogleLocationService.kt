@@ -16,8 +16,8 @@ import java.util.Locale
 import kotlin.coroutines.resume
 
 /**
- * Opt-in: sends the typed text or coordinates to Google. Time zones come from [offline], and a result with none
- * there is dropped. Make one only where `Geocoder.isPresent()`.
+ * Opt-in: sends the text she typed to Google; it could send coordinates too, but the app never asks it for them. Time
+ * zones come from [offline]; a result with none is dropped. Make one only where `Geocoder.isPresent()`.
  */
 class GoogleLocationService(
     context: Context,

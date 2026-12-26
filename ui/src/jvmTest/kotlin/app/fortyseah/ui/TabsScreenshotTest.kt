@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
 import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
-import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.time.CalendarTime
@@ -19,10 +19,13 @@ import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.add
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.model.MonthGrid
+import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TestingNotice
@@ -30,10 +33,14 @@ import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.calendar_dates_shown
-import app.fortyseah.ui.res.notif_bedikos_none
+import app.fortyseah.ui.res.location_recommended
+import app.fortyseah.ui.res.notif_allow
+import app.fortyseah.ui.res.notif_keep
+import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
+import app.fortyseah.ui.res.setup_later_in_settings
 import app.fortyseah.ui.res.testing_notice_body
 import app.fortyseah.ui.res.testing_notice_title
 import app.fortyseah.ui.res.welcome_line
@@ -54,16 +61,21 @@ import app.fortyseah.ui.today.WhatsNewList
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.today.notesOf
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.skia.Bitmap
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
@@ -111,6 +123,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("settings-export-$suffix", rtl) { SettingCard(Card(CardKind.EXPORT), model, platform) }
         val keeps147 = sampleModel(now, days147())
         lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), keeps147, platform) }
+        themed("settings-bedikos-off-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")
@@ -132,15 +145,12 @@ class TabsScreenshotTest : ScreenshotTests() {
             SettingCard(Card(CardKind.SOURCE, source = Source.MISSING_30TH), model, platform)
         }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
-        model.setNotificationPrefs(model.notificationPrefs().copy(off = emptySet()))
-        // Keeping none, the bedikah reminders say where to tick them; keeping some, they do not.
-        val none = string(Res.string.notif_bedikos_none)
-        assertTrue(none !in textsDrawn { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) })
-        val keepsNone = sampleModel(now, BedikahPlan.NONE).also { it.setNotificationPrefs(model.notificationPrefs()) }
-        assertTrue(none in textsDrawn { SettingCard(Card(CardKind.NOTIFICATIONS), keepsNone, platform) })
-        themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), keepsNone, platform) }
+        model.setNotificationPrefs(everyReminderOn)
+        themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
         // On a phone with a version, so About offers What's new.
-        themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, VersionedPhone("0.1.2")) }
+        val versioned = VersionedPhone("0.1.2")
+        themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, versioned) }
+        lightAndDark("settings-report-$suffix", rtl) { SettingCard(Card(CardKind.REPORT), model, versioned) }
         // Shabbos noon: its status was sent on Friday and stays on the card until havdalah.
         val onShabbos = runBlocking { recentNotifications(model(Instant.parse("2026-12-12T17:00:00Z")), false) }
         assertTrue(onShabbos.earlier.isNotEmpty())
@@ -155,7 +165,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         rtl: Boolean,
     ) {
         val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T21:00") }) }
-        val model = AppModel(store, platform, clock).also { it.currentPlace = brooklyn }
+        val model = AppModel(store, platform, clock).also { it.chooseDefaultPlace(brooklyn) }
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(Card(CardKind.RAV), model, platform) }
         model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
@@ -188,16 +198,14 @@ class TabsScreenshotTest : ScreenshotTests() {
         onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), language) }
     }
 
-    /** Welcome, at a large font too, then Language and Home, on a phone that has not been set up. */
+    /** Every setup page, on a phone that has not been set up. */
     private fun firstRunShots(
         suffix: String,
         rtl: Boolean,
     ) {
         val model = AppModel(freshStore(clock), platform, clock)
-        val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform) }
+        val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform, now) }
         lightAndDark("setup-welcome-$suffix", rtl, content = welcome)
-        // At the large font no word on Welcome may break.
-        drawnWhole("setup-welcome-$suffix-large", TestWindow.PHONE, rtl, largeFont, content = welcome)
         val shown = textsDrawn(welcome)
         listOf(
             Res.string.app_name,
@@ -207,13 +215,89 @@ class TabsScreenshotTest : ScreenshotTests() {
             Res.string.testing_notice_body,
         ).forEach { assertTrue(string(it) in shown, "${string(it)} on Welcome") }
         assertEquals(APP_NAME, string(Res.string.app_name), "the name on Welcome is the one in file names")
-        // Past Welcome, so Language and Home show their Back as they do on a phone.
+        // Past Welcome, so the steps after it show their Back as they do on a phone.
         model.nextStep()
-        themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform) }
-        val home = @Composable { FirstRun(SetupStep.HOME, model, platform) }
-        themed("setup-home-$suffix", rtl, content = home)
-        themed("setup-home-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = home)
-        assertTrue(string(Res.string.setup_later) in textsDrawn(home), "Later on Home")
+        themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform, now) }
+        lightAndDark("setup-minhag-$suffix", rtl) { FirstRun(SetupStep.MINHAG, model, platform, now) }
+        val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation, now) }
+        lightAndDark("setup-where-$suffix", rtl, content = where)
+        themed("setup-where-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = where)
+        val asks = textsDrawn(where)
+        assertEquals(1, asks.count { it.length > LONGEST_LABEL }, "one text on why it asks for location: $asks")
+        assertTrue(string(Res.string.location_recommended) in asks, "$asks")
+        val allowed = textsDrawn { FirstRun(SetupStep.WHERE, model, allowsLocation, now) }
+        assertTrue(allowed.none { it.length > LONGEST_LABEL }, "no text on it once allowed: $allowed")
+        model.chooseDefaultPlace(brooklyn)
+        themed("setup-where-picked-$suffix", rtl, content = where)
+        val lockedPhone = { palette: Palette, bitmap: Bitmap ->
+            assertTrue(bitmap.shows(palette.picture), "the locked phone in $suffix")
+        }
+        lightAndDark("setup-reminders-$suffix", rtl, read = lockedPhone) {
+            FirstRun(SetupStep.REMINDERS, model, ReminderPhone(hasNeverSleepingList = true), now)
+        }
+        // Location turned off after a trip: the last known location, then the places of her entries.
+        val traveled =
+            sampleModel(now).apply {
+                foundPlace(jerusalem)
+                returnToApp()
+            }
+        lightAndDark("where-$suffix", rtl) { SettingCard(Card(CardKind.WHERE), traveled, asksForLocation) }
+    }
+
+    private val asksForLocation = LocationPhone()
+    private val allowsLocation = LocationPhone(locationAllowed = true)
+
+    /** What the last question of the first run says on [platform]. */
+    private fun remindersPage(platform: Platform): List<String> =
+        textsDrawn { FirstRun(SetupStep.REMINDERS, model(), platform, now) }
+
+    @Test
+    fun thePhonesOwnLinesComeOnceRemindersAreAllowed() {
+        val allow = string(Res.string.notif_allow)
+        val keep = string(Res.string.notif_keep)
+        val never = string(Res.string.notif_never_sleeping)
+        val before = remindersPage(ReminderPhone(false, hasNeverSleepingList = true))
+        assertTrue(allow in before && keep !in before && never !in before, "$before")
+        val samsung = remindersPage(ReminderPhone(hasNeverSleepingList = true))
+        assertTrue(allow in samsung && keep in samsung && never in samsung, "$samsung")
+        val other = remindersPage(ReminderPhone())
+        assertTrue(keep in other && never !in other, "$other")
+        // An iPhone, which never pauses the app, has nothing more to allow.
+        val iPhone = remindersPage(allowsLocation)
+        assertTrue(allow in iPhone && keep !in iPhone && never !in iPhone, "$iPhone")
+    }
+
+    @Test
+    fun theRemindersPageEndsWithLaterUntilTheyAreAllowed() {
+        val later = string(Res.string.setup_later)
+        val proceed = string(Res.string.setup_continue)
+        val before = remindersPage(ReminderPhone(false))
+        assertTrue(later in before && proceed !in before, "$before")
+        val after = remindersPage(ReminderPhone())
+        assertTrue(proceed in after && later !in after, "$after")
+        assertTrue(string(Res.string.setup_later_in_settings) in after, "$after")
+    }
+
+    @Test
+    fun aLineIsTappedUntilItIsDone() {
+        val keep = string(Res.string.notif_keep)
+        var opened = 0
+
+        fun lineOpens(pauses: Boolean): Int {
+            val phone =
+                object : ReminderPhone(pausesWhenUnused = pauses) {
+                    override fun openPauseSetting() {
+                        opened++
+                    }
+                }
+            opened = 0
+            whileComposed(content = { FirstRun(SetupStep.REMINDERS, model(), phone, now) }) {
+                it.settle(it.tapOn(it.placedNodes().last { node -> keep in textsOf(node) }, it.settle(0)))
+            }
+            return opened
+        }
+        assertEquals(1, lineOpens(pauses = true))
+        assertEquals(0, lineOpens(pauses = false), "done already")
     }
 
     /** The app's own four tabs, in every window, at the normal and the largest text, in every language: whole. */
@@ -226,17 +310,17 @@ class TabsScreenshotTest : ScreenshotTests() {
     }
 
     @Test
-    fun whileTheKeyboardIsOpenTheButtonsScrollAfterTheContent() {
-        val model = AppModel(freshStore(clock), platform, clock)
-        val proceed = string(Res.string.setup_continue)
-        val home = @Composable { FirstRun(SetupStep.HOME, model, platform) }
-
-        fun scrolls(window: TestWindow) =
-            nodesDrawn(content = home, window = window) { node ->
-                if (proceed in textsOf(node)) listOf(node.scrollers(VerticalScrollAxisRange).any()) else emptyList()
+    fun setupIsWholeInEveryWindow() {
+        val phone =
+            ReminderPhone(hasNeverSleepingList = true, canChooseLanguage = true, memoryDriver = tourDriver)
+        val nowhere = AppModel(freshStore(clock), phone, clock)
+        val inBrooklyn = AppModel(freshStore(clock), phone, clock).apply { chooseDefaultPlace(brooklyn) }
+        val pages: Map<String, @Composable () -> Unit> =
+            (SetupStep.entries - SetupStep.TOUR).associate { step ->
+                step.name.lowercase() to
+                    { FirstRun(step, inBrooklyn, phone, now) }
             }
-        assertEquals(listOf(false), scrolls(TestWindow.PHONE), "pinned at the foot")
-        assertEquals(listOf(true), scrolls(TestWindow.TYPING), "scrolling after the content")
+        wholeInEveryWindow("setup", pages + ("nowhere" to { FirstRun(SetupStep.WHERE, nowhere, asksForLocation, now) }))
     }
 
     @Test
@@ -276,28 +360,25 @@ class TabsScreenshotTest : ScreenshotTests() {
             }.toMap()
     }
 
+    /** One sweep for both checks, as it draws hundreds of calendars. */
     @Test
-    fun theCalendarIsWholeOrAScrollAwayInEveryWindow() = wholeInEveryWindow("calendar", calendars)
+    fun inEveryWindowTheCalendarIsWholeEachDayAFingerTallAndAScrollingSheetHoldsAWeek() =
+        wholeInEveryWindow("calendar", calendars) { name, _, _, scene -> scene.assertTallEnough(name) }
 
     /** Each day is a finger tall at least; where the sheet scrolls, its view holds a whole week. */
-    @Test
-    fun everyDayIsAFingerTallAndAScrollingSheetHoldsAWholeWeek() =
-        inEveryWindow("calendar", calendars) { name, window, fontScale, rtl, page ->
-            val (days, sheets) =
-                whereDrawn(window, rtl, fontScale, true, content = page, first = { Selected in it.config }) {
-                    it.scrollsUpAndDown()
-                }
-            assertTrue(days.size >= 35, "the month's days drawn: $name")
-            assertTrue(days.all { it.height >= Sizes.Touch.value - 0.5f }, "a finger tall: $name")
-            // From one week's top to the next: its days, and on the Hebrew grid its parsha's line.
-            val week =
-                days
-                    .map { it.top }
-                    .distinct()
-                    .sorted()
-                    .let { it[1] - it[0] }
-            assertTrue(sheets.all { it.height >= week }, "a whole week fits the scrolling sheet's view: $name")
-        }
+    private fun ImageComposeScene.assertTallEnough(name: String) {
+        val (days, sheets) = whereDrawn({ Selected in it.config }, { it.scrollsUpAndDown() })
+        assertTrue(days.size >= 35, "the month's days drawn: $name")
+        assertTrue(days.all { it.height >= Sizes.Touch.value - 0.5f }, "a finger tall: $name")
+        // From one week's top to the next: its days, and on the Hebrew grid its parsha's line.
+        val week =
+            days
+                .map { it.top }
+                .distinct()
+                .sorted()
+                .let { it[1] - it[0] }
+        assertTrue(sheets.all { it.height >= week }, "a whole week fits the scrolling sheet's view: $name")
+    }
 
     /**
      * Every parsha's name, in every language, on one line of its own right under its week's days, at the narrowest page
@@ -322,38 +403,30 @@ class TabsScreenshotTest : ScreenshotTests() {
                 val page =
                     @Composable { CalendarScreen(month.first, null, 0, { grid }, {}, hebrew = true, otherDates = true) }
                 val name = "calendar-parshiyos-$i-$suffix"
-                drawnWhole(name, window, rtl, LARGEST_FONT, asPage = true, content = page)
                 val shown = composed { keep -> keep(parshas.map { parshaName(it) }) }
-                val (lines, days) =
-                    whereDrawn(
-                        window,
-                        rtl,
-                        LARGEST_FONT,
-                        true,
-                        content = page,
-                        first = { textsOf(it).any(shown::contains) },
-                    ) {
-                        Selected in it.config
-                    }
-                assertEquals(shown.size, lines.size, "each parsha drawn: $name")
-                assertTrue(lines.all { line -> days.any { abs(it.bottom - line.top) < 1 } }, "under its days: $name")
-                val lineCounts =
-                    nodesDrawn(rtl, LARGEST_FONT, page, window, asPage = true) { node ->
-                        layoutsOf(node).filter { it.layoutInput.text.text in shown }.map { it.lineCount }
-                    }
-                assertTrue(lineCounts.all { it == 1 }, "each on one line: $name")
-                if (i == 0) assertShabbosShowsItsCivilDate(grid, page, window, rtl)
+                val check = { scene: ImageComposeScene ->
+                    scene.assertUnderItsDays(shown, name)
+                    if (i == 0) scene.assertShabbosShowsItsCivilDate(grid)
+                }
+                drawnWhole(name, window, rtl, LARGEST_FONT, asPage = true, check = check, content = page)
             }
         }
     }
 
-    /** The first Shabbos square of [grid], with the other calendar's dates on, holds its civil day of the month. */
-    private fun assertShabbosShowsItsCivilDate(
-        grid: MonthGrid,
-        page: @Composable () -> Unit,
-        window: TestWindow,
-        rtl: Boolean,
+    /** Each of the parshiyos [shown] is on one line, right under the days of a week. */
+    private fun ImageComposeScene.assertUnderItsDays(
+        shown: List<String>,
+        name: String,
     ) {
+        val (lines, days) = whereDrawn({ textsOf(it).any(shown::contains) }, { Selected in it.config })
+        assertEquals(shown.size, lines.size, "each parsha drawn: $name")
+        assertTrue(lines.all { line -> days.any { abs(it.bottom - line.top) < 1 } }, "under its days: $name")
+        val layouts = placedNodes().flatMap(::layoutsOf).filter { it.layoutInput.text.text in shown }
+        assertTrue(layouts.all { it.lineCount == 1 }, "each on one line: $name")
+    }
+
+    /** The first Shabbos square of [grid], with the other calendar's dates on, holds its civil day of the month. */
+    private fun ImageComposeScene.assertShabbosShowsItsCivilDate(grid: MonthGrid) {
         val shabbos =
             grid.weeks
                 .first()
@@ -361,9 +434,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 .date
         val square = composed { it(shortDateText(shabbos)) }
         val (squares, numbers) =
-            whereDrawn(window, rtl, LARGEST_FONT, true, content = page, first = { square in descriptionsOf(it) }) {
-                shabbos.day.toString() in textsOf(it)
-            }
+            whereDrawn({ square in descriptionsOf(it) }, { shabbos.day.toString() in textsOf(it) })
         assertTrue(numbers.any { squares.single().contains(it.center) }, "$shabbos shows ${shabbos.day}")
     }
 
@@ -386,23 +457,18 @@ class TabsScreenshotTest : ScreenshotTests() {
             val day = composed { it(shortDateText(shown)) }
             val title = composed { it(civilMonthYear(shown)) }
 
-            fun settled(first: (SemanticsNode) -> Boolean) =
-                whereDrawn(
-                    TestWindow.TINY_SIDE,
-                    asPage = true,
-                    frames = SETTLING_FRAMES,
-                    content = page,
-                    first = first,
-                ) {
-                    VerticalScrollAxisRange in it.config
-                }
-            val (days, sheets) = settled { day in descriptionsOf(it) }
-            val sheet = sheets.single()
-            assertTrue(days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }, "$shown in view")
-            assertTrue(settled { title in textsOf(it) }.first.isNotEmpty(), "the pager still shows $title")
-            val strip = string(Res.string.calendar_dates_shown)
-            val (strips, _) = settled { strip in textsOf(it) }
-            assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $shown")
+            whileInWindow(TestWindow.TINY_SIDE, asPage = true, frames = SETTLING_FRAMES, content = page) { scene ->
+                fun drawn(first: (SemanticsNode) -> Boolean) =
+                    scene.whereDrawn(first) { VerticalScrollAxisRange in it.config }
+                val (days, sheets) = drawn { day in descriptionsOf(it) }
+                val sheet = sheets.single()
+                val inView = days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }
+                assertTrue(inView, "$shown in view")
+                assertTrue(drawn { title in textsOf(it) }.first.isNotEmpty(), "the pager still shows $title")
+                val strip = string(Res.string.calendar_dates_shown)
+                val strips = drawn { strip in textsOf(it) }.first
+                assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $shown")
+            }
         }
     }
 
@@ -415,9 +481,28 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun yiddishScreens() = inLanguage("yi", ::shots)
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun todayMovesOnWhileTheAppStaysOpen() {
+        val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
+        val model = AppModel(freshStore(clock), NoPlatform, clock).pastFirstRun()
+        val waits = UnconfinedTestDispatcher()
+        drawingApp(model, waits = waits) {
+            render()
+            assertTrue(texts().any { it.startsWith("Wednesday") }, "${texts()}")
+            clock.advance(1.days)
+            waits.advance(1.minutes)
+            render()
+            assertTrue(texts().any { it.startsWith("Thursday") }, "${texts()}")
+        }
+    }
+
     private companion object {
         /** How many months on from today's to look for a five-week and a six-week month. */
         const val MONTHS_AHEAD = 6
+
+        /** The longest a title, a button or a row's label is, in letters: a longer text explains. */
+        const val LONGEST_LABEL = 40
 
         const val NOON = 12
     }

@@ -20,9 +20,12 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -238,7 +241,20 @@ fun TermText(
             }
             append(text, at, text.length)
         }
-    Text(shown, modifier, color = ink, style = style, textAlign = align)
+    // Read only by a showcase's finger, so a text that moves is not drawn again for it.
+    var laidOut by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val tapped =
+        shown.getLinkAnnotations(0, shown.length).fold(modifier) { words, link ->
+            val term = link.item as LinkAnnotation.Clickable
+            words.showcased(term.tag, area = { laidOut?.startOf(link) }) { term.linkInteractionListener?.onClick(term) }
+        }
+    Text(shown, tapped, color = ink, style = style, textAlign = align, onTextLayout = { laidOut = it })
+}
+
+/** Where [words] are, or as many of them as fit on the line they start on. */
+private fun TextLayoutResult.startOf(words: AnnotatedString.Range<*>): Rect {
+    val end = minOf(words.end, getLineEnd(getLineForOffset(words.start), visibleEnd = true))
+    return getPathForRange(words.start, end).getBounds()
 }
 
 /** A term's plain underline, in the text's own color. */

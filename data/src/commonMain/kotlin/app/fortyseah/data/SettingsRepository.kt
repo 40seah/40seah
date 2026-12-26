@@ -27,10 +27,10 @@ import kotlinx.serialization.json.encodeToJsonElement
 enum class SettingScope(
     val key: String,
 ) {
-    /** The custom and its rule values: backed up, and synced between spouses after the MVP. */
+    /** The custom and its rule values: backed up, and sent to a phone she shares with. */
     SHARED("shared"),
 
-    /** Notifications, Shabbos mode, app lock, last place, role: never leave the phone. */
+    /** Notifications, Shabbos mode, app lock, location, role: never leave the phone. */
     DEVICE("device"),
 }
 
@@ -44,42 +44,44 @@ class SettingsRepository internal constructor(
     private val queries get() = store.db.settingsQueries
 
     /** The stored value of [key], or null when it was never set or was removed. */
-    operator fun get(key: String): JsonElement? =
-        queries
-            .byKey(key)
-            .executeAsOneOrNull()
-            ?.takeUnless { it.deleted }
-            ?.let { recordJson.parseToJsonElement(it.value_) }
+    operator fun get(key: String): JsonElement? = row(key)?.let { recordJson.parseToJsonElement(it.value_) }
+
+    /** The row in force for [key]. One that came from outside for a setting of the phone is as if it were not there. */
+    private fun row(key: String): Settings? =
+        queries.byKey(key).executeAsOneOrNull()?.takeIf { !it.deleted && it.scope == scopeOf(key).key }
+
+    /** Whether [key] is, or was, set on this phone as one of its own: nothing from outside may take its place. */
+    internal fun isThisPhones(key: String): Boolean =
+        queries.byKey(key).executeAsOneOrNull()?.scope == SettingScope.DEVICE.key
 
     /** The text stored for [key], or null when there is none or it holds something else. */
     fun text(key: String): String? = get(key).textOrNull()
 
-    /** Every setting kept, this phone's own too, by key: for a problem report. */
-    fun all(): Map<String, JsonElement> =
-        queries.active().executeAsList().associate { it.key to recordJson.parseToJsonElement(it.value_) }
+    /** Every setting kept, by key, for a problem report: this phone's own, and with [shared] the calendar's too. */
+    fun all(shared: Boolean = true): Map<String, JsonElement> =
+        queries
+            .active()
+            .executeAsList()
+            // By the scope a row came with: a newer version may share a key that this one does not know.
+            .filter { shared || it.scope == SettingScope.DEVICE.key }
+            .associate { it.key to recordJson.parseToJsonElement(it.value_) }
 
     /** Saves [value] for [key]. Writing the value already stored changes nothing and logs nothing. */
     fun put(
         key: String,
         value: JsonElement,
-        scope: SettingScope = scopeOf(key),
     ) {
-        store.write { version, _ ->
-            val old = queries.byKey(key).executeAsOneOrNull()
-            if (old != null && !old.deleted && old.scope == scope.key &&
-                recordJson.parseToJsonElement(old.value_) == value
-            ) {
-                return@write
-            }
+        val scope = scopeOf(key)
+        store.write(shared = scope == SettingScope.SHARED) { version, _ ->
+            if (get(key) == value) return@write
             save(SettingRecord(key, value, scope.key, version.hlc.encode(), version.deviceId))
         }
     }
 
     /** Removes [key], so its default applies again. The row stays, flagged, so the removal can sync. */
     fun remove(key: String) {
-        store.write { version, _ ->
-            val old = queries.byKey(key).executeAsOneOrNull() ?: return@write
-            if (old.deleted) return@write
+        store.write(shared = scopeOf(key) == SettingScope.SHARED) { version, _ ->
+            val old = row(key) ?: return@write
             save(
                 SettingRecord(
                     key,
@@ -99,27 +101,24 @@ class SettingsRepository internal constructor(
         value: JsonElement?,
     ) = if (value == null) remove(key) else put(key, value)
 
-    /**
-     * The halachic settings the engine uses: a named preset as it is, or Custom with the rules she edited and the
-     * times in the zmanim table; with the user's kavua decisions and her rav's answers.
-     */
-    fun halachic(): HalachicSettings {
+    /** Her minhag alone: a named preset as it is, or Custom with the rules she edited and the zmanim table's times. */
+    fun minhagRules(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
-        val time = if (settings.isEditable) ZmanimTable.timeRules(settings.time, ::text) else settings.time
-        val hers = settings.copy(time = time, kavuaDecisions = kavuaDecisions(), bedikos = bedikahPlan())
-        return SettingsCodec.withRavAnswers(hers, ravAnswers())
+        return if (settings.isEditable) settings.copy(time = ZmanimTable.timeRules(settings.time, ::text)) else settings
     }
 
-    /**
-     * The bedikos of the seven days she keeps (ADR 0088), a shared row. With none stored, every one, as before it,
-     * unless this phone [startsWithNone]; with one this version cannot read, every one, the cautious reading.
-     */
-    fun bedikahPlan(): BedikahPlan {
-        val stored = get(BEDIKOS_KEY) ?: return if (get(START_NONE_KEY) == null) BedikahPlan.EVERY else BedikahPlan.NONE
-        return stored.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
+    /** The halachic settings the engine uses: her minhag, with her kavua decisions, bedikos and rav's answers. */
+    fun halachic(): HalachicSettings =
+        SettingsCodec.withRavAnswers(
+            minhagRules().copy(kavuaDecisions = kavuaDecisions(), bedikos = bedikahPlan()),
+            ravAnswers(),
+        )
+
+    /** The bedikos of the seven days she is reminded of, a shared row; none until she turns them on (ADR 0103). */
+    fun bedikahPlan(): BedikahPlan =
+        get(BEDIKOS_KEY)?.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
             BedikahPlan.of(days.mapValues { (_, numbers) -> numbers.mapNotNull(BedikahTime::of).toSet() })
-        } ?: BedikahPlan.EVERY
-    }
+        } ?: BedikahPlan.NONE
 
     fun saveBedikahPlan(plan: BedikahPlan) =
         put(
@@ -130,12 +129,6 @@ class SettingsRepository internal constructor(
                 },
             ),
         )
-
-    /**
-     * Marks this phone, and only it, as keeping no bedikah until she ticks one: a new phone. With [on] false, as after
-     * a backup is restored, no plan stored means every one again.
-     */
-    fun startsWithNone(on: Boolean) = if (on) put(START_NONE_KEY, JsonPrimitive(true)) else remove(START_NONE_KEY)
 
     /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
     fun ravAnswers(): Map<RavQuestion, String> =
@@ -212,18 +205,23 @@ class SettingsRepository internal constructor(
     ) {
         if (decision == null) return remove(KAVUA_PREFIX + key)
         val stored = StoredKavuaDecision(decision.choice.name.lowercase(), decision.cancelsOnahBeinonis)
-        put(KAVUA_PREFIX + key, recordJson.encodeToJsonElement(stored), SettingScope.SHARED)
+        put(KAVUA_PREFIX + key, recordJson.encodeToJsonElement(stored))
     }
 
     /** The place stored under [key]; null when there is none or it is not a place this version can read. */
     fun place(key: String): Place? = get(key)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.label) }
 
+    /** Keeps [place] under [key], removing [replacing] in the same transaction. */
     fun putPlace(
         key: String,
         place: Place,
+        replacing: String? = null,
     ) {
         val stored = StoredPlace(place.latitude, place.longitude, place.tzId, place.label)
-        put(key, recordJson.encodeToJsonElement(stored))
+        store.transaction {
+            put(key, recordJson.encodeToJsonElement(stored))
+            replacing?.let(::remove)
+        }
     }
 
     private fun save(record: SettingRecord) {
@@ -283,13 +281,13 @@ class SettingsRepository internal constructor(
         /** Each answer of her rav is stored under this prefix and the question's key. */
         const val RAV_PREFIX = "rav."
 
-        /** The bedikos she keeps: each day's number to its times' numbers. */
+        /** The bedikos she is reminded of: each day's number to its times' numbers. */
         const val BEDIKOS_KEY = "bedikos"
 
-        /** This phone keeps no bedikah while no plan is stored ([startsWithNone]); never leaves the phone. */
-        private const val START_NONE_KEY = "bedikos-start-none"
-
-        /** Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. */
+        /**
+         * Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. A
+         * released key never changes its scope, or a row a phone already has would win over what is sent: use a new key.
+         */
         fun scopeOf(key: String): SettingScope {
             val shared =
                 key in SettingsCodec.names || CalendarTime.of(key) != null || key.startsWith(KAVUA_PREFIX) ||

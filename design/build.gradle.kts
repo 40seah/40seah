@@ -25,6 +25,9 @@ kotlin {
             api(libs.compose.components.resources)
             implementation(libs.kotlinx.coroutines.core)
         }
+        named("javaMain") {
+            dependencies { implementation(libs.zxing.core) }
+        }
     }
 }
 

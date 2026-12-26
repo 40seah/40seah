@@ -8,10 +8,12 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +43,7 @@ import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import app.fortyseah.ui.theme.CapFontScale
@@ -50,6 +53,7 @@ import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.theme.Space
+import app.fortyseah.ui.theme.WholeWords
 import app.fortyseah.ui.theme.color
 
 // The one list style (design canvas, "Settings · less flat", option B): every list is built from these.
@@ -181,9 +185,8 @@ fun ListRow(
     strong: Boolean = false,
 ) {
     val p = LocalPalette.current
-    val tap = onClick?.let { Modifier.press(it) } ?: Modifier
     val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong) } }
-    RowFrame(title, modifier.then(tap), icon, detail, trailing = valueText) {
+    RowFrame(title, modifier.press(onClick), icon, detail, trailing = valueText) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
     }
 }
@@ -219,6 +222,7 @@ fun FoldingRow(
 ) {
     if (more.isEmpty()) return RowFrame(title, detail = detail)
     var open by rememberSaveable { mutableStateOf(false) }
+    val turn = { open = !open }
     Column(
         Modifier
             .semantics {
@@ -233,10 +237,12 @@ fun FoldingRow(
                         true
                     }
                 }
-            }.press({ open = !open }, label = label),
+            }.press(turn, label = label, showcased = false),
     ) {
         // At the end, never under the title, and [more] under the whole row, so [label] keeps its place.
-        RowFrame(title, detail = detail) { RowValue(label, strong = true) }
+        RowFrame(title, detail = detail) {
+            Box(Modifier.showcased(label, onTap = turn)) { RowValue(label, strong = true) }
+        }
         if (open) DetailText(more, Modifier.pageSides().padding(bottom = Space.Medium))
     }
 }
@@ -261,7 +267,7 @@ fun ActionRow(
 
 /**
  * [modifier] carries the tap. [trailing] sits at the end when it and the title each fit on one line, else under the
- * text; [end] (a chevron, a switch) is always last.
+ * text; [end] (a chevron, a switch) is always last. [start] stands where the [icon] would, such as a [NumberTile].
  */
 @Composable
 fun RowFrame(
@@ -270,6 +276,7 @@ fun RowFrame(
     icon: LineIcon? = null,
     detail: String? = null,
     enabled: Boolean = true,
+    start: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     end: @Composable RowScope.() -> Unit = {},
 ) {
@@ -277,27 +284,41 @@ fun RowFrame(
     val ink = color(if (enabled) p.text else p.textDisabled)
     LineWithEnd(
         modifier.heightIn(min = Sizes.Row).rowSpace(),
-        start =
-            icon?.let {
-                {
-                    Box(
-                        Modifier
-                            .size(Sizes.IconTile)
-                            .clip(RoundedCornerShape(Corner.Small))
-                            .background(color(p.background)),
-                        contentAlignment = Alignment.Center,
-                    ) { LineIconView(it, ink) }
-                }
-            },
+        start = start ?: icon?.let { { RowTile { LineIconView(it, ink) } } },
         trailing = { trailing?.invoke() },
         end = end,
     ) {
         Column {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = ink)
+            WholeWords(title, MaterialTheme.typography.bodyLarge, ink, textAlign = TextAlign.Start)
             if (detail != null) DetailText(detail, enabled = enabled)
         }
     }
 }
+
+/** The tile at a row's start that holds its icon or number. */
+@Composable
+private fun RowTile(content: @Composable () -> Unit) =
+    Box(
+        Modifier
+            .size(Sizes.IconTile)
+            .clip(RoundedCornerShape(Corner.Small))
+            .background(color(LocalPalette.current.background)),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+
+/** A step's [number] in the tile an icon has on other rows, for a list to follow in order. */
+@Composable
+fun NumberTile(number: Int) =
+    RowTile {
+        // The tile does not grow with the phone's font size, as an icon's does not.
+        CapFontScale(1f) {
+            Text(
+                number.toString(),
+                style = MaterialTheme.typography.titleSmall,
+                color = color(LocalPalette.current.text),
+            )
+        }
+    }
 
 /**
  * [start], then [leading] with [trailing] beside or under it ([BesideOrUnder]), then [end], always last on the first
@@ -357,6 +378,11 @@ fun PageTitle(
         modifier = modifier.padding(horizontal = Space.Tight, vertical = Space.Large).semantics { heading() },
     )
 }
+
+/** A page over the whole window: on the page's background, clear of the system bars, the camera and the keyboard. */
+@Composable
+fun Modifier.wholePage(): Modifier =
+    fillMaxSize().background(color(LocalPalette.current.background)).safeDrawingPadding()
 
 /** A page's margins: [pageSides], and room at the foot. */
 fun Modifier.pagePadding(): Modifier = pageSides().padding(bottom = Space.End)

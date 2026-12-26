@@ -6,6 +6,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -17,7 +18,7 @@ class ProblemReportTest {
         val clock = TestClock(Instant.parse("2026-11-20T17:00:00Z"))
         val store = freshStore(clock)
         store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:37.250Z"), home, id = "sighting-1")
-        val model = AppModel(store, clock = clock).apply { currentPlace = home }
+        val model = AppModel(store, clock = clock).apply { foundPlace(home) }
         val text = runBlocking { model.report().text("The onah looks wrong", "en") }
 
         val records = text.section("Records")
@@ -26,6 +27,7 @@ class ProblemReportTest {
         assertTrue("last-place = " in text.section("Settings"), text)
         assertTrue("Place: $home" in text.section("Worked out") && "Status: Status(kind=NIDDAH" in text, text)
         assertTrue("Made: 2026-11-20T17:00:00Z" in text, text)
+        assertFalse("== Sharing" in text, "nothing is shared")
     }
 
     private fun String.section(title: String) = substringAfter("== $title\n").substringBefore("\n\n==")

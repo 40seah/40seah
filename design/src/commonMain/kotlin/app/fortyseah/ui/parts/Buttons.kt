@@ -2,15 +2,15 @@ package app.fortyseah.ui.parts
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
@@ -41,7 +41,6 @@ import app.fortyseah.design.res.file_not_saved
 import app.fortyseah.design.res.file_saved
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.increase
-import app.fortyseah.design.res.setup_skip
 import app.fortyseah.ui.theme.Corner
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
@@ -68,9 +67,9 @@ fun MainButton(
             Modifier
                 .then(if (afterFields) Modifier.padding(top = Space.Small) else Modifier)
                 .fillMaxWidth()
-                .height(Sizes.Button),
+                .heightIn(min = Sizes.Button),
         colors = ButtonDefaults.buttonColors(containerColor = color(p.text), contentColor = color(p.background)),
-    ) { Text(label, style = MaterialTheme.typography.titleMedium) }
+    ) { Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
 }
 
 /** The platform's way to save a file where the person picks: its name, its bytes, and true once it is written. */
@@ -109,30 +108,18 @@ fun SaveFileButton(
     }
 }
 
-/** The main button with a quiet [skipLabel] under it, Skip unless told otherwise, when [onSkip] is given. */
-@Composable
-fun MainButtonOrSkip(
-    label: String,
-    onClick: () -> Unit,
-    onSkip: (() -> Unit)?,
-    enabled: Boolean = true,
-    skipLabel: String = stringResource(Res.string.setup_skip),
-) {
-    Column(Modifier.fillMaxWidth()) {
-        MainButton(label, onClick, enabled)
-        if (onSkip != null) QuietButton(skipLabel, onSkip, Modifier.fillMaxWidth())
-    }
-}
-
-/** A quiet action in words: Skip, Cancel, Remove, Not yet, a dialog's OK. [tint] is the text's color. */
+/** A quiet action in words: Cancel, Remove, Not yet, a dialog's OK. [tint] is the text's color. */
 @Composable
 fun QuietButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     tint: Color = color(LocalPalette.current.text),
+    enabled: Boolean = true,
 ) {
-    TextButton(onClick = onClick, modifier = modifier.heightIn(min = Sizes.Touch)) { Text(label, color = tint) }
+    TextButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = Sizes.Touch)) {
+        Text(label, color = if (enabled) tint else color(LocalPalette.current.textDisabled))
+    }
 }
 
 /** An outlined button for an action that stands on its own line, such as Unlock. */
@@ -171,6 +158,7 @@ fun StepButton(
 
 /**
  * An action shown as an icon alone, such as Back or Close, named aloud by [description]; [filled] sets it on a disc.
+ * The [dot] says that something is wrong, which [description] has to say too.
  */
 @Composable
 fun IconAction(
@@ -178,6 +166,7 @@ fun IconAction(
     description: String,
     onClick: () -> Unit,
     filled: Boolean = false,
+    dot: Boolean = false,
 ) {
     val p = LocalPalette.current
     IconButton(
@@ -188,7 +177,7 @@ fun IconAction(
                 containerColor = if (filled) color(p.surfaceMuted) else Color.Transparent,
                 contentColor = color(p.text),
             ),
-    ) { ButtonIcon(icon) }
+    ) { BadgedBox({ if (dot) Badge(containerColor = color(p.problem)) }) { ButtonIcon(icon) } }
 }
 
 /**

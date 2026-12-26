@@ -10,12 +10,14 @@ import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.WhyLine
+import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
+import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
@@ -52,6 +54,7 @@ import app.fortyseah.ui.res.status_before_mikvah
 import app.fortyseah.ui.res.status_day_of_seven
 import app.fortyseah.ui.res.status_day_onah
 import app.fortyseah.ui.res.status_earliest_hefsek
+import app.fortyseah.ui.res.status_for_rav
 import app.fortyseah.ui.res.status_hefsek_by
 import app.fortyseah.ui.res.status_hefsek_today
 import app.fortyseah.ui.res.status_kavua_suggested
@@ -164,7 +167,58 @@ fun answerName(outcome: ShailahOutcome): String =
 fun answerState(outcome: ShailahOutcome): String =
     if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.answer_waiting) else answerName(outcome)
 
-/** One status line in the user's language. */
+/**
+ * [text] with the city its time or day is for: "4:29 PM · Brooklyn, NY", or its coordinates when it has no name and is
+ * not the [current] place. On screen only, never in a notification.
+ */
+@Composable
+fun textInPlace(
+    text: String,
+    place: Place,
+    current: Place? = null,
+): String = dateLineText(text, placeLabel(place, current))
+
+/** Whether [this] line says a time, a day or a night, which depends on the city. */
+private val StatusLine.namesCity: Boolean
+    get() =
+        when (this) {
+            is StatusLine.EarliestHefsek,
+            StatusLine.HefsekToday,
+            is StatusLine.HefsekBy,
+            StatusLine.SevenDaysBegin,
+            is StatusLine.MikvahNight,
+            StatusLine.MikvahTonight,
+            is StatusLine.AfterNightfall,
+            is StatusLine.OnahTimes,
+            is StatusLine.NextOnahToday,
+            is StatusLine.NextOnah,
+            is StatusLine.PrepareMikvah,
+            -> true
+
+            is StatusLine.Separated,
+            is StatusLine.DayOfSeven,
+            StatusLine.BeforeMikvah,
+            is StatusLine.OnahNow,
+            StatusLine.ShailahPending,
+            StatusLine.PredictionsPaused,
+            StatusLine.BedikahNeeded,
+            is StatusLine.BedikahMissing,
+            StatusLine.KavuaSuggested,
+            is StatusLine.Cautioned,
+            -> false
+        }
+
+/** One status line in the user's language, its times worked out for [place]. On screen only: it may name a city. */
+@Composable
+fun statusText(
+    line: StatusLine,
+    place: Place,
+): String {
+    val text = statusText(line, place.timeZone)
+    return if (line.namesCity) textInPlace(text, place, current = place) else text
+}
+
+/** A status line on Today, which names no city: with location on she is there, with it off a line under it says. */
 @Composable
 fun statusText(
     line: StatusLine,
@@ -280,7 +334,8 @@ fun statusText(
                     missing.asked -> Res.string.status_bedikah_missing_asked
                     else -> Res.string.status_bedikah_missing
                 }
-            stringResource(text, missing.day)
+            val said = stringResource(text, missing.day)
+            if (missing.forRav) stringResource(Res.string.status_for_rav, said) else said
         }
 
         is StatusLine.Cautioned -> {
@@ -336,16 +391,22 @@ fun onahName(onah: Onah): String =
 @Composable
 fun parshaName(parsha: JewishCalendar.Parsha): String = stringArrayResource(Res.array.parshiyos)[parsha.ordinal - 1]
 
-/** What Today's Why says of an onah under its name: [onahTimes], then [onahReasons]. */
+/** An onah's times and reasons for Today's Why, which names no city either. */
 @Composable
 fun onahText(
     onah: OnahDetail,
     tz: TimeZone,
 ): String = listOf(onahTimes(onah, tz), onahReasons(onah)).filter { it.isNotEmpty() }.joinToString("\n")
 
-/** When an onah begins and ends, each end with its weekday when it crosses midnight ([onahTime]). */
+/** An onah's start and end on the day card, with its city. */
 @Composable
 fun onahTimes(
+    onah: OnahDetail,
+    place: Place,
+): String = textInPlace(onahTimes(onah, place.timeZone), place, current = place)
+
+@Composable
+private fun onahTimes(
     onah: OnahDetail,
     tz: TimeZone,
 ): String = stringResource(Res.string.status_onah_times, onahTime(onah.start, onah, tz), onahTime(onah.end, onah, tz))

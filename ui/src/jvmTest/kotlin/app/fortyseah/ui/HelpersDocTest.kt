@@ -62,8 +62,7 @@ class HelpersDocTest {
             Regex(
                 """^(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:internal|public|suspend|inline|operator|infix|const|data|value|""" +
                     """sealed|enum|abstract|open|expect|actual|lateinit|fun(?=\s+interface))\s+)*""" +
-                    """(?:fun|val|var|object|class|interface|typealias)\s+(?:<[^>]+>\s+)?(?:[\w.]+(?:<[^>]*>)?\.)?""" +
-                    """(\w+)""",
+                    """(?:fun|val|var|object|class|interface|typealias)\s+""" + NAMED,
                 RegexOption.MULTILINE,
             ).findAll(code).map { it.groupValues[1] }
         val objectMembers =
@@ -79,7 +78,7 @@ class HelpersDocTest {
 
     /** Every name a file declares, at any depth. */
     private fun declared(file: File): Set<String> =
-        Regex("""\b(?:fun|val|var|class|object|interface|typealias)\s+(?:<[^>]+>\s+)?(?:[\w.]+(?:<[^>]*>)?\.)?(\w+)""")
+        Regex("""\b(?:fun|val|var|class|object|interface|typealias)\s+""" + NAMED)
             .findAll(code(file))
             .map { it.groupValues[1] }
             .toSet()
@@ -127,5 +126,10 @@ class HelpersDocTest {
                     folder.walkTopDown().filter { it.extension == "kt" }.map(SourceScan::path)
                 }.filterNot { it in full }
         assertTrue(unlisted.isEmpty(), "Give these files a full heading in docs/HELPERS.md: $unlisted")
+    }
+
+    private companion object {
+        /** What follows a declaration's keyword: its name, after its type parameters and its receiver if it has them. */
+        const val NAMED = """(?:<[^>]+>\s+)?(?:[\w.]+(?:<[^>]*>)?\??\.)?(\w+)"""
     }
 }

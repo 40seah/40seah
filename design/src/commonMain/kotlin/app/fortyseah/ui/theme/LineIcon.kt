@@ -27,8 +27,8 @@ enum class LineIcon(
     BOOK("M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"),
     GLOSSARY("M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"),
     REPEAT("M17 2l3 3-3 3M4 11V9a4 4 0 0 1 4-4h12M7 22l-3-3 3-3M20 13v2a4 4 0 0 1-4 4H4"),
+    SYNC("M20 4v5h-5M4 20v-5h5M4.8 9.5a7.6 7.6 0 0 1 12.6-2.9L20 9M19.2 14.5a7.6 7.6 0 0 1-12.6 2.9L4 15"),
     HISTORY("M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"),
-    HOME("M3 11l9-7 9 7M5 10v10h14V10"),
     PIN("M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11z" + circle(12f, 10f, 2f)),
     BELL("M6 16v-5a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"),
     SUNSET("M3 18h18M7 18a5 5 0 0 1 10 0M12 5v4M5 10l2 1.2M19 10l-2 1.2"),
@@ -37,8 +37,12 @@ enum class LineIcon(
             "a8.6 8.6 0 0 0 3.4-0.7",
     ),
     LOCK("M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3"),
+    PEOPLE(circle(9f, 8f, 3.5f) + "M3 20a6 6 0 0 1 12 0M15.5 4.6a3.5 3.5 0 0 1 0 6.8M18 14.3a6 6 0 0 1 3 5.7"),
     CLOUD("M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.6 1.5A3.5 3.5 0 0 0 7 18z"),
     EXPORT("M12 3v12M8 7l4-4 4 4M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"),
+    COPY(
+        "M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM5 16a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2",
+    ),
     TRASH("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),
     INFO(circle(12f, 12f, 9f) + "M12 11v6M12 7.5v0.01"),
     FORWARD("M9 5l7 7-7 7", mirrored = true),
@@ -48,7 +52,13 @@ enum class LineIcon(
 
     /** Something still to check off. */
     OPEN(circle(12f, 12f, 9f)),
+
+    /** Something she has to act on. */
+    WARNING("M12 4L2.5 20h19zM12 10v4.5M12 17v0.01"),
     QUESTION(circle(12f, 12f, 9f) + "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17v0.01"),
+
+    PLAY(circle(12f, 12f, 9f) + "M10 8.5l6 3.5-6 3.5z"),
+    PAUSE(circle(12f, 12f, 9f) + "M10 9v6M14 9v6"),
 
     /** The tabs. */
     TODAY(circle(12f, 12f, 8f) + circle(12f, 12f, 2.5f)),

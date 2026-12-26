@@ -30,6 +30,9 @@ enum class EntryType {
 
     /** A hefsek or mikvah: of a day or a night, with no time of its own, so it has its own date ([entryDate]). */
     val isOfADay: Boolean get() = this == HEFSEK || this == MIKVAH
+
+    /** Her answer that she missed a day's bedikah is of that day, at no time to show: its moment only stands for it. */
+    val hasTime: Boolean get() = this != MISSED_BEDIKAH
 }
 
 /** The rav's answer to a [EntryType.SHAILAH], saved on the same entry. */

@@ -7,7 +7,10 @@ import app.fortyseah.ui.text.ENGLISH
 data class ReleaseNotes(
     val version: String,
     val items: List<String>,
-)
+) {
+    /** A beta: its micro release, the third number, is not 0, as in 0.1.3 but not 0.2.0. */
+    val beta: Boolean get() = (version.split('.').getOrNull(2)?.toIntOrNull() ?: 0) != 0
+}
 
 /** An update to [running] from [seen], the version whose notes were last shown, if known: what "What's new" shows. */
 data class WhatsNew(

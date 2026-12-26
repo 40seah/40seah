@@ -45,8 +45,10 @@ fun Modifier.raised(shape: Shape = RoundedCornerShape(Corner.Card)): Modifier {
 
 /** A quiet surface set into the page rather than raised from it, such as the calendar's switch or a notice. */
 @Composable
-fun Modifier.sunken(shape: Shape = RoundedCornerShape(Corner.Card)): Modifier =
-    clip(shape).background(color(LocalPalette.current.surfaceMuted))
+fun Modifier.sunken(
+    shape: Shape = RoundedCornerShape(Corner.Card),
+    fill: Int = LocalPalette.current.surfaceMuted,
+): Modifier = clip(shape).background(color(fill))
 
 /** A calendar tint's color at its top and at its foot: lit from above by [sheen], its own color at its foot. */
 fun softTintColors(

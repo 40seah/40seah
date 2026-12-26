@@ -111,32 +111,17 @@ fun HalachicClock.bedikahStart(
 ): Instant = from.start(boundaries(date, place))
 
 /**
- * Whether a missing bedikah on [date] matters for this cycle: day 1, the last, one counted as missed, or a day between
- * where [middle] has a note.
+ * Whether the count hangs on a bedikah on [date]: day 1, the last, or one counted as missed. On a day between, bedieved
+ * none is needed (SA 196:4).
  */
-fun Cycle.bedikahMatters(
-    date: LocalDate,
-    middle: MissedMiddleDay,
-): Boolean =
-    date == sevenDays.firstOrNull() || date == sevenDays.lastOrNull() || date in countedAsMissed ||
-        (middle == MissedMiddleDay.ASK_RAV && date in sevenDays)
+fun Cycle.countNeedsBedikah(date: LocalDate): Boolean =
+    date == sevenDays.firstOrNull() || date == sevenDays.lastOrNull() || date in countedAsMissed
 
-/** The bedikos she keeps on [date] by [plan] (ADR 0088), by the number of its day. */
+/** The bedikos she is reminded of on [date] by [plan] (ADR 0103), by the number of its day. */
 fun Cycle.keptOn(
     date: LocalDate,
     plan: BedikahPlan,
 ): List<BedikahTime> = plan.on(bedikahDayNumber(date))
-
-/**
- * Whether [date], with no bedikah that counts, is asked about or noted, where it [bedikahMatters]: one was recorded that
- * did not count ([recorded]), she answered that she missed it (it is counted as missed), or she keeps one on it.
- */
-fun Cycle.missingIsRaised(
-    date: LocalDate,
-    middle: MissedMiddleDay,
-    plan: BedikahPlan,
-    recorded: Boolean,
-): Boolean = bedikahMatters(date, middle) && (recorded || date in countedAsMissed || keptOn(date, plan).isNotEmpty())
 
 /** The days these bedikos count for: each one's own, where it [BedikahDate.counts]. */
 val Collection<BedikahDate>.countedDays: Set<LocalDate> get() = filter { it.counts }.mapTo(mutableSetOf()) { it.date }

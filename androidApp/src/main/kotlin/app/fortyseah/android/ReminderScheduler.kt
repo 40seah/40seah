@@ -14,7 +14,10 @@ import android.os.Build
 import androidx.core.content.edit
 import androidx.core.os.bundleOf
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.text.NotificationText
+import app.fortyseah.ui.text.ScheduledNotification
+import app.fortyseah.ui.text.backupReminders
 import app.fortyseah.ui.text.reminderChannelName
 import app.fortyseah.ui.text.reminderDoneLabel
 import app.fortyseah.ui.text.scheduledReminders
@@ -22,7 +25,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /**
  * Each rebuild replaces the last alarms, exact for the hefsek deadline; a daily alarm keeps it rolling. Only
@@ -40,6 +46,9 @@ object ReminderScheduler {
     const val EXTRA_TEXT = "text"
     const val EXTRA_PUBLIC = "public"
     const val EXTRA_ID = "id"
+
+    /** When what the reminder is about is over; none for one that asks her to open the app. */
+    private const val EXTRA_ENDS = "ends"
     const val CHANNEL = "reminders"
 
     private const val PREFS = "alarms"
@@ -54,7 +63,11 @@ object ReminderScheduler {
         model: AppModel,
     ) = lock.withLock {
         // The model is main-thread only (its zmanim cache is not thread-safe); with the cache warm this is quick.
-        val scheduled = withContext(Dispatchers.Main) { scheduledReminders(model, context.phoneUses24HourClock()) }
+        val (scheduled, backups) =
+            withContext(Dispatchers.Main) {
+                scheduledReminders(model, context.phoneUses24HourClock(), ReminderSpan.ANDROID) to
+                    backupReminders(model, model.backupsNeeded(context.pausesWhenUnused(), isSamsung))
+            }
         withContext(Dispatchers.IO) {
             val alarms = context.getSystemService(AlarmManager::class.java)
             val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -64,23 +77,32 @@ object ReminderScheduler {
 
             val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
             val codes = mutableSetOf<String>()
-            scheduled.forEach { (reminder, text, done) ->
-                val code = reminder.key.hashCode()
+
+            fun set(
+                notification: ScheduledNotification,
+                at: Instant,
+                ends: Instant? = null,
+                exact: Boolean = false,
+            ) {
+                val code = notification.key.hashCode()
                 val intent =
                     receiver(context, ACTION_SHOW)
-                        .putExtra(EXTRA_TEXT, text.text)
-                        .putExtra(EXTRA_PUBLIC, text.public)
+                        .putExtra(EXTRA_TEXT, notification.text.text)
+                        .putExtra(EXTRA_PUBLIC, notification.text.public)
                         .putExtra(EXTRA_ID, code)
-                done?.let { intent.putExtra(EXTRA_DONE, bundleOf(*it.toList().toTypedArray())) }
+                ends?.let { intent.putExtra(EXTRA_ENDS, it.toEpochMilliseconds()) }
+                notification.done?.let { intent.putExtra(EXTRA_DONE, bundleOf(*it.toList().toTypedArray())) }
                 val operation = broadcast(context, code, intent)
-                val at = reminder.at.toEpochMilliseconds()
-                if (reminder.exact && exactAllowed) {
-                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, operation)
+                val millis = at.toEpochMilliseconds()
+                if (exact && exactAllowed) {
+                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, operation)
                 } else {
-                    alarms.setWindow(AlarmManager.RTC_WAKEUP, at, WINDOW_MS, operation)
+                    alarms.setWindow(AlarmManager.RTC_WAKEUP, millis, WINDOW_MS, operation)
                 }
                 codes += code.toString()
             }
+            scheduled.forEach { set(it, it.reminder.at, it.reminder.ends, it.reminder.exact) }
+            backups.forEach { set(it, it.at.toInstant(TimeZone.currentSystemDefault())) }
             prefs.edit { putStringSet(CODES, codes) }
 
             // Roll the schedule forward once a day.
@@ -90,13 +112,16 @@ object ReminderScheduler {
     }
 
     /**
-     * Posts one reminder: private, with a public version that says only "Reminder", "Shabbat" or "Yom Tov". A
-     * bedikah reminder (its [alarm] names the bedikah) has a Done button, on the private version only.
+     * Posts one reminder: private, with a public version that says only "Reminder", "Shabbat" or "Yom Tov". A sleeping
+     * phone can hold an [alarm] for hours, so one that comes too late shows nothing.
      */
     suspend fun show(
         context: Context,
+        model: AppModel,
         alarm: Intent,
     ) {
+        val ends = alarm.getLongExtra(EXTRA_ENDS, Long.MAX_VALUE)
+        if (!withContext(Dispatchers.Main) { model.mayRemind(Instant.fromEpochMilliseconds(ends)) }) return
         val id = alarm.getIntExtra(EXTRA_ID, 0)
         val words =
             NotificationText(alarm.getStringExtra(EXTRA_TEXT).orEmpty(), alarm.getStringExtra(EXTRA_PUBLIC).orEmpty())
@@ -120,10 +145,7 @@ object ReminderScheduler {
             PendingIntent.getActivity(
                 context,
                 0,
-                Intent(
-                    context,
-                    MainActivity::class.java,
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                context.toFront(),
                 PendingIntent.FLAG_IMMUTABLE,
             )
         val publicVersion =

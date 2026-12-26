@@ -15,10 +15,15 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-      with:
-        distribution: temurin
-        java-version: "21"
+    # Not actions/setup-java: on macOS it misses the image's JDK (filed under arm64, looked up under aarch64) and
+    # downloads one, so a run fails whenever Adoptium's server is down.
+    - name: Use the runner's Java 21
+      shell: bash
+      run: |
+        java_home=${JAVA_HOME_21_X64:-${JAVA_HOME_21_arm64:?The runner has no Java 21}}
+        "$java_home/bin/java" -version
+        echo "JAVA_HOME=$java_home" >> "$GITHUB_ENV"
+        echo "$java_home/bin" >> "$GITHUB_PATH"
     # Checks that gradle-wrapper.jar is an official Gradle release.
     - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
     # From init.d it applies to every Gradle run in the job, the one Xcode starts included.

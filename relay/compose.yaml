@@ -1,0 +1,26 @@
+# The relay runs apart from docker/dev.sh; README.md says how. The fixed name keeps "down" to these containers.
+name: fortyseah-relay
+services:
+  relay:
+    build: .
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - data:/data
+    restart: unless-stopped
+  test:
+    build:
+      context: .
+      target: deno
+    # Built each time (from cache), so a new version in the Dockerfile is the one tested.
+    pull_policy: build
+    profiles: [test]
+    user: deno
+    # Nothing is downloaded: the relay and its tests use only what Deno holds.
+    network_mode: none
+    working_dir: /relay
+    volumes:
+      - .:/relay:ro
+    command: test --allow-read=/relay,/tmp --allow-write=/tmp --allow-net --allow-run=deno test/
+volumes:
+  data:

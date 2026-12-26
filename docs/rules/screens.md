@@ -26,12 +26,15 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
   `clickable`, `combinedClickable`, `selection.*`, `pointerInput`, `detectTapGestures`, `shadow`,
   `dropShadow` or `innerShadow`.
 - A page that is a task to finish or cancel, the entry screen, is a `SheetPage`, with Close. A place one goes into,
-  such as a setting card or a list, is a `CardPage`, with Back (ADR 0070). A step that asks first uses `askFirst`.
+  such as a setting card or a list, is a `CardPage`, with Back (ADR 0070). One of a few pages gone through in order,
+  as in setup, is a `StepPage` (ADR 0100); pages also swiped between, as in the tour, are a `StepPager` (ADR 0101). A
+  step that asks first uses `askFirst`.
 - Icons are `LineIcon`s shown with `LineIconView`. Never a `Canvas` or an image file for an icon.
 - Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand.
 - Motion: never import `tween`, `spring` or `keyframes` in a screen. Take the spec from
   `MaterialTheme.motionScheme` and pass it through `motion`, so it stops when the phone asks for less motion.
-  Nothing animates without end (ADR 0037).
+  What a held gesture moves takes `underFinger`, and a page of a back stack takes its motion from `pageMotion`, which
+  stops for less motion itself (ADR 0099). Nothing animates without end (ADR 0037).
 - A piece that is missing is added to `parts/` or `theme/` in the lowest module that can hold it, with the screen
   that first uses it, and listed in docs/HELPERS.md in the same change. Never write it inside a screen first.
 

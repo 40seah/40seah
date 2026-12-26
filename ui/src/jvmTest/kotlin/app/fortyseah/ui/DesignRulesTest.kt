@@ -104,6 +104,19 @@ class DesignRulesTest {
         )
     }
 
+    /** A scene holds megabytes outside the Java heap until its pixels are closed, as :screenkit's helpers do. */
+    @Test
+    fun onlyScreenkitOpensAScene() {
+        val opened = Regex("""\b(ImageComposeScene|renderComposeScene)\s*\(""")
+        val wrong = hits(opened, listOf(SourceScan.root)) { it.startsWith("screenkit/") }
+        assertTrue(
+            wrong.isEmpty(),
+            "Draw with ScreenshotTests, whileInWindow or whileComposed from :screenkit, which free what they draw " +
+                "(docs/rules/tests.md):\n" +
+                wrong.joinToString("\n"),
+        )
+    }
+
     /** Adding a file to the exemptions is a change to this number, which a reviewer sees. */
     @Test
     fun theExemptionsAreFew() {
