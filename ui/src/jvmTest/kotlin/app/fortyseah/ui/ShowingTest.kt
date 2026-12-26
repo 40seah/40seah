@@ -53,6 +53,8 @@ import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.refused_text
 import app.fortyseah.ui.res.refused_title
 import app.fortyseah.ui.res.saved_edit
+import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
@@ -61,6 +63,7 @@ import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.text.scheduledReminders
 import app.fortyseah.ui.text.typeNameResource
+import app.fortyseah.ui.tour.TourPage
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -575,6 +578,28 @@ class ShowingTest {
         assertEquals(london, hisModel.place())
         hisModel.pastFirstRun()
         assertEquals(Offer.PAST_PERIODS, hisModel.offer())
+    }
+
+    @Test
+    fun theTourOnHisPhoneLeavesRecordingOutAndNeverOpensByItself() {
+        hisPhone.memoryDriver = tourDriver
+        // As one set up before there was a tour, which his own calendar would now be shown.
+        his.settings.put(AppModel.ASKED_KEY, JsonPrimitive(SetupStep.TOUR.number - 1))
+        hisModel.sawWhatsNew()
+
+        fun opensByItself() = appAgain().apply { askNew() }.setup
+        assertEquals(SetupStep.TOUR, opensByItself())
+        pair()
+        assertNull(opensByItself())
+        drawingApp(hisModel) {
+            hisModel.open(Card(CardKind.TOUR))
+            render()
+            (TourPage.entries - TourPage.RECORD).forEach { page ->
+                assertTrue(string(page.title) in texts(), "$page: ${texts()}")
+                tap(string(if (page == TourPage.entries.last()) Res.string.setup_done else Res.string.setup_continue))
+            }
+            assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages, "Done closes it")
+        }
     }
 
     /** The app started afresh on his phone. */

@@ -578,7 +578,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/Tour.kt`
 
 - `Tour`, `TourPage`: the tour, and its pages, each with its title, its sentence, the calendar it starts on and what the
-  finger does on it. A new page is one entry and its strings (ADR 0101).
+  finger does on it. A new page is one entry and its strings (ADR 0101). A phone that shows another's calendar has no
+  page on recording.
 - `TourPicture`, `TourNames`: one page's picture with its Pause or Play again, and the names its finger looks for.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/TourCalendar.kt`

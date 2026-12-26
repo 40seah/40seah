@@ -195,7 +195,7 @@ private val LOOK = 1.seconds
 private val DAY = 700.milliseconds
 
 /**
- * Four short pages that play the app itself on a made-up calendar, kept by the minhag of [model] and in memory only.
+ * A few short pages that play the app itself on a made-up calendar, kept by the minhag of [model] and in memory only.
  * [onClose] is Done, Skip, or Back on the first page: the phone's Back too when [ownsBack], where no page is under it.
  */
 @Composable
@@ -212,8 +212,9 @@ internal fun Tour(
                 { TourCalendar(driver(), rules, model.platform.pagesSlide) }
             }
         }
-    val pages = TourPage.entries
-    val pager = rememberPagerState(first.ordinal) { pages.size }
+    // A phone that shows another's calendar records nothing.
+    val pages = remember { TourPage.entries.filter { it != TourPage.RECORD || model.canEdit } }
+    val pager = rememberPagerState(pages.indexOf(first)) { pages.size }
     val scope = rememberCoroutineScope()
     // As the app's pages slide: a spring that goes past the page would open the one after it for a moment.
     val moving = motion(MaterialTheme.motionScheme.slowEffectsSpec<Float>())
