@@ -205,6 +205,41 @@ class ReplayTest {
         }
     }
 
+    /** A false calendar may hold any; an engine or a clock given them would stop the app for good. */
+    @Test
+    fun aTimeOrAPlaceThatNoPhoneGivesIsRefusedAndNothingIsWritten() {
+        val good = busyStore().changeLog.all().first()
+
+        fun with(
+            field: String,
+            value: String,
+        ) = good.copy(contents = good.contents.replace(Regex("\"$field\":[^,]+"), "\"$field\":$value"))
+
+        fun at(hlc: Hlc) = good.copy(hlc = hlc, contents = good.contents.replace(good.hlc.encode(), hlc.encode()))
+        val ends =
+            listOf(
+                "1898-12-31T23:59:59Z",
+                "2200-01-01T00:00:01Z",
+            ).map { Instant.parse(it).toEpochMilliseconds() }
+        val times =
+            listOf("effective_epoch", "created_epoch", "updated_epoch").flatMap { field ->
+                (ends + Long.MIN_VALUE + Long.MAX_VALUE).map { with(field, "$it") }
+            }
+        val clocks = listOf(Hlc(ends.last(), 0), Hlc(Hlc.MAX_WALL_MILLIS, Hlc.MAX_COUNTER)).map(::at)
+        val places = listOf(with("lat", "90.1"), with("lng", "-180.1"), with("tz_id", "\"+02:00\""))
+        for (bad in times + clocks + places) {
+            val target = freshStore(clock)
+            assertFailsWith<NewerDataException>(bad.contents) { target.changeLog.apply(listOf(bad)) }
+            assertEquals(0, target.changeLog.size())
+            // Its own clock is as it was.
+            val added = target.entries.add(EntryType.BEDIKAH, clock.now(), brooklyn)
+            assertEquals(clock.now().toEpochMilliseconds(), added.version.hlc.wallMillis)
+        }
+        freshStore().changeLog.apply(
+            listOf(with("effective_epoch", "${ends.first() + 1000}"), at(Hlc(ends.last() - 1000, 0))),
+        )
+    }
+
     @Test
     fun aRestoreClearsANewPhonesStartWithNoneAndAPlanInItWins() {
         // Synthetic. Every restore, from Settings or the phone's own backup, goes through RecordsFile.apply (ADR 0088).

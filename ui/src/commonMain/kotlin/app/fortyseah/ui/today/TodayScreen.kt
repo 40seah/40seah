@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -105,6 +106,9 @@ fun TodayScreen(
     termsHint: Boolean = false,
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
+    /** The sync icon's dot; null, with no icon, while the phone does not share. */
+    syncDot: Boolean? = null,
+    onOpenSharing: () -> Unit = {},
     onAskRav: () -> Unit = {},
     /** Opens "Where are you?" from under the lines; null with location on. */
     onChangeLocation: (() -> Unit)? = null,
@@ -133,7 +137,10 @@ fun TodayScreen(
         FillOrScroll(
             floor = Sizes.SmallRoundButton,
             top = {
-                DateLine(state, openShailahs, onOpenShailahs, notifications)
+                DateLine(state, openShailahs, onOpenShailahs) {
+                    if (syncDot != null) SyncIcon(syncDot, onOpenSharing)
+                    if (notifications != null) NotificationsBell(notifications)
+                }
                 if (offer != null) OfferCard(offer, { onTakeOffer(offer) }, { onDismissOffer(offer) })
             },
             above = {
@@ -168,15 +175,15 @@ fun TodayScreen(
 }
 
 /**
- * The date and the open-shailos line, beside it or on a line under it when they do not fit, and the notifications
- * card's bell always at the end of the first line; the row is as tall with or without them.
+ * The date and the open-shailos line, beside it or on a line under it when they do not fit, and the [icons] always at
+ * the end of the first line; the row is as tall with or without them.
  */
 @Composable
 private fun DateLine(
     state: TodayState,
     openShailahs: Int,
     onOpenShailahs: () -> Unit,
-    notifications: (suspend () -> RecentNotifications)?,
+    icons: @Composable RowScope.() -> Unit,
 ) = LineWithEnd(
     Modifier
         .fillMaxWidth()
@@ -191,9 +198,9 @@ private fun DateLine(
             )
         }
     },
-    end = { if (notifications != null) NotificationsBell(notifications) },
+    end = icons,
 ) {
-    // As tall as the bell, so the date stays level with it.
+    // As tall as an icon, so the date stays level with it.
     Text(
         dateLineText(dayNameText(state.dayName), hebrewDateText(state.hebrewDate)),
         style = MaterialTheme.typography.bodyMedium,

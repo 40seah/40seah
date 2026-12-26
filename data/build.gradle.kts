@@ -8,6 +8,7 @@ plugins {
 kotlin {
     android {
         namespace = "app.fortyseah.data"
+        withDeviceTest { instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     }
 
     sourceSets {
@@ -15,6 +16,7 @@ kotlin {
             api(project(":engine"))
             // Stored rows and change records are JSON, so backup and sync can carry them unchanged.
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.kotlinx.coroutines.core)
         }
         androidMain.dependencies {
             implementation(libs.sqldelight.android.driver)
@@ -25,6 +27,27 @@ kotlin {
         jvmMain.dependencies {
             implementation(libs.sqldelight.sqlite.driver)
         }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.kotlin.test.junit)
+            implementation(libs.androidx.test.runner)
+        }
+        jvmTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
+}
+
+// -Pfortyseah.relay=http://127.0.0.1:8787 is a relay that is running, for RealRelayTest, which is skipped without one;
+// -Pfortyseah.histories=20000 is how many SharingHistoriesTest plays.
+tasks.named<Test>("jvmTest") {
+    for (name in listOf("fortyseah.relay", "fortyseah.histories")) {
+        providers.gradleProperty(name).orNull?.let { systemProperty(name, it) }
+    }
+    if (providers.gradleProperty("fortyseah.relay").isPresent) {
+        inputs
+            .files(rootDir.resolve("relay/src"), rootDir.resolve("relay/Dockerfile"))
+            .withPropertyName("relay")
+            .withPathSensitivity(PathSensitivity.RELATIVE)
     }
 }
 

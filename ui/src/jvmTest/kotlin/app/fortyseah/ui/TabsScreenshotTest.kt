@@ -21,6 +21,7 @@ import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.add
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen

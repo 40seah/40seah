@@ -50,7 +50,6 @@ import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.place.PlaceSearch
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
-import app.fortyseah.ui.rememberPlace
 import app.fortyseah.ui.rememberShitos
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
@@ -103,7 +102,6 @@ import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
-import app.fortyseah.ui.res.sharing_coming_soon
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
@@ -181,9 +179,9 @@ fun SettingsScreen(
                 val record = remember(revision) { platform.backupRecord() }
                 Opens(CardKind.BACKUP, onOff(record != null), record?.let { backupLastText(it, short = true) })
             }
-            Opens(CardKind.SHARING)
+            if (model.offers(CardKind.SHARING)) Opens(CardKind.SHARING)
             if (model.offers(CardKind.EXPORT)) Opens(CardKind.EXPORT)
-            Opens(CardKind.DELETED)
+            if (model.offers(CardKind.DELETED)) Opens(CardKind.DELETED)
         }
         Section(stringResource(Res.string.section_help)) {
             Opens(CardKind.HOW_TO)
@@ -202,7 +200,7 @@ internal fun CardRow(
     kind: CardKind,
     value: String? = null,
     detail: String? = null,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) = ListRow(cardTitle(Card(kind)), icon = kind.icon, detail = detail, value = value, onClick = onClick)
 
 /** The rules row, naming the preset; [onClick] opens it. */
@@ -260,7 +258,7 @@ fun SettingCard(
     model: AppModel,
     platform: Platform,
 ) {
-    val back = model::closeCard
+    val back = { model.closeCard(card) }
     // Past periods has its own Save button, an entry's place its own title, the tour its steps: each draws its page.
     if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
     if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, platform, onBack = back)
@@ -349,7 +347,23 @@ fun SettingCard(
             }
 
             CardKind.SHARING -> {
-                Note(stringResource(Res.string.sharing_coming_soon))
+                SharingPage(model)
+            }
+
+            CardKind.SHARE_AGREE -> {
+                ShareAgreement(model, platform, onDone = back)
+            }
+
+            CardKind.SHARE_CODE -> {
+                ShareCodePage(model, onCancel = back)
+            }
+
+            CardKind.SYNC_SERVER -> {
+                SyncServerChoices(model, onDone = back)
+            }
+
+            CardKind.SYNC_EVERY -> {
+                SyncEveryChoices(model, onDone = back)
             }
 
             CardKind.DELETED -> {
@@ -484,7 +498,7 @@ fun MinhagChoices(
             replace(preset)
         } else {
             model.choosePreset(preset)
-            if (preset == PresetId.CUSTOM) onCustom()
+            if (preset == PresetId.CUSTOM && !model.refused) onCustom()
         }
     }
 }
@@ -591,7 +605,7 @@ private fun ZmanCard(
         key,
         settings.time,
         model.rememberShitos(),
-        model.rememberPlace(),
+        model.ownPlace(),
         model.now(),
         CalendarTime.of(key)?.let { stringResource(Res.allStringResources.named(it.key + ".note")) },
         onRules = if (settings.isEditable) model::setCalendarTimes else makeCustom,

@@ -1,6 +1,6 @@
 # 0056. The iPhone app's signing, devices and versions are set in project.yml
 
-- Status: Accepted
+- Status: Accepted, amended by [0102](0102-her-calendar-on-his-phone-read-only.md)
 - Date: 2026-12-16
 - Amends: [0055](0055-iphone-builds-on-a-mac.md)
 

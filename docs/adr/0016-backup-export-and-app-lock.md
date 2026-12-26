@@ -1,6 +1,6 @@
 # 0016. Backup, encrypted export and app lock
 
-- Status: Accepted (parts changed by ADR 0025), amended by [0058](0058-no-autofill-so-password-managers-never-get-the-export-passphrase.md)
+- Status: Accepted (parts changed by ADR 0025), amended by [0058](0058-no-autofill-so-password-managers-never-get-the-export-passphrase.md), amended by [0102](0102-her-calendar-on-his-phone-read-only.md)
 - Date: 2026-12-12
 
 ## Context

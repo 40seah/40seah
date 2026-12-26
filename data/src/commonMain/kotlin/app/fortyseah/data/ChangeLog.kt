@@ -1,6 +1,8 @@
 package app.fortyseah.data
 
 import app.fortyseah.data.db.Change_log
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
 
 /**
  * The change log: one record per change to an entry or a shared setting, in the order they were made here.
@@ -16,11 +18,14 @@ class ChangeLog internal constructor(
 
     internal fun size(): Long = queries.count().executeAsOne()
 
+    internal fun append(record: ChangeRecord) =
+        queries.append(record.table, record.rowId, record.hlc.encode(), record.deviceId, record.contents)
+
     /**
      * A row is written only if newer (higher hlc, ties by device id), so any order gives the same result. A different
      * [syncFormatVersion], or a row this version cannot read, is refused with [NewerDataException] and nothing changes.
      */
-    fun apply(
+    internal fun apply(
         records: List<ChangeRecord>,
         syncFormatVersion: Int = LocalStore.SYNC_FORMAT_VERSION,
     ) {
@@ -29,27 +34,30 @@ class ChangeLog internal constructor(
         }
         store.transaction {
             for (record in records) {
-                store.clock.observe(record.hlc)
-                store.log(record)
+                readable { require(record.hlc.wallMillis in TIMES) }
+                store.clock.observe(minOf(record.hlc, LATEST_CLOCK))
+                append(record)
                 when (record.table) {
                     ChangeRecord.ENTRIES -> {
                         val row = recordJson.decodeFromString(EntryRecord.serializer(), record.contents)
-                        check(
-                            row.id == record.rowId && row.hlc == record.hlc.encode(),
-                        ) { "Record does not match its row" }
-                        readable { StoredEntry.fromRecord(row) }
+                        record.checkRow(row.id, row.hlc, row.deviceId)
+                        readable {
+                            StoredEntry.fromRecord(row)
+                            require(row.run { listOf(effectiveEpoch, createdEpoch, updatedEpoch) }.all { it in TIMES })
+                        }
                         val current = store.entries.currentVersion(row.id)
                         if (current == null || record.version > current) store.entries.upsert(row)
                     }
 
                     ChangeRecord.SETTINGS -> {
                         val row = recordJson.decodeFromString(SettingRecord.serializer(), record.contents)
-                        check(
-                            row.key == record.rowId && row.hlc == record.hlc.encode(),
-                        ) { "Record does not match its row" }
+                        record.checkRow(row.key, row.hlc, row.deviceId)
                         check(row.scope == SettingScope.SHARED.key) { "Per-phone settings are never replayed" }
                         val current = store.settings.currentVersion(row.key)
-                        if (current == null || record.version > current) store.settings.upsert(row)
+                        // Left out, not refused: her own backup may hold such a row, from a false file taken before.
+                        if (!store.settings.isThisPhones(row.key) && (current == null || record.version > current)) {
+                            store.settings.upsert(row)
+                        }
                     }
 
                     else -> {
@@ -62,7 +70,13 @@ class ChangeLog internal constructor(
         }
     }
 
-    /** An unknown entry type, time zone, preset or rule value would break every later read: refuse it now. */
+    private fun ChangeRecord.checkRow(
+        id: String,
+        hlc: String,
+        deviceId: String,
+    ) = check(id == rowId && hlc == this.hlc.encode() && deviceId == this.deviceId) { "Record does not match its row" }
+
+    /** An unknown entry type, time zone, preset or rule value, or an absurd time, would break every later read. */
     private fun readable(read: () -> Unit) {
         try {
             read()
@@ -71,6 +85,20 @@ class ChangeLog internal constructor(
         }
     }
 }
+
+/**
+ * The times that records from elsewhere may give, in epoch milliseconds. The date picker begins at 1900, and between
+ * these the engine stays quick; a false record's could hang it.
+ */
+internal val TIMES: LongRange = millis("1899-01-01T00:00:00Z")..millis("2200-01-01T00:00:00Z")
+
+private fun millis(time: String): Long = Instant.parse(time).toEpochMilliseconds()
+
+/**
+ * As far as a record moves this phone's clock: a day before the end of [TIMES]. A false record with a later one could
+ * otherwise push the phone's own changes past that end, and its own backup would be refused.
+ */
+private val LATEST_CLOCK = Hlc(TIMES.last - 1.days.inWholeMilliseconds, Hlc.MAX_COUNTER)
 
 /** Records this app cannot read, most likely written by a newer version: the user is told to update. */
 open class NewerDataException(
@@ -84,4 +112,4 @@ class SyncFormatMismatchException(
     val ours: Int,
 ) : NewerDataException("Data format $theirs cannot be read by this app (format $ours). Update the app.")
 
-private fun Change_log.toRecord() = ChangeRecord(table_name, row_id, Hlc.parse(hlc), device_id, contents)
+internal fun Change_log.toRecord() = ChangeRecord(table_name, row_id, Hlc.parse(hlc), device_id, contents)

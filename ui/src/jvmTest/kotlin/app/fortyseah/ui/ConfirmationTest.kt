@@ -27,6 +27,7 @@ import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.losAngeles
 import app.fortyseah.testing.TestPlaces.melbourne
 import app.fortyseah.testing.TestPlaces.miami
+import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting

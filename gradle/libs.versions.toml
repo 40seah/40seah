@@ -6,6 +6,7 @@ compose-multiplatform = "1.13.0"
 agp = "9.5.3" # keep in step with com.android.settings in settings.gradle.kts
 androidx-activity = "1.13.0"
 androidx-profileinstaller = "1.4.1"
+androidx-test-runner = "1.7.0"
 ktlint-gradle = "15.0.1"
 ktlint-cli = "1.8.0"
 licensee = "1.14.1"
@@ -29,6 +30,11 @@ kotlinx-io = "0.9.3"
 navigationevent = "1.1.0"
 # The app's back stack, drawn with each page's saved state kept under the one on top (ADR 0065).
 navigation3 = "1.2.0"
+# Android's own library for the camera, which reads the code on the other phone (Apache-2.0,
+# and camera-core also BSD-3-Clause).
+androidx-camera = "1.7.0"
+# Draws and reads a QR code on Android, which has nothing for it of its own (Apache-2.0).
+zxing = "3.5.4"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
@@ -41,6 +47,9 @@ compose-material3-navigation-suite = { module = "org.jetbrains.compose.material3
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidx-profileinstaller" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-camera" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }
+androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-camera" }
 kosherkotlin = { module = "io.github.kdroidfilter:kosherkotlin", version.ref = "kosherkotlin" }
 hebrewnumerals = { module = "io.github.kdroidfilter:hebrewnumerals", version.ref = "hebrewnumerals" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
@@ -55,6 +64,9 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
+zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
+# Runs data's device test on the emulator (Apache-2.0); never shipped.
+androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 # kotlin.test on JUnit 4, as Kotlin gives test code, for :screenkit's shared test base class.
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }

@@ -6,12 +6,15 @@ import android.app.Activity
 import android.app.KeyguardManager
 import android.app.LocaleManager
 import android.app.NotificationManager
+import android.app.admin.DevicePolicyManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.hardware.biometrics.BiometricManager
 import android.hardware.biometrics.BiometricPrompt
+import android.hardware.camera2.CameraAccessException
+import android.hardware.camera2.CameraManager
 import android.location.Geocoder
 import android.location.Location
 import android.location.LocationManager
@@ -28,8 +31,11 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.ChecksSdkIntAtLeast
 import androidx.annotation.RequiresApi
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.openDriver
+import app.fortyseah.data.readAtMost
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Flag
@@ -58,7 +64,7 @@ class AndroidPlatform(
     private val locations = activity.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val accessibility = activity.getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
     private val app get() = activity.application as FortySeahApplication
-    private val fixes = LocationFixes(scope, model::place, model::foundPlace)
+    private val fixes = LocationFixes(scope, model::ownPlace, model::foundPlace)
 
     init {
         // The city list that was downloaded before it shipped in the app (ADR 0033).
@@ -106,7 +112,7 @@ class AndroidPlatform(
             Prompt(
                 Manifest.permission.POST_NOTIFICATIONS,
                 Flag.NOTIFICATIONS_ASKED,
-                app::rebuildReminders,
+                { app.planAhead() },
                 ::openNotificationPage,
             )
         } else {
@@ -272,6 +278,23 @@ class AndroidPlatform(
         open.launch(arrayOf("*/*"))
     }
 
+    // Asked of the cameras themselves, as a phone may declare one that it does not have.
+    override val canScan: Boolean
+        get() =
+            try {
+                activity.getSystemService(CameraManager::class.java).cameraIdList.isNotEmpty() &&
+                    !activity.getSystemService(DevicePolicyManager::class.java).getCameraDisabled(null)
+            } catch (_: CameraAccessException) {
+                false
+            }
+
+    @Composable
+    override fun CodeCamera(
+        onRead: (String) -> Unit,
+        onFailed: (refused: Boolean) -> Unit,
+        modifier: Modifier,
+    ) = PhoneCamera(onRead, onFailed, modifier)
+
     override val memoryDriver = { openDriver(app, name = null) }
 
     override val backupName: String? get() = "Google"
@@ -344,7 +367,9 @@ class AndroidPlatform(
     override fun onReturn() = refreshLocation()
 
     // Entries or settings may have changed: the reminders follow.
-    override fun onLeave() = app.rebuildReminders()
+    override fun onLeave() {
+        app.planAhead()
+    }
 
     fun close() = scope.cancel()
 

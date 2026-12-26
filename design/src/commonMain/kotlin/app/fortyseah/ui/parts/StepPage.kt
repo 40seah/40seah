@@ -47,22 +47,22 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * One of a few pages gone through in order, such as setup's: a [picture], a large [title] and a [line] under it, then
- * [content], with its button always at the foot. The keyboard, a short window and large text take the picture's room.
+ * [content], with its button, if any, always at the foot. The keyboard, a short window and large text hide the picture.
  */
 @Composable
 fun StepPage(
     title: String,
     line: String?,
     onBack: (() -> Unit)?,
-    bottom: @Composable () -> Unit,
-    picture: @Composable () -> Unit,
+    bottom: (@Composable () -> Unit)?,
+    picture: (@Composable () -> Unit)?,
     progress: Progress? = null,
     onSkip: (() -> Unit)? = null,
     centered: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     PageFrame({ StepHeader(onBack, progress, onSkip) }, bottom) { roomy ->
-        if (roomy) {
+        if (roomy && picture != null) {
             Box(Modifier.fillMaxWidth().padding(vertical = Space.Section), Alignment.Center) { picture() }
         }
         StepTitle(title, line, centered)

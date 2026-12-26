@@ -28,12 +28,14 @@ class FortySeahBackupAgent : BackupAgent() {
     override fun onFullBackup(data: FullBackupDataOutput) {
         val file = backupFile(this)
         val to = if (isOn(this)) destination(data) else null
-        if (to == null) {
+        // Another phone's calendar, shown here, is not copied anywhere.
+        val records = to?.let { withStore { store -> if (store.viewing) null else RecordsFile.write(store) } }
+        if (records == null) {
             file.delete()
             return
         }
         file.parentFile?.mkdirs()
-        withStore { file.writeText(RecordsFile.write(it)) }
+        file.writeText(records)
         try {
             super.onFullBackup(data)
             // Only a backup to the user's account counts as the last backup; a phone-to-phone transfer does not.
@@ -83,10 +85,10 @@ class FortySeahBackupAgent : BackupAgent() {
     }
 
     /** The agent can run without the app's own Application, so it opens the database itself. */
-    private fun withStore(body: (LocalStore) -> Unit) {
+    private fun <T> withStore(body: (LocalStore) -> T): T {
         val driver = openDriver(this)
         try {
-            body(LocalStore(driver))
+            return body(LocalStore(driver))
         } finally {
             driver.close()
         }

@@ -39,6 +39,7 @@ object RecordsFile {
         store: LocalStore,
         text: String,
     ) {
+        store.checkCanEdit()
         val (format, records) = read(text)
         store.transaction {
             store.changeLog.apply(records, format)

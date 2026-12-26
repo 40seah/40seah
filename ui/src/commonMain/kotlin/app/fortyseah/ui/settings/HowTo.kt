@@ -70,6 +70,7 @@ enum class HowTo(
         cards = listOf(CardKind.NOTIFICATIONS, CardKind.SHABBOS, CardKind.BEDIKOS),
     ),
     PRIVACY(HowToGroup.YOUR_PHONE, cards = listOf(CardKind.APP_LOCK, CardKind.DISCREET)),
+    SHARING(HowToGroup.YOUR_PHONE, cards = listOf(CardKind.SHARING)),
     NEW_PHONE(HowToGroup.YOUR_PHONE, cards = listOf(CardKind.EXPORT, CardKind.BACKUP)),
     ;
 

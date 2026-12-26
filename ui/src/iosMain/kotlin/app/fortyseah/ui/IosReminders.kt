@@ -15,9 +15,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.toNSDateComponents
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarIdentifierGregorian
-import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenNotificationSettingsURLString
-import platform.UIKit.UIBackgroundTaskInvalid
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionProvidesAppNotificationSettings
 import platform.UserNotifications.UNAuthorizationOptionSound
@@ -49,7 +47,7 @@ import kotlin.time.DurationUnit
 
 /**
  * Local notifications. iOS shows them while the app is closed but wakes it for none, so the whole schedule is set
- * ahead each time the app leaves the screen (ADR 0040).
+ * ahead each time the app leaves the screen or has synced (ADR 0040).
  */
 internal object IosReminders {
     private const val DONE = "done"
@@ -104,7 +102,7 @@ internal object IosReminders {
                     authorize {
                         scope.launch {
                             refreshAllowed()
-                            rebuild()
+                            planAhead()
                         }
                     }
                 }
@@ -116,21 +114,8 @@ internal object IosReminders {
         }
     }
 
-    /** Replaces every scheduled notification with the current schedule; iOS lets it finish in the background. */
-    fun rebuild() {
-        val app = UIApplication.sharedApplication
-        var task = UIBackgroundTaskInvalid
-        task = app.beginBackgroundTaskWithExpirationHandler { app.endBackgroundTask(task) }
-        scope.launch {
-            try {
-                rebuildNow()
-            } finally {
-                app.endBackgroundTask(task)
-            }
-        }
-    }
-
-    private suspend fun rebuildNow() =
+    /** Replaces every scheduled notification with the current schedule; [planAhead] calls it. */
+    suspend fun rebuild() =
         lock.withLock {
             val now = model.now()
             // A trigger must be at least a moment away.
@@ -239,8 +224,9 @@ internal object IosReminders {
                 if (didReceiveNotificationResponse.actionIdentifier == DONE) {
                     model.checkOffReminder(request.content.userInfo)
                     center.removeDeliveredNotificationsWithIdentifiers(listOf(request.identifier))
+                    model.syncInBackground().finishedInBackground()
                     // Before iOS is told the work is done: it may suspend the app straight after.
-                    rebuildNow()
+                    planAhead().join()
                 }
                 withCompletionHandler()
             }

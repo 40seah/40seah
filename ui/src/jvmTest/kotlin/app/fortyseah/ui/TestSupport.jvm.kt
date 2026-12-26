@@ -5,21 +5,26 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.text.AnnotatedString
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import app.fortyseah.data.LocalStore
 import app.fortyseah.data.openDriver
+import app.fortyseah.data.sync.Sharing
+import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.time.Onah
-import app.fortyseah.testing.History
+import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.CountdownActions
@@ -28,11 +33,17 @@ import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -65,6 +76,36 @@ fun AppModel.pastFirstRun() =
     }
 
 /**
+ * The app on a [phone] that can share, [pastFirstRun] unless it is not [setUp]; its syncs and their waits run on
+ * [waits], in virtual time.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun appOn(
+    phone: SharingTestPhone,
+    clock: TestClock,
+    platform: Platform = NoPlatform,
+    waits: TestDispatcher = UnconfinedTestDispatcher(),
+    setUp: Boolean = true,
+    onSynced: () -> Job? = { null },
+) = AppModel(phone.store, platform, clock, phone.phone, CoroutineScope(waits), onSynced)
+    .apply { if (setUp) pastFirstRun() }
+
+/** What the app on a phone that can share shares with. */
+val AppModel.shares: Sharing get() = checkNotNull(sharing)
+
+/** What the Sharing page says first. */
+val AppModel.line: SharingLine get() = shares.status().line
+
+/** Presses the round button, which opens an entry that counts down until it is saved. */
+fun AppModel.press() = press(checkNotNull(today()).view.action)
+
+/** Opens the Sharing page as from Settings, and then the page of [kind] if that is another. */
+fun AppModel.openSharing(kind: CardKind = CardKind.SHARING) {
+    selectTab(Tab.Settings)
+    listOf(CardKind.SHARING, kind).forEach { open(Card(it)) }
+}
+
+/**
  * Draws the app for [model] and presses the phone's Back once, running [whileHeld] while the gesture is held: true
  * when the app left it to the phone.
  */
@@ -90,6 +131,14 @@ fun <T> drawingApp(
         app.on(it).act()
     }
 }
+
+/** [drawingApp] once it has settled, its delays standing still but for [waits]. */
+@OptIn(ExperimentalCoroutinesApi::class)
+fun <T> drawnStill(
+    model: AppModel,
+    waits: TestDispatcher = UnconfinedTestDispatcher(),
+    act: AppScene.() -> T,
+): T = drawingApp(model, waits = waits) { render().let { act() } }
 
 /** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
 class AppScene internal constructor(
@@ -163,11 +212,28 @@ class AppScene internal constructor(
     /** What [read] makes of the app's pixels as it is drawn now. */
     fun <T> pixels(read: (Bitmap) -> T): T = scene.render(time).usePixels(read)
 
+    /** Taps the icon that a screen reader calls [name], and lets what it opens settle. */
+    fun tapIcon(name: String) {
+        time = scene.tapOn(scene.nodeNamed(name), time)
+        render()
+    }
+
+    /** Whether the button that says [text] is drawn as one that cannot be tapped. */
+    fun isOff(text: String): Boolean =
+        generateSequence(scene.placedNodes().last { text in textsOf(it) }) { it.parent }
+            .any { SemanticsProperties.Disabled in it.config }
+
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()
 
     /** How far across the window [text] stands, in px, a page still sliding counted where it is; null when not drawn. */
     fun across(text: String): Float? = topmost(text)?.positionInRoot?.x
+
+    /** What a screen reader calls each icon drawn now. */
+    fun icons(): List<String> = scene.placedNodes().flatMap(::descriptionsOf)
+
+    /** Types [text] into the one field on screen. */
+    fun type(text: String) = scene.type(0, text)
 
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {
@@ -183,6 +249,17 @@ class AppScene internal constructor(
 
     /** The node showing [text] on the topmost layer that does. */
     private fun topmost(text: String): SemanticsNode? = scene.placedNodes().lastOrNull { text in textsOf(it) }
+}
+
+/** Types [text] into the [field]th text field, counted from 0, after what [after] ends, or at its start. */
+fun ImageComposeScene.type(
+    field: Int,
+    text: String,
+    after: String = "",
+) {
+    val config = placedNodes().filter { SemanticsActions.SetText in it.config }[field].config
+    val typed = config[SemanticsProperties.EditableText].text.replaceFirst(after, after + text)
+    val _ = assertNotNull(config[SemanticsActions.SetText].action).invoke(AnnotatedString(typed))
 }
 
 /** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */
@@ -202,12 +279,6 @@ fun sampleModel(
     bedikos?.let(store.settings::saveBedikahPlan)
     return AppModel(store, NoPlatform, clock).pastFirstRun()
 }
-
-fun LocalStore.add(history: History) =
-    history.entries.forEach {
-        require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
-        entries.add(it.type, it.at, it.place, outcome = it.outcome)
-    }
 
 /** Today as drawn in a test: nothing happens on a tap. */
 @Composable

@@ -9,9 +9,6 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.asAwtTransferable
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.text.AnnotatedString
 import app.fortyseah.diagnostics.res.report_copied
 import app.fortyseah.diagnostics.res.report_copy
 import app.fortyseah.diagnostics.res.report_mail
@@ -75,17 +72,6 @@ class ReportPageTest : ScreenshotTests() {
             },
             then = read,
         )
-
-    /** Types [text] into the [field]th text field, counted from 0, after what [after] ends, or at its start. */
-    private fun ImageComposeScene.type(
-        field: Int,
-        text: String,
-        after: String = "",
-    ) {
-        val config = placedNodes().filter { SemanticsActions.SetText in it.config }[field].config
-        val typed = config[SemanticsProperties.EditableText].text.replaceFirst(after, after + text)
-        val _ = assertNotNull(config[SemanticsActions.SetText].action).invoke(AnnotatedString(typed))
-    }
 
     @Test
     fun aboutOpensReportAProblem() {

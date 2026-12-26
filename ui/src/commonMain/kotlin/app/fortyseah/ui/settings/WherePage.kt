@@ -55,7 +55,7 @@ fun WhereChoices(
     }
     val location = model.location
     val phones = location?.takeIf { it.source == LocationSource.PHONE }?.place
-    val lastKnown = phones.takeIf { model.placeNeeded }
+    val lastKnown = phones.takeIf { model.ownPlaceNeeded }
     val allowed = model.rememberLocationAllowed(platform)
     // What the phone reports after her tap is taken whatever it is, and nothing else while the travel question is open.
     val asked = model.travel is Travel.Ask

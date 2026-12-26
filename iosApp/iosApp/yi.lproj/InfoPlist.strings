@@ -1,3 +1,4 @@
-/* The phone's prompts for Face ID and location. Like the app's own text, they never say what the app is for. */
+/* The phone's prompts for Face ID, location and the camera. Like the app's own text, they never say what the app is for. */
 "NSFaceIDUsageDescription" = "Face ID עפנט די עפ ווען דער שלאס פאר דער עפ איז אן.";
 "NSLocationWhenInUseUsageDescription" = "די זמנים דארפן אייער ארט. נאר אן אומגעפערע ארט, און נאר ווען די עפ איז אפן.";
+"NSCameraUsageDescription" = "צו סקענען דעם קאד אויפן אנדערן פאון.";

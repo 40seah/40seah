@@ -12,7 +12,7 @@ import kotlin.time.Instant
 
 /**
  * The user's entries. Every write saves the row and appends its change record in one transaction, so the
- * change log always matches the table. Rows are never removed: [delete] sets a flag that [restore] clears.
+ * change log always matches the table. [delete] only sets a flag that [restore] clears.
  */
 class EntryRepository internal constructor(
     private val store: LocalStore,
@@ -34,7 +34,7 @@ class EntryRepository internal constructor(
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         slot: BedikahSlot? = null,
     ): StoredEntry =
-        store.write { version, now ->
+        store.write(shared = true) { version, now ->
             require(queries.byId(id).executeAsOneOrNull() == null) { "An entry with id $id already exists" }
             val entry =
                 StoredEntry(
@@ -158,7 +158,7 @@ class EntryRepository internal constructor(
     /** Entries not deleted, oldest first. Read once and kept until the next transaction. */
     fun active(): List<StoredEntry> = snapshot().active
 
-    /** Deleted entries, most recently deleted first. Deleted rows are never purged. */
+    /** Deleted entries, most recently deleted first. They stay until the whole calendar goes. */
     fun recentlyDeleted(): List<StoredEntry> = queries.recentlyDeleted().executeAsList().map { it.toStored() }
 
     /** What the engine needs: every entry not deleted. Kept with [active]. */
@@ -188,7 +188,7 @@ class EntryRepository internal constructor(
         id: String,
         transform: (StoredEntry) -> StoredEntry,
     ): StoredEntry =
-        store.write { version, now ->
+        store.write(shared = true) { version, now ->
             val old = requireNotNull(get(id)) { "No entry with id $id" }
             val new = transform(old)
             if (new == old) return@write old

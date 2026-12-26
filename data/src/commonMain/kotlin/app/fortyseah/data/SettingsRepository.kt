@@ -27,7 +27,7 @@ import kotlinx.serialization.json.encodeToJsonElement
 enum class SettingScope(
     val key: String,
 ) {
-    /** The custom and its rule values: backed up, and synced between spouses after the MVP. */
+    /** The custom and its rule values: backed up, and sent to a phone she shares with. */
     SHARED("shared"),
 
     /** Notifications, Shabbos mode, app lock, location, role: never leave the phone. */
@@ -44,42 +44,44 @@ class SettingsRepository internal constructor(
     private val queries get() = store.db.settingsQueries
 
     /** The stored value of [key], or null when it was never set or was removed. */
-    operator fun get(key: String): JsonElement? =
-        queries
-            .byKey(key)
-            .executeAsOneOrNull()
-            ?.takeUnless { it.deleted }
-            ?.let { recordJson.parseToJsonElement(it.value_) }
+    operator fun get(key: String): JsonElement? = row(key)?.let { recordJson.parseToJsonElement(it.value_) }
+
+    /** The row in force for [key]. One that came from outside for a setting of the phone is as if it were not there. */
+    private fun row(key: String): Settings? =
+        queries.byKey(key).executeAsOneOrNull()?.takeIf { !it.deleted && it.scope == scopeOf(key).key }
+
+    /** Whether [key] is, or was, set on this phone as one of its own: nothing from outside may take its place. */
+    internal fun isThisPhones(key: String): Boolean =
+        queries.byKey(key).executeAsOneOrNull()?.scope == SettingScope.DEVICE.key
 
     /** The text stored for [key], or null when there is none or it holds something else. */
     fun text(key: String): String? = get(key).textOrNull()
 
-    /** Every setting kept, this phone's own too, by key: for a problem report. */
-    fun all(): Map<String, JsonElement> =
-        queries.active().executeAsList().associate { it.key to recordJson.parseToJsonElement(it.value_) }
+    /** Every setting kept, by key, for a problem report: this phone's own, and with [shared] the calendar's too. */
+    fun all(shared: Boolean = true): Map<String, JsonElement> =
+        queries
+            .active()
+            .executeAsList()
+            // By the scope a row came with: a newer version may share a key that this one does not know.
+            .filter { shared || it.scope == SettingScope.DEVICE.key }
+            .associate { it.key to recordJson.parseToJsonElement(it.value_) }
 
     /** Saves [value] for [key]. Writing the value already stored changes nothing and logs nothing. */
     fun put(
         key: String,
         value: JsonElement,
-        scope: SettingScope = scopeOf(key),
     ) {
-        store.write { version, _ ->
-            val old = queries.byKey(key).executeAsOneOrNull()
-            if (old != null && !old.deleted && old.scope == scope.key &&
-                recordJson.parseToJsonElement(old.value_) == value
-            ) {
-                return@write
-            }
+        val scope = scopeOf(key)
+        store.write(shared = scope == SettingScope.SHARED) { version, _ ->
+            if (get(key) == value) return@write
             save(SettingRecord(key, value, scope.key, version.hlc.encode(), version.deviceId))
         }
     }
 
     /** Removes [key], so its default applies again. The row stays, flagged, so the removal can sync. */
     fun remove(key: String) {
-        store.write { version, _ ->
-            val old = queries.byKey(key).executeAsOneOrNull() ?: return@write
-            if (old.deleted) return@write
+        store.write(shared = scopeOf(key) == SettingScope.SHARED) { version, _ ->
+            val old = row(key) ?: return@write
             save(
                 SettingRecord(
                     key,
@@ -214,7 +216,7 @@ class SettingsRepository internal constructor(
     ) {
         if (decision == null) return remove(KAVUA_PREFIX + key)
         val stored = StoredKavuaDecision(decision.choice.name.lowercase(), decision.cancelsOnahBeinonis)
-        put(KAVUA_PREFIX + key, recordJson.encodeToJsonElement(stored), SettingScope.SHARED)
+        put(KAVUA_PREFIX + key, recordJson.encodeToJsonElement(stored))
     }
 
     /** The place stored under [key]; null when there is none or it is not a place this version can read. */
@@ -296,7 +298,10 @@ class SettingsRepository internal constructor(
         /** This phone keeps no bedikah while no plan is stored ([startsWithNone]); never leaves the phone. */
         private const val START_NONE_KEY = "bedikos-start-none"
 
-        /** Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. */
+        /**
+         * Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. A
+         * released key never changes its scope, or a row a phone already has would win over what is sent: use a new key.
+         */
         fun scopeOf(key: String): SettingScope {
             val shared =
                 key in SettingsCodec.names || CalendarTime.of(key) != null || key.startsWith(KAVUA_PREFIX) ||

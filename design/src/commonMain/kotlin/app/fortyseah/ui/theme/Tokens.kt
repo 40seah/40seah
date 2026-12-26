@@ -62,6 +62,9 @@ object Sizes {
     /** Today's round button. */
     val RoundButton = 280.dp
 
+    /** The widest a QR code is drawn, its white margin included, or the camera's picture that one is read from. */
+    val QrCode = 280.dp
+
     /** The small round button on the day card. */
     val SmallRoundButton = 72.dp
 

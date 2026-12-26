@@ -1,5 +1,7 @@
 package app.fortyseah.ui
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.openMemoryDriver
 import app.fortyseah.data.toByteArray
@@ -11,6 +13,7 @@ import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -59,7 +62,7 @@ internal class IosPlatform(
     private val recreate: () -> Unit,
 ) : Platform {
     private val scope = MainScope()
-    private val fixes = LocationFixes(scope, model::place, model::foundPlace)
+    private val fixes = LocationFixes(scope, model::ownPlace, model::foundPlace)
     private val locationEvents = LocationEvents(fixes::publish, ::permissionChanged)
     private val locations =
         CLLocationManager().apply {
@@ -80,6 +83,15 @@ internal class IosPlatform(
     override val pagesSlide: Boolean get() = true
 
     override val uses24HourClock: Boolean get() = phoneUses24HourClock()
+
+    override val canScan: Boolean get() = camera() != null
+
+    @Composable
+    override fun CodeCamera(
+        onRead: (String) -> Unit,
+        onFailed: (refused: Boolean) -> Unit,
+        modifier: Modifier,
+    ) = PhoneCamera(onRead, onFailed, modifier)
 
     override val canRequestLocation: Boolean get() = true
 
@@ -113,7 +125,13 @@ internal class IosPlatform(
     }
 
     // Entries or settings may have changed: the reminders follow.
-    override fun onLeave() = IosReminders.rebuild()
+    override fun onLeave() {
+        planAhead()
+    }
+
+    override fun finishAfterLeaving(job: Job) {
+        job.finishedInBackground()
+    }
 
     /** The manager reports the permission when it is made too; only a change asks for a fix. */
     private var permission = locations.authorizationStatus

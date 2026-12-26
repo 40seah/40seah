@@ -8,13 +8,12 @@
 `main` is the release branch (ADR 0008). The owner decided on 16 December 2026 that a merge to `main` should
 publish a release with the app, with no manual build or signing step, and that the version is bumped by hand on
 `develop`, never by CI. Google Play signs the app for users with its own key (Play App Signing); the key we hold is
-the upload key, which Play can replace if it leaks.
+the upload key.
 
 ## Decision
 
 - A push to `main` runs the usual CI build and tests. Its Linux job builds the release APK, as on every merge, and
-  also the Play bundle (AAB), both unsigned. It restores neither CI cache, so the release is compiled from clean:
-  `develop` is the default branch and is not protected, so what its runs leave in the caches is not reviewed.
+  also the Play bundle (AAB), both unsigned. It restores neither CI cache, so the release is compiled from clean.
 - A separate `release` job, which runs only after that job passes, signs both with the upload key (apksigner for
   the APK, jarsigner for the bundle, as Google documents), checks both signatures, tags the commit
   `v<versionName>` and publishes a GitHub pre-release with both files (pre-releases until the app is public, like
@@ -38,5 +37,3 @@ the upload key, which Play can replace if it leaks.
   the release.
 - The APK on GitHub is signed with the upload key, while Play installs carry Google's app signing key, so a phone
   cannot move between the two without uninstalling, which loses its data. F-Droid signs with its own key too.
-- A leaked upload key can be replaced on Play, but anyone holding it could sign an update that GitHub APK installs
-  accept. A separate key for the GitHub APK would limit that to those installs, at the cost of four more secrets.

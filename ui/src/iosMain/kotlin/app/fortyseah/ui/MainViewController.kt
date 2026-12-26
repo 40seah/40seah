@@ -8,6 +8,9 @@ import app.fortyseah.data.openDriver
 import app.fortyseah.data.useAesGcm
 import app.fortyseah.diagnostics.DebugLog
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.MainScope
+import kotlinx.coroutines.launch
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
@@ -27,17 +30,28 @@ import platform.UIKit.systemBackgroundColor
 import platform.UIKit.willMoveToParentViewController
 
 /** The app's one model. A Done on a reminder can open it with no screen, while the app runs in the background. */
-private val model by lazy { AppModel(LocalStore(openDriver())) }
+private val model by lazy { AppModel(LocalStore(openDriver()), onSynced = ::planAhead) }
+
+private val scope = MainScope()
+
+/** Sets again what iOS does while the app is closed: its reminders, and the next sync if the phone shares. */
+internal fun planAhead(): Job =
+    scope
+        .launch {
+            model.sharing?.let { IosSync.plan(it.plan()) }
+            IosReminders.rebuild()
+        }.finishedInBackground()
 
 /**
  * Called by the Swift app as it starts, before any screen: it hands in CryptoKit's AES-GCM for export, and takes
- * reminders' answers, which iOS sends only to a handler set before launch ends.
+ * reminders' answers and the time to sync, which iOS sends only to a handler set before launch ends.
  */
 fun startApp(aesGcm: AesGcm) {
     // Beside the database, out of the phone's backup, so debug mode stays on this phone.
     DebugLog.start(folderOutOfBackup())
     useAesGcm(aesGcm)
     IosReminders.start(model)
+    IosSync.register(model)
 }
 
 /** Hands the shared screens to the SwiftUI shell, which calls it as `MainViewControllerKt.MainViewController()`. */

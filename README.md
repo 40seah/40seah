@@ -3,8 +3,8 @@
 A private, local-first calendar for the laws of family purity. It shows at a glance whether a couple is
 apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbat and Yom Tov on the phone.
 
-- **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone. See the
-  [privacy policy](PRIVACY.md).
+- **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone unless you choose to share,
+  back up or export them, or, as a tester, save a full report. See the [privacy policy](PRIVACY.md).
 - **Free and open source** under the GNU GPL v3.0.
 - **Android and iPhone**, on one shared engine.
 
@@ -40,6 +40,7 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `screenkit` | What screen tests share to draw off screen, 40seah's and the zmanim app's. Not shipped. |
 | `tools/placelist` | Builds the city list that ships in the app from GeoNames data (the tool is not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
+| `relay` | The sync server for partner sharing, which holds sealed calendars it cannot read. TypeScript with no packages. |
 
 Decisions and the reasons for them are in [`docs/adr/`](docs/adr/).
 

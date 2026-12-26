@@ -273,6 +273,8 @@ private fun AppModel.reminderZone(): TimeZone = place()?.timeZone ?: TimeZone.cu
 
 /** Done on a bedikah reminder: checks off the bedikah its [done] names, as the phone kept it. */
 fun AppModel.checkOffReminder(done: Map<*, *>) {
+    // One left from before another phone's calendar came is not of that calendar.
+    if (!canEdit) return
     val slot = (done[DONE_SLOT] as? String)?.let(BedikahSlot::of) ?: return
     checkOff(slot, (done[DONE_DAY] as? String)?.let(LocalDate::parse))
 }

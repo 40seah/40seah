@@ -23,6 +23,7 @@ import app.fortyseah.testing.TestPlaces.boston
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Offer
@@ -242,7 +243,7 @@ class SetupQuestionsTest {
     fun theBarHasAPartForEachQuestionAndNoneForWelcomeOrTheTour() {
         fun bars(language: Boolean): List<Progress?> {
             phone.canChooseLanguage = language
-            return (SetupStep.entries - SetupStep.ANOTHER_CITY).map(opened()::progress)
+            return (SetupStep.entries - setOf(SetupStep.ANOTHER_CITY, SetupStep.CODE)).map(opened()::progress)
         }
         phone.memoryDriver = tourDriver
         val afterThem = listOf(null, null)

@@ -11,8 +11,8 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     # Kept equal to Android's versionName (VersionsTest).
-    MARKETING_VERSION: "0.1.3"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "0.1.4"
+    CURRENT_PROJECT_VERSION: "4"
 
 targets:
   iosApp:
@@ -38,6 +38,10 @@ targets:
           Times need your location. Only an approximate location is used, and only while the app is open.
         # City accuracy is enough for zmanim, so iOS offers approximate location first.
         NSLocationDefaultAccuracyReduced: true
+        NSCameraUsageDescription: To scan the code on the other phone.
+        # Syncing a shared calendar while the app is closed; IosSync has the same name.
+        BGTaskSchedulerPermittedIdentifiers: [app.fortyseah.sync]
+        UIBackgroundModes: [fetch]
         UILaunchScreen: {}
         # Required by Compose Multiplatform so it can draw at the screen's full refresh rate.
         CADisableMinimumFrameDurationOnPhone: true
@@ -56,8 +60,9 @@ targets:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The Kotlin framework that the build phase below compiles.
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../ui/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
-        # Shared is a static framework, so the app links what it uses: the phone's own SQLite, for the database.
-        OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared", "-lsqlite3"]
+        # Shared is a static framework, so the app links what it uses of the phone's own: SQLite, for the
+        # database, and zlib, for sharing.
+        OTHER_LDFLAGS: ["$(inherited)", "-framework", "Shared", "-lsqlite3", "-lz"]
         # The Gradle build phase writes outside the sandbox Xcode gives scripts by default.
         ENABLE_USER_SCRIPT_SANDBOXING: NO
       configs:

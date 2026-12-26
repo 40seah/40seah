@@ -6,6 +6,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -26,6 +27,7 @@ class ProblemReportTest {
         assertTrue("last-place = " in text.section("Settings"), text)
         assertTrue("Place: $home" in text.section("Worked out") && "Status: Status(kind=NIDDAH" in text, text)
         assertTrue("Made: 2026-11-20T17:00:00Z" in text, text)
+        assertFalse("== Sharing" in text, "nothing is shared")
     }
 
     private fun String.section(title: String) = substringAfter("== $title\n").substringBefore("\n\n==")

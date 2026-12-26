@@ -58,6 +58,8 @@ internal class TourCalendar(
                 override val pagesSlide = slides
             },
             clock,
+            // Not the phone's own, which a made-up calendar never reaches.
+            phone = null,
         ).apply {
             chooseDefaultPlace(MadeUp.CITY)
             setAutoSaveSeconds(COUNTDOWN_SECONDS)

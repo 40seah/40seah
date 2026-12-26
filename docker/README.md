@@ -1,7 +1,8 @@
 # Develop in Docker
 
 Gradle and the app run in a container, never on the host, except the iPhone app, which needs a Mac (README.md).
-`docker/dev.sh` is the only entry point. Nothing else calls `docker compose`.
+`docker/dev.sh` is the only entry point. Nothing else calls `docker compose`, except the sync server in `relay/`,
+which has its own Compose files ([The relay](#the-relay)).
 
 ## What you need
 
@@ -31,6 +32,7 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
 | `install` | `:androidApp:installDebug`, then starts the app |
+| `devicetest` | the test of Android's key store and crypto (`data/src/androidDeviceTest`), which needs a phone, so CI does not run it |
 | `app reset en\|he\|yi` | clears the app's data, sets its language and grants the notification permission |
 | `app restart` / `pid` | stops the app and starts it again; prints its process id |
 | `ui ls` | lists what is on screen, with positions and whether each can be tapped |
@@ -54,8 +56,8 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 
 Notes:
 
-- The phone commands (`install`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app`, `tour` and `bench`) only
-  reach this worktree's emulator, and stop with a message when it is not running.
+- The phone commands (`install`, `devicetest`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app`, `tour` and
+  `bench`) only reach this worktree's emulator, and stop with a message when it is not running.
 - `ui tap` and `ui pos` take the text on screen or `@<resource name>` (for example `@tab_calendar`), which is read
   in the app's current language from the repo's string files. One script then works in English, Hebrew and Yiddish.
 - `emulator start` boots Android 35 (Google APIs, x86_64) on a Pixel 7 profile, 1080 x 2400. API 37 crash-loops
@@ -133,6 +135,32 @@ once. A Gradle daemon idle for 15 minutes stops and gives its memory back.
 The one adb server runs in `fortyseah-net`, so removing a worktree's container never cuts off another's phone.
 `fortyseah-net` keeps the image it started on, since recreating it would cut every worktree off the network. After
 a change to the platform-tools pin, run `down` in every worktree, then `docker rm -f fortyseah-net`.
+
+## The relay
+
+The sync server ([relay/README.md](../relay/README.md)) is run with `docker compose` itself. Its tests are
+`docker compose -f relay/compose.yaml run --rm test`. To put it where the dev containers reach it, at
+`http://127.0.0.1:8787` inside them, run `docker/dev.sh up` first, then:
+
+```sh
+docker compose -f relay/compose.yaml -f relay/compose.dev.yaml up -d --build relay
+docker compose -f relay/compose.yaml -f relay/compose.dev.yaml down
+```
+
+While it runs, the app's own client is tested against it with this, which skips nothing:
+
+```sh
+docker/dev.sh gradle :data:jvmTest --tests '*RealRelayTest' -Pfortyseah.relay=http://127.0.0.1:8787
+```
+
+It joins `fortyseah-net`, so there is one relay for every worktree: the one from the worktree that ran `up` last.
+
+`SharingHistoriesTest` needs no relay. It plays a few hundred random histories of two phones; after a change to sharing,
+play many more with this:
+
+```sh
+docker/dev.sh gradle :data:jvmTest --tests '*SharingHistoriesTest' -Pfortyseah.histories=40000
+```
 
 ## Where things live
 

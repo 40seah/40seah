@@ -1,6 +1,6 @@
 # 0101. A tour plays the app itself, once on every phone
 
-- Status: Accepted
+- Status: Accepted, amended by [0102](0102-her-calendar-on-his-phone-read-only.md)
 - Date: 2026-12-25
 - Amends: [0096](0096-help-shows-how-to-use-the-app.md),
   [0100](0100-setup-asks-the-minhag-and-shows-how-far-along-it-is.md)

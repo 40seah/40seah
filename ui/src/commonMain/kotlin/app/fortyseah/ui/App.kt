@@ -1,7 +1,9 @@
 package app.fortyseah.ui
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -18,6 +20,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import app.fortyseah.data.sync.SharingLine
+import app.fortyseah.design.res.ok
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.time.plusDays
@@ -29,10 +33,13 @@ import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.askedAbout
 import app.fortyseah.ui.parts.CardPage
 import app.fortyseah.ui.parts.Explained
+import app.fortyseah.ui.parts.NoticeDialog
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.parts.TermPage
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
+import app.fortyseah.ui.res.refused_text
+import app.fortyseah.ui.res.refused_title
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -54,9 +61,11 @@ import app.fortyseah.ui.zmanim.ZmanimScreen
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * Root of the shared screens, used by the Android, iOS and desktop apps. The language follows the phone's, and
@@ -130,9 +139,7 @@ private fun Screens(
 
         // No screen is drawn without a place; the page goes as soon as there is one.
         model.placeNeeded -> {
-            CardPage(cardTitle(Card(CardKind.WHERE)), onBack = null) {
-                WhereChoices(model, platform, onPick = model::chooseDefaultPlace)
-            }
+            WhereAreYou(model, platform)
         }
 
         else -> {
@@ -148,9 +155,17 @@ private fun Screens(
                     }
                 }
             }
+            if (model.refused) RefusedDialog(model::sawRefused)
         }
     }
 }
+
+/** Says that a tap changed nothing, as changes are made on the phone whose calendar this one shows. */
+@Composable
+internal fun RefusedDialog(onClose: () -> Unit) =
+    NoticeDialog(stringResource(Res.string.refused_title), stringResource(DesignRes.string.ok), onClose) {
+        Text(stringResource(Res.string.refused_text))
+    }
 
 /**
  * [model]'s pages over one another, a tab's in the frame's room ([modifier]). [over] is drawn after a page, so it opens
@@ -297,6 +312,9 @@ private fun TabPage(
             val state = remember(model.revision, now, model.location) { model.today(now) } ?: return
             val clock24 = LocalUses24HourClock.current
             var missing by remember { mutableStateOf<MissingBedikah?>(null) }
+            val sharing = remember(model.revision, now) { model.sharing?.status() }
+            // Another phone's calendar goes by the city of her entries, not by this phone's.
+            val cityMayBeOld = !model.viewing && model.rememberLocationOff(platform)
             TodayScreen(
                 state = state,
                 onPress = model::press,
@@ -308,14 +326,15 @@ private fun TabPage(
                 onOpenShailahs = model::openShailahList,
                 onTick = { model.tapBedikah(it) },
                 onWeek = model::openBedikahWeek,
-                onChangeLocation =
-                    { model.open(Card(CardKind.WHERE)) }.takeIf { model.rememberLocationOff(platform) },
+                onChangeLocation = { model.open(Card(CardKind.WHERE)) }.takeIf { cityMayBeOld },
                 offer = model.rememberFromPhone { model.offer() },
                 onTakeOffer = model::take,
                 onDismissOffer = model::dismiss,
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
+                syncDot = sharing?.takeIf { it.line != SharingLine.OFF }?.dot,
+                onOpenSharing = { model.open(Card(CardKind.SHARING)) },
             )
             val whatsNew = remember(model.revision) { model.whatsNew() }
             if (whatsNew != null) WhatsNewSheet(whatsNew, model::sawWhatsNew)
@@ -365,7 +384,11 @@ private fun TabPage(
         }
 
         Tab.Zmanim -> {
-            val place = model.zmanimPlace ?: model.rememberPlace() ?: return
+            if (model.zmanimPlace == null && model.ownPlaceNeeded) {
+                // Only while another phone's calendar is shown: else "Where are you?" is asked before any tab.
+                return Box(modifier) { WhereAreYou(model, platform) }
+            }
+            val place = model.zmanimPlace ?: model.ownPlace() ?: return
             val full = model.rememberFlag(Flag.ZMANIM_ALL)
             ZmanimScreen(
                 place = place,
@@ -389,6 +412,15 @@ private fun TabPage(
             SettingsScreen(model, platform, modifier)
         }
     }
+}
+
+/** Asks for this phone's own place, in place of what needs one. */
+@Composable
+private fun WhereAreYou(
+    model: AppModel,
+    platform: Platform,
+) = CardPage(cardTitle(Card(CardKind.WHERE)), onBack = null) {
+    WhereChoices(model, platform, onPick = model::chooseDefaultPlace)
 }
 
 /** [value], or once it is gone the last it was, so a closing page keeps its content while it slides away. */

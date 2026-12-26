@@ -1,6 +1,6 @@
 # 0051. Partner sharing: one scan, typed digits, and a relay that cannot read
 
-- Status: Proposed
+- Status: Superseded by [0102](0102-her-calendar-on-his-phone-read-only.md), amended by [0098](0098-the-sync-relay-forgets-its-oldest-box.md)
 - Date: 2026-12-16
 
 ## Context
@@ -11,7 +11,7 @@ QR code (ADR 0005); a relay that works like a queue, holds only sealed bytes, de
 and lets anything uncollected expire after 7 days; offline changes wait on the phone; the later edit wins, as in
 the change log (ADR 0012); entries and the halachic rules are shared and per-phone settings stay on each phone. The
 owner runs no server of their own. This record settles pairing, the first sync and the relay. The design was argued
-through by two reviewers, and the owner chose the hosting plan, the relay's licence and the scanner.
+through by two reviewers, and the owner chose the relay's licence and the scanner.
 
 ## Decision
 
@@ -112,8 +112,7 @@ through by two reviewers, and the owner chose the hosting plan, the relay's lice
 
 ### The relay
 
-- **What it is.** A Cloudflare Worker with an R2 bucket, on the owner's domain kept as a Cloudflare zone, with
-  Workers Custom Domains supplying DNS and certificates. The owner runs no server.
+- **What it is.** A Cloudflare Worker with an R2 bucket. The owner runs no server.
 - **API.** `PUT /m/{name}` (write once, at most 256 KiB), `GET /m/{name}` (200 or 404), `DELETE /m/{name}`,
   `PUT /h/{name}` (write once) and `GET /h/{name}`. Anything else is 404. The relay keeps no other state; an R2
   lifecycle rule removes objects after 7 days (R2 removes them within a day after that).
@@ -128,19 +127,8 @@ through by two reviewers, and the owner chose the hosting plan, the relay's lice
   (write, read and delete a random name) and "Reset to default", and a link to the self-hosting instructions. It is
   set on the phone that shows the code, travels in the code, and is locked while paired: "Stop sharing to change
   the server." This is the setting F-Droid asks for to point the app at a self-hosted server.
-- **Plan.** Workers Paid from launch, with a usage-based billing notification.
-- **Request limits,** stated here once:
-
-  | Layer | Key | Limit |
-  |---|---|---|
-  | Zone WAF rate-limiting rule, in front of the Worker | IP address | 50 per 10 s, then blocked for 10 s |
-  | Worker rate-limit binding | capability (GET and DELETE) | 60 per 60 s |
-  | Worker rate-limit binding | IP address (all methods) | 300 per 60 s |
-  | Handler | body size | 256 KiB |
-  | App | 429 or 5xx | treated as offline, with backoff |
-
-  During pairing the hello and confirm slots are read every 3 s for at most 2 minutes, and snapshot chunks are
-  paced so that two phones on one home connection stay under the WAF limit.
+- **Limits.** A body is at most 256 KiB, and the app treats 429 or 5xx as offline, with backoff. During pairing the
+  hello and confirm slots are read every 3 s for at most 2 minutes.
 - **Logs.** The sensitive part is the data, which the relay cannot read. Request logs, which hold addresses, times
   and capability names, are allowed; the relay's code logs no bodies. The privacy policy says the relay's host sees
   addresses and times.
@@ -187,13 +175,9 @@ through by two reviewers, and the owner chose the hosting plan, the relay's lice
 
 ## Consequences
 
-- **Cost** grows at about half a cent per couple a month: $5 a month covers about 1,500 couples, and 10,000
-  couples cost about $43. The background pull interval is what drives it. Abuse is bounded by the WAF rule and seen
-  within a day through the billing notification; there is no hard cap.
 - **To check when the relay is first deployed:** two writes to one `/h/` name give 412 and a delete gives 404;
-  `If-None-Match: *` holds through the R2 binding; pairing at 3 s sees no 429; a flood of 100 requests in 10 s from
-  one address is blocked, and the dashboard shows whether blocked requests count as Worker requests; a second link
-  to one name fails in the container.
+  `If-None-Match: *` holds through the R2 binding; pairing at 3 s sees no 429; a second link to one name fails in
+  the container.
 - **Costs the design accepts:** both phones stay open and online through pairing; both snapshots cross the relay
   even when one is set aside; "Keep both" brings in whatever the list shows; a switch of minhag on one phone and a
   one-rule edit on the other at the same moment combine two decisions; iPhones pull less often than every 15

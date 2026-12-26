@@ -33,6 +33,10 @@ kotlin {
             implementation(libs.navigation3.ui)
             implementation(libs.navigationevent.compose)
         }
+        jvmTest.dependencies {
+            // Reads the QR code back from the drawn page.
+            implementation(libs.zxing.core)
+        }
     }
 }
 

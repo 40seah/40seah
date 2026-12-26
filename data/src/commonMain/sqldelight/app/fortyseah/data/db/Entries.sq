@@ -1,6 +1,5 @@
--- What the user recorded. Nothing calculated is stored: the engine works it out from these rows.
--- Rows are never removed; deleting sets `deleted`, so a deletion can be undone and can sync.
--- Times are Unix epoch milliseconds. `hlc` and `device_id` decide which version of a row wins when merging.
+-- What the user recorded, times in Unix epoch milliseconds. Deleting only sets `deleted`: rows go all at once, with the
+-- calendar. `hlc` and `device_id` decide which version of a row wins when merging.
 CREATE TABLE entries (
     id TEXT NOT NULL PRIMARY KEY,
     type TEXT NOT NULL,
@@ -37,3 +36,6 @@ SELECT * FROM entries WHERE deleted = 1 ORDER BY updated_epoch DESC, id;
 
 everything:
 SELECT * FROM entries ORDER BY id;
+
+removeAll:
+DELETE FROM entries;

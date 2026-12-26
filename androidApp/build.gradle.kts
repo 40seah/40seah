@@ -11,8 +11,8 @@ android {
 
     defaultConfig {
         applicationId = "app.fortyseah"
-        versionCode = 4
-        versionName = "0.1.3"
+        versionCode = 5
+        versionName = "0.1.4"
     }
 
     signingConfigs {
@@ -71,6 +71,10 @@ dependencies {
     implementation(project(":ui"))
     implementation(libs.kotlinx.coroutines.core)
     implementation(libs.androidx.activity.compose)
+    // The camera that reads the code on the other phone: its device, its coming and going, and its picture in Compose.
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.compose)
     // Installs the baseline profile (src/main/baseline-prof.txt) on phones whose store does not, such as F-Droid.
     implementation(libs.androidx.profileinstaller)
 }
