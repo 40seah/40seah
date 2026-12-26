@@ -3,30 +3,34 @@
 Last updated: December 26, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
-(<https://github.com/40seah>). The app is free and open source, so everything below can be checked against the code
-in this repository.
+(<https://github.com/40seah>). The app is free and open source, so what it does can be checked against the code in this
+repository.
 
 ## In short
 
-- The app sends nothing by itself. What you enter stays on your phone unless you choose to share it, back it up, export
-  it or send a problem report.
+- Unless you turn something on, the app sends nothing. What you enter stays on your phone unless you choose to share it,
+  back it up, export it or send a problem report.
 - Sharing your calendar with your husband's phone is optional, and off until you turn it on. If you never use it,
-  nothing goes to a sync server. If you do, only your calendar is sent, locked, so that no server can read it. You can
-  use our sync server or one of your own.
-- There are no accounts, no sign-in, no ads, no analytics and no automatic crash reporting.
+  nothing goes to a sync server. If you do, only your calendar is sent, with the few details listed below that keep the
+  two phones in step. All of it is locked, so that no server can read it. You can use our sync server or one of your
+  own.
+- There are no accounts, no sign-in, no ads, no analytics and no automatic crash reporting. Your phone may send Google
+  or Apple crash reports of its own, if you allow it in the phone's settings, and they can show those to us.
 - On Android, two optional features, both off until you turn them on, send data to Google: place lookup by Google,
   and the phone's own backup. Both are described below. The iPhone app has neither.
 
 ## What the app keeps, and where
 
 The app keeps what you enter (your entries, their dates, times, places and notes, and your settings) in a database
-on your phone, in storage that other apps cannot read. It also keeps the day you last opened it, so that it can remind
+on your phone, in storage that other apps cannot read. It also keeps when you last opened it, so that it can remind
 you to open it before the phone stops your reminders.
 
-While you share, each phone also keeps the key, locked by the phone itself, the server's address and when it last
-synced. When sharing ends, the phone deletes the key. It keeps only a locked note that sharing is over, and where on the
-server it goes, until it has seen the note there or has tried on 30 days. The address of a sync server of your own stays
-until you change it.
+While you share, each phone also keeps the key, locked by the phone itself, the server's address, where on the server
+the files are, details of the last copy and receipt, when it last synced and what went wrong if it could not. When you
+stop sharing, the phone deletes the key. It keeps only a locked note that sharing is over, and where on the server it
+goes, until it has seen the note there or has tried on 30 days. If the other phone stopped, yours deletes the key and
+keeps the other details until you tap Stop sharing or share again. The address of a sync server of your own stays until
+you change it.
 
 Nothing is sent to the 40seah project or to anyone else, except as described under "What can leave the phone".
 
@@ -57,30 +61,36 @@ nothing.
   show or scan a code to pair, or set a server of your own. While you share, your calendar as it is now is sent to the
   phone you paired with. That is exactly:
 
-  - your entries, with their dates, times, places, answers and notes,
+  - your entries, with their dates, times, time zones, places, answers and notes,
   - your rule settings, your rav's answers, your vest kavua decisions and the bedikos you keep,
-  - when you made and last changed each of these, that the wife made it, and a random number that stands for your phone,
-  - the number of the copy, when it was sent, and which version of the rules your app uses.
+  - for each entry, a random number of its own, when you made it, and that the wife made it,
+  - for each entry and setting, when you last changed it, and a random number that stands for your phone,
+  - the number of the copy, when it was sent, and which versions of the rules and of the file's form your app uses.
 
   Deleted entries, earlier versions of an entry, your current location and your phone's own settings are not sent.
 
   The other phone sends back a locked receipt. It says which copy that phone has and when it got it, whether both
   calendars match, which version of the rules its app uses, and how often it checks for a new copy.
 
-  Both are end-to-end encrypted. Only the two phones hold the key, which they make when you scan the code. A locked copy
-  waits on a sync server, so that the phones need not be on at the same time. Each new copy replaces the last. The
-  server deletes a copy about 30 days after it was sent, or sooner if it is full. When you stop sharing, and your phone
-  is online, a locked note that says so takes its place, and is deleted the same way.
+  Sharing then goes on by itself, also while the app is closed, until one of you stops it. Your phone sends a new copy
+  after you change something, and at least once a week, and asks the server about once a day. The other phone asks when
+  its app is opened, and about every four hours.
 
-  You are free to use a sync server of your own instead of ours. Set its address under Share with partner before you
-  pair. The server's code is in this repository. Then nothing goes through our server, and the next paragraph, which is
-  about ours, does not apply.
+  Copies and receipts are end-to-end encrypted. Only the two phones hold the key, which they make when you scan the
+  code. A locked copy waits on a sync server, so that the phones need not be on at the same time. Each new copy replaces
+  the last. The server deletes a copy about 30 days after it was sent, or sooner if it is full. When you stop sharing,
+  and your phone is online, a locked note that says so takes its place, and is deleted the same way.
 
-  Our sync server runs on Cloudflare. It keeps only these locked files, which neither we nor Cloudflare can open, when
-  each was first sent, and, for a day or two after you pair, a public key, which opens nothing. To prevent misuse it
-  counts requests, also for each file, for a minute, and new files for a day when it is full, by internet address or by
-  group of addresses. Cloudflare records each connection for about a month: the internet address, the time, the size and
-  similar technical details. We can see that record too. It does not say whose calendar it is or what is in it.
+  You are free to use a sync server of your own instead of ours. Set its address on both phones, under Share with
+  partner, before you show or scan a code. The server's code is in this repository. Then nothing goes through our
+  server, and the next paragraph, which is about ours, does not apply.
+
+  Our sync server runs on Cloudflare. It keeps only these locked files, which neither we nor Cloudflare can open, each
+  under a random name, with when it was first and last sent, and, for a day or two after you pair, a public key, which
+  opens nothing. To prevent misuse it also counts requests, for up to a day, by internet address, group of addresses and
+  file. Cloudflare records each connection for about a month: the internet address, the time, the size and similar
+  technical details. We can see that record too. It has no name and nothing from the calendar in it, but an internet
+  address can point to a household, and the record shows that our sync server was used from there.
 
   The other phone keeps a copy of your calendar. It does not back it up or export it, and leaves it out of a problem
   report. A phone that starts to show another phone's calendar gives up its own, and first offers to save a copy.
@@ -90,12 +100,14 @@ nothing.
   30 days. A phone that never connects again keeps its copy.
 
   The other phone can stop too. Once it is online, a locked note takes the place of its receipt, and your calendar is
-  removed from it. When your phone reads that note, it deletes your calendar's copy on the server and sends no more.
+  removed from it. When your phone reads that note, it deletes your calendar's copy on the server and sends no more. If
+  the other phone removes the calendar before it is online, or its app is uninstalled, your phone is not told, and goes
+  on sending until you stop sharing.
 - **Place lookup by Google (Android only).** If you choose Google instead of the built-in city list, the city or ZIP
   code you type is sent to Google through Android's place lookup so it can find the place. Google handles that request
-  under its own [privacy policy](https://policies.google.com/privacy). Nothing else about you or your entries is sent,
-  and neither is the location the phone finds. With the built-in list, which is the default, looking up a place does
-  not use the internet.
+  under its own [privacy policy](https://policies.google.com/privacy). Your phone's language goes with it, and Google
+  can see your internet address. Nothing from your entries is sent, and neither is the location the phone finds. With
+  the built-in list, which is the default, looking up a place does not use the internet.
 - **Backup (Android only).** If you turn on backup, your entries (deleted ones and earlier versions too) and rule
   settings are included in Android's own backup to your Google account, and only when that backup is end-to-end
   encrypted with your phone's screen lock. Phones that cannot encrypt their backup are not backed up. The 40seah project
@@ -148,8 +160,10 @@ problem, and an invite request only as described under Google Play invites.
 
 ## Keeping and deleting your data
 
-Your data stays on your phone until you delete it. You can delete single entries in the app. Uninstalling the app, or
-on Android clearing its storage in the phone's settings, deletes everything it kept on the phone.
+Deleting an entry in the app moves it to Recently deleted, where it counts for nothing and can be restored. It stays on
+your phone, with its earlier versions, and in any backup or export you make. The app cannot yet erase a single entry for
+good. Uninstalling the app, or on Android clearing its storage in the phone's settings, deletes everything it kept on
+the phone.
 
 If you share your calendar, first stop sharing while your phone is online, and wait until the Share with partner page no
 longer says that sharing will end. Then uninstall the app or clear its storage. Otherwise the other phone keeps your
