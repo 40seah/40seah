@@ -108,6 +108,93 @@ class SharingTest {
             assertEquals(3, couple.showing.number)
         }
 
+    /** Each day the relay gives [stale] after she stopped, and never her note. */
+    private suspend fun assertFoundOut(
+        how: String,
+        losesHisKey: Boolean = false,
+        stale: Box.(last: ByteArray, first: ByteArray) -> ByteArray,
+    ) {
+        val couple = Couple()
+        couple.pair()
+        val calendar = couple.keys().calendar
+        val first = couple.relay.files.getValue(calendar.name)
+        couple.sheAdds()
+        couple.herSharing.sync()
+        couple.hisSharing.sync()
+        val last = couple.relay.files.getValue(calendar.name)
+        couple.herSharing.stop()
+        couple.hisPhone.lock.lost = losesHisKey
+
+        suspend fun dayLater() {
+            couple.clock.advance(1.days)
+            couple.relay.files[calendar.name] = calendar.stale(last, first)
+            couple.hisSharing.sync()
+        }
+        repeat(31) { dayLater() }
+        assertNull(couple.showing.noFile, "$how: an honest relay may still have it")
+        dayLater()
+        assertNotNull(couple.showing.noFile, how)
+        if (!losesHisKey) assertEquals(SharingLine.MAY_BE_OLD, couple.hisSharing.status().line, how)
+        repeat(29) { dayLater() }
+        assertTrue(couple.his.viewing, how)
+        dayLater()
+        assertFalse(couple.his.viewing, how)
+        assertTrue(couple.hisSharing.endedThere, how)
+    }
+
+    @Test
+    fun aRelayThatHidesThatSheStoppedIsFoundOut() =
+        runTest {
+            assertFoundOut("the last file") { last, _ -> last }
+            assertFoundOut("its copy under another tag") { last, _ ->
+                val text = assertIs<Opened.Content>(SealedFile.open(last, this, JcaPhoneCrypto)).text
+                SealedFile.seal(text, this, JcaPhoneCrypto)
+            }
+            assertFoundOut("an older file") { _, first -> first }
+            assertFoundOut("the last file, without his key", losesHisKey = true) { last, _ -> last }
+        }
+
+    @Test
+    fun aClockOfHersThatIsBehindEndsNothing() =
+        runTest {
+            val couple = Couple(hisClock = TestClock(clock.now() + 40.days))
+            couple.pair()
+            repeat(80) { day ->
+                couple.clock.advance(1.days)
+                couple.hisClock.advance(1.days)
+                val number = couple.sending.number
+                couple.herSharing.sync()
+                couple.hisSharing.sync()
+                assertTrue(couple.his.viewing, "day $day")
+                if (couple.sending.number >
+                    number
+                ) {
+                    assertNull(couple.showing.noFile, "a new file starts the days again")
+                }
+            }
+        }
+
+    @Test
+    fun anOldReceiptIsNoSignOfLife() =
+        paired {
+            val box = couple.keys().receipt.name
+            val old = mutableListOf(relay.files.getValue(box))
+            repeat(2) {
+                couple.sheAdds()
+                bothSync()
+                old += relay.files.getValue(box)
+            }
+            couple.sheAdds()
+            couple.herSharing.sync()
+            repeat(4) {
+                clock.advance(6.hours)
+                relay.files[box] = old[it % 2]
+                couple.herSharing.sync()
+                assertEquals(3, couple.sending.receipt?.number)
+            }
+            assertEquals(SharingLine.SENT to true, hers.line to hers.dot)
+        }
+
     @Test
     fun aFileThatCannotBeReadChangesNothing() =
         paired {
@@ -123,6 +210,13 @@ class SharingTest {
                     "no calendar" to { couple.putByHand(box, "{}") },
                     "records of a newer format" to { couple.sendByHand(number = 2, records, format = 2) },
                     "an unknown type" to { couple.sendByHand(number = 2, records.map { it.withUnknownType() }) },
+                    "a time no phone gives" to {
+                        val text =
+                            recordJson.encodeToString(
+                                CalendarFile(2, Long.MIN_VALUE, 1, RecordsFile.write(records, 1)),
+                            )
+                        couple.putByHand(box, text)
+                    },
                     "another table" to { couple.sendByHand(number = 2, records.map { it.copy(table = "other") }) },
                 )
             for ((name, put) in bad) {

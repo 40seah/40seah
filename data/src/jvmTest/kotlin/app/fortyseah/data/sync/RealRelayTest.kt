@@ -52,7 +52,7 @@ class RealRelayTest {
     fun herStoppingRemovesIt() =
         paired {
             couple.herSharing.stop()
-            assertEquals(ShareState(), couple.hers.shareState)
+            couple.assertNotesAreOut(couple.herPhone)
             couple.hisSharing.sync()
             assertFalse(couple.his.viewing)
             assertTrue(couple.hisSharing.endedThere)

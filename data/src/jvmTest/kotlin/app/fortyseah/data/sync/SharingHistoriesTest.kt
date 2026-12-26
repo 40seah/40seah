@@ -2,6 +2,7 @@ package app.fortyseah.data.sync
 
 import app.fortyseah.testing.AppStopped
 import app.fortyseah.testing.Couple
+import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.PhoneFull
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
@@ -101,6 +102,9 @@ private class History(
     private var restored = false
     private var noteForgotten = false
 
+    /** Something a phone gave up got through late, maybe over a note, which that phone sees a day later. */
+    private var landed = false
+
     /** She stopped, so nothing may be shared until she scans another code. */
     private var stopped = false
 
@@ -157,6 +161,7 @@ private class History(
             11, 12 -> if (stops) disturbed(phone) { stop(phone) } else sheAdds()
             13 -> sheAdds()
             14, 15 -> pass(if (oneIn(8)) 35.days else random.nextInt(1, 72).hours)
+            16 -> giveUpAWrite(phone)
             else -> trouble(phone)
         }
     }
@@ -174,6 +179,17 @@ private class History(
         tell("down false")
     }
 
+    /** What a phone was sending when it lost its connection lands only once that phone has stopped, or tried again. */
+    private suspend fun giveUpAWrite(phone: SharingTestPhone) {
+        sheAdds()
+        if (phone != her) sync(her).join()
+        relay.before = { if (it == Call.PUT) throw RelayUnreachable(refused = false).also { tell("given up") } }
+        sync(phone, look = true).join()
+        relay.before = {}
+        (if (stops) stop(phone) else sync(phone)).join()
+        landLate()
+    }
+
     private fun clockOf(phone: SharingTestPhone) = if (phone == her) couple.clock else hisClock
 
     private suspend fun pairAnew(viewer: Viewer) {
@@ -184,7 +200,7 @@ private class History(
 
     /** Something other than the app's own steps, which can also happen in the middle of a request. */
     private fun trouble(phone: SharingTestPhone) {
-        when (random.nextInt(10)) {
+        when (random.nextInt(11)) {
             0 -> {
                 relay.down = !relay.down.also { tell("down ${!it}") }
             }
@@ -221,10 +237,23 @@ private class History(
             9 -> {
                 viewers.first().phone.run { if (room == null) sharing.every = random.nextInt(15, 1440).minutes }
             }
+
+            10 -> {
+                landLate()
+            }
         }
     }
 
+    private fun landLate() {
+        if (!relay.landLate()) return
+        tell("what was given up lands")
+        landed = true
+        restored = true
+    }
+
+    /** What was given up lands within the hour or never. A clock that jumps in that hour is not told from time. */
     private fun turnClock(clock: TestClock) {
+        relay.loseGivenUp()
         val by = if (oneIn(3)) start + passed - clock.time else random.nextInt(-40 * 24, 40 * 24).hours
         clock.advance(by)
         tell("${if (clock == hisClock) "his" else "her"} clock $by")
@@ -273,6 +302,7 @@ private class History(
 
     /** The relay drops a file 30 days after it was last written. */
     private fun pass(time: Duration) {
+        relay.loseGivenUp()
         noteFiles()
         passed += time
         couple.clock.advance(time)
@@ -442,6 +472,7 @@ private class History(
         tell("all works")
         relay.down = false
         relay.refuses = false
+        landLate()
         for (phone in phones) {
             phone.lock.busy = false
             phone.room = null
@@ -457,9 +488,17 @@ private class History(
             val left = viewers.filter { it.showing != null && it.shown?.first !in sending.boxes() }
             left.forEach {
                 val waits = it.showing?.run { noFile != null || keyLost || failed != null } == true
-                assertTrue(waits || day == 1, "${name(it.phone)} shows what she does not share, and counts no days")
+                assertTrue(
+                    waits || day == 1 || (landed && day == 2),
+                    "${name(it.phone)} shows what she does not share, and counts no days",
+                )
             }
-            if (day >= 3 && left.isEmpty()) {
+            if (day >= 3 && left.isEmpty() &&
+                phones.all {
+                    it.store.shareState.waitingNotes
+                        .isEmpty()
+                }
+            ) {
                 // Whatever she sent last gets its receipt.
                 (phones + her).forEach { sync(it, look = true).join() }
                 val wrong = wrong() ?: return
@@ -487,6 +526,11 @@ private class History(
         return when {
             his == null || sent.keyLost || viewer.showing?.keyLost == true -> {
                 "$lines, with no dot".takeUnless { hers.dot || his?.dot == true }
+            }
+
+            // To his clock her last file is over a month old, so he is told so, rightly as far as his phone can know.
+            his.line == SharingLine.MAY_BE_OLD && hisClock.time - his.at!! > 31.days -> {
+                "$lines, that matched".takeIf { hers.line != SharingLine.MATCHED }
             }
 
             hers.line != SharingLine.MATCHED || his.line != SharingLine.UPDATED || hers.dot || his.dot -> {

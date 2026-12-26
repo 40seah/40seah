@@ -43,8 +43,10 @@ sharing.
 - **The dot waits.** A missing file is ordinary now, so his phone says at once that the calendar may be old, and shows
   the red dot after a day without a file.
 - **The notes that sharing is over** go into a new box: the phone deletes the file and then writes the note, so that it
-  is the last one a full relay forgets. And his phone removes the calendar by itself after 30 days on which it found no
-  file, also when it lost its key. Only a check that the relay answered counts.
+  is the last one a full relay forgets. An hour or more later it looks whether the note is still there, and if not
+  writes it again. And his phone removes the calendar by itself after 30 days on which it found no file, also when it
+  lost its key. Only a check that the relay answered counts. A file that he has already and that was sent over 31 days
+  ago counts as none, since a relay that keeps its word has deleted it.
 - **The order is kept in memory only.** Each file in R2 carries the time its box was first written. One Durable Object,
   `Writer`, holds the list, takes every write and deletion, and stores nothing, so nothing in it can be restored. It
   reads the list from R2 when it wakes and when the day changes, and a timer keeps it awake while the relay is full,

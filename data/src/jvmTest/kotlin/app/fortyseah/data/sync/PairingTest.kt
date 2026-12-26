@@ -401,7 +401,7 @@ class PairingTest {
             assertEquals(listOf(own), hisEntries())
             assertFalse(couple.hisSharing.on)
             assertEquals(0, couple.hisPhone.arrived)
-            assertEquals(emptyList(), couple.his.shareState.waitingNotes, "his note is on the relay")
+            couple.assertNotesAreOut(couple.hisPhone)
             couple.herSharing.sync()
             assertEquals(SharingLine.STOPPED_THERE, couple.herSharing.status().line)
         }

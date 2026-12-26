@@ -7,6 +7,7 @@ import app.fortyseah.engine.time.validOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 
 /**
  * What pairing, syncing and stopping on either phone are made of: the [state], the relay, the keys, and what became of a
@@ -39,11 +40,27 @@ internal class SharingWork(
     /** One note that fails keeps back neither the next nor the sync. */
     suspend fun sendNotes() =
         state.waitingNotes.forEach { waiting ->
-            val failure = failureOf { ask(waiting.relay) { leaveNote(waiting.box, waiting.note) } }
+            // What was given up lands sooner than this, if at all.
+            if (waiting.left != null && now() - waiting.left in 0..<HOUR) return@forEach
+            var next: WaitingNote? = waiting
+            failureOf {
+                ask(waiting.relay) {
+                    if (waiting.left != null && holds(waiting)) {
+                        next = null
+                    } else {
+                        next = waiting.copy(left = null)
+                        leaveNote(waiting.box, waiting.note)
+                        next = waiting.copy(left = now())
+                    }
+                }
+            }
             val waited = waiting.waited.withTry(now())
-            val left = waiting.copy(waited = waited).takeUnless { failure == null || waited.days >= NOTE_WAITS }
-            update { copy(waitingNotes = waitingNotes.mapNotNull { if (it == waiting) left else it }) }
+            val kept = next?.copy(waited = waited)?.takeIf { waited.days < NOTE_WAITS }
+            update { copy(waitingNotes = waitingNotes.mapNotNull { if (it == waiting) kept else it }) }
         }
+
+    private suspend fun Relay.holds(waiting: WaitingNote) =
+        (get(waiting.box, tag = null) as? Fetched.File)?.bytes.contentEquals(base64Url.decode(waiting.note))
 
     /** In a new box, the last that a full relay forgets. */
     suspend fun Relay.leaveNote(
@@ -175,5 +192,6 @@ internal class SharingWork(
 
     private companion object {
         const val NOTE_WAITS = 30
+        val HOUR = 1.hours.inWholeMilliseconds
     }
 }

@@ -91,6 +91,14 @@ Settled while building, not by the owner:
 - **Her phone wakes once a day** to ask whether the relay still has the file, and sends it once a week with no change,
   so that it does not run out after 30 days.
 - **Every answer of the relay is marked** `Sync-Relay: 1`, so a sign-in page of a public Wi-Fi is never taken for it.
+- **A note is looked at once more,** an hour or more after the relay took it. A file whose sending was given up can
+  still land over it, and then the other phone would show or say that nothing had stopped. If anything but the note is
+  there, or nothing, the note is written again (`StoppingTest.aFileThatLandsOverHerNoteIsReplacedByIt`).
+- **An old file counts as none.** A relay that goes on giving the last file would hide that she stopped. Hers sends one
+  a week and a relay deletes each after 30 days, so one that he has already and that was sent over 31 days ago counts
+  as a day without a file (`SharingTest.aRelayThatHidesThatSheStoppedIsFoundOut`).
+- **A false calendar cannot break his phone.** Records with a time outside fixed years, from 1899 to 2199, are refused
+  (`TIMES`), and so is a file that opens to over 16 MiB. A full calendar opens to about 4 MiB.
 - **A lost key is tried again at every sync,** since a phone's key store can fail for a while. Only a new pairing
   makes a new key.
 - **A full report has a section "Sharing":** how syncing stands, with file numbers, times and the kind of the last
@@ -135,6 +143,10 @@ unknown fields, which a phone ignores and keeps.
 - Her phone needs a camera.
 - If his phone does not get her note, her calendar stays on it, marked as old, until it has found no file on 30 days.
   If her phone was only broken or off for that long, the same removes it, and she shares again.
+- If a clock is wrong by over a month, his phone can say that the calendar may be old though it has the last file. It
+  does not remove it as long as new files come.
+- If his phone lost its key, it cannot see that new files come. It removes the calendar about 60 days after the last
+  one it read, and says that sharing was stopped on the other phone.
 - If the relay forgets his note before her phone looks, hers can say that both match for up to nine days.
 - When the relay forgets a new file he had not fetched, his phone can go up to a day without a dot.
 - A calendar over 256 KiB, about 20 years of entries, cannot be shared. If hers grows past it, nothing new is sent,

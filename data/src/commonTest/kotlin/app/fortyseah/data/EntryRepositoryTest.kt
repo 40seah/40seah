@@ -9,6 +9,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -172,6 +173,8 @@ class EntryRepositoryTest {
         val newer = s.copy(payload = JsonObject(mapOf("kind" to JsonPrimitive("x"), "outcome" to JsonPrimitive("y"))))
         assertNull(newer.shailahKind)
         assertEquals(ShailahOutcome.PENDING, newer.shailahOutcome)
+        // So does what is no text at all.
+        assertNull(s.copy(payload = JsonObject(mapOf("note" to JsonArray(emptyList())))).note)
 
         assertEquals(ShailahKind.OTHER, entries.edit(s.id, kind = ShailahKind.OTHER).shailahKind)
         val sighting = entries.edit(s.id, type = EntryType.SIGHTING)

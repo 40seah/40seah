@@ -86,7 +86,7 @@ fun SharingPage(model: AppModel) {
     }
     val server = sharing.server
     // Until either of them stops, his phone checks for changes.
-    val checked = sharing.plan().every != null
+    val checked = sharing.goesOn
     val open = { kind: CardKind -> { model.open(Card(kind)) } }
     Section(null) {
         if (!checked && !model.viewing) CardRow(CardKind.SHARE_AGREE, onClick = open(CardKind.SHARE_AGREE))

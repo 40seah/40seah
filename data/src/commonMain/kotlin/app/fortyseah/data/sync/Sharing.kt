@@ -103,6 +103,9 @@ class Sharing(
 
     val on: Boolean get() = work.on
 
+    /** Whether the two phones share, and neither stopped. */
+    val goesOn: Boolean get() = state.pairing.goesOn
+
     val endedThere: Boolean get() = state.endedThere
 
     fun sawEnded() = work.update { copy(endedThere = false) }
@@ -133,7 +136,7 @@ class Sharing(
             (pairing as? Sending)?.receipt?.let { "File ${it.number} taken ${it.takenAt.asTime()}" },
             (pairing as? Showing)?.let { "File ${it.number} shown, sent ${it.sentAt.asTime()}" },
             (pairing as? Showing)?.receiptSeen?.let { "Receipt on the server ${it.asTime()}" },
-            "Notes waiting: ${state.waitingNotes.size}",
+            "Notes waiting: ${state.waitingNotes.count { it.left == null }}",
             work.shownState.lastFailure?.let { "Last failure: $it" },
         )
     }

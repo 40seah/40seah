@@ -45,8 +45,6 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import app.fortyseah.design.res.Res as DesignRes
@@ -393,12 +391,12 @@ class SharingScreenshotTest : ScreenshotTests() {
                 phone.room = 0
                 repeat(2) { tap(string(stop)) }
                 assertTrue(string(Res.string.sharing_stop_failed) in texts(), "${texts()}")
-                assertNotNull(model.shares.plan().every, "sharing goes on")
+                assertTrue(model.shares.goesOn)
                 phone.room = null
                 repeat(2) { tap(string(stop)) }
                 assertFalse(string(Res.string.sharing_stop_failed) in texts())
             }
-            assertNull(model.shares.plan().every)
+            assertFalse(model.shares.goesOn)
         }
     }
 

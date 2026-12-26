@@ -1,6 +1,7 @@
 package app.fortyseah.data
 
 import app.fortyseah.data.db.Change_log
+import kotlin.time.Instant
 
 /**
  * The change log: one record per change to an entry or a shared setting, in the order they were made here.
@@ -32,13 +33,17 @@ class ChangeLog internal constructor(
         }
         store.transaction {
             for (record in records) {
+                readable { require(record.hlc.wallMillis in TIMES) }
                 store.clock.observe(record.hlc)
                 append(record)
                 when (record.table) {
                     ChangeRecord.ENTRIES -> {
                         val row = recordJson.decodeFromString(EntryRecord.serializer(), record.contents)
                         record.checkRow(row.id, row.hlc, row.deviceId)
-                        readable { StoredEntry.fromRecord(row) }
+                        readable {
+                            StoredEntry.fromRecord(row)
+                            require(row.run { listOf(effectiveEpoch, createdEpoch, updatedEpoch) }.all { it in TIMES })
+                        }
                         val current = store.entries.currentVersion(row.id)
                         if (current == null || record.version > current) store.entries.upsert(row)
                     }
@@ -67,7 +72,7 @@ class ChangeLog internal constructor(
         deviceId: String,
     ) = check(id == rowId && hlc == this.hlc.encode() && deviceId == this.deviceId) { "Record does not match its row" }
 
-    /** An unknown entry type, time zone, preset or rule value would break every later read: refuse it now. */
+    /** An unknown entry type, time zone, preset or rule value, or an absurd time, would break every later read. */
     private fun readable(read: () -> Unit) {
         try {
             read()
@@ -76,6 +81,16 @@ class ChangeLog internal constructor(
         }
     }
 }
+
+/**
+ * The times that records from elsewhere may give, in epoch milliseconds. The date picker begins at 1900, and between
+ * these the engine stays quick; a false record's could hang it, or leave this phone's clock no room.
+ */
+internal val TIMES: LongRange =
+    Instant
+        .parse(
+            "1899-01-01T00:00:00Z",
+        ).toEpochMilliseconds()..Instant.parse("2200-01-01T00:00:00Z").toEpochMilliseconds()
 
 /** Records this app cannot read, most likely written by a newer version: the user is told to update. */
 open class NewerDataException(

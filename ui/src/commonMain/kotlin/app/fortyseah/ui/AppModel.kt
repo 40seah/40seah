@@ -694,7 +694,7 @@ class AppModel(
         revision++
     }
 
-    /** Whether a sync has anything to do: the two phones share, or word that this one stopped has still to go out. */
+    /** Whether a sync has anything to do: the two phones share, or the relay may not have word that this one stopped. */
     val syncs: Boolean get() = sharing?.plan()?.run { soon || every != null } == true
 
     /**
@@ -773,7 +773,7 @@ class AppModel(
         scope.launch(start = CoroutineStart.UNDISPATCHED) { follow { stop() } }
         revision++
         val sharing = checkNotNull(sharing)
-        return if (viewing) sharing.plan().every == null else !sharing.on
+        return if (viewing) !sharing.goesOn else !sharing.on
     }
 
     /** Removes another phone's calendar without telling that phone, once stopping has begun. */

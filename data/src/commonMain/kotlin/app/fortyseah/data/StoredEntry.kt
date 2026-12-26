@@ -9,7 +9,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Instant
 
 /** Who made a change. Only the wife until the husband view comes after the MVP. */
@@ -73,7 +72,7 @@ data class StoredEntry(
 
     private fun flag(key: String): Boolean = text(key) == "true"
 
-    private fun text(key: String): String? = payload[key]?.jsonPrimitive?.contentOrNull
+    private fun text(key: String): String? = (payload[key] as? JsonPrimitive)?.contentOrNull
 
     fun toEngineEntry(): Entry =
         Entry(

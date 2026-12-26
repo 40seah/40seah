@@ -52,6 +52,14 @@ class SharedCalendarTest {
         listOf(store.entries.allRecords(), store.settings.all(), store.changeLog.all(), store.shareState)
 
     @Test
+    fun aStateThatCannotBeReadIsNotQuoted() {
+        val driver = emptyDriver().also { FortyseahDatabase.Schema.create(it) }
+        FortyseahDatabase(driver).metaQueries.put(LocalStore.SHARING_KEY, """{"pairing": "a synthetic secret"}""")
+        val error = assertFailsWith<IllegalStateException> { LocalStore(driver, clock) }
+        assertFalse("secret" in error.stackTraceToString(), error.stackTraceToString())
+    }
+
+    @Test
     fun onlyTheCurrentRowsAreRead() {
         val read = hers.currentCalendar()
         assertEquals(

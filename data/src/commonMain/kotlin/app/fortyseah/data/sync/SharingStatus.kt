@@ -42,8 +42,8 @@ enum class SharingLine {
 }
 
 /**
- * What the phone should wake the app for: [soon], once it is online, and [every] so often until either phone stops; null
- * for never.
+ * What the phone should wake the app for: [soon], once it is online, and [every] so often until either phone stopped and
+ * the notes that say so were seen on the relay; null for never.
  */
 class SyncPlan(
     val soon: Boolean,
@@ -68,7 +68,7 @@ internal fun ShareState.status(
         }
 
         null -> {
-            val ending = waitingNotes.any { it.kind == Note.ENDED }
+            val ending = waitingNotes.any { it.kind == Note.ENDED && it.left == null }
             SharingStatus(if (ending) SharingLine.ENDING else SharingLine.OFF, dot = ending)
         }
     }
@@ -116,13 +116,21 @@ internal fun ShareState.plan(
             null -> false
         }
     val every =
-        when (pairing) {
-            is Sending -> 1.days.takeUnless { pairing.stoppedThere }
-            is Showing -> everyMinutes.minutes.takeUnless { pairing.stopping }
-            null -> null
+        when {
+            pairing is Showing && pairing.goesOn -> everyMinutes.minutes
+            pairing.goesOn || waitingNotes.any { it.left != null } -> 1.days
+            else -> null
         }
-    return SyncPlan(soon = waits || waitingNotes.isNotEmpty(), every)
+    return SyncPlan(soon = waits || waitingNotes.any { it.left == null }, every)
 }
+
+internal val Pairing?.goesOn: Boolean
+    get() =
+        when (this) {
+            is Sending -> !stoppedThere
+            is Showing -> !stopping
+            null -> false
+        }
 
 /** His phone took the last file, and holds the same calendar. */
 internal val Sending.matched: Boolean

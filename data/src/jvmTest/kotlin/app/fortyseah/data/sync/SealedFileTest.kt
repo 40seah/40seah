@@ -100,7 +100,7 @@ class SealedFileTest {
 
     @Test
     fun aFileThatOpensToTooMuchIsRefused() {
-        val tooMuch = deflate(ByteArray(64 * 1024 * 1024 + 1))
+        val tooMuch = deflate(ByteArray(16 * 1024 * 1024 + 1))
         assertEquals(Opened.Unreadable, open(sealed(byteArrayOf(1) + tooMuch)))
     }
 

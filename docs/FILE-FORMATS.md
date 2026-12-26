@@ -78,7 +78,7 @@ record's table, row id and stored text in UTF-8, each of the three after its len
 text as it was sent, so a field that one of the phones does not know changes nothing. `ChecksumTest` holds one for good.
 
 A version, a kind or a note that the app does not know is from a newer one. A file that does not authenticate, or opens
-to over 64 MiB, is unreadable.
+to over 16 MiB, is unreadable. So is a calendar with a time outside 1899 to 2199, in a record or its own.
 
 ## Problem report (`Report`, text)
 

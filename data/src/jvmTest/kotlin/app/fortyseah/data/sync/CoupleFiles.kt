@@ -7,9 +7,13 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
 import app.fortyseah.testing.Couple
+import app.fortyseah.testing.SharingTestPhone
 import kotlin.random.Random
+import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 
 // What the sharing tests read and forge on the relay with the couple's own keys.
 
@@ -40,6 +44,19 @@ internal fun Couple.putByHand(
     box: Box,
     text: String,
 ) = relay.files.set(box.name, SealedFile.seal(text, box, JcaPhoneCrypto))
+
+/** The relay took each note of [phone], which once it saw them there an hour later keeps nothing but [rest]. */
+internal suspend fun Couple.assertNotesAreOut(
+    phone: SharingTestPhone,
+    rest: ShareState = ShareState(),
+) {
+    val state = phone.store.shareState
+    assertTrue(state.waitingNotes.all { it.left != null }, "${state.waitingNotes}")
+    assertEquals(rest, state.copy(waitingNotes = emptyList(), lastFailure = null))
+    clock.advance(1.hours)
+    phone.sharing.sync()
+    assertEquals(rest, phone.store.shareState)
+}
 
 /** What the relay holds in [box]. */
 internal fun Couple.opened(box: Box): Opened =

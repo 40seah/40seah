@@ -1050,6 +1050,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `active`, `forEngine`: the entries, read once until the next write.
 
+### `data/src/commonMain/kotlin/app/fortyseah/data/ChangeLog.kt` _(selected)_
+
+- `TIMES`: the only times that a record from elsewhere may give.
+
 ### `data/src/commonMain/kotlin/app/fortyseah/data/StoredEntry.kt` _(selected)_
 
 - `date`: the civil date of an entry, where it was made.
@@ -1143,7 +1147,7 @@ multiplatform module has (root `build.gradle.kts`).
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/Sharing.kt`
 
 - `Sharing`: the one way to share, show, sync and stop, on either phone, with `status`, `plan` and `reportLines` for the
-  screens, the background and a problem report. Call it on the main thread.
+  screens, the background and a problem report. `goesOn` is whether neither phone stopped. Call it on the main thread.
 - `SharingPhone`, `sharingPhone`: what it takes from the phone (crypto, key store, relay, background), null on the desktop.
 - `ShownCode`, `ShareResult`, `ShowResult`: the code on his screen, and what came of pairing on each phone.
 
@@ -1156,6 +1160,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `SharingStatus`, `SharingLine`, `status`: the Sharing page's one line and its red dot, decided only here.
 - `SyncPlan`, `plan`: what the phone should wake the app for.
+- `goesOn`: whether the two phones share, and neither stopped.
 - `fileDue`, `matched`, `otherChecksum`: whether her calendar has to be sent, and what his receipt says of the last file.
 - `DAY`, `asTime`: a day in milliseconds, and a stored time as an `Instant`.
 
@@ -1264,7 +1269,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   `onArrival` runs as her calendar first comes. `phone` is what an app opened on it is given (`AppModel`'s `phone`).
 - `PhoneFull`: what every write throws on a phone that is full. `discard` closes a phone that a long loop made.
 - `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose an answer or hold a request (`before`,
-  `after`, `holdRequests`); its `calls`.
+  `after`, `holdRequests`), or do late what a phone gave up (`landLate`, `loseGivenUp`); its `calls`.
 - `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
 - `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
 - `withUnknownType`, `withUnknownField`, `inANewerFormat`: a record or a sealed file as a later version might write it.

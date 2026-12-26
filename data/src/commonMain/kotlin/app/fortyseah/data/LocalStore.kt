@@ -5,6 +5,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.data.sync.ShareState
 import app.fortyseah.data.sync.Showing
+import app.fortyseah.engine.time.validOrNull
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.plusAssign
@@ -70,8 +71,13 @@ class LocalStore(
                 state = value
             }
 
-    private fun storedState(): ShareState =
-        meta(SHARING_KEY)?.let { recordJson.decodeFromString<ShareState>(it) } ?: ShareState()
+    private fun storedState(): ShareState {
+        val stored = meta(SHARING_KEY) ?: return ShareState()
+        // The decoder's own error quotes the state, with its boxes' names.
+        return checkNotNull(validOrNull { recordJson.decodeFromString<ShareState>(stored) }) {
+            "The sharing state cannot be read"
+        }
+    }
 
     /** Whether this phone shows another phone's calendar. */
     val viewing: Boolean get() = state.pairing is Showing

@@ -165,6 +165,19 @@ class MemoryRelay : Relay {
     fun holdRequests(call: Call? = null): CompletableDeferred<Unit> =
         CompletableDeferred<Unit>().also { held -> before = { if (call == null || it == call) held.await() } }
 
+    /** What a phone wrote or deleted and gave up before it was done; [landLate] does it after all. */
+    private val givenUp = mutableListOf<() -> Unit>()
+
+    /** What was given up gets through now, over whatever was written since; false when nothing was. */
+    fun landLate(): Boolean =
+        givenUp.isNotEmpty().also {
+            givenUp.forEach { it() }
+            givenUp.clear()
+        }
+
+    /** What was given up is lost for good. */
+    fun loseGivenUp() = givenUp.clear()
+
     private var losesAnswerTo: Call? = null
     private var stopAt: Int? = null
     private var stopsOnceDone = false
@@ -194,10 +207,16 @@ class MemoryRelay : Relay {
         work: () -> T,
     ): T {
         calls += call
-        before(call)
-        val stops = calls.size == stopAt
-        if (stops && !stopsOnceDone) throw AppStopped()
-        if (down) throw RelayUnreachable(refused = false)
+        val stops: Boolean
+        try {
+            before(call)
+            stops = calls.size == stopAt
+            if (stops && !stopsOnceDone) throw AppStopped()
+            if (down) throw RelayUnreachable(refused = false)
+        } catch (e: Throwable) {
+            if (call == Call.PUT || call == Call.DELETE) givenUp += { work() }
+            throw e
+        }
         if (refuses) throw RelayUnreachable(refused = true, IllegalStateException("status 503"))
         val answer = work()
         after(call)

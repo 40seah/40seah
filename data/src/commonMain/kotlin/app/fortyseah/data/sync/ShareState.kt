@@ -115,7 +115,7 @@ internal data class Sending(
     val rules: Int = Engine.RULES_NUMBER,
     /** The last one she has from his phone. */
     val receipt: Receipt? = null,
-    /** When the first file went out since a new receipt came; null while the receipt is of the last file. */
+    /** When the first file went out since a receipt of a later file came; null while the receipt is of the last file. */
     val silentSince: Long? = null,
     /** The last file went a second time, since his checksum was another. */
     val sentAgain: Boolean = false,
@@ -128,14 +128,16 @@ internal data class Sending(
     val stoppedThere: Boolean = false,
 ) : Pairing
 
-/** A [receipt] that was not seen before is a sign of life, though it be of an earlier file. */
+/** Only a [receipt] of a later file than the last is a new sign of life, and one of an earlier file is an old copy. */
 internal fun Sending.withReceipt(
     receipt: Receipt,
     now: Long,
 ): Sending {
+    val last = this.receipt?.number ?: 0
+    if (receipt.number < last) return this
     val read = copy(receipt = receipt, receiptUnreadable = false)
     return read.copy(
-        silentSince = if (read.matched) null else silentSince.takeIf { receipt == this.receipt } ?: now,
+        silentSince = if (read.matched) null else silentSince.takeIf { receipt.number == last } ?: now,
         sentAgain = sentAgain && !read.matched,
     )
 }
@@ -169,7 +171,10 @@ internal data class Showing(
     override val keyBusy: CountedDays? = null,
 ) : Pairing
 
-/** A note that has yet to get through to its [box], and for how long it was tried. */
+/**
+ * A note for its [box], and for how long it was tried. It is kept until it was seen there: something sent before it and
+ * given up may still land over it.
+ */
 @Serializable
 internal data class WaitingNote(
     val relay: String,
@@ -178,4 +183,6 @@ internal data class WaitingNote(
     val note: String,
     val kind: Note,
     val waited: CountedDays,
+    /** When the relay took it; null while it has yet to get through. */
+    val left: Long? = null,
 )

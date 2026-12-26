@@ -37,8 +37,8 @@ object SealedFile {
     /** The relay takes no bigger file. Whoever sends or fetches one checks this: [seal] and [open] do not. */
     const val MAX_BYTES: Int = 256 * 1024
 
-    /** A file that opens to more is refused, so a crafted one cannot fill the phone's memory. */
-    private const val MAX_TEXT_BYTES = 64L * 1024 * 1024
+    /** One that opens to more is refused, or it could fill the phone's memory. A full calendar opens to about 4 MiB. */
+    private const val MAX_TEXT_BYTES = 16L * 1024 * 1024
 
     /** A later format is for texts only: a [Note] is always written in format 1, or old phones could not read it. */
     private const val FORMAT: Byte = 1

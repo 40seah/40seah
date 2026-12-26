@@ -2,9 +2,11 @@ package app.fortyseah.data.sync
 
 import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.TIMES
 import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.time.validOrNull
+import kotlin.time.Duration.Companion.days
 
 // Showing her calendar, on his phone.
 
@@ -19,14 +21,14 @@ internal suspend fun SharingWork.syncHis() {
             if (attempt { askForCalendar(keys.calendar) }) failureOf { sendReceipt(keys.receipt) }
         }
     // Without its key it still sees whether there is a file, so her stopping gets through in the end.
-    if (!opened) orFailed { if (ask(link.relay) { has(link.calendarBox) }) sawFile() else sawNoFile() }
+    if (!opened) orFailed { if (ask(link.relay) { has(link.calendarBox) }) sawSameFile() else sawNoFile() }
 }
 
 private suspend fun SharingWork.askForCalendar(box: Box) {
     val shown = state.pairing as Showing
     when (val file = ask(shown.link.relay) { get(box.name, shown.tag) }) {
         Fetched.Same -> {
-            sawFile()
+            sawSameFile()
         }
 
         Fetched.Missing -> {
@@ -38,7 +40,7 @@ private suspend fun SharingWork.askForCalendar(box: Box) {
                 Taken.SHOWN, Taken.UNWANTED -> {}
 
                 Taken.SAME -> {
-                    sawFile { copy(tag = file.tag) }
+                    sawSameFile { copy(tag = file.tag) }
                 }
 
                 Taken.OVER -> {
@@ -51,7 +53,7 @@ private suspend fun SharingWork.askForCalendar(box: Box) {
                 }
 
                 Taken.OLDER -> {
-                    sawFile()
+                    sawSameFile()
                     throw RelayUnreachable(refused = false, IllegalStateException("an older file"))
                 }
             }
@@ -98,6 +100,10 @@ private class HerCalendar(
     private val read = RecordsFile.read(file.records)
     val syncFormatVersion: Int = read.first
     val records: List<ChangeRecord> = read.second
+
+    init {
+        require(file.sentAt in TIMES)
+    }
 }
 
 private fun SharingWork.replaced(
@@ -117,6 +123,14 @@ private fun SharingWork.replaced(
         if (read || !(e is IllegalStateException || e is IllegalArgumentException)) throw e
     }
     return read
+}
+
+/**
+ * There is a file, but none newer than the one shown. Her phone sends one a week and a relay deletes each after 30 days,
+ * so one that still has it after [FILE_LIVES] may be hiding that she stopped: that counts as no file.
+ */
+private suspend fun SharingWork.sawSameFile(also: Showing.() -> Showing = { this }) {
+    if (now() - (state.pairing as Showing).sentAt > FILE_LIVES) sawNoFile() else sawFile(also)
 }
 
 private fun SharingWork.sawFile(also: Showing.() -> Showing = { this }) =
@@ -162,7 +176,7 @@ internal suspend fun SharingWork.leave() {
     val link = (state.pairing as Showing).link
     attempt {
         ask(link.relay) { leaveNote(link.receiptBox, link.note) }
-        remove(endedThere = false)
+        remove(endedThere = false, link.waitingNote(link.receiptBox, Note.STOPPED).copy(left = now()))
     }
 }
 
@@ -186,3 +200,5 @@ internal suspend fun SharingWork.remove(
 }
 
 private const val DAYS_WITHOUT_FILE = 30
+
+private val FILE_LIVES = 31.days.inWholeMilliseconds

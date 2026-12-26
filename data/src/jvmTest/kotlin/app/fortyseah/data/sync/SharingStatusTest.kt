@@ -48,6 +48,16 @@ class SharingStatusTest {
     }
 
     @Test
+    fun aNoteThatIsOutIsNoLongerOnThePage() {
+        for (kind in Note.entries) {
+            val out = WaitingNote("", "box", "note", kind, CountedDays(counted = sentAt), left = sentAt)
+            val state = ShareState(waitingNotes = listOf(out))
+            assertEquals(SharingLine.OFF to false, state.status(LOG, sentAt).run { line to dot })
+            assertEquals(false to 1.days, state.plan(LOG, sentAt).run { soon to every }, "it is looked at once more")
+        }
+    }
+
+    @Test
     fun heStopped() = check(matched.copy(stoppedThere = true), SharingLine.STOPPED_THERE, dot = true)
 
     @Test
