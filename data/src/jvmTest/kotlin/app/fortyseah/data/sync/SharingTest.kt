@@ -18,6 +18,7 @@ import app.fortyseah.testing.withUnknownField
 import app.fortyseah.testing.withUnknownType
 import kotlinx.coroutines.test.runTest
 import kotlin.coroutines.EmptyCoroutineContext
+import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -491,6 +492,35 @@ class SharingTest {
             couple.herSharing.stop()
             assertEquals(SharingLine.ENDING, hers.line)
             assertEquals(clock.now() to false, hers.tried to hers.went)
+        }
+
+    @Test
+    fun aCodeThatCameToNothingIsNoCheckOfTheSharingThereWas() =
+        couple.paired {
+            couple.bothSync()
+            val before = hers
+            assertEquals(clock.now(), before.tried)
+            clock.advance(1.minutes)
+            val code = couple.anotherPhone().sharing.newCode()
+            relay.down = true
+            assertEquals(ShareResult.NO_CONNECTION, couple.herSharing.share(code.text))
+            assertEquals(before, hers)
+            relay.down = false
+            relay.putPairing(pairingBox(JcaPhoneCrypto, code.keys.publicKey), Random.nextBytes(65))
+            assertEquals(ShareResult.SOMEONE_ANSWERED, couple.herSharing.share(code.text))
+            assertEquals(before, hers)
+        }
+
+    @Test
+    fun aCalendarThatCameHasItsTimeThoughTheAppClosesAfterIt() =
+        couple.paired {
+            couple.sheAdds()
+            couple.herSharing.sync()
+            clock.advance(1.minutes)
+            relay.before = { if (it == Call.PUT) throw AppStopped() }
+            assertFailsWith<AppStopped> { couple.hisSharing.sync() }
+            couple.hisPhone.open()
+            assertEquals(SharingLine.UPDATED to clock.now(), his.line to his.tried)
         }
 
     @Test

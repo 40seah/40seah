@@ -42,7 +42,7 @@ internal class SharingWork(
         }
 
     /** Whether the relay was asked anything in this turn. */
-    private var asked = false
+    var asked = false
 
     /** Runs [step], and keeps when it was if it asked the relay anything, until all is sent after a stop. */
     suspend fun <T> timed(step: suspend SharingWork.() -> T): T {

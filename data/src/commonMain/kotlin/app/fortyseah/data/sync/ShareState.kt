@@ -20,7 +20,7 @@ internal data class ShareState(
     val endedThere: Boolean = false,
     /** Its kind, for a problem report; never a name or a key. */
     val lastFailure: String? = null,
-    /** Null while not sharing, once the other phone can know it. */
+    /** Null when not sharing and no note that it ended still waits to go out. */
     val lastTry: LastTry? = null,
 )
 

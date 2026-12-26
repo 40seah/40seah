@@ -24,6 +24,9 @@ internal suspend fun SharingWork.share(scanned: String): ShareResult {
         Failure.NO_ANSWER -> ShareResult.NO_CONNECTION
         Failure.REFUSED -> ShareResult.SERVER_BUSY
         Failure.PHONE -> ShareResult.PHONE_FAILED
+    }.also {
+        // A code that came to nothing says nothing of the sharing there was.
+        if (it != ShareResult.SHARED && it != ShareResult.WAITING) asked = false
     }
 }
 

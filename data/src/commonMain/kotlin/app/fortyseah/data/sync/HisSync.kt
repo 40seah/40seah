@@ -117,7 +117,9 @@ private fun SharingWork.replaced(
     try {
         store.replaceCalendar(calendar.records, calendar.syncFormatVersion) {
             read = true
-            update { copy(pairing = shown.copy(nothingNew = nothingNew), endedThere = false) }
+            // With its time, as the app may be closed before the turn ends.
+            val came = LastTry(now(), went = true)
+            update { copy(pairing = shown.copy(nothingNew = nothingNew), endedThere = false, lastTry = came) }
             if (first) arrived()
         }
     } catch (e: RuntimeException) {
