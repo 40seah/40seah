@@ -74,6 +74,7 @@ data class Today(
     val hebrewDate: HebrewLocalDate,
     /** The bedikos an onah calls for now; when null, the day's own in the seven days ([sevenDay]). */
     val afterOnah: BedikahAfterOnah?,
+    /** Today's bedikos on a day of the seven days, while she is reminded of any. */
     val sevenDay: SevenDay?,
     /** In the 24 months after a birth, still counted as nursing. */
     val nursing: Boolean,
@@ -137,7 +138,7 @@ class Snapshot internal constructor(
             dayName = dayName(now, place, clock),
             hebrewDate = clock.classify(now, place).hebrewDate,
             afterOnah = status.bedikahNeeded?.let { BedikahAfterOnah(it.bedikos, it.start) },
-            sevenDay = sevenDaysNow?.let { sevenDay(it, date) },
+            sevenDay = sevenDaysNow?.takeUnless { settings.bedikos.keepsNone }?.let { sevenDay(it, date) },
             nursing = status.nursing,
             sevenDaysEndSooner = Caution.SEVEN_DAYS_END_SOONER_HERE.calledFor(status.warnings),
         )

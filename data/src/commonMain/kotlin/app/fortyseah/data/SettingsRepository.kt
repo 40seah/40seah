@@ -114,16 +114,11 @@ class SettingsRepository internal constructor(
             ravAnswers(),
         )
 
-    /**
-     * The bedikos of the seven days she keeps (ADR 0088), a shared row. With none stored, every one, as before it,
-     * unless this phone [startsWithNone]; with one this version cannot read, every one, the cautious reading.
-     */
-    fun bedikahPlan(): BedikahPlan {
-        val stored = get(BEDIKOS_KEY) ?: return if (get(START_NONE_KEY) == null) BedikahPlan.EVERY else BedikahPlan.NONE
-        return stored.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
+    /** The bedikos of the seven days she is reminded of, a shared row; none until she turns them on (ADR 0103). */
+    fun bedikahPlan(): BedikahPlan =
+        get(BEDIKOS_KEY)?.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
             BedikahPlan.of(days.mapValues { (_, numbers) -> numbers.mapNotNull(BedikahTime::of).toSet() })
-        } ?: BedikahPlan.EVERY
-    }
+        } ?: BedikahPlan.NONE
 
     fun saveBedikahPlan(plan: BedikahPlan) =
         put(
@@ -134,12 +129,6 @@ class SettingsRepository internal constructor(
                 },
             ),
         )
-
-    /**
-     * Marks this phone, and only it, as keeping no bedikah until she ticks one: a new phone. With [on] false, as after
-     * a backup is restored, no plan stored means every one again.
-     */
-    fun startsWithNone(on: Boolean) = if (on) put(START_NONE_KEY, JsonPrimitive(true)) else remove(START_NONE_KEY)
 
     /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
     fun ravAnswers(): Map<RavQuestion, String> =
@@ -292,11 +281,8 @@ class SettingsRepository internal constructor(
         /** Each answer of her rav is stored under this prefix and the question's key. */
         const val RAV_PREFIX = "rav."
 
-        /** The bedikos she keeps: each day's number to its times' numbers. */
+        /** The bedikos she is reminded of: each day's number to its times' numbers. */
         const val BEDIKOS_KEY = "bedikos"
-
-        /** This phone keeps no bedikah while no plan is stored ([startsWithNone]); never leaves the phone. */
-        private const val START_NONE_KEY = "bedikos-start-none"
 
         /**
          * Halachic rule keys, the calendar's times, kavua decisions and rav answers are shared; the rest stay here. A

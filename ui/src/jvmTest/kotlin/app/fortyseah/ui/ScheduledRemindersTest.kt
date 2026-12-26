@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -58,6 +59,8 @@ class ScheduledRemindersTest {
     fun doneOnABedikahReminderChecksItOffOnce() =
         runBlocking {
             store.add(sampleSeparation())
+            store.settings.saveBedikahPlan(EVERY_BEDIKAH)
+            model.setNotificationPrefs(everyReminderOn)
             val scheduled = schedule()
             val bedikah = scheduled.first { it.reminder.bedikahSlot != null }
             assertNull(scheduled.first { it.reminder.bedikahSlot == null }.done)
@@ -95,6 +98,7 @@ class ScheduledRemindersTest {
         prefs: NotificationPrefs = NotificationPrefs(),
     ): Pair<List<ScheduledReminder>, RecentNotifications> {
         val store = freshStore(clock).also { it.add(history) }
+        store.settings.saveBedikahPlan(EVERY_BEDIKAH)
         clock.time = history.entries.last().at
         val model = AppModel(store, NoPlatform, clock)
         model.chooseDefaultPlace(place)
@@ -108,7 +112,7 @@ class ScheduledRemindersTest {
     @Test
     fun aReminderWithATimeNamesItsCityAndNoOtherDoes() =
         runBlocking {
-            val scheduled = histories.flatMap { textsAfter(it).first }
+            val scheduled = histories.flatMap { textsAfter(it, prefs = everyReminderOn).first }
             assertEquals(ReminderKind.entries.toSet(), scheduled.map { it.reminder.kind }.toSet())
             val city = " - ${brooklyn.label}"
             for ((_, text) in scheduled) {

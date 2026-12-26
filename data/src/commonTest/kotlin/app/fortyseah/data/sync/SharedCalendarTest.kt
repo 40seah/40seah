@@ -264,7 +264,7 @@ class SharedCalendarTest {
                 "remove what is not there" to { his.settings.remove("rav.none") },
                 "answerRav" to { his.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
                 "saveHalachic" to { his.settings.saveHalachic(Presets.custom()) },
-                "saveBedikahPlan" to { his.settings.saveBedikahPlan(BedikahPlan.EVERY) },
+                "saveBedikahPlan" to { his.settings.saveBedikahPlan(BedikahPlan.START) },
                 "decideKavua" to { his.settings.decideKavua(SAMPLE_KAVUA, null) },
                 "a file" to { RecordsFile.apply(his, file) },
             )
@@ -311,14 +311,8 @@ class SharedCalendarTest {
     }
 
     @Test
-    fun aPlaceAndTheMarkOfNoBedikosAreNotSetFromOutside() {
+    fun aPlaceIsNotSetFromOutside() {
         for ((way, give) in falseWays) {
-            val phone = freshStore(clock)
-            phone.give(fileThatSets("bedikos-start-none", JsonPrimitive(true)))
-            assertEquals(BedikahPlan.EVERY, phone.settings.bedikahPlan(), way)
-            phone.settings.startsWithNone(true)
-            assertEquals(BedikahPlan.NONE, phone.settings.bedikahPlan(), way)
-
             val source = freshStore(clock).also { it.settings.putPlace("home-place", brooklyn) }
             val place = checkNotNull(source.settings["home-place"])
             val another = freshStore(clock)

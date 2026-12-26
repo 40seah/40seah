@@ -312,8 +312,6 @@
     <string name="option_dawn">מעלות השחר</string>
     <string name="rule_separation_missed_bedikah_day">יום א׳ או ז׳ בלי בדיקה</string>
     <string name="rule_separation_missed_bedikah_day_short">א׳ או ז׳ בלי בדיקה</string>
-    <string name="rule_separation_missed_middle_day">יום בין א׳ לז׳ בלי בדיקה</string>
-    <string name="rule_separation_missed_middle_day_short">בין א׳ לז׳ בלי בדיקה</string>
     <string name="option_add_a_day">שואלים אותך; אם לא בדקת, מוסיפים יום</string>
     <string name="option_add_a_day_short">מוסיפים יום</string>
     <string name="status_bedikah_missing_asked">לא נרשמה בדיקה ביום %1$s · האם בדקת?</string>
@@ -322,8 +320,6 @@
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
     <string name="option_recount">שואלים אותך; אם לא בדקת, חוזרים וסופרים</string>
     <string name="option_recount_short">חוזרים וסופרים</string>
-    <string name="option_day_1_and_7_enough">בדיעבד, די ביום א׳ וביום ז׳</string>
-    <string name="option_day_1_and_7_enough_short">בדיעבד, די בכך</string>
     <string name="rule_time_dawn">עלות השחר</string>
     <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ</string>
     <string name="option_degrees_19_8_short">19.8°</string>
@@ -360,8 +356,8 @@
     <string name="rav_answer_each_time">הרב רוצה שישאלו אותו בכל פעם</string>
     <string name="rav_other">שאלות אחרות</string>
     <string name="kavua_in_doubt">בספק: חוששים גם לעונה בינונית</string>
-    <string name="status_bedikah_not_in_time">הבדיקה של יום %1$s לא הייתה בזמנה · יש לשאול רב</string>
-    <string name="status_bedikah_counted_as_missed">הבדיקה של יום %1$s לא הייתה בזמנה, ולכן היום נחשב כאילו לא בדקת · יש לשאול רב</string>
+    <string name="status_bedikah_not_in_time">הבדיקה של יום %1$s לא הייתה בזמנה</string>
+    <string name="status_bedikah_counted_as_missed">הבדיקה של יום %1$s לא הייתה בזמנה, ולכן היום נחשב כאילו לא בדקת</string>
     <string name="option_stays_apart">ליל הטבילה נשאר; פורשים באותו לילה</string>
     <string name="option_stays_apart_short">נשאר; פורשים</string>
     <string name="rule_separation_day_31_on_mikvah_night">ליל יום ל״א בליל הטבילה</string>
@@ -559,13 +555,13 @@
     <string name="settings_discreet">הסתרת פרטים בהתראות</string>
     <string name="notif_hefsek">מועד הפסק טהרה</string>
     <string name="notif_onah">תחילת עונה</string>
-    <string name="notif_bedikos">בדיקות בשבעה נקיים</string>
+    <string name="notif_onah_note">כולל התזכורת לבדיקה שאחרי העונה.</string>
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">כמה זמן לפני</string>
     <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
     <string name="notif_allow">אישור תזכורות</string>
     <string name="notif_locked">כשהטלפון נעול, כל התראה מציגה רק "תזכורת".</string>
-    <string name="notif_about">תזכורות להפסק טהרה, לעונה, לבדיקות ולליל טבילה.</string>
+    <string name="notif_about">תזכורות להפסק טהרה, לעונה ולליל טבילה.</string>
     <string name="notif_keep">להמשיך לקבל אותן גם אם לא אפתח את האפליקציה זמן מה</string>
     <string name="notif_keep_how">בדף הבא, כבו את המתג של אפליקציות שלא בשימוש.</string>
     <string name="notif_never_sleeping">סמסונג: הוספה לאפליקציות שלא נכנסות למצב שינה</string>
@@ -623,7 +619,7 @@
     <string name="sharing_explain">אפשר להציג את הלוח שלך בטלפון של בעלך. הוא יכול לראות בו הכול, אבל לא לשנות דבר.</string>
     <string name="sharing_share">שיתוף הלוח שלי</string>
     <string name="sharing_show">הצגת לוח מטלפון אחר כאן</string>
-    <string name="sharing_agreement">בעלך יראה את כל מה שבלוח שלך: כל רישום עם התאריך, השעה, העיר וההערות שלו, הכללים שלך, תשובות הרב, הווסת הקבוע והבדיקות שלך, וגם כל מה שיתווסף או ישתנה מעכשיו. הוא לא יכול לשנות דבר. רישומים שנמחקו לא נשלחים. הלוח נעול בדרך, ורק הטלפון שלו יכול לפתוח אותו. אפשר להפסיק בכל עת, והלוח יוסר מהטלפון שלו בפעם הבאה שהוא יתחבר לאינטרנט.</string>
+    <string name="sharing_agreement">בעלך יראה את כל מה שבלוח שלך: כל רישום עם התאריך, השעה, העיר וההערות שלו, הכללים שלך, תשובות הרב, הווסת הקבוע והבדיקות שסימנת לתזכורת, וגם כל מה שיתווסף או ישתנה מעכשיו. הוא לא יכול לשנות דבר. רישומים שנמחקו לא נשלחים. הלוח נעול בדרך, ורק הטלפון שלו יכול לפתוח אותו. אפשר להפסיק בכל עת, והלוח יוסר מהטלפון שלו בפעם הבאה שהוא יתחבר לאינטרנט.</string>
     <string name="sharing_agree">הסכמה וסריקת הקוד שלו</string>
     <string name="sharing_scan_hint">בטלפון שלו, פתחו את ההגדרות, "שיתוף עם בן הזוג", והקישו על "הצגת לוח מטלפון אחר כאן". סרקו רק קוד שמופיע בטלפון שלו, מולכם.</string>
     <string name="sharing_no_camera">כדי לשתף צריך מצלמה בטלפון הזה.</string>
@@ -797,7 +793,6 @@
     <string name="slot_before_sunset">לפני השקיעה</string>
     <string name="slot_after_onah">אחרי העונה</string>
     <string name="notif_bedikah_lead">בדיקה לפני השקיעה</string>
-    <string name="notif_bedikos_none">לא סומנה אף בדיקה של שבעה נקיים, ולכן אין עליהן תזכורות, והאפליקציה לא שואלת על יום שלא נרשמה בו בדיקה. בדיקה שנרשמה ואינה נחשבת מקבלת הערה בכל מקרה. אפשר לסמן בדיקות תחת בדיקות.</string>
     <string name="notify_bedikah_sunset">בדיקה לפני השקיעה, %2$s · יום %1$s מתוך 7</string>
     <string name="notify_bedikah_after_onah">בדיקה אחרי העונה</string>
     <string name="notify_prepare_mikvah">ליל הטבילה: %1$s. יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה.</string>
@@ -809,11 +804,16 @@
     <string name="entry_which_bedikah">איזו בדיקה</string>
     <string name="entry_mikvah_shailah_open">שאלה עדיין פתוחה · ליל הטבילה תקף רק אם התשובה היא שמותר</string>
     <string name="settings_bedikos">בדיקות</string>
-    <string name="bedikos_explain">סמנו את בדיקות שבעה נקיים שהרב הורה לעשות. רק הן מוצגות במסך היום לסימון ונשלחות כתזכורות, והאפליקציה שואלת או מעירה רק על יום מסומן שלא נרשמה בו בדיקה. הסימון אף פעם לא משנה אם בדיקה שנרשמה נחשבת, ובדיקה שאינה נחשבת מקבלת הערה בכל מקרה. שעות התזכורות נמצאות תחת התראות.</string>
+    <string name="bedikos_explain">בדיקות שבעה נקיים שתסמנו מוצגות במסך היום לסימון, והאפליקציה אומרת כשלא נרשמה בדיקה ביום מסומן. כשזה כבוי, היא לא אומרת עליהן דבר, אבל בדיקה שנרשמה ואינה נחשבת מקבלת הערה בכל מקרה.</string>
     <string name="bedikos_day">יום %1$s</string>
+    <string name="bedikos_required">חובה לבדוק ביום 1 וביום 7</string>
+    <string name="bedikos_required_note">בלי הסימון, האפליקציה לא תזכיר את הבדיקה ולא תשאל עליה.</string>
+    <string name="bedikos_keep">להשאיר מסומן</string>
+    <string name="bedikos_leave_out">להסיר את הסימון</string>
     <string name="status_prepare_after_shabbos">ליל הטבילה במוצאי שבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_after_yomtov">ליל הטבילה במוצאי יום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
-    <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7 · יש לשאול רב</string>
+    <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7</string>
+    <string name="status_for_rav">%1$s · יש לשאול רב</string>
     <string name="bedikah_after_sunset">%1$s · אחרי השקיעה</string>
     <string name="section_help">עזרה</string>
     <string name="settings_sources">מקורות</string>
@@ -959,8 +959,8 @@
     <string name="how_to_fix_entry_note">רישום שנמחק אפשר להחזיר מתוך "נמחקו לאחרונה".</string>
 
     <string name="how_to_bedikos">סימון בדיקות</string>
-    <string name="how_to_bedikos_1">בהגדרות, פתחו את "בדיקות" וסמנו את אלה שאתם עושים</string>
-    <string name="how_to_bedikos_1_detail">סמנו מה שה[רב](rav) אמר. זה נחוץ רק פעם אחת.</string>
+    <string name="how_to_bedikos_1">בהגדרות, פתחו את "בדיקות" והפעילו את "תזכורות"</string>
+    <string name="how_to_bedikos_1_detail">יום 1 ויום 7 כבר מסומנים. סמנו גם את האחרות שאתם עושים. זה נחוץ רק פעם אחת.</string>
     <string name="how_to_bedikos_2">בשבעה נקיים, הקישו על הבדיקה במסך היום</string>
     <string name="how_to_bedikos_2_detail">היא נשמרת כבדיקה שנעשתה באותו רגע.</string>
     <string name="how_to_bedikos_3">ליום קודם, הקישו על "השבוע" שמתחתן</string>
@@ -1024,7 +1024,7 @@
     <string name="how_to_reminders_1_detail">אם "אישור תזכורות" לא מסומן שם, הקישו עליו קודם.</string>
     <string name="how_to_reminders_2">תחת כל אחת, בחרו כמה זמן לפני היא מגיעה</string>
     <string name="how_to_reminders_3">פתחו את "מצב שבת" לתזכורת שלפני שבת ויום טוב</string>
-    <string name="how_to_reminders_note">תזכורות לבדיקות של שבעה נקיים מגיעות רק לאלה שסומנו תחת "בדיקות".</string>
+    <string name="how_to_reminders_note">תזכורות לבדיקות של שבעה נקיים מפעילים תחת "בדיקות".</string>
 
     <string name="how_to_privacy">שמירה על פרטיות</string>
     <string name="how_to_privacy_1">בהגדרות, הפעילו את "נעילת האפליקציה"</string>

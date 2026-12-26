@@ -20,5 +20,8 @@ open class ReminderPhone(
     override var timeZone: TimeZone? = null
 }
 
+/** Her settings with every kind of reminder turned on. */
+val everyReminderOn = NotificationPrefs(off = emptySet())
+
 /** Her settings with every kind of reminder turned off. */
 val everyReminderOff = NotificationPrefs(off = ReminderKind.entries.toSet())

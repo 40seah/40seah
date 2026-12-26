@@ -10,7 +10,6 @@ import app.fortyseah.design.res.ok
 import app.fortyseah.design.res.value_off
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.BedikahPlan
-import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaKind
@@ -25,6 +24,7 @@ import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.DELETED_ENTRY
+import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.SAMPLE_KAVUA
 import app.fortyseah.testing.TestClock
@@ -49,6 +49,7 @@ import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.missing_bedikah_checked
+import app.fortyseah.ui.res.notif_onah_note
 import app.fortyseah.ui.res.notify_permitted_shabbos
 import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.refused_text
@@ -86,7 +87,7 @@ class ShowingTest {
     /** Noon in Brooklyn on day 5 of her seven days, with a day not recorded and a shailah still open. */
     private val couple = Couple(TestClock(Instant.parse("2027-01-05T17:00:00Z")))
     private val clock = couple.clock
-    private val hers = couple.hers.apply { add(separation()).also { settings.saveBedikahPlan(BedikahPlan.EVERY) } }
+    private val hers = couple.hers.apply { add(separation()).also { settings.saveBedikahPlan(EVERY_BEDIKAH) } }
     private val herShailah = hers.entries.active().single { it.type == EntryType.SHAILAH }
     private val his = couple.his
     private val hisPhone =
@@ -150,7 +151,7 @@ class ShowingTest {
                 "startCustomFrom" to { startCustomFrom(PresetId.CHABAD) },
                 "setRule" to { setRule("vestos.kavua-activation", "automatic-simple") },
                 "setCalendarTimes" to { setCalendarTimes(halachic().time.copy(candleLightingMinutes = 40)) },
-                "keepBedikah" to { keepBedikah(3, BedikahTime.MORNING, on = false) },
+                "remindOfBedikos" to { remindOfBedikos(BedikahPlan.NONE) },
                 "answerRav" to { answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
                 "decideKavua" to { decideKavua(pattern, KavuaChoice.ACCEPTED) },
                 "correctPlace" to {
@@ -264,7 +265,8 @@ class ShowingTest {
                 "today" to listOf("${string(Res.string.change_location)} · ${brooklyn.label}"),
                 "settings" to listOf(backup, string(DesignRes.string.value_off), export, deleted),
                 CardKind.NOTIFICATIONS.name to
-                    listOf(ReminderKind.HEFSEK, ReminderKind.BEDIKAH).map { string(it.title) },
+                    listOf(string(ReminderKind.HEFSEK.title), string(Res.string.notif_onah_note)),
+                CardKind.BEDIKOS.name to listOf(string(ReminderKind.BEDIKAH.title)),
                 CardKind.HOW_TO.name to listOf(string(HowTo.NEW_PHONE.title)),
             )
         (pages + cards.associate { card -> card.name to { open(Card(card)) } }).forEach { (name, open) ->
@@ -405,8 +407,8 @@ class ShowingTest {
     fun doneOnAnOldReminderDoesNothing() =
         runBlocking {
             his.add(separation())
-            his.settings.saveBedikahPlan(BedikahPlan.EVERY)
-            hisModel.setNotificationPrefs(NotificationPrefs())
+            his.settings.saveBedikahPlan(EVERY_BEDIKAH)
+            hisModel.setNotificationPrefs(everyReminderOn)
             val old = scheduledReminders(hisModel, false, ReminderSpan.ANDROID).firstNotNullOf { it.done }
             couple.pair(hisModel.shares)
             hisModel.checkOffReminder(old)

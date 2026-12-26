@@ -37,7 +37,7 @@ object NotificationPrefsCodec {
         fun minutes(key: String) = value(key)?.longOrNull?.takeIf { it in 0..MAX_LEAD_MINUTES }?.minutes
 
         return NotificationPrefs(
-            off = ReminderKind.entries.filter { bool(it.key) == false }.toSet(),
+            off = ReminderKind.entries.filterNot { bool(it.key) ?: it.startsOn }.toSet(),
             leads = d.leads + ReminderKind.entries.mapNotNull { k -> minutes(k.leadKey)?.let { k to it } },
             bedikahTime = text(BEDIKAH_TIME)?.let { LocalTime.Formats.ISO.parseOrNull(it) } ?: d.bedikahTime,
             discreet = bool(DISCREET) ?: d.discreet,

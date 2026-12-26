@@ -1,6 +1,6 @@
 # 0088. The bedikos she keeps are her rav's instruction
 
-- Status: Accepted
+- Status: Accepted, amended by [0103](0103-the-app-speaks-of-the-seven-days-bedikos-only-when-asked.md)
 - Date: 2026-12-21
 - Supersedes the check-offs switch of [0026](0026-bedikah-check-offs-and-mikvah-night-moves.md)
 - Amends: [0030](0030-two-bedikos-a-day-at-most.md),
