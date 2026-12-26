@@ -27,6 +27,7 @@ enum class SharingLine {
     UPDATE_THIS,
 
     // On the phone that shares.
+    NOT_RECEIVED,
     STOPPED_THERE,
     ENDING,
     SET_UP_AGAIN,
@@ -62,21 +63,25 @@ private val WEEK = 7.days.inWholeMilliseconds
 internal fun ShareState.status(
     log: Long,
     now: Long,
-): SharingStatus =
-    when (pairing) {
-        is Sending -> {
-            pairing.status(log, now)
-        }
+): SharingStatus {
+    val status =
+        when (pairing) {
+            is Sending -> {
+                pairing.status(log, now)
+            }
 
-        is Showing -> {
-            pairing.status()
-        }
+            is Showing -> {
+                pairing.status()
+            }
 
-        null -> {
-            val ending = waitingNotes.any { it.kind == Note.ENDED && it.left == null }
-            SharingStatus(if (ending) SharingLine.ENDING else SharingLine.OFF, dot = ending)
+            null -> {
+                val ending = waitingNotes.any { it.kind == Note.ENDED && it.left == null }
+                SharingStatus(if (ending) SharingLine.ENDING else SharingLine.OFF, dot = ending)
+            }
         }
-    }.copy(tried = lastTry?.at?.asTime(), went = lastTry?.went != false)
+    return (if (notReceived) SharingStatus(SharingLine.NOT_RECEIVED, dot = true) else status)
+        .copy(tried = lastTry?.at?.asTime(), went = lastTry?.went != false)
+}
 
 private fun Sending.status(
     log: Long,

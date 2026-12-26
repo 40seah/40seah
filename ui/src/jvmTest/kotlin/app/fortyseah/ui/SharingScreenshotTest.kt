@@ -10,6 +10,7 @@ import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.SharingStatus
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
+import app.fortyseah.design.res.ok
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
@@ -160,6 +161,10 @@ class SharingScreenshotTest : ScreenshotTests() {
         }
         val both = "Update the app on both phones"
         return listOf(
+            plain(
+                SharingLine.NOT_RECEIVED,
+                "The other phone did not get your calendar. Show a new code there, then share again.",
+            ),
             plain(SharingLine.STOPPED_THERE, "The other phone stopped showing your calendar."),
             plain(SharingLine.ENDING, "Sharing will end when this phone is online."),
             plain(SharingLine.UPDATE_BOTH, both),
@@ -208,6 +213,9 @@ class SharingScreenshotTest : ScreenshotTests() {
         }
         draw("off", page(herModel, CardKind.SHARING))
         draw("server", page(herModel, CardKind.SYNC_SERVER))
+        runBlocking { couple.shareTooLate(couple.anotherPhone()) }
+        draw("not-received", page(herModel, CardKind.SHARING))
+        herModel.sawNotReceived()
         pairOnOwnServer()
         draw("hers", page(herModel, CardKind.SHARING))
         draw("his", page(hisModel, CardKind.SHARING))
@@ -370,6 +378,21 @@ class SharingScreenshotTest : ScreenshotTests() {
             assertTrue(string(Res.string.sharing_explain) in texts())
         }
         assertFalse(herModel.shares.on)
+    }
+
+    @Test
+    fun thatTheOtherPhoneGotNothingIsSaidUntilSheReadIt() {
+        pair()
+        runBlocking { couple.shareTooLate(couple.anotherPhone()) }
+        drawnStill(herModel) { assertEquals(listOf(iconWithDot), syncIcons()) }
+        onPage(herModel) {
+            assertEquals(SharingLine.NOT_RECEIVED, herModel.line)
+            assertFalse(string(Res.string.sharing_now) in texts())
+            tap(string(DesignRes.string.ok))
+            assertTrue("Both phones match" in texts(), "the first phone still shows it: ${texts()}")
+        }
+        herModel.selectTab(Tab.Today)
+        drawnStill(herModel) { assertEquals(listOf(icon), syncIcons()) }
     }
 
     @Test

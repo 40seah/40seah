@@ -106,9 +106,14 @@ class Sharing(
     /** Whether the two phones share, and neither stopped. */
     val goesOn: Boolean get() = state.pairing.goesOn
 
+    /** Whether her answer to his code has yet to go, which it can only while the code shows. */
+    val answering: Boolean get() = (state.pairing as? Sending)?.answer != null
+
     val endedThere: Boolean get() = state.endedThere
 
     fun sawEnded() = work.update { copy(endedThere = false) }
+
+    fun sawNotReceived() = work.update { copy(notReceived = false) }
 
     /** The server in use, or to be used; "" is the standard one. */
     val server: String get() = state.pairing?.link?.relay ?: state.server
@@ -202,8 +207,17 @@ class Sharing(
     private fun SharingWork.end() =
         update {
             when (pairing) {
-                is Showing -> copy(pairing = pairing.copy(stopping = true))
-                is Sending? -> copy(pairing = null, waitingNotes = waitingNotes + endedNotes(pairing) + beginningNote())
+                is Showing -> {
+                    copy(pairing = pairing.copy(stopping = true))
+                }
+
+                is Sending? -> {
+                    copy(
+                        pairing = null,
+                        waitingNotes = waitingNotes + endedNotes(pairing) + beginningNote(),
+                        notReceived = false,
+                    )
+                }
             }
         }
 

@@ -645,6 +645,7 @@
     <string name="sharing_new_code">ווייזט א נייעם קאד</string>
     <string name="sharing_update_new_code">מאכט אן אפדעיט פון דער עפ אויף דעם פאון, און ווייזט נאכדעם א נייעם קאד.</string>
     <string name="sharing_stop_failed">דער פאון האט נישט געקענט אויפהערן צו שעירן. לעשט אים אויס, צינדט אים צוריק אן און פרובירט נאכאמאל.</string>
+    <string name="sharing_status_not_received">דער צווייטער פאון האט נישט באקומען אייער קאלענדאר. ווייזט דארט א נייעם קאד, און שעירט נאכאמאל.</string>
     <string name="sharing_status_stopped_there">דער צווייטער פאון האט אויפגעהערט צו ווייזן אייער קאלענדאר.</string>
     <string name="sharing_status_ending">דאס שעירן וועט זיך ענדיגן ווען דער פאון האט אינטערנעט.</string>
     <string name="sharing_status_update_both">מאכט אן אפדעיט פון דער עפ אויף ביידע פאונס</string>

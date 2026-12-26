@@ -77,8 +77,9 @@ A receipt's `checksum` is the SHA-256, as base64url, of the calendar's records i
 record's table, row id and stored text in UTF-8, each of the three after its length as a big-endian u32. It is over the
 text as it was sent, so a field that one of the phones does not know changes nothing. `ChecksumTest` holds one for good.
 
-A version, a kind or a note that the app does not know is from a newer one. A file that does not authenticate, or opens
-to over 16 MiB, is unreadable. So is a calendar with a time outside 1899 to 2199, in a record or its own.
+A version, a kind or a note that the app does not know is from a newer one, and so is a calendar it cannot take, such as
+one with a time outside 1899 to 2199, in a record or its own. A file that does not authenticate, or opens to over
+16 MiB, is unreadable.
 
 ## Problem report (`Report`, text)
 

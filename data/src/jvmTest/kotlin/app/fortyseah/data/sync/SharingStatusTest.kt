@@ -51,8 +51,16 @@ class SharingStatusTest {
         for (kind in Note.entries) {
             val out = WaitingNote("", "box", "note", kind, CountedDays(counted = sentAt), left = sentAt)
             val state = ShareState(waitingNotes = listOf(out))
-            assertEquals(SharingLine.OFF to false, state.status(LOG, sentAt).run { line to dot })
+            assertEquals(SharingLine.OFF to false, state.status(LOG, sentAt).lineAndDot)
             assertEquals(false to 1.days, state.plan(LOG, sentAt).run { soon to every }, "it is looked at once more")
+        }
+    }
+
+    @Test
+    fun sheHasYetToReadThatHisPhoneNeverGotIt() {
+        for (pairing in listOf(null, matched, matched.copy(stoppedThere = true))) {
+            val status = ShareState(pairing, notReceived = true).status(LOG, sentAt)
+            assertEquals(SharingLine.NOT_RECEIVED to true, status.lineAndDot)
         }
     }
 

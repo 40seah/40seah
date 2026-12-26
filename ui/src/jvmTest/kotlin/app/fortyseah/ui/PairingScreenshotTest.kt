@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import app.fortyseah.data.sync.ShareResult
 import app.fortyseah.data.sync.SharingLine
+import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.data.sync.currentCalendar
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
@@ -500,6 +501,31 @@ class PairingScreenshotTest : ScreenshotTests() {
             runBlocking { hisModel.shares.lookForCalendar(code) }
             pass(3.seconds)
             assertTrue("Both phones match" in texts(), "${texts()}")
+            relay.calls.clear()
+            pass(1.minutes)
+            assertEquals(emptyList(), relay.calls)
+        }
+    }
+
+    @Test
+    fun herAnswerGoesByItselfOnceTheConnectionIsBack() {
+        val code = runBlocking { couple.shareUnsent() }
+        relay.down = true
+        onPage(herModel) {
+            assertEquals(SharingLine.WAITING, herModel.line)
+            relay.down = false
+            pass(3.seconds)
+            assertEquals(ShowResult.SHOWN, runBlocking { hisModel.shares.lookForCalendar(code) })
+        }
+    }
+
+    @Test
+    fun aChangeThatCannotBeSentIsNotTriedAgainAndAgain() {
+        runBlocking { couple.pair() }
+        couple.sheAdds()
+        relay.down = true
+        onPage(herModel) {
+            assertEquals(SharingLine.WAITING, herModel.line)
             relay.calls.clear()
             pass(1.minutes)
             assertEquals(emptyList(), relay.calls)

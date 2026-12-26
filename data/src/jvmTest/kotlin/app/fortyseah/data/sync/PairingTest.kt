@@ -20,6 +20,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 
 class PairingTest {
@@ -175,6 +176,9 @@ class PairingTest {
             assertEquals(ShareResult.SOMEONE_ANSWERED, couple.herSharing.share(code.text))
             assertEquals(files, relay.files.keys, "the file for it is deleted")
             assertEquals(his, couple.hers.shareState.pairing, "the earlier one is as it was")
+            couple.herPhone.open()
+            assertEquals(SharingLine.NOT_RECEIVED, couple.herSharing.status().line, "though the app closed at once")
+            couple.herSharing.sawNotReceived()
             couple.sheAdds()
             couple.bothSync()
             couple.assertBothMatch()
@@ -383,21 +387,136 @@ class PairingTest {
         runTest {
             couple.pair()
             val second = couple.anotherPhone()
-            val code = second.sharing.newCode()
-            relay.before = { if (it == Call.PUT_PAIRING) relay.down = true }
-            assertEquals(ShareResult.WAITING, couple.herSharing.share(code.text))
-            relay.down = false
+            val code = couple.shareUnsent(second)
             couple.hisSharing.sync()
             assertTrue(couple.his.viewing, "not before the relay took the new key")
-            relay.before = {}
-            couple.herSharing.sync()
-            couple.herSharing.sync()
+            repeat(2) { couple.herSharing.sync() }
             couple.hisSharing.sync()
             assertFalse(couple.his.viewing)
             assertTrue(couple.hisSharing.endedThere)
             assertEquals(ShowResult.SHOWN, second.sharing.lookForCalendar(code))
             couple.herSharing.sync()
             couple.assertBothMatch(second)
+        }
+
+    @Test
+    fun herAnswerIsNotLeftOnceHisCodeIsOver() =
+        runTest {
+            couple.shareTooLate()
+            assertEquals(1, relay.calls.count { it == Call.PUT_PAIRING }, "nobody looks for it any more")
+            assertEquals(SharingLine.NOT_RECEIVED to true, couple.herSharing.status().lineAndDot)
+            assertFalse(couple.herSharing.on)
+            assertEquals(0, couple.herPhone.lock.opens, "her key is forgotten")
+            couple.herPhone.open()
+            assertEquals(SharingLine.NOT_RECEIVED, couple.herSharing.status().line, "until she read it")
+            couple.herSharing.sawNotReceived()
+            assertEquals(SharingLine.OFF to false, couple.herSharing.status().lineAndDot)
+            couple.assertNotesAreOut(couple.herPhone)
+        }
+
+    @Test
+    fun herAnswerIsLeftWhileHisCodeMayStillShow() =
+        runTest {
+            val code = couple.shareUnsent()
+            couple.clock.time = code.until - 1.minutes
+            couple.herSharing.sync()
+            assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
+        }
+
+    @Test
+    fun aClockTurnedBackEndsTheTryEarlyAndSaysSo() =
+        runTest {
+            val code = couple.shareUnsent()
+            couple.clock.advance((-1).minutes)
+            couple.herSharing.sync()
+            assertEquals(SharingLine.NOT_RECEIVED to true, couple.herSharing.status().lineAndDot)
+            assertEquals(ShowResult.NOTHING_YET, couple.hisSharing.lookForCalendar(code))
+        }
+
+    @Test
+    fun someoneElsesAnswerFoundOnceTheCodeIsOverEndsTheSharing() =
+        runTest {
+            val code = couple.shareUnsent()
+            relay.someoneAnswers(code)
+            couple.clock.time = code.until
+            couple.herSharing.sync()
+            assertEquals(SharingLine.NOT_RECEIVED to true, couple.herSharing.status().lineAndDot)
+            couple.assertNotesAreOut(couple.herPhone, rest = ShareState(notReceived = true))
+        }
+
+    @Test
+    fun anotherPhoneWhoseCodeIsOverLeavesTheFirstAsItWas() =
+        runTest {
+            couple.pair()
+            val second = couple.anotherPhone()
+            couple.shareTooLate(second)
+            couple.sheAdds()
+            couple.bothSync()
+            assertTrue(couple.his.viewing)
+            couple.herSharing.sawNotReceived()
+            couple.assertBothMatch()
+
+            couple.shareTooLate(second)
+            val code = second.sharing.newCode()
+            assertEquals(ShareResult.SHARED, couple.herSharing.share(code.text))
+            assertEquals(SharingLine.SENT, couple.herSharing.status().line, "a new code says no more of the last")
+        }
+
+    @Test
+    fun whatSheWasToldIsNotSaidAgainOnceEitherIsOver() =
+        runTest {
+            couple.pair()
+            couple.shareTooLate(couple.anotherPhone())
+            couple.herSharing.stop()
+            assertEquals(SharingLine.OFF, couple.herSharing.status().line, "she stopped")
+
+            couple.shareTooLate(couple.anotherPhone())
+            val other = Couple(couple.clock, relay)
+            val code = couple.herSharing.newCode()
+            assertEquals(ShareResult.SHARED, other.herSharing.share(code.text))
+            assertEquals(ShowResult.SHOWN, couple.herSharing.lookForCalendar(code))
+            assertEquals(SharingLine.UPDATED, couple.herSharing.status().line, "this phone shows another's")
+        }
+
+    @Test
+    fun anAnswerThatGotThroughCountsThoughTheCodeIsOver() =
+        runTest {
+            for (relayForgot in listOf(false, true)) {
+                val couple = Couple()
+                val code = couple.shareUnheard()
+                assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
+                if (relayForgot) couple.relay.forget(code.box)
+                couple.clock.advance(3.days)
+                couple.herSharing.sync()
+                couple.assertBothMatch(message = "forgotten: $relayForgot")
+            }
+        }
+
+    @Test
+    fun aCalendarThatNobodyHeardCameIsTakenOffHisPhone() =
+        runTest {
+            val code = couple.shareUnheard()
+            relay.loseRequest(Call.PUT)
+            assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
+            relay.forget(code.box)
+            couple.clock.advance(2.days)
+            couple.herSharing.sync()
+            assertEquals(SharingLine.NOT_RECEIVED, couple.herSharing.status().line)
+            couple.hisSharing.sync()
+            assertFalse(couple.his.viewing, "at its next check")
+        }
+
+    @Test
+    fun aNewCodeLeavesWhatAnotherCallKeepsAlone() =
+        runTest {
+            couple.pair()
+            relay.down = true
+            couple.herSharing.stop()
+            val before = couple.hers.shareState
+            assertNotNull(before.lastFailure)
+            relay.down = false
+            couple.herSharing.newCode()
+            assertEquals(before, couple.hers.shareState)
         }
 
     @Test
@@ -466,7 +585,7 @@ class PairingTest {
         runTest {
             val code = couple.shareUnheard()
             assertEquals(ShowResult.SHOWN, couple.hisSharing.lookForCalendar(code))
-            relay.forget(pairingBox(JcaPhoneCrypto, code.keys.publicKey))
+            relay.forget(code.box)
             couple.herSharing.sync()
             couple.assertBothMatch()
         }
