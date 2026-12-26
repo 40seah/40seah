@@ -49,8 +49,6 @@ private suspend fun SharingWork.begin(
     pairingBox: String,
     answer: String,
 ): ShareResult {
-    // On a phone where she ticked none, "none" is a setting of the phone, which the other would read as every one.
-    store.settings.saveBedikahPlan(store.settings.bedikahPlan())
     val file = sealCalendar(number = 1, keys.calendar)
     if (file.tooBig) return ShareResult.TOO_BIG
     beginning = link

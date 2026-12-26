@@ -54,6 +54,7 @@ import app.fortyseah.ui.res.status_before_mikvah
 import app.fortyseah.ui.res.status_day_of_seven
 import app.fortyseah.ui.res.status_day_onah
 import app.fortyseah.ui.res.status_earliest_hefsek
+import app.fortyseah.ui.res.status_for_rav
 import app.fortyseah.ui.res.status_hefsek_by
 import app.fortyseah.ui.res.status_hefsek_today
 import app.fortyseah.ui.res.status_kavua_suggested
@@ -333,7 +334,8 @@ fun statusText(
                     missing.asked -> Res.string.status_bedikah_missing_asked
                     else -> Res.string.status_bedikah_missing
                 }
-            stringResource(text, missing.day)
+            val said = stringResource(text, missing.day)
+            if (missing.forRav) stringResource(Res.string.status_for_rav, said) else said
         }
 
         is StatusLine.Cautioned -> {

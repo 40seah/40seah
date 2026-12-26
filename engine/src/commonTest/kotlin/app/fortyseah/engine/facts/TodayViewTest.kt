@@ -8,7 +8,9 @@ import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
+import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
@@ -80,11 +82,16 @@ class TodayViewTest {
         again.hefsek("2027-01-07T15:00")
         again.hefsek("2027-01-07T16:00")
         again.bedikah("2027-01-08T10:00")
-        val night = again.todayView("2027-01-14T19:00").lines
+        val night = again.todayView("2027-01-14T19:00", REMINDED).lines
         assertTrue(night.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$night")
         // Mikvah night moved onto the night of day 31, with day 31 left to the rav: a caution about that night, shown
         // with day 1's question when that is open too.
-        val day31 = customSeparation { it.copy(day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV) }
+        val day31 =
+            customSeparation {
+                it.copy(
+                    day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV,
+                )
+            }.copy(bedikos = EVERY_BEDIKAH)
         val moved = History().apply { sighting("2027-01-03T10:00") }
         moved.hefsek("2027-01-24T15:00")
         val both = moved.todayView("2027-02-01T19:00", day31).lines
@@ -98,7 +105,7 @@ class TodayViewTest {
         val h = History().apply { sighting("2027-01-03T10:00") }
         h.hefsek("2027-01-08T16:35")
         assertNotNull(Caution.of(h.status("2027-01-10T12:00").warnings), "the caution stands")
-        val lines = h.todayView("2027-01-10T12:00").lines
+        val lines = h.todayView("2027-01-10T12:00", REMINDED).lines
         assertTrue(lines.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$lines")
     }
 
@@ -230,10 +237,10 @@ class TodayViewTest {
     @Test
     fun aDayOfTheSevenWithNoBedikahIsAQuestion() {
         // After sunset on day 1, Friday Dec 4, with no bedikah recorded.
-        val v = sampleSeparation().todayView("2026-12-05T10:00")
+        val v = sampleSeparation().todayView("2026-12-05T10:00", REMINDED)
         assertEquals(StatusLine.BedikahMissing(MissingBedikah(1, asked = true, LocalDate(2026, 12, 4))), v.lines[1])
         // On mikvah night, between sunset and nightfall, the time of nightfall stays.
-        val night = checkedThroughDay6().todayView("2026-12-10T17:00")
+        val night = checkedThroughDay6().todayView("2026-12-10T17:00", REMINDED)
         assertEquals(
             StatusLine.BedikahMissing(MissingBedikah(7, asked = true, LocalDate(2026, 12, 10))),
             night.lines.first(),

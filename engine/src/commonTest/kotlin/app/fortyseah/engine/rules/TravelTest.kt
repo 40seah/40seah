@@ -5,6 +5,7 @@ import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
+import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.flagKinds
@@ -212,7 +213,7 @@ class TravelTest {
     /** What Today shows an hour into mikvah night, in Jerusalem, with no bedikah recorded. */
     private fun History.onMikvahNightInJerusalem(): List<StatusLine> {
         val night = timelineAt(TestPlaces.jerusalem).cycles.last().mikvahNight!!
-        return snapshot(night + 1.hours, where = TestPlaces.jerusalem).today.view.lines
+        return snapshot(night + 1.hours, REMINDED, where = TestPlaces.jerusalem).today.view.lines
     }
 
     @Test
@@ -230,7 +231,7 @@ class TravelTest {
         // Day 3, no bedikah recorded.
         val now = Instant.parse("2026-12-06T13:00:00Z")
         val h = sampleSeparation()
-        val there = h.snapshot(now, where = TestPlaces.jerusalem).today
+        val there = h.snapshot(now, REMINDED, where = TestPlaces.jerusalem).today
         assertTrue(there.view.lines.any { it is StatusLine.BedikahMissing }, "${there.view.lines}")
         assertTrue(there.view.lines.none { it is StatusLine.Cautioned }, "${there.view.lines}")
         assertTrue(there.sevenDaysEndSooner)

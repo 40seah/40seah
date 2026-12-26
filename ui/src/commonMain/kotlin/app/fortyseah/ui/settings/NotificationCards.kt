@@ -11,7 +11,6 @@ import androidx.compose.ui.semantics.stateDescription
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
-import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.parts.Chip
@@ -22,11 +21,10 @@ import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RowFrame
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SwitchCard
-import app.fortyseah.ui.parts.TimeDialog
 import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberFromPhone
-import app.fortyseah.ui.rememberHalachic
+import app.fortyseah.ui.rememberNotificationPrefs
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.discreet_explain
 import app.fortyseah.ui.res.discreet_on
@@ -37,21 +35,18 @@ import app.fortyseah.ui.res.lead_2h
 import app.fortyseah.ui.res.lead_30m
 import app.fortyseah.ui.res.lead_3h
 import app.fortyseah.ui.res.notif_allow
-import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_keep_how
 import app.fortyseah.ui.res.notif_locked
 import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.notif_never_sleeping_added
+import app.fortyseah.ui.res.notif_onah_note
 import app.fortyseah.ui.res.shabbos_explain
 import app.fortyseah.ui.text.onOff
-import app.fortyseah.ui.text.slotName
-import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.theme.LineIcon
 import app.fortyseah.ui.theme.LineIconView
 import app.fortyseah.ui.theme.LocalPalette
 import app.fortyseah.ui.theme.color
-import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.hours
@@ -63,16 +58,14 @@ fun NotificationChoices(
     model: AppModel,
     platform: Platform,
 ) {
-    val prefs = remember(model.revision) { model.notificationPrefs() }
+    val prefs = model.rememberNotificationPrefs()
     ReminderPermissions(model, platform)
-    // The status before Shabbos and Yom Tov has a card of its own; what only she does is not for another's phone.
-    val hers = if (model.viewing) setOf(ReminderKind.HEFSEK, ReminderKind.BEDIKAH) else emptySet()
-    (ReminderKind.entries - ReminderKind.REST_STATUS - hers).forEach { kind ->
-        if (kind == ReminderKind.BEDIKAH) {
-            BedikahSwitch(model, prefs)
-        } else {
-            ReminderSwitch(kind, prefs, model::setNotificationPrefs)
-        }
+    // The status before Shabbos and Yom Tov and the bedikos have cards of their own; a hefsek only she does.
+    val hers = setOfNotNull(ReminderKind.HEFSEK.takeIf { model.viewing })
+    (ReminderKind.entries - ReminderKind.REST_STATUS - ReminderKind.BEDIKAH - hers).forEach { kind ->
+        // The bedikah after an onah is hers, so only her phone reminds of it.
+        val note = Res.string.notif_onah_note.takeIf { kind == ReminderKind.ONAH && !model.viewing }
+        ReminderSwitch(kind, prefs, model::setNotificationPrefs, note)
     }
 }
 
@@ -112,7 +105,7 @@ internal fun AppModel.rememberNotificationsAllowed(platform: Platform): Boolean 
 
 /** Something for the phone to allow: a tap opens where, told [how]; once [done], a check and no tap. */
 @Composable
-private fun PermissionRow(
+internal fun PermissionRow(
     title: StringResource,
     done: Boolean,
     onOpen: () -> Unit,
@@ -125,34 +118,17 @@ private fun PermissionRow(
     }
 }
 
-/**
- * The bedikos' reminders: the clock time of the first, and how long before sunset the second of two goes. With one
- * a day there is no lead.
- */
-@Composable
-private fun BedikahSwitch(
-    model: AppModel,
-    prefs: NotificationPrefs,
-) {
-    // With none kept (ADR 0088), say why none comes and where to tick them.
-    val note = stringResource(Res.string.notif_bedikos_none).takeIf { model.rememberHalachic().bedikos.keepsNone }
-    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs, note) {
-        ChipsBlock(slotName(DAY_SLOTS.first()), choices = false) {
-            TimeChip(prefs.bedikahTime) { model.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
-        }
-    }
-}
-
 /** One kind of reminder: its switch and, while on, [atTimes] if any and how long before. */
 @Composable
-private fun ReminderSwitch(
+internal fun ReminderSwitch(
     kind: ReminderKind,
     prefs: NotificationPrefs,
     set: (NotificationPrefs) -> Unit,
-    note: String? = null,
+    note: StringResource? = null,
     atTimes: @Composable () -> Unit = {},
 ) {
-    SwitchCard(stringResource(kind.title), prefs.on(kind), { set(prefs.turned(kind, it)) }, note) {
+    val label = stringResource(kind.title)
+    SwitchCard(label, prefs.on(kind), { set(prefs.turned(kind, it)) }, note?.let { stringResource(it) }) {
         atTimes()
         ChipsBlock(stringResource(kind.leadTitle)) {
             LEADS.forEach { (lead, name) ->
@@ -175,7 +151,7 @@ private val LEADS =
 /** The Shabbos mode card: nothing during Shabbos and Yom Tov, and the one status notification before. */
 @Composable
 fun ShabbosChoices(model: AppModel) {
-    val prefs = remember(model.revision) { model.notificationPrefs() }
+    val prefs = model.rememberNotificationPrefs()
     Note(stringResource(Res.string.shabbos_explain))
     ReminderSwitch(ReminderKind.REST_STATUS, prefs, model::setNotificationPrefs)
 }
@@ -183,7 +159,7 @@ fun ShabbosChoices(model: AppModel) {
 /** The Hide notification details card: the user's own words, or "Reminder", for every notification, even unlocked. */
 @Composable
 fun DiscreetChoices(model: AppModel) {
-    val prefs = remember(model.revision) { model.notificationPrefs() }
+    val prefs = model.rememberNotificationPrefs()
     var text by remember { mutableStateOf(prefs.discreetText) }
     Note(stringResource(Res.string.discreet_explain))
     SwitchCard(stringResource(Res.string.discreet_on), prefs.discreet, {
@@ -193,22 +169,6 @@ fun DiscreetChoices(model: AppModel) {
         LineField(text, stringResource(Res.string.discreet_text)) {
             text = it.take(MAX_WORDING)
             model.setNotificationPrefs(prefs.copy(discreetText = text))
-        }
-    }
-}
-
-/** A bedikah time; tapping it opens a time picker. */
-@Composable
-private fun TimeChip(
-    time: LocalTime,
-    onPick: (LocalTime) -> Unit,
-) {
-    var open by remember { mutableStateOf(false) }
-    Chip(timeText(time), { open = true })
-    if (open) {
-        TimeDialog(time) { picked ->
-            if (picked != null) onPick(picked)
-            open = false
         }
     }
 }

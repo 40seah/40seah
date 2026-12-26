@@ -19,6 +19,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -80,7 +81,11 @@ class ConfirmationTest : ScreenshotTests() {
     // Day 3 of the seven days, 10 AM in Brooklyn.
     private val now = Instant.parse("2026-12-06T15:00:00Z")
     private val clock = TestClock(now)
-    private val store = freshStore(clock).also { it.add(sampleSeparation()) }
+    private val store =
+        freshStore(clock).also {
+            it.add(sampleSeparation())
+            it.settings.saveBedikahPlan(EVERY_BEDIKAH)
+        }
     private val platform = LocationPhone(locationAllowed = true)
 
     private fun reopened() = AppModel(store, platform, clock)
@@ -151,6 +156,7 @@ class ConfirmationTest : ScreenshotTests() {
     @Test
     fun aRemindersDoneInAFreshProcessWaitsForTheAppToOpen() =
         runBlocking {
+            model.setNotificationPrefs(everyReminderOn)
             val reminders = scheduledReminders(model, uses24HourClock = false, ReminderSpan.ANDROID)
             val done = reminders.firstNotNullOf { it.done }
             reopened().checkOffReminder(done)

@@ -48,6 +48,7 @@ import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.place.PlaceMatch
 import app.fortyseah.engine.rules.AfterBirth
+import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
@@ -359,6 +360,10 @@ fun AppModel.rememberFlag(flag: Flag): Boolean = remember(revision) { flag(flag)
 /** The halachic settings, read again whenever a setting changes. */
 @Composable
 fun AppModel.rememberHalachic(): HalachicSettings = remember(revision) { halachic() }
+
+/** The notification settings, read again whenever a setting changes. */
+@Composable
+fun AppModel.rememberNotificationPrefs(): NotificationPrefs = remember(revision) { notificationPrefs() }
 
 /** The luach list, read again whenever a setting changes. */
 @Composable
@@ -682,7 +687,7 @@ class AppModel(
         store.settings.remove(Flag.PAST_PERIODS_OFFER.key)
         // Another's reminders are off until turned on. What is hidden stays hidden: a choice of privacy, as the lock is.
         val old = notificationPrefs()
-        val off = if (viewing) ReminderKind.entries.toSet() else emptySet()
+        val off = if (viewing) ReminderKind.entries.toSet() else ReminderKind.START_OFF
         val prefs = NotificationPrefs(off, discreet = old.discreet, discreetText = old.discreetText)
         store.settings.put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
     }
@@ -1200,8 +1205,6 @@ class AppModel(
         put(ASKED_KEY, JsonPrimitive(number))
         if (!firstRun) return
         setFlag(Flag.PAST_PERIODS_OFFER, true)
-        // A new phone keeps no bedikah of the seven days until she ticks one (ADR 0088).
-        store.settings.startsWithNone(true)
         // A new phone has nothing new to see: What's new waits for the next update.
         sawWhatsNew()
     }
@@ -1457,14 +1460,12 @@ class AppModel(
         revision++
     }
 
-    /** Keeps the bedikah at [time] on day [day] of the seven, or not, as [on] (ADR 0088). */
-    fun keepBedikah(
-        day: Int,
-        time: BedikahTime,
-        on: Boolean,
-    ) {
+    /** The bedikos of the seven days she is reminded of, or none (ADR 0103). */
+    fun remindOfBedikos(plan: BedikahPlan) {
         if (!mayEdit()) return
-        store.settings.saveBedikahPlan(halachic().bedikos.keeping(day, time, on))
+        store.settings.saveBedikahPlan(plan)
+        // Off for good, not only while hidden: turned on again, the phone's reminders start off.
+        if (plan.keepsNone) setNotificationPrefs(notificationPrefs())
         revision++
     }
 
@@ -1563,9 +1564,14 @@ class AppModel(
 
     fun setPlaceLookup(lookup: PlaceLookup) = put(PlaceLookup.SETTING_KEY, JsonPrimitive(lookup.key))
 
-    /** The notification settings: per phone, never backed up. */
-    fun notificationPrefs(): NotificationPrefs =
-        store.settings[NOTIFICATIONS_KEY]?.let { NotificationPrefsCodec.decode(it) } ?: NotificationPrefs()
+    /**
+     * The notification settings: per phone, never backed up. The bedikos' are off while she is reminded of none, as
+     * their switch is not shown then (ADR 0103).
+     */
+    fun notificationPrefs(): NotificationPrefs {
+        val prefs = store.settings[NOTIFICATIONS_KEY]?.let { NotificationPrefsCodec.decode(it) } ?: NotificationPrefs()
+        return if (halachic().bedikos.keepsNone) prefs.turned(ReminderKind.BEDIKAH, false) else prefs
+    }
 
     fun setNotificationPrefs(prefs: NotificationPrefs) {
         // Setup, which asks for this elsewhere, was not gone through on a phone that shows another's calendar.
@@ -1582,6 +1588,7 @@ class AppModel(
             notificationPrefs(),
             span,
             checkedOff = handledBedikos(store.entries.active(), snapshot),
+            hers = !viewing,
         )
     }
 

@@ -8,24 +8,27 @@ import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.PresetId
-import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.everyReminderOff
+import app.fortyseah.ui.everyReminderOn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
@@ -33,7 +36,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 class RemindersTest {
-    private val settings = Presets.of(PresetId.CHASSIDISH)
+    private val settings = REMINDED
     private val clock = HalachicClock(settings.time)
     private val sighting = sampleSighting().entries
     private val separation = sampleSeparation().entries
@@ -42,18 +45,19 @@ class RemindersTest {
     private fun schedule(
         entries: List<Entry>,
         now: Instant,
-        prefs: NotificationPrefs = NotificationPrefs(),
+        prefs: NotificationPrefs = everyReminderOn,
         checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
         settings: HalachicSettings = this.settings,
         span: ReminderSpan = ReminderSpan.ANDROID,
-    ) = Reminders.schedule(Engine.snapshot(entries, settings, brooklyn, now, clock), prefs, span, checkedOff)
+        hers: Boolean = true,
+    ) = Reminders.schedule(Engine.snapshot(entries, settings, brooklyn, now, clock), prefs, span, checkedOff, hers)
 
     /** The reminders to open the app after it was last open on [opened] at noon, seen at [now] on the phone's clock. */
     private fun backups(
         opened: LocalDate,
         which: BackupReminders,
         now: LocalDateTime = LocalDateTime(opened, LocalTime(12, 0)),
-        prefs: NotificationPrefs = NotificationPrefs(),
+        prefs: NotificationPrefs = everyReminderOn,
     ): List<LocalDateTime> {
         val snapshot = Engine.snapshot(cycle, settings, brooklyn, now.toInstant(brooklyn.timeZone), clock)
         return Reminders.backups(snapshot, prefs, opened, now, setOf(which))
@@ -134,7 +138,7 @@ class RemindersTest {
         val date = LocalDate(2027, 1, 8)
         val start = Instant.parse("2027-01-08T12:20:00Z")
         val sunset = Instant.parse("2027-01-08T21:45:00Z")
-        val early = NotificationPrefs(bedikahTime = LocalTime(6, 0))
+        val early = everyReminderOn.copy(bedikahTime = LocalTime(6, 0))
         assertEquals(start, early.bedikahAt(date, BedikahTime.MORNING, sunset, start, brooklyn.timeZone))
         assertEquals(
             Instant.parse("2027-01-08T14:00:00Z"),
@@ -218,7 +222,6 @@ class RemindersTest {
     fun aBedikahAlreadyCheckedOffGetsNoReminder() {
         val now = Instant.parse("2026-12-06T02:00:00Z")
         val done = setOf<Pair<LocalDate, BedikahSlot>>(LocalDate(2026, 12, 6) to BedikahSlot.OfDay(1))
-        val prefs = NotificationPrefs()
         val list = schedule(separation, now, checkedOff = done).ahead
         val bedikos = list.bedikos()
         assertEquals(9, bedikos.size)
@@ -327,7 +330,7 @@ class RemindersTest {
         // Onah beinonis from the sighting on Sunday Nov 29 by day: day 30 is Monday Dec 28. Haflagah and yom
         // hachodesh need more history. Look for the first Shabbos with an onah inside it instead of fixing one.
         val list = schedule(cycle, Instant.parse("2026-12-24T15:00:00Z")).ahead
-        val onahs = list.filter { it.kind == ReminderKind.ONAH }
+        val onahs = list.filter { it.kind == ReminderKind.ONAH && it.bedikahSlot == null }
         assertTrue(onahs.isNotEmpty())
         assertTrue(onahs.all { it.text is ReminderText.OnahStart })
     }
@@ -392,6 +395,40 @@ class RemindersTest {
     }
 
     @Test
+    fun theBedikahAfterAnOnahGoesByTheOnahSwitchAndIsOnlyHers() {
+        val now = onahWithBedikah.end + 1.minutes
+
+        fun reminded(
+            prefs: NotificationPrefs,
+            hers: Boolean = true,
+        ) = schedule(cycle, now, prefs, hers = hers).earlier.any { it.bedikahSlot == BedikahSlot.AfterOnah }
+        assertTrue(reminded(everyReminderOn.turned(ReminderKind.BEDIKAH, false)))
+        assertFalse(reminded(everyReminderOn.turned(ReminderKind.ONAH, false)))
+        assertFalse(reminded(everyReminderOn, hers = false))
+    }
+
+    @Test
+    fun thePhoneRemindsOfTheSevenDaysBedikosOnlyOnceTurnedOn() {
+        val now = Instant.parse("2026-12-06T02:00:00Z")
+        assertTrue(schedule(separation, now, NotificationPrefs()).ahead.bedikos().isEmpty())
+        assertTrue(schedule(separation, now, hers = false).ahead.bedikos().isEmpty())
+        // What a phone stored before the switch had this meaning does not turn it on.
+        val before = NotificationPrefsCodec.decode(Json.parseToJsonElement("""{"bedikos": true}"""))
+        assertEquals(NotificationPrefs(), before)
+        val on = NotificationPrefsCodec.decode(NotificationPrefsCodec.encode(before.turned(ReminderKind.BEDIKAH, true)))
+        assertTrue(schedule(separation, now, on).ahead.bedikos().isNotEmpty())
+    }
+
+    @Test
+    fun aDaysTwoBedikosDueAtOneMinuteAreTwoReminders() {
+        val sunset = clock.boundaries(LocalDate(2026, 12, 7), brooklyn).sunset
+        val at = (sunset - 30.minutes).toLocalDateTime(brooklyn.timeZone).time
+        val now = Instant.parse("2026-12-07T15:00:00Z")
+        val atOnce = schedule(separation, now, everyReminderOn.copy(bedikahTime = at)).ahead.bedikos()
+        assertEquals(2, atOnce.count { it.at == sunset - 30.minutes })
+    }
+
+    @Test
     fun mikvahNightIsShownUntilDawn() {
         val night = clock.boundaries(LocalDate(2026, 12, 10), brooklyn).nightfall
         val dawn = clock.boundaries(LocalDate(2026, 12, 11), brooklyn).dawn
@@ -430,9 +467,9 @@ class NotificationPrefsCodecTest {
                 discreetText = "Water the plants",
             )
         assertEquals(prefs, NotificationPrefsCodec.decode(NotificationPrefsCodec.encode(prefs)))
-        assertEquals(NotificationPrefs(), NotificationPrefsCodec.decode(kotlinx.serialization.json.JsonPrimitive(3)))
+        assertEquals(NotificationPrefs(), NotificationPrefsCodec.decode(JsonPrimitive(3)))
         val odd =
-            kotlinx.serialization.json.Json.parseToJsonElement(
+            Json.parseToJsonElement(
                 """{"onah": "yes", "onah-lead": -5, "bedikah-time": "25:00"}""",
             )
         assertEquals(NotificationPrefs(), NotificationPrefsCodec.decode(odd))

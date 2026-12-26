@@ -11,6 +11,7 @@ import app.fortyseah.engine.time.HalachicClock
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
+import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.miami
@@ -87,9 +88,11 @@ class SnapshotTest {
 
     @Test
     fun todayShowsTheBedikosOfTheDayOrThoseAnOnahCallsFor() {
-        val seven = snapshot(sampleSeparation(), "2026-12-06T10:00").today
+        val history = sampleSeparation()
+        val seven = history.snapshot(history.at("2026-12-06T10:00"), REMINDED).today
         assertEquals(3, seven.sevenDay?.day)
         assertNull(seven.afterOnah)
+        assertNull(snapshot(history, "2026-12-06T10:00").today.sevenDay, "not reminded of any (ADR 0103)")
         assertNull(snapshot(sampleSighting(), "2026-12-01T10:00").today.sevenDay)
     }
 

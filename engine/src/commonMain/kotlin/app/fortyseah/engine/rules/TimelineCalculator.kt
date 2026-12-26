@@ -2055,17 +2055,13 @@ internal class TimelineCalculator(
     private fun flagBedikosBeforeSunrise(entries: List<Entry>) {
         if (sep.bedikahFrom != BedikahFrom.SUNRISE) return
         val fromDawn = clock.bedikahDates(entries, BedikahFrom.DAWN)
-        // Only where the day has no bedikah that counts, and matters: then the question changes whether it does.
+        // Only where the day has no bedikah that counts, and the count needs one: then the question changes it.
         val counted = bedikahDates.values.countedDays
         for (e in entries) {
             val fromSunrise = bedikahDates[e.id] ?: continue
             // Not for a count a sighting cancelled. It is recorded, so raised whatever she ticks.
-            val matters =
-                cycles.any {
-                    !it.endedBySighting &&
-                        it.missingIsRaised(fromSunrise.date, sep.missedMiddleDay, settings.bedikos, recorded = true)
-                }
-            if (!matters || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
+            val needed = cycles.any { !it.endedBySighting && it.countNeedsBedikah(fromSunrise.date) }
+            if (!needed || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
             if (fromDawn.getValue(e.id).tooEarly == null) {
                 flags += Flag.ask(RavQuestion.BEDIKAH_BEFORE_SUNRISE, e.at, e.id)
             }

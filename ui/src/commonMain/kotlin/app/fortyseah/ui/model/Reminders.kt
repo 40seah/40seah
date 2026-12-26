@@ -10,12 +10,12 @@ import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notif_bedikah_lead
-import app.fortyseah.ui.res.notif_bedikos
 import app.fortyseah.ui.res.notif_hefsek
 import app.fortyseah.ui.res.notif_lead
 import app.fortyseah.ui.res.notif_mikvah
 import app.fortyseah.ui.res.notif_mikvah_lead
 import app.fortyseah.ui.res.notif_onah
+import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.shabbos_lead
 import app.fortyseah.ui.res.shabbos_status
 import kotlinx.datetime.LocalDate
@@ -40,16 +40,34 @@ enum class ReminderKind(
     val defaultLead: Duration,
     val title: StringResource,
     val leadTitle: StringResource,
+    val startsOn: Boolean = true,
 ) {
     HEFSEK("hefsek", "hefsek-lead", 1.hours, Res.string.notif_hefsek, Res.string.notif_lead),
+
+    /** An onah's start, and the bedikah it calls for as it ends. */
     ONAH("onah", "onah-lead", 1.hours, Res.string.notif_onah, Res.string.notif_lead),
-    BEDIKAH("bedikos", "bedikah-lead", 30.minutes, Res.string.notif_bedikos, Res.string.notif_bedikah_lead),
+
+    /** The bedikos of the seven days, on the Bedikos page (ADR 0103). */
+    BEDIKAH(
+        "seven-days-bedikos",
+        "bedikah-lead",
+        30.minutes,
+        Res.string.settings_notifications,
+        Res.string.notif_bedikah_lead,
+        startsOn = false,
+    ),
 
     /** "Afternoon of day 7": this long before nightfall. */
     MIKVAH("mikvah", "mikvah-lead", 3.hours, Res.string.notif_mikvah, Res.string.notif_mikvah_lead),
 
     /** The one status notification before Shabbos or Yom Tov. */
     REST_STATUS("rest-status", "rest-lead", 1.hours, Res.string.shabbos_status, Res.string.shabbos_lead),
+    ;
+
+    companion object {
+        /** The kinds off until turned on. */
+        val START_OFF: Set<ReminderKind> = entries.filterNot { it.startsOn }.toSet()
+    }
 }
 
 /** What a reminder says, in a form each phone turns into text in the user's language. */
@@ -101,7 +119,7 @@ data class Reminder(
     val bedikahDay: LocalDate? = null,
 ) {
     /** Stable for the same reminder from one rebuild to the next, so a rebuild replaces rather than adds. */
-    val key: String get() = "${kind.name}-${at.epochSeconds}"
+    val key: String get() = listOfNotNull(kind.name, bedikahSlot?.key, at.epochSeconds).joinToString("-")
 
     /** The bedikah this reminds of, which its Done button checks off; null for the other kinds. */
     val bedikahSlot: BedikahSlot? get() = (text as? ReminderText.Bedikah)?.slot
@@ -150,8 +168,7 @@ enum class ReminderSpan(
 
 /** The per-phone notification settings: never backed up or synced. */
 data class NotificationPrefs(
-    /** The kinds turned off; every kind starts on. */
-    val off: Set<ReminderKind> = emptySet(),
+    val off: Set<ReminderKind> = ReminderKind.START_OFF,
     /** How long before, for each kind that has a lead time. */
     val leads: Map<ReminderKind, Duration> = DEFAULT_LEADS,
     /** The clock time of the day's morning bedikah. The other ([BedikahTime.BEFORE_SUNSET]) goes before sunset. */
@@ -207,13 +224,14 @@ data class NotificationPrefs(
 object Reminders {
     /**
      * The reminders of [snapshot] over [span], by [prefs]. [checkedOff] holds the day's bedikos already checked off or
-     * asked about, which need no reminder.
+     * asked about, which need no reminder. On a phone that is not [hers] no bedikah is reminded of: it is hers to do.
      */
     fun schedule(
         snapshot: Snapshot,
         prefs: NotificationPrefs,
         span: ReminderSpan,
         checkedOff: Set<Pair<LocalDate, BedikahSlot>> = emptySet(),
+        hers: Boolean = true,
     ): ReminderSchedule {
         val now = snapshot.now
         val tz = snapshot.place.timeZone
@@ -263,7 +281,7 @@ object Reminders {
                         is Occasion.BedikahAfterOnah -> {
                             listOf(
                                 Reminder(
-                                    ReminderKind.BEDIKAH,
+                                    ReminderKind.ONAH,
                                     o.at,
                                     ReminderText.Bedikah(BedikahSlot.AfterOnah),
                                     o.ends,
@@ -276,7 +294,7 @@ object Reminders {
                             listOf(before(ReminderKind.REST_STATUS, o.at, text, ends = o.ends)).filter { o.ends > now }
                         }
                     }
-                }.filter { prefs.on(it.kind) }
+                }.filter { prefs.on(it.kind) && (hers || it.bedikahSlot == null) }
 
         // None goes inside a window, so none is listed as earlier from one.
         val listed = out.filter { r -> windows.none { r.at in it } }.distinctBy { it.key }.sortedBy { it.at }

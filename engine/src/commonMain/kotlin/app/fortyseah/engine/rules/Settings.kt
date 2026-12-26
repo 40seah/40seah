@@ -29,8 +29,8 @@ data class HalachicSettings(
      * [kavuaDecisions], and applied over the preset by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
-    /** The bedikos of the seven clean days she keeps in the app (ADR 0088). Hers, like [ravAnswers]. */
-    val bedikos: BedikahPlan = BedikahPlan.EVERY,
+    /** The bedikos of the seven clean days she is reminded of (ADR 0103). Hers, like [ravAnswers]; none until she asks. */
+    val bedikos: BedikahPlan = BedikahPlan.NONE,
 ) {
     init {
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
@@ -114,7 +114,6 @@ object Presets {
             time = TimeRules(dawn = first()),
             separation =
                 SeparationRules(
-                    first(),
                     first(),
                     first(),
                     first(),
@@ -334,8 +333,8 @@ enum class BedikahTime(
 }
 
 /**
- * The bedikos of the seven clean days she keeps in the app, as her rav told her (ADR 0088): the [times] of each day,
- * by its number. The app reminds of them and asks about a day only when she keeps one on it; they never change a count.
+ * The bedikos of the seven clean days the app reminds her of, as she ticked them (ADRs 0088, 0103): the [times] of each
+ * day, by its number. With none it reminds of and asks about nothing; they never change a count.
  */
 data class BedikahPlan(
     val times: Map<Int, Set<BedikahTime>>,
@@ -360,27 +359,25 @@ data class BedikahPlan(
         kept: Boolean,
     ): BedikahPlan = of(times + (day to times[day].orEmpty().let { if (kept) it + time else it - time }))
 
+    /** Whether going on to [next] leaves day 1 or day 7 with none, while others are kept: she is told both need one. */
+    fun leavesOutARequiredDay(next: BedikahPlan): Boolean =
+        !next.keepsNone && REQUIRED_DAYS.any { it in times && it !in next.times }
+
     companion object {
         val DAYS = 1..FixedRules.SHARED.cleanDays
+
+        /** Every preset's posek asks for a bedikah on these at least (SA YD 196:4). */
+        private val REQUIRED_DAYS = listOf(DAYS.first, DAYS.last)
 
         /** The plan of [times], leaving out a day with none and a number that is no day of the seven. */
         fun of(times: Map<Int, Set<BedikahTime>>): BedikahPlan =
             BedikahPlan(times.filter { (day, kept) -> day in DAYS && kept.isNotEmpty() })
 
-        /** Twice on every day, as the Shulchan Aruch has it lechatchilah (YD 196:4). */
-        val EVERY = BedikahPlan(DAYS.associateWith { BedikahTime.entries.toSet() })
+        /** What reminders start with when she turns them on: day 1 and day 7, twice each. */
+        val START = BedikahPlan(REQUIRED_DAYS.associateWith { BedikahTime.entries.toSet() })
 
         val NONE = BedikahPlan(emptyMap())
     }
-}
-
-/** A day of the seven between day 1 and day 7 with no bedikah that counts. */
-enum class MissedMiddleDay {
-    /** A note to ask a rav, from the day after until mikvah night. */
-    ASK_RAV,
-
-    /** Nothing: bedieved, day 1 and day 7 are enough (SA 196:4). */
-    DAY_1_AND_7_ENOUGH,
 }
 
 /** The day a sighting after sunset counts as for the days before the hefsek; vestos count it as night. */
@@ -413,7 +410,6 @@ data class SeparationRules(
     val movedOntoYomTov: MovedOntoYomTov,
     val bedikahFrom: BedikahFrom,
     val missedBedikahDay: MissedBedikahDay,
-    val missedMiddleDay: MissedMiddleDay,
 )
 
 /** Whether a vest kavua is set by itself or only when the user accepts it. */

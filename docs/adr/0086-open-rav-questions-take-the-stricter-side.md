@@ -2,7 +2,7 @@
 
 - Status: Accepted, amended by [0087](0087-her-ravs-answers-are-saved-beside-the-preset.md) and
   [0088](0088-the-bedikos-she-keeps-are-her-ravs-instruction.md), where a missing bedikah is raised only on a day she
-  keeps
+  keeps, and by [0103](0103-the-app-speaks-of-the-seven-days-bedikos-only-when-asked.md)
 - Date: 2026-12-20
 - Amends: [0017](0017-onah-settings-and-kavua-suggestions.md) (a vest kavua kept lechumra needs no acceptance),
   [0031](0031-booklet-rules-fixed-in-code.md) (a missing bedikah on day 1 or 7, and uprooting a vest kavua, become

@@ -184,6 +184,12 @@ fun sampleSeparation(
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
 
+/** Synthetic: both bedikos on every day of the seven, lechatchilah (SA YD 196:4). */
+val EVERY_BEDIKAH = BedikahPlan(BedikahPlan.DAYS.associateWith { BedikahTime.entries.toSet() })
+
+/** The Chassidish preset for a woman reminded of [EVERY_BEDIKAH]. */
+val REMINDED = Presets.of(PresetId.CHASSIDISH).copy(bedikos = EVERY_BEDIKAH)
+
 /** Synthetic: days 1, 4 and 7 at [time], as a rav may tell a woman with sensitive skin (ADR 0088). */
 fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 7).associateWith { setOf(time) })
 

@@ -309,8 +309,6 @@
     <string name="option_dawn">פון עלות השחר</string>
     <string name="rule_separation_missed_bedikah_day">טאג א׳ אדער ז׳ אן א בדיקה</string>
     <string name="rule_separation_missed_bedikah_day_short">א׳ אדער ז׳ אן א בדיקה</string>
-    <string name="rule_separation_missed_middle_day">א טאג צווישן א׳ און ז׳ אן א בדיקה</string>
-    <string name="rule_separation_missed_middle_day_short">צווישן א׳ און ז׳ אן א בדיקה</string>
     <string name="option_add_a_day">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, לייגט מען צו א טאג</string>
     <string name="option_add_a_day_short">מען לייגט צו א טאג</string>
     <string name="status_bedikah_missing_asked">קיין בדיקה נישט פארשריבן אויף טאג %1$s · זענט איר בודק געווען?</string>
@@ -319,8 +317,6 @@
     <string name="type_missed_bedikah">א בדיקה וואס איז נישט געווען</string>
     <string name="option_recount">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, ציילט איר איבער</string>
     <string name="option_recount_short">מען ציילט איבער</string>
-    <string name="option_day_1_and_7_enough">בדיעבד איז גענוג טאג א׳ און טאג ז׳</string>
-    <string name="option_day_1_and_7_enough_short">בדיעבד גענוג</string>
     <string name="rule_time_dawn">עלות השחר</string>
     <string name="option_degrees_19_8">19.8°, און וואו די זון גייט נישט אזוי טיף, דאס פריערע פון 16.1° און 90 מינוט פאר נץ החמה</string>
     <string name="option_degrees_19_8_short">19.8°</string>
@@ -357,8 +353,8 @@
     <string name="rav_answer_each_time">דער רב וויל מען זאל אים פרעגן יעדעס מאל</string>
     <string name="rav_other">אנדערע שאלות</string>
     <string name="kavua_in_doubt">א ספק: מען היט אויך אפ די עונה בינונית</string>
-    <string name="status_bedikah_not_in_time">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט · פרעגט א רב</string>
-    <string name="status_bedikah_counted_as_missed">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט, ווערט דער טאג גערעכנט ווי נישט בודק געווען · פרעגט א רב</string>
+    <string name="status_bedikah_not_in_time">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט</string>
+    <string name="status_bedikah_counted_as_missed">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט, ווערט דער טאג גערעכנט ווי נישט בודק געווען</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
     <string name="option_stays_apart_short">בלייבט; מען האלט זיך אפ</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
@@ -556,13 +552,13 @@
     <string name="settings_discreet">באהאלטן פרטים אין מעלדונגען</string>
     <string name="notif_hefsek">הפסק טהרה צייט</string>
     <string name="notif_onah">אנהייב פון עונה</string>
-    <string name="notif_bedikos">בדיקות אין די זיבן ריינע טעג</string>
+    <string name="notif_onah_note">אויך די דערמאנונג פאר די בדיקה נאך דער עונה.</string>
     <string name="notif_mikvah">ליל טבילה</string>
     <string name="notif_lead">וויפיל פריער</string>
     <string name="notif_mikvah_lead">וויפיל פאר צאת הכוכבים</string>
     <string name="notif_allow">ערלויבן דערמאנונגען</string>
     <string name="notif_locked">ווען דער פאון איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג".</string>
-    <string name="notif_about">באקומט א דערמאנונג פאר א הפסק טהרה, אן עונה, בדיקות און ליל טבילה.</string>
+    <string name="notif_about">באקומט א דערמאנונג פאר א הפסק טהרה, אן עונה און ליל טבילה.</string>
     <string name="notif_keep">זיי זאלן ווייטער קומען אויב איך עפן נישט די עפ פאר א ווייל</string>
     <string name="notif_keep_how">אויפן קומענדיגן בלאט, לעשט אויס דעם סוויטש פאר עפס וואס מען נוצט נישט.</string>
     <string name="notif_never_sleeping">סאמסונג: לייגט עס צו צו “Never sleeping apps”</string>
@@ -620,7 +616,7 @@
     <string name="sharing_explain">אייער קאלענדאר קען געוויזן ווערן אויפן פאון פון אייער מאן. ער קען זעהן אלעס וואס שטייט דארט, און גארנישט טוישן.</string>
     <string name="sharing_share">שעירן מיין קאלענדאר</string>
     <string name="sharing_show">ווייזן דא א קאלענדאר פון אן אנדערן פאון</string>
-    <string name="sharing_agreement">אייער מאן וועט זעהן אלעס וואס שטייט אין אייער קאלענדאר: יעדע רעקארד מיטן דאטום, די צייט, די שטאט און די הערות, אייערע כללים, דעם רב׳ס תשובות, אייער וסת קבוע און די בדיקות וואס איר האלט, און אלעס וואס איר וועט צולייגן אדער טוישן פון יעצט און ווייטער. ער קען גארנישט טוישן. אויסגעמעקטע רעקארדס ווערן נישט געשיקט. דער קאלענדאר איז פארשלאסן אויפן וועג, און נאר זיין פאון קען אים עפענען. איר קענט אויפהערן ווען איר ווילט, און ער וועט אראפגענומען ווערן פון זיין פאון דאס קומענדיגע מאל וואס דער פאון האט אינטערנעט.</string>
+    <string name="sharing_agreement">אייער מאן וועט זעהן אלעס וואס שטייט אין אייער קאלענדאר: יעדע רעקארד מיטן דאטום, די צייט, די שטאט און די הערות, אייערע כללים, דעם רב׳ס תשובות, אייער וסת קבוע און די בדיקות וואס איר האט אנגעצייכנט פאר דערמאנונגען, און אלעס וואס איר וועט צולייגן אדער טוישן פון יעצט און ווייטער. ער קען גארנישט טוישן. אויסגעמעקטע רעקארדס ווערן נישט געשיקט. דער קאלענדאר איז פארשלאסן אויפן וועג, און נאר זיין פאון קען אים עפענען. איר קענט אויפהערן ווען איר ווילט, און ער וועט אראפגענומען ווערן פון זיין פאון דאס קומענדיגע מאל וואס דער פאון האט אינטערנעט.</string>
     <string name="sharing_agree">איך בין מסכים, סקענט זיין קאד</string>
     <string name="sharing_scan_hint">אויף זיין פאון, עפנט סעטינגס, "שעירן דעם קאלענדאר", און דריקט "ווייזן דא א קאלענדאר פון אן אנדערן פאון". סקענט נאר א קאד וואס איר זעהט אויף זיין פאון, פאר אייך.</string>
     <string name="sharing_no_camera">צו שעירן דארף מען האבן א קאמערע אויף דעם פאון.</string>
@@ -794,7 +790,6 @@
     <string name="slot_before_sunset">פאר שקיעה</string>
     <string name="slot_after_onah">נאך דער עונה</string>
     <string name="notif_bedikah_lead">בדיקה פאר שקיעה</string>
-    <string name="notif_bedikos_none">קיין בדיקה פון די זיבן ריינע טעג איז נישט אנגעצייכנט, דערפאר קומט נישט קיין דערמאנונג, און מען פרעגט נישט וועגן א טאג וואו ס׳איז נישט פארשריבן קיין בדיקה. א פארשריבענע בדיקה וואס ציילט נישט ווערט נאך אלץ באמערקט. צייכנט זיי אן אונטער בדיקות.</string>
     <string name="notify_bedikah_sunset">בדיקה פאר שקיעה, %2$s · טאג %1$s פון 7</string>
     <string name="notify_bedikah_after_onah">בדיקה נאך דער עונה</string>
     <string name="notify_prepare_mikvah">ליל טבילה: %1$s. גרייט זיך צו פאר ליכט צינדן און זעהט נאך די מקוה׳ס שעות.</string>
@@ -806,11 +801,16 @@
     <string name="entry_which_bedikah">וועלכע בדיקה</string>
     <string name="entry_mikvah_shailah_open">א שאלה איז נאך אפן · ליל טבילה בלייבט נאר אויב עס איז כשר</string>
     <string name="settings_bedikos">בדיקות</string>
-    <string name="bedikos_explain">צייכנט אן די בדיקות פון די זיבן ריינע טעג וואס דער רב האט אייך געהייסן מאכן. נאר זיי ווערן געוויזן אויף היינט אפצוצייכענען און קומען ווי דערמאנונגען, און נאר וועגן אן אנגעצייכנטן טאג וואו ס׳איז נישט פארשריבן קיין בדיקה פרעגט אדער באמערקט די עפ. דאס אנצייכענען טוישט קיינמאל נישט צי א פארשריבענע בדיקה ציילט, און איינע וואס ציילט נישט ווערט נאך אלץ באמערקט. די צייטן פון דערמאנונגען זענען אונטער מעלדונגען.</string>
+    <string name="bedikos_explain">צייכנט אפ די בדיקות אויף היינט, און זעהט ווען עס פעלט איינע.</string>
     <string name="bedikos_day">טאג %1$s</string>
+    <string name="bedikos_required">מען מוז בודק זיין טאג 1 און טאג 7</string>
+    <string name="bedikos_required_note">אויב איר נעמט עס אראפ, וועט די עפ נישט דערמאנען די בדיקה און נישט פרעגן וועגן איר.</string>
+    <string name="bedikos_keep">לאזן אנגעצייכנט</string>
+    <string name="bedikos_leave_out">אראפנעמען</string>
     <string name="status_prepare_after_shabbos">ליל טבילה איז מוצאי שבת: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="status_prepare_after_yomtov">ליל טבילה איז מוצאי יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
-    <string name="status_bedikah_missing">קיין בדיקה פארשריבן טאג %1$s פון 7 · פרעגט א רב</string>
+    <string name="status_bedikah_missing">קיין בדיקה נישט פארשריבן אויף טאג %1$s פון 7</string>
+    <string name="status_for_rav">%1$s · פרעגט א רב</string>
     <string name="bedikah_after_sunset">%1$s · נאך שקיעה</string>
     <string name="section_help">הילף</string>
     <string name="settings_sources">מקורות</string>
@@ -956,8 +956,8 @@
     <string name="how_to_fix_entry_note">אן אויסגעמעקטע רעקארד קען מען צוריקשטעלן פון "לעצטנס אויסגעמעקט".</string>
 
     <string name="how_to_bedikos">אפצייכענען בדיקות</string>
-    <string name="how_to_bedikos_1">אין סעטינגס, עפנט "בדיקות" און צייכנט אן די וואס איר מאכט</string>
-    <string name="how_to_bedikos_1_detail">צייכנט אן וואס דער [רב](rav) האט אייך געזאגט. דאס דארף מען נאר איין מאל.</string>
+    <string name="how_to_bedikos_1">אין סעטינגס, עפנט "בדיקות" און שטעלט אן "דערמאנונגען"</string>
+    <string name="how_to_bedikos_1_detail">טאג 1 און טאג 7 זענען שוין אנגעצייכנט. צייכנט אן נאך אויב איר מאכט. דאס דארף מען נאר איין מאל.</string>
     <string name="how_to_bedikos_2">אין די זיבן ריינע טעג, דריקט אויף די בדיקה אויף היינט</string>
     <string name="how_to_bedikos_2_detail">עס ווערט אפגעהיטן אז איר זענט בודק געווען אין יענעם מאמענט.</string>
     <string name="how_to_bedikos_3">פאר א פריערדיגן טאג, דריקט "די וואך" אונטער זיי</string>
@@ -1021,7 +1021,7 @@
     <string name="how_to_reminders_1_detail">אויב "ערלויבן דערמאנונגען" איז דארט נישט אנגעצייכנט, דריקט דאס ערשט.</string>
     <string name="how_to_reminders_2">אונטער יעדע קלייבט וויפיל פריער זי זאל קומען</string>
     <string name="how_to_reminders_3">עפנט "שבת מאוד" פאר די וואס קומט פאר שבת און יום טוב</string>
-    <string name="how_to_reminders_note">דערמאנונגען פאר די בדיקות פון די זיבן ריינע טעג קומען נאר פאר די וואס זענען אנגעצייכנט אונטער "בדיקות".</string>
+    <string name="how_to_reminders_note">דערמאנונגען פאר די בדיקות פון די זיבן ריינע טעג שטעלט מען אן אונטער "בדיקות".</string>
 
     <string name="how_to_privacy">האלטן די עפ פריוואט</string>
     <string name="how_to_privacy_1">אין סעטינגס, שטעלט אן "שלאס פאר דער עפ"</string>

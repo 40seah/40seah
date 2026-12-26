@@ -374,7 +374,7 @@ internal fun todayView(
         second(StatusLine.KavuaSuggested)
     }
     // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
-    // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else for the rav.
+    // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else the bedikah.
     val caution = Caution.of(status.warnings)
     val tonight =
         cycle?.takeIf { it.isMikvahNight(today) }?.mikvahNight?.let { Caution.aboutTonight(status.warnings, it) }

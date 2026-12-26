@@ -229,13 +229,14 @@ fun TextDialog(
 
 /**
  * Asks before a step that changes much, such as resetting Custom: the call it gives holds a value while [lines] ask
- * about it, and runs [onConfirm] with it only on [confirm]. A turn of the phone closes it unanswered.
+ * about it, and runs [onConfirm] with it only on [confirm], not on [cancel]. A turn of the phone closes it unanswered.
  */
 @Composable
 fun <T : Any> askFirst(
     title: String,
     confirm: String,
     lines: @Composable (T) -> List<String>,
+    cancel: String? = null,
     onConfirm: (T) -> Unit,
 ): (T) -> Unit {
     var pending by remember { mutableStateOf<T?>(null) }
@@ -243,7 +244,7 @@ fun <T : Any> askFirst(
         OkCancelDialog(title, confirm, {
             pending = null
             onConfirm(value)
-        }, { pending = null }) {
+        }, { pending = null }, cancel) {
             // A term shows as its plain words: its explanation would open under the dialog.
             Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
                 lines(value).forEach { Text(plainTerms(it)) }
@@ -292,21 +293,26 @@ fun NoticeDialog(
     )
 }
 
-/** The dialog a step is asked or typed in: an optional [title], [content], Cancel and the [confirm] button. */
+/** The dialog a step is asked or typed in: an optional [title], [content], and the [cancel] and [confirm] buttons. */
 @Composable
 private fun OkCancelDialog(
     title: String?,
     confirm: String,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
+    cancel: String? = null,
     content: @Composable () -> Unit,
 ) = AlertDialog(
     onDismissRequest = onCancel,
     confirmButton = { QuietButton(confirm, onConfirm) },
-    dismissButton = { CancelButton(onCancel) },
+    dismissButton = { CancelButton(cancel, onCancel) },
     title = title?.let { { Text(it) } },
     text = content,
 )
 
+/** "Cancel", or [label] where a question's own words say it better. */
 @Composable
-private fun CancelButton(onClick: () -> Unit) = QuietButton(stringResource(Res.string.cancel), onClick)
+private fun CancelButton(
+    label: String? = null,
+    onClick: () -> Unit,
+) = QuietButton(label ?: stringResource(Res.string.cancel), onClick)

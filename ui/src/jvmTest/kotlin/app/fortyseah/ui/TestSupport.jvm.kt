@@ -273,11 +273,12 @@ fun AppModel.withPastPeriod(date: LocalDate) =
 fun sampleModel(
     at: Instant,
     bedikos: BedikahPlan? = null,
+    phone: Platform = NoPlatform,
 ): AppModel {
     val clock = TestClock(at)
     val store = freshStore(clock).also { it.add(sampleCycle()) }
     bedikos?.let(store.settings::saveBedikahPlan)
-    return AppModel(store, NoPlatform, clock).pastFirstRun()
+    return AppModel(store, phone, clock).pastFirstRun()
 }
 
 /** Today as drawn in a test: nothing happens on a tap. */
