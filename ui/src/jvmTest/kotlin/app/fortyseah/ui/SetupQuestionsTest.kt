@@ -31,16 +31,22 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.moved_title
+import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.preset_chabad
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.setup_continue
+import app.fortyseah.ui.res.setup_done
+import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.times_approximate
+import app.fortyseah.ui.res.tour_show
+import app.fortyseah.ui.res.tour_today_title
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.timeText
+import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_search_hint
 import kotlinx.serialization.json.JsonPrimitive
@@ -63,8 +69,8 @@ class SetupQuestionsTest {
     private val store = freshStore(clock)
     private val phone = ReminderPhone()
 
-    /** The app opened on this phone: again, when the store already has a run. */
-    private fun opened() = AppModel(store, phone, clock)
+    /** The app opened on this phone, which comes after the model as on real ones: again, when the store has a run. */
+    private fun opened() = AppModel(store, clock = clock).also { it.platform = phone }
 
     /** The phone as 0.1.3 left it: set up in Brooklyn, its What's new seen, and never asked about reminders. */
     private fun fromBefore() =
@@ -79,22 +85,169 @@ class SetupQuestionsTest {
         phone.notificationsAllowed = false
         val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
         model.nextStep()
-        assertEquals(SetupStep.entries - setOf(SetupStep.LANGUAGE, SetupStep.ANOTHER_CITY), model.setupSteps)
+        assertEquals(
+            listOf(SetupStep.WELCOME, SetupStep.MINHAG, SetupStep.WHERE, SetupStep.REMINDERS),
+            model.setupSteps,
+        )
         model.nextStep()
         assertNull(model.setup)
+        assertAsksNothing()
+    }
+
+    /** The app opened once more asks nothing. */
+    private fun assertAsksNothing() {
         val again = opened()
         again.askNew()
         assertNull(again.setup)
     }
 
+    /** A new phone's app that has the tour, on the page after the last question. */
+    private fun onFinish(): AppModel {
+        phone.memoryDriver = tourDriver
+        return onWhere().apply {
+            chooseDefaultPlace(brooklyn)
+            repeat(2) { nextStep() }
+        }
+    }
+
     @Test
-    fun theBarHasAPartForEachQuestionButWelcome() {
+    fun aNewPhoneIsOfferedTheTourLast() {
+        val model = onFinish()
+        assertEquals(listOf(SetupStep.FINISH), model.setupSteps, "with nothing to go back to")
+        assertNull(model.stepBack())
+        assertNotNull(model.stepBack(SetupStep.REMINDERS), "as Reminders slides away")
+        assertEquals(Progress(3, 3), model.progress(SetupStep.REMINDERS), "as Reminders slides away")
+    }
+
+    @Test
+    fun notNowOpensTodayAndNeverAsksAgain() {
+        val model = onFinish()
+        drawingApp(model) {
+            render()
+            tap(string(Res.string.offer_dismiss))
+            assertNull(model.setup)
+            assertTrue(string(Res.string.status_permitted) in texts(), "${texts()}")
+        }
+        assertAsksNothing()
+    }
+
+    @Test
+    fun showMeAroundOpensTheTourAndSkipClosesItForGood() {
+        val model = onFinish()
+        drawingApp(model) {
+            render()
+            tap(string(Res.string.tour_show))
+            assertEquals(listOf(SetupStep.TOUR), model.setupSteps)
+            assertTrue(string(Res.string.tour_today_title) in texts(), "${texts()}")
+            tap(string(DesignRes.string.skip))
+            assertNull(model.setup)
+        }
+        assertEquals(Offer.PAST_PERIODS, model.offer(), "a first run still offers past periods")
+        assertAsksNothing()
+    }
+
+    /** The one page of the tour on screen, by its title. */
+    private fun AppScene.tourPage(): TourPage = TourPage.entries.single { string(it.title) in texts() }
+
+    /** The phone keeps one number, so a step after another cannot have a lower one. */
+    @Test
+    fun theNumbersOfTheStepsNeverGoDown() = SetupStep.entries.map { it.number }.let { assertEquals(it.sorted(), it) }
+
+    @Test
+    fun aDoubleTapPassesNoPageOfTheTourBy() {
+        val model = onFinish()
+        drawingApp(model) {
+            render()
+            doubleTap(string(Res.string.tour_show))
+            TourPage.entries.dropLast(1).forEach { page ->
+                assertEquals(page, tourPage())
+                doubleTap(string(Res.string.setup_continue))
+            }
+            assertEquals(TourPage.entries.last(), tourPage())
+            assertEquals(SetupStep.TOUR, model.setup)
+            doubleTap(string(Res.string.setup_done))
+            assertNull(model.setup)
+        }
+    }
+
+    @Test
+    fun theLockKeepsHerPlaceInTheTour() {
+        val model = onFinish()
+        drawingApp(model) {
+            render()
+            tap(string(Res.string.tour_show))
+            tap(string(Res.string.setup_continue))
+            val page = tourPage()
+            model.lockAfterAway(clock)
+            render()
+            model.unlock()
+            render()
+            assertEquals(page, tourPage())
+        }
+    }
+
+    @Test
+    fun leavingTheAppOnTheLastPageDoesNotAskSetupAgain() {
+        onFinish()
+        val again = opened()
+        assertNull(again.setup)
+        assertNull(again.whatsNew(), "nothing is new on a new phone")
+        again.askNew()
+        assertEquals(listOf(SetupStep.TOUR), again.setupSteps)
+    }
+
+    @Test
+    fun aPhoneSetUpBeforeGetsTheTourOnceAfterWhatsNew() {
+        phone.memoryDriver = tourDriver
+        for (remindersDue in listOf(true, false)) {
+            fromBefore()
+            store.settings.remove(AppModel.ASKED_KEY)
+            phone.pausesWhenUnused = remindersDue
+            val model = opened()
+            model.askNew()
+            assertNull(model.setup, "What's new comes first")
+            model.sawWhatsNew()
+            model.askNew()
+            if (remindersDue) {
+                assertEquals(SetupStep.REMINDERS, model.setup)
+                model.nextStep()
+            }
+            assertEquals(listOf(SetupStep.TOUR), model.setupSteps)
+            drawingApp(model) {
+                render()
+                assertFalse(pressBack(), "Back on its first page closes it")
+                assertNull(model.setup)
+            }
+            assertNull(model.offer(), "only a first run offers past periods")
+            assertAsksNothing()
+        }
+    }
+
+    @Test
+    fun aTourCutShortComesAgainAlone() {
+        phone.memoryDriver = tourDriver
+        fromBefore()
+        opened().apply {
+            sawWhatsNew()
+            askNew()
+            nextStep()
+            assertEquals(SetupStep.TOUR, setup)
+        }
+        val again = opened()
+        again.askNew()
+        assertEquals(SetupStep.TOUR, again.setup, "without the question she has answered")
+    }
+
+    @Test
+    fun theBarHasAPartForEachQuestionAndNoneForWelcomeOrTheTour() {
         fun bars(language: Boolean): List<Progress?> {
             phone.canChooseLanguage = language
             return (SetupStep.entries - SetupStep.ANOTHER_CITY).map(opened()::progress)
         }
-        assertEquals(listOf(null) + (1..4).map { Progress(it, 4) }, bars(language = true))
-        assertEquals(listOf(null, null) + (1..3).map { Progress(it, 3) }, bars(language = false))
+        phone.memoryDriver = tourDriver
+        val afterThem = listOf(null, null)
+        assertEquals(listOf(null) + (1..4).map { Progress(it, 4) } + afterThem, bars(language = true))
+        assertEquals(listOf(null, null) + (1..3).map { Progress(it, 3) } + afterThem, bars(language = false))
     }
 
     /** A new phone's app on the minhag question, while [act] works it. */

@@ -1,6 +1,6 @@
 # 0100. Setup asks the minhag and shows how far along it is
 
-- Status: Accepted
+- Status: Accepted, amended by [0101](0101-a-tour-plays-the-app-itself-once-on-every-phone.md)
 - Date: 2026-12-25
 - Amends: [0057](0057-first-run-welcome-and-shorter-setup.md),
   [0070](0070-close-for-a-task-back-for-a-place.md),

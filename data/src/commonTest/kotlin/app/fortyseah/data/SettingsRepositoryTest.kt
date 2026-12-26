@@ -112,6 +112,36 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun theMinhagsRulesLeaveOutWhatIsHers() {
+        val rules = herOwnCustom()
+        val answer = KavuaDecision("haflagah:28:0:day:a", KavuaChoice.ACCEPTED)
+        settings.saveHalachic(rules)
+        settings.decideKavua(answer.key, answer)
+        settings.answerRav(RavQuestion.YOM_TOV_FOR_A_VISITOR, RAV_NOTED)
+        settings.saveBedikahPlan(BedikahPlan.NONE)
+        assertEquals(rules, settings.minhagRules())
+        assertEquals(listOf(answer), settings.halachic().kavuaDecisions.toList())
+        assertEquals(setOf(RavQuestion.YOM_TOV_FOR_A_VISITOR), settings.halachic().ravAnswers.keys)
+    }
+
+    @Test
+    fun theMinhagsRulesSavedInAnotherStoreReadTheSame() =
+        (PresetId.bases.map(Presets::of) + herOwnCustom()).forEach { rules ->
+            settings.saveHalachic(rules)
+            val other = freshStore().settings.apply { saveHalachic(settings.minhagRules()) }
+            assertEquals(rules, other.minhagRules())
+        }
+
+    /** Custom with a rule and a time she changed. */
+    private fun herOwnCustom() =
+        Presets.custom().let {
+            it.copy(
+                vestos = it.vestos.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS),
+                time = it.time.copy(candleLightingMinutes = 40),
+            )
+        }
+
+    @Test
     fun theLuachListStaysOnThePhone() {
         val dawn = LuachZman.DAWN
         assertEquals(dawn.starting, settings.shitos().getValue(dawn))

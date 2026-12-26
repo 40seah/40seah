@@ -39,7 +39,7 @@ import app.fortyseah.ui.res.notif_bedikos_none
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.parshiyos
-import app.fortyseah.ui.res.setup_done
+import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.setup_later_in_settings
 import app.fortyseah.ui.res.testing_notice_body
@@ -62,7 +62,9 @@ import app.fortyseah.ui.today.WhatsNewList
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.today.notesOf
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
@@ -73,6 +75,8 @@ import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
@@ -271,11 +275,11 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun theRemindersPageEndsWithLaterUntilTheyAreAllowed() {
         val later = string(Res.string.setup_later)
-        val done = string(Res.string.setup_done)
+        val proceed = string(Res.string.setup_continue)
         val before = remindersPage(ReminderPhone(false))
-        assertTrue(later in before && done !in before, "$before")
+        assertTrue(later in before && proceed !in before, "$before")
         val after = remindersPage(ReminderPhone())
-        assertTrue(done in after && later !in after, "$after")
+        assertTrue(proceed in after && later !in after, "$after")
         assertTrue(string(Res.string.setup_later_in_settings) in after, "$after")
     }
 
@@ -312,11 +316,15 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     @Test
     fun setupIsWholeInEveryWindow() {
-        val phone = ReminderPhone(hasNeverSleepingList = true, canChooseLanguage = true)
+        val phone =
+            ReminderPhone(hasNeverSleepingList = true, canChooseLanguage = true, memoryDriver = tourDriver)
         val nowhere = AppModel(freshStore(clock), phone, clock)
         val inBrooklyn = AppModel(freshStore(clock), phone, clock).apply { chooseDefaultPlace(brooklyn) }
         val pages: Map<String, @Composable () -> Unit> =
-            SetupStep.entries.associate { step -> step.name.lowercase() to { FirstRun(step, inBrooklyn, phone, now) } }
+            (SetupStep.entries - SetupStep.TOUR).associate { step ->
+                step.name.lowercase() to
+                    { FirstRun(step, inBrooklyn, phone, now) }
+            }
         wholeInEveryWindow("setup", pages + ("nowhere" to { FirstRun(SetupStep.WHERE, nowhere, asksForLocation, now) }))
     }
 
@@ -477,6 +485,22 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     @Test
     fun yiddishScreens() = inLanguage("yi", ::shots)
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun todayMovesOnWhileTheAppStaysOpen() {
+        val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
+        val model = AppModel(freshStore(clock), NoPlatform, clock).pastFirstRun()
+        val waits = UnconfinedTestDispatcher()
+        drawingApp(model, waits = waits) {
+            render()
+            assertTrue(texts().any { it.startsWith("Wednesday") }, "${texts()}")
+            clock.advance(1.days)
+            waits.advance(1.minutes)
+            render()
+            assertTrue(texts().any { it.startsWith("Thursday") }, "${texts()}")
+        }
+    }
 
     private companion object {
         /** How many months on from today's to look for a five-week and a six-week month. */

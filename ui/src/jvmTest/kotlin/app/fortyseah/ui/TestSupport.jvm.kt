@@ -12,6 +12,7 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.openDriver
 import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
@@ -32,10 +33,23 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
+
+/** Opens the tour's database in memory, as a real phone does. */
+val tourDriver = { openDriver(":memory:") }
+
+/** Locks the app as she would: app lock on, then away from it long enough by [clock], and back. */
+fun AppModel.lockAfterAway(clock: TestClock) {
+    setFlag(Flag.APP_LOCK, true)
+    leaveApp()
+    clock.time += AppModel.LOCK_GRACE
+    returnToApp()
+    assertTrue(locked)
+}
 
 /** Goes on from the setup question on screen, if there is one, as its button does. */
 fun AppModel.nextStep() {
@@ -142,10 +156,7 @@ class AppScene internal constructor(
 
     /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
     fun doubleTap(text: String) {
-        val at = topmost(text)!!.boundsInRoot.middle()
-        time = scene.tapAt(at, time)
-        render(frames = 6)
-        time = scene.tapAt(at, time)
+        time = scene.doubleTapOn(topmost(text)!!, time)
         render()
     }
 

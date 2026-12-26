@@ -51,6 +51,8 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
+  - `Showcase`, `ShowcaseFloor`, `Finger`: the widest and the lowest a picture that plays the app's own screen is, and
+    the finger in it.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -171,7 +173,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   screen. With no tap it adds nothing, for a piece that is sometimes only shown, such as a picture under Help.
 - `Modifier.holdOrTap`: a long hold and a tap on the same spot.
 - `rememberPastDoubleTap`: wraps a button's tap so a double tap on what was here before does not press it too, in
-  `NoticeDialog` and on the first run's steps.
+  `NoticeDialog`, on the first run's steps and in the tour.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/RoundButton.kt`
 
@@ -264,8 +266,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
   with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
   keyboard is open.
-- `PageFrame`, `HeaderRow`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row at the foot,
-  and the top row itself, Back or Close with what each page puts after it.
+- `PageFrame`, `HeaderRow`, `PageFoot`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row
+  at the foot, the top row itself, Back or Close with what each page puts after it, and the row at the foot itself.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
@@ -284,8 +286,25 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `StepPage`: one of a few pages gone through in order: a picture, a large heading and a line under it, then
   its content, with its button always at the foot, a bar with a part for each step, Back and, given one, Skip. The
   keyboard, a short window and large text take the picture's room. A screen reader says the heading as the page comes.
+- `StepHeader`, `StepTitle`: a step's top row and its heading with the line under it, for `StepPage` and `StepPager`'s
+  pages.
 - `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
 - `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/StepPager.kt`
+
+- `StepPager`: pages swiped through in order, as a tour's, on Compose's `HorizontalPager`: Back, the bar, Skip and the
+  button stay as in a `StepPage` while the pages move between them. Pages round a home page are a `HomePager`.
+
+### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Showcase.kt`
+
+- `Showcase`: plays the app's own screen in a frame, smaller or from close. It takes no touch and no focus, a screen
+  reader passes it by, and a sheet in it (`BottomSheet`, a term's page) opens inside it.
+- `ShowcaseState`, `rememberShowcase`: what plays in it: `rest` waits, `tap` has a finger tap a piece, `closeOn` and
+  `wide` move in and out. A paused one draws no frames; with less motion, `still`, there is no wait and no finger.
+- `showcased`, `ShowcasedNode`, `LocalShowcase`: how the finger finds a piece, by what a screen reader calls it.
+  `Modifier.press`, `TermText` and `FoldingRow` have it already, so a piece drawn with them needs nothing more.
+- `SHOWCASE`: the test tag on the frame, by which the sweeps leave out what the frame cuts off on purpose.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/ui/parts/Pickers.kt`
 
@@ -473,10 +492,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   whether an entry is of today, so its city is where she is.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
-- `SetupStep`, `askNew`: the questions of the first run, numbered. A question to ask every phone once after an update,
-  or to ask again, takes the next number, and says in `applies` whom it is for. One for new phones only takes 1.
-- `nextStep`, `stepBack`, `progress`: on to the next question and back, only from the one on screen, and a question's
-  place in the bar. `changeCity` opens the search over the city found.
+- `SetupStep`, `askNew`: what the first run shows, numbered. Something to show every phone once after an update, or to
+  ask again, goes last with the next number, and says in `applies` whom it is for. One for new phones only shares the
+  number of the one after it.
+- `nextStep`, `stepBack`, `endSetup`, `progress`: on to the next step, back, or out of the rest for good, only from the
+  one on screen, and a question's place in the bar. `changeCity` opens the search over the city found.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
 - `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
   change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
@@ -522,6 +542,25 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   to. A new page is one entry and its strings, found by name (ADR 0096).
 - `HowToList`, `HowToPage`: the list of the pages, and one page.
 - `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/MadeUp.kt`
+
+- `MadeUp`, `CITY`, `AFTERNOON`, `at`: where and when made-up entries shown in the app are. Tests use `TestPlaces`.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/App.kt`
+
+- `App`: the whole app: the lock, setup, "Where are you?" or the pages.
+- `AppPages`: a model's pages over one another, as the app and the tour's pictures both show them.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/Tour.kt`
+
+- `Tour`, `TourPage`: the tour, and its pages, each with its title, its sentence, the calendar it starts on and what the
+  finger does on it. A new page is one entry and its strings (ADR 0101).
+- `TourPicture`, `TourNames`: one page's picture with its Pause or Play again, and the names its finger looks for.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/TourCalendar.kt`
+
+- `TourCalendar`: the app's model over a made-up calendar in memory, at a clock the tour moves.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
 
@@ -870,6 +909,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now; `sevenDaysEndSooner`:
     the caution after travel, even when Today shows something else in its place.
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `occasions`: what reminders can be about.
+  - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
   - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbat or Yom Tov it falls in; and whether a
     moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
@@ -979,7 +1019,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
-- `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times.
+- `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times; `minhagRules` leaves out her
+  own answers, for a calendar that is not hers.
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
@@ -996,7 +1037,8 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
 
-- `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`).
+- `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`). In memory with no name on
+  Android, by `openMemoryDriver` on iOS, and as `:memory:` on a computer.
 
 ### `data/src/iosMain/kotlin/app/fortyseah/data/Driver.ios.kt` _(selected)_
 
@@ -1035,7 +1077,8 @@ tester saves and sends (ADR 0049), shared by every app on this base. It holds no
 
 - `DebugLog`, `KEEP`, `on`, `available`, `start`, `turn`, `note`, `lines`: debug mode (`on`, read as state) and its
   log on the phone, the last lines kept and deleted when it is turned off, with crashes noted. Each app calls
-  `start` once at launch and `note` for what is worth knowing, never what the report's records already hold.
+  `start` once at launch (a test ends it with no folder) and `note` for what is worth knowing, never what the report's
+  records already hold.
 
 ### `diagnostics/src/commonMain/kotlin/app/fortyseah/diagnostics/Report.kt`
 
@@ -1170,12 +1213,15 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `settle`: draws a scene kept on screen until what the last step set going has settled, handing back the time for the
   next step.
 - `touch`: a finger on a scene kept on screen: a tap, or a drag lifted still moving, so what it drags flings on.
-- `tapOn`, `tapAt`: a finger's tap at the middle of a node of a scene kept on screen, or at a point of it.
+- `tapOn`, `doubleTapOn`, `tapAt`: a finger's tap, or two quick ones, at the middle of a node of a scene kept on screen,
+  or a tap at a point of it.
+- `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
 - `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
 - `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a
   text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node.
+- `heard`: every text and description a screen reader finds on a scene kept on screen, without what a picture hides.
 - `boundsOf`, `middleOf`: where a screen draws a node, and its middle, such as a button's text, to pass as `tap` to
   `themed`.
 - `middle`, `firstWord`: the middle of a node's bounds, and a point on the first word of its text drawn left to
@@ -1207,6 +1253,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/TestSupport.jvm.kt`
 
+- `tourDriver`: opens the tour's database in memory, as a real phone does; give it to a `ReminderPhone` for the tour.
+- `lockAfterAway`: locks the app as she would, by leaving it long enough.
 - `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.

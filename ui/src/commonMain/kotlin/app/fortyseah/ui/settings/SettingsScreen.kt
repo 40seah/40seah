@@ -105,7 +105,6 @@ import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
 import app.fortyseah.ui.res.sharing_coming_soon
 import app.fortyseah.ui.res.tab_settings
-import app.fortyseah.ui.res.tour_coming_soon
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
@@ -115,6 +114,7 @@ import app.fortyseah.ui.text.measureText
 import app.fortyseah.ui.text.named
 import app.fortyseah.ui.text.onOff
 import app.fortyseah.ui.text.slotName
+import app.fortyseah.ui.tour.Tour
 import app.fortyseah.ui.zmanim.CalendarTimeRows
 import app.fortyseah.ui.zmanim.ZmanimCard
 import app.fortyseah.ui.zmanim.ZmanimSettingsPage
@@ -187,7 +187,7 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_help)) {
             Opens(CardKind.HOW_TO)
-            Opens(CardKind.TOUR)
+            if (model.offers(CardKind.TOUR)) Opens(CardKind.TOUR)
             Opens(CardKind.SOURCES)
             Opens(CardKind.TERMS)
         }
@@ -261,9 +261,10 @@ fun SettingCard(
     platform: Platform,
 ) {
     val back = model::closeCard
-    // Past periods has its own Save button, and an entry's place its own title, so each draws its own page.
+    // Past periods has its own Save button, an entry's place its own title, the tour its steps: each draws its page.
     if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
     if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, platform, onBack = back)
+    if (card.kind == CardKind.TOUR) return Tour(model, onClose = back)
     CardPage(cardTitle(card), back) {
         when (card.kind) {
             CardKind.LANGUAGE -> {
@@ -361,10 +362,6 @@ fun SettingCard(
 
             CardKind.HOW_TO_PAGE -> {
                 card.howTo?.let { HowToPage(model, it) }
-            }
-
-            CardKind.TOUR -> {
-                Note(stringResource(Res.string.tour_coming_soon))
             }
 
             CardKind.SOURCES -> {

@@ -40,6 +40,7 @@ import app.fortyseah.design.res.go_to_date
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.parts.FrameTab
+import app.fortyseah.ui.parts.SHOWCASE
 import app.fortyseah.ui.parts.TabFrame
 import app.fortyseah.ui.text.APP_LANGUAGES
 import app.fortyseah.ui.text.LocalUses24HourClock
@@ -440,6 +441,15 @@ fun ImageComposeScene.tapOn(
     time: Long,
 ): Long = tapAt(node.boundsInRoot.middle(), time)
 
+/** Two taps at the middle of [node] in a tenth of a second, whatever the first put there; hands back the time after. */
+fun ImageComposeScene.doubleTapOn(
+    node: SemanticsNode,
+    time: Long,
+): Long {
+    val at = node.boundsInRoot.middle()
+    return tapAt(at, settle(tapAt(at, time), frames = 6))
+}
+
 /** A finger's tap [at] a point of a scene at [density], 1 as [whileComposed] draws; hands back the time after it. */
 fun ImageComposeScene.tapAt(
     at: DpOffset,
@@ -521,6 +531,25 @@ fun <T> whileComposed(
         it.settle(0L, frames)
         then(it)
     }
+
+/** Draws from [from] until [done], with [each] after every frame; hands back the time after. */
+fun ImageComposeScene.playUntil(
+    from: Long = 0L,
+    each: () -> Unit = {},
+    done: () -> Boolean,
+): Long {
+    var time = from
+    repeat(LONGEST_PLAY) {
+        if (done()) return time
+        time += FRAME_NANOS
+        render(time).close()
+        each()
+    }
+    error("it played for $LONGEST_PLAY frames")
+}
+
+/** Far more frames than anything plays before it ends. */
+private const val LONGEST_PLAY = 1200
 
 /** Moves the clock of a scene's delays on [by], ending every one that is over by then; none waits in real time. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -632,6 +661,13 @@ fun ImageComposeScene.placedNodes(): List<SemanticsNode> =
         .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }
         .filter { it.layoutInfo.isPlaced }
 
+/** Every text and description a screen reader finds, without what a picture hides, which [placedNodes] has too. */
+@OptIn(InternalComposeUiApi::class)
+fun ImageComposeScene.heard(): List<String> =
+    semanticsOwners
+        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = true) }
+        .flatMap { textsOf(it) + descriptionsOf(it) }
+
 /**
  * The texts and descriptions this scene shows only in part: clipped by anything but a list the user can scroll,
  * squeezed to no size, outside [clearAcross] (the camera, side buttons), or a text cut short or broken inside a word.
@@ -651,8 +687,11 @@ private fun ImageComposeScene.cutOff(clearAcross: ClosedFloatingPointRange<Float
         val whole =
             !drawn.isEmpty && (inView.isEmpty || clear) &&
                 layoutsOf(node).none { it.cutShort() || breaksInsideAWord(it) }
-        if (whole || node.onAPageAside()) emptyList() else textsOf(node) + descriptionsOf(node)
+        if (whole || node.onAPageAside() || node.inAShowcase()) emptyList() else textsOf(node) + descriptionsOf(node)
     }
+
+/** Whether this node is in a `Showcase`'s screen, which its frame shows a part of at a time. */
+private fun SemanticsNode.inAShowcase(): Boolean = generateSequence(parent) { it.parent }.any { it.tagged(SHOWCASE) }
 
 /** Whether this node is on a page a pager keeps aside, wholly to one side of it; one a scroll down is not. */
 private fun SemanticsNode.onAPageAside(): Boolean =

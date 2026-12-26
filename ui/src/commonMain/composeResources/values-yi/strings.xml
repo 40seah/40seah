@@ -831,7 +831,20 @@
     <!-- Help, How to (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">א טור</string>
-    <string name="tour_coming_soon">א טור פון דער עפ קומט באלד.</string>
+    <string name="tour_offer_title">אלעס איז גרייט</string>
+    <string name="tour_offer_line">ווילט איר זעהן ווי אזוי די עפ ארבעט? עס איז אויך שפעטער דא, אונטער "הילף".</string>
+    <string name="tour_show">ווייזט מיר</string>
+    <string name="tour_pause">פאוז</string>
+    <string name="tour_play">שפילן</string>
+    <string name="tour_again">שפילן נאכאמאל</string>
+    <string name="tour_today_title">זעהט וואו איר האלט</string>
+    <string name="tour_today_line">היינט ווייזט צי איר זענט אפגעשיידט אדער מותר, וועלכער טאג עס איז, און וואס קומט דערנאך.</string>
+    <string name="tour_record_title">פארשרייבט מיט איין דרוק</string>
+    <string name="tour_record_line">דריקט דעם רונדן קנעפל. די עפ לייגט צו דאס איבריגע און רעכנט אויס די טעג.</string>
+    <string name="tour_calendar_title">זעהט די קומענדיגע עונה, און פארוואס</string>
+    <string name="tour_calendar_line">אינעם קאלענדאר, דריקט אויף א טאג צו עפענען זיין קארטל. דריקט אויף "פארוואס" צו זעהן די סיבה.</string>
+    <string name="tour_words_title">וואס מיינט א ווארט</string>
+    <string name="tour_words_line">דריקט אויף אן אונטערגעשטראכן ווארט ערגעץ אין דער עפ צו ליינען וואס עס מיינט.</string>
     <string name="settings_how_to">ווי אזוי</string>
     <string name="how_to_every_day">יעדן טאג</string>
     <string name="how_to_setting_up">איינשטעלן די עפ</string>

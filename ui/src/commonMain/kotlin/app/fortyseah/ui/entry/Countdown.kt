@@ -159,12 +159,7 @@ internal fun CountdownArea(
             }
         Hint(hint, align = TextAlign.Center)
         val seconds = autoSave.secondsShown
-        val label =
-            when {
-                seconds != null && enabled -> stringResource(Res.string.submit_seconds, seconds.toString())
-                draft.editing != null -> stringResource(Res.string.entry_save)
-                else -> stringResource(Res.string.submit)
-            }
+        val action = stringResource(if (draft.editing != null) Res.string.entry_save else Res.string.submit)
         val colors = p.fillColors(draft.type)
         Box(
             Modifier
@@ -172,7 +167,7 @@ internal fun CountdownArea(
                 .height(Sizes.Button)
                 .clip(CircleShape)
                 .background(color(colors.fill).copy(alpha = if (enabled) 1f else 0.4f))
-                .press(countdown::submit, enabled = enabled),
+                .press(countdown::submit, label = action, enabled = enabled),
             contentAlignment = Alignment.Center,
         ) {
             // The part of the countdown already passed, darker, filling in the reading direction.
@@ -185,7 +180,7 @@ internal fun CountdownArea(
                     .background(Color.Black.copy(alpha = 0.22f)),
             )
             Text(
-                label,
+                if (seconds != null && enabled) stringResource(Res.string.submit_seconds, "$seconds") else action,
                 color = color(colors.onFill),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             )

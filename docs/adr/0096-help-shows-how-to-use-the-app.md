@@ -1,6 +1,7 @@
 # 0096. Help shows how to use the app
 
-- Status: Accepted, amended by [0097](0097-today-does-not-point-to-how-to.md)
+- Status: Accepted, amended by [0097](0097-today-does-not-point-to-how-to.md),
+  [0101](0101-a-tour-plays-the-app-itself-once-on-every-phone.md)
 - Date: 2026-12-24
 - Amends: [0068](0068-tap-a-term-to-see-what-it-means.md)
 

@@ -834,7 +834,20 @@
     <!-- Help, How to (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">סיור באפליקציה</string>
-    <string name="tour_coming_soon">סיור באפליקציה יגיע בקרוב.</string>
+    <string name="tour_offer_title">הכול מוכן</string>
+    <string name="tour_offer_line">רוצים סיור קצר באפליקציה? אפשר גם אחר כך, תחת "עזרה".</string>
+    <string name="tour_show">לסיור</string>
+    <string name="tour_pause">השהיה</string>
+    <string name="tour_play">הפעלה</string>
+    <string name="tour_again">הפעלה חוזרת</string>
+    <string name="tour_today_title">המצב במבט אחד</string>
+    <string name="tour_today_line">במסך היום רואים אם אסורה או מותרת, איזה יום היום ומה הלאה.</string>
+    <string name="tour_record_title">רישום בהקשה אחת</string>
+    <string name="tour_record_line">הקישו על הכפתור העגול. האפליקציה ממלאת את השאר ומחשבת את הימים.</string>
+    <string name="tour_calendar_title">העונה הבאה, ולמה</string>
+    <string name="tour_calendar_line">בלוח השנה, הקישו על יום כדי לפתוח את הכרטיס שלו. הקישו על "למה" כדי לראות את הסיבה.</string>
+    <string name="tour_words_title">מה פירוש המילה</string>
+    <string name="tour_words_line">הקישו על מילה עם קו תחתון בכל מקום באפליקציה כדי לקרוא מה פירושה.</string>
     <string name="settings_how_to">מדריך שימוש</string>
     <string name="how_to_every_day">בכל יום</string>
     <string name="how_to_setting_up">הגדרה ראשונית</string>

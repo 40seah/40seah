@@ -61,41 +61,51 @@ fun StepPage(
     centered: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val p = LocalPalette.current
-    val type = MaterialTheme.typography
-    val align = if (centered) TextAlign.Center else TextAlign.Start
-    PageFrame(top = {
-        HeaderRow(onBack) {
-            Box(Modifier.weight(1f)) { if (progress != null) StepBar(progress) }
-            if (onSkip == null) {
-                Spacer(Modifier.width(Sizes.Touch))
-            } else {
-                CapFontScale(SHARED_ROW_FONT_SCALE) { QuietButton(stringResource(Res.string.skip), onSkip) }
-            }
-        }
-    }, bottom) { roomy ->
+    PageFrame({ StepHeader(onBack, progress, onSkip) }, bottom) { roomy ->
         if (roomy) {
             Box(Modifier.fillMaxWidth().padding(vertical = Space.Section), Alignment.Center) { picture() }
         }
-        Column(
-            // A pane, so a screen reader says the title when the page comes or changes.
-            Modifier
-                .fillMaxWidth()
-                .semantics { paneTitle = title }
-                .padding(horizontal = Space.Tight)
-                .padding(bottom = Space.Large),
-            Arrangement.spacedBy(Space.Small),
-        ) {
-            WholeWords(
-                title,
-                type.headlineMedium,
-                color(p.text),
-                Modifier.fillMaxWidth().semantics { heading() },
-                align,
-            )
-            if (line != null) TermText(line, type.bodyLarge, color(p.textMuted), Modifier.fillMaxWidth(), align)
-        }
+        StepTitle(title, line, centered)
         content()
+    }
+}
+
+/** The top of a step's page: Back, the bar and Skip, each where there is one. */
+@Composable
+internal fun StepHeader(
+    onBack: (() -> Unit)?,
+    progress: Progress?,
+    onSkip: (() -> Unit)?,
+) = HeaderRow(onBack) {
+    Box(Modifier.weight(1f)) { if (progress != null) StepBar(progress) }
+    if (onSkip == null) {
+        Spacer(Modifier.width(Sizes.Touch))
+    } else {
+        CapFontScale(SHARED_ROW_FONT_SCALE) { QuietButton(stringResource(Res.string.skip), onSkip) }
+    }
+}
+
+/** A step's large [title] and the [line] under it, said by a screen reader as the page comes. */
+@Composable
+fun StepTitle(
+    title: String,
+    line: String?,
+    centered: Boolean = false,
+) {
+    val p = LocalPalette.current
+    val type = MaterialTheme.typography
+    val align = if (centered) TextAlign.Center else TextAlign.Start
+    Column(
+        // A pane, so a screen reader says the title when the page comes or changes.
+        Modifier
+            .fillMaxWidth()
+            .semantics { paneTitle = title }
+            .padding(horizontal = Space.Tight)
+            .padding(bottom = Space.Large),
+        Arrangement.spacedBy(Space.Small),
+    ) {
+        WholeWords(title, type.headlineMedium, color(p.text), Modifier.fillMaxWidth().semantics { heading() }, align)
+        if (line != null) TermText(line, type.bodyLarge, color(p.textMuted), Modifier.fillMaxWidth(), align)
     }
 }
 

@@ -91,6 +91,15 @@ object Sizes {
     val Picture = 172.dp
     val PictureIcon = 76.dp
 
+    /** The widest a picture that plays the app's own screen is, as a large phone. */
+    val Showcase = 400.dp
+
+    /** The least height it takes on a short page, which then scrolls. */
+    val ShowcaseFloor = 200.dp
+
+    /** The finger in it. */
+    val Finger = 32.dp
+
     /** How thick the bar is that shows which step this is. */
     val ProgressBar = 6.dp
 

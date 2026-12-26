@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalWindowInfo
+import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.ExportFileException
@@ -254,6 +255,9 @@ interface Platform {
         onOpened(null)
     }
 
+    /** Opens a database in memory, for the tour's made-up calendar; null where the tour is not offered. */
+    val memoryDriver: (() -> SqlDriver)? get() = null
+
     /** The app's version as the build names it, CI's test builds with "+" and the build after it; "" where none. */
     val appVersion: String get() = ""
 
@@ -388,7 +392,7 @@ enum class CardKind(
     HOW_TO(Res.string.settings_how_to, LineIcon.QUESTION),
     HOW_TO_PAGE(null),
 
-    /** Help: a tour of the main screens. Not built yet. */
+    /** Help: the tour of the main screens. */
     TOUR(Res.string.settings_tour, LineIcon.PLAY),
 
     /** Help: the sources of rulings, each opening its own card. */
@@ -440,20 +444,26 @@ data class KavuaState(
 )
 
 /**
- * The questions the first run asks, in order. After an update a phone is asked once each whose [number] is above the
- * last it was asked ([AppModel.askNew]): one for every phone takes the next number, one for new phones only takes 1.
+ * What the first run shows, in order. After an update a phone is shown once each whose [number] is above the last it
+ * was asked ([AppModel.askNew]), so numbers never go down: a new one goes last, or shares the number of the one after.
  */
 enum class SetupStep(
     val number: Int,
     /** The question this page opens over, a step only while it is open; null for a question of its own. */
     val over: SetupStep? = null,
+    /** Whether it asks something: a part of the bar, with a way back to the one before. */
+    val asks: Boolean = true,
 ) {
-    WELCOME(1),
+    WELCOME(1, asks = false),
     LANGUAGE(1),
     MINHAG(1),
     WHERE(1),
     ANOTHER_CITY(1, over = WHERE),
     REMINDERS(2),
+
+    /** The end of a first run, which offers the tour. */
+    FINISH(3, asks = false),
+    TOUR(3, asks = false),
     ;
 
     companion object {
@@ -814,14 +824,18 @@ class AppModel(
         }
     }
 
-    /** The question on screen, of the first run or new since an update; null when none is asked. */
+    /** The step on screen, of the first run or new since an update; null when none is. */
     var setup: SetupStep? by mutableStateOf(null)
         private set
+
+    /** [asked] and [neverSetUp] as [setup] began, so a page on its way out keeps its bar and its Back. */
+    private var askedBefore = 0
+    private var newBefore = false
 
     init {
         location = storedLocation(LocationSource.PHONE) ?: storedLocation(LocationSource.CHOSEN)
         locked = flag(Flag.APP_LOCK)
-        if (asked() == 0) setup = steps().first()
+        if (asked() == 0) startSetup()
         // From before this was kept, or restored: counted from now.
         if (lastOpened() == null) keepOpened()
     }
@@ -853,43 +867,52 @@ class AppModel(
     /** No setup was finished on this phone: a new one, or one whose entries came from a backup. */
     private val neverSetUp: Boolean get() = store.settings[SETUP_DONE_KEY] == null
 
-    /** The questions this phone has still to be asked. */
-    private fun steps(): List<SetupStep> {
-        val asked = asked()
-        return SetupStep.entries.filter { it.number > asked && applies(it) }
+    /** Shows what this phone was not yet asked, if anything. */
+    private fun startSetup() {
+        askedBefore = asked()
+        newBefore = neverSetUp
+        setup = steps.firstOrNull()
     }
+
+    /** What this run of [setup] shows. Not kept: the phone's [platform] is set only after a first run begins. */
+    private val steps: List<SetupStep> get() = SetupStep.entries.filter { it.number > askedBefore && applies(it) }
 
     private fun applies(step: SetupStep): Boolean =
         when (step) {
             SetupStep.WELCOME, SetupStep.MINHAG, SetupStep.WHERE -> true
+
             SetupStep.LANGUAGE -> offers(CardKind.LANGUAGE)
-            SetupStep.ANOTHER_CITY -> setup == step
-            SetupStep.REMINDERS -> neverSetUp || remindersMayStop()
+
+            // Never a step of its own: [changeCity] opens it.
+            SetupStep.ANOTHER_CITY -> false
+
+            SetupStep.REMINDERS -> newBefore || remindersMayStop()
+
+            SetupStep.FINISH -> askedBefore == 0 && offers(CardKind.TOUR)
+
+            SetupStep.TOUR -> offers(CardKind.TOUR)
         }
 
     /** Reminders come here now, but not once Android pauses the app. */
     private fun remindersMayStop(): Boolean =
         platform.notificationsAllowed == true && platform.pausesWhenUnused == true && !notificationPrefs().allOff
 
-    /** The step [offset] places from [step], if there is one. */
-    private fun stepAway(
-        step: SetupStep,
-        offset: Int,
-    ): SetupStep? = steps().run { getOrNull(indexOf(step) + offset) }
+    /** The step Back on [step] leads to, if any. */
+    private fun before(step: SetupStep): SetupStep? = step.over ?: steps.lastOrNull { it < step }?.takeIf { step.asks }
 
-    /** The steps up to and including the one on screen, a back stack of their own; empty when none is asked. */
-    val setupSteps: List<SetupStep> get() = setup?.let { on -> steps().takeWhile { it != on } + on }.orEmpty()
+    /** The steps up to and including the one on screen, a back stack of their own; empty when none is shown. */
+    val setupSteps: List<SetupStep> get() = generateSequence(setup, ::before).toList().asReversed()
 
-    /** Where [step] is among the questions asked here, for its bar; null on Welcome and for a question asked alone. */
+    /** Where [step] is among the questions asked here, for its bar; null for what asks nothing or is asked alone. */
     fun progress(step: SetupStep): Progress? {
-        val questions = steps().filter { it != SetupStep.WELCOME && it.over == null }
+        val questions = steps.filter { it.asks }
         val at = questions.indexOf(step.over ?: step) + 1
         return Progress(at, questions.size).takeIf { at > 0 && questions.size > 1 }
     }
 
     /** Back on [step] goes to the one before; null on the first. Does nothing once another step is on screen. */
     fun stepBack(step: SetupStep? = setup): (() -> Unit)? {
-        val before = step?.let { it.over ?: stepAway(it, -1) } ?: return null
+        val before = step?.let(::before) ?: return null
         return { if (setup == step) setup = before }
     }
 
@@ -901,25 +924,33 @@ class AppModel(
     /** The step after [step], if it is still on screen, or Today after the last; WHERE waits until a place is known. */
     fun nextStep(step: SetupStep) {
         if (step != setup || (step == SetupStep.WHERE && place() == null)) return
-        val next = stepAway(step, 1)
-        if (next == null) askedAll()
+        val next = steps.firstOrNull { it > step }
+        // Past the last question nothing before it is asked again, though what follows is cut short.
+        if (next?.asks != true) keepAsked(next?.let { it.number - 1 } ?: SetupStep.LATEST)
         setup = next
     }
 
-    /** Asks the questions new since this phone was last asked, if any, once What's new is closed. */
-    fun askNew() {
-        if (setup != null || locked || asked() >= SetupStep.LATEST || whatsNew() != null) return
-        setup = steps().firstOrNull()
-        if (setup == null) askedAll()
+    /** Leaves out what follows [step], if it is still on screen, for good. */
+    fun endSetup(step: SetupStep) {
+        if (step != setup) return
+        keepAsked(SetupStep.LATEST)
+        setup = null
     }
 
-    /** Every question was asked or passed over; after a first run Today also offers past periods. */
-    private fun askedAll() {
+    /** Asks what is new since this phone was last asked, if anything, once What's new is closed. */
+    fun askNew() {
+        if (setup != null || locked || asked() >= SetupStep.LATEST || whatsNew() != null) return
+        startSetup()
+        if (setup == null) keepAsked(SetupStep.LATEST)
+    }
+
+    /** Every step up to [number] was shown or passed over; after a first run Today also offers past periods. */
+    private fun keepAsked(number: Int) {
         val firstRun = asked() == 0
         // Setup before the numbers always asked for notifications and kept no word of it: no prompt may show again.
         if (!neverSetUp && store.settings[ASKED_KEY] == null) setFlag(Flag.NOTIFICATIONS_ASKED, true)
         put(SETUP_DONE_KEY, JsonPrimitive(true))
-        put(ASKED_KEY, JsonPrimitive(SetupStep.LATEST))
+        put(ASKED_KEY, JsonPrimitive(number))
         if (!firstRun) return
         setFlag(Flag.PAST_PERIODS_OFFER, true)
         // A new phone keeps no bedikah of the seven days until she ticks one (ADR 0088).
@@ -1079,6 +1110,9 @@ class AppModel(
     }
 
     // Settings
+
+    /** The rules of her minhag, without her decisions, bedikos or a rav's answers, for the tour's made-up calendar. */
+    fun minhagRules(): HalachicSettings = store.settings.minhagRules()
 
     fun halachic(): HalachicSettings = store.settings.halachic()
 
@@ -1604,6 +1638,9 @@ class AppModel(
         }
     }
 
+    /** The next day with onah beinonis by day, if one is ahead. */
+    fun nextOnahBeinonis(now: Instant): LocalDate? = snapshot(now)?.nextOnahBeinonis()
+
     /** The day card for [date], or null with no place. */
     fun day(
         date: LocalDate,
@@ -1807,6 +1844,7 @@ class AppModel(
             CardKind.LANGUAGE -> platform.canChooseLanguage
             CardKind.BACKUP -> platform.backupName != null
             CardKind.EXPORT -> canExport()
+            CardKind.TOUR -> platform.memoryDriver != null
             else -> true
         }
 
