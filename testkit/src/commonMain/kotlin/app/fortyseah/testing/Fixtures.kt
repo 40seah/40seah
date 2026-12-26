@@ -2,8 +2,10 @@ package app.fortyseah.testing
 
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.LocalStore
-import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.places.Place
+import app.fortyseah.store.Setting
+import app.fortyseah.store.SettingScope
+import app.fortyseah.store.db.FortyseahDatabase
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
 import kotlin.time.Clock
@@ -45,6 +47,12 @@ expect fun emptyDriver(): SqlDriver
 /** A store on an in-memory database of its own, with the current schema. */
 fun freshStore(clock: Clock = TestClock()): LocalStore =
     LocalStore(emptyDriver().also { FortyseahDatabase.Schema.create(it) }, clock)
+
+/** A made-up setting, one of the phone's own unless [scope] says otherwise. */
+class TestSetting(
+    override val key: String,
+    override val scope: SettingScope = SettingScope.DEVICE,
+) : Setting
 
 /** Every luach time's starting shitos: what a phone shows before any is chosen. */
 val startingShitos: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { it.starting }

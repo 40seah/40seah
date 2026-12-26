@@ -30,7 +30,7 @@ tasks.register("quick") {
     group = "verification"
     description = "Style and JVM tests: the fast check before a push."
     dependsOn(allprojects.map { "${it.path.trimEnd(':')}:ktlintCheck" })
-    dependsOn(":tools:placelist:test", ":data:verifyCommonMainFortyseahDatabaseMigration")
+    dependsOn(":tools:placelist:test", ":store:verifyCommonMainFortyseahDatabaseMigration")
 }
 
 val kotlinTest = libs.kotlin.test

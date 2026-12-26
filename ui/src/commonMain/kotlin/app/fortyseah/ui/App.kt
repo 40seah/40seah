@@ -37,6 +37,7 @@ import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.entry.ShailahListScreen
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.askedAbout
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer

@@ -7,7 +7,7 @@ import kotlin.test.assertTrue
 /** The modules a zmanim app will share with 40seah stay free of niddah rules and text (ADR 0039). */
 class SharedModulesTest {
     private val shared =
-        listOf("places", "zmanim", "design", "zmanim-ui", "diagnostics", "screenkit").map(SourceScan::file)
+        listOf("places", "zmanim", "store", "design", "zmanim-ui", "diagnostics", "screenkit").map(SourceScan::file)
 
     /**
      * Words of 40seah's own rules, in English; the other languages hold the same keys (StringsTest). The day's two
@@ -28,6 +28,8 @@ class SharedModulesTest {
             .findAll(line)
             .map { it.value.lowercase() }
             .firstOrNull { it in niddahWords || it.removeSuffix("s") in niddahWords }
+
+    private val packageLine = Regex("""(?m)^package (\S+)""")
 
     @Test
     fun sharedModulesHoldNoNiddahRuleOrText() {
@@ -52,10 +54,9 @@ class SharedModulesTest {
             SourceScan.root.listFiles()!!.flatMap { module ->
                 SourceScan
                     .mainFolders(module)
-                    .flatMap { folder ->
-                        val kotlin = File(folder, "kotlin")
-                        SourceScan.kotlinFiles(kotlin).map { SourceScan.path(it.parentFile, kotlin) }.toList()
-                    }.distinct()
+                    .flatMap { SourceScan.kotlinFiles(File(it, "kotlin")) }
+                    .map { SourceScan.firstGroup(packageLine, SourceScan.path(it)) }
+                    .distinct()
             }
         val twice = packages.repeated()
         assertTrue(twice.isEmpty(), "Give each module packages of its own (ADR 0107): $twice")

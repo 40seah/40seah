@@ -3,8 +3,9 @@ package app.fortyseah.data.sync
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.JcaPhoneCrypto
 import app.fortyseah.data.LocalStore
-import app.fortyseah.data.openDriver
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.store.Store
+import app.fortyseah.store.openDriver
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestKeyLock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -62,7 +63,7 @@ class RemovedForGoodTest {
 
     private fun cleanUpIsDue(store: LocalStore) =
         store.db.metaQueries
-            .get(LocalStore.CLEAN_UP_KEY)
+            .get(Store.CLEAN_UP_KEY)
             .executeAsOneOrNull() != null
 
     @Test
@@ -73,12 +74,12 @@ class RemovedForGoodTest {
             store.removeCalendar {}
             assertFalse(holds(NOTE), "removed")
 
-            val hers = freshStore(now).apply { add(sampleCycle()) }.currentCalendar()
-            store.fill().replaceCalendar(hers, LocalStore.SYNC_FORMAT_VERSION) {}
+            val hers = freshStore(now).apply { add(sampleCycle()) }.changeLog.current()
+            store.fill().replaceCalendar(hers, Store.SYNC_FORMAT_VERSION) {}
             assertFalse(holds(NOTE), "replaced")
             store.transaction { store.fill().removeCalendar {} }
             assertFalse(holds(NOTE), "removed inside another transaction")
-            store.replaceCalendar(hers, LocalStore.SYNC_FORMAT_VERSION) {}
+            store.replaceCalendar(hers, Store.SYNC_FORMAT_VERSION) {}
             assertTrue(holds(hers.first().rowId), "hers is there")
             assertFalse(cleanUpIsDue(store))
         }

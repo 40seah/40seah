@@ -6,6 +6,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
+import app.fortyseah.ui.model.Flag
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals

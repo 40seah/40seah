@@ -14,8 +14,10 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_privacy
 import app.fortyseah.ui.settings.Source
@@ -127,7 +129,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun aPhoneSetUpBeforeThisChangeNeverSeesTheOffer() {
-        store.settings.put(AppModel.SETUP_DONE_KEY, JsonPrimitive(true))
+        store.settings.put(PhoneValue.SETUP_DONE, JsonPrimitive(true))
         assertNull(model().setup)
         assertNull(model().offer())
     }
@@ -353,7 +355,7 @@ class SettingsModelJvmTest {
         val custom = Presets.custom(PresetId.CHASSIDISH)
         assertEquals(custom.copy(time = custom.time.copy(nightfall = nightfall)), settings)
         // Custom's rules she never edited keep following the base, so no rule row is stored for them.
-        SettingsCodec.rules.forEach { assertNull(store.settings[it.key], it.key) }
+        SettingsCodec.rules.forEach { assertNull(store.settings.all()[it.key], it.key) }
         // Under Custom the next change keeps the minhag as it is.
         model.setCalendarTimes(TimeRules(nightfall, 40))
         assertEquals(PresetId.CUSTOM, model.halachic().preset)
@@ -366,7 +368,7 @@ class SettingsModelJvmTest {
         model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
         model.choosePreset(PresetId.CHASSIDISH)
         assertEquals(Presets.of(PresetId.CHASSIDISH), model.halachic())
-        assertNull(store.settings[CalendarTime.CANDLE_LIGHTING.key])
+        assertNull(store.settings.all()[CalendarTime.CANDLE_LIGHTING.key])
         model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
         model.startCustomFrom(PresetId.CHASSIDISH)
         assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())

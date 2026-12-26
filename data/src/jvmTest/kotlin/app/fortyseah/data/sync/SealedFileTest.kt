@@ -4,9 +4,9 @@ import app.fortyseah.data.JcaPhoneCrypto
 import app.fortyseah.data.PhoneCrypto
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.openWithNonce
-import app.fortyseah.data.recordJson
 import app.fortyseah.data.sealWithNonce
 import app.fortyseah.engine.Engine
+import app.fortyseah.store.recordJson
 import app.fortyseah.testing.fiveYears
 import kotlin.test.Test
 import kotlin.test.assertContentEquals

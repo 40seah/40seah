@@ -54,7 +54,7 @@ def cycles(today, years):
 
 def history(path, epoch, years):
     """Adds the cycles to a database the app made, as LocalStore would: an entries row (EntryRecord in
-    data/.../Records.kt) and its change_log record, each stamped by the hybrid clock (Hlc.encode)."""
+    data/.../EntryRecord.kt) and its change_log record, each stamped by the hybrid clock (Hlc.encode)."""
     lat, lng, tz, label = brooklyn()
     db = sqlite3.connect(path)
     # Folds in what the app left in its write-ahead log, so the one file pushed back holds everything.

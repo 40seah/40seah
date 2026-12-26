@@ -1,6 +1,6 @@
 package app.fortyseah.places
 
-/** Which service names places and answers searches. A per-phone setting; never synced. */
+/** Which service names places and answers searches. */
 enum class PlaceLookup(
     val key: String,
 ) {
@@ -12,8 +12,6 @@ enum class PlaceLookup(
     ;
 
     companion object {
-        const val SETTING_KEY: String = "place-lookup"
-
         fun of(key: String?): PlaceLookup = entries.firstOrNull { it.key == key } ?: OFFLINE
     }
 }

@@ -1,4 +1,4 @@
-package app.fortyseah.data
+package app.fortyseah.store
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

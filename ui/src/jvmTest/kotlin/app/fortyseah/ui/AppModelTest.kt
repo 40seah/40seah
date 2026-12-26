@@ -23,7 +23,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
-import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.TickState
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -479,7 +479,7 @@ class AppModelTest {
 
     @Test
     fun autoSaveOffMeansSubmitOnly() {
-        store.settings.put(AutoSave.SETTING_KEY, JsonPrimitive(0))
+        store.settings.put(PhoneValue.AUTO_SAVE_SECONDS, JsonPrimitive(0))
         model.press(Action.SIGHTING)
         assertNull(
             model.entry.draft

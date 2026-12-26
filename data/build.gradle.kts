@@ -2,7 +2,6 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
     alias(libs.plugins.kotlin.serialization)
-    alias(libs.plugins.sqldelight)
 }
 
 kotlin {
@@ -10,22 +9,14 @@ kotlin {
         namespace = "app.fortyseah.data"
         withDeviceTest { instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     }
+    // The entries, the replay of records and sharing write rows of their own.
+    compilerOptions { optIn.add("app.fortyseah.store.StoreParts") }
 
     sourceSets {
         commonMain.dependencies {
             api(project(":engine"))
-            // Stored rows and change records are JSON, so backup and sync can carry them unchanged.
-            implementation(libs.kotlinx.serialization.json)
+            api(project(":store"))
             implementation(libs.kotlinx.coroutines.core)
-        }
-        androidMain.dependencies {
-            implementation(libs.sqldelight.android.driver)
-        }
-        iosMain.dependencies {
-            implementation(libs.sqldelight.native.driver)
-        }
-        jvmMain.dependencies {
-            implementation(libs.sqldelight.sqlite.driver)
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.kotlin.test.junit)
@@ -48,18 +39,5 @@ tasks.named<Test>("jvmTest") {
             .files(rootDir.resolve("relay/src"), rootDir.resolve("relay/Dockerfile"))
             .withPropertyName("relay")
             .withPathSensitivity(PathSensitivity.RELATIVE)
-    }
-}
-
-sqldelight {
-    databases {
-        create("FortyseahDatabase") {
-            packageName.set("app.fortyseah.data.db")
-            // One snapshot per released schema version (1.db, 2.db, ...), written by
-            // `./gradlew :data:generateCommonMainFortyseahDatabaseSchema` before a release that changes the schema.
-            schemaOutputDirectory.set(file("src/commonMain/sqldelight/databases"))
-            // `check` fails if the .sqm migrations, applied to the snapshots, do not give the current schema.
-            verifyMigrations.set(true)
-        }
     }
 }

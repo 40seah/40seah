@@ -21,9 +21,8 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
   a full heading here.
 
 The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
-text in them (ADR 0039, `SharedModulesTest`). Their packages are still `app.fortyseah.engine` and `app.fortyseah.ui`
-(and `app.fortyseah.diagnostics`), so a moved helper is imported as before. Put a new helper in the lowest module that
-can hold it.
+text in them (ADR 0039, `SharedModulesTest`). Each module's packages begin with its namespace (ADR 0107). Put a new
+helper in the lowest module that can hold it.
 
 ## Design pieces
 
@@ -522,8 +521,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   one on screen, and a question's place in the bar. `changeCity` opens the search over the city found. From Welcome,
   `nextStep` may go on to a calendar from another phone, which asks less.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
-- `Flag`, `flag`, `setFlag`, `rememberFlag`: an on/off setting kept per phone, read again in a screen when settings
-  change. A new switch is one `Flag` entry. `rememberHint` gives a one-time hint's "shown" call, null once shown.
+- `flag`, `setFlag`, `rememberFlag`: a `Flag` (`PhoneSettings.kt`), read again in a screen when settings change.
+  `rememberHint` gives a one-time hint's "shown" call, null once shown.
 - `rememberHalachic`, `rememberNotificationPrefs`, `rememberShitos`, `rememberPlace`: the halachic settings, the
   notification settings, the luach list and the place times are worked out for, read again in a screen when settings
   (or, for the place, the location) change.
@@ -606,6 +605,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
 - `Tab`, `label`, `icon`: the four tabs, each with its name and icon.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PhoneSettings.kt`
+
+- `Flag`, `PhoneValue`: every setting this phone keeps for itself, on/off or more. A new one is one entry, and its key in
+  `PhoneSettingsTest`.
+- `setting`: the setting that a place from a `LocationSource` is kept in.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
 
@@ -817,7 +822,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `LocationFixes`, `publish`: turns the phone's location fixes into places, the latest fix winning; a fix
   near the known place reports it again. Each phone's platform passes its fixes here.
 
-## Zmanim, engine and storage
+## Places, zmanim, engine and storage
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Dates.kt`
 
@@ -839,7 +844,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `dateOf`: the calendar date an instant falls on at a place, such as the date an entry was made on where it was
   made. Use it rather than converting the instant by hand.
-- `LATITUDES`, `LONGITUDES` (internal to zmanim): the degrees a place's coordinates lie in, for `Place`, the city
+- `LATITUDES`, `LONGITUDES` (internal to places): the degrees a place's coordinates lie in, for `Place`, the city
   list's file and its grid.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/EngineOnly.kt`
@@ -1048,24 +1053,53 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
   them.
 
-### `data/src/commonMain/kotlin/app/fortyseah/data/LocalStore.kt` _(selected)_
+### `store/src/commonMain/kotlin/app/fortyseah/store/Store.kt` _(selected)_
 
-- `canEdit`, `viewing`: whether this phone may change its calendar, decided only here, and whether it shows another
-  phone's. The store refuses every change to the calendar while it may not.
-- `onLogged`: called for each change to the calendar made on this phone, once it is saved; not for the records of a file.
-- `shareState`: what sharing keeps between runs. Written in a transaction that fails, it is as it was.
+- `Store`: the phone's database, 40seah's as `LocalStore`.
+- `onLogged`: called for each change to a shared row made on this phone, once it is saved; not for the records of a file.
 - `transaction`: saves several writes together, all or none (data/AGENTS.md says when).
 - `onceCommitted`: runs something once the transaction it is called in is saved, and never if that is undone.
 - `write`, `log`, `cleanUpOnceCommitted`: how a repository changes a row, logs the change, and has the file cleaned of
   rows it removed.
 - `cleanUpIfDue`: tries that clean-up again when it did not get done.
+- `checkCanEdit`, `notSaved`: what an app's own store says of when what is shared may change, and how it reads again what
+  it kept in memory.
+
+### `store/src/commonMain/kotlin/app/fortyseah/store/StoreParts.kt`
+
+- `StoreParts`: marks the store's raw parts (its tables, clock and records). Only `:store` and `:data` opt in.
+
+### `store/src/commonMain/kotlin/app/fortyseah/store/ChangeLog.kt` _(selected)_
+
+- `all`, `current`: every change record, for a backup or an export, and only those of the rows as they are now, for
+  sharing.
+
+### `store/src/commonMain/kotlin/app/fortyseah/store/Records.kt` _(selected)_
+
+- `recordJson`: the one JSON form of stored rows, records and what sharing sends.
+
+### `store/src/commonMain/kotlin/app/fortyseah/store/StoredSettings.kt` _(selected)_
+
+- `Setting`, `PhoneSetting`, `SettingScope`: a setting's key and whether it may leave the phone. Never pass a key as text.
+- `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
+- `putOrRemove`: saves a value, or removes the row when it is null.
+- `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
+- `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
+- `all`: every setting kept, for a problem report: this phone's own, and the shared ones too unless it is told not to.
+
+### `data/src/commonMain/kotlin/app/fortyseah/data/LocalStore.kt` _(selected)_
+
+- `canEdit`, `viewing`: whether this phone may change its calendar, decided only here, and whether it shows another
+  phone's. The store refuses every change to the calendar while it may not.
+- `shareState`: what sharing keeps between runs. Written in a transaction that fails, it is as it was.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 
 - `active`, `forEngine`: the entries, read once until the next write.
 
-### `data/src/commonMain/kotlin/app/fortyseah/data/ChangeLog.kt` _(selected)_
+### `data/src/commonMain/kotlin/app/fortyseah/data/Replay.kt` _(selected)_
 
+- `replay`: takes in the records of a backup or another phone, newer rows winning.
 - `TIMES`: the only times that a record from elsewhere may give.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/StoredEntry.kt` _(selected)_
@@ -1076,6 +1110,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
+- `CalendarSetting`: a setting of the calendar, which is shared.
 - `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times; `minhagRules` leaves out her
   own answers, for a calendar that is not hers.
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
@@ -1083,21 +1118,16 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
 - `bedikahPlan`, `saveBedikahPlan`: the bedikos of the seven days she is reminded of, one shared row, none until she
   turns them on (ADR 0103).
-- `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
-- `place`, `putPlace`: a place kept under a setting's key; `putPlace` can remove
-  another in the same transaction.
-- `all`: every setting kept, for a problem report: this phone's own, and the calendar's too unless it is told not to.
-- `text`: the text a setting holds, or null when it holds none.
 
 Code for both the desktop JVM and Android (javax, java.\*) goes in a module's `javaMain` source set, which every
 multiplatform module has (root `build.gradle.kts`).
 
-### `data/src/jvmMain/kotlin/app/fortyseah/data/Driver.jvm.kt` _(selected)_
+### `store/src/jvmMain/kotlin/app/fortyseah/store/Driver.jvm.kt` _(selected)_
 
 - `openDriver`: the database, on each platform (also `Driver.android.kt` and `Driver.ios.kt`). In memory with no name on
   Android, by `openMemoryDriver` on iOS, and as `:memory:` on a computer.
 
-### `data/src/iosMain/kotlin/app/fortyseah/data/Driver.ios.kt` _(selected)_
+### `store/src/iosMain/kotlin/app/fortyseah/store/Driver.ios.kt` _(selected)_
 
 - `folderOutOfBackup`: the database's folder on the iPhone, which it takes out of the phone's backup; debug mode's
   log is kept there too.
@@ -1143,7 +1173,6 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharedCalendar.kt`
 
-- `currentCalendar`: the calendar as it is now, what is sent when sharing; `RecordsFile.write` has the whole log.
 - `checksum`: tells whether two phones hold the same calendar.
 - `replaceCalendar`, `removeCalendar`: puts another phone's calendar in place of the whole one here, or removes it, in one
   transaction with what else has to be saved, and leaves nothing of the old one in the file.
@@ -1271,6 +1300,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
+- `TestSetting`: a made-up setting, the phone's own unless told otherwise.
 - `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`
@@ -1493,5 +1523,5 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.
 - `mainFolders`: a module's source sets that ship (`commonMain`, `jvmMain`, Android's `main`).
 - `screenModules`, `screenFolders`: the modules that hold screens, shared pieces and text, found by their
-  `composeResources` folder, and each one's `app.fortyseah.ui` package folder, which the tests expect every one to have.
+  `composeResources` folder, and each one's folder for its own package, as its build file's `namespace` names it.
 - `repeated`: what occurs more than once in a list, such as a text key in two modules.

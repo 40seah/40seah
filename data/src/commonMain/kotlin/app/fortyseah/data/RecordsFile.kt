@@ -1,11 +1,15 @@
 package app.fortyseah.data
 
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.Hlc
+import app.fortyseah.store.Store
+import app.fortyseah.store.recordJson
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 /** Never holds a per-phone setting. Names its sync format, so an older app refuses a newer file. */
 object RecordsFile {
-    fun write(store: LocalStore): String = write(store.changeLog.all(), LocalStore.SYNC_FORMAT_VERSION)
+    fun write(store: LocalStore): String = write(store.changeLog.all(), Store.SYNC_FORMAT_VERSION)
 
     fun write(
         records: List<ChangeRecord>,
@@ -38,7 +42,7 @@ object RecordsFile {
     ) {
         store.checkCanEdit()
         val (format, records) = read(text)
-        store.changeLog.apply(records, format)
+        store.replay(records, format)
     }
 
     @Serializable

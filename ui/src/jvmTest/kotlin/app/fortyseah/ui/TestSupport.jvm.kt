@@ -14,7 +14,6 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
-import app.fortyseah.data.openDriver
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.rules.BedikahPlan
@@ -34,6 +33,7 @@ import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whileComposed
+import app.fortyseah.store.openDriver
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -42,6 +42,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications

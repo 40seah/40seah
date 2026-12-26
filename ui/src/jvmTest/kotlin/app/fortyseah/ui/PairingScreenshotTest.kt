@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.Density
 import app.fortyseah.data.sync.ShareResult
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.ShowResult
-import app.fortyseah.data.sync.currentCalendar
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.res.cancel
@@ -39,6 +38,7 @@ import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.inANewerFormat
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.how_to_sharing_1_detail
 import app.fortyseah.ui.res.setup_continue
@@ -660,7 +660,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             sheScans(code())
             assertEquals(listOf(own), couple.hisEntries(), "until hers comes")
             pass(3.seconds)
-            assertEquals(couple.hers.currentCalendar(), couple.his.currentCalendar())
+            assertEquals(couple.hers.changeLog.current(), couple.his.changeLog.current())
             assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), hisModel.pages.toList())
         }
     }

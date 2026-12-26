@@ -1,9 +1,9 @@
 package app.fortyseah.data.sync
 
-import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
-import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
+import app.fortyseah.store.Store
+import app.fortyseah.store.recordJson
 
 // Sending, on the phone that shares.
 
@@ -148,10 +148,10 @@ internal suspend fun SharingWork.sealCalendar(
     box: Box,
 ): SealedCalendar {
     val log = store.changeLog.size()
-    val records = store.currentCalendar()
+    val records = store.changeLog.current()
     val sentAt = now()
     return inBackground {
-        val text = RecordsFile.write(records, LocalStore.SYNC_FORMAT_VERSION)
+        val text = RecordsFile.write(records, Store.SYNC_FORMAT_VERSION)
         val file = CalendarFile(number, sentAt, Engine.RULES_NUMBER, text)
         val bytes = SealedFile.seal(recordJson.encodeToString(file), box, crypto)
         SealedCalendar(bytes, checksum(records, crypto), sentAt, log)

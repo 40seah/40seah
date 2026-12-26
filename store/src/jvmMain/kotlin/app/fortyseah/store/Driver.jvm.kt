@@ -1,8 +1,8 @@
-package app.fortyseah.data
+package app.fortyseah.store
 
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
-import app.fortyseah.data.db.FortyseahDatabase
+import app.fortyseah.store.db.FortyseahDatabase
 import java.util.Properties
 
 /** Opens a database file for the desktop build, creating or migrating the schema. */

@@ -10,9 +10,9 @@ import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Flag
 import app.fortyseah.ui.MadeUp
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate

@@ -242,12 +242,12 @@ jobs:
           id: ios
       - name: Show Xcode version
         run: xcodebuild -version
-      # Places, zmanim, engine, data and diagnostics are where iOS can differ (time zones, the SQLite driver, files and
-      # the crash hook); the app build below compiles the screens.
+      # These are where iOS can differ (time zones, the SQLite driver, files and the crash hook); the app build below
+      # compiles the screens.
       - name: Shared tests on the iPhone simulator
         run: >-
-          ./gradlew :places:iosSimulatorArm64Test :zmanim:iosSimulatorArm64Test :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test
-          :diagnostics:iosSimulatorArm64Test
+          ./gradlew :places:iosSimulatorArm64Test :zmanim:iosSimulatorArm64Test :store:iosSimulatorArm64Test
+          :engine:iosSimulatorArm64Test :data:iosSimulatorArm64Test :diagnostics:iosSimulatorArm64Test
       - name: List the slowest tests
         if: always()
         run: python3 .github/scripts/slowest-tests.py

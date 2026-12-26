@@ -14,9 +14,9 @@ import app.fortyseah.design.parts.wholePage
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.BackupRecord
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_lock_explain

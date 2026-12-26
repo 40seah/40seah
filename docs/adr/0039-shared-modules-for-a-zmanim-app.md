@@ -1,6 +1,6 @@
 # 0039. Shared modules that a zmanim app can build on
 
-- Status: Accepted, amended by [0061](0061-each-module-tests-its-own-screens.md) and [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md)
+- Status: Accepted, amended by [0061](0061-each-module-tests-its-own-screens.md) and [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md), amended by [0107](0107-places-and-storage-in-modules-of-their-own.md)
 - Date: 2026-12-14
 
 ## Context

@@ -1,8 +1,8 @@
-package app.fortyseah.data
+package app.fortyseah.store
 
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
-import app.fortyseah.data.db.FortyseahDatabase
+import app.fortyseah.store.db.FortyseahDatabase
 import co.touchlab.sqliter.DatabaseFileContext
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSURL

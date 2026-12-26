@@ -7,8 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
-import app.fortyseah.data.SettingScope
-import app.fortyseah.data.SettingsRepository
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.skip
@@ -43,7 +41,10 @@ import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
+import app.fortyseah.ui.model.PhoneValue
+import app.fortyseah.ui.model.setting
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.minhag_times_title
@@ -96,9 +97,9 @@ class SetupQuestionsTest {
     /** The phone as 0.1.3 left it: set up in Brooklyn, its What's new seen, and never asked about reminders. */
     private fun fromBefore() =
         store.settings.run {
-            put(AppModel.SETUP_DONE_KEY, JsonPrimitive(true))
-            put(AppModel.WHATS_NEW_KEY, JsonPrimitive("0.1.3"))
-            putPlace(LocationSource.CHOSEN.key, brooklyn)
+            put(PhoneValue.SETUP_DONE, JsonPrimitive(true))
+            put(PhoneValue.WHATS_NEW_SEEN, JsonPrimitive("0.1.3"))
+            putPlace(LocationSource.CHOSEN.setting, brooklyn)
         }
 
     @Test
@@ -237,7 +238,7 @@ class SetupQuestionsTest {
         phone.memoryDriver = tourDriver
         for (remindersDue in listOf(true, false)) {
             fromBefore()
-            store.settings.remove(AppModel.ASKED_KEY)
+            store.settings.remove(PhoneValue.ASKED)
             phone.pausesWhenUnused = remindersDue
             val model = opened()
             model.askNew()
@@ -492,7 +493,7 @@ class SetupQuestionsTest {
     private fun offer(place: Place) {
         store.entries.add(EntryType.SIGHTING, now, place)
         // An entry alone would be a phone already set up.
-        store.settings.put(AppModel.ASKED_KEY, JsonPrimitive(0))
+        store.settings.put(PhoneValue.ASKED, JsonPrimitive(0))
     }
 
     /** A new phone's app on "Where are you?", past Welcome and the minhag. */
@@ -641,15 +642,15 @@ class SetupQuestionsTest {
             )
         for ((why, set) in reasons) {
             fromBefore()
-            store.settings.remove(AppModel.ASKED_KEY)
-            store.settings.remove(AppModel.NOTIFICATIONS_KEY)
+            store.settings.remove(PhoneValue.ASKED)
+            store.settings.remove(PhoneValue.NOTIFICATIONS)
             phone.notificationsAllowed = true
             phone.pausesWhenUnused = true
             val model = opened().also(set)
             model.sawWhatsNew()
             model.askNew()
             assertNull(model.setup, why)
-            assertEquals(JsonPrimitive(SetupStep.LATEST), store.settings[AppModel.ASKED_KEY], why)
+            assertEquals(JsonPrimitive(SetupStep.LATEST), store.settings[PhoneValue.ASKED], why)
         }
     }
 
@@ -750,13 +751,6 @@ class SetupQuestionsTest {
     }
 
     @Test
-    fun whatWasAskedAndWhenItWasOpenedStayOnThisPhone() =
-        assertEquals(
-            setOf(SettingScope.DEVICE),
-            listOf(AppModel.ASKED_KEY, AppModel.LAST_OPENED_KEY).map(SettingsRepository::scopeOf).toSet(),
-        )
-
-    @Test
     fun remindersTheAppNoLongerSendsAreSaidOnTodayUntilNotNow() {
         fromBefore()
         phone.pausesWhenUnused = false
@@ -805,13 +799,13 @@ class SetupQuestionsTest {
             return model.flag(Flag.NOTIFICATIONS_ASKED)
         }
         assertFalse(askedAfterItsQuestions(), "a new phone, whose prompt has still to show")
-        store.settings.put(AppModel.ASKED_KEY, JsonPrimitive(1))
+        store.settings.put(PhoneValue.ASKED, JsonPrimitive(1))
         assertFalse(askedAfterItsQuestions(), "set up since the numbers, and asked a newer question")
-        store.settings.remove(AppModel.ASKED_KEY)
-        store.settings.remove(AppModel.SETUP_DONE_KEY)
+        store.settings.remove(PhoneValue.ASKED)
+        store.settings.remove(PhoneValue.SETUP_DONE)
         store.add(sampleSighting())
         assertFalse(askedAfterItsQuestions(), "restored from a backup")
-        store.settings.remove(AppModel.ASKED_KEY)
+        store.settings.remove(PhoneValue.ASKED)
         fromBefore()
         assertTrue(askedAfterItsQuestions(), "0.1.3 asked it at the end of setup")
     }

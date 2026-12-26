@@ -33,11 +33,11 @@ import app.fortyseah.places.PlaceLookup
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
-import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.REPOSITORY
 import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.editedFromBase
 import app.fortyseah.ui.model.setByRav

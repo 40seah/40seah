@@ -13,6 +13,7 @@ import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.BackupReminders
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
 import app.fortyseah.ui.model.ReminderKind

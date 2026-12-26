@@ -5,9 +5,9 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import app.fortyseah.data.LocalStore
-import app.fortyseah.data.openDriver
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.places.Place
+import app.fortyseah.store.openDriver
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.MadeUp

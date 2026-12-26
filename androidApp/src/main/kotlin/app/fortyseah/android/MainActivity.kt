@@ -12,8 +12,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.LaunchedEffect
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Flag
 import app.fortyseah.ui.NoPlatform
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.rememberFlag
 
 class MainActivity : ComponentActivity() {

@@ -1,4 +1,4 @@
-package app.fortyseah.data
+package app.fortyseah.store
 
 /**
  * Hybrid logical clock: orders changes even when a phone's clock is wrong. The text has a fixed width

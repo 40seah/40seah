@@ -1,0 +1,20 @@
+# store: the phone's database, shared with a zmanim app
+
+These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
+
+- @../docs/rules/shared-modules.md
+
+Source: ADRs 0003, 0012, 0016, 0107. `MigrationTest` (in `data`) and `verifyMigrations` check part of this.
+
+- Store only what the user entered. Never store anything that can be worked out again.
+- Times are Unix epoch milliseconds with an IANA time zone name. Never a fixed offset.
+- Every write runs in one transaction that takes a new clock value, writes the row and, for a shared row, appends its
+  change record. Never write a table outside that path, and never from more than one thread.
+- What reaches past that path is `@StoreParts`. Only this module and `data` opt in.
+- A setting is a `Setting`: its key, and whether it is shared (logged, so it backs up and syncs) or a `PhoneSetting`
+  (never logged, so it never leaves the phone). No record from outside sets a phone's own. A key never changes its scope
+  once released: a row that a phone already has under it would win over the one sent to it. What has to change gets a new
+  key.
+- A schema change is a new numbered `.sqm` migration plus its snapshot in `src/commonMain/sqldelight/databases`. Never
+  edit a released migration or snapshot. Add the released schema to `MigrationTest` with data in it.
+- A change to the shape of a change record raises `SYNC_FORMAT_VERSION`. Never change the record's form without it.

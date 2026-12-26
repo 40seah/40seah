@@ -3,12 +3,10 @@ package app.fortyseah.testing
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.db.SqlPreparedStatement
-import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.SettingsRepository
-import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.data.phoneCrypto
 import app.fortyseah.data.sync.Fetched
 import app.fortyseah.data.sync.KeyLock
@@ -27,6 +25,9 @@ import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.SettingScope
+import app.fortyseah.store.db.FortyseahDatabase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.JsonElement
@@ -117,7 +118,7 @@ fun LocalStore.addEveryKind(clock: TestClock) {
     settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
     settings.decideKavua(SAMPLE_KAVUA, KavuaDecision(SAMPLE_KAVUA, KavuaChoice.IGNORED))
     settings.saveBedikahPlan(days147())
-    settings.putPlace("synthetic-place", TestPlaces.melbourne)
+    settings.putPlace(TestSetting("synthetic-place"), TestPlaces.melbourne)
 }
 
 const val DELETED_ENTRY = "a-deleted-entry"
@@ -137,7 +138,10 @@ fun fileThatSets(
     value: JsonElement,
 ): String {
     val years = TestClock(Instant.parse("2100-01-01T00:00:00Z"))
-    val store = freshStore(years).also { it.settings.put(SettingsRepository.RAV_PREFIX + key, value) }
+    val store =
+        freshStore(years).also {
+            it.settings.put(TestSetting(SettingsRepository.RAV_PREFIX + key, SettingScope.SHARED), value)
+        }
     return RecordsFile.write(store).replace(SettingsRepository.RAV_PREFIX + key, key)
 }
 

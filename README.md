@@ -27,12 +27,14 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 
 | Module | What it is |
 | --- | --- |
-| `zmanim` | Pure Kotlin zmanim, Hebrew dates and the offline city list. Shared with a zmanim app to come, so no niddah rule or text goes in it (ADR 0039). |
+| `places` | Pure Kotlin places, with the offline city list's file and search. Shared with a zmanim app to come, so no niddah rule or text goes in it (ADRs 0039, 0107). |
+| `zmanim` | Pure Kotlin zmanim and Hebrew dates, built on `places`. Shared like `places`. |
+| `store` | The phone's database in SQLite (SQLDelight): its tables, the change log that backup and sync replay, and the settings. Shared like `places`. |
 | `engine` | Pure Kotlin halachic engine, built on `zmanim`. No platform code, so it is tested on any machine. |
-| `data` | Local storage in SQLite (SQLDelight): the user's entries and settings, and the change log that backup and sync replay. |
-| `design` | The design system in Compose Multiplatform: the theme, the shared pieces, and date and time text. Shared like `zmanim`. |
-| `zmanim-ui` | The zmanim page, the location page and the city list file. Shared like `zmanim`. |
-| `diagnostics` | Reporting a problem: the page, and for testers debug mode, its log and a full report they save. Shared like `zmanim`. |
+| `data` | What 40seah keeps in the `store`: the user's entries and minhag, with export and partner sharing. |
+| `design` | The design system in Compose Multiplatform: the theme, the shared pieces, and date and time text. Shared like `places`. |
+| `zmanim-ui` | The zmanim page, the location page and the city list file. Shared like `places`. |
+| `diagnostics` | Reporting a problem: the page, and for testers debug mode, its log and a full report they save. Shared like `places`. |
 | `ui` | 40seah's own screens, built on `design` and `zmanim-ui` and used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |

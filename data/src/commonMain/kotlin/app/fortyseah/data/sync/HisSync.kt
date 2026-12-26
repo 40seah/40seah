@@ -1,10 +1,10 @@
 package app.fortyseah.data.sync
 
-import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.TIMES
-import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.recordJson
 import app.fortyseah.zmanim.validOrNull
 import kotlin.time.Duration.Companion.days
 
@@ -112,7 +112,7 @@ private fun SharingWork.replaced(
     shown: Showing,
 ): Boolean {
     val first = !on
-    val nothingNew = calendar.records == store.currentCalendar()
+    val nothingNew = calendar.records == store.changeLog.current()
     var read = false
     try {
         store.replaceCalendar(calendar.records, calendar.syncFormatVersion) {
@@ -164,7 +164,7 @@ internal suspend fun SharingWork.sendReceipt(box: Box) {
         Receipt(
             shown.number,
             // Over the records read back, so that it tells what this phone really holds.
-            checksum = before?.checksum ?: store.currentCalendar().let { inBackground { checksum(it, crypto) } },
+            checksum = before?.checksum ?: store.changeLog.current().let { inBackground { checksum(it, crypto) } },
             takenAt = before?.takenAt ?: now(),
             Engine.RULES_NUMBER,
             state.everyMinutes,

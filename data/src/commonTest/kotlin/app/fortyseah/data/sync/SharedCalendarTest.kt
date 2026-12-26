@@ -1,23 +1,27 @@
 package app.fortyseah.data.sync
 
-import app.fortyseah.data.ChangeRecord
-import app.fortyseah.data.Hlc
+import app.fortyseah.data.CalendarSetting
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.SettingsRepository
 import app.fortyseah.data.SyncFormatMismatchException
 import app.fortyseah.data.TIMES
-import app.fortyseah.data.db.FortyseahDatabase
+import app.fortyseah.data.replay
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.Hlc
+import app.fortyseah.store.Store
+import app.fortyseah.store.db.FortyseahDatabase
 import app.fortyseah.testing.SAMPLE_KAVUA
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestSetting
 import app.fortyseah.testing.add
 import app.fortyseah.testing.addEveryKind
 import app.fortyseah.testing.emptyDriver
@@ -45,12 +49,12 @@ class SharedCalendarTest {
     private val hers =
         freshStore(clock).also {
             it.addEveryKind(clock)
-            it.settings.put(REMINDER, JsonPrimitive(false))
+            it.settings.put(reminder, JsonPrimitive(false))
         }
     private val his = freshStore(clock)
 
     private fun LocalStore.take(records: List<ChangeRecord>) =
-        replaceCalendar(records, LocalStore.SYNC_FORMAT_VERSION) { shareState = ShareState(pairing = showing) }
+        replaceCalendar(records, Store.SYNC_FORMAT_VERSION) { shareState = ShareState(pairing = showing) }
 
     /** All that a store holds, deleted rows and the phone's own settings too. */
     private fun everything(store: LocalStore) =
@@ -66,7 +70,7 @@ class SharedCalendarTest {
 
     @Test
     fun onlyTheCurrentRowsAreRead() {
-        val read = hers.currentCalendar()
+        val read = hers.changeLog.current()
         assertEquals(
             hers.entries
                 .active()
@@ -76,19 +80,19 @@ class SharedCalendarTest {
         )
         assertEquals(read.sortedWith(compareBy({ it.table }, { it.rowId })), read, "entries, then settings, by row")
         // An earlier version, and a setting of the phone.
-        assertTrue(read.none { "first wording" in it.contents || it.rowId == REMINDER })
+        assertTrue(read.none { "first wording" in it.contents || it.rowId == reminder.key })
         assertEquals(1, read.count { "second wording" in it.contents })
 
         val rav = SettingsCodec.optionKey(RavQuestion.ONAH_BEFORE_BEINONIS)
         assertEquals(1, read.count { rav in it.rowId })
         hers.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
-        assertTrue(hers.currentCalendar().none { rav in it.rowId }, "an answer taken back")
+        assertTrue(hers.changeLog.current().none { rav in it.rowId }, "an answer taken back")
     }
 
     @Test
     fun aReplacedCalendarIsTheSameOnBothPhones() {
         // His phone first has a calendar of its own, and a later version of one of her entries.
-        his.changeLog.apply(hers.changeLog.all())
+        his.replay(hers.changeLog.all())
         his.add(sampleSighting())
         clock.advance(1.hours)
         his.entries.edit(
@@ -100,21 +104,21 @@ class SharedCalendarTest {
         )
         his.settings.saveHalachic(Presets.custom())
 
-        his.take(hers.currentCalendar())
-        assertEquals(hers.currentCalendar(), his.currentCalendar())
-        assertEquals(hers.currentCalendar().toSet(), his.changeLog.all().toSet(), "and no other change is kept")
+        his.take(hers.changeLog.current())
+        assertEquals(hers.changeLog.current(), his.changeLog.current())
+        assertEquals(hers.changeLog.current().toSet(), his.changeLog.all().toSet(), "and no other change is kept")
         assertEquals(hers.entries.active(), his.entries.active())
         assertEquals(hers.workings(clock.now()), his.workings(clock.now()))
     }
 
     @Test
     fun whatSheRemovedIsGoneAfterTheNextFile() {
-        his.settings.put(REMINDER, JsonPrimitive(true))
-        his.take(hers.currentCalendar())
+        his.settings.put(reminder, JsonPrimitive(true))
+        his.take(hers.changeLog.current())
         val removed = hers.entries.active().last()
         hers.entries.delete(removed.id)
         hers.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
-        his.take(hers.currentCalendar())
+        his.take(hers.changeLog.current())
 
         val kept = hers.entries.active().map { it.id }
         assertEquals(
@@ -126,49 +130,53 @@ class SharedCalendarTest {
         )
         assertTrue(his.changeLog.all().none { it.rowId == removed.id })
         assertEquals(emptyMap(), his.settings.ravAnswers())
-        val shared = hers.currentCalendar().filter { it.table == ChangeRecord.SETTINGS }.map { it.rowId }
+        val shared =
+            hers.changeLog
+                .current()
+                .filter { it.table == ChangeRecord.SETTINGS }
+                .map { it.rowId }
         assertEquals(shared, his.settings.sharedRecords().map { it.key })
-        assertEquals(JsonPrimitive(true), his.settings[REMINDER], "a setting of his phone stays")
+        assertEquals(JsonPrimitive(true), his.settings[reminder], "a setting of his phone stays")
     }
 
     @Test
     fun aRecordKeepsItsClockValueAndPhone() {
         // The clock of his phone is years behind hers.
         val his = freshStore(TestClock(Instant.parse("2020-01-01T00:00:00Z")))
-        his.take(hers.currentCalendar())
+        his.take(hers.changeLog.current())
         assertEquals(hers.entries.active().map { it.version }, his.entries.active().map { it.version })
         assertTrue(his.entries.active().all { it.version.deviceId == hers.deviceId })
 
         // Once hers is gone he may start one of his own, which orders after hers.
         his.removeCalendar { his.shareState = ShareState() }
-        assertEquals(emptyList(), his.currentCalendar() + his.changeLog.all())
+        assertEquals(emptyList(), his.changeLog.current() + his.changeLog.all())
         assertEquals(emptyList(), his.entries.allRecords())
         val own = his.entries.add(EntryType.SIGHTING, clock.now(), brooklyn)
         assertTrue(own.version.hlc > hers.changeLog.all().maxOf { it.hlc })
-        assertEquals(listOf(own.id), his.currentCalendar().map { it.rowId })
+        assertEquals(listOf(own.id), his.changeLog.current().map { it.rowId })
     }
 
     @Test
     fun aRecordThisAppCannotReadChangesNothing() {
-        his.take(hers.currentCalendar())
+        his.take(hers.changeLog.current())
         val before = everything(his)
         hers.entries.add(EntryType.HEFSEK, clock.now(), brooklyn)
-        val records = hers.currentCalendar()
+        val records = hers.changeLog.current()
         val (settings, entries) = records.partition { it.table == ChangeRecord.SETTINGS }
         val unknown = entries.last().withUnknownType()
 
         var told = false
         assertFailsWith<NewerDataException> {
-            his.replaceCalendar(settings + entries.dropLast(1) + unknown, LocalStore.SYNC_FORMAT_VERSION) {
+            his.replaceCalendar(settings + entries.dropLast(1) + unknown, Store.SYNC_FORMAT_VERSION) {
                 told = true
             }
         }
         assertFailsWith<SyncFormatMismatchException> {
-            his.replaceCalendar(records, LocalStore.SYNC_FORMAT_VERSION + 1) { told = true }
+            his.replaceCalendar(records, Store.SYNC_FORMAT_VERSION + 1) { told = true }
         }
         assertFalse(told)
         assertFailsWith<UnsupportedOperationException> {
-            his.replaceCalendar(records, LocalStore.SYNC_FORMAT_VERSION) {
+            his.replaceCalendar(records, Store.SYNC_FORMAT_VERSION) {
                 his.shareState = ShareState(endedThere = true)
                 throw UnsupportedOperationException("Synthetic")
             }
@@ -180,7 +188,7 @@ class SharedCalendarTest {
     fun aRecordOfAnotherClockValueOrPhoneThanItsTextIsRefused() {
         val before = everything(his)
         // An entry and a setting.
-        for (record in hers.currentCalendar().distinctBy { it.table }) {
+        for (record in hers.changeLog.current().distinctBy { it.table }) {
             listOf(record.copy(hlc = Hlc.ZERO), record.copy(deviceId = "synthetic-other")).forEach {
                 assertFailsWith<IllegalStateException>("$it") { his.take(listOf(it)) }
                 assertEquals(before, everything(his))
@@ -190,13 +198,13 @@ class SharedCalendarTest {
 
     @Test
     fun ofTwoPhonesChangesAtOneClockValueOnlyTheOneThatHoldsIsRead() {
-        val first = hers.currentCalendar()
+        val first = hers.changeLog.current()
         // After any random id, so this phone's changes hold.
         val other = "synthetic-other"
         val second =
             first.map { it.copy(deviceId = other, contents = it.contents.replace(hers.deviceId, other)) }
         his.take(first + second)
-        assertEquals(second, his.currentCalendar())
+        assertEquals(second, his.changeLog.current())
     }
 
     @Test
@@ -232,15 +240,15 @@ class SharedCalendarTest {
 
     @Test
     fun aFieldOfALaterVersionIsKeptAsItCame() {
-        val records = hers.currentCalendar().map { it.withUnknownField() }
+        val records = hers.changeLog.current().map { it.withUnknownField() }
         his.take(records)
-        assertEquals(records, his.currentCalendar())
+        assertEquals(records, his.changeLog.current())
         assertEquals(hers.workings(clock.now()), his.workings(clock.now()))
     }
 
     @Test
     fun aPhoneThatShowsRefusesEveryWrite() {
-        his.take(hers.currentCalendar())
+        his.take(hers.changeLog.current())
         assertTrue(his.viewing)
         assertFalse(his.canEdit)
         val before = everything(his)
@@ -259,9 +267,9 @@ class SharedCalendarTest {
                 "setCounts" to { his.entries.setCounts(id, forVestos = false, forKavua = false) },
                 "delete" to { his.entries.delete(id) },
                 "restore" to { his.entries.restore(id) },
-                "put" to { his.settings.put(SettingsCodec.PRESET, JsonPrimitive("custom")) },
-                "remove" to { his.settings.remove(SettingsCodec.PRESET) },
-                "remove what is not there" to { his.settings.remove("rav.none") },
+                "put" to { his.settings.put(CalendarSetting(SettingsCodec.PRESET), JsonPrimitive("custom")) },
+                "remove" to { his.settings.remove(CalendarSetting(SettingsCodec.PRESET)) },
+                "remove what is not there" to { his.settings.remove(CalendarSetting("rav.none")) },
                 "answerRav" to { his.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
                 "saveHalachic" to { his.settings.saveHalachic(Presets.custom()) },
                 "saveBedikahPlan" to { his.settings.saveBedikahPlan(BedikahPlan.START) },
@@ -272,8 +280,8 @@ class SharedCalendarTest {
             assertFailsWith<IllegalStateException>(name) { write() }
             assertEquals(before, everything(his), name)
         }
-        his.settings.put("app-lock", JsonPrimitive(true))
-        assertEquals(JsonPrimitive(true), his.settings["app-lock"], "a setting of the phone still saves")
+        his.settings.put(lock, JsonPrimitive(true))
+        assertEquals(JsonPrimitive(true), his.settings[lock], "a setting of the phone still saves")
         assertTrue(hers.canEdit)
     }
 
@@ -291,21 +299,21 @@ class SharedCalendarTest {
         for ((way, give) in falseWays) {
             for (value in values) {
                 val case = "$way, $value"
-                val file = fileThatSets("app-lock", value)
-                val locked = freshStore(clock).also { it.settings.put("app-lock", on) }
+                val file = fileThatSets(lock.key, value)
+                val locked = freshStore(clock).also { it.settings.put(lock, on) }
                 locked.give(file)
-                assertEquals(on, locked.settings["app-lock"], case)
+                assertEquals(on, locked.settings[lock], case)
 
                 val phone = freshStore(clock)
                 phone.give(file)
-                assertNull(phone.settings["app-lock"], case)
+                assertNull(phone.settings[lock], case)
                 // It is still this phone's to set and to remove, and no change to the calendar.
                 val size = phone.changeLog.size()
-                phone.settings.remove("app-lock")
-                phone.settings.put("app-lock", on)
-                assertEquals(on, phone.settings["app-lock"], case)
+                phone.settings.remove(lock)
+                phone.settings.put(lock, on)
+                assertEquals(on, phone.settings[lock], case)
                 assertEquals(size, phone.changeLog.size(), case)
-                assertTrue(phone.currentCalendar().none { it.rowId == "app-lock" }, case)
+                assertTrue(phone.changeLog.current().none { it.rowId == lock.key }, case)
             }
         }
     }
@@ -313,22 +321,22 @@ class SharedCalendarTest {
     @Test
     fun aPlaceIsNotSetFromOutside() {
         for ((way, give) in falseWays) {
-            val source = freshStore(clock).also { it.settings.putPlace("home-place", brooklyn) }
-            val place = checkNotNull(source.settings["home-place"])
+            val source = freshStore(clock).also { it.settings.putPlace(home, brooklyn) }
+            val place = checkNotNull(source.settings[home])
             val another = freshStore(clock)
-            another.give(fileThatSets("home-place", place))
-            assertNull(another.settings.place("home-place"), way)
+            another.give(fileThatSets(home.key, place))
+            assertNull(another.settings.place(home), way)
         }
     }
 
     @Test
     fun aPhoneThatTookAFalseFileStillReadsItsOwnBackup() {
         val phone = freshStore(clock)
-        RecordsFile.apply(phone, fileThatSets("app-lock", JsonPrimitive(false)))
-        phone.settings.put("app-lock", JsonPrimitive(true))
+        RecordsFile.apply(phone, fileThatSets(lock.key, JsonPrimitive(false)))
+        phone.settings.put(lock, JsonPrimitive(true))
         val own = phone.entries.add(EntryType.SIGHTING, clock.now(), brooklyn)
         RecordsFile.apply(phone, RecordsFile.write(phone))
-        assertEquals(JsonPrimitive(true), phone.settings["app-lock"])
+        assertEquals(JsonPrimitive(true), phone.settings[lock])
         assertEquals(listOf(own.id), phone.entries.active().map { it.id })
     }
 
@@ -336,7 +344,7 @@ class SharedCalendarTest {
     fun aClockAtTheEndOfTimeStopsNoBackupAndNoSharing() {
         val walls = listOf(TIMES.last, TIMES.last - 1.days.inWholeMilliseconds)
         for (last in walls.flatMap { listOf(Hlc(it, 0), Hlc(it, Hlc.MAX_COUNTER)) }) {
-            val record = hers.currentCalendar().first { it.table == ChangeRecord.ENTRIES }
+            val record = hers.changeLog.current().first { it.table == ChangeRecord.ENTRIES }
             val atTheEnd =
                 record.copy(
                     hlc = last,
@@ -352,10 +360,10 @@ class SharedCalendarTest {
                 phone = freshStore(clock)
                 RecordsFile.apply(phone, file)
                 assertEquals(times + 1, phone.entries.active().size, "$last")
-                freshStore(clock).take(phone.currentCalendar())
+                freshStore(clock).take(phone.changeLog.current())
             }
             // A file with it, imported, goes on into her own backup.
-            RecordsFile.apply(phone, RecordsFile.write(listOf(atTheEnd), LocalStore.SYNC_FORMAT_VERSION))
+            RecordsFile.apply(phone, RecordsFile.write(listOf(atTheEnd), Store.SYNC_FORMAT_VERSION))
             phone.entries.add(EntryType.HEFSEK, clock.now(), brooklyn)
             val again = freshStore(clock)
             RecordsFile.apply(again, RecordsFile.write(phone))
@@ -376,7 +384,7 @@ class SharedCalendarTest {
         val added = hers.entries.add(EntryType.HEFSEK, clock.now(), brooklyn)
         assertEquals(1 to size + 1, told to seen, "told once it is saved, so it is there to read")
         hers.entries.edit(added.id)
-        hers.settings.put(REMINDER, JsonPrimitive(true))
+        hers.settings.put(reminder, JsonPrimitive(true))
         assertEquals(1, told, "nothing changed, and a setting of the phone")
         assertFailsWith<UnsupportedOperationException> {
             hers.transaction {
@@ -389,7 +397,7 @@ class SharedCalendarTest {
         assertEquals(2, told)
 
         his.onLogged = { told++ }
-        his.take(hers.currentCalendar())
+        his.take(hers.changeLog.current())
         his.removeCalendar { his.shareState = ShareState() }
         RecordsFile.apply(his, RecordsFile.write(hers))
         assertEquals(2, told, "changes of another phone")
@@ -417,13 +425,13 @@ class SharedCalendarTest {
     @Test
     fun aPhonesOwnSettingsAreToldApartFromTheCalendars() {
         hers.settings.saveBedikahPlan(BedikahPlan.NONE)
-        his.settings.put(REMINDER, JsonPrimitive(true))
+        his.settings.put(reminder, JsonPrimitive(true))
         // A setting of the calendar that this version does not know.
-        val plan = hers.currentCalendar().single { it.rowId == SettingsRepository.BEDIKOS_KEY }
+        val plan = hers.changeLog.current().single { it.rowId == SettingsRepository.BEDIKOS.key }
         val later = plan.copy(rowId = "later", contents = plan.contents.replace(plan.rowId, "later"))
-        his.take(hers.currentCalendar() + later)
-        assertTrue(setOf("later", plan.rowId, REMINDER).all { it in his.settings.all() })
-        assertEquals(setOf(REMINDER), his.settings.all(shared = false).keys)
+        his.take(hers.changeLog.current() + later)
+        assertTrue(setOf("later", plan.rowId, reminder.key).all { it in his.settings.all() })
+        assertEquals(setOf(reminder.key), his.settings.all(shared = false).keys)
     }
 
     @Test
@@ -443,7 +451,7 @@ class SharedCalendarTest {
     fun theStateIsNeverAmongTheSettings() {
         for (state in listOf(sending, showing)) {
             hers.shareState = ShareState(pairing = state)
-            val all = hers.settings.all().toString() + RecordsFile.write(hers) + hers.currentCalendar()
+            val all = hers.settings.all().toString() + RecordsFile.write(hers) + hers.changeLog.current()
             listOf(LocalStore.SHARING_KEY, link.calendarBox, link.receiptBox, link.lockedRoot).forEach {
                 assertFalse(it in all, it)
             }
@@ -451,7 +459,9 @@ class SharedCalendarTest {
     }
 
     private companion object {
-        const val REMINDER = "notifications.enabled"
+        val reminder = TestSetting("notifications.enabled")
+        val lock = TestSetting("app-lock")
+        val home = TestSetting("home-place")
 
         val link =
             Link("", lockedRoot = "synthetic-root", calendarBox = "calendar-box", receiptBox = "receipt-box", "note")

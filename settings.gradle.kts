@@ -53,6 +53,7 @@ dependencyResolutionManagement {
 
 include(":places")
 include(":zmanim")
+include(":store")
 include(":engine")
 include(":data")
 include(":testkit")

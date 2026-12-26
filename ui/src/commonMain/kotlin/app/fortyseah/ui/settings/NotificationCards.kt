@@ -23,8 +23,8 @@ import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.rememberFlag

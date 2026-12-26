@@ -4,8 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpOffset
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.RecordsFile
-import app.fortyseah.data.SettingScope
-import app.fortyseah.data.SettingsRepository
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.ok
@@ -46,8 +44,11 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.entry.SavedDialog
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.ReminderSpan
+import app.fortyseah.ui.model.setting
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.delete_title
@@ -271,7 +272,7 @@ class ConfirmationTest : ScreenshotTests() {
         fun kept(save: () -> Unit): String {
             save()
             val id = model.confirming.single().id
-            val row = store.settings[AppModel.TO_CONFIRM_KEY].toString()
+            val row = store.settings[PhoneValue.TO_CONFIRM].toString()
             model.confirmed()
             return row.replace(id, "id")
         }
@@ -294,7 +295,7 @@ class ConfirmationTest : ScreenshotTests() {
     fun aTimeChoiceThisVersionDoesNotKnowKeepsTheEntryWaitingAtItsMoment() {
         val entry = savedForYesterday()
         val row = """[{"${entry.id}":{"first":"2026-12-05","second":"unknown"}}]"""
-        store.settings.put(AppModel.TO_CONFIRM_KEY, Json.parseToJsonElement(row))
+        store.settings.put(PhoneValue.TO_CONFIRM, Json.parseToJsonElement(row))
         assertEquals(listOf(entry), model.confirming)
         model.correctPlace(jerusalem)
         assertEquals(entry.at, model.confirming.single().at)
@@ -314,7 +315,7 @@ class ConfirmationTest : ScreenshotTests() {
         model.checkOff(BedikahSlot.OfDay(1))
         store.entries.delete(model.confirming.single().id)
         assertTrue(model.confirming.isEmpty())
-        store.settings.put(AppModel.TO_CONFIRM_KEY, JsonPrimitive("x"))
+        store.settings.put(PhoneValue.TO_CONFIRM, JsonPrimitive("x"))
         assertTrue(model.confirming.isEmpty())
     }
 
@@ -351,8 +352,7 @@ class ConfirmationTest : ScreenshotTests() {
     @Test
     fun whatWaitsNeverLeavesThePhone() {
         model.checkOff(BedikahSlot.OfDay(1))
-        assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(AppModel.TO_CONFIRM_KEY))
-        assertFalse(AppModel.TO_CONFIRM_KEY in RecordsFile.write(store))
+        assertFalse(PhoneValue.TO_CONFIRM.key in RecordsFile.write(store))
     }
 
     @Test
@@ -386,7 +386,7 @@ class ConfirmationTest : ScreenshotTests() {
     @Test
     fun theWindowWaitsUntilAPlaceIsKnown() {
         model.checkOff(BedikahSlot.OfDay(1))
-        store.settings.remove(LocationSource.CHOSEN.key)
+        store.settings.remove(LocationSource.CHOSEN.setting)
         drawingApp(reopened()) {
             assertTrue(string(Res.string.where_title) in texts())
             assertFalse(title in texts())

@@ -5,7 +5,6 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.ShowResult
-import app.fortyseah.data.sync.currentCalendar
 import app.fortyseah.design.res.ok
 import app.fortyseah.design.res.value_off
 import app.fortyseah.engine.facts.Action
@@ -32,11 +31,12 @@ import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
 import app.fortyseah.testing.fileThatSets
 import app.fortyseah.testing.freshStore
-import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupReminders
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.ToConfirmCodec
@@ -124,7 +124,7 @@ class ShowingTest {
         }
 
     private fun assertHersIsShown(message: String? = null) =
-        assertEquals(hers.currentCalendar(), his.currentCalendar(), message)
+        assertEquals(hers.changeLog.current(), his.changeLog.current(), message)
 
     /** Every way there is to change the calendar, each with what it would need to do it. */
     private val writers: Map<String, suspend AppModel.() -> Unit> =
@@ -166,18 +166,18 @@ class ShowingTest {
 
     /** [entry] waits to be confirmed on this phone. */
     private fun LocalStore.keepWaiting(entry: StoredEntry) =
-        settings.put(AppModel.TO_CONFIRM_KEY, ToConfirmCodec.encode(listOf(Waiting(entry))))
+        settings.put(PhoneValue.TO_CONFIRM, ToConfirmCodec.encode(listOf(Waiting(entry))))
 
     @Test
     fun nothingOnHisPhoneWrites() {
         pair()
-        val before = his.currentCalendar()
+        val before = his.changeLog.current()
         val pages = hisModel.pages.toList()
         writers.forEach { (name, write) ->
             runBlocking { hisModel.write() }
             assertEquals(name !in NOT_TAPS, hisModel.refused, name)
             hisModel.sawRefused()
-            assertEquals(before, his.currentCalendar(), name)
+            assertEquals(before, his.changeLog.current(), name)
             assertNull(hisModel.entry.draft, name)
             assertEquals(pages, hisModel.pages, name)
         }
@@ -188,9 +188,9 @@ class ShowingTest {
     fun theSameCallsWriteOnHerPhone() =
         writers.keys.forEach { name ->
             ShowingTest().run {
-                val before = hers.currentCalendar()
+                val before = hers.changeLog.current()
                 runBlocking { herModel.apply { writers.getValue(name)() } }
-                assertTrue(before != hers.currentCalendar(), name)
+                assertTrue(before != hers.changeLog.current(), name)
             }
         }
 
@@ -493,7 +493,7 @@ class ShowingTest {
             assertNull(hisModel.offer())
         }
         assertNoWindow()
-        assertNull(his.settings[AppModel.TO_CONFIRM_KEY], "not even kept")
+        assertNull(his.settings[PhoneValue.TO_CONFIRM], "not even kept")
         hisModel.checkTravel()
         assertNoWindow()
         hisModel.foundPlace(jerusalem)
@@ -559,7 +559,7 @@ class ShowingTest {
         hisModel.selectTab(Tab.Settings)
         runBlocking { hisModel.shares.stop() }
         assertTrue(hisModel.canEdit)
-        assertEquals(emptyList(), his.currentCalendar())
+        assertEquals(emptyList(), his.changeLog.current())
         assertEquals(SetupStep.WELCOME, hisModel.setup)
         assertEquals(SetupStep.WELCOME, appAgain().setup)
         assertEquals(NotificationPrefs(), hisModel.notificationPrefs())
@@ -574,7 +574,7 @@ class ShowingTest {
     fun theTourOnHisPhoneLeavesRecordingOutAndNeverOpensByItself() {
         hisPhone.memoryDriver = tourDriver
         // As one set up before there was a tour, which his own calendar would now be shown.
-        his.settings.put(AppModel.ASKED_KEY, JsonPrimitive(SetupStep.TOUR.number - 1))
+        his.settings.put(PhoneValue.ASKED, JsonPrimitive(SetupStep.TOUR.number - 1))
         hisModel.sawWhatsNew()
 
         fun opensByItself() = appAgain().apply { askNew() }.setup
@@ -595,7 +595,7 @@ class ShowingTest {
     @Test
     fun onceHersGoesAPhoneAskedWhatWasNewIsAskedAllOfSetup() {
         hisPhone.memoryDriver = tourDriver
-        his.settings.put(AppModel.ASKED_KEY, JsonPrimitive(SetupStep.TOUR.number - 1))
+        his.settings.put(PhoneValue.ASKED, JsonPrimitive(SetupStep.TOUR.number - 1))
         hisModel.sawWhatsNew()
         hisModel.askNew()
         hisModel.endSetup(SetupStep.TOUR)
@@ -614,7 +614,7 @@ class ShowingTest {
     @Test
     fun aFalseFileNeitherTakesTheLockOffNorStopsTheAppFromOpening() {
         val list = JsonArray(listOf(JsonPrimitive(true)))
-        for (key in Flag.entries.map { it.key } + AppModel.ASKED_KEY + AutoSave.SETTING_KEY) {
+        for (key in (Flag.entries + PhoneValue.entries).map { it.key }) {
             RecordsFile.apply(his, fileThatSets(key, list))
         }
         assertFalse(appAgain().locked, "it was never on")
@@ -626,13 +626,13 @@ class ShowingTest {
     @Test
     fun whatHisPhoneKeptAboutACalendarGoesWithEachChangeOfIt() {
         fun keepAll() {
-            his.settings.put(AppModel.TO_CONFIRM_KEY, JsonPrimitive("any"))
+            his.settings.put(PhoneValue.TO_CONFIRM, JsonPrimitive("any"))
             hisModel.setFlag(Flag.PAST_PERIODS_OFFER, true)
             hisModel.showDay(NOT_RECORDED)
         }
 
         fun assertAllGone(moment: String) {
-            assertNull(his.settings[AppModel.TO_CONFIRM_KEY], moment)
+            assertNull(his.settings[PhoneValue.TO_CONFIRM], moment)
             assertFalse(hisModel.flag(Flag.PAST_PERIODS_OFFER), moment)
             assertNull(hisModel.calendarDay, moment)
         }
