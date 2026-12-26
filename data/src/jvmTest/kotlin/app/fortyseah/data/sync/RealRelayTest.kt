@@ -1,10 +1,8 @@
 package app.fortyseah.data.sync
 
-import app.fortyseah.data.JcaPhoneCrypto
 import app.fortyseah.testing.Couple
 import kotlinx.coroutines.runBlocking
 import org.junit.Assume.assumeNotNull
-import kotlin.random.Random
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -65,8 +63,7 @@ class RealRelayTest {
     fun aBoxThatWasAnsweredIsRefused() =
         runBlocking {
             val code = couple.hisSharing.newCode()
-            val box = pairingBox(JcaPhoneCrypto, code.keys.publicKey)
-            assertTrue(relay.putPairing(box, Random.nextBytes(65)))
+            assertTrue(relay.someoneAnswers(code))
             assertEquals(ShareResult.SOMEONE_ANSWERED, couple.herSharing.share(code.text))
             assertFalse(couple.herSharing.on)
         }
