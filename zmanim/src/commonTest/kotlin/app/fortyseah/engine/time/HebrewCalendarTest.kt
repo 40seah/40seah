@@ -45,7 +45,7 @@ class HebrewCalendarTest {
     }
 
     @Test
-    fun theDayMonthsLaterIsA30thWhereverThatMonthHasOne() {
+    fun aDayMonthsLaterStaysOnThe29thOnceAMonthHadNo30th() {
         val first = LocalDate(2024, 2, 9) // 30 Shevat 5784, a leap year: Adar I has 30 days, Adar II 29 and Nisan 30.
         assertEquals(30, zmanim.hebrewDate(first).dayOfMonth)
         val later = (1..3).map { zmanim.hebrewDate(first.plusHebrewMonths(it)) }
@@ -53,7 +53,7 @@ class HebrewCalendarTest {
             listOf(
                 HebrewLocalDate(5784, HebrewMonth.ADAR, 30),
                 HebrewLocalDate(5784, HebrewMonth.ADAR_II, 29),
-                HebrewLocalDate(5784, HebrewMonth.NISSAN, 30),
+                HebrewLocalDate(5784, HebrewMonth.NISSAN, 29),
             ),
             later,
         )

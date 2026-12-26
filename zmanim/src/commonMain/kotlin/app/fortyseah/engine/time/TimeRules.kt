@@ -102,7 +102,7 @@ data class TimeRules(
      * Rabbeinu Tam's [RABBEINU_TAM_MINUTES] minutes after sunset.
      */
     val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(RABBEINU_TAM_MINUTES),
-    /** Minutes before sea-level sunset for candle lighting; plag hamincha where that is later, on a very short day. */
+    /** Minutes before sea-level sunset for candle lighting. */
     val candleLightingMinutes: Int = CANDLE_LIGHTING_DEFAULT,
     /** Set by each preset, not in the zmanim table; the luach's first dawn for a clock made without one. */
     val dawn: Dawn = Dawn.DEGREES_16_1,

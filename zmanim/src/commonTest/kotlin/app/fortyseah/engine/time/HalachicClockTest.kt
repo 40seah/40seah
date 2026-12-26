@@ -5,7 +5,6 @@ import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.thorough
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +14,6 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class HalachicClockTest {
@@ -25,7 +23,7 @@ class HalachicClockTest {
     private fun at(
         place: Place,
         dateTime: String,
-    ): Instant = LocalDateTime.parse(dateTime).instantIn(TimeZoneContext.System.get(place.tzId))
+    ): Instant = LocalDateTime.parse(dateTime).instantIn(place.timeZone)
 
     private fun window(moment: HalachicMoment): OnahWindow = clock.onahWindow(moment.dayDate, moment.onah, moment.place)
 
@@ -240,17 +238,13 @@ class HalachicClockTest {
     }
 
     @Test
-    fun candlesAreNotLitBeforePlagHamincha() {
+    fun candlesAreTheSetMinutesBeforeSunsetHoweverShortTheDay() {
+        // Plag hamincha is under 37 minutes before sunset on so short a day (ADR 0105).
         val day =
-            HalachicClock(
-                TimeRules(candleLightingMinutes = 40),
-            ).boundaries(LocalDate(2026, 12, 18), TestPlaces.helsinki)
-        // Plag is an hour and a quarter of the day's twelve before sunset: under 37 minutes on so short a day.
-        val plag = day.sunset - (day.sunset - day.sunrise) * 5 / 48
-        assertTrue((day.candleLighting - plag).absoluteValue < 1.seconds)
-        assertTrue(day.sunset - day.candleLighting < 40.minutes)
-        assertFalse(day.isApproximate)
+            HalachicClock(TimeRules(candleLightingMinutes = 40))
+                .boundaries(LocalDate(2026, 12, 18), TestPlaces.helsinki)
+        assertEquals(day.sunset - 40.minutes, day.candleLighting)
     }
 
-    private fun Instant.toLocalDateTimeAt(place: Place) = toLocalDateTime(TimeZoneContext.System.get(place.tzId))
+    private fun Instant.toLocalDateTimeAt(place: Place) = toLocalDateTime(place.timeZone)
 }

@@ -39,10 +39,12 @@ fun LocalDate.dayNumberOn(date: LocalDate): Int = daysUntil(date) + 1
 @EngineOnly
 fun LocalDate.dayNumbered(number: Int): LocalDate = plusDays(number - 1)
 
-/** The same day [months] Hebrew months later (a missing 30th becomes the 29th): halacha counts no civil months. */
+/**
+ * The same day [months] Hebrew months later, counted month by month: a 30th becomes the 29th in a month without one and
+ * stays there. KosherKotlin's `plusMonths(months)` gives the 30th back; for the rav (questions 28 and 47, ADR 0105).
+ */
 fun LocalDate.plusHebrewMonths(months: Int): LocalDate =
-    // KosherKotlin's plusMonths takes 1 or more.
-    if (months == 0) this else JewishDate(this).plusMonths(months).gregorianLocalDate
+    (1..months).fold(this) { date, _ -> JewishDate(date).plusMonths(1).gregorianLocalDate }
 
 /**
  * The civil days from this one through [last] (this day alone by default) in [tz]: from the start of the first to

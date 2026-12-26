@@ -125,8 +125,6 @@ class KosherJavaOracleTest {
             listOf(
                 Triple("sea-level sunrise", ours.sunrise, theirs.seaLevelSunrise),
                 Triple("sea-level sunset", ours.sunset, theirs.seaLevelSunset),
-                // Before plag hamincha 3.1.0 gives none; the release after it, which KosherKotlin follows, gives plag.
-                Triple("candle lighting", ours.candleLighting, theirs.candleLighting ?: theirs.plagHaminchaGRA),
                 Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
                 Triple("dawn 16.1", ours.dawn, theirs.alos16Point1Degrees),
                 // The clock's dawn: where the sun never reaches 19.8°, the earlier of 16.1° and 90 minutes. Checked only

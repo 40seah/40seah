@@ -11,7 +11,6 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** [Zmanim] from KosherKotlin. */
 class KosherZmanim(
     private val rules: TimeRules = TimeRules(),
 ) : Zmanim {
@@ -29,8 +28,8 @@ class KosherZmanim(
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
-            // candleLightingOffset (set in calendarFor) before sea-level sunset, but never before plag hamincha.
-            candleLighting = calendar.candleLighting.momentOfOccurrence,
+            // Not the library's candleLighting, which is never before plag hamincha; for the rav (question 48, ADR 0105).
+            candleLighting = sunset?.minus(rules.candleLightingMinutes.minutes),
         )
     }
 
@@ -102,7 +101,6 @@ class KosherZmanim(
         ComprehensiveZmanimCalendar(
             GeoLocation(place.label.orEmpty(), place.latitude, place.longitude, 0.0, place.timeZone),
             date,
-            candleLightingOffset = rules.candleLightingMinutes.toDouble(),
         )
 
     private fun JewishCalendar.yomTovOrNull(): YomTov? =

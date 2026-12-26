@@ -1,0 +1,19 @@
+{
+  "name": "The 24 months after a birth on a 30th end on the 29th, though that month has a 30th",
+  "notes": "Synthetic. A birth on 30 Sivan 5784, whose 24 months end by day on 29 Sivan 5786 (14 June 2026), the stricter side, until the rav answers (rav question 28, ADR 0105). A sighting then is past them, so with those of 29 Tammuz and 29 Av it sets a full vest kavua. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2026-08-12", "2026-08-12"],
+  "entries": [
+    { "type": "birth", "at": "2024-07-06T10:00" },
+    { "type": "sighting", "at": "2026-06-14T15:00" },
+    { "type": "hefsek", "at": "2026-06-18T13:00" },
+    { "type": "mikvah", "at": "2026-06-25T23:30" },
+    { "type": "sighting", "at": "2026-07-14T15:00" },
+    { "type": "hefsek", "at": "2026-07-19T13:00" },
+    { "type": "mikvah", "at": "2026-07-26T23:30" },
+    { "type": "sighting", "at": "2026-08-12T15:00" }
+  ],
+  "expect": {
+    "kavuahs": ["hachodesh:29:0:day:2"]
+  }
+}

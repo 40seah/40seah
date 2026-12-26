@@ -2,23 +2,22 @@
 
 - Status: Accepted
 - Date: 2026-12-26
-- Amends: [0010](0010-zmanim-reference-and-defaults.md), [0025](0025-built-ins-first.md)
+- Amends: [0010](0010-zmanim-reference-and-defaults.md), [0025](0025-built-ins-first.md),
+  [0047](0047-a-sighting-after-sunset-counts-the-day-before.md)
 
 ## Context
 
 ADR 0010 compared KosherKotlin 4.0.1 with KosherJava 2.5, and left KosherJava 3's numbers for the day KosherKotlin has
 them. KosherKotlin 5.0.0 ports KosherJava 3.1, with the fixes its main branch has had since. It needs kotlinx-datetime
-0.9, so the three move together. The owner asked on 26 December 2026 for one change, with every time that moves listed
-before it is merged.
+0.9, so the three move together. The owner asked on 26 December 2026 to update the libraries; every time that moves is
+listed in the pull request, for the owner to accept by merging it.
 
 The app's own times were written out before and after, for the 50 cities of the comparison on every day of 2026 to 2030,
 and the Hebrew calendar for every day of 1900 to 2149.
 
 ## Decision
 
-- **The comparison is with KosherJava 3.1.0** (`KosherJavaOracleTest`), to the second, as before. The one difference is
-  candle lighting on days so short that it would come before plag hamincha: 3.1.0 gives no time, and KosherKotlin gives
-  plag, as KosherJava's main branch does.
+- **The comparison is with KosherJava 3.1.0** (`KosherJavaOracleTest`), to the second, as before.
 - **The library's times are taken as they are:**
   - Sunrise and sunset, and the times counted in minutes from them, move by up to 1.7 seconds in Brooklyn, 1.4 in
     Jerusalem, 2.3 in London and 7.2 in Reykjavik. The sun's size in the sky changes a little over the year, and the
@@ -27,14 +26,20 @@ and the Hebrew calendar for every day of 1900 to 2149.
   - Times by degrees stay, but for a day or two at each end of the season in which the sun does not get so low (dawn in
     London in May and June). The library now finds a time there that it used to miss, where the app fell back.
   - Beyond the Arctic Circle sunrise and sunset are found on a few more days, in place of the fallback.
-  - Candle lighting is never before plag hamincha (Orach Chaim 267:2, as KosherJava cites it). At 18 minutes that
-    happens only beyond the Arctic Circle; at 40, around midwinter in Helsinki, Oslo, Anchorage and Reykjavik.
-- **A 30th stays a 30th.** `plusHebrewMonths` is KosherKotlin's `plusMonths`. The old one turned a 30th into the 29th for
-  good once it passed a month of 29 days; now only a month with no 30th gives the 29th, as the app's rule always said
-  (`HebrewCalendarTest.theDayMonthsLaterIsA30thWhereverThatMonthHasOne`). The months after a birth, and those of a
-  pregnancy, that are counted from a 30th can end a day later than before.
+- **Candle lighting stays the set minutes before sunset**, whatever the day's length (`KosherZmanim.day`). The library
+  now never gives it before plag hamincha (Orach Chaim 267:2, as KosherJava cites it). By that a setting of about 58
+  minutes or more would move in Brooklyn's winter, and one of 40 in Helsinki's, and with it the hefsek deadline before
+  Shabbat, to a later time: the lenient side. That waits on the rav (question 48 of the owner's rulings log), so the app
+  does not use the library's candle lighting, and the comparison leaves it out.
+- **Months from a 30th are counted as before.** The library's `plusMonths` now gives the 30th back where the last month
+  has one; its old count kept the 29th once a month of 29 days came between. Where the 24 months after a birth and the
+  three of a pregnancy end after a 30th waits on the rav (questions 28 and 47 of the owner's rulings log), so
+  `plusHebrewMonths` adds one month at a time and the answer stays: the 29th, the stricter side after a birth and the
+  lenient one in a pregnancy. It is the row "Months counted from a 30th" in `docs/presets/presets.md`; fixtures 55 and
+  56 and `HebrewCalendarTest.aDayMonthsLaterStaysOnThe29thOnceAMonthHadNo30th` hold it.
 - **The full calendar class.** `KosherZmanim` builds `ComprehensiveZmanimCalendar`, which is no longer slow to build, so
-  dawn at 19.8° is the library's own.
+  dawn at 19.8° is the library's own. Rabbeinu Tam's bein hashmashos is still worked out as in ADR 0047, for it goes
+  with any nightfall she sets and the library's goes with 72 minutes only.
 - **Hebrew numerals are KosherKotlin's** (`HebrewDateFormatter`). It no longer brings the numerals library of ADR 0025,
   which is gone.
 - **A clock time that is skipped or shown twice** is read by the clock as it was before the change, as it always was.
@@ -43,6 +48,7 @@ and the Hebrew calendar for every day of 1900 to 2149.
 ## Consequences
 
 - Stored entries are unchanged. An entry within seconds of sunrise or sunset can fall on the other side of it.
-- Two phones that share a calendar agree to the second only when both have this version.
-- On a day when candle lighting is plag hamincha, the Zmanim page still calls it the set minutes before sunset.
-- For the rav: plag hamincha as the earliest candle lighting, and the 30th in the months after a birth.
+- `Engine.RULES_NUMBER` goes up to 3, since an onah's edge can move. Two phones that share a calendar on different
+  versions can differ by seconds, or by more at the edge days above, and are told to update.
+- No halachic rule changes. For the rav: the months from a 30th (questions 28 and 47), plag hamincha as the earliest
+  candle lighting (48), and an entry within a minute or two of sunset or sunrise (49).
