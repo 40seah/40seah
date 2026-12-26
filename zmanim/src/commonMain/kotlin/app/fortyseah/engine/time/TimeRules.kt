@@ -2,6 +2,7 @@ package app.fortyseah.engine.time
 
 import io.github.kdroidfilter.kosherkotlin.ComprehensiveZmanimCalendar
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** How a time after sunset is found: a depression of the sun below the horizon, or fixed minutes after sunset. */
@@ -112,6 +113,9 @@ data class TimeRules(
             candleLightingMinutes in CANDLE_LIGHTING_MINUTES,
         ) { "Candle lighting must be in $CANDLE_LIGHTING_MINUTES minutes before sunset" }
     }
+
+    /** Not the library's own, which is never before plag hamincha; for the rav (question 48, ADR 0105). */
+    fun candleLighting(sunset: Instant): Instant = sunset - candleLightingMinutes.minutes
 
     companion object {
         val CANDLE_LIGHTING_MINUTES = 0..90

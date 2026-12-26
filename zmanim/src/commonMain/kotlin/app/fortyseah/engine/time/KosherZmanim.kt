@@ -28,8 +28,7 @@ class KosherZmanim(
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
             nightfall = twilight(calendar, sunset, rules.nightfall),
-            // Not the library's candleLighting, which is never before plag hamincha; for the rav (question 48, ADR 0105).
-            candleLighting = sunset?.minus(rules.candleLightingMinutes.minutes),
+            candleLighting = sunset?.let(rules::candleLighting),
         )
     }
 

@@ -108,19 +108,14 @@ class HalachicClock(
             }
         }
         val nightfall = afterSunset(z.nightfall, rules.nightfall)
-        val candleLighting =
-            z.candleLighting ?: run {
-                approximate = true
-                sunset - rules.candleLightingMinutes.minutes
-            }
         return DayBoundaries(
             date,
             dawn,
             sunrise,
             sunset,
             nightfall,
-            candleLighting,
-            approximate,
+            candleLighting = rules.candleLighting(sunset),
+            isApproximate = approximate,
             dawnIsApproximate = z.dawnIsFallback,
         )
     }

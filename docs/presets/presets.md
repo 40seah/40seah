@@ -808,9 +808,9 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### Fixed in code: Months counted from a 30th
 
-- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for every preset **(as the app has always counted, until the rav answers rulings-log questions 28 and 47, ADR 0105)**
-  - Who holds it: No sefer read on it yet. After a birth it is the stricter side, as the months end sooner; in a pregnancy the lenient one, as vestos stop sooner
-  - Who holds otherwise: That they end on the 30th where the last month has one: KosherKotlin's count of months since its version 5; no sefer read on it yet
+- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for every preset **(as the app has always counted; not decided yet, for the owner and the rav, rulings-log questions 28 and 47, ADR 0105)**
+  - Who holds it: No sefer read on it yet. Where no vest kavua is set in the months after a birth, ending sooner is the stricter side; where one is set that holds only within them (`KAVUA_WITHIN_24_MONTHS`), it cuts both ways; in a pregnancy it is the lenient side, as vestos stop sooner
+  - Who holds otherwise: Whether they end on the 30th where the last month has one: no sefer read on it yet
 - `chabad`: As Chassidish **(for the rav, ADR 0105; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish

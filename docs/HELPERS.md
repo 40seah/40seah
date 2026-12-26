@@ -871,6 +871,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `measure`: how a twilight is measured, for its label.
 - `roundToTenth`, `STEPS_PER_DEGREE`: a number to a tenth, as fine as a degree setting goes, and the steps in a degree.
 - `RABBEINU_TAM_MINUTES`: Rabbeinu Tam's minutes from sunset to nightfall.
+- `TimeRules.candleLighting`: the time of candle lighting for a sunset.
 - `Dawn`: dawn by the sun's depression, with its fallback minutes, as `TimeRules.dawn`; set by each preset, not by
   the zmanim table.
 

@@ -26,22 +26,26 @@ and the Hebrew calendar for every day of 1900 to 2149.
   - Times by degrees stay, but for a day or two at each end of the season in which the sun does not get so low (dawn in
     London in May and June). The library now finds a time there that it used to miss, where the app fell back.
   - Beyond the Arctic Circle sunrise and sunset are found on a few more days, in place of the fallback.
-- **Candle lighting stays the set minutes before sunset**, whatever the day's length (`KosherZmanim.day`). The library
-  now never gives it before plag hamincha (Orach Chaim 267:2, as KosherJava cites it). By that a setting of about 58
-  minutes or more would move in Brooklyn's winter, and one of 40 in Helsinki's, and with it the hefsek deadline before
-  Shabbat, to a later time: the lenient side. That waits on the rav (question 48 of the owner's rulings log), so the app
-  does not use the library's candle lighting, and the comparison leaves it out.
-- **Months from a 30th are counted as before.** The library's `plusMonths` now gives the 30th back where the last month
-  has one; its old count kept the 29th once a month of 29 days came between. Where the 24 months after a birth and the
-  three of a pregnancy end after a 30th waits on the rav (questions 28 and 47 of the owner's rulings log), so
-  `plusHebrewMonths` adds one month at a time and the answer stays: the 29th, the stricter side after a birth and the
-  lenient one in a pregnancy. It is the row "Months counted from a 30th" in `docs/presets/presets.md`; fixtures 55 and
-  56 and `HebrewCalendarTest.aDayMonthsLaterStaysOnThe29thOnceAMonthHadNo30th` hold it.
+- **Two answers stay as they were, though the library's changed.** Neither the owner nor a rav has decided them, and an
+  open question does not move by a library's update:
+  - **Candle lighting is the set minutes before sunset**, whatever the day's length (`TimeRules.candleLighting`). The
+    library now never gives it before plag hamincha (Orach Chaim 267:2, as KosherJava cites it). By that a setting of
+    about 58 minutes or more would move in Brooklyn's winter, and one of 40 in Helsinki's, and with it the hefsek
+    deadline before Shabbat, to a later time: the lenient side. So the app does not use the library's candle lighting,
+    and the comparison leaves it out. Question 48 of the owner's rulings log.
+  - **Months from a 30th are counted month by month** (`plusHebrewMonths`), so they end on the 29th once a month of 29
+    days came between. The library's `plusMonths` now gives the 30th back where the last month has one. It matters for
+    the 24 months after a birth and the three of a pregnancy (questions 28 and 47). The 29th is the lenient side in a
+    pregnancy, as vestos stop sooner. After a birth it is the stricter one, but cuts both ways by R. Mordechai Eliyahu's
+    preset, where a vest kavua set in the months holds only within them. It is the row "Months counted from a 30th" in
+    `docs/presets/presets.md`; fixtures 55 and 56 and
+    `HebrewCalendarTest.aDayMonthsLaterStaysOnThe29thOnceAMonthHadNo30th` hold it.
 - **The full calendar class.** `KosherZmanim` builds `ComprehensiveZmanimCalendar`, which is no longer slow to build, so
   dawn at 19.8° is the library's own. Rabbeinu Tam's bein hashmashos is still worked out as in ADR 0047, for it goes
-  with any nightfall she sets and the library's goes with 72 minutes only.
+  with any nightfall she sets and the library's goes with 72 minutes only. Hebrew dates are no longer slow either, so
+  `CachedZmanim` keeps only the zmanim of a day.
 - **Hebrew numerals are KosherKotlin's** (`HebrewDateFormatter`). It no longer brings the numerals library of ADR 0025,
-  which is gone.
+  which is gone. Only a round thousand reads differently, 6000 as ו׳ אלפים and not ו׳; no date the app shows has one.
 - **A clock time that is skipped or shown twice** is read by the clock as it was before the change, as it always was.
   kotlinx-datetime now asks for that at every call, so `instantIn` says it once.
 
