@@ -55,6 +55,8 @@ const r2Files = (bucket: Bucket): Files => ({
     },
 });
 
+const addressOf = (request: Request) => request.headers.get("CF-Connecting-IP") ?? "";
+
 /** An IPv4 address's /24 or an IPv6 one's /48. A "::" stands for zeros, so what is before it is enough. */
 function groupOf(address: string) {
     if (!address.includes(":")) return address.split(".", 3).join(".");
@@ -74,7 +76,7 @@ export class Writer {
 
     async fetch(request: Request) {
         this.startDay();
-        const group = groupOf(request.headers.get("CF-Connecting-IP") ?? "");
+        const group = groupOf(addressOf(request));
         const response = await handle(request, {
             get: (key) => this.store.get(key),
             put: (key, body, once) => this.store.put(key, body, once, group),
@@ -106,7 +108,9 @@ export class Writer {
 const over = async (limiter: Limiter, key: string) => !(await limiter.limit({ key })).success;
 
 async function throughLimits(request: Request, env: Env) {
-    if (await over(env.ADDRESS_LIMIT, request.headers.get("CF-Connecting-IP") ?? "")) return answer(429);
+    const address = addressOf(request);
+    // One customer has very many IPv6 addresses, so those count by their group.
+    if (await over(env.ADDRESS_LIMIT, address.includes(":") ? groupOf(address) : address)) return answer(429);
     const box = await boxOf(request);
     if (box && await over(env.NAME_LIMIT, box.key)) return answer(429);
     if (box && ["PUT", "DELETE"].includes(request.method)) return env.WRITER.getByName("writer").fetch(request);

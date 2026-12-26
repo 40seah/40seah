@@ -27,8 +27,9 @@ If it cannot use its folder or its port, it does not start, and logs one line th
 ## On your own Cloudflare account
 
 1. With your domain on Cloudflare, change `pattern` under `routes` in `wrangler.toml` to a name in it.
-2. Make an API token from the "Edit Cloudflare Workers" template and put it in `CLOUDFLARE_API_TOKEN` in your shell.
-   Never write it in a file.
+2. Make an API token from the "Edit Cloudflare Workers" template. Limit it to this one account and this one zone, and
+   give it an end date. Put it in `CLOUDFLARE_API_TOKEN` in your shell, never in a file, and delete it in the dashboard
+   once you have deployed.
 3. From the repository's root, make the bucket and its two deletion rules, then deploy, with Wrangler in a container:
 
    ```sh
@@ -70,11 +71,11 @@ http.host eq "sync.42seah.org" and (
 Analytics and Security Events) cannot be turned off, on any plan. It holds the internet address, time, size and path of
 requests for about a month, and no box's name: that is in a header, and R2's metrics hold only hashes.
 
-**Limits and cost.** The Worker takes 300 requests a minute from each address and 60 a minute for each name
-(`wrangler.toml`). It holds at most 16,000 files of at most 256 KiB, so at most 4.2 GB. While it is full, each new file
-takes the place of the oldest, and one address group (an IPv4 /24 or an IPv6 /48) can make 300 new files a day. A new
-file still being written already counts as held. One Durable Object takes every write and deletion and keeps the order
-and those counts in its memory. It stores nothing, and `wrangler deploy` makes it.
+**Limits and cost.** The Worker takes 300 requests a minute from each IPv4 address or IPv6 /48, and 60 a minute for
+each name (`wrangler.toml`). It holds at most 16,000 files of at most 256 KiB, so at most 4.2 GB. While it is full, each
+new file takes the place of the oldest, and one address group (an IPv4 /24 or an IPv6 /48) can make 300 new files a day.
+A new file still being written already counts as held. One Durable Object takes every write and deletion and keeps the
+order and those counts in its memory. It stores nothing, and `wrangler deploy` makes it.
 
 The free plan allows 100,000 requests a day, and past that they fail until midnight UTC; a single address within these
 limits can use them up in under six hours. R2 use beyond its free amount each month is charged, which is what the budget

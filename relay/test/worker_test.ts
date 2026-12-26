@@ -50,7 +50,11 @@ Deno.test("theWorkerRefusesPastEitherLimit", async () => {
     const { ask, address, name } = workerRelay();
     await ask("GET", CALENDAR);
     await ask("GET", "/");
-    assert.deepEqual(address.keys, [ADDRESS, ADDRESS]);
+    // One customer has very many IPv6 addresses, so they count by their group.
+    for (const from of ["203.0.113.8", "2001:db8:1:2::3", "2001:db8:1:ffff::4", "2001:db8:2::3"]) {
+        await ask("GET", "/", { headers: { "CF-Connecting-IP": from } });
+    }
+    assert.deepEqual(address.keys, [ADDRESS, ADDRESS, "203.0.113.8", "2001:db8:1", "2001:db8:1", "2001:db8:2"]);
     assert.deepEqual(name.keys, [`m/${HASH}`]);
     for (const [binding, limit] of [["ADDRESS_LIMIT", 300], ["NAME_LIMIT", 60]]) {
         const made = `name = "${binding}"\nnamespace_id = "\\d+"\nsimple = \\{ limit = ${limit}, period = 60 \\}`;
