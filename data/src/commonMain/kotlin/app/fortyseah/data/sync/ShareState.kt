@@ -27,7 +27,10 @@ internal data class ShareState(
 internal sealed interface Pairing {
     val link: Link
 
-    /** Why the last try failed. */
+    /** When the last try ended. */
+    val triedAt: Long?
+
+    /** Why it failed. */
     val failed: Failure?
 
     /** The phone's key no longer opens the root. Not final: the root is kept and tried again. */
@@ -58,13 +61,14 @@ internal fun CountedDays?.withTry(now: Long): CountedDays =
 
 /** This pairing with what its last try found, the same on both phones. */
 internal fun Pairing.tried(
+    triedAt: Long? = this.triedAt,
     failed: Failure? = this.failed,
     keyLost: Boolean = this.keyLost,
     keyBusy: CountedDays? = this.keyBusy,
 ): Pairing =
     when (this) {
-        is Sending -> copy(failed = failed, keyLost = keyLost, keyBusy = keyBusy)
-        is Showing -> copy(failed = failed, keyLost = keyLost, keyBusy = keyBusy)
+        is Sending -> copy(triedAt = triedAt, failed = failed, keyLost = keyLost, keyBusy = keyBusy)
+        is Showing -> copy(triedAt = triedAt, failed = failed, keyLost = keyLost, keyBusy = keyBusy)
     }
 
 /** Why a try failed. */
@@ -119,6 +123,7 @@ internal data class Sending(
     val silentSince: Long? = null,
     /** The last file went a second time, since his checksum was another. */
     val sentAgain: Boolean = false,
+    override val triedAt: Long? = null,
     override val failed: Failure? = null,
     val tooBig: Boolean = false,
     val receiptUnreadable: Boolean = false,
@@ -166,6 +171,7 @@ internal data class Showing(
     val noFile: CountedDays? = null,
     /** The relay holds a file this version cannot read. */
     val unreadable: Boolean = false,
+    override val triedAt: Long? = null,
     override val failed: Failure? = null,
     override val keyLost: Boolean = false,
     override val keyBusy: CountedDays? = null,

@@ -13,12 +13,11 @@ import kotlin.time.Instant
 /** The two tables of the Sharing page, a test for each row in their order: the line, the dot and the time. */
 class SharingStatusTest {
     private val sent = Instant.parse("2026-12-14T12:00:00Z")
-    private val taken = sent + 1.hours
     private val sentAt = sent.toEpochMilliseconds()
     private val link = Link("", lockedRoot = "root", calendarBox = "calendar", receiptBox = "receipt", note = "note")
 
     private val receipt =
-        Receipt(number = 3, checksum = "sum", taken.toEpochMilliseconds(), Engine.RULES_NUMBER, everyMinutes = 240)
+        Receipt(number = 3, checksum = "sum", takenAt = sentAt + HOUR, Engine.RULES_NUMBER, everyMinutes = 240)
     private val matched =
         Sending(link, "box", number = 3, checksum = "sum", sentAt = sentAt, sentLog = LOG, receipt = receipt)
     private val waitingForHim =
@@ -63,7 +62,7 @@ class SharingStatusTest {
     @Test
     fun sheStoppedAndTheNoteHasNotGotThrough() {
         check(null, SharingLine.ENDING, dot = true, waiting = listOf(Note.ENDED))
-        check(matched, SharingLine.MATCHED, dot = false, at = taken, waiting = listOf(Note.ENDED))
+        check(matched, SharingLine.MATCHED, dot = false, waiting = listOf(Note.ENDED))
     }
 
     @Test
@@ -125,15 +124,15 @@ class SharingStatusTest {
     @Test
     fun sentWithNoReceiptYet() {
         for (waiting in listOf(waitingForHim, waitingForHim.copy(receipt = null))) {
-            check(waiting, SharingLine.SENT, dot = false, at = sent, later = 23.hours)
-            check(waiting, SharingLine.SENT, dot = true, at = sent, later = 24.hours)
+            check(waiting, SharingLine.SENT, dot = false, later = 23.hours)
+            check(waiting, SharingLine.SENT, dot = true, later = 24.hours)
         }
         val lately = waitingForHim.copy(sentAt = sentAt + DAY)
-        check(lately, SharingLine.SENT, dot = true, at = sent + 1.days, later = 25.hours)
+        check(lately, SharingLine.SENT, dot = true, later = 25.hours)
     }
 
     @Test
-    fun theReceiptMatches() = check(matched, SharingLine.MATCHED, dot = false, at = taken, later = 6.days)
+    fun theReceiptMatches() = check(matched, SharingLine.MATCHED, dot = false, later = 6.days)
 
     @Test
     fun heStoppedAndTheNoteHasNotGotThrough() = check(shown.copy(stopping = true), SharingLine.REMOVING, dot = true)
@@ -169,7 +168,26 @@ class SharingStatusTest {
     }
 
     @Test
-    fun otherwiseItIsUpdated() = check(shown, SharingLine.UPDATED, dot = false, at = sent, later = 20.days)
+    fun otherwiseItIsUpdated() = check(shown, SharingLine.UPDATED, dot = false, later = 20.days)
+
+    @Test
+    fun anyLineSaysWhenTheLastTryWasAndHowItWent() {
+        fun tried(pairing: Pairing?) = ShareState(pairing).status(LOG, sentAt + DAY).run { tried to went }
+        for (pairing in listOf(
+            matched,
+            waitingForHim,
+            matched.copy(tooBig = true),
+            shown,
+            shown.copy(stopping = true),
+        )) {
+            assertEquals(null to true, tried(pairing))
+            assertEquals(sent + 1.hours to true, tried(pairing.tried(sentAt + HOUR)))
+            for (why in Failure.entries) {
+                assertEquals(sent + 1.hours to false, tried(pairing.tried(sentAt + HOUR, why)))
+            }
+        }
+        assertEquals(null to true, tried(null))
+    }
 
     @Test
     fun theFirstRowThatAppliesWins() {
@@ -201,7 +219,7 @@ class SharingStatusTest {
         hers(SharingLine.TOO_BIG) { copy(tooBig = false) }
         hers(SharingLine.WAITING, Failure.NO_ANSWER) { copy(sentLog = LOG) }
         hers(SharingLine.NOT_CHECKED, Failure.NO_ANSWER) { copy(failed = null) }
-        check(hers, SharingLine.SENT, dot = true, at = sent, later = 2.days)
+        check(hers, SharingLine.SENT, dot = true, later = 2.days)
 
         var his =
             shown.copy(
@@ -228,7 +246,7 @@ class SharingStatusTest {
         his(SharingLine.MAY_BE_OLD, sent) { copy(noFile = null) }
         his(SharingLine.UPDATE_BOTH, sent) { copy(theirRules = Engine.RULES_NUMBER) }
         his(SharingLine.CHECK_FAILED, sent, Failure.NO_ANSWER) { copy(failed = null) }
-        check(his, SharingLine.UPDATED, dot = false, at = sent)
+        check(his, SharingLine.UPDATED, dot = false)
     }
 
     @Test
@@ -252,5 +270,6 @@ class SharingStatusTest {
 
     private companion object {
         const val LOG = 10L
+        val HOUR = 1.hours.inWholeMilliseconds
     }
 }

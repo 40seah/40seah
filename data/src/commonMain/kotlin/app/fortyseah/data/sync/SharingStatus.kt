@@ -6,13 +6,17 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** The one line the Sharing page shows, and the red [dot]; [at] is the time the line gives, if it gives one. */
-class SharingStatus(
+/** The one line the Sharing page shows, and the red [dot]. */
+data class SharingStatus(
     val line: SharingLine,
     val dot: Boolean,
+    /** When the calendar shown here was sent, for a line that says it may not be the latest. */
     val at: Instant? = null,
     /** For a line that says a try failed. */
     val why: Failure? = null,
+    /** When the last try ended, whatever the line says, and whether it [went] well. */
+    val tried: Instant? = null,
+    val went: Boolean = true,
 )
 
 enum class SharingLine {
@@ -71,7 +75,7 @@ internal fun ShareState.status(
             val ending = waitingNotes.any { it.kind == Note.ENDED && it.left == null }
             SharingStatus(if (ending) SharingLine.ENDING else SharingLine.OFF, dot = ending)
         }
-    }
+    }.copy(tried = pairing?.triedAt?.asTime(), went = pairing?.failed == null)
 
 private fun Sending.status(
     log: Long,
@@ -87,8 +91,8 @@ private fun Sending.status(
         waits(log, now) && failed != null -> SharingStatus(SharingLine.WAITING, dot = true, why = failed)
         waits(log, now) -> SharingStatus(SharingLine.SENDING, dot = false)
         failed != null -> SharingStatus(SharingLine.NOT_CHECKED, dot = silent, why = failed)
-        receipt != null && matched -> SharingStatus(SharingLine.MATCHED, dot = false, at = receipt.takenAt.asTime())
-        else -> SharingStatus(SharingLine.SENT, dot = silent, at = sentAt.asTime())
+        receipt != null && matched -> SharingStatus(SharingLine.MATCHED, dot = false)
+        else -> SharingStatus(SharingLine.SENT, dot = silent)
     }
 }
 
@@ -101,7 +105,7 @@ private fun Showing.status(): SharingStatus {
         noFile != null -> SharingStatus(SharingLine.MAY_BE_OLD, dot = noFile.days > 0 || failed != null, at = updated)
         theirRules != Engine.RULES_NUMBER -> SharingStatus(SharingLine.UPDATE_BOTH, dot = true, at = updated)
         failed != null -> SharingStatus(SharingLine.CHECK_FAILED, dot = true, updated, failed)
-        else -> SharingStatus(SharingLine.UPDATED, dot = false, at = updated)
+        else -> SharingStatus(SharingLine.UPDATED, dot = false)
     }
 }
 

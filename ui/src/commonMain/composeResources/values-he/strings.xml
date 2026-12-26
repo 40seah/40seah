@@ -663,7 +663,10 @@
     <string name="sharing_status_show_again">צריך להגדיר את השיתוף מחדש. יש להפסיק ואז להציג קוד חדש.</string>
     <string name="sharing_status_may_be_old">ייתכן שהלוח הזה לא מעודכן.</string>
     <string name="sharing_status_check_failed">לא היה אפשר לבדוק אם יש שינויים.</string>
+    <string name="sharing_status_updated">הלוח שלה מוצג כאן</string>
     <string name="sharing_last_updated">עדכון אחרון: %1$s</string>
+    <string name="sharing_last_checked">בדיקה אחרונה: %1$s</string>
+    <string name="sharing_last_tried">ניסיון אחרון: %1$s</string>
     <string name="sharing_open_hers">כדי לעדכן אותו, יש לפתוח את האפליקציה בטלפון שלה.</string>
     <string name="sharing_check_connection">יש לבדוק את החיבור לאינטרנט.</string>
     <string name="sharing_server_busy">שרת הסנכרון עמוס. האפליקציה תנסה שוב מעצמה.</string>

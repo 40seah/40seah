@@ -36,6 +36,8 @@ import app.fortyseah.ui.res.sharing_ends_other
 import app.fortyseah.ui.res.sharing_every_hours
 import app.fortyseah.ui.res.sharing_explain
 import app.fortyseah.ui.res.sharing_how_often
+import app.fortyseah.ui.res.sharing_last_checked
+import app.fortyseah.ui.res.sharing_last_tried
 import app.fortyseah.ui.res.sharing_last_updated
 import app.fortyseah.ui.res.sharing_now
 import app.fortyseah.ui.res.sharing_offline
@@ -59,6 +61,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /** The Sharing page, one for both phones: how sharing stands, which it checks as it opens, and what can be done. */
 @Composable
@@ -138,12 +141,12 @@ private fun AskedRow(
     ActionRow(name) { ask(Unit) }
 }
 
-/** The one line of [status], and under it why a try failed and the time it gives. */
+/** The one line of [status], and under it why a try failed, how old the calendar here is and when the last try was. */
 @Composable
 internal fun StatusCard(status: SharingStatus) {
-    val time = status.at?.let { dateTimeText(it, TimeZone.currentSystemDefault()) }
-    val updated = time?.let { stringResource(Res.string.sharing_last_updated, it) }
-    val line = status.line
+    @Composable
+    fun Instant?.after(label: StringResource) =
+        this?.let { stringResource(label, dateTimeText(it, TimeZone.currentSystemDefault())) }
     val under =
         listOfNotNull(
             when (status.why) {
@@ -151,17 +154,13 @@ internal fun StatusCard(status: SharingStatus) {
                 Failure.REFUSED -> stringResource(Res.string.sharing_server_busy)
                 Failure.PHONE, null -> null
             },
-            when (line) {
-                SharingLine.SENT, SharingLine.MATCHED -> time
-                SharingLine.UPDATED -> null
-                else -> updated
-            },
-            if (line == SharingLine.MAY_BE_OLD) stringResource(Res.string.sharing_open_hers) else null,
+            status.at.after(Res.string.sharing_last_updated),
+            status.tried.after(if (status.went) Res.string.sharing_last_checked else Res.string.sharing_last_tried),
+            if (status.line == SharingLine.MAY_BE_OLD) stringResource(Res.string.sharing_open_hers) else null,
         )
     Section(null, Modifier.sayChanges()) {
         ListRow(
-            updated.takeIf { line == SharingLine.UPDATED }
-                ?: stringResource(textNamed("sharing_status_${line.name.lowercase()}")),
+            stringResource(textNamed("sharing_status_${status.line.name.lowercase()}")),
             detail = under.joinToString("\n").ifEmpty { null },
         )
     }

@@ -204,6 +204,38 @@ class StoppingTest {
         }
 
     @Test
+    fun herOwnCalendarStaysWholeWhicheverPhoneStops() =
+        runTest {
+            for (herPhoneStops in listOf(true, false)) {
+                val couple = Couple()
+                val before = couple.hers.currentCalendar()
+                val entries = couple.hers.entries.allRecords()
+
+                fun assertWhole(step: String) {
+                    val says = "$step, her phone stops: $herPhoneStops"
+                    assertEquals(before, couple.hers.currentCalendar(), says)
+                    assertEquals(entries, couple.hers.entries.allRecords(), says)
+                    assertTrue(couple.hers.canEdit, says)
+                }
+                couple.pair()
+                assertWhole("paired")
+                couple.hisSharing.sync()
+                couple.herSharing.sync()
+                assertWhole("synced")
+                if (herPhoneStops) couple.herSharing.stop() else couple.hisSharing.stop()
+                assertWhole("stopped")
+                couple.hisSharing.sync()
+                couple.herSharing.sync()
+                assertWhole("synced after it")
+                assertEquals(emptyList(), couple.hisEntries())
+                couple.herPhone.open()
+                couple.herSharing.stop()
+                assertWhole("opened again")
+                assertEquals(0, couple.herPhone.arrived + couple.herPhone.removed)
+            }
+        }
+
+    @Test
     fun hisStoppingTellsHerPhone() =
         couple.paired {
             val keys = couple.keys()

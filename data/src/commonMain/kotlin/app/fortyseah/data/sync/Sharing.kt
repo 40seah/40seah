@@ -162,15 +162,18 @@ class Sharing(
     suspend fun lookForCalendar(code: ShownCode): ShowResult = inTurn { lookForCalendar(code) }
 
     /**
-     * Sends what waits, or on his phone asks for a new calendar. With [look], her phone looks for his receipt even when it
-     * has nothing to send. [status] says if it failed. True when anything is other than before, the calendar here too.
+     * Sends what waits, or asks for her new calendar; with [look], her phone looks for his receipt even with nothing to
+     * send. [status] says how it went. True when more than [SharingStatus.tried] changed, the calendar here too.
      */
     suspend fun sync(look: Boolean = true): Boolean =
         inTurn {
-            val before = shownState
+            val before = shownState.withoutTime()
             orFailed { syncNow(look) }
-            shownState != before
+            shownState.withoutTime() != before
         }
+
+    /** As a try that found nothing new changes only its time. */
+    private fun ShareState.withoutTime() = copy(pairing = pairing?.tried(triedAt = null))
 
     private suspend fun SharingWork.syncNow(look: Boolean) {
         store.cleanUpIfDue()

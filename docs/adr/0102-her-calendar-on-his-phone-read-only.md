@@ -65,7 +65,9 @@ date is given.
   saying that they match. `RulesNumberTest` fails when an answer changes and the number does not.
 - **One icon beside Today's bell,** only while sharing, with a red dot when this phone has a problem; the Sharing page
   says which (`Sharing.status`, `SharingStatusTest`). A missing file shows it only after a day, or when a check then
-  fails (24 December 2026, ADR 0098). Nothing else on Today speaks of syncing, and it posts no notification.
+  fails (24 December 2026, ADR 0098). Nothing else on Today speaks of syncing, and it posts no notification. The
+  page gives the time of the last try, also when it found nothing new, so that one sees that it happened (the owner,
+  26 December 2026).
 - **His phone has her screens.** The owner decided on 25 December 2026 against screens of its own for him. The store
   refuses every change while `LocalStore.canEdit` is false, and a tap that would make one opens a window: "For now,
   entries are made on her phone", and from both phones in a later version. Every tap that writes asks `mayEdit` in

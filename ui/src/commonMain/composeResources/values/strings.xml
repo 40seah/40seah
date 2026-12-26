@@ -670,7 +670,10 @@
     <string name="sharing_status_show_again">Sharing has to be set up again. Stop, then show a new code.</string>
     <string name="sharing_status_may_be_old">This calendar may be old.</string>
     <string name="sharing_status_check_failed">Could not check for changes.</string>
+    <string name="sharing_status_updated">Showing her calendar</string>
     <string name="sharing_last_updated">Last updated %1$s</string>
+    <string name="sharing_last_checked">Last checked %1$s</string>
+    <string name="sharing_last_tried">Last tried %1$s</string>
     <string name="sharing_open_hers">Open the app on her phone to update it.</string>
     <string name="sharing_check_connection">Check the connection.</string>
     <string name="sharing_server_busy">The sync server is busy. It will try again by itself.</string>

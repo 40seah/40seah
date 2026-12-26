@@ -91,7 +91,7 @@ internal class SharingWork(
                     }
                 } catch (e: KeyLockBusy) {
                     val failure = keep(e)
-                    change<Pairing> { tried(failure, keyBusy = keyBusy.withTry(now())) }
+                    change<Pairing> { tried(now(), failure, keyBusy = keyBusy.withTry(now())) }
                     return@wiping false
                 }
             change<Pairing> { tried(keyLost = keys == null, keyBusy = null) }
@@ -142,7 +142,7 @@ internal class SharingWork(
     fun ended(failure: Failure?) {
         val kind = unsaved.takeIf { failure != null }
         unsaved = null
-        record { copy(pairing = pairing?.tried(failed = failure), lastFailure = kind ?: lastFailure) }
+        record { copy(pairing = pairing?.tried(now(), failure), lastFailure = kind ?: lastFailure) }
     }
 
     /** Keeps the kind of [e] for a problem report. */

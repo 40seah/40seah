@@ -44,6 +44,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
 /** The Sharing page and Today's sync icon, on each phone of a synthetic couple. */
@@ -142,35 +143,40 @@ class SharingScreenshotTest : ScreenshotTests() {
     /** Every line with what it says in English, and under it. */
     private fun lines(): List<Pair<SharingStatus, List<String>>> {
         val updated = "Last updated ${time()}"
+        val checked = "Last checked ${time()}"
+        val tried = "Last tried ${time()}"
         val check = "Check the connection."
         val busy = "The sync server is busy. It will try again by itself."
         val failed = { line: SharingLine, says: String, more: String? ->
             listOf(Failure.NO_ANSWER to check, Failure.REFUSED to busy, Failure.PHONE to null).map { (why, reason) ->
-                val detail = listOfNotNull(reason, more).joinToString("\n").ifEmpty { null }
-                SharingStatus(line, dot = true, at.takeIf { more != null }, why) to listOfNotNull(says, detail)
+                SharingStatus(line, dot = true, at.takeIf { more != null }, why, tried = at, went = false) to
+                    listOf(says, listOfNotNull(reason, more, tried).joinToString("\n"))
             }
         }
         val plain = { line: SharingLine, says: String -> SharingStatus(line, dot = true) to listOf(says) }
-        val timed = { line: SharingLine, says: List<String> -> SharingStatus(line, dot = false, at) to says }
+        val timed = { line: SharingLine, sentAt: Instant?, says: List<String> ->
+            SharingStatus(line, dot = false, sentAt, tried = at) to says
+        }
         val both = "Update the app on both phones"
         return listOf(
             plain(SharingLine.STOPPED_THERE, "The other phone stopped showing your calendar."),
             plain(SharingLine.ENDING, "Sharing will end when this phone is online."),
             plain(SharingLine.UPDATE_BOTH, both),
-            timed(SharingLine.UPDATE_BOTH, listOf(both, updated)),
+            timed(SharingLine.UPDATE_BOTH, at, listOf(both, "$updated\n$checked")),
             plain(SharingLine.UPDATE_THIS, "Update the app on this phone"),
             plain(SharingLine.SET_UP_AGAIN, "Sharing has to be set up again. Stop sharing, then share again."),
             plain(SharingLine.TOO_BIG, "This calendar is too big to share."),
             plain(SharingLine.SENDING, "Sending your latest changes"),
-            timed(SharingLine.SENT, listOf("Sent, waiting for the other phone", time())),
-            timed(SharingLine.MATCHED, listOf("Both phones match", time())),
+            timed(SharingLine.SENT, null, listOf("Sent, waiting for the other phone", checked)),
+            timed(SharingLine.MATCHED, null, listOf("Both phones match", checked)),
             plain(SharingLine.REMOVING, "This calendar will be removed when this phone is online."),
             plain(SharingLine.SHOW_AGAIN, "Sharing has to be set up again. Stop, then show a new code."),
             timed(
                 SharingLine.MAY_BE_OLD,
-                listOf("This calendar may be old.", "$updated\nOpen the app on her phone to update it."),
+                at,
+                listOf("This calendar may be old.", "$updated\n$checked\nOpen the app on her phone to update it."),
             ),
-            timed(SharingLine.UPDATED, listOf(updated)),
+            timed(SharingLine.UPDATED, null, listOf("Showing her calendar", checked)),
         ) + failed(SharingLine.WAITING, "Changes are waiting to be sent.", null) +
             failed(SharingLine.NOT_CHECKED, "Could not check that both phones match.", null) +
             failed(SharingLine.CHECK_FAILED, "Could not check for changes.", updated)

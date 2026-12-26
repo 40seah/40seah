@@ -360,7 +360,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             tapOn(Res.string.sharing_agree)
             assertEquals(page(CardKind.SHARING), herModel.pages.last())
             assertTrue(
-                texts().containsAll(
+                texts().flatMap { it.lines() }.containsAll(
                     listOf(
                         "Changes are waiting to be sent.",
                         "Check the connection.",

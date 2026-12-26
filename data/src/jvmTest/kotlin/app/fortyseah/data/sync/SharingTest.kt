@@ -462,6 +462,29 @@ class SharingTest {
         }
 
     @Test
+    fun aSyncWithNothingNewIsSeenOnlyInTheTimeOfTheLastTry() =
+        couple.paired {
+            // Her phone has yet to read the receipt, and his to ask for the first time since.
+            for (phone in listOf(couple.herPhone, couple.hisPhone)) {
+                phone.sharing.sync()
+                val before = phone.sharing.status()
+                clock.advance(1.hours)
+                assertFalse(phone.sharing.sync(), "nothing is other than before")
+                assertEquals(before.copy(tried = clock.now()), phone.sharing.status())
+                phone.open()
+                assertEquals(clock.now(), phone.sharing.status().tried, "it is kept")
+
+                relay.down = true
+                clock.advance(1.hours)
+                phone.sharing.sync()
+                assertEquals(clock.now() to false, phone.sharing.status().run { tried to went })
+                relay.down = false
+                phone.sharing.sync()
+                assertEquals(before.copy(tried = clock.now()), phone.sharing.status())
+            }
+        }
+
+    @Test
     fun sendingEveryDayDoesNotHideThatNoReceiptComes() =
         couple.paired {
             couple.sheAdds()
@@ -471,7 +494,7 @@ class SharingTest {
                 clock.advance(1.days)
                 couple.sheAdds()
                 couple.herSharing.sync()
-                assertEquals(Triple(SharingLine.SENT, true, clock.now()), Triple(hers.line, hers.dot, hers.at))
+                assertEquals(Triple(SharingLine.SENT, true, clock.now()), Triple(hers.line, hers.dot, hers.tried))
             }
             couple.hisSharing.sync()
             couple.herSharing.sync()
