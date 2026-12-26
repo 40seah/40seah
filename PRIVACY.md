@@ -73,8 +73,9 @@ nothing.
   calendars match, which version of the rules its app uses, and how often it checks for a new copy.
 
   Sharing then goes on by itself, also while the app is closed, until one of you stops it. Your phone sends a new copy
-  after you change something, and at least once a week, and asks the server about once a day. The other phone asks when
-  its app is opened, and about every four hours.
+  after you change something, and at least once a week. It also asks the server when you open the app, and about once a
+  day. The other phone asks when its app is opened, and about every four hours, or as often as you choose there with a
+  server of your own. An iPhone may do this later, when iOS allows it.
 
   Copies and receipts are end-to-end encrypted. Only the two phones hold the key, which they make when you scan the
   code. A locked copy waits on a sync server, so that the phones need not be on at the same time. Each new copy replaces
@@ -87,8 +88,8 @@ nothing.
 
   Our sync server runs on Cloudflare. It keeps only these locked files, which neither we nor Cloudflare can open, each
   under a random name, with when it was first and last sent, and, for a day or two after you pair, a public key, which
-  opens nothing. To prevent misuse it also counts requests, for up to a day, by internet address, group of addresses and
-  file. Cloudflare records each connection for about a month: the internet address, the time, the size and similar
+  opens nothing. To prevent misuse it also counts requests for a short time, at most a day, including by internet
+  address. Cloudflare records each connection for about a month: the internet address, the time, the size and similar
   technical details. We can see that record too. It has no name and nothing from the calendar in it, but an internet
   address can point to a household, and the record shows that our sync server was used from there.
 
@@ -161,9 +162,9 @@ problem, and an invite request only as described under Google Play invites.
 ## Keeping and deleting your data
 
 Deleting an entry in the app moves it to Recently deleted, where it counts for nothing and can be restored. It stays on
-your phone, with its earlier versions, and in any backup or export you make. The app cannot yet erase a single entry for
-good. Uninstalling the app, or on Android clearing its storage in the phone's settings, deletes everything it kept on
-the phone.
+your phone, with its earlier versions, and in any backup or export you make. When you change an entry, its earlier
+version is kept the same way. The app cannot yet erase a single entry for good. Uninstalling the app, or on Android
+clearing its storage in the phone's settings, deletes everything it kept on the phone.
 
 If you share your calendar, first stop sharing while your phone is online, and wait until the Share with partner page no
 longer says that sharing will end. Then uninstall the app or clear its storage. Otherwise the other phone keeps your
