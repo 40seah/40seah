@@ -11,8 +11,8 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     # Kept equal to Android's versionName (VersionsTest).
-    MARKETING_VERSION: "0.1.3"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "0.1.4"
+    CURRENT_PROJECT_VERSION: "4"
 
 targets:
   iosApp:
