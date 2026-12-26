@@ -71,7 +71,6 @@ fun ZmanimScreen(
     onDayShown: (LocalDate) -> Unit,
     onToggleFull: () -> Unit,
     onOtherCity: () -> Unit,
-    onBackHere: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     onStripHinted: (() -> Unit)? = null,
@@ -83,9 +82,7 @@ fun ZmanimScreen(
     PullDown(
         strip = {
             Spacer(Modifier.weight(1f))
-            IconToggle(LineIcon.GLOBE, stringResource(Res.string.zmanim_other_city), otherCity) {
-                if (it) onOtherCity() else onBackHere()
-            }
+            IconToggle(LineIcon.GLOBE, stringResource(Res.string.zmanim_other_city), otherCity) { onOtherCity() }
             IconToggle(LineIcon.CLOCK, stringResource(Res.string.zmanim_all), full) { onToggleFull() }
             val shown = { today.plusDays(pager.shown) }
             GoToDate(

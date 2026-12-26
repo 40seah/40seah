@@ -43,7 +43,6 @@ import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.parts.scrollingPage
-import app.fortyseah.ui.place.PlaceSearch
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
@@ -403,13 +402,12 @@ fun SettingCard(
             }
 
             CardKind.ZMANIM_CITY -> {
-                PlaceSearch(
-                    search = model::search,
-                    onPick = {
-                        model.zmanimPlace = it
-                        back()
-                    },
-                )
+                // Read once, so the way back does not come in as the page slides away after the first pick.
+                val another = remember { model.zmanimPlace != null }
+                WhereChoices(model, platform, showsAnotherCity = another) {
+                    model.showZmanimAt(it)
+                    back()
+                }
             }
         }
     }

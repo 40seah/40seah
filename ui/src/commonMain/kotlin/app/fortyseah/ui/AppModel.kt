@@ -109,6 +109,8 @@ import app.fortyseah.ui.model.release
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.model.zmanimDay
 import app.fortyseah.ui.place.BundledPlaces
+import app.fortyseah.ui.place.Location
+import app.fortyseah.ui.place.LocationSource
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
@@ -458,7 +460,7 @@ enum class CardKind(
     /** Report a problem, opened from About (ADR 0095). */
     REPORT(DiagnosticsRes.string.report_problem),
 
-    /** Another city for the Zmanim tab: a search, not a setting. */
+    /** Another city for the Zmanim tab: a choice, not a setting. */
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
 }
 
@@ -473,20 +475,13 @@ data class Card(
     val howTo: HowTo? = null,
 )
 
-/** Where a [Location] came from: she picked it, or the phone found it. */
-enum class LocationSource(
-    /** The settings row its place is kept in. */
-    val key: String,
-) {
-    CHOSEN("home-place"),
-    PHONE("last-place"),
-}
-
-/** Where she is, as last known. */
-data class Location(
-    val place: Place,
-    val source: LocationSource,
-)
+/** The settings row a place from this source is kept in. */
+internal val LocationSource.key: String
+    get() =
+        when (this) {
+            LocationSource.CHOSEN -> "home-place"
+            LocationSource.PHONE -> "last-place"
+        }
 
 /** The Vest kavua card's content, as of [now]. */
 data class KavuaState(
@@ -1012,6 +1007,12 @@ class AppModel(
 
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
+        private set
+
+    /** Shows [place] on the Zmanim tab: another city, unless it is this phone's own and needs no asking. */
+    fun showZmanimAt(place: Place) {
+        zmanimPlace = place.takeIf { ownPlaceNeeded || it != ownPlace() }
+    }
 
     /** The tab under whatever is open over it. */
     val tab: Tab get() = stack.filterIsInstance<Page.Home>().last().tab

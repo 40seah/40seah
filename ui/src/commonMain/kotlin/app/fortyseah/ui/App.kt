@@ -230,7 +230,8 @@ private fun WaitingWindow(
 
 /** The pages on which she sets an entry or her place right: the window waits until they close. */
 private val CORRECTING =
-    setOf(Page.Entry, Page.Setting(Card(CardKind.WHERE)), Page.Setting(Card(CardKind.ENTRY_PLACE)))
+    setOf(Page.Entry) +
+        listOf(CardKind.WHERE, CardKind.ENTRY_PLACE, CardKind.ZMANIM_CITY).map { Page.Setting(Card(it)) }
 
 /** [page] on the back stack: a tab's in the frame's room ([modifier]); any other over the whole window. */
 @Composable
@@ -401,7 +402,6 @@ private fun TabPage(
                 onDayShown = { onZmanimDay(it.toEpochDays()) },
                 onToggleFull = { model.setFlag(Flag.ZMANIM_ALL, !full) },
                 onOtherCity = { model.open(Card(CardKind.ZMANIM_CITY)) },
-                onBackHere = { model.zmanimPlace = null },
                 onSettings = { model.open(Card(CardKind.ZMANIM)) },
                 modifier = modifier,
                 onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),

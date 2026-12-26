@@ -527,7 +527,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `rememberHalachic`, `rememberNotificationPrefs`, `rememberShitos`, `rememberPlace`: the halachic settings, the
   notification settings, the luach list and the place times are worked out for, read again in a screen when settings
   (or, for the place, the location) change.
-- `Location`, `LocationSource`, `location`, `chooseDefaultPlace`, `foundPlace`: the one location kept on the phone,
+- `location`, `chooseDefaultPlace`, `foundPlace`: the one location kept on the phone,
   and whether she picked it or the phone found it. `ownPlace` is its place. `ownPlaceNeeded` says that it has to be
   asked for, and `placeNeeded` that no screen can be drawn before it is.
 - `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
@@ -755,8 +755,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
 
-- `WhereChoices`: what "Where are you?" shows, in Settings, on the first run and whenever no location is known: the
-  advice to allow location, the last known location, the city search and recent places.
+- `WhereChoices`: `LocationChoices` from what the app knows, for "Where are you?" in Settings, on the first run and
+  whenever no location is known, for an entry's place and for the Zmanim tab's other city.
 - `EntryPlacePage`: `WhereChoices` for one entry, from the entry screen or the confirmation window: "Where are you?",
   or "Where were you?" for an earlier day.
 - `rememberLocationOff`: whether the phone offers location and it is not allowed.
@@ -798,10 +798,13 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `ZmanimCard`, `zmanimCardTitle`: the card a row opens, by its zmanim table key, and its title.
 - `CalendarTimeRows`: a row for each of the calendar's times with its value; the Custom page uses it too.
 
-### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/PlaceSearch.kt` _(selected)_
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/ui/place/LocationChoices.kt`
 
-- `PlaceSearch`: picks a place by search, with a row for the current location where the host gives one.
-- `pickOnceFound`: a call that picks the phone's place, once it arrives when it is not known yet.
+- `LocationChoices`: the one page body that picks a place: the advice to allow location, the place to go back to, the
+  phone's place, the search and recent places. Never build another; a page that asks for a city shows this one.
+- `PhoneLocation`: what the phone can say of where it is, for `LocationChoices`.
+- `Location`, `LocationSource`: a place kept as where she is, and whether she chose it or the phone found it, with the
+  title of each.
 - `placeName`: a place's name, or "Current location" while it has none.
 - `placeLabel`: the same, but a place with no name shows its coordinates unless it is the one passed as `current`.
 
