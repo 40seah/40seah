@@ -146,11 +146,8 @@ class SharingTest {
                 couple.herSharing.sync()
                 couple.hisSharing.sync()
                 assertTrue(couple.his.viewing, "day $day")
-                if (couple.sending.number >
-                    number
-                ) {
-                    assertNull(couple.showing.noFile, "a new file starts the days again")
-                }
+                val isNew = couple.sending.number > number
+                if (isNew) assertNull(couple.showing.noFile, "a new file starts the days again")
             }
         }
 
