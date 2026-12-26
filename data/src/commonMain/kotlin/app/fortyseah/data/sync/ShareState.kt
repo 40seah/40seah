@@ -22,6 +22,8 @@ internal data class ShareState(
     val lastFailure: String? = null,
     /** Null when not sharing and no note that it ended still waits to go out. */
     val lastTry: LastTry? = null,
+    /** She has yet to read that the other phone never got her calendar. */
+    val notReceived: Boolean = false,
 )
 
 /** When the relay was last asked anything, and whether that try [went] well. */
@@ -111,7 +113,7 @@ internal data class Sending(
     override val link: Link,
     /** The one of his code. */
     val pairingBox: String,
-    /** Her public key, her answer to his code, until the relay takes it or refuses it. */
+    /** Her public key, her answer to his code, until the relay takes it or refuses it, or his code is over. */
     val answer: String? = null,
     /** The sharing this one ends, once the relay has taken the [answer]. */
     val earlier: Sending? = null,

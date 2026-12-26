@@ -14,7 +14,7 @@ internal suspend fun SharingWork.syncHers(look: Boolean) {
     val link = hers?.link ?: return
     withKeys(link) { keys ->
         attempt {
-            if (!answerTaken()) return@attempt
+            if (!answerTaken(scanned = false)) return@attempt
             if (look) lookForReceipt(keys.receipt)
             if (!fileDue() && !fileForgotten()) return@attempt
             // Always before a file is sent, as he may have stopped.
@@ -68,18 +68,30 @@ private suspend fun SharingWork.lookForReceipt(box: Box) {
     }
 }
 
-/** Leaves her key for his phone, if that is still to be done. When someone else's is there, this sharing is over. */
-internal suspend fun SharingWork.answerTaken(): Boolean {
+/**
+ * Leaves her key for his phone, if that is still to be done. This sharing is over when someone else's is there, or when
+ * his code is, which it is not if she [scanned] it just now. Then she has yet to be told.
+ */
+internal suspend fun SharingWork.answerTaken(scanned: Boolean): Boolean {
     val sharing = hers ?: return false
     val link = sharing.link
     val key = base64Url.decode(sharing.answer ?: return true)
+    // His phone no longer looks, and only an earlier try can still have reached it.
+    val late = !scanned && now() - sharing.sentAt !in 0..<CODE_SHOWN.inWholeMilliseconds
     val taken =
         ask(link.relay) {
             // Her own key in the box: an earlier try got through, and only its answer was lost.
-            putPairing(sharing.pairingBox, key) ||
-                (pairing(sharing.pairingBox) ?: throw RelayUnreachable(refused = false)).contentEquals(key)
+            val there = if (!late && putPairing(sharing.pairingBox, key)) key else pairing(sharing.pairingBox)
+            when {
+                there != null -> there.contentEquals(key)
+
+                // A relay keeps his receipt for longer than her key.
+                late -> has(link.receiptBox)
+
+                else -> throw RelayUnreachable(refused = false)
+            }
         }
-    if (!taken) ask(link.relay) { delete(link.calendarBox) }
+    if (!taken && !late) ask(link.relay) { delete(link.calendarBox) }
     update {
         when (pairing) {
             is Sending if taken -> {
@@ -89,7 +101,13 @@ internal suspend fun SharingWork.answerTaken(): Boolean {
 
             is Sending -> {
                 // The last try was not of this one.
-                copy(pairing = pairing.earlier, lastTry = null)
+                copy(
+                    pairing = pairing.earlier,
+                    // His phone may have it after all, if both the relay and his receipt were lost.
+                    waitingNotes = waitingNotes + listOfNotNull(link.endedNote().takeIf { late }),
+                    lastTry = null,
+                    notReceived = true,
+                )
             }
 
             else -> {
@@ -97,7 +115,10 @@ internal suspend fun SharingWork.answerTaken(): Boolean {
             }
         }
     }
-    if (!taken) asked = false
+    if (!taken) {
+        if (late) sendNotes()
+        asked = false
+    }
     if (!on) forgetKey()
     return taken
 }
@@ -106,12 +127,11 @@ internal suspend fun SharingWork.answerTaken(): Boolean {
 internal fun SharingWork.endedNotes(sharing: Sending?): List<WaitingNote> =
     generateSequence(sharing) { it.earlier }
         .filterNot { it.stoppedThere }
-        .map { it.link.waitingNote(it.link.calendarBox, Note.ENDED) }
+        .map { it.link.endedNote() }
         .toList()
 
 /** For a first file on its way as she stops, whose sharing is never saved. */
-internal fun SharingWork.beginningNote(): List<WaitingNote> =
-    listOfNotNull(beginning?.run { waitingNote(calendarBox, Note.ENDED) })
+internal fun SharingWork.beginningNote(): List<WaitingNote> = listOfNotNull(beginning?.endedNote())
 
 /** The calendar as it is now, sealed to be sent; [log] is the change log's size with it. */
 internal class SealedCalendar(

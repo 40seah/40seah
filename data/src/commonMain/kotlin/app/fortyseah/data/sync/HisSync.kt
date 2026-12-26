@@ -119,7 +119,14 @@ private fun SharingWork.replaced(
             read = true
             // With its time, as the app may be closed before the turn ends.
             val came = LastTry(now(), went = true)
-            update { copy(pairing = shown.copy(nothingNew = nothingNew), endedThere = false, lastTry = came) }
+            update {
+                copy(
+                    pairing = shown.copy(nothingNew = nothingNew),
+                    endedThere = false,
+                    lastTry = came,
+                    notReceived = false,
+                )
+            }
             if (first) arrived()
         }
     } catch (e: RuntimeException) {

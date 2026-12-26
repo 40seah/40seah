@@ -54,7 +54,8 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Nothing leaves the phone unless the user picks Google lookup. Location is coarse and only while the app is open.
+ * What the Android phone supplies to the shared screens. It sends a place only to Google, once the user picks Google
+ * lookup. Location is coarse and only while the app is open.
  */
 class AndroidPlatform(
     private val activity: ComponentActivity,
