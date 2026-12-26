@@ -28,6 +28,8 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.Progress
+import app.fortyseah.ui.place.Location
+import app.fortyseah.ui.place.LocationSource
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.minhag_times_title

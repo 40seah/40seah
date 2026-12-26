@@ -900,7 +900,7 @@ class AppModelTest {
     @Test
     fun backOnZmanimGoesToTodayAndKeepsAnotherCity() {
         model.selectTab(Tab.Zmanim)
-        model.zmanimPlace = jerusalem
+        model.showZmanimAt(jerusalem)
         assertFalse(back())
         assertEquals(Tab.Today, model.tab)
         assertEquals(jerusalem, model.zmanimPlace)

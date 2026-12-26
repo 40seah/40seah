@@ -30,6 +30,11 @@
     <string name="place_search_hint">שטאט אדער ZIP קאוד</string>
     <string name="place_search_none">קיין ערטער נישט געפונען</string>
     <string name="place_use_current">ניצן דעם יעצטיגן ארט</string>
+    <string name="location_recommended">כדי די זמנים זאלן זיין וואס מער פונקטליך, ערלויבט צו ניצן אייער ארט. אייער שטאט טוישט זיך דאן פון זיך אליין ווען איר עפנט די עפ.</string>
+    <string name="location_allow">ערלויבן צו ניצן מיין ארט</string>
+    <string name="location_default">דיפאלט ארט</string>
+    <string name="location_last_known">לעצטער באקאנטער ארט</string>
+    <string name="location_recent">לעצטע</string>
 
     <string name="twilight_minutes">מינוט נאך שקיעה</string>
     <string name="twilight_degrees">גראד אונטערן האריזאנט</string>

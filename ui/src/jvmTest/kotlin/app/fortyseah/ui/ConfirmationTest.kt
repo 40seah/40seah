@@ -36,6 +36,8 @@ import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.ReminderSpan
+import app.fortyseah.ui.place.Location
+import app.fortyseah.ui.place.LocationSource
 import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ok
@@ -43,7 +45,6 @@ import app.fortyseah.ui.res.delete_title
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_location
 import app.fortyseah.ui.res.entry_night_of
-import app.fortyseah.ui.res.location_allow
 import app.fortyseah.ui.res.location_off_note
 import app.fortyseah.ui.res.place_search
 import app.fortyseah.ui.res.saved_edit
@@ -59,6 +60,7 @@ import app.fortyseah.ui.text.scheduledReminders
 import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
+import app.fortyseah.zmanim.ui.res.location_allow
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
@@ -78,6 +80,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The one window that confirms every saved entry, and what waits for it (synthetic history). */
 class ConfirmationTest : ScreenshotTests() {
@@ -1094,7 +1097,7 @@ class ConfirmationTest : ScreenshotTests() {
         drawingApp(model) {
             tap(string(Res.string.somewhere_else_then))
             assertTrue(then in texts())
-            tap(string(Res.string.location_allow))
+            tap(string(ZmanimRes.string.location_allow))
             platform.locationAllowed = true
             model.foundPlace(jerusalem)
             render()
@@ -1109,7 +1112,7 @@ class ConfirmationTest : ScreenshotTests() {
         savedNow()
         drawingApp(model) {
             tap(string(Res.string.somewhere_else_now))
-            tap(string(Res.string.location_allow))
+            tap(string(ZmanimRes.string.location_allow))
             platform.locationAllowed = true
             model.foundPlace(jerusalem)
             render()

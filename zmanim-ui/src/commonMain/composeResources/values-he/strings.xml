@@ -30,6 +30,11 @@
     <string name="place_search_hint">עיר או מיקוד</string>
     <string name="place_search_none">לא נמצאו מקומות</string>
     <string name="place_use_current">שימוש במיקום הנוכחי</string>
+    <string name="location_recommended">כדי שהזמנים יהיו מדויקים ככל האפשר, אפשרו גישה למיקום. העיר תתעדכן מעצמה בכל פתיחה של האפליקציה.</string>
+    <string name="location_allow">אישור גישה למיקום</string>
+    <string name="location_default">מיקום ברירת מחדל</string>
+    <string name="location_last_known">המיקום האחרון הידוע</string>
+    <string name="location_recent">אחרונים</string>
 
     <string name="twilight_minutes">דקות אחרי השקיעה</string>
     <string name="twilight_degrees">מעלות מתחת לאופק</string>
