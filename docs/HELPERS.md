@@ -574,6 +574,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `App`: the whole app: the lock, setup, "Where are you?" or the pages.
 - `AppPages`: a model's pages over one another, as the app and the tour's pictures both show them.
+- `RefusedDialog`: the window after a tap that would change another phone's calendar.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/Tour.kt`
 

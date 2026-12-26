@@ -477,6 +477,16 @@ class SharingScreenshotTest : ScreenshotTests() {
     }
 
     @Test
+    fun theWindowAfterARefusedTapIsWholeInEveryWindow() {
+        val dialog = @Composable { RefusedDialog {} }
+        wholeInEveryWindow("refused", mapOf("tap" to dialog))
+        inEveryLanguage { suffix, rtl ->
+            // Drawn once the window has faded in.
+            lightAndDark("refused-$suffix", rtl, frames = SETTLING_FRAMES, content = dialog)
+        }
+    }
+
+    @Test
     fun todayHasRoomForTheIconBesideTheBell() {
         pair()
         // On both, so that each has its dot.

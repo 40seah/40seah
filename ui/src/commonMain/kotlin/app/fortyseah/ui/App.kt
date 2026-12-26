@@ -162,7 +162,7 @@ private fun Screens(
 
 /** Says that a tap changed nothing, as changes are made on the phone whose calendar this one shows. */
 @Composable
-private fun RefusedDialog(onClose: () -> Unit) =
+internal fun RefusedDialog(onClose: () -> Unit) =
     NoticeDialog(stringResource(Res.string.refused_title), stringResource(DesignRes.string.ok), onClose) {
         Text(stringResource(Res.string.refused_text))
     }
