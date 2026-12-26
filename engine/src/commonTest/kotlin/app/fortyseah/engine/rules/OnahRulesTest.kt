@@ -370,7 +370,7 @@ class OnahRulesTest {
         assertEquals(BedikahOnOnah.REMINDER_ONLY, onah.bedikah)
         assertTrue(onah.awaitsBedikah(onah.end))
         // With nothing felt the vest lapses (p. 69): by the stricter default, at the later of a day after and the end
-        // of the second onah after (rav question 30).
+        // of the second onah after.
         val until = assertNotNull(onah.bedikahAwaitedUntil)
         assertTrue(until >= onah.end + 1.days)
         assertFalse(onah.awaitsBedikah(until))
@@ -450,7 +450,7 @@ class OnahRulesTest {
 
         fun result(rule: OrZaruaOnMikvahNight) =
             h.timeline("2027-01-30", "2027-02-02", customVestos { it.copy(orZaruaOnMikvahNight = rule) })
-        // The Chassidish default keeps it like the vest (rav question 9): mikvah night moves, and the question is noted
+        // The Chassidish default keeps it like the vest: mikvah night moves, and the question is noted
         // from the hefsek on.
         val t = h.timeline("2027-01-24", "2027-02-02")
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH in t.flagKinds())
@@ -468,7 +468,7 @@ class OnahRulesTest {
 
     @Test
     fun aMikvahNightMovedPastYomTovAndThenCancelledLeavesNoNoteOrQuestion() {
-        // Synthetic: as golden fixture 36, mikvah night moved past both nights of Sukkos (rav question 17).
+        // Synthetic: as golden fixture 36, mikvah night moved past both nights of Sukkos.
         val h = History()
         h.sighting("2027-09-16T10:00")
         h.hefsek("2027-10-07T15:00")
@@ -490,7 +490,7 @@ class OnahRulesTest {
 
         fun result(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
             h.timeline("2027-01-24", "2027-02-03", settings)
-        // Day 31 kept like day 30 (rav question 10): past both nights.
+        // Day 31 kept like day 30: past both nights.
         val moved = result()
         assertEquals(LocalDate(2027, 2, 2), moved.mikvahNightDate(), "past the night of day 31")
         assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), moved.onahNoteKinds())
@@ -534,8 +534,8 @@ class OnahRulesTest {
 
     @Test
     fun day31AloneKeepsEveryRuleOfOnahBeinonisByTheStricterDefault() {
-        // Onah beinonis on day 31 only; mikvah night falls on its night. With day 31's own question (10) left to the
-        // rav, only rav question 24 decides whether it moves.
+        // Onah beinonis on day 31 only; mikvah night falls on its night. With `DAY_31_ON_MIKVAH_NIGHT` left
+        // to her rav, only `DAY_31_ALONE` decides whether it moves.
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-25T15:00")
@@ -591,7 +591,7 @@ class OnahRulesTest {
             "2027-10-20",
             customSeparation { it.copy(movedOntoYomTov = ontoYomTov, day31OnMikvahNight = day31) },
         )
-        // Rav question 17: past both nights of Yom Tov, outside Eretz Yisrael.
+        // Past both nights of Yom Tov, outside Eretz Yisrael.
         val t = h.timeline("2027-10-06", "2027-10-20")
         assertEquals(LocalDate(2027, 10, 17), t.mikvahNightDate())
         assertTrue(RavQuestion.MOVED_ONTO_YOM_TOV in t.ravQuestions())
@@ -673,7 +673,7 @@ class OnahRulesTest {
     @Test
     fun theMonthsAfterABirthCountTheLeapMonthAndAskTheRav() {
         // Synthetic: a birth on 30 Tishrei 5787, a leap year. Its 24 months count Adar I and II and end on 29 Elul
-        // 5788, as Elul has no 30th (rav question 28).
+        // 5788, as Elul has no 30th.
         val birth = LocalDate(2026, 10, 11)
         assertEquals(LocalDate(2028, 9, 20), birth.plusHebrewMonths(24))
         val h = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }

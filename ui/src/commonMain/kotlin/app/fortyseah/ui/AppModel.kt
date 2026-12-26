@@ -1542,7 +1542,7 @@ class AppModel(
 
     /**
      * Her answer about a day of the seven with no bedikah: she [checked] it, saved as a bedikah at a time that counts
-     * for it, or missed it, saved so the engine adds a day or starts again, by her preset (question 16).
+     * for it, or missed it, saved so the engine adds a day or starts again, by her preset.
      */
     fun answerMissingBedikah(
         date: LocalDate,

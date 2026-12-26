@@ -24,7 +24,7 @@ repository. Assume nothing the code does not show.
 ## Check, in this order
 
 1. **Correct.** It does what the description says. Each change of behaviour has a test. A halachic change has a
-   source and test cases, and says it needs the rav.
+   source and test cases.
 2. **One source of truth.** Every halachic fact and time (the day or onah of a moment, a count, a deadline, when
    she is separated, what comes next) is worked out in exactly one engine function. Code outside the engine that
    works one out, or a second calculation of the same answer inside the engine, even a matching one, is a finding.

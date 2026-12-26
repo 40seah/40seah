@@ -30,7 +30,7 @@ class Rule internal constructor(
     val options: List<String>,
     private val read: (HalachicSettings) -> String,
     private val write: (HalachicSettings, String) -> HalachicSettings,
-    /** The open question its default awaits: set only by her rav's answer, and off the Custom page (ADR 0087). */
+    /** The question it leaves to her rav, if any: set only by his answer, and off the Custom page (ADR 0087). */
     val question: RavQuestion? = null,
 ) {
     fun value(settings: HalachicSettings): String = read(settings)

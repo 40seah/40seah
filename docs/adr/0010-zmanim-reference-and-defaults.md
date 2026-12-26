@@ -8,7 +8,7 @@
 
 ADR 0004 put KosherKotlin behind a `Zmanim` interface and asked for a test suite that compares it with KosherJava. KosherKotlin 4.0.1 (`io.github.kdroidfilter:kosherkotlin`) ports KosherJava 2.5. KosherJava 3 changed its sunrise, sunset and solar noon calculation: over 1990 to 2060 in five cities, its sunrise and sunset differ from KosherKotlin by up to about 4 seconds and solar noon by up to 15 seconds. Twilight times measured in degrees agree to within 10 ms.
 
-The spec leaves the nightfall zman, havdalah, candle lighting and the day boundary as open questions for a rav, and the far north has dates where the sun never reaches those positions.
+The spec leaves the nightfall zman, havdalah, candle lighting and the day boundary open, and the far north has dates where the sun never reaches those positions.
 
 ## Decision
 

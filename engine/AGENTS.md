@@ -21,7 +21,8 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
   or a calculation. Two phones that share a calendar compare it to warn that they may differ. `RulesNumberTest` fails
   when a preset or a golden fixture changed and its line in `engine/src/jvmTest/resources/rules-number.txt` did not, and
   prints the line to write. A new fixture for an answer that did not change takes the number as it is.
-- Every rule change needs review by the project's rav. Say so in the pull request; never call it ready without it.
+- Every rule change needs review by the project's rav. The owner asks him privately: say it to the owner, never in the
+  repository or a pull request (`docs/rules/privacy.md`).
 
 ## How the engine is written
 

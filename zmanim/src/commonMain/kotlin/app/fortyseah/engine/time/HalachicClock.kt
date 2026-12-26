@@ -339,6 +339,6 @@ private fun halfway(
 
 private const val HALVES = 2
 
-/** 13 of 16: 3¼ of 4 mil (ADR 0047); no sefer cited yet, for the rav. */
+/** 13 of 16: 3¼ of 4 mil (ADR 0047); no sefer cited yet. */
 private const val MIL_SIXTEENTHS = 13
 private const val SIXTEENTHS = 16

@@ -60,7 +60,7 @@ class KavuaTest {
 
     @Test
     fun aWeekdayVestIsFoundFromThreePeriodsByTheStricterDefault() {
-        // Three Sundays four weeks apart (BB 30:1; rav question 7): kept lechumra, so onah beinonis stays.
+        // Three Sundays four weeks apart (BB 30:1): kept lechumra, so onah beinonis stays.
         val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-31", "2027-02-28") }
         val t = h.timeline("2027-02-28", "2027-03-31")
         val weekday = t.kavuahs.single { it.pattern.kind == KavuaKind.DAY_OF_WEEK }
@@ -133,7 +133,7 @@ class KavuaTest {
 
     @Test
     fun bloodOnABedikahThreeTimesOnOneDateSetsAVestKavuaLechumraByTheStricterDefault() {
-        // Synthetic: blood on a bedikah on 10 Shevat, 10 Adar I and 10 Adar II 5787 (BB 10:7; rav question 20).
+        // Synthetic: blood on a bedikah on 10 Shevat, 10 Adar I and 10 Adar II 5787 (BB 10:7).
         val first = LocalDate(2027, 1, 18)
         val h = History()
         (0..2).map { first.plusHebrewMonths(it) }.forEach { d ->

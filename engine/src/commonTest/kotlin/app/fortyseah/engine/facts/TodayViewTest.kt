@@ -84,7 +84,7 @@ class TodayViewTest {
         again.bedikah("2027-01-08T10:00")
         val night = again.todayView("2027-01-14T19:00", REMINDED).lines
         assertTrue(night.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$night")
-        // Mikvah night moved onto the night of day 31, with day 31 left to the rav: a caution about that night, shown
+        // Mikvah night moved onto the night of day 31, with day 31 left to her rav: a caution about that night, shown
         // with day 1's question when that is open too.
         val day31 =
             customSeparation {
@@ -111,7 +111,7 @@ class TodayViewTest {
 
     @Test
     fun aQuestionForHerRavIsAMarkThatNeverHidesALine() {
-        // Synthetic: a night sighting in Shevat 5787, whose day 29 the stricter default keeps (rav question 11).
+        // Synthetic: a night sighting in Shevat 5787, whose day 29 the stricter default keeps.
         val h = History().apply { sighting("2027-01-09T21:00") }
         val hefsekDay = h.todayView("2027-01-14T10:00")
         assertTrue(hefsekDay.askRav)
@@ -188,7 +188,7 @@ class TodayViewTest {
         val moved = Flag(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, at)
         assertEquals(Caution.MOVED_FOR_ONAH, Caution.of(listOf(moved)))
         assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(moved, Flag(FlagKind.DAY_31_ON_MIKVAH_NIGHT, at))))
-        // A second hefsek after travel: the rav question comes before "another hefsek".
+        // A second hefsek after travel: the question for her rav comes before "another hefsek".
         assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.of(soonerAfterTravel))
     }
 

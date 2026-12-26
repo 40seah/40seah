@@ -2,7 +2,7 @@
 
 - Status: Accepted; the defaults are Chassidish since [0028](0028-chassidish-preset.md); most of its settings, the onah
   edges and the suggest-patterns switch among them, are fixed in code since [0031](0031-booklet-rules-fixed-in-code.md);
-  amended by [0086](0086-open-rav-questions-take-the-stricter-side.md), which keeps a vest kavua kept only lechumra
+  amended by [0086](0086-the-stricter-side-until-her-rav-answers.md), which keeps a vest kavua kept only lechumra
   with no acceptance
 - Date: 2026-12-13
 
@@ -41,7 +41,7 @@ Yom Kippur and Tisha B'Av. Luach was read only as a reference; none of its code 
 
 ## Consequences
 
-The rav reviewing the presets has one place to see every rule. Questions where the research or Luach disagree with
+Whoever reviews the presets has one place to see every rule. Questions where the research or Luach disagree with
 the spec default (or zarua on day 31, the 30th in a 29-day month, the Taz on haflagah, a 24-hour onah beinonis,
 a bedikah to end onah separation, automatic simple kavua, mikvah night on a fast day) are listed in the spec for
 the rabbis. Changing any of them later is a value change plus fixtures. This supersedes the "phase 2" note in

@@ -19,9 +19,9 @@ too.
 - **Where it looks.** Also `Timeline.kt` and every file in the engine's `facts` folder; the test fails if that folder
   moves.
 - **Where the numbers go.** The day a reminder bedikah is asked for is on the entry that uses it,
-  `BedikahOnOnah.REMINDER_ONLY`'s `awaitedFor` (Code of Jewish Family Purity, p. 69; for the rav). `BedikahOnOnah` is
-  not a setting: the calculator picks it. This amends 0075, which put each number on the setting options that use it and
-  every other number in `FixedRules`: an option the calculator picks also keeps its own number on its entry, and only
+  `BedikahOnOnah.REMINDER_ONLY`'s `awaitedFor` (Code of Jewish Family Purity, p. 69). `BedikahOnOnah` is not a setting:
+  the calculator picks it. This amends 0075, which put each number on the setting options that use it and every other
+  number in `FixedRules`: an option the calculator picks also keeps its own number on its entry, and only
   `REMINDER_ONLY` has one. One bedikah is `ONE_BEDIKAH`. Two onahs a day is the size of `Onah`, whose order numbers
   them. A moment, and the mikvah and hefsek held one and two moments before a limit, are `Snapshot.kt`'s `Estimates`.
   The Hebrew day whose night begins on an evening, and the reverse, are found in one place each in the zmanim module,

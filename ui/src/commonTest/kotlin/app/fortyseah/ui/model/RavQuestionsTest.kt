@@ -21,8 +21,8 @@ class RavQuestionsTest {
     private val rule = SettingsCodec.ruleFor(day29)!!
 
     @Test
-    fun aQuestionIsOpenOnlyWhereThePresetLeavesItToTheRav() {
-        // Chassidish keeps day 29's day onah awaiting the rav; Shulchan Aruch rules it not kept (SA 184:2).
+    fun aQuestionIsOpenOnlyWhereThePresetLeavesItToHerRav() {
+        // Chassidish keeps day 29's day onah, left to her rav; Shulchan Aruch rules it not kept (SA 184:2).
         assertTrue(chassidish.leavesToRav(day29))
         assertFalse(Presets.of(PresetId.SHULCHAN_ARUCH).leavesToRav(day29))
         assertTrue(rule.setByRav(chassidish))

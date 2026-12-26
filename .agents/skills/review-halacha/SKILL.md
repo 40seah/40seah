@@ -34,7 +34,8 @@ For each rule the change adds, changes or removes, check:
    `Engine.RULES_NUMBER` beside it. `RulesNumberTest` sees no history, so it passes with the old number there.
 9. **Strings.** `rule_<key>`, `option_<value>` and any new text are in English, Hebrew and Yiddish.
 10. **ADR.** A new record says what changed, the source, who decided and when.
-11. **Rav.** The pull request says the change needs the rav's review.
+11. **Rav.** Nothing in the diff or the pull request lists a question or a review waiting for the project's rav
+    (`docs/rules/privacy.md`).
 
 Report one line per finding with `path:line`, the item above it fails and what is missing. End with the list of
 sources the rav should check, each with the value the code now gives.

@@ -40,7 +40,7 @@ fun LocalDate.dayNumbered(number: Int): LocalDate = plusDays(number - 1)
 
 /**
  * The same day [months] Hebrew months later, counted month by month: a 30th becomes the 29th in a month without one and
- * stays there. KosherKotlin's `plusMonths(months)` gives the 30th back; for the rav (questions 28 and 47, ADR 0105).
+ * stays there. KosherKotlin's `plusMonths(months)` gives the 30th back (ADR 0105).
  */
 fun LocalDate.plusHebrewMonths(months: Int): LocalDate =
     JewishDate(this).apply { repeat(months) { plusMonths(1) } }.gregorianLocalDate

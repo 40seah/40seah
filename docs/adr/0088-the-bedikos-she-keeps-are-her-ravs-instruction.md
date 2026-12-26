@@ -4,14 +4,14 @@
 - Date: 2026-12-21
 - Supersedes the check-offs switch of [0026](0026-bedikah-check-offs-and-mikvah-night-moves.md)
 - Amends: [0030](0030-two-bedikos-a-day-at-most.md),
-  [0031](0031-booklet-rules-fixed-in-code.md) and [0086](0086-open-rav-questions-take-the-stricter-side.md)
+  [0031](0031-booklet-rules-fixed-in-code.md) and [0086](0086-the-stricter-side-until-her-rav-answers.md)
 
 ## Context
 
 The app took two bedikos on every day of the seven clean days as the plan (YD 196:4,
 [0031](0031-booklet-rules-fixed-in-code.md)): two check-offs on Today, two reminders a day, a question about a day 1 or
 7 with none recorded, and, under the Chassidish default, a note to ask a rav about any day between with none
-([0086](0086-open-rav-questions-take-the-stricter-side.md)). A switch in Settings hid Today's check-offs
+([0086](0086-the-stricter-side-until-her-rav-answers.md)). A switch in Settings hid Today's check-offs
 ([0026](0026-bedikah-check-offs-and-mikvah-night-moves.md)) but changed nothing else, so a woman who does not record her
 bedikos in the app was asked, and told to ask her rav, every day.
 
@@ -20,7 +20,7 @@ That is a rav's instruction to one woman, not a ruling of a preset: no sefer we 
 two a day lechatchilah and day 1 and day 7 at least, "ואין להקל" (YD 196:4, pp. קסד and קסו), and so does every
 preset's posek (KDT 4:11 to 12; TH 2, 13:5; DT p. קלה). The owner decided on 21 December 2026 that the bedikos of
 the seven days are hers to set, day by day, with nothing ticked on a new phone and, for now, no gate on day 1 or day
-7. That choice is the owner's, for the rav, and is marked so in docs/presets/presets.md.
+7. That choice is the owner's, and is marked so in docs/presets/presets.md.
 
 ## Decision
 
@@ -65,9 +65,9 @@ the seven days are hers to set, day by day, with nothing ticked on a new phone a
   (`onANewPhoneNothingIsAskedAboutADayWithNoBedikahButTheWeekIsOpen` and
   `aNewPhoneKeepsNoBedikahUntilSheTicksOneAndHerYesFillsOneSheKeeps`) and `LockAndExportTest`. The golden fixtures keep
   every bedikah, the engine's default: their format has no field for the plan, so the unit tests carry it.
-- For the rav: on a new phone a missed day 1 or 7 is not asked about, so the Chassidish `ADD_A_DAY` and the
-  middle-day note are not raised, until she ticks those days; a bedikah she recorded that did not count still is. While
-  she keeps none, the Notifications card says so under the bedikah reminders (`notif_bedikos_none`).
+- On a new phone a missed day 1 or 7 is not asked about, so the Chassidish `ADD_A_DAY` and the middle-day note are not
+  raised, until she ticks those days; a bedikah she recorded that did not count still is. While she keeps none, the
+  Notifications card says so under the bedikah reminders (`notif_bedikos_none`).
 - Left for a later release, as the owner asked: a gate or warning for days 1 and 7, a stricter reading of a ticked
   day with nothing recorded, the reminder switch on the Bedikos card, and retiring `separation.missed-middle-day`,
   which the grid makes redundant.

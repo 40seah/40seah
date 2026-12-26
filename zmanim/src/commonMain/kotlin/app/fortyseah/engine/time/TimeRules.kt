@@ -77,7 +77,7 @@ inline fun <T> validOrNull(read: () -> T): T? =
 
 /** Dawn, for the rules that count from it, deepest first; the Zmanim page shows the luach's own dawns. */
 enum class Dawn(
-    /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier; for the rav. */
+    /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier. */
     val fallbackMinutes: Int,
     /** Its time on a day, or null where the sun stays above it. */
     internal val at: (ComprehensiveZmanimCalendar) -> Instant?,
@@ -89,7 +89,7 @@ enum class Dawn(
     DEGREES_16_1(DAWN_MINUTES, { FIRST_DAWN.time(it).momentOfOccurrence }),
 }
 
-// The fallback of the earlier dawn, like 19.8° itself: no sefer read yet, for the rav (rav question 26, ADR 0086).
+// The fallback of the earlier dawn, like 19.8° itself: no sefer read yet (ADR 0086).
 private const val EARLY_DAWN_MINUTES = 90
 private const val DAWN_MINUTES = 72
 
@@ -114,7 +114,7 @@ data class TimeRules(
         ) { "Candle lighting must be in $CANDLE_LIGHTING_MINUTES minutes before sunset" }
     }
 
-    /** Not the library's own, which is never before plag hamincha; for the rav (question 48, ADR 0105). */
+    /** Not the library's own, which is never before plag hamincha (ADR 0105). */
     fun candleLighting(sunset: Instant): Instant = sunset - candleLightingMinutes.minutes
 
     companion object {
@@ -125,10 +125,10 @@ data class TimeRules(
         /** A twilight's depression is less than this, and more than 0. */
         internal const val DEGREES_LIMIT = 30.0
 
-        /** Rabbeinu Tam's minutes from sunset to nightfall (ADRs 0010, 0031); no sefer cited yet, for the rav. */
+        /** Rabbeinu Tam's minutes from sunset to nightfall (ADRs 0010, 0031); no sefer cited yet. */
         const val RABBEINU_TAM_MINUTES = 72
 
-        /** The default minutes before sunset for candle lighting (ADRs 0010, 0042); no sefer cited, for the rav. */
+        /** The default minutes before sunset for candle lighting (ADRs 0010, 0042); no sefer cited. */
         private const val CANDLE_LIGHTING_DEFAULT = 18
     }
 }

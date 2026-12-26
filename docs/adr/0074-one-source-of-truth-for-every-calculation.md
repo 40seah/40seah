@@ -44,13 +44,12 @@ calculation has one source of truth, with no hard-coded value where a setting or
   at midnight ("nobody says it's Tuesday when it's Monday 9 PM"), except Shabbat and Yom Tov from candle lighting to
   nightfall, and Motzei Shabbat and Motzei Yom Tov from nightfall to midnight (`DayName`). The Hebrew date beside it
   changes at sunset, as a luach does. The owner decided this on 20 December 2026.
-- **A bedikah's day.** `bedikahDate` gives the day of the seven days a bedikah is for: the calendar date she checked
-  it off on, counting only before that day's sunset (`bedikahDeadline`; Shulchan Aruch, Yoreh De'ah 196:4). The
-  ticks, the week page, the reminders and the missing-bedikah question all read it. This is the cautious reading,
-  put to the owner on 20 December 2026; before, the question counted a bedikah after sunset for the next day. The
-  source names the bedikah near sunset lechatchilah, not that one after it fails bedieved, and the Ovadia Yosef
-  preset's notes count a moch dachuk kept into the night as day 1's: the rav decides whether this stays fixed or
-  becomes a setting.
+- **A bedikah's day.** `bedikahDate` gives the day of the seven days a bedikah is for: the calendar date she checked it
+  off on, counting only before that day's sunset (`bedikahDeadline`; Shulchan Aruch, Yoreh De'ah 196:4). The ticks, the
+  week page, the reminders and the missing-bedikah question all read it. This is the cautious reading, put to the owner
+  on 20 December 2026; before, the question counted a bedikah after sunset for the next day. The source names the
+  bedikah near sunset lechatchilah, not that one after it fails bedieved, and the Ovadia Yosef preset's notes count a
+  moch dachuk kept into the night as day 1's.
 - **An onah's bedikah.** An onah holds her separated until its bedikah only when it began and ended in one
   permitted period, as Today asked before; the calendar, the Shabbat notice and the reminders now follow the same
   rule (`onahsAwaitingBedikah`). An onah that spans the mikvah calls for no bedikah after it. The

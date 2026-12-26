@@ -206,7 +206,7 @@ object Engine {
 
     /**
      * A day of the seven before today with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33): the first
-     * she is asked about, then the latest counted as missed, for the rav, or between.
+     * she is asked about, then the latest counted as missed, for her rav, or between.
      */
     private fun missingBedikah(
         cycle: Cycle,
@@ -224,7 +224,7 @@ object Engine {
                 .filter { it in uncounted || cycle.keptOn(it, settings.bedikos).isNotEmpty() }
                 .map { date ->
                     val missed = date in cycle.countedAsMissed
-                    // Where the count needs it: asked while none is recorded; one that does not count is for the rav.
+                    // Where the count needs it: asked while none is recorded; one that does not count is for her rav.
                     val needed = cycle.countNeedsBedikah(date)
                     val asks = settings.separation.missedBedikahDay.asksHer
                     val asked = needed && asks && !missed && date !in uncounted
