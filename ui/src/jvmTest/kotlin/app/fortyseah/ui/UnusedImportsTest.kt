@@ -41,6 +41,8 @@ class UnusedImportsTest {
 
     private val import = Regex("""^import ([\w.`]+)(?: as (\w+))?\s*$""", RegexOption.MULTILINE)
 
+    private val template = Regex("""\$\{(?:[^{}]|\{[^{}]*})*}|\$\w+""")
+
     @Test
     fun everyImportIsUsed() {
         val unused =
@@ -48,8 +50,10 @@ class UnusedImportsTest {
                 .kotlinFiles(root)
                 .flatMap { file ->
                     val text = file.readText()
-                    // Only code counts as a use, not a comment.
-                    val code = SourceScan.code(import.replace(text, ""), strings = false)
+                    // Only code counts as a use, not a comment, nor a string but for what its templates name.
+                    val body = import.replace(text, "")
+                    val templates = template.findAll(SourceScan.code(body, strings = false)).map { it.value }
+                    val code = SourceScan.code(body, strings = true) + templates.joinToString("\n", "\n")
                     import.findAll(text).mapNotNull { m ->
                         val name = (m.groupValues[2].ifEmpty { m.groupValues[1].substringAfterLast('.') }).trim('`')
                         val used =

@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.time.HalachicClock
+import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -57,6 +58,19 @@ class SnapshotTest {
         assertEquals(DayName.Shabbos, last.today.dayName)
         assertEquals(DayName.MotzeiShabbos, snapshot(History(), "2026-12-12T23:00").today.dayName)
         assertEquals(DayName.Weekday(DayOfWeek.SUNDAY), snapshot(History(), "2026-12-13T00:30").today.dayName)
+    }
+
+    @Test
+    fun theNextOnahBeinonisIsTheDayItsCardGivesThatReasonFor() {
+        val history = sampleSighting()
+        val now = snapshot(history, "2026-12-05T12:00")
+        val next = assertNotNull(now.nextOnahBeinonis())
+
+        fun beinonis(date: LocalDate) =
+            now.day(date).onahs.any { onah -> onah.onah == Onah.DAY && onah.why.any { it is WhyLine.OnahBeinonis } }
+        assertTrue(beinonis(next), "$next")
+        assertEquals(emptyList(), (now.date..next.plusDays(-1)).filter(::beinonis), "none sooner")
+        assertNull(snapshot(History(), "2026-12-05T12:00").nextOnahBeinonis())
     }
 
     @Test

@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.fortyseah.data.ExportFile
+import app.fortyseah.data.openMemoryDriver
 import app.fortyseah.data.toByteArray
 import app.fortyseah.data.toNSData
 import app.fortyseah.ui.place.LocationFixes
@@ -74,6 +75,8 @@ internal class IosPlatform(
     override val timeZone: TimeZone get() = TimeZone.currentSystemDefault()
 
     override val appVersion: String get() = infoString("CFBundleShortVersionString")
+
+    override val memoryDriver = ::openMemoryDriver
 
     override val reduceMotion: Boolean get() = UIAccessibilityIsReduceMotionEnabled()
 

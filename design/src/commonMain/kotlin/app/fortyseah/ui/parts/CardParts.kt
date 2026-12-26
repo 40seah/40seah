@@ -101,11 +101,14 @@ internal fun PageFrame(
                 }
             }
         }
-        if (!typing && bottom != null) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { bottomRow() }
-        }
+        if (!typing && bottom != null) PageFoot(bottomRow)
     }
 }
+
+/** The row pinned at the foot of a page, such as a step's button. */
+@Composable
+internal fun PageFoot(row: @Composable () -> Unit) =
+    Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { row() }
 
 /**
  * The top row of a page: Back and a large [title] at the start, or on a [sheet] Close on a disc and a small centered

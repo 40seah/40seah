@@ -34,6 +34,7 @@ import androidx.annotation.RequiresApi
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.fortyseah.data.ExportFile
+import app.fortyseah.data.openDriver
 import app.fortyseah.data.readAtMost
 import app.fortyseah.engine.place.LocationService
 import app.fortyseah.ui.AppModel
@@ -293,6 +294,8 @@ class AndroidPlatform(
         onFailed: (refused: Boolean) -> Unit,
         modifier: Modifier,
     ) = PhoneCamera(onRead, onFailed, modifier)
+
+    override val memoryDriver = { openDriver(app, name = null) }
 
     override val backupName: String? get() = "Google"
 

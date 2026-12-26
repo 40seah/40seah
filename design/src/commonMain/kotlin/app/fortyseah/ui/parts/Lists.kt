@@ -222,6 +222,7 @@ fun FoldingRow(
 ) {
     if (more.isEmpty()) return RowFrame(title, detail = detail)
     var open by rememberSaveable { mutableStateOf(false) }
+    val turn = { open = !open }
     Column(
         Modifier
             .semantics {
@@ -236,10 +237,12 @@ fun FoldingRow(
                         true
                     }
                 }
-            }.press({ open = !open }, label = label),
+            }.press(turn, label = label, showcased = false),
     ) {
         // At the end, never under the title, and [more] under the whole row, so [label] keeps its place.
-        RowFrame(title, detail = detail) { RowValue(label, strong = true) }
+        RowFrame(title, detail = detail) {
+            Box(Modifier.showcased(label, onTap = turn)) { RowValue(label, strong = true) }
+        }
         if (open) DetailText(more, Modifier.pageSides().padding(bottom = Space.Medium))
     }
 }

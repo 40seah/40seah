@@ -12,6 +12,7 @@ each item on one line, since GitHub shows every line break in release notes and 
 - The app asks to use your approximate location; if you decline, pick a city and everything works.
 - Setup has a new look, asks your minhag, and shows the times in your city.
 - Times on the day cards, your entries and reminders say which city they are for.
+- A short tour plays the app's own screens. It opens once, and Help keeps it.
 - Reminders keep coming even when you don't open the app for weeks.
 - Help in Settings has How to: short steps for each thing in the app, with a button to where you do it.
 - When the phone's time zone changes, the app asks where you are, and says when to ask your rav.

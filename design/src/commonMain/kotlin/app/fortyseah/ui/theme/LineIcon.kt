@@ -58,6 +58,7 @@ enum class LineIcon(
     QUESTION(circle(12f, 12f, 9f) + "M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17v0.01"),
 
     PLAY(circle(12f, 12f, 9f) + "M10 8.5l6 3.5-6 3.5z"),
+    PAUSE(circle(12f, 12f, 9f) + "M10 9v6M14 9v6"),
 
     /** The tabs. */
     TODAY(circle(12f, 12f, 8f) + circle(12f, 12f, 2.5f)),

@@ -122,13 +122,14 @@ class StringsTest {
 
     /** Hebrew and Yiddish quote a button's or a page's name; English writes it with a capital, which none can check. */
     @Test
-    fun howToNamesEachButtonAsTheScreenDoes() =
+    fun howToAndTheTourNameEachButtonAsTheScreenDoes() =
         TRANSLATIONS.forEach { language ->
-            val (howTo, others) = texts(language).entries.partition { it.key.startsWith("how_to_") }
+            val (told, others) =
+                texts(language).entries.partition { (key) -> listOf("how_to_", "tour_").any(key::startsWith) }
             // The calendar's icon for Hebrew dates is a letter, not a text.
             val shown = others.map { it.value }.toSet() + "א"
-            val quoted = howTo.flatMap { text -> Regex("\"([^\"]+)\"").findAll(text.value).map { it.groupValues[1] } }
-            assertTrue(quoted.size > 20, "the names How to quotes are found")
+            val quoted = told.flatMap { text -> Regex("\"([^\"]+)\"").findAll(text.value).map { it.groupValues[1] } }
+            assertTrue(quoted.size > 20, "the names they quote are found")
             assertEquals(emptyList(), quoted.filterNot { it in shown }, "$language names what no screen shows")
         }
 
