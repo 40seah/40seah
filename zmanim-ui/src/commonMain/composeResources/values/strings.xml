@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The text of the zmanim page and place search, in English. Hebrew is in values-he and Yiddish in values-yi, both
+  The text of the zmanim page and the location choices, in English. Hebrew is in values-he and Yiddish in values-yi, both
   right to left; the build adds a copy under Android's old codes for them, values-iw and values-ji.
 -->
 <resources>
@@ -28,11 +28,16 @@
     <string name="yomtov_pesach">Pesach</string>
     <string name="yomtov_shavuos">Shavuos</string>
 
-    <!-- Place search -->
+    <!-- Picking a location -->
     <string name="place_current">Current location</string>
     <string name="place_search_hint">City or ZIP code</string>
     <string name="place_search_none">No places found</string>
     <string name="place_use_current">Use current location</string>
+    <string name="location_recommended">For the most accurate times, allow location. Your city then updates by itself when you open the app.</string>
+    <string name="location_allow">Allow location</string>
+    <string name="location_default">Default location</string>
+    <string name="location_last_known">Last known location</string>
+    <string name="location_recent">Recent</string>
 
     <!-- Twilight values -->
     <string name="twilight_minutes">Minutes after sunset</string>

@@ -239,11 +239,6 @@
     <!-- Where are you? -->
     <string name="where_title">Where are you?</string>
     <string name="where_title_then">Where were you?</string>
-    <string name="location_recommended">For the most accurate times, allow location. Your city then updates by itself when you open the app.</string>
-    <string name="location_allow">Allow location</string>
-    <string name="location_default">Default location</string>
-    <string name="location_last_known">Last known location</string>
-    <string name="location_recent">Recent</string>
     <string name="change_location">Change location</string>
     <string name="travel_title">You’ve traveled far away</string>
     <string name="travel_ask">Your phone is on %1$s time, but your times are still for %2$s. Where are you now?</string>

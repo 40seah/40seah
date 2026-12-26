@@ -26,12 +26,11 @@ import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.parts.plainTerms
+import app.fortyseah.ui.place.Location
+import app.fortyseah.ui.place.LocationSource
 import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.change_location
-import app.fortyseah.ui.res.location_allow
-import app.fortyseah.ui.res.location_last_known
-import app.fortyseah.ui.res.location_recommended
 import app.fortyseah.ui.res.moved_plain
 import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.saved_title
@@ -46,8 +45,15 @@ import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TravelDialog
+import app.fortyseah.zmanim.ui.res.location_allow
+import app.fortyseah.zmanim.ui.res.location_default
+import app.fortyseah.zmanim.ui.res.location_last_known
+import app.fortyseah.zmanim.ui.res.location_recent
+import app.fortyseah.zmanim.ui.res.location_recommended
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_use_current
+import app.fortyseah.zmanim.ui.res.zmanim_options
+import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
@@ -167,7 +173,7 @@ class LocationTest : ScreenshotTests() {
     fun allowingLocationPicksTheCityWithNoSecondTap() {
         val model = restoredPhone()
         drawingApp(model) {
-            tap(string(Res.string.location_allow))
+            tap(string(ZmanimRes.string.location_allow))
             platform.locationAllowed = true
             model.foundPlace(jerusalem)
             render()
@@ -185,7 +191,7 @@ class LocationTest : ScreenshotTests() {
         val content = @Composable { Column { WhereChoices(model, platform, takesPhonesPlace) { picked += it } } }
         whileComposed(content = content) { scene ->
             val time = scene.settle(0)
-            val allow = scene.placedNodes().last { string(Res.string.location_allow) in textsOf(it) }
+            val allow = scene.placedNodes().last { string(ZmanimRes.string.location_allow) in textsOf(it) }
             scene.settle(scene.tapOn(allow, time)).also {
                 platform.locationAllowed = true
                 model.foundPlace(jerusalem)
@@ -206,11 +212,11 @@ class LocationTest : ScreenshotTests() {
     fun withLocationOnTheNoteIsGone() {
         val model = model().pastFirstRun()
         model.open(Card(CardKind.WHERE))
-        drawingApp(model) { assertTrue(string(Res.string.location_recommended) in texts()) }
+        drawingApp(model) { assertTrue(string(ZmanimRes.string.location_recommended) in texts()) }
         platform.locationAllowed = true
         drawingApp(model) {
-            assertFalse(string(Res.string.location_recommended) in texts())
-            assertFalse(string(Res.string.location_allow) in texts())
+            assertFalse(string(ZmanimRes.string.location_recommended) in texts())
+            assertFalse(string(ZmanimRes.string.location_allow) in texts())
         }
     }
 
@@ -224,25 +230,94 @@ class LocationTest : ScreenshotTests() {
             platform.locationAllowed = true
             model.returnToApp()
             render()
-            assertFalse(string(Res.string.location_recommended) in texts())
+            assertFalse(string(ZmanimRes.string.location_recommended) in texts())
+        }
+    }
+
+    /** On the Zmanim tab, with [place] on show if given, opens the page that picks its city and then takes [steps]. */
+    private fun AppModel.pickingZmanimCity(
+        place: Place? = null,
+        steps: AppScene.() -> Unit,
+    ) {
+        selectTab(Tab.Zmanim)
+        place?.let(::showZmanimAt)
+        drawingApp(this) {
+            tapIcon(string(ZmanimRes.string.zmanim_options))
+            tapIcon(string(ZmanimRes.string.zmanim_other_city))
+            steps()
         }
     }
 
     @Test
-    fun anotherCityOnZmanimNeverAsksForLocation() {
+    fun anotherCityOnZmanimIsPickedOnTheSamePageAndLeavesHerLocation() {
+        store.entries.add(EntryType.SIGHTING, clock.now(), jerusalem)
         val model = model().pastFirstRun()
-        model.open(Card(CardKind.ZMANIM_CITY))
-        drawingApp(model) {
-            assertFalse(string(Res.string.location_recommended) in texts())
-            assertFalse(string(Res.string.location_allow) in texts())
+        val own = model.location
+        model.pickingZmanimCity {
+            assertTrue(string(ZmanimRes.string.location_allow) in texts())
+            assertTrue(string(ZmanimRes.string.location_recent) in texts())
+            tap(checkNotNull(jerusalem.label))
         }
+        assertEquals(Page.Home(Tab.Zmanim), model.pages.last())
+        assertEquals(jerusalem, model.zmanimPlace)
+        assertEquals(own, model.location)
+    }
+
+    @Test
+    fun theCurrentLocationOnZmanimEndsAnotherCity() {
+        platform.locationAllowed = true
+        val model = model().pastFirstRun()
+        model.foundPlace(brooklyn)
+        model.pickingZmanimCity(jerusalem) {
+            assertFalse(string(ZmanimRes.string.location_last_known) in texts(), "the current one has its own row")
+            tap(string(ZmanimRes.string.place_use_current))
+        }
+        assertNull(model.zmanimPlace)
+    }
+
+    @Test
+    fun theDefaultLocationOnZmanimEndsAnotherCityWithLocationOff() {
+        val model = model().pastFirstRun()
+        model.chooseDefaultPlace(brooklyn)
+        val title = string(ZmanimRes.string.location_default)
+        model.pickingZmanimCity {
+            assertFalse(title in texts(), "it is on show already")
+            pressBack()
+        }
+        model.pickingZmanimCity(jerusalem) {
+            assertTrue(title in texts())
+            tap(checkNotNull(brooklyn.label))
+        }
+        assertNull(model.zmanimPlace)
+        assertEquals(Location(brooklyn, LocationSource.CHOSEN), model.location)
+    }
+
+    @Test
+    fun aLastKnownPlacePickedOnZmanimWithLocationOffIsNotAskedForAgain() {
+        val model = locationTurnedOff()
+        model.showZmanimAt(brooklyn)
+        assertEquals(brooklyn, model.zmanimPlace)
+    }
+
+    @Test
+    fun allowingLocationOnZmanimShowsWhereThePhoneIs() {
+        val model = model().pastFirstRun()
+        model.chooseDefaultPlace(brooklyn)
+        model.pickingZmanimCity(jerusalem) {
+            tap(string(ZmanimRes.string.location_allow))
+            platform.locationAllowed = true
+            model.foundPlace(miami)
+            render()
+        }
+        assertNull(model.zmanimPlace)
+        assertEquals(Location(miami, LocationSource.PHONE), model.location)
     }
 
     @Test
     fun theLastKnownLocationIsTheFirstChoiceOnceLocationIsOff() {
         val model = locationTurnedOff()
         drawingApp(model) {
-            assertTrue(string(Res.string.location_last_known) in texts())
+            assertTrue(string(ZmanimRes.string.location_last_known) in texts())
             tap(checkNotNull(brooklyn.label))
             assertFalse(string(Res.string.where_title) in texts())
         }
@@ -524,7 +599,7 @@ class LocationTest : ScreenshotTests() {
             tap(string(Res.string.travel_update))
             assertTrue(string(Res.string.where_title) in texts())
             assertFalse(title in texts())
-            tap(string(Res.string.location_allow))
+            tap(string(ZmanimRes.string.location_allow))
             platform.locationAllowed = true
             model.foundPlace(london)
             render()
@@ -578,7 +653,7 @@ class LocationTest : ScreenshotTests() {
 
     @Test
     fun allowingLocationIsWaitedForThroughARecreatedScreen() =
-        waitsThroughARecreation(model().pastFirstRun(), string(Res.string.location_allow))
+        waitsThroughARecreation(model().pastFirstRun(), string(ZmanimRes.string.location_allow))
 
     @Test
     fun soIsTheCurrentLocationAskedForFromTheQuestion() {

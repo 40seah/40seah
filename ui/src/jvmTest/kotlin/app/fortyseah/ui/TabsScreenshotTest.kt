@@ -33,7 +33,6 @@ import app.fortyseah.ui.parts.pagePadding
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.calendar_dates_shown
-import app.fortyseah.ui.res.location_recommended
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
@@ -60,6 +59,7 @@ import app.fortyseah.ui.today.NotificationList
 import app.fortyseah.ui.today.WhatsNewList
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.today.notesOf
+import app.fortyseah.zmanim.ui.res.location_recommended
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
@@ -77,6 +77,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -224,7 +225,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("setup-where-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = where)
         val asks = textsDrawn(where)
         assertEquals(1, asks.count { it.length > LONGEST_LABEL }, "one text on why it asks for location: $asks")
-        assertTrue(string(Res.string.location_recommended) in asks, "$asks")
+        assertTrue(string(ZmanimRes.string.location_recommended) in asks, "$asks")
         val allowed = textsDrawn { FirstRun(SetupStep.WHERE, model, allowsLocation, now) }
         assertTrue(allowed.none { it.length > LONGEST_LABEL }, "no text on it once allowed: $allowed")
         model.chooseDefaultPlace(brooklyn)
@@ -242,6 +243,10 @@ class TabsScreenshotTest : ScreenshotTests() {
                 returnToApp()
             }
         lightAndDark("where-$suffix", rtl) { SettingCard(Card(CardKind.WHERE), traveled, asksForLocation) }
+        // The same page for the Zmanim tab, with another city on show.
+        traveled.chooseDefaultPlace(brooklyn)
+        traveled.showZmanimAt(jerusalem)
+        lightAndDark("zmanim-city-$suffix", rtl) { SettingCard(Card(CardKind.ZMANIM_CITY), traveled, asksForLocation) }
     }
 
     private val asksForLocation = LocationPhone()
