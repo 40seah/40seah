@@ -1,6 +1,5 @@
--- What the user recorded. Nothing calculated is stored: the engine works it out from these rows.
--- Deleting sets `deleted`, so a deletion can be undone and can sync. Rows go only all at once, with the calendar.
--- Times are Unix epoch milliseconds. `hlc` and `device_id` decide which version of a row wins when merging.
+-- What the user recorded, times in Unix epoch milliseconds. Deleting only sets `deleted`: rows go all at once, with the
+-- calendar. `hlc` and `device_id` decide which version of a row wins when merging.
 CREATE TABLE entries (
     id TEXT NOT NULL PRIMARY KEY,
     type TEXT NOT NULL,

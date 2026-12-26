@@ -51,13 +51,14 @@ internal fun Couple.putByHand(
 internal suspend fun Couple.assertNotesAreOut(
     phone: SharingTestPhone,
     rest: ShareState = ShareState(),
+    message: String? = null,
 ) {
     val state = phone.store.shareState
-    assertTrue(state.waitingNotes.all { it.left != null }, "${state.waitingNotes}")
-    assertEquals(rest, state.copy(waitingNotes = emptyList(), lastFailure = null))
+    assertTrue(state.waitingNotes.all { it.left != null }, listOfNotNull(message, state.waitingNotes).joinToString())
+    assertEquals(rest, state.copy(waitingNotes = emptyList(), lastFailure = null), message)
     clock.advance(1.hours)
     phone.sharing.sync()
-    assertEquals(rest, phone.store.shareState)
+    assertEquals(rest, phone.store.shareState, message)
 }
 
 /** What the relay holds in [box]. */

@@ -509,7 +509,7 @@ class StoppingTest {
         if (then == Then.APP_CLOSED) couple.herPhone.open() else assertEquals(ShareResult.STOPPED, result, case)
         assertFalse(couple.herSharing.on, case)
         couple.herSharing.sync()
-        couple.assertNotesAreOut(couple.herPhone)
+        couple.assertNotesAreOut(couple.herPhone, message = case)
         assertEquals(0, couple.herPhone.lock.opens, case)
         val left =
             couple.relay.files.values
@@ -586,7 +586,7 @@ class StoppingTest {
                 }
                 assertEquals(ShareResult.STOPPED, couple.herSharing.share(code.text), "$at")
                 stop.join()
-                couple.assertNotesAreOut(couple.herPhone)
+                couple.assertNotesAreOut(couple.herPhone, message = "$at")
             }
         }
 
