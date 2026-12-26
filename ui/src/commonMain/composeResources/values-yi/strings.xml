@@ -801,7 +801,7 @@
     <string name="entry_which_bedikah">וועלכע בדיקה</string>
     <string name="entry_mikvah_shailah_open">א שאלה איז נאך אפן · ליל טבילה בלייבט נאר אויב עס איז כשר</string>
     <string name="settings_bedikos">בדיקות</string>
-    <string name="bedikos_explain">די בדיקות פון די זיבן ריינע טעג וואס איר צייכנט אן ווערן געוויזן אויף היינט אפצוצייכענען, און די עפ זאגט ווען אויף אן אנגעצייכנטן טאג איז נישט פארשריבן קיין בדיקה. ווען דאס איז אויסגעלאשן, זאגט זי גארנישט וועגן זיי, אבער א פארשריבענע בדיקה וואס ציילט נישט ווערט נאך אלץ באמערקט.</string>
+    <string name="bedikos_explain">צייכנט אפ די בדיקות אויף היינט, און זעהט ווען עס פעלט איינע.</string>
     <string name="bedikos_day">טאג %1$s</string>
     <string name="bedikos_required">מען מוז בודק זיין טאג 1 און טאג 7</string>
     <string name="bedikos_required_note">אויב איר נעמט עס אראפ, וועט די עפ נישט דערמאנען די בדיקה און נישט פרעגן וועגן איר.</string>

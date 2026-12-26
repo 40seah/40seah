@@ -811,7 +811,7 @@
     <string name="entry_which_bedikah">Which bedikah</string>
     <string name="entry_mikvah_shailah_open">A shailah is still open · mikvah night holds only if it is OK</string>
     <string name="settings_bedikos">Bedikos</string>
-    <string name="bedikos_explain">The bedikos of the seven clean days you tick show on Today to check off, and the app says when a ticked day has none recorded. While this is off, it says nothing about them, but a recorded bedikah that does not count is still noted.</string>
+    <string name="bedikos_explain">Check off your bedikos on Today, and see when one is missing.</string>
     <string name="bedikos_day">Day %1$s</string>
     <string name="bedikos_required">Bedikos are required on day 1 and day 7</string>
     <string name="bedikos_required_note">If you leave it out, the app does not remind you of it or ask about it.</string>

@@ -804,7 +804,7 @@
     <string name="entry_which_bedikah">איזו בדיקה</string>
     <string name="entry_mikvah_shailah_open">שאלה עדיין פתוחה · ליל הטבילה תקף רק אם התשובה היא שמותר</string>
     <string name="settings_bedikos">בדיקות</string>
-    <string name="bedikos_explain">בדיקות שבעה נקיים שתסמנו מוצגות במסך היום לסימון, והאפליקציה אומרת כשלא נרשמה בדיקה ביום מסומן. כשזה כבוי, היא לא אומרת עליהן דבר, אבל בדיקה שנרשמה ואינה נחשבת מקבלת הערה בכל מקרה.</string>
+    <string name="bedikos_explain">סימון הבדיקות במסך היום, והערה כשחסרה אחת.</string>
     <string name="bedikos_day">יום %1$s</string>
     <string name="bedikos_required">חובה לבדוק ביום 1 וביום 7</string>
     <string name="bedikos_required_note">בלי הסימון, האפליקציה לא תזכיר את הבדיקה ולא תשאל עליה.</string>
