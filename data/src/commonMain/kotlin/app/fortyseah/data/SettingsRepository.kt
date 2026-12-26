@@ -44,12 +44,15 @@ class SettingsRepository internal constructor(
     private val queries get() = store.db.settingsQueries
 
     /** The stored value of [key], or null when it was never set or was removed. */
-    operator fun get(key: String): JsonElement? =
-        queries
-            .byKey(key)
-            .executeAsOneOrNull()
-            ?.takeUnless { it.deleted }
-            ?.let { recordJson.parseToJsonElement(it.value_) }
+    operator fun get(key: String): JsonElement? = row(key)?.let { recordJson.parseToJsonElement(it.value_) }
+
+    /** The row in force for [key]. One that came from outside for a setting of the phone is as if it were not there. */
+    private fun row(key: String): Settings? =
+        queries.byKey(key).executeAsOneOrNull()?.takeIf { !it.deleted && it.scope == scopeOf(key).key }
+
+    /** Whether [key] is, or was, set on this phone as one of its own: nothing from outside may take its place. */
+    internal fun isThisPhones(key: String): Boolean =
+        queries.byKey(key).executeAsOneOrNull()?.scope == SettingScope.DEVICE.key
 
     /** The text stored for [key], or null when there is none or it holds something else. */
     fun text(key: String): String? = get(key).textOrNull()
@@ -70,12 +73,7 @@ class SettingsRepository internal constructor(
     ) {
         val scope = scopeOf(key)
         store.write(shared = scope == SettingScope.SHARED) { version, _ ->
-            val old = queries.byKey(key).executeAsOneOrNull()
-            if (old != null && !old.deleted && old.scope == scope.key &&
-                recordJson.parseToJsonElement(old.value_) == value
-            ) {
-                return@write
-            }
+            if (get(key) == value) return@write
             save(SettingRecord(key, value, scope.key, version.hlc.encode(), version.deviceId))
         }
     }
@@ -83,8 +81,7 @@ class SettingsRepository internal constructor(
     /** Removes [key], so its default applies again. The row stays, flagged, so the removal can sync. */
     fun remove(key: String) {
         store.write(shared = scopeOf(key) == SettingScope.SHARED) { version, _ ->
-            val old = queries.byKey(key).executeAsOneOrNull() ?: return@write
-            if (old.deleted) return@write
+            val old = row(key) ?: return@write
             save(
                 SettingRecord(
                     key,

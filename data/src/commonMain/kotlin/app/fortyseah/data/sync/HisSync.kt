@@ -47,9 +47,10 @@ private suspend fun SharingWork.askForCalendar(box: Box) {
                     remove(endedThere = true)
                 }
 
-                // No tag is kept, so it is asked for again, by an updated app too.
+                // No tag is kept, so it is asked for again, by an updated app too. The days without a file neither go
+                // on nor begin again: it may be a newer app of hers, or rubbish that hides that she stopped.
                 Taken.NEWER, Taken.NOT_HERS -> {
-                    sawFile { copy(unreadable = true) }
+                    change<Showing> { copy(unreadable = true) }
                 }
 
                 Taken.OLDER -> {

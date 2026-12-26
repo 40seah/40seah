@@ -1275,6 +1275,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
 - `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
 - `withUnknownType`, `withUnknownField`, `inANewerFormat`: a record or a sealed file as a later version might write it.
+- `fileThatSets`: a records file that sets one of the phone's own settings, as a false calendar or a false file might.
 - `workings`: all that the engine works out from a store, as text, to compare two phones.
 - `fiveYears`: a store with five synthetic years of entries, for what depends on a full calendar's size.
 

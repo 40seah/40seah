@@ -6,6 +6,8 @@ import app.cash.sqldelight.db.SqlPreparedStatement
 import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
+import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.SettingsRepository
 import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.data.phoneCrypto
 import app.fortyseah.data.sync.Fetched
@@ -27,6 +29,7 @@ import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.RavQuestion
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.serialization.json.JsonElement
 import kotlin.coroutines.CoroutineContext
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.days
@@ -128,6 +131,16 @@ fun ChangeRecord.withUnknownType(): ChangeRecord =
 /** A record as a later version might write it, with a field that this one does not know. */
 fun ChangeRecord.withUnknownField(): ChangeRecord =
     copy(contents = contents.replaceFirst("{", """{ "added-later": [1, "א"], """))
+
+/** A records file that no honest phone writes: it gives [value] for [key], a setting of the phone, as the calendar's. */
+fun fileThatSets(
+    key: String,
+    value: JsonElement,
+): String {
+    val years = TestClock(Instant.parse("2100-01-01T00:00:00Z"))
+    val store = freshStore(years).also { it.settings.put(SettingsRepository.RAV_PREFIX + key, value) }
+    return RecordsFile.write(store).replace(SettingsRepository.RAV_PREFIX + key, key)
+}
 
 /** This sealed file as a newer app would send it: in a format that this version does not know. */
 fun ByteArray.inANewerFormat(): ByteArray = byteArrayOf(2) + drop(1)

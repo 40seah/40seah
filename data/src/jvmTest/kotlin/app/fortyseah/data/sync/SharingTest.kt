@@ -135,6 +135,39 @@ class SharingTest {
         }
 
     @Test
+    fun rubbishNowAndThenDoesNotHideThatSheStopped() =
+        runTest {
+            val rubbish =
+                mapOf<String, ByteArray.() -> ByteArray>(
+                    "newer" to { inANewerFormat() },
+                    "torn" to { copyOf(9) },
+                )
+            for ((kind, spoiled) in rubbish) {
+                val couple = Couple()
+                couple.pair()
+                val box = couple.keys().calendar.name
+                val last = couple.relay.files.getValue(box)
+
+                suspend fun dayLater(file: ByteArray) {
+                    couple.clock.advance(1.days)
+                    couple.relay.files[box] = file
+                    couple.hisSharing.sync()
+                }
+                repeat(100) { dayLater(last.spoiled()) }
+                assertTrue(couple.his.viewing, "$kind: this may be a newer app of hers")
+                // Every second day the last file, too old by now to be all that an honest relay has.
+                repeat(29) {
+                    dayLater(last)
+                    dayLater(last.spoiled())
+                }
+                assertTrue(couple.his.viewing, kind)
+                repeat(2) { dayLater(last) }
+                assertFalse(couple.his.viewing, kind)
+                assertTrue(couple.hisSharing.endedThere, kind)
+            }
+        }
+
+    @Test
     fun aClockOfHersThatIsBehindEndsNothing() =
         runTest {
             val couple = Couple(hisClock = TestClock(clock.now() + 40.days))

@@ -7,6 +7,7 @@ import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.SettingsRepository
 import app.fortyseah.data.SyncFormatMismatchException
+import app.fortyseah.data.TIMES
 import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
@@ -20,17 +21,21 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
 import app.fortyseah.testing.addEveryKind
 import app.fortyseah.testing.emptyDriver
+import app.fortyseah.testing.fileThatSets
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.testing.withUnknownField
 import app.fortyseah.testing.withUnknownType
 import app.fortyseah.testing.workings
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
@@ -270,6 +275,98 @@ class SharedCalendarTest {
         his.settings.put("app-lock", JsonPrimitive(true))
         assertEquals(JsonPrimitive(true), his.settings["app-lock"], "a setting of the phone still saves")
         assertTrue(hers.canEdit)
+    }
+
+    /** As a false calendar shown on this phone gives it, and as a false file imported here does. */
+    private val falseWays =
+        mapOf<String, LocalStore.(String) -> Unit>(
+            "a calendar" to { take(RecordsFile.read(it).second) },
+            "a file" to { RecordsFile.apply(this, it) },
+        )
+
+    @Test
+    fun aSettingOfThePhoneIsNotSetFromOutside() {
+        val on = JsonPrimitive(true)
+        val values = listOf(on, JsonPrimitive(false), JsonArray(listOf(on)))
+        for ((way, give) in falseWays) {
+            for (value in values) {
+                val case = "$way, $value"
+                val file = fileThatSets("app-lock", value)
+                val locked = freshStore(clock).also { it.settings.put("app-lock", on) }
+                locked.give(file)
+                assertEquals(on, locked.settings["app-lock"], case)
+
+                val phone = freshStore(clock)
+                phone.give(file)
+                assertNull(phone.settings["app-lock"], case)
+                // It is still this phone's to set and to remove, and no change to the calendar.
+                val size = phone.changeLog.size()
+                phone.settings.remove("app-lock")
+                phone.settings.put("app-lock", on)
+                assertEquals(on, phone.settings["app-lock"], case)
+                assertEquals(size, phone.changeLog.size(), case)
+                assertTrue(phone.currentCalendar().none { it.rowId == "app-lock" }, case)
+            }
+        }
+    }
+
+    @Test
+    fun aPlaceAndTheMarkOfNoBedikosAreNotSetFromOutside() {
+        for ((way, give) in falseWays) {
+            val phone = freshStore(clock)
+            phone.give(fileThatSets("bedikos-start-none", JsonPrimitive(true)))
+            assertEquals(BedikahPlan.EVERY, phone.settings.bedikahPlan(), way)
+            phone.settings.startsWithNone(true)
+            assertEquals(BedikahPlan.NONE, phone.settings.bedikahPlan(), way)
+
+            val source = freshStore(clock).also { it.settings.putPlace("home-place", brooklyn) }
+            val place = checkNotNull(source.settings["home-place"])
+            val another = freshStore(clock)
+            another.give(fileThatSets("home-place", place))
+            assertNull(another.settings.place("home-place"), way)
+        }
+    }
+
+    @Test
+    fun aPhoneThatTookAFalseFileStillReadsItsOwnBackup() {
+        val phone = freshStore(clock)
+        RecordsFile.apply(phone, fileThatSets("app-lock", JsonPrimitive(false)))
+        phone.settings.put("app-lock", JsonPrimitive(true))
+        val own = phone.entries.add(EntryType.SIGHTING, clock.now(), brooklyn)
+        RecordsFile.apply(phone, RecordsFile.write(phone))
+        assertEquals(JsonPrimitive(true), phone.settings["app-lock"])
+        assertEquals(listOf(own.id), phone.entries.active().map { it.id })
+    }
+
+    @Test
+    fun aClockAtTheEndOfTimeStopsNoBackupAndNoSharing() {
+        val walls = listOf(TIMES.last, TIMES.last - 1.days.inWholeMilliseconds)
+        for (last in walls.flatMap { listOf(Hlc(it, 0), Hlc(it, Hlc.MAX_COUNTER)) }) {
+            val record = hers.currentCalendar().first { it.table == ChangeRecord.ENTRIES }
+            val atTheEnd =
+                record.copy(
+                    hlc = last,
+                    contents = record.contents.replace(record.hlc.encode(), last.encode()),
+                )
+            var phone = freshStore(clock)
+            phone.take(listOf(atTheEnd))
+            phone.removeCalendar { phone.shareState = ShareState() }
+            repeat(3) { times ->
+                clock.advance(1.hours)
+                phone.entries.add(EntryType.BEDIKAH, clock.now(), brooklyn)
+                val file = RecordsFile.write(phone)
+                phone = freshStore(clock)
+                RecordsFile.apply(phone, file)
+                assertEquals(times + 1, phone.entries.active().size, "$last")
+                freshStore(clock).take(phone.currentCalendar())
+            }
+            // A file with it, imported, goes on into her own backup.
+            RecordsFile.apply(phone, RecordsFile.write(listOf(atTheEnd), LocalStore.SYNC_FORMAT_VERSION))
+            phone.entries.add(EntryType.HEFSEK, clock.now(), brooklyn)
+            val again = freshStore(clock)
+            RecordsFile.apply(again, RecordsFile.write(phone))
+            assertEquals(phone.entries.active(), again.entries.active())
+        }
     }
 
     @Test

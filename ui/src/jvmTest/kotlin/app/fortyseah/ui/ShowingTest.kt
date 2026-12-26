@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.data.sync.currentCalendar
@@ -32,7 +33,9 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
+import app.fortyseah.testing.fileThatSets
 import app.fortyseah.testing.freshStore
+import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Offer
@@ -65,6 +68,7 @@ import app.fortyseah.ui.tour.TourPage
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -604,6 +608,18 @@ class ShowingTest {
 
     /** The app started afresh on his phone. */
     private fun appAgain(platform: Platform = hisPhone) = appOn(couple.hisPhone, clock, platform, setUp = false)
+
+    @Test
+    fun aFalseFileNeitherTakesTheLockOffNorStopsTheAppFromOpening() {
+        val list = JsonArray(listOf(JsonPrimitive(true)))
+        for (key in Flag.entries.map { it.key } + AppModel.ASKED_KEY + AutoSave.SETTING_KEY) {
+            RecordsFile.apply(his, fileThatSets(key, list))
+        }
+        assertFalse(appAgain().locked, "it was never on")
+        hisModel.setFlag(Flag.APP_LOCK, true)
+        listOf(JsonPrimitive(false), list).forEach { RecordsFile.apply(his, fileThatSets(Flag.APP_LOCK.key, it)) }
+        assertTrue(appAgain().locked)
+    }
 
     @Test
     fun whatHisPhoneKeptAboutACalendarGoesWithEachChangeOfIt() {

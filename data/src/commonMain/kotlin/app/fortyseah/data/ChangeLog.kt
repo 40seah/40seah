@@ -1,6 +1,7 @@
 package app.fortyseah.data
 
 import app.fortyseah.data.db.Change_log
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 /**
@@ -34,7 +35,7 @@ class ChangeLog internal constructor(
         store.transaction {
             for (record in records) {
                 readable { require(record.hlc.wallMillis in TIMES) }
-                store.clock.observe(record.hlc)
+                store.clock.observe(minOf(record.hlc, LATEST_CLOCK))
                 append(record)
                 when (record.table) {
                     ChangeRecord.ENTRIES -> {
@@ -53,7 +54,10 @@ class ChangeLog internal constructor(
                         record.checkRow(row.key, row.hlc, row.deviceId)
                         check(row.scope == SettingScope.SHARED.key) { "Per-phone settings are never replayed" }
                         val current = store.settings.currentVersion(row.key)
-                        if (current == null || record.version > current) store.settings.upsert(row)
+                        // Left out, not refused: her own backup may hold such a row, from a false file taken before.
+                        if (!store.settings.isThisPhones(row.key) && (current == null || record.version > current)) {
+                            store.settings.upsert(row)
+                        }
                     }
 
                     else -> {
@@ -84,13 +88,17 @@ class ChangeLog internal constructor(
 
 /**
  * The times that records from elsewhere may give, in epoch milliseconds. The date picker begins at 1900, and between
- * these the engine stays quick; a false record's could hang it, or leave this phone's clock no room.
+ * these the engine stays quick; a false record's could hang it.
  */
-internal val TIMES: LongRange =
-    Instant
-        .parse(
-            "1899-01-01T00:00:00Z",
-        ).toEpochMilliseconds()..Instant.parse("2200-01-01T00:00:00Z").toEpochMilliseconds()
+internal val TIMES: LongRange = millis("1899-01-01T00:00:00Z")..millis("2200-01-01T00:00:00Z")
+
+private fun millis(time: String): Long = Instant.parse(time).toEpochMilliseconds()
+
+/**
+ * As far as a record moves this phone's clock: a day before the end of [TIMES]. A false record with a later one could
+ * otherwise push the phone's own changes past that end, and its own backup would be refused.
+ */
+private val LATEST_CLOCK = Hlc(TIMES.last - 1.days.inWholeMilliseconds, Hlc.MAX_COUNTER)
 
 /** Records this app cannot read, most likely written by a newer version: the user is told to update. */
 open class NewerDataException(
