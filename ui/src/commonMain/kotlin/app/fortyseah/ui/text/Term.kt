@@ -91,7 +91,7 @@ enum class Term(
     val page get() = ExplainPage(key) { Explanation(shownTitle, stringResource(about)) }
 
     companion object {
-        /** 40seah's terms, for the app's [app.fortyseah.ui.parts.Explained]. */
+        /** 40seah's terms, for the app's [app.fortyseah.design.parts.Explained]. */
         val glossary = Glossary { key -> entries.firstOrNull { it.key == key }?.page }
     }
 }
