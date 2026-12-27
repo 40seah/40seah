@@ -144,13 +144,14 @@ class CalendarModel internal constructor(
 
     private fun theirPlace(): Place? =
         if (core.viewing) {
-            // A mikvah entered ahead says where she was when she made it, not at its nightfall.
+            // A mikvah entered ahead says where she was when she saved it, not at its nightfall.
             store.entries
                 .active()
-                .filter { it.at <= core.now() }
-                .sortedBy { minOf(it.at, it.createdAt) }
+                .map { (if (it.type == EntryType.MIKVAH) minOf(it.at, it.updatedAt) else it.at) to it.place }
+                .filter { (then, _) -> then <= core.now() }
+                .sortedBy { (then, _) -> then }
                 .lastOrNull()
-                ?.place
+                ?.second
         } else {
             null
         }

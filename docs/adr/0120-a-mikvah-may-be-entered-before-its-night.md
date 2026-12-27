@@ -6,8 +6,9 @@
   [0014](0014-screens-theme-and-languages.md) (when an entry counts down),
   [0027](0027-booklet-bedikah-and-shailah-rules.md) (an open shailah and a mikvah entered ahead),
   [0064](0064-pages-scroll-where-the-room-is-short.md) (when the entry page's foot scrolls),
-  [0067](0067-today-shows-notifications-again.md) (the mikvah reminder once it is entered) and
-  [0091](0091-one-location-and-every-entry-confirmed.md) (entries saved before are not repaired)
+  [0067](0067-today-shows-notifications-again.md) (the mikvah reminder once it is entered),
+  [0091](0091-one-location-and-every-entry-confirmed.md) (entries saved before are not repaired) and
+  [0102](0102-her-calendar-on-his-phone-read-only.md) (her city, after a mikvah entered ahead)
 
 ## Context
 
@@ -49,8 +50,8 @@ clear, with no pop-up, on the entry card itself.
   That note still says to prepare for it.
 - **It counts from nightfall where she is that evening,** if she travels. An entry made before nightfall in the place it
   was made in is before the mikvah, and one made after it is after, wherever she is later, so no answer changes with
-  where she is or once the night is over. The phone of one who sees her calendar goes by where she was when she entered
-  it (ADR 0102), not at its nightfall.
+  where she is or once the night is over. The phone of one who sees her calendar goes by where she was when she saved
+  it (ADR 0102), from then on and not from its nightfall.
 - **An open shailah holds it.** She cannot know in the daytime what will still be open that evening, so a mikvah entered
   ahead does not make her permitted over a shailah that waits for its answer, which keeps her apart (ADR 0027; Code of
   Jewish Family Purity, p. 24). One entered at night is unchanged.

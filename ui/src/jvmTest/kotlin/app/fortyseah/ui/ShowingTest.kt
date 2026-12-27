@@ -498,6 +498,24 @@ class ShowingTest {
     }
 
     @Test
+    fun aMikvahSheEntersAheadTellsHisPhoneHerCityAtOnce() {
+        // Her last entry before it was in Brooklyn; she enters it in Miami at 2 PM, or moves it there from Brooklyn.
+        val night = LocalDate(2027, 1, 7)
+        clock.time = night.atTime(9, 0).instantIn(brooklyn.timeZone)
+        val mikvah = hers.entries.add(EntryType.MIKVAH, nightfall(night), brooklyn)
+        clock.advance(1.hours)
+        hers.entries.add(EntryType.BEDIKAH, clock.now(), brooklyn)
+        pair()
+        assertEquals(brooklyn, hisModel.calendar.place())
+        clock.advance(4.hours)
+        hers.entries.edit(mikvah.id, at = nightfall(night, miami), place = miami)
+        sync()
+        assertEquals(miami, hisModel.calendar.place())
+        clock.time = nightfall(night) + 10.minutes
+        assertEquals(miami, hisModel.calendar.place(), "after nightfall in Brooklyn")
+    }
+
+    @Test
     fun noReminderFallsOnShabbatInHerCity() {
         pair()
         HIS_REMINDERS.forEach { hisModel.turnOn(it) }

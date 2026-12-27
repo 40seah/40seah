@@ -201,7 +201,7 @@ class EntryModel internal constructor(
         }
     }
 
-    /** A new entry for now in place of the mikvah the button opened, with what she already changed on the card. */
+    /** A new entry for now in place of the mikvah the button opened, with the city, note and types she chose. */
     private fun EntryDraft.asNew(): EntryDraft {
         val new = newDraft(EntryType.SIGHTING, if (placeChosen) place else calendar.place() ?: place)
         val typed = note.takeIf { it != editing?.let(::draftOf)?.note }
