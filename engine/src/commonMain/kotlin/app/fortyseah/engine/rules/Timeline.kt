@@ -43,6 +43,19 @@ fun HalachicClock.entryDate(
     place: Place,
 ): LocalDate = if (type.isOfADay) classify(at, place).entryDate(type) else place.dateOf(at)
 
+/**
+ * Whether [entry] is a mikvah at its nightfall itself: entered ahead, by day, and not once she had immersed (ADR 0120).
+ */
+@EngineOnly
+fun HalachicClock.enteredAhead(
+    entry: Entry,
+    fixed: FixedRules,
+): Boolean {
+    if (entry.type != EntryType.MIKVAH) return false
+    val nightfall = boundaries(entryDate(entry.type, entry.at, entry.place), entry.place).nightfall
+    return (entry.at - nightfall).absoluteValue <= fixed.nightfallAllowance
+}
+
 @EngineOnly
 fun HalachicClock.missedBedikahDates(entries: List<Entry>): Set<LocalDate> =
     entries
@@ -415,8 +428,13 @@ data class Cycle(
     val mikvahDay: LocalDate? = null,
     /** A sighting during the seven days or before the mikvah ended this cycle and began the next. */
     val endedBySighting: Boolean = false,
-    /** Shailahs asked during this cycle with no answer yet: mikvah night holds only if the answer is OK. */
+    /** Shailahs asked during this cycle with no answer yet. */
     val pendingShailahIds: List<String> = emptyList(),
+    /**
+     * An open shailah, of this cycle or older, keeps its mikvah from making her permitted: mikvah night holds only if
+     * the answer is OK. Not where the cycle ended before that night.
+     */
+    val mikvahHeld: Boolean = false,
     /** Mikvah night falls on Shabbos or Yom Tov: when to prepare. */
     val preparation: MikvahPreparation? = null,
 ) {
@@ -447,9 +465,6 @@ data class Cycle(
 
     /** Mikvah night is still to come: neither the mikvah nor a sighting has ended the cycle. */
     val mikvahNightAhead: Boolean get() = mikvahAt == null && !endedBySighting
-
-    /** A shailah of this cycle waits: mikvah night holds only if its answer is OK. */
-    val mikvahNightHeld: Boolean get() = pendingShailahIds.isNotEmpty()
 }
 
 /**
@@ -629,6 +644,9 @@ data class Timeline(
             pendingShailahs.map { SeparatedSpan(SeparatedBy.SHAILAH, it.at, it.until) }
     }
 
+    /** The latest shailah asked by [at] that no new cycle had ended the wait of by then. */
+    fun waitingShailah(at: Instant): PendingShailah? = pendingShailahs.lastOrNull { it.at <= at && it.waitsAt(at) }
+
     /** What keeps her separated at [at]: the first of [SeparatedBy] in effect then, or null. */
     fun separatedBy(at: Instant): SeparatedBy? =
         separatedSpans.filter { it.start <= at && (it.end == null || it.end > at) }.minOfOrNull { it.by }
@@ -648,15 +666,22 @@ data class Timeline(
 }
 
 /**
- * Pending from [at] to [until], the rest of the seven days up to mikvah night. [until] is null outside the seven
- * days or before a hefsek.
+ * Pending from [at] to [until]: mikvah night, or the start of a new cycle if sooner. [until] is null outside the seven
+ * days, before a hefsek, or once she entered the mikvah: then only the answer ends it.
  */
 @EngineOnly
 data class PendingShailah(
     val entryId: String,
     val at: Instant,
+    /** The civil date of [at] where she asked it. */
+    val date: LocalDate,
     val until: Instant?,
-)
+    /** The start of the cycle that ended the wait with no answer, or null while none has. */
+    val endedAt: Instant?,
+) {
+    /** Whether it still waits at [moment], or a new cycle has ended the wait by then. */
+    fun waitsAt(moment: Instant): Boolean = endedAt == null || endedAt > moment
+}
 
 /** The period [at] falls in; periods leave no gaps, so only an instant before the first falls in none. */
 @EngineOnly

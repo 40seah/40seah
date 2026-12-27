@@ -5,18 +5,16 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
@@ -27,15 +25,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import kotlinx.coroutines.launch
 import androidx.compose.material3.BottomSheet as MaterialBottomSheet
 
 /**
- * The entry screen's page, a task to finish or cancel: Close and a small title, a scrolling body and a [footer] pinned
- * clear of the system bars. [onTap] gets taps no control takes (to pause a countdown).
+ * The entry screen's page, a task to finish or cancel: Close and a small title, a scrolling body and a pinned [footer],
+ * which scrolls after the body in a short room if it may ([footerScrolls]). [onTap] gets taps no control takes.
  */
 @Composable
 fun SheetPage(
@@ -43,25 +43,23 @@ fun SheetPage(
     onClose: () -> Unit,
     onTap: () -> Unit,
     footer: @Composable () -> Unit,
+    footerScrolls: Boolean = false,
     body: @Composable () -> Unit,
 ) {
     val quiet = remember { MutableInteractionSource() }
-    Column(
-        Modifier
-            .clickable(interactionSource = quiet, indication = null, onClick = onTap)
-            .wholePage()
-            .padding(start = Space.Large, end = Space.Large, top = Space.Page, bottom = Space.Section),
-    ) {
-        PageHeader(title, onClose, sheet = true)
-        Column(
-            Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(top = Space.Page),
-            verticalArrangement = Arrangement.spacedBy(Space.Section),
-        ) { body() }
-        footer()
+    BoxWithConstraints(Modifier.clickable(interactionSource = quiet, indication = null, onClick = onTap).wholePage()) {
+        PageFrame(
+            top = {
+                Box(Modifier.pageSides().padding(top = Space.Page)) { PageHeader(title, onClose, sheet = true) }
+            },
+            bottom = footer,
+            bottomScrolls = footerScrolls && maxHeight < Sizes.PinnedFootRoom * LocalDensity.current.fontScale,
+        ) {
+            Column(
+                Modifier.padding(top = Space.Page),
+                verticalArrangement = Arrangement.spacedBy(Space.Section),
+            ) { body() }
+        }
     }
 }
 

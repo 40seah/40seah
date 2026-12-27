@@ -49,6 +49,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.refused_text
 import app.fortyseah.ui.res.refused_title
+import app.fortyseah.ui.res.show_shailah
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -59,6 +60,8 @@ import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.MissingBedikahDialog
+import app.fortyseah.ui.today.OfferCard
+import app.fortyseah.ui.today.OldShailahCard
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.today.TravelCaution
 import app.fortyseah.zmanim.plusDays
@@ -213,6 +216,7 @@ private fun WaitingWindow(
         SavedDialog(
             saved,
             model.calendar::entryDay,
+            model.calendar::mikvahNights,
             forNow = remember(saved, now) { model.saves.confirmingIsForNow },
             locationOff = model.rememberLocationOff(),
             onConfirm = model.saves::confirmed,
@@ -256,10 +260,10 @@ private fun PageContent(
                     recentPlaces = remember(model.revision) { model.entry.recentPlaces() },
                     sunset = model.calendar::sunset,
                     entryDay = model.calendar::entryDay,
+                    mikvahNights = model.calendar::mikvahNights,
                     actions = model.entry,
                     onSearchPlace = { model.pages.open(CardKind.ENTRY_PLACE) },
                     preview = model.shailahs::previewDraft,
-                    shailahOpen = remember(model.revision) { model.shailahs.openShailahs().isNotEmpty() },
                 )
             }
         }
@@ -313,7 +317,7 @@ private fun TabPage(
                 state = state,
                 onPress = model.entry::press,
                 onShowDay = model.pages::showDay,
-                onLine = { line -> lineAction(line) { missing = it } },
+                onLine = { line -> lineAction(line, model.entry::openEntry) { missing = it } },
                 onAskRav = { model.pages.open(CardKind.RAV) },
                 modifier = modifier,
                 openShailahs = remember(model.revision) { model.shailahs.openShailahs().size },
@@ -321,9 +325,7 @@ private fun TabPage(
                 onTick = { model.bedikos.tapBedikah(it) },
                 onWeek = model.pages::openBedikahWeek,
                 onChangeLocation = { model.pages.open(CardKind.WHERE) }.takeIf { cityMayBeOld },
-                offer = model.rememberFromPhone { model.offer() },
-                onTakeOffer = model::take,
-                onDismissOffer = model::dismiss,
+                card = { TodayCard(model, state) },
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.calendar.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
@@ -429,11 +431,44 @@ private fun <T : Any> lastOf(value: T?): T? {
     return last.value
 }
 
-/** What a tap on Today's [line] does, with its label for a screen reader ([askedAbout]); [ask] opens the question. */
-private fun lineAction(
+/** The one card at the top of Today, if any: a shailah that keeps her apart comes before an offer. */
+@Composable
+private fun TodayCard(
+    model: AppModel,
+    state: TodayState,
+) {
+    val shailahs = model.shailahs
+    val waiting = state.view.standing as? StatusLine.ShailahPending
+    val old = remember(model.revision, waiting) { waiting?.let(shailahs::old) }
+    val offer = model.rememberFromPhone { model.offer() }
+    if (waiting != null && old != null) {
+        OldShailahCard(
+            old,
+            waiting.date,
+            shailahs::previewAnswer,
+            shailahs::answerNow,
+            shailahs::stillWaiting,
+            state.place,
+        )
+    } else if (offer != null) {
+        OfferCard(offer, { model.take(offer) }, { model.dismiss(offer) })
+    }
+}
+
+/**
+ * What a tap on Today's [line] does, with its label for a screen reader: it opens the shailah that waits
+ * ([openEntry]), or the question of a missing bedikah ([askedAbout], [ask]).
+ */
+internal fun lineAction(
     line: StatusLine,
+    openEntry: (String) -> Unit,
     ask: (MissingBedikah) -> Unit,
-): Pair<StringResource, () -> Unit>? = askedAbout(line)?.let { missing -> Res.string.entry_answer to { ask(missing) } }
+): Pair<StringResource, () -> Unit>? =
+    if (line is StatusLine.ShailahPending) {
+        Res.string.show_shailah to { openEntry(line.entryId) }
+    } else {
+        askedAbout(line)?.let { Res.string.entry_answer to { ask(it) } }
+    }
 
 /** How long the phone gets to find her place before she is asked about another time zone. */
 private val FIND_TIME = 10.seconds

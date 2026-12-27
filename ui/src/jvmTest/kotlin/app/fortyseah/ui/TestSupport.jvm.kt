@@ -11,11 +11,14 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.TestWindow
@@ -33,6 +36,7 @@ import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.store.openDriver
+import app.fortyseah.testing.History
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -40,8 +44,8 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.Flag
-import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
@@ -269,14 +273,18 @@ fun AppModel.withPastPeriod(date: LocalDate) =
         saves.confirmed()
     }
 
-/** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */
+/**
+ * The sample history, or [history], in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if
+ * given.
+ */
 fun sampleModel(
     at: Instant,
     bedikos: BedikahPlan? = null,
     phone: Platform = NoPlatform,
+    history: History = sampleCycle(),
 ): AppModel {
     val clock = TestClock(at)
-    val store = freshStore(clock).also { it.add(sampleCycle()) }
+    val store = freshStore(clock).also { it.add(history) }
     bedikos?.let(store.settings::saveBedikahPlan)
     return AppModel(store, phone, clock).pastFirstRun()
 }
@@ -286,19 +294,38 @@ fun sampleModel(
 fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
-    offer: Offer? = null,
+    card: @Composable () -> Unit = {},
     onChangeLocation: (() -> Unit)? = null,
 ) = TodayScreen(
     state,
     {},
+    onLine = { lineAction(it, {}, {}) },
     openShailahs = openShailahs,
-    offer = offer,
+    card = card,
     notifications = { RecentNotifications(null, emptyList(), allOff = false) },
     onChangeLocation = onChangeLocation,
 )
 
+/** [draft] on [model]'s entry screen, as drawn in a test: nothing happens on a tap. */
+@Composable
+fun EntryShot(
+    model: AppModel,
+    draft: EntryDraft = checkNotNull(model.entry.draft),
+) = EntryScreen(
+    draft = draft,
+    now = model.now(),
+    currentPlace = model.calendar.place(),
+    recentPlaces = emptyList(),
+    sunset = model.calendar::sunset,
+    entryDay = model.calendar::entryDay,
+    mikvahNights = model.calendar::mikvahNights,
+    actions = NoEntryActions,
+    onSearchPlace = {},
+    preview = model.shailahs::previewDraft,
+)
+
 /** An entry screen that does nothing, for drawing it. */
-object NoEntryActions : EntryActions {
+private object NoEntryActions : EntryActions {
     override fun cancel() {}
 
     override fun pause() {}
@@ -318,4 +345,19 @@ object NoEntryActions : EntryActions {
     override fun pickPlace(to: Place) {}
 
     override fun deleteEditing() {}
+
+    override fun saveNight(night: LocalDate) {}
+
+    override fun setCounts(
+        forVestos: Boolean,
+        forKavua: Boolean,
+    ) {}
+
+    override fun pickKind(kind: ShailahKind) {}
+
+    override fun pickSlot(slot: BedikahSlot) {}
+
+    override fun pickOutcome(outcome: ShailahOutcome) {}
+
+    override fun setNote(note: String) {}
 }

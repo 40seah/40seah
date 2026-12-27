@@ -10,6 +10,7 @@ import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.BedikahAfterOnah
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.DayTints
+import app.fortyseah.engine.facts.MikvahNights
 import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.SevenDay
 import app.fortyseah.engine.facts.Snapshot
@@ -79,7 +80,7 @@ data class DayState(
     val bedikos: List<BedikahTick> = emptyList(),
     /** Mikvah night is on Shabbos or Yom Tov, and this is the day to prepare for it. */
     val preparation: StatusLine.PrepareMikvah? = null,
-    /** This is mikvah night and a shailah of its cycle is still open: it holds only if the answer is OK. */
+    /** This is mikvah night and a shailah, of its cycle or older, is still open: it holds only if the answer is OK. */
     val mikvahHeld: Boolean = false,
 )
 
@@ -143,10 +144,14 @@ class CalendarModel internal constructor(
 
     private fun theirPlace(): Place? =
         if (core.viewing) {
+            // A mikvah entered ahead says where she was when she saved it, not at its nightfall.
             store.entries
                 .active()
-                .lastOrNull { it.at <= core.now() }
-                ?.place
+                .map { (if (it.type == EntryType.MIKVAH) minOf(it.at, it.updatedAt) else it.at) to it.place }
+                .filter { (then, _) -> then <= core.now() }
+                .sortedBy { (then, _) -> then }
+                .lastOrNull()
+                ?.second
         } else {
             null
         }
@@ -274,6 +279,17 @@ class CalendarModel internal constructor(
         at: Instant,
         place: Place,
     ): LocalDate = snapshotOf(place).meantDate(type, at, place)
+
+    /** The nights a mikvah entered now at [place] can be of, as if [changing], a saved entry, were not there. */
+    fun mikvahNights(
+        place: Place,
+        changing: StoredEntry?,
+    ): MikvahNights = snapshotOf(place, entries = entriesBut(changing)).mikvahNights
+
+    /** The stored entries without [changing], the one being changed. */
+    @ModelWorkings
+    internal fun entriesBut(changing: StoredEntry?): List<Entry> =
+        store.entries.forEngine().filter { it.id != changing?.id }
 
     /** When a hefsek or mikvah of [date] at [place] is saved ([Snapshot.usualTime]); null for other types. */
     internal fun usualTime(

@@ -62,7 +62,6 @@ import app.fortyseah.ui.extras.Celebration
 import app.fortyseah.ui.extras.SecretCountdown
 import app.fortyseah.ui.extras.celebrationAllowed
 import app.fortyseah.ui.model.BedikahTick
-import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
@@ -93,16 +92,15 @@ import org.jetbrains.compose.resources.stringResource
 fun TodayScreen(
     state: TodayState,
     onPress: (Action) -> Unit,
+    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>?,
+    /** The one card under the date, an [OldShailahCard] or an [OfferCard], if any. */
+    card: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     openShailahs: Int = 0,
     onOpenShailahs: () -> Unit = {},
     onShowDay: (LocalDate) -> Unit = {},
-    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>? = { null },
     onTick: (BedikahTick) -> Unit = {},
     onWeek: () -> Unit = {},
-    offer: Offer? = null,
-    onTakeOffer: (Offer) -> Unit = {},
-    onDismissOffer: (Offer) -> Unit = {},
     termsHint: Boolean = false,
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
@@ -141,7 +139,7 @@ fun TodayScreen(
                     if (syncDot != null) SyncIcon(syncDot, onOpenSharing)
                     if (notifications != null) NotificationsBell(notifications)
                 }
-                if (offer != null) OfferCard(offer, { onTakeOffer(offer) }, { onDismissOffer(offer) })
+                card()
             },
             above = {
                 StatusWord(state.view, explainer?.let { { it.open(whyPage(state, today)) } }, onAskRav)

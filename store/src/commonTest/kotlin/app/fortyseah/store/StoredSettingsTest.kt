@@ -13,6 +13,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.time.Instant
 
 class StoredSettingsTest {
     private val store = freshStore()
@@ -56,6 +57,17 @@ class StoredSettingsTest {
         assertEquals(0L, store.changeLog.size())
         settings.resetShitos()
         assertEquals(startingShitos, settings.shitos())
+    }
+
+    @Test
+    fun aMomentIsKeptToTheMillisecond() {
+        val opened = TestSetting("opened")
+        assertNull(settings.time(opened))
+        settings.putTime(opened, Instant.parse("2026-12-06T16:00:00.1234Z"))
+        assertEquals(JsonPrimitive(1_796_572_800_123), settings[opened])
+        assertEquals(Instant.parse("2026-12-06T16:00:00.123Z"), settings.time(opened))
+        settings.put(opened, JsonPrimitive("yesterday"))
+        assertNull(settings.time(opened))
     }
 
     @Test

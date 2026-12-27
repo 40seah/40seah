@@ -2,9 +2,14 @@ package app.fortyseah.design.parts
 
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
@@ -52,6 +57,19 @@ fun FillOrScroll(
             listOf(over, fill, under).forEach(place)
         }
     }
+}
+
+/** Scrolls the page to this once [shown], as what is above may leave it no room. */
+@Composable
+fun Modifier.inView(shown: Boolean = true): Modifier {
+    val place = remember { BringIntoViewRequester() }
+    LaunchedEffect(shown) {
+        if (!shown) return@LaunchedEffect
+        // It is placed by the second frame.
+        repeat(2) { withFrameNanos {} }
+        place.bringIntoView()
+    }
+    return bringIntoViewRequester(place)
 }
 
 private fun List<Placeable>.tall() = sumOf { it.height }

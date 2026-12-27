@@ -12,6 +12,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.design.parts.Chip
 import app.fortyseah.design.parts.ChipsBlock
 import app.fortyseah.design.parts.ChoiceDialog
@@ -24,10 +25,12 @@ import app.fortyseah.design.parts.SheetPage
 import app.fortyseah.design.parts.TextDialog
 import app.fortyseah.design.parts.TimeDialog
 import app.fortyseah.design.parts.ToggleRow
+import app.fortyseah.design.parts.inView
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
+import app.fortyseah.engine.facts.MikvahNights
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -41,9 +44,11 @@ import app.fortyseah.ui.res.entry_choose_time
 import app.fortyseah.ui.res.entry_counts_explain
 import app.fortyseah.ui.res.entry_counts_for_kavua
 import app.fortyseah.ui.res.entry_counts_for_vestos
+import app.fortyseah.ui.res.entry_counts_from
 import app.fortyseah.ui.res.entry_day
 import app.fortyseah.ui.res.entry_edit_title
 import app.fortyseah.ui.res.entry_location
+import app.fortyseah.ui.res.entry_mikvah_postponed
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_note
@@ -53,12 +58,14 @@ import app.fortyseah.ui.res.entry_time
 import app.fortyseah.ui.res.entry_time_note
 import app.fortyseah.ui.res.entry_title
 import app.fortyseah.ui.res.entry_today
+import app.fortyseah.ui.res.entry_tonight_counts_from
 import app.fortyseah.ui.res.entry_type
 import app.fortyseah.ui.res.entry_which_bedikah
 import app.fortyseah.ui.res.place_search
 import app.fortyseah.ui.res.type_more
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
+import app.fortyseah.ui.text.nightText
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.zmanim.ui.place.placeLabel
@@ -92,6 +99,9 @@ interface EntryActions {
     /** A new time of day for the entry; its day stays. */
     fun pickClock(time: LocalTime)
 
+    /** Saves a new mikvah as of [night], one of those the screen offers. */
+    fun saveNight(night: LocalDate)
+
     fun pickPlace(to: Place)
 
     /** Deletes the saved entry being changed. */
@@ -101,23 +111,23 @@ interface EntryActions {
     fun setCounts(
         forVestos: Boolean,
         forKavua: Boolean,
-    ) {}
+    )
 
     /** For a shailah: what it is about. */
-    fun pickKind(kind: ShailahKind) {}
+    fun pickKind(kind: ShailahKind)
 
     /** For a bedikah, or a shailah about one: which one it is. */
-    fun pickSlot(slot: BedikahSlot) {}
+    fun pickSlot(slot: BedikahSlot)
 
     /** For a shailah: its answer, when it is already known. "Ask rav" saves it pending. */
-    fun pickOutcome(outcome: ShailahOutcome) {}
+    fun pickOutcome(outcome: ShailahOutcome)
 
-    fun setNote(note: String) {}
+    fun setNote(note: String)
 }
 
 /**
- * The entry screen (spec, "Entry screen"): type, day, time and place are filled in from the button press. Submit
- * counts down and saves at zero; a tap anywhere else pauses it, after which only Submit saves.
+ * The entry screen (spec, "Entry screen"): type, day, time and place are filled in from the button press. Submit may
+ * count down and save at zero; a tap anywhere else pauses it, after which only Submit saves.
  */
 @Composable
 fun EntryScreen(
@@ -128,16 +138,21 @@ fun EntryScreen(
     sunset: (LocalDate, Place) -> Instant,
     /** The day an entry of a type at a moment is of, at a place: a mikvah entered the morning after is last night's. */
     entryDay: (EntryType, Instant, Place) -> LocalDate,
+    /** The nights a mikvah entered now at a place can be of, as if the saved entry being changed were not there. */
+    mikvahNights: (Place, StoredEntry?) -> MikvahNights,
     actions: EntryActions,
     /** Opens the city search for the entry's place, over this screen. */
-    onSearchPlace: () -> Unit = {},
-    preview: (EntryDraft) -> TodayView? = { null },
-    shailahOpen: Boolean = false,
+    onSearchPlace: () -> Unit,
+    preview: (EntryDraft) -> TodayView?,
 ) {
     val p = LocalPalette.current
     val tz = draft.place.timeZone
     // The countdown redraws this screen ten times a second; the day changes only with the entry.
     val day = remember(draft.type, draft.at, draft.place) { entryDay(draft.type, draft.at, draft.place) }
+    val mikvah = draft.type == EntryType.MIKVAH
+    val nights = remember(now, mikvah, draft.place) { if (mikvah) mikvahNights(draft.place, draft.editing) else null }
+    val countsFrom = nights?.countsFrom(day)
+    val postponedTo = nights?.postponedFrom(day).takeIf { draft.editing == null }
     // The one picker open over the screen; opening one pauses the countdown.
     var picking by remember { mutableStateOf<Picker?>(null) }
     val open = { picker: Picker ->
@@ -159,7 +174,9 @@ fun EntryScreen(
         title = stringResource(title),
         onClose = actions::cancel,
         onTap = actions::pause,
-        footer = { CountdownArea(draft, entryDay, actions) },
+        footer = { CountdownArea(draft, entryDay, mikvahNights, nights, actions) },
+        // Her tap, which stops the countdown, gives a short room to the entry.
+        footerScrolls = !draft.autoSave.running,
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {
@@ -195,12 +212,12 @@ fun EntryScreen(
         RowsCard {
             // The day and the time of day are chosen apart, so an entry from a calendar day opens
             // on that day and a time is one tap. A hefsek or mikvah has no time row: it is of the day, or night.
-            val mikvah = draft.type == EntryType.MIKVAH
             val dayValue =
-                if (day == now.toLocalDateTime(tz).date) {
-                    stringResource(Res.string.entry_today)
-                } else {
-                    shortDateText(day)
+                when {
+                    draft.nights.isNotEmpty() -> stringResource(Res.string.entry_choose_time)
+                    nights != null -> nightText(day, nights) ?: shortDateText(day)
+                    day == now.toLocalDateTime(tz).date -> stringResource(Res.string.entry_today)
+                    else -> shortDateText(day)
                 }
             ListRow(
                 stringResource(if (mikvah) Res.string.entry_night_of else Res.string.entry_day),
@@ -225,6 +242,8 @@ fun EntryScreen(
                     stringResource(Res.string.entry_answer),
                     value = answerName(draft.outcome),
                     onClick = { open(Picker.ANSWER) },
+                    // One that waits is opened for its answer.
+                    modifier = Modifier.inView(draft.editing?.shailahOutcome == ShailahOutcome.PENDING),
                 )
             }
             ListRow(
@@ -247,7 +266,7 @@ fun EntryScreen(
             }
         val helper =
             buildList {
-                if (draft.type == EntryType.MIKVAH && shailahOpen) {
+                if (nights?.held == true) {
                     add(stringResource(Res.string.entry_mikvah_shailah_open))
                 }
                 addAll(effect)
@@ -258,10 +277,17 @@ fun EntryScreen(
                 ) {
                     add(stringResource(Res.string.entry_time_note))
                 }
-                if (effect.isEmpty()) {
-                    add(
-                        stringResource(Res.string.entry_sunset_today, timeText(sunsetAt, tz), place),
-                    )
+                if (postponedTo != null) {
+                    add(stringResource(Res.string.entry_mikvah_postponed, shortDateText(postponedTo)))
+                }
+                if (effect.isEmpty() && postponedTo == null) {
+                    val (line, at) =
+                        when {
+                            countsFrom == null -> Res.string.entry_sunset_today to sunsetAt
+                            draft.nights.isEmpty() -> Res.string.entry_counts_from to countsFrom
+                            else -> Res.string.entry_tonight_counts_from to countsFrom
+                        }
+                    add(stringResource(line, timeText(at, tz), place))
                 }
             }.joinToString("\n")
         Hint(helper, Modifier.fillMaxWidth(), TextAlign.Center)
@@ -285,8 +311,8 @@ fun EntryScreen(
 
     when (picking) {
         Picker.DATE -> {
-            // No day later than the one an entry made now is of: none still ahead.
-            DateDialog(day, latest = entryDay(draft.type, now, draft.place)) {
+            // No day later than the one an entry made now is of: none still ahead, but a mikvah's tonight.
+            DateDialog(day, latest = nights?.offered?.lastOrNull() ?: entryDay(draft.type, now, draft.place)) {
                 done(it, actions::pickDate)
             }
         }

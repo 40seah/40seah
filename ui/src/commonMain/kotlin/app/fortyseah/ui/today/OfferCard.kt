@@ -24,18 +24,33 @@ fun OfferCard(
     offer: Offer,
     onTake: () -> Unit,
     onDismiss: () -> Unit,
+) = TopCard(stringResource(offer.title), stringResource(offer.body)) {
+    TopCardAnswer(stringResource(offer.take), onTake)
+    QuietButton(stringResource(Res.string.offer_dismiss), onDismiss)
+}
+
+/** A button that answers a [TopCard], in the accent color, beside the plain one that puts it off. */
+@Composable
+internal fun TopCardAnswer(
+    text: String,
+    onTap: () -> Unit,
+) = QuietButton(text, onTap, tint = color(LocalPalette.current.accentText))
+
+/** The one card at the top of Today: [title] and [body] over its [buttons]. */
+@Composable
+internal fun TopCard(
+    title: String,
+    body: String,
+    buttons: @Composable () -> Unit,
 ) {
     Box(Modifier.padding(horizontal = Space.Page)) {
         RowsCard {
-            TitledNote(stringResource(offer.title), stringResource(offer.body)) {
-                // Where both do not fit across, Not now goes under the other rather than squeeze to a letter a line.
+            TitledNote(title, body) {
+                // Those that do not fit across go under the others rather than squeeze to a letter a line.
                 FlowRow(
                     Modifier.fillMaxWidth().padding(horizontal = Space.Small),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    QuietButton(stringResource(offer.take), onTake, tint = color(LocalPalette.current.accentText))
-                    QuietButton(stringResource(Res.string.offer_dismiss), onDismiss)
-                }
+                ) { buttons() }
             }
         }
     }

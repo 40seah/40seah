@@ -23,7 +23,6 @@ import app.fortyseah.design.parts.LinkLine
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.RowsCard
 import app.fortyseah.design.parts.Section
-import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LocalPalette
@@ -48,7 +47,7 @@ import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.how_to_colors
 import app.fortyseah.ui.res.how_to_colors_note
-import app.fortyseah.ui.res.status_shailah_pending
+import app.fortyseah.ui.res.how_to_shailah_hatch
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.today.StatusWord
@@ -147,7 +146,7 @@ internal fun CalendarPicture() {
             )
         }
         ShownRow(
-            plainTerms(stringResource(Res.string.status_shailah_pending)),
+            stringResource(Res.string.how_to_shailah_hatch),
             detail = null,
             start = { HatchSwatch() },
         )

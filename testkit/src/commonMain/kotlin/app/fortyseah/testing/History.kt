@@ -193,6 +193,16 @@ val REMINDED = Presets.of(PresetId.CHASSIDISH).copy(bedikos = EVERY_BEDIKAH)
 /** Synthetic: days 1, 4 and 7 at [time], as a rav may tell a woman with sensitive skin (ADR 0088). */
 fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 7).associateWith { setOf(time) })
 
+/**
+ * Synthetic: day 7 is Sunday 2027-10-10, the eve of Yom Kippur 5788, so mikvah night is postponed to Monday the 11th
+ * (Code of Jewish Family Purity, p. 49).
+ */
+fun postponedSeparation() =
+    History().apply {
+        sighting("2027-09-28T10:00")
+        hefsek("2027-10-03T15:00")
+    }
+
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
 
@@ -201,6 +211,15 @@ val startingClock = HalachicClock()
 
 /** A clock with the Chassidish preset's times, for a test that works one out itself. */
 val chassidishClock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
+
+/** Nightfall of the evening of [date] at [place], 72 minutes after sunset, by [chassidishClock]. */
+fun nightfall(
+    date: LocalDate,
+    place: Place = TestPlaces.brooklyn,
+): Instant = chassidishClock.boundaries(date, place).nightfall
+
+/** The mikvah of [night] entered before it, which the app saves at its nightfall. */
+fun History.mikvahAhead(night: LocalDate) = apply { add(EntryType.MIKVAH, nightfall(night)) }
 
 /** The first civil date from [from] on whose daytime is day [day] of a Hebrew month. */
 fun hebrewDay(

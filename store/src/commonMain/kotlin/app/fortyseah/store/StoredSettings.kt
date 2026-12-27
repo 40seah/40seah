@@ -14,6 +14,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlin.time.Instant
 
 /** Where a setting may go. */
 enum class SettingScope(
@@ -73,6 +74,15 @@ open class StoredSettings(
 
     /** Whether the switch [setting] is on: off until it is turned on. */
     fun isOn(setting: Setting): Boolean = (get(setting) as? JsonPrimitive)?.booleanOrNull ?: false
+
+    /** The moment [putTime] stored for [setting], or null when there is none or it holds something else. */
+    fun time(setting: Setting): Instant? = get(setting)?.readAs(Instant::fromEpochMilliseconds)
+
+    /** Saves the moment [at] for [setting], to the millisecond. */
+    fun putTime(
+        setting: Setting,
+        at: Instant,
+    ) = put(setting, JsonPrimitive(at.toEpochMilliseconds()))
 
     /** Every setting kept, by key, for a problem report: this phone's own, and with [shared] the shared ones too. */
     fun all(shared: Boolean = true): Map<String, JsonElement> =

@@ -8,6 +8,7 @@ import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.design.res.ok
 import app.fortyseah.design.res.value_off
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaChoice
@@ -32,6 +33,7 @@ import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
 import app.fortyseah.testing.fileThatSets
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.nightfall
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
@@ -50,6 +52,7 @@ import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.missing_bedikah_checked
 import app.fortyseah.ui.res.notif_onah_note
 import app.fortyseah.ui.res.notify_permitted_shabbos
+import app.fortyseah.ui.res.notify_separated_shabbos
 import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.refused_text
 import app.fortyseah.ui.res.refused_title
@@ -68,12 +71,15 @@ import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.place.PlaceSetting
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -82,6 +88,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
@@ -252,15 +259,22 @@ class ShowingTest {
 
     @Test
     fun theStatusBeforeShabbosReadsTheSameAsHers() {
-        // Friday morning, a week after her mikvah.
+        // Friday morning, a week after her mikvah: her shailah still waits, then is answered OK.
         hers.add(History().apply { mikvah("2027-01-07T20:00") })
         clock.time = Instant.parse("2027-01-15T15:00:00Z")
         pair()
         hisModel.turnOn(ReminderKind.REST_STATUS)
         herModel.settings.setNotificationPrefs(hisModel.settings.notificationPrefs())
-        val (his, hers) = listOf(hisModel, herModel).map { runBlocking { recentNotifications(it, false) } }
-        assertEquals(hers, his)
-        assertEquals(string(Res.string.notify_permitted_shabbos), his.next?.text?.text)
+
+        fun sameOnBoth(text: StringResource) {
+            val (his, hers) = listOf(hisModel, herModel).map { runBlocking { recentNotifications(it, false) } }
+            assertEquals(hers, his)
+            assertEquals(string(text), his.next?.text?.text)
+        }
+        sameOnBoth(Res.string.notify_separated_shabbos)
+        hers.entries.edit(herShailah.id, outcome = ShailahOutcome.CONTINUE)
+        sync()
+        sameOnBoth(Res.string.notify_permitted_shabbos)
     }
 
     @Test
@@ -480,6 +494,38 @@ class ShowingTest {
         }
 
     @Test
+    fun aMikvahSheEnteredAheadDoesNotMoveHisPhoneBackToTheCityShePressedItIn() {
+        // Entered in Brooklyn at 2 PM for its nightfall, before she went to Miami, where she recorded a bedikah at 5 PM.
+        val night = LocalDate(2027, 1, 7)
+        clock.time = night.atTime(14, 0).instantIn(brooklyn.timeZone)
+        hers.entries.add(EntryType.MIKVAH, nightfall(night), brooklyn)
+        clock.advance(3.hours)
+        hers.entries.add(EntryType.BEDIKAH, clock.now(), miami)
+        pair()
+        assertEquals(miami, hisModel.calendar.place())
+        clock.time = nightfall(night) + 10.minutes
+        assertEquals(miami, hisModel.calendar.place(), "after nightfall in Brooklyn")
+    }
+
+    @Test
+    fun aMikvahSheEntersAheadTellsHisPhoneHerCityAtOnce() {
+        // Her last entry before it was in Brooklyn; she enters it in Miami at 2 PM, or moves it there from Brooklyn.
+        val night = LocalDate(2027, 1, 7)
+        clock.time = night.atTime(9, 0).instantIn(brooklyn.timeZone)
+        val mikvah = hers.entries.add(EntryType.MIKVAH, nightfall(night), brooklyn)
+        clock.advance(1.hours)
+        hers.entries.add(EntryType.BEDIKAH, clock.now(), brooklyn)
+        pair()
+        assertEquals(brooklyn, hisModel.calendar.place())
+        clock.advance(4.hours)
+        hers.entries.edit(mikvah.id, at = nightfall(night, miami), place = miami)
+        sync()
+        assertEquals(miami, hisModel.calendar.place())
+        clock.time = nightfall(night) + 10.minutes
+        assertEquals(miami, hisModel.calendar.place(), "after nightfall in Brooklyn")
+    }
+
+    @Test
     fun noReminderFallsOnShabbosInHerCity() {
         pair()
         HIS_REMINDERS.forEach { hisModel.turnOn(it) }
@@ -598,6 +644,15 @@ class ShowingTest {
             runBlocking { hisModel.records.importFile(anotherPhonesFile, PASSPHRASE) },
         )
         assertHersIsShown()
+    }
+
+    @Test
+    fun onlyHerPhoneAsksAboutAShailahFromBeforeTheUpdate() {
+        pair()
+        listOf(hers, his).forEach { it.settings.putTime(PhoneValue.OLD_SHAILAHS, clock.now() + 1.minutes) }
+        val held = StatusLine.ShailahPending(herShailah.id, herShailah.date)
+        assertEquals(herShailah.id, herModel.shailahs.old(held)?.id)
+        assertNull(hisModel.shailahs.old(held))
     }
 
     @Test

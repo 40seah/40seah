@@ -30,7 +30,7 @@ data class StatusColors(
     val onahRing: Int,
     val permittedRing: Int,
     val permittedTrack: Int,
-    /** A shailah waiting while permitted: a neutral slate, neither status's color. */
+    /** A shailah that keeps her apart until its answer: a neutral slate, neither status's color. */
     val pendingRing: Int,
     /** The status word on the Today screen, one color per tone, each readable on the page. */
     val niddahText: Int,

@@ -884,6 +884,18 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds it: DT pp. כד to כה [33 to 34] ("אין בכתמים משום וסת ... ואפילו אם ראתה את הכתם שלוש פעמים רצופות ביום ה-15 אינה קובעת בזה וסת"); DT p. סט [78] ("אם האשה רואה דם על בגדיה או על גופה בלי הרגשה, אין היא יכולה לקבוע וסת על פי זה, כי דין ראיה זו כדין כתמים"); DTH 2:32 and Q&A יז, pp. 49 to 50 [47 to 48] ("ת: ראיית כתם היא מדרבנן ולכן לא קובעת וסת")
   - Who holds otherwise: A stain below the size ("כתם שאין בו שיעור") that regularly comes two or three days before the flow: the vest is reckoned from the flow only, "וטוב להתרחק מתשמיש יומיים-שלשה לפני" (DTH Q&A after יז, p. 50 [48]; posthumous edition only; not modelled). A stain that is tahor can be the sign of a vest haguf: DTH 2:32, p. 50 [48] ("אמנם מציאת כתם טהור יכולה להיות וסת הגוף סימן"; posthumous edition only; not modelled)
 
+### Fixed in code: A shailah with no answer yet
+
+- `chassidish`: She stays apart until the answer, also when she asked while permitted, and also once she enters the mikvah; with the answer OK she is permitted from the mikvah on, the same for every preset **(owner's decision until it becomes a setting, ADRs 0027 and 0120)**
+  - Who holds it: Code of Jewish Family Purity, p. 24, that she is separated until the rav answers
+  - Who holds otherwise: no sefer read on it
+- `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0120; not searched in the Chabad sefarim)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish **(owner's decision until it becomes a setting, ADR 0120)**
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+
 ### `vestos.bedikah-blood`: Blood found on a bedikah
 
 - `chassidish`: Sets no vest (`NO_VEST`)

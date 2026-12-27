@@ -10,8 +10,11 @@ import app.fortyseah.places.Place
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.miami
+import app.fortyseah.testing.nightfall
+import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.zmanim.HalachicClock
@@ -54,7 +57,7 @@ class SnapshotTest {
         assertEquals(DayName.Weekday(DayOfWeek.FRIDAY), before.today.dayName)
         val lit = Engine.snapshot(emptyList(), settings, brooklyn, friday.candleLighting + 1.minutes, clock)
         assertEquals(DayName.Shabbos, lit.today.dayName)
-        val end = clock.boundaries(LocalDate(2026, 12, 12), brooklyn).nightfall
+        val end = nightfall(LocalDate(2026, 12, 12))
         val last = Engine.snapshot(emptyList(), settings, brooklyn, end - 1.minutes, clock)
         assertEquals(DayName.Shabbos, last.today.dayName)
         assertEquals(DayName.MotzeiShabbos, snapshot(History(), "2026-12-12T23:00").today.dayName)
@@ -135,6 +138,70 @@ class SnapshotTest {
         return at to snapshot.entryDate(entry.type, at, to)
     }
 
+    /** The nights [history] offers for a mikvah entered at [now], with tonight and whether its nightfall is ahead. */
+    private fun assertNights(
+        history: History,
+        now: String,
+        offered: List<LocalDate>,
+        tonight: LocalDate,
+        ahead: Boolean,
+    ) {
+        val nights = snapshot(history, now).mikvahNights
+        assertEquals(offered to tonight, nights.offered to nights.tonight, now)
+        val nightfall = nightfall(tonight)
+        assertEquals(nightfall.takeIf { ahead }, nights.countsFrom, now)
+    }
+
+    @Test
+    fun aMikvahDueIsOfTonightOrOnALaterDayOfLastNightToo() {
+        val (wednesday, thursday, friday, shabbos) = (9..12).map { LocalDate(2026, 12, it) }
+        // Mikvah night is Thursday Dec 10, with nightfall at 5:40 PM.
+        val due = sampleSeparation()
+        assertNights(due, "2026-12-09T14:00", emptyList(), wednesday, ahead = false)
+        assertNights(due, "2026-12-09T22:00", emptyList(), wednesday, ahead = false)
+        for (before in listOf("00:30", "05:59", "14:00", "17:00")) {
+            assertNights(due, "2026-12-10T$before", listOf(thursday), thursday, ahead = true)
+        }
+        for (night in listOf("2026-12-10T18:00", "2026-12-11T00:30", "2026-12-11T05:00")) {
+            assertNights(due, night, listOf(thursday), thursday, ahead = false)
+        }
+        for (day in listOf("08:00", "14:00", "17:00")) {
+            assertNights(due, "2026-12-11T$day", listOf(thursday, friday), friday, ahead = true)
+        }
+        assertNights(due, "2026-12-11T18:00", listOf(friday), friday, ahead = false)
+        assertNights(due, "2026-12-12T14:00", listOf(friday, shabbos), shabbos, ahead = true)
+    }
+
+    @Test
+    fun aNightThatMovedIsOfferedOnItsOwnDate() {
+        val moved = postponedSeparation()
+        val (tenth, eleventh, twelfth) = (10..12).map { LocalDate(2027, 10, it) }
+        assertNights(moved, "2027-10-10T22:00", emptyList(), tenth, ahead = false)
+        assertNights(moved, "2027-10-11T14:00", listOf(eleventh), eleventh, ahead = true)
+        assertNights(moved, "2027-10-12T14:00", listOf(eleventh, twelfth), twelfth, ahead = true)
+    }
+
+    @Test
+    fun aMikvahWithNoneDueIsOfTheNightItsTimeGives() {
+        val (wednesday, thursday) = (9..10).map { LocalDate(2026, 12, it) }
+        for (history in listOf(History(), sampleSighting())) {
+            assertNights(history, "2026-12-10T14:00", listOf(wednesday), thursday, ahead = false)
+            assertNights(history, "2026-12-10T22:00", listOf(thursday), thursday, ahead = false)
+        }
+    }
+
+    @Test
+    fun tonightIsFoundWhereNightfallComesAfterMidnight() {
+        // Synthetic: in Helsinki in June nightfall, 72 minutes after sunset, is past midnight.
+        val june = LocalDate(2026, 6, 20)
+        val nightfall = nightfall(june, helsinki)
+        assertTrue(helsinki.dateOf(nightfall) > june)
+
+        fun nights(at: Instant) = Engine.snapshot(emptyList(), settings, helsinki, at, clock).mikvahNights
+        assertEquals(june, nights(nightfall - 1.minutes).tonight)
+        assertEquals(june.plusDays(-1), nights(nightfall - 1.minutes).lastNight)
+    }
+
     @Test
     fun aHefsekOrMikvahInAnotherCityIsOfItsOwnDayAtThatDaysUsualTime() {
         val history = sampleSeparation()
@@ -168,7 +235,7 @@ class SnapshotTest {
     fun aMikvahIsHeldInItsOrderButNeverBeforeNightfall() {
         // Synthetic: nightfall in Miami is later than in Brooklyn, after the first of these and before the second.
         val now = "2026-12-13T10:00"
-        val nightfall = clock.boundaries(LocalDate(2026, 12, 10), miami).nightfall
+        val nightfall = nightfall(LocalDate(2026, 12, 10), miami)
         for ((next, held) in listOf(nightfall - 5.minutes to false, nightfall + 5.minutes to true)) {
             val history = sampleSeparation()
             val mikvah = history.add(EntryType.MIKVAH, next - 1.minutes)

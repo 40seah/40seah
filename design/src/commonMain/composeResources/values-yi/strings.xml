@@ -19,7 +19,7 @@
     <string name="pm">נאכמיטאג</string>
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
-    <string name="date_short">%1$s, %3$s %2$s</string>
+    <string name="date_day_month">%2$s %1$s</string>
     <string name="two_parts">%1$s, %2$s</string>
     <string-array name="weekdays">
         <item>מאנטאג</item>
@@ -79,6 +79,6 @@
     <string name="value_on">אן</string>
     <string name="value_off">אויס</string>
     <string name="file_working">ארבעט…</string>
-    <string name="file_saved">אפגעהיטן.</string>
-    <string name="file_not_saved">דער פייל איז נישט אפגעהיטן געווארן.</string>
+    <string name="file_saved">געסעיווט.</string>
+    <string name="file_not_saved">דער פייל איז נישט געסעיווט געווארן.</string>
 </resources>

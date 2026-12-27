@@ -74,8 +74,8 @@ internal fun dayShades(
 }
 
 /**
- * Where a shailah waits on [date]: up to mikvah night in the seven days, or up to [now] when asked while permitted,
- * until it is answered.
+ * Where a shailah waits on [date]: up to mikvah night in the seven days, or up to [now] when asked while permitted or
+ * once she entered the mikvah, until it is answered.
  */
 private fun pendingSpans(
     date: LocalDate,

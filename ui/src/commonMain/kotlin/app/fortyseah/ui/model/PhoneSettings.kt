@@ -44,6 +44,9 @@ enum class PhoneValue(
     /** When the app was last on screen, in epoch milliseconds. */
     LAST_OPENED("last-opened"),
 
+    /** Today asks once about an open shailah last saved before this, in epoch milliseconds ([ShailahsModel]). */
+    OLD_SHAILAHS("old-shailahs-before"),
+
     /** The reminders she chose ([NotificationPrefsCodec]). */
     NOTIFICATIONS("notifications"),
 

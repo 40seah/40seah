@@ -15,6 +15,7 @@ import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.composed
@@ -27,6 +28,7 @@ import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.whileComposed
+import app.fortyseah.screenkit.whileInWindow
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -34,13 +36,15 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
-import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
+import app.fortyseah.ui.res.answer_effect_ok
 import app.fortyseah.ui.res.answer_niddah
+import app.fortyseah.ui.res.entry_answer
+import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.zmanim.ui.res.place_current
 import kotlinx.datetime.LocalDate
@@ -84,7 +88,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val open = model.shailahs.openShailahs()
         assertEquals(2, open.size)
         val state = assertNotNull(model.calendar.today(now))
-        assertEquals(StatusLine.ShailahPending, state.view.lines.last())
+        assertEquals(StatusLine.ShailahPending(open.last().id, LocalDate(2026, 12, 6)), state.view.lines.last())
         lightAndDark("shailah-today-$suffix", rtl) { TodayShot(state, openShailahs = open.size) }
         // However large the text, the bell stays at the end of the date's line; the shailah line may go under it.
         val bellName = string(CardKind.NOTIFICATIONS.title)
@@ -137,13 +141,37 @@ class ShailahScreenshotTest : ScreenshotTests() {
         model.entry.openEntry(shailah.id)
         model.entry.pickOutcome(ShailahOutcome.NIDDAH)
         val editing = assertNotNull(model.entry.draft)
-        themed("shailah-edit-$suffix", rtl) { Entry(editing) }
+        themed("shailah-edit-$suffix", rtl) { EntryShot(model, editing) }
         model.entry.cancel()
         val day = assertNotNull(model.calendar.day(LocalDate(2026, 12, 6), now))
         themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}) }
-        themed("shailah-entry-$suffix", rtl) { Entry(newShailah) }
+        themed("shailah-entry-$suffix", rtl) { EntryShot(model, newShailah) }
         themed("shailah-list-empty-$suffix", rtl, dark = true) {
             ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, brooklyn)
+        }
+    }
+
+    @Test
+    fun aShailahsEntryIsWholeOrAScrollAwayInEveryWindow() {
+        val saved = model.shailahs.openShailahs().first()
+        model.entry.openEntry(saved.id)
+        val editing = assertNotNull(model.entry.draft)
+        val drafts = mapOf("entry" to newShailah, "edit" to editing)
+        wholeInEveryWindow("shailah", drafts.mapValues { (_, draft) -> { EntryShot(model, draft) } })
+    }
+
+    @Test
+    fun theAnswerOfOneThatWaitsIsScrolledIntoView() {
+        model.entry.openEntry(
+            model.shailahs
+                .openShailahs()
+                .first()
+                .id,
+        )
+        val answer = string(Res.string.entry_answer)
+        whileInWindow(TestWindow.TINY, asPage = true, frames = SETTLING_FRAMES, content = { EntryShot(model) }) {
+            val row = it.placedNodes().single { node -> answer in textsOf(node) }
+            assertTrue(row.boundsInRoot.height >= row.size.height - 1, "${row.boundsInRoot}")
         }
     }
 
@@ -213,6 +241,27 @@ class ShailahScreenshotTest : ScreenshotTests() {
     }
 
     @Test
+    fun okIsAsIfSheHadNotAsked() {
+        val words = textsDrawn { EntryShot(model, newShailah.copy(outcome = ShailahOutcome.CONTINUE)) }
+        assertTrue(string(Res.string.answer_effect_ok) in words.flatMap(String::lines), "$words")
+    }
+
+    @Test
+    fun aMikvahOnAnOpenShailahSaysItHoldsOnlyIfItIsOk() {
+        clock.time = Instant.parse("2026-12-10T20:00:00Z")
+        val warning = string(Res.string.entry_mikvah_shailah_open)
+
+        fun words(): List<String> {
+            model.entry.press(Action.MIKVAH)
+            val draft = assertNotNull(model.entry.draft)
+            return textsDrawn { EntryShot(model, draft) }.flatMap(String::lines).also { model.entry.cancel() }
+        }
+        assertTrue(warning in words())
+        model.shailahs.openShailahs().forEach { store.entries.edit(it.id, outcome = ShailahOutcome.CONTINUE) }
+        assertFalse(warning in words())
+    }
+
+    @Test
     fun oneEffectNamesAPlaceWithNoNameOneWay() {
         val unnamed = brooklyn.copy(label = null)
         val effect =
@@ -240,23 +289,12 @@ class ShailahScreenshotTest : ScreenshotTests() {
             note = "After the second bedikah",
         )
 
-    @Composable
-    private fun Entry(draft: EntryDraft) {
-        EntryScreen(
-            draft = draft,
-            now = now,
-            currentPlace = brooklyn,
-            recentPlaces = emptyList(),
-            sunset = { _, _ -> Instant.parse("2026-12-06T21:29:00Z") },
-            entryDay = model.calendar::entryDay,
-            actions = NoEntryActions,
-            preview = model.shailahs::previewDraft,
-        )
-    }
-
     @Test
     fun englishShailahScreens() = inLanguage("en", ::shots)
 
     @Test
     fun hebrewShailahScreens() = inLanguage("he", ::shots)
+
+    @Test
+    fun yiddishShailahScreens() = inLanguage("yi", ::shots)
 }

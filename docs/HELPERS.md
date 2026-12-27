@@ -45,6 +45,8 @@ A value or piece that is missing is added here, once.
   - `AppMark`: the app icon's tile, on Welcome and a locked phone.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
+  - `HalfButton`: the least width of a main button beside another, or else they stand one under the other.
+  - `PinnedFootRoom`: the least room for a page to pin a foot that may scroll, such as the entry screen's.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
     and the tile behind a row's icon.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
@@ -148,10 +150,13 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `FillOrScroll`: a page of one scroll level whose middle part takes the height the parts above and below it leave,
   down to a floor, and only then scrolls, such as Today's round button (ADR 0064). A scrolling `Column` cannot do
   this: its weighted child gets no height once the rest overflow.
+- `inView`: scrolls the page to a part once it is shown, such as the answer of a shailah that waits.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Buttons.kt`
 
-- `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields.
+- `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields. It takes other
+  colors where the action has its own, a second line under its label, the share of a countdown already over, which it
+  fills darker, and what a screen reader says a tap does.
 - `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
   whether it was saved, such as an export or a problem report, with an optional step once it is, such as clearing a
   passphrase.
@@ -294,8 +299,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
   with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
   keyboard is open.
-- `PageFrame`, `HeaderRow`, `PageFoot`: what `CardPage` and `StepPage` stand on: a top row, a scrolling body and a row
-  at the foot, the top row itself, Back or Close with what each page puts after it, and the row at the foot itself.
+- `PageFrame`, `HeaderRow`, `PageFoot`: what `CardPage`, `StepPage` and `SheetPage` stand on: a top row, a scrolling
+  body and a row at the foot, the top row itself, Back or Close with what each page puts after it, and the row at the
+  foot itself.
 - `LocalPageHeight`: how much a page's body shows at once, for what has to be seen whole, such as `QrCode`.
 - `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
@@ -358,7 +364,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Sheets.kt`
 
 - `SheetPage`: the entry screen's page, a task to finish or cancel: Close on a disc and a small title, a scrolling
-  body and a pinned footer. A place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
+  body and a pinned footer, which with `footerScrolls` scrolls after the body in a short room. It stands on
+  `PageFrame`. A place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
 - `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card. With a
   `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
   notifications card. A term tapped in it opens its explanation in place of its content, with Back.
@@ -387,15 +394,15 @@ its page.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
-- `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, and Delete when
-  editing, which asks first. A Back gesture held over it pauses the countdown.
+- `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, or a button for each
+  night a mikvah can be of, and Delete when editing, which asks first. A Back gesture held over it pauses the countdown.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/SavedDialog.kt`
 
 - `SavedDialog`: the window that confirms every saved entry, or past periods saved together, with the city and a
   button to correct it.
 - `entryLines`: a saved entry in words, for a dialog about it: its type, its day or night, any time and answer, and its
-  city. The saved window and Delete's question both show it.
+  city, with the nightfall a mikvah entered ahead counts from. The saved window and Delete's question both show it.
 
 ## Text
 
@@ -416,6 +423,7 @@ beside its own.
   - `clockText`: the one place a clock time is built.
 - Dates:
   - `shortDateText`: "Thu, Dec 17".
+  - `dayMonthText`: the same inside a sentence, "Dec 17".
   - `dateTimeText`: "Shabbos, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
   - `dateLineText`: two parts of one line, or a list of them, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
@@ -463,6 +471,8 @@ beside its own.
 - `answerState`: a shailah's state on a line of its own, such as under it on the day card.
 - `onahName`: "Night onah" or "Day onah".
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
+- `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
+  for any other night.
 - `kavuaText`: a kavua pattern in words.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
@@ -586,6 +596,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's). The
   first is the entry part's and the tests', so it is `internal` and not fenced.
+- `mikvahNights`: the nights a mikvah entered now can be of at a place (`Snapshot.mikvahNights`), without the entry
+  being changed (`entriesBut`).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
   hefsek or mikvah is.
 
@@ -603,6 +615,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryModel`: the entry on the entry screen, from the press that opens it to its save. It holds the draft, edits,
   ticks and saves it, and keeps its page on the back stack exactly while it is open.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
+- `nights`, `saveNight`: the nights to ask her which of them a new mikvah was, and her answer, which saves it.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `isForNow`, `editConfirming`: whether a draft is of today, so its city is where she is, and Edit on the window that
   confirms a save, which opens its entry instead.
@@ -642,7 +655,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ShailahsModel.kt` _(selected)_
 
-- `ShailahsModel`: the shailahs still waiting for an answer, one answered at once, and what Today would show after.
+- `ShailahsModel`: the shailahs still waiting for an answer, one answered at once, and what Today would show after. `old`
+  and `stillWaiting`: the one from before an update that Today asks about once.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/RemindersModel.kt` _(selected)_
 
@@ -686,6 +700,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `App`: the whole app: the lock, setup, "Where are you?" or the pages.
 - `AppPages`: a model's pages over one another, as the app and the tour's pictures both show them.
 - `RefusedDialog`: the window after a tap that would change another phone's calendar.
+- `lineAction`: what a tap on one of Today's lines does, such as opening the shailah that waits.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/tour/Tour.kt`
 
@@ -722,7 +737,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
 
-- `Offer`: what the card at the top of Today can say, with its texts and its `Flag`. `AppModel.offer` picks one,
+- `Offer`: what Today can offer her on its top card, with its texts and its `Flag`. `AppModel.offer` picks one,
   `take` and `dismiss` answer it, and `OfferCard` draws it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
@@ -885,6 +900,16 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `StatusWord`: Today's word, apart or permitted, with its mark for a question for her rav.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OfferCard.kt`
+
+- `TopCard`: the one card at the top of Today, a title and a text over buttons that wrap; `App` picks which shows.
+- `TopCardAnswer`: a button that answers it, beside the plain one that puts it off.
+- `OfferCard`: an `Offer` on it, to take or leave.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OldShailahCard.kt`
+
+- `OldShailahCard`: the `TopCard` that asks for the answer to a shailah from before an update.
+
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/DaySquare.kt` _(selected)_
 
 - `Weeks`: weeks of the calendar's day squares, tapped as the calendar's are, or a picture of them with no tap. What
@@ -927,6 +952,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/ShailahScreen.kt` _(selected)_
 
 - `answerEffect`: what a shailah's answer would change, as lines of text.
+- `askAnswer`: asks first, with those lines and its date, before a shailah is answered outside its own page.
 - `ShailahPill`: a slate `Chip` for a shailah, with an optional `LineIcon`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_
@@ -1100,6 +1126,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
 - `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
+- `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
+  0120).
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbos or Yom Tov are lit before sunset,
   on a `HalachicClock`.
 - `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
@@ -1122,14 +1150,20 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `sevenDaysOn`, `keepsSevenDaysOn`, `dayOfSevenOn`: the cycle whose seven days hold a date, until a sighting or the
   mikvah ends them, and a date's number in them.
 - `daysBeforeHefsek`: a cycle's days before its earliest hefsek, both ends counted: the niddah ring's segments.
-- `mikvahNightAhead`, `mikvahNightHeld`, `isMikvahNight`: mikvah night is still to come; a shailah of the cycle holds
-  it; a date is its evening.
+- `mikvahNightAhead`, `mikvahHeld`, `isMikvahNight`: mikvah night is still to come; an open shailah, of the cycle or
+  older, keeps the mikvah from making her permitted, for the day card, the entry card and the reminder; a date is its
+  evening.
 - `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period, onah
   (until its required bedikah) or pending shailah, and what separates her at a moment. The calendar's tints, Today's
   ring and the Shabbos status all read it.
 - `onahsWhilePermitted`, `onahsAwaitingBedikah`, `bedikahMissing`: the onahs that separate her while permitted, and
   those that wait for their bedikah within one permitted period (Today and the reminders).
 - `DayCounts`, `dayCounts`: the day since the last period that set vestos, and the intervals before it.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/EntriesNow.kt`
+
+- `EntriesNow`: the entries as they stand at a moment, for the snapshot alone: those that count, and a mikvah entered
+  ahead that waits for its nightfall, where she is that evening (ADR 0120).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Snapshot.kt` _(selected)_
 
@@ -1149,6 +1183,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
   - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
+  - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
+    nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
@@ -1158,8 +1194,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Today.kt` _(selected)_
 
 - `Action`, `type`: the button's actions, each with the entry type it records.
-- `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, which keeps her
-  separated until it is answered.
+- `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, or open
+  once she entered the mikvah, which keeps her separated until it is answered.
 - `day`, `StatusLine.Dated`: the day a status line names, for opening it in the calendar, carried on the line.
 - `Caution`, `of`, `aboutTonight`: the engine flag Today names in its second line, the one most needing a rav first,
   and the first about mikvah night at a given night.
@@ -1224,7 +1260,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   `settings.fixed`; never write one in the calculator. A new one is a field with its source, valued once in
   `SHARED`. A number only some options use goes on their enum entries instead, required on each and null where it
   does not apply, as `HaflagahKept.shorter`, `LongCycles.cycles` or `BedikahBlood.leadOnahs`. `ONE_BEDIKAH` is the
-  count of an onah's bedikah, and `OnahTimes.TWELVE_HOURS` the Aviasaf's onah.
+  count of an onah's bedikah, and `OnahTimes.TWELVE_HOURS` the Aviasaf's onah. `reaches`: whether a mikvah's moment is
+  at a nightfall or after it, the seconds of `nightfallAllowance` included (ADR 0120).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 
@@ -1308,6 +1345,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   text.
 - `isOn`: whether a switch is on, off until it is turned on.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
+- `time`, `putTime`: a moment kept for a setting, to the millisecond.
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null.
@@ -1624,6 +1662,9 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
+- `postponedSeparation`: a history whose mikvah night Yom Kippur puts off by a day.
+- `nightfall`: when a night begins, by the Chassidish preset, in Brooklyn or at another place.
+- `mikvahAhead`: a mikvah entered before its night, as the app saves it, at its nightfall.
 - `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
   those of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088). A preset by itself has none (ADR 0103).
 - `startingClock`, `chassidishClock`: a `HalachicClock` by the starting rules, and with the Chassidish preset's times.
@@ -1771,7 +1812,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
-- `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
+- `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there, on the
+  thread Compose tidies its scenes on.
 - `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
   `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Without one they stand still.
 - `textsDrawn`: every text a composed screen places, at once or some frames on, to check a piece is on it.
@@ -1811,9 +1853,10 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   twice as a double tap, or an icon by its name, types in a field, says if a button is off, reads the texts and the
   icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
   recreation.
-- `TodayShot`, `NoEntryActions`: screens that do nothing when tapped.
+- `TodayShot`, `EntryShot`: Today, and the entry screen on a model's open entry or another draft, which do nothing
+  when tapped.
 - `waiting`: the one entry saved and waiting to be confirmed.
-- `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
+- `sampleModel`: the sample history, or another, in Brooklyn, on a phone whose clock reads a given time.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

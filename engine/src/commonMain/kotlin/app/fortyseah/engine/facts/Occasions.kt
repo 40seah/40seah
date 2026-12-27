@@ -93,11 +93,12 @@ sealed interface Occasion {
 }
 
 /**
- * The occasions from [from] to [last] at [place], from [timeline] and the [status] now. A hefsek recorded, a
- * mikvah, or an onah past drops out.
+ * The occasions from [from] to [last] at [place], from [timeline] and the [status] now, and from [ahead], which has a
+ * mikvah entered ahead too. A hefsek or mikvah recorded, or an onah past, drops out.
  */
 internal fun occasions(
     timeline: Timeline,
+    ahead: Timeline,
     status: Status,
     place: Place,
     clock: HalachicClock,
@@ -115,11 +116,11 @@ internal fun occasions(
                 date <= last
             }.forEach { out += Occasion.Hefsek(it.second) }
     }
-    // Not while a shailah of these seven days waits: mikvah night holds only if the answer is OK.
-    val heldByShailah = status.cycle?.mikvahNightHeld == true
-    if (next is NextEntry.Mikvah && !heldByShailah) out += Occasion.Mikvah(next.night, next.until)
+    // Not while a shailah waits: mikvah night holds only if the answer is OK.
+    val held = status.cycle?.mikvahHeld == true
+    if (next is NextEntry.Mikvah && !held && ahead === timeline) out += Occasion.Mikvah(next.night, next.until)
     if (!status.vestosPaused) {
-        timeline.onahsWhilePermitted
+        ahead.onahsWhilePermitted
             .filter { it.end > now }
             .forEach { out += Occasion.OnahStart(it.slot.onah, it.start, it.end) }
     }
@@ -139,7 +140,7 @@ internal fun occasions(
                     )
             }
     }
-    timeline.onahsAwaitingBedikah
+    ahead.onahsAwaitingBedikah
         .filter { it.end > from.atStartOfDayIn(place.timeZone) }
         .forEach { out += Occasion.BedikahAfterOnah(it.end, it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE) }
     clock.restWindows(from, last, place).forEach { window ->
@@ -148,7 +149,7 @@ internal fun occasions(
                 window.start,
                 window.end,
                 yomTov = window.days.any { it.isYomTov },
-                state = restState(timeline, window),
+                state = restState(ahead, window),
                 hefsekDue = hefsekDueBefore(timeline, window),
                 mikvahNight =
                     timeline.cycles

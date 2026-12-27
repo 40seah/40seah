@@ -21,6 +21,7 @@
     <string name="type_more">More…</string>
     <string name="record_action">Record %1$s</string>
     <string name="show_day">Show this day in the calendar</string>
+    <string name="show_shailah">Show this shailah</string>
 
     <!-- Today: status lines -->
     <string name="status_permitted">Permitted</string>
@@ -38,6 +39,7 @@
     <string name="status_mikvah_night">[Mikvah night](mikvah_night) · %1$s</string>
     <string name="status_mikvah_tonight">[Mikvah tonight](mikvah_night)</string>
     <string name="status_after_nightfall">After [nightfall](nightfall) · %1$s</string>
+    <string name="status_mikvah_entered">[Mikvah](mikvah) entered · after [nightfall](nightfall), %1$s</string>
     <string name="status_before_mikvah">Before [mikvah](mikvah)</string>
     <string name="status_night_onah">Night onah</string>
     <string name="status_day_onah">Day onah</string>
@@ -48,7 +50,7 @@
     <string name="status_next_onah">Next [onah](onah) · %1$s</string>
     <string name="onah_when_night">%1$s night</string>
     <string name="onah_when_day">%1$s daytime</string>
-    <string name="status_shailah_pending">[Shailah](shailah) waiting for an answer</string>
+    <string name="status_shailah_pending">Shailah from %1$s waiting for an answer</string>
     <string name="status_predictions_paused">[Vestos paused](vestos_paused) · ask your [rav](rav)</string>
     <string name="status_caution_mikvah_early">A [mikvah](mikvah) before [mikvah night](mikvah_night) · ask your [rav](rav)</string>
     <string name="status_caution_hefsek_too_early">A [hefsek](hefsek) before the earliest day does not count</string>
@@ -80,10 +82,15 @@
     <string name="place_search">Search for a city</string>
     <string name="entry_time_note">Time is when you pressed the button.</string>
     <string name="entry_sunset_today">Sunset that day %1$s, %2$s.</string>
+    <string name="entry_counts_from">Counts from nightfall, %1$s, %2$s.</string>
+    <string name="entry_tonight_counts_from">Tonight counts from nightfall, %1$s, %2$s.</string>
+    <string name="entry_mikvah_postponed">Mikvah night is postponed to %1$s. An entry now counts right away.</string>
     <string name="submit">Submit</string>
     <string name="submit_seconds">Submit · %1$s</string>
     <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
     <string name="hint_paused">Paused · press Submit to save</string>
+    <string name="hint_submit">Press Submit to save</string>
+    <string name="hint_which_night">Which night is this for? A tap saves it</string>
     <string name="saved_title">Saved</string>
     <string name="saved_edit">Edit</string>
     <string name="location_off_note">Automatic location is off.</string>
@@ -100,7 +107,7 @@
     <string name="answer_ask_rav">Ask rav</string>
     <string name="answer_ok">OK</string>
     <string name="answer_niddah">Niddah</string>
-    <string name="answer_effect_ok">Nothing changes</string>
+    <string name="answer_effect_ok">As if you had not asked</string>
     <string name="answer_effect_niddah">Counts as a sighting at %1$s</string>
     <string name="answer_waiting">Waiting for the rav’s answer</string>
     <string name="answer_confirm">Confirm</string>
@@ -192,6 +199,9 @@
     <string name="offer_reminders_title">Reminders are off</string>
     <string name="offer_reminders_body">This phone no longer lets reminders from the app come.</string>
     <string name="offer_dismiss">Not now</string>
+    <string name="old_shailah_title">What did the rav say?</string>
+    <string name="old_shailah_body">Your [shailah](shailah) from %1$s has no answer yet, so the app shows Apart.</string>
+    <string name="old_shailah_waiting">Still waiting</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
     <string name="past_add">Add a date</string>
@@ -207,7 +217,7 @@
     <string name="settings_auto_save">Entry auto-save</string>
     <string name="auto_save_off">Off</string>
     <string name="auto_save_seconds">%1$s seconds</string>
-    <string name="auto_save_explain">A new entry saves by itself after this countdown.</string>
+    <string name="auto_save_explain">A new entry saves by itself after this countdown, except a mikvah entered before nightfall.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -590,6 +600,8 @@
     <string name="entry_day">Day</string>
     <string name="entry_night_of">Night of</string>
     <string name="entry_today">Today</string>
+    <string name="entry_tonight">Tonight</string>
+    <string name="entry_last_night">Last night</string>
     <string name="entry_edit_title">Edit entry</string>
     <string name="entry_save">Save</string>
     <string name="entry_delete">Delete</string>
@@ -779,7 +791,7 @@
     <string name="term_bedikah">An internal check with a soft white cloth, to see that there is no blood. In the [seven clean days](seven_clean_days) it is done twice a day, in the morning and before sunset, or as her rav says. It is also done after some [onahs](onah), before husband and wife are together again. The [hefsek](hefsek) is a bedikah too.</string>
     <string name="term_mikvah">A pool of water made by the laws of the Torah, where she immerses after the [seven clean days](seven_clean_days). After the immersion husband and wife are permitted again.</string>
     <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbos, Yom Tov or Tishah B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
-    <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and nothing changes, or Niddah, and the [niddah](niddah) days are counted from it.</string>
+    <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and it is as if you had not asked, or Niddah, and the [niddah](niddah) days are counted from it.</string>
     <string name="term_stain">A spot of color found on clothing, a sheet or the body, not on a bedikah cloth. Whether it makes her [niddah](niddah) depends on its size, color and place, so it is recorded as a [shailah](shailah). A stain never sets a vest.</string>
     <string name="term_rav">A rabbi who rules on these laws. Where poskim differ, or the answer depends on details, the app says “ask your rav” and does not decide.</string>
     <string name="term_onah">A half-day, the night or the day, when her next period may come, worked out from her past periods (the [vestos](vestos)). During an onah husband and wife do not have relations; what else they keep follows your [minhag](minhag). After some onahs a [bedikah](bedikah) is needed before they are together again.</string>
@@ -843,9 +855,9 @@
     <string name="how_to_today_2">The ring</string>
     <string name="how_to_today_2_detail">Where things stand. It fills as the days are counted, and while you are permitted it empties as the next [onah](onah) comes near.</string>
     <string name="how_to_today_3">The round button</string>
-    <string name="how_to_today_3_detail">What there is to record next. Tap it when it happens.</string>
+    <string name="how_to_today_3_detail">What there is to record next. Tap it when it happens. A mikvah can be entered earlier that day.</string>
     <string name="how_to_today_4">The lines under it</string>
-    <string name="how_to_today_4_detail">What is due, and when. Tap a line about a day to open that day in the calendar.</string>
+    <string name="how_to_today_4_detail">What is due, and when. Tap a line about a day to open that day in the calendar, or one about a shailah to answer it.</string>
     <string name="how_to_today_note">The bell shows the next notification and the earlier ones. A question mark beside the word means there is a question for your [rav](rav). Tap any underlined word to see what it means.</string>
 
     <string name="how_to_entry">Record an entry</string>
@@ -853,7 +865,7 @@
     <string name="how_to_entry_1_detail">What usually comes next is already picked. For something else tap another one; under More… there are a few more.</string>
     <string name="how_to_entry_2">Check the day, the time and the location</string>
     <string name="how_to_entry_2_detail">Tap anywhere to stop the countdown, then tap a row to change it.</string>
-    <string name="how_to_entry_3">Tap Submit. If you did not stop the countdown, it saves by itself</string>
+    <string name="how_to_entry_3">Tap Submit. While a countdown runs, it saves by itself</string>
     <string name="how_to_entry_3_detail">How long the countdown is, or whether there is one, is under Entry auto-save in Settings.</string>
     <string name="how_to_entry_note">A window then shows what was saved. Tap Edit there if something is wrong.</string>
 
@@ -882,9 +894,9 @@
     <string name="how_to_shailah_1">Pick Shailah, and what it is about</string>
     <string name="how_to_shailah_1_detail">In the days before the [hefsek](hefsek) it is not offered.</string>
     <string name="how_to_shailah_2">Leave the answer on Ask rav and tap Submit</string>
-    <string name="how_to_shailah_3">When he answers, tap the line with your open shailos on Today</string>
-    <string name="how_to_shailah_3_detail">Tap the shailah, pick his answer and tap Save.</string>
-    <string name="how_to_shailah_note">Answered OK, nothing changes. Answered Niddah, the niddah days are counted from it.</string>
+    <string name="how_to_shailah_3">When he answers, tap the line about the shailah on Today</string>
+    <string name="how_to_shailah_3_detail">Pick his answer and tap Save. The line with your open shailos, higher up, lists them all.</string>
+    <string name="how_to_shailah_note">While the [shailah](shailah) is open you stay apart, also after the mikvah. Answered OK, it is as if you had not asked. Answered Niddah, the niddah days are counted from it.</string>
 
     <string name="how_to_pregnancy">Record a pregnancy or birth</string>
     <string name="how_to_pregnancy_1">Tap More… and pick Pregnancy, Birth or Miscarriage</string>
@@ -893,6 +905,7 @@
 
     <string name="how_to_calendar">Read the calendar</string>
     <string name="how_to_colors">Colors</string>
+    <string name="how_to_shailah_hatch">A shailah waiting for an answer</string>
     <string name="how_to_tint_niddah">From the [sighting](sighting) to the [hefsek](hefsek)</string>
     <string name="how_to_tint_seven_days">From the hefsek to the [mikvah](mikvah)</string>
     <string name="how_to_tint_onah">When a period may come</string>

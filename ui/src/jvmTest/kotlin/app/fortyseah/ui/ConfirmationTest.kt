@@ -1285,6 +1285,7 @@ class ConfirmationTest : ScreenshotTests() {
     ) = SavedDialog(
         entries,
         model.calendar::entryDay,
+        model.calendar::mikvahNights,
         forNow = entries.size == 1,
         locationOff,
         onConfirm = onAnswer,

@@ -8,6 +8,8 @@ import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
+import app.fortyseah.testing.nightfall
+import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.startingClock
 import app.fortyseah.zmanim.Dawn
@@ -24,6 +26,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** Niddah days, hefsek, the seven days and the mikvah. Sunday 3 January 2027 starts most histories. */
 class SeparationTest {
@@ -63,7 +66,7 @@ class SeparationTest {
         val c = t.cycles.single()
         assertEquals(LocalDate(2027, 1, 7), c.earliestHefsekDate, "day 5, counting Sunday as day 1")
         assertEquals((8..14).map { LocalDate(2027, 1, it) }, c.sevenDays)
-        assertEquals(startingClock.boundaries(LocalDate(2027, 1, 14), brooklyn).nightfall, c.mikvahNight)
+        assertEquals(nightfall(LocalDate(2027, 1, 14)), c.mikvahNight)
         assertEquals(c.mikvahNight, t.periods[3].start)
         assertEquals(h.at("2027-01-14T20:00"), t.periods[3].end)
         assertTrue(t.flags.isEmpty())
@@ -231,13 +234,22 @@ class SeparationTest {
         )
 
         // On Yom Kippur night, before the night it moved to (11 October 2027), it counts and is asked about.
-        val fast = History()
-        fast.sighting("2027-09-28T10:00")
-        fast.hefsek("2027-10-03T15:00")
-        fast.mikvah("2027-10-10T21:00")
+        val fast = postponedSeparation().apply { mikvah("2027-10-10T21:00") }
         val moved = fast.timeline("2027-09-25", "2027-10-15")
         assertEquals(PeriodKind.PERMITTED, moved.periods.last().kind)
         assertTrue(FlagKind.MIKVAH_EARLY in moved.flagKinds())
+    }
+
+    @Test
+    fun aMikvahSecondsBeforeNightfallIsAtNightfall() {
+        // Synthetic: saved at the nightfall of an earlier version of the app, seconds before the one worked out now.
+        val nightfall = nightfall(LocalDate(2026, 12, 10))
+        for ((before, counts) in listOf(8.seconds to true, 1.minutes to false)) {
+            val history = sampleSeparation().apply { add(EntryType.MIKVAH, nightfall - before) }
+            val timeline = history.timeline("2026-12-01", "2026-12-20")
+            assertEquals(counts, timeline.periods.last().kind == PeriodKind.PERMITTED, "$before before nightfall")
+            assertEquals(!counts, FlagKind.MIKVAH_EARLY in timeline.flagKinds(), "$before before nightfall")
+        }
     }
 
     @Test
@@ -327,7 +339,7 @@ class SeparationTest {
         val next = customSeparation { it.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.NEXT_NIGHT) }
         val t = h.timeline("2027-01-01", "2027-01-20", next)
         val cycle = t.cycles.single()
-        assertEquals(startingClock.boundaries(LocalDate(2027, 1, 17), brooklyn).nightfall, cycle.mikvahNight)
+        assertEquals(nightfall(LocalDate(2027, 1, 17)), cycle.mikvahNight)
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in t.flagKinds())
         assertNull(cycle.preparation)
     }
@@ -687,7 +699,7 @@ class SeparationTest {
         val next = customSeparation { it.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.NEXT_NIGHT) }
         val cycle = h.timeline("2027-09-25", "2027-10-15", next).cycles.single()
         assertEquals(LocalDate(2027, 10, 9), cycle.sevenDays.last())
-        assertEquals(startingClock.boundaries(LocalDate(2027, 10, 9), brooklyn).nightfall, cycle.mikvahNight)
+        assertEquals(nightfall(LocalDate(2027, 10, 9)), cycle.mikvahNight)
         assertEquals(MikvahPreparation(LocalDate(2027, 10, 8), yomTov = false, after = true), cycle.preparation)
     }
 

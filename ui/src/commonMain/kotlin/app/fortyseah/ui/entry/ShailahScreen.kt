@@ -68,7 +68,7 @@ internal fun answerEffect(
                 view
                     ?.lines
                     .orEmpty()
-                    .filter { it != StatusLine.ShailahPending }
+                    .filterNot { it is StatusLine.ShailahPending }
                     .map { statusText(it, previewedAt) }
         }
     }
@@ -103,6 +103,24 @@ fun ShailahPill(
     )
 }
 
+/** Asks before a shailah is answered [outcome], with its date and what that changes; the call takes it. */
+@Composable
+internal fun askAnswer(
+    outcome: ShailahOutcome,
+    preview: (String, ShailahOutcome) -> TodayView?,
+    onAnswer: (String, ShailahOutcome) -> Unit,
+    /** Where [preview] works out its times. */
+    here: Place,
+): (StoredEntry) -> Unit =
+    askFirst(
+        answerName(outcome),
+        stringResource(Res.string.answer_confirm),
+        { shailah ->
+            listOf(shortDateText(shailah.at, shailah.place.timeZone)) +
+                answerEffect(outcome, shailah.at, shailah.place, here, shailah) { preview(shailah.id, outcome) }
+        },
+    ) { onAnswer(it.id, outcome) }
+
 /**
  * The open-shailos list (spec). Swiping toward the end answers OK at once; toward the start asks first, showing
  * what Niddah would change.
@@ -117,16 +135,7 @@ fun ShailahListScreen(
     /** Where [preview] works out its times. */
     here: Place,
 ) {
-    val confirmNiddah =
-        askFirst<StoredEntry>(
-            answerName(ShailahOutcome.NIDDAH),
-            stringResource(Res.string.answer_confirm),
-            { shailah ->
-                answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place, here, shailah) {
-                    preview(shailah.id, ShailahOutcome.NIDDAH)
-                }
-            },
-        ) { onAnswer(it.id, ShailahOutcome.NIDDAH) }
+    val confirmNiddah = askAnswer(ShailahOutcome.NIDDAH, preview, onAnswer, here)
     CardPage(stringResource(Res.string.shailos_title), onBack) {
         if (shailahs.isEmpty()) {
             Note(stringResource(Res.string.shailos_none))

@@ -152,7 +152,10 @@ class TodayViewTest {
     fun aPendingShailahTakesTheSecondLineAndTheButtonStaysOnTheNextEntry() {
         val v = sampleSeparation().apply { shailah("2026-12-05T10:00") }.todayView("2026-12-05T11:00")
         assertEquals(Action.MIKVAH, v.action)
-        assertEquals(listOf(StatusLine.DayOfSeven(2), StatusLine.ShailahPending), v.lines)
+        assertEquals(
+            listOf(StatusLine.DayOfSeven(2), StatusLine.ShailahPending("shailah-3", LocalDate(2026, 12, 5))),
+            v.lines,
+        )
     }
 
     @Test
@@ -209,7 +212,10 @@ class TodayViewTest {
         assertEquals(Action.SIGHTING, v.action)
         // The word says separated, so the line says why.
         assertEquals(Ring.Solid(Tone.SHAILAH_HELD), v.ring)
-        assertEquals(listOf(StatusLine.ShailahPending), v.lines)
+        assertEquals(
+            listOf<StatusLine>(StatusLine.ShailahPending(asked.entries.last().id, LocalDate(2026, 12, 15))),
+            v.lines,
+        )
     }
 
     @Test

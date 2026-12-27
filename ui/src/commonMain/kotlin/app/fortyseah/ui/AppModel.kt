@@ -160,10 +160,11 @@ class AppModel(
         setup.startFirstRun()
         // From before this was kept, or restored: counted from now.
         if (reminders.lastOpened() == null) reminders.keepOpened()
+        shailahs.keepOldBefore()
         store.onLogged = sync::sendSoon
     }
 
-    /** What the card at the top of Today offers, if anything. */
+    /** What Today has to offer, if anything; an old shailah's card comes before it (ADR 0120). */
     fun offer(): Offer? = Offer.entries.firstOrNull(::applies)
 
     private fun applies(offer: Offer): Boolean =

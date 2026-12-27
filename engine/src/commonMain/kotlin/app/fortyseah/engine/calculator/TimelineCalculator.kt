@@ -12,6 +12,7 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestStart
+import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.rules.leavesToRav
 import app.fortyseah.engine.rules.settled
@@ -132,6 +133,9 @@ internal class TimelineCalculator(
             OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis)
                 .build(vestos, rangeStart, rangeEnd)
 
+        val pendingShailahs =
+            walk.pendingShailahs.map { pending(it, cycles) }
+
         // A question is raised only where her preset leaves it to her rav, and until he answers (ADRs 0086, 0087).
         val answered = settled(settings.ravAnswers)
 
@@ -140,17 +144,17 @@ internal class TimelineCalculator(
         return Timeline(
             periods = walk.periods.filter { it.start < rangeEnd && (it.end == null || it.end > rangeStart) },
             onahs = onahs,
-            cycles = cycles.filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(cycles, i) > rangeStart },
+            cycles =
+                cycles
+                    .mapIndexed { i, c -> c.copy(mikvahHeld = mikvahHeld(c, cycleEnd(cycles, i), pendingShailahs)) }
+                    .filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(cycles, i) > rangeStart },
             flags =
                 flags
                     .filter { it.at >= rangeStart && it.at < rangeEnd && raised(it.question) }
                     .sortedBy { it.at },
             vestosPausedFrom = record.pausedFromInstant,
             nursing = record.nursing?.run { windows.of(start).start..<windows.of(endExclusive).start },
-            pendingShailahs =
-                walk.pendingShailahs.map {
-                    PendingShailah(it.id, it.at, pendingUntil(cycles, it))
-                },
+            pendingShailahs = pendingShailahs,
             kavuaSuggestions = kavuahs.suggestions,
             kavuahs = kavuahs.set.map { it.toKavua(windows) },
             vestStarts =
@@ -161,16 +165,33 @@ internal class TimelineCalculator(
         )
     }
 
-    /** Mikvah night of the cycle the shailah was asked in, if it was asked during that cycle's seven days. */
-    private fun pendingUntil(
-        cycles: List<Cycle>,
+    /**
+     * [shailah] with when it no longer waits without an answer: mikvah night of its cycle, or the start of the next if
+     * sooner. Never, once she entered the mikvah (Code of Jewish Family Purity, p. 24; ADR 0120).
+     */
+    private fun pending(
         shailah: Entry,
-    ): Instant? = cycles.lastOrNull { shailah.id in it.pendingShailahIds }?.mikvahNight?.takeIf { it > shailah.at }
+        cycles: List<Cycle>,
+    ): PendingShailah {
+        val index = cycles.indexOfLast { shailah.id in it.pendingShailahIds && it.mikvahAt == null }
+        val night = cycles.getOrNull(index)?.mikvahNight?.takeIf { it > shailah.at }
+        val next = if (index < 0) null else cycles.getOrNull(index + 1)?.start
+        val date = clock.entryDate(shailah.type, shailah.at, shailah.place)
+        return PendingShailah(shailah.id, shailah.at, date, until = listOfNotNull(night, next).minOrNull(), next)
+    }
 
     private fun cycleEnd(
         cycles: List<Cycle>,
         index: Int,
     ): Instant = cycles[index].mikvahAt ?: cycles.getOrNull(index + 1)?.start ?: Instant.DISTANT_FUTURE
+
+    /** [Cycle.mikvahHeld] of [cycle], which ends at [end]. */
+    private fun mikvahHeld(
+        cycle: Cycle,
+        end: Instant,
+        pending: List<PendingShailah>,
+    ): Boolean =
+        cycle.mikvahNight != null && cycle.mikvahNight <= end && pending.any { it.at < end && it.waitsAt(cycle.start) }
 
     /** The same spot for the times: a label is display only. */
     private fun Place.sameSpot(other: Place): Boolean = copy(label = null) == other.copy(label = null)
