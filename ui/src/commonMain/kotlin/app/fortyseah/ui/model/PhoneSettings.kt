@@ -2,16 +2,14 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.store.PhoneSetting
 
-// What 40seah keeps on this phone for itself: a switch in Flag, anything else in PhoneValue. The shared modules keep the
-// others: PlaceSetting, and the Zmanim page's shitos in StoredSettings. A released key never changes.
+// What 40seah keeps on this phone for itself: a switch in Flag, anything else in PhoneValue. The shared modules keep
+// PlaceSetting, CalendarViewSetting and, in StoredSettings, the Zmanim page's shitos. A released key never changes.
 
 /** An on/off setting kept on this phone, off until it is turned on. */
 enum class Flag(
     override val key: String,
 ) : PhoneSetting {
     APP_LOCK("app-lock"),
-    HEBREW_CALENDAR("calendar-hebrew"),
-    OTHER_DATES("calendar-other-dates"),
     CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
     ZMANIM_STRIP_HINTED("zmanim-strip-hinted"),
 
@@ -57,7 +55,4 @@ enum class PhoneValue(
 
     /** The entry screen's countdown in whole seconds, 0 for off ([AutoSave]). */
     AUTO_SAVE_SECONDS("auto-save-seconds"),
-
-    /** What the calendar adds for holidays, as a [HolidayLevel]'s key. */
-    HOLIDAYS_SHOWN("calendar-holidays"),
 }

@@ -1,6 +1,6 @@
 # 0113. The calendar never scrolls, and its times always show
 
-- Status: Accepted
+- Status: Accepted, amended by [0112](0112-the-month-calendar-in-a-module-of-its-own.md)
 - Date: 2026-12-26
 - Amends: [0021](0021-calendar-sheet-and-quick-settings-strip.md),
   [0064](0064-pages-scroll-where-the-room-is-short.md), [0109](0109-holidays-on-the-calendar-from-kosherkotlin.md)

@@ -16,6 +16,7 @@ import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.timeText
+import app.fortyseah.design.text.title
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.DayZmanim

@@ -5,6 +5,9 @@ import app.fortyseah.design.parts.ExplainPage
 import app.fortyseah.design.parts.Explanation
 import app.fortyseah.design.parts.Glossary
 import app.fortyseah.design.parts.termWords
+import app.fortyseah.design.res.zman_candle_lighting
+import app.fortyseah.design.res.zman_havdalah
+import app.fortyseah.design.res.zman_nightfall
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_key_niddah
 import app.fortyseah.ui.res.calendar_key_onah
@@ -28,14 +31,12 @@ import app.fortyseah.ui.res.type_mikvah
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
 import app.fortyseah.ui.settings.textNamed
-import app.fortyseah.zmanim.ui.res.zman_candle_lighting
 import app.fortyseah.zmanim.ui.res.zman_dawn
 import app.fortyseah.zmanim.ui.res.zman_dawn_about
-import app.fortyseah.zmanim.ui.res.zman_havdalah
 import app.fortyseah.zmanim.ui.res.zman_midday
-import app.fortyseah.zmanim.ui.res.zman_nightfall
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /**
@@ -69,9 +70,9 @@ enum class Term(
     BEIN_HASHMASHOS,
     VESTOS_PAUSED(Res.string.status_predictions_paused),
     ZMANIM(Res.string.tab_zmanim),
-    NIGHTFALL(ZmanimRes.string.zman_nightfall),
-    CANDLE_LIGHTING(ZmanimRes.string.zman_candle_lighting),
-    HAVDALAH(ZmanimRes.string.zman_havdalah),
+    NIGHTFALL(DesignRes.string.zman_nightfall),
+    CANDLE_LIGHTING(DesignRes.string.zman_candle_lighting),
+    HAVDALAH(DesignRes.string.zman_havdalah),
     DAWN(ZmanimRes.string.zman_dawn, ZmanimRes.string.zman_dawn_about),
     MIDDAY(ZmanimRes.string.zman_midday),
     TISHA_BAV_POSTPONED,

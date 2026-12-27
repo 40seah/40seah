@@ -3,8 +3,10 @@ package app.fortyseah.ui.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalFocusManager
+import app.fortyseah.calendar.ui.res.calendar_other_dates
 import app.fortyseah.design.parts.FoundRows
 import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.text.title
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
@@ -15,7 +17,6 @@ import app.fortyseah.ui.model.find
 import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.calendar_other_dates
 import app.fortyseah.ui.res.import_title
 import app.fortyseah.ui.res.settings_search_none
 import app.fortyseah.zmanim.CalendarTime
@@ -24,6 +25,7 @@ import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.calendar.ui.res.Res as CalendarRes
 
 /**
  * A setting the search can find by its [title], or by [words] that say more of it. A tap opens [card]; [on] is the page
@@ -103,6 +105,6 @@ internal fun FoundSettings(
 /** Parts of a card that one may look for by their own name, each with its card; other parts are found by the card's. */
 private val PARTS =
     listOf(
-        Res.string.calendar_other_dates to CardKind.CALENDAR,
+        CalendarRes.string.calendar_other_dates to CardKind.CALENDAR,
         Res.string.import_title to CardKind.EXPORT,
     )

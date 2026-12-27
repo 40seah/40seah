@@ -8,10 +8,7 @@
     <string name="zman_dawn">Dawn</string>
     <string name="zman_sunrise">Sunrise</string>
     <string name="zman_midday">Midday</string>
-    <string name="zman_candle_lighting">Candle lighting</string>
     <string name="zman_sunset">Sunset</string>
-    <string name="zman_nightfall">Nightfall</string>
-    <string name="zman_havdalah">Havdalah</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">All times</string>
     <string name="zmanim_other_city">Another city</string>

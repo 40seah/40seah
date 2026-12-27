@@ -1,9 +1,11 @@
 package app.fortyseah.zmanim.ui.model
 
+import app.fortyseah.design.res.zman_candle_lighting
+import app.fortyseah.design.res.zman_havdalah
+import app.fortyseah.design.res.zman_nightfall
 import app.fortyseah.design.text.named
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarDay
-import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.DayZmanim
 import app.fortyseah.zmanim.HalachicClock
@@ -17,34 +19,28 @@ import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
-import app.fortyseah.zmanim.ui.res.zman_candle_lighting
-import app.fortyseah.zmanim.ui.res.zman_havdalah
-import app.fortyseah.zmanim.ui.res.zman_nightfall
 import app.fortyseah.zmanim.ui.res.zman_sunrise
 import app.fortyseah.zmanim.ui.res.zman_sunset
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** The times the calendar counts by, each with its name; the others are [LuachZman]s. */
 enum class Zman(
     val title: StringResource,
 ) {
     SUNRISE(Res.string.zman_sunrise),
-    CANDLE_LIGHTING(Res.string.zman_candle_lighting),
+    CANDLE_LIGHTING(DesignRes.string.zman_candle_lighting),
     SUNSET(Res.string.zman_sunset),
-    NIGHTFALL(Res.string.zman_nightfall),
-    HAVDALAH(Res.string.zman_havdalah),
+    NIGHTFALL(DesignRes.string.zman_nightfall),
+    HAVDALAH(DesignRes.string.zman_havdalah),
 }
 
 /** A luach time's name, named by its zmanim table row (`zman_dawn`), so a new one needs only its strings. */
 val LuachZman.title: StringResource
     get() = Res.allStringResources.named(ZmanimTable.key(this))
-
-/** A calendar time's name, named by its zmanim table row (`zman_nightfall`). */
-val CalendarTime.title: StringResource
-    get() = Res.allStringResources.named(key)
 
 /** How a row's time is found, for the quiet line under it. */
 sealed interface How {

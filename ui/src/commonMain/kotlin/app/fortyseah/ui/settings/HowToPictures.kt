@@ -13,6 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import app.fortyseah.calendar.ui.GRID_FONT_SCALE
+import app.fortyseah.calendar.ui.Weekdays
+import app.fortyseah.calendar.ui.Weeks
+import app.fortyseah.calendar.ui.model.CalendarView
+import app.fortyseah.calendar.ui.model.DayCell
+import app.fortyseah.calendar.ui.model.HolidayLevel
 import app.fortyseah.design.parts.LinkLine
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.RowsCard
@@ -24,6 +30,7 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.DayTints
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.Entry
@@ -31,15 +38,12 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.ui.MadeUp
-import app.fortyseah.ui.calendar.GRID_FONT_SCALE
 import app.fortyseah.ui.calendar.Swatch
 import app.fortyseah.ui.calendar.TintSwatch
-import app.fortyseah.ui.calendar.Weekdays
-import app.fortyseah.ui.calendar.Weeks
 import app.fortyseah.ui.calendar.drawHatch
-import app.fortyseah.ui.model.DayCell
+import app.fortyseah.ui.calendar.rememberTints
 import app.fortyseah.ui.model.Tint
-import app.fortyseah.ui.model.spanGrid
+import app.fortyseah.ui.model.tintedGrid
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.how_to_colors
@@ -77,11 +81,11 @@ private fun madeUpOn(date: LocalDate): Snapshot {
 }
 
 /** Three weeks with every color: an onah, the days from a sighting to the mikvah, then a shailah that waits. */
-internal fun madeUpWeeks(): List<List<DayCell>> {
+internal fun madeUpWeeks(): List<List<DayCell<DayTints>>> {
     // From the day after them, so none is circled as today, which the key under them does not name.
     val shown = madeUpOn(LocalDate(2027, 5, 30))
     val days = LocalDate(2027, 5, 9)..LocalDate(2027, 5, 29)
-    return spanGrid(days, hebrew = false, shown).weeks
+    return tintedGrid(days, shown).weeks
 }
 
 /** The third of the seven days: apart, three of the ring's parts filled, the mikvah next. */
@@ -114,11 +118,17 @@ internal fun TodayPicture() {
 @Composable
 internal fun WeeksPicture() {
     val weeks = remember { madeUpWeeks() }
+    val tints = rememberTints()
     RowsCard {
         CapFontScale(GRID_FONT_SCALE) {
             Column(Modifier.clip(RoundedCornerShape(Corner.Card)).clearAndSetSemantics {}) {
                 Weekdays()
-                Weeks(weeks, Modifier.height(Sizes.Row * weeks.size))
+                Weeks(
+                    weeks,
+                    CalendarView(holidays = HolidayLevel.OFF),
+                    Modifier.height(Sizes.Row * weeks.size),
+                    behind = tints,
+                )
             }
         }
     }

@@ -1,36 +1,43 @@
-package app.fortyseah.ui.calendar
+package app.fortyseah.calendar.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import app.fortyseah.calendar.ui.model.CalendarView
+import app.fortyseah.calendar.ui.model.HolidayLevel
+import app.fortyseah.calendar.ui.model.MonthGrid
+import app.fortyseah.calendar.ui.model.WeekLines
+import app.fortyseah.calendar.ui.model.monthAt
+import app.fortyseah.calendar.ui.model.monthsBetween
+import app.fortyseah.calendar.ui.res.Res
+import app.fortyseah.calendar.ui.res.calendar_holidays
+import app.fortyseah.calendar.ui.res.calendar_no_room
+import app.fortyseah.calendar.ui.res.calendar_options
+import app.fortyseah.calendar.ui.res.calendar_state_main
+import app.fortyseah.calendar.ui.res.calendar_state_off
+import app.fortyseah.calendar.ui.res.calendar_state_overlay
+import app.fortyseah.calendar.ui.res.weekdays_calendar
 import app.fortyseah.design.parts.GoToDate
 import app.fortyseah.design.parts.HomePager
 import app.fortyseah.design.parts.LevelIcon
@@ -40,7 +47,6 @@ import app.fortyseah.design.parts.PullDown
 import app.fortyseah.design.parts.PullDownHandle
 import app.fortyseah.design.parts.raised
 import app.fortyseah.design.parts.rememberHomePager
-import app.fortyseah.design.parts.softTint
 import app.fortyseah.design.parts.sunken
 import app.fortyseah.design.text.civilMonthYear
 import app.fortyseah.design.text.civilSpan
@@ -54,22 +60,6 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
-import app.fortyseah.ui.model.HolidayLevel
-import app.fortyseah.ui.model.MonthGrid
-import app.fortyseah.ui.model.Tint
-import app.fortyseah.ui.model.WeekLines
-import app.fortyseah.ui.model.monthAt
-import app.fortyseah.ui.model.monthsBetween
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.calendar_civil
-import app.fortyseah.ui.res.calendar_hebrew
-import app.fortyseah.ui.res.calendar_holidays
-import app.fortyseah.ui.res.calendar_no_room
-import app.fortyseah.ui.res.calendar_options
-import app.fortyseah.ui.res.calendar_state_main
-import app.fortyseah.ui.res.calendar_state_off
-import app.fortyseah.ui.res.calendar_state_overlay
-import app.fortyseah.ui.res.weekdays_calendar
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -78,24 +68,25 @@ import org.jetbrains.compose.resources.stringResource
 private const val MONTHS_EACH_WAY = 120
 
 /**
- * A month a page from [selected]'s; [month] gives the month an offset from today's, worked out again when [revision]
- * changes. Its pull-down holds the date picker and [CalendarIcons], dipping once while [onStripHinted] is given.
+ * A month a page from [selected]'s; [month] gives the one running over its days, again when [today] or [revision] changes. [onView]
+ * takes what a tap changes. An app draws [behind] each day, and its [legend] under the weeks.
  */
 @Composable
-fun CalendarScreen(
+fun <T> CalendarScreen(
     today: LocalDate,
     selected: LocalDate?,
     revision: Any,
-    month: (offset: Int) -> MonthGrid?,
+    month: (days: ClosedRange<LocalDate>) -> MonthGrid<T>?,
     onSelect: (LocalDate) -> Unit,
     modifier: Modifier = Modifier,
-    hebrew: Boolean = false,
-    otherDates: Boolean = false,
-    onTapCalendar: (Boolean) -> Unit = {},
-    holidays: HolidayLevel = HolidayLevel.PICTURES,
-    onTapHolidays: () -> Unit = {},
+    view: CalendarView = CalendarView(),
+    onView: (change: (CalendarView) -> CalendarView) -> Unit = {},
     onStripHinted: (() -> Unit)? = null,
+    legend: @Composable () -> Unit = {},
+    behind: DayDrawing<T> = { _, _, _ -> },
 ) {
+    val hebrew = view.hebrew
+
     fun days(offset: Int) = monthAt(today, offset, hebrew)
 
     fun offsetOf(date: LocalDate) = monthsBetween(today, date, hebrew)
@@ -112,23 +103,24 @@ fun CalendarScreen(
                     pager.go(offsetOf(date))
                 }
                 Spacer(Modifier.weight(1f))
-                CalendarIcons(hebrew, otherDates, onTapCalendar, holidays, onTapHolidays)
+                CalendarIcons(view, onView)
             },
             modifier,
             onStripHinted,
         ) { toggle, pulled ->
             HomePager(pager, Modifier.weight(1f).fillMaxWidth()) { offset ->
-                val grid = remember(offset, hebrew, revision) { month(offset) }
+                val grid = remember(offset, hebrew, today, revision) { month(days(offset)) }
                 if (grid != null) {
                     MonthSheet(
                         grid,
                         selected,
-                        otherDates,
-                        holidays,
+                        view,
                         onSelect,
                         pager.toToday(offset),
                         toggle,
                         pulled,
+                        legend,
+                        behind,
                     )
                 }
             }
@@ -138,15 +130,16 @@ fun CalendarScreen(
 
 /** A whole month on one sheet that never scrolls (ADR 0113). [toToday] is null on today's month. */
 @Composable
-private fun MonthSheet(
-    grid: MonthGrid,
+private fun <T> MonthSheet(
+    grid: MonthGrid<T>,
     selected: LocalDate?,
-    otherDates: Boolean,
-    holidays: HolidayLevel,
+    view: CalendarView,
     onSelect: (LocalDate) -> Unit,
     toToday: (() -> Unit)?,
     onHandle: () -> Unit,
     pulled: () -> Int,
+    legend: @Composable () -> Unit,
+    behind: DayDrawing<T>,
 ) {
     val p = LocalPalette.current
     val shape = RoundedCornerShape(Corner.Sheet)
@@ -171,7 +164,7 @@ private fun MonthSheet(
             .raised(shape),
     ) {
         PullDownHandle(onHandle, stringResource(Res.string.calendar_options))
-        val lines = weekLines(grid.weeks, grid.hebrew, otherDates, holidays, normalText())
+        val lines = weekLines(grid.weeks, view, normalText())
         WholeWeeks(
             weeks = grid.weeks.size,
             lines = lines,
@@ -179,19 +172,20 @@ private fun MonthSheet(
             modifier = Modifier.weight(1f),
             heading = {
                 PagerHeading(
-                    if (grid.hebrew) hebrewMonthYear(grid.hebrewFirst) else civilMonthYear(grid.first),
-                    with(grid) { if (hebrew) civilSpan(first, last) else hebrewSpan(hebrewFirst, hebrewLast) },
+                    if (view.hebrew) hebrewMonthYear(grid.hebrewFirst) else civilMonthYear(grid.first),
+                    with(grid) { if (view.hebrew) civilSpan(first, last) else hebrewSpan(hebrewFirst, hebrewLast) },
                     toToday,
                     Modifier.padding(start = Space.Large, end = Space.Medium, bottom = Space.Medium),
                 )
             },
-        ) { Weeks(grid.weeks, Modifier, grid.hebrew, otherDates, selected, holidays, lines, onSelect) }
+            legend = legend,
+        ) { Weeks(grid.weeks, view, Modifier, selected, lines, onSelect, behind) }
     }
 }
 
 /**
- * The [weeks] of [lines] under their [heading], with the key, a smaller heading or only a note as there is room; while
- * [pulled] down they may pass its foot. Its own layout, as a column cannot choose what to show by the height left.
+ * The [weeks] of [lines] under their [heading], with the [legend], a smaller heading or only a note as there is room;
+ * [pulled] down, they may pass its foot. Its own layout, as a column cannot choose what to show by the height left.
  */
 @Composable
 private fun WholeWeeks(
@@ -200,6 +194,7 @@ private fun WholeWeeks(
     pulled: () -> Int,
     modifier: Modifier,
     heading: @Composable () -> Unit,
+    legend: @Composable () -> Unit,
     content: @Composable () -> Unit,
 ) {
     val top = @Composable {
@@ -218,7 +213,10 @@ private fun WholeWeeks(
             Note(stringResource(Res.string.calendar_no_room))
         }
     }
-    Layout(listOf(tops, content, { Key() }, note), modifier) { (heads, months, keys, notes), constraints ->
+    Layout(
+        listOf(tops, content, { Column { legend() } }, note),
+        modifier,
+    ) { (heads, months, legends, notes), constraints ->
         val loose = Constraints(maxWidth = constraints.maxWidth)
 
         fun weekHeight(room: Int) = room.toDp().value / weeks
@@ -232,7 +230,7 @@ private fun WholeWeeks(
                 listOf(notes.single().measure(loose))
             } else {
                 val room = constraints.maxHeight - head.height
-                val key = keys.single().measure(loose).takeIf { weekHeight(room - it.height) >= lines.whole }
+                val key = legends.single().measure(loose).takeIf { weekHeight(room - it.height) >= lines.whole }
                 val least = (WeekLines.LEAST_WEEK.dp * weeks).roundToPx()
                 val month = Constraints.fixed(constraints.maxWidth, maxOf(room - (key?.height ?: 0), least))
                 listOfNotNull(head, months.single().measure(month), key)
@@ -249,7 +247,7 @@ private fun WholeWeeks(
 
 /** The days' names over the weeks, Sunday first. */
 @Composable
-internal fun Weekdays() {
+fun Weekdays() {
     val p = LocalPalette.current
     Row(
         Modifier
@@ -272,68 +270,29 @@ internal fun Weekdays() {
     }
 }
 
-/** The key: what each tint means, in one quiet line along the foot of the sheet. */
-@Composable
-private fun Key() {
-    val p = LocalPalette.current
-    FlowRow(
-        Modifier
-            .fillMaxWidth()
-            .background(color(p.background))
-            .padding(horizontal = Space.Small, vertical = Space.Medium),
-        horizontalArrangement = Arrangement.spacedBy(Space.Large, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(Space.Tight),
-    ) {
-        Tint.entries.forEach { tint ->
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(Space.Tight),
-            ) {
-                TintSwatch(tint)
-                Text(
-                    stringResource(tint.keyName),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = color(p.textMuted),
-                )
-            }
-        }
-    }
-}
-
-/** A small sample of what the squares show, for a key: [fill] draws it in the swatch's shape. */
-@Composable
-internal fun Swatch(fill: @Composable Modifier.(Shape) -> Modifier) =
-    Box(Modifier.size(Sizes.Swatch).fill(RoundedCornerShape(Corner.Tiny)))
-
-@Composable
-internal fun TintSwatch(tint: Tint) = Swatch { softTint(color(tint.rgb(LocalPalette.current)), it) }
-
 /** The strip's switches: the 12 and א of the two calendars, and the candles of the holidays and their times. */
 @Composable
 private fun CalendarIcons(
-    hebrew: Boolean,
-    otherDates: Boolean,
-    onTapCalendar: (Boolean) -> Unit,
-    holidays: HolidayLevel,
-    onTapHolidays: () -> Unit,
+    view: CalendarView,
+    onView: (change: (CalendarView) -> CalendarView) -> Unit,
 ) = Row(
     Modifier.sunken().padding(Space.Tight),
     horizontalArrangement = Arrangement.spacedBy(Space.Tight),
 ) {
     listOf(false, true).forEach { isHebrew ->
-        val main = isHebrew == hebrew
+        val main = isHebrew == view.hebrew
         LevelIcon(
-            stringResource(if (isHebrew) Res.string.calendar_hebrew else Res.string.calendar_civil),
+            calendarName(isHebrew),
             stringResource(
                 when {
                     main -> Res.string.calendar_state_main
-                    otherDates -> Res.string.calendar_state_overlay
+                    view.otherDates -> Res.string.calendar_state_overlay
                     else -> Res.string.calendar_state_off
                 },
             ),
             filled = main,
-            outlined = otherDates,
-            { onTapCalendar(isHebrew) },
+            outlined = view.otherDates,
+            { onView { it.calendarTapped(isHebrew) } },
         ) { ink ->
             Text(
                 if (isHebrew) "א" else "12",
@@ -346,12 +305,12 @@ private fun CalendarIcons(
     }
     LevelIcon(
         stringResource(Res.string.calendar_holidays),
-        stringResource(holidays.stateName),
-        filled = holidays == HolidayLevel.TIMES,
-        outlined = holidays == HolidayLevel.PICTURES,
-        onTapHolidays,
+        stringResource(view.holidaysShown.stateName),
+        filled = view.holidaysShown == HolidayLevel.TIMES,
+        outlined = view.holidaysShown == HolidayLevel.PICTURES,
+        { onView(CalendarView::holidaysTapped) },
     ) { ink -> LineIconView(LineIcon.CANDLES, ink, size = Sizes.ToolbarIcon) }
 }
 
 /** The most the phone's font-size setting enlarges the month: beyond it two digits no longer fit a square. */
-internal const val GRID_FONT_SCALE = 1.5f
+const val GRID_FONT_SCALE = 1.5f

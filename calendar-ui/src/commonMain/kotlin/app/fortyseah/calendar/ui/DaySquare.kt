@@ -1,4 +1,4 @@
-package app.fortyseah.ui.calendar
+package app.fortyseah.calendar.ui
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -21,14 +21,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
@@ -41,16 +36,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.fortyseah.design.model.Palette
-import app.fortyseah.design.parts.drawSoftTint
+import app.fortyseah.calendar.ui.model.CalendarView
+import app.fortyseah.calendar.ui.model.DayCell
+import app.fortyseah.calendar.ui.model.DayRoom
+import app.fortyseah.calendar.ui.model.HolidayLevel
+import app.fortyseah.calendar.ui.model.TimeFit
+import app.fortyseah.calendar.ui.model.WeekLines
 import app.fortyseah.design.parts.press
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.parshaText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
+import app.fortyseah.design.text.title
 import app.fortyseah.design.theme.CapFontScale
-import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
@@ -60,44 +59,34 @@ import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.layoutIsRtl
 import app.fortyseah.design.theme.lineRoom
-import app.fortyseah.ui.model.DayCell
-import app.fortyseah.ui.model.DayRoom
-import app.fortyseah.ui.model.HolidayLevel
-import app.fortyseah.ui.model.TimeFit
-import app.fortyseah.ui.model.WeekLines
-import app.fortyseah.ui.model.bandEnds
-import app.fortyseah.ui.model.status
-import app.fortyseah.ui.model.tint
 import app.fortyseah.zmanim.RestTime
 import app.fortyseah.zmanim.hebrewNumeral
-import app.fortyseah.zmanim.ui.model.Zman
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The tints run midnight to midnight in the reading direction, so a shade starts and stops at the moment it does,
- * rounded where its stretch ends or meets the week's edge. With no [onClick] it is a picture of a day.
- */
+/** What an app draws behind a day of the calendar, over its whole square, knowing where the week starts and ends. */
+typealias DayDrawing<T> = DrawScope.(cell: DayCell<T>, weekStart: Boolean, weekEnd: Boolean) -> Unit
+
+/** A day over what the app draws [behind] it. With no [onClick] it is a picture of a day. */
 @Composable
-private fun DaySquare(
-    cell: DayCell,
-    hebrew: Boolean,
-    otherDates: Boolean,
+private fun <T> DaySquare(
+    cell: DayCell<T>,
+    view: CalendarView,
     isSelected: Boolean,
     weekStart: Boolean,
     weekEnd: Boolean,
-    holidays: HolidayLevel,
     room: DayRoom,
     time: TimeFit?,
     onClick: (() -> Unit)?,
+    behind: DayDrawing<T>,
     modifier: Modifier,
 ) {
     val p = LocalPalette.current
     val type = MaterialTheme.typography
     val rtl = layoutIsRtl()
     val date = shortDateText(cell.date)
-    val description = dayDescription(cell, date, holidays)
+    val description = dayDescription(cell, date, view.holidaysShown)
     val ink = color(if (cell.inMonth) p.text else p.textMuted)
     Box(
         modifier
@@ -109,27 +98,7 @@ private fun DaySquare(
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            fun x(f: Float) = if (rtl) size.width * (1 - f) else size.width * f
-            val inset = Sizes.BandInset.toPx()
-            val round = CornerRadius(Corner.Small.toPx())
-            cell.shades.forEach { shade ->
-                val ends = bandEnds(cell.shades, shade, weekStart, weekEnd)
-                val left = if (if (rtl) ends.end else ends.start) round else CornerRadius.Zero
-                val right = if (if (rtl) ends.start else ends.end) round else CornerRadius.Zero
-                val a = x(shade.start)
-                val b = x(shade.end)
-                val band = Rect(minOf(a, b), inset, maxOf(a, b), size.height - inset)
-                drawSoftTint(
-                    Path().apply { addRoundRect(RoundRect(band, left, right, right, left)) },
-                    color(shade.tint.rgb(p)),
-                    p.sheen,
-                )
-            }
-            cell.pending.forEach { span ->
-                val a = x(span.start)
-                val b = x(span.endInclusive)
-                clipRect(minOf(a, b), inset, maxOf(a, b), size.height - inset) { drawHatch(p) }
-            }
+            behind(cell, weekStart, weekEnd)
             cell.holiday?.takeIf(room::showsLine)?.let { mark ->
                 val gap = Space.Tight.toPx()
                 val start = if (mark.first) gap else 0f
@@ -165,7 +134,7 @@ private fun DaySquare(
         ) {
             Box(mark, contentAlignment = Alignment.Center) {
                 Text(
-                    if (hebrew) hebrewDay else civilDay,
+                    if (view.hebrew) hebrewDay else civilDay,
                     style =
                         type.titleMedium.copy(
                             fontWeight = if (cell.isToday) FontWeight.SemiBold else FontWeight.Medium,
@@ -175,10 +144,10 @@ private fun DaySquare(
                     softWrap = false,
                 )
             }
-            if (otherDates) {
+            if (view.otherDates) {
                 Text(
-                    if (hebrew) civilDay else hebrewDay,
-                    style = secondStyle(hebrew),
+                    if (view.hebrew) civilDay else hebrewDay,
+                    style = secondStyle(view.hebrew),
                     color = color(p.textMuted),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -190,35 +159,19 @@ private fun DaySquare(
     }
 }
 
-/** The faint slate hatch where a shailah waits for its answer, over the whole of what is drawn on. */
-internal fun DrawScope.drawHatch(p: Palette) {
-    val step = Sizes.Hatch.toPx()
-    var i = -size.height
-    while (i < size.width) {
-        drawLine(
-            color(p.status.shailah).copy(alpha = 0.28f),
-            Offset(i, size.height),
-            Offset(i + size.height, 0f),
-            strokeWidth = Sizes.Line.toPx(),
-        )
-        i += step
-    }
-}
-
 /**
- * The weeks of the calendar, sharing their height evenly, on the [hebrew] grid each over its parsha; with no [onSelect]
- * a picture of them. What they show gives way to that height, all alike, from their [normal] lines (ADR 0113).
+ * The weeks of the calendar, sharing their height evenly, on the Hebrew grid each over its parsha; with no [onSelect] a
+ * picture of them. What they show gives way to that height, all alike, from their [normal] lines (ADR 0113).
  */
 @Composable
-internal fun Weeks(
-    weeks: List<List<DayCell>>,
+fun <T> Weeks(
+    weeks: List<List<DayCell<T>>>,
+    view: CalendarView,
     modifier: Modifier = Modifier,
-    hebrew: Boolean = false,
-    otherDates: Boolean = false,
     selected: LocalDate? = null,
-    holidays: HolidayLevel = HolidayLevel.OFF,
-    normal: WeekLines = weekLines(weeks, hebrew, otherDates, holidays, normalText()),
+    normal: WeekLines = weekLines(weeks, view, normalText()),
     onSelect: ((LocalDate) -> Unit)? = null,
+    behind: DayDrawing<T>,
 ) {
     val line = color(LocalPalette.current.border)
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -226,7 +179,7 @@ internal fun Weeks(
         val fitted = normal.fittedTo(height)
         val time = normal.timeIn(dayWidth(maxWidth))
         CapFontScale(fitted.scale) {
-            val lines = weekLines(weeks, hebrew, otherDates, holidays, LocalDensity.current)
+            val lines = weekLines(weeks, view, LocalDensity.current)
             val room = lines.dayRoom(if (fitted.parsha) height - lines.parsha else height)
             Column(Modifier.padding(horizontal = WeeksSide)) {
                 weeks.forEachIndexed { w, week ->
@@ -240,15 +193,14 @@ internal fun Weeks(
                             week.forEachIndexed { i, cell ->
                                 DaySquare(
                                     cell = cell,
-                                    hebrew = hebrew,
-                                    otherDates = otherDates,
+                                    view = view,
                                     isSelected = cell.date == selected,
                                     weekStart = i == 0,
                                     weekEnd = i == week.lastIndex,
-                                    holidays = holidays,
                                     room = room,
                                     time = time,
                                     onClick = onSelect?.let { { it(cell.date) } },
+                                    behind = behind,
                                     modifier = Modifier.weight(1f).fillMaxHeight(),
                                 )
                             }
@@ -272,7 +224,7 @@ internal fun dayWidth(width: Dp): Float = ((width - WeeksSide * 2) / DayOfWeek.e
  * as Mishpatim. Blank, keeping its line, in a week with none.
  */
 @Composable
-private fun Parsha(week: List<DayCell>) {
+private fun Parsha(week: List<DayCell<*>>) {
     val name = week.firstNotNullOfOrNull { it.day.parsha }?.let { parshaText(it) }
     OneLine(
         name.orEmpty(),
@@ -289,14 +241,12 @@ internal fun normalText(): Density = Density(LocalDensity.current.density)
 /** The lines [weeks] have when they show all they were asked to, at the text size of [density]. */
 @Composable
 internal fun weekLines(
-    weeks: List<List<DayCell>>,
-    hebrew: Boolean,
-    otherDates: Boolean,
-    holidays: HolidayLevel,
+    weeks: List<List<DayCell<*>>>,
+    view: CalendarView,
     density: Density,
 ): WeekLines {
     val type = MaterialTheme.typography
-    val times = holidays == HolidayLevel.TIMES
+    val times = view.holidaysShown == HolidayLevel.TIMES
     val shown = if (times) weeks.flatten().mapNotNull { it.restTime } else emptyList()
     val widest = shown.map { noteText(it) }.maxByOrNull { it.length }
     val measurer = rememberTextMeasurer()
@@ -304,16 +254,16 @@ internal fun weekLines(
     fun TextStyle.lineIf(shown: Boolean) = if (shown) lineRoom(density).value else 0f
     return WeekLines(
         number = type.titleMedium.lineRoom(density).value,
-        second = secondStyle(hebrew).lineIf(otherDates),
+        second = secondStyle(view.hebrew).lineIf(view.otherDates),
         time = type.labelSmall.lineIf(times),
-        parsha = type.labelSmall.lineIf(hebrew),
+        parsha = type.labelSmall.lineIf(view.hebrew),
         timeWidth =
             widest?.let {
                 // The theme asks for digits of one width, but a phone's own font may not have them.
                 val size = measurer.measure(it.replace(DIGIT, "0"), type.labelSmall, density = density).size
                 size.width / density.density
             } ?: 0f,
-        holidays = holidays != HolidayLevel.OFF,
+        holidays = view.holidaysShown != HolidayLevel.OFF,
     )
 }
 
@@ -344,15 +294,14 @@ private fun TimeNote(
 /** What a screen reader says of a day: its date, then the holiday and the time its marks stand for. */
 @Composable
 private fun dayDescription(
-    cell: DayCell,
+    cell: DayCell<*>,
     date: String,
     holidays: HolidayLevel,
 ): String {
     val holiday = if (cell.holiday != null && holidays != HolidayLevel.OFF) holidayText(cell.day) else null
     val time =
         cell.restTime?.takeIf { holidays == HolidayLevel.TIMES }?.let {
-            val zman = if (it.begins) Zman.CANDLE_LIGHTING else Zman.HAVDALAH
-            dateLineText(stringResource(zman.title), timeText(it.at))
+            dateLineText(stringResource(it.title), timeText(it.at))
         }
     return dateLineText(listOfNotNull(date, holiday, time))
 }

@@ -17,8 +17,8 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
   of its objects (such as each value of `Space`).
 - A heading marked _(selected)_ lists only the shared helpers of a larger file. Each name must still be declared in
   that file.
-- Every file in a `parts`, `theme` or `text` folder of a module with screens (`design`, `zmanim-ui`, `ui`) must have
-  a full heading here.
+- Every file in a `parts`, `theme` or `text` folder of a module with screens (`design`, `calendar-ui`, `zmanim-ui`,
+  `ui`) must have a full heading here.
 
 The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
 text in them (ADR 0039, `SharedModulesTest`). Each one's packages begin with its name (ADR 0107). Put a new
@@ -219,6 +219,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `Modifier.softTint`: the same tint filling a shape, for a tint that is a piece of its own, such as the calendar
   key's swatch.
 
+### `design/src/commonMain/kotlin/app/fortyseah/design/parts/NamedActions.kt`
+
+- `namedActions`: what a swipe does, offered by name to a screen reader.
+
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Swipe.kt`
 
 - `SwipeRow`, `SwipeAction`: a row that answers when swiped one way or the other, showing the answer's color and
@@ -399,7 +403,7 @@ All on-screen text comes from the resource files, in English, Hebrew and Yiddish
 hand.
 
 A text lives in the lowest module that shows it, once (`StringsTest`). A file that shows another module's text
-imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside its own.
+imports that module's `Res` under an alias, `DesignRes`, `CalendarRes` or `ZmanimRes`, beside its own.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/text/DateTexts.kt`
 
@@ -436,6 +440,11 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   underscores, so a rule, preset or time named by its key needs only its strings.
 - `namedOrNull`: the same, or null where the module has no such text.
 - `onOff`: "On" or "Off" under a switch's row.
+
+### `design/src/commonMain/kotlin/app/fortyseah/design/text/ZmanNames.kt`
+
+- `CalendarTime.title`: a time the calendar counts by, named by its zmanim table row (`zman_nightfall`).
+- `RestTime.title`: "Candle lighting" or "Havdalah", for when Shabbos or Yom Tov begins or ends.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/text/ZmanimTexts.kt`
 
@@ -535,6 +544,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   one on screen, and a question's place in the bar. `changeCity` opens the search over the city found. From Welcome,
   `nextStep` may go on to a calendar from another phone, which asks less.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
+- `calendarView`, `rememberCalendarView`, `changeCalendarView`: what the calendar shows (`CalendarView`), kept on the
+  phone. A screen hands over the change, not its result, so two quick taps both count.
 - `flag`, `setFlag`, `rememberFlag`: a `Flag` (`PhoneSettings.kt`), read again in a screen when settings change.
   `rememberHint` gives a one-time hint's "shown" call, null once shown.
 - `rememberHalachic`, `rememberNotificationPrefs`, `rememberShitos`, `rememberPlace`: the halachic settings, the
@@ -684,26 +695,41 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   turn. Given the engine's word on each, it marks one checked off too late or too early for its day.
 - `handledBedikos`: the bedikos checked off or asked about, by the engine's day of each, which need no reminder.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/WeekLines.kt` _(selected)_
+### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/model/WeekLines.kt` _(selected)_
 
 - `WeekLines`, `TimeFit`, `DayRoom`: the lines a month's weeks have, and what gives way where the room is short: how
   large the text and a time are, and where a day's dates and marks go.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/CalendarGrid.kt` _(selected)_
+### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/model/CalendarGrid.kt` _(selected)_
+
+- `spanGrid`: a month as the calendar draws it, `MonthGrid`, from what an app says of each day: its kind, when Shabbos or
+  Yom Tov begins or ends on it, and what the app adds, kept in the `DayCell`'s `own`.
+- `holidayMarks`, `HolidayMark`: each day's holiday mark in a week, a picture or a line.
+- `monthAt`: the days of the month an offset from today's, civil or Hebrew. The calendar counts its pages with it, and
+  asks the app for the month over those days.
+
+### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/model/CalendarView.kt`
+
+- `CalendarView`: what the calendar shows: Hebrew months or civil ones, the other dates, the holidays. `calendarTapped`
+  and `holidaysTapped` say what a tap on each icon of the pull-down leads to. Draw `holidaysShown`, which has no times
+  beside the other dates (ADR 0113).
+- `HolidayLevel`: what the calendar adds for holidays: nothing, their pictures, or the times too.
+- `calendarView`: the same as kept on the phone, on any `StoredSettings`. In 40seah's screens, read it with
+  `rememberCalendarView`.
+- `CalendarViewSetting`: the settings `calendarView` reads and writes. A new one is one entry, its value in
+  `CalendarView`, read and written there, and its key in `PhoneSettingsTest`.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/CalendarTints.kt` _(selected)_
 
 - `Tint`, `keyName`, `rgb`, `of`, `tint`: the calendar's tints, in the order they happen, each with its name in the
   key and its color in a palette; the tint of each kind of separation, and of an engine `Shade`.
-- `spanGrid`: a month as the calendar draws it, each day with what the engine's `Snapshot` says of it.
-- `HolidayLevel`: what the calendar adds for holidays: nothing, their pictures, or the times too.
-- `holidayMarks`, `HolidayMark`: each day's holiday mark in a week, a picture or a line.
+- `tintedGrid`: a month of the shared calendar, each day with what the engine's `Snapshot` says of it.
 - `bandEnds`: where a tint's band is rounded in a week.
-- `monthAt`, `monthsBetween`: the days of the month an offset from today's, civil or Hebrew, and the offset of the
-  month a day falls in. The model's month grids and the calendar's pages and picker all count months with them.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/model/ZmanimList.kt` _(selected)_
 
-- `Zman`, `title`: the times the Zmanim page names; a `CalendarTime`'s or `LuachZman`'s `title` is named by its
-  zmanim table row (`zman_nightfall`, `zman_dawn`).
+- `Zman`, `title`: the times the Zmanim page names; a `LuachZman`'s `title` is named by its zmanim table row
+  (`zman_dawn`).
 - `ZmanRow`, `How`: one row of the Zmanim tab, with how its time is found for the quiet line under it.
 - `ZmanimDay`: one day of the Zmanim tab, as the page shows it.
 - `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
@@ -781,23 +807,42 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `DayTimes`: a day's sunrise, sunset and nightfall in its place, and whether they are only approximate there; the day
   card and the first run's city page show the same.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/CalendarScreen.kt` _(selected)_
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/CalendarTints.kt`
 
-- `Weekdays`: the names of the days over the calendar's weeks.
+- `rememberTints`: draws a day's tints and hatch behind its square, for the shared calendar's `behind`.
+- `TintKey`: what each tint means, under the weeks.
 - `Swatch`, `TintSwatch`: a small sample of what the squares show, for a key, and one filled with a tint.
+- `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
+
+### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/CalendarScreen.kt` _(selected)_
+
+- `CalendarScreen`: the month calendar, for any app: the app draws its own `behind` each day, and its `legend` under
+  the weeks (ADR 0112).
+- `Weekdays`: the names of the days over the calendar's weeks.
+- `GRID_FONT_SCALE`: the most the phone's font size enlarges the month.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TodayScreen.kt` _(selected)_
 
 - `StatusWord`: Today's word, apart or permitted, with its mark for a question for her rav.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DaySquare.kt` _(selected)_
+### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/DaySquare.kt` _(selected)_
 
-- `Weeks`: weeks of the calendar's day squares, tinted and tapped as the calendar does, or a picture of them with no
-  tap. What they show gives way to their height (ADR 0113), by the rules in `model/WeekLines.kt`.
+- `Weeks`: weeks of the calendar's day squares, tapped as the calendar's are, or a picture of them with no tap. What
+  they show gives way to their height (ADR 0113), by the rules in `model/WeekLines.kt`.
+- `DayDrawing`: what an app draws behind a day, given its `DayCell` and whether the week starts or ends there.
 - `weekLines`, `normalText`: how high a week's lines are and how wide its widest time, at a text size; and the phone's
   normal one.
 - `WeeksSide`, `dayWidth`: the margin at either side of the weeks, and how wide that leaves a day.
-- `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
+
+### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/DayFrame.kt`
+
+- `DayFrame`: the frame of a tapped day's card: its dates and holiday, a line and a button of the app's, and the swipe
+  to another day. 40seah's `DayCard` is built on it.
+
+### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/CalendarSettings.kt`
+
+- `CalendarChoices`: the Calendar card of Settings.
+- `calendarName`: "Hebrew months" or "Gregorian months".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
 
@@ -1172,6 +1217,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `isOn`: whether a switch is on, off until it is turned on.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
+- `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
@@ -1425,7 +1471,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   the first two take another place.
 - `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
   those of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088). A preset by itself has none (ADR 0103).
-- `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.
+- `startingClock`, `chassidishClock`: a `HalachicClock` by the starting rules, and with the Chassidish preset's times.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
@@ -1484,6 +1530,10 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
+
+### `calendar-ui/src/commonTest/kotlin/app/fortyseah/calendar/ui/model/PlainGrid.kt`
+
+- `plainGrid`: a month in Brooklyn of an app that adds nothing to a day.
 
 ### `zmanim-ui/src/jvmTest/kotlin/app/fortyseah/zmanim/ui/place/TestLocations.kt`
 

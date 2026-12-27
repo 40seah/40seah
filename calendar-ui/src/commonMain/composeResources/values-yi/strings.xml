@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yiddish, in the common unpointed spelling. Needs a review by a native speaker before release. -->
+<resources>
+    <string name="day_previous">פריערדיגער טאג</string>
+    <string name="day_next">קומענדיגער טאג</string>
+    <string-array name="weekdays_calendar">
+        <item>ב</item>
+        <item>ג</item>
+        <item>ד</item>
+        <item>ה</item>
+        <item>ו</item>
+        <item>ש</item>
+        <item>א</item>
+    </string-array>
+    <string name="calendar_state_main">הויפט</string>
+    <string name="calendar_state_overlay">קליין געוויזן</string>
+    <string name="calendar_state_off">אויס</string>
+    <string name="calendar_civil">לועזישע חדשים</string>
+    <string name="calendar_hebrew">אידישע חדשים</string>
+    <string name="calendar_other_dates">ווייזן אויך דעם דאטום אינעם אנדערן קאלענדאר</string>
+    <string name="calendar_no_room">א גאנצער חודש גייט נישט אריין דא. האלט דעם פאון גראד ארויף, אדער מאכט די עפ גרעסער אויפן סקרין.</string>
+    <string name="calendar_options">קאלענדאר־אפציעס</string>
+    <string name="calendar_holidays">ימים טובים</string>
+    <string name="calendar_holidays_pictures">בילדלעך</string>
+    <string name="calendar_holidays_times">בילדלעך און צייטן</string>
+</resources>

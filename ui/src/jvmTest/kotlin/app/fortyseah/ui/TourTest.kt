@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import app.fortyseah.calendar.ui.res.calendar_no_room
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.design.parts.SHOWCASE
 import app.fortyseah.design.parts.plainTerms
@@ -46,7 +47,6 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.calendar_no_room
 import app.fortyseah.ui.res.reason_onah_beinonis
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
@@ -72,6 +72,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
+import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
 
 /** The tour's four pages: what each plays, that it ends, and what takes her through them. */
@@ -469,6 +470,6 @@ class TourTest : ScreenshotTests() {
             assertTrue(frame.height >= Sizes.ShowcaseFloor.value, "$name has a picture $frame")
             assertTrue(scene.offers(Res.string.setup_continue) || scene.offers(Res.string.setup_done), name)
             assertTrue(scene.offers(Res.string.tour_pause), "$name has its button")
-            assertFalse(string(Res.string.calendar_no_room) in scene.texts(), "$name has a whole month")
+            assertFalse(string(CalendarRes.string.calendar_no_room) in scene.texts(), "$name has a whole month")
         }
 }

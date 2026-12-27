@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.calendar.ui.model.monthAt
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
@@ -9,6 +10,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.tour.TourCalendar
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.TwilightRule
@@ -96,7 +98,7 @@ class TourCalendarTest {
         val date = assertNotNull(onahDay, name)
         val onah = assertNotNull(model.day(date, now), name).onahs.filter { it.why.isNotEmpty() }[onahWhy]
         assertTrue(onah.onah == Onah.DAY && onah.why.any { it is WhyLine.OnahBeinonis }, name)
-        val month = assertNotNull(model.month(0, hebrew = false, now), name)
+        val month = assertNotNull(model.month(monthAt(brooklyn.dateOf(now), 0, hebrew = false), now), name)
         assertTrue(month.weeks.flatten().any { it.date == date }, "$name: $date is on the month's page")
         close()
     }

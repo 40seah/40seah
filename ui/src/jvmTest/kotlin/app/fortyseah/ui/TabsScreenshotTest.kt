@@ -6,48 +6,34 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.SemanticsNode
-import androidx.compose.ui.semantics.SemanticsProperties.Selected
+import app.fortyseah.calendar.ui.CalendarScreen
+import app.fortyseah.calendar.ui.GRID_FONT_SCALE
+import app.fortyseah.calendar.ui.model.CalendarView
+import app.fortyseah.calendar.ui.model.HolidayLevel
+import app.fortyseah.calendar.ui.res.calendar_hebrew
+import app.fortyseah.calendar.ui.res.calendar_holidays
+import app.fortyseah.calendar.ui.res.calendar_options
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.TabFrame
 import app.fortyseah.design.parts.pagePadding
-import app.fortyseah.design.text.ENGLISH
-import app.fortyseah.design.text.parshaText
-import app.fortyseah.design.text.shortDateText
-import app.fortyseah.design.text.timeText
+import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LocalPalette
-import app.fortyseah.design.theme.Sizes
-import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
-import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.LARGEST_FONT
-import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
-import app.fortyseah.screenkit.composed
-import app.fortyseah.screenkit.descriptionsOf
-import app.fortyseah.screenkit.heard
-import app.fortyseah.screenkit.layoutsOf
-import app.fortyseah.screenkit.nodeNamed
-import app.fortyseah.screenkit.nodeShowing
-import app.fortyseah.screenkit.nodesDrawn
-import app.fortyseah.screenkit.pageRoom
 import app.fortyseah.screenkit.placedNodes
-import app.fortyseah.screenkit.scrollsUpAndDown
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
-import app.fortyseah.screenkit.whereDrawn
 import app.fortyseah.screenkit.whileComposed
-import app.fortyseah.screenkit.whileInWindow
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -55,18 +41,14 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.add
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
-import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCardContent
-import app.fortyseah.ui.model.HolidayLevel
-import app.fortyseah.ui.model.MonthGrid
+import app.fortyseah.ui.calendar.TintKey
+import app.fortyseah.ui.calendar.rememberTints
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
-import app.fortyseah.ui.res.calendar_holidays
-import app.fortyseah.ui.res.calendar_no_room
-import app.fortyseah.ui.res.calendar_options
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
@@ -87,18 +69,14 @@ import app.fortyseah.ui.today.WhatsNewList
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.today.notesOf
 import app.fortyseah.zmanim.CalendarTime
-import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.ZmanimTable
-import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.res.location_recommended
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.Bitmap
-import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -106,6 +84,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
@@ -120,37 +99,39 @@ class TabsScreenshotTest : ScreenshotTests() {
     /** A large font size, as the phone's setting: settings are drawn at it, and no word on Welcome may break. */
     private val largeFont = 1.5f
 
+    private val today = LocalDate(2026, 12, 11)
+
+    /** The Calendar tab's month as the app draws it, with [model]'s tints. */
+    @Composable
+    private fun Calendar(
+        model: AppModel,
+        selected: LocalDate?,
+        view: CalendarView,
+    ) = CalendarScreen(
+        today,
+        selected,
+        0,
+        { model.month(it, now) },
+        {},
+        view = view,
+        legend = { TintKey() },
+        behind = rememberTints(),
+    )
+
     private fun shots(
         suffix: String,
         rtl: Boolean,
     ) {
         val model = model()
-        val today = LocalDate(2026, 12, 11)
-        val civil = { offset: Int -> model.month(offset, hebrew = false, now) }
-        themed("calendar-$suffix", rtl) {
-            CalendarScreen(today, null, 0, civil, {})
-        }
-        themed("calendar-dates-$suffix", rtl) {
-            CalendarScreen(today, today, 0, civil, {}, otherDates = true)
-        }
-        themed("calendar-hebrew-$suffix", rtl, dark = true) {
-            CalendarScreen(
-                today,
-                null,
-                0,
-                { model.month(it, hebrew = true, now) },
-                {},
-                hebrew = true,
-                otherDates = true,
-            )
-        }
+        val both = CalendarView(otherDates = true)
+        themed("calendar-$suffix", rtl) { Calendar(model, null, CalendarView()) }
+        themed("calendar-dates-$suffix", rtl) { Calendar(model, today, both) }
+        themed("calendar-hebrew-$suffix", rtl, dark = true) { Calendar(model, null, both.copy(hebrew = true)) }
         // April 2027 has the whole of Pesach.
         lightAndDark("calendar-times-$suffix", rtl) {
-            CalendarScreen(today, LocalDate(2027, 4, 7), 0, civil, {}, holidays = HolidayLevel.TIMES)
+            Calendar(model, LocalDate(2027, 4, 7), CalendarView(holidays = HolidayLevel.TIMES))
         }
-        themed("calendar-large-text-$suffix", rtl, fontScale = LARGEST_FONT) {
-            CalendarScreen(today, null, 0, civil, {}, otherDates = true)
-        }
+        themed("calendar-large-text-$suffix", rtl, fontScale = LARGEST_FONT) { Calendar(model, null, both) }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
@@ -370,200 +351,33 @@ class TabsScreenshotTest : ScreenshotTests() {
         assertEquals(emptyList(), textsDrawn { TestingNotice(reviewed = true) })
     }
 
-    /**
-     * The calendar on a five-week and a six-week month, civil and Hebrew, with the other calendar's dates or the times,
-     * each opened on its month.
-     */
-    private val calendars: Map<String, @Composable () -> Unit> by lazy {
-        val model = model()
-        val today = LocalDate(2026, 12, 11)
-        listOf(false, true)
-            .flatMap { hebrew ->
-                val month = { offset: Int -> model.month(offset, hebrew, now) }
-                val grid = if (hebrew) "hebrew" else "civil"
-                listOf(5, 6).flatMap { weeks ->
-                    val shown = (0..MONTHS_AHEAD).map { month(it)!! }.first { it.weeks.size == weeks }
-                    listOf(false, true).map { otherDates ->
-                        val name = "$grid-$weeks-weeks-${if (otherDates) "dates" else "times"}"
-                        name to
-                            @Composable {
-                                CalendarScreen(
-                                    today,
-                                    shown.first,
-                                    0,
-                                    month,
-                                    {},
-                                    hebrew = hebrew,
-                                    otherDates = otherDates,
-                                    holidays = if (otherDates) HolidayLevel.PICTURES else HolidayLevel.TIMES,
-                                )
-                            }
-                    }
-                }
-            }.toMap()
-    }
-
-    /**
-     * One sweep for every check, as it draws hundreds of calendars. Upright, a screen has the whole month, its times
-     * too; on its side or in half a screen it says instead that there is no room, where reading begins.
-     */
+    /** At its foot only where there is room, but whole wherever it is. */
     @Test
-    fun inEveryWindowTheMonthIsWholeWithNoScrollingEachDayAFingerTallAndItsTimesShown() =
-        wholeInEveryWindow("calendar", calendars) { name, window, fontScale, scene ->
-            val (days, scrolling) = scene.whereDrawn({ Selected in it.config }, { it.scrollsUpAndDown() })
-            assertTrue(scrolling.isEmpty(), "nothing scrolls: $name")
-            assertEquals(window !in TOO_SHORT, days.isNotEmpty(), "room for the month: $name")
-            if (days.isEmpty()) {
-                val said = scene.nodeShowing(string(Res.string.calendar_no_room)).boundsInRoot
-                val before = if (name.endsWith(ENGLISH)) said.left else window.pageRoom(1f).width - said.right
-                assertTrue(before < 40, "says there is no room, where reading begins: $name, at $said")
-            } else {
-                assertTrue(days.size >= 35, "the month's days drawn: $name")
-                assertTrue(days.all { it.height >= Sizes.Touch.value - 0.5f }, "a finger tall: $name")
-                if ("-times" in name) scene.assertTimesShown(days.size / DayOfWeek.entries.size, name)
-                val roomy = window == TestWindow.PHONE && fontScale == 1f
-                if (roomy) assertTrue(string(Tint.NIDDAH.keyName) in scene.texts(), "the key: $name")
-            }
-        }
+    fun inEveryWindowTheKeyOfTheTintsIsWhole() =
+        wholeInEveryWindow("tint-key", mapOf("key" to { CapFontScale(GRID_FONT_SCALE) { TintKey() } }))
 
+    /** From a tap to what is kept and drawn: on the pull-down's icons, and on the Calendar card of Settings. */
     @Test
-    fun aMonthOfFiveWeeksShowsWhereSixDoNotFit() =
-        calendars.filterKeys { it.startsWith("civil") }.forEach { (name, page) ->
-            whileComposed(height = 420, content = page) { scene ->
-                val (days, _) = scene.whereDrawn({ Selected in it.config }, { false })
-                assertEquals("5-weeks" in name, days.isNotEmpty(), name)
-            }
-        }
-
-    /** Each of the [weeks] has its times, with a gap from one to the next; the sweep itself finds one cut short. */
-    private fun ImageComposeScene.assertTimesShown(
-        weeks: Int,
-        name: String,
-    ) {
-        val time = Regex("""\d+:\d\d""")
-        val (times, _) = whereDrawn({ node -> textsOf(node).any(time::matches) }, { false })
-        assertTrue(times.size >= weeks * 2, "candle lighting and havdalah each week: $name has ${times.size}")
-        val gap = Space.Tight.value - 0.5f
-        assertTrue(times.none { a -> times.any { it != a && it.inflate(gap / 2).overlaps(a.inflate(gap / 2)) } }, name)
-    }
-
-    /** The strip takes from the page's height: the month then goes under the tabs, and no frame shows the note. */
-    @Test
-    fun pullingThePageDownOnTheSmallestPhoneKeepsTheMonth() =
-        FONT_SCALES.forEach { fontScale ->
-            calendars.filterKeys { "6-weeks" in it }.forEach { (name, page) ->
-                whileInWindow(TestWindow.TINY, fontScale = fontScale, asPage = true, content = page) { scene ->
-                    val strip = string(Res.string.calendar_holidays)
-                    listOf(true, false).fold(0L) { from, down ->
-                        val moves = scene.tapOn(scene.nodeNamed(string(Res.string.calendar_options)), from)
-                        val still =
-                            (1..SETTLING_FRAMES).fold(moves) { time, frame ->
-                                val (days, _) = scene.whereDrawn({ Selected in it.config }, { false })
-                                assertTrue(days.size >= 35, "$name at $fontScale, frame $frame, pulled down $down")
-                                scene.settle(time, frames = 1)
-                            }
-                        assertEquals(down, scene.heard().any { it.startsWith(strip) }, "the strip: $name")
-                        still
-                    }
-                }
-            }
-        }
-
-    /**
-     * Every parsha's name, in every language, on one line of its own right under its week's days, on an ordinary phone
-     * at the largest text; the Shabbos square then shows its civil date, as every day does.
-     */
-    @Test
-    fun everyParshaFitsOnTheLineUnderItsWeek() {
-        val month = model().month(0, hebrew = true, now)!!
-        // One Shabbos of each parsha, joined ones too, from as many years as it takes for all to come.
-        val named =
-            generateSequence(LocalDate(2026, 12, 12)) { it.plusDays(7) }
-                .takeWhile { it.year < 2060 }
-                .map { KosherZmanim().calendarDay(it, inIsrael = false) }
-                .filter { it.parsha != null }
-                .distinctBy { it.parsha }
-                .toList()
-        inEveryLanguage { suffix, rtl ->
-            named.chunked(month.weeks.size).forEachIndexed { i, shabbosos ->
-                val weeks =
-                    month.weeks.mapIndexed { w, week ->
-                        week.map {
-                            if (it.day.isShabbos) it.copy(day = shabbosos.getOrElse(w) { _ -> it.day }) else it
-                        }
-                    }
-                val grid = month.copy(weeks = weeks)
-                val page =
-                    @Composable { CalendarScreen(month.first, null, 0, { grid }, {}, hebrew = true, otherDates = true) }
-                val name = "calendar-parshiyos-$i-$suffix"
-                val shown = composed { keep -> keep(shabbosos.map { parshaText(it.parsha!!) }) }
-                val check = { scene: ImageComposeScene ->
-                    scene.assertUnderItsDays(shown, name)
-                    if (i == 0) scene.assertShabbosShowsItsCivilDate(grid)
-                }
-                drawnWhole(name, TestWindow.PHONE, rtl, LARGEST_FONT, asPage = true, check = check, content = page)
-            }
-        }
-    }
-
-    /** Each of the parshiyos [shown] is on one line, right under the days of a week. */
-    private fun ImageComposeScene.assertUnderItsDays(
-        shown: List<String>,
-        name: String,
-    ) {
-        val (lines, days) = whereDrawn({ textsOf(it).any(shown::contains) }, { Selected in it.config })
-        assertEquals(shown.size, lines.size, "each parsha drawn: $name")
-        assertTrue(lines.all { line -> days.any { abs(it.bottom - line.top) < 1 } }, "under its days: $name")
-        val layouts = placedNodes().flatMap(::layoutsOf).filter { it.layoutInput.text.text in shown }
-        assertTrue(layouts.all { it.lineCount == 1 }, "each on one line: $name")
-    }
-
-    /** The first Shabbos square of [grid], with the other calendar's dates on, holds its civil day of the month. */
-    private fun ImageComposeScene.assertShabbosShowsItsCivilDate(grid: MonthGrid) {
-        val shabbos =
-            grid.weeks
-                .first()
-                .single { it.date.dayOfWeek == DayOfWeek.SATURDAY }
-                .date
-        val square = composed { it(shortDateText(shabbos)) }
-        val (squares, numbers) =
-            whereDrawn({ isDescribedFrom(it, square) }, { shabbos.day.toString() in textsOf(it) })
-        assertTrue(numbers.any { squares.single().contains(it.center) }, "$shabbos shows ${shabbos.day}")
-    }
-
-    /** What a screen reader says of each day of April 2027, with the whole of Pesach, and every text on it. */
-    private fun april(holidays: HolidayLevel): Pair<List<String>, List<String>> {
-        val model = model()
-        val page =
-            @Composable {
-                CalendarScreen(
-                    LocalDate(2026, 12, 11),
-                    LocalDate(2027, 4, 7),
-                    0,
-                    { model.month(it, hebrew = false, now) },
-                    {},
-                    holidays = holidays,
-                )
-            }
-        return nodesDrawn(content = page, read = ::descriptionsOf) to textsDrawn(page)
-    }
-
-    @Test
-    fun eachTapOfTheCandlesShowsMoreOfAHoliday() =
+    fun aTapOnTheCalendarsOptionsRedrawsIt() =
         inLanguage("en") { _, _ ->
-            val (plain, noTimes) = april(HolidayLevel.OFF)
-            assertTrue(plain.none { "Pesach" in it }, "$plain")
-            val (named, _) = april(HolidayLevel.PICTURES)
-            assertEquals(4, named.count { it.endsWith("· Pesach") }, "$named")
-            val (timed, times) = april(HolidayLevel.TIMES)
-            // Pesach begins on Wednesday evening April 21, by the settings' 18 minutes before sunset in Brooklyn.
-            val lit =
-                sampleModel(now).month(4, hebrew = false, now)!!.weeks.flatten().single {
-                    it.date == LocalDate(2027, 4, 21)
-                }
-            val at = composed { it(timeText(assertNotNull(lit.restTime).at)) }
-            assertTrue(timed.any { at in it }, "$timed")
-            assertTrue(at.substringBefore(' ') in times - noTimes.toSet(), "$times")
+            val model = model()
+            val hebrew = string(CalendarRes.string.calendar_hebrew)
+            drawingApp(model) {
+                fun timesNamed() = icons().count { "Candle lighting" in it }
+                model.selectTab(Tab.Calendar)
+                render()
+                assertEquals(0, timesNamed(), "pictures only, to begin with")
+                assertTrue(string(Tint.NIDDAH.keyName) in texts(), "the key of the tints: ${texts()}")
+                tapIcon(string(CalendarRes.string.calendar_options))
+                val (candles, shown) = CalendarRes.string.calendar_holidays to HolidayLevel.PICTURES.stateName
+                tapIcon("${string(candles)}, ${string(shown)}")
+                assertTrue(timesNamed() > 0, "${icons()}")
+                model.selectTab(Tab.Settings)
+                model.open(Card(CardKind.CALENDAR))
+                render()
+                tap(hebrew)
+                assertEquals(CalendarView(hebrew = true, holidays = HolidayLevel.TIMES), model.calendarView)
+            }
         }
 
     @Test
@@ -598,27 +412,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
     }
 
-    /** Whether what a screen reader says for [node] starts with [start], as a day square's does with its date. */
-    private fun isDescribedFrom(
-        node: SemanticsNode,
-        start: String,
-    ) = descriptionsOf(node).any { it.startsWith(start) }
-
     private companion object {
-        /** On its side or in half a screen, a phone is too short for even five weeks a finger tall. */
-        val TOO_SHORT =
-            setOf(
-                TestWindow.SIDE,
-                TestWindow.SIDE_TURNED,
-                TestWindow.SMALL_SIDE,
-                TestWindow.TINY_SIDE,
-                TestWindow.SPLIT,
-                TestWindow.SPLIT_SIDE,
-            )
-
-        /** How many months on from today's to look for a five-week and a six-week month. */
-        const val MONTHS_AHEAD = 6
-
         /** The longest a title, a button or a row's label is, in letters: a longer text explains. */
         const val LONGEST_LABEL = 40
     }

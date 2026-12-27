@@ -1,6 +1,7 @@
 # 0107. Places and storage in modules of their own
 
-- Status: Accepted, amended by [0110](0110-location-and-phone-services-in-the-shared-modules.md)
+- Status: Accepted, amended by [0110](0110-location-and-phone-services-in-the-shared-modules.md),
+  amended by [0112](0112-the-month-calendar-in-a-module-of-its-own.md)
 - Date: 2026-12-26
 - Amends: [0012](0012-storage-and-change-log.md),
   [0013](0013-place-lookup-and-city-list.md), [0039](0039-shared-modules-for-a-zmanim-app.md),
