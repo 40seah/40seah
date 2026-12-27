@@ -1,6 +1,6 @@
 ---
 name: review-calculations
-description: "Reviews the calculations of a change to engine/, zmanim/ or docs/presets/. Started by the review-pr skill."
+description: "Reviews the calculations of a change. Started by the review-pr skill."
 model: opus
 tools: Read, Grep, Glob, Bash
 skills:

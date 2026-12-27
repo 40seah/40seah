@@ -1,6 +1,6 @@
 ---
 name: review-ux
-description: "Review what a 40seah change looks, reads and feels like: real pictures in English, Hebrew and Yiddish, light and dark, at large text and in small windows, the wording, the screen reader, and the one design. Use when a screen, a text, a notification, a drawing piece or a changelog changes. Run in a fresh agent given the branch name and the folders of the pictures."
+description: "Review what a 40seah change looks, reads and feels like: real pictures in English, Hebrew and Yiddish, light and dark, at large text and in small windows, the wording and the screen reader. Started by the review-pr skill, in a fresh agent."
 ---
 
 You look at this change as the women who use 40seah will: in English, Hebrew or Yiddish, on small and large phones, some

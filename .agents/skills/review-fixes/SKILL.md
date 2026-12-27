@@ -1,6 +1,6 @@
 ---
 name: review-fixes
-description: "Check the fixes made after a 40seah change was reviewed: each finding really fixed everywhere it occurs, the fixes themselves right, and nothing left behind by them. Use once after the reviewers of review-pr, in a fresh agent given the branch name, the last commit they saw, the findings with what was done about each, and the folders of any new pictures."
+description: "Check the fixes made after a 40seah change was reviewed: each finding really fixed everywhere it occurs, the fixes themselves right, and nothing left behind by them. Started by the review-pr skill, in a fresh agent."
 ---
 
 You check fixes, not the whole change: it was reviewed. Read `docs/rules/reviews.md` first; it holds for you. The

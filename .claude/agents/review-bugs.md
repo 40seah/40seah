@@ -1,6 +1,6 @@
 ---
 name: review-bugs
-description: "Reviews any change for wrong behaviour. Started by the review-pr skill."
+description: "Reviews a change for wrong behaviour. Started by the review-pr skill."
 model: opus
 tools: Read, Grep, Glob, Bash
 skills:

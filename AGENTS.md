@@ -53,8 +53,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   a CI run.
 - Before calling a pull request ready, have it reviewed against the
   [review checklist](CONTRIBUTING.md#review-checklist) by reviewers who see only the diff and the repository, not
-  the author's reasoning: follow the `review-pr` skill, which runs one for each part of the app side by side, and fix
+  the author's reasoning: follow the `review-pr` skill, which runs one for each kind of fault side by side, and fix
   every finding.
+- A commit's subject is under 100 characters, and nothing names an AI tool as author.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
 - Use common parlance for halachic terms (ADR 0066). Nothing visible on a locked phone may say what the app is for.
 - In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset", and "Shabbat" (and "Motzei Shabbat") for שבת, never "Shabbos" (ADR 0077). Resource keys and code names keep their current spelling.

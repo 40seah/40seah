@@ -1,4 +1,4 @@
-# 0119. A reviewer for each part of the app, side by side
+# 0119. A reviewer for each kind of fault, side by side
 
 - Status: Accepted
 - Date: 2026-12-27
@@ -10,7 +10,7 @@
 
 One reviewer read every change against the whole checklist, in a fresh agent. Changes took two to five rounds, one
 after the other, and most of what the later rounds found was left behind by the fixes of the round before. On 27
-December 2026 the owner asked for several reviewers, each for a part of the app and each with a skill and a model that
+December 2026 the owner asked for several reviewers, each for a part of the work and each with a skill and a model that
 suit its work, to make reviews faster and better.
 
 ## Decision

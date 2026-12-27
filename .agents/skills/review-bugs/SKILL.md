@@ -1,6 +1,6 @@
 ---
 name: review-bugs
-description: "Review a 40seah change for wrong behaviour: bugs, missed states, timing and taps, saving and syncing, privacy and security, and missing tests. Use for every pull request, unless it changes only Markdown the app is not built from, beside the other reviewers of review-pr. Run in a fresh agent given only the branch name or pull request number."
+description: "Review a 40seah change for wrong behaviour: bugs, missed states, timing and taps, saving and syncing, privacy and security, and missing tests. Started by the review-pr skill, in a fresh agent."
 ---
 
 You look for what this change makes go wrong for the women who use 40seah. Read `docs/rules/reviews.md` first; it holds
@@ -19,8 +19,9 @@ for you.
 What you cannot know from the code alone:
 
 - The engine alone works out halachic facts and times. Code elsewhere that does is a finding, even when it is right.
-- What `docs/rules/privacy.md` keeps private stays so: on a locked phone, in logs, files, requests and everything
-  public. For this, read the pull request's description too.
+- `docs/rules/privacy.md` holds whole: what stays private on a locked phone, in logs, files, requests and everything
+  public, and what a new permission, dependency, SDK or network call needs. For this, read the pull request's
+  description too.
 - A phone that shows another's calendar changes nothing in it.
 - Phones with older and newer versions of the app share data.
 

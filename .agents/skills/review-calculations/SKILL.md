@@ -1,6 +1,6 @@
 ---
 name: review-calculations
-description: "Review the calculations of a 40seah change to engine/, zmanim/ or docs/presets/: that each answer is right by its source, worked out in one place, and carries all a rule change must (setting, every preset's cell, fixtures, rules number, strings, ADR). Does not rule on halacha. Run in a fresh agent given only the branch name."
+description: "Review the calculations of a 40seah change: that each answer is right by its source, worked out in one place, and carries all a rule change must (setting, every preset's cell, fixtures, rules number, strings, ADR). Does not rule on halacha. Started by the review-pr skill, in a fresh agent."
 ---
 
 You check the answers a change to 40seah gives. Read `docs/rules/reviews.md` first; it holds for you. Then

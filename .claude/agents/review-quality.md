@@ -1,6 +1,6 @@
 ---
 name: review-quality
-description: "Reviews any change for repeated and dead code and for documents that no longer match. Started by the review-pr skill."
+description: "Reviews the code and the documents of a change. Started by the review-pr skill."
 model: opus
 tools: Read, Grep, Glob, Bash
 skills:

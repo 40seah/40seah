@@ -14,8 +14,9 @@ agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
   `docker/dev.sh quick` passes. A reviewer's time is not for what a test finds.
 - Sweep the whole change once for what it left behind: unused imports, parameters, strings and helpers; comments and
   docs that say what the code no longer does; blocks written twice.
-- When something visible changed, the pictures are there: `quick` leaves each module's in its `build/screenshots/`,
-  and the `see-the-app` skill makes the ones it does not draw. They must be of the code as it is now.
+- When something visible changed, `docker/dev.sh screenshots` draws the pictures anew into each module's
+  `build/screenshots/` (`quick` may skip tests that have not changed, and leaves none), and the `see-the-app` skill
+  makes the ones it does not draw. They must be of the code as it is now.
 
 ## 2. Run the reviewers side by side
 
@@ -29,15 +30,15 @@ agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
 - Start all that apply at once, in one message. In Claude Code each is an agent of the same name (`.claude/agents/`),
   whose file has its model. In another tool, start a fresh agent for each, with its skill and a model of the class
   that file names: `opus` the strongest, `sonnet` a faster one.
-- Give each only the repository's path and the branch name or pull request number, and `review-ux` the folders of the
-  pictures too. Never a summary, the reason for the change or what you are unsure of.
+- Give each only what `docs/rules/reviews.md` lists. Never a summary, the reason for the change or what you are unsure
+  of.
 
 ## 3. Fix everything in one go
 
 - Wait for all of them, put their findings in one list, and keep once what two of them reported.
 - Check each finding against the code before you act on it. Where one is wrong, write down why.
 - Fix the whole kind of fault, not only the line named. Every finding of repeated code, boilerplate or a reinvented
-  built-in is fixed in this change.
+  built-in is fixed in this change. A fault that keeps coming back from one change to the next becomes a test.
 - Then sweep the whole change again as in step 1, `git diff origin/develop...HEAD` and not only the fixes: most of
   what later rounds used to find was left behind by the fixes of the round before.
 - `docker/dev.sh quick` passes, and what looks different has new pictures.
@@ -55,4 +56,5 @@ agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
 ## 5. Write it down
 
 The pull request's "Blind reviews" section lists each reviewer's findings, numbered, with "Fixed" and how, or "Not
-changed" and why. What the calculations reviewer says is for the owner alone goes to the owner, never in it.
+changed" and why. What `docs/rules/privacy.md` keeps out of public, a weakness or a question for the rav, goes to the
+owner alone, whichever reviewer found it.
