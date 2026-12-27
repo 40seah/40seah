@@ -244,11 +244,12 @@ const val SHOWCASE = "showcase"
 
 /**
  * The app's own screen, [content], in a frame [state] plays it in. It takes no touch, so a swipe over it reaches the
- * page it is on; a screen reader and the keyboard pass it by; and its sheets open inside it.
+ * page it is on; a screen reader and the keyboard pass it by; its sheets open inside. A [phoneTall] one is never low.
  */
 @Composable
 fun Showcase(
     state: ShowcaseState,
+    phoneTall: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val p = LocalPalette.current
@@ -266,7 +267,7 @@ fun Showcase(
         CompositionLocalProvider(LocalShowcase provides state, LocalSaveableStateRegistry provides null) {
             Box(
                 Modifier
-                    .screenOf(state, shape)
+                    .screenOf(state, shape, phoneTall)
                     .then(KeepInFrame)
                     .consumeWindowInsets(WindowInsets.safeDrawing)
                     .focusProperties { onEnter = { cancelFocusChange() } }
@@ -282,9 +283,11 @@ fun Showcase(
 private fun Modifier.screenOf(
     state: ShowcaseState,
     shape: Shape,
+    phoneTall: Boolean,
 ) = layout { screen, frame ->
     val width = frame.maxWidth
-    val height = minOf(width * SCREEN_TALL, (frame.maxHeight / LEAST_SCALE).roundToInt()).coerceAtLeast(frame.maxHeight)
+    val least = if (phoneTall) maxOf(frame.maxHeight, Sizes.ShowcasedScreen.roundToPx()) else frame.maxHeight
+    val height = minOf(width * SCREEN_TALL, (frame.maxHeight / LEAST_SCALE).roundToInt()).coerceAtLeast(least)
     val placed = screen.measure(Constraints.fixed(width, height))
     layout(width, frame.maxHeight) {
         placed.placeWithLayer(0, 0) {
@@ -406,7 +409,7 @@ internal class ShowcasedNode(
 /** How tall the screen in the picture is for its width, about as a phone's; in a taller frame it fills the frame. */
 private const val SCREEN_TALL = 2
 
-/** The smallest the whole screen is drawn; in a lower frame the screen is laid out lower, as on a phone on its side. */
+/** The smallest the whole screen is drawn; in a lower frame it is laid out lower, unless it has to be phone tall. */
 private const val LEAST_SCALE = 0.6f
 
 /** The finger while it is down: a little smaller, and darker. */

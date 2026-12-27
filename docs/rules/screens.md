@@ -30,7 +30,8 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
   as in setup, is a `StepPage` (ADR 0100); pages also swiped between, as in the tour, are a `StepPager` (ADR 0101). A
   step that asks first uses `askFirst`.
 - Icons are `LineIcon`s shown with `LineIconView`. Never a `Canvas` or an image file for an icon.
-- Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand.
+- Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand. The one exception is the calendar's
+  weeks, whose text `WeekLines` sizes, never under its normal size (ADR 0113).
 - Motion: never import `tween`, `spring` or `keyframes` in a screen. Take the spec from
   `MaterialTheme.motionScheme` and pass it through `motion`, so it stops when the phone asks for less motion.
   What a held gesture moves takes `underFinger`, and a page of a back stack takes its motion from `pageMotion`, which

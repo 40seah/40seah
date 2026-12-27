@@ -327,6 +327,19 @@ class SettingsModelJvmTest {
     }
 
     @Test
+    fun theCalendarShowsTheTimesOrTheOtherDatesNeverBoth() {
+        val model = model()
+        model.tapCalendar(hebrew = true)
+        model.tapHolidays() // from the pictures to the times: the other dates go
+        assertEquals(HolidayLevel.TIMES, model.holidaysShown())
+        assertFalse(model.flag(Flag.OTHER_DATES))
+        model.setFlag(Flag.OTHER_DATES, true) // from Settings, as from the strip: the times go
+        assertEquals(HolidayLevel.PICTURES, model.holidaysShown())
+        model.setFlag(Flag.OTHER_DATES, false) // and come back with the other dates put away
+        assertEquals(HolidayLevel.TIMES, model.holidaysShown())
+    }
+
+    @Test
     fun theCalendarStripIsHintedOnce() {
         val model = model()
         assertFalse(model.flag(Flag.CALENDAR_STRIP_HINTED))

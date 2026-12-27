@@ -8,9 +8,6 @@ import androidx.compose.ui.unit.dp
  * never write a number of dp of their own (DesignRulesTest checks); a new distance is added here, once.
  */
 object Space {
-    /** Where a layout leaves no room for something. */
-    val None = 0.dp
-
     /** Between a line of text and the line under it that belongs to it. */
     val Tight = 4.dp
 
@@ -103,6 +100,9 @@ object Sizes {
     /** The least height it takes on a short page, which then scrolls. */
     val ShowcaseFloor = 200.dp
 
+    /** The least height a screen that needs a phone's is laid out at in it: the smallest phone's, which has a month. */
+    val ShowcasedScreen = 568.dp
+
     /** The finger in it. */
     val Finger = 32.dp
 
@@ -146,7 +146,7 @@ object Sizes {
     /** The gap between the lines of the hatch over a day on the calendar. */
     val Hatch = 6.dp
 
-    /** The least circle around a day number on the calendar. */
+    /** The circle around a day number on the calendar at normal text; a short week has it smaller. */
     val DayMark = 36.dp
 
     /** A check grid's column, wide enough for a heading of two words such as "Before sunset". */

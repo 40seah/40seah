@@ -49,15 +49,15 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * A page that pulls down to uncover a [strip] of quick settings above it, so the page itself stays clear. [content]
- * gets the toggle its [PullDownHandle] calls. Given [onHinted], it dips once to show the strip, then calls it.
+ * A page that pulls down to uncover a [strip] of quick settings. [content] gets the toggle its [PullDownHandle] calls,
+ * and how many pixels it is down, to read in layout. Given [onHinted], it dips once to show the strip, then calls it.
  */
 @Composable
 fun PullDown(
     strip: @Composable RowScope.() -> Unit,
     modifier: Modifier = Modifier,
     onHinted: (() -> Unit)? = null,
-    content: @Composable ColumnScope.(toggle: () -> Unit) -> Unit,
+    content: @Composable ColumnScope.(toggle: () -> Unit, pulled: () -> Int) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val still = LocalReduceMotion.current
@@ -74,6 +74,8 @@ fun PullDown(
                 },
             )
         }
+    // The spring that closes it goes a little past its end.
+    val pulled = remember(state) { { state.offset.roundToInt().coerceAtLeast(0) } }
     val uncovered by remember(state) { derivedStateOf { state.offset > 0f } }
     val settling = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
     val fling = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = settling)
@@ -140,7 +142,7 @@ fun PullDown(
                 Modifier
                     .layout { measurable, constraints ->
                         val placeable = measurable.measure(constraints)
-                        val shown = state.offset.roundToInt()
+                        val shown = pulled()
                         layout(placeable.width, shown) { placeable.place(0, shown - placeable.height) }
                     }.clipToBounds()
                     .graphicsLayer { alpha = state.offset / height }
@@ -152,7 +154,7 @@ fun PullDown(
                 content = strip,
             )
         }
-        content { scope.launch { state.animateTo(state.offset < height / 2, settling) } }
+        content({ scope.launch { state.animateTo(state.offset < height / 2, settling) } }, pulled)
     }
 }
 

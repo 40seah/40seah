@@ -10,19 +10,20 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
-import androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.TabFrame
 import app.fortyseah.design.parts.pagePadding
-import app.fortyseah.design.text.civilMonthYear
+import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.text.parshaText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
+import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
@@ -30,7 +31,10 @@ import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.heard
 import app.fortyseah.screenkit.layoutsOf
+import app.fortyseah.screenkit.nodeNamed
+import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.pageRoom
 import app.fortyseah.screenkit.placedNodes
@@ -55,11 +59,14 @@ import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.model.HolidayLevel
 import app.fortyseah.ui.model.MonthGrid
+import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
-import app.fortyseah.ui.res.calendar_civil
+import app.fortyseah.ui.res.calendar_holidays
+import app.fortyseah.ui.res.calendar_no_room
+import app.fortyseah.ui.res.calendar_options
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
@@ -83,7 +90,6 @@ import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.ZmanimTable
-import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.res.location_recommended
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -91,7 +97,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.atTime
 import org.jetbrains.skia.Bitmap
 import kotlin.math.abs
 import kotlin.test.Test
@@ -141,7 +146,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
         // April 2027 has the whole of Pesach.
         lightAndDark("calendar-times-$suffix", rtl) {
-            CalendarScreen(today, LocalDate(2027, 4, 7), 0, civil, {}, otherDates = true, holidays = HolidayLevel.TIMES)
+            CalendarScreen(today, LocalDate(2027, 4, 7), 0, civil, {}, holidays = HolidayLevel.TIMES)
         }
         themed("calendar-large-text-$suffix", rtl, fontScale = LARGEST_FONT) {
             CalendarScreen(today, null, 0, civil, {}, otherDates = true)
@@ -366,7 +371,7 @@ class TabsScreenshotTest : ScreenshotTests() {
     }
 
     /**
-     * The calendar on a five-week and a six-week month, civil and Hebrew, with the other calendar's dates and without,
+     * The calendar on a five-week and a six-week month, civil and Hebrew, with the other calendar's dates or the times,
      * each opened on its month.
      */
     private val calendars: Map<String, @Composable () -> Unit> by lazy {
@@ -379,7 +384,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 listOf(5, 6).flatMap { weeks ->
                     val shown = (0..MONTHS_AHEAD).map { month(it)!! }.first { it.weeks.size == weeks }
                     listOf(false, true).map { otherDates ->
-                        val name = "$grid-$weeks-weeks${if (otherDates) "-dates" else ""}"
+                        val name = "$grid-$weeks-weeks-${if (otherDates) "dates" else "times"}"
                         name to
                             @Composable {
                                 CalendarScreen(
@@ -390,7 +395,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                                     {},
                                     hebrew = hebrew,
                                     otherDates = otherDates,
-                                    holidays = if (otherDates) HolidayLevel.TIMES else HolidayLevel.PICTURES,
+                                    holidays = if (otherDates) HolidayLevel.PICTURES else HolidayLevel.TIMES,
                                 )
                             }
                     }
@@ -398,41 +403,79 @@ class TabsScreenshotTest : ScreenshotTests() {
             }.toMap()
     }
 
-    /** One sweep for both checks, as it draws hundreds of calendars. */
+    /**
+     * One sweep for every check, as it draws hundreds of calendars. Upright, a screen has the whole month, its times
+     * too; on its side or in half a screen it says instead that there is no room, where reading begins.
+     */
     @Test
-    fun inEveryWindowTheCalendarIsWholeEachDayAFingerTallAndAScrollingSheetHoldsAWeek() =
+    fun inEveryWindowTheMonthIsWholeWithNoScrollingEachDayAFingerTallAndItsTimesShown() =
         wholeInEveryWindow("calendar", calendars) { name, window, fontScale, scene ->
-            scene.assertTallEnough(name)
-            // Asked for with both dates on, the times fit an ordinary phone whatever the month.
-            if ("-dates" in name && window == TestWindow.PHONE && fontScale == 1f) {
-                val texts = scene.placedNodes().flatMap(::textsOf)
-                assertTrue(texts.any { Regex("""\d+:\d\d""").matches(it) }, "the times drawn: $name")
+            val (days, scrolling) = scene.whereDrawn({ Selected in it.config }, { it.scrollsUpAndDown() })
+            assertTrue(scrolling.isEmpty(), "nothing scrolls: $name")
+            assertEquals(window !in TOO_SHORT, days.isNotEmpty(), "room for the month: $name")
+            if (days.isEmpty()) {
+                val said = scene.nodeShowing(string(Res.string.calendar_no_room)).boundsInRoot
+                val before = if (name.endsWith(ENGLISH)) said.left else window.pageRoom(1f).width - said.right
+                assertTrue(before < 40, "says there is no room, where reading begins: $name, at $said")
+            } else {
+                assertTrue(days.size >= 35, "the month's days drawn: $name")
+                assertTrue(days.all { it.height >= Sizes.Touch.value - 0.5f }, "a finger tall: $name")
+                if ("-times" in name) scene.assertTimesShown(days.size / DayOfWeek.entries.size, name)
+                val roomy = window == TestWindow.PHONE && fontScale == 1f
+                if (roomy) assertTrue(string(Tint.NIDDAH.keyName) in scene.texts(), "the key: $name")
             }
         }
 
-    /** Each day is a finger tall at least; where the sheet scrolls, its view holds a whole week. */
-    private fun ImageComposeScene.assertTallEnough(name: String) {
-        val (days, sheets) = whereDrawn({ Selected in it.config }, { it.scrollsUpAndDown() })
-        assertTrue(days.size >= 35, "the month's days drawn: $name")
-        assertTrue(days.all { it.height >= Sizes.Touch.value - 0.5f }, "a finger tall: $name")
-        // From one week's top to the next: its days, and on the Hebrew grid its parsha's line.
-        val week =
-            days
-                .map { it.top }
-                .distinct()
-                .sorted()
-                .let { it[1] - it[0] }
-        assertTrue(sheets.all { it.height >= week }, "a whole week fits the scrolling sheet's view: $name")
+    @Test
+    fun aMonthOfFiveWeeksShowsWhereSixDoNotFit() =
+        calendars.filterKeys { it.startsWith("civil") }.forEach { (name, page) ->
+            whileComposed(height = 420, content = page) { scene ->
+                val (days, _) = scene.whereDrawn({ Selected in it.config }, { false })
+                assertEquals("5-weeks" in name, days.isNotEmpty(), name)
+            }
+        }
+
+    /** Each of the [weeks] has its times, with a gap from one to the next; the sweep itself finds one cut short. */
+    private fun ImageComposeScene.assertTimesShown(
+        weeks: Int,
+        name: String,
+    ) {
+        val time = Regex("""\d+:\d\d""")
+        val (times, _) = whereDrawn({ node -> textsOf(node).any(time::matches) }, { false })
+        assertTrue(times.size >= weeks * 2, "candle lighting and havdalah each week: $name has ${times.size}")
+        val gap = Space.Tight.value - 0.5f
+        assertTrue(times.none { a -> times.any { it != a && it.inflate(gap / 2).overlaps(a.inflate(gap / 2)) } }, name)
     }
 
+    /** The strip takes from the page's height: the month then goes under the tabs, and no frame shows the note. */
+    @Test
+    fun pullingThePageDownOnTheSmallestPhoneKeepsTheMonth() =
+        FONT_SCALES.forEach { fontScale ->
+            calendars.filterKeys { "6-weeks" in it }.forEach { (name, page) ->
+                whileInWindow(TestWindow.TINY, fontScale = fontScale, asPage = true, content = page) { scene ->
+                    val strip = string(Res.string.calendar_holidays)
+                    listOf(true, false).fold(0L) { from, down ->
+                        val moves = scene.tapOn(scene.nodeNamed(string(Res.string.calendar_options)), from)
+                        val still =
+                            (1..SETTLING_FRAMES).fold(moves) { time, frame ->
+                                val (days, _) = scene.whereDrawn({ Selected in it.config }, { false })
+                                assertTrue(days.size >= 35, "$name at $fontScale, frame $frame, pulled down $down")
+                                scene.settle(time, frames = 1)
+                            }
+                        assertEquals(down, scene.heard().any { it.startsWith(strip) }, "the strip: $name")
+                        still
+                    }
+                }
+            }
+        }
+
     /**
-     * Every parsha's name, in every language, on one line of its own right under its week's days, at the narrowest page
-     * and the largest text; the Shabbos square then shows its civil date, as every day does.
+     * Every parsha's name, in every language, on one line of its own right under its week's days, on an ordinary phone
+     * at the largest text; the Shabbos square then shows its civil date, as every day does.
      */
     @Test
     fun everyParshaFitsOnTheLineUnderItsWeek() {
         val month = model().month(0, hebrew = true, now)!!
-        val window = TestWindow.entries.minBy { it.pageRoom(LARGEST_FONT).width }
         // One Shabbos of each parsha, joined ones too, from as many years as it takes for all to come.
         val named =
             generateSequence(LocalDate(2026, 12, 12)) { it.plusDays(7) }
@@ -458,7 +501,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                     scene.assertUnderItsDays(shown, name)
                     if (i == 0) scene.assertShabbosShowsItsCivilDate(grid)
                 }
-                drawnWhole(name, window, rtl, LARGEST_FONT, asPage = true, check = check, content = page)
+                drawnWhole(name, TestWindow.PHONE, rtl, LARGEST_FONT, asPage = true, check = check, content = page)
             }
         }
     }
@@ -486,40 +529,6 @@ class TabsScreenshotTest : ScreenshotTests() {
         val (squares, numbers) =
             whereDrawn({ isDescribedFrom(it, square) }, { shabbos.day.toString() in textsOf(it) })
         assertTrue(numbers.any { squares.single().contains(it.center) }, "$shabbos shows ${shabbos.day}")
-    }
-
-    /** On the smallest phone on its side, the calendar opens with the selected day's week in view, or else today's. */
-    @Test
-    fun theSelectedOrTodaysWeekIsInViewOnAShortPhone() {
-        // Synthetic: today in the fifth week of December 2026, and in the sixth of January 2027; then today in the
-        // first week of December, with a day in its fifth selected.
-        val cases =
-            listOf(
-                LocalDate(2026, 12, 28) to null,
-                LocalDate(2027, 1, 31) to null,
-                LocalDate(2026, 12, 1) to LocalDate(2026, 12, 29),
-            )
-        for ((today, selected) in cases) {
-            val at = today.atTime(NOON, 0).instantIn(brooklyn.timeZone)
-            val model = model(at)
-            val page = @Composable { CalendarScreen(today, selected, 0, { model.month(it, hebrew = false, at) }, {}) }
-            val shown = selected ?: today
-            val day = composed { it(shortDateText(shown)) }
-            val title = composed { it(civilMonthYear(shown)) }
-
-            whileInWindow(TestWindow.TINY_SIDE, asPage = true, frames = SETTLING_FRAMES, content = page) { scene ->
-                fun drawn(first: (SemanticsNode) -> Boolean) =
-                    scene.whereDrawn(first) { VerticalScrollAxisRange in it.config }
-                val (days, sheets) = drawn { isDescribedFrom(it, day) }
-                val sheet = sheets.single()
-                val inView = days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }
-                assertTrue(inView, "$shown in view")
-                assertTrue(drawn { title in textsOf(it) }.first.isNotEmpty(), "the pager still shows $title")
-                val icon = string(Res.string.calendar_civil)
-                val strips = drawn { isDescribedFrom(it, icon) }.first
-                assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $shown")
-            }
-        }
     }
 
     /** What a screen reader says of each day of April 2027, with the whole of Pesach, and every text on it. */
@@ -596,12 +605,21 @@ class TabsScreenshotTest : ScreenshotTests() {
     ) = descriptionsOf(node).any { it.startsWith(start) }
 
     private companion object {
+        /** On its side or in half a screen, a phone is too short for even five weeks a finger tall. */
+        val TOO_SHORT =
+            setOf(
+                TestWindow.SIDE,
+                TestWindow.SIDE_TURNED,
+                TestWindow.SMALL_SIDE,
+                TestWindow.TINY_SIDE,
+                TestWindow.SPLIT,
+                TestWindow.SPLIT_SIDE,
+            )
+
         /** How many months on from today's to look for a five-week and a six-week month. */
         const val MONTHS_AHEAD = 6
 
         /** The longest a title, a button or a row's label is, in letters: a longer text explains. */
         const val LONGEST_LABEL = 40
-
-        const val NOON = 12
     }
 }

@@ -95,6 +95,8 @@ internal enum class TourPage(
     val line: StringResource,
     val start: TourCalendar.() -> Unit,
     val play: suspend ShowcaseState.(TourCalendar, TourNames) -> Unit,
+    /** It shows a whole month, which needs a phone's height (ADR 0113). */
+    val hasMonth: Boolean = false,
 ) {
     TODAY(
         Res.string.tour_today_title,
@@ -159,6 +161,7 @@ internal enum class TourPage(
             closeOn(Term.ONAH_BEINONIS.key)
             rest(LOOK)
         },
+        hasMonth = true,
     ),
     WORDS(
         Res.string.tour_words_title,
@@ -175,6 +178,7 @@ internal enum class TourPage(
             tap(Term.ONAH_BEINONIS.key)
             wide()
         },
+        hasMonth = true,
     ),
 }
 
@@ -301,7 +305,7 @@ internal fun TourPicture(
         }
     }
     Box(contentAlignment = Alignment.BottomEnd) {
-        Showcase(state) {
+        Showcase(state, phoneTall = page.hasMonth) {
             // The phone's Back is the tour's, never the picture's.
             CompositionLocalProvider(
                 LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(parent = null),

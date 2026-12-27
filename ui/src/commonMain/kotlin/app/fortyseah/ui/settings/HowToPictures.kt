@@ -34,8 +34,8 @@ import app.fortyseah.ui.MadeUp
 import app.fortyseah.ui.calendar.GRID_FONT_SCALE
 import app.fortyseah.ui.calendar.Swatch
 import app.fortyseah.ui.calendar.TintSwatch
-import app.fortyseah.ui.calendar.WeekRow
 import app.fortyseah.ui.calendar.Weekdays
+import app.fortyseah.ui.calendar.Weeks
 import app.fortyseah.ui.calendar.drawHatch
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.Tint
@@ -118,7 +118,7 @@ internal fun WeeksPicture() {
         CapFontScale(GRID_FONT_SCALE) {
             Column(Modifier.clip(RoundedCornerShape(Corner.Card)).clearAndSetSemantics {}) {
                 Weekdays()
-                weeks.forEach { WeekRow(it, Modifier.padding(horizontal = Space.Tight).height(Sizes.Row)) }
+                Weeks(weeks, Modifier.height(Sizes.Row * weeks.size))
             }
         }
     }
