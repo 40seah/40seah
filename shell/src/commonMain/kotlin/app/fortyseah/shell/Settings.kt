@@ -37,8 +37,8 @@ interface SettingKind {
     val under: SettingKind?
 }
 
-/** A card an app opens over Settings: one of a [kind], with whatever else names what it shows. */
-interface SettingCard {
+/** What a tap on a setting opens: a card of a [kind], with whatever else an app needs to name what it shows. */
+interface SettingTarget {
     val kind: SettingKind
 }
 
@@ -46,7 +46,7 @@ interface SettingCard {
  * A setting the search can find by its [title], or by [words] that say more of it. A tap opens [card]; [on] is the page
  * that has its row, null for a row of Settings.
  */
-class SearchableSetting<C : SettingCard>(
+class SearchableSetting<C : SettingTarget>(
     val title: StringResource,
     val card: C,
     val on: SettingKind? = card.kind.under,
@@ -58,7 +58,7 @@ class SearchableSetting<C : SettingCard>(
 
 /** What [query] finds among [all], each with its title on screen; null when there is nothing to look for. */
 @Composable
-fun <C : SettingCard> settingsFound(
+fun <C : SettingTarget> settingsFound(
     query: String,
     all: List<SearchableSetting<C>>,
 ): List<Pair<String, SearchableSetting<C>>>? {
@@ -72,7 +72,7 @@ fun <C : SettingCard> settingsFound(
 
 /** The settings [found], each under its title with the page it is on, in place of Settings' own rows. */
 @Composable
-fun <C : SettingCard> FoundSettings(
+fun <C : SettingTarget> FoundSettings(
     found: List<Pair<String, SearchableSetting<C>>>,
     onOpen: (C) -> Unit,
 ) {
@@ -95,7 +95,7 @@ fun <C : SettingCard> FoundSettings(
  * [sections] of rows. A tap on a setting found opens its card ([onOpen]).
  */
 @Composable
-fun <C : SettingCard> SettingsPage(
+fun <C : SettingTarget> SettingsPage(
     found: @Composable (query: String) -> List<Pair<String, SearchableSetting<C>>>?,
     onOpen: (C) -> Unit,
     modifier: Modifier = Modifier,

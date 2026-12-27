@@ -1,5 +1,5 @@
-// What every app on this base needs apart from its features: how its pages move, What's new and the rest of its frame;
-// shared by 40seah and the zmanim app (ADRs 0039, 0115).
+// What every app on this base needs apart from its features: how its pages move, What's new, Settings' frame and its
+// search, the language card; shared by 40seah and the zmanim app (ADRs 0039, 0115).
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
@@ -15,6 +15,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":design"))
+            implementation(libs.kotlinx.coroutines.core)
             // Navigation 3's NavDisplay draws an app's back stack, moved as pageMotion says (ADRs 0065, 0099).
             implementation(libs.navigation3.ui)
             implementation(libs.navigationevent.compose)

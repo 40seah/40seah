@@ -5,10 +5,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.text.AnnotatedString
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
@@ -32,6 +30,7 @@ import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.store.openDriver
@@ -58,7 +57,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -267,17 +265,6 @@ class AppScene internal constructor(
 
     /** The node showing [text] on the topmost layer that does. */
     private fun topmost(text: String): SemanticsNode? = scene.placedNodes().lastOrNull { text in textsOf(it) }
-}
-
-/** Types [text] into the [field]th text field, counted from 0, after what [after] ends, or at its start. */
-fun ImageComposeScene.type(
-    field: Int,
-    text: String,
-    after: String = "",
-) {
-    val config = placedNodes().filter { SemanticsActions.SetText in it.config }[field].config
-    val typed = config[SemanticsProperties.EditableText].text.replaceFirst(after, after + text)
-    val _ = assertNotNull(config[SemanticsActions.SetText].action).invoke(AnnotatedString(typed))
 }
 
 /** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */

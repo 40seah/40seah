@@ -2,8 +2,8 @@ package app.fortyseah.ui
 
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.res.report_problem
-import app.fortyseah.shell.SettingCard
 import app.fortyseah.shell.SettingKind
+import app.fortyseah.shell.SettingTarget
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
@@ -128,4 +128,4 @@ data class Card(
     val key: String? = null,
     val source: Source? = null,
     val howTo: HowTo? = null,
-) : SettingCard
+) : SettingTarget

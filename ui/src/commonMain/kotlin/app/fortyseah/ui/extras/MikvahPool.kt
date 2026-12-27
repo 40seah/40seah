@@ -38,12 +38,12 @@ import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.motion
+import app.fortyseah.shell.PhoneApp
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.WhatsNewSheet
 import app.fortyseah.shell.release
 import app.fortyseah.shell.res.whats_new
 import app.fortyseah.ui.CardKind
-import app.fortyseah.ui.Platform
 import app.fortyseah.ui.REPOSITORY
 import app.fortyseah.ui.changelogs
 import app.fortyseah.ui.model.status
@@ -74,7 +74,7 @@ private val LINKS =
  */
 @Composable
 fun AboutChoices(
-    platform: Platform,
+    platform: PhoneApp,
     onReport: () -> Unit,
 ) {
     var seah by remember { mutableIntStateOf(0) }
@@ -88,10 +88,7 @@ fun AboutChoices(
             opens = false,
         )
         if (platform.release.isNotEmpty()) {
-            ListRow(stringResource(ShellRes.string.whats_new), onClick = {
-                whatsNew =
-                    true
-            })
+            ListRow(stringResource(ShellRes.string.whats_new), onClick = { whatsNew = true })
         }
         CardRow(CardKind.REPORT, onClick = onReport)
         LINKS.forEach { (title, url) -> ListRow(stringResource(title), onClick = { val _ = open(url) }) }

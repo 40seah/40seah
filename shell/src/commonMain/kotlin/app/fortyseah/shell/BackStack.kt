@@ -27,7 +27,7 @@ class BackStack<P : Any>(
     }
 
     /** Leaves only the root, and [over] it if given. */
-    fun backToRoot(over: P? = null) {
+    fun backToRoot(over: P?) {
         opened.removeRange(1, opened.size)
         if (over != null) opened += over
     }

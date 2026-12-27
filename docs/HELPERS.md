@@ -400,7 +400,8 @@ All on-screen text comes from the resource files, in English, Hebrew and Yiddish
 hand.
 
 A text lives in the lowest module that shows it, once (`StringsTest`). A file that shows another module's text
-imports that module's `Res` under an alias, `DesignRes`, `CalendarRes` or `ZmanimRes`, beside its own.
+imports that module's `Res` under an alias, `DesignRes`, `CalendarRes`, `ZmanimRes`, `DiagnosticsRes` or `ShellRes`,
+beside its own.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/text/DateTexts.kt`
 
@@ -700,7 +701,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Platform`, `NoPlatform`: everything 40seah asks of the phone, and a phone that supplies nothing (desktop, tests). A
   screen takes the one part it uses, not `Platform`.
 - `PhoneReminders`, `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`: the parts only 40seah uses. The rest are
-  `PhoneLocator`, `PhoneDisplay` and `PhoneLanguage`.
+  `PhoneLocator`, `PhoneDisplay`, `PhoneLanguage` and `PhoneApp`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
@@ -1475,7 +1476,7 @@ and what it may do, never an app's model.
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/WhatsNewSheet.kt`
 
 - `WhatsNewSheet`: the What's new card, over Today after an update and from Settings, About.
-- `WhatsNewList`: the card's content, for a test that draws it.
+- `WhatsNewList`: the card's content, which an app's tests draw with its own changelogs.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/Search.kt`
 
@@ -1485,8 +1486,8 @@ and what it may do, never an app's model.
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/Settings.kt`
 
 - `SettingsPage`: the Settings tab: its title, the search box, and what was found or else the app's own sections.
-- `SettingKind`, `SettingCard`: a kind of setting card, with its title, its row's icon or the card it is under, and a
-  card of that kind. 40seah's are `CardKind` and `Card`.
+- `SettingKind`, `SettingTarget`: a kind of setting card, with its title, its row's icon or the card it is under, and
+  what a tap opens, a card of that kind. 40seah's are `CardKind` and `Card`.
 - `SearchableSetting`, `settingsFound`, `FoundSettings`: a setting the search can find by its title or other words, what
   a query finds among an app's, and their rows (ADR 0108).
 - `LanguageChoices`, `languageName`: the language card, which the first run's Language step shows too, and a
@@ -1703,6 +1704,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
+- `type`: types into a text field of a scene, after a text already in it.
 - `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
 - `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a
   text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node.
@@ -1757,7 +1759,6 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   twice as a double tap, or an icon by its name, types in a field, says if a button is off, reads the texts and the
   icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
   recreation.
-- `type`: types into a text field of a scene, after a text already in it.
 - `TodayShot`, `NoEntryActions`: screens that do nothing when tapped.
 - `waiting`: the one entry saved and waiting to be confirmed.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.

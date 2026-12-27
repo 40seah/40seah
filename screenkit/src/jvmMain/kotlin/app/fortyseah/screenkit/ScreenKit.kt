@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -462,6 +463,17 @@ fun ImageComposeScene.tapText(
     text: String,
     time: Long,
 ): Long = settle(tapOn(nodeShowing(text), time))
+
+/** Types [text] into the [field]th text field, counted from 0, after what [after] ends, or at its start. */
+fun ImageComposeScene.type(
+    field: Int,
+    text: String,
+    after: String = "",
+) {
+    val config = placedNodes().filter { SemanticsActions.SetText in it.config }[field].config
+    val typed = config[SemanticsProperties.EditableText].text.replaceFirst(after, after + text)
+    val _ = assertNotNull(config[SemanticsActions.SetText].action).invoke(AnnotatedString(typed))
+}
 
 /** Presses the one Back on this scene at [time] and lets it settle; hands back the time after. */
 fun ImageComposeScene.pressBack(time: Long): Long {

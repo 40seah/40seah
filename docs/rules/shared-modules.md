@@ -1,13 +1,14 @@
 # The shared modules
 
-Source: ADRs 0039, 0107, 0110 and 0112, CONTRIBUTING.md "Shared helpers before boilerplate". `SharedModulesTest` and
+Source: ADRs 0039, 0107, 0110, 0112 and 0115, CONTRIBUTING.md "Shared helpers before boilerplate". `SharedModulesTest` and
 `StringsTest` check part of this.
 
 - `places` (a place, the city list and its search), `zmanim` (times, Hebrew dates), `store` (the database, the change
   log and the settings), `design` (the theme, the shared pieces, date and time text, the phone's display settings and
   language), `calendar-ui` (the month calendar, with what an app adds to a day passed in), `zmanim-ui` (the zmanim
   page, and her place: finding, keeping and picking it), `diagnostics` (Report a problem and debug mode), `shell`
-  (an app's frame: how its pages move, its back stack, What's new) and the
+  (an app's frame: how its pages move, its back stack, What's new, Settings' frame with its search, the language
+  card) and the
   test-only `screenkit` (drawing support for screen tests) are shared with a zmanim app to come. They hold no niddah
   rule and no niddah text, in code, names, comments or strings: not niddah, hefsek, mikvah, bedikah, shailah, vest,
   kavua, sighting, stain, tevilah or their plurals, and not inside a name such as `hefsekDeadline`. "Onah" is the one
@@ -22,5 +23,6 @@ Source: ADRs 0039, 0107, 0110 and 0112, CONTRIBUTING.md "Shared helpers before b
 - When code moves to another module, check that its tests and checks go with it: that lint, the Mac's iPhone tests and
   the build settings it relied on reach the new module. A test that opens the database runs on the iPhone only in
   `store` and `data`; elsewhere it goes in `jvmTest`.
-- Each text lives in the lowest module that shows it, once. Another module's text is imported through its `Res`
-  under an alias, `DesignRes`, `CalendarRes` or `ZmanimRes`.
+- Each text lives in the lowest module that shows it, once; the tabs' names live in `design`, with the tab frame, though
+  an app shows them (ADR 0115). Another module's text is imported through its `Res` under an alias, `DesignRes`,
+  `CalendarRes`, `ZmanimRes`, `DiagnosticsRes` or `ShellRes`.

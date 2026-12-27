@@ -6,7 +6,7 @@ import app.fortyseah.places.SearchKey
  * What [query] finds among [all], best first: a [name] that starts with it, then one with every word typed somewhere in
  * it, then one whose other [words] make up for what the name lacks. Null when there is nothing to look for.
  */
-fun <T> find(
+internal fun <T> find(
     query: String,
     all: List<T>,
     name: (T) -> String,
