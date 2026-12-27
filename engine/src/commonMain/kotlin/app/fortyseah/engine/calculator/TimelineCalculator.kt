@@ -24,7 +24,7 @@ import kotlin.time.Instant
 
 /**
  * Works out the timeline: makes the steps, runs them in order over the whole history, since vestos depend on earlier
- * periods, and starts over when a first pass shows it must. One per calculation (caches zmanim, not thread-safe).
+ * periods, and starts over when a first pass shows it must. Onahs and the open cycle take [place]'s times (ADR 0082).
  */
 internal class TimelineCalculator(
     private val settings: HalachicSettings,
@@ -37,24 +37,22 @@ internal class TimelineCalculator(
     /** Each hefsek's place of the mikvah that counted for it, found by the first pass (ADR 0082); null until then. */
     private val mikvahPlaces: Map<String, Place>? = null,
 ) {
-    private val sep = settings.separation
-    private val ves = settings.vestos
-    private val fixed = settings.fixed
-
-    /** In the order raised; the same flag raised twice is kept once. */
-    private val flags = LinkedHashSet<Flag>()
-    private val windows = OnahWindows(clock, settings.onahTimes, place)
-    private val months = MonthDates(clock)
-    private val beinonis = BeinonisCount(ves, fixed, clock, months)
-    private val record = VestRecord(ves, clock, windows, flags)
-    private val onMikvahNight = MikvahNightOnahs(sep, ves, beinonis, flags)
-
     fun compute(
         entries: List<Entry>,
         from: LocalDate,
         to: LocalDate,
     ): Timeline {
         require(from <= to) { "from must not be after to" }
+        val sep = settings.separation
+        val ves = settings.vestos
+        val fixed = settings.fixed
+        // In the order raised; the same flag raised twice is kept once.
+        val flags = LinkedHashSet<Flag>()
+        val windows = OnahWindows(clock, settings.onahTimes, place)
+        val months = MonthDates(clock)
+        val beinonis = BeinonisCount(ves, fixed, clock, months)
+        val record = VestRecord(ves, clock, windows, flags)
+        val onMikvahNight = MikvahNightOnahs(sep, ves, beinonis, flags)
 
         /** Starts over, with what this pass found: the nights blocked, the open cycle's start, the mikvahs' places. */
         fun again(

@@ -46,7 +46,7 @@ class NamedNumbersTest {
         assertEquals(
             emptyList(),
             found,
-            "Name these as constants: the calculator's in its companion, the others' also in a named object or at " +
+            "Name these as constants: the calculator's in a companion, the others' also in a named object or at " +
                 "the top level; the engine's halachic ones in FixedRules or on their option (ADRs 0075, 0080, 0081, 0116)",
         )
     }

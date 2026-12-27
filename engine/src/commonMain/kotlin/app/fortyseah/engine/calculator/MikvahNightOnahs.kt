@@ -56,7 +56,7 @@ internal class MikvahNightOnahs(
     ): Map<OnahSlot, List<Reason>> {
         val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot ?: return emptyMap()
         return projection
-            .project(ahead.dayDate, ahead.dayDate.plusDays(SeparationWalk.MAX_MOVE_DAYS), kavuahs)
+            .project(ahead.dayDate, ahead.dayDate.plusDays(MAX_MOVE_DAYS), kavuahs)
             .filterKeys { it.onah == Onah.NIGHT }
             .mapValues { (_, reasons) -> reasons.filter(::blocksMikvahNight) }
             .filterValues { it.isNotEmpty() }
@@ -65,7 +65,7 @@ internal class MikvahNightOnahs(
     /** A note on each mikvah night of [cycles] in an onah of [found], by what the onah is and what the settings do. */
     fun flag(
         cycles: List<Cycle>,
-        found: Map<OnahSlot, MutableList<Reason>>,
+        found: Map<OnahSlot, List<Reason>>,
     ) {
         for (c in cycles) {
             val night = c.mikvahNight ?: continue
@@ -101,6 +101,11 @@ internal class MikvahNightOnahs(
                 flags += blockingQuestions(reasons).map { Flag.ask(it, at, c.hefsekId) }
             }
         }
+    }
+
+    companion object {
+        /** How many nights past the planned one a mikvah night can move. */
+        const val MAX_MOVE_DAYS = 7
     }
 }
 

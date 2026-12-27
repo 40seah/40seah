@@ -1218,6 +1218,20 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   does not apply, as `HaflagahKept.shorter`, `LongCycles.cycles` or `BedikahBlood.leadOnahs`. `ONE_BEDIKAH` is the
   count of an onah's bedikah, and `OnahTimes.TWELVE_HOURS` the Aviasaf's onah.
 
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
+
+- `SettingsCodec`: a new halachic rule is one field in the rules class (no defaults), set in `Presets`' start,
+  plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
+  the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, with a `_short` one
+  beside each too long for one line of the Custom list (docs/rules/text.md), and its row in docs/presets/presets.md,
+  with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
+  zmanim table.
+- `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
+- `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule a question sets, what her rav may answer to
+  it, the answers that still fit, and settings with his answers applied (ADR 0087).
+- `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
+  them.
+
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/MonthDates.kt` _(selected)_
 
 - `MonthDates`: the same day of the Hebrew month in the months after a date, for the calculator's steps (ADR 0116):
@@ -1249,20 +1263,6 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/MikvahNightOnahs.kt` _(selected)_
 
 - `mikvahNightSlot`: the onah of a cycle's mikvah night, as its hefsek planned it.
-
-### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
-
-- `SettingsCodec`: a new halachic rule is one field in the rules class (no defaults), set in `Presets`' start,
-  plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
-  the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, with a `_short` one
-  beside each too long for one line of the Custom list (docs/rules/text.md), and its row in docs/presets/presets.md,
-  with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
-  zmanim table.
-- `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
-- `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule a question sets, what her rav may answer to
-  it, the answers that still fit, and settings with his answers applied (ADR 0087).
-- `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
-  them.
 
 ### `store/src/commonMain/kotlin/app/fortyseah/store/Store.kt` _(selected)_
 

@@ -169,7 +169,7 @@ internal class KavuaFinder(
         fun miss(onah: OnahSlot): Boolean {
             // A pass she may have seen on, unchecked, starts the count of misses again, the stricter side.
             if (!checked(onah)) {
-                k.unchecked += onah
+                k.passedUnchecked(onah)
                 misses = 0
                 return false
             }
@@ -182,8 +182,7 @@ internal class KavuaFinder(
         }
 
         fun hit(at: OnahSlot) {
-            if (k.uprootedAt != null) k.bringBack(at)
-            k.hits += at
+            k.hit(at)
             misses = 0
         }
         when {
@@ -191,7 +190,7 @@ internal class KavuaFinder(
                 // The interval expected next: fixed, or growing by the step with each match.
                 var expected = if (p.kind == KavuaKind.HAFLAGAH) p.value else p.value + p.step * fixed.kavuaTimes
                 var last = kavuaSources[start]
-                k.nextInterval[k.setSlot] = expected
+                k.expect(k.setSlot, expected)
                 for (j in start + 1 until kavuaSources.size) {
                     val s = kavuaSources[j]
                     if (k.waitsAt(s.slot)) continue
@@ -217,7 +216,7 @@ internal class KavuaFinder(
                             if (miss(due)) continue
                         }
                     }
-                    if (expected > 0) k.nextInterval[s.slot] = expected
+                    if (expected > 0) k.expect(s.slot, expected)
                     last = s
                 }
                 // Its next onah, passed with no period entered: with no bedikah in it, in doubt now; else,
@@ -225,7 +224,7 @@ internal class KavuaFinder(
                 val next = k.after(last, expected)
                 if (next != null && k.uprootedAt == null && !k.pausedAt(next)) {
                     if (!checked(next)) {
-                        k.unchecked += next
+                        k.passedUnchecked(next)
                     } else if (misses + 1 >= fixed.uprootingMisses) {
                         k.setAside(next.plusOnahs(1))
                     }
@@ -268,7 +267,7 @@ internal class KavuaFinder(
                             miss(slot)
                         }
                     }
-                    k.repeats += slot
+                    k.repeatOn(slot)
                     if (slot.dayDate > horizon.plusDays(REPEAT_AHEAD_DAYS)) return
                 }
             }
@@ -336,3 +335,9 @@ internal class KavuaFinder(
         const val REPEAT_AHEAD_DAYS = 800
     }
 }
+
+/** The patterns kept, and those offered to her. */
+internal class KavuaResult(
+    val set: List<SetKavua>,
+    val suggestions: List<KavuaPattern>,
+)

@@ -55,7 +55,7 @@ internal class SeparationWalk(
     private val fixed: FixedRules,
     private val clock: HalachicClock,
     private val place: Place,
-    /** As [TimelineCalculator]'s: what a first pass found, for the pass that starts over. */
+    // What a first pass found, as the calculator that starts over is handed it.
     private val openFrom: Instant?,
     private val mikvahPlaces: Map<String, Place>?,
     private val blockedNights: Map<OnahSlot, List<Reason>>?,
@@ -64,11 +64,11 @@ internal class SeparationWalk(
     private val onMikvahNight: MikvahNightOnahs,
     private val bedikos: SevenDayBedikos,
 ) {
-    private val _periods = mutableListOf(Period(PeriodKind.PERMITTED, Instant.DISTANT_PAST, null, Reason.NoEntries))
-    val periods: List<Period> get() = _periods
+    val periods: List<Period>
+        field = mutableListOf(Period(PeriodKind.PERMITTED, Instant.DISTANT_PAST, null, Reason.NoEntries))
     private val cycles = mutableListOf<Cycle>()
-    private val _pendingShailahs = mutableListOf<Entry>()
-    val pendingShailahs: List<Entry> get() = _pendingShailahs
+    val pendingShailahs: List<Entry>
+        field = mutableListOf()
 
     private var state = PeriodKind.PERMITTED
 
@@ -78,10 +78,9 @@ internal class SeparationWalk(
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
 
-    private val _mikvahsAt = mutableMapOf<String, Place>()
-
     /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
-    val mikvahsAt: Map<String, Place> get() = _mikvahsAt
+    val mikvahsAt: Map<String, Place>
+        field = mutableMapOf()
 
     /** Takes the next entry, in time order. */
     fun process(item: EntryMoment) {
@@ -134,7 +133,7 @@ internal class SeparationWalk(
         when (e.outcome) {
             ShailahOutcome.PENDING -> {
                 flags += Flag(FlagKind.SHAILAH_PENDING, e.at, e.id)
-                _pendingShailahs += e
+                pendingShailahs += e
                 cycle?.let {
                     if (state !=
                         PeriodKind.PERMITTED
@@ -297,7 +296,7 @@ internal class SeparationWalk(
         // Each move is checked again on the night it reaches, with one note for each reason it moved, on the first.
         var evening = sevenDays.last()
         val moves = mutableListOf<Flag>()
-        while (evening < sevenDays.last().plusDays(MAX_MOVE_DAYS)) {
+        while (evening < sevenDays.last().plusDays(MikvahNightOnahs.MAX_MOVE_DAYS)) {
             val (kind, questions) = mikvahNightMove(evening, timesAt, inItsTime = evening == sevenDays.last()) ?: break
             val at = clock.boundaries(evening, timesAt).nightfall
             moves += Flag(kind, at, e.id)
@@ -442,7 +441,7 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
         }
         if (!counts) return
-        current.hefsekId?.let { _mikvahsAt[it] = e.place }
+        current.hefsekId?.let { mikvahsAt[it] = e.place }
         if (current.mikvahNightHeld) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate
@@ -463,14 +462,9 @@ internal class SeparationWalk(
         at: Instant,
         reason: Reason,
     ) {
-        val last = _periods.last()
+        val last = periods.last()
         if (last.kind == kind && kind != PeriodKind.NIDDAH) return
-        _periods[_periods.lastIndex] = last.copy(end = at)
-        _periods += Period(kind, at, null, reason)
-    }
-
-    companion object {
-        /** How many nights past the planned one a mikvah night can move. */
-        const val MAX_MOVE_DAYS = 7
+        periods[periods.lastIndex] = last.copy(end = at)
+        periods += Period(kind, at, null, reason)
     }
 }

@@ -49,7 +49,8 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
   `SetKavua`, `VestosProjection` works out the onahs with their reasons, `MikvahNightOnahs` what an onah does on mikvah
   night, and `OnahBuilder` the onahs of the timeline. `Flows`, `MonthDates`, `BeinonisCount` and `OnahWindows` answer
   what several steps ask. A new rule goes into the step it belongs to; a question two steps ask gets one function, in
-  the class both read. A step reads another's lists and never writes them.
+  the class both read. A step reads another's lists and never writes them: show a list as `List`, `Set` or `Map`
+  over a field only its class can change.
 - The flags are one set, kept in the order the steps raise them, and the timeline sorts them by their time. So the
   order of the steps decides which of two notes at the same moment comes first: keep it.
 - Hebrew dates, months and parshiyos are KosherKotlin's own types, used directly (ADR 0032). Never wrap them in

@@ -30,7 +30,7 @@ internal class OnahBuilder(
 ) {
     /** The onahs of [found] that reach the range, each with its times, its reasons and the bedikah it asks for. */
     fun build(
-        found: Map<OnahSlot, MutableList<Reason>>,
+        found: Map<OnahSlot, List<Reason>>,
         rangeStart: Instant,
         rangeEnd: Instant,
     ): List<VesesOnah> =

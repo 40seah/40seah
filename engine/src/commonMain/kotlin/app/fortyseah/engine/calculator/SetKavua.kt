@@ -19,13 +19,16 @@ internal class SetKavua(
     private val flows: Flows,
 ) {
     /** For intervals: the interval expected after each source while in effect. */
-    val nextInterval = LinkedHashMap<OnahSlot, Int>()
+    val nextInterval: Map<OnahSlot, Int>
+        field = LinkedHashMap<OnahSlot, Int>()
 
     /** For calendar patterns: every expected onah, from the one after the setting sighting, until uprooted. */
-    val repeats = mutableListOf<OnahSlot>()
+    val repeats: List<OnahSlot>
+        field = mutableListOf()
 
     /** The periods on it: the one that set it, and each that came on it while it was in effect. */
-    val hits = mutableSetOf(setSlot)
+    val hits: Set<OnahSlot>
+        field = mutableSetOf(setSlot)
 
     /** Where its misses set it aside, each until a period on it brought it back, if one did. */
     private val aside = mutableListOf<Stretch>()
@@ -37,7 +40,8 @@ internal class SetKavua(
     private fun setWithin(pause: Stretch): Boolean = withinBirthMonths && setSlot in pause
 
     /** Its onahs that passed with no period and no bedikah, which did not count toward uprooting it. */
-    val unchecked = mutableListOf<OnahSlot>()
+    val unchecked: List<OnahSlot>
+        field = mutableListOf()
 
     /**
      * Whether it keeps onah beinonis off on [slot]: not after a pass with no bedikah and no period on it since,
@@ -86,8 +90,28 @@ internal class SetKavua(
         gaveWay = true
     }
 
-    fun bringBack(at: OnahSlot) {
-        aside.last().until = at
+    /** A period came on it [at]: it counts among [hits], and brings it back where it was set aside. */
+    fun hit(at: OnahSlot) {
+        if (uprootedAt != null) aside.last().until = at
+        hits += at
+    }
+
+    /** The interval expected [after] a period, while in effect. */
+    fun expect(
+        after: OnahSlot,
+        interval: Int,
+    ) {
+        nextInterval[after] = interval
+    }
+
+    /** Its next expected onah, for a pattern of the calendar. */
+    fun repeatOn(slot: OnahSlot) {
+        repeats += slot
+    }
+
+    /** [onah] passed with no period and no bedikah. */
+    fun passedUnchecked(onah: OnahSlot) {
+        unchecked += onah
     }
 
     fun toKavua(windows: OnahWindows) =
@@ -124,9 +148,3 @@ internal class SetKavua(
     fun datesPausedAt(slot: OnahSlot): Boolean =
         pauses.any { slot in it && it.datesFrom.let { end -> end == null || slot < end } && !setWithin(it) }
 }
-
-/** The patterns kept, and those offered to her. */
-internal class KavuaResult(
-    val set: List<SetKavua>,
-    val suggestions: List<KavuaPattern>,
-)

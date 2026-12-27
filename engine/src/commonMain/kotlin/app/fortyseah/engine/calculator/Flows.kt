@@ -14,12 +14,11 @@ internal class Flows(
     private val cycles: List<Cycle>,
 ) {
     /** Each period's flow, from its first onah through the day of its hefsek (or the earliest hefsek day). */
-    private val flows: List<ClosedRange<OnahSlot>> by lazy {
+    private val flows: List<ClosedRange<OnahSlot>> =
         cycles.map { c ->
             val lastDay = c.hefsekDate ?: c.earliestHefsekDate
             c.startSlot..OnahSlot(lastDay, Onah.DAY)
         }
-    }
 
     /** Whether [slot] falls in the flow of a period that began after [after] and before it, so was never tested. */
     fun duringLaterFlow(

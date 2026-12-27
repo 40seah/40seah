@@ -37,7 +37,7 @@ internal class VestosProjection(
         from: LocalDate,
         to: LocalDate,
         kavuahs: KavuaResult,
-    ): Map<OnahSlot, MutableList<Reason>> {
+    ): Map<OnahSlot, List<Reason>> {
         val found = LinkedHashMap<OnahSlot, MutableList<Reason>>()
         val last = OnahSlot(to.plusDays(PROJECTION_MARGIN_DAYS), Onah.DAY)
         // An onah since the last period that still awaits its required bedikah keeps her separated into the range.

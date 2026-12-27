@@ -97,26 +97,24 @@ internal class VestRecord(
     /** From the latest birth to the end of its months or "stopped nursing", by [AfterBirth.WHILE_NURSING]. */
     var nursing: OpenEndRange<OnahSlot>? = null
         private set
-    private val _sources = mutableListOf<Source>()
-    val sources: List<Source> get() = _sources
-    private val _pauses = mutableListOf<Pause>()
-    val pauses: List<Pause> get() = _pauses
+    val sources: List<Source>
+        field = mutableListOf()
+    val pauses: List<Pause>
+        field = mutableListOf()
     private var segment = 0
     var pausedFromInstant: Instant? = null
         private set
     private var awaitingResume = false
-    private val _pregnancies = mutableListOf<OnahSlot>()
-    val pregnancies: List<OnahSlot> get() = _pregnancies
-
-    private val _bloodOnBedikah = mutableListOf<Pair<Int, OnahSlot>>()
+    val pregnancies: List<OnahSlot>
+        field = mutableListOf()
 
     /** Each time a bedikah found blood, with the cycle it was in, counted from 0. */
-    val bloodOnBedikah: List<Pair<Int, OnahSlot>> get() = _bloodOnBedikah
-
-    private val _findings = mutableListOf<Source>()
+    val bloodOnBedikah: List<Pair<Int, OnahSlot>>
+        field = mutableListOf()
 
     /** Blood found on a bedikah, for the vest kavua it sets by the setting (BB 10:7; TH 1, 8:37). */
-    val findings: List<Source> get() = _findings
+    val findings: List<Source>
+        field = mutableListOf()
 
     /** The onah of the last period or finding entered: what comes after is known only if nothing more is entered. */
     val known: OnahSlot get() = listOfNotNull(sources.lastOrNull(), findings.lastOrNull()).maxOf { it.slot }
@@ -165,7 +163,7 @@ internal class VestRecord(
                 lastMikvahDate?.let { OnahSlot(it.plusHebrewMonths(months), Onah.NIGHT) }
             }
         pause(item, maxOf(item.slot, fromMonths ?: item.slot))
-        _pregnancies += item.slot
+        pregnancies += item.slot
     }
 
     /** Ordinary vestos from here, within the months after a birth, by [AfterBirth.WHILE_NURSING] (TH 1, 2:8). */
@@ -184,7 +182,7 @@ internal class VestRecord(
         if (openPause == null) {
             pausedFromInstant =
                 if (from == item.slot) item.entry.at else windows.of(from).start
-            _pauses += Pause(from)
+            pauses += Pause(from)
             segment++
             flags += Flag(FlagKind.PREDICTIONS_PAUSED, item.entry.at, item.entry.id)
         }
@@ -225,7 +223,7 @@ internal class VestRecord(
                 stopped && awaitingResume && !keptOnce && e.countsForKavua &&
                     ves.kavuaWithin24Months == KavuaWithin24Months.LECHUMRA
             }
-        _sources +=
+        sources +=
             Source(
                 e.id,
                 e.at,
@@ -247,9 +245,9 @@ internal class VestRecord(
         cycle: Int,
     ) {
         val e = item.entry
-        _bloodOnBedikah += cycle to item.slot
+        bloodOnBedikah += cycle to item.slot
         if (ves.bedikahBlood != BedikahBlood.AS_A_SIGHTING && ves.findingsSetAVest != FindingsSetAVest.NO_VEST) {
-            _findings +=
+            findings +=
                 Source(
                     e.id,
                     e.at,
