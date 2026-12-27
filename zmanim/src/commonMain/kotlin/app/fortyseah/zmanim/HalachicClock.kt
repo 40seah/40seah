@@ -210,13 +210,13 @@ class HalachicClock(
     fun lightsCandlesBeforeSunsetOn(
         evening: LocalDate,
         place: Place,
-    ): Boolean = calendarDay(evening, place).lightsCandlesBefore(calendarDayOfNightAfter(evening, place))
+    ): Boolean = calendarDay(evening, place).lightsCandlesBeforeSunset
 
     /** The Shabbos or Yom Tov on the civil [evening] at [place] that ends that night before a weekday, else null. */
     fun restDayEndingOn(
         evening: LocalDate,
         place: Place,
-    ): CalendarDay? = calendarDay(evening, place).takeIf { it.endsBefore(calendarDayOfNightAfter(evening, place)) }
+    ): CalendarDay? = calendarDay(evening, place).takeIf { it.endsTonight }
 
     /**
      * When candles are lit before sunset on [date] at [place], or Shabbos or Yom Tov ends that night; null on other

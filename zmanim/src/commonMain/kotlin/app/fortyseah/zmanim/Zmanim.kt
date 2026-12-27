@@ -77,13 +77,14 @@ data class CalendarDay(
     }
 
     /**
-     * Whether candles for [next] are lit today before sunset: on a weekday, or on Yom Tov before Shabbos. After
-     * Shabbos, or from one day of Yom Tov into the next, they are lit after nightfall.
+     * Whether candles are lit today before sunset: on a weekday, or on Yom Tov before Shabbos. After Shabbos, or from
+     * one day of Yom Tov into the next, they are lit after nightfall, which KosherKotlin does not tell apart.
      */
-    internal fun lightsCandlesBefore(next: CalendarDay): Boolean = next.isRestDay && (!isRestDay || next.isShabbos)
+    internal val lightsCandlesBeforeSunset: Boolean
+        get() = jewish.hasCandleLighting && (!isRestDay || date.dayOfWeek == DayOfWeek.FRIDAY)
 
-    /** Whether Shabbos or Yom Tov ends tonight, with havdalah, before [next], a weekday. */
-    internal fun endsBefore(next: CalendarDay): Boolean = isRestDay && !next.isRestDay
+    /** Whether Shabbos or Yom Tov ends tonight, with havdalah, before a weekday. */
+    internal val endsTonight: Boolean get() = jewish.isTonightMutarBemelacha
 
     /** Tisha B'Av put off from Shabbos to Sunday, the 10th of Av. */
     val isTishaBavPutOff: Boolean get() = isTishaBav && hebrewDate.dayOfMonth == PUT_OFF_DAY

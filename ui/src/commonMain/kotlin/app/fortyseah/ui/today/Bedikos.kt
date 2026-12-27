@@ -46,9 +46,8 @@ fun BedikahChip(
     onClick: () -> Unit,
 ) {
     val p = LocalPalette.current
-    val name = slotName(tick.slot)
     Chip(
-        text = tickValue(tick)?.let { dateLineText(name, it) } ?: name,
+        text = dateLineText(listOfNotNull(slotName(tick.slot), tickValue(tick))),
         onClick = onClick,
         filled = tick.state == TickState.DONE,
         tint = color(p.status.shailah),

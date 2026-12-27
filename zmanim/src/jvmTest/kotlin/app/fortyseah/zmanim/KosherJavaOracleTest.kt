@@ -96,12 +96,8 @@ class KosherJavaOracleTest {
                 if (ours.isRestDay != theirs.isAssurBemelacha) failures += "$where: rest day ${ours.isRestDay}"
                 if (ours.isYomTov != theirs.isYomTovAssurBemelacha) failures += "$where: Yom Tov ${ours.isYomTov}"
                 // KosherJava 3 has no Purim Meshulash, which KosherKotlin does.
-                val expectedHoliday = if (ours.holiday == PURIM_MESHULASH) NO_HOLIDAY else ours.holiday
-                if (expectedHoliday !=
-                    theirs.yomTovIndex
-                ) {
-                    failures += "$where: ${ours.holiday} vs ${theirs.yomTovIndex}"
-                }
+                val holiday = if (ours.holiday == PURIM_MESHULASH) NO_HOLIDAY else ours.holiday
+                if (holiday != theirs.yomTovIndex) failures += "$where: $holiday vs ${theirs.yomTovIndex}"
                 if (ours.isTishaBav != theirs.isTishaBav) failures += "$date: Tisha B'Av ${ours.isTishaBav}"
             }
             date = date.plusDays(1)

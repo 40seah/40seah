@@ -247,8 +247,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/PullDown.kt`
 
 - `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint (the
-  calendar and the zmanim page). The strip is one line: what acts in it is an icon, and a label takes only the width
-  left over, so it fits at any text size. A list that scrolls inside it hands the pull over once it is at its top.
+  calendar and the zmanim page). The strip is one line of icons. A list that scrolls inside it hands
+  the pull over once it is at its top.
 - `PullDownHandle`: the handle along the top of the page, which opens or closes the strip when tapped.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Pager.kt`
@@ -897,8 +897,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Zmanim.kt` _(selected)_
 
 - `CalendarDay`: what kind of day a date is, read from KosherKotlin's `JewishCalendar`: its Hebrew date, holiday, parsha
-  and names. On screen, use `holidayText` and `parshaText`. Whether candles are lit before sunset or a rest day ends on an evening
-  is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`.
+  and names. On screen, use `holidayText` and `parshaText`. Whether candles are lit before sunset or a rest day ends on
+  an evening is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/HebrewDate.kt`
 
@@ -1516,7 +1516,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
 - `texts`: every text a scene kept on screen shows now, such as after a tap.
-- `nodesDrawn`, `textsOf`, `descriptionsOf`, `isDescribedFrom`, `layoutsOf`: what a check reads from each node of a composed screen's
+- `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
   some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
   drawn.

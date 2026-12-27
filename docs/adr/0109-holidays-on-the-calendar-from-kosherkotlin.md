@@ -22,7 +22,8 @@ KosherKotlin has all of these, and every other holiday and fast. The owner asked
 - **Named on the day card.** The card names whatever the day is, Rosh Chodesh and the fasts with no mark included
   (`holidayText`), and a screen reader says the name on a day that is marked.
 - **Candles in the strip.** They go from the pictures (outlined) to the times too (filled) to nothing (plain), and
-  start at the pictures: `HolidayLevel`, kept as `calendar-holidays`. The strip has no text now, and its three
+  start at the pictures: `HolidayLevel`, kept as `calendar-holidays`. They are in the strip alone, not in Settings, and
+  no page explains the marks: a tap on a day names its holiday. The strip has no text now, and its three
   switches are one piece, `LevelIcon`, where ADR 0036 left the two icons a control of their own.
 - **The times are the clock's.** At the foot of a square are candle lighting before sunset, or when Shabbat or Yom Tov
   ends: `HalachicClock.restTimeOn`, by the same rules, place and settings as the Zmanim tab. Candles lit at night,

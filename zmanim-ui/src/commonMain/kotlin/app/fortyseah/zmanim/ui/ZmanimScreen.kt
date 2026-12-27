@@ -94,7 +94,6 @@ fun ZmanimScreen(
             val date = today.plusDays(offset)
             val zmanim = remember(date, revision, place, full) { day(date) }
             Column(Modifier.scrollingPage()) {
-                val hebrewDate = hebrewDateText(zmanim.hebrewDate)
                 val title = shortDateText(date)
                 PagerHeading(
                     if (date.year ==
@@ -104,8 +103,7 @@ fun ZmanimScreen(
                     } else {
                         stringResource(Res.string.date_year, title, date.year.toString())
                     },
-                    restDayName(zmanim.calendarDay)?.let { dateLineText(hebrewDate, it) }
-                        ?: hebrewDate,
+                    dateLineText(listOfNotNull(hebrewDateText(zmanim.hebrewDate), restDayName(zmanim.calendarDay))),
                     pager.toToday(offset),
                 )
                 // Times, the next one to come in full ink

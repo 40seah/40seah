@@ -77,8 +77,8 @@ internal fun answerEffect(
 @Composable
 private fun timeAndKind(shailah: StoredEntry): String {
     val time = timeText(shailah.at, shailah.place.timeZone)
-    val text = shailah.shailahKind?.let { dateLineText(time, kindName(it)) } ?: time
-    return textInPlace(text, shailah.place)
+    val parts = listOfNotNull(time, shailah.shailahKind?.let { kindName(it) })
+    return textInPlace(dateLineText(parts), shailah.place)
 }
 
 /** Filled when it is the picked kind; with [selected] it is one of a set of choices for screen readers. */

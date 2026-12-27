@@ -30,7 +30,6 @@ import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
-import app.fortyseah.screenkit.isDescribedFrom
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.pageRoom
@@ -585,6 +584,12 @@ class TabsScreenshotTest : ScreenshotTests() {
             assertTrue(texts().any { it.startsWith("Thursday") }, "${texts()}")
         }
     }
+
+    /** Whether what a screen reader says for [node] starts with [start], as a day square's does with its date. */
+    private fun isDescribedFrom(
+        node: SemanticsNode,
+        start: String,
+    ) = descriptionsOf(node).any { it.startsWith(start) }
 
     private companion object {
         /** How many months on from today's to look for a five-week and a six-week month. */
