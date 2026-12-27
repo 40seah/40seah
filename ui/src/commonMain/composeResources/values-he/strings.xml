@@ -920,6 +920,7 @@
     <string name="how_to_calendar_parts">מעבר בין ימים וחודשים</string>
     <string name="how_to_calendar_1">הקישו על יום כדי לראות את הזמנים והרישומים שלו</string>
     <string name="how_to_calendar_2">החליקו הצידה כדי לעבור לחודש אחר</string>
+    <string name="how_to_calendar_note">ציור קטן או קו מעל יום אומרים שזה חג או תשעה באב. כדי לראות גם זמנים, משכו את הדף למטה והקישו על הנרות: נר קטן הוא הדלקת הנרות, ושלושה כוכבים הם צאת השבת או יום טוב. הקישו שוב כדי להסתיר הכול.</string>
 
     <string name="how_to_why_onah">למה יום מסוים הוא עונה</string>
     <string name="how_to_why_onah_1">הקישו על "למה" ליד העונה</string>

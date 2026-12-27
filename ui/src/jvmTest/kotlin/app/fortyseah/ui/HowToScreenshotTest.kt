@@ -63,13 +63,14 @@ class HowToScreenshotTest : ScreenshotTests() {
     private fun pageOf(topic: HowTo) = Card(CardKind.HOW_TO_PAGE, howTo = topic)
 
     @Test
-    fun everyPageShowsItsStepsAndAWayToWhatItSpeaksOf() =
+    fun everyPageShowsItsStepsItsNoteAndAWayToWhatItSpeaksOf() =
         inEveryLanguage { language, rtl ->
             HowTo.entries.forEach { topic ->
                 val page = @Composable { Shown(pageOf(topic)) }
                 lightAndDark("how-to-${topic.name.lowercase()}-$language", rtl, content = page)
                 val texts = textsDrawn(page)
-                val expected = topic.steps.flatMap { (step, detail) -> listOfNotNull(step, detail) } + topic.title
+                val steps = topic.steps.flatMap { (step, detail) -> listOf(step, detail) }
+                val expected = (steps + topic.title + topic.note).filterNotNull()
                 val missing = expected.map { plainTerms(string(it)) } - texts.toSet()
                 assertEquals(emptyList(), missing, "missing from $topic in $language")
                 val numbers = List(topic.steps.size) { "${it + 1}" }
