@@ -41,7 +41,7 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Page
-import app.fortyseah.ui.Platform
+import app.fortyseah.ui.PhoneScanner
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.how_to_sharing_1_detail
 import app.fortyseah.ui.res.sharing_agree
@@ -83,7 +83,7 @@ internal val LOOK_EVERY = 3.seconds
 @Composable
 internal fun ShareAgreement(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneScanner,
     onDone: () -> Unit,
 ) {
     if (!platform.canScan) return Note(stringResource(Res.string.sharing_no_camera))
@@ -126,7 +126,7 @@ internal fun ShareAgreement(
 /** What the camera sees, until it reads the code on the other phone, and how to show that code. */
 @Composable
 internal fun CodeScanner(
-    platform: Platform,
+    platform: PhoneScanner,
     onRead: (String) -> Unit,
     onFailed: (refused: Boolean) -> Unit,
     onClose: () -> Unit,

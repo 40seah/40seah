@@ -38,9 +38,11 @@ import org.jetbrains.compose.resources.stringResource
 /** Where a [Location] came from: she picked it, or the phone found it. */
 enum class LocationSource(
     val title: StringResource,
+    /** The setting a place from here is kept in. */
+    val setting: PlaceSetting,
 ) {
-    CHOSEN(Res.string.location_default),
-    PHONE(Res.string.location_last_known),
+    CHOSEN(Res.string.location_default, PlaceSetting.HOME_PLACE),
+    PHONE(Res.string.location_last_known, PlaceSetting.LAST_PLACE),
 }
 
 /** Where she is, as last known. */
@@ -49,33 +51,28 @@ data class Location(
     val source: LocationSource,
 )
 
-/** What the phone can say of where it is. */
-class PhoneLocation(
-    /** Whether it could be asked, and is not allowed. */
-    val off: Boolean,
-    /** Whether the app may read it now. */
-    val allowed: Boolean,
-    /** Where it is, if known to be there still. */
-    val current: Place?,
-    /** The place it last reported, and how many times it has reported one. */
-    val lastFound: Place?,
-    val timesFound: Int,
-    val request: () -> Unit,
-)
-
 /**
- * A place to pick, the same on every page and in every app that asks for one, with [kept] to go back to. The phone's
- * place is picked once it arrives, unless [takesPhonesPlace] is off.
+ * A place to pick, the same page in every app: with the kept one when [needed] or [showsAnotherCity]. [allowed] is
+ * whether the phone's location may be read; its place is picked once it arrives, unless [takesPhonesPlace] is off.
  */
 @Composable
 fun LocationChoices(
-    phone: PhoneLocation,
-    search: suspend (String) -> List<PlaceMatch>,
+    locations: LocationKeeper,
+    allowed: Boolean,
+    needed: Boolean,
     recent: List<Place>,
     onPick: (Place) -> Unit,
-    kept: Location? = null,
     takesPhonesPlace: Boolean = true,
+    showsAnotherCity: Boolean = false,
 ) {
+    val location = locations.location
+    // Not while the travel question is open, as she may have left it.
+    val current =
+        location
+            ?.takeIf { it.source == LocationSource.PHONE && allowed && !needed }
+            ?.place
+            .takeUnless { locations.travel is Travel.Ask }
+    val kept = location?.takeIf { needed || (showsAnotherCity && it.place != current) }
     val focus = LocalFocusManager.current
     val pick = { place: Place ->
         focus.clearFocus()
@@ -83,26 +80,26 @@ fun LocationChoices(
     }
     // What the phone reports after her tap is taken whatever it is.
     var foundAtTap by rememberSaveable { mutableStateOf<Int?>(null) }
-    val reported = phone.lastFound.takeIf { foundAtTap != null && foundAtTap != phone.timesFound }
+    val reported = locations.lastFound.takeIf { foundAtTap != null && foundAtTap != locations.timesFound }
     val useCurrent =
         pickOnceFound(
-            (phone.current ?: reported).takeIf { phone.allowed },
+            (current ?: reported).takeIf { allowed },
             onRequestLocation = {
-                foundAtTap = phone.timesFound
-                phone.request()
+                foundAtTap = locations.timesFound
+                locations.phone.requestLocation()
             },
             onPick = pick,
         )
-    if (phone.off) {
+    if (locations.phone.canRequestLocation && !allowed) {
         Note(stringResource(Res.string.location_recommended))
         OutlineButton(
             stringResource(Res.string.location_allow),
-            if (takesPhonesPlace) useCurrent else phone.request,
+            if (takesPhonesPlace) useCurrent else locations.phone::requestLocation,
             Modifier.fillMaxWidth().padding(vertical = Space.Medium),
         )
     }
     if (kept != null) PlaceRows(kept.source.title, listOf(kept.place), pick)
-    PlaceSearch(search, pick, phone.current, useCurrent.takeIf { phone.allowed })
+    PlaceSearch(locations::search, pick, current, useCurrent.takeIf { allowed })
     val others = recent - setOfNotNull(kept?.place)
     if (others.isNotEmpty()) PlaceRows(Res.string.location_recent, others, pick)
 }

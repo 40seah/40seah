@@ -60,7 +60,7 @@ internal class TourCalendar(
             // Not the phone's own, which a made-up calendar never reaches.
             phone = null,
         ).apply {
-            chooseDefaultPlace(MadeUp.CITY)
+            locations.chooseDefaultPlace(MadeUp.CITY)
             setAutoSaveSeconds(COUNTDOWN_SECONDS)
             // Hints for a first look at the app, not at the tour.
             setFlag(Flag.TERMS_HINTED, true)

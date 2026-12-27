@@ -1,4 +1,4 @@
-package app.fortyseah.ui.model
+package app.fortyseah.zmanim.ui.place
 
 import app.fortyseah.testing.TestPlaces.brooklyn
 import kotlinx.datetime.TimeZoneContext

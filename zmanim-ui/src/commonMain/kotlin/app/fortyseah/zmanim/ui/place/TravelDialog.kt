@@ -1,31 +1,28 @@
-package app.fortyseah.ui.today
+package app.fortyseah.zmanim.ui.place
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import app.fortyseah.design.parts.NoticeDialog
-import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.ok
 import app.fortyseah.design.theme.LineIcon
-import app.fortyseah.engine.facts.Caution
-import app.fortyseah.engine.facts.StatusLine
-import app.fortyseah.ui.model.Travel
-import app.fortyseah.ui.model.zoneCity
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.moved_plain
-import app.fortyseah.ui.res.moved_title
-import app.fortyseah.ui.res.travel_ask
-import app.fortyseah.ui.res.travel_still
-import app.fortyseah.ui.res.travel_title
-import app.fortyseah.ui.res.travel_update
-import app.fortyseah.ui.text.statusText
-import app.fortyseah.zmanim.ui.place.placeLabel
+import app.fortyseah.zmanim.ui.res.Res
+import app.fortyseah.zmanim.ui.res.moved_plain
+import app.fortyseah.zmanim.ui.res.moved_title
+import app.fortyseah.zmanim.ui.res.travel_ask
+import app.fortyseah.zmanim.ui.res.travel_still
+import app.fortyseah.zmanim.ui.res.travel_title
+import app.fortyseah.zmanim.ui.res.travel_update
 import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.design.res.Res as DesignRes
 
-/** The window for [travel]: asks where she is, or tells her where her times now are for. */
+/**
+ * The window for [travel]: asks where she is, or tells her where her times now are for, with the app's own [caution] when
+ * there is one.
+ */
 @Composable
 fun TravelDialog(
     travel: Travel,
+    caution: @Composable (Travel.Moved) -> Unit,
     onUpdate: () -> Unit,
     onStayed: () -> Unit,
     onSeen: () -> Unit,
@@ -46,13 +43,12 @@ fun TravelDialog(
         val place = placeLabel(travel.place)
         val follows = stringResource(Res.string.moved_plain, place)
         NoticeDialog(
-            title = if (travel.askRav) follows else stringResource(Res.string.moved_title, place),
+            title = if (travel.cautioned) follows else stringResource(Res.string.moved_title, place),
             confirm = stringResource(DesignRes.string.ok),
             onConfirm = onSeen,
-            icon = LineIcon.WARNING.takeIf { travel.askRav },
+            icon = LineIcon.WARNING.takeIf { travel.cautioned },
         ) {
-            val sooner = StatusLine.Cautioned(Caution.SEVEN_DAYS_END_SOONER_HERE)
-            Text(if (travel.askRav) plainTerms(statusText(sooner, travel.place)) else follows)
+            if (travel.cautioned) caution(travel) else Text(follows)
         }
     }
 }

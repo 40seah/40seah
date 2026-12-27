@@ -1,4 +1,4 @@
-package app.fortyseah.ui.model
+package app.fortyseah.zmanim.ui.place
 
 import app.fortyseah.places.Place
 import kotlinx.datetime.TimeZone
@@ -12,10 +12,10 @@ sealed interface Travel {
         val place: Place,
     ) : Travel
 
-    /** Her times now follow [place]; with [askRav], the seven days end sooner there and she asks a rav. */
+    /** Her times now follow [place]; when it is [cautioned], the app has more to say about it. */
     data class Moved(
         val place: Place,
-        val askRav: Boolean,
+        val cautioned: Boolean,
     ) : Travel
 }
 

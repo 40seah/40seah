@@ -10,6 +10,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
@@ -69,6 +70,9 @@ open class StoredSettings(
 
     /** The text stored for [setting], or null when there is none or it holds something else. */
     fun text(setting: Setting): String? = get(setting).textOrNull()
+
+    /** Whether the switch [setting] is on: off until it is turned on. */
+    fun isOn(setting: Setting): Boolean = (get(setting) as? JsonPrimitive)?.booleanOrNull ?: false
 
     /** Every setting kept, by key, for a problem report: this phone's own, and with [shared] the shared ones too. */
     fun all(shared: Boolean = true): Map<String, JsonElement> =

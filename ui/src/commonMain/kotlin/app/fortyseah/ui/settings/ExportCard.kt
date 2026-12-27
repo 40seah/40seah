@@ -19,7 +19,7 @@ import app.fortyseah.design.parts.SectionTitle
 import app.fortyseah.design.res.file_working
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.ImportResult
-import app.fortyseah.ui.Platform
+import app.fortyseah.ui.PhoneFiles
 import app.fortyseah.ui.model.NewPassphrase
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.export_explain
@@ -48,7 +48,7 @@ import app.fortyseah.design.res.Res as DesignRes
 @Composable
 fun ExportChoices(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneFiles,
 ) {
     val passphrase = remember { TextFieldState() }
     val repeat = remember { TextFieldState() }
@@ -87,7 +87,7 @@ fun ExportChoices(
 @Composable
 private fun RestoreFromFile(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneFiles,
 ) {
     val scope = rememberCoroutineScope()
     // The chosen file is not kept across a turn of the phone: choosing it again is quick.

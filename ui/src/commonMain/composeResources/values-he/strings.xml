@@ -236,12 +236,6 @@
     <string name="where_title">איפה אתם נמצאים?</string>
     <string name="where_title_then">איפה הייתם?</string>
     <string name="change_location">שינוי מיקום</string>
-    <string name="travel_title">הרחקת נסוע</string>
-    <string name="travel_ask">הטלפון לפי שעון %1$s, אבל הזמנים באפליקציה עדיין לפי %2$s. איפה אתם נמצאים עכשיו?</string>
-    <string name="travel_update">עדכון המיקום שלי</string>
-    <string name="travel_still">עדיין ב־%1$s</string>
-    <string name="moved_title">שלום, %1$s</string>
-    <string name="moved_plain">מעכשיו הזמנים לפי %1$s.</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>

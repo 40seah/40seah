@@ -47,7 +47,7 @@ class SettingsModelJvmTest {
 
     private fun model() = AppModel(store, platform, clock)
 
-    private fun modelInBrooklyn() = model().also { it.chooseDefaultPlace(brooklyn) }
+    private fun modelInBrooklyn() = model().also { it.locations.chooseDefaultPlace(brooklyn) }
 
     @Test
     fun firstRunSkipsTheLanguageWhereItCannotBeChosen() {
@@ -57,7 +57,7 @@ class SettingsModelJvmTest {
         assertEquals(SetupStep.MINHAG, model.setup)
         model.nextStep()
         assertEquals(SetupStep.WHERE, model.setup)
-        model.chooseDefaultPlace(brooklyn)
+        model.locations.chooseDefaultPlace(brooklyn)
         model.nextStep()
         assertEquals(SetupStep.REMINDERS, model.setup)
         model.nextStep()
@@ -70,7 +70,7 @@ class SettingsModelJvmTest {
         val model = model()
         repeat(5) { model.nextStep() }
         assertEquals(SetupStep.WHERE, model.setup)
-        model.chooseDefaultPlace(brooklyn)
+        model.locations.chooseDefaultPlace(brooklyn)
         model.nextStep()
         assertEquals(SetupStep.REMINDERS, model.setup)
         model.nextStep()
@@ -206,9 +206,9 @@ class SettingsModelJvmTest {
         model.setAutoSaveSeconds(0)
         assertEquals(0, model.autoSaveSeconds())
         assertNull(model.autoSaveDuration())
-        assertEquals(PlaceLookup.OFFLINE, model.placeLookup())
-        model.setPlaceLookup(PlaceLookup.PHONE)
-        assertEquals(PlaceLookup.PHONE, model.placeLookup())
+        assertEquals(PlaceLookup.OFFLINE, model.locations.placeLookup)
+        model.locations.placeLookup = PlaceLookup.PHONE
+        assertEquals(PlaceLookup.PHONE, model.locations.placeLookup)
     }
 
     @Test

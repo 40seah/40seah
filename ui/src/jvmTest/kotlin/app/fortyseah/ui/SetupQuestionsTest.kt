@@ -44,11 +44,9 @@ import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PhoneValue
-import app.fortyseah.ui.model.setting
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.minhag_times_title
-import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.preset_chabad
@@ -68,6 +66,7 @@ import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationSource
+import app.fortyseah.zmanim.ui.res.moved_title
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_search_hint
 import kotlinx.serialization.json.JsonPrimitive
@@ -92,7 +91,7 @@ class SetupQuestionsTest {
     private val phone = ReminderPhone()
 
     /** The app opened on this phone, which comes after the model as on real ones: again, when the store has a run. */
-    private fun opened() = AppModel(store, clock = clock).also { it.platform = phone }
+    private fun opened(phone: Platform = this.phone) = AppModel(store, clock = clock).also { it.platform = phone }
 
     /** The phone as 0.1.3 left it: set up in Brooklyn, its What's new seen, and never asked about reminders. */
     private fun fromBefore() =
@@ -105,7 +104,7 @@ class SetupQuestionsTest {
     @Test
     fun aNewPhoneIsAskedAboutRemindersLastAndNeverAgain() {
         phone.notificationsAllowed = false
-        val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
+        val model = onWhere().apply { locations.chooseDefaultPlace(brooklyn) }
         model.nextStep()
         assertEquals(
             listOf(SetupStep.WELCOME, SetupStep.MINHAG, SetupStep.WHERE, SetupStep.REMINDERS),
@@ -118,7 +117,7 @@ class SetupQuestionsTest {
 
     @Test
     fun aFirstRunStoppedWhileItsEndIsSavedIsAskedAgain() {
-        val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
+        val model = onWhere().apply { locations.chooseDefaultPlace(brooklyn) }
         model.nextStep()
         // The version is the last thing saved.
         model.platform =
@@ -142,7 +141,7 @@ class SetupQuestionsTest {
     private fun onFinish(): AppModel {
         phone.memoryDriver = tourDriver
         return onWhere().apply {
-            chooseDefaultPlace(brooklyn)
+            locations.chooseDefaultPlace(brooklyn)
             repeat(2) { nextStep() }
         }
     }
@@ -421,16 +420,16 @@ class SetupQuestionsTest {
     }
 
     /** What the city page says once [model] knows its place: a greeting and today's times there. */
-    private fun cityPage(model: AppModel) = textsDrawn { FirstRun(SetupStep.WHERE, model, LocationPhone(), now) }
+    private fun cityPage(model: AppModel) = textsDrawn { FirstRun(SetupStep.WHERE, model, model.platform, now) }
 
     private val searchHint by lazy { string(ZmanimRes.string.place_search_hint) }
 
     @Test
     fun theCityPageShowsTodaysTimesThere() {
         for (place in listOf(brooklyn, jerusalem)) {
-            val model = opened().apply { chooseDefaultPlace(place) }
+            val model = opened(LocationPhone()).apply { locations.chooseDefaultPlace(place) }
             val page = cityPage(model)
-            assertTrue(string(Res.string.moved_title, place.label!!) in page, "$page")
+            assertTrue(string(ZmanimRes.string.moved_title, place.label!!) in page, "$page")
             assertTrue(page.containsAll(timesIn(model)), "${timesIn(model)} in $page")
             assertFalse(searchHint in page)
         }
@@ -438,7 +437,7 @@ class SetupQuestionsTest {
 
     @Test
     fun theCityPagesNightfallFollowsTheRules() {
-        val model = opened().apply { chooseDefaultPlace(brooklyn) }
+        val model = opened(LocationPhone()).apply { locations.chooseDefaultPlace(brooklyn) }
         val before = timesIn(model).last()
         model.setCalendarTimes(TimeRules(TwilightRule.DegreesBelowHorizon(8.5)))
         val after = timesIn(model).last()
@@ -450,15 +449,15 @@ class SetupQuestionsTest {
     @Test
     fun farNorthTheCityPageSaysTheTimesAreApproximate() {
         val approximate = string(Res.string.times_approximate)
-        assertTrue(approximate in cityPage(opened().apply { chooseDefaultPlace(tromso) }))
-        assertFalse(approximate in cityPage(opened().apply { chooseDefaultPlace(brooklyn) }))
+        assertTrue(approximate in cityPage(opened(LocationPhone()).apply { locations.chooseDefaultPlace(tromso) }))
+        assertFalse(approximate in cityPage(opened(LocationPhone()).apply { locations.chooseDefaultPlace(brooklyn) }))
     }
 
     /** Setup's city page in Brooklyn, once she asked for another city; [act] works the app and closes the search. */
     private fun changingCity(act: AppScene.(AppModel) -> Unit) =
         onMinhag { model ->
             tap(string(Res.string.setup_continue))
-            model.chooseDefaultPlace(brooklyn)
+            model.locations.chooseDefaultPlace(brooklyn)
             render()
             tap(string(Res.string.change_location))
             assertTrue(searchHint in texts())
@@ -467,7 +466,7 @@ class SetupQuestionsTest {
             render()
             assertEquals(SetupStep.WHERE, model.setup)
             assertFalse(searchHint in texts(), "${texts()}")
-            assertTrue(string(Res.string.moved_title, model.place()!!.label!!) in texts())
+            assertTrue(string(ZmanimRes.string.moved_title, model.place()!!.label!!) in texts())
             assertTrue(texts().containsAll(timesIn(model)))
         }
 
@@ -483,10 +482,10 @@ class SetupQuestionsTest {
     @Test
     fun aPlaceThePhoneFindsWhileSheChoosesIsTaken() =
         changingCity { model ->
-            model.foundPlace(boston)
+            model.locations.foundPlace(boston)
             render()
             assertFalse(pressBack())
-            assertEquals(Location(boston, LocationSource.PHONE), model.location)
+            assertEquals(Location(boston, LocationSource.PHONE), model.locations.location)
         }
 
     /** Has setup offer [place] with no search, from an entry made there, on a phone still new. */
@@ -497,13 +496,13 @@ class SetupQuestionsTest {
     }
 
     /** A new phone's app on "Where are you?", past Welcome and the minhag. */
-    private fun onWhere() = opened().apply { repeat(2) { nextStep() } }
+    private fun onWhere(phone: Platform = this.phone) = opened(phone).apply { repeat(2) { nextStep() } }
 
     @Test
     fun aDoubleTapOnACityDoesNotOpenTheSearchAgain() {
         offer(boston)
-        val model = onWhere()
-        whileComposed(content = { FirstRun(SetupStep.WHERE, model, LocationPhone(), now) }) { scene ->
+        val model = onWhere(LocationPhone())
+        whileComposed(content = { FirstRun(SetupStep.WHERE, model, model.platform, now) }) { scene ->
             var time = scene.tapOn(scene.nodeShowing(boston.label!!), scene.settle(0L))
             time = scene.settle(time, frames = 6)
             time = scene.tapText(string(Res.string.change_location), time)
@@ -516,9 +515,9 @@ class SetupQuestionsTest {
     @Test
     fun aSearchOnItsWayOutKeepsTheCityShown() {
         offer(boston)
-        val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
+        val model = onWhere(LocationPhone()).apply { locations.chooseDefaultPlace(brooklyn) }
         model.changeCity()
-        whileComposed(content = { FirstRun(SetupStep.ANOTHER_CITY, model, LocationPhone(), now) }) { scene ->
+        whileComposed(content = { FirstRun(SetupStep.ANOTHER_CITY, model, model.platform, now) }) { scene ->
             val time = scene.settle(0L)
             model.stepBack()!!()
             scene.settle(scene.tapText(boston.label!!, scene.settle(time)))
@@ -529,7 +528,7 @@ class SetupQuestionsTest {
     @Test
     fun aPlaceWithNoNameIsCalledOneThingOnItsPage() {
         val nameless = brooklyn.copy(label = null)
-        val page = cityPage(opened().apply { chooseDefaultPlace(nameless) })
+        val page = cityPage(opened(LocationPhone()).apply { locations.chooseDefaultPlace(nameless) })
         val name = string(ZmanimRes.string.place_current)
         assertTrue(name in page, "$page")
         assertFalse(page.any { "40." in it }, "$page")
@@ -538,24 +537,24 @@ class SetupQuestionsTest {
     @Test
     fun theAnswerStartsAtItsTop() {
         offer(boston)
-        val model = onWhere()
-        val where = @Composable { FirstRun(SetupStep.WHERE, model, LocationPhone(), now) }
+        val model = onWhere(LocationPhone())
+        val where = @Composable { FirstRun(SetupStep.WHERE, model, model.platform, now) }
         whileInWindow(TestWindow.TINY, fontScale = 2f, content = where) { scene ->
             var time = scene.settle(0L)
             scene.scrollPageBy(2000f)
             time = scene.settle(time)
             assertTrue(scene.pageScroll() > 0f)
             scene.settle(scene.tapText(boston.label!!, time))
-            assertTrue(string(Res.string.moved_title, boston.label!!) in scene.texts())
+            assertTrue(string(ZmanimRes.string.moved_title, boston.label!!) in scene.texts())
             assertEquals(0f, scene.pageScroll())
         }
     }
 
     @Test
     fun theTimesMoveOnWithTheDay() {
-        val model = opened().apply { chooseDefaultPlace(brooklyn) }
+        val model = opened(LocationPhone()).apply { locations.chooseDefaultPlace(brooklyn) }
         var at by mutableStateOf(now)
-        whileComposed(content = { FirstRun(SetupStep.WHERE, model, LocationPhone(), at) }) { scene ->
+        whileComposed(content = { FirstRun(SetupStep.WHERE, model, model.platform, at) }) { scene ->
             val time = scene.settle(0L)
             val before = scene.texts()
             at = now + 14.days
@@ -566,7 +565,7 @@ class SetupQuestionsTest {
 
     @Test
     fun theSearchKeepsItsBackAndBarOnItsWayOut() {
-        val model = onWhere().apply { chooseDefaultPlace(brooklyn) }
+        val model = onWhere().apply { locations.chooseDefaultPlace(brooklyn) }
         model.changeCity()
         val bar = model.progress(SetupStep.ANOTHER_CITY)
         model.stepBack()!!()
@@ -582,17 +581,18 @@ class SetupQuestionsTest {
             offer(place)
             changingCity { model ->
                 tap(place.label!!)
-                assertEquals(Location(place, LocationSource.CHOSEN), model.location)
+                assertEquals(Location(place, LocationSource.CHOSEN), model.locations.location)
             }
         }
     }
 
     @Test
     fun theCityFieldIsInViewAboveTheKeyboard() {
+        val model = opened(LocationPhone())
         val field =
             whileInWindow(
                 TestWindow.TYPING,
-                content = { FirstRun(SetupStep.WHERE, opened(), LocationPhone(), now) },
+                content = { FirstRun(SetupStep.WHERE, model, model.platform, now) },
             ) { it.nodeShowing(searchHint).boundsInRoot }
         val keyboard = TestWindow.TYPING.run { height - insets.keyboard.value }
         assertTrue(!field.isEmpty && field.bottom <= keyboard, "$field above $keyboard")
@@ -660,7 +660,7 @@ class SetupQuestionsTest {
         store.entries.add(EntryType.SIGHTING, now, brooklyn)
         phone.notificationsAllowed = false
         phone.pausesWhenUnused = null
-        opened().chooseDefaultPlace(brooklyn)
+        opened().locations.chooseDefaultPlace(brooklyn)
         val model = opened()
         assertNull(model.setup)
         model.sawWhatsNew()
@@ -740,9 +740,9 @@ class SetupQuestionsTest {
         model.askNew()
         assertEquals(SetupStep.REMINDERS, model.setup)
         drawingApp(model) {
-            model.foundPlace(jerusalem)
+            model.locations.foundPlace(jerusalem)
             render()
-            val told = string(Res.string.moved_title, jerusalem.label!!)
+            val told = string(ZmanimRes.string.moved_title, jerusalem.label!!)
             assertFalse(told in texts(), "one question at a time")
             model.nextStep()
             render()

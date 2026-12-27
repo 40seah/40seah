@@ -43,7 +43,7 @@ import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 class ReportPageTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-24T17:00:00Z"))
     private val phone = VersionedPhone("0.1.2")
-    private val model = AppModel(freshStore(clock), phone, clock).also { it.chooseDefaultPlace(brooklyn) }
+    private val model = AppModel(freshStore(clock), phone, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
 
     private val opened = mutableListOf<String>()
     private var canOpen = true

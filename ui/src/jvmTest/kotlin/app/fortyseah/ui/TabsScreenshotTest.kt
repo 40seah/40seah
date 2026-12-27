@@ -194,7 +194,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         rtl: Boolean,
     ) {
         val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T21:00") }) }
-        val model = AppModel(store, platform, clock).also { it.chooseDefaultPlace(brooklyn) }
+        val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(Card(CardKind.RAV), model, platform) }
         model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
@@ -248,15 +248,18 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.nextStep()
         themed("setup-language-$suffix", rtl) { FirstRun(SetupStep.LANGUAGE, model, platform, now) }
         lightAndDark("setup-minhag-$suffix", rtl) { FirstRun(SetupStep.MINHAG, model, platform, now) }
+        model.platform = asksForLocation
         val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation, now) }
         lightAndDark("setup-where-$suffix", rtl, content = where)
         themed("setup-where-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = where)
         val asks = textsDrawn(where)
         assertEquals(1, asks.count { it.length > LONGEST_LABEL }, "one text on why it asks for location: $asks")
         assertTrue(string(ZmanimRes.string.location_recommended) in asks, "$asks")
+        model.platform = allowsLocation
         val allowed = textsDrawn { FirstRun(SetupStep.WHERE, model, allowsLocation, now) }
         assertTrue(allowed.none { it.length > LONGEST_LABEL }, "no text on it once allowed: $allowed")
-        model.chooseDefaultPlace(brooklyn)
+        model.platform = asksForLocation
+        model.locations.chooseDefaultPlace(brooklyn)
         themed("setup-where-picked-$suffix", rtl, content = where)
         val lockedPhone = { palette: Palette, bitmap: Bitmap ->
             assertTrue(bitmap.shows(palette.picture), "the locked phone in $suffix")
@@ -267,12 +270,13 @@ class TabsScreenshotTest : ScreenshotTests() {
         // Location turned off after a trip: the last known location, then the places of her entries.
         val traveled =
             sampleModel(now).apply {
-                foundPlace(jerusalem)
+                platform = asksForLocation
+                locations.foundPlace(jerusalem)
                 returnToApp()
             }
         lightAndDark("where-$suffix", rtl) { SettingCard(Card(CardKind.WHERE), traveled, asksForLocation) }
         // The same page for the Zmanim tab, with another city on show.
-        traveled.chooseDefaultPlace(brooklyn)
+        traveled.locations.chooseDefaultPlace(brooklyn)
         traveled.showZmanimAt(jerusalem)
         lightAndDark("zmanim-city-$suffix", rtl) { SettingCard(Card(CardKind.ZMANIM_CITY), traveled, asksForLocation) }
     }
@@ -346,8 +350,8 @@ class TabsScreenshotTest : ScreenshotTests() {
     fun setupIsWholeInEveryWindow() {
         val phone =
             ReminderPhone(hasNeverSleepingList = true, canChooseLanguage = true, memoryDriver = tourDriver)
-        val nowhere = AppModel(freshStore(clock), phone, clock)
-        val inBrooklyn = AppModel(freshStore(clock), phone, clock).apply { chooseDefaultPlace(brooklyn) }
+        val nowhere = AppModel(freshStore(clock), asksForLocation, clock)
+        val inBrooklyn = AppModel(freshStore(clock), phone, clock).apply { locations.chooseDefaultPlace(brooklyn) }
         val pages: Map<String, @Composable () -> Unit> =
             (SetupStep.entries - SetupStep.TOUR).associate { step ->
                 step.name.lowercase() to

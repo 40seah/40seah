@@ -233,12 +233,6 @@
     <string name="where_title">וואו זענט איר?</string>
     <string name="where_title_then">וואו זענט איר געווען?</string>
     <string name="change_location">טוישן דעם ארט</string>
-    <string name="travel_title">איר זענט ווייט געפארן</string>
-    <string name="travel_ask">דער פאון גייט לויט די צייט אין %1$s, אבער די זמנים זענען נאך אלץ פאר %2$s. וואו זענט איר יעצט?</string>
-    <string name="travel_update">אפדעיטן מיין ארט</string>
-    <string name="travel_still">נאך אלץ אין %1$s</string>
-    <string name="moved_title">שלום עליכם, %1$s</string>
-    <string name="moved_plain">די זמנים גייען יעצט לויט %1$s.</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה מוצאי שבת אדער יום טוב</string>

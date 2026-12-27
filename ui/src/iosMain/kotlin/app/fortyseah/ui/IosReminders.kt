@@ -1,5 +1,7 @@
 package app.fortyseah.ui
 
+import app.fortyseah.design.phone.IosDisplay
+import app.fortyseah.design.phone.openSettings
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.text.ScheduledNotification
@@ -120,7 +122,7 @@ internal object IosReminders {
             val now = model.now()
             // A trigger must be at least a moment away.
             val reminders =
-                scheduledReminders(model, phoneUses24HourClock(), ReminderSpan.IPHONE)
+                scheduledReminders(model, IosDisplay.uses24HourClock, ReminderSpan.IPHONE)
                     .filter { it.reminder.at - now >= 1.seconds }
                     .map {
                         val seconds = (it.reminder.at - now).toDouble(DurationUnit.SECONDS)

@@ -198,14 +198,14 @@ class ShowingTest {
         hers.entries.add(EntryType.BEDIKAH, clock.now() + 1.days, london)
         pair()
         assertEquals(miami, hisModel.place())
-        assertEquals(brooklyn, hisModel.ownPlace())
-        herModel.chooseDefaultPlace(miami)
+        assertEquals(brooklyn, hisModel.locations.place)
+        herModel.locations.chooseDefaultPlace(miami)
         assertEquals(herModel.today()?.view, hisModel.today()?.view)
         assertEquals(miami, hisModel.today()?.place)
         // Where he is moves only his own times.
-        hisModel.foundPlace(jerusalem)
+        hisModel.locations.foundPlace(jerusalem)
         assertEquals(miami, hisModel.place())
-        assertEquals(jerusalem, hisModel.ownPlace())
+        assertEquals(jerusalem, hisModel.locations.place)
     }
 
     @Test
@@ -330,8 +330,8 @@ class ShowingTest {
                 "a file" to { importFile(anotherPhonesFile, PASSPHRASE) },
                 "leaving with an entry open" to { leaveApp() },
                 "coming back" to { returnToApp() },
-                "the phone's place" to { foundPlace(jerusalem) },
-                "a city for his zmanim" to { chooseDefaultPlace(london) },
+                "the phone's place" to { locations.foundPlace(jerusalem) },
+                "a city for his zmanim" to { locations.chooseDefaultPlace(london) },
                 "his own settings" to { setAutoSaveSeconds(5).also { setFlag(Flag.HEBREW_CALENDAR, true) } },
                 "a later file of hers" to { couple.sheAdds().also { sync() } },
             )
@@ -421,7 +421,7 @@ class ShowingTest {
             // His own were on, for his own calendar.
             hisModel.setNotificationPrefs(NotificationPrefs())
             couple.pair(hisModel.shares)
-            hisModel.chooseDefaultPlace(london)
+            hisModel.locations.chooseDefaultPlace(london)
             assertTrue(hisModel.notificationPrefs().allOff)
             assertEquals(emptyList(), scheduledReminders(hisModel, false, ReminderSpan.IPHONE))
             hisPhone.notificationsAllowed = false
@@ -481,22 +481,22 @@ class ShowingTest {
         hisModel.returnToApp()
         assertTrue(hisModel.confirming.isNotEmpty())
         hisPhone.timeZone = jerusalem.timeZone
-        hisModel.checkTravel()
-        assertNotNull(hisModel.travel)
+        hisModel.locations.checkTravel()
+        assertNotNull(hisModel.locations.travel)
         pair()
 
         fun assertNoWindow() {
             assertEquals(emptyList(), hisModel.confirming)
-            assertNull(hisModel.travel)
+            assertNull(hisModel.locations.travel)
             assertNull(hisModel.offer())
         }
         assertNoWindow()
         assertNull(his.settings[PhoneValue.TO_CONFIRM], "not even kept")
-        hisModel.checkTravel()
+        hisModel.locations.checkTravel()
         assertNoWindow()
-        hisModel.foundPlace(jerusalem)
+        hisModel.locations.foundPlace(jerusalem)
         assertNoWindow()
-        hisModel.chooseDefaultPlace(london)
+        hisModel.locations.chooseDefaultPlace(london)
         assertNoWindow()
         assertNull(hisModel.setup)
     }
@@ -505,7 +505,7 @@ class ShowingTest {
 
     @Test
     fun hisReportHoldsNothingOfHers() {
-        hisModel.chooseDefaultPlace(london)
+        hisModel.locations.chooseDefaultPlace(london)
         pair()
         val his = reportOf(hisModel)
         val ofHers =
@@ -551,7 +551,7 @@ class ShowingTest {
     @Test
     fun afterStoppingThePhoneIsLikeNew() {
         hisModel.setFlag(Flag.APP_LOCK, true)
-        hisModel.chooseDefaultPlace(london)
+        hisModel.locations.chooseDefaultPlace(london)
         pair()
         hisModel.turnOn(ReminderKind.ONAH)
         hisModel.selectTab(Tab.Settings)
@@ -681,22 +681,22 @@ class ShowingTest {
         val forNow = hers.entries.add(EntryType.BEDIKAH, clock.now(), miami)
         pair()
         his.keepWaiting(forNow)
-        val own = hisModel.location
+        val own = hisModel.locations.location
         hisModel.correctPlace(london)
-        assertEquals(own, hisModel.location)
+        assertEquals(own, hisModel.locations.location)
     }
 
     @Test
     fun hisZmanimAreForHisOwnCity() {
         hers.entries.add(EntryType.BEDIKAH, clock.now(), miami)
         pair()
-        hisModel.chooseDefaultPlace(london)
+        hisModel.locations.chooseDefaultPlace(london)
         val read = textsOn(hisModel) { selectTab(Tab.Zmanim) }
         assertTrue(read.any { "London" in it } && read.none { "Miami" in it }, "$read")
         // The card of a time shows it for tonight, there too.
         val nightfall: AppModel.() -> Unit = { open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key)) }
         val here = textsOn(hisModel, nightfall)
-        hisModel.chooseDefaultPlace(miami)
+        hisModel.locations.chooseDefaultPlace(miami)
         assertTrue(here != textsOn(hisModel, nightfall), "$here")
     }
 
@@ -733,7 +733,7 @@ class ShowingTest {
         val tabs = Tab.entries.map { string(it.label) }
         // The phone found his city, and then he turned location off.
         hisPhone.locationAllowed = true
-        hisModel.foundPlace(london)
+        hisModel.locations.foundPlace(london)
         pair()
         hisPhone.locationAllowed = false
         hisModel.returnToApp()
@@ -743,7 +743,7 @@ class ShowingTest {
         }
         drawnStill(hisModel.apply { selectTab(Tab.Zmanim) }) {
             assertTrue(asks in texts() && texts().containsAll(tabs), "asked, with the tabs to leave by: ${texts()}")
-            hisModel.chooseDefaultPlace(jerusalem)
+            hisModel.locations.chooseDefaultPlace(jerusalem)
             render()
             assertFalse(asks in texts())
         }

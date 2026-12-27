@@ -301,7 +301,7 @@ class ScreenshotTest : ScreenshotTests() {
     fun aDeletedEntryNamesItsOwnCity() {
         val store = freshStore()
         store.entries.delete(store.entries.add(EntryType.SIGHTING, morning, jerusalem).id)
-        val model = AppModel(store, NoPlatform).also { it.chooseDefaultPlace(brooklyn) }
+        val model = AppModel(store, NoPlatform).also { it.locations.chooseDefaultPlace(brooklyn) }
         inEveryLanguage { tag, _ ->
             val texts = textsDrawn { Column { RecentlyDeleted(model) } }
             assertTrue(texts.any { it.endsWith(" · ${jerusalem.label}") }, "in $tag: $texts")
@@ -322,7 +322,7 @@ class ScreenshotTest : ScreenshotTests() {
     private fun mikvahDay(): DayState {
         val clock = TestClock(Instant.parse("2026-12-06T13:00:00Z"))
         val store = freshStore(clock).also { it.add(sampleSeparation()) }
-        val model = AppModel(store, NoPlatform, clock).also { it.chooseDefaultPlace(brooklyn) }
+        val model = AppModel(store, NoPlatform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
         return checkNotNull(model.day(LocalDate(2026, 12, 10), clock.now()))
     }
 

@@ -1,4 +1,4 @@
-package app.fortyseah.android
+package app.fortyseah.zmanim.ui.place
 
 import android.content.Context
 import android.location.Address
@@ -19,7 +19,7 @@ import kotlin.coroutines.resume
  * Opt-in: sends the text she typed to Google; it could send coordinates too, but the app never asks it for them. Time
  * zones come from [offline]; a result with none is dropped. Make one only where `Geocoder.isPresent()`.
  */
-class GoogleLocationService(
+internal class GoogleLocationService(
     context: Context,
     private val offline: LocationService,
 ) : LocationService {

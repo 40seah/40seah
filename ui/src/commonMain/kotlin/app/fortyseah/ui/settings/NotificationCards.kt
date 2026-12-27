@@ -24,7 +24,7 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
-import app.fortyseah.ui.Platform
+import app.fortyseah.ui.PhoneReminders
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
@@ -57,7 +57,7 @@ import kotlin.time.Duration.Companion.minutes
 @Composable
 fun NotificationChoices(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneReminders,
 ) {
     val prefs = model.rememberNotificationPrefs()
     ReminderPermissions(model, platform)
@@ -75,7 +75,7 @@ fun NotificationChoices(
 @Composable
 fun ReminderPermissions(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneReminders,
 ) {
     Section(null) {
         val allowed = model.rememberNotificationsAllowed(platform)
@@ -99,7 +99,7 @@ fun ReminderPermissions(
 
 /** Whether the phone lets reminders come. */
 @Composable
-internal fun AppModel.rememberNotificationsAllowed(platform: Platform): Boolean =
+internal fun AppModel.rememberNotificationsAllowed(platform: PhoneReminders): Boolean =
     rememberFromPhone { platform.notificationsAllowed == true }
 
 /** Something for the phone to allow: a tap opens where, told [how]; once [done], a check and no tap. */
