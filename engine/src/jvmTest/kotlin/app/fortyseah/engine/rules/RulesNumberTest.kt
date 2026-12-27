@@ -17,8 +17,9 @@ class RulesNumberTest {
     /** Each preset and golden fixture, with a digest of the answers it holds. */
     private val digests =
         PresetId.entries.associate { id ->
-            val rules = SettingsCodec.encode(Presets.of(id)).map { (key, value) -> "$key=$value" }
-            "preset/${id.key}" to sha256(rules.sorted().joinToString("\n"))
+            val preset = Presets.of(id)
+            val rules = SettingsCodec.encode(preset).map { (key, value) -> "$key=$value" }
+            "preset/${id.key}" to sha256((rules.sorted() + "${preset.time}").joinToString("\n"))
         } +
             goldenFixtures().associate { file ->
                 val fixture = Json.parseToJsonElement(file.readText()).jsonObject

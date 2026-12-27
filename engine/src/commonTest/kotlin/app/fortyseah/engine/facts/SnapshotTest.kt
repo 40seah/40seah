@@ -3,6 +3,8 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
@@ -14,12 +16,15 @@ import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.miami
+import app.fortyseah.testing.chabadClock
+import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.lateSunsetSeparation
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
+import app.fortyseah.testing.restEnd
+import app.fortyseah.testing.rests
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
-import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.DateTimeUnit
@@ -30,10 +35,12 @@ import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -41,7 +48,7 @@ import kotlin.time.Instant
 /** The snapshot screens read. The histories are synthetic. */
 class SnapshotTest {
     private val settings = Presets.of(PresetId.CHASSIDISH)
-    private val clock = HalachicClock(settings.time)
+    private val clock = chassidishClock
 
     private fun snapshot(
         history: History,
@@ -65,6 +72,54 @@ class SnapshotTest {
         assertEquals(DayName.Shabbos, last.today.dayName)
         assertEquals(DayName.MotzeiShabbos, snapshot(History(), "2026-12-12T23:00").today.dayName)
         assertEquals(DayName.Weekday(DayOfWeek.SUNDAY), snapshot(History(), "2026-12-13T00:30").today.dayName)
+    }
+
+    @Test
+    fun aMinhagWithItsOwnHavdalahRestsPastNightfallUntilIt() {
+        val shabbos = LocalDate(2026, 12, 12)
+        val nightfall = chabadClock.boundaries(shabbos, brooklyn).nightfall
+        val end = chabadClock.restEnd(shabbos)
+
+        fun at(moment: Instant) = History().snapshot(moment, Presets.of(PresetId.CHABAD))
+        val afterNightfall = at(nightfall + 1.minutes)
+        assertTrue(afterNightfall.resting)
+        assertEquals(DayName.Shabbos, afterNightfall.today.dayName)
+        assertEquals(DayName.MotzeiShabbos, at(end + 1.minutes).today.dayName)
+        assertEquals(end, afterNightfall.rests().first { nightfall < it.ends }.ends)
+    }
+
+    @Test
+    fun aMikvahNightRightAfterShabbosIsNamedFromTheEndOfShabbos() {
+        val chabad = Presets.of(PresetId.CHABAD)
+
+        fun named(
+            hefsek: String,
+            settings: HalachicSettings = chabad,
+        ) = sampleSeparation(hefsek)
+            .run { snapshot(at("2026-12-11T10:00"), settings) }
+            .rests()
+            .first()
+            .mikvahNight
+
+        // The seven days end on Shabbos, December 12, and then on Friday, whose night is in Shabbos itself.
+        assertEquals(chabadClock.restEnd(LocalDate(2026, 12, 12)), named("2026-12-05T14:00"))
+        assertEquals(chabadClock.boundaries(LocalDate(2026, 12, 11), brooklyn).nightfall, named("2026-12-04T14:00"))
+        val thatNight = chabad.separation.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_THAT_NIGHT)
+        assertNull(named("2026-12-05T14:00", chabad.copy(preset = PresetId.CUSTOM, separation = thatNight)))
+    }
+
+    @Test
+    fun aMikvahCountsFromTheNightfallOfHerMinhag() {
+        // Synthetic: 45 minutes after sunset is past 6° and before 72 minutes.
+        val sunset = clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunset
+        val history = sampleSeparation("2026-12-03T14:00").apply { add(EntryType.MIKVAH, sunset + 45.minutes) }
+
+        fun permitted(minhag: PresetId) =
+            history
+                .snapshot(sunset + 2.hours, Presets.of(minhag))
+                .today.view.action == Action.SIGHTING
+        assertTrue(permitted(PresetId.CHABAD))
+        assertFalse(permitted(PresetId.CHASSIDISH))
     }
 
     @Test

@@ -2,6 +2,7 @@ package app.fortyseah.testing
 
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.BedikahPlan
@@ -221,6 +222,18 @@ val startingClock = HalachicClock()
 
 /** A clock with the Chassidish preset's times, for a test that works one out itself. */
 val chassidishClock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
+
+/** A clock with the Chabad preset's times: nightfall at 6°, Shabbos ending at 8.5° and dawn at 16.9°. */
+val chabadClock = HalachicClock(Presets.of(PresetId.CHABAD).time)
+
+/** When the Shabbos or Yom Tov whose daytime is [date] ends at [place]. */
+fun HalachicClock.restEnd(
+    date: LocalDate,
+    place: Place = TestPlaces.brooklyn,
+): Instant = restWindows(date, date, place).single().end
+
+/** The Shabbos and Yom Tov occasions of the next [days]. */
+fun Snapshot.rests(days: Int = 7): List<Occasion.Rest> = occasions(days).filterIsInstance<Occasion.Rest>()
 
 /** Nightfall of the evening of [date] at [place], 72 minutes after sunset, by [chassidishClock]. */
 fun nightfall(

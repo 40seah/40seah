@@ -38,21 +38,20 @@ class SettingsModel internal constructor(
 
     /**
      * Picks a preset, with its times (ADR 0042). Custom returns to the rules she last edited in it, or else starts from
-     * the minhag in use (ADR 0048), and keeps the times in use: hers do not come back once a named preset replaced them.
+     * the minhag in use (ADR 0048), with its base's times: hers do not come back once a named preset replaced them.
      */
     fun choosePreset(id: PresetId) {
         if (!core.mayEdit()) return
         val chosen =
             if (id == PresetId.CUSTOM) {
                 val current = halachic()
+                if (current.isEditable) return
                 val stored = store.settings.storedRules()
-                val start =
-                    if (SettingsCodec.rules.any { it.key in stored }) {
-                        SettingsCodec.decode(stored + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
-                    } else {
-                        Presets.custom(current.base)
-                    }
-                start.copy(time = current.time)
+                if (SettingsCodec.rules.any { it.key in stored }) {
+                    SettingsCodec.decode(stored + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
+                } else {
+                    Presets.custom(current.base)
+                }
             } else {
                 Presets.of(id)
             }

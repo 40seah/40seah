@@ -770,8 +770,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Minhag.kt`
 
-- `timesDiffer`, `editedFromBase`: whether the calendar's times differ, and whether Custom has her own edits, both
-  leaving out her rav's answers.
+- `timesDiffer`, `hasOwnTimes`, `editedFromBase`: whether the calendar's times differ, whether she set any herself, and
+  whether Custom has her own edits, all leaving out her rav's answers.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Bedikos.kt` _(selected)_
 
@@ -1066,8 +1066,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   candles are lit before sunset on an evening, and the Shabbos or Yom Tov that ends on it; `yomTovOnOneSideOnly`,
   whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date; `restTimeOn`,
   the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it.
-- `DayBoundaries`: a day's times, with `midday` and `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and
-  `isRabbeinuTamBeinHashmashos`.
+- `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
+  `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and `isRabbeinuTamBeinHashmashos`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Zmanim.kt` _(selected)_
 
@@ -1089,6 +1089,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `roundToTenth`, `STEPS_PER_DEGREE`: a number to a tenth, as fine as a degree setting goes, and the steps in a degree.
 - `RABBEINU_TAM_MINUTES`: Rabbeinu Tam's minutes from sunset to nightfall.
 - `TimeRules.candleLighting`: the time of candle lighting for a sunset.
+- `TimeRules.havdalah`: the end of Shabbos and Yom Tov where a preset has one after nightfall; its time is
+  `DayBoundaries.havdalah`, `RestWindow.end` or `restTimeOn`, never `nightfall`.
 - `Dawn`: dawn by the sun's depression, with its fallback minutes, as `TimeRules.dawn`; set by each preset, not by
   the zmanim table.
 
@@ -1107,8 +1109,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `CalendarTime`, `stored`, `read`, `measure`, `of`: the times the calendar counts by, each a shared row of the
   table. A new one is one entry here and its strings; its value on screen is `measureText(time.measure(rules))`.
 - `ZmanimTable`: where each time's choice is stored, one row per time under `zman.`, and only when it differs from
-  the starting value.
-- `timeRules`, `rows`: the calendar's times from their rows, and back.
+  the starting value, for the calendar's times her minhag's.
+- `timeRules`, `rows`: the calendar's times from their rows over her minhag's, and back.
 - `key`, `zmanOf`, `shitos`, `row`: a luach time's row, and the shitos it holds.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/KosherZmanim.kt` _(selected)_
@@ -1245,7 +1247,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
 - `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
-- `Presets.of`, `Presets.custom`: a preset's settings, read from `Presets.table`; never build one by hand.
+- `Presets.of`, `Presets.custom`: a preset's settings, their rules read from `Presets.table`; never build one by hand.
 - `BedikahPlan`, `START`, `of`, `on`, `keeping`, `keepsNone`, `leavesOutARequiredDay`, `BedikahTime`, `BedikahTime.of`:
   the bedikos of the seven days she is reminded of, none until she asks (ADRs 0088 and 0103), read as
   `settings.bedikos`. `START` is what turning reminders on ticks. Only the Bedikos card reads the plan; Today, the week
@@ -1669,11 +1671,13 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   the first two take another place.
 - `lateSunsetSeparation`: a hefsek and seven days in Fairbanks in June, where the sun sets after 12 AM.
 - `postponedSeparation`: a history whose mikvah night Yom Kippur puts off by a day.
+- `restEnd`, `rests`: when a Shabbos or Yom Tov ends, and the ones in a snapshot's next days.
 - `nightfall`: when a night begins, by the Chassidish preset, in Brooklyn or at another place.
 - `mikvahAhead`: a mikvah entered before its night, as the app saves it, at its nightfall.
 - `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
   those of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088). A preset by itself has none (ADR 0103).
-- `startingClock`, `chassidishClock`: a `HalachicClock` by the starting rules, and with the Chassidish preset's times.
+- `startingClock`, `chassidishClock`, `chabadClock`: a `HalachicClock` by the starting rules, and with the Chassidish
+  and Chabad presets' times.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.

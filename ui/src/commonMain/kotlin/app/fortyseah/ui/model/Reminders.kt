@@ -110,7 +110,7 @@ sealed interface ReminderText {
         val state: RestState,
         /** A hefsek is due before candle lighting. */
         val hefsekDue: Boolean,
-        /** Mikvah night falls inside it or right after it, then: she prepares before candle lighting. */
+        /** When she can go to the mikvah, that night or once it ends: she prepares before candle lighting. */
         val mikvahNight: Instant? = null,
     ) : ReminderText
 }

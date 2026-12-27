@@ -15,13 +15,16 @@ import app.fortyseah.store.recordJson
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class SettingsRepositoryTest {
     private val store = freshStore()
@@ -92,6 +95,19 @@ class SettingsRepositoryTest {
         settings.saveHalachic(Presets.custom())
         assertNull(settings[nightfall])
         assertEquals(Presets.custom().time, settings.halachic().time)
+    }
+
+    @Test
+    fun customFromAMinhagWithItsOwnTimesKeepsOnlyHerChangesToThem() {
+        val chabad = Presets.custom(PresetId.CHABAD)
+        settings.saveHalachic(chabad)
+        assertEquals(chabad, settings.halachic())
+        assertTrue(CalendarTime.entries.all { settings.all()[it.key] == null })
+        // The app's starting nightfall is a change like any other here.
+        val hers = chabad.copy(time = chabad.time.copy(nightfall = TimeRules().nightfall))
+        settings.saveHalachic(hers)
+        assertEquals(hers, settings.halachic())
+        assertNotNull(settings[nightfall])
     }
 
     @Test

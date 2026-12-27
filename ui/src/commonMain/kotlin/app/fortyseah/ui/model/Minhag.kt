@@ -10,10 +10,14 @@ import app.fortyseah.zmanim.ZmanimTable
 fun timesDiffer(
     a: TimeRules,
     b: TimeRules,
-): Boolean = ZmanimTable.rows(a) != ZmanimTable.rows(b)
+): Boolean = ZmanimTable.rows(a, b).values.any { it != null }
+
+/** Whether she set a time of the calendar herself: one that differs from her minhag's. */
+val HalachicSettings.hasOwnTimes: Boolean
+    get() = timesDiffer(time, Presets.of(base).time)
 
 /** Whether Custom [settings] differ from their base by her own edits: a rule or a time, not her rav's answers. */
 fun HalachicSettings.editedFromBase(): Boolean {
     val ownRows = SettingsCodec.rows(this) - SettingsCodec.PRESET - SettingsCodec.BASE
-    return ownRows.values.any { it != null } || timesDiffer(time, Presets.custom(base).time)
+    return ownRows.values.any { it != null } || hasOwnTimes
 }

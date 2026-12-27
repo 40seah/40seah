@@ -306,6 +306,8 @@
     <string name="option_recount_short">חוזרים וסופרים</string>
     <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ</string>
     <string name="option_degrees_19_8_short">19.8°</string>
+    <string name="option_degrees_16_9">16.9°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־72 דקות לפני הנץ</string>
+    <string name="option_degrees_16_9_short">16.9°</string>
     <string name="option_degrees_16_1">16.1°, או 72 דקות לפני הנץ</string>
     <string name="option_degrees_16_1_short">16.1°</string>
     <string name="rule_vestos_reminder_bedikah_until">תזכורת לבדיקה אחר עונה: עד מתי</string>
@@ -764,7 +766,7 @@
     <string name="source_during_the_onah_affection_permitted_ruling">בעונה אין משמשים ואין ישנים במיטה אחת. חיבוק ונישוק מותרים.</string>
     <string name="source_during_the_onah_affection_permitted_citation">בית יוסף קפד; טהרת הבית א, ב, ב; דרכי טהרה ו, יד; קיצור שו״ע עם דרכי הלכה קנה, הערה א. אסורים: ט״ז קפד, ג.</string>
 
-    <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה, את סוף שבעה נקיים ואת צאת השבת. כדאי לשאול את הרב לפני שינוי.</string>
+    <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה ואת סוף שבעה נקיים. גם השבת יוצאת בצאת הכוכבים, ולפי חלק מהמנהגים מאוחר יותר. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_candle_lighting_note">לפני שבת ויום טוב עושים את הפסק הטהרה עד זמן זה, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_custom_title">לעבור למותאם אישית?</string>
     <string name="zman_custom_text">המנהג שלך יעבור למותאם אישית על בסיס %1$s, ורק הזמן הזה ישתנה. כדאי לשאול את הרב קודם.</string>
@@ -797,7 +799,7 @@
     <string name="term_bein_hashmashos">הזמן שאחרי השקיעה, שבו ספק אם עדיין יום או כבר לילה. אילו דקות נחשבות בין השמשות תלוי ב[מנהג](minhag). [ראייה](sighting) בזמן זה מעוררת ספק, ולכן האפליקציה מציעה לשאול [רב](rav).</string>
     <string name="term_vestos_paused">אחרי רישום לידה או הפלה, ובהריון מהזמן שלפי המנהג שלכם, האפליקציה מפסיקה לחשב [וסתות](vestos), כי הדינים משתנים. יש לשאול [רב](rav) למה לחשוש בינתיים.</string>
     <string name="term_zmanim">זמני היום ההלכתיים, כמו [עלות השחר](dawn), שקיעה ו[צאת הכוכבים](nightfall), לפי המיקום. הלוח מחשב לפיהם את [העונות](onah), [הפסק הטהרה](hefsek) ו[ליל הטבילה](mikvah_night).</string>
-    <string name="term_nightfall">הזמן שבו יוצאים שלושה כוכבים, תחילת הלילה להלכה. [ליל הטבילה](mikvah_night), סוף [שבעה נקיים](seven_clean_days) ומוצאי שבת נקבעים לפיו. כמה זמן אחרי השקיעה תלוי ב[מנהג](minhag), ואפשר לשנות זאת בהגדרות, תחת זמנים.</string>
+    <string name="term_nightfall">הזמן שבו יוצאים שלושה כוכבים, תחילת הלילה להלכה. [ליל הטבילה](mikvah_night) וסוף [שבעה נקיים](seven_clean_days) נקבעים לפיו. כמה זמן אחרי השקיעה תלוי ב[מנהג](minhag), ואפשר לשנות זאת בהגדרות, תחת זמנים.</string>
     <string name="term_candle_lighting">זמן הדלקת נרות שבת ויום טוב, לפני השקיעה. בערבים אלה עושים לפניו את [הפסק הטהרה](hefsek), וגם את ההכנה ל[טבילה](mikvah).</string>
     <string name="term_havdalah">סוף השבת או יום טוב, כשמותר להבדיל.</string>
     <string name="term_midday">חצות, אמצע היום.</string>

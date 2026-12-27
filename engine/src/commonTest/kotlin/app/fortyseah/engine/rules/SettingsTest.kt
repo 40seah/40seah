@@ -103,6 +103,23 @@ class SettingsTest {
     }
 
     @Test
+    fun theChabadPresetHasTheBaalHaTanyasTimes() {
+        assertEquals(
+            TimeRules(
+                TwilightRule.DegreesBelowHorizon(6.0),
+                18,
+                Dawn.DEGREES_16_9,
+                havdalah = TwilightRule.DegreesBelowHorizon(8.5),
+            ),
+            Presets.of(PresetId.CHABAD).time,
+        )
+        // Every other minhag still counts by Chassidish's.
+        (PresetId.bases - PresetId.CHABAD).forEach {
+            assertEquals(Presets.of(PresetId.CHASSIDISH).time, Presets.of(it).time, it.key)
+        }
+    }
+
+    @Test
     fun theChassidishPresetRoundTrips() {
         val encoded = SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH))
         assertEquals("chassidish", encoded[SettingsCodec.PRESET])

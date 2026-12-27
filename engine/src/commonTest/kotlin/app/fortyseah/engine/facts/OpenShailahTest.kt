@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.mikvahAhead
+import app.fortyseah.testing.rests
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
@@ -125,7 +126,7 @@ class OpenShailahTest {
         }
         assertEquals(listOf(0f..1f), snapshot.tints(thursday.plusDays(1)).pending)
         assertTrue(snapshot.day(thursday).mikvahHeld)
-        val friday = history.snapshot(history.at("2026-12-11T12:00")).occasions(2).filterIsInstance<Occasion.Rest>()
+        val friday = history.snapshot(history.at("2026-12-11T12:00")).rests(2)
         assertEquals(RestState.AllSeparated, friday.first().state)
     }
 

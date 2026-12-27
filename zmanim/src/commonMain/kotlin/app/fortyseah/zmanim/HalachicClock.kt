@@ -41,7 +41,7 @@ data class HalachicMoment(
     val isApproximate: Boolean,
 )
 
-/** A stretch of Shabbos and Yom Tov days in a row, from candle lighting to nightfall after the last. */
+/** A stretch of Shabbos and Yom Tov days in a row, from candle lighting to havdalah after the last. */
 data class RestWindow(
     val start: Instant,
     val end: Instant,
@@ -49,7 +49,6 @@ data class RestWindow(
     val days: List<CalendarDay>,
     /** The civil evening it begins on, before the first of [days]. */
     val eve: LocalDate,
-    val isApproximate: Boolean,
 ) {
     val span: OpenEndRange<Instant> get() = start..<end
 
@@ -57,8 +56,8 @@ data class RestWindow(
 }
 
 /**
- * Not thread-safe (it caches zmanim). Where the sun never gets there, flagged fallbacks: 06:00 and 18:00 for
- * sunrise and sunset, [middleOfNightAfter] for nightfall, and that sunset less the minutes for candle lighting.
+ * Not thread-safe (it caches zmanim). Where the sun never gets there, fallbacks, flagged but for havdalah: 06:00 for
+ * sunrise, 18:00 for sunset, which candles go by, and [middleOfNightAfter] for nightfall and havdalah.
  */
 class HalachicClock(
     val rules: TimeRules = TimeRules(),
@@ -95,10 +94,8 @@ class HalachicClock(
         fun afterSunset(
             value: Instant?,
             rule: TwilightRule,
-        ): Instant {
-            if (value != null && z.sunset != null) return value
-            approximate = true
-            return when (rule) {
+        ): Instant =
+            value ?: when (rule) {
                 is TwilightRule.MinutesAfterSunset -> {
                     sunset + rule.minutes.minutes
                 }
@@ -107,14 +104,15 @@ class HalachicClock(
                     middleOfNightAfter(sunset, date, place)
                 }
             }
-        }
         val nightfall = afterSunset(z.nightfall, rules.nightfall)
+        approximate = approximate || z.nightfall == null
         return DayBoundaries(
             date,
             dawn,
             sunrise,
             sunset,
             nightfall,
+            havdalah = afterSunset(z.havdalah, rules.havdalah ?: rules.nightfall).coerceAtLeast(nightfall),
             candleLighting = rules.candleLighting(sunset),
             isApproximate = approximate,
             dawnIsApproximate = z.dawnIsFallback,
@@ -211,7 +209,7 @@ class HalachicClock(
         val begins = lightsCandlesBeforeSunsetOn(date, place)
         if (!begins && restDayEndingOn(date, place) == null) return null
         val day = zmanim.day(date, place)
-        val at = (if (begins) day.candleLighting else day.nightfall) ?: return null
+        val at = (if (begins) day.candleLighting else day.havdalah) ?: return null
         return RestTime(at.toLocalDateTime(place.timeZone).time, begins)
     }
 
@@ -278,14 +276,11 @@ class HalachicClock(
         place: Place,
     ): RestWindow {
         val evening = days.first().date.eveningBefore()
-        val eveTimes = boundaries(evening, place)
-        val lastDay = boundaries(days.last().date, place)
         return RestWindow(
-            start = eveTimes.candleLighting,
-            end = lastDay.nightfall,
+            start = boundaries(evening, place).candleLighting,
+            end = boundaries(days.last().date, place).havdalah,
             days = days.toList(),
             eve = evening,
-            isApproximate = eveTimes.isApproximate || lastDay.isApproximate,
         )
     }
 
@@ -318,8 +313,10 @@ data class DayBoundaries(
     val sunrise: Instant,
     val sunset: Instant,
     val nightfall: Instant,
+    /** When Shabbos or Yom Tov would end, by [TimeRules.havdalah]; never before [nightfall]. */
+    val havdalah: Instant,
     val candleLighting: Instant,
-    /** True when any time above but [dawn] is a fallback. */
+    /** True when any time above but [dawn] and [havdalah] is a fallback. */
     val isApproximate: Boolean,
     val dawnIsApproximate: Boolean,
 ) {

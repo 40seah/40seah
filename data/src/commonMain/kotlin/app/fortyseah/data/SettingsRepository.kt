@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.store.Setting
@@ -91,7 +92,7 @@ class SettingsRepository internal constructor(
         // Her rav's answers as stored and as read, whatever [settings] carry, so no rule he set is written as Custom's.
         val rows = SettingsCodec.rows(settings.copy(ravAnswers = SettingsCodec.fitting(ravAnswers())))
         store.transaction {
-            (rows + ZmanimTable.rows(settings.time)).forEach { (key, value) ->
+            (rows + ZmanimTable.rows(settings.time, Presets.of(settings.base).time)).forEach { (key, value) ->
                 putOrRemove(CalendarSetting(key), value?.let(::JsonPrimitive))
             }
         }
