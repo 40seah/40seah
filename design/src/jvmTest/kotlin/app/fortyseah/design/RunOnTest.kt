@@ -26,7 +26,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/** A scene has one thread, draws on only until it is still, and frees each frame but the one handed back, and its pixels at the end. */
+/**
+ * A scene has one thread, draws on only until it is still, and frees each frame but the one handed back, and its pixels
+ * at the end.
+ */
 class RunOnTest {
     @Test
     fun noMoreFramesLeaveTheFirstOpen() =
@@ -61,7 +64,6 @@ class RunOnTest {
         }
     }
 
-    /** Two threads at one scene fail at random, on a slow machine mostly. */
     @Test
     fun aSceneIsDrawnOnTheThreadComposeTidiesItOn() {
         val threads = mutableSetOf(whileComposed(content = {}) { EventQueue.isDispatchThread() })

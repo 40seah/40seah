@@ -614,7 +614,7 @@ private fun <T> onScene(
 
 /**
  * [block] on the thread the desktop app draws on. Compose tidies its list of positions there now and then, and a scene
- * drawn on another thread meanwhile fails at random ("not found in RectList").
+ * drawn on another thread meanwhile fails at random, in its `RectList`.
  */
 private fun <T> onEventThread(block: () -> T): T =
     if (EventQueue.isDispatchThread()) block() else runBlocking(MainUIDispatcher) { block() }
