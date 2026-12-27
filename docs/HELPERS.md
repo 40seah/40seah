@@ -628,7 +628,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
 
 - `ReminderKind`, `title`, `leadTitle`, `card`: each kind of reminder. It carries its stored keys, its default lead time,
-  its switch and lead titles, and the card that has its switch. `startsOn` and `START_OFF`: which are on, or off, until she says otherwise.
+  its switch and lead titles, and the card that has its switch. `startsOn` and `START_OFF`: which are on, or off, until
+  she says otherwise.
 - `NotificationPrefs`, `on`, `allOff`, `lead`, `turned`, `withLead`: which kinds are on, if any, and how long before.
 - `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
@@ -773,7 +774,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryPlacePage`: `WhereChoices` for one entry, from the entry screen or the confirmation window: "Where are you?",
   or "Where were you?" for an earlier day.
 - `rememberLocationOff`: whether the phone offers location and it is not allowed.
-- `LocationRow`: the location kept, titled by whether she picked it or the phone found it.
+- `LocationRow`, `rowTitle`: the location kept, titled by whether she picked it or the phone found it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/LockAndBackup.kt` _(selected)_
 

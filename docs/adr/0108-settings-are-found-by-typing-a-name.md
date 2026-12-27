@@ -16,7 +16,7 @@ calendar counts by, a kind of reminder. The owner scrolled up and down for the n
   to what was found, and Back on Settings still goes to Today (ADR 0063). Leaving the tab forgets what was typed.
 - **No second list of settings.** `searchableSettings` reads the lists the pages are drawn from: `CardKind`, with the card
   a row is `under`, `ReminderKind`, with the `card` of its switch, `CalendarTime`, `LuachZman` and `SettingsCodec.rules`.
-  Two names inside a card that no list has are named beside it. What this phone does not have is not found
+  Two parts of a card that have a name of their own are listed beside it; any other part is found by its card. What this phone does not have is not found
   (`AppModel.offers`), and the Sharing page now asks the same function for its rows.
 - **By name, in the language of the app.** Any part of a name finds it, compared as the city search compares
   (`SearchKey`), so capitals, points and geresh do not matter. `search_<card>` holds a few other words for a card, such as

@@ -1052,6 +1052,7 @@
          them. -->
     <string name="search_language">עברית אנגלית יידיש תרגום</string>
     <string name="search_minhag">כללים שיטה פוסקים</string>
+    <string name="search_custom">איפוס</string>
     <string name="search_where">עיר כתובת מקום</string>
     <string name="search_place_lookup">עיר מיקום כתובת אינטרנט</string>
     <string name="search_past_periods">היסטוריה עבר ראיות הוספה</string>
@@ -1060,14 +1061,14 @@
     <string name="search_bedikos">בדיקה שבעה נקיים תזכורות</string>
     <string name="search_kavua">קבועה מחזור סדר</string>
     <string name="search_rav">תשובות שאלה פסק</string>
-    <string name="search_zmanim">שעות לוח</string>
+    <string name="search_zmanim">שעות לוח איפוס</string>
     <string name="search_notifications">תזכורות הודעות</string>
     <string name="search_shabbos">יום טוב חג שקט</string>
     <string name="search_discreet">פרטיות סוד נוסח</string>
     <string name="search_app_lock">סיסמה קוד טביעת אצבע פנים אבטחה</string>
     <string name="search_backup">גוגל אפל ענן שחזור</string>
-    <string name="search_sharing">בעל בעלי סנכרון טלפון שני</string>
-    <string name="search_export">שמירה קובץ עותק סיסמה טלפון חדש</string>
+    <string name="search_sharing">בעל בעלי סנכרון טלפון שני הפסקה</string>
+    <string name="search_export">שמירה קובץ עותק סיסמה טלפון חדש ייבוא יבוא</string>
     <string name="search_deleted">פח אשפה מחיקה שחזור</string>
     <string name="search_how_to">עזרה הוראות הסבר</string>
     <string name="search_tour">עזרה היכרות הדרכה</string>

@@ -2179,7 +2179,12 @@ class AppModel(
         }
 
     /** Whether this phone sends reminders of [kind]: a hefsek and the bedikos are for the one who does them. */
-    fun offers(kind: ReminderKind): Boolean = !viewing || (kind != ReminderKind.HEFSEK && kind != ReminderKind.BEDIKAH)
+    fun offers(kind: ReminderKind): Boolean =
+        when (kind) {
+            ReminderKind.HEFSEK -> !viewing
+            ReminderKind.BEDIKAH -> !viewing && !halachic().bedikos.keepsNone
+            else -> true
+        }
 
     /** Everything entered, sealed with [passphrase]. The key derivation takes about a second, off the main thread. */
     suspend fun exportFile(passphrase: String): ByteArray {

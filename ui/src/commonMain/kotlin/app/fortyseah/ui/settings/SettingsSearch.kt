@@ -3,6 +3,7 @@ package app.fortyseah.ui.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.time.CalendarTime
@@ -44,8 +45,10 @@ internal class SearchableSetting(
 internal fun AppModel.searchableSettings(): List<SearchableSetting> {
     val rules = halachic()
     return CardKind.entries.filter { (it.icon != null || it.under != null) && offers(it) }.mapNotNull(::cardSetting) +
-        SWITCHES.filter { (_, on) -> offers(on) }.map { (title, on) -> SearchableSetting(title, Card(on), on) } +
-        ReminderKind.entries.filter(::offers).map { SearchableSetting(it.title, Card(it.card), it.card) } +
+        PARTS.filter { (_, on) -> offers(on) }.map { (title, on) -> SearchableSetting(title, Card(on), on) } +
+        ReminderKind.entries.filter(::offers).map {
+            SearchableSetting(it.title, Card(it.card), it.card, listOf(it.leadTitle))
+        } +
         CalendarTime.entries.map { SearchableSetting(it.title, Card(CardKind.ZMAN, it.key)) } +
         LuachZman.entries.map { zman ->
             // One calculation is a switch on the page itself.
@@ -71,8 +74,7 @@ internal fun AppModel.searchableSettings(): List<SearchableSetting> {
 
 /** The row to [kind]'s card, found by `search_<kind>` too where there is one; null for a card that one row cannot name. */
 private fun AppModel.cardSetting(kind: CardKind): SearchableSetting? {
-    // The row to where she is says how that is known.
-    val title = location?.source?.title.takeIf { kind == CardKind.WHERE } ?: kind.title ?: return null
+    val title = location?.rowTitle.takeIf { kind == CardKind.WHERE } ?: kind.title ?: return null
     val presets = if (kind == CardKind.MINHAG) PresetId.choices(PresetId.entries, halachic().preset) else emptyList()
     val more = listOfNotNull(textNamedOrNull("search_${kind.name.lowercase()}"))
     return SearchableSetting(title, Card(kind), words = more + presets.map(::presetTitle))
@@ -93,21 +95,25 @@ internal fun FoundSettings(
     found: List<Pair<String, SearchableSetting>>,
     onOpen: (Card) -> Unit,
 ) {
+    val focus = LocalFocusManager.current
     if (found.isEmpty()) return Note(stringResource(Res.string.settings_search_none), Modifier.sayChanges())
     RowsCard {
         found.forEach { (title, setting) ->
             ListRow(
                 title,
                 icon = setting.icon,
-                detail = setting.on?.let { cardTitle(Card(it)) },
-                onClick = { onOpen(setting.card) },
+                value = setting.on?.let { cardTitle(Card(it)) },
+                onClick = {
+                    focus.clearFocus()
+                    onOpen(setting.card)
+                },
             )
         }
     }
 }
 
-/** The switches and parts of a card with a name of their own that no list above has, each with its card. */
-private val SWITCHES =
+/** Parts of a card that one may look for by their own name, each with its card; other parts are found by the card's. */
+private val PARTS =
     listOf(
         Res.string.calendar_other_dates to CardKind.CALENDAR,
         Res.string.import_title to CardKind.EXPORT,

@@ -1049,6 +1049,7 @@
          them. -->
     <string name="search_language">ענגליש לשון הקודש אידיש איבערזעצן</string>
     <string name="search_minhag">כללים שיטה פוסקים</string>
+    <string name="search_custom">ריסעט צוריקשטעלן</string>
     <string name="search_where">שטאט אדרעס פלאץ לאקעישאן</string>
     <string name="search_place_lookup">שטאט לאקעישאן אדרעס אינטערנעט</string>
     <string name="search_past_periods">היסטאריע אמאליגע ראיות צולייגן</string>
@@ -1057,14 +1058,14 @@
     <string name="search_bedikos">בדיקה זיבן ריינע טעג דערמאנונגען</string>
     <string name="search_kavua">רעגלמעסיג סדר מחזור</string>
     <string name="search_rav">תשובות שאלה פסק</string>
-    <string name="search_zmanim">צייטן לוח</string>
+    <string name="search_zmanim">צייטן לוח ריסעט צוריקשטעלן</string>
     <string name="search_notifications">דערמאנונגען רימיינדערס</string>
     <string name="search_shabbos">יום טוב שטיל</string>
     <string name="search_discreet">פריוואט פריוואטקייט ווערטער</string>
     <string name="search_app_lock">פאסווארט קאד פינגער פנים</string>
     <string name="search_backup">גוגל עפל קלאוד צוריקשטעלן</string>
-    <string name="search_sharing">מאן ווייב סינק צווייטער פאון</string>
-    <string name="search_export">סעיוו פייל קאפיע פאסווארט נייער פאון</string>
+    <string name="search_sharing">מאן ווייב סינק צווייטער פאון אויפהערן</string>
+    <string name="search_export">סעיוו פייל קאפיע פאסווארט נייער פאון אימפארט</string>
     <string name="search_deleted">מעקן צוריקברענגען</string>
     <string name="search_how_to">הילף אינסטראקציעס</string>
     <string name="search_tour">הילף</string>

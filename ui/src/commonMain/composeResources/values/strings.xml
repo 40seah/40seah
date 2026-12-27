@@ -1060,22 +1060,23 @@
          them. -->
     <string name="search_language">English Hebrew Yiddish translation</string>
     <string name="search_minhag">preset rules opinions poskim</string>
+    <string name="search_custom">reset</string>
     <string name="search_where">city town address place</string>
     <string name="search_place_lookup">city location address online offline internet</string>
     <string name="search_past_periods">history earlier previous sightings add</string>
     <string name="search_calendar">Hebrew Jewish Gregorian civil English months dates</string>
-    <string name="search_auto_save">automatic countdown timer seconds</string>
+    <string name="search_auto_save">automatic countdown timer seconds autosave</string>
     <string name="search_bedikos">bedikah checks seven clean days reminders</string>
     <string name="search_kavua">regular pattern</string>
     <string name="search_rav">rabbi answers shailah shailos psak</string>
-    <string name="search_zmanim">times</string>
+    <string name="search_zmanim">times reset</string>
     <string name="search_notifications">reminders alerts</string>
     <string name="search_shabbos">Yom Tov quiet</string>
     <string name="search_discreet">private privacy secret wording unlocked</string>
     <string name="search_app_lock">password passcode PIN fingerprint face security</string>
     <string name="search_backup">Google Apple iCloud restore</string>
-    <string name="search_sharing">husband spouse wife sync second phone</string>
-    <string name="search_export">save file copy password passphrase new phone</string>
+    <string name="search_sharing">husband spouse wife sync second phone sharing stop</string>
+    <string name="search_export">save file copy password passphrase new phone import</string>
     <string name="search_deleted">trash bin undo restore</string>
     <string name="search_how_to">help instructions guide</string>
     <string name="search_tour">help introduction</string>

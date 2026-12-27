@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.res.clear
+import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.testing.Couple
@@ -16,11 +17,15 @@ import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.minhag_rule_searched
 import app.fortyseah.ui.res.settings_app_lock
+import app.fortyseah.ui.res.settings_auto_save
+import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_search
 import app.fortyseah.ui.res.settings_search_none
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.FoundSettings
 import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.searchableSettings
 import app.fortyseah.ui.settings.settingsFound
@@ -28,6 +33,7 @@ import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
@@ -51,11 +57,7 @@ class SettingsSearchTest : ScreenshotTests() {
     private fun titles(
         query: String,
         on: AppModel = model,
-    ): List<String> {
-        var found: List<String>? = null
-        textsDrawn { found = on.settingsFound(query)?.map { it.first } }
-        return found.orEmpty()
-    }
+    ): List<String> = composed { keep -> keep(on.settingsFound(query).orEmpty().map { it.first }) }
 
     private fun AppModel.titles() = searchableSettings().map { string(it.title) }
 
@@ -73,7 +75,7 @@ class SettingsSearchTest : ScreenshotTests() {
     private fun Found(query: String) =
         Column(Modifier.scrollingPage()) {
             SearchField(query, stringResource(Res.string.settings_search)) {}
-            FoundSettings(checkNotNull(model.settingsFound(query))) {}
+            FoundSettings(checkNotNull(model.settingsFound(query)?.ifEmpty { null }) { "nothing found by $query" }) {}
         }
 
     @Test
@@ -138,7 +140,28 @@ class SettingsSearchTest : ScreenshotTests() {
             assertTrue(lock in texts() && sharing !in texts(), "found still: ${texts()}")
             tapIcon(string(DesignRes.string.clear))
             assertTrue(lock in texts() && sharing in texts(), "all of Settings: ${texts()}")
+            type("fingerprint")
+            render()
+            assertTrue(sharing !in texts(), "found again: ${texts()}")
+            model.selectTab(Tab.Today)
+            render()
+            model.selectTab(Tab.Settings)
+            render()
+            assertTrue(sharing in texts(), "forgotten on leaving the tab: ${texts()}")
         }
+    }
+
+    @Test
+    fun remindersOfBedikosAreFoundOnlyWhileTheyAreOn() {
+        fun found() =
+            model.searchableSettings().any {
+                it.title == ReminderKind.BEDIKAH.title &&
+                    it.on == CardKind.BEDIKOS
+            }
+        model.remindOfBedikos(EVERY_BEDIKAH)
+        assertTrue(found(), "on")
+        model.remindOfBedikos(BedikahPlan.NONE)
+        assertFalse(found(), "off")
     }
 
     @Test
@@ -147,9 +170,29 @@ class SettingsSearchTest : ScreenshotTests() {
     @Test
     fun aWordSheMayTypeFindsWhatIsCalledSomethingElse() {
         mapOf(
-            "en" to listOf("husband" to Res.string.sharing_title, "PIN" to Res.string.settings_app_lock),
-            "he" to listOf("בעל" to Res.string.sharing_title, "סיסמה" to Res.string.settings_app_lock),
-            "yi" to listOf("מאן" to Res.string.sharing_title, "פאסווארט" to Res.string.settings_app_lock),
+            "en" to
+                listOf(
+                    "husband" to Res.string.sharing_title,
+                    "sharing" to Res.string.sharing_title,
+                    "import" to Res.string.settings_export,
+                    "autosave" to Res.string.settings_auto_save,
+                    "reset" to Res.string.settings_custom,
+                    "PIN" to Res.string.settings_app_lock,
+                ),
+            "he" to
+                listOf(
+                    "בעל" to Res.string.sharing_title,
+                    "ייבוא" to Res.string.settings_export,
+                    "איפוס" to Res.string.settings_custom,
+                    "סיסמה" to Res.string.settings_app_lock,
+                ),
+            "yi" to
+                listOf(
+                    "מאן" to Res.string.sharing_title,
+                    "אימפארט" to Res.string.settings_export,
+                    "ריסעט" to Res.string.settings_custom,
+                    "פאסווארט" to Res.string.settings_app_lock,
+                ),
         ).forEach { (language, words) ->
             inLanguage(language) { _, _ ->
                 words.forEach { (word, title) -> assertTrue(string(title) in titles(word), "$language $word") }
@@ -170,7 +213,10 @@ class SettingsSearchTest : ScreenshotTests() {
 
     @Test
     fun whatIsFoundIsWholeInEveryWindow() {
-        wholeInEveryWindow("search", mapOf("found" to { Found("1") }))
+        wholeInEveryWindow(
+            "search",
+            mapOf("found" to { Found(stringResource(groupTitle(SettingsCodec.rules.first().group))) }),
+        )
         listOf("en" to "vest", "he" to "וסת", "yi" to "וסת").forEach { (language, query) ->
             inLanguage(language) { suffix, rtl -> lightAndDark("settings-search-$suffix", rtl) { Found(query) } }
         }

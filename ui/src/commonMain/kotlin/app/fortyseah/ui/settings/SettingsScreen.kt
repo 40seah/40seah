@@ -49,6 +49,7 @@ import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.rememberFlag
+import app.fortyseah.ui.rememberFromPhone
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
 import app.fortyseah.ui.rememberShitos
@@ -467,7 +468,7 @@ private fun MinhagCard(
     rule: String?,
 ) {
     val custom = { model.open(Card(CardKind.CUSTOM)) }
-    val editable = model.rememberHalachic().isEditable
+    val editable = model.rememberFromPhone { model.offers(CardKind.CUSTOM) }
     if (rule != null && !editable) {
         Note(stringResource(Res.string.minhag_rule_searched, stringResource(ruleTitle(rule))))
     }
