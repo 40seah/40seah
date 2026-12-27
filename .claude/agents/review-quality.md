@@ -1,7 +1,7 @@
 ---
 name: review-quality
 description: "Reviews any change for repeated and dead code and for documents that no longer match. Started by the review-pr skill."
-model: sonnet
+model: opus
 tools: Read, Grep, Glob, Bash
 skills:
   - review-quality

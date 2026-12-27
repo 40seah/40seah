@@ -20,6 +20,9 @@ suit its work, to make reviews faster and better.
   code, built-ins, documents) for every change, `review-bugs` not for Markdown alone that the app is not
   built from. `review-ux` when something visible changes, from real pictures in the three languages. What holds for
   all of them is once, in `docs/rules/reviews.md`.
+- **A skill is general.** It says what its reviewer is for, how to go about it, and the owner's rules that the code
+  alone does not tell. It never lists faults found before: a reviewer is to hunt, not to tick off. A fault that keeps
+  coming back becomes a test.
 - **One round of fixes, and one check of them.** The findings are fixed together, the whole change is swept for
   leftovers, and `review-fixes` reads only the fixes. `review-pr` is now the skill of whoever has a change reviewed:
   who runs when, how to fix, and when to stop and think the design over.
