@@ -35,11 +35,13 @@ class SavesModel(
     private val settledByHer = mutableSetOf<String>()
 
     /** She edited the entry [id], or it keeps its city: one that arrives late is not its own. */
+    @ModelWorkings
     internal fun settled(id: String) {
         settledByHer += id
     }
 
     /** The time [chosen] gives at the [snapshot]'s place, for a bedikah in its [slot]. */
+    @ModelWorkings
     internal fun timeOf(
         chosen: AppTime,
         snapshot: Snapshot,
@@ -96,6 +98,7 @@ class SavesModel(
     }
 
     /** She chose [place] for an entry: with location off, for one made for now ([forNow]) she is there too. */
+    @ModelWorkings
     internal fun choseCity(
         place: Place,
         forNow: Boolean,
@@ -126,6 +129,7 @@ class SavesModel(
      * She was at [place] since the app came back at [since]: every save waiting that was made for now since then takes
      * it, unless she [settled] it.
      */
+    @ModelWorkings
     internal fun arrivedLate(
         place: Place,
         since: Instant,
@@ -139,6 +143,7 @@ class SavesModel(
     }
 
     /** An entry was deleted, in the transaction that did: nothing waits for it, should it be restored later. */
+    @ModelWorkings
     internal fun deleted() {
         keepToConfirm(toConfirm)
         entriesChanged()
@@ -148,6 +153,7 @@ class SavesModel(
     fun confirmed() = keepToConfirm(toConfirm.drop(1))
 
     /** The entries [write] saved or answered, all or none: they wait to be confirmed, one already waiting only once. */
+    @ModelWorkings
     internal fun saved(write: () -> Waiting) =
         store.transaction {
             val save = write()
@@ -161,6 +167,7 @@ class SavesModel(
         }
 
     /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
+    @ModelWorkings
     internal fun entriesChanged() {
         if (core.flag(Flag.PAST_PERIODS_OFFER) && core.hasEntries) core.setFlag(Flag.PAST_PERIODS_OFFER, false)
         core.revision++

@@ -179,11 +179,8 @@ sealed interface BedikahSlot {
 /** The slot a bedikah of the seven days is checked off in. */
 val BedikahTime.slot: BedikahSlot.OfDay get() = BedikahSlot.OfDay(number)
 
-/** The time of the day this slot is for; null for one this version does not know. */
-val BedikahSlot.OfDay.time: BedikahTime? get() = BedikahTime.of(number)
-
-/** When in the day the bedikah of this slot is; null for the one after an onah. */
-val BedikahSlot.ofDay: BedikahTime? get() = (this as? BedikahSlot.OfDay)?.time
+/** When in the day this slot's bedikah is; null for the one after an onah, and for one this version does not know. */
+val BedikahSlot.ofDay: BedikahTime? get() = (this as? BedikahSlot.OfDay)?.let { BedikahTime.of(it.number) }
 
 /** Stored names of a shailah's answer. */
 val ShailahOutcome.key: String get() = name.lowercase()

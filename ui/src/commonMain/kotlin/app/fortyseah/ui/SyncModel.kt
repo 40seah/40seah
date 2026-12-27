@@ -97,6 +97,7 @@ class SyncModel(
     private var sending: Job? = null
 
     /** Sends what changed here [SEND_AFTER] its last change. */
+    @ModelWorkings
     internal fun sendSoon() {
         sending?.cancel()
         if (!syncs) return

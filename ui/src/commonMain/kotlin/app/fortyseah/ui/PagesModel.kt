@@ -8,6 +8,7 @@ import app.fortyseah.diagnostics.DebugLog
 import kotlinx.datetime.LocalDate
 
 /** The app's back stack: which tab and pages are open, and what opens and closes them (ADR 0065). */
+@OptIn(ModelWorkings::class)
 class PagesModel(
     /** Closes the entry screen, whose page is here exactly while it holds a draft. */
     private val cancelEntry: () -> Unit,
@@ -47,6 +48,7 @@ class PagesModel(
     }
 
     /** Opens [page] on top; one already open, such as a rule from its own source, is gone back to instead. */
+    @ModelWorkings
     internal fun push(page: Page) {
         val open = opened.indexOf(page)
         if (open >= 0) opened.removeRange(open + 1, opened.size) else opened += page
@@ -90,6 +92,7 @@ class PagesModel(
     fun closeShailahList() = close(Page.ShailahList)
 
     /** Closes [page] wherever it is, and nothing over it. */
+    @ModelWorkings
     internal fun close(page: Page) {
         opened -= page
     }

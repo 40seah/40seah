@@ -93,6 +93,7 @@ internal fun Instant.wholeMillisUp(): Instant {
  * The calendar this phone holds, as the engine answers about it: where its times are worked out for, and what Today,
  * a day's card and a month show.
  */
+@OptIn(ModelWorkings::class)
 class CalendarModel(
     private val core: ModelCore,
     private val store: LocalStore,
@@ -100,7 +101,7 @@ class CalendarModel(
     private val locations: LocationKeeper,
 ) {
     /** Kept while the settings stay the same: it caches the zmanim that take most of an engine run. Not thread-safe. */
-    internal fun halachicClock(rules: HalachicSettings = settings.halachic()): HalachicClock =
+    private fun halachicClock(rules: HalachicSettings = settings.halachic()): HalachicClock =
         kept?.takeIf { it.rules == rules.time } ?: HalachicClock(rules.time).also { kept = it }
 
     private var kept: HalachicClock? = null
@@ -109,6 +110,7 @@ class CalendarModel(
      * The engine's answer about the entries at [at] in the calendar's [place]; null with no place. Kept while nothing
      * it depends on changes, so paging the calendar reuses its runs. Not thread-safe.
      */
+    @ModelWorkings
     internal fun snapshot(at: Instant = core.now()): Snapshot? {
         val place = place() ?: return null
         val key = SnapshotKey(core.revision, place, settings.halachic(), at)
@@ -117,6 +119,7 @@ class CalendarModel(
     }
 
     /** The engine's answer about [entries], the stored ones unless given, at [place] at [at]. */
+    @ModelWorkings
     internal fun snapshotOf(
         place: Place,
         at: Instant = core.now(),
@@ -165,6 +168,7 @@ class CalendarModel(
     }
 
     /** The bedikos to check off: those an onah calls for while it does, else those she keeps that day of the seven. */
+    @ModelWorkings
     internal fun ticksAt(
         afterOnah: BedikahAfterOnah?,
         sevenDay: SevenDay?,
@@ -182,6 +186,7 @@ class CalendarModel(
      * A day of the seven days' bedikos: those she keeps, and any other recorded in a slot of the day, from [stored] as
      * the engine files them, marked when too late.
      */
+    @ModelWorkings
     internal fun dayTicks(
         day: SevenDay,
         stored: List<StoredEntry>,
@@ -263,6 +268,7 @@ class CalendarModel(
     ): LocalDate = snapshotOf(place).entryDate(type, at, place)
 
     /** The day she most likely means by an entry of [type] at [at] in [place] ([Snapshot.meantDate]). */
+    @ModelWorkings
     internal fun meantDate(
         type: EntryType,
         at: Instant,

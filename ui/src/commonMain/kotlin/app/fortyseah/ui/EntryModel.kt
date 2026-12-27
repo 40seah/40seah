@@ -132,6 +132,7 @@ class EntryModel(
      * She was at [place] since the app came back: the draft and every save waiting that were made for now since then
      * take it, unless she chose the city or edited the entry.
      */
+    @ModelWorkings
     internal fun cityArrivedLate(place: Place) {
         draft?.let { d ->
             val takesIt = d.editing == null && !d.keepsItsCity && isForNow(d)
@@ -250,6 +251,7 @@ class EntryModel(
      * An entry at [place]. From a press (no [date]) it counts down to save. On an earlier [date] it waits for Save, at
      * [at] if known.
      */
+    @ModelWorkings
     internal fun newDraft(
         type: EntryType,
         place: Place,
@@ -358,6 +360,7 @@ class EntryModel(
     }
 
     /** The moment the [saved] entry has once moved [to] another place, as [inPlace] moves one on the screen. */
+    @ModelWorkings
     internal fun timeIn(
         saved: StoredEntry,
         to: Place,
@@ -382,7 +385,7 @@ class EntryModel(
             hidden = hiddenTypes(),
         )
 
-    /** Stopped nursing, unless she is still counted as nursing after a birth ([Status.nursing]) by the [status] now. */
+    /** Stopped nursing, unless she is still counted as nursing after a birth ([Today.nursing]) by [today] now. */
     private fun hiddenTypes(today: () -> Today? = { calendar.snapshot()?.today }): Set<EntryType> {
         val nursing = settings.halachic().vestos.afterBirth == AfterBirth.WHILE_NURSING && today()?.nursing == true
         return setOfNotNull(EntryType.STOPPED_NURSING.takeUnless { nursing })

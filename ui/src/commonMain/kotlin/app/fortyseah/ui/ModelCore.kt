@@ -14,11 +14,11 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** What only the model's parts may do to it: a screen calls the part that does it (docs/rules/screens.md). */
+/** What only the model's parts may call, of the model and of each other: a screen calls what a part offers it. */
 @RequiresOptIn("Call the part of the model that does this.", RequiresOptIn.Level.ERROR)
 @Retention(AnnotationRetention.BINARY)
-@Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_SETTER)
-annotation class ModelWorkings
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY, AnnotationTarget.PROPERTY_SETTER)
+internal annotation class ModelWorkings
 
 /**
  * What every part of the model works through: the [store], the phone, the clock, and the change every screen follows.
@@ -81,11 +81,13 @@ open class ModelCore(
 
     fun now(): Instant = clock.now()
 
+    @ModelWorkings
     internal fun isToday(
         at: Instant,
         place: Place,
     ): Boolean = place.dateOf(at) == place.dateOf(clock.now())
 
     /** The entry [id], unless it is gone or deleted. */
+    @ModelWorkings
     internal fun standing(id: String): StoredEntry? = store.entries.get(id)?.takeUnless { it.deleted }
 }

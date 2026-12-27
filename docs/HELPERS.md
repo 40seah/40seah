@@ -534,8 +534,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `ModelCore`: what every part works through, and what `AppModel` is built on: the phone (`platform`), the clock
   (`now`), and `revision`, which every write raises so that screens read again. A part is handed the store beside it.
-- `ModelWorkings`, `mayEdit`, `put`: what only a part may do, which it opts in to (`SingleSourceTest`): ask whether a
-  tap may write, keep a setting of the phone's and raise `revision`.
+- `ModelWorkings`: marks what only the parts may call, of the core and of each other, and a part opts in to it
+  (`SingleSourceTest`). What one part needs of another is `internal` and marked so, never public.
+- `mayEdit`, `put`: whether a tap may write, and a setting kept on the phone, which raises `revision`.
 - `isToday`, `standing`: whether a moment at a place is today there, and a stored entry unless it is gone or deleted.
 - `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
   A screen asks nothing first: every writer in a part begins with `mayEdit`, which sets it.
@@ -576,7 +577,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
   hefsek or mikvah is.
-- `halachicClock`: the clock kept between calls. Pass it to every engine run.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/SavesModel.kt` _(selected)_
 
@@ -601,6 +601,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `SetupStep`, `askNew`: what the first run shows, numbered. Something to show every phone once after an update, or to
   ask again, goes last with the next number, and says in `applies` whom it is for. One for new phones only shares the
   number of the one after it.
+- `whatsNew`, `sawWhatsNew`: what Today shows once after an update, which setup's questions wait for.
 - `SetupModel`, `current`, `nextStep`, `stepBack`, `endSetup`, `progress`: the step on screen, on to the next, back, or
   out of the rest for good, only from the one on screen, and a question's place in the bar. `changeCity` opens the
   search over the city found. From Welcome, `nextStep` may go on to a calendar from another phone, which asks less.
@@ -1314,8 +1315,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `date`: the civil date of an entry, where it was made.
 - `BedikahSlot`, `bedikahSlot`: which bedikah of the day an entry checks off, kept in its payload.
-- `slot`, `time`, `ofDay`: the slot a bedikah of the seven days is checked off in, a slot's time, one numbering, and
-  when in the day any slot is, null for the one after an onah.
+- `slot`, `ofDay`: the slot a bedikah of the seven days is checked off in, and when in the day a slot's bedikah is, one
+  numbering; null for the one after an onah.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 

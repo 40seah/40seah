@@ -16,7 +16,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * What the first run shows, in order. After an update a phone is shown once each whose [number] is above the last it
- * was asked (`askNew`), so numbers never go down: a new one goes last, or shares the number of the one after.
+ * was asked ([SetupModel.askNew]), so numbers never go down: a new one goes last, or shares the next one's number.
  */
 enum class SetupStep(
     val number: Int,
@@ -73,6 +73,7 @@ class SetupModel(
      * The highest [SetupStep.number] this phone was asked: 0 before its first run. One set up before the numbers, or
      * with entries restored from a backup, was asked the first ones. One that shows another's calendar is asked none.
      */
+    @ModelWorkings
     internal fun asked(): Int =
         SetupStep.LATEST.takeIf { core.viewing }
             ?: store.settings[PhoneValue.ASKED]
@@ -81,12 +82,14 @@ class SetupModel(
             ?: if (neverSetUp && !core.hasEntries) 0 else 1
 
     /** Shows the first run from its beginning, or nothing once it was gone through. */
+    @ModelWorkings
     internal fun startFirstRun() {
         current = null
         if (asked() == 0) startSetup()
     }
 
     /** No setup was finished on this phone: a new one, or one whose entries came from a backup. */
+    @ModelWorkings
     internal val neverSetUp: Boolean get() = store.settings[PhoneValue.SETUP_DONE] == null
 
     /** Shows what this phone was not yet asked, if anything. */

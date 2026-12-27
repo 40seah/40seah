@@ -17,6 +17,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlin.time.Instant
 
 /** What the phone sets its reminders from, and when it asks her to open the app. */
+@OptIn(ModelWorkings::class)
 class RemindersModel(
     private val core: ModelCore,
     private val store: LocalStore,
@@ -63,6 +64,7 @@ class RemindersModel(
     }
 
     /** When the app was last on screen; a rebuild of the reminders behind it does not count. */
+    @ModelWorkings
     internal fun lastOpened(): Instant? =
         store.settings[PhoneValue.LAST_OPENED]
             ?.jsonPrimitive
@@ -70,6 +72,7 @@ class RemindersModel(
             ?.let(Instant::fromEpochMilliseconds)
 
     /** Kept without a new [ModelCore.revision]: no screen shows it. */
+    @ModelWorkings
     internal fun keepOpened() =
         store.settings.put(PhoneValue.LAST_OPENED, JsonPrimitive(core.now().toEpochMilliseconds()))
 }

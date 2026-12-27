@@ -19,10 +19,11 @@ nothing changed on screen.
 
 - **A part for each job.** `SettingsModel` (her minhag, its rules, and what the phone keeps), `CalendarModel` (the
   engine's answer about the calendar, kept while nothing changes, and what Today, a day and a month read from it),
-  `RemindersModel`, `PagesModel` (the back stack of ADR 0065), `SetupModel`, `SavesModel` (the saves waiting to be
-  confirmed), `EntryModel` (the entry screen's draft, from the press to its save), `ShailahsModel`, `BedikosModel`,
-  `SyncModel` (every pairing, sync and stop) and `RecordsModel` (past periods, what she deleted, a sealed copy, a
-  report). Each is a class in a file of its own, beside `AppModel.kt`.
+  `RemindersModel`, `PagesModel` (the back stack of ADR 0065), `SetupModel` (the first run, what is asked after an
+  update, and What's new), `SavesModel` (the saves waiting to be confirmed), `EntryModel` (the entry screen's draft,
+  from the press to its save), `ShailahsModel`, `BedikosModel`, `SyncModel` (every pairing, sync and stop) and
+  `RecordsModel` (past periods, what she deleted, a sealed copy, a report). Each is a class in a file of its own, beside
+  `AppModel.kt`.
 - **`AppModel` joins them.** It is still the one object the phone holds. It makes the parts, and keeps what belongs to
   none of them: what follows another phone's calendar coming or going, what only 40seah adds to her place
   (`WhenSheMoves`), the app leaving the screen and returning, its lock, which cards this phone offers, the card at the
@@ -30,8 +31,9 @@ nothing changed on screen.
 - **`ModelCore` is what every part works through:** the phone, the clock, `revision`, which every write raises, and
   `mayEdit`, which every writer asks first. `AppModel` is built on it, so `model.revision`, `model.platform` and
   `model.flag` are as they were. A part that reads or writes the store is handed it.
-- **Only a part may write.** The store was private to `AppModel` and still reaches no screen. `mayEdit`, `put` and the
-  raising of `revision` are `@ModelWorkings`, which the parts opt in to; `SingleSourceTest` fails when another file does.
+- **Only a part may write.** The store was private to `AppModel` and still reaches no screen. What was private there
+  and a part now needs, of the core or of another part, is `internal` and `@ModelWorkings`, which the parts opt in to;
+  `SingleSourceTest` fails when another file or the build file does.
 - **A part takes the parts it needs when it is made, never the whole model.** Where two need each other, the later one
   is handed over as a function: the pages get a way to close the entry screen, and the saves get the moment an entry has
   in another city.
@@ -51,6 +53,6 @@ nothing changed on screen.
 - The code was moved by its lines, and only where two parts meet was it written anew. The tests are as they were, each
   call now naming its part.
 - A branch from before this change has to name the part in each call to the model.
-- `EntryModel` is the largest part, at about 420 lines. The screens still take the whole model; one that needs only a
+- `EntryModel` is the largest part, at about 400 lines. The screens still take the whole model; one that needs only a
   part can now take that part.
 - `TimelineCalculator.kt` is still to be split, in a change of its own.

@@ -40,6 +40,7 @@ class ShailahsModel(
     }
 
     /** The list closes with its last open shailah. */
+    @ModelWorkings
     internal fun closeListWhenNoneOpen() {
         if (openShailahs().isEmpty()) pages.closeShailahList()
     }
