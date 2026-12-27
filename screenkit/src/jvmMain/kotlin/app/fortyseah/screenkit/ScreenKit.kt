@@ -59,7 +59,9 @@ import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.Surface
+import org.jetbrains.skiko.MainUIDispatcher
 import java.awt.ComponentOrientation
+import java.awt.EventQueue
 import java.io.File
 import java.util.Locale
 import kotlin.coroutines.CoroutineContext
@@ -598,16 +600,24 @@ private fun <T> onScene(
     waits: CoroutineContext = UnconfinedTestDispatcher(),
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,
-): T {
-    val scene =
-        ImageComposeScene(width, height, density, coroutineContext = waits) {
-            CompositionLocalProvider(
-                LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
-                LocalUses24HourClock provides (Locale.getDefault().language == "he"),
-            ) { WithInsets(insets, content) }
-        }
-    return scene.pixels().use { scene.use(then) }
-}
+): T =
+    onEventThread {
+        val scene =
+            ImageComposeScene(width, height, density, coroutineContext = waits) {
+                CompositionLocalProvider(
+                    LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                    LocalUses24HourClock provides (Locale.getDefault().language == "he"),
+                ) { WithInsets(insets, content) }
+            }
+        scene.pixels().use { scene.use(then) }
+    }
+
+/**
+ * [block] on the thread the desktop app draws on. Compose tidies its list of positions there now and then, and a scene
+ * drawn on another thread meanwhile fails at random ("not found in RectList").
+ */
+private fun <T> onEventThread(block: () -> T): T =
+    if (EventQueue.isDispatchThread()) block() else runBlocking(MainUIDispatcher) { block() }
 
 // The close() of Compose 1.13.0 leaves this open, and its megabytes wait outside the Java heap for a collection.
 private val scenePixels = ImageComposeScene::class.java.getDeclaredField("surface").apply { isAccessible = true }

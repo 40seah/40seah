@@ -1812,7 +1812,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
-- `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
+- `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there, on the
+  thread Compose tidies its scenes on.
 - `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
   `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Without one they stand still.
 - `textsDrawn`: every text a composed screen places, at once or some frames on, to check a piece is on it.

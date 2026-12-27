@@ -19,13 +19,14 @@ import app.fortyseah.screenkit.pixels
 import app.fortyseah.screenkit.runOn
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.whileComposed
+import java.awt.EventQueue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/** A scene draws on only until it is still, and frees each frame but the one handed back, and its pixels at the end. */
+/** A scene has one thread, draws on only until it is still, and frees each frame but the one handed back, and its pixels at the end. */
 class RunOnTest {
     @Test
     fun noMoreFramesLeaveTheFirstOpen() =
@@ -58,6 +59,14 @@ class RunOnTest {
             scene.runOn(SETTLING_FRAMES, first).close()
             assertEquals(listOf("after"), scene.texts())
         }
+    }
+
+    /** Two threads at one scene fail at random, on a slow machine mostly. */
+    @Test
+    fun aSceneIsDrawnOnTheThreadComposeTidiesItOn() {
+        val threads = mutableSetOf(whileComposed(content = {}) { EventQueue.isDispatchThread() })
+        whileComposed(content = { threads += EventQueue.isDispatchThread() }) {}
+        assertEquals(setOf(true), threads)
     }
 
     /** Something that never comes to rest. */
