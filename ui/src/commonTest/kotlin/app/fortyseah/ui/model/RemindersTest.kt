@@ -2,7 +2,6 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
@@ -11,14 +10,15 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.nightfall
+import app.fortyseah.testing.rests
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.everyReminderOff
 import app.fortyseah.ui.everyReminderOn
-import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.instantIn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -38,7 +38,7 @@ import kotlin.time.Instant
 
 class RemindersTest {
     private val settings = REMINDED
-    private val clock = HalachicClock(settings.time)
+    private val clock = chassidishClock
     private val sighting = sampleSighting().entries
     private val separation = sampleSeparation().entries
     private val cycle = sampleCycle().entries
@@ -245,8 +245,7 @@ class RemindersTest {
                 Instant.parse("2026-12-11T12:00:00Z"),
                 clock,
             )
-        val occasions = snapshot.occasions(ReminderSpan.ANDROID.days)
-        val rest = occasions.filterIsInstance<Occasion.Rest>().single { it.at == window.start }
+        val rest = snapshot.rests(ReminderSpan.ANDROID.days).single { it.at == window.start }
         val spans = listOf(window.start..<fridayMikvah.at, again.at..<window.end)
         assertEquals(RestState.SeparatedPart(spans), rest.state)
     }

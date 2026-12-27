@@ -7,9 +7,10 @@ below, under its topic. A preset is a column: each bullet under a row is that pr
 it and who holds otherwise. A child preset (R. Ovadia Yosef and R. Mordechai Eliyahu, children of Shulchan Aruch)
 leaves its cell out where it takes its root's, so a ruling they share is written once.
 
-- **The app reads this file.** The engine's build copies it in, and `Presets` takes every preset's values from it;
-  Custom starts from them. The rules, their keys and their options come only from `SettingsCodec.rules`, and a value
-  names its option as the code does, in backticks (`DAY_30`). The calculations stay in the engine.
+- **The app reads this file.** The engine's build copies it in, and `Presets` takes every preset's values from it, but
+  those of a "Fixed in code" row; Custom starts from them. The rules, their keys and their options come only from
+  `SettingsCodec.rules`, and a value names its option as the code does, in backticks (`DAY_30`). The calculations stay
+  in the engine.
 - **It is checked.** A row whose key the app lacks, a cell that does not name one of its rule's options, or a root
   preset with no cell for a rule fails `PresetTableTest`, and the app refuses to start.
 - **"Left to her rav" is read.** A cell whose value says so leaves its rule to her own rav for that preset: the app
@@ -59,9 +60,11 @@ page and, in brackets, the Otzar position. Abbreviations: KDT = Kitzur Dinei Tah
 = his guide; SAH = Shulchan Aruch Harav YD; Mivtza = Mivtza Taharas Hamishpacha, mikvah.org (website, not in print); SA
 = Shulchan Aruch YD; BB = בנה ביתך; ROY = R. Ovadia Yosef; RME = R. Mordechai Eliyahu.
 
-The preset keeps the app's nightfall (72 minutes) and candle lighting (18 minutes), which no preset sets yet. Chabad
-calendars give nightfall by the sun's depth, 6° and 8.5° after Shabbos (chabad.org, website; not checked in print);
-KDT and TK say only "צאת הכוכבים" and leave the time to the local calendar.
+Dawn (16.9°) and nightfall (6°) are the Baal HaTanya's as KosherKotlin works them out, and the end of Shabbos (8.5°)
+is that of Chabad's calendars, by the owner's decision of 27 December 2026
+([ADR 0122](../adr/0122-the-chabad-presets-own-times.md)): KDT, TK and Hendel say only "צאת הכוכבים" and leave the time
+to the local calendar. Sunrise and sunset stay at sea level, where the Baal HaTanya has the sun 1.583° below the
+horizon (KosherKotlin's `ZENITH_1_POINT_583`).
 
 ## Preset `shulchan-aruch`: Shulchan Aruch
 
@@ -522,11 +525,23 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 - `chassidish`: The sun 19.8° below the horizon; where it never gets so low, the earlier of 16.1° and 90 minutes before sunrise (`DEGREES_19_8`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: no sefer read yet. The earlier dawn is stricter for a day onah from dawn, which begins sooner, and for mikvah night, which ends sooner; for a bedikah from dawn, the lenient option of `separation.bedikah-from`, it lets one count sooner. Where the sun never reaches 19.8° but reaches 16.1°, the earlier of 16.1° and 90 minutes, so it is never later than the old dawn
-  - Who holds otherwise: 16.1°, or 72 minutes (`DEGREES_16_1`): the luach's first dawn, which the app used before this setting; no sefer read for it yet either
-- `chabad`: As Chassidish (`DEGREES_19_8`): the stricter side, left to her rav **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
+  - Who holds otherwise: 16.1°, or 72 minutes (`DEGREES_16_1`): the luach's first dawn, which the app used before this setting; no sefer read for it yet either. 16.9° (`DEGREES_16_9`): the Baal HaTanya, as in the Chabad cell
+- `chabad`: The Baal HaTanya's dawn, the sun 16.9° below the horizon; where it never gets so low, the earlier of 16.1° and 72 minutes before sunrise (`DEGREES_16_9`) **(owner's decision of 27 December 2026, ADR 0122)**
+  - Who holds it: the Baal HaTanya, as KosherKotlin gives him (`alosBaalHatanya`): 72 minutes, four mil of 18 minutes, before his sunrise, near the equinox in Jerusalem. The Chabad sefarim here give no depth. Where the sun never reaches 16.9°, the app's own fallback, as for 16.1°
+  - Who holds otherwise: 19.8° (`DEGREES_19_8`) and 16.1° (`DEGREES_16_1`), as in the Chassidish cell
+- `shulchan-aruch`: As Chassidish (`DEGREES_19_8`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish (`DEGREES_19_8`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
+
+### Fixed in code: Nightfall, the end of Shabbos and Yom Tov, and candle lighting
+
+- `chassidish`: Nightfall, and with it the end of Shabbos and Yom Tov, 72 minutes after sunset; candles 18 minutes before sunset. Custom may change both times **(owner's decision until they become settings of a preset, ADRs 0010, 0031 and 0122)**
+  - Who holds it: Rabbeinu Tam, by the common reckoning of four mil of 18 minutes; the common practice for the candles; no sefer read here for either
+  - Who holds otherwise: The sun 6° below the horizon, and 8.5° for the end of Shabbos: the Chabad cell
+- `chabad`: Nightfall with the sun 6° below the horizon, the end of Shabbos and Yom Tov at 8.5°, and candles 18 minutes before sunset. Custom may change nightfall and the candles; Shabbos never ends before nightfall **(owner's decision of 27 December 2026 until they become settings of a preset, ADR 0122)**
+  - Who holds it: the Baal HaTanya, as KosherKotlin gives his nightfall (`tzaisBaalHatanya`), the sun's depth 24 minutes after sunset near the equinox in Jerusalem; Chabad's calendars for both (chabad.org, website). KosherKotlin has 8.5° as `tzaisGeonim8Point5Degrees`, for three small stars. KDT, TK and Hendel say only "צאת הכוכבים"
+  - Who holds otherwise: Rabbeinu Tam's 72 minutes: the Chassidish cell
+- `shulchan-aruch`: As Chassidish **(owner's decision until they become settings of a preset, ADRs 0010, 0031 and 0122)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 

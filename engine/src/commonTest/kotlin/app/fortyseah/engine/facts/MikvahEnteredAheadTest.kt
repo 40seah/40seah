@@ -11,6 +11,7 @@ import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.mikvahAhead
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
+import app.fortyseah.testing.rests
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
@@ -102,10 +103,10 @@ class MikvahEnteredAheadTest {
                 it.at > nightfall(friday) &&
                     it !is Occasion.BedikahDay
             }
-        val entered = history.snapshot(history.at("2026-12-11T14:00")).occasions(Engine.LOOK_AHEAD_DAYS)
+        val entered = history.snapshot(history.at("2026-12-11T14:00")).rests(Engine.LOOK_AHEAD_DAYS)
         assertTrue(ahead(nightfall(friday)).any { it is Occasion.OnahStart })
         assertEquals(ahead(nightfall(friday)), ahead(history.at("2026-12-11T14:00")))
-        val shabbos = entered.filterIsInstance<Occasion.Rest>().first { nightfall(friday) in it }
+        val shabbos = entered.first { nightfall(friday) in it }
         assertEquals(RestState.SeparatedPart(listOf(shabbos.at..<nightfall(friday))), shabbos.state)
     }
 
@@ -191,8 +192,7 @@ class MikvahEnteredAheadTest {
         val shabbos =
             history
                 .snapshot(history.at("2026-12-11T10:00"))
-                .occasions(1)
-                .filterIsInstance<Occasion.Rest>()
+                .rests(1)
                 .single { nightfall(friday) in it }
         assertEquals(nightfall(friday), shabbos.mikvahNight)
     }

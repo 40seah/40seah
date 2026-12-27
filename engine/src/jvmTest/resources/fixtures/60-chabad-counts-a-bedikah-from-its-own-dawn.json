@@ -1,0 +1,17 @@
+{
+  "name": "Chabad's dawn at 16.9°: a bedikah before it counts for no day",
+  "notes": "Synthetic. As fixture 52, with Chabad's dawn: day 1's bedikah at 5:42 AM on 8 January 2027 comes after the sun is 19.8° below the horizon (about 5:32 AM), when it counts under Chassidish, and before it is 16.9° below (about 5:48 AM), Chabad's dawn. So under Chabad day 1 was missed, and the seven days start again on 9 January. The two dawns were checked with a separate solar calculation.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "custom-base": "chabad", "separation.bedikah-from": "dawn" },
+  "range": ["2027-01-07", "2027-01-15"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "type": "bedikah", "at": "2027-01-08T05:42" },
+    { "type": "bedikah", "at": "2027-01-09T09:00" }
+  ],
+  "expect": {
+    "cycles": [{ "day1": "2027-01-09", "day7": "2027-01-15" }],
+    "flags": []
+  }
+}
