@@ -1,8 +1,8 @@
 # 0109. The calendar shows holidays, all of them KosherKotlin's
 
 - Status: Accepted, amended by [0111](0111-help-explains-the-calendars-holiday-marks.md),
-  [0112](0112-the-month-calendar-in-a-module-of-its-own.md) and
-  [0113](0113-the-calendar-never-scrolls-and-its-times-always-show.md)
+  [0112](0112-the-month-calendar-in-a-module-of-its-own.md),
+  [0113](0113-the-calendar-never-scrolls-and-its-times-always-show.md) and [0121](0121-kosherkotlin-first.md)
 - Date: 2026-12-26
 - Amends: [0021](0021-calendar-sheet-and-quick-settings-strip.md), [0036](0036-one-tap-and-shared-controls.md),
   [0032](0032-kosherkotlin-types-in-the-engine.md)

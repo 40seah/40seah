@@ -14,8 +14,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerColors
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +35,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.cancel
@@ -42,9 +48,12 @@ import app.fortyseah.design.res.ok
 import app.fortyseah.design.text.LocalUses24HourClock
 import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.hebrewSpan
+import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.OneLine
+import app.fortyseah.design.theme.SHARED_ROW_FONT_SCALE
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
@@ -57,6 +66,19 @@ import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.yearMonth
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+
+/** Material's, but where it writes or rings today and this year in the accent, too dim on a dark card. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun pickerColors(): DatePickerColors {
+    val now = color(LocalPalette.current.accentText)
+    return DatePickerDefaults.colors(
+        currentYearContentColor = now,
+        todayContentColor = now,
+        todayDateBorderColor = now,
+        dateTextFieldColors = fieldColors(),
+    )
+}
 
 /**
  * The app's date picker, on [initial] and the month of [shows], with no day before [earliest] or after [latest]. Material's
@@ -92,31 +114,51 @@ fun DateDialog(
         onDismissRequest = { onDone(null) },
         confirmButton = { QuietButton(confirm, { state.selectedDateMillis?.let { onDone(it.utcDate()) } }) },
         dismissButton = { CancelButton { onDone(null) } },
+        // Material's never gets narrower, so the edges of the narrowest phone would cut it; there it is drawn smaller.
+        modifier = Modifier.scale((LocalWindowInfo.current.containerDpSize.width / Sizes.DatePicker).coerceAtMost(1f)),
     ) {
-        DatePicker(
-            state,
-            dateFormatter = formatter,
-            title = {
-                // The Hebrew months the month on show spans, in place of "Select date".
-                val month = state.displayedMonthMillis.utcDate().yearMonth
-                Text(
-                    hebrewSpan(month.firstDay.hebrewDate(), month.lastDay.hebrewDate()),
-                    titleSides.padding(top = Space.Large),
-                )
-            },
-            headline = {
-                Column(titleSides.padding(bottom = Space.Medium)) {
-                    DatePickerDefaults.DatePickerHeadline(state.selectedDateMillis, state.displayMode, formatter)
-                    state.selectedDateMillis?.let {
-                        Text(
-                            hebrewDateText(it.utcDate().hebrewDate()),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = color(LocalPalette.current.textMuted),
-                        )
+        // Material's days are of one width and height, so larger text is cut; typing a date has none.
+        CapFontScale(if (state.displayMode == DisplayMode.Picker) SHARED_ROW_FONT_SCALE else Float.MAX_VALUE) {
+            DatePicker(
+                state,
+                Modifier.verticalScroll(rememberScrollState()),
+                dateFormatter = formatter,
+                title = {
+                    // The Hebrew months the month on show spans, in place of "Select date".
+                    val month = state.displayedMonthMillis.utcDate().yearMonth
+                    Text(
+                        hebrewSpan(month.firstDay.hebrewDate(), month.lastDay.hebrewDate()),
+                        titleSides.padding(top = Space.Large),
+                    )
+                },
+                headline = {
+                    Column(titleSides.padding(bottom = Space.Medium)) {
+                        val millis = state.selectedDateMillis
+                        val chosen = formatter.formatDate(millis, state.locale)
+                        if (millis == null || chosen == null) {
+                            CapFontScale(1f) {
+                                DatePickerDefaults.DatePickerHeadline(millis, state.displayMode, formatter)
+                            }
+                        } else {
+                            // Material's own cuts a date too long for its line, year first, as Yiddish's is.
+                            val spoken = formatter.formatDate(millis, state.locale, forContentDescription = true)
+                            OneLine(
+                                chosen,
+                                MaterialTheme.typography.headlineLarge,
+                                color(LocalPalette.current.textMuted),
+                                Modifier.sayChanges().semantics { contentDescription = spoken.orEmpty() },
+                            )
+                            Text(
+                                hebrewDateText(millis.utcDate().hebrewDate()),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = color(LocalPalette.current.textMuted),
+                            )
+                        }
                     }
-                }
-            },
-        )
+                },
+                colors = pickerColors(),
+            )
+        }
     }
 }
 

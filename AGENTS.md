@@ -12,6 +12,12 @@
 > Write our own only when the built-in cannot do what the app needs, and say why in a comment beside it. Reviewers
 > check every change for reinvented wheels.
 
+> **Hard rule: KosherKotlin first.** For the time of a zman, a Hebrew date, or the name of a parsha, a holiday, a
+> fast, a month or a zman, look in KosherKotlin's code, at the version the app uses, before you write, decide or ask
+> the owner anything. Use what it has: never a second calculation, a typed list of its names, or a table from its
+> numbers to names. A question to the owner says which of the choices it has. Ours stays only where it has none, or
+> where a decision record chose another answer (such as ADR 0105), with a comment beside it saying why (ADR 0121).
+
 > **CRITICAL: one source of truth for every calculation.** The engine is the only place that works out a halachic
 > fact or a time: which day or onah a moment belongs to, a day's number in a count, a deadline, when she is
 > separated, which cycle's seven days hold a date, what comes next. Each question has exactly one function there,
@@ -58,7 +64,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 - A commit's subject is under 100 characters, and nothing names an AI tool as author.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
 - Use common parlance for halachic terms (ADR 0066). Nothing visible on a locked phone may say what the app is for.
-- In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset", and "Shabbat" (and "Motzei Shabbat") for שבת, never "Shabbos" (ADR 0077). Resource keys and code names keep their current spelling.
+- In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset", and "Shabbos" (and "Motzei Shabbos") for שבת, never "Shabbat" (ADR 0121). Resource keys and code names keep their current spelling.
 - Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
 
 ## Halachic rules

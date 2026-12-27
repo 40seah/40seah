@@ -30,7 +30,9 @@ class RuleTextTest {
     @Test
     fun everyRuleAndOptionHasItsText() {
         SettingsCodec.rules.forEach { card ->
-            assertEquals("rule_" + card.key.replace('.', '_').replace('-', '_'), ruleTitle(card.key).key)
+            val rule = "rule_" + card.key.replace('.', '_').replace('-', '_')
+            // Dawn's is the time's own name.
+            assertEquals(if (rule == "rule_time_dawn") "zman_dawn" else rule, ruleTitle(card.key).key)
             card.options.forEach { option ->
                 assertEquals("option_" + option.replace('-', '_'), optionLabel(option).key)
             }

@@ -300,7 +300,6 @@
     <string name="type_missed_bedikah">א בדיקה וואס איז נישט געווען</string>
     <string name="option_recount">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, ציילט איר איבער</string>
     <string name="option_recount_short">מען ציילט איבער</string>
-    <string name="rule_time_dawn">עלות השחר</string>
     <string name="option_degrees_19_8">19.8°, און וואו די זון גייט נישט אזוי טיף, דאס פריערע פון 16.1° און 90 מינוט פאר נץ החמה</string>
     <string name="option_degrees_19_8_short">19.8°</string>
     <string name="option_degrees_16_1">16.1°, אדער 72 מינוט פאר נץ החמה</string>
@@ -540,7 +539,7 @@
     <string name="notif_lead">וויפיל פריער</string>
     <string name="notif_mikvah_lead">וויפיל פאר צאת הכוכבים</string>
     <string name="notif_allow">ערלויבן דערמאנונגען</string>
-    <string name="notif_locked">ווען דער פאון איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג".</string>
+    <string name="notif_locked">ווען דער פאון איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג", "שבת" אדער "יום טוב".</string>
     <string name="notif_about">באקומט א דערמאנונג פאר א הפסק טהרה, אן עונה און ליל טבילה.</string>
     <string name="notif_keep">זיי זאלן ווייטער קומען אויב איך עפן נישט די עפ פאר א ווייל</string>
     <string name="notif_keep_how">אויפן קומענדיגן בלאט, לעשט אויס דעם סוויטש פאר עפס וואס מען נוצט נישט.</string>
@@ -554,7 +553,7 @@
     <string name="shabbos_explain">גארנישט ווערט באשטימט אום שבת און יום טוב. איין מעלדונג פאר ליכט צינדן גיט דעם מצב ביז הבדלה.</string>
     <string name="shabbos_status">מצב פאר שבת און יום טוב</string>
     <string name="shabbos_lead">וויפיל פאר ליכט צינדן</string>
-    <string name="discreet_explain">ווען דער פאון איז פארשלאסן, זאגן די מעלדונגען שוין נאר "דערמאנונג". ווען דאס איז אן, זאגן זיי נאר דאס אויך ווען ער איז אפן, אדער אייערע אייגענע ווערטער אויב איר שרייבט זיי אונטן.</string>
+    <string name="discreet_explain">ווען דער פאון איז פארשלאסן, זאגן די מעלדונגען שוין נאר "דערמאנונג", "שבת" אדער "יום טוב". ווען דאס איז אן, זאגן זיי נאר "דערמאנונג" אויך ווען ער איז אפן, אדער אייערע אייגענע ווערטער אויב איר שרייבט זיי אונטן.</string>
     <string name="discreet_on">באהאלטן די פרטים אויך ווען דער פאון איז אפן</string>
     <string name="discreet_text">אייערע אייגענע ווערטער אנשטאט</string>
 
@@ -943,7 +942,7 @@
     <string name="how_to_privacy_1">אין סעטינגס, שטעלט אן "שלאס פאר דער עפ"</string>
     <string name="how_to_privacy_1_detail">דערנאך עפנט זיך די עפ נאר מיט אייער פינגער, פנים אדער סקרין שלאס.</string>
     <string name="how_to_privacy_2">שטעלט אן "באהאלטן פרטים אין מעלדונגען"</string>
-    <string name="how_to_privacy_2_detail">אויף א פארשלאסענעם פאון זאגן די מעלדונגען נאר "דערמאנונג". ווען דאס איז אן, זאגן זיי נאר דאס אויך ווען ער איז אפן.</string>
+    <string name="how_to_privacy_2_detail">אויף א פארשלאסענעם פאון זאגן די מעלדונגען נאר "דערמאנונג", "שבת" אדער "יום טוב". ווען דאס איז אן, זאגן זיי נאר "דערמאנונג" אויך ווען ער איז אפן.</string>
     <string name="how_to_privacy_note">וואס איר פארשרייבט בלייבט אויף דעם פאון, חוץ אויב איר שעירט עס אדער מאכט דערפון א באקאפ אדער א פייל.</string>
 
     <string name="how_to_sharing">שעירן אייער קאלענדאר מיט אייער מאן</string>

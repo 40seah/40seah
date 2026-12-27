@@ -677,10 +677,10 @@ class OnahRulesTest {
         assertEquals(LocalDate(2028, 9, 20), birth.plusHebrewMonths(24))
         val h = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }
         assertEquals(listOf(RavQuestion.MONTHS_AFTER_A_BIRTH), h.timeline("$birth", "$birth").ravQuestions())
-        // Synthetic: a birth on 1 Nisan 5787; its 24 months end in Nisan 5789 with no leap month in them: no question.
+        // Synthetic: a birth on 1 Nissan 5787; its 24 months end in Nissan 5789 with no leap month in them: no question.
         val noLeap = History().apply { add(EntryType.BIRTH, "2027-04-08T10:00") }
         assertEquals(emptyList(), noLeap.timeline("2027-04-08", "2027-04-08").ravQuestions())
-        // Synthetic: a birth on 1 Nisan 5785; the 24 months reach Adar I 5787, a leap year's Adar: the question stands.
+        // Synthetic: a birth on 1 Nissan 5785; the 24 months reach Adar I 5787, a leap year's Adar: the question stands.
         val toAdarI = History().apply { add(EntryType.BIRTH, "2025-03-30T10:00") }
         assertEquals(
             listOf(RavQuestion.MONTHS_AFTER_A_BIRTH),

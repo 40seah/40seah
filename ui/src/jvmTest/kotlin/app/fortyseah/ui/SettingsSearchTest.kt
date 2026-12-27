@@ -181,6 +181,7 @@ class SettingsSearchTest : ScreenshotTests() {
                     "autosave" to Res.string.settings_auto_save,
                     "reset" to Res.string.settings_custom,
                     "Shabbos" to Res.string.settings_shabbos,
+                    "Shabbat" to Res.string.settings_shabbos,
                     "PIN" to Res.string.settings_app_lock,
                 ),
             "he" to

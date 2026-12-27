@@ -46,7 +46,7 @@ clear, with no pop-up, on the entry card itself.
   says it is entered and from when it counts, and its reminder does not come. The button opens it rather than make a
   second; another type picked there is a new entry, so a stain seen that afternoon does not replace the mikvah.
 - **What is ahead has it already.** The days ahead on the calendar, the reminders of the onahs after it and the note
-  before Shabbat are worked out with it from its nightfall on, since the phone may not work them out again until then.
+  before Shabbos are worked out with it from its nightfall on, since the phone may not work them out again until then.
   That note still says to prepare for it.
 - **It counts from nightfall where she is that evening,** if she travels. An entry made before nightfall in the place it
   was made in is before the mikvah, and one made after it is after, wherever she is later, so no answer changes with

@@ -1,6 +1,6 @@
 # 0077. English text says Shabbat
 
-- Status: Accepted
+- Status: Superseded by [0121](0121-kosherkotlin-first.md)
 - Date: 2026-12-20
 - Amends: [0066](0066-common-parlance-for-halachic-terms.md)
 

@@ -303,7 +303,6 @@
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
     <string name="option_recount">שואלים אותך; אם לא בדקת, חוזרים וסופרים</string>
     <string name="option_recount_short">חוזרים וסופרים</string>
-    <string name="rule_time_dawn">עלות השחר</string>
     <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ</string>
     <string name="option_degrees_19_8_short">19.8°</string>
     <string name="option_degrees_16_1">16.1°, או 72 דקות לפני הנץ</string>
@@ -543,7 +542,7 @@
     <string name="notif_lead">כמה זמן לפני</string>
     <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
     <string name="notif_allow">אישור תזכורות</string>
-    <string name="notif_locked">כשהטלפון נעול, כל התראה מציגה רק "תזכורת".</string>
+    <string name="notif_locked">כשהטלפון נעול, כל התראה מציגה רק "תזכורת", "שבת" או "יום טוב".</string>
     <string name="notif_about">תזכורות להפסק טהרה, לעונה ולליל טבילה.</string>
     <string name="notif_keep">להמשיך לקבל אותן גם אם לא אפתח את האפליקציה זמן מה</string>
     <string name="notif_keep_how">בדף הבא, כבו את המתג של אפליקציות שלא בשימוש.</string>
@@ -557,7 +556,7 @@
     <string name="shabbos_explain">בשבת וביום טוב לא נשלחות התראות. התראה אחת לפני הדלקת נרות מציגה את המצב עד ההבדלה.</string>
     <string name="shabbos_status">מצב לפני שבת ויום טוב</string>
     <string name="shabbos_lead">כמה זמן לפני הדלקת נרות</string>
-    <string name="discreet_explain">כשהטלפון נעול, ההתראות כבר מציגות רק "תזכורת". כשאפשרות זו מופעלת, כך גם כשהטלפון פתוח, או הטקסט שלך, אם כתבת אותו למטה.</string>
+    <string name="discreet_explain">כשהטלפון נעול, ההתראות כבר מציגות רק "תזכורת", "שבת" או "יום טוב". כשאפשרות זו מופעלת, הן מציגות רק "תזכורת" גם כשהטלפון פתוח, או את הטקסט שלך, אם כתבת אותו למטה.</string>
     <string name="discreet_on">הסתרת הפרטים גם כשהטלפון פתוח</string>
     <string name="discreet_text">טקסט חלופי משלך</string>
 
@@ -946,7 +945,7 @@
     <string name="how_to_privacy_1">בהגדרות, הפעילו את "נעילת האפליקציה"</string>
     <string name="how_to_privacy_1_detail">מאז האפליקציה נפתחת רק בטביעת אצבע, בזיהוי פנים או בנעילת המסך.</string>
     <string name="how_to_privacy_2">הפעילו את "הסתרת פרטים בהתראות"</string>
-    <string name="how_to_privacy_2_detail">בטלפון נעול ההתראות מציגות רק "תזכורת". כשאפשרות זו מופעלת, כך גם כשהוא פתוח.</string>
+    <string name="how_to_privacy_2_detail">בטלפון נעול ההתראות מציגות רק "תזכורת", "שבת" או "יום טוב". כשאפשרות זו מופעלת, הן מציגות רק "תזכורת" גם כשהוא פתוח.</string>
     <string name="how_to_privacy_note">מה שרושמים נשאר בטלפון הזה, אלא אם בחרתם לשתף אותו או ליצור ממנו גיבוי או קובץ.</string>
 
     <string name="how_to_sharing">שיתוף הלוח עם בעלך</string>

@@ -30,7 +30,7 @@ each item on one line, since GitHub shows every line break in release notes and 
 - Most open questions take the stricter side until you record your rav's answer.
 - After travel, the cycle's times follow where you are.
 - Bedikos: tick the days and times your rav told you, like days 1, 4 and 7; Today asks if a ticked day 1 or 7 has none.
-- Today shows Shabbat from candle lighting, as people say it.
+- Today shows Shabbos from candle lighting, as people say it.
 - More precise rules for bedikos, mikvah night and a vest kavua.
 
 ## 0.1.2

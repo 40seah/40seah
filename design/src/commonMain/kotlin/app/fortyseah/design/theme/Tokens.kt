@@ -65,6 +65,9 @@ object Sizes {
     /** The widest a QR code is drawn, its white margin included, or the camera's picture that one is read from. */
     val QrCode = 280.dp
 
+    /** How wide Material's date picker always is; its own value is internal. */
+    val DatePicker = 360.dp
+
     /** The small round button on the day card. */
     val SmallRoundButton = 72.dp
 

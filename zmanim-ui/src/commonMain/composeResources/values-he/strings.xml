@@ -2,6 +2,7 @@
 <!-- Hebrew. Needs a review by a native speaker before release. -->
 <resources>
     <!-- Zmanim -->
+    <!-- KosherKotlin's names (ZmanType); texts of ours for Yiddish's sake (ADR 0121) -->
     <string name="zman_dawn">עלות השחר</string>
     <string name="zman_sunrise">הנץ החמה</string>
     <string name="zman_midday">חצות היום</string>

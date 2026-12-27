@@ -78,16 +78,12 @@ fun CapFontScale(
     val density = LocalDensity.current
     val asked = density.fontScale
     val scale = minOf(if (asked > 1f) 1f + (asked - 1f) * growth else asked, max)
-    if (scale == density.fontScale) {
-        content()
-    } else {
-        CompositionLocalProvider(LocalDensity provides Density(density.density, scale), content = content)
-    }
+    CompositionLocalProvider(LocalDensity provides Density(density.density, scale), content = content)
 }
 
 /**
  * The largest a word that shares a phone's width grows with its font size: a tab's name, the most four fit across a
- * phone in each language, and Skip, beside the bar of steps.
+ * phone in each language, Skip, beside the bar of steps, and the date picker's days.
  */
 internal const val SHARED_ROW_FONT_SCALE = 1.3f
 

@@ -113,7 +113,7 @@ object ReminderScheduler {
     }
 
     /**
-     * Posts one reminder: private, with a public version that says only "Reminder", "Shabbat" or "Yom Tov". A sleeping
+     * Posts one reminder: private, with a public version that says only "Reminder", "Shabbos" or "Yom Tov". A sleeping
      * phone can hold an [alarm] for hours, so one that comes too late shows nothing.
      */
     suspend fun show(

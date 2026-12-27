@@ -526,7 +526,7 @@ class ShowingTest {
     }
 
     @Test
-    fun noReminderFallsOnShabbatInHerCity() {
+    fun noReminderFallsOnShabbosInHerCity() {
         pair()
         HIS_REMINDERS.forEach { hisModel.turnOn(it) }
         val zmanim = HalachicClock(hisModel.settings.halachic().time)
@@ -649,6 +649,7 @@ class ShowingTest {
     @Test
     fun onlyHerPhoneAsksAboutAShailahFromBeforeTheUpdate() {
         pair()
+        listOf(hers, his).forEach { it.settings.putTime(PhoneValue.OLD_SHAILAHS, clock.now() + 1.minutes) }
         val held = StatusLine.ShailahPending(herShailah.id, herShailah.date)
         assertEquals(herShailah.id, herModel.shailahs.old(held)?.id)
         assertNull(hisModel.shailahs.old(held))

@@ -58,7 +58,7 @@ data class DayCell<out T>(
  */
 data class MonthGrid<out T>(
     val weeks: List<List<DayCell<T>>>,
-    /** The Hebrew dates of the month's first and last days, for the header ("Kislev – Tevet 5787"). */
+    /** The Hebrew dates of the month's first and last days, for the header ("Kislev – Teves 5787"). */
     val hebrewFirst: HebrewLocalDate,
     val hebrewLast: HebrewLocalDate,
     val first: LocalDate,

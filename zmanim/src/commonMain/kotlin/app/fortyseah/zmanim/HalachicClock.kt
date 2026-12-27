@@ -1,6 +1,7 @@
 package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
+import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -57,7 +58,7 @@ data class RestWindow(
 
 /**
  * Not thread-safe (it caches zmanim). Where the sun never gets there, flagged fallbacks: 06:00 and 18:00 for
- * sunrise and sunset, solar midnight for nightfall, and that sunset less the minutes for candle lighting.
+ * sunrise and sunset, [middleOfNightAfter] for nightfall, and that sunset less the minutes for candle lighting.
  */
 class HalachicClock(
     val rules: TimeRules = TimeRules(),
@@ -103,7 +104,7 @@ class HalachicClock(
                 }
 
                 is TwilightRule.DegreesBelowHorizon -> {
-                    solarMidnightAfter(sunset, date, place)
+                    middleOfNightAfter(sunset, date, place)
                 }
             }
         }
@@ -274,8 +275,11 @@ class HalachicClock(
         return windows.filter { it.end > rangeStart && it.start < rangeEnd }
     }
 
-    /** Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows. */
-    private fun solarMidnightAfter(
+    /**
+     * Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows, where
+     * KosherKotlin's `chatzosHalayla` gives solar midnight instead (ADR 0121).
+     */
+    private fun middleOfNightAfter(
         sunset: Instant,
         date: LocalDate,
         place: Place,
@@ -356,9 +360,10 @@ data class DayBoundaries(
 private fun halfway(
     from: Instant,
     to: Instant,
-): Instant = from + (to - from) / HALVES
+): Instant = checkNotNull(ANY_CALENDAR.getChatzos(from, to))
 
-private const val HALVES = 2
+/** KosherKotlin asks its half of a day or a night of a calendar, but reads only the two times given. */
+private val ANY_CALENDAR = ZmanimCalendar()
 
 /** 13 of 16: 3¼ of 4 mil (ADR 0047); no sefer cited yet. */
 private const val MIL_SIXTEENTHS = 13

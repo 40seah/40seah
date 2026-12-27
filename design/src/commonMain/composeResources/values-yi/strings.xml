@@ -21,22 +21,6 @@
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_day_month">%2$s %1$s</string>
     <string name="two_parts">%1$s, %2$s</string>
-    <string name="adar_one">אדר א׳</string>
-    <string-array name="hebrew_months">
-        <item>ניסן</item>
-        <item>אייר</item>
-        <item>סיון</item>
-        <item>תמוז</item>
-        <item>אב</item>
-        <item>אלול</item>
-        <item>תשרי</item>
-        <item>חשון</item>
-        <item>כסלו</item>
-        <item>טבת</item>
-        <item>שבט</item>
-        <item>אדר</item>
-        <item>אדר ב׳</item>
-    </string-array>
     <string-array name="weekdays">
         <item>מאנטאג</item>
         <item>דינסטאג</item>
@@ -87,7 +71,7 @@
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
 
-    <!-- The times the calendar counts by, and when Shabbat or Yom Tov ends -->
+    <!-- The times the calendar counts by, and when Shabbos or Yom Tov ends -->
     <string name="zman_nightfall">צאת הכוכבים</string>
     <string name="zman_candle_lighting">ליכט צינדן</string>
     <string name="zman_havdalah">הבדלה</string>

@@ -93,7 +93,7 @@ class MikvahEnteredAheadTest {
 
     @Test
     fun theRemindersOfTheWeeksAfterItAreSetAsSoonAsItIsEntered() {
-        // Entered on Friday Dec 11 for that night, Shabbat: the phone may not open the app again before the next onahs.
+        // Entered on Friday Dec 11 for that night, Shabbos: the phone may not open the app again before the next onahs.
         val friday = thursday.plusDays(1)
         val history = sampleSeparation("2026-12-04T14:00").mikvahAhead(friday)
 
@@ -105,8 +105,8 @@ class MikvahEnteredAheadTest {
         val entered = history.snapshot(history.at("2026-12-11T14:00")).occasions(Engine.LOOK_AHEAD_DAYS)
         assertTrue(ahead(nightfall(friday)).any { it is Occasion.OnahStart })
         assertEquals(ahead(nightfall(friday)), ahead(history.at("2026-12-11T14:00")))
-        val shabbat = entered.filterIsInstance<Occasion.Rest>().first { nightfall(friday) in it }
-        assertEquals(RestState.SeparatedPart(listOf(shabbat.at..<nightfall(friday))), shabbat.state)
+        val shabbos = entered.filterIsInstance<Occasion.Rest>().first { nightfall(friday) in it }
+        assertEquals(RestState.SeparatedPart(listOf(shabbos.at..<nightfall(friday))), shabbos.state)
     }
 
     @Test
@@ -185,16 +185,16 @@ class MikvahEnteredAheadTest {
     }
 
     @Test
-    fun theNoteBeforeShabbatStillSaysToPrepareForIt() {
+    fun theNoteBeforeShabbosStillSaysToPrepareForIt() {
         val friday = thursday.plusDays(1)
         val history = sampleSeparation("2026-12-04T14:00").mikvahAhead(friday)
-        val shabbat =
+        val shabbos =
             history
                 .snapshot(history.at("2026-12-11T10:00"))
                 .occasions(1)
                 .filterIsInstance<Occasion.Rest>()
                 .single { nightfall(friday) in it }
-        assertEquals(nightfall(friday), shabbat.mikvahNight)
+        assertEquals(nightfall(friday), shabbos.mikvahNight)
     }
 
     @Test

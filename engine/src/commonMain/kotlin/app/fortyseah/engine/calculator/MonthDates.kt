@@ -31,7 +31,7 @@ internal class MonthDates(
 
     /**
      * The same day of the Hebrew month as [date] in the next month that has it. It always ends: Tishrei, Shevat,
-     * Nisan, Sivan and Av have 30 days, so no more than three months of 29 days come in a row.
+     * Nissan, Sivan and Av have 30 days, so no more than three months of 29 days come in a row.
      */
     fun nextMonthDate(date: LocalDate): LocalDate = sameDayInMonthsAfter(date).filterNotNull().first()
 

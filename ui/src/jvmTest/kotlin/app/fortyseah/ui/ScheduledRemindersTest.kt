@@ -136,7 +136,7 @@ class ScheduledRemindersTest {
             val status = ReminderText.RestStatus(false, RestState.SeparatedPart(listOf(span)), hefsekDue = false)
             val reminder = Reminder(ReminderKind.REST_STATUS, span.start, status, span.endExclusive)
             val text = reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
-            assertEquals("Apart from Friday 4:12 PM to Shabbat 7:15 AM - Brooklyn", text.text)
+            assertEquals("Apart from Friday 4:12 PM to Shabbos 7:15 AM - Brooklyn", text.text)
         }
 
     @Test
@@ -235,8 +235,8 @@ class ScheduledRemindersTest {
 
     @Test
     fun theFirstLineIsTheTitle() {
-        val text = NotificationText("Shabbat\nApart from 4 PM\nHefsek before candles", "Shabbat")
-        assertEquals("Shabbat", text.title)
+        val text = NotificationText("Shabbos\nApart from 4 PM\nHefsek before candles", "Shabbos")
+        assertEquals("Shabbos", text.title)
         assertEquals("Apart from 4 PM Hefsek before candles", text.body)
         assertEquals("", NotificationText("Reminder", "Reminder").body)
     }

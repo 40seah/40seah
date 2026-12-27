@@ -6,6 +6,7 @@ import io.github.kdroidfilter.kosherkotlin.ComprehensiveZmanimCalendar
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewDateFormatter
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
 import io.github.kdroidfilter.kosherkotlin.util.GeoLocation
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.minutes
@@ -106,6 +107,12 @@ fun parshaName(
     parsha: JewishCalendar.Parsha,
     inHebrew: Boolean,
 ): String = libraryText(inHebrew).formatParshah(parsha)
+
+/** The name of [date]'s month as KosherKotlin has it, Adar I and II in a leap year, in English or [inHebrew]. */
+fun monthName(
+    date: HebrewLocalDate,
+    inHebrew: Boolean,
+): String = libraryText(inHebrew).formatMonth(JewishDate(date))
 
 internal fun libraryText(inHebrew: Boolean): HebrewDateFormatter = if (inHebrew) IN_HEBREW else IN_ENGLISH
 
