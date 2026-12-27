@@ -7,12 +7,16 @@ import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.nodesThatCan
+import app.fortyseah.screenkit.pageScroll
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.whileInWindow
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
@@ -202,19 +206,31 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
         get() {
             val counting = atNight.apply { entry.tick(3.seconds) }
             val editing = beforeNightfall.apply { entry.submit() }.apply { entry.press(Action.MIKVAH) }
-            return mapOf(
-                "tonight" to beforeNightfall,
-                "which-night" to aDayLater,
-                "counting" to counting,
-                "editing" to editing,
-                "postponed" to beforePostponed,
-            ).mapValues { (_, model) -> { EntryShot(model) } }
+            val pastNight = aDayLater.apply { entry.pickDate(thursday) }
+            val entered = beforeNightfall.apply { entry.submit() }
+            val cards =
+                mapOf(
+                    "tonight" to beforeNightfall,
+                    "which-night" to aDayLater,
+                    "counting" to counting,
+                    "editing" to editing,
+                    "postponed" to beforePostponed,
+                    "past-night" to pastNight,
+                    "in-seven-days" to pressedAt("2026-12-06T19:00:00Z").apply { entry.pause() },
+                ).mapValues<_, _, @Composable () -> Unit> { (_, model) -> { EntryShot(model) } }
+            return cards +
+                mapOf(
+                    "today" to { TodayShot(assertNotNull(entered.calendar.today())) },
+                    "saved" to { Saved(entered) },
+                )
         }
 
     @Test
     fun theMikvahScreensDrawInEveryLanguage() =
         inEveryLanguage { suffix, rtl ->
-            screens.forEach { (name, screen) -> lightAndDark("mikvah-$name-$suffix", rtl, content = screen) }
+            screens.forEach { (name, screen) ->
+                lightAndDark("mikvah-$name-$suffix", rtl, frames = SETTLING_FRAMES, content = screen)
+            }
         }
 
     @Test
@@ -224,4 +240,15 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
             val buttons = scene.nodesThatCan(OnClick).count { it.config[OnClick].label == string(Res.string.submit) }
             if ("which-night" in name) assertEquals(2, buttons, name)
         }
+
+    @Test
+    fun inAShortRoomTheQuestionIsInViewOnceItOpens() {
+        val asking = aDayLater
+        val saves = string(Res.string.submit)
+        whileInWindow(TestWindow.TINY_SIDE, asPage = true, frames = SETTLING_FRAMES, content = { EntryShot(asking) }) {
+            assertTrue(it.pageScroll() > 0f)
+            val buttons = it.nodesThatCan(OnClick).filter { node -> node.config[OnClick].label == saves }
+            assertEquals(2, buttons.count { node -> node.boundsInRoot.height >= node.size.height - 1 }, "in view")
+        }
+    }
 }

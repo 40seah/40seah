@@ -93,11 +93,12 @@ sealed interface Occasion {
 }
 
 /**
- * The occasions from [from] to [last] at [place], from [timeline] and the [status] now. A hefsek recorded, a
- * mikvah ([mikvahEntered] for tonight too), or an onah past drops out.
+ * The occasions from [from] to [last] at [place], from [timeline] and the [status] now, and from [ahead], which has a
+ * mikvah entered ahead too. A hefsek or mikvah recorded, or an onah past, drops out.
  */
 internal fun occasions(
     timeline: Timeline,
+    ahead: Timeline,
     status: Status,
     place: Place,
     clock: HalachicClock,
@@ -105,7 +106,6 @@ internal fun occasions(
     from: LocalDate,
     last: LocalDate,
     settings: HalachicSettings,
-    mikvahEntered: Boolean,
 ): List<Occasion> {
     val out = mutableListOf<Occasion>()
     val next = status.next
@@ -118,9 +118,9 @@ internal fun occasions(
     }
     // Not while a shailah of these seven days waits: mikvah night holds only if the answer is OK.
     val heldByShailah = status.cycle?.mikvahNightHeld == true
-    if (next is NextEntry.Mikvah && !heldByShailah && !mikvahEntered) out += Occasion.Mikvah(next.night, next.until)
+    if (next is NextEntry.Mikvah && !heldByShailah && ahead === timeline) out += Occasion.Mikvah(next.night, next.until)
     if (!status.vestosPaused) {
-        timeline.onahsWhilePermitted
+        ahead.onahsWhilePermitted
             .filter { it.end > now }
             .forEach { out += Occasion.OnahStart(it.slot.onah, it.start, it.end) }
     }
@@ -140,7 +140,7 @@ internal fun occasions(
                     )
             }
     }
-    timeline.onahsAwaitingBedikah
+    ahead.onahsAwaitingBedikah
         .filter { it.end > from.atStartOfDayIn(place.timeZone) }
         .forEach { out += Occasion.BedikahAfterOnah(it.end, it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE) }
     clock.restWindows(from, last, place).forEach { window ->
@@ -149,10 +149,10 @@ internal fun occasions(
                 window.start,
                 window.end,
                 yomTov = window.days.any { it.isYomTov },
-                state = restState(timeline, window),
-                hefsekDue = hefsekDueBefore(timeline, window),
+                state = restState(ahead, window),
+                hefsekDue = hefsekDueBefore(ahead, window),
                 mikvahNight =
-                    timeline.cycles
+                    ahead.cycles
                         .filter { it.mikvahNightAhead }
                         .firstOrNull { c ->
                             c.mikvahNight?.let { it in window } == true ||

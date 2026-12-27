@@ -146,6 +146,15 @@ class ShailahScreenshotTest : ScreenshotTests() {
         }
     }
 
+    @Test
+    fun aShailahsEntryIsWholeOrAScrollAwayInEveryWindow() {
+        val saved = model.shailahs.openShailahs().first()
+        model.entry.openEntry(saved.id)
+        val editing = assertNotNull(model.entry.draft)
+        val drafts = mapOf("entry" to newShailah, "edit" to editing)
+        wholeInEveryWindow("shailah", drafts.mapValues { (_, draft) -> { EntryShot(model, draft) } })
+    }
+
     /** The list previews at the phone's place, so its lines name that city, not the shailah's. */
     @Test
     fun theListsPreviewNamesTheCityItsTimesWereWorkedOutFor() {
@@ -244,4 +253,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
 
     @Test
     fun hebrewShailahScreens() = inLanguage("he", ::shots)
+
+    @Test
+    fun yiddishShailahScreens() = inLanguage("yi", ::shots)
 }

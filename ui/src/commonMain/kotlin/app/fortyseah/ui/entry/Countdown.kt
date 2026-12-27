@@ -5,8 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -85,13 +89,22 @@ internal fun CountdownArea(
     // A Back gesture held over the page pauses it, so it cannot save what letting go of Back cancels.
     val back = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     LaunchedEffect(back, actions) { back?.transitionState?.collect { if (it is InProgress) actions.pause() } }
+    val question = remember { BringIntoViewRequester() }
+    val asks = draft.nights.isNotEmpty()
+    LaunchedEffect(asks) {
+        if (!asks) return@LaunchedEffect
+        // In a short room it is below the body, and it is placed by the second frame.
+        repeat(2) { withFrameNanos {} }
+        question.bringIntoView()
+    }
     Column(
+        Modifier.bringIntoViewRequester(question),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Medium),
     ) {
         val hint =
             when {
-                draft.nights.isNotEmpty() -> stringResource(Res.string.hint_which_night)
+                asks -> stringResource(Res.string.hint_which_night)
                 !draft.timeChosen -> stringResource(Res.string.hint_needs_time)
                 draft.editing != null || autoSave.total == null -> null
                 autoSave.running -> stringResource(Res.string.hint_counting)
@@ -101,7 +114,7 @@ internal fun CountdownArea(
         if (hint != null) Hint(hint, align = TextAlign.Center)
         val colors = p.fillColors(draft.type)
         val save = stringResource(if (draft.editing != null) Res.string.entry_save else Res.string.submit)
-        if (nights != null && draft.nights.isNotEmpty()) {
+        if (nights != null && asks) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Space.Medium),
                 verticalArrangement = Arrangement.spacedBy(Space.Medium),

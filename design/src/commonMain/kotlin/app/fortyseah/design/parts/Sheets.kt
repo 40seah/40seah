@@ -35,7 +35,7 @@ import androidx.compose.material3.BottomSheet as MaterialBottomSheet
 
 /**
  * The entry screen's page, a task to finish or cancel: Close and a small title, a scrolling body and a pinned [footer],
- * or a [tallFooter], which scrolls after the body in a short room. [onTap] gets taps no control takes.
+ * which scrolls after the body in a short room if it may ([footerScrolls]). [onTap] gets taps no control takes.
  */
 @Composable
 fun SheetPage(
@@ -43,7 +43,7 @@ fun SheetPage(
     onClose: () -> Unit,
     onTap: () -> Unit,
     footer: @Composable () -> Unit,
-    tallFooter: Boolean = false,
+    footerScrolls: Boolean = false,
     body: @Composable () -> Unit,
 ) {
     val quiet = remember { MutableInteractionSource() }
@@ -53,7 +53,7 @@ fun SheetPage(
                 Box(Modifier.pageSides().padding(top = Space.Page)) { PageHeader(title, onClose, sheet = true) }
             },
             bottom = footer,
-            bottomScrolls = tallFooter && maxHeight < Sizes.TallFootRoom * LocalDensity.current.fontScale,
+            bottomScrolls = footerScrolls && maxHeight < Sizes.PinnedFootRoom * LocalDensity.current.fontScale,
         ) {
             Column(
                 Modifier.padding(top = Space.Page),

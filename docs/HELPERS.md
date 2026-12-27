@@ -46,7 +46,7 @@ A value or piece that is missing is added here, once.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
   - `HalfButton`: the least width of a main button beside another, or else they stand one under the other.
-  - `TallFootRoom`: the least room for a page to pin a foot of two buttons.
+  - `PinnedFootRoom`: the least room for a page to pin a foot that may scroll, such as the entry screen's.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
     and the tile behind a row's icon.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
@@ -360,8 +360,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Sheets.kt`
 
 - `SheetPage`: the entry screen's page, a task to finish or cancel: Close on a disc and a small title, a scrolling
-  body and a pinned footer, or a tall one, which scrolls after the body in a short room. It stands on `PageFrame`. A
-  place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
+  body and a pinned footer, which with `footerScrolls` scrolls after the body in a short room. It stands on
+  `PageFrame`. A place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
 - `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card. With a
   `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
   notifications card. A term tapped in it opens its explanation in place of its content, with Back.
@@ -1107,6 +1107,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
 - `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
+- `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
+  0120).
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,
   on a `HalachicClock`.
 - `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
@@ -1137,6 +1139,11 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `onahsWhilePermitted`, `onahsAwaitingBedikah`, `bedikahMissing`: the onahs that separate her while permitted, and
   those that wait for their bedikah within one permitted period (Today and the reminders).
 - `DayCounts`, `dayCounts`: the day since the last period that set vestos, and the intervals before it.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/EntriesNow.kt`
+
+- `EntriesNow`: the entries as they stand at a moment, for the snapshot alone: those that count, and a mikvah entered
+  ahead that waits for its nightfall, where she is that evening (ADR 0120).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Snapshot.kt` _(selected)_
 
@@ -1233,7 +1240,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   `settings.fixed`; never write one in the calculator. A new one is a field with its source, valued once in
   `SHARED`. A number only some options use goes on their enum entries instead, required on each and null where it
   does not apply, as `HaflagahKept.shorter`, `LongCycles.cycles` or `BedikahBlood.leadOnahs`. `ONE_BEDIKAH` is the
-  count of an onah's bedikah, and `OnahTimes.TWELVE_HOURS` the Aviasaf's onah.
+  count of an onah's bedikah, and `OnahTimes.TWELVE_HOURS` the Aviasaf's onah. `reaches`: whether a mikvah's moment is
+  at a nightfall or after it, the seconds of `nightfallAllowance` included (ADR 0120).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/SettingsCodec.kt` _(selected)_
 

@@ -42,6 +42,8 @@ data class EntryDraft(
     val ownTime: Instant? = null,
     /** The saved entry being changed, as it is stored; null for a new entry. */
     val editing: StoredEntry? = null,
+    /** [editing] opened in place of a new mikvah, being tonight's already: another type is a new entry again. */
+    val insteadOfNew: Boolean = false,
     /** She changed neither the type nor the day of [editing]: back in its own place it has its own moment again. */
     val asSaved: Boolean = true,
     /** For a saved sighting: whether it counts for vestos and toward a vest kavua (off only on the rav's word). */
@@ -179,13 +181,16 @@ class EntryModel internal constructor(
 
     /**
      * The entry's type changed. The time she pressed, set or saved comes back with a type that has a time. A new entry
-     * made a mikvah when tonight's is already entered gives way to that one.
+     * made a mikvah when tonight's is already entered gives way to that one ([EntryDraft.insteadOfNew]).
      */
     override fun pickType(type: EntryType) {
-        if (type == EntryType.MIKVAH && draft?.editing == null && openMikvahAhead(draft?.place)) return
+        val from = draft ?: return
+        if (type == EntryType.MIKVAH && type != from.type && isNewToday(from) && openMikvahAhead(from.place)) return
         edit { d ->
             when {
                 type == d.type -> d
+
+                d.insteadOfNew -> newDraft(type, calendar.place() ?: d.place)
 
                 type == EntryType.MIKVAH && isNewToday(d) -> d.asMikvahNow()
 
@@ -257,7 +262,7 @@ class EntryModel internal constructor(
      */
     private fun EntryDraft.asMikvahNow(): EntryDraft {
         val nights = calendar.mikvahNights(place, changing = null)
-        val beforeItsNight = nights.countsFrom != null || nights.postponedTo != null
+        val beforeItsNight = nights.countsFrom != null || nights.postponed != null
         val mikvah =
             nights.offered.lastOrNull()?.let { movedTo(EntryType.MIKVAH, it) }
                 // Mikvah night is on a later date: it keeps its own time, and in the seven days does not count.
@@ -282,6 +287,7 @@ class EntryModel internal constructor(
     private fun openMikvahAhead(place: Place?): Boolean {
         val id = place?.let { calendar.snapshotOf(it).today.mikvahEnteredId } ?: return false
         openEntry(id)
+        draft = draft?.copy(insteadOfNew = true)
         return true
     }
 

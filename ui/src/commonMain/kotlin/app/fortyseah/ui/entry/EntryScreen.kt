@@ -175,7 +175,8 @@ fun EntryScreen(
         onClose = actions::cancel,
         onTap = actions::pause,
         footer = { CountdownArea(draft, entryDay, mikvahNights, nights, actions) },
-        tallFooter = draft.nights.isNotEmpty() || draft.editing != null,
+        // Her tap, which stops the countdown, gives a short room to the entry.
+        footerScrolls = !draft.autoSave.running,
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {

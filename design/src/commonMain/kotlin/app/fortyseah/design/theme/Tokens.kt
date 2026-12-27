@@ -93,8 +93,8 @@ object Sizes {
     /** The least width of a main button beside another; with less room they stand one under the other. */
     val HalfButton = 200.dp
 
-    /** The least room, at the usual text size, for a page to pin a foot of two buttons and still show its body. */
-    val TallFootRoom = 280.dp
+    /** The least room, at the usual text size, for a page to pin a foot that may scroll, and still show its body. */
+    val PinnedFootRoom = 280.dp
 
     /** The soft shape at the top of a step's page, and the icon in it. */
     val Picture = 172.dp

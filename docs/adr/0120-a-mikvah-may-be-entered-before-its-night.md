@@ -3,7 +3,10 @@
 - Status: Accepted
 - Date: 2026-12-27
 - Amends: [0029](0029-hefsek-and-mikvah-are-entries-of-a-day.md), and in part
-  [0014](0014-screens-theme-and-languages.md) (when an entry counts down) and
+  [0014](0014-screens-theme-and-languages.md) (when an entry counts down),
+  [0027](0027-booklet-bedikah-and-shailah-rules.md) (an open shailah and a mikvah entered ahead),
+  [0064](0064-pages-scroll-where-the-room-is-short.md) (when the entry page's foot scrolls),
+  [0067](0067-today-shows-notifications-again.md) (the mikvah reminder once it is entered) and
   [0091](0091-one-location-and-every-entry-confirmed.md) (entries saved before are not repaired)
 
 ## Context
@@ -39,8 +42,12 @@ clear, with no pop-up, on the entry card itself.
   so with the date it is postponed to, and only she saves it.
 - **A mikvah entered ahead changes nothing until its nightfall.** The engine leaves it out of the facts of now
   (`EntriesNow`), so the calendar, her cautions, the bedikos and what comes next are as they would be without it. Today
-  says it is entered and from when it counts, its reminder does not come, and the button opens it rather than make a
-  second. It counts from nightfall where she is that evening, if she travels.
+  says it is entered and from when it counts, and its reminder does not come. The button opens it rather than make a
+  second; another type picked there is a new entry, so a stain seen that afternoon does not replace the mikvah.
+- **What is ahead has it already.** The days ahead on the calendar, the reminders of the onahs after it and the note
+  before Shabbat are worked out with it from its nightfall on, since the phone may not work them out again until then.
+- **It counts from nightfall where she is that evening,** if she travels. If an entry was made between the nightfalls of
+  the two places, it is where that entry was made, so that the two stay in one order once the night is over.
 - **An open shailah holds it.** She cannot know in the daytime what will still be open that evening, so a mikvah entered
   ahead does not make her permitted over a shailah that waits for its answer, which keeps her apart (ADR 0027; Code of
   Jewish Family Purity, p. 24). One entered at night is unchanged.
@@ -51,9 +58,10 @@ clear, with no pop-up, on the entry card itself.
   Ten seconds is the app's own choice, about its own arithmetic and not a halachic leniency: the app shows nightfall to
   the minute, and never saves a mikvah of a night before the nightfall it worked out. `Engine.RULES_NUMBER` goes up
   to 4.
-- **The entry page stands on `PageFrame`.** Its foot of two buttons scrolls after the body in a short room, in the
-  page's one scroll (ADR 0064), read from a constant of the room (`Sizes.TallFootRoom`). Submit alone stays pinned, so
-  the countdown is always in view.
+- **The entry page stands on `PageFrame`.** In a short room (`Sizes.PinnedFootRoom`) its foot is pinned only while the
+  countdown runs, so that is always in view; else it scrolls after the body, in the page's one scroll (ADR 0064). So a
+  tap that stops the countdown gives a small screen to the entry, the one change of arrangement that is not on the room
+  alone. The question of which night is scrolled into view as it opens.
 
 ## Consequences
 
@@ -61,6 +69,8 @@ clear, with no pop-up, on the entry card itself.
   she has to delete the entry or change its night.
 - Mikvahs that versions 0.1.0 to 0.1.3 saved a fraction of a millisecond before nightfall, which ADR 0091 left as they
   were, count now too.
+- A mikvah is saved at the nightfall of her settings then. If she later sets a later nightfall, that one is before it
+  and no longer counts, as has been so of one entered at night; she enters it again.
 - Two phones that share a calendar tell by the rules number that one of them has the older answers.
 - `MikvahEnteredAheadTest`, `SnapshotTest`, `SeparationTest`, `AppModelTest` and `MikvahEntryScreenshotTest` hold this,
   and the fixture `57-mikvah-seconds-before-nightfall-counts`.

@@ -603,6 +603,47 @@ class AppModelTest {
     }
 
     @Test
+    fun anotherTypeOnTheMikvahTheButtonOpenedIsANewEntry() {
+        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 10))
+        model.entry.submit()
+        val before = store.entries.active()
+        model.entry.press(Action.MIKVAH)
+        model.entry.pickType(EntryType.SHAILAH)
+        val shailah = assertNotNull(model.entry.draft)
+        assertNull(shailah.editing)
+        assertEquals(now, shailah.at)
+        assertFalse(shailah.autoSave.running)
+        // Mikvah again is the one entered, and from the day's list its type is changed, as any entry's.
+        model.entry.pickType(EntryType.MIKVAH)
+        val entered = assertNotNull(model.entry.draft?.editing)
+        model.entry.pickType(EntryType.SHAILAH)
+        model.entry.submit()
+        val added = store.entries.active() - before.toSet()
+        assertEquals(EntryType.SHAILAH, added.single().type)
+        assertEquals(before.size + 1, store.entries.active().size)
+        model.entry.openEntry(entered.id)
+        model.entry.pickType(EntryType.SHAILAH)
+        assertEquals(
+            entered.id,
+            model.entry.draft
+                ?.editing
+                ?.id,
+        )
+    }
+
+    @Test
+    fun withTonightsMikvahEnteredOneOfAnotherDayIsStillANewEntry() {
+        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 10))
+        model.entry.submit()
+        val earlier = LocalDate(2026, 11, 12)
+        model.entry.pressOn(earlier, Action.SIGHTING)
+        model.entry.pickType(EntryType.MIKVAH)
+        val draft = assertNotNull(model.entry.draft)
+        assertNull(draft.editing)
+        assertEquals(earlier, model.calendar.entryDay(draft.type, draft.at, draft.place))
+    }
+
+    @Test
     fun itAsksHoweverSheComesToAMikvah() {
         val nights = askedWhichNight().toList().toTypedArray()
         // From another type and back; its own time is there in between.

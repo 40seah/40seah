@@ -1,5 +1,6 @@
 package app.fortyseah.engine.facts
 
+import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -94,6 +95,24 @@ class MikvahEnteredAheadTest {
     }
 
     @Test
+    fun theRemindersOfTheWeeksAfterItAreSetAsSoonAsItIsEntered() {
+        // Entered on Friday Dec 11 for that night, Shabbat: the phone may not open the app again before the next onahs.
+        val friday = thursday.plusDays(1)
+        val history = sampleSeparation("2026-12-04T14:00").mikvahAhead(friday)
+
+        fun ahead(now: Instant) =
+            history.snapshot(now).occasions(Engine.LOOK_AHEAD_DAYS).filter {
+                it.at > nightfall(friday) &&
+                    it !is Occasion.BedikahDay
+            }
+        val entered = history.snapshot(history.at("2026-12-11T14:00")).occasions(Engine.LOOK_AHEAD_DAYS)
+        assertTrue(ahead(nightfall(friday)).any { it is Occasion.OnahStart })
+        assertEquals(ahead(nightfall(friday)), ahead(history.at("2026-12-11T14:00")))
+        val shabbat = entered.filterIsInstance<Occasion.Rest>().first { nightfall(friday) in it }
+        assertEquals(RestState.SeparatedPart(listOf(shabbat.at..<nightfall(friday))), shabbat.state)
+    }
+
+    @Test
     fun theDaysAheadStandOnItAndNotOnAnEstimateOfTheFirstNight() {
         // Entered on Friday, a day after mikvah night: Friday is permitted from its own nightfall.
         val friday = thursday.plusDays(1)
@@ -165,13 +184,52 @@ class MikvahEnteredAheadTest {
         assertEquals(PeriodKind.PERMITTED, kind(nightfall(thursday, miami), miami))
     }
 
+    /** Today [where] she is says of this history what it says of [expected], that evening and the day after. */
+    private fun History.assertStaysAs(
+        expected: History,
+        where: Place,
+    ) = listOf("2026-12-10T21:00", "2026-12-11T12:00").forEach { now ->
+        fun History.view() = snapshot(at(now), where = where).today.view
+        assertEquals(expected.view(), view(), now)
+    }
+
+    @Test
+    fun aSightingWhereItIsNotYetNightCancelsItForGood() {
+        // Entered in Brooklyn, where night is at 5:40 PM; a sighting at 6 PM in Miami, where it is not night yet.
+        fun History.sightingInMiami() = apply { add(EntryType.SIGHTING, at("2026-12-10T18:00"), where = miami) }
+        sampleSeparation()
+            .mikvahAhead(thursday)
+            .sightingInMiami()
+            .assertStaysAs(sampleSeparation().sightingInMiami(), where = miami)
+    }
+
+    @Test
+    fun aSightingWhereItIsNightAlreadyFollowsItForGood() {
+        // Entered in Miami, where night is at 6:43 PM; a sighting at 6 PM in Brooklyn, where it is night already.
+        fun mikvahAt(
+            at: Instant,
+            where: Place,
+        ) = sampleSeparation().apply {
+            add(EntryType.MIKVAH, at, where = where)
+            sighting("2026-12-10T18:00")
+        }
+        mikvahAt(nightfall(thursday, miami), miami)
+            .assertStaysAs(mikvahAt(nightfall(thursday) + 1.minutes, brooklyn), where = brooklyn)
+    }
+
     @Test
     fun aNightPostponedToALaterDateIsNamedOnceTheSevenDaysAreOver() {
         val history = postponedSeparation()
 
-        fun postponedTo(now: String) = history.snapshot(history.at(now)).mikvahNights.postponedTo
-        assertNull(postponedTo("2027-10-10T14:00"), "day 7")
-        assertEquals(LocalDate(2027, 10, 11), postponedTo("2027-10-10T22:00"), "the night before it")
-        assertNull(postponedTo("2027-10-11T14:00"), "its own day")
+        val day7 = LocalDate(2027, 10, 10)
+
+        fun postponedFrom(
+            night: LocalDate,
+            now: String,
+        ) = history.snapshot(history.at(now)).mikvahNights.postponedFrom(night)
+        assertNull(postponedFrom(day7, "2027-10-10T14:00"), "day 7")
+        assertEquals(day7.plusDays(1), postponedFrom(day7, "2027-10-10T22:00"), "the night before it")
+        assertNull(postponedFrom(day7.plusDays(-1), "2027-10-10T22:00"), "a night of the seven days does not count")
+        assertNull(postponedFrom(day7, "2027-10-11T14:00"), "its own day")
     }
 }
