@@ -2,47 +2,28 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalFocusManager
 import app.fortyseah.calendar.ui.res.calendar_other_dates
-import app.fortyseah.design.parts.FoundRows
-import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.text.title
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.shell.SearchableSetting
+import app.fortyseah.shell.settingsFound
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.model.ReminderKind
-import app.fortyseah.ui.model.find
 import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.import_title
-import app.fortyseah.ui.res.settings_search_none
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 
-/**
- * A setting the search can find by its [title], or by [words] that say more of it. A tap opens [card]; [on] is the page
- * that has its row, null for a row of Settings.
- */
-internal class SearchableSetting(
-    val title: StringResource,
-    val card: Card,
-    val on: CardKind? = card.kind.under,
-    val words: List<StringResource> = emptyList(),
-) {
-    /** Its row's, or that of the row of Settings that leads to it. */
-    val icon get() = generateSequence(on ?: card.kind) { it.under }.last().icon
-}
-
 /** Every setting this phone has, read from the lists its pages are drawn from. */
-internal fun AppModel.searchableSettings(): List<SearchableSetting> {
+internal fun AppModel.searchableSettings(): List<SearchableSetting<Card>> {
     val rules = settings.halachic()
     return CardKind.entries.filter { (it.icon != null || it.under != null) && offers(it) }.mapNotNull(::cardSetting) +
         PARTS.filter { (_, on) -> offers(on) }.map { (title, on) -> SearchableSetting(title, Card(on), on) } +
@@ -66,7 +47,7 @@ internal fun AppModel.searchableSettings(): List<SearchableSetting> {
 }
 
 /** The row to [kind]'s card, found by `search_<kind>` too where there is one; null for a card that one row cannot name. */
-private fun AppModel.cardSetting(kind: CardKind): SearchableSetting? {
+private fun AppModel.cardSetting(kind: CardKind): SearchableSetting<Card>? {
     val title = locations.location?.rowTitle.takeIf { kind == CardKind.WHERE } ?: kind.title ?: return null
     val presets =
         if (kind == CardKind.MINHAG) PresetId.choices(PresetId.entries, settings.halachic().preset) else emptyList()
@@ -74,34 +55,10 @@ private fun AppModel.cardSetting(kind: CardKind): SearchableSetting? {
     return SearchableSetting(title, Card(kind), words = more + presets.map(::presetTitle))
 }
 
-/** What [query] finds, each with its title on screen; null when there is nothing to look for. */
+/** What [query] finds among this phone's settings, which are listed only once there is something to look for. */
 @Composable
-internal fun AppModel.settingsFound(query: String): List<Pair<String, SearchableSetting>>? {
-    if (query.isBlank()) return null
-    val all = remember(revision, locations.location) { searchableSettings() }.map { stringResource(it.title) to it }
-    val words = all.associate { (_, setting) -> setting to setting.words.map { stringResource(it) }.joinToString(" ") }
-    return find(query, all, { it.first }, { words.getValue(it.second) })
-}
-
-/** The settings [found], each under its title with the page it is on, in place of Settings' own rows. */
-@Composable
-internal fun FoundSettings(
-    found: List<Pair<String, SearchableSetting>>,
-    onOpen: (Card) -> Unit,
-) {
-    val focus = LocalFocusManager.current
-    FoundRows(found, stringResource(Res.string.settings_search_none)) { (title, setting) ->
-        ListRow(
-            title,
-            icon = setting.icon,
-            value = setting.on?.let { cardTitle(Card(it)) },
-            onClick = {
-                focus.clearFocus()
-                onOpen(setting.card)
-            },
-        )
-    }
-}
+internal fun AppModel.settingsFound(query: String): List<Pair<String, SearchableSetting<Card>>>? =
+    if (query.isBlank()) null else settingsFound(query, remember(revision, locations.location) { searchableSettings() })
 
 /** Parts of a card that one may look for by their own name, each with its card; other parts are found by the card's. */
 private val PARTS =

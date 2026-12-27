@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.design.phone.PhoneDisplay
 import app.fortyseah.design.phone.PhoneLanguage
+import app.fortyseah.shell.PhoneApp
 import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.zmanim.ui.place.PhoneLocator
 import kotlinx.coroutines.Job
@@ -105,7 +106,8 @@ interface Platform :
     PhoneBackup,
     PhoneFiles,
     PhoneScanner,
-    PhoneLock {
+    PhoneLock,
+    PhoneApp {
     /** The app came to the front, before the model catches up: the phone refreshes what it supplies. */
     fun onReturn() {}
 
@@ -117,9 +119,6 @@ interface Platform :
 
     /** Opens a database in memory, for the tour's made-up calendar; null where the tour is not offered. */
     val memoryDriver: (() -> SqlDriver)? get() = null
-
-    /** The app's version as the build names it, CI's test builds with "+" and the build after it; "" where none. */
-    val appVersion: String get() = ""
 
     /** Whether Navigation 3's own pages slide here, as on the iPhone; elsewhere the app slides them. */
     val pagesSlide: Boolean get() = false

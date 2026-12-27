@@ -36,7 +36,8 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `calendar-ui` | The month calendar, with Hebrew months, holidays and their times, its settings and the frame of a day's card. Shared like `places`. |
 | `zmanim-ui` | The zmanim page, the user's place (finding, keeping and picking it) and the city list file. Shared like `places`. |
 | `diagnostics` | Reporting a problem: the page, and for testers debug mode, its log and a full report they save. Shared like `places`. |
-| `ui` | 40seah's own screens, built on `design`, `calendar-ui` and `zmanim-ui` and used by every app below. |
+| `shell` | An app's frame apart from its features: how its pages move, its back stack, the clock its screens are drawn by, What's new, Settings' frame with its search, the language card and the app's version. Shared like `places`. |
+| `ui` | 40seah's own screens, built on `design`, `calendar-ui`, `zmanim-ui`, `diagnostics` and `shell` and used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
 | `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |

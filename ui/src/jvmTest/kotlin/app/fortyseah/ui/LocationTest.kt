@@ -17,14 +17,13 @@ import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.nodesDrawn
-import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.textsDrawn
-import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
@@ -210,7 +209,7 @@ class LocationTest : ScreenshotTests() {
         val content = @Composable { Column { WhereChoices(model, takesPhonesPlace) { picked += it } } }
         whileComposed(content = content) { scene ->
             val time = scene.settle(0)
-            val allow = scene.placedNodes().last { string(ZmanimRes.string.location_allow) in textsOf(it) }
+            val allow = scene.topmost(string(ZmanimRes.string.location_allow))!!
             scene.settle(scene.tapOn(allow, time)).also {
                 platform.locationAllowed = true
                 model.locations.foundPlace(jerusalem)
@@ -1079,7 +1078,7 @@ class LocationTest : ScreenshotTests() {
             "recently deleted" to { Column { RecentlyDeleted(model) } },
             "the question" to { Shown(Travel.Ask(london.timeZone, unnamed)) },
             "the greeting" to { Shown(Travel.Moved(unnamed, cautioned = false)) },
-        ).forEach { (where, page) -> named(where, textsDrawn(page)) }
+        ).forEach { (where, page) -> named(where, textsDrawn(content = page)) }
         model.entry.openEntry(bedikah.id)
         drawingApp(model) { named("the entry screen", texts()) }
         model.entry.submit()

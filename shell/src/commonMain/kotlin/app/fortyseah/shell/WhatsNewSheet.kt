@@ -1,4 +1,4 @@
-package app.fortyseah.ui.today
+package app.fortyseah.shell
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
@@ -14,40 +14,37 @@ import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.linkOpener
 import app.fortyseah.design.text.appLanguageOf
-import app.fortyseah.ui.model.ReleaseNotes
-import app.fortyseah.ui.model.WhatsNew
-import app.fortyseah.ui.model.changelog
-import app.fortyseah.ui.repositoryFile
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.whats_new
-import app.fortyseah.ui.res.whats_new_all
-import app.fortyseah.ui.res.whats_new_beta
-import app.fortyseah.ui.res.whats_new_in
+import app.fortyseah.shell.res.Res
+import app.fortyseah.shell.res.whats_new
+import app.fortyseah.shell.res.whats_new_all
+import app.fortyseah.shell.res.whats_new_beta
+import app.fortyseah.shell.res.whats_new_in
 import org.jetbrains.compose.resources.stringResource
 
 /** The notes of [update] in the app's language, in a card that rises over the page; with none, it closes at once. */
 @Composable
 fun WhatsNewSheet(
     update: WhatsNew,
+    changelogs: Changelogs,
     onClose: () -> Unit,
 ) {
     val language = appLanguageOf(LocalLocale.current.language)
     val notes by produceState<List<ReleaseNotes>?>(null, update, language) {
-        value = notesOf(update, language).also { if (it.isEmpty()) onClose() }
+        value = changelogs.notes(update, language).also { if (it.isEmpty()) onClose() }
     }
     val shown = notes?.takeIf { it.isNotEmpty() } ?: return
     val one = shown.singleOrNull()
     BottomSheet(
         onClose,
         if (one != null) stringResource(Res.string.whats_new_in, one.version) else stringResource(Res.string.whats_new),
-    ) { WhatsNewList(shown, language) }
+    ) { WhatsNewList(shown, changelogs.link(language)) }
 }
 
-/** The card's content: a beta's note, each release's items, under its version when there are several, then a link. */
+/** The card's content: a beta's note, each release's items, under its version when there are several, then [link]. */
 @Composable
-internal fun ColumnScope.WhatsNewList(
+fun ColumnScope.WhatsNewList(
     notes: List<ReleaseNotes>,
-    language: String,
+    link: String,
 ) {
     if (notes.first().beta) Note(stringResource(Res.string.whats_new_beta))
     notes.forEach { release ->
@@ -56,13 +53,7 @@ internal fun ColumnScope.WhatsNewList(
     val open = linkOpener()
     LinkLine(
         stringResource(Res.string.whats_new_all),
-        { val _ = open(repositoryFile(changelog(language))) },
+        { val _ = open(link) },
         Modifier.align(Alignment.CenterHorizontally),
     )
 }
-
-/** [update]'s notes in [language], from the changelogs the build puts among the app's files (ui/build.gradle.kts). */
-internal suspend fun notesOf(
-    update: WhatsNew,
-    language: String,
-): List<ReleaseNotes> = update.notes(Res.readBytes("files/${changelog(language)}").decodeToString())

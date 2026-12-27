@@ -1,13 +1,8 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.fortyseah.calendar.ui.CalendarChoices
 import app.fortyseah.calendar.ui.calendarName
@@ -16,16 +11,11 @@ import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.Choices
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
-import app.fortyseah.design.parts.PageTitle
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.RowFrame
-import app.fortyseah.design.parts.SearchField
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
-import app.fortyseah.design.parts.scrollingPage
-import app.fortyseah.design.phone.PhoneLanguage
-import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.title
@@ -38,6 +28,9 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.places.PlaceLookup
+import app.fortyseah.shell.LanguageChoices
+import app.fortyseah.shell.SettingsPage
+import app.fortyseah.shell.languageName
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -81,10 +74,6 @@ import app.fortyseah.ui.res.kavua_none
 import app.fortyseah.ui.res.kavua_stop
 import app.fortyseah.ui.res.kavua_suggested
 import app.fortyseah.ui.res.kavua_uprooted
-import app.fortyseah.ui.res.lang_en
-import app.fortyseah.ui.res.lang_he
-import app.fortyseah.ui.res.lang_yi
-import app.fortyseah.ui.res.language_system
 import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
@@ -104,8 +93,6 @@ import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
-import app.fortyseah.ui.res.settings_search
-import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
@@ -128,15 +115,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val revision = model.revision
-    Column(
-        modifier
-            .scrollingPage(),
-    ) {
-        PageTitle(stringResource(Res.string.tab_settings))
-        var query by rememberSaveable { mutableStateOf("") }
-        SearchField(query, stringResource(Res.string.settings_search)) { query = it }
-        val found = model.settingsFound(query)
-        if (found != null) return@Column FoundSettings(found, model.pages::open)
+    SettingsPage({ model.settingsFound(it) }, model.pages::open, modifier) {
         val open = { kind: CardKind -> { model.pages.open(Card(kind)) } }
 
         @Composable
@@ -424,15 +403,6 @@ fun SettingCard(
     }
 }
 
-/** The app's languages, each named in itself; null is the phone's own. */
-private val LANGUAGES =
-    listOf(null to Res.string.language_system) +
-        APP_LANGUAGES.zip(listOf(Res.string.lang_en, Res.string.lang_he, Res.string.lang_yi))
-
-@Composable
-fun languageName(tag: String?): String =
-    stringResource(LANGUAGES.firstOrNull { it.first == tag }?.second ?: Res.string.language_system)
-
 @Composable
 private fun AppModel.lookupName(lookup: PlaceLookup): String =
     locations.phone.phoneLookupName.takeIf { lookup == PlaceLookup.PHONE } ?: stringResource(Res.string.lookup_offline)
@@ -444,12 +414,6 @@ private fun autoSaveText(seconds: Int): String =
     } else {
         stringResource(Res.string.auto_save_seconds, seconds.toString())
     }
-
-/** The language card: the phone's language, or English, Hebrew or Yiddish, each named in itself. */
-@Composable
-fun LanguageChoices(platform: PhoneLanguage) {
-    Choices(LANGUAGES.map { it.first }, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
-}
 
 /**
  * The Minhag card: the [MinhagChoices] and, under Custom, a row to its page, the only one with the rules. Under a named

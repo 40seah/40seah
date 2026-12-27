@@ -18,7 +18,7 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
 - A heading marked _(selected)_ lists only the shared helpers of a larger file. Each name must still be declared in
   that file.
 - Every file in a `parts`, `theme` or `text` folder of a module with screens (`design`, `calendar-ui`, `zmanim-ui`,
-  `ui`) must have a full heading here.
+  `diagnostics`, `shell`, `ui`) must have a full heading here.
 
 The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
 text in them (ADR 0039, `SharedModulesTest`). Each one's packages begin with its name (ADR 0107). Put a new
@@ -400,7 +400,8 @@ All on-screen text comes from the resource files, in English, Hebrew and Yiddish
 hand.
 
 A text lives in the lowest module that shows it, once (`StringsTest`). A file that shows another module's text
-imports that module's `Res` under an alias, `DesignRes`, `CalendarRes` or `ZmanimRes`, beside its own.
+imports that module's `Res` under an alias, `DesignRes`, `CalendarRes`, `ZmanimRes`, `DiagnosticsRes` or `ShellRes`,
+beside its own.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/text/DateTexts.kt`
 
@@ -529,6 +530,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
 - `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
 - `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
+- `changelogs`: 40seah's changelogs for What's new, from the app's files, with the repository's for the whole list.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ModelCore.kt` _(selected)_
 
@@ -638,17 +640,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `RemindersModel`, `schedule`: what each phone sets its reminders from, and when it asks her to open the app.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Search.kt`
-
-- `find`: what typed words find in a list, by each thing's name and its other words, best first. It compares as the city
-  search does (`SearchKey`).
-
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsSearch.kt`
 
-- `SearchableSetting`, `searchableSettings`: every setting the search on Settings can find, read from the lists the pages
-  are drawn from (`CardKind`, `ReminderKind`, the times, the rules), with the card a tap opens. A new card, rule, time or
-  reminder is found with no change here; `search_<card>` adds other words for a card (ADR 0108).
-- `settingsFound`, `FoundSettings`: what a query finds, and its rows.
+- `searchableSettings`: every setting the search on Settings can find, read from the lists the pages are drawn from
+  (`CardKind`, `ReminderKind`, the times, the rules), with the card a tap opens. A new card, rule, time or reminder is
+  found with no change here; `search_<card>` adds other words for a card (ADR 0108).
+- `settingsFound`: what a query finds among them, which are listed only once something is typed.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
@@ -704,14 +701,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Platform`, `NoPlatform`: everything 40seah asks of the phone, and a phone that supplies nothing (desktop, tests). A
   screen takes the one part it uses, not `Platform`.
 - `PhoneReminders`, `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`: the parts only 40seah uses. The rest are
-  `PhoneLocator`, `PhoneDisplay` and `PhoneLanguage`.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/PageMotion.kt`
-
-- `pageMotion`: how a page of a back stack comes and goes, given to each `NavEntry` as its metadata: sliding, with the
-  finger on a held Back, or at once when the phone asks for less motion. The app's pages and the first run's steps use
-  it.
-- `TAPPED_AT_ONCE`: added to it for a tab's page, so a tapped tab shows at once.
+  `PhoneLocator`, `PhoneDisplay`, `PhoneLanguage` and `PhoneApp`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
@@ -854,24 +844,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `tone`: a status's ring, track, word and glow colors, and the round button's `face` where the status has its
     own, as permitted's quiet one.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/WhatsNew.kt`
-
-- `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
-  shows (ADR 0073).
-- `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items;
-  `beta`: a release whose micro number, the third, is not 0, which What's new marks as a beta.
-- `release`: the platform's app version without the `+` build CI adds to a test build, as the changelogs name it.
-- `changelog`: a language's changelog file, as the repository and the app's files name it.
-
 ## Shared screen parts
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
 - `cardTitle`: a card's title on screen, including a rule's short name, a time's or a source's.
-- `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
 - `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
   card and the first run's Minhag step show the same.
-- `languageName`: the language row's value.
 - `CardRow`: the row to a setting's card, with the card's own title and icon.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
   full.
@@ -942,10 +921,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `answerEffect`: what a shailah's answer would change, as lines of text.
 - `ShailahPill`: a slate `Chip` for a shailah, with an optional `LineIcon`.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/WhatsNewSheet.kt` _(selected)_
-
-- `WhatsNewSheet`: the What's new card, over Today after an update and from Settings, About.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_
 
@@ -1462,6 +1437,62 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `toFront`: the intent that brings the app to the front as its icon does, for a notification or a link.
 
+## An app's frame
+
+`shell` holds what every app on this base needs apart from its features (ADR 0115). A piece here takes what it shows
+and what it may do, never an app's model.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/PageMotion.kt`
+
+- `pageMotion`: how a page of a back stack comes and goes, given to each `NavEntry` as its metadata: sliding, with the
+  finger on a held Back, or at once when the phone asks for less motion. The app's pages and the first run's steps use
+  it.
+- `TAPPED_AT_ONCE`: added to it for a tab's page, so a tapped tab shows at once.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/BackStack.kt`
+
+- `BackStack`, `pages`, `push`, `close`, `closeOnTop`, `backToRoot`: what is open in an app, its root always. An app's
+  model keeps one and says what its pages are; 40seah's is in `PagesModel`.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/Now.kt`
+
+- `rememberNow`: the moment the screens are drawn for, read again each minute while the app is in front and whenever
+  something changed.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneApp.kt`
+
+- `PhoneApp`, `appVersion`: what the phone says of the app that runs on it; an app's `Platform` is one.
+- `release`: the app's version without the `+` build CI adds to a test build, as the changelogs name it.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/WhatsNew.kt`
+
+- `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
+  shows (ADR 0073).
+- `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items;
+  `beta`: a release whose micro number, the third, is not 0, which What's new marks as a beta.
+- `changelog`: a language's changelog file, as the repository and the app's files name it.
+- `Changelogs`: how an app reads its changelogs and links to them; 40seah's is `changelogs`, beside `AppModel`.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/WhatsNewSheet.kt`
+
+- `WhatsNewSheet`: the What's new card, over Today after an update and from Settings, About.
+- `WhatsNewList`: the card's content, which an app's tests draw with its own changelogs.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/Search.kt`
+
+- `find`: what typed words find in a list, by each thing's name and its other words, best first. It compares as the city
+  search does (`SearchKey`).
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/Settings.kt`
+
+- `SettingsPage`: the Settings tab: its title, the search box, and what was found or else the app's own sections.
+- `SettingKind`, `SettingTarget`: a kind of setting card, with its title, its row's icon or the card it is under, and
+  what a tap opens, a card of that kind. 40seah's are `CardKind` and `Card`.
+- `SearchableSetting`, `settingsFound`: a setting the search can find by its title or other words, and what a query
+  finds among an app's (ADR 0108).
+- `LanguageChoices`, `languageName`: the language card, which the first run's Language step shows too, and a
+  language's name in itself, the language row's value.
+
 ## Bug reports
 
 The `diagnostics` module: the page that reports a problem by email (ADR 0095), debug mode, its log and the full report a
@@ -1662,6 +1693,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for all the app's motion but the celebration; pass it as `frames`
   to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
+- `MIDWAY_FRAMES`: frames into a page's slide, well before its end.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
   kept on screen across steps. `runOn` stops once nothing moves (a `delay` is no motion: end it with `advance`), and
   closes every image it is given or draws except the one it hands back, so read an image before passing it in.
@@ -1673,6 +1705,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
+- `topmost`: the node showing a text on the topmost layer of a scene, such as a page still sliding in.
+- `type`: types into a text field of a scene, after a text already in it.
 - `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
 - `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a
   text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node.
@@ -1690,7 +1724,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
 - `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
   `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Never wait in real time.
-- `textsDrawn`: every text a composed screen places, to check a piece is on it.
+- `textsDrawn`: every text a composed screen places, at once or some frames on, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, its placeholders filled if given, to compare with what
   `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
@@ -1727,7 +1761,6 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   twice as a double tap, or an icon by its name, types in a field, says if a button is off, reads the texts and the
   icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
   recreation.
-- `type`: types into a text field of a scene, after a text already in it.
 - `TodayShot`, `NoEntryActions`: screens that do nothing when tapped.
 - `waiting`: the one entry saved and waiting to be confirmed.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.

@@ -6,10 +6,10 @@ import androidx.compose.runtime.setValue
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.design.model.Progress
+import app.fortyseah.shell.WhatsNew
+import app.fortyseah.shell.release
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PhoneValue
-import app.fortyseah.ui.model.WhatsNew
-import app.fortyseah.ui.model.release
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive

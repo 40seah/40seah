@@ -1,4 +1,4 @@
-package app.fortyseah.ui
+package app.fortyseah.shell
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
@@ -20,22 +20,22 @@ import app.fortyseah.design.theme.underFinger
 private val NO_MOTION = EnterTransition.None togetherWith ExitTransition.None
 
 /** Added to a tab page's [pageMotion]: a tapped tab shows at once, as on both phones; only a held Back slides it. */
-internal val TAPPED_AT_ONCE =
+val TAPPED_AT_ONCE =
     NavDisplay.transitionSpec { NO_MOTION } + NavDisplay.popTransitionSpec { NO_MOTION }
 
 private val AT_ONCE = TAPPED_AT_ONCE + NavDisplay.predictivePopTransitionSpec { NO_MOTION }
 
 /**
  * How a page of a back stack comes and goes (ADR 0099): at once when the phone asks for less motion, by Navigation 3's
- * own slide where [platform] has one, else sliding over the page beneath, which fades a little and stays in place.
+ * own slide where the phone has one ([pagesSlide]), else sliding over the page beneath, which fades a little and stays.
  */
 @Composable
-internal fun pageMotion(platform: Platform): Map<String, Any> {
+fun pageMotion(pagesSlide: Boolean): Map<String, Any> {
     val slide = MaterialTheme.motionScheme.slowEffectsSpec<IntOffset>()
     val fade = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
     return when {
         LocalReduceMotion.current -> AT_ONCE
-        platform.pagesSlide -> emptyMap()
+        pagesSlide -> emptyMap()
         else -> remember(slide, fade) { slidingOver(slide, fade) }
     }
 }

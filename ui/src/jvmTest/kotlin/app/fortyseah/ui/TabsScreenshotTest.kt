@@ -23,17 +23,19 @@ import app.fortyseah.design.theme.color
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
-import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
-import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
-import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.whileComposed
+import app.fortyseah.shell.WhatsNew
+import app.fortyseah.shell.WhatsNewList
+import app.fortyseah.shell.WhatsNewSheet
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -45,7 +47,6 @@ import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
 import app.fortyseah.ui.model.Tint
-import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
@@ -65,9 +66,6 @@ import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.today.NotificationList
-import app.fortyseah.ui.today.WhatsNewList
-import app.fortyseah.ui.today.WhatsNewSheet
-import app.fortyseah.ui.today.notesOf
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.ZmanimTable
@@ -201,16 +199,13 @@ class TabsScreenshotTest : ScreenshotTests() {
         language: String,
         rtl: Boolean,
     ) {
-        val notes = runBlocking { notesOf(WhatsNew("0.1.2", "0.1.0"), language) }
+        val notes = runBlocking { changelogs.notes(WhatsNew("0.1.2", "0.1.0"), language) }
         assertEquals(listOf("0.1.2", "0.1.1"), notes.map { it.version })
-        val card =
-            whileComposed(content = { WhatsNewSheet(WhatsNew("0.1.2")) {} }) {
-                it.settle(0)
-                it.texts()
-            }
+        val card = textsDrawn(SETTLING_FRAMES) { WhatsNewSheet(WhatsNew("0.1.2"), changelogs) {} }
         assertTrue(notes.first().items.first() in card, "the card reads the app's language's changelog")
-        onSheet("whats-new-skipped-$language", rtl) { WhatsNewList(notes, language) }
-        onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), language) }
+        val link = changelogs.link(language)
+        onSheet("whats-new-skipped-$language", rtl) { WhatsNewList(notes, link) }
+        onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), link) }
     }
 
     /** Every setup page, on a phone that has not been set up. */
@@ -221,7 +216,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         val model = AppModel(freshStore(clock), platform, clock)
         val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform, now) }
         lightAndDark("setup-welcome-$suffix", rtl, content = welcome)
-        val shown = textsDrawn(welcome)
+        val shown = textsDrawn(content = welcome)
         listOf(
             Res.string.app_name,
             Res.string.welcome_line,
@@ -238,7 +233,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation, now) }
         lightAndDark("setup-where-$suffix", rtl, content = where)
         themed("setup-where-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = where)
-        val asks = textsDrawn(where)
+        val asks = textsDrawn(content = where)
         assertEquals(1, asks.count { it.length > LONGEST_LABEL }, "one text on why it asks for location: $asks")
         assertTrue(string(ZmanimRes.string.location_recommended) in asks, "$asks")
         model.platform = allowsLocation
@@ -315,7 +310,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 }
             opened = 0
             whileComposed(content = { FirstRun(SetupStep.REMINDERS, model(), phone, now) }) {
-                it.settle(it.tapOn(it.placedNodes().last { node -> keep in textsOf(node) }, it.settle(0)))
+                it.settle(it.tapOn(it.topmost(keep)!!, it.settle(0)))
             }
             return opened
         }

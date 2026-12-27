@@ -38,11 +38,14 @@ import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.motion
+import app.fortyseah.shell.PhoneApp
+import app.fortyseah.shell.WhatsNew
+import app.fortyseah.shell.WhatsNewSheet
+import app.fortyseah.shell.release
+import app.fortyseah.shell.res.whats_new
 import app.fortyseah.ui.CardKind
-import app.fortyseah.ui.Platform
 import app.fortyseah.ui.REPOSITORY
-import app.fortyseah.ui.model.WhatsNew
-import app.fortyseah.ui.model.release
+import app.fortyseah.ui.changelogs
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.repositoryFile
 import app.fortyseah.ui.res.Res
@@ -52,10 +55,9 @@ import app.fortyseah.ui.res.about_source
 import app.fortyseah.ui.res.about_version
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
-import app.fortyseah.ui.res.whats_new
 import app.fortyseah.ui.settings.CardRow
-import app.fortyseah.ui.today.WhatsNewSheet
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** The seah of water a mikvah needs, and the taps on the version that fill the pool. */
 const val SEAH = 40
@@ -72,7 +74,7 @@ private val LINKS =
  */
 @Composable
 fun AboutChoices(
-    platform: Platform,
+    platform: PhoneApp,
     onReport: () -> Unit,
 ) {
     var seah by remember { mutableIntStateOf(0) }
@@ -85,13 +87,15 @@ fun AboutChoices(
             onClick = { if (seah < SEAH) seah++ },
             opens = false,
         )
-        if (platform.release.isNotEmpty()) ListRow(stringResource(Res.string.whats_new), onClick = { whatsNew = true })
+        if (platform.release.isNotEmpty()) {
+            ListRow(stringResource(ShellRes.string.whats_new), onClick = { whatsNew = true })
+        }
         CardRow(CardKind.REPORT, onClick = onReport)
         LINKS.forEach { (title, url) -> ListRow(stringResource(title), onClick = { val _ = open(url) }) }
     }
     Note(stringResource(Res.string.about_license))
     if (seah > 0) MikvahPool(seah)
-    if (whatsNew) WhatsNewSheet(WhatsNew(platform.release)) { whatsNew = false }
+    if (whatsNew) WhatsNewSheet(WhatsNew(platform.release), changelogs) { whatsNew = false }
 }
 
 /** A pool [seah] fortieths full, with its count below, or a ripple and the full line at [SEAH]. */

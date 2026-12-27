@@ -98,7 +98,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
             val why = composed { keep -> keep(onahText(onah, day.place.timeZone)) }
             assertEquals(1 + onah.why.size, why.lines().size, "Today's Why: the times, then one line for each reason")
         }
-        val folded = textsDrawn(dayCard)
+        val folded = textsDrawn(content = dayCard)
         parts.forEach { (times, reasons) ->
             assertTrue(times in folded, "folded, the onah's row shows its times: $folded")
             assertTrue(plainTerms(reasons) !in folded, "folded, its reasons wait for a tap: $folded")
@@ -166,7 +166,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
 
         fun shown(at: Place) =
             sampleModel(now).apply { locations.chooseDefaultPlace(at) }.let { model ->
-                textsDrawn(dayCard(assertNotNull(model.calendar.day(date, now))))
+                textsDrawn(content = dayCard(assertNotNull(model.calendar.day(date, now))))
             }
         assertTrue(note in shown(TestPlaces.jerusalem))
         assertTrue(note !in shown(TestPlaces.brooklyn))

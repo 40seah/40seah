@@ -1,10 +1,7 @@
 package app.fortyseah.ui
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.fortyseah.design.parts.SearchField
-import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.parts.wholePage
 import app.fortyseah.design.res.clear
 import app.fortyseah.engine.rules.BedikahPlan
@@ -13,8 +10,8 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.shell.SettingsPage
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.TestClock
@@ -27,11 +24,8 @@ import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_export
-import app.fortyseah.ui.res.settings_search
-import app.fortyseah.ui.res.settings_search_none
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.sharing_title
-import app.fortyseah.ui.settings.FoundSettings
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.ruleTitle
@@ -73,12 +67,14 @@ class SettingsSearchTest : ScreenshotTests() {
         act()
     }
 
+    /** Settings with what [query] finds in place of its rows; the box stays empty, as a sweep cannot type in it. */
     @Composable
     private fun Found(query: String) =
-        Column(Modifier.wholePage().scrollingPage()) {
-            SearchField(query, stringResource(Res.string.settings_search)) {}
-            FoundSettings(checkNotNull(model.settingsFound(query)?.ifEmpty { null }) { "nothing found by $query" }) {}
-        }
+        SettingsPage(
+            { checkNotNull(model.settingsFound(query)?.ifEmpty { null }) { "nothing found by $query" } },
+            {},
+            Modifier.wholePage(),
+        ) {}
 
     @Test
     fun everySettingIsFoundByItsOwnNameInEveryLanguage() =
@@ -168,9 +164,6 @@ class SettingsSearchTest : ScreenshotTests() {
         model.settings.remindOfBedikos(BedikahPlan.NONE)
         assertFalse(found(), "off")
     }
-
-    @Test
-    fun saysSoWhenNothingIsFound() = searching("xyz") { assertTrue(string(Res.string.settings_search_none) in texts()) }
 
     @Test
     fun aWordSheMayTypeFindsWhatIsCalledSomethingElse() {

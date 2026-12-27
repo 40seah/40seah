@@ -5,10 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.text.AnnotatedString
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
@@ -31,7 +28,8 @@ import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.texts
-import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.topmost
+import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.store.openDriver
@@ -58,7 +56,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
-import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -133,19 +130,18 @@ fun pressBack(
 ): Boolean = drawingApp(model) { pressBack(whileHeld) }
 
 /**
- * The app for [model] kept on screen in [window], right to left if [rtl], while [act] works it, its saved state
- * [restored] from an earlier [AppScene.save], as after the activity is recreated. Its delays run on [waits].
+ * The app for [model] kept on screen in [window] while [act] works it, its saved state [restored] from an earlier
+ * [AppScene.save], as after the activity is recreated. Its delays run on [waits].
  */
 fun <T> drawingApp(
     model: AppModel,
     restored: Map<String, List<Any?>>? = null,
     waits: CoroutineContext = Dispatchers.Unconfined,
     window: TestWindow = TestWindow.PHONE,
-    rtl: Boolean = false,
     act: AppScene.() -> T,
 ): T {
     val app = AppScene(restored)
-    return whileComposed(window.width, window.height, rtl = rtl, waits = waits, content = { app.Content(model) }) {
+    return whileComposed(window.width, window.height, waits = waits, content = { app.Content(model) }) {
         app.on(it).act()
     }
 }
@@ -217,13 +213,13 @@ class AppScene internal constructor(
 
     /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
     fun tap(text: String) {
-        time = scene.tapOn(topmost(text)!!, time)
+        time = scene.tapOn(scene.topmost(text)!!, time)
         render()
     }
 
     /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
     fun doubleTap(text: String) {
-        time = scene.doubleTapOn(topmost(text)!!, time)
+        time = scene.doubleTapOn(scene.topmost(text)!!, time)
         render()
     }
 
@@ -238,14 +234,14 @@ class AppScene internal constructor(
 
     /** Whether the button that says [text] is drawn as one that cannot be tapped. */
     fun isOff(text: String): Boolean =
-        generateSequence(scene.placedNodes().last { text in textsOf(it) }) { it.parent }
+        generateSequence(scene.topmost(text)) { it.parent }
             .any { SemanticsProperties.Disabled in it.config }
 
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()
 
     /** How far across the window [text] stands, in px, a page still sliding counted where it is; null when not drawn. */
-    fun across(text: String): Float? = topmost(text)?.positionInRoot?.x
+    fun across(text: String): Float? = scene.topmost(text)?.positionInRoot?.x
 
     /** What a screen reader calls each icon drawn now. */
     fun icons(): List<String> = scene.placedNodes().flatMap(::descriptionsOf)
@@ -264,20 +260,6 @@ class AppScene internal constructor(
 
     /** The app's saved state, as the phone keeps it when the activity is recreated. */
     fun save(): Map<String, List<Any?>> = registry.performSave()
-
-    /** The node showing [text] on the topmost layer that does. */
-    private fun topmost(text: String): SemanticsNode? = scene.placedNodes().lastOrNull { text in textsOf(it) }
-}
-
-/** Types [text] into the [field]th text field, counted from 0, after what [after] ends, or at its start. */
-fun ImageComposeScene.type(
-    field: Int,
-    text: String,
-    after: String = "",
-) {
-    val config = placedNodes().filter { SemanticsActions.SetText in it.config }[field].config
-    val typed = config[SemanticsProperties.EditableText].text.replaceFirst(after, after + text)
-    val _ = assertNotNull(config[SemanticsActions.SetText].action).invoke(AnnotatedString(typed))
 }
 
 /** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */

@@ -28,6 +28,8 @@ kotlin {
             api(project(":zmanim-ui"))
             // Debug mode and bug reports, which 40seah fills with its own sections.
             api(project(":diagnostics"))
+            // An app's frame: its back stack, how its pages move, its clock, What's new, Settings' frame, the languages.
+            api(project(":shell"))
             implementation(libs.kotlinx.coroutines.core)
             // Navigation 3's NavDisplay draws the app's back stack, and a countdown pauses while Back is held (ADR 0065).
             implementation(libs.navigation3.ui)

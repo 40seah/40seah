@@ -33,6 +33,10 @@ import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.MissingBedikah
+import app.fortyseah.shell.TAPPED_AT_ONCE
+import app.fortyseah.shell.WhatsNewSheet
+import app.fortyseah.shell.pageMotion
+import app.fortyseah.shell.rememberNow
 import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
@@ -58,7 +62,6 @@ import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.MissingBedikahDialog
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.today.TravelCaution
-import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.ZmanimScreen
 import app.fortyseah.zmanim.ui.place.TravelDialog
@@ -66,7 +69,6 @@ import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
@@ -100,20 +102,9 @@ private fun Screens(
     model: AppModel,
     platform: Platform,
 ) {
-    // The time moves on while the app is open; once a minute is enough for the Today screen. In the background
-    // nothing shows, so the clock stops, and catches up as soon as the app is back.
-    var now by remember { mutableStateOf(model.now()) }
-    LaunchedEffect(model.inFront) {
-        if (!model.inFront) return@LaunchedEffect
-        now = model.now()
-        while (true) {
-            delay(MINUTE_MS - now.toEpochMilliseconds() % MINUTE_MS)
-            now = model.now()
-        }
-    }
-    // An entry is saved at the moment it was made, often after the last tick. Without a fresh now, the screens
-    // would be worked out from before it, and the button would still ask for the entry just saved.
-    LaunchedEffect(model.revision) { now = model.now() }
+    // An entry is saved at the moment it was made, often after the last tick: the revision brings a fresh now, or the
+    // button would still ask for the entry just saved.
+    val now = rememberNow(model.inFront, model.revision, model::now)
 
     // With location on, the phone gets time to find her first. A place it reports does not end the wait: it may
     // be old. One reported later is checked as it comes.
@@ -133,7 +124,7 @@ private fun Screens(
 
         model.setup.current != null -> {
             // The steps shown are a back stack of their own; what Back does on the first is that step's own.
-            val motion = pageMotion(platform)
+            val motion = pageMotion(platform.pagesSlide)
             pages.SaveableStateProvider(SETUP) {
                 NavDisplay(model.setup.stack, onBack = { model.setup.stepBack()?.invoke() }) { step ->
                     NavEntry(step, metadata = motion) { FirstRun(step, model, platform, now) }
@@ -185,7 +176,7 @@ internal fun AppPages(
     onZmanimDay: (Long) -> Unit = {},
     over: @Composable (Page) -> Unit = {},
 ) {
-    val motion = pageMotion(platform)
+    val motion = pageMotion(platform.pagesSlide)
     // Read as state: NavDisplay keeps a page's entry while the page stays, and with it whatever the entry was given.
     val content by rememberUpdatedState<@Composable (Page) -> Unit> { page ->
         TermPage { PageContent(page, model, platform, now, modifier, zmanimDay, onZmanimDay) }
@@ -341,7 +332,7 @@ private fun TabPage(
                 onOpenSharing = { model.pages.open(Card(CardKind.SHARING)) },
             )
             val whatsNew = remember(model.revision) { model.setup.whatsNew() }
-            if (whatsNew != null) WhatsNewSheet(whatsNew, model.setup::sawWhatsNew)
+            if (whatsNew != null) WhatsNewSheet(whatsNew, changelogs, model.setup::sawWhatsNew)
             // Whatever waits for her answer comes before a question about settings.
             val waits = whatsNew != null || model.locations.travel != null || model.rememberConfirming().any()
             LaunchedEffect(waits) { if (!waits) model.setup.askNew() }
@@ -444,8 +435,6 @@ private fun lineAction(
     line: StatusLine,
     ask: (MissingBedikah) -> Unit,
 ): Pair<StringResource, () -> Unit>? = askedAbout(line)?.let { missing -> Res.string.entry_answer to { ask(missing) } }
-
-private val MINUTE_MS = 1.minutes.inWholeMilliseconds
 
 /** How long the phone gets to find her place before she is asked about another time zone. */
 private val FIND_TIME = 10.seconds

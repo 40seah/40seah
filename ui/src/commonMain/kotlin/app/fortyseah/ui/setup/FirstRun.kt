@@ -21,6 +21,7 @@ import app.fortyseah.design.parts.StepPage
 import app.fortyseah.design.parts.rememberPastDoubleTap
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.Space
+import app.fortyseah.shell.LanguageChoices
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -46,7 +47,6 @@ import app.fortyseah.ui.res.welcome_other_phone
 import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.CodeToScan
-import app.fortyseah.ui.settings.LanguageChoices
 import app.fortyseah.ui.settings.MinhagChoices
 import app.fortyseah.ui.settings.ReminderPermissions
 import app.fortyseah.ui.settings.WhereChoices

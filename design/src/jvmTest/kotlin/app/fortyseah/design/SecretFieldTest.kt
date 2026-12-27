@@ -30,7 +30,7 @@ class SecretFieldTest : ScreenshotTests() {
         inEveryLanguage { suffix, rtl ->
             val note = string(Res.string.file_not_saved)
             val field = @Composable { Field(note) }
-            assertTrue(note in textsDrawn(field), "the note shows in $suffix")
+            assertTrue(note in textsDrawn(content = field), "the note shows in $suffix")
             val drawn = nodesDrawn(rtl, content = field) { node -> layoutsOf(node).map { it.layoutInput.text.text } }
             assertTrue(
                 drawn.any { it.length == SYNTHETIC.length && SYNTHETIC !in it },

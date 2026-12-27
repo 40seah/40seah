@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.getAllSemanticsNodes
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
@@ -372,6 +373,9 @@ fun string(
 /** Two seconds of frames at 60 a second, enough for all the app's motion but the celebration; [runOn] stops sooner. */
 const val SETTLING_FRAMES = 120
 
+/** Frames into a page's slide, well before its end. */
+const val MIDWAY_FRAMES = 4
+
 /** One frame at 60 a second, in nanoseconds, for a scene's clock. */
 const val FRAME_NANOS = 16_666_667L
 
@@ -463,6 +467,17 @@ fun ImageComposeScene.tapText(
     time: Long,
 ): Long = settle(tapOn(nodeShowing(text), time))
 
+/** Types [text] into the [field]th text field, counted from 0, after what [after] ends, or at its start. */
+fun ImageComposeScene.type(
+    field: Int,
+    text: String,
+    after: String = "",
+) {
+    val config = placedNodes().filter { SemanticsActions.SetText in it.config }[field].config
+    val typed = config[SemanticsProperties.EditableText].text.replaceFirst(after, after + text)
+    val _ = assertNotNull(config[SemanticsActions.SetText].action).invoke(AnnotatedString(typed))
+}
+
 /** Presses the one Back on this scene at [time] and lets it settle; hands back the time after. */
 fun ImageComposeScene.pressBack(time: Long): Long {
     nodeNamed(string(Res.string.back)).perform(SemanticsActions.OnClick)
@@ -471,6 +486,9 @@ fun ImageComposeScene.pressBack(time: Long): Long {
 
 /** The first node of this scene that shows exactly [text], such as a row's word. */
 fun ImageComposeScene.nodeShowing(text: String): SemanticsNode = placedNodes().first { textsOf(it) == listOf(text) }
+
+/** The node showing [text] on the topmost layer of this scene that does, a sliding page's too; null when none does. */
+fun ImageComposeScene.topmost(text: String): SemanticsNode? = placedNodes().lastOrNull { text in textsOf(it) }
 
 /** The one node of this scene a screen reader calls exactly [description], such as an icon alone. */
 fun ImageComposeScene.nodeNamed(description: String): SemanticsNode =
@@ -797,5 +815,8 @@ fun textsOf(node: SemanticsNode): List<String> =
         .orEmpty()
         .map { it.text }
 
-/** Every text [content] places, composed once in a phone-sized scene in the light theme. */
-fun textsDrawn(content: @Composable () -> Unit): List<String> = nodesDrawn(content = content, read = ::textsOf)
+/** Every text [content] places in a phone-sized scene in the light theme, [frames] frames on, such as [SETTLING_FRAMES]. */
+fun textsDrawn(
+    frames: Int = 0,
+    content: @Composable () -> Unit,
+): List<String> = nodesDrawn(content = content, frames = frames, read = ::textsOf)

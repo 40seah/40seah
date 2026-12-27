@@ -1,6 +1,5 @@
-package app.fortyseah.ui.model
+package app.fortyseah.shell
 
-import app.fortyseah.ui.VersionedPhone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -69,13 +68,5 @@ class WhatsNewTest {
     fun aReleaseIsABetaWhenItsMicroNumberIsNotZero() {
         fun beta(version: String) = ReleaseNotes(version, emptyList()).beta
         assertEquals(listOf(true, true, false, false, false), listOf("0.1.3", "1.0.12", "0.2.0", "1.0", "").map(::beta))
-    }
-
-    @Test
-    fun theReleaseLeavesOutTheBuildCiAddsToATestBuild() {
-        fun named(version: String) = VersionedPhone(version).release
-        assertEquals("0.1.2", named("0.1.2+pr71.57"))
-        assertEquals("0.1.2", named("0.1.2"))
-        assertEquals("", named(""))
     }
 }

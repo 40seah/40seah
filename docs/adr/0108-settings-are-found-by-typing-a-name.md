@@ -1,6 +1,7 @@
 # 0108. Settings are found by typing a name
 
-- Status: Accepted
+- Status: Accepted,
+  amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md)
 - Date: 2026-12-26
 
 ## Context

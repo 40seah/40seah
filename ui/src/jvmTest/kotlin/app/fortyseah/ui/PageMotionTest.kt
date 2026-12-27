@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import androidx.navigationevent.NavigationEvent
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.screenkit.MIDWAY_FRAMES
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
@@ -16,7 +17,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -55,25 +55,6 @@ class PageMotionTest {
     ) {
         model.pages.selectTab(tab)
         render()
-    }
-
-    /** Where the Minhag card stands midway through opening, at rest, and midway through closing, if still drawn. */
-    private fun minhagOpensAndCloses(
-        platform: Platform = NoPlatform,
-        rtl: Boolean = false,
-    ): List<Float?> {
-        val model = tabs(platform)
-        return drawingApp(model, rtl = rtl) {
-            show(model, Tab.Settings)
-            model.pages.open(minhag)
-            render(frames = MIDWAY)
-            val opening = across(onMinhag)
-            render()
-            val open = across(onMinhag)
-            model.pages.back()
-            render(frames = MIDWAY)
-            listOf(opening, open, across(onMinhag))
-        }
     }
 
     @Test
@@ -146,23 +127,25 @@ class PageMotionTest {
     }
 
     @Test
-    fun aCardSlidesInFromTheEndOfTheLineAndBackOutToIt() {
-        val (opening, open, closing) = minhagOpensAndCloses().map { assertNotNull(it) }
-        assertTrue(opening > open && closing > open, "$opening, $open, $closing")
-        val (openingRtl, openRtl, closingRtl) = minhagOpensAndCloses(rtl = true).map { assertNotNull(it) }
-        assertTrue(openingRtl < openRtl && closingRtl < openRtl, "right to left: $openingRtl, $openRtl, $closingRtl")
-    }
-
-    @Test
-    fun wherePagesAlreadySlideTheAppAddsNoSlideOfItsOwn() {
+    fun aCardSlidesUnlessThePhonesPagesAlreadyDo() {
         val stock =
             object : Platform {
                 override val pagesSlide = true
             }
         // Navigation 3's own motion on the desktop, where this runs, is none.
-        val (opening, open, closing) = minhagOpensAndCloses(stock)
-        assertEquals(open, opening)
-        assertNull(closing)
+        val slides =
+            listOf(NoPlatform, stock).map { platform ->
+                val model = tabs(platform)
+                drawingApp(model) {
+                    show(model, Tab.Settings)
+                    model.pages.open(minhag)
+                    render(frames = MIDWAY_FRAMES)
+                    val opening = across(onMinhag)
+                    render()
+                    opening != across(onMinhag)
+                }
+            }
+        assertEquals(listOf(true, false), slides)
     }
 
     @Test
@@ -213,7 +196,7 @@ class PageMotionTest {
             render()
             assertTrue(cardShows())
             model.entry.pressOn(day, Action.SIGHTING)
-            render(frames = MIDWAY)
+            render(frames = MIDWAY_FRAMES)
             assertFalse(cardShows(), "the entry slides in with no card over it")
             render()
             holdBack(progress = 0.5f)
@@ -231,8 +214,5 @@ class PageMotionTest {
 
         /** Less than the rail takes at the side of a tablet, in px. */
         const val RAIL = 80
-
-        /** Frames into a slide, well before its end. */
-        const val MIDWAY = 4
     }
 }

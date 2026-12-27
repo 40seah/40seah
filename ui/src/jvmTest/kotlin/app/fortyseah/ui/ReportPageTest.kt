@@ -22,6 +22,7 @@ import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.texts
+import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
