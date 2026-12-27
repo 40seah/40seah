@@ -65,15 +65,6 @@ subprojects {
             jvm()
             iosArm64()
             iosSimulatorArm64()
-            // :testkit brings the store to every module's tests, and SQLDelight's plugin links iOS's SQLite only into the
-            // module that has the plugin.
-            targets
-                .withType<org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget>()
-                .configureEach {
-                    binaries
-                        .withType<org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable>()
-                        .configureEach { linkerOpts("-lsqlite3") }
-                }
             // Only the calculators use the engine's building blocks; other modules' tests may, to check its answers.
             val engineOnly = "app.fortyseah.zmanim.EngineOnly"
             if (path in calculators) {

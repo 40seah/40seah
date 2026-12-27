@@ -1,3 +1,5 @@
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
+
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)
@@ -11,6 +13,8 @@ kotlin {
     }
     // The entries, the replay of records and sharing write rows of their own.
     compilerOptions { optIn.add("app.fortyseah.store.StoreParts") }
+    // Its tests open the database, and SQLDelight's plugin links the iPhone's SQLite only in `store`, which has it.
+    targets.withType<KotlinNativeTarget>().configureEach { binaries.all { linkerOpts("-lsqlite3") } }
 
     sourceSets {
         commonMain.dependencies {
