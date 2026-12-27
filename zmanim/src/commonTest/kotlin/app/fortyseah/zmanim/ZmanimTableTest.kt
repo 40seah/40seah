@@ -1,5 +1,6 @@
 package app.fortyseah.zmanim
 
+import app.fortyseah.testing.chabadClock
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -22,13 +23,17 @@ class ZmanimTableTest {
 
     @Test
     fun onlyAChangedTimeHasARow() {
-        assertEquals(setOf(null), ZmanimTable.rows(TimeRules()).values.toSet())
-        val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 18)
-        val rows = ZmanimTable.rows(rules)
-        assertEquals(mapOf(CalendarTime.NIGHTFALL.key to "degrees:8.5", CalendarTime.CANDLE_LIGHTING.key to null), rows)
-        assertEquals(rules, ZmanimTable.timeRules(TimeRules(), stored = rows::get))
+        val changed = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 18)
         val candles = TimeRules(candleLightingMinutes = 40)
-        assertEquals(candles, ZmanimTable.timeRules(TimeRules(), stored = ZmanimTable.rows(candles)::get))
+        val rows = ZmanimTable.rows(changed, TimeRules())
+        assertEquals(mapOf(CalendarTime.NIGHTFALL.key to "degrees:8.5", CalendarTime.CANDLE_LIGHTING.key to null), rows)
+        // Over each minhag's times, hers read back, and the minhag's own have no row.
+        listOf(TimeRules(), chabadClock.rules).forEach { base ->
+            assertEquals(setOf(null), ZmanimTable.rows(base, base).values.toSet())
+            listOf(TimeRules(), changed, candles).map { it.copy(dawn = base.dawn, havdalah = base.havdalah) }.forEach {
+                assertEquals(it, ZmanimTable.timeRules(base, stored = ZmanimTable.rows(it, base)::get))
+            }
+        }
     }
 
     @Test

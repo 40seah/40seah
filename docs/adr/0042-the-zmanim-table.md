@@ -1,6 +1,7 @@
 # 0042. The zmanim table, and its link with the minhag
 
-- Status: Accepted, amended by [0086](0086-the-stricter-side-until-her-rav-answers.md)
+- Status: Accepted, amended by [0086](0086-the-stricter-side-until-her-rav-answers.md) and
+  [0122](0122-the-chabad-presets-own-times.md)
 - Date: 2026-12-14
 
 ## Context

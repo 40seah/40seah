@@ -364,7 +364,7 @@ class Snapshot internal constructor(
     /** When Shabbos or Yom Tov begins or ends on [date], as [HalachicClock.restTimeOn] has it. */
     fun restTime(date: LocalDate): RestTime? = clock.restTimeOn(date, place)
 
-    /** It is Shabbos or Yom Tov at [place] now, from candle lighting to nightfall. */
+    /** It is Shabbos or Yom Tov at [place] now, from candle lighting to havdalah. */
     val resting: Boolean get() = dayName(now, place, clock).let { it == DayName.Shabbos || it == DayName.YomTov }
 
     /** [date], or the last weekday before it when it is Shabbos or Yom Tov at [place]. */

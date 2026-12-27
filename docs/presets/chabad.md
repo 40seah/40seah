@@ -19,9 +19,11 @@ page and, in brackets, the Otzar position. Abbreviations: KDT = Kitzur Dinei Tah
 = his guide; SAH = Shulchan Aruch Harav YD; Mivtza = Mivtza Taharas Hamishpacha, mikvah.org (website, not in print); SA
 = Shulchan Aruch YD; BB = בנה ביתך; ROY = R. Ovadia Yosef; RME = R. Mordechai Eliyahu.
 
-The preset keeps the app's nightfall (72 minutes) and candle lighting (18 minutes), which no preset sets yet. Chabad
-calendars give nightfall by the sun's depth, 6° and 8.5° after Shabbos (chabad.org, website; not checked in print);
-KDT and TK say only "צאת הכוכבים" and leave the time to the local calendar.
+Dawn (16.9°) and nightfall (6°) are the Baal HaTanya's as KosherKotlin works them out, and the end of Shabbos (8.5°)
+is that of Chabad's calendars, by the owner's decision of 27 December 2026
+([ADR 0122](../adr/0122-the-chabad-presets-own-times.md)): KDT, TK and Hendel say only "צאת הכוכבים" and leave the time
+to the local calendar. Sunrise and sunset stay at sea level, where the Baal HaTanya has the sun 1.583° below the
+horizon (KosherKotlin's `ZENITH_1_POINT_583`).
 
 ## Onah beinonis
 
@@ -63,7 +65,8 @@ KDT and TK say only "צאת הכוכבים" and leave the time to the local cale
 | Day and night | `time.onah-edges` | Sunrise to sunset; sunset to sunrise (`SUNRISE_AND_SUNSET`) | KDT 8:3, p. כז [181658:43], and 9:4, p. לד [181658:50] (for vestos the day is from sunrise to sunset and the night from sunset to sunrise), citing SAH 184 s.k. 11 to 12; Hendel p. 173 [85199:169] (the night onah first, from sunset) | Dawn to nightfall: Aruch Hashulchan 184:27. The day onah until nightfall: RME DTH 6:1 (posthumous) |
 | A sighting between sunset and nightfall | `vestos.bein-hashmashos-onset` | A night onset only (`NIGHT_ONLY`): TK n. 18 leaves a sighting in bein hashmashos itself open | TK 24:9, pp. תקצו to תקצז [26966:238 to 239] ("והוא הדין כשראתה בערב לאחר ה'שקיעה', הרי שכל חששותיה שכתוצאה מראיה זו, יהיו בלילה"); KDT 8:3, p. כז [181658:43], and 9:4, p. לד [181658:50] (the night from sunset); Hendel p. 173 [85199:169] ("כשמופיע הווסת אחרי שקיעת החמה, יש לרשום את תאריך יום המחרת") | Both onahs, where she does not know whether it was before or after sunset: TK 24:10, p. תקצז [26966:239]; for bein hashmashos itself he leaves it open on purpose in n. 18, since SAH s.k. 19 copies the Shach's "בין השמשות" while s.k. 8 makes sunset the line. Both onahs as a stringency: Bach (Shach 184:14) |
 | Twelve hours (Aviasaf) | `time.twelve-hours` | Not followed (`NOT_KEPT`) | KDT 8:8, p. כט [181658:45]: she keeps the whole onah, day or night, in which it began; SAH 184 s.k. 12 (as BB 9 n. ה cites it, "שאין נוהגין להחמיר כשיטת אביאסף") | Shach 184:7; Bach; Chochmas Adam 108:2 |
-| Dawn, for a day onah or a bedikah from dawn and the end of mikvah night | `time.dawn` | As Chassidish (`DEGREES_19_8`): the stricter side, left to her rav **(owner's decision, ADR 0086; not searched in the Chabad sefarim)** | no sefer read yet. The earlier dawn is stricter for a day onah from dawn, which begins sooner, and for mikvah night, which ends sooner; for a bedikah from dawn, the lenient option of `separation.bedikah-from`, it lets one count sooner. Where the sun never reaches 19.8° but reaches 16.1°, the earlier of 16.1° and 90 minutes, so it is never later than the old dawn | 16.1°, or 72 minutes (`DEGREES_16_1`): the luach's first dawn, which the app used before this setting; no sefer read for it yet either |
+| Dawn, for a day onah or a bedikah from dawn and the end of mikvah night | `time.dawn` | The Baal HaTanya's dawn, the sun 16.9° below the horizon; where it never gets so low, the earlier of 16.1° and 72 minutes before sunrise (`DEGREES_16_9`) **(owner's decision of 27 December 2026, ADR 0122)** | the Baal HaTanya, as KosherKotlin gives him (`alosBaalHatanya`): 72 minutes, four mil of 18 minutes, before his sunrise, near the equinox in Jerusalem. The Chabad sefarim here give no depth. Where the sun never reaches 16.9°, the app's own fallback, as for 16.1° | 19.8° (`DEGREES_19_8`) and 16.1° (`DEGREES_16_1`), as in the Chassidish cell |
+| Nightfall, the end of Shabbos and Yom Tov, and candle lighting | fixed in code | Nightfall with the sun 6° below the horizon, the end of Shabbos and Yom Tov at 8.5°, and candles 18 minutes before sunset. Custom may change nightfall and the candles; Shabbos never ends before nightfall **(owner's decision of 27 December 2026 until they become settings of a preset, ADR 0122)** | the Baal HaTanya, as KosherKotlin gives his nightfall (`tzaisBaalHatanya`), the sun's depth 24 minutes after sunset near the equinox in Jerusalem; Chabad's calendars for both (chabad.org, website). KosherKotlin has 8.5° as `tzaisGeonim8Point5Degrees`, for three small stars. KDT, TK and Hendel say only "צאת הכוכבים" | Rabbeinu Tam's 72 minutes: the Chassidish cell |
 
 ## Haflagah
 

@@ -2,6 +2,8 @@ package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.chabadClock
+import app.fortyseah.testing.restEnd
 import app.fortyseah.testing.thorough
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -278,6 +280,27 @@ class HalachicClockTest {
             listOf(true, null, true, false),
             List(4) { shown(LocalDate(2026, 4, 1).plusDays(it))?.begins },
         )
+    }
+
+    @Test
+    fun shabbosEndsAtATimeOfItsOwnButNeverBeforeNightfall() {
+        val shabbos = LocalDate(2026, 12, 12)
+
+        val later = checkNotNull(chabadClock.rules.havdalah)
+        val end = chabadClock.restEnd(shabbos)
+        assertEquals(HalachicClock(TimeRules(later)).boundaries(shabbos, brooklyn).nightfall, end)
+        assertEquals(end.toLocalDateTimeAt(brooklyn).time, chabadClock.restTimeOn(shabbos, brooklyn)?.at)
+        // Nightfall at 72 minutes is later than 8.5° here, so Shabbos waits for it.
+        assertEquals(clock.restEnd(shabbos), HalachicClock(TimeRules(havdalah = later)).restEnd(shabbos))
+        // In Helsinki in late June 6° is reached and 8.5° is not: Shabbos ends in the middle of the night.
+        val june = LocalDate(2026, 6, 27)
+        val night = chabadClock.boundaries(june, TestPlaces.helsinki)
+        assertTrue(night.nightfall < chabadClock.restEnd(june, TestPlaces.helsinki))
+        // In Tromsø in December the sun passes 8.5° but never rises or sets: the end is the clock's own nightfall.
+        val dark = LocalDate(2026, 12, 19)
+        val tromso = TestPlaces.tromso
+        assertEquals(chabadClock.boundaries(dark, tromso).nightfall, chabadClock.restEnd(dark, tromso))
+        assertNull(chabadClock.restTimeOn(dark, tromso))
     }
 
     @Test

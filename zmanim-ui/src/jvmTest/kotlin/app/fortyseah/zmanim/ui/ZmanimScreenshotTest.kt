@@ -6,8 +6,10 @@ import androidx.compose.ui.unit.dp
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.startingShitos
+import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.zmanimDay
 import kotlinx.datetime.LocalDate
@@ -29,18 +31,20 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         val dark: Boolean = false,
         val fontScale: Float = 1f,
         val tap: DpOffset? = null,
+        val clock: HalachicClock = startingClock,
     )
 
-    /** The page on [day], with all times when [full]; nothing happens on a tap. */
+    /** The page on [day] by [clock], with all times when [full]; nothing happens on a tap. */
     @Composable
     private fun Page(
         day: LocalDate,
         full: Boolean,
+        clock: HalachicClock = startingClock,
     ) = ZmanimScreen(
         brooklyn,
         day,
         0,
-        { zmanimDay(it, brooklyn, startingClock, if (full) startingShitos else emptyMap()) },
+        { zmanimDay(it, brooklyn, clock, if (full) startingShitos else emptyMap()) },
         now,
         full,
         false,
@@ -51,14 +55,15 @@ class ZmanimScreenshotTest : ScreenshotTests() {
     )
 
     /**
-     * Today's page, one three days on (with the Today chip), and the pull-down open at the largest text with All times
-     * on and Another city off, in both themes and every language.
+     * Today's page, Shabbos by Chabad's times, one three days on (with the Today chip), and the
+     * pull-down open at the largest text with All times on and Another city off, in both themes and every language.
      */
     @Test
     fun thePageDrawsInEveryLanguageAndTheme() =
         inEveryLanguage { suffix, rtl ->
             listOf(
                 Shot("zmanim", 0, full = false),
+                Shot("zmanim-havdalah", 1, full = false, clock = chabadClock),
                 Shot("zmanim-full", 3, full = true, dark = true),
                 Shot("zmanim-strip-large-text", 0, full = true, fontScale = LARGEST_FONT, tap = handle),
                 Shot(
@@ -71,13 +76,13 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                 ),
             ).forEach { shot ->
                 themed("${shot.name}-$suffix", rtl, dark = shot.dark, fontScale = shot.fontScale, tap = shot.tap) {
-                    Page(today.plusDays(shot.day), shot.full)
+                    Page(today.plusDays(shot.day), shot.full, shot.clock)
                 }
             }
         }
 
-    /** With all times, the longest the page gets: whole, or a scroll away, in every window. */
+    /** All times on a Shabbos by Chabad's times, the longest page: whole, or a scroll away, in every window. */
     @Test
     fun thePageIsWholeOrAScrollAwayInEveryWindow() =
-        wholeInEveryWindow("zmanim", mapOf("full" to { Page(today, full = true) }))
+        wholeInEveryWindow("zmanim", mapOf("full" to { Page(today.plusDays(1), full = true, chabadClock) }))
 }

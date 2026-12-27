@@ -509,12 +509,12 @@ sealed interface DayName {
         val day: DayOfWeek,
     ) : DayName
 
-    /** From candle lighting until nightfall at its end. */
+    /** From candle lighting until havdalah. */
     data object Shabbos : DayName
 
     data object YomTov : DayName
 
-    /** From nightfall at the end of Shabbos until midnight; never where nightfall is after it. */
+    /** From havdalah at the end of Shabbos until midnight; never where havdalah is after it. */
     data object MotzeiShabbos : DayName
 
     data object MotzeiYomTov : DayName

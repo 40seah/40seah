@@ -1,7 +1,9 @@
 package app.fortyseah.zmanim.ui.model
 
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.KosherZmanim
@@ -14,6 +16,7 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
@@ -55,6 +58,26 @@ class ZmanimListTest {
         assertEquals(listOf(How.ByShita(Measure.Degrees(16.1)), How.ByShita(Measure.Minutes(72))), dawn.map { it.how })
         assertTrue(rows.any { it.title == LuachZman.MIDDAY.title })
         assertEquals(LuachZman.DAWN.title, rows.first().title)
+    }
+
+    @Test
+    fun aHavdalahLaterThanNightfallHasARowOfItsOwn() {
+        fun rows(
+            date: LocalDate,
+            clock: HalachicClock,
+        ) = zmanimDay(date, brooklyn, clock, emptyMap()).rows
+        val shabbos = LocalDate(2026, 12, 12)
+        val rows = rows(shabbos, chabadClock)
+        assertEquals(titles(Zman.SUNRISE, Zman.SUNSET, Zman.NIGHTFALL, Zman.HAVDALAH), rows.map { it.title })
+        assertEquals(How.AfterSunset(Measure.Degrees(8.5)), rows.last().how)
+        assertFalse(Zman.HAVDALAH.title in rows(LocalDate(2026, 12, 9), chabadClock).map { it.title })
+        // In Fairbanks in June the sun reaches neither, and neither takes the other's measure.
+        val neither = zmanimDay(LocalDate(2026, 6, 20), fairbanks, chabadClock, emptyMap()).rows.takeLast(2)
+        assertEquals(listOf(null, null), neither.map { it.at })
+        assertEquals(listOf(6.0, 8.5).map { How.AfterSunset(Measure.Degrees(it)) }, neither.map { it.how })
+        // Sooner than a nightfall she set, it waits for that, so there is one row again.
+        val late = HalachicClock(chabadClock.rules.copy(nightfall = TimeRules().nightfall))
+        assertEquals(titles(Zman.SUNRISE, Zman.SUNSET, Zman.HAVDALAH), rows(shabbos, late).map { it.title })
     }
 
     @Test

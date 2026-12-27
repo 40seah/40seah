@@ -34,8 +34,10 @@ data class DayZmanim(
     val dawnIsFallback: Boolean,
     val sunrise: Instant?,
     val sunset: Instant?,
-    /** By [TimeRules.nightfall]; also the end of Shabbos and Yom Tov. */
+    /** By [TimeRules.nightfall]. */
     val nightfall: Instant?,
+    /** When Shabbos or Yom Tov would end, by [TimeRules.havdalah]; given for every day. */
+    val havdalah: Instant?,
     /** By [TimeRules.candleLighting]; given for every day. */
     val candleLighting: Instant?,
 ) {

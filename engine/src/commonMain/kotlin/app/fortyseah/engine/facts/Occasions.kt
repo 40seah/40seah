@@ -86,7 +86,7 @@ sealed interface Occasion {
         val state: RestState,
         /** A hefsek is due before candle lighting. */
         val hefsekDue: Boolean,
-        /** Mikvah night falls inside it or right after it, then: she prepares before candle lighting. */
+        /** When she can go to the mikvah, that night or once it [ends]: she prepares before candle lighting. */
         val mikvahNight: Instant?,
     ) : Occasion {
         operator fun contains(instant: Instant): Boolean = instant >= at && instant < ends
@@ -154,11 +154,8 @@ internal fun occasions(
                 hefsekDue = hefsekDueBefore(timeline, window),
                 mikvahNight =
                     timeline.cycles
-                        .filter { it.mikvahNightAhead }
-                        .firstOrNull { c ->
-                            c.mikvahNight?.let { it in window } == true ||
-                                c.preparation?.date == window.eve
-                        }?.mikvahNight,
+                        .firstOrNull { it.mikvahNightAhead && it.preparation?.date == window.eve }
+                        ?.run { if (preparation?.after == true) window.end else mikvahNight },
             )
     }
     return out

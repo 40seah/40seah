@@ -75,15 +75,18 @@ inline fun <T> validOrNull(read: () -> T): T? =
         null
     }
 
-/** Dawn, for the rules that count from it, deepest first; the Zmanim page shows the luach's own dawns. */
+/** Dawn, for the rules that count from it; the Zmanim page shows the luach's own dawns. */
 enum class Dawn(
-    /** Where the sun never gets so low: these minutes before sunrise, or a shallower dawn if earlier. */
+    /** Where the sun never gets so low: these minutes before sunrise, or [DEGREES_16_1] if earlier. */
     val fallbackMinutes: Int,
     /** Its time on a day, or null where the sun stays above it. */
     internal val at: (ComprehensiveZmanimCalendar) -> Instant?,
 ) {
     /** The earlier dawn, or 90 minutes. */
     DEGREES_19_8(EARLY_DAWN_MINUTES, { it.alos19Point8Degrees.momentOfOccurrence }),
+
+    /** The Baal HaTanya's dawn, or 72 minutes. */
+    DEGREES_16_9(DAWN_MINUTES, { it.alosBaalHatanya.momentOfOccurrence }),
 
     /** The luach's first dawn ([FIRST_DAWN]), or 72 minutes, as `alos72Minutes`. */
     DEGREES_16_1(DAWN_MINUTES, { FIRST_DAWN.time(it).momentOfOccurrence }),
@@ -99,14 +102,16 @@ private const val DAWN_MINUTES = 72
  */
 data class TimeRules(
     /**
-     * Nightfall (tzais): the end of bein hashmashos and of Shabbos and Yom Tov, in minutes or degrees; by default
-     * Rabbeinu Tam's [RABBEINU_TAM_MINUTES] minutes after sunset.
+     * Nightfall (tzais): the end of bein hashmashos, in minutes or degrees; by default Rabbeinu Tam's
+     * [RABBEINU_TAM_MINUTES] minutes after sunset.
      */
     val nightfall: TwilightRule = TwilightRule.MinutesAfterSunset(RABBEINU_TAM_MINUTES),
     /** Minutes before sea-level sunset for candle lighting. */
     val candleLightingMinutes: Int = CANDLE_LIGHTING_DEFAULT,
     /** Set by each preset, not in the zmanim table; the luach's first dawn for a clock made without one. */
     val dawn: Dawn = Dawn.DEGREES_16_1,
+    /** The end of Shabbos and Yom Tov, never before [nightfall]: set by a preset, or null to end them at nightfall. */
+    val havdalah: TwilightRule? = null,
 ) {
     init {
         require(

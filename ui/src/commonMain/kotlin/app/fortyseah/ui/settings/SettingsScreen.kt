@@ -41,6 +41,7 @@ import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.editedFromBase
+import app.fortyseah.ui.model.hasOwnTimes
 import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.model.timesDiffer
@@ -413,7 +414,7 @@ private fun MinhagCard(
 
 /**
  * The testing notice and the presets offered (ADR 0048), [onCustom] called once she picks Custom. A named preset with
- * other times first lists the times it replaces and asks (ADR 0042).
+ * other times, when she set some herself, first lists those it replaces and asks (ADR 0042).
  */
 @Composable
 fun MinhagChoices(
@@ -441,7 +442,7 @@ fun MinhagChoices(
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
         },
     ) { preset ->
-        if (preset != PresetId.CUSTOM && timesDiffer(Presets.of(preset).time, settings.time)) {
+        if (preset != PresetId.CUSTOM && settings.hasOwnTimes && timesDiffer(Presets.of(preset).time, settings.time)) {
             replace(preset)
         } else {
             model.settings.choosePreset(preset)

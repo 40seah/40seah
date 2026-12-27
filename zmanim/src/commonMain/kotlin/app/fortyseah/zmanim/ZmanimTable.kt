@@ -33,8 +33,8 @@ enum class CalendarTime(
 }
 
 /**
- * The zmanim table (ADR 0042): every time's choice as stored rows, by key. Only what was set is stored; a missing
- * row, or one this version cannot read, is the starting value, so a correction to it reaches everyone who keeps it.
+ * The zmanim table (ADR 0042): every time's choice as stored rows, by key. Only what was set is stored: with no row
+ * this version can read, a calendar's time is her minhag's and a luach time has the starting list, as each now is.
  */
 object ZmanimTable {
     /** A luach time's row holds the keys of the shitos that are on; an empty list is off. */
@@ -52,10 +52,13 @@ object ZmanimTable {
             stored(time.key)?.let { validOrNull { time.read(rules, it) } } ?: rules
         }
 
-    /** The rows that give [rules]; a starting value has none (null), so its row is removed. */
-    fun rows(rules: TimeRules): Map<String, String?> =
+    /** The rows that give [rules] over [base]; a time of the base has none (null), so its row is removed. */
+    fun rows(
+        rules: TimeRules,
+        base: TimeRules,
+    ): Map<String, String?> =
         CalendarTime.entries.associate { time ->
-            time.key to time.stored(rules).takeIf { it != time.stored(TimeRules()) }
+            time.key to time.stored(rules).takeIf { it != time.stored(base) }
         }
 
     /** The shitos on for [zman], from its row's shita keys: no row is the starting list, an unknown key is skipped. */
