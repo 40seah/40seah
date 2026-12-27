@@ -418,14 +418,14 @@ beside its own.
   - `dateLineText`: two parts of one line, or a list of them, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
   - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".
 - Months, in either calendar:
-  - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Tevet 5787".
-  - `civilSpan`, `hebrewSpan`: the months a stretch of days spans, "Kislev – Tevet 5787", or one month; across a new
+  - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Teves 5787".
+  - `civilSpan`, `hebrewSpan`: the months a stretch of days spans, "Kislev – Teves 5787", or one month; across a new
     year, each month with its year.
 - Hebrew dates:
-  - `hebrewDateText`: "1 Tevet", or "א׳ טבת".
-  - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
+  - `hebrewDateText`: "1 Teves", or "א׳ טבת".
   - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
-- KosherKotlin's names, never respelled or listed again (ADR 0109):
+- KosherKotlin's names, never respelled or listed again (ADRs 0109 and 0121):
+  - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `holidayText`: a day's holiday or fast and its Rosh Chodesh, or null.
   - `parshaText`: a parsha's name.
 - `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
@@ -1087,7 +1087,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `hebrewNumeral`: a number in Hebrew letters, with or without the geresh marks, as Hebrew dates write it (the
   thousands left out), from KosherKotlin's `HebrewDateFormatter`. On screen, use `hebrewNumber`, which follows the
   language.
-- `parshaName`: a parsha's name in either language; on screen, `parshaText`.
+- `parshaName`, `monthName`: a parsha's or a month's name in either language; on screen, `parshaText` and
+  `hebrewMonthName`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Timeline.kt` _(selected)_
 

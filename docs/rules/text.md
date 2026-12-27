@@ -19,8 +19,9 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. English spells
   שבת "Shabbat" and "Motzei Shabbat", never "Shabbos" (ADR 0077, `StringsTest`). Keys and code names keep their
   current spelling.
-- Holidays, fasts and parshiyos have KosherKotlin's names (`holidayText`, `parshaText`), and our own English sentences
-  spell them so: "Tishah B'Av", never "Tisha" (ADR 0109).
+- Holidays, fasts, parshiyos and Hebrew months have KosherKotlin's names (`holidayText`, `parshaText`,
+  `hebrewMonthName`), and our own English sentences spell them so: "Tishah B'Av", never "Tisha", and "Teves", never
+  "Tevet" (ADRs 0109 and 0121).
 - Use common parlance for halachic terms, in the words people use, and the term ADR 0066 settled for each:
   "seven clean days", שבעה נקיים; "Apart" or "Permitted", אסורה or מותרת; "postponed" for a mikvah night or a
   Tishah B'Av put off.

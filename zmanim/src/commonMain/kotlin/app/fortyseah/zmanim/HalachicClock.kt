@@ -274,7 +274,10 @@ class HalachicClock(
         return windows.filter { it.end > rangeStart && it.start < rangeEnd }
     }
 
-    /** Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows. */
+    /**
+     * Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows. Not
+     * KosherKotlin's `chatzosHalayla`: [sunset] may be a fallback, which the library has no time for.
+     */
     private fun solarMidnightAfter(
         sunset: Instant,
         date: LocalDate,
@@ -353,6 +356,7 @@ data class DayBoundaries(
     fun isRabbeinuTamBeinHashmashos(instant: Instant): Boolean = instant in rabbeinuTamBeinHashmashos..<nightfall
 }
 
+/** Not KosherKotlin's `getSunTransit`: that is asked of a calendar at a place, and these times may be fallbacks. */
 private fun halfway(
     from: Instant,
     to: Instant,

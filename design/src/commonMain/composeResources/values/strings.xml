@@ -24,22 +24,6 @@
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %2$s %3$s</string>
     <string name="two_parts">%1$s, %2$s</string>
-    <string name="adar_one">Adar I</string>
-    <string-array name="hebrew_months">
-        <item>Nisan</item>
-        <item>Iyar</item>
-        <item>Sivan</item>
-        <item>Tammuz</item>
-        <item>Av</item>
-        <item>Elul</item>
-        <item>Tishrei</item>
-        <item>Cheshvan</item>
-        <item>Kislev</item>
-        <item>Tevet</item>
-        <item>Shevat</item>
-        <item>Adar</item>
-        <item>Adar II</item>
-    </string-array>
     <string-array name="weekdays">
         <item>Monday</item>
         <item>Tuesday</item>
