@@ -1,10 +1,10 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.History
 import app.fortyseah.testing.fastestCpuTime
 import app.fortyseah.testing.scaledBudget
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertTrue

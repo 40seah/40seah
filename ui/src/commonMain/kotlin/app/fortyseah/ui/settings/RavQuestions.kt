@@ -5,6 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import app.fortyseah.design.parts.ChoiceDialog
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.askFirst
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
@@ -12,10 +16,6 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.answerInForce
 import app.fortyseah.ui.model.changedByRav
 import app.fortyseah.ui.model.ravPage
-import app.fortyseah.ui.parts.ChoiceDialog
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.rav_answered

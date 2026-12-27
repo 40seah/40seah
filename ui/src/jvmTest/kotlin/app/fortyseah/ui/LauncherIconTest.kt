@@ -1,6 +1,6 @@
 package app.fortyseah.ui
 
-import app.fortyseah.ui.model.Palette
+import app.fortyseah.design.model.Palette
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

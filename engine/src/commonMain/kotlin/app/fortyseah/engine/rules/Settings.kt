@@ -1,7 +1,7 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.DayBoundaries
-import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.zmanim.DayBoundaries
+import app.fortyseah.zmanim.TimeRules
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 

@@ -1,6 +1,5 @@
 package app.fortyseah.engine.facts
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.NextEntry
@@ -13,9 +12,10 @@ import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.sevenDaysOn
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.RestWindow
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.RestWindow
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Instant

@@ -3,10 +3,11 @@ package app.fortyseah.ui
 import androidx.compose.ui.window.ComposeUIViewController
 import app.fortyseah.data.AesGcm
 import app.fortyseah.data.LocalStore
-import app.fortyseah.data.folderOutOfBackup
-import app.fortyseah.data.openDriver
 import app.fortyseah.data.useAesGcm
 import app.fortyseah.diagnostics.DebugLog
+import app.fortyseah.store.folderOutOfBackup
+import app.fortyseah.store.openDriver
+import app.fortyseah.ui.model.Flag
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope

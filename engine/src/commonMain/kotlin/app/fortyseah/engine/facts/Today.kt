@@ -1,6 +1,5 @@
 package app.fortyseah.engine.facts
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.Flag
@@ -13,9 +12,10 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.VesesOnah
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil

@@ -1,8 +1,8 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.Dawn
-import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.zmanim.Dawn
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.validOrNull
 
 /**
  * The topics of the Custom page, each a heading over its rules, in the order the page lists them. Its times are in

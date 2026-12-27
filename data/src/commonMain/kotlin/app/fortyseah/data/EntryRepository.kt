@@ -1,14 +1,18 @@
 package app.fortyseah.data
 
-import app.fortyseah.data.db.Entries
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.places.Place
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.Version
+import app.fortyseah.store.db.Entries
+import app.fortyseah.store.recordJson
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlin.concurrent.Volatile
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 
 /**
  * The user's entries. Every write saves the row and appends its change record in one transaction, so the
@@ -28,7 +32,7 @@ class EntryRepository internal constructor(
         at: Instant,
         place: Place,
         note: String? = null,
-        id: String = store.newId(),
+        id: String = Uuid.random().toString(),
         kind: ShailahKind? = null,
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         slot: BedikahSlot? = null,
@@ -214,9 +218,7 @@ class EntryRepository internal constructor(
     }
 
     internal fun currentVersion(id: String): Version? =
-        queries.byId(id).executeAsOneOrNull()?.let {
-            Version(Hlc.parse(it.hlc), it.device_id)
-        }
+        queries.byId(id).executeAsOneOrNull()?.let { Version.parse(it.hlc, it.device_id) }
 
     /** Every row, deleted ones too, in the sync format. */
     internal fun allRecords(): List<EntryRecord> = queries.everything().executeAsList().map { it.toRecord() }

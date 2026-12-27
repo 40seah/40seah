@@ -6,17 +6,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.fortyseah.data.slot
+import app.fortyseah.design.parts.CheckGrid
+import app.fortyseah.design.parts.Chip
+import app.fortyseah.design.parts.ChipsBlock
+import app.fortyseah.design.parts.SwitchCard
+import app.fortyseah.design.parts.TimeDialog
+import app.fortyseah.design.parts.askFirst
+import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.ReminderKind
-import app.fortyseah.ui.parts.CheckGrid
-import app.fortyseah.ui.parts.Chip
-import app.fortyseah.ui.parts.ChipsBlock
-import app.fortyseah.ui.parts.SwitchCard
-import app.fortyseah.ui.parts.TimeDialog
-import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
 import app.fortyseah.ui.res.Res
@@ -29,7 +30,6 @@ import app.fortyseah.ui.res.bedikos_required_note
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.text.slotName
-import app.fortyseah.ui.text.timeText
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 

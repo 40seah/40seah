@@ -1,8 +1,8 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.Dawn
-import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.zmanim.Dawn
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.TwilightRule
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

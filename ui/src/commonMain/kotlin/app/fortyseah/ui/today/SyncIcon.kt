@@ -1,12 +1,12 @@
 package app.fortyseah.ui.today
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.parts.IconAction
 import app.fortyseah.design.res.two_parts
-import app.fortyseah.ui.parts.IconAction
+import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.sharing_not_synced
 import app.fortyseah.ui.res.sharing_title
-import app.fortyseah.ui.theme.LineIcon
 import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.design.res.Res as DesignRes
 

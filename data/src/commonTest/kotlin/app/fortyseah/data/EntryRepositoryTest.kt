@@ -5,6 +5,8 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.recordJson
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem

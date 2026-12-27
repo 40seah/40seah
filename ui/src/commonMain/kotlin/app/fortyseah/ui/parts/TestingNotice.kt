@@ -3,6 +3,8 @@ package app.fortyseah.ui.parts
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.fortyseah.design.parts.TitledNote
+import app.fortyseah.design.parts.sunken
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.testing_notice_body

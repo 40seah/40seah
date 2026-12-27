@@ -2,8 +2,9 @@ package app.fortyseah.data
 
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
-import app.fortyseah.data.db.FortyseahDatabase
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.store.Store
+import app.fortyseah.store.db.FortyseahDatabase
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.emptyDriver
 import app.fortyseah.testing.freshStore
@@ -21,8 +22,8 @@ class MigrationTest {
 
     @Test
     fun theCurrentSchemaIsTheLastReleasedOneOrOneAfterIt() {
-        assertEquals(3, LocalStore.SCHEMA_VERSION)
-        assertTrue(LocalStore.SCHEMA_VERSION - released.keys.max() in 0..1)
+        assertEquals(3, Store.SCHEMA_VERSION)
+        assertTrue(Store.SCHEMA_VERSION - released.keys.max() in 0..1)
     }
 
     @Test
@@ -42,14 +43,14 @@ class MigrationTest {
 
             assertEquals(freshObjects(), objects(driver), "schema after migrating from version $version")
             val store = LocalStore(driver, TestClock())
-            assertEquals(LocalStore.SCHEMA_VERSION, store.schemaVersion)
+            assertEquals(Store.SCHEMA_VERSION, store.schemaVersion)
             assertEquals("old-phone", store.deviceId)
             val entry = store.entries.active().single()
             assertEquals(EntryType.SIGHTING, entry.type)
             assertEquals("Brooklyn, NY", entry.place.label)
             assertEquals("America/New_York", entry.place.tzId)
             // The switch that hid Today's check-offs is gone (ADR 0088).
-            assertEquals(null, store.settings["bedikah-ticks-hidden"])
+            assertEquals(null, store.settings.all()["bedikah-ticks-hidden"])
             // The migrated database takes new writes.
             store.entries.delete(entry.id)
             assertEquals(1, store.entries.recentlyDeleted().size)
@@ -67,8 +68,8 @@ class MigrationTest {
     @Test
     fun aNewDatabaseRecordsItsVersionsAndAPhoneId() {
         val store = freshStore()
-        assertEquals(LocalStore.SCHEMA_VERSION, store.schemaVersion)
-        assertEquals(LocalStore.SYNC_FORMAT_VERSION, store.syncFormatVersion)
+        assertEquals(Store.SCHEMA_VERSION, store.schemaVersion)
+        assertEquals(Store.SYNC_FORMAT_VERSION, store.syncFormatVersion)
         assertEquals(36, store.deviceId.length)
     }
 

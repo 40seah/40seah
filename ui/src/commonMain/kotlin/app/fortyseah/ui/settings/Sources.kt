@@ -1,6 +1,10 @@
 package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.LocalExplainer
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.Section
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
@@ -9,10 +13,6 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.model.changedByRav
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.LocalExplainer
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.source_label

@@ -1,9 +1,10 @@
 package app.fortyseah.ui
 
-import app.fortyseah.data.SettingScope
-import app.fortyseah.data.SettingsRepository
+import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
+import app.fortyseah.ui.model.Flag
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.whats_new
@@ -48,7 +49,7 @@ class WhatsNewModelTest {
     @Test
     fun aPhoneSetUpBeforeWhatsNewSeesTheRunningVersionOnce() {
         // As 0.1.2 left it: setup done, and no version seen.
-        store.settings.put(AppModel.SETUP_DONE_KEY, JsonPrimitive(true))
+        store.settings.put(PhoneValue.SETUP_DONE, JsonPrimitive(true))
         assertNull(AppModel(store, NoPlatform, clock).whatsNew(), "a build with no version shows nothing")
         assertEquals(WhatsNew("0.1.3"), reopened("0.1.3").whatsNew())
     }
@@ -103,10 +104,5 @@ class WhatsNewModelTest {
             render()
             assertTrue(string(Res.string.whats_new_beta) in texts())
         }
-    }
-
-    @Test
-    fun theVersionSeenStaysOnThePhone() {
-        assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(AppModel.WHATS_NEW_KEY))
     }
 }

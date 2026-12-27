@@ -1,6 +1,6 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.place.Place
+import app.fortyseah.places.Place
 import kotlin.time.Instant
 
 /** What the user recorded. Only entries are stored; everything else is calculated from them. */

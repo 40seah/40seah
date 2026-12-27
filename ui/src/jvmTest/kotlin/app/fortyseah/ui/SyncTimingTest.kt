@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.screenkit.advance
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.History
 import app.fortyseah.testing.MemoryRelay.Call

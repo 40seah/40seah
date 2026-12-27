@@ -1,7 +1,6 @@
 package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahDate
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Cycle
@@ -28,11 +27,12 @@ import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.sevenDaysOn
-import app.fortyseah.engine.time.DayBoundaries
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.instantIn
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.DayBoundaries
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.instantIn
+import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate

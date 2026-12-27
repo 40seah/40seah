@@ -4,12 +4,28 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.Density
 import app.fortyseah.data.BedikahSlot
-import app.fortyseah.data.SettingScope
-import app.fortyseah.data.SettingsRepository
+import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.ok
 import app.fortyseah.engine.facts.Action
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.places.Place
+import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.advance
+import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.scrollPageBy
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapOn
+import app.fortyseah.screenkit.tapText
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -24,11 +40,10 @@ import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.ShailahListScreen
+import app.fortyseah.ui.model.Flag
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.Travel
-import app.fortyseah.ui.parts.plainTerms
-import app.fortyseah.ui.place.Location
-import app.fortyseah.ui.place.LocationSource
-import app.fortyseah.ui.place.placeLabel
+import app.fortyseah.ui.model.setting
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.moved_plain
@@ -45,6 +60,9 @@ import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.TravelDialog
+import app.fortyseah.zmanim.ui.place.Location
+import app.fortyseah.zmanim.ui.place.LocationSource
+import app.fortyseah.zmanim.ui.place.placeLabel
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.location_default
 import app.fortyseah.zmanim.ui.res.location_last_known
@@ -81,8 +99,8 @@ class LocationTest : ScreenshotTests() {
 
     /** A phone from before one location: it kept both a home and the last place found. */
     private fun oldPhone(): AppModel {
-        store.settings.putPlace(LocationSource.CHOSEN.key, jerusalem)
-        store.settings.putPlace(LocationSource.PHONE.key, brooklyn)
+        store.settings.putPlace(LocationSource.CHOSEN.setting, jerusalem)
+        store.settings.putPlace(LocationSource.PHONE.setting, brooklyn)
         return model().pastFirstRun()
     }
 
@@ -103,7 +121,7 @@ class LocationTest : ScreenshotTests() {
         model.returnToApp()
         assertEquals(Location(jerusalem, LocationSource.CHOSEN), model.location)
         assertFalse(model.placeNeeded)
-        assertNull(store.settings.place(LocationSource.PHONE.key))
+        assertNull(store.settings.place(LocationSource.PHONE.setting))
     }
 
     @Test
@@ -112,7 +130,7 @@ class LocationTest : ScreenshotTests() {
         platform.locationAllowed = true
         model.returnToApp()
         assertEquals(Location(brooklyn, LocationSource.PHONE), model.location)
-        assertNull(store.settings.place(LocationSource.CHOSEN.key))
+        assertNull(store.settings.place(LocationSource.CHOSEN.setting))
     }
 
     @Test
@@ -398,16 +416,11 @@ class LocationTest : ScreenshotTests() {
         shows("a shailah, with no city on its line")
     }
 
-    @Test
-    fun havingAskedForLocationStaysOnThisPhone() {
-        assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(Flag.LOCATION_ASKED.key))
-    }
-
     /** Her times are for Brooklyn, and the phone's clock is on London's. */
     private fun inLondon(): AppModel {
         platform.timeZone = london.timeZone
         // Before London is on, so choosing Brooklyn here does not say she is still there.
-        return AppModel(store.also { it.settings.putPlace(LocationSource.CHOSEN.key, brooklyn) }, platform, clock)
+        return AppModel(store.also { it.settings.putPlace(LocationSource.CHOSEN.setting, brooklyn) }, platform, clock)
             .pastFirstRun()
     }
 
@@ -517,7 +530,7 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun nothingIsAskedDuringTheFirstRunNorBehindTheLockNorOnceSheLeft() {
         platform.timeZone = london.timeZone
-        store.settings.putPlace(LocationSource.CHOSEN.key, brooklyn)
+        store.settings.putPlace(LocationSource.CHOSEN.setting, brooklyn)
         val model = model()
         model.checkTravel()
         assertNull(model.travel, "the first run")
@@ -865,7 +878,7 @@ class LocationTest : ScreenshotTests() {
         model().pastFirstRun()
         platform.timeZone = jerusalem.timeZone
 
-        fun kept() = store.settings.place(LocationSource.CHOSEN.key)
+        fun kept() = store.settings.place(LocationSource.CHOSEN.setting)
         val arrivals = listOf<AppModel.() -> Unit>({ foundPlace(london) }, { chooseDefaultPlace(london) })
         for (arrival in arrivals) {
             val stopping = TestClock(clock.time)
@@ -1020,8 +1033,7 @@ class LocationTest : ScreenshotTests() {
         val model = inLondon()
         model.onReturnIn(london.timeZone)
         model.stayedInPlace()
-        assertEquals(london.tzId, store.settings.text(AppModel.STAYED_IN_ZONE_KEY))
-        assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(AppModel.STAYED_IN_ZONE_KEY))
+        assertEquals(london.tzId, store.settings.text(PhoneValue.STAYED_IN_ZONE))
     }
 
     private val windows =

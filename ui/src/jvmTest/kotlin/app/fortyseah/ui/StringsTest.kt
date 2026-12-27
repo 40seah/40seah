@@ -1,10 +1,10 @@
 package app.fortyseah.ui
 
+import app.fortyseah.design.parts.markedTerms
+import app.fortyseah.design.parts.plainTerms
+import app.fortyseah.design.parts.termWords
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.model.changelog
-import app.fortyseah.ui.parts.markedTerms
-import app.fortyseah.ui.parts.plainTerms
-import app.fortyseah.ui.parts.termWords
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.text.Term
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
@@ -12,7 +12,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import app.fortyseah.ui.text.ENGLISH as ENGLISH_CODE
+import app.fortyseah.design.text.ENGLISH as ENGLISH_CODE
 
 /** Every text exists in English, Hebrew and Yiddish, in one module, in ADR 0066's words; the parshiyos in order. */
 class StringsTest {

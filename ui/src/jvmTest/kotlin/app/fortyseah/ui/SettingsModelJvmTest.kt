@@ -1,29 +1,33 @@
 package app.fortyseah.ui
 
+import app.fortyseah.design.text.shortDateText
 import app.fortyseah.engine.facts.Action
-import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.CalendarTime
-import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.places.PlaceLookup
+import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
-import app.fortyseah.ui.model.Zman
-import app.fortyseah.ui.model.title
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_privacy
 import app.fortyseah.ui.settings.Source
-import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.ui.model.Zman
+import app.fortyseah.zmanim.ui.model.title
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -125,7 +129,7 @@ class SettingsModelJvmTest {
 
     @Test
     fun aPhoneSetUpBeforeThisChangeNeverSeesTheOffer() {
-        store.settings.put(AppModel.SETUP_DONE_KEY, JsonPrimitive(true))
+        store.settings.put(PhoneValue.SETUP_DONE, JsonPrimitive(true))
         assertNull(model().setup)
         assertNull(model().offer())
     }
@@ -351,7 +355,7 @@ class SettingsModelJvmTest {
         val custom = Presets.custom(PresetId.CHASSIDISH)
         assertEquals(custom.copy(time = custom.time.copy(nightfall = nightfall)), settings)
         // Custom's rules she never edited keep following the base, so no rule row is stored for them.
-        SettingsCodec.rules.forEach { assertNull(store.settings[it.key], it.key) }
+        SettingsCodec.rules.forEach { assertNull(store.settings.all()[it.key], it.key) }
         // Under Custom the next change keeps the minhag as it is.
         model.setCalendarTimes(TimeRules(nightfall, 40))
         assertEquals(PresetId.CUSTOM, model.halachic().preset)
@@ -364,7 +368,7 @@ class SettingsModelJvmTest {
         model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
         model.choosePreset(PresetId.CHASSIDISH)
         assertEquals(Presets.of(PresetId.CHASSIDISH), model.halachic())
-        assertNull(store.settings[CalendarTime.CANDLE_LIGHTING.key])
+        assertNull(store.settings.all()[CalendarTime.CANDLE_LIGHTING.key])
         model.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
         model.startCustomFrom(PresetId.CHASSIDISH)
         assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())

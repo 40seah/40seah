@@ -27,6 +27,8 @@ import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.data.sync.ShownCode
 import app.fortyseah.data.sync.sharingPhone
 import app.fortyseah.data.time
+import app.fortyseah.design.model.Progress
+import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
 import app.fortyseah.diagnostics.ReportedApp
@@ -42,11 +44,6 @@ import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.Today
 import app.fortyseah.engine.facts.TodayView
-import app.fortyseah.engine.place.ChosenLocationService
-import app.fortyseah.engine.place.LocationService
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.place.PlaceLookup
-import app.fortyseah.engine.place.PlaceMatch
 import app.fortyseah.engine.rules.AfterBirth
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
@@ -64,16 +61,12 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.engine.time.DayBoundaries
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.KosherZmanim
-import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.Shita
-import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.instantIn
-import app.fortyseah.engine.time.utcDate
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.places.ChosenLocationService
+import app.fortyseah.places.LocationService
+import app.fortyseah.places.Place
+import app.fortyseah.places.PlaceLookup
+import app.fortyseah.places.PlaceMatch
+import app.fortyseah.store.PhoneSetting
 import app.fortyseah.ui.entry.DraftCountdown
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.AppTime
@@ -84,12 +77,13 @@ import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.EntryChoices
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
-import app.fortyseah.ui.model.Progress
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.ReminderSchedule
 import app.fortyseah.ui.model.ReminderSpan
@@ -100,18 +94,14 @@ import app.fortyseah.ui.model.ToConfirmCodec
 import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.model.Waiting
 import app.fortyseah.ui.model.WhatsNew
-import app.fortyseah.ui.model.ZmanimDay
 import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.handledBedikos
 import app.fortyseah.ui.model.monthAt
 import app.fortyseah.ui.model.onAnotherClock
 import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.release
+import app.fortyseah.ui.model.setting
 import app.fortyseah.ui.model.spanGrid
-import app.fortyseah.ui.model.zmanimDay
-import app.fortyseah.ui.place.BundledPlaces
-import app.fortyseah.ui.place.Location
-import app.fortyseah.ui.place.LocationSource
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
@@ -143,9 +133,23 @@ import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.Source
-import app.fortyseah.ui.theme.LineIcon
+import app.fortyseah.zmanim.DayBoundaries
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.KosherZmanim
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.Shita
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.instantIn
+import app.fortyseah.zmanim.ui.model.ZmanimDay
+import app.fortyseah.zmanim.ui.model.zmanimDay
+import app.fortyseah.zmanim.ui.place.BundledPlaces
+import app.fortyseah.zmanim.ui.place.Location
+import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import app.fortyseah.zmanim.ui.res.zmanim_settings
+import app.fortyseah.zmanim.utcDate
+import app.fortyseah.zmanim.validOrNull
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -324,38 +328,6 @@ interface Platform {
 /** Stands in where the phone supplies nothing: every member keeps its default. */
 object NoPlatform : Platform
 
-/** An on/off setting kept on this phone, off until it is turned on. */
-enum class Flag(
-    val key: String,
-) {
-    APP_LOCK("app-lock"),
-    HEBREW_CALENDAR("calendar-hebrew"),
-    OTHER_DATES("calendar-other-dates"),
-    CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
-    ZMANIM_STRIP_HINTED("zmanim-strip-hinted"),
-
-    /** Today's hint that an underlined word explains itself, until the first explanation opens. */
-    TERMS_HINTED("terms-hinted"),
-
-    /** The Zmanim page shows every luach time that is on, not only the key times. */
-    ZMANIM_ALL("zmanim-all-times"),
-
-    /** Today offers to add past periods, until the first entry or "Not now". */
-    PAST_PERIODS_OFFER("past-periods-offer"),
-
-    /** The phone has been asked for location once: Android stops showing its prompt after two refusals. */
-    LOCATION_ASKED("location-asked"),
-
-    /** The same for notifications. */
-    NOTIFICATIONS_ASKED("notifications-asked"),
-
-    /** The phone let reminders come when the app was last open, and she has not said Not now since it stopped. */
-    REMINDERS_CAME("reminders-came"),
-
-    /** She says the app is on the phone's own list of apps that never sleep, which the app cannot read. */
-    NEVER_SLEEPING("never-sleeping"),
-}
-
 /** A switch, read again whenever a setting changes. */
 @Composable
 fun AppModel.rememberFlag(flag: Flag): Boolean = remember(revision) { flag(flag) }
@@ -477,14 +449,6 @@ data class Card(
     val source: Source? = null,
     val howTo: HowTo? = null,
 )
-
-/** The settings row a place from this source is kept in. */
-internal val LocationSource.key: String
-    get() =
-        when (this) {
-            LocationSource.CHOSEN -> "home-place"
-            LocationSource.PHONE -> "last-place"
-        }
 
 /** The Vest kavua card's content, as of [now]. */
 data class KavuaState(
@@ -675,19 +639,19 @@ class AppModel(
     private fun removed() {
         store.onceCommitted(::startOver)
         forgetCalendar()
-        store.settings.remove(SETUP_DONE_KEY)
-        store.settings.remove(ASKED_KEY)
+        store.settings.remove(PhoneValue.SETUP_DONE)
+        store.settings.remove(PhoneValue.ASKED)
     }
 
     /** Drops what this phone keeps about the calendar on it, as another's comes in its place or goes. */
     private fun forgetCalendar() {
-        store.settings.remove(TO_CONFIRM_KEY)
-        store.settings.remove(Flag.PAST_PERIODS_OFFER.key)
+        store.settings.remove(PhoneValue.TO_CONFIRM)
+        store.settings.remove(Flag.PAST_PERIODS_OFFER)
         // Another's reminders are off until turned on. What is hidden stays hidden: a choice of privacy, as the lock is.
         val old = notificationPrefs()
         val off = if (viewing) ReminderKind.entries.toSet() else ReminderKind.START_OFF
         val prefs = NotificationPrefs(off, discreet = old.discreet, discreetText = old.discreetText)
-        store.settings.put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
+        store.settings.put(PhoneValue.NOTIFICATIONS, NotificationPrefsCodec.encode(prefs))
     }
 
     /** Another calendar is here than before: whatever was open or asked over the last one is dropped. */
@@ -829,8 +793,8 @@ class AppModel(
         if (viewing || !inFront || locked || setup != null) return
         val zone = platform.timeZone ?: return
         val place = place() ?: return
-        val stayedIn = store.settings.text(STAYED_IN_ZONE_KEY)
-        if (stayedIn != null && stayedIn != zone.id) store.settings.remove(STAYED_IN_ZONE_KEY)
+        val stayedIn = store.settings.text(PhoneValue.STAYED_IN_ZONE)
+        if (stayedIn != null && stayedIn != zone.id) store.settings.remove(PhoneValue.STAYED_IN_ZONE)
         if (stayedIn != zone.id && onAnotherClock(zone, place, clock.now())) {
             travel = Travel.Ask(zone, place)
         } else if (travel !is Travel.Moved) {
@@ -845,7 +809,7 @@ class AppModel(
     }
 
     private fun rememberZone() {
-        platform.timeZone?.let { put(STAYED_IN_ZONE_KEY, JsonPrimitive(it.id)) }
+        platform.timeZone?.let { put(PhoneValue.STAYED_IN_ZONE, JsonPrimitive(it.id)) }
     }
 
     /** She read that her times moved with her. */
@@ -923,7 +887,7 @@ class AppModel(
             if (place != from) cityArrivedLate(place)
             // "Still in ..." was said of where she was.
             if (offClock && from != null && onAnotherClock(from.timeZone, place, clock.now())) {
-                store.settings.remove(STAYED_IN_ZONE_KEY)
+                store.settings.remove(PhoneValue.STAYED_IN_ZONE)
             }
         }
         if (!offClock) {
@@ -961,12 +925,12 @@ class AppModel(
 
     private fun keep(kept: Location) {
         val other = LocationSource.entries.single { it != kept.source }
-        store.settings.putPlace(kept.source.key, kept.place, replacing = other.key)
+        store.settings.putPlace(kept.source.setting, kept.place, replacing = other.setting)
         location = kept
     }
 
     private fun storedLocation(source: LocationSource): Location? =
-        store.settings.place(source.key)?.let { Location(it, source) }
+        store.settings.place(source.setting)?.let { Location(it, source) }
 
     /** A phone from before one location may hold both rows: the phone's stays only while location is allowed. */
     private fun settleLocation() {
@@ -1107,7 +1071,7 @@ class AppModel(
      */
     private fun asked(): Int =
         SetupStep.LATEST.takeIf { viewing }
-            ?: store.settings[ASKED_KEY]?.jsonPrimitive?.intOrNull
+            ?: store.settings[PhoneValue.ASKED]?.jsonPrimitive?.intOrNull
             ?: if (neverSetUp && !hasEntries) 0 else 1
 
     /** Shows the first run from its beginning, or nothing once it was gone through. */
@@ -1119,7 +1083,7 @@ class AppModel(
     val hasEntries: Boolean get() = store.entries.active().isNotEmpty()
 
     /** No setup was finished on this phone: a new one, or one whose entries came from a backup. */
-    private val neverSetUp: Boolean get() = store.settings[SETUP_DONE_KEY] == null
+    private val neverSetUp: Boolean get() = store.settings[PhoneValue.SETUP_DONE] == null
 
     /** Shows what this phone was not yet asked, if anything. */
     private fun startSetup() {
@@ -1219,9 +1183,9 @@ class AppModel(
         store.transaction {
             val firstRun = asked() == 0
             // Setup before the numbers always asked for notifications and kept no word of it: no prompt may show again.
-            if (!neverSetUp && store.settings[ASKED_KEY] == null) setFlag(Flag.NOTIFICATIONS_ASKED, true)
-            put(SETUP_DONE_KEY, JsonPrimitive(true))
-            put(ASKED_KEY, JsonPrimitive(number))
+            if (!neverSetUp && store.settings[PhoneValue.ASKED] == null) setFlag(Flag.NOTIFICATIONS_ASKED, true)
+            put(PhoneValue.SETUP_DONE, JsonPrimitive(true))
+            put(PhoneValue.ASKED, JsonPrimitive(number))
             if (firstRun) {
                 setFlag(Flag.PAST_PERIODS_OFFER, true)
                 // A new phone has nothing new to see: What's new waits for the next update.
@@ -1231,13 +1195,13 @@ class AppModel(
 
     /** What Today shows once after an update, past the first run and the lock; null until the next update. */
     fun whatsNew(): WhatsNew? {
-        val seen = store.settings.text(WHATS_NEW_KEY)
+        val seen = store.settings.text(PhoneValue.WHATS_NEW_SEEN)
         val running = platform.release
         return WhatsNew(running, seen).takeIf { running.isNotEmpty() && running != seen && setup == null && !locked }
     }
 
     /** What's new was closed, or had nothing to show for this version. */
-    fun sawWhatsNew() = put(WHATS_NEW_KEY, JsonPrimitive(platform.release))
+    fun sawWhatsNew() = put(PhoneValue.WHATS_NEW_SEEN, JsonPrimitive(platform.release))
 
     /** What the card at the top of Today offers, if anything. */
     fun offer(): Offer? = Offer.entries.firstOrNull(::applies)
@@ -1296,11 +1260,11 @@ class AppModel(
     /** The saves not yet confirmed, oldest first; entries gone or deleted left out. */
     private val toConfirm: List<Waiting>
         get() =
-            validOrNull { store.settings[TO_CONFIRM_KEY]?.let { ToConfirmCodec.decode(it, ::standing) } }
+            validOrNull { store.settings[PhoneValue.TO_CONFIRM]?.let { ToConfirmCodec.decode(it, ::standing) } }
                 .orEmpty()
                 .filter { it.entries.isNotEmpty() }
 
-    private fun keepToConfirm(saves: List<Waiting>) = put(TO_CONFIRM_KEY, ToConfirmCodec.encode(saves))
+    private fun keepToConfirm(saves: List<Waiting>) = put(PhoneValue.TO_CONFIRM, ToConfirmCodec.encode(saves))
 
     /** What the confirmation window shows: the entries of the first save waiting for her, none when none is. */
     val confirming: List<StoredEntry> get() = toConfirm.firstOrNull()?.entries.orEmpty()
@@ -1506,23 +1470,23 @@ class AppModel(
         return true
     }
 
-    fun flag(flag: Flag): Boolean = store.settings[flag.key]?.jsonPrimitive?.booleanOrNull ?: false
+    fun flag(flag: Flag): Boolean = store.settings[flag]?.jsonPrimitive?.booleanOrNull ?: false
 
     fun setFlag(
         flag: Flag,
         on: Boolean,
-    ) = put(flag.key, JsonPrimitive(on))
+    ) = put(flag, JsonPrimitive(on))
 
     /** Keeps a setting on this phone; screens that read it recompose. */
     private fun put(
-        key: String,
+        setting: PhoneSetting,
         value: JsonElement,
     ) {
-        store.settings.put(key, value)
+        store.settings.put(setting, value)
         revision++
     }
 
-    private fun storedAutoSaveSeconds(): Int? = store.settings[AutoSave.SETTING_KEY]?.jsonPrimitive?.intOrNull
+    private fun storedAutoSaveSeconds(): Int? = store.settings[PhoneValue.AUTO_SAVE_SECONDS]?.jsonPrimitive?.intOrNull
 
     /** Patterns waiting for a decision, and the vest kavua in effect or uprooted, for the Vest kavua card. */
     fun kavuahs(now: Instant = clock.now()): KavuaState {
@@ -1584,25 +1548,26 @@ class AppModel(
     /** The auto-save countdown in whole seconds, 0 for off. */
     fun autoSaveSeconds(): Int = storedAutoSaveSeconds() ?: AutoSave.DEFAULT.inWholeSeconds.toInt()
 
-    fun setAutoSaveSeconds(seconds: Int) = put(AutoSave.SETTING_KEY, JsonPrimitive(seconds))
+    fun setAutoSaveSeconds(seconds: Int) = put(PhoneValue.AUTO_SAVE_SECONDS, JsonPrimitive(seconds))
 
-    fun placeLookup(): PlaceLookup = PlaceLookup.of(store.settings.text(PlaceLookup.SETTING_KEY))
+    fun placeLookup(): PlaceLookup = PlaceLookup.of(store.settings.text(PhoneValue.PLACE_LOOKUP))
 
-    fun setPlaceLookup(lookup: PlaceLookup) = put(PlaceLookup.SETTING_KEY, JsonPrimitive(lookup.key))
+    fun setPlaceLookup(lookup: PlaceLookup) = put(PhoneValue.PLACE_LOOKUP, JsonPrimitive(lookup.key))
 
     /**
      * The notification settings: per phone, never backed up. The bedikos' are off while she is reminded of none, as
      * their switch is not shown then (ADR 0103).
      */
     fun notificationPrefs(): NotificationPrefs {
-        val prefs = store.settings[NOTIFICATIONS_KEY]?.let { NotificationPrefsCodec.decode(it) } ?: NotificationPrefs()
+        val prefs =
+            store.settings[PhoneValue.NOTIFICATIONS]?.let { NotificationPrefsCodec.decode(it) } ?: NotificationPrefs()
         return if (halachic().bedikos.keepsNone) prefs.turned(ReminderKind.BEDIKAH, false) else prefs
     }
 
     fun setNotificationPrefs(prefs: NotificationPrefs) {
         // Setup, which asks for this elsewhere, was not gone through on a phone that shows another's calendar.
         val firstOn = viewing && notificationPrefs().allOff && !prefs.allOff
-        put(NOTIFICATIONS_KEY, NotificationPrefsCodec.encode(prefs))
+        put(PhoneValue.NOTIFICATIONS, NotificationPrefsCodec.encode(prefs))
         if (firstOn && platform.notificationsAllowed != true) platform.requestNotifications()
     }
 
@@ -1647,13 +1612,14 @@ class AppModel(
 
     /** When the app was last on screen; a rebuild of the reminders behind it does not count. */
     private fun lastOpened(): Instant? =
-        store.settings[LAST_OPENED_KEY]
+        store.settings[PhoneValue.LAST_OPENED]
             ?.jsonPrimitive
             ?.longOrNull
             ?.let(Instant::fromEpochMilliseconds)
 
     /** Kept without a new [revision]: no screen shows it. */
-    private fun keepOpened() = store.settings.put(LAST_OPENED_KEY, JsonPrimitive(clock.now().toEpochMilliseconds()))
+    private fun keepOpened() =
+        store.settings.put(PhoneValue.LAST_OPENED, JsonPrimitive(clock.now().toEpochMilliseconds()))
 
     /** A platform setting outside the store changed: screens read it again. */
     fun platformChanged() {
@@ -2433,24 +2399,6 @@ class AppModel(
     ): TodayView = snapshotOf(place, entries = entries).preview(id, outcome)
 
     internal companion object {
-        const val SETUP_DONE_KEY = "setup-done"
-
-        /** The highest number of a [SetupStep] this phone was asked; kept on the phone only. */
-        const val ASKED_KEY = "asked"
-
-        /** When the app was last on screen, in epoch milliseconds; kept on the phone only. */
-        const val LAST_OPENED_KEY = "last-opened"
-        const val NOTIFICATIONS_KEY = "notifications"
-
-        /** The version whose notes What's new last showed; kept on the phone only, like every key not shared. */
-        const val WHATS_NEW_KEY = "whats-new-seen"
-
-        /** The saves waiting to be confirmed ([ToConfirmCodec]); kept on the phone only too. */
-        const val TO_CONFIRM_KEY = "to-confirm"
-
-        /** The time zone the phone was in when she said she is still at her place; kept on the phone only too. */
-        const val STAYED_IN_ZONE_KEY = "stayed-in-zone"
-
         /** The id of a shailah on the entry screen, for its preview; never saved. */
         const val DRAFT_ID = "draft-shailah"
 

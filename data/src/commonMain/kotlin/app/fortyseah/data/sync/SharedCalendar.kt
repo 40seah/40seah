@@ -1,20 +1,10 @@
 package app.fortyseah.data.sync
 
-import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
 import app.fortyseah.data.bigEndian
-import app.fortyseah.data.toRecord
-
-/**
- * The calendar as it is now, each row as the text it was stored as: entries, then shared settings, each by row id. No
- * deleted entry, earlier version or setting of the phone is in it.
- */
-fun LocalStore.currentCalendar(): List<ChangeRecord> =
-    db.changeLogQueries
-        .current()
-        .executeAsList()
-        .map { it.toRecord() }
+import app.fortyseah.data.replay
+import app.fortyseah.store.ChangeRecord
 
 /** Tells whether two phones hold the same calendar. Its form is in docs/FILE-FORMATS.md. */
 fun checksum(
@@ -45,7 +35,7 @@ internal fun LocalStore.replaceCalendar(
     syncFormatVersion: Int,
     also: () -> Unit,
 ) = removeCalendar {
-    changeLog.apply(records, syncFormatVersion)
+    replay(records, syncFormatVersion)
     also()
 }
 

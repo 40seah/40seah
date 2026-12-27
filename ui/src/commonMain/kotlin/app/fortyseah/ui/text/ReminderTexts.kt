@@ -4,8 +4,8 @@ import app.fortyseah.data.BedikahSlot
 import app.fortyseah.design.res.am
 import app.fortyseah.design.res.pm
 import app.fortyseah.design.res.weekdays
+import app.fortyseah.design.text.clockText
 import app.fortyseah.engine.facts.RestState
-import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.NotificationPrefs
@@ -34,6 +34,7 @@ import app.fortyseah.ui.res.notify_separated_yomtov
 import app.fortyseah.ui.res.notify_time_in_city
 import app.fortyseah.ui.res.weekday_time
 import app.fortyseah.ui.res.yomtov
+import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.ui.res.shabbos
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime

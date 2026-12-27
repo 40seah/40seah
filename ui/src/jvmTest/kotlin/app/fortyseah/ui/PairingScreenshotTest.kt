@@ -13,15 +13,32 @@ import androidx.compose.ui.unit.Density
 import app.fortyseah.data.sync.ShareResult
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.ShowResult
-import app.fortyseah.data.sync.currentCalendar
+import app.fortyseah.design.model.Progress
+import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
+import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.advance
+import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.middleOf
+import app.fortyseah.screenkit.nodeNamed
+import app.fortyseah.screenkit.nodeShowing
+import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.scrollPageBy
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapText
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.inANewerFormat
-import app.fortyseah.ui.model.Progress
-import app.fortyseah.ui.parts.CardPage
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.how_to_sharing_1_detail
 import app.fortyseah.ui.res.setup_continue
@@ -643,7 +660,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             sheScans(code())
             assertEquals(listOf(own), couple.hisEntries(), "until hers comes")
             pass(3.seconds)
-            assertEquals(couple.hers.currentCalendar(), couple.his.currentCalendar())
+            assertEquals(couple.hers.changeLog.current(), couple.his.changeLog.current())
             assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), hisModel.pages.toList())
         }
     }

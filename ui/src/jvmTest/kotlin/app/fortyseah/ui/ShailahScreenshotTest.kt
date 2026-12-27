@@ -3,6 +3,8 @@ package app.fortyseah.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.design.parts.markedTerms
+import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
 import app.fortyseah.engine.facts.Action
@@ -12,6 +14,19 @@ import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.texts
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -23,8 +38,6 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
-import app.fortyseah.ui.parts.markedTerms
-import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_niddah

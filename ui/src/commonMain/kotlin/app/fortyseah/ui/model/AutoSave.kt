@@ -53,9 +53,6 @@ data class AutoSave(
         /** The choices on the auto-save card; 0 means off. */
         val CHOICES_SECONDS: List<Int> = listOf(5, 10, 20, 30, 0)
 
-        /** The settings key: whole seconds, 0 for off. A per-phone setting. */
-        const val SETTING_KEY: String = "auto-save-seconds"
-
         /**
          * The countdown for a setting of [seconds] (null when never set, 0 when off), scaled by the platform's
          * accessibility timeout ([scale] takes and returns milliseconds), which is never shorter than the setting.

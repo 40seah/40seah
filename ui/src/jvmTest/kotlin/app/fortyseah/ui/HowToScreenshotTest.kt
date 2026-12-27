@@ -2,16 +2,22 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
+import app.fortyseah.design.parts.Explained
+import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.skip
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.textsOf
 import app.fortyseah.testing.MemoryRelay
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.tint
-import app.fortyseah.ui.parts.Explained
-import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.how_to_open_calendar

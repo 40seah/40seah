@@ -10,8 +10,7 @@ import kotlin.test.assertEquals
  */
 class NamedNumbersTest {
     private val engine = "engine/src/commonMain/kotlin/app/fortyseah/engine"
-    private val zmanim = "zmanim/src/commonMain/kotlin/app/fortyseah/engine"
-    private val timeFolder = SourceScan.file("$zmanim/time")
+    private val zmanimFolder = SourceScan.file("zmanim/src/commonMain/kotlin/app/fortyseah/zmanim")
     private val factsFolder = SourceScan.file("$engine/facts")
 
     /** Its constants are in its companion only, never at the top level. */
@@ -19,8 +18,8 @@ class NamedNumbersTest {
 
     /** These may have constants in a named object or at the top level too. */
     private val others =
-        listOf("$engine/rules/Timeline.kt", "$zmanim/place/Place.kt")
-            .map(SourceScan::file) + SourceScan.kotlinFiles(factsFolder) + SourceScan.kotlinFiles(timeFolder)
+        listOf("$engine/rules/Timeline.kt", "places/src/commonMain/kotlin/app/fortyseah/places/Place.kt")
+            .map(SourceScan::file) + SourceScan.kotlinFiles(factsFolder) + SourceScan.kotlinFiles(zmanimFolder)
 
     /** A number literal; a decimal one whole (`.5` too), the end of a range such as `1..30` too. */
     private val number = Regex("""(?<![\w.])\.\d\w*|(?<!\w)\d\w*(?:\.\d\w*)?""")
@@ -38,7 +37,7 @@ class NamedNumbersTest {
     @Test
     fun theCalculationCodeWritesNoNumberOutsideANamedConstant() {
         listOf(
-            timeFolder,
+            zmanimFolder,
             factsFolder,
         ).forEach { check(it.isDirectory) { "$it is gone: point the guard at where it went" } }
         val found = unnamed(calculator, strict = true) + others.flatMap { unnamed(it, strict = false) }

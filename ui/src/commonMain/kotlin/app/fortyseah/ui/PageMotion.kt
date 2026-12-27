@@ -14,8 +14,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation3.ui.NavDisplay
 import androidx.navigationevent.NavigationEvent
-import app.fortyseah.ui.theme.LocalReduceMotion
-import app.fortyseah.ui.theme.underFinger
+import app.fortyseah.design.theme.LocalReduceMotion
+import app.fortyseah.design.theme.underFinger
 
 private val NO_MOTION = EnterTransition.None togetherWith ExitTransition.None
 

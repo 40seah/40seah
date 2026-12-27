@@ -13,7 +13,6 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.core.content.edit
 import androidx.core.os.bundleOf
-import app.fortyseah.engine.time.instantIn
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.text.NotificationText
@@ -22,6 +21,7 @@ import app.fortyseah.ui.text.backupReminders
 import app.fortyseah.ui.text.reminderChannelName
 import app.fortyseah.ui.text.reminderDoneLabel
 import app.fortyseah.ui.text.scheduledReminders
+import app.fortyseah.zmanim.instantIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

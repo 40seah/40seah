@@ -4,9 +4,13 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.Hlc
+import app.fortyseah.store.Store
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestSetting
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import kotlinx.serialization.json.JsonPrimitive
@@ -47,9 +51,9 @@ class ReplayTest {
                     ),
             ),
         )
-        store.settings.put("notifications.enabled", JsonPrimitive(false))
-        store.settings.put("discreet-wording", JsonPrimitive(true))
-        store.settings.remove("discreet-wording")
+        store.settings.put(TestSetting("notifications.enabled"), JsonPrimitive(false))
+        store.settings.put(TestSetting("discreet-wording"), JsonPrimitive(true))
+        store.settings.remove(TestSetting("discreet-wording"))
         return store
     }
 
@@ -59,7 +63,7 @@ class ReplayTest {
     fun theChangeLogReplaysIntoAnEmptyDatabaseWithAnIdenticalResult() {
         val source = busyStore()
         val target = freshStore(TestClock(Instant.parse("2020-01-01T00:00:00Z")))
-        target.changeLog.apply(source.changeLog.all())
+        target.replay(source.changeLog.all())
 
         assertEquals(source.snapshot(), target.snapshot())
         assertEquals(source.entries.active(), target.entries.active())
@@ -88,7 +92,7 @@ class ReplayTest {
         assertEquals(source.snapshot(), target.snapshot())
         assertFailsWith<IllegalArgumentException> { RecordsFile.read("{\"hello\": 1}") }
         assertFailsWith<SyncFormatMismatchException> {
-            RecordsFile.apply(target, RecordsFile.write(source.changeLog.all(), LocalStore.SYNC_FORMAT_VERSION + 1))
+            RecordsFile.apply(target, RecordsFile.write(source.changeLog.all(), Store.SYNC_FORMAT_VERSION + 1))
         }
     }
 
@@ -96,9 +100,9 @@ class ReplayTest {
     fun perPhoneSettingsNeverLeaveThePhone() {
         val source = busyStore()
         val target = freshStore()
-        target.changeLog.apply(source.changeLog.all())
-        assertEquals(JsonPrimitive(false), source.settings["notifications.enabled"])
-        assertNull(target.settings["notifications.enabled"])
+        target.replay(source.changeLog.all())
+        assertEquals(JsonPrimitive(false), source.settings[TestSetting("notifications.enabled")])
+        assertNull(target.settings[TestSetting("notifications.enabled")])
         source.changeLog.all().forEach { assertNotEquals("notifications.enabled", it.rowId) }
     }
 
@@ -106,8 +110,8 @@ class ReplayTest {
     fun replayIsTheSameInAnyOrderAndTwice() {
         val source = busyStore()
         val records = source.changeLog.all()
-        val reversed = freshStore().apply { changeLog.apply(records.reversed()) }
-        val twice = freshStore().apply { repeat(2) { changeLog.apply(records) } }
+        val reversed = freshStore().apply { replay(records.reversed()) }
+        val twice = freshStore().apply { repeat(2) { replay(records) } }
         assertEquals(source.snapshot(), reversed.snapshot())
         assertEquals(source.snapshot(), twice.snapshot())
         assertEquals(records.size, twice.changeLog.all().size)
@@ -121,13 +125,13 @@ class ReplayTest {
         // The second phone's clock is an hour behind, but it edits after seeing the first phone's change.
         val otherClock = TestClock(wifeClock.time - 60.minutes)
         val other = freshStore(otherClock)
-        other.changeLog.apply(wife.changeLog.all())
+        other.replay(wife.changeLog.all())
         other.entries.edit(e.id, at = Instant.parse("2026-11-01T17:00:00Z"))
         wifeClock.advance(1.seconds)
         wife.entries.add(EntryType.HEFSEK, Instant.parse("2026-11-05T20:00:00Z"), brooklyn)
 
-        wife.changeLog.apply(other.changeLog.all())
-        other.changeLog.apply(wife.changeLog.all())
+        wife.replay(other.changeLog.all())
+        other.replay(wife.changeLog.all())
         assertEquals(wife.snapshot(), other.snapshot())
         // The later edit wins although its phone's clock was behind.
         assertEquals(Instant.parse("2026-11-01T17:00:00Z"), wife.entries.get(e.id)!!.at)
@@ -140,7 +144,7 @@ class ReplayTest {
         val first = store.changeLog.all().single()
         clock.advance(1.minutes)
         store.entries.edit(e.id, at = Instant.parse("2026-11-01T18:00:00Z"))
-        store.changeLog.apply(listOf(first))
+        store.replay(listOf(first))
         assertEquals(Instant.parse("2026-11-01T18:00:00Z"), store.entries.get(e.id)!!.at)
     }
 
@@ -148,7 +152,7 @@ class ReplayTest {
     fun theClockMovesPastReplayedRecords() {
         val source = busyStore()
         val target = freshStore(TestClock(Instant.parse("2020-01-01T00:00:00Z")))
-        target.changeLog.apply(source.changeLog.all())
+        target.replay(source.changeLog.all())
         val newest = source.changeLog.all().maxOf { it.hlc }
         val added = target.entries.add(EntryType.BEDIKAH, Instant.parse("2026-11-09T12:00:00Z"), brooklyn)
         assertTrue(added.version.hlc > newest)
@@ -159,7 +163,7 @@ class ReplayTest {
         val source = busyStore()
         val target = freshStore()
         assertFailsWith<SyncFormatMismatchException> {
-            target.changeLog.apply(
+            target.replay(
                 source.changeLog.all(),
                 syncFormatVersion = 2,
             )
@@ -173,7 +177,7 @@ class ReplayTest {
         val good = source.changeLog.all()
         val bad = good.first().copy(rowId = "someone-else")
         val target = freshStore()
-        assertFailsWith<IllegalStateException> { target.changeLog.apply(good.drop(1) + bad) }
+        assertFailsWith<IllegalStateException> { target.replay(good.drop(1) + bad) }
         assertEquals(0, target.changeLog.size())
         assertEquals(emptyList(), target.entries.active())
     }
@@ -198,7 +202,7 @@ class ReplayTest {
             newer("\"next-night\"", "\"future\""),
         )) {
             val target = freshStore()
-            assertFailsWith<NewerDataException> { target.changeLog.apply(changed) }
+            assertFailsWith<NewerDataException> { target.replay(changed) }
             assertEquals(0, target.changeLog.size())
             assertEquals(emptyList(), target.entries.active())
         }
@@ -228,13 +232,13 @@ class ReplayTest {
         val places = listOf(with("lat", "90.1"), with("lng", "-180.1"), with("tz_id", "\"+02:00\""))
         for (bad in times + clocks + places) {
             val target = freshStore(clock)
-            assertFailsWith<NewerDataException>(bad.contents) { target.changeLog.apply(listOf(bad)) }
+            assertFailsWith<NewerDataException>(bad.contents) { target.replay(listOf(bad)) }
             assertEquals(0, target.changeLog.size())
             // Its own clock is as it was.
             val added = target.entries.add(EntryType.BEDIKAH, clock.now(), brooklyn)
             assertEquals(clock.now().toEpochMilliseconds(), added.version.hlc.wallMillis)
         }
-        freshStore().changeLog.apply(
+        freshStore().replay(
             listOf(with("effective_epoch", "${ends.first() + 1000}"), at(Hlc(ends.last() - 1000, 0))),
         )
     }

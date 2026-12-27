@@ -1,0 +1,25 @@
+-- One row per setting, its `value` as JSON. `scope` is 'shared' (backed up, and sent to a phone that shares the
+-- calendar) or 'device' (never leaves the phone), as SettingScope says.
+CREATE TABLE settings (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL,
+    scope TEXT NOT NULL,
+    hlc TEXT NOT NULL,
+    device_id TEXT NOT NULL,
+    deleted INTEGER AS kotlin.Boolean NOT NULL DEFAULT 0
+);
+
+upsert:
+INSERT OR REPLACE INTO settings(key, value, scope, hlc, device_id, deleted) VALUES ?;
+
+byKey:
+SELECT * FROM settings WHERE key = ?;
+
+active:
+SELECT * FROM settings WHERE deleted = 0 ORDER BY key;
+
+everything:
+SELECT * FROM settings ORDER BY key;
+
+removeShared:
+DELETE FROM settings WHERE scope = 'shared';

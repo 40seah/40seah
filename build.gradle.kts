@@ -30,7 +30,7 @@ tasks.register("quick") {
     group = "verification"
     description = "Style and JVM tests: the fast check before a push."
     dependsOn(allprojects.map { "${it.path.trimEnd(':')}:ktlintCheck" })
-    dependsOn(":tools:placelist:test", ":data:verifyCommonMainFortyseahDatabaseMigration")
+    dependsOn(":tools:placelist:test", ":store:verifyCommonMainFortyseahDatabaseMigration")
 }
 
 val kotlinTest = libs.kotlin.test
@@ -66,7 +66,7 @@ subprojects {
             iosArm64()
             iosSimulatorArm64()
             // Only the calculators use the engine's building blocks; other modules' tests may, to check its answers.
-            val engineOnly = "app.fortyseah.engine.time.EngineOnly"
+            val engineOnly = "app.fortyseah.zmanim.EngineOnly"
             if (path in calculators) {
                 compilerOptions { optIn.add(engineOnly) }
             } else {

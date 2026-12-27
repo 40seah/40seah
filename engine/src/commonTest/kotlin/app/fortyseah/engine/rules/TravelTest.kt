@@ -2,8 +2,7 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.StatusLine
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces
@@ -12,6 +11,7 @@ import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

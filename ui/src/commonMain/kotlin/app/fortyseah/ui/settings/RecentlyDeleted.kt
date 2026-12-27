@@ -2,17 +2,17 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.QuietButton
+import app.fortyseah.design.parts.RowFrame
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.text.dateTimeText
+import app.fortyseah.design.text.shortDateText
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.QuietButton
-import app.fortyseah.ui.parts.RowFrame
-import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.deleted_explain
 import app.fortyseah.ui.res.deleted_none
 import app.fortyseah.ui.res.deleted_restore
-import app.fortyseah.ui.text.dateTimeText
-import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.typeName
 import org.jetbrains.compose.resources.stringResource

@@ -30,21 +30,21 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import app.fortyseah.engine.time.hebrewNumeral
+import app.fortyseah.design.model.Palette
+import app.fortyseah.design.parts.drawSoftTint
+import app.fortyseah.design.parts.press
+import app.fortyseah.design.text.shortDateText
+import app.fortyseah.design.theme.Corner
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
+import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.layoutIsRtl
 import app.fortyseah.ui.model.DayCell
-import app.fortyseah.ui.model.Palette
 import app.fortyseah.ui.model.bandEnds
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.model.tint
-import app.fortyseah.ui.parts.drawSoftTint
-import app.fortyseah.ui.parts.press
-import app.fortyseah.ui.text.shortDateText
-import app.fortyseah.ui.theme.Corner
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Sizes
-import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
-import app.fortyseah.ui.theme.layoutIsRtl
+import app.fortyseah.zmanim.hebrewNumeral
 import kotlinx.datetime.LocalDate
 
 /**

@@ -1,5 +1,7 @@
 package app.fortyseah.ui
 
+import app.fortyseah.design.text.named
+import app.fortyseah.design.text.namedOrNull
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.rules.PresetId
@@ -7,7 +9,6 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.settings.Source
@@ -19,9 +20,8 @@ import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.settings.shortRuleTitle
 import app.fortyseah.ui.settings.textNamed
-import app.fortyseah.ui.text.named
-import app.fortyseah.ui.text.namedOrNull
 import app.fortyseah.ui.text.text
+import app.fortyseah.zmanim.CalendarTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull

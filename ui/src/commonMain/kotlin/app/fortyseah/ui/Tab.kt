@@ -1,12 +1,12 @@
 package app.fortyseah.ui
 
+import app.fortyseah.design.parts.FrameTab
 import app.fortyseah.design.res.tab_today
-import app.fortyseah.ui.parts.FrameTab
+import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.tab_calendar
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.tab_zmanim
-import app.fortyseah.ui.theme.LineIcon
 import org.jetbrains.compose.resources.StringResource
 import app.fortyseah.design.res.Res as DesignRes
 

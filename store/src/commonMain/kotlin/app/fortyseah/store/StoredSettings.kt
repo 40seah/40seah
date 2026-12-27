@@ -1,0 +1,208 @@
+package app.fortyseah.store
+
+import app.fortyseah.places.Place
+import app.fortyseah.store.db.Settings
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Shita
+import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.validOrNull
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.decodeFromJsonElement
+import kotlinx.serialization.json.encodeToJsonElement
+
+/** Where a setting may go. */
+enum class SettingScope(
+    val key: String,
+) {
+    /** Logged like an entry: backed up, and sent to a phone that shares the calendar. */
+    @StoreParts
+    SHARED("shared"),
+
+    /** Never leaves the phone. */
+    DEVICE("device"),
+}
+
+/**
+ * One setting: the key of its row, and where it may go. A released key never changes its scope, or a row a phone
+ * already has would win over what is sent: use a new key.
+ */
+interface Setting {
+    val key: String
+    val scope: SettingScope
+}
+
+/** A setting this phone keeps for itself. Each app lists its own in one place. */
+interface PhoneSetting : Setting {
+    override val scope: SettingScope get() = SettingScope.DEVICE
+}
+
+/** Which shitos of [zman] the Zmanim page shows. */
+private class LuachRow(
+    zman: LuachZman,
+) : PhoneSetting {
+    override val key = ZmanimTable.key(zman)
+}
+
+/**
+ * Settings, one row per setting. Shared settings are logged like entries; per-phone settings are not, so they
+ * never reach a backup record or the other phone.
+ */
+open class StoredSettings(
+    private val store: Store,
+) {
+    private val queries get() = store.db.settingsQueries
+
+    /** The stored value of [setting], or null when it was never set or was removed. */
+    operator fun get(setting: Setting): JsonElement? = row(setting)?.let { recordJson.parseToJsonElement(it.value_) }
+
+    /** The row in force. One that came from outside for a setting of the phone is as if it were not there. */
+    private fun row(setting: Setting): Settings? =
+        queries.byKey(setting.key).executeAsOneOrNull()?.takeIf { !it.deleted && it.scope == setting.scope.key }
+
+    /** Whether [key] is, or was, set on this phone as one of its own: nothing from outside may take its place. */
+    @StoreParts
+    fun isThisPhones(key: String): Boolean = queries.byKey(key).executeAsOneOrNull()?.scope == SettingScope.DEVICE.key
+
+    /** The text stored for [setting], or null when there is none or it holds something else. */
+    fun text(setting: Setting): String? = get(setting).textOrNull()
+
+    /** Every setting kept, by key, for a problem report: this phone's own, and with [shared] the shared ones too. */
+    fun all(shared: Boolean = true): Map<String, JsonElement> =
+        // By the scope a row came with: a newer version may share a key that this one does not know.
+        values { shared || it.scope == SettingScope.DEVICE.key }
+
+    /** Every setting kept whose key starts with [prefix], by the rest of its key. */
+    protected fun under(prefix: String): Map<String, JsonElement> =
+        values { it.key.startsWith(prefix) }.mapKeys { it.key.removePrefix(prefix) }
+
+    /** The rows in force that are [wanted], and only those read, by key. */
+    private fun values(wanted: (Settings) -> Boolean): Map<String, JsonElement> =
+        queries
+            .active()
+            .executeAsList()
+            .filter(wanted)
+            .associate { it.key to recordJson.parseToJsonElement(it.value_) }
+
+    /** Saves [value] for [setting]. Writing the value already stored changes nothing and logs nothing. */
+    fun put(
+        setting: Setting,
+        value: JsonElement,
+    ) {
+        store.write(shared = setting.scope == SettingScope.SHARED) { version, _ ->
+            if (get(setting) == value) return@write
+            save(SettingRecord(setting.key, value, setting.scope.key, version.hlc.encode(), version.deviceId))
+        }
+    }
+
+    /** Removes [setting], so its default applies again. The row stays, flagged, so the removal can sync. */
+    fun remove(setting: Setting) {
+        store.write(shared = setting.scope == SettingScope.SHARED) { version, _ ->
+            val old = row(setting) ?: return@write
+            save(old.toRecord().copy(hlc = version.hlc.encode(), deviceId = version.deviceId, deleted = true))
+        }
+    }
+
+    /** Saves [value] for [setting], or removes the row when it is null, so the starting value applies. */
+    protected fun putOrRemove(
+        setting: Setting,
+        value: JsonElement?,
+    ) = if (value == null) remove(setting) else put(setting, value)
+
+    /** The shitos on for each luach time on the Zmanim page; a row that is not a list is the starting list. */
+    fun shitos(): Map<LuachZman, List<Shita>> =
+        LuachZman.entries.associateWith { zman ->
+            val keys = (get(LuachRow(zman)) as? JsonArray)?.mapNotNull { it.textOrNull() }
+            ZmanimTable.shitos(zman, keys)
+        }
+
+    fun saveShitos(
+        zman: LuachZman,
+        shitos: List<Shita>,
+    ) = putOrRemove(LuachRow(zman), ZmanimTable.row(zman, shitos)?.let { JsonArray(it.map(::JsonPrimitive)) })
+
+    fun resetShitos() {
+        store.transaction { LuachZman.entries.forEach { remove(LuachRow(it)) } }
+    }
+
+    /** The place stored for [setting]; null when there is none or it is not a place this version can read. */
+    fun place(setting: Setting): Place? =
+        get(setting)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.label) }
+
+    /** Keeps [place] for [setting], removing [replacing] in the same transaction. */
+    fun putPlace(
+        setting: Setting,
+        place: Place,
+        replacing: Setting? = null,
+    ) {
+        val stored = StoredPlace(place.latitude, place.longitude, place.tzId, place.label)
+        store.transaction {
+            put(setting, recordJson.encodeToJsonElement(stored))
+            replacing?.let(::remove)
+        }
+    }
+
+    private fun save(record: SettingRecord) {
+        upsert(record)
+        if (record.scope == SettingScope.SHARED.key) {
+            store.log(
+                ChangeRecord(
+                    ChangeRecord.SETTINGS,
+                    record.key,
+                    Hlc.parse(record.hlc),
+                    record.deviceId,
+                    recordJson.encodeToString(SettingRecord.serializer(), record),
+                ),
+            )
+        }
+    }
+
+    @StoreParts
+    fun upsert(r: SettingRecord) {
+        queries.upsert(
+            Settings(
+                key = r.key,
+                value_ = recordJson.encodeToString(JsonElement.serializer(), r.value),
+                scope = r.scope,
+                hlc = r.hlc,
+                device_id = r.deviceId,
+                deleted = r.deleted,
+            ),
+        )
+    }
+
+    @StoreParts
+    fun currentVersion(key: String): Version? =
+        queries.byKey(key).executeAsOneOrNull()?.let { Version.parse(it.hlc, it.device_id) }
+
+    /** Every shared row, removed ones too, in the sync format. Per-phone rows are left out. */
+    @StoreParts
+    fun sharedRecords(): List<SettingRecord> =
+        queries
+            .everything()
+            .executeAsList()
+            .filter { it.scope == SettingScope.SHARED.key }
+            .map { it.toRecord() }
+}
+
+private fun Settings.toRecord() =
+    SettingRecord(key, recordJson.parseToJsonElement(value_), scope, hlc, device_id, deleted)
+
+@Serializable
+private class StoredPlace(
+    val lat: Double,
+    val lng: Double,
+    val tz: String,
+    val label: String? = null,
+)
+
+/** This value read as a [T] and built into an [R]; null when it is not one this version can read. */
+@StoreParts
+inline fun <reified T, R> JsonElement.readAs(build: (T) -> R?): R? =
+    validOrNull { build(recordJson.decodeFromJsonElement<T>(this)) }
+
+/** The text this stored value holds, or null when it has none or holds something else. */
+private fun JsonElement?.textOrNull(): String? = (this as? JsonPrimitive)?.contentOrNull

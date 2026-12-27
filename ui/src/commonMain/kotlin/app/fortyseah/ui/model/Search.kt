@@ -1,6 +1,6 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.engine.place.SearchKey
+import app.fortyseah.places.SearchKey
 
 /**
  * What [query] finds among [all], best first: a [name] that starts with it, then one with every word typed somewhere in

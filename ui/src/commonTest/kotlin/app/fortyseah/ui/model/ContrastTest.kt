@@ -1,12 +1,13 @@
 package app.fortyseah.ui.model
 
 import androidx.compose.ui.graphics.toArgb
+import app.fortyseah.design.model.Palette
+import app.fortyseah.design.parts.softTintColors
+import app.fortyseah.design.theme.color
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.facts.tone
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.ui.parts.softTintColors
-import app.fortyseah.ui.theme.color
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertTrue

@@ -1,7 +1,7 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.ui.Platform
-import app.fortyseah.ui.text.ENGLISH
 
 /** One release's section of a changelog: its version and its items, in the file's order. */
 data class ReleaseNotes(

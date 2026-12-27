@@ -33,7 +33,7 @@ class StoppingTest {
     private val clock = couple.clock
 
     private fun assertGoneFromHisPhone(endedThere: Boolean) {
-        assertEquals(emptyList(), couple.his.currentCalendar() + couple.his.changeLog.all())
+        assertEquals(emptyList(), couple.his.changeLog.current() + couple.his.changeLog.all())
         assertEquals(emptyList(), couple.his.entries.allRecords())
         assertTrue(couple.his.canEdit)
         assertFalse(couple.hisSharing.on)
@@ -208,12 +208,12 @@ class StoppingTest {
         runTest {
             for (herPhoneStops in listOf(true, false)) {
                 val couple = Couple()
-                val before = couple.hers.currentCalendar()
+                val before = couple.hers.changeLog.current()
                 val entries = couple.hers.entries.allRecords()
 
                 fun assertWhole(step: String) {
                     val says = "$step, her phone stops: $herPhoneStops"
-                    assertEquals(before, couple.hers.currentCalendar(), says)
+                    assertEquals(before, couple.hers.changeLog.current(), says)
                     assertEquals(entries, couple.hers.entries.allRecords(), says)
                     assertTrue(couple.hers.canEdit, says)
                 }
@@ -433,7 +433,7 @@ class StoppingTest {
         couple.hisSharing.sync()
         assertFalse(couple.his.viewing)
         assertTrue(couple.hisSharing.endedThere)
-        assertEquals(emptyList(), couple.his.currentCalendar())
+        assertEquals(emptyList(), couple.his.changeLog.current())
         couple.assertNote(Note.STOPPED, keys.receipt)
         couple.assertNotesAreOut(couple.hisPhone, ShareState(endedThere = true))
     }
@@ -744,10 +744,10 @@ class StoppingTest {
         couple.paired {
             couple.sheAdds()
             couple.herSharing.sync()
-            val before = couple.his.currentCalendar()
+            val before = couple.his.changeLog.current()
             relay.calls.clear()
             stopDuringASync(couple.hisPhone, Call.GET) { _, stop -> stop.cancel() }
-            assertEquals(before, couple.his.currentCalendar(), "he does not take it")
+            assertEquals(before, couple.his.changeLog.current(), "he does not take it")
             assertEquals(SharingLine.REMOVING, couple.hisSharing.status().line)
 
             couple.sheAdds()

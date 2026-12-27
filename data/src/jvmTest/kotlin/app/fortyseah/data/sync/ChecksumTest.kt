@@ -1,8 +1,8 @@
 package app.fortyseah.data.sync
 
-import app.fortyseah.data.ChangeRecord
-import app.fortyseah.data.Hlc
 import app.fortyseah.data.JcaPhoneCrypto
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.Hlc
 import app.fortyseah.testing.freshStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,7 +43,7 @@ class ChecksumTest {
         assertEquals("Fw2x6hw2PQXahZfyyEzj86KEWSE4b90sEacokpnIkyk", sum(entry, other, setting))
         assertEquals(
             "47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU",
-            checksum(freshStore().currentCalendar(), JcaPhoneCrypto),
+            checksum(freshStore().changeLog.current(), JcaPhoneCrypto),
         )
     }
 }

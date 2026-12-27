@@ -1,11 +1,11 @@
 package app.fortyseah.data.sync
 
-import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.JcaPhoneCrypto
-import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
-import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.Store
+import app.fortyseah.store.recordJson
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.SharingTestPhone
 import kotlinx.coroutines.test.TestScope
@@ -31,9 +31,9 @@ internal fun Couple.keys(): ShareKeys {
 /** Puts a calendar on the relay as her phone would send it. */
 internal fun Couple.sendByHand(
     number: Long,
-    records: List<ChangeRecord> = hers.currentCalendar(),
+    records: List<ChangeRecord> = hers.changeLog.current(),
     rules: Int = Engine.RULES_NUMBER,
-    format: Int = LocalStore.SYNC_FORMAT_VERSION,
+    format: Int = Store.SYNC_FORMAT_VERSION,
 ) {
     val file = CalendarFile(number, clock.now().toEpochMilliseconds(), rules, RecordsFile.write(records, format))
     putByHand(keys().calendar, recordJson.encodeToString(file))
@@ -102,7 +102,7 @@ internal fun Couple.assertBothMatch(
 ) {
     assertEquals(SharingLine.MATCHED to false, herSharing.status().lineAndDot, message)
     assertEquals(true to false, his.sharing.status().run { (line in ALL_IS_WELL) to dot }, message)
-    assertEquals(hers.currentCalendar(), his.store.currentCalendar(), message)
+    assertEquals(hers.changeLog.current(), his.store.changeLog.current(), message)
 }
 
 /** The relay holds the [note] in [box]. */

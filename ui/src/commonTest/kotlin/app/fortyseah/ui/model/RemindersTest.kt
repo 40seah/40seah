@@ -9,8 +9,6 @@ import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.hefsekDeadline
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.instantIn
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.days147
@@ -19,6 +17,8 @@ import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.everyReminderOff
 import app.fortyseah.ui.everyReminderOn
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.instantIn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime

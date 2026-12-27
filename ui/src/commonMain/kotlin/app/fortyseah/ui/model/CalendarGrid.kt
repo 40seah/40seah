@@ -1,15 +1,16 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.design.model.Palette
 import app.fortyseah.engine.facts.DayTints
 import app.fortyseah.engine.facts.Shade
 import app.fortyseah.engine.rules.SeparatedBy
-import app.fortyseah.engine.time.hebrewDate
-import app.fortyseah.engine.time.hebrewMonthDays
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_key_niddah
 import app.fortyseah.ui.res.calendar_key_onah
 import app.fortyseah.ui.res.calendar_key_seven_days
+import app.fortyseah.zmanim.hebrewDate
+import app.fortyseah.zmanim.hebrewMonthDays
+import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DateTimeUnit

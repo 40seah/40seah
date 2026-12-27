@@ -1,7 +1,6 @@
 package app.fortyseah.engine
 
 import app.fortyseah.engine.facts.Snapshot
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
@@ -22,10 +21,11 @@ import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
 import app.fortyseah.engine.rules.uncountedDays
-import app.fortyseah.engine.time.EngineOnly
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.dayNumberOn
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.EngineOnly
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.dayNumberOn
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.time.Instant

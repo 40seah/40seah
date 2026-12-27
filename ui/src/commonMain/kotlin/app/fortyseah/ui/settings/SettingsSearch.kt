@@ -3,11 +3,10 @@ package app.fortyseah.ui.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalFocusManager
+import app.fortyseah.design.parts.FoundRows
+import app.fortyseah.design.parts.ListRow
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.CalendarTime
-import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.ZmanimTable
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -15,13 +14,14 @@ import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.find
 import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
-import app.fortyseah.ui.model.title
-import app.fortyseah.ui.parts.FoundRows
-import app.fortyseah.ui.parts.ListRow
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_other_dates
 import app.fortyseah.ui.res.import_title
 import app.fortyseah.ui.res.settings_search_none
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.ui.model.title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

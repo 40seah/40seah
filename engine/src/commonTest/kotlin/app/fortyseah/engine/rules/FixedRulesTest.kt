@@ -1,12 +1,12 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.plusHebrewMonths
 import app.fortyseah.testing.History
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.uprootedByPasses
+import app.fortyseah.zmanim.plusHebrewMonths
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals

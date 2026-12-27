@@ -7,22 +7,22 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLocale
+import app.fortyseah.design.parts.BottomSheet
+import app.fortyseah.design.parts.LinkLine
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.linkOpener
+import app.fortyseah.design.text.appLanguageOf
 import app.fortyseah.ui.model.ReleaseNotes
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.model.changelog
-import app.fortyseah.ui.parts.BottomSheet
-import app.fortyseah.ui.parts.LinkLine
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.linkOpener
 import app.fortyseah.ui.repositoryFile
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.whats_new
 import app.fortyseah.ui.res.whats_new_all
 import app.fortyseah.ui.res.whats_new_beta
 import app.fortyseah.ui.res.whats_new_in
-import app.fortyseah.ui.text.appLanguageOf
 import org.jetbrains.compose.resources.stringResource
 
 /** The notes of [update] in the app's language, in a card that rises over the page; with none, it closes at once. */

@@ -7,15 +7,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import app.fortyseah.design.parts.QuietButton
+import app.fortyseah.design.parts.RowsCard
+import app.fortyseah.design.parts.TitledNote
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.color
 import app.fortyseah.ui.model.Offer
-import app.fortyseah.ui.parts.QuietButton
-import app.fortyseah.ui.parts.RowsCard
-import app.fortyseah.ui.parts.TitledNote
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.offer_dismiss
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /** The card at the top of Today with an [offer] to take or leave. */

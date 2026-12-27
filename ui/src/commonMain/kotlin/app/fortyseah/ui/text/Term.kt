@@ -1,10 +1,10 @@
 package app.fortyseah.ui.text
 
 import androidx.compose.runtime.Composable
-import app.fortyseah.ui.parts.ExplainPage
-import app.fortyseah.ui.parts.Explanation
-import app.fortyseah.ui.parts.Glossary
-import app.fortyseah.ui.parts.termWords
+import app.fortyseah.design.parts.ExplainPage
+import app.fortyseah.design.parts.Explanation
+import app.fortyseah.design.parts.Glossary
+import app.fortyseah.design.parts.termWords
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_key_niddah
 import app.fortyseah.ui.res.calendar_key_onah
@@ -91,7 +91,7 @@ enum class Term(
     val page get() = ExplainPage(key) { Explanation(shownTitle, stringResource(about)) }
 
     companion object {
-        /** 40seah's terms, for the app's [app.fortyseah.ui.parts.Explained]. */
+        /** 40seah's terms, for the app's [app.fortyseah.design.parts.Explained]. */
         val glossary = Glossary { key -> entries.firstOrNull { it.key == key }?.page }
     }
 }

@@ -1,0 +1,399 @@
+package app.fortyseah.design.parts
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.IntrinsicMeasurable
+import androidx.compose.ui.layout.IntrinsicMeasureScope
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import app.fortyseah.design.theme.CapFontScale
+import app.fortyseah.design.theme.Corner
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.LineIconView
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
+import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.WholeWords
+import app.fortyseah.design.theme.color
+
+// The one list style (design canvas, "Settings · less flat", option B): every list is built from these.
+
+/** A section: [title] (if any) over a card holding [content]'s rows, one under the other with a hairline between. */
+@Composable
+fun Section(
+    title: String?,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Column(modifier.fillMaxWidth()) {
+        if (title != null) SectionTitle(title) else Spacer(Modifier.height(Space.Section))
+        RowsCard(content)
+    }
+}
+
+/** A section's heading, lined up with the text of the rows under it. */
+@Composable
+fun SectionTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold,
+        color = color(LocalPalette.current.textMuted),
+        modifier =
+            Modifier
+                .padding(start = Space.Large, end = Space.Large, top = Space.Section, bottom = Space.Small)
+                .semantics { heading() },
+    )
+}
+
+/** The rounded card of a [Section], without a heading: its children in a column with a hairline between each two. */
+@Composable
+fun RowsCard(content: @Composable () -> Unit) {
+    val line = color(LocalPalette.current.surfaceMuted)
+    // Where the hairlines go, found while placing the rows and read only when drawing.
+    var lines by remember { mutableStateOf(emptyList<Float>()) }
+    Layout(
+        content,
+        Modifier
+            .fillMaxWidth()
+            .raised()
+            .drawBehind {
+                val inset = Space.Large.toPx()
+                lines.forEach { y ->
+                    drawLine(line, Offset(inset, y), Offset(size.width - inset, y), Sizes.Line.toPx())
+                }
+            },
+        RowsPolicy { if (it != lines) lines = it },
+    )
+}
+
+/** Rows one under another, a hairline's height apart; rows that draw nothing take no hairline. */
+private class RowsPolicy(
+    val onLines: (List<Float>) -> Unit,
+) : MeasurePolicy {
+    override fun MeasureScope.measure(
+        measurables: List<Measurable>,
+        constraints: Constraints,
+    ): MeasureResult {
+        val rows = measurables.map { it.measure(constraints.copy(minHeight = 0)) }.filter { it.height > 0 }
+        val hair = Sizes.Line.roundToPx()
+        val width =
+            if (constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                rows.maxOfOrNull { it.width }
+                    ?: constraints.minWidth
+            }
+        val height = rows.sumOf { it.height } + hair * (rows.size - 1).coerceAtLeast(0)
+        return layout(width, height.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            var y = 0
+            val lines = mutableListOf<Float>()
+            rows.forEachIndexed { i, row ->
+                if (i > 0) {
+                    lines += y + hair / 2f
+                    y += hair
+                }
+                row.placeRelative(0, y)
+                y += row.height
+            }
+            onLines(lines)
+        }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ) = stacked(measurables) { it.minIntrinsicHeight(width) }
+
+    override fun IntrinsicMeasureScope.maxIntrinsicHeight(
+        measurables: List<IntrinsicMeasurable>,
+        width: Int,
+    ) = stacked(measurables) { it.maxIntrinsicHeight(width) }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ) = measurables.maxOfOrNull { it.minIntrinsicWidth(height) } ?: 0
+
+    override fun IntrinsicMeasureScope.maxIntrinsicWidth(
+        measurables: List<IntrinsicMeasurable>,
+        height: Int,
+    ) = measurables.maxOfOrNull { it.maxIntrinsicWidth(height) } ?: 0
+
+    private fun IntrinsicMeasureScope.stacked(
+        measurables: List<IntrinsicMeasurable>,
+        height: (IntrinsicMeasurable) -> Int,
+    ): Int {
+        val heights = measurables.map(height).filter { it > 0 }
+        return heights.sum() + Sizes.Line.roundToPx() * (heights.size - 1).coerceAtLeast(0)
+    }
+}
+
+/**
+ * [value] sits at the end when it and the title each fit on one line, else under the title. A chevron shows only
+ * when [onClick] [opens] something. A switch or radio row uses [RowFrame], so the whole row is the control.
+ */
+@Composable
+fun ListRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    icon: LineIcon? = null,
+    detail: String? = null,
+    value: String? = null,
+    onClick: (() -> Unit)? = null,
+    opens: Boolean = true,
+    strong: Boolean = false,
+) {
+    val p = LocalPalette.current
+    val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong) } }
+    RowFrame(title, modifier.press(onClick), icon, detail, trailing = valueText) {
+        if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
+    }
+}
+
+/** A row's value, muted or [strong]. */
+@Composable
+private fun RowValue(
+    text: String,
+    strong: Boolean,
+) {
+    val p = LocalPalette.current
+    // With large text the value grows more slowly than the title, so the title stays the first thing read.
+    CapFontScale(VALUE_MAX_SCALE, VALUE_GROWTH) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = if (strong) FontWeight.SemiBold else null,
+            color = color(if (strong) p.text else p.textMuted),
+        )
+    }
+}
+
+/**
+ * A row folded at first, [label] at its end: a tap opens [more] in place under it, and another folds it. Screen
+ * readers hear it as expandable. With no [more], a plain row.
+ */
+@Composable
+fun FoldingRow(
+    title: String,
+    detail: String,
+    label: String,
+    more: String,
+) {
+    if (more.isEmpty()) return RowFrame(title, detail = detail)
+    var open by rememberSaveable { mutableStateOf(false) }
+    val turn = { open = !open }
+    Column(
+        Modifier
+            .semantics {
+                if (open) {
+                    collapse {
+                        open = false
+                        true
+                    }
+                } else {
+                    expand {
+                        open = true
+                        true
+                    }
+                }
+            }.press(turn, label = label, showcased = false),
+    ) {
+        // At the end, never under the title, and [more] under the whole row, so [label] keeps its place.
+        RowFrame(title, detail = detail) {
+            Box(Modifier.showcased(label, onTap = turn)) { RowValue(label, strong = true) }
+        }
+        if (open) DetailText(more, Modifier.pageSides().padding(bottom = Space.Medium))
+    }
+}
+
+/** A row's detail: small muted text, its terms underlined, in the disabled ink when not [enabled]. */
+@Composable
+fun DetailText(
+    text: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val p = LocalPalette.current
+    TermText(text, MaterialTheme.typography.bodySmall, color(if (enabled) p.textMuted else p.textDisabled), modifier)
+}
+
+/** A row alone in its card that acts at once and opens nothing, such as a reset. */
+@Composable
+fun ActionRow(
+    title: String,
+    onClick: () -> Unit,
+) = Section(null) { ListRow(title, onClick = onClick, opens = false) }
+
+/**
+ * [modifier] carries the tap. [trailing] sits at the end when it and the title each fit on one line, else under the
+ * text; [end] (a chevron, a switch) is always last. [start] stands where the [icon] would, such as a [NumberTile].
+ */
+@Composable
+fun RowFrame(
+    title: String,
+    modifier: Modifier = Modifier,
+    icon: LineIcon? = null,
+    detail: String? = null,
+    enabled: Boolean = true,
+    start: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+    end: @Composable RowScope.() -> Unit = {},
+) {
+    val p = LocalPalette.current
+    val ink = color(if (enabled) p.text else p.textDisabled)
+    LineWithEnd(
+        modifier.heightIn(min = Sizes.Row).rowSpace(),
+        start = start ?: icon?.let { { RowTile { LineIconView(it, ink) } } },
+        trailing = { trailing?.invoke() },
+        end = end,
+    ) {
+        Column {
+            WholeWords(title, MaterialTheme.typography.bodyLarge, ink, textAlign = TextAlign.Start)
+            if (detail != null) DetailText(detail, enabled = enabled)
+        }
+    }
+}
+
+/** The tile at a row's start that holds its icon or number. */
+@Composable
+private fun RowTile(content: @Composable () -> Unit) =
+    Box(
+        Modifier
+            .size(Sizes.IconTile)
+            .clip(RoundedCornerShape(Corner.Small))
+            .background(color(LocalPalette.current.background)),
+        contentAlignment = Alignment.Center,
+    ) { content() }
+
+/** A step's [number] in the tile an icon has on other rows, for a list to follow in order. */
+@Composable
+fun NumberTile(number: Int) =
+    RowTile {
+        // The tile does not grow with the phone's font size, as an icon's does not.
+        CapFontScale(1f) {
+            Text(
+                number.toString(),
+                style = MaterialTheme.typography.titleSmall,
+                color = color(LocalPalette.current.text),
+            )
+        }
+    }
+
+/**
+ * [start], then [leading] with [trailing] beside or under it ([BesideOrUnder]), then [end], always last on the first
+ * line: a row's frame, or Today's date line with its bell kept at the end.
+ */
+@Composable
+fun LineWithEnd(
+    modifier: Modifier = Modifier,
+    verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
+    start: (@Composable () -> Unit)? = null,
+    trailing: @Composable () -> Unit = {},
+    end: @Composable RowScope.() -> Unit = {},
+    leading: @Composable () -> Unit,
+) = Row(modifier, Arrangement.spacedBy(RowGap), verticalAlignment) {
+    start?.invoke()
+    BesideOrUnder(Modifier.weight(1f), trailing, leading)
+    end()
+}
+
+/**
+ * [leading], then [trailing] at the far end beside it when both fit and on a line under it otherwise, so no word of
+ * [leading] breaks: a row's title and value, or Today's date and what sits across from it.
+ */
+@Composable
+fun BesideOrUnder(
+    modifier: Modifier = Modifier,
+    trailing: @Composable () -> Unit,
+    leading: @Composable () -> Unit,
+) = FlowRow(
+    modifier,
+    horizontalArrangement = Arrangement.SpaceBetween,
+    itemVerticalAlignment = Alignment.CenterVertically,
+) {
+    // The gap after it keeps the trailing part off it when they share a line.
+    Box(Modifier.padding(end = RowGap)) { leading() }
+    trailing()
+}
+
+/** A row's value grows at a third of the rate of the phone's text setting, to at most 1.3 times its normal size. */
+private const val VALUE_GROWTH = 1f / 3
+
+private const val VALUE_MAX_SCALE = 1.3f
+
+/** The gap between the parts of a row. */
+private val RowGap = Space.Medium
+
+/** The title at the top of a tab's page, inset a little so it lines up with the page's margin over its cards. */
+@Composable
+fun PageTitle(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleLarge,
+        color = color(LocalPalette.current.text),
+        modifier = modifier.padding(horizontal = Space.Tight, vertical = Space.Large).semantics { heading() },
+    )
+}
+
+/** A page over the whole window: on the page's background, clear of the system bars, the camera and the keyboard. */
+@Composable
+fun Modifier.wholePage(): Modifier =
+    fillMaxSize().background(color(LocalPalette.current.background)).safeDrawingPadding()
+
+/** A page's margins: [pageSides], and room at the foot. */
+fun Modifier.pagePadding(): Modifier = pageSides().padding(bottom = Space.End)
+
+/** A page's side margins, a row's, for what sits above a scrolling page, such as the zmanim page's place. */
+fun Modifier.pageSides(): Modifier = padding(horizontal = Space.Large)
+
+/** A row's width and padding, shared by [RowFrame] and a row of headings such as [CheckGrid]'s. */
+internal fun Modifier.rowSpace(): Modifier = fillMaxWidth().pageSides().padding(vertical = Space.Small)
+
+/** A full-width page that scrolls, with [pagePadding]; a short page still takes [minHeight], margins and all. */
+@Composable
+fun Modifier.scrollingPage(minHeight: Dp = Dp.Unspecified): Modifier =
+    fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = minHeight).pagePadding()
