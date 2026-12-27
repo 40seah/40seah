@@ -7,7 +7,7 @@ import kotlinx.datetime.TimeZone
 
 /**
  * A phone on version 0.1.4 that may let reminders come, stop an app left unopened, keep a list as Samsung does, and let
- * an app choose its language. With a [memoryDriver] it has the tour, as every real phone does.
+ * an app choose its language. It offers backup when it has a [backupName]. With a [memoryDriver] it has the tour, as every real phone does.
  */
 open class ReminderPhone(
     override var notificationsAllowed: Boolean? = true,
@@ -15,6 +15,8 @@ open class ReminderPhone(
     override val hasNeverSleepingList: Boolean = false,
     override var canChooseLanguage: Boolean = false,
     override var memoryDriver: (() -> SqlDriver)? = null,
+    override val canPickFiles: Boolean = false,
+    override val backupName: String? = null,
 ) : Platform {
     override val appVersion = "0.1.4"
     override var timeZone: TimeZone? = null

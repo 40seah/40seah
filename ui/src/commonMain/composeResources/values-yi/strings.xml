@@ -1064,9 +1064,9 @@
     <string name="search_discreet">פריוואט פריוואטקייט ווערטער</string>
     <string name="search_app_lock">פאסווארט קאד פינגער פנים</string>
     <string name="search_backup">גוגל עפל קלאוד צוריקשטעלן</string>
-    <string name="search_sharing">מאן ווייב סינק צווייטער פאון אויפהערן</string>
+    <string name="search_sharing">מאן ווייב סינק צווייטער פאון אויפהערן סערווער</string>
     <string name="search_export">סעיוו פייל קאפיע פאסווארט נייער פאון אימפארט</string>
-    <string name="search_deleted">מעקן צוריקברענגען</string>
+    <string name="search_deleted">מעקן צוריקברענגען אויסמעקן</string>
     <string name="search_how_to">הילף אינסטראקציעס</string>
     <string name="search_tour">הילף</string>
     <string name="search_sources">הילף ספרים פוסקים</string>

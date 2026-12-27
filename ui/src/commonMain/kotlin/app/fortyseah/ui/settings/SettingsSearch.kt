@@ -2,7 +2,6 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
@@ -14,12 +13,11 @@ import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.find
+import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.model.title
+import app.fortyseah.ui.parts.FoundRows
 import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.RowsCard
-import app.fortyseah.ui.parts.sayChanges
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_other_dates
 import app.fortyseah.ui.res.import_title
@@ -51,21 +49,14 @@ internal fun AppModel.searchableSettings(): List<SearchableSetting> {
         } +
         CalendarTime.entries.map { SearchableSetting(it.title, Card(CardKind.ZMAN, it.key)) } +
         LuachZman.entries.map { zman ->
-            // One calculation is a switch on the page itself.
-            val card = if (zman.shitos.size > 1) Card(CardKind.ZMAN, ZmanimTable.key(zman)) else Card(CardKind.ZMANIM)
+            val card = if (zman.only == null) Card(CardKind.ZMAN, ZmanimTable.key(zman)) else Card(CardKind.ZMANIM)
             SearchableSetting(zman.title, card, CardKind.ZMANIM)
         } +
         SettingsCodec.rules.map { rule ->
             val byRav = rule.setByRav(rules)
-            val card =
-                when {
-                    byRav -> Card(CardKind.RAV)
-                    rules.isEditable -> Card(CardKind.RULE, rule.key)
-                    else -> Card(CardKind.MINHAG, rule.key)
-                }
             SearchableSetting(
                 ruleTitle(rule.key),
-                card,
+                rule.ownCard(rules) ?: if (byRav) Card(CardKind.RAV) else Card(CardKind.MINHAG, rule.key),
                 if (byRav) CardKind.RAV else CardKind.CUSTOM,
                 listOf(shortRuleTitle(rule.key), groupTitle(rule.group)),
             )
@@ -96,19 +87,16 @@ internal fun FoundSettings(
     onOpen: (Card) -> Unit,
 ) {
     val focus = LocalFocusManager.current
-    if (found.isEmpty()) return Note(stringResource(Res.string.settings_search_none), Modifier.sayChanges())
-    RowsCard {
-        found.forEach { (title, setting) ->
-            ListRow(
-                title,
-                icon = setting.icon,
-                value = setting.on?.let { cardTitle(Card(it)) },
-                onClick = {
-                    focus.clearFocus()
-                    onOpen(setting.card)
-                },
-            )
-        }
+    FoundRows(found, stringResource(Res.string.settings_search_none)) { (title, setting) ->
+        ListRow(
+            title,
+            icon = setting.icon,
+            value = setting.on?.let { cardTitle(Card(it)) },
+            onClick = {
+                focus.clearFocus()
+                onOpen(setting.card)
+            },
+        )
     }
 }
 

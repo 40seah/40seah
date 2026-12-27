@@ -1075,7 +1075,7 @@
     <string name="search_discreet">private privacy secret wording unlocked</string>
     <string name="search_app_lock">password passcode PIN fingerprint face security</string>
     <string name="search_backup">Google Apple iCloud restore</string>
-    <string name="search_sharing">husband spouse wife sync second phone sharing stop</string>
+    <string name="search_sharing">husband spouse wife sync second phone sharing stop server</string>
     <string name="search_export">save file copy password passphrase new phone import</string>
     <string name="search_deleted">trash bin undo restore</string>
     <string name="search_how_to">help instructions guide</string>

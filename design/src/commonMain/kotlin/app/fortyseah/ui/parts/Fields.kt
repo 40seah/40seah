@@ -70,6 +70,14 @@ fun SearchField(
     )
 }
 
+/** What the [SearchField] over it [found], a [row] for each, or [none], which a screen reader says as it comes. */
+@Composable
+fun <T> FoundRows(
+    found: List<T>,
+    none: String,
+    row: @Composable (T) -> Unit,
+) = if (found.isEmpty()) Note(none, Modifier.sayChanges()) else RowsCard { found.forEach { row(it) } }
+
 /**
  * A passphrase, hidden but for the last letter typed when the phone allows it. [note] sits under the field, in the
  * error color with [error]; an empty one keeps a line, so a one-line note that comes and goes moves nothing below.

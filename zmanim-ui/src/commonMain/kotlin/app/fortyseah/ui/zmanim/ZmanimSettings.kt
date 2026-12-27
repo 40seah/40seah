@@ -70,8 +70,7 @@ fun ZmanimSettingsPage(
     Section(stringResource(Res.string.zmanim_on_page)) {
         LuachZman.entries.forEach { zman ->
             val on = shitos[zman].orEmpty()
-            val only = zman.shitos.singleOrNull()
-            // One calculation is a switch here; more open a card with a switch for each.
+            val only = zman.only
             if (only != null) {
                 ToggleRow(stringResource(zman.title), on.isNotEmpty(), { checked ->
                     onShitos(zman, if (checked) listOf(only) else emptyList())

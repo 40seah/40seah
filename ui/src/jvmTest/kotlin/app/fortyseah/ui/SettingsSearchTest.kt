@@ -14,11 +14,13 @@ import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.parts.SearchField
 import app.fortyseah.ui.parts.scrollingPage
+import app.fortyseah.ui.parts.wholePage
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.minhag_rule_searched
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_search
 import app.fortyseah.ui.res.settings_search_none
@@ -44,13 +46,7 @@ class SettingsSearchTest : ScreenshotTests() {
 
     /** A phone with every card there is. */
     private val phone =
-        object : ReminderPhone() {
-            override val canPickFiles = true
-            override val backupName = "Google"
-        }.apply {
-            canChooseLanguage = true
-            memoryDriver = tourDriver
-        }
+        ReminderPhone(canChooseLanguage = true, memoryDriver = tourDriver, canPickFiles = true, backupName = "Google")
     private val model = appOn(couple.herPhone, couple.clock, phone)
 
     /** The titles that typing [query] finds in the language the test is in. */
@@ -73,7 +69,7 @@ class SettingsSearchTest : ScreenshotTests() {
 
     @Composable
     private fun Found(query: String) =
-        Column(Modifier.scrollingPage()) {
+        Column(Modifier.wholePage().scrollingPage()) {
             SearchField(query, stringResource(Res.string.settings_search)) {}
             FoundSettings(checkNotNull(model.settingsFound(query)?.ifEmpty { null }) { "nothing found by $query" }) {}
         }
@@ -90,6 +86,8 @@ class SettingsSearchTest : ScreenshotTests() {
         val listed = model.searchableSettings()
         val rows = CardKind.entries.filter { it.icon != null && model.offers(it) }.toSet()
         assertEquals(emptySet(), rows - listed.map { it.card.kind }.toSet())
+        val nowhere = CardKind.entries.filter { it.title != null && it.icon == null && it.under == null }
+        assertEquals(listOf(CardKind.ZMANIM_CITY), nowhere, "a card with no row of its own and no page that has one")
         assertEquals(emptyList(), SettingsCodec.rules.map { ruleTitle(it.key) } - listed.map { it.title }.toSet())
     }
 
@@ -175,6 +173,7 @@ class SettingsSearchTest : ScreenshotTests() {
                 listOf(
                     "husband" to Res.string.sharing_title,
                     "sharing" to Res.string.sharing_title,
+                    "server" to Res.string.sharing_title,
                     "import" to Res.string.settings_export,
                     "autosave" to Res.string.settings_auto_save,
                     "reset" to Res.string.settings_custom,
@@ -190,6 +189,7 @@ class SettingsSearchTest : ScreenshotTests() {
             "yi" to
                 listOf(
                     "מאן" to Res.string.sharing_title,
+                    "אויסמעקן" to Res.string.settings_deleted,
                     "אימפארט" to Res.string.settings_export,
                     "ריסעט" to Res.string.settings_custom,
                     "פאסווארט" to Res.string.settings_app_lock,
@@ -208,8 +208,12 @@ class SettingsSearchTest : ScreenshotTests() {
             listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED, CardKind.SHARE_AGREE, CardKind.SHARE_CODE)
                 .map { checkNotNull(it.title) } + ReminderKind.HEFSEK.title
         assertEquals(emptyList(), notHis.map(::string).filterNot { it in model.titles() }, "hers has them")
+        model.choosePreset(PresetId.CHASSIDISH)
         runBlocking { couple.pair(his.shares) }
         assertEquals(emptyList(), notHis.map(::string).filter { it in his.titles() }, "his has them")
+        val rule = his.searchableSettings().first { it.card.kind == CardKind.MINHAG && it.card.key != null }
+        val note = string(Res.string.minhag_rule_searched, string(rule.title))
+        assertFalse(note in textsDrawn { SettingCard(rule.card, his, phone) }, "he cannot change it")
     }
 
     @Test

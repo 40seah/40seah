@@ -270,6 +270,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `LineField`: text to type. It can be one line or a growing note, with an optional label and hint.
 - `SearchField`: what to look for, with a cross that clears it, over what is found on the same page: the city search and
   the search on Settings.
+- `FoundRows`: what a search found, a row for each, or the words for nothing found.
 - `SecretField`: a passphrase, on Material's secure field: hidden but for the last letter typed, never copied, with
   a note under it that can show an error.
 
@@ -499,7 +500,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/AppModel.kt` _(selected)_
 
 - `CardKind`, `title`, `icon`, `under`: every setting card, with its title and the icon on its Settings row, or the card
-  that has its row. `offers` says whether this phone has a card or sends a kind of reminder, so a row to it is shown.
+  that has its row. `offers` says whether this phone can open a card or sends a kind of reminder.
 - `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
   A screen asks nothing first: every writer in the model begins with its private `mayEdit`, which sets it.
 - `sawNotReceived`: she read on the Sharing page that the other phone never got her calendar.
@@ -654,6 +655,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
 - `RavPage`, `ravPage`: the questions page's lists: raised now, the others still open for her preset, and his answers.
+- `ownCard`: the card that changes a rule, null outside Custom and for a rule `setByRav`.
 - `answerInForce`, `changedByRav`, `setByRav`: what is in force for a question, whether his answer changed its
   rule, and whether he, not Custom's page, sets a rule.
 - `askedAbout`: the day a line on Today asks her whether she checked on, which a tap opens the question for.
@@ -894,6 +896,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/engine/time/Luach.kt`
 
+- `only`: the shita of a time that has one alone, a switch among the settings and not a card.
 - `LuachZman`, `Shita`, `shitos`, `starting`, `measure`: the luach times, the ones shown that the calendar does not
   count by, each with its shitos from KosherKotlin and how each is measured. A new time or shita is one entry here
   and its strings.

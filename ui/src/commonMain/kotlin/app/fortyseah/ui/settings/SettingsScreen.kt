@@ -30,6 +30,7 @@ import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.editedFromBase
+import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.model.timesDiffer
 import app.fortyseah.ui.model.title
@@ -49,7 +50,6 @@ import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.rememberFlag
-import app.fortyseah.ui.rememberFromPhone
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
 import app.fortyseah.ui.rememberShitos
@@ -460,7 +460,7 @@ fun LanguageChoices(platform: Platform) {
 
 /**
  * The Minhag card: the [MinhagChoices] and, under Custom, a row to its page, the only one with the rules. Under a named
- * preset it says where the rule searched for ([rule]) is changed.
+ * preset it says where the rule searched for ([rule]) is changed, to her who can change it.
  */
 @Composable
 private fun MinhagCard(
@@ -468,8 +468,8 @@ private fun MinhagCard(
     rule: String?,
 ) {
     val custom = { model.open(Card(CardKind.CUSTOM)) }
-    val editable = model.rememberFromPhone { model.offers(CardKind.CUSTOM) }
-    if (rule != null && !editable) {
+    val editable = model.rememberHalachic().isEditable
+    if (rule != null && !editable && model.canEdit) {
         Note(stringResource(Res.string.minhag_rule_searched, stringResource(ruleTitle(rule))))
     }
     MinhagChoices(model, custom)
@@ -580,7 +580,7 @@ internal fun RuleRow(
     stringResource(if (short) shortRuleTitle(rule.key) else ruleTitle(rule.key)),
     detail = ravChangedMark(rule.question, settings),
     value = stringResource(rule.value(settings).let { if (short) shortOptionLabel(it) else optionLabel(it) }),
-    onClick = { model.open(Card(CardKind.RULE, rule.key)) }.takeIf { settings.isEditable && !rule.setByRav(settings) },
+    onClick = rule.ownCard(settings)?.let { { model.open(it) } },
 )
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */
