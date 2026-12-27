@@ -432,7 +432,7 @@ data class Cycle(
     val pendingShailahIds: List<String> = emptyList(),
     /**
      * An open shailah, of this cycle or older, keeps its mikvah from making her permitted: mikvah night holds only if
-     * the answer is OK. Not where a sighting ended the cycle before that night.
+     * the answer is OK. Not where the cycle ended before that night.
      */
     val mikvahHeld: Boolean = false,
     /** Mikvah night falls on Shabbos or Yom Tov: when to prepare. */
@@ -614,6 +614,8 @@ data class Timeline(
     val nursing: OpenEndRange<Instant>? = null,
     /** Every shailah still waiting for an answer, oldest first, whatever the range. */
     val pendingShailahs: List<PendingShailah> = emptyList(),
+    /** The latest of [pendingShailahs] that no new cycle has ended the wait of. */
+    val waitingShailah: PendingShailah? = null,
     /** Patterns that look like a vest kavua and have no decision yet, oldest first, whatever the range. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /** Every vest kavua that was set, in effect or uprooted, oldest first, whatever the range. */

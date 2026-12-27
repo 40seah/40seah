@@ -143,6 +143,9 @@ class OpenShailahTest {
             assertFalse(StatusLine.ShailahPending in due.today.view.lines, at)
             history.mikvah("2026-12-22T20:00")
             assertEquals(Tone.PERMITTED, history.toneAt("2026-12-25T12:00"), at)
+            // Also once the cycle is too long ago to be in the timeline.
+            val later = history.snapshot(history.at("2027-02-10T12:00")).today.view
+            assertFalse(StatusLine.ShailahPending in later.lines, "$at ${later.lines}")
         }
     }
 }

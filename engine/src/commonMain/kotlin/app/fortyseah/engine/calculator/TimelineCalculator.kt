@@ -153,6 +153,7 @@ internal class TimelineCalculator(
             vestosPausedFrom = record.pausedFromInstant,
             nursing = record.nursing?.run { windows.of(start).start..<windows.of(endExclusive).start },
             pendingShailahs = pendingShailahs,
+            waitingShailah = pendingShailahs.lastOrNull { cycles.isEmpty() || it.waitsIn(cycles.last()) },
             kavuaSuggestions = kavuahs.suggestions,
             kavuahs = kavuahs.set.map { it.toKavua(windows) },
             vestStarts =

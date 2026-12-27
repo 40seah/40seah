@@ -39,6 +39,7 @@ import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
+import app.fortyseah.ui.res.answer_effect_ok
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.today.BedikahWeekScreen
@@ -219,6 +220,12 @@ class ShailahScreenshotTest : ScreenshotTests() {
             assertTrue(effect.drop(1).none { it.endsWith(end) }, "what follows it in $tag: $effect")
             drawnWhole("city-long-shailah-$tag", TestWindow.SPLIT, rtl, LARGEST_FONT, asPage = true, content = list)
         }
+    }
+
+    @Test
+    fun okIsAsIfSheHadNotAsked() {
+        val words = textsDrawn { EntryShot(model, newShailah.copy(outcome = ShailahOutcome.CONTINUE)) }
+        assertTrue(string(Res.string.answer_effect_ok) in words.flatMap(String::lines), "$words")
     }
 
     @Test
