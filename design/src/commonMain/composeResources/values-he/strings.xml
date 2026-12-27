@@ -11,9 +11,6 @@
     <string name="increase">הגדלה</string>
     <string name="decrease">הקטנה</string>
     <string name="tab_today">היום</string>
-    <string name="tab_calendar">לוח שנה</string>
-    <string name="tab_zmanim">זמנים</string>
-    <string name="tab_settings">הגדרות</string>
     <string name="go_to_date">מעבר לתאריך</string>
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->

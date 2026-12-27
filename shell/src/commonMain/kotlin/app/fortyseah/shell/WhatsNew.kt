@@ -43,12 +43,15 @@ fun changelog(language: String) = if (language == ENGLISH) "CHANGELOG.md" else "
 
 /** An app's changelogs: how to [read] the text of one by its file's name, and the [link] to it for the whole list. */
 class Changelogs(
-    val read: suspend (file: String) -> String,
-    val link: (file: String) -> String,
+    private val read: suspend (file: String) -> String,
+    private val linkTo: (file: String) -> String,
 ) {
     /** [update]'s notes in [language]. */
     suspend fun notes(
         update: WhatsNew,
         language: String,
     ): List<ReleaseNotes> = update.notes(read(changelog(language)))
+
+    /** The link to the whole changelog in [language]. */
+    fun link(language: String): String = linkTo(changelog(language))
 }

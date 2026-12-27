@@ -8,8 +8,7 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
   Hebrew and Yiddish yourself and say in the pull request that a native speaker must check them. Never leave
   English in the Hebrew or Yiddish file as a stand-in.
 - Android's `iw` and `ji` folders are copied by the build. Never edit or add them by hand.
-- A key lives in the lowest module that shows it, once; the tabs' names live in `design`, with the tab frame (ADR 0115).
-  Never write the same text under two keys.
+- A key lives in the lowest module that shows it, once. Never write the same text under two keys.
 - Rule and preset text follows the pattern `RuleText.kt` reads: `rule_<key>`, `option_<value>`,
   `group_<group>`, `preset_<key>`, with dots and dashes in the key as underscores. A rule or option too long for
   one line of the Custom list has a short text beside it too, `rule_<key>_short` or `option_<value>_short`. It may

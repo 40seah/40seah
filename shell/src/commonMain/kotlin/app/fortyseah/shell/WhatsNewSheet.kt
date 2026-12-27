@@ -37,7 +37,7 @@ fun WhatsNewSheet(
     BottomSheet(
         onClose,
         if (one != null) stringResource(Res.string.whats_new_in, one.version) else stringResource(Res.string.whats_new),
-    ) { WhatsNewList(shown, changelogs.link(changelog(language))) }
+    ) { WhatsNewList(shown, changelogs.link(language)) }
 }
 
 /** The card's content: a beta's note, each release's items, under its version when there are several, then [link]. */

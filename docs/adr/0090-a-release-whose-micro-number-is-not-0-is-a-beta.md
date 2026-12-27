@@ -1,6 +1,7 @@
 # 0090. A release whose micro number is not 0 is a beta
 
-- Status: Accepted
+- Status: Accepted,
+  amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md)
 - Date: 2026-12-21
 - Amends: [0073](0073-whats-new-after-an-update.md)
 

@@ -17,7 +17,6 @@ import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.shell.FoundSettings
 import app.fortyseah.shell.res.settings_search
-import app.fortyseah.shell.res.settings_search_none
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.TestClock
@@ -169,12 +168,6 @@ class SettingsSearchTest : ScreenshotTests() {
         model.settings.remindOfBedikos(BedikahPlan.NONE)
         assertFalse(found(), "off")
     }
-
-    @Test
-    fun saysSoWhenNothingIsFound() =
-        searching("xyz") {
-            assertTrue(string(ShellRes.string.settings_search_none) in texts())
-        }
 
     @Test
     fun aWordSheMayTypeFindsWhatIsCalledSomethingElse() {

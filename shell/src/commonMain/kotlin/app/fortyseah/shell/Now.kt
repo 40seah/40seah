@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import kotlin.time.Duration.Companion.minutes
@@ -20,17 +21,19 @@ fun rememberNow(
     revision: Any?,
     now: () -> Instant,
 ): Instant {
-    var moment by remember { mutableStateOf(now()) }
+    // The clock runs for as long as the app is in front, so each reading is of the newest [now].
+    val read by rememberUpdatedState(now)
+    var moment by remember { mutableStateOf(read()) }
     LaunchedEffect(inFront) {
         if (!inFront) return@LaunchedEffect
-        moment = now()
+        moment = read()
         while (true) {
             delay(MINUTE_MS - moment.toEpochMilliseconds() % MINUTE_MS)
-            moment = now()
+            moment = read()
         }
     }
     // What changed is often later than the last tick: without a fresh moment the screens would show it from before.
-    LaunchedEffect(revision) { moment = now() }
+    LaunchedEffect(revision) { moment = read() }
     return moment
 }
 

@@ -5,7 +5,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
@@ -30,6 +29,7 @@ import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whileComposed
@@ -215,13 +215,13 @@ class AppScene internal constructor(
 
     /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
     fun tap(text: String) {
-        time = scene.tapOn(topmost(text)!!, time)
+        time = scene.tapOn(scene.topmost(text)!!, time)
         render()
     }
 
     /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
     fun doubleTap(text: String) {
-        time = scene.doubleTapOn(topmost(text)!!, time)
+        time = scene.doubleTapOn(scene.topmost(text)!!, time)
         render()
     }
 
@@ -243,7 +243,7 @@ class AppScene internal constructor(
     fun texts(): List<String> = scene.texts()
 
     /** How far across the window [text] stands, in px, a page still sliding counted where it is; null when not drawn. */
-    fun across(text: String): Float? = topmost(text)?.positionInRoot?.x
+    fun across(text: String): Float? = scene.topmost(text)?.positionInRoot?.x
 
     /** What a screen reader calls each icon drawn now. */
     fun icons(): List<String> = scene.placedNodes().flatMap(::descriptionsOf)
@@ -262,9 +262,6 @@ class AppScene internal constructor(
 
     /** The app's saved state, as the phone keeps it when the activity is recreated. */
     fun save(): Map<String, List<Any?>> = registry.performSave()
-
-    /** The node showing [text] on the topmost layer that does. */
-    private fun topmost(text: String): SemanticsNode? = scene.placedNodes().lastOrNull { text in textsOf(it) }
 }
 
 /** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */

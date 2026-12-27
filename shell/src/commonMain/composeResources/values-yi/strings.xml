@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Yiddish. Needs a review by a native speaker before release. -->
 <resources>
+    <string name="tab_settings">סעטינגס</string>
     <string name="whats_new">וואס איז ניי</string>
     <string name="whats_new_in">וואס איז ניי אין ווערסיע %1$s</string>
     <string name="whats_new_beta">איר נוצט א טעסט ווערסיע פון דער עפ, און זאכן קענען זיך נאך טוישן.</string>

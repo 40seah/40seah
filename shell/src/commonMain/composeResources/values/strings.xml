@@ -5,6 +5,7 @@
   shows it.
 -->
 <resources>
+    <string name="tab_settings">Settings</string>
     <string name="whats_new">What’s new</string>
     <string name="whats_new_in">What’s new in %1$s</string>
     <string name="whats_new_beta">You are using a beta version of the app, and things may change.</string>

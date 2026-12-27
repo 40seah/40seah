@@ -16,7 +16,7 @@ kotlin {
         commonMain.dependencies {
             api(project(":design"))
             implementation(libs.kotlinx.coroutines.core)
-            // Navigation 3's NavDisplay draws an app's back stack, moved as pageMotion says (ADRs 0065, 0099).
+            // What pageMotion hands Navigation 3's NavDisplay, which an app draws its back stack with (ADR 0099).
             implementation(libs.navigation3.ui)
             implementation(libs.navigationevent.compose)
         }

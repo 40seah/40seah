@@ -33,7 +33,7 @@ const val REPOSITORY = "https://github.com/40seah/40seah"
 fun repositoryFile(path: String) = "$REPOSITORY/blob/main/$path"
 
 /** The app's changelogs: the build puts them among its files (ui/build.gradle.kts), and the repository has them all. */
-val changelogs = Changelogs({ Res.readBytes("files/$it").decodeToString() }, ::repositoryFile)
+internal val changelogs = Changelogs({ Res.readBytes("files/$it").decodeToString() }, ::repositoryFile)
 
 /**
  * The one object the phone holds behind 40seah's screens. Each job has a part of its own, and this joins them: what

@@ -23,9 +23,11 @@ import app.fortyseah.design.theme.color
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
+import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
@@ -37,7 +39,6 @@ import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.WhatsNewList
 import app.fortyseah.shell.WhatsNewSheet
-import app.fortyseah.shell.changelog
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -203,13 +204,10 @@ class TabsScreenshotTest : ScreenshotTests() {
     ) {
         val notes = runBlocking { changelogs.notes(WhatsNew("0.1.2", "0.1.0"), language) }
         assertEquals(listOf("0.1.2", "0.1.1"), notes.map { it.version })
-        val card =
-            whileComposed(content = { WhatsNewSheet(WhatsNew("0.1.2"), changelogs) {} }) {
-                it.settle(0)
-                it.texts()
-            }
+        val sheet = @Composable { WhatsNewSheet(WhatsNew("0.1.2"), changelogs) {} }
+        val card = nodesDrawn(content = sheet, frames = SETTLING_FRAMES, read = ::textsOf)
         assertTrue(notes.first().items.first() in card, "the card reads the app's language's changelog")
-        val link = changelogs.link(changelog(language))
+        val link = changelogs.link(language)
         onSheet("whats-new-skipped-$language", rtl) { WhatsNewList(notes, link) }
         onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), link) }
     }

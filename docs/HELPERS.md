@@ -1693,6 +1693,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for all the app's motion but the celebration; pass it as `frames`
   to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
+- `MIDWAY_FRAMES`: frames into a page's slide, well before its end.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
   kept on screen across steps. `runOn` stops once nothing moves (a `delay` is no motion: end it with `advance`), and
   closes every image it is given or draws except the one it hands back, so read an image before passing it in.
@@ -1704,6 +1705,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
+- `topmost`: the node showing a text on the topmost layer of a scene, such as a page still sliding in.
 - `type`: types into a text field of a scene, after a text already in it.
 - `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
 - `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a

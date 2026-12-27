@@ -16,7 +16,6 @@ import app.fortyseah.design.parts.PageTitle
 import app.fortyseah.design.parts.SearchField
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.phone.PhoneLanguage
-import app.fortyseah.design.res.tab_settings
 import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.shell.res.Res
@@ -26,9 +25,9 @@ import app.fortyseah.shell.res.lang_yi
 import app.fortyseah.shell.res.language_system
 import app.fortyseah.shell.res.settings_search
 import app.fortyseah.shell.res.settings_search_none
+import app.fortyseah.shell.res.tab_settings
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import app.fortyseah.design.res.Res as DesignRes
 
 /** A kind of setting card, as Settings lists it: its [title] and the [icon] on its row, or the card it is [under]. */
 interface SettingKind {
@@ -102,7 +101,7 @@ fun <C : SettingTarget> SettingsPage(
     sections: @Composable ColumnScope.() -> Unit,
 ) {
     Column(modifier.scrollingPage()) {
-        PageTitle(stringResource(DesignRes.string.tab_settings))
+        PageTitle(stringResource(Res.string.tab_settings))
         var query by rememberSaveable { mutableStateOf("") }
         SearchField(query, stringResource(Res.string.settings_search)) { query = it }
         val settings = found(query)

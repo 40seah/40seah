@@ -373,6 +373,9 @@ fun string(
 /** Two seconds of frames at 60 a second, enough for all the app's motion but the celebration; [runOn] stops sooner. */
 const val SETTLING_FRAMES = 120
 
+/** Frames into a page's slide, well before its end. */
+const val MIDWAY_FRAMES = 4
+
 /** One frame at 60 a second, in nanoseconds, for a scene's clock. */
 const val FRAME_NANOS = 16_666_667L
 
@@ -483,6 +486,9 @@ fun ImageComposeScene.pressBack(time: Long): Long {
 
 /** The first node of this scene that shows exactly [text], such as a row's word. */
 fun ImageComposeScene.nodeShowing(text: String): SemanticsNode = placedNodes().first { textsOf(it) == listOf(text) }
+
+/** The node showing [text] on the topmost layer of this scene that does, a sliding page's too; null when none does. */
+fun ImageComposeScene.topmost(text: String): SemanticsNode? = placedNodes().lastOrNull { text in textsOf(it) }
 
 /** The one node of this scene a screen reader calls exactly [description], such as an icon alone. */
 fun ImageComposeScene.nodeNamed(description: String): SemanticsNode =

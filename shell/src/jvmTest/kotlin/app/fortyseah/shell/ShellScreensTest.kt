@@ -1,14 +1,18 @@
 package app.fortyseah.shell
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.phone.PhoneLanguage
 import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.texts
+import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.res.Res
@@ -40,11 +44,8 @@ class ShellScreensTest : ScreenshotTests() {
 
     @Test
     fun whatsNewShowsTheRunningVersionsNotes() {
-        val shown =
-            whileComposed(content = { WhatsNewSheet(WhatsNew("0.2.0"), changelogs) {} }) {
-                it.settle(0)
-                it.texts()
-            }
+        val sheet = @Composable { WhatsNewSheet(WhatsNew("0.2.0"), changelogs) {} }
+        val shown = nodesDrawn(content = sheet, frames = SETTLING_FRAMES, read = ::textsOf)
         assertTrue("Something new" in shown, "$shown")
     }
 

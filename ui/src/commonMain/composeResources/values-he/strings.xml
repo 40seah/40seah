@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hebrew. Needs a review by a native speaker before release. -->
 <resources>
+    <string name="tab_calendar">לוח שנה</string>
+    <string name="tab_zmanim">זמנים</string>
     <string name="type_sighting">ראייה</string>
     <string name="type_hefsek">הפסק טהרה</string>
     <string name="type_mikvah">טבילה</string>

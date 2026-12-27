@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hebrew. Needs a review by a native speaker before release. -->
 <resources>
+    <string name="tab_settings">הגדרות</string>
     <string name="whats_new">מה חדש</string>
     <string name="whats_new_in">מה חדש בגרסה %1$s</string>
     <string name="whats_new_beta">זו גרסת בטא של האפליקציה, ודברים עשויים להשתנות.</string>

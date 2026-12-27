@@ -4,7 +4,8 @@
 - Date: 2026-12-27
 - Amends: [0039](0039-shared-modules-for-a-zmanim-app.md),
   [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md),
-  [0073](0073-whats-new-after-an-update.md), [0108](0108-settings-are-found-by-typing-a-name.md),
+  [0073](0073-whats-new-after-an-update.md), [0090](0090-a-release-whose-micro-number-is-not-0-is-a-beta.md),
+  [0099](0099-pages-slide-and-a-held-back-moves-the-page.md), [0108](0108-settings-are-found-by-typing-a-name.md),
   [0114](0114-the-model-is-one-part-for-each-job.md)
 
 ## Context
@@ -29,10 +30,10 @@ that app is written, in changes that alter nothing in 40seah, and that reminders
   40seah's `Platform` is one.
 - **Settings.** `SettingsPage` is the tab's frame: the title, the search box, and what was found or else the app's own
   sections. The search of ADR 0108 is over any app's cards: a `SettingKind` has a title, an icon and the card it is
-  under, and a `SettingTarget` is what a tap opens, one of a kind. 40seah's are `CardKind` and `Card`, and its list of what can be found
-  stays in `:ui`. `LanguageChoices` is the language card, with the languages' names.
-- **The tab names are in `:design`,** beside Today's, as the tab frame is, though only an app shows three of them:
-  the rule of the lowest module that shows a text says so now.
+  under, and a `SettingTarget` is what a tap opens, one of a kind. 40seah's are `CardKind` and `Card`, and its list of
+  what can be found stays in `:ui`. `LanguageChoices` is the language card, with the languages' names.
+- **A text moves with what shows it.** "Settings" is the page's title, so it is `:shell`'s. "Calendar" and "Zmanim"
+  stay 40seah's until a second app shows them.
 - **Left where they are, on purpose.** Reminders: the two apps' differ in what they remind of and in every word, and
   what is the same underneath is cut out when the zmanim app's alerts are built. The numbered steps of the first run
   (`SetupModel`): the page a step is drawn on is shared already (`StepPage`), and the rest is 40seah's own steps and
@@ -42,8 +43,9 @@ that app is written, in changes that alter nothing in 40seah, and that reminders
 ## Consequences
 
 - Nothing changes for users. Every text is as it was, under the key it had.
-- `SharedModulesTest` holds `:shell` to no niddah word and to packages of its own. Its tests draw its own screens, with
-  nothing of an app's on them; none is of a kind the iPhone could differ in, so the Mac does not run them.
+- `SharedModulesTest` holds `:shell` to no niddah word and to packages of its own. Its tests draw its own screens, move a
+  made-up back stack's pages and run its clock, with nothing of an app's in them; none is of a kind the iPhone could
+  differ in, so the Mac does not run them.
 - A branch from before this change has to import what moved from `app.fortyseah.shell`.
 - The theme still takes 40seah's palette, and the zmanim page's starting list is one for every app; each changes with
   the first thing the zmanim app needs of it.
