@@ -112,6 +112,7 @@ class SettingsSearchTest : ScreenshotTests() {
 
     @Test
     fun aRuleOpensItsOwnCardUnderCustomAndTheMinhagCardUnderAPreset() {
+        model.choosePreset(PresetId.CHASSIDISH)
         val rule = SettingsCodec.rules.first { !it.setByRav(model.halachic()) }
         val title = string(ruleTitle(rule.key))
         val note = string(Res.string.minhag_rule_searched, title)
@@ -203,11 +204,11 @@ class SettingsSearchTest : ScreenshotTests() {
     @Test
     fun aPhoneThatShowsHersFindsOnlyWhatItHas() {
         val his = appOn(couple.hisPhone, couple.clock, phone)
-        runBlocking { couple.pair(his.shares) }
         val notHis =
             listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED, CardKind.SHARE_AGREE, CardKind.SHARE_CODE)
                 .map { checkNotNull(it.title) } + ReminderKind.HEFSEK.title
-        assertEquals(emptyList(), notHis.map(::string).filterNot { it in model.titles() }, "hers had them")
+        assertEquals(emptyList(), notHis.map(::string).filterNot { it in model.titles() }, "hers has them")
+        runBlocking { couple.pair(his.shares) }
         assertEquals(emptyList(), notHis.map(::string).filter { it in his.titles() }, "his has them")
     }
 
