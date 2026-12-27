@@ -164,7 +164,7 @@ sealed interface StatusLine {
 
     data object HefsekToday : StatusLine
 
-    /** The hefsek must be done by [deadline] today: sunset, or candle lighting before Shabbat or Yom Tov. */
+    /** The hefsek must be done by [deadline] today: sunset, or candle lighting before Shabbos or Yom Tov. */
     data class HefsekBy(
         val deadline: Instant,
         override val date: LocalDate,

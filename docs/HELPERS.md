@@ -1097,7 +1097,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
 - `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
-- `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,
+- `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbos or Yom Tov are lit before sunset,
   on a `HalachicClock`.
 - `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
@@ -1123,7 +1123,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   it; a date is its evening.
 - `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period, onah
   (until its required bedikah) or pending shailah, and what separates her at a moment. The calendar's tints, Today's
-  ring and the Shabbat status all read it.
+  ring and the Shabbos status all read it.
 - `onahsWhilePermitted`, `onahsAwaitingBedikah`, `bedikahMissing`: the onahs that separate her while permitted, and
   those that wait for their bedikah within one permitted period (Today and the reminders).
 - `DayCounts`, `dayCounts`: the day since the last period that set vestos, and the intervals before it.
@@ -1137,7 +1137,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `calendarDay`, `restTime`: what kind of day a date
     is, and when Shabbos or Yom Tov begins or ends on it. `occasions`: what reminders can be about.
   - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
-  - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbat or Yom Tov it falls in; and whether a
+  - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbos or Yom Tov it falls in; and whether a
     moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.

@@ -114,7 +114,7 @@ internal class TourCalendar(
     }
 
     private companion object {
-        /** A Sunday from which, by every minhag, no Shabbat or Yom Tov falls on the hefsek or on mikvah night. */
+        /** A Sunday from which, by every minhag, no Shabbos or Yom Tov falls on the hefsek or on mikvah night. */
         val SIGHTING = LocalDate(2027, 5, 2)
 
         val MORNING = LocalTime(10, 0)

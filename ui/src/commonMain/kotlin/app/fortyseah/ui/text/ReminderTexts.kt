@@ -61,7 +61,7 @@ data class NotificationText(
 }
 
 /**
- * Locked, a notification says only "Reminder", "Shabbat" or "Yom Tov"; with Hide notification details on, see
+ * Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with Hide notification details on, see
  * [notification]. Each time in the full words names the [city] it is for, if given.
  */
 suspend fun reminderText(

@@ -116,6 +116,8 @@ fun DateDialog(
                     }
                 }
             },
+            // Material's is the accent, too dim for text on a dark card.
+            colors = DatePickerDefaults.colors(todayContentColor = color(LocalPalette.current.accentText)),
         )
     }
 }

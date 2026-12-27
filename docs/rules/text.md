@@ -15,19 +15,20 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
   say less than the full text, never something else, and no two options of a rule may read the same. It may repeat
   another key's text.
 - `search_<card>` holds other words one may type to find a setting card (ADR 0108). No screen shows them, but the rules
-  for words here hold for them too, except that `search_shabbos` has "Shabbos", which people type.
+  for words here hold for them too, except that `search_shabbos` has "Shabbat", which people type.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. English spells
-  שבת "Shabbat" and "Motzei Shabbat", never "Shabbos" (ADR 0077, `StringsTest`). Keys and code names keep their
-  current spelling.
+  שבת "Shabbos" and "Motzei Shabbos", never "Shabbat", as KosherKotlin does (ADR 0121, `StringsTest`). Keys and code names keep
+  their current spelling.
 - Holidays, fasts, parshiyos and Hebrew months have KosherKotlin's names (`holidayText`, `parshaText`,
   `hebrewMonthName`), and our own English sentences spell them so: "Tishah B'Av", never "Tisha", and "Teves", never
   "Tevet" (ADRs 0109 and 0121). A zman's name is a text of ours, since the library has no Yiddish; its English and
-  Hebrew are the library's `ZmanType`, but for "Midday" (`LibraryZmanNamesTest`).
+  Hebrew are the library's `ZmanType` (`LibraryZmanNamesTest`), but for Havdalah, which it has none for, and "Bein
+  hashmashos" (ADR 0066).
 - Use common parlance for halachic terms, in the words people use, and the term ADR 0066 settled for each:
   "seven clean days", שבעה נקיים; "Apart" or "Permitted", אסורה or מותרת; "postponed" for a mikvah night or a
   Tishah B'Av put off.
 - Hebrew follows the modern spelling without nekudos (ראייה, a vav doubled after a prefix: לווסת), except נדה.
 - Yiddish, its halachic terms included, follows `docs/rules/yiddish.md`. Read it before writing any Yiddish.
 - Nothing that can show on a locked phone says what the app is for: notification titles and bodies, their public
-  versions ("Reminder", "Shabbat"), file names, the app's label on iOS. No sefer's title appears there either.
+  versions ("Reminder", "Shabbos"), file names, the app's label on iOS. No sefer's title appears there either.
 - Text is plain and short, in the voice of the existing strings. No exclamation marks, no emoji.

@@ -480,7 +480,7 @@ class ShowingTest {
         }
 
     @Test
-    fun noReminderFallsOnShabbatInHerCity() {
+    fun noReminderFallsOnShabbosInHerCity() {
         pair()
         HIS_REMINDERS.forEach { hisModel.turnOn(it) }
         val zmanim = HalachicClock(hisModel.settings.halachic().time)

@@ -133,7 +133,7 @@ fun ZmanRows(
     )
 }
 
-/** "Shabbat", "Pesach" or null on a weekday. */
+/** "Shabbos", "Pesach" or null on a weekday. */
 @Composable
 private fun restDayName(day: CalendarDay): String? =
     when {

@@ -184,7 +184,7 @@ internal object IosReminders {
             }
         }
 
-    /** One for each lock-screen word ("Reminder", "Shabbat", "Yom Tov"), and for each with Done. */
+    /** One for each lock-screen word ("Reminder", "Shabbos", "Yom Tov"), and for each with Done. */
     private val ScheduledNotification.category: String
         get() = (if (done == null) "reminder:" else "bedikah:") + text.public
 

@@ -11,8 +11,8 @@ Source: CONTRIBUTING.md "Privacy and security rules", PRIVACY.md, ADRs 0005, 001
 - No new permission or entitlement without its reason in the pull request. Location stays coarse and is asked on
   the first run and from the city search, never required (ADR 0091).
   The camera only reads the code on his phone, is asked for as she scans it, and keeps no picture (ADR 0102).
-- Notifications are private, with a public version that says only "Reminder", "Shabbat" or "Yom Tov". None fires
-  on Shabbat or Yom Tov. The one exception: a phone that shows another's calendar goes by her city, not its own
+- Notifications are private, with a public version that says only "Reminder", "Shabbos" or "Yom Tov". None fires
+  on Shabbos or Yom Tov. The one exception: a phone that shows another's calendar goes by her city, not its own
   (ADR 0102).
 - A problem report leaves the phone only by her own hand. The email holds her words, the app's version and language
   and the phone's model and system, nothing from the calendar (ADR 0095). A full report holds nothing the tester did

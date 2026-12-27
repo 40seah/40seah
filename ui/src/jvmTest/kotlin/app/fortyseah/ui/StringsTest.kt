@@ -79,12 +79,12 @@ class StringsTest {
         mapOf(
             ENGLISH to
                 listOf("seven days", "Separated", "Predictions paused", "put off") +
-                listOf("Shabbos", "Tisha B", "Tevet", "Nisan"),
+                listOf("Shabbat", "Tisha B", "Tevet", "Nisan"),
             HEBREW to listOf("שבעת הימים", "נידה"),
         ).forEach { (language, words) ->
-            // Never shown: she may type "Shabbos" to find the Shabbat card (ADR 0108).
+            // Never shown: she may type "Shabbat" to find the Shabbos card (ADR 0108).
             val text = shown(language).lines().filterNot { "\"search_shabbos\"" in it }.joinToString("\n")
-            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0077, 0109, 0121)") }
+            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0109, 0121)") }
         }
     }
 

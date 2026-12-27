@@ -41,10 +41,8 @@ class LibraryZmanNamesTest : ScreenshotTests() {
         assertEquals(names.keys.associateWith(library), names.mapValues { string(it.value) })
     }
 
-    /** "Midday" is ADR 0066's, for the library's "Halachic midday". */
     @Test
-    fun englishNamesTheTimesAsTheLibraryDoesButForMidday() =
-        namesAreTheLibrarys("en") { if (it == ZmanType.CHATZOS_HAYOM) "Midday" else it.friendlyNameEnglish }
+    fun englishNamesTheTimesAsTheLibraryDoes() = namesAreTheLibrarys("en") { it.friendlyNameEnglish }
 
     @Test
     fun hebrewNamesTheTimesAsTheLibraryDoes() = namesAreTheLibrarys("he") { it.friendlyNameHebrew }

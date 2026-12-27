@@ -142,7 +142,7 @@ picture.
 ## Notifications and app lock
 
 Reminders are scheduled on the phone and involve no server. While the phone is locked, a reminder shows only the app's
-name and "Reminder", "Shabbat" or "Yom Tov", unless the phone is set to show whole notifications when locked. The
+name and "Reminder", "Shabbos" or "Yom Tov", unless the phone is set to show whole notifications when locked. The
 optional app lock uses the phone's own fingerprint, face or screen lock prompt. The app never sees your fingerprint or
 face.
 

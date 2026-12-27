@@ -58,7 +58,7 @@ data class RestWindow(
 
 /**
  * Not thread-safe (it caches zmanim). Where the sun never gets there, flagged fallbacks: 06:00 and 18:00 for
- * sunrise and sunset, [solarMidnightAfter] for nightfall, and that sunset less the minutes for candle lighting.
+ * sunrise and sunset, [middleOfNightAfter] for nightfall, and that sunset less the minutes for candle lighting.
  */
 class HalachicClock(
     val rules: TimeRules = TimeRules(),
@@ -104,7 +104,7 @@ class HalachicClock(
                 }
 
                 is TwilightRule.DegreesBelowHorizon -> {
-                    solarMidnightAfter(sunset, date, place)
+                    middleOfNightAfter(sunset, date, place)
                 }
             }
         }
@@ -276,10 +276,10 @@ class HalachicClock(
     }
 
     /**
-     * Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows. Not
-     * KosherKotlin's `chatzosHalayla`, the sun's own midnight, which would move nightfall (ADR 0121).
+     * Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows, where
+     * KosherKotlin's `chatzosHalayla` gives solar midnight instead (ADR 0121).
      */
-    private fun solarMidnightAfter(
+    private fun middleOfNightAfter(
         sunset: Instant,
         date: LocalDate,
         place: Place,
