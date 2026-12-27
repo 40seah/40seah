@@ -16,14 +16,15 @@ class BackStack<P : Any>(
         if (open >= 0) opened.removeRange(open + 1, opened.size) else opened += page
     }
 
-    /** Closes [page] wherever it is, and nothing over it. */
+    /** Closes [page] wherever it is, and nothing over it. The root stays. */
     fun close(page: P) {
-        opened -= page
+        val open = opened.indexOf(page)
+        if (open > 0) opened.removeAt(open)
     }
 
     /** Closes [page] if it is on top: what ends once its page is left, or while it slides away, closes no other. */
     fun closeOnTop(page: P) {
-        if (opened.last() == page) opened.removeAt(opened.lastIndex)
+        if (opened.lastIndex > 0 && opened.last() == page) opened.removeAt(opened.lastIndex)
     }
 
     /** Leaves only the root, and [over] it if given. */

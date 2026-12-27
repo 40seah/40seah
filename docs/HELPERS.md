@@ -18,7 +18,7 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
 - A heading marked _(selected)_ lists only the shared helpers of a larger file. Each name must still be declared in
   that file.
 - Every file in a `parts`, `theme` or `text` folder of a module with screens (`design`, `calendar-ui`, `zmanim-ui`,
-  `ui`) must have a full heading here.
+  `diagnostics`, `shell`, `ui`) must have a full heading here.
 
 The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
 text in them (ADR 0039, `SharedModulesTest`). Each one's packages begin with its name (ADR 0107). Put a new

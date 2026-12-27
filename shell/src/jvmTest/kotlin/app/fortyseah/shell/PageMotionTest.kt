@@ -21,13 +21,14 @@ class PageMotionTest {
     private fun aPageOpensAndCloses(
         rtl: Boolean = false,
         lessMotion: Boolean = false,
+        pagesSlide: Boolean = false,
     ): List<Float?> {
         val stack = BackStack("root")
         return whileComposed(
             rtl = rtl,
             content = {
                 CompositionLocalProvider(LocalReduceMotion provides lessMotion) {
-                    val motion = pageMotion(pagesSlide = false)
+                    val motion = pageMotion(pagesSlide)
                     NavDisplay(stack.pages, onBack = {}) { NavEntry(it, metadata = motion) { _ -> ListRow(it) } }
                 }
             },
@@ -56,6 +57,14 @@ class PageMotionTest {
     @Test
     fun withLessMotionAPageOpensAndClosesAtOnce() {
         val (opening, open, closing) = aPageOpensAndCloses(lessMotion = true)
+        assertEquals(assertNotNull(open), opening)
+        assertNull(closing)
+    }
+
+    @Test
+    fun whereThePhonesPagesAlreadySlideNoSlideIsAdded() {
+        // Navigation 3's own motion on the desktop, where this runs, is none.
+        val (opening, open, closing) = aPageOpensAndCloses(pagesSlide = true)
         assertEquals(assertNotNull(open), opening)
         assertNull(closing)
     }

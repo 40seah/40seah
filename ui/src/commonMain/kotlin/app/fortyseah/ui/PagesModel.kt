@@ -69,7 +69,7 @@ class PagesModel internal constructor(
         opened.push(Page.Setting(card))
     }
 
-    /** Closes [card] if it is on top: what ends once its page is left, or while it slides away, closes no other. */
+    /** Closes [card] if it is on top, and no other ([BackStack.closeOnTop]). */
     fun closeCard(card: Card) {
         opened.closeOnTop(Page.Setting(card))
     }

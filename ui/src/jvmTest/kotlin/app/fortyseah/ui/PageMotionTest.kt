@@ -17,7 +17,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -56,22 +55,6 @@ class PageMotionTest {
     ) {
         model.pages.selectTab(tab)
         render()
-    }
-
-    /** Where the Minhag card stands midway through opening, at rest, and midway through closing, if still drawn. */
-    private fun minhagOpensAndCloses(platform: Platform = NoPlatform): List<Float?> {
-        val model = tabs(platform)
-        return drawingApp(model) {
-            show(model, Tab.Settings)
-            model.pages.open(minhag)
-            render(frames = MIDWAY_FRAMES)
-            val opening = across(onMinhag)
-            render()
-            val open = across(onMinhag)
-            model.pages.back()
-            render(frames = MIDWAY_FRAMES)
-            listOf(opening, open, across(onMinhag))
-        }
     }
 
     @Test
@@ -145,16 +128,24 @@ class PageMotionTest {
 
     @Test
     fun aCardSlidesUnlessThePhonesPagesAlreadyDo() {
-        val (sliding, atRest) = minhagOpensAndCloses()
-        assertNotEquals(atRest, sliding)
         val stock =
             object : Platform {
                 override val pagesSlide = true
             }
         // Navigation 3's own motion on the desktop, where this runs, is none.
-        val (opening, open, closing) = minhagOpensAndCloses(stock)
-        assertEquals(open, opening)
-        assertNull(closing)
+        val slides =
+            listOf(NoPlatform, stock).map { platform ->
+                val model = tabs(platform)
+                drawingApp(model) {
+                    show(model, Tab.Settings)
+                    model.pages.open(minhag)
+                    render(frames = MIDWAY_FRAMES)
+                    val opening = across(onMinhag)
+                    render()
+                    opening != across(onMinhag)
+                }
+            }
+        assertEquals(listOf(true, false), slides)
     }
 
     @Test

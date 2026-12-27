@@ -28,13 +28,12 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.nodesDrawn
-import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
-import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.WhatsNewList
@@ -314,7 +313,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 }
             opened = 0
             whileComposed(content = { FirstRun(SetupStep.REMINDERS, model(), phone, now) }) {
-                it.settle(it.tapOn(it.placedNodes().last { node -> keep in textsOf(node) }, it.settle(0)))
+                it.settle(it.tapOn(it.topmost(keep)!!, it.settle(0)))
             }
             return opened
         }

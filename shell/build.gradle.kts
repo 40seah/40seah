@@ -1,5 +1,5 @@
-// What every app on this base needs apart from its features: how its pages move, What's new, Settings' frame and its
-// search, the language card; shared by 40seah and the zmanim app (ADRs 0039, 0115).
+// What every app on this base needs apart from its features: how its pages move, its clock, What's new, Settings'
+// frame and its search, the language card, the app's version; shared by 40seah and the zmanim app (ADRs 0039, 0115).
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.kmp.library)

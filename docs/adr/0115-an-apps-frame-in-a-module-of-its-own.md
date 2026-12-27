@@ -43,8 +43,8 @@ that app is written, in changes that alter nothing in 40seah, and that reminders
 ## Consequences
 
 - Nothing changes for users. Every text is as it was, under the key it had.
-- `SharedModulesTest` holds `:shell` to no niddah word and to packages of its own. Its tests draw its own screens, move a
-  made-up back stack's pages and run its clock, with nothing of an app's in them; none is of a kind the iPhone could
+- `SharedModulesTest` holds `:shell` to no niddah word and to packages of its own. Its tests draw its own screens, move
+  a made-up back stack's pages and run its clock, with nothing of an app's in them; none is of a kind the iPhone could
   differ in, so the Mac does not run them.
 - A branch from before this change has to import what moved from `app.fortyseah.shell`.
 - The theme still takes 40seah's palette, and the zmanim page's starting list is one for every app; each changes with

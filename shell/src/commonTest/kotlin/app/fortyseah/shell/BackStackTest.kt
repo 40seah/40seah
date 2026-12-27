@@ -28,6 +28,14 @@ class BackStackTest {
     }
 
     @Test
+    fun theRootNeverCloses() {
+        stack.backToRoot(null)
+        stack.close("root")
+        stack.closeOnTop("root")
+        assertEquals(listOf("root"), stack.pages)
+    }
+
+    @Test
     fun backToTheRootLeavesItAloneOrWithOnePageOverIt() {
         stack.backToRoot("d")
         assertEquals(listOf("root", "d"), stack.pages)

@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The text of an app's frame, in English: What's new, the search in Settings and the languages. Hebrew is in values-he
-  and Yiddish in values-yi, both right to left. No text here may name what an app is for: every app built on this base
-  shows it.
+  The text of an app's frame, in English: Settings' name and its search, What's new and the languages. Hebrew is in
+  values-he and Yiddish in values-yi, both right to left. No text here may name what an app is for.
 -->
 <resources>
     <string name="tab_settings">Settings</string>

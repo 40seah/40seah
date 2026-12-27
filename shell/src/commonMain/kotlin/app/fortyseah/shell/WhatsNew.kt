@@ -46,12 +46,12 @@ class Changelogs(
     private val read: suspend (file: String) -> String,
     private val linkTo: (file: String) -> String,
 ) {
-    /** [update]'s notes in [language]. */
+    /** What [update] has to show, from the changelog in [language]; nothing when that has no release of it. */
     suspend fun notes(
         update: WhatsNew,
         language: String,
     ): List<ReleaseNotes> = update.notes(read(changelog(language)))
 
-    /** The link to the whole changelog in [language]. */
+    /** Where all of [language]'s changelog is, for the row that ends the card. */
     fun link(language: String): String = linkTo(changelog(language))
 }

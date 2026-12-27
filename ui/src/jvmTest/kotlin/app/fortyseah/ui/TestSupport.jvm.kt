@@ -28,7 +28,6 @@ import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.texts
-import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.usePixels
@@ -131,19 +130,18 @@ fun pressBack(
 ): Boolean = drawingApp(model) { pressBack(whileHeld) }
 
 /**
- * The app for [model] kept on screen in [window], right to left if [rtl], while [act] works it, its saved state
- * [restored] from an earlier [AppScene.save], as after the activity is recreated. Its delays run on [waits].
+ * The app for [model] kept on screen in [window] while [act] works it, its saved state [restored] from an earlier
+ * [AppScene.save], as after the activity is recreated. Its delays run on [waits].
  */
 fun <T> drawingApp(
     model: AppModel,
     restored: Map<String, List<Any?>>? = null,
     waits: CoroutineContext = Dispatchers.Unconfined,
     window: TestWindow = TestWindow.PHONE,
-    rtl: Boolean = false,
     act: AppScene.() -> T,
 ): T {
     val app = AppScene(restored)
-    return whileComposed(window.width, window.height, rtl = rtl, waits = waits, content = { app.Content(model) }) {
+    return whileComposed(window.width, window.height, waits = waits, content = { app.Content(model) }) {
         app.on(it).act()
     }
 }
@@ -236,7 +234,7 @@ class AppScene internal constructor(
 
     /** Whether the button that says [text] is drawn as one that cannot be tapped. */
     fun isOff(text: String): Boolean =
-        generateSequence(scene.placedNodes().last { text in textsOf(it) }) { it.parent }
+        generateSequence(scene.topmost(text)) { it.parent }
             .any { SemanticsProperties.Disabled in it.config }
 
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
