@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,23 +25,21 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.parts.FillOrScroll
 import app.fortyseah.design.parts.GoToDate
 import app.fortyseah.design.parts.HomePager
+import app.fortyseah.design.parts.LevelIcon
 import app.fortyseah.design.parts.PagerHeading
 import app.fortyseah.design.parts.PullDown
 import app.fortyseah.design.parts.PullDownHandle
-import app.fortyseah.design.parts.press
 import app.fortyseah.design.parts.raised
 import app.fortyseah.design.parts.rememberHomePager
 import app.fortyseah.design.parts.softTint
@@ -49,28 +48,32 @@ import app.fortyseah.design.text.civilMonthYear
 import app.fortyseah.design.text.civilSpan
 import app.fortyseah.design.text.hebrewMonthYear
 import app.fortyseah.design.text.hebrewSpan
+import app.fortyseah.design.text.parshaText
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.Corner
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.lineRoom
 import app.fortyseah.ui.model.DayCell
+import app.fortyseah.ui.model.HolidayLevel
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.monthAt
 import app.fortyseah.ui.model.monthsBetween
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_civil
-import app.fortyseah.ui.res.calendar_dates_shown
 import app.fortyseah.ui.res.calendar_hebrew
+import app.fortyseah.ui.res.calendar_holidays
 import app.fortyseah.ui.res.calendar_options
 import app.fortyseah.ui.res.calendar_state_main
 import app.fortyseah.ui.res.calendar_state_off
 import app.fortyseah.ui.res.calendar_state_overlay
 import app.fortyseah.ui.res.weekdays_calendar
-import app.fortyseah.ui.text.parshaName
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringArrayResource
@@ -81,7 +84,7 @@ private const val MONTHS_EACH_WAY = 120
 
 /**
  * A month a page from [selected]'s; [month] gives the month an offset from today's, worked out again when [revision]
- * changes. Its pull-down holds the date picker and the 12 and א icons, dipping once while [onStripHinted] is given.
+ * changes. Its pull-down holds the date picker and [CalendarIcons], dipping once while [onStripHinted] is given.
  */
 @Composable
 fun CalendarScreen(
@@ -94,6 +97,8 @@ fun CalendarScreen(
     hebrew: Boolean = false,
     otherDates: Boolean = false,
     onTapCalendar: (Boolean) -> Unit = {},
+    holidays: HolidayLevel = HolidayLevel.PICTURES,
+    onTapHolidays: () -> Unit = {},
     onStripHinted: (() -> Unit)? = null,
 ) {
     fun days(offset: Int) = monthAt(today, offset, hebrew)
@@ -103,12 +108,6 @@ fun CalendarScreen(
     CapFontScale(GRID_FONT_SCALE) {
         PullDown(
             strip = {
-                OneLine(
-                    stringResource(Res.string.calendar_dates_shown),
-                    MaterialTheme.typography.labelLarge,
-                    color(LocalPalette.current.textMuted),
-                    Modifier.weight(1f),
-                )
                 GoToDate(
                     { selected },
                     { days(pager.shown) },
@@ -117,7 +116,8 @@ fun CalendarScreen(
                     onSelect(date)
                     pager.go(offsetOf(date))
                 }
-                CalendarIcons(hebrew, otherDates, onTapCalendar)
+                Spacer(Modifier.weight(1f))
+                CalendarIcons(hebrew, otherDates, onTapCalendar, holidays, onTapHolidays)
             },
             modifier,
             onStripHinted,
@@ -129,6 +129,7 @@ fun CalendarScreen(
                         grid,
                         selected,
                         otherDates,
+                        holidays,
                         onSelect,
                         pager.toToday(offset),
                         toggle,
@@ -148,6 +149,7 @@ private fun MonthSheet(
     grid: MonthGrid,
     selected: LocalDate?,
     otherDates: Boolean,
+    holidays: HolidayLevel,
     onSelect: (LocalDate) -> Unit,
     toToday: (() -> Unit)?,
     onHandle: () -> Unit,
@@ -156,14 +158,11 @@ private fun MonthSheet(
     val p = LocalPalette.current
     val type = MaterialTheme.typography
     val shape = RoundedCornerShape(Corner.Sheet)
-    val circle = dayCircle()
+    // Room for both dates, shown or not, so every month's weeks have the same floor; on the Hebrew grid, a line more
+    // for the week's parsha.
+    val day = maxOf(Sizes.Touch, holidayLineRoom(holidays) + datesHeight(otherDates = true))
     val weekFloor =
-        with(LocalDensity.current) {
-            // The taller of a day's two second-line styles, so every month's weeks have the same floor; on the
-            // Hebrew grid, a line more for the week's parsha.
-            val day = maxOf(Sizes.Touch, circle + type.labelMedium.lineHeight.toDp())
-            if (grid.hebrew) day + type.labelSmall.lineHeight.toDp() else day
-        }
+        if (grid.hebrew) day + type.labelSmall.lineRoom() else day
     val inView = remember { BringIntoViewRequester() }
     val shownWeek = { find: (DayCell) -> Boolean -> grid.weeks.indexOfFirst { week -> week.any(find) } }
     val keyWeek = shownWeek { it.date == selected }.takeIf { it >= 0 } ?: shownWeek { it.isToday }
@@ -222,7 +221,7 @@ private fun MonthSheet(
                             if (ruled) drawLine(line, Offset(0f, size.height), Offset(size.width, size.height))
                         },
                 ) {
-                    WeekRow(week, Modifier.weight(1f), grid.hebrew, otherDates, selected, onSelect)
+                    WeekRow(week, Modifier.weight(1f), grid.hebrew, otherDates, selected, holidays, onSelect)
                     if (grid.hebrew) Parsha(week)
                 }
             }
@@ -236,7 +235,7 @@ private fun MonthSheet(
  */
 @Composable
 private fun Parsha(week: List<DayCell>) {
-    val name = week.firstNotNullOfOrNull { it.parsha }?.let { parshaName(it) }
+    val name = week.firstNotNullOfOrNull { it.day.parsha }?.let { parshaText(it) }
     OneLine(
         name.orEmpty(),
         MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.End),
@@ -306,58 +305,49 @@ internal fun Swatch(fill: @Composable Modifier.(Shape) -> Modifier) =
 @Composable
 internal fun TintSwatch(tint: Tint) = Swatch { softTint(color(tint.rgb(LocalPalette.current)), it) }
 
-/** Main filled, overlay outlined, off plain: the state reads by shape, not colour. */
+/** The strip's switches: the 12 and א of the two calendars, and the candles of the holidays and their times. */
 @Composable
 private fun CalendarIcons(
     hebrew: Boolean,
     otherDates: Boolean,
-    onTap: (Boolean) -> Unit,
+    onTapCalendar: (Boolean) -> Unit,
+    holidays: HolidayLevel,
+    onTapHolidays: () -> Unit,
+) = Row(
+    Modifier.sunken().padding(Space.Tight),
+    horizontalArrangement = Arrangement.spacedBy(Space.Tight),
 ) {
-    val p = LocalPalette.current
-    Row(
-        Modifier.sunken().padding(Space.Tight),
-        horizontalArrangement = Arrangement.spacedBy(Space.Tight),
-    ) {
-        listOf(false, true).forEach { isHebrew ->
-            val main = isHebrew == hebrew
-            val shape = RoundedCornerShape(Corner.Small)
-            val state =
-                stringResource(
-                    when {
-                        main -> Res.string.calendar_state_main
-                        otherDates -> Res.string.calendar_state_overlay
-                        else -> Res.string.calendar_state_off
-                    },
-                )
-            val name = stringResource(if (isHebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
-            Box(
-                Modifier
-                    .size(Sizes.Touch)
-                    .clip(shape)
-                    .then(
-                        when {
-                            main -> Modifier.background(color(p.text), shape)
-                            otherDates -> Modifier.border(Sizes.Outline, color(p.text), shape)
-                            else -> Modifier
-                        },
-                    ).press({ onTap(isHebrew) }, description = "$name, $state"),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    if (isHebrew) "א" else "12",
-                    style =
-                        with(MaterialTheme.typography) { if (isHebrew) titleLarge else labelLarge }
-                            .copy(fontWeight = FontWeight.SemiBold),
-                    color =
-                        when {
-                            main -> color(p.background)
-                            otherDates -> color(p.text)
-                            else -> color(p.textMuted)
-                        },
-                )
-            }
+    listOf(false, true).forEach { isHebrew ->
+        val main = isHebrew == hebrew
+        LevelIcon(
+            stringResource(if (isHebrew) Res.string.calendar_hebrew else Res.string.calendar_civil),
+            stringResource(
+                when {
+                    main -> Res.string.calendar_state_main
+                    otherDates -> Res.string.calendar_state_overlay
+                    else -> Res.string.calendar_state_off
+                },
+            ),
+            filled = main,
+            outlined = otherDates,
+            { onTapCalendar(isHebrew) },
+        ) { ink ->
+            Text(
+                if (isHebrew) "א" else "12",
+                style =
+                    with(MaterialTheme.typography) { if (isHebrew) titleLarge else labelLarge }
+                        .copy(fontWeight = FontWeight.SemiBold),
+                color = ink,
+            )
         }
     }
+    LevelIcon(
+        stringResource(Res.string.calendar_holidays),
+        stringResource(holidays.stateName),
+        filled = holidays == HolidayLevel.TIMES,
+        outlined = holidays == HolidayLevel.PICTURES,
+        onTapHolidays,
+    ) { ink -> LineIconView(LineIcon.CANDLES, ink, size = Sizes.ToolbarIcon) }
 }
 
 /** The most the phone's font-size setting enlarges the month: beyond it two digits no longer fit a square. */

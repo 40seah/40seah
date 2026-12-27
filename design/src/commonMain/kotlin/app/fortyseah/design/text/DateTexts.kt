@@ -19,9 +19,12 @@ import app.fortyseah.design.res.span_two
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.res.weekdays
 import app.fortyseah.design.res.weekdays_short
+import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.hebrewNumeral
+import app.fortyseah.zmanim.parshaName
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -51,14 +54,18 @@ fun appLanguageOf(code: String): String =
 /** Whether times are written on the 24 hour clock: the phone's own setting, which `App` provides. */
 val LocalUses24HourClock = staticCompositionLocalOf { false }
 
-/** A clock time on the clock the phone is set to: "4:29 PM" or "16:29". */
+/** A clock time on the clock the phone is set to: "4:29 PM" or "16:29"; with [marked] false, no AM or PM: "4:29". */
 @Composable
-fun timeText(time: LocalTime): String =
+fun timeText(
+    time: LocalTime,
+    marked: Boolean = true,
+): String =
     clockText(
         time,
         is24Hour = LocalUses24HourClock.current,
         am = stringResource(Res.string.am),
         pm = stringResource(Res.string.pm),
+        marked,
     )
 
 /** The clock time of [instant] in [tz]. */
@@ -68,12 +75,13 @@ fun timeText(
     tz: TimeZone,
 ): String = timeText(instant.toLocalDateTime(tz).time)
 
-/** [time] as "16:29", or as "4:29 PM" with the language's own [am] and [pm]. The one place a clock time is built. */
+/** [time] as "16:29", or as "4:29 PM" with the language's own [am] and [pm], or none. The one place a time is built. */
 fun clockText(
     time: LocalTime,
     is24Hour: Boolean,
     am: String,
     pm: String,
+    marked: Boolean = true,
 ): String =
     if (is24Hour) {
         twentyFourHour.format(time)
@@ -83,8 +91,10 @@ fun clockText(
                 amPmHour(Padding.NONE)
                 char(':')
                 minute()
-                char(' ')
-                amPmMarker(am, pm)
+                if (marked) {
+                    char(' ')
+                    amPmMarker(am, pm)
+                }
             }.format(time)
     }
 
@@ -202,8 +212,20 @@ private fun monthsSpan(
 
 /** A day or year of a Hebrew date: in Hebrew letters where the language writes them so, else in digits. */
 @Composable
-fun hebrewNumber(number: Int): String =
-    if (stringResource(Res.string.hebrew_numerals) == "true") hebrewNumeral(number) else number.toString()
+fun hebrewNumber(number: Int): String = if (writesHebrew()) hebrewNumeral(number) else number.toString()
+
+/** Whether the language writes Hebrew dates, holidays and parshiyos in Hebrew letters. */
+@Composable
+private fun writesHebrew(): Boolean = stringResource(Res.string.hebrew_numerals) == "true"
+
+/** A day's holiday or fast and its Rosh Chodesh, by KosherKotlin's names (ADR 0109); null on a day with neither. */
+@Composable
+fun holidayText(day: CalendarDay): String? =
+    day.names(writesHebrew()).takeIf { it.isNotEmpty() }?.let { dateLineText(it) }
+
+/** A parsha's name, KosherKotlin's own. */
+@Composable
+fun parshaText(parsha: JewishCalendar.Parsha): String = parshaName(parsha, writesHebrew())
 
 /** Two parts of one line, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY". */
 @Composable
@@ -211,6 +233,10 @@ fun dateLineText(
     first: String,
     second: String,
 ): String = stringResource(Res.string.date_line, first, second)
+
+/** One line of all the [parts], joined as two are; there must be one at least. */
+@Composable
+fun dateLineText(parts: List<String>): String = parts.reduce { line, part -> dateLineText(line, part) }
 
 /** The day card's heading: the civil and Hebrew dates, "Sun, Dec 6 · 26 Kislev". */
 @Composable

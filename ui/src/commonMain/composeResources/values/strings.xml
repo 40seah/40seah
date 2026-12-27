@@ -62,7 +62,7 @@
     <string name="status_caution_day_31_on_mikvah_night">The night of [day 31](onah_beinonis) falls on [mikvah night](mikvah_night) · ask your [rav](rav)</string>
     <string name="status_caution_vest_on_mikvah_night">An [onah](onah) falls on [mikvah night](mikvah_night) · stay apart that night</string>
     <string name="status_caution_vest_on_mikvah_night_ask_rav">An [onah](onah) falls on [mikvah night](mikvah_night) · ask your [rav](rav)</string>
-    <string name="status_caution_tisha_bav_on_mikvah_night">[Mikvah night](mikvah_night) falls on a [postponed Tisha B’Av](tisha_bav_postponed) · ask your [rav](rav)</string>
+    <string name="status_caution_tisha_bav_on_mikvah_night">[Mikvah night](mikvah_night) falls on a [postponed Tishah B’Av](tisha_bav_postponed) · ask your [rav](rav)</string>
     <string name="status_caution_moved_for_onah">[Mikvah night](mikvah_night) postponed to the next night for an [onah](onah) · a [rav](rav) can be asked</string>
     <string name="status_caution_moved_onto_day_31">[Mikvah night](mikvah_night) postponed for an [onah](onah), onto the night of [day 31](onah_beinonis) · ask your [rav](rav)</string>
     <string name="status_caution_missing_entries">A [hefsek](hefsek) or [mikvah](mikvah) may be missing before this [sighting](sighting)</string>
@@ -484,8 +484,8 @@
     <string name="option_earlier_day_short">Day before</string>
     <string name="option_later_day">The day after</string>
     <string name="option_later_day_short">Day after</string>
-    <string name="rule_separation_tisha_bav_put_off">Mikvah night on a postponed Tisha B’Av</string>
-    <string name="rule_separation_tisha_bav_put_off_short">Postponed Tisha B’Av</string>
+    <string name="rule_separation_tisha_bav_put_off">Mikvah night on a postponed Tishah B’Av</string>
+    <string name="rule_separation_tisha_bav_put_off_short">Postponed Tishah B’Av</string>
     <string name="option_prepare_that_night">It stays; prepare that night</string>
     <string name="option_prepare_that_night_short">Prepare after</string>
     <string name="option_kavua_apart_others_stay">It stays; apart that night only for a vest kavua</string>
@@ -699,70 +699,9 @@
     <string name="calendar_hebrew">Hebrew months</string>
     <string name="calendar_other_dates">Show the other calendar’s dates too</string>
     <string name="calendar_options">Calendar options</string>
-    <string name="calendar_dates_shown">Dates shown</string>
-    <string-array name="parshiyos">
-        <item>Bereishis</item>
-        <item>Noach</item>
-        <item>Lech Lecha</item>
-        <item>Vayera</item>
-        <item>Chayei Sarah</item>
-        <item>Toldos</item>
-        <item>Vayetzei</item>
-        <item>Vayishlach</item>
-        <item>Vayeshev</item>
-        <item>Miketz</item>
-        <item>Vayigash</item>
-        <item>Vayechi</item>
-        <item>Shemos</item>
-        <item>Va'eira</item>
-        <item>Bo</item>
-        <item>Beshalach</item>
-        <item>Yisro</item>
-        <item>Mishpatim</item>
-        <item>Terumah</item>
-        <item>Tetzaveh</item>
-        <item>Ki Sisa</item>
-        <item>Vayakhel</item>
-        <item>Pekudei</item>
-        <item>Vayikra</item>
-        <item>Tzav</item>
-        <item>Shemini</item>
-        <item>Tazria</item>
-        <item>Metzora</item>
-        <item>Acharei Mos</item>
-        <item>Kedoshim</item>
-        <item>Emor</item>
-        <item>Behar</item>
-        <item>Bechukosai</item>
-        <item>Bamidbar</item>
-        <item>Nasso</item>
-        <item>Beha'alosecha</item>
-        <item>Shelach</item>
-        <item>Korach</item>
-        <item>Chukas</item>
-        <item>Balak</item>
-        <item>Pinchas</item>
-        <item>Matos</item>
-        <item>Masei</item>
-        <item>Devarim</item>
-        <item>Va'eschanan</item>
-        <item>Eikev</item>
-        <item>Re'eh</item>
-        <item>Shoftim</item>
-        <item>Ki Seitzei</item>
-        <item>Ki Savo</item>
-        <item>Nitzavim</item>
-        <item>Vayeilech</item>
-        <item>Haazinu</item>
-        <item>Vezos Haberachah</item>
-        <item>Vayakhel-Pekudei</item>
-        <item>Tazria-Metzora</item>
-        <item>Acharei-Kedoshim</item>
-        <item>Behar-Bechukosai</item>
-        <item>Chukas-Balak</item>
-        <item>Matos-Masei</item>
-        <item>Nitzavim-Vayeilech</item>
-    </string-array>
+    <string name="calendar_holidays">Holidays</string>
+    <string name="calendar_holidays_pictures">pictures</string>
+    <string name="calendar_holidays_times">pictures and times</string>
 
     <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">[Yom hachodesh](yom_hachodesh): the [sighting](sighting) on %1$s, kept again because its date fell during a later flow</string>
@@ -874,7 +813,7 @@
     <string name="term_seven_clean_days">Seven clean days counted from the evening after the [hefsek](hefsek). Each day she does [bedikos](bedikah); if blood is found, ask your [rav](rav), as a new hefsek and count may be needed. The [mikvah](mikvah) comes only after all seven.</string>
     <string name="term_bedikah">An internal check with a soft white cloth, to see that there is no blood. In the [seven clean days](seven_clean_days) it is done twice a day, in the morning and before sunset, or as her rav says. It is also done after some [onahs](onah), before husband and wife are together again. The [hefsek](hefsek) is a bedikah too.</string>
     <string name="term_mikvah">A pool of water made by the laws of the Torah, where she immerses after the [seven clean days](seven_clean_days). After the immersion husband and wife are permitted again.</string>
-    <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbat, Yom Tov or Tisha B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
+    <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbat, Yom Tov or Tishah B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
     <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and nothing changes, or Niddah, and the [niddah](niddah) days are counted from it.</string>
     <string name="term_stain">A spot of color found on clothing, a sheet or the body, not on a bedikah cloth. Whether it makes her [niddah](niddah) depends on its size, color and place, so it is recorded as a [shailah](shailah). A stain never sets a vest.</string>
     <string name="term_rav">A rabbi who rules on these laws. Where poskim differ, or the answer depends on details, the app says “ask your rav” and does not decide.</string>
@@ -900,7 +839,7 @@
     <string name="term_title_rav">Rav</string>
     <string name="term_title_vestos">Vestos</string>
     <string name="term_title_bein_hashmashos">Bein hashmashos</string>
-    <string name="term_title_tisha_bav_postponed">Postponed Tisha B’Av</string>
+    <string name="term_title_tisha_bav_postponed">Postponed Tishah B’Av</string>
     <string name="term_title_taharas_hamishpacha">Taharas hamishpacha</string>
     <string name="term_title_forty_seah">40 seah</string>
     <string name="settings_terms">Terms</string>

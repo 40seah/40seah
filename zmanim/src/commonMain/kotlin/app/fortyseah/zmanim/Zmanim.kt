@@ -2,6 +2,7 @@ package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
@@ -43,40 +44,47 @@ data class DayZmanim(
     }
 }
 
-/** Yom Tov days on which melacha is forbidden. */
-enum class YomTov {
-    ROSH_HASHANA,
-    YOM_KIPPUR,
-    SUCCOS,
-    SHEMINI_ATZERES,
-    SIMCHAS_TORAH,
-    PESACH,
-    SHAVUOS,
-}
-
-/** What kind of day a civil date is, by its daytime. */
+/** What kind of day a civil date is, by its daytime: KosherKotlin's own [jewish] day, in its place (ADR 0109). */
 data class CalendarDay(
-    val date: LocalDate,
-    val hebrewDate: HebrewLocalDate,
-    /** A Yom Tov on which melacha is forbidden, or null. Chol hamoed is null. */
-    val yomTov: YomTov?,
-    val isTishaBav: Boolean,
+    private val jewish: JewishCalendar,
 ) {
+    val date: LocalDate = jewish.gregorianLocalDate
+
+    val hebrewDate: HebrewLocalDate = jewish.hebrewLocalDate
+
+    /** KosherKotlin's number for the day's holiday or fast, such as [JewishCalendar.PESACH]. */
+    val holiday: Int = jewish.yomTovIndex
+
+    /** Yom Tov, on which melacha is forbidden; not chol hamoed. */
+    val isYomTov: Boolean = jewish.isYomTovAssurBemelacha
+
     val isShabbos: Boolean get() = date.dayOfWeek == DayOfWeek.SATURDAY
 
     /** Shabbos or Yom Tov: melacha is forbidden. */
-    val isRestDay: Boolean get() = isShabbos || yomTov != null
+    val isRestDay: Boolean get() = jewish.isAssurBemelacha
 
-    val isYomKippur: Boolean get() = yomTov == YomTov.YOM_KIPPUR
+    val isYomKippur: Boolean get() = jewish.isYomKippur
+
+    val isTishaBav: Boolean get() = jewish.isTishaBav
+
+    /** The Torah reading, on a Shabbos with one (not a Yom Tov), else null. */
+    val parsha: JewishCalendar.Parsha? get() = jewish.parshah.takeIf { it != JewishCalendar.Parsha.NONE }
+
+    /** The day's holiday or fast and its Rosh Chodesh, by KosherKotlin's names, in English or [inHebrew]. */
+    fun names(inHebrew: Boolean): List<String> {
+        val text = libraryText(inHebrew)
+        return listOf(text.formatYomTov(jewish), text.formatRoshChodesh(jewish)).filter(String::isNotEmpty)
+    }
 
     /**
-     * Whether candles for [next] are lit today before sunset: on a weekday, or on Yom Tov before Shabbos. After
-     * Shabbos, or from one day of Yom Tov into the next, they are lit after nightfall.
+     * Whether candles are lit today before sunset: on a weekday, or on Yom Tov before Shabbos. After Shabbos, or from
+     * one day of Yom Tov into the next, they are lit after nightfall, which KosherKotlin does not tell apart.
      */
-    internal fun lightsCandlesBefore(next: CalendarDay): Boolean = next.isRestDay && (!isRestDay || next.isShabbos)
+    internal val lightsCandlesBeforeSunset: Boolean
+        get() = jewish.hasCandleLighting && (!isRestDay || date.dayOfWeek == DayOfWeek.FRIDAY)
 
-    /** Whether Shabbos or Yom Tov ends tonight, with havdalah, before [next], a weekday. */
-    internal fun endsBefore(next: CalendarDay): Boolean = isRestDay && !next.isRestDay
+    /** Whether Shabbos or Yom Tov ends tonight, with havdalah, before a weekday. */
+    internal val endsTonight: Boolean get() = jewish.isTonightMutarBemelacha
 
     /** Tisha B'Av put off from Shabbos to Sunday, the 10th of Av. */
     val isTishaBavPutOff: Boolean get() = isTishaBav && hebrewDate.dayOfMonth == PUT_OFF_DAY

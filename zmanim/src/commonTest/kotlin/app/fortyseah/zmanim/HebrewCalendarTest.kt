@@ -1,5 +1,6 @@
 package app.fortyseah.zmanim
 
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewDateFormatter
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
@@ -75,15 +76,32 @@ class HebrewCalendarTest {
     @Test
     fun pesachIsOneDayInIsraelAndTwoOutside() {
         val secondDay = LocalDate(2026, 4, 3)
-        assertEquals(YomTov.PESACH, zmanim.calendarDay(secondDay, inIsrael = false).yomTov)
-        assertNull(zmanim.calendarDay(secondDay, inIsrael = true).yomTov)
+        assertTrue(zmanim.calendarDay(secondDay, inIsrael = false).isYomTov)
+        val inIsrael = zmanim.calendarDay(secondDay, inIsrael = true)
+        assertFalse(inIsrael.isYomTov)
+        assertEquals(JewishCalendar.CHOL_HAMOED_PESACH, inIsrael.holiday)
     }
 
     @Test
     fun roshHashanaIsTwoDaysEverywhere() {
         val secondDay = LocalDate(2026, 9, 13)
-        assertEquals(YomTov.ROSH_HASHANA, zmanim.calendarDay(secondDay, inIsrael = true).yomTov)
-        assertEquals(YomTov.ROSH_HASHANA, zmanim.calendarDay(secondDay, inIsrael = false).yomTov)
+        assertTrue(zmanim.calendarDay(secondDay, inIsrael = true).isYomTov)
+        assertTrue(zmanim.calendarDay(secondDay, inIsrael = false).isYomTov)
+    }
+
+    /** The names are KosherKotlin's own; this pins which ones a day gets, not how they are spelled. */
+    @Test
+    fun aDayHasItsHolidaysNameAndItsRoshChodeshs() {
+        val library = HebrewDateFormatter()
+        // 30 Kislev 5785 is the sixth day of Chanukah and the first of Rosh Chodesh Teves.
+        val both = LocalDate(2024, 12, 31)
+        val expected = JewishCalendar(both).let { listOf(library.formatYomTov(it), library.formatRoshChodesh(it)) }
+        assertTrue(expected.none(String::isEmpty))
+        val day = zmanim.calendarDay(both, inIsrael = false)
+        assertEquals(expected, day.names(inHebrew = false))
+        assertEquals(2, day.names(inHebrew = true).size)
+        assertTrue(day.names(inHebrew = true).none { name -> name.any { it in 'a'..'z' } })
+        assertEquals(emptyList(), zmanim.calendarDay(LocalDate(2026, 12, 15), inIsrael = false).names(inHebrew = false))
     }
 
     @Test
@@ -106,9 +124,12 @@ class HebrewCalendarTest {
     @Test
     fun parshaOnShabbosOnly() {
         // Shabbos 9 Tevet 5787 reads Vayigash; Friday has no reading of its own.
-        assertEquals(JewishCalendar.Parsha.VAYIGASH, zmanim.parsha(LocalDate(2026, 12, 19), inIsrael = false))
-        assertNull(zmanim.parsha(LocalDate(2026, 12, 18), inIsrael = false))
+        assertEquals(
+            JewishCalendar.Parsha.VAYIGASH,
+            zmanim.calendarDay(LocalDate(2026, 12, 19), inIsrael = false).parsha,
+        )
+        assertNull(zmanim.calendarDay(LocalDate(2026, 12, 18), inIsrael = false).parsha)
         // Rosh Hashana 5787 falls on Shabbos: a Yom Tov reading, not a parsha.
-        assertNull(zmanim.parsha(LocalDate(2026, 9, 12), inIsrael = false))
+        assertNull(zmanim.calendarDay(LocalDate(2026, 9, 12), inIsrael = false).parsha)
     }
 }

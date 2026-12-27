@@ -7,7 +7,6 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.model.changelog
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.text.Term
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -78,7 +77,7 @@ class StringsTest {
     @Test
     fun noTextKeepsAWordAdr0066Replaced() {
         mapOf(
-            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off", "Shabbos"),
+            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off", "Shabbos", "Tisha B"),
             HEBREW to listOf("שבעת הימים", "נידה"),
         ).forEach { (language, words) ->
             // Never shown: she may type "Shabbos" to find the Shabbat card (ADR 0108).
@@ -160,24 +159,6 @@ class StringsTest {
                 assertTrue(texts.getValue(it.about.key).isNotBlank(), "$language ${it.key}")
             }
         }
-    }
-
-    private fun parshiyos(language: String): List<String> =
-        Regex("""<string-array name="parshiyos">([\s\S]*?)</string-array>""")
-            .find(text(language))!!
-            .groupValues[1]
-            .let { Regex("<item>(.*?)</item>").findAll(it).map { m -> m.groupValues[1] }.toList() }
-
-    @Test
-    fun theParshiyosFollowTheLibrarysOrder() {
-        // parshaName indexes them by the library's enum, which starts with NONE and ends with the special parshiyos.
-        (TRANSLATIONS + ENGLISH).forEach {
-            assertEquals(Parsha.NITZAVIM_VAYEILECH.ordinal, parshiyos(it).size, it)
-        }
-        val english = parshiyos(ENGLISH)
-        assertEquals("Bereishis", english[Parsha.BERESHIS.ordinal - 1])
-        assertEquals("Vayigash", english[Parsha.VAYIGASH.ordinal - 1])
-        assertEquals("Nitzavim-Vayeilech", english[Parsha.NITZAVIM_VAYEILECH.ordinal - 1])
     }
 
     private companion object {

@@ -1,6 +1,6 @@
 # 0032. The engine uses KosherKotlin's own date types
 
-- Status: Accepted
+- Status: Accepted, amended by [0109](0109-holidays-on-the-calendar-from-kosherkotlin.md)
 - Date: 2026-12-14
 
 ## Context

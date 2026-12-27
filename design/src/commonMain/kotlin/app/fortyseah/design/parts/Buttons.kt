@@ -1,7 +1,9 @@
 package app.fortyseah.design.parts
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -205,6 +207,41 @@ fun IconToggle(
                 checkedContentColor = color(p.background),
             ),
     ) { ButtonIcon(icon) }
+}
+
+/** A switch of three levels, [filled], [outlined] or off and plain: the [state] reads by shape, not colour. */
+@Composable
+fun LevelIcon(
+    name: String,
+    state: String,
+    filled: Boolean,
+    outlined: Boolean,
+    onTap: () -> Unit,
+    content: @Composable (ink: Color) -> Unit,
+) {
+    val p = LocalPalette.current
+    val shape = RoundedCornerShape(Corner.Small)
+    Box(
+        Modifier
+            .size(Sizes.Touch)
+            .clip(shape)
+            .then(
+                when {
+                    filled -> Modifier.background(color(p.text), shape)
+                    outlined -> Modifier.border(Sizes.Outline, color(p.text), shape)
+                    else -> Modifier
+                },
+            ).press(onTap, description = "$name, $state"),
+        contentAlignment = Alignment.Center,
+    ) {
+        content(
+            when {
+                filled -> color(p.background)
+                outlined -> color(p.text)
+                else -> color(p.textMuted)
+            },
+        )
+    }
 }
 
 private fun iconButton(description: String) = Modifier.size(Sizes.Touch).semantics { contentDescription = description }

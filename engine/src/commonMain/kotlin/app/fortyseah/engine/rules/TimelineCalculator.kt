@@ -672,7 +672,7 @@ internal class TimelineCalculator(
         val afterRestDay =
             sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.NEXT_NIGHT &&
                 clock.restDayEndingOn(evening, place) != null && !next.isRestDay && !next.isTishaBav
-        val ontoYomTov = !inItsTime && night.yomTov != null && sep.movedOntoYomTov == MovedOntoYomTov.MOVES
+        val ontoYomTov = !inItsTime && night.isYomTov && sep.movedOntoYomTov == MovedOntoYomTov.MOVES
         val blocking = blockedNights?.get(OnahSlot.nightAfter(evening))
         return when {
             night.isTishaBav && night.isTishaBavPutOff && !tishaBavStays(night) -> {
@@ -724,7 +724,7 @@ internal class TimelineCalculator(
         if (holy == null || (after && sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.PREPARE_THAT_NIGHT)) {
             return null
         }
-        return MikvahPreparation(clock.weekdayBy(evening, place), yomTov = holy.yomTov != null, after = after)
+        return MikvahPreparation(clock.weekdayBy(evening, place), yomTov = holy.isYomTov, after = after)
     }
 
     /** The times of day 7 of [sevenDays] at [at], whose nightfall ends them. */

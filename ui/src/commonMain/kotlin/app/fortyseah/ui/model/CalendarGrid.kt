@@ -1,18 +1,24 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.design.model.Palette
-import app.fortyseah.engine.facts.DayTints
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.holidayPicture
 import app.fortyseah.engine.facts.Shade
+import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.calendar_holidays_pictures
+import app.fortyseah.ui.res.calendar_holidays_times
 import app.fortyseah.ui.res.calendar_key_niddah
 import app.fortyseah.ui.res.calendar_key_onah
 import app.fortyseah.ui.res.calendar_key_seven_days
+import app.fortyseah.ui.res.calendar_state_off
+import app.fortyseah.zmanim.CalendarDay
+import app.fortyseah.zmanim.RestTime
 import app.fortyseah.zmanim.hebrewDate
 import app.fortyseah.zmanim.hebrewMonthDays
 import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -95,19 +101,61 @@ fun bandEnds(
 /** Two shades closer than this share of a day (under two minutes) touch. */
 private const val SAME_MOMENT = 0.001f
 
+/** What the calendar adds for holidays, in the order each tap of its candles goes; [key] is how it is kept. */
+enum class HolidayLevel(
+    val key: String,
+    val stateName: StringResource,
+) {
+    OFF("off", Res.string.calendar_state_off),
+    PICTURES("pictures", Res.string.calendar_holidays_pictures),
+
+    /** The pictures, with candle lighting and when Shabbos or Yom Tov ends. */
+    TIMES("times", Res.string.calendar_holidays_times),
+    ;
+
+    val next: HolidayLevel get() = entries[(ordinal + 1) % entries.size]
+
+    companion object {
+        /** The level kept as [key]; the pictures until she taps the candles. */
+        fun of(key: String?): HolidayLevel = entries.firstOrNull { it.key == key } ?: PICTURES
+    }
+}
+
+/**
+ * A day of a holiday, marked by its [picture], if it has one, on the [first] of its days in a week and by a line on the
+ * rest, thicker on Yom Tov; [last] is its last day in the week.
+ */
+data class HolidayMark(
+    val picture: LineIcon?,
+    val isYomTov: Boolean,
+    val first: Boolean,
+    val last: Boolean,
+)
+
+/** Each day's mark in a [week]; none on a day whose holiday or fast has neither a picture nor, as Tisha B'Av, a line. */
+internal fun holidayMarks(week: List<CalendarDay>): List<HolidayMark?> =
+    week.mapIndexed { i, day ->
+        val picture = day.holidayPicture
+        if (picture == null && !day.isTishaBav) return@mapIndexed null
+
+        fun goesOnTo(other: CalendarDay?) = picture != null && other?.holidayPicture == picture
+        HolidayMark(picture, day.isYomTov, !goesOnTo(week.getOrNull(i - 1)), !goesOnTo(week.getOrNull(i + 1)))
+    }
+
 data class DayCell(
-    val date: LocalDate,
+    val day: CalendarDay,
     /** False for the days of the previous and next month that fill the first and last weeks. */
     val inMonth: Boolean,
     val shades: List<Shade>,
     /** Where a shailah is waiting for its answer: a faint hatch over the tint. Same 0 to 1 scale. */
     val pending: List<ClosedFloatingPointRange<Float>>,
     val isToday: Boolean,
-    /** The day of the Hebrew month whose daytime falls on [date]. */
-    val hebrewDay: Int = 0,
-    /** The Torah reading, on a Shabbos that has one. */
-    val parsha: JewishCalendar.Parsha? = null,
-)
+    val holiday: HolidayMark?,
+    /** When Shabbos or Yom Tov begins or ends on it. */
+    val restTime: RestTime?,
+) {
+    val date: LocalDate get() = day.date
+}
 
 /**
  * A month as the calendar shows it: whole weeks from Sunday. Its own days run from [first] to [last]: a civil
@@ -180,29 +228,29 @@ fun gridRange(days: ClosedRange<LocalDate>): LocalDateRange {
     return days.start.plusDays(-back)..days.endInclusive.plusDays(forward)
 }
 
-/** The month running over [days] as the calendar draws it, each day with its [tints] from the engine. */
+/** The month running over [days] as the calendar draws it, by what [snapshot] says of each day. */
 fun spanGrid(
     days: ClosedRange<LocalDate>,
     hebrew: Boolean,
-    today: LocalDate,
-    parsha: (LocalDate) -> JewishCalendar.Parsha?,
-    tints: (LocalDate) -> DayTints,
+    snapshot: Snapshot,
 ): MonthGrid {
-    val cells =
-        gridRange(days).map { date ->
-            val dayTints = tints(date)
-            DayCell(
-                date = date,
-                inMonth = date in days,
-                shades = dayTints.shades,
-                pending = dayTints.pending,
-                isToday = date == today,
-                hebrewDay = date.hebrewDate().dayOfMonth,
-                parsha = if (date.dayOfWeek == DayOfWeek.SATURDAY) parsha(date) else null,
-            )
+    val weeks =
+        gridRange(days).map(snapshot::calendarDay).chunked(DayOfWeek.entries.size) { week ->
+            week.zip(holidayMarks(week)) { day, mark ->
+                val tints = snapshot.tints(day.date)
+                DayCell(
+                    day = day,
+                    inMonth = day.date in days,
+                    shades = tints.shades,
+                    pending = tints.pending,
+                    isToday = day.date == snapshot.date,
+                    holiday = mark,
+                    restTime = snapshot.restTime(day.date),
+                )
+            }
         }
     return MonthGrid(
-        weeks = cells.chunked(7),
+        weeks = weeks,
         hebrewFirst = days.start.hebrewDate(),
         hebrewLast = days.endInclusive.hebrewDate(),
         hebrew = hebrew,

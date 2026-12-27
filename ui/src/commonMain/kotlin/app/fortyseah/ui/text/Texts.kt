@@ -40,7 +40,6 @@ import app.fortyseah.ui.res.motzei_yom_tov
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.onah_when_night
 import app.fortyseah.ui.res.option_lechumra
-import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
 import app.fortyseah.ui.res.shailah_kind_stain
@@ -109,12 +108,10 @@ import app.fortyseah.ui.settings.textNamed
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.ui.place.placeLabel
 import app.fortyseah.zmanim.ui.res.shabbos
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -391,10 +388,6 @@ fun kavuaText(pattern: KavuaPattern): String {
 @Composable
 fun onahName(onah: Onah): String =
     stringResource(if (onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah)
-
-/** A parsha's name; the library's list starts with NONE, which a named week never is. */
-@Composable
-fun parshaName(parsha: JewishCalendar.Parsha): String = stringArrayResource(Res.array.parshiyos)[parsha.ordinal - 1]
 
 /** An onah's times and reasons for Today's Why, which names no city either. */
 @Composable

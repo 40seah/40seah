@@ -1,5 +1,7 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.holidayPicture
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Shade
 import app.fortyseah.engine.rules.PresetId
@@ -16,6 +18,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -30,8 +33,7 @@ class CalendarGridTest {
     /** The engine's answer on Saturday, Dec 12, whose tints the grid draws. */
     private val snapshot = Engine.snapshot(entries, settings, brooklyn, Instant.parse("2026-12-12T17:00:00Z"))
 
-    private fun grid(month: YearMonth): MonthGrid =
-        spanGrid(month.days, false, LocalDate(2026, 12, 12), { null }, snapshot::tints)
+    private fun grid(month: YearMonth): MonthGrid = spanGrid(month.days, false, snapshot)
 
     @Test
     fun gridIsWholeWeeksFromSunday() {
@@ -109,18 +111,78 @@ class CalendarGridTest {
     @Test
     fun aHebrewMonthGridCarriesHebrewDaysAndTheParsha() {
         val days = hebrewMonthDays(LocalDate(2026, 12, 12))
-        val grid =
-            spanGrid(days, true, LocalDate(2026, 12, 12), {
-                zmanim.parsha(it, inIsrael = false)
-            }, snapshot::tints)
+        val grid = spanGrid(days, true, snapshot)
         val cells = grid.weeks.flatten()
         val first = cells.first { it.date == LocalDate(2026, 12, 11) }
-        assertEquals(1, first.hebrewDay)
+        assertEquals(1, first.day.hebrewDate.dayOfMonth)
         assertTrue(first.inMonth)
         assertEquals(false, cells.first { it.date == LocalDate(2026, 12, 10) }.inMonth)
-        assertEquals(JewishCalendar.Parsha.VAYIGASH, cells.first { it.date == LocalDate(2026, 12, 19) }.parsha)
-        assertNull(cells.first { it.date == LocalDate(2026, 12, 18) }.parsha)
+        assertEquals(JewishCalendar.Parsha.VAYIGASH, cells.first { it.date == LocalDate(2026, 12, 19) }.day.parsha)
+        assertNull(cells.first { it.date == LocalDate(2026, 12, 18) }.day.parsha)
         assertTrue(grid.hebrew)
+    }
+
+    /** A week's marks as text: a picture, "=" for Yom Tov's line, "-" for a thinner one, "." for none. */
+    private fun marksOf(sunday: LocalDate): String {
+        val week = List(7) { zmanim.calendarDay(sunday.plusDays(it), inIsrael = false) }
+        return holidayMarks(week).joinToString(" ") { mark ->
+            val picture = mark?.picture?.takeIf { mark.first }?.name
+            picture ?: mark?.let { if (it.isYomTov) "=" else "-" } ?: "."
+        }
+    }
+
+    @Test
+    fun aHolidayIsItsPictureThenALineAndThePictureAgainInANewWeek() {
+        // Pesach 5787 is Thursday April 22 to Thursday April 29, 2027.
+        assertEquals(". . . . MATZAH = -", marksOf(LocalDate(2027, 4, 18)))
+        assertEquals("MATZAH - - = = . .", marksOf(LocalDate(2027, 4, 25)))
+        // Succos 5787: Hoshana Rabba is the sukkah's last line, and Shemini Atzeres and Simchas Torah share a scroll.
+        assertEquals("SUKKAH - - - - - TORAH", marksOf(LocalDate(2026, 9, 27)))
+        assertEquals("TORAH . . . . . .", marksOf(LocalDate(2026, 10, 4)))
+        // Tisha B'Av 5787, Thursday August 12, 2027, has a thin line and no picture; Tu B'Av, that Wednesday, nothing.
+        assertEquals(". . . . - . .", marksOf(LocalDate(2027, 8, 8)))
+        assertEquals(". . . . . . .", marksOf(LocalDate(2027, 8, 15)))
+    }
+
+    @Test
+    fun everyHolidayHasItsOwnPicture() {
+        // Each on its first day in 5787, by KosherKotlin's own names.
+        val pictures =
+            mapOf(
+                "Rosh Hashana" to LocalDate(2026, 9, 12),
+                "Yom Kippur" to LocalDate(2026, 9, 21),
+                "Succos" to LocalDate(2026, 9, 26),
+                "Shemini Atzeres" to LocalDate(2026, 10, 3),
+                "Chanukah 1" to LocalDate(2026, 12, 5),
+                "Purim" to LocalDate(2027, 3, 23),
+                "Pesach" to LocalDate(2027, 4, 22),
+                "Shavuos" to LocalDate(2027, 6, 11),
+            ).map { (name, date) ->
+                val day = zmanim.calendarDay(date, inIsrael = false)
+                assertEquals(name, day.names(inHebrew = false).single())
+                day.holidayPicture
+            }
+        assertEquals(
+            listOf(
+                LineIcon.SHOFAR,
+                LineIcon.GLOSSARY,
+                LineIcon.SUKKAH,
+                LineIcon.TORAH,
+                LineIcon.MENORAH,
+                LineIcon.HAMANTASCH,
+                LineIcon.MATZAH,
+                LineIcon.LUCHOS,
+            ),
+            pictures,
+        )
+    }
+
+    @Test
+    fun aDayOfTheGridHasWhenShabbosBeginsAndEnds() {
+        val week = grid(YearMonth(2026, 12)).weeks[1].associateBy { it.date.dayOfWeek }
+        assertTrue(week.getValue(DayOfWeek.FRIDAY).restTime!!.begins)
+        assertFalse(week.getValue(DayOfWeek.SATURDAY).restTime!!.begins)
+        assertNull(week.getValue(DayOfWeek.THURSDAY).restTime)
     }
 
     @Test

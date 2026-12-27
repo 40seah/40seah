@@ -146,7 +146,7 @@ fun PullDown(
                     .graphicsLayer { alpha = state.offset / height }
                     .fillMaxWidth()
                     .height(Sizes.QuickStrip)
-                    .padding(start = Space.Section, end = Space.Medium, top = Space.Small),
+                    .padding(start = Space.Medium, end = Space.Medium, top = Space.Small),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.Medium),
                 content = strip,

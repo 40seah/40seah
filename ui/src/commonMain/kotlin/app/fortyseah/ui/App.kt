@@ -365,6 +365,8 @@ private fun TabPage(
                 hebrew = hebrew,
                 otherDates = model.rememberFlag(Flag.OTHER_DATES),
                 onTapCalendar = model::tapCalendar,
+                holidays = remember(model.revision) { model.holidaysShown() },
+                onTapHolidays = model::tapHolidays,
                 onStripHinted = model.rememberHint(Flag.CALENDAR_STRIP_HINTED),
             )
             // Its window is over the whole app, so it is not drawn until the entry opened from it is closed.

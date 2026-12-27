@@ -78,6 +78,7 @@ import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.Flag
+import app.fortyseah.ui.model.HolidayLevel
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
@@ -133,9 +134,9 @@ import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.Source
+import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.HalachicClock
-import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.Shita
@@ -556,7 +557,8 @@ data class EntryDraft(
 /** The day card's content for one civil date. */
 data class DayState(
     val date: LocalDate,
-    val hebrewDate: HebrewLocalDate,
+    /** What kind of day it is, with its Hebrew date and any holiday. */
+    val calendarDay: CalendarDay,
     val status: StatusLine?,
     val onahs: List<OnahDetail>,
     val entries: List<StoredEntry>,
@@ -1891,11 +1893,7 @@ class AppModel(
             grids.clear()
             gridsOf = snapshot
         }
-        return grids.getOrPut(days to hebrew) {
-            val parshas = KosherZmanim(halachic().time)
-            val inIsrael = halachicClock().inIsrael(snapshot.place)
-            spanGrid(days, hebrew, snapshot.date, { parshas.parsha(it, inIsrael) }, snapshot::tints)
-        }
+        return grids.getOrPut(days to hebrew) { spanGrid(days, hebrew, snapshot) }
     }
 
     private var gridsOf: Snapshot? = null
@@ -1912,6 +1910,11 @@ class AppModel(
         }
     }
 
+    fun holidaysShown(): HolidayLevel = HolidayLevel.of(store.settings.text(PhoneValue.HOLIDAYS_SHOWN))
+
+    /** The calendar's candles go to the next level, and from the last to off. */
+    fun tapHolidays() = put(PhoneValue.HOLIDAYS_SHOWN, JsonPrimitive(holidaysShown().next.key))
+
     /** The next day with onah beinonis by day, if one is ahead. */
     fun nextOnahBeinonis(now: Instant): LocalDate? = snapshot(now)?.nextOnahBeinonis()
 
@@ -1925,7 +1928,7 @@ class AppModel(
         val stored = store.entries.active().associateBy { it.id }
         return DayState(
             date = date,
-            hebrewDate = day.hebrewDate,
+            calendarDay = day.calendarDay,
             status = day.standing,
             onahs = day.onahs,
             entries = day.entryIds.mapNotNull(stored::get),

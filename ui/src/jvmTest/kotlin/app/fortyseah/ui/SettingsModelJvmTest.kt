@@ -15,6 +15,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.ui.model.Flag
+import app.fortyseah.ui.model.HolidayLevel
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PhoneValue
@@ -314,6 +315,19 @@ class SettingsModelJvmTest {
         model.tapCalendar(hebrew = true) // the main one again: the overlay goes off
         assertTrue(model.flag(Flag.HEBREW_CALENDAR))
         assertFalse(model.flag(Flag.OTHER_DATES))
+    }
+
+    @Test
+    fun theCandlesGoFromThePicturesToTheTimesToOff() {
+        val model = model()
+        val levels =
+            List(4) {
+                model.holidaysShown().also { model.tapHolidays() }
+            }
+        assertEquals(
+            listOf(HolidayLevel.PICTURES, HolidayLevel.TIMES, HolidayLevel.OFF, HolidayLevel.PICTURES),
+            levels,
+        )
     }
 
     @Test

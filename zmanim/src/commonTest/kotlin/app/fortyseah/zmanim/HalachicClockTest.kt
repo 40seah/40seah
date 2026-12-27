@@ -209,6 +209,37 @@ class HalachicClockTest {
     }
 
     @Test
+    fun aRestDaysTimesAreTheCandlesBeforeSunsetThatBeginItAndTheNightfallThatEndsIt() {
+        fun shown(date: LocalDate) = clock.restTimeOn(date, brooklyn)
+
+        fun RestTime.isAt(time: Instant) = assertEquals(time.toLocalDateTime(brooklyn.timeZone).time, at)
+        val friday = LocalDate(2026, 12, 11)
+        val lit = assertNotNull(shown(friday))
+        assertTrue(lit.begins)
+        lit.isAt(clock.boundaries(friday, brooklyn).candleLighting)
+        val shabbos = friday.plusDays(1)
+        val ends = assertNotNull(shown(shabbos))
+        assertFalse(ends.begins)
+        ends.isAt(clock.boundaries(shabbos, brooklyn).nightfall)
+        assertNull(shown(friday.plusDays(-1)))
+        assertNull(shown(shabbos.plusDays(1)))
+        // Pesach 5786 is Thursday April 2 and Friday: lit on Wednesday, nothing on Thursday, whose candles are lit at
+        // night, lit again on Friday for Shabbos, which ends on Saturday.
+        assertEquals(
+            listOf(true, null, true, false),
+            List(4) { shown(LocalDate(2026, 4, 1).plusDays(it))?.begins },
+        )
+    }
+
+    @Test
+    fun aMissingNightfallLeavesTheCandlesTheirTime() {
+        val inDegrees = HalachicClock(TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5)))
+        // In Helsinki's June the sun never sinks 8.5 degrees, but it does set.
+        assertNotNull(inDegrees.restTimeOn(LocalDate(2026, 6, 19), TestPlaces.helsinki))
+        assertNull(inDegrees.restTimeOn(LocalDate(2026, 6, 20), TestPlaces.helsinki))
+    }
+
+    @Test
     fun oneDayYomTovGoesByThePlace() {
         assertTrue(clock.inIsrael(TestPlaces.jerusalem))
         // GeoNames' zone for East Jerusalem, saved on entries before the list moved it to Israel's (ADR 0033).

@@ -22,12 +22,12 @@ import app.fortyseah.design.parts.rememberHomePager
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.hebrewDateText
+import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarDay
-import app.fortyseah.zmanim.YomTov
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.ZmanRow
 import app.fortyseah.zmanim.ui.model.ZmanimDay
@@ -36,13 +36,6 @@ import app.fortyseah.zmanim.ui.place.placeName
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.date_year
 import app.fortyseah.zmanim.ui.res.shabbos
-import app.fortyseah.zmanim.ui.res.yomtov_pesach
-import app.fortyseah.zmanim.ui.res.yomtov_rosh_hashana
-import app.fortyseah.zmanim.ui.res.yomtov_shavuos
-import app.fortyseah.zmanim.ui.res.yomtov_shemini_atzeres
-import app.fortyseah.zmanim.ui.res.yomtov_simchas_torah
-import app.fortyseah.zmanim.ui.res.yomtov_succos
-import app.fortyseah.zmanim.ui.res.yomtov_yom_kippur
 import app.fortyseah.zmanim.ui.res.zman_none
 import app.fortyseah.zmanim.ui.res.zmanim_all
 import app.fortyseah.zmanim.ui.res.zmanim_options
@@ -101,7 +94,6 @@ fun ZmanimScreen(
             val date = today.plusDays(offset)
             val zmanim = remember(date, revision, place, full) { day(date) }
             Column(Modifier.scrollingPage()) {
-                val hebrewDate = hebrewDateText(zmanim.hebrewDate)
                 val title = shortDateText(date)
                 PagerHeading(
                     if (date.year ==
@@ -111,8 +103,7 @@ fun ZmanimScreen(
                     } else {
                         stringResource(Res.string.date_year, title, date.year.toString())
                     },
-                    restDayName(zmanim.calendarDay)?.let { dateLineText(hebrewDate, it) }
-                        ?: hebrewDate,
+                    dateLineText(listOfNotNull(hebrewDateText(zmanim.hebrewDate), restDayName(zmanim.calendarDay))),
                     pager.toToday(offset),
                 )
                 // Times, the next one to come in full ink
@@ -144,32 +135,12 @@ fun ZmanRows(
 
 /** "Shabbat", "Pesach" or null on a weekday. */
 @Composable
-private fun restDayName(day: CalendarDay): String? {
-    val yomTov = day.yomTov
-    return when {
-        yomTov != null -> {
-            stringResource(
-                when (yomTov) {
-                    YomTov.ROSH_HASHANA -> Res.string.yomtov_rosh_hashana
-                    YomTov.YOM_KIPPUR -> Res.string.yomtov_yom_kippur
-                    YomTov.SUCCOS -> Res.string.yomtov_succos
-                    YomTov.SHEMINI_ATZERES -> Res.string.yomtov_shemini_atzeres
-                    YomTov.SIMCHAS_TORAH -> Res.string.yomtov_simchas_torah
-                    YomTov.PESACH -> Res.string.yomtov_pesach
-                    YomTov.SHAVUOS -> Res.string.yomtov_shavuos
-                },
-            )
-        }
-
-        day.isShabbos -> {
-            stringResource(Res.string.shabbos)
-        }
-
-        else -> {
-            null
-        }
+private fun restDayName(day: CalendarDay): String? =
+    when {
+        day.isYomTov -> holidayText(day)
+        day.isShabbos -> stringResource(Res.string.shabbos)
+        else -> null
     }
-}
 
 /** At least ten years each way, as far as the calendar reaches. */
 private const val DAYS_EACH_WAY = 10 * 366

@@ -15,7 +15,9 @@ import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.TabFrame
 import app.fortyseah.design.parts.pagePadding
 import app.fortyseah.design.text.civilMonthYear
+import app.fortyseah.design.text.parshaText
 import app.fortyseah.design.text.shortDateText
+import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.color
@@ -29,6 +31,7 @@ import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.layoutsOf
+import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.pageRoom
 import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.scrollsUpAndDown
@@ -49,16 +52,17 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.calendar.CalendarScreen
+import app.fortyseah.ui.calendar.DayCardContent
+import app.fortyseah.ui.model.HolidayLevel
 import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
-import app.fortyseah.ui.res.calendar_dates_shown
+import app.fortyseah.ui.res.calendar_civil
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
-import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.setup_later_in_settings
@@ -70,29 +74,29 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
-import app.fortyseah.ui.text.parshaName
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.today.NotificationList
 import app.fortyseah.ui.today.WhatsNewList
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.ui.today.notesOf
 import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.instantIn
+import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.res.location_recommended
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Parsha
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.skia.Bitmap
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -134,6 +138,10 @@ class TabsScreenshotTest : ScreenshotTests() {
                 hebrew = true,
                 otherDates = true,
             )
+        }
+        // April 2027 has the whole of Pesach.
+        lightAndDark("calendar-times-$suffix", rtl) {
+            CalendarScreen(today, LocalDate(2027, 4, 7), 0, civil, {}, otherDates = true, holidays = HolidayLevel.TIMES)
         }
         themed("calendar-large-text-$suffix", rtl, fontScale = LARGEST_FONT) {
             CalendarScreen(today, null, 0, civil, {}, otherDates = true)
@@ -378,6 +386,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                                     {},
                                     hebrew = hebrew,
                                     otherDates = otherDates,
+                                    holidays = if (otherDates) HolidayLevel.TIMES else HolidayLevel.PICTURES,
                                 )
                             }
                     }
@@ -388,7 +397,14 @@ class TabsScreenshotTest : ScreenshotTests() {
     /** One sweep for both checks, as it draws hundreds of calendars. */
     @Test
     fun inEveryWindowTheCalendarIsWholeEachDayAFingerTallAndAScrollingSheetHoldsAWeek() =
-        wholeInEveryWindow("calendar", calendars) { name, _, _, scene -> scene.assertTallEnough(name) }
+        wholeInEveryWindow("calendar", calendars) { name, window, fontScale, scene ->
+            scene.assertTallEnough(name)
+            // Asked for with both dates on, the times fit an ordinary phone whatever the month.
+            if ("-dates" in name && window == TestWindow.PHONE && fontScale == 1f) {
+                val texts = scene.placedNodes().flatMap(::textsOf)
+                assertTrue(texts.any { Regex("""\d+:\d\d""").matches(it) }, "the times drawn: $name")
+            }
+        }
 
     /** Each day is a finger tall at least; where the sheet scrolls, its view holds a whole week. */
     private fun ImageComposeScene.assertTallEnough(name: String) {
@@ -413,22 +429,27 @@ class TabsScreenshotTest : ScreenshotTests() {
     fun everyParshaFitsOnTheLineUnderItsWeek() {
         val month = model().month(0, hebrew = true, now)!!
         val window = TestWindow.entries.minBy { it.pageRoom(LARGEST_FONT).width }
+        // One Shabbos of each parsha, joined ones too, from as many years as it takes for all to come.
+        val named =
+            generateSequence(LocalDate(2026, 12, 12)) { it.plusDays(7) }
+                .takeWhile { it.year < 2060 }
+                .map { KosherZmanim().calendarDay(it, inIsrael = false) }
+                .filter { it.parsha != null }
+                .distinctBy { it.parsha }
+                .toList()
         inEveryLanguage { suffix, rtl ->
-            // Each week's parsha: the library's list starts with NONE and ends with the special parshiyos, which no
-            // week is named by.
-            val named = composed { it(stringArrayResource(Res.array.parshiyos).size) }
-            Parsha.entries.drop(1).take(named).chunked(month.weeks.size).forEachIndexed { i, parshas ->
+            named.chunked(month.weeks.size).forEachIndexed { i, shabbosos ->
                 val weeks =
                     month.weeks.mapIndexed { w, week ->
                         week.map {
-                            if (it.date.dayOfWeek == DayOfWeek.SATURDAY) it.copy(parsha = parshas.getOrNull(w)) else it
+                            if (it.day.isShabbos) it.copy(day = shabbosos.getOrElse(w) { _ -> it.day }) else it
                         }
                     }
                 val grid = month.copy(weeks = weeks)
                 val page =
                     @Composable { CalendarScreen(month.first, null, 0, { grid }, {}, hebrew = true, otherDates = true) }
                 val name = "calendar-parshiyos-$i-$suffix"
-                val shown = composed { keep -> keep(parshas.map { parshaName(it) }) }
+                val shown = composed { keep -> keep(shabbosos.map { parshaText(it.parsha!!) }) }
                 val check = { scene: ImageComposeScene ->
                     scene.assertUnderItsDays(shown, name)
                     if (i == 0) scene.assertShabbosShowsItsCivilDate(grid)
@@ -459,7 +480,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 .date
         val square = composed { it(shortDateText(shabbos)) }
         val (squares, numbers) =
-            whereDrawn({ square in descriptionsOf(it) }, { shabbos.day.toString() in textsOf(it) })
+            whereDrawn({ isDescribedFrom(it, square) }, { shabbos.day.toString() in textsOf(it) })
         assertTrue(numbers.any { squares.single().contains(it.center) }, "$shabbos shows ${shabbos.day}")
     }
 
@@ -485,17 +506,59 @@ class TabsScreenshotTest : ScreenshotTests() {
             whileInWindow(TestWindow.TINY_SIDE, asPage = true, frames = SETTLING_FRAMES, content = page) { scene ->
                 fun drawn(first: (SemanticsNode) -> Boolean) =
                     scene.whereDrawn(first) { VerticalScrollAxisRange in it.config }
-                val (days, sheets) = drawn { day in descriptionsOf(it) }
+                val (days, sheets) = drawn { isDescribedFrom(it, day) }
                 val sheet = sheets.single()
                 val inView = days.any { it.top >= sheet.top - 0.5f && it.bottom <= sheet.bottom + 0.5f }
                 assertTrue(inView, "$shown in view")
                 assertTrue(drawn { title in textsOf(it) }.first.isNotEmpty(), "the pager still shows $title")
-                val strip = string(Res.string.calendar_dates_shown)
-                val strips = drawn { strip in textsOf(it) }.first
+                val icon = string(Res.string.calendar_civil)
+                val strips = drawn { isDescribedFrom(it, icon) }.first
                 assertTrue(strips.isEmpty(), "the pull-down strip is still closed on $shown")
             }
         }
     }
+
+    /** What a screen reader says of each day of April 2027, with the whole of Pesach, and every text on it. */
+    private fun april(holidays: HolidayLevel): Pair<List<String>, List<String>> {
+        val model = model()
+        val page =
+            @Composable {
+                CalendarScreen(
+                    LocalDate(2026, 12, 11),
+                    LocalDate(2027, 4, 7),
+                    0,
+                    { model.month(it, hebrew = false, now) },
+                    {},
+                    holidays = holidays,
+                )
+            }
+        return nodesDrawn(content = page, read = ::descriptionsOf) to textsDrawn(page)
+    }
+
+    @Test
+    fun eachTapOfTheCandlesShowsMoreOfAHoliday() =
+        inLanguage("en") { _, _ ->
+            val (plain, noTimes) = april(HolidayLevel.OFF)
+            assertTrue(plain.none { "Pesach" in it }, "$plain")
+            val (named, _) = april(HolidayLevel.PICTURES)
+            assertEquals(4, named.count { it.endsWith("· Pesach") }, "$named")
+            val (timed, times) = april(HolidayLevel.TIMES)
+            // Pesach begins on Wednesday evening April 21, by the settings' 18 minutes before sunset in Brooklyn.
+            val lit =
+                sampleModel(now).month(4, hebrew = false, now)!!.weeks.flatten().single {
+                    it.date == LocalDate(2027, 4, 21)
+                }
+            val at = composed { it(timeText(assertNotNull(lit.restTime).at)) }
+            assertTrue(timed.any { at in it }, "$timed")
+            assertTrue(at.substringBefore(' ') in times - noTimes.toSet(), "$times")
+        }
+
+    @Test
+    fun theDayCardNamesItsHoliday() =
+        inLanguage("en") { _, _ ->
+            val day = assertNotNull(model().day(LocalDate(2027, 4, 22)))
+            assertTrue("Pesach" in textsDrawn { DayCardContent(day, {}, {}, {}) })
+        }
 
     @Test
     fun englishScreens() = inLanguage("en", ::shots)
@@ -521,6 +584,12 @@ class TabsScreenshotTest : ScreenshotTests() {
             assertTrue(texts().any { it.startsWith("Thursday") }, "${texts()}")
         }
     }
+
+    /** Whether what a screen reader says for [node] starts with [start], as a day square's does with its date. */
+    private fun isDescribedFrom(
+        node: SemanticsNode,
+        start: String,
+    ) = descriptionsOf(node).any { it.startsWith(start) }
 
     private companion object {
         /** How many months on from today's to look for a five-week and a six-week month. */

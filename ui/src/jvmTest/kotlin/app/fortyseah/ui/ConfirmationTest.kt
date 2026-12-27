@@ -625,7 +625,12 @@ class ConfirmationTest : ScreenshotTests() {
         val days =
             (0..70).mapNotNull { day(first.plusDays(it)) }.map { day ->
                 val sightings = day.entries.filter { it.type == EntryType.SIGHTING }.map { it.id }
-                DayFacts(day.hebrewDate, sightings, day.onahs.map { it.onah to it.why }, anyStart(day.status))
+                DayFacts(
+                    day.calendarDay.hebrewDate,
+                    sightings,
+                    day.onahs.map { it.onah to it.why },
+                    anyStart(day.status),
+                )
             }
         val closings = confirming.filter { it.type.isOfADay }.associate { it.id to entryDay(it.type, it.at, it.place) }
         val view = assertNotNull(today()).view
