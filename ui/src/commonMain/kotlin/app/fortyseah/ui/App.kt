@@ -256,6 +256,7 @@ private fun PageContent(
                     recentPlaces = remember(model.revision) { model.entry.recentPlaces() },
                     sunset = model.calendar::sunset,
                     entryDay = model.calendar::entryDay,
+                    mikvahNights = { model.calendar.mikvahNights(it.place, it.editing?.id) },
                     actions = model.entry,
                     onSearchPlace = { model.pages.open(CardKind.ENTRY_PLACE) },
                     preview = model.shailahs::previewDraft,

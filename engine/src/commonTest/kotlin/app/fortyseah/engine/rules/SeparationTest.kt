@@ -24,6 +24,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 /** Niddah days, hefsek, the seven days and the mikvah. Sunday 3 January 2027 starts most histories. */
 class SeparationTest {
@@ -238,6 +239,18 @@ class SeparationTest {
         val moved = fast.timeline("2027-09-25", "2027-10-15")
         assertEquals(PeriodKind.PERMITTED, moved.periods.last().kind)
         assertTrue(FlagKind.MIKVAH_EARLY in moved.flagKinds())
+    }
+
+    @Test
+    fun aMikvahSecondsBeforeNightfallIsAtNightfall() {
+        // Synthetic: saved at the nightfall of an earlier version of the app, seconds before the one worked out now.
+        val nightfall = startingClock.boundaries(LocalDate(2026, 12, 10), brooklyn).nightfall
+        for ((before, counts) in listOf(8.seconds to true, 1.minutes to false)) {
+            val history = sampleSeparation().apply { add(EntryType.MIKVAH, nightfall - before) }
+            val timeline = history.timeline("2026-12-01", "2026-12-20")
+            assertEquals(counts, timeline.periods.last().kind == PeriodKind.PERMITTED, "$before before nightfall")
+            assertEquals(!counts, FlagKind.MIKVAH_EARLY in timeline.flagKinds(), "$before before nightfall")
+        }
     }
 
     @Test

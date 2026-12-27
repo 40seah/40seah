@@ -10,6 +10,7 @@ import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.BedikahAfterOnah
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.DayTints
+import app.fortyseah.engine.facts.MikvahNights
 import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.SevenDay
 import app.fortyseah.engine.facts.Snapshot
@@ -274,6 +275,12 @@ class CalendarModel internal constructor(
         at: Instant,
         place: Place,
     ): LocalDate = snapshotOf(place).meantDate(type, at, place)
+
+    /** The nights a mikvah entered now at [place] can be of, as if the entry [except], being changed, were not there. */
+    fun mikvahNights(
+        place: Place,
+        except: String? = null,
+    ): MikvahNights = snapshotOf(place, entries = store.entries.forEngine().filter { it.id != except }).mikvahNights
 
     /** When a hefsek or mikvah of [date] at [place] is saved ([Snapshot.usualTime]); null for other types. */
     internal fun usualTime(

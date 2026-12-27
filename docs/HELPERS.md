@@ -149,7 +149,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Buttons.kt`
 
-- `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields.
+- `MainButton`: the page's main action; `afterFields = true` leaves the gap it needs under fields. It takes other
+  colors where the action has its own, such as a mikvah's nights.
 - `SaveFileButton`, `SaveFile`: the main button that saves a file through the platform's `saveFile`, then says
   whether it was saved, such as an export or a problem report, with an optional step once it is, such as clearing a
   passphrase.
@@ -355,7 +356,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Sheets.kt`
 
 - `SheetPage`: the entry screen's page, a task to finish or cancel: Close on a disc and a small title, a scrolling
-  body and a pinned footer. A place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
+  body and a pinned footer, which scrolls with the page only where it would leave the body less than a row. A place
+  gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
 - `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card. With a
   `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
   notifications card. A term tapped in it opens its explanation in place of its content, with Back.
@@ -384,8 +386,12 @@ its page.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
-- `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, and Delete when
-  editing, which asks first. A Back gesture held over it pauses the countdown.
+- `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, or a button for each
+  night a mikvah can be of, and Delete when editing, which asks first. A Back gesture held over it pauses the countdown.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/EntryScreen.kt` _(selected)_
+
+- `nightText`: a mikvah's night as she knows it: "Tonight" or "Last night" with its date, or the date alone.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/SavedDialog.kt`
 
@@ -583,6 +589,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's). The
   first is the entry part's and the tests', so it is `internal` and not fenced.
+- `mikvahNights`: the nights a mikvah entered now can be of at a place (`Snapshot.mikvahNights`), without the entry
+  being changed.
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
   hefsek or mikvah is.
 
@@ -600,6 +608,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryModel`: the entry on the entry screen, from the press that opens it to its save. It holds the draft, edits,
   ticks and saves it, and keeps its page on the back stack exactly while it is open.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
+- `nights`, `saveNight`: the nights to ask her which of them a new mikvah was, and her answer, which saves it.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `isForNow`, `editConfirming`: whether a draft is of today, so its city is where she is, and Edit on the window that
   confirms a save, which opens its entry instead.
@@ -1145,6 +1154,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
   - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
+  - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, and the
+    nightfall it counts from while that is ahead (ADR 0120).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
@@ -1808,7 +1819,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   recreation.
 - `TodayShot`, `NoEntryActions`: screens that do nothing when tapped.
 - `waiting`: the one entry saved and waiting to be confirmed.
-- `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
+- `sampleModel`: the sample history, or another, in Brooklyn, on a phone whose clock reads a given time.
+- `EntryShot`: the entry screen on a model's open entry, to draw.
 - `shows`: whether any pixel of a drawing is exactly a palette color.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`

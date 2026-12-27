@@ -2,7 +2,8 @@
 
 - Status: Accepted, amended by [0093](0093-reminders-keep-coming-when-the-app-is-not-opened.md), amended by [0102](0102-her-calendar-on-his-phone-read-only.md),
   amended by [0106](0106-one-location-page-for-every-screen.md),
-  amended by [0110](0110-location-and-phone-services-in-the-shared-modules.md)
+  amended by [0110](0110-location-and-phone-services-in-the-shared-modules.md),
+  amended by [0120](0120-a-mikvah-may-be-entered-before-its-night.md)
 - Date: 2026-12-21
 - Amends: [0014](0014-screens-theme-and-languages.md), [0015](0015-calendar-settings-first-run-and-reminders.md),
   [0022](0022-shailah-screens.md), [0025](0025-built-ins-first.md),

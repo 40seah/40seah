@@ -33,6 +33,8 @@ import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.RestTime
+import app.fortyseah.zmanim.dayOfNightAfter
+import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
@@ -83,6 +85,21 @@ data class Today(
     /** The period in progress calls for [Caution.SEVEN_DAYS_END_SOONER_HERE], even when [view] shows something else. */
     val sevenDaysEndSooner: Boolean,
 )
+
+/** The nights a mikvah entered at the snapshot's moment can be of. */
+data class MikvahNights(
+    /** The date whose evening begins what she calls tonight: the night in progress until dawn, by day the one ahead. */
+    val tonight: LocalDate,
+    /**
+     * The nights she can mean: once a mikvah is due, tonight, and last night too in the daytime of a day after mikvah
+     * night. None while mikvah night is on a later date; with no mikvah due, the night [Snapshot.meantDate] gives.
+     */
+    val offered: List<LocalDate>,
+    /** Nightfall tonight, while a mikvah is due tonight and nightfall is still ahead: it counts from then. */
+    val countsFrom: Instant?,
+) {
+    val lastNight: LocalDate get() = tonight.eveningBefore()
+}
 
 /** One day's card. */
 data class Day(
@@ -191,6 +208,26 @@ class Snapshot internal constructor(
         at: Instant,
         where: Place,
     ): LocalDate = clock.meantDate(type, at, where)
+
+    /** The nights a mikvah entered now can be of. */
+    val mikvahNights: MikvahNights by lazy {
+        fun nightfall(evening: LocalDate) = clock.boundaries(evening, place).nightfall
+        // Far north in summer, nightfall can come after midnight.
+        val begun = generateSequence(date) { it.eveningBefore() }.first { nightfall(it) <= now }
+        val next = begun.dayOfNightAfter()
+        val first = status.cycle?.mikvahNightDate?.takeIf { status.next is NextEntry.Mikvah }
+        // On the date of mikvah night she means the night ahead, before dawn too.
+        val onItsDate = first == next && date == next
+        val tonight = if (now < clock.boundaries(next, place).dawn && !onItsDate) begun else next
+        val offered =
+            if (first == null) {
+                listOf(meantDate(EntryType.MIKVAH, now, place))
+            } else {
+                setOf(begun, tonight).filter { it >= first }
+            }
+        val ahead = nightfall(tonight).takeIf { first != null && tonight in offered && now < it }
+        MikvahNights(tonight, offered, ahead)
+    }
 
     /**
      * When a hefsek or mikvah of [date] at [where] is saved, having no time of its own: a mikvah into its night, a

@@ -53,15 +53,19 @@ import app.fortyseah.design.theme.color
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/** The main button at the bottom of a card, a sheet or a first-run step; [afterFields] leaves a gap above it. */
+/**
+ * The main button at the bottom of a card, a sheet or a first-run step; [afterFields] leaves a gap above it. [fill] and
+ * [onFill] are its color and its label's.
+ */
 @Composable
 fun MainButton(
     label: String,
     onClick: () -> Unit,
     enabled: Boolean = true,
     afterFields: Boolean = false,
+    fill: Color = color(LocalPalette.current.text),
+    onFill: Color = color(LocalPalette.current.background),
 ) {
-    val p = LocalPalette.current
     Button(
         onClick = onClick,
         enabled = enabled,
@@ -70,7 +74,7 @@ fun MainButton(
                 .then(if (afterFields) Modifier.padding(top = Space.Small) else Modifier)
                 .fillMaxWidth()
                 .heightIn(min = Sizes.Button),
-        colors = ButtonDefaults.buttonColors(containerColor = color(p.text), contentColor = color(p.background)),
+        colors = ButtonDefaults.buttonColors(containerColor = fill, contentColor = onFill),
     ) { Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
 }
 

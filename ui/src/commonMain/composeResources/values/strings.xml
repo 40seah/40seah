@@ -80,10 +80,14 @@
     <string name="place_search">Search for a city</string>
     <string name="entry_time_note">Time is when you pressed the button.</string>
     <string name="entry_sunset_today">Sunset that day %1$s, %2$s.</string>
+    <string name="entry_counts_from">Counts from nightfall, %1$s, %2$s.</string>
+    <string name="entry_tonight_counts_from">Tonight counts from nightfall, %1$s, %2$s.</string>
     <string name="submit">Submit</string>
     <string name="submit_seconds">Submit · %1$s</string>
     <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
     <string name="hint_paused">Paused · press Submit to save</string>
+    <string name="hint_submit">Press Submit to save</string>
+    <string name="hint_which_night">Which night is this for?</string>
     <string name="saved_title">Saved</string>
     <string name="saved_edit">Edit</string>
     <string name="location_off_note">Automatic location is off.</string>
@@ -591,6 +595,8 @@
     <string name="entry_day">Day</string>
     <string name="entry_night_of">Night of</string>
     <string name="entry_today">Today</string>
+    <string name="entry_tonight">Tonight, %1$s</string>
+    <string name="entry_last_night">Last night, %1$s</string>
     <string name="entry_edit_title">Edit entry</string>
     <string name="entry_save">Save</string>
     <string name="entry_delete">Delete</string>

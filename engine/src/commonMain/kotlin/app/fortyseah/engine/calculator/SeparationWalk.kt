@@ -436,8 +436,9 @@ internal class SeparationWalk(
         }
         // Before mikvah night it is asked about; before nightfall after day 7 where she immersed, or with no hefsek,
         // it is no tevilah and changes nothing (Code of Jewish Family Purity, pp. 36 and 50; ADR 0082).
-        val counts = current.sevenDays.isNotEmpty() && e.at >= daySeven(current.sevenDays, e.place).nightfall
-        if (!counts || current.mikvahNight.let { it == null || e.at < it }) {
+        val at = e.at + fixed.nightfallAllowance
+        val counts = current.sevenDays.isNotEmpty() && at >= daySeven(current.sevenDays, e.place).nightfall
+        if (!counts || current.mikvahNight.let { it == null || at < it }) {
             flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
         }
         if (!counts) return

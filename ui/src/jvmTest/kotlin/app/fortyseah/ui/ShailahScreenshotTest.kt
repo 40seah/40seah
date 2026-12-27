@@ -34,7 +34,6 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
-import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
@@ -137,11 +136,11 @@ class ShailahScreenshotTest : ScreenshotTests() {
         model.entry.openEntry(shailah.id)
         model.entry.pickOutcome(ShailahOutcome.NIDDAH)
         val editing = assertNotNull(model.entry.draft)
-        themed("shailah-edit-$suffix", rtl) { Entry(editing) }
+        themed("shailah-edit-$suffix", rtl) { EntryShot(model, editing) }
         model.entry.cancel()
         val day = assertNotNull(model.calendar.day(LocalDate(2026, 12, 6), now))
         themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}) }
-        themed("shailah-entry-$suffix", rtl) { Entry(newShailah) }
+        themed("shailah-entry-$suffix", rtl) { EntryShot(model, newShailah) }
         themed("shailah-list-empty-$suffix", rtl, dark = true) {
             ShailahListScreen(emptyList(), { _, _ -> null }, {}, { _, _ -> }, {}, brooklyn)
         }
@@ -239,20 +238,6 @@ class ShailahScreenshotTest : ScreenshotTests() {
             outcome = ShailahOutcome.NIDDAH,
             note = "After the second bedikah",
         )
-
-    @Composable
-    private fun Entry(draft: EntryDraft) {
-        EntryScreen(
-            draft = draft,
-            now = now,
-            currentPlace = brooklyn,
-            recentPlaces = emptyList(),
-            sunset = { _, _ -> Instant.parse("2026-12-06T21:29:00Z") },
-            entryDay = model.calendar::entryDay,
-            actions = NoEntryActions,
-            preview = model.shailahs::previewDraft,
-        )
-    }
 
     @Test
     fun englishShailahScreens() = inLanguage("en", ::shots)

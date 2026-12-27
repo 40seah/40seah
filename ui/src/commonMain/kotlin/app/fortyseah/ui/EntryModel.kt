@@ -12,7 +12,6 @@ import app.fortyseah.engine.facts.Estimates
 import app.fortyseah.engine.facts.Today
 import app.fortyseah.engine.rules.AfterBirth
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.ui.entry.EntryActions
@@ -50,6 +49,8 @@ data class EntryDraft(
     val countsForKavua: Boolean = true,
     /** A note the user typed; blank is none. */
     val note: String = "",
+    /** The nights to ask her which of them a new mikvah was, by day after mikvah night; none once it is known. */
+    val nights: List<LocalDate> = emptyList(),
     /** For a shailah: what it is about, and the answer when it is already known ("Ask rav" is pending). */
     val kind: ShailahKind? = null,
     val outcome: ShailahOutcome = ShailahOutcome.PENDING,
@@ -72,8 +73,11 @@ data class EntryDraft(
                 .filter { it !in hidden || it == type }
                 .let { chips -> if (type in EntryChoices.main + EntryChoices.more) chips else chips + type }
 
-    /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen first. */
-    val timeChosen: Boolean get() = type.isOfADay || ownTime != null
+    /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else its night or its time is chosen first. */
+    val timeChosen: Boolean get() = nights.isEmpty() && (type.isOfADay || ownTime != null)
+
+    /** A new entry with the time she pressed the button, which she has not changed. */
+    val asPressed: Boolean get() = editing == null && ownTime == openedAt
 
     /** A bedikah, or a shailah about one: either fills a bedikah's place in the day. */
     val aboutBedikah: Boolean
@@ -173,9 +177,14 @@ class EntryModel internal constructor(
     /** The entry's type changed. The time she pressed, set or saved comes back with a type that has a time. */
     override fun pickType(type: EntryType) {
         edit { d ->
-            if (type == d.type) return@edit d
-            // From her own time, the day she means by the new type; else the day the screen shows.
-            d.movedTo(type, d.ownTime?.let { calendar.meantDate(type, it, d.place) } ?: entryDay(d))
+            when {
+                type == d.type -> d
+
+                type == EntryType.MIKVAH && d.asPressed -> d.asMikvahNow()
+
+                // From her own time, the day she means by the new type; else the day the screen shows.
+                else -> d.movedTo(type, d.ownTime?.let { calendar.meantDate(type, it, d.place) } ?: entryDay(d))
+            }
         }
     }
 
@@ -190,6 +199,11 @@ class EntryModel internal constructor(
         }
     }
 
+    override fun saveNight(night: LocalDate) {
+        pickDate(night)
+        submit()
+    }
+
     override fun pickPlace(to: Place) = edit { it.inPlace(to).copy(placeChosen = true) }
 
     /**
@@ -199,6 +213,7 @@ class EntryModel internal constructor(
     private fun EntryDraft.inPlace(to: Place): EntryDraft =
         when {
             to == place -> this
+            nights.isNotEmpty() -> copy(place = to).asMikvahNow()
             type.isOfADay || !timeChosen -> copy(place = to, at = savedAt(to) ?: timeInPlace(to))
             else -> copy(place = to)
         }
@@ -219,7 +234,22 @@ class EntryModel internal constructor(
         date: LocalDate,
     ): EntryDraft {
         val kept = editing != null && type == this.type && calendar.entryDay(type, at, place) == date
-        return copy(type = type, at = if (kept) at else timeOn(type, date, place), asSaved = asSaved && kept)
+        val time = if (kept) at else timeOn(type, date, place)
+        return copy(type = type, at = time, asSaved = asSaved && kept, nights = emptyList())
+    }
+
+    /**
+     * This entry as a mikvah she enters now: of its night, or of one she still has to choose
+     * ([app.fortyseah.engine.facts.MikvahNights.offered]). Before nightfall only she saves it, not the countdown.
+     */
+    private fun EntryDraft.asMikvahNow(): EntryDraft {
+        val nights = calendar.mikvahNights(place)
+        // Mikvah night is still days away (a mis-tap in the seven days): it keeps the press time.
+        val night = nights.offered.lastOrNull() ?: return copy(type = EntryType.MIKVAH, at = ownTime ?: at)
+        return movedTo(EntryType.MIKVAH, night).copy(
+            nights = nights.offered.takeIf { it.size > 1 }.orEmpty(),
+            autoSave = if (nights.countsFrom != null) autoSave.pause() else autoSave,
+        )
     }
 
     /** A hefsek's or mikvah's usual time of [date] at [place]. Others keep their time, or noon still to choose. */
@@ -265,7 +295,6 @@ class EntryModel internal constructor(
         at: Instant? = null,
     ): EntryDraft {
         val now = core.now()
-        val today by lazy { calendar.snapshotOf(place, now).today }
         val draft =
             EntryDraft(
                 type,
@@ -273,13 +302,16 @@ class EntryModel internal constructor(
                 place,
                 AutoSave(if (date == null) settings.autoSaveDuration() else null),
                 ownTime = at ?: now.takeIf { date == null },
-                hidden = hiddenTypes { today } + setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
+                hidden =
+                    hiddenTypes { calendar.snapshotOf(place, now).today } +
+                        setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
                 openedAt = now,
             )
-        if (at != null) return draft
-        // A mikvah pressed while mikvah night has not come (a mis-tap in the seven days) keeps the press time.
-        if (type == EntryType.MIKVAH && date == null && today.kind == PeriodKind.SEVEN_DAYS) return draft
-        return draft.movedTo(type, date ?: calendar.meantDate(type, now, place))
+        return when {
+            at != null -> draft
+            date == null && type == EntryType.MIKVAH -> draft.asMikvahNow()
+            else -> draft.movedTo(type, date ?: calendar.meantDate(type, now, place))
+        }
     }
 
     /** Closes the entry screen. The open-shailos list stays under it. */

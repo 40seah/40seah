@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -28,14 +27,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import kotlinx.coroutines.launch
 import androidx.compose.material3.BottomSheet as MaterialBottomSheet
 
 /**
- * The entry screen's page, a task to finish or cancel: Close and a small title, a scrolling body and a [footer] pinned
- * clear of the system bars. [onTap] gets taps no control takes (to pause a countdown).
+ * The entry screen's page, a task to finish or cancel. The [footer] is pinned, but where it would leave the body less
+ * than a row the whole page scrolls. [onTap] gets taps no control takes (to pause a countdown).
  */
 @Composable
 fun SheetPage(
@@ -46,22 +46,23 @@ fun SheetPage(
     body: @Composable () -> Unit,
 ) {
     val quiet = remember { MutableInteractionSource() }
-    Column(
+    FillOrScroll(
+        floor = Sizes.Row,
+        above = {},
+        below = footer,
         Modifier
             .clickable(interactionSource = quiet, indication = null, onClick = onTap)
             .wholePage()
             .padding(start = Space.Large, end = Space.Large, top = Space.Page, bottom = Space.Section),
+        top = { PageHeader(title, onClose, sheet = true) },
     ) {
-        PageHeader(title, onClose, sheet = true)
         Column(
             Modifier
-                .weight(1f)
-                .fillMaxWidth()
+                .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(top = Space.Page),
             verticalArrangement = Arrangement.spacedBy(Space.Section),
         ) { body() }
-        footer()
     }
 }
 

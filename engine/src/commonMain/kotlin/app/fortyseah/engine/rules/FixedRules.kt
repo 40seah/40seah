@@ -1,5 +1,8 @@
 package app.fortyseah.engine.rules
 
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
 /**
  * The calculator's numbers that no single option owns, valued once in [SHARED] (ADRs 0075 and 0078); a number only
  * some options of one setting use is on those options. Not on the Custom page or stored; each gives its source or none.
@@ -31,6 +34,11 @@ data class FixedRules(
     val uprootingMisses: Int,
     /** A sirug's step, no source quoted yet (ADR 0075): the same day that many months on, each one that has it. */
     val sirugMonths: Int,
+    /**
+     * The app's own, not a halachic value (ADR 0120): how far before nightfall a mikvah may be and still be at it, since
+     * one saved at nightfall can fall seconds before it once the zmanim are worked out more exactly.
+     */
+    val nightfallAllowance: Duration,
 ) {
     companion object {
         /** The values of every root preset today. */
@@ -43,6 +51,7 @@ data class FixedRules(
                 kavuaTimes = 3,
                 uprootingMisses = 3,
                 sirugMonths = 2,
+                nightfallAllowance = 10.seconds,
             )
     }
 }

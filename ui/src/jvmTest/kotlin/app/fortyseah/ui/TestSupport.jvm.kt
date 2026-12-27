@@ -33,6 +33,7 @@ import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.store.openDriver
+import app.fortyseah.testing.History
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -40,6 +41,7 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
@@ -269,14 +271,18 @@ fun AppModel.withPastPeriod(date: LocalDate) =
         saves.confirmed()
     }
 
-/** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */
+/**
+ * The sample history, or [history], in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if
+ * given.
+ */
 fun sampleModel(
     at: Instant,
     bedikos: BedikahPlan? = null,
     phone: Platform = NoPlatform,
+    history: History = sampleCycle(),
 ): AppModel {
     val clock = TestClock(at)
-    val store = freshStore(clock).also { it.add(sampleCycle()) }
+    val store = freshStore(clock).also { it.add(history) }
     bedikos?.let(store.settings::saveBedikahPlan)
     return AppModel(store, phone, clock).pastFirstRun()
 }
@@ -295,6 +301,23 @@ fun TodayShot(
     offer = offer,
     notifications = { RecentNotifications(null, emptyList(), allOff = false) },
     onChangeLocation = onChangeLocation,
+)
+
+/** [draft] on [model]'s entry screen, as drawn in a test: nothing happens on a tap. */
+@Composable
+fun EntryShot(
+    model: AppModel,
+    draft: EntryDraft = checkNotNull(model.entry.draft),
+) = EntryScreen(
+    draft = draft,
+    now = model.now(),
+    currentPlace = model.calendar.place(),
+    recentPlaces = emptyList(),
+    sunset = model.calendar::sunset,
+    entryDay = model.calendar::entryDay,
+    mikvahNights = { model.calendar.mikvahNights(it.place, it.editing?.id) },
+    actions = NoEntryActions,
+    preview = model.shailahs::previewDraft,
 )
 
 /** An entry screen that does nothing, for drawing it. */

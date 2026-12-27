@@ -17,6 +17,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.seconds
 
 /** The numbers the calculator does not write itself (ADR 0075); histories are synthetic. */
 class FixedRulesTest {
@@ -36,6 +37,7 @@ class FixedRulesTest {
                 kavuaTimes = 3,
                 uprootingMisses = 3,
                 sirugMonths = 2,
+                nightfallAllowance = 10.seconds,
             )
         assertEquals(expected, FixedRules.SHARED)
         val custom = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom"))
