@@ -8,6 +8,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.dayOfNightAfter
 import kotlinx.datetime.LocalDate
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
 /**
@@ -21,16 +22,18 @@ internal class EntriesNow(
     private val now: Instant,
     private val clock: HalachicClock,
 ) {
-    /** Every entry, a mikvah entered ahead at the nightfall of where she was that evening ([placeOfNight]). */
+    private val ahead = entries.filter { !it.deleted && clock.enteredAhead(it, settings.fixed) }.map { it.id }.toSet()
+
+    /** Every entry, a mikvah entered ahead at the nightfall of its night where she then was ([placeOfNight]). */
     val all: List<Entry> =
         entries.map { e ->
-            if (!enteredAhead(e)) return@map e
+            if (e.id !in ahead) return@map e
             val night = clock.entryDate(e.type, e.at, e.place)
             val there = placeOfNight(e, night)
             e.copy(at = nightfall(night, there), place = there)
         }
 
-    private val split = all.partition { it.at > now && enteredAhead(it) }
+    private val split = all.partition { it.at > now && it.id in ahead }
 
     /** The mikvah whose nightfall is still ahead. */
     val waiting: Entry? = split.first.lastOrNull()
@@ -39,27 +42,23 @@ internal class EntriesNow(
     val counted: List<Entry> = split.second
 
     /**
-     * Where she was on the [night] of [mikvah], entered ahead: where an entry was made that is before nightfall at one
-     * of the two places and after it at the other, so its order stays; else where she is, until dawn (ADR 0082).
+     * The place whose nightfall [mikvah] is at: where she is until dawn after its [night] (ADR 0082), then its own. An
+     * entry made before nightfall where it was made stays before the mikvah, and one made after it stays after.
      */
     private fun placeOfNight(
         mikvah: Entry,
         night: LocalDate,
     ): Place {
-        val between =
-            entries.lastOrNull { e ->
-                val there = nightfall(night, e.place)
-                !e.deleted && e.id != mikvah.id && e.place != mikvah.place &&
-                    e.at in minOf(mikvah.at, there)..maxOf(mikvah.at, there)
-            }
+        val around = entries.filter { !it.deleted && it.id !in ahead && (it.at - mikvah.at).absoluteValue < 1.days }
         val over = now >= clock.boundaries(night.dayOfNightAfter(), place).dawn
-        return between?.place ?: if (over) mikvah.place else place
+        val places = listOfNotNull(place.takeUnless { over }, mikvah.place) + around.map { it.place }
+        return places.firstOrNull { p ->
+            around.all { e -> e.place == p || (e.at >= nightfall(night, e.place)) == (e.at >= nightfall(night, p)) }
+        } ?: mikvah.place
     }
 
     private fun nightfall(
         evening: LocalDate,
         where: Place,
     ) = clock.boundaries(evening, where).nightfall
-
-    private fun enteredAhead(entry: Entry) = !entry.deleted && clock.enteredAhead(entry, settings.fixed)
 }

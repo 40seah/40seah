@@ -46,12 +46,16 @@ clear, with no pop-up, on the entry card itself.
   second; another type picked there is a new entry, so a stain seen that afternoon does not replace the mikvah.
 - **What is ahead has it already.** The days ahead on the calendar, the reminders of the onahs after it and the note
   before Shabbat are worked out with it from its nightfall on, since the phone may not work them out again until then.
-- **It counts from nightfall where she is that evening,** if she travels. If an entry was made between the nightfalls of
-  the two places, it is where that entry was made, so that the two stay in one order once the night is over.
+  That note still says to prepare for it.
+- **It counts from nightfall where she is that evening,** if she travels. An entry made before nightfall in the place it
+  was made in is before the mikvah, and one made after it is after, wherever she is later, so no answer changes with
+  where she is or once the night is over. The phone of one who sees her calendar goes by where she was when she entered
+  it (ADR 0102), not at its nightfall.
 - **An open shailah holds it.** She cannot know in the daytime what will still be open that evening, so a mikvah entered
   ahead does not make her permitted over a shailah that waits for its answer, which keeps her apart (ADR 0027; Code of
   Jewish Family Purity, p. 24). One entered at night is unchanged.
-- **A sighting before nightfall sets it aside.** It is then no mikvah of any seven days, and nothing warns her of it.
+- **A sighting before nightfall sets it aside.** It is then no mikvah of any seven days, and nothing warns her of it,
+  also when a new hefsek followed that day.
 - **A mikvah up to ten seconds before nightfall is at nightfall** (`FixedRules.nightfallAllowance`). An entry made
   early is saved at nightfall exactly, and when the zmanim are worked out more precisely nightfall moves: by up to 1.7
   seconds in Brooklyn and 7.2 in Reykjavik when the libraries changed (ADR 0105). Such an entry must not stop counting.

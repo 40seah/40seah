@@ -150,9 +150,9 @@ internal fun occasions(
                 window.end,
                 yomTov = window.days.any { it.isYomTov },
                 state = restState(ahead, window),
-                hefsekDue = hefsekDueBefore(ahead, window),
+                hefsekDue = hefsekDueBefore(timeline, window),
                 mikvahNight =
-                    ahead.cycles
+                    timeline.cycles
                         .filter { it.mikvahNightAhead }
                         .firstOrNull { c ->
                             c.mikvahNight?.let { it in window } == true ||

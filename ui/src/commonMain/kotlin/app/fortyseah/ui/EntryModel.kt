@@ -186,11 +186,10 @@ class EntryModel internal constructor(
     override fun pickType(type: EntryType) {
         val from = draft ?: return
         if (type == EntryType.MIKVAH && type != from.type && isNewToday(from) && openMikvahAhead(from.place)) return
-        edit { d ->
+        edit {
+            val d = if (from.insteadOfNew && type != from.type) from.asNew() else from
             when {
                 type == d.type -> d
-
-                d.insteadOfNew -> newDraft(type, calendar.place() ?: d.place)
 
                 type == EntryType.MIKVAH && isNewToday(d) -> d.asMikvahNow()
 
@@ -200,6 +199,13 @@ class EntryModel internal constructor(
                 else -> d.movedTo(type, d.ownTime?.let { calendar.meantDate(type, it, d.place) } ?: entryDay(d))
             }
         }
+    }
+
+    /** A new entry for now in place of the mikvah the button opened, with what she already changed on the card. */
+    private fun EntryDraft.asNew(): EntryDraft {
+        val new = newDraft(EntryType.SIGHTING, if (placeChosen) place else calendar.place() ?: place)
+        val typed = note.takeIf { it != editing?.let(::draftOf)?.note }
+        return new.copy(placeChosen = placeChosen, showMore = showMore, note = typed.orEmpty())
     }
 
     /**

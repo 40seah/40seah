@@ -613,6 +613,17 @@ class AppModelTest {
         assertNull(shailah.editing)
         assertEquals(now, shailah.at)
         assertFalse(shailah.autoSave.running)
+        // As on any new entry, a wrong tap hides no type, and what she wrote on the card stays.
+        model.entry.pickType(EntryType.HEFSEK)
+        assertTrue(EntryType.SHAILAH in assertNotNull(model.entry.draft).types)
+        model.entry.pickType(EntryType.MIKVAH)
+        model.entry.setNote("Synthetic")
+        model.entry.pickPlace(jerusalem)
+        model.entry.pickType(EntryType.SIGHTING)
+        assertEquals("Synthetic" to jerusalem, assertNotNull(model.entry.draft).run { note to place })
+        model.entry.cancel()
+        model.entry.press(Action.MIKVAH)
+        model.entry.pickType(EntryType.SHAILAH)
         // Mikvah again is the one entered, and from the day's list its type is changed, as any entry's.
         model.entry.pickType(EntryType.MIKVAH)
         val entered = assertNotNull(model.entry.draft?.editing)

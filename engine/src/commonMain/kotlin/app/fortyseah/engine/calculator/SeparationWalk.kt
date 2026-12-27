@@ -436,8 +436,9 @@ internal class SeparationWalk(
             return
         }
         val ahead = clock.enteredAhead(e, fixed)
-        // Entered ahead and then no longer due, after a sighting or a shailah answered niddah: nothing to ask about.
-        if (ahead && current.sevenDays.isEmpty()) return
+        // Entered ahead and then no longer due, after a sighting or a shailah answered niddah, even if a hefsek followed
+        // it that day: nothing to ask about.
+        if (ahead && current.sevenDays.none { it < item.slot.dayDate }) return
         // Before mikvah night it is asked about; before nightfall after day 7 where she immersed, or with no hefsek,
         // it is no tevilah and changes nothing (Code of Jewish Family Purity, pp. 36 and 50; ADR 0082).
         val counts =

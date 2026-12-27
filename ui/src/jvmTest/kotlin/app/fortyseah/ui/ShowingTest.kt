@@ -32,6 +32,7 @@ import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
 import app.fortyseah.testing.fileThatSets
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.nightfall
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
@@ -68,10 +69,12 @@ import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.place.PlaceSetting
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -82,6 +85,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
@@ -478,6 +482,20 @@ class ShowingTest {
             assertTrue(scheduled.none { "London" in it.text.text || "Brooklyn" in it.text.public })
             assertTrue(hisModel.reminders.backups(BackupReminders.entries.toSet()).isNotEmpty())
         }
+
+    @Test
+    fun aMikvahSheEnteredAheadDoesNotMoveHisPhoneBackToTheCityShePressedItIn() {
+        // Entered in Brooklyn at 2 PM for its nightfall, before she went to Miami, where she recorded a bedikah at 5 PM.
+        val night = LocalDate(2027, 1, 7)
+        clock.time = night.atTime(14, 0).instantIn(brooklyn.timeZone)
+        hers.entries.add(EntryType.MIKVAH, nightfall(night), brooklyn)
+        clock.advance(3.hours)
+        hers.entries.add(EntryType.BEDIKAH, clock.now(), miami)
+        pair()
+        assertEquals(miami, hisModel.calendar.place())
+        clock.time = nightfall(night) + 10.minutes
+        assertEquals(miami, hisModel.calendar.place(), "after nightfall in Brooklyn")
+    }
 
     @Test
     fun noReminderFallsOnShabbatInHerCity() {

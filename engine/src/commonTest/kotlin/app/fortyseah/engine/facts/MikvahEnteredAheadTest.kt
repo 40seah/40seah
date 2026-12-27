@@ -184,37 +184,66 @@ class MikvahEnteredAheadTest {
         assertEquals(PeriodKind.PERMITTED, kind(nightfall(thursday, miami), miami))
     }
 
-    /** Today [where] she is says of this history what it says of [expected], that evening and the day after. */
-    private fun History.assertStaysAs(
-        expected: History,
-        where: Place,
-    ) = listOf("2026-12-10T21:00", "2026-12-11T12:00").forEach { now ->
-        fun History.view() = snapshot(at(now), where = where).today.view
-        assertEquals(expected.view(), view(), now)
-    }
+    /** With each of the two places first: night is at 5:40 PM in Brooklyn and at 6:43 PM in Miami. */
+    private val places = listOf(brooklyn, miami)
 
     @Test
-    fun aSightingWhereItIsNotYetNightCancelsItForGood() {
-        // Entered in Brooklyn, where night is at 5:40 PM; a sighting at 6 PM in Miami, where it is not night yet.
-        fun History.sightingInMiami() = apply { add(EntryType.SIGHTING, at("2026-12-10T18:00"), where = miami) }
-        sampleSeparation()
-            .mikvahAhead(thursday)
-            .sightingInMiami()
-            .assertStaysAs(sampleSeparation().sightingInMiami(), where = miami)
-    }
-
-    @Test
-    fun aSightingWhereItIsNightAlreadyFollowsItForGood() {
-        // Entered in Miami, where night is at 6:43 PM; a sighting at 6 PM in Brooklyn, where it is night already.
-        fun mikvahAt(
-            at: Instant,
+    fun aSightingIsBeforeOrAfterItByTheNightfallWhereSheSawIt() {
+        // At 6 PM it is night in Brooklyn and not yet in Miami, wherever the mikvah was entered and she is later.
+        fun views(
+            seen: Place,
             where: Place,
-        ) = sampleSeparation().apply {
-            add(EntryType.MIKVAH, at, where = where)
-            sighting("2026-12-10T18:00")
+            mikvah: Pair<Instant, Place>?,
+        ) = sampleSeparation().run {
+            mikvah?.let { (at, there) -> add(EntryType.MIKVAH, at, where = there) }
+            add(EntryType.SIGHTING, at("2026-12-10T18:00"), where = seen)
+            listOf("2026-12-10T21:00", "2026-12-11T12:00").map { snapshot(at(it), where = where).today.view }
         }
-        mikvahAt(nightfall(thursday, miami), miami)
-            .assertStaysAs(mikvahAt(nightfall(thursday) + 1.minutes, brooklyn), where = brooklyn)
+        for (seen in places) {
+            val immersed = (nightfall(thursday) + 1.minutes to brooklyn).takeIf { seen == brooklyn }
+            for (where in places) {
+                for (entered in places) {
+                    val case = "entered in ${entered.label}, seen in ${seen.label}, later in ${where.label}"
+                    val ahead = nightfall(thursday, entered) to entered
+                    assertEquals(views(seen, where, immersed), views(seen, where, ahead), case)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aSecondOneInAnotherCityDoesNotMakeItCountSooner() {
+        val history = sampleSeparation().mikvahAhead(thursday)
+        history.add(EntryType.MIKVAH, nightfall(thursday, miami), where = miami)
+        val between = nightfall(thursday) + 10.minutes
+        assertNotEquals(PeriodKind.PERMITTED, history.snapshot(between, where = miami).today.kind)
+    }
+
+    @Test
+    fun theNoteBeforeShabbatStillSaysToPrepareForIt() {
+        val friday = thursday.plusDays(1)
+        val history = sampleSeparation("2026-12-04T14:00").mikvahAhead(friday)
+        val shabbat =
+            history
+                .snapshot(history.at("2026-12-11T10:00"))
+                .occasions(1)
+                .filterIsInstance<Occasion.Rest>()
+                .single { nightfall(friday) in it }
+        assertEquals(nightfall(friday), shabbat.mikvahNight)
+    }
+
+    @Test
+    fun aHefsekTheSameDayAsTheSightingThatCancelsItAsksNothing() {
+        val history =
+            sampleSeparation().mikvahAhead(thursday).apply {
+                sighting("2026-12-10T14:00")
+                hefsek("2026-12-10T16:00")
+            }
+        for (now in listOf("2026-12-10T21:00", "2026-12-11T12:00")) {
+            val today = history.snapshot(history.at(now)).today
+            assertEquals(PeriodKind.SEVEN_DAYS, today.kind, now)
+            assertTrue(!today.view.askRav && today.view.lines.none { it is StatusLine.Cautioned }, "$now ${today.view}")
+        }
     }
 
     @Test
