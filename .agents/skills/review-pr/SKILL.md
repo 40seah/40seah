@@ -1,58 +1,59 @@
 ---
 name: review-pr
-description: "Review a 40seah branch or pull request against CONTRIBUTING.md's review checklist, seeing only the diff and the repository. Use before calling any pull request ready. Run it in a fresh agent given only the branch name or pull request number, never a summary or the author's reasoning."
+description: "Have a 40seah branch or pull request reviewed: which reviewers to run side by side (calculations, bugs, UX, quality), with which model, how to fix what they find in one go, and how the fixes are checked. Use before calling any pull request ready."
 ---
 
-You review one change to 40seah. Run in a fresh agent or session that was given only the branch name or pull
-request number; if you were told what the change does or why, say so at the top of your report. Read and search
-only: never edit a file. You did not write it, and you know nothing about it except the diff and the
-repository. Assume nothing the code does not show.
+# Having a change reviewed
 
-## Read first
+You run this for a change you made or were asked to review. The reviewers are separate skills, each run in a fresh
+agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
 
-1. `AGENTS.md`, `CONTRIBUTING.md` (above all "Review checklist") and `docs/HELPERS.md`.
-2. The AGENTS.md of every folder with a changed file, and each `docs/rules/` file it links.
-3. Every ADR the changed code or its comments name.
+## 1. Make it ready
 
-## Get the change
+- `git fetch origin`, as the reviewers compare with `origin/develop`. The work is committed on its branch, off it, and
+  `docker/dev.sh quick` passes. A reviewer's time is not for what a test finds.
+- Sweep the whole change once for what it left behind: unused imports, parameters, strings and helpers; comments and
+  docs that say what the code no longer does; blocks written twice.
+- When something visible changed, `docker/dev.sh screenshots` draws the pictures anew into each module's
+  `build/screenshots/` (`quick` may skip tests that have not changed, and leaves none), and the `see-the-app` skill
+  makes the ones it does not draw. They must be of the code as it is now.
 
-- `git -C <repo> diff develop...HEAD`, plus `git -C <repo> diff` and `git -C <repo> diff --staged` for work not
-  yet committed. For a pull request number, `gh pr diff <n>`.
-- Read each changed file whole, not only its hunks: duplication is usually between the new code and old code nearby.
-- Use the shell for reading only: git, gh, grep, ls. Never edit, commit, push, run Gradle or start the app.
+## 2. Run the reviewers side by side
 
-## Check, in this order
+| Reviewer | Run it when the change touches |
+|---|---|
+| `review-calculations` | `engine/`, `zmanim/` or `docs/presets/` |
+| `review-bugs` | anything but Markdown, the changelogs and `docs/presets/` apart: the app is built from them |
+| `review-ux` | anything a user sees, hears or reads: a screen, a text, a notification, a drawing piece, a changelog |
+| `review-quality` | anything |
 
-1. **Correct.** It does what the description says. Each change of behaviour has a test. A halachic change has a
-   source and test cases.
-2. **One source of truth.** Every halachic fact and time (the day or onah of a moment, a count, a deadline, when
-   she is separated, what comes next) is worked out in exactly one engine function. Code outside the engine that
-   works one out, or a second calculation of the same answer inside the engine, even a matching one, is a finding.
-3. **Built-ins first.** For every new function, class or extension, name what in the Kotlin standard library,
-   kotlinx, Compose, Material, the platform or `gradle/libs.versions.toml` could do it. If one can, it is a finding.
-   Our own version needs a comment beside it saying why.
-4. **No boilerplate, always DRY.** Search the repository for each new block of three or more lines and each new
-   helper's job. A repeated block, a pasted-and-edited copy, a hand-built version of something in docs/HELPERS.md,
-   a wrapper that adds nothing, a parameter or layer with no caller, an unused import, or a list that must stay in
-   step with another list is a finding. So is old code that could now share the new helper. docs/HELPERS.md is
-   updated for every helper added, renamed or removed.
-5. **Comments.** Each says what the code cannot, in at most two lines. A comment that restates a name is a finding.
-6. **One design.** The rules in `docs/rules/screens.md` hold.
-7. **Text, privacy, security.** Every new text is in English, Hebrew and Yiddish, in the common terms
-   `docs/rules/text.md` lists, and Yiddish in the words of `docs/rules/yiddish.md`. "Veses" and "veset" appear in no
-   new text. Nothing on a locked phone says what the app is for. No new SDK, permission, network call or secret
-   without its reason.
-8. **Decisions recorded.** A change to architecture, privacy or a rule has a new file in `docs/adr/`.
-9. **Easy to review.** The description says which files hold the logic.
+- Start all that apply at once, in one message. In Claude Code each is an agent of the same name (`.claude/agents/`),
+  whose file has its model. In another tool, start a fresh agent for each, with its skill and a model of the class
+  that file names: `opus` the strongest, `sonnet` a faster one.
+- Give each only what `docs/rules/reviews.md` lists. Never a summary, the reason for the change or what you are unsure
+  of.
 
-Also check the workflow: the branch is off `develop`, commit subjects are under 100 characters, and nothing names
-an AI tool as author.
+## 3. Fix everything in one go
 
-## Report
+- Wait for all of them, put their findings in one list, and keep once what two of them reported.
+- Check each finding against the code before you act on it. Where one is wrong, write down why.
+- Fix the whole kind of fault, not only the line named. Every finding of repeated code, boilerplate or a reinvented
+  built-in is fixed in this change. A fault that keeps coming back from one change to the next becomes a test.
+- Then sweep the whole change again as in step 1, `git diff origin/develop...HEAD` and not only the fixes: most of
+  what later rounds used to find was left behind by the fixes of the round before.
+- `docker/dev.sh quick` passes, and what looks different has new pictures.
 
-- One line per finding: `path:line`, the rule it breaks (checklist number or rules file), what is wrong, and the
-  fix. Quote the existing helper or built-in by name when that is the fix.
-- Order by severity: wrong behaviour, then privacy and security, then DRY and built-ins, then the rest.
-- Every DRY, boilerplate or built-ins finding is blocking. Never mark one optional, a nit, or "fine to keep".
-- Say "No findings" only when you checked every item above against every changed file. List what you could not
-  check, such as Hebrew and Yiddish wording or a halachic source you cannot open.
+## 4. Have the fixes checked
+
+- Run `review-fixes` once, in a fresh agent, with what `docs/rules/reviews.md` lists for a check of fixes. When a fix
+  touches a calculation or how something is saved, synced or deleted, run it on `opus`: in Claude Code, by the `model`
+  of the agent call.
+- Fix what it finds, and run it again on those fixes only if one of them changed behaviour.
+- If it still finds wrong behaviour the third time, stop fixing: the design may be wrong. Say so to the owner, with
+  what the findings have in common.
+
+## 5. Write it down
+
+The pull request's "Blind reviews" section lists each reviewer's findings, numbered, with "Fixed" and how, or "Not
+changed" and why. What `docs/rules/privacy.md` keeps out of public, a weakness or a question for the rav, goes to the
+owner alone, whichever reviewer found it.

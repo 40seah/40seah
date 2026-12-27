@@ -129,8 +129,9 @@ Keep the code DRY: one piece of knowledge lives in one place.
 
 ## Review checklist
 
-Every pull request is reviewed against this list before it merges, by someone who did not write it. A finding on
-built-ins, boilerplate or DRY is fixed in the same pull request.
+Every pull request is reviewed against this list before it merges, by someone who did not write it: a reviewer for each
+kind of fault, side by side, as the `review-pr` skill in `.agents/skills/` says (ADR 0119). A finding on built-ins,
+boilerplate or DRY is fixed in the same pull request.
 
 1. **Correct.** It does what its description says, with tests for what changed. A halachic rule change has a source
    and test cases.

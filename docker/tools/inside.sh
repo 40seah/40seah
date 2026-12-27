@@ -375,8 +375,9 @@ case $cmd in
     compileTestKotlinIosSimulatorArm64 --continue "$@" ;;
   screenshots)
     # Every module with screens, found by its composeResources folder. Options go first, as --tests would bind to the
-    # last module's task alone; to draw some tests, use `gradle :<module>:jvmTest --tests ...`.
-    mapfile -t drawn < <(for d in */src/commonMain/composeResources; do echo ":${d%%/*}:jvmTest"; done)
+    # last module's task alone; to draw some tests, use `gradle :<module>:jvmTest --tests ...`. Each task is run anew:
+    # Gradle does not keep the images, so one it finds already done would leave none, or old ones.
+    mapfile -t drawn < <(for d in */src/commonMain/composeResources; do printf '%s\n' ":${d%%/*}:jvmTest" --rerun; done)
     ./gradlew "$@" "${drawn[@]}" && echo "Images are in each module's build/screenshots/" ;;
   emulator)
     case ${1:-} in
