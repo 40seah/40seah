@@ -26,6 +26,10 @@ internal data class ShareState(
     val notReceived: Boolean = false,
 )
 
+/** This state with its pairing changed, if that is a [P]. */
+internal inline fun <reified P : Pairing> ShareState.changing(change: P.() -> Pairing): ShareState =
+    (pairing as? P)?.let { copy(pairing = it.change()) } ?: this
+
 /** When the relay was last asked anything, and whether that try [went] well. */
 @Serializable
 internal data class LastTry(

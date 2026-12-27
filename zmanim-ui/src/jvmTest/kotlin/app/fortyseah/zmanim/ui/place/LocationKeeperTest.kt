@@ -6,6 +6,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.london
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -25,6 +26,18 @@ class LocationKeeperTest {
         locations.foundPlace(brooklyn)
         assertEquals(Location(brooklyn, LocationSource.PHONE), app.keeper().location)
         assertFalse(locations.needed)
+    }
+
+    @Test
+    fun aPlaceThatCouldNotBeSavedIsNotShown() {
+        locations.foundPlace(brooklyn)
+        rules.onLate = { error("undone") }
+        assertFailsWith<IllegalStateException> { locations.foundPlace(london) }
+        phone.timeZone = london.timeZone
+        locations.checkTravel()
+        assertFailsWith<IllegalStateException> { locations.chooseDefaultPlace(london) }
+        assertEquals(brooklyn, app.keeper().place)
+        assertEquals(brooklyn, locations.place)
     }
 
     @Test

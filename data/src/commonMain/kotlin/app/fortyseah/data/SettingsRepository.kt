@@ -40,11 +40,15 @@ class SettingsRepository internal constructor(
     }
 
     /** The halachic settings the engine uses: her minhag, with her kavua decisions, bedikos and rav's answers. */
-    fun halachic(): HalachicSettings =
+    fun halachic(): HalachicSettings = halachic
+
+    /** Read from some sixty rows, and asked for with every answer of the engine. */
+    private val halachic by store.kept {
         SettingsCodec.withRavAnswers(
             minhagRules().copy(kavuaDecisions = kavuaDecisions(), bedikos = bedikahPlan()),
             ravAnswers(),
         )
+    }
 
     /** The bedikos of the seven days she is reminded of, a shared row; none until she turns them on (ADR 0103). */
     fun bedikahPlan(): BedikahPlan =

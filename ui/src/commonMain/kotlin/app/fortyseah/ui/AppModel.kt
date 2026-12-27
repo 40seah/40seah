@@ -105,7 +105,6 @@ class AppModel(
         locations.sawTravel()
         sawRefused()
         setup.startFirstRun()
-        revision++
     }
 
     private inner class WhenSheMoves : LocationRules {
@@ -190,7 +189,7 @@ class AppModel(
 
     /** A platform setting outside the store changed: screens read it again. */
     fun platformChanged() {
-        revision++
+        readAgain()
         noteReminders()
     }
 

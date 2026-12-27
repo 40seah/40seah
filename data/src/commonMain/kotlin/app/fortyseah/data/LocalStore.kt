@@ -17,16 +17,17 @@ class LocalStore(
     val entries = EntryRepository(this)
     val settings = SettingsRepository(this)
 
-    private var state: ShareState = storedState()
+    private val state by kept(::storedState)
 
-    /** What sharing keeps between runs, one row of `meta` kept in memory. It never goes among the settings. */
+    init {
+        // A state that cannot be read stops the app as it opens.
+        val _ = state
+    }
+
+    /** What sharing keeps between runs, one row of `meta`. It never goes among the settings. */
     internal var shareState: ShareState
         get() = state
-        set(value) =
-            transaction {
-                db.metaQueries.put(SHARING_KEY, recordJson.encodeToString(value))
-                state = value
-            }
+        set(value) = transaction { db.metaQueries.put(SHARING_KEY, recordJson.encodeToString(value)) }
 
     private fun storedState(): ShareState {
         val stored = meta(SHARING_KEY) ?: return ShareState()
@@ -44,11 +45,6 @@ class LocalStore(
 
     @StoreParts
     override fun checkCanEdit() = check(canEdit) { "Another phone's calendar is shown here, and only it changes it" }
-
-    // The row says what holds.
-    override fun notSaved() {
-        state = storedState()
-    }
 
     internal companion object {
         const val SHARING_KEY = "sharing"

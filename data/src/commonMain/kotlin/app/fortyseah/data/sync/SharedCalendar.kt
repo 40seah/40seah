@@ -42,12 +42,9 @@ internal fun LocalStore.replaceCalendar(
 /** Removes every entry, shared setting and change record, from the bytes of the file too, and runs [also] with it. */
 internal fun LocalStore.removeCalendar(also: () -> Unit) =
     transaction {
-        // One of its own, so that [also] no longer reads what was kept in memory before it.
-        transaction {
-            cleanUpOnceCommitted()
-            db.entriesQueries.removeAll()
-            db.settingsQueries.removeShared()
-            db.changeLogQueries.removeAll()
-        }
+        cleanUpOnceCommitted()
+        db.entriesQueries.removeAll()
+        db.settingsQueries.removeShared()
+        db.changeLogQueries.removeAll()
         also()
     }

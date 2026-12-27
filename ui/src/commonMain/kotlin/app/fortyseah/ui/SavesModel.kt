@@ -18,8 +18,8 @@ import app.fortyseah.zmanim.validOrNull
 import kotlin.time.Instant
 
 /**
- * The entries saved and waiting for the window that confirms them, kept per phone until she answers it. Every entry
- * write ends in [saved] or [entriesChanged].
+ * The entries saved and waiting for the window that confirms them, kept per phone until she answers it. Every write
+ * that may add an entry ends in [saved] or [entriesChanged].
  */
 @OptIn(ModelWorkings::class)
 class SavesModel internal constructor(
@@ -78,7 +78,8 @@ class SavesModel internal constructor(
                 .orEmpty()
                 .filter { it.entries.isNotEmpty() }
 
-    private fun keepToConfirm(saves: List<Waiting>) = core.put(PhoneValue.TO_CONFIRM, ToConfirmCodec.encode(saves))
+    private fun keepToConfirm(saves: List<Waiting>) =
+        store.settings.put(PhoneValue.TO_CONFIRM, ToConfirmCodec.encode(saves))
 
     /** What the confirmation window shows: the entries of the first save waiting for her, none when none is. */
     val confirming: List<StoredEntry> get() = toConfirm.firstOrNull()?.entries.orEmpty()
@@ -121,7 +122,6 @@ class SavesModel internal constructor(
                     store.entries.edit(e.id, at = again ?: timeIn(e, to), place = to)
                 }
             }
-            entriesChanged()
         }
     }
 
@@ -144,10 +144,7 @@ class SavesModel internal constructor(
 
     /** An entry was deleted, in the transaction that did: nothing waits for it, should it be restored later. */
     @ModelWorkings
-    internal fun deleted() {
-        keepToConfirm(toConfirm)
-        entriesChanged()
-    }
+    internal fun deleted() = keepToConfirm(toConfirm)
 
     /** Nothing waits any more: called in the transaction in which another calendar comes here or goes. */
     @ModelWorkings
@@ -170,11 +167,10 @@ class SavesModel internal constructor(
             entriesChanged()
         }
 
-    /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
+    /** An entry may have been added: Today's offer ends once one stands. */
     @ModelWorkings
     internal fun entriesChanged() {
         val offer = Offer.PAST_PERIODS.flag
         if (core.flag(offer) && core.hasEntries) core.setFlag(offer, false)
-        core.revision++
     }
 }

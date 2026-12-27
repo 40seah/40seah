@@ -7,9 +7,11 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.homePlace
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.LuachZman
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class StoredSettingsTest {
@@ -22,6 +24,26 @@ class StoredSettingsTest {
         settings.put(shabbosMode, JsonPrimitive(true))
         assertEquals(JsonPrimitive(true), settings[shabbosMode])
         assertEquals(0, store.changeLog.size())
+    }
+
+    @Test
+    fun whatIsSavedTogetherIsToldOfOnceAndNothingUndoneIs() {
+        val seen = mutableListOf<JsonElement?>()
+        val city = TestSetting("city")
+        store.onSaved = { seen += settings[city] }
+        store.transaction {
+            settings.put(city, JsonPrimitive("Boston"))
+            settings.put(city, JsonPrimitive("London"))
+            store.onceCommitted { assertEquals(emptyList(), seen, "told last") }
+        }
+        assertEquals(listOf<JsonElement?>(JsonPrimitive("London")), seen)
+        assertFailsWith<UnsupportedOperationException> {
+            store.transaction {
+                settings.remove(city)
+                throw UnsupportedOperationException("Synthetic")
+            }
+        }
+        assertEquals(1, seen.size)
     }
 
     @Test

@@ -139,7 +139,7 @@ class LocationKeeper(
             if (offPhonesClock(place)) rememberZone()
         }
         // Else the phone found this place while she was picking it, and the window tells her so.
-        if ((told as? Travel.Moved)?.place != place) tellMoved(greet = false)
+        if ((told as? Travel.Moved)?.place != place) store.onceCommitted { tellMoved(greet = false) }
     }
 
     /**
@@ -179,7 +179,7 @@ class LocationKeeper(
     private fun keep(kept: Location) {
         val other = LocationSource.entries.single { it != kept.source }
         settings.putPlace(kept.source.setting, kept.place, replacing = other.setting)
-        location = kept
+        store.onceCommitted { location = kept }
     }
 
     private fun stored(source: LocationSource): Location? = settings.place(source.setting)?.let { Location(it, source) }
@@ -208,7 +208,7 @@ class LocationKeeper(
         get() = lookup
         set(chosen) {
             settings.put(PlaceSetting.PLACE_LOOKUP, JsonPrimitive(chosen.key))
-            lookup = chosen
+            store.onceCommitted { lookup = chosen }
         }
 
     /** Searches through [placeLookup], with the city list in the app behind it. */

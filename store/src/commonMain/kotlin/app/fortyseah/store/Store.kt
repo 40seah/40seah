@@ -3,9 +3,12 @@ package app.fortyseah.store
 import app.cash.sqldelight.db.QueryResult
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.store.db.FortyseahDatabase
+import kotlin.concurrent.Volatile
 import kotlin.concurrent.atomics.AtomicLong
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 import kotlin.concurrent.atomics.plusAssign
+import kotlin.properties.ReadOnlyProperty
+import kotlin.reflect.KProperty
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -31,6 +34,9 @@ open class Store(
 
     /** Called for each change to a shared row made on this phone, once it is saved. Not for the records of a file. */
     var onLogged: () -> Unit = {}
+
+    /** Called once each time a [transaction] is saved, whatever it wrote, after all that waited for it. */
+    var onSaved: () -> Unit = {}
 
     init {
         var id: String? = null
@@ -60,35 +66,57 @@ open class Store(
     @StoreParts
     open fun checkCanEdit() = Unit
 
-    /** Called after a transaction that did not save, or not yet: what is kept in memory is read again. */
-    protected open fun notSaved() = Unit
-
     /** Saves every write made in [body] together: all of them, or none if it fails or the app stops before its end. */
     @OptIn(ExperimentalAtomicApi::class)
     fun <T> transaction(body: () -> T): T {
-        var committed = false
+        var saved = false
         try {
             return db.transactionWithResult {
-                afterCommit { committed = true }
+                // Before anything else that waits for the commit, so that it reads what was saved.
+                afterCommit {
+                    version += 1
+                    saved = true
+                }
                 body()
             }
         } finally {
-            version += 1
-            // Undone, however it failed, or still inside another transaction.
-            if (!committed) notSaved()
+            // Not once undone, nor while still inside another transaction, which calls it at its own end.
+            if (saved) onSaved()
         }
     }
 
+    /**
+     * Moves on with every transaction saved. SQLDelight's own listeners want each table named, in a list to keep in
+     * step, and are told before the work of [onceCommitted], which [onSaved] has to follow.
+     */
     @OptIn(ExperimentalAtomicApi::class)
     private val version = AtomicLong(0)
 
     /**
-     * Moves on after every transaction, committed or rolled back, so what was read from the database before it is
-     * read again. Only writes run in transactions.
+     * What [read] gives, kept until a transaction is saved. Inside one it is read each time: it has what was just
+     * written, and what may yet be undone is not kept.
      */
     @StoreParts
+    fun <T> kept(read: () -> T): ReadOnlyProperty<Any?, T> = Kept(read)
+
     @OptIn(ExperimentalAtomicApi::class)
-    val dataVersion: Long get() = version.load()
+    private inner class Kept<T>(
+        private val read: () -> T,
+    ) : ReadOnlyProperty<Any?, T> {
+        @Volatile
+        private var last: Pair<Long, T>? = null
+
+        override fun getValue(
+            thisRef: Any?,
+            property: KProperty<*>,
+        ): T {
+            if (driver.currentTransaction() != null) return read()
+            // Taken before the read, so that a save meanwhile only makes the next one read again.
+            val now = version.load()
+            last?.let { (at, value) -> if (at == now) return value }
+            return read().also { last = now to it }
+        }
+    }
 
     /**
      * Runs [body] in a transaction with a new clock value for this change, and saves the clock with it. A [shared]
@@ -116,15 +144,7 @@ open class Store(
         }
 
     /** Runs [then] once the transaction it is called in is saved, and never if that is undone. */
-    @OptIn(ExperimentalAtomicApi::class)
-    fun onceCommitted(then: () -> Unit) =
-        db.transaction {
-            afterCommit {
-                // Before [transaction] does it, so that [then] reads this change.
-                version += 1
-                then()
-            }
-        }
+    fun onceCommitted(then: () -> Unit) = db.transaction { afterCommit(then) }
 
     /** For a transaction that removes rows: until the clean-up, what they held is still in the file's freed pages. */
     @StoreParts

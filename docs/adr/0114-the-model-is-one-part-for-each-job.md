@@ -2,6 +2,7 @@
 
 - Status: Accepted,
   amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md),
+  [0117](0117-the-store-says-when-it-saved.md),
   [0118](0118-a-card-holds-what-it-shows.md)
 - Date: 2026-12-27
 - Amends: [0014](0014-screens-theme-and-languages.md),

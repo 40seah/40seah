@@ -845,7 +845,10 @@ class SharingTest {
             assertEquals(240.minutes to 1.days, couple.hisSharing.plan().every to couple.herSharing.plan().every)
             val taken = couple.sending.receipt?.takenAt
             clock.advance(5.minutes)
+            var saves = 0
+            couple.hisPhone.store.onSaved = { saves++ }
             couple.hisSharing.every = 15.minutes
+            assertEquals(1, saves, "one write")
             assertEquals(15.minutes, couple.hisSharing.plan().every)
             assertTrue(couple.hisSharing.plan().soon)
             couple.bothSync()

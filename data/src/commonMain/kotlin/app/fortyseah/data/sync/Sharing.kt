@@ -130,8 +130,9 @@ class Sharing(
     var every: Duration
         get() = ((state.pairing as? Sending)?.receipt?.everyMinutes ?: state.everyMinutes).minutes
         set(value) {
-            work.update { copy(everyMinutes = value.inWholeMinutes.toInt()) }
-            work.change<Showing> { copy(receiptSeen = null) }
+            work.update {
+                changing<Showing> { copy(receiptSeen = null) }.copy(everyMinutes = value.inWholeMinutes.toInt())
+            }
         }
 
     fun status(): SharingStatus = work.shownState.status(work.store.changeLog.size(), work.now())

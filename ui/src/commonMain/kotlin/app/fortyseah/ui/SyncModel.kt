@@ -30,7 +30,6 @@ class SyncModel internal constructor(
     /** She read that the other phone never got her calendar. */
     fun sawNotReceived() {
         sharing?.sawNotReceived()
-        core.revision++
     }
 
     /** Whether a sync has anything to do: the two phones share, or the relay may not have word that this one stopped. */
@@ -53,7 +52,8 @@ class SyncModel internal constructor(
     }
 
     private suspend fun synced(plans: Boolean = true) {
-        core.revision++
+        // A phone too full to save how it went shows it all the same.
+        core.readAgain()
         if (plans) onSynced()?.join()
     }
 
@@ -64,12 +64,17 @@ class SyncModel internal constructor(
             if (it == ShareResult.SOMEONE_ANSWERED) sawNotReceived()
         }
 
-    /** One look for the calendar that [code] asks for. It goes on without its page, which closes as the calendar comes. */
+    /** Runs [step] to its end, though the page that asked for it may change or close with something [step] saves. */
+    private suspend fun <T> withoutItsPage(step: suspend () -> T): T = sharingScope.async { step() }.await()
+
+    /** One look for the calendar that [code] asks for. */
     suspend fun lookForCalendar(code: ShownCode): ShowResult =
-        sharingScope
-            .async {
-                checkNotNull(sharing).lookForCalendar(code).also { if (it != ShowResult.NOTHING_YET) synced() }
-            }.await()
+        withoutItsPage {
+            checkNotNull(sharing).lookForCalendar(code).also { if (it != ShowResult.NOTHING_YET) synced() }
+        }
+
+    /** One look for what the other phone sent, for the open Sharing page. */
+    suspend fun lookAgain() = withoutItsPage { sync() }
 
     /** One sync, if this phone [syncs]; [look] as in [Sharing.sync]. */
     suspend fun sync(look: Boolean = true) {
@@ -115,7 +120,6 @@ class SyncModel internal constructor(
     fun stopSharing(): Boolean {
         // What it saves before it asks the server anything shows at once.
         sharingScope.launch(start = CoroutineStart.UNDISPATCHED) { follow { stop() } }
-        core.revision++
         val sharing = checkNotNull(sharing)
         return if (core.viewing) !sharing.goesOn else !sharing.on
     }

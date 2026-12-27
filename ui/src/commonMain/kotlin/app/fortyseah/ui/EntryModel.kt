@@ -308,19 +308,20 @@ class EntryModel internal constructor(
         val d = draft ?: return
         if (d.editing != null) {
             saves.saved {
-                store.entries.edit(
-                    d.editing.id,
-                    type = d.type,
-                    at = d.at,
-                    place = d.place,
-                    note = d.note,
-                    kind = d.kind,
-                    slot = d.slot,
+                Waiting(
+                    store.entries.edit(
+                        d.editing.id,
+                        type = d.type,
+                        at = d.at,
+                        place = d.place,
+                        note = d.note,
+                        kind = d.kind,
+                        slot = d.slot,
+                        outcome = d.outcome,
+                        countsForVestos = d.countsForVestos,
+                        countsForKavua = d.countsForKavua,
+                    ),
                 )
-                val counted = store.entries.setCounts(d.editing.id, d.countsForVestos, d.countsForKavua)
-                // A note on the answer, from before the two notes were one, was moved into the note when opened.
-                val isShailah = d.type == EntryType.SHAILAH
-                Waiting(if (isShailah) store.entries.answerShailah(d.editing.id, d.outcome) else counted)
             }
             draft = null
             saves.settled(d.editing.id)
