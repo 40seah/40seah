@@ -22,6 +22,7 @@ import app.fortyseah.engine.rules.TishaBavPutOff
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.rules.dayInDoubt
 import app.fortyseah.engine.rules.dayOf
+import app.fortyseah.engine.rules.enteredAhead
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.slot
@@ -434,11 +435,14 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.MIKVAH_NOT_EXPECTED, e.at, e.id)
             return
         }
+        val ahead = clock.enteredAhead(e, fixed)
+        // Entered ahead and then no longer due, after a sighting or a shailah answered niddah: nothing to ask about.
+        if (ahead && current.sevenDays.isEmpty()) return
         // Before mikvah night it is asked about; before nightfall after day 7 where she immersed, or with no hefsek,
         // it is no tevilah and changes nothing (Code of Jewish Family Purity, pp. 36 and 50; ADR 0082).
-        val at = e.at + fixed.nightfallAllowance
-        val counts = current.sevenDays.isNotEmpty() && at >= daySeven(current.sevenDays, e.place).nightfall
-        if (!counts || current.mikvahNight.let { it == null || at < it }) {
+        val counts =
+            current.sevenDays.isNotEmpty() && fixed.reaches(daySeven(current.sevenDays, e.place).nightfall, e.at)
+        if (!counts || current.mikvahNight.let { it == null || !fixed.reaches(it, e.at) }) {
             flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
         }
         if (!counts) return
@@ -446,7 +450,13 @@ internal class SeparationWalk(
         if (current.mikvahNightHeld) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate
-        cycles += current.copy(mikvahId = e.id, mikvahAt = e.at, mikvahDay = item.slot.dayDate)
+        cycles +=
+            current.copy(
+                mikvahId = e.id,
+                mikvahAt = e.at,
+                mikvahDay = item.slot.dayDate,
+                mikvahEnteredAhead = ahead,
+            )
         cycle = null
         state = PeriodKind.PERMITTED
         begin(PeriodKind.PERMITTED, e.at, Reason.FromEntry(e.id, e.type))

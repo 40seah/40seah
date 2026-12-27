@@ -1,6 +1,7 @@
 package app.fortyseah.engine
 
 import app.fortyseah.engine.calculator.TimelineCalculator
+import app.fortyseah.engine.facts.EntriesNow
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.Cycle
@@ -75,8 +76,10 @@ object Engine {
         val first = entries.minOfOrNull { it.at }?.let(place::dateOf) ?: today
         // A clock of its own, as the app's is not shared across threads; both runs use it, so zmanim are worked out once.
         val clock = HalachicClock(settings.time)
-        val timeline = computeTimeline(entries, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), clock)
-        val status = status(entries, settings, place, now, clock)
+        val current = EntriesNow(entries, settings, place, now, clock)
+        val timeline =
+            computeTimeline(current.counted, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), clock)
+        val status = status(current.counted, settings, place, now, clock)
         // Every list in Timeline, so a new one is added here too.
         val items =
             listOf(
@@ -90,8 +93,13 @@ object Engine {
                 "Vest start" to timeline.vestStarts,
                 "Bedikah" to timeline.bedikahDates.entries,
             ).flatMap { (name, list) -> list.map { "$name: $it" } }
-        val paused = listOf("Vestos paused from: ${timeline.vestosPausedFrom}", "Nursing: ${timeline.nursing}")
-        return (listOf("Now: $now", "Rules: $settings", "Status: $status") + paused + items).joinToString("\n")
+        val apart =
+            listOf(
+                "Vestos paused from: ${timeline.vestosPausedFrom}",
+                "Nursing: ${timeline.nursing}",
+                "Mikvah entered ahead: ${current.waiting?.at}",
+            )
+        return (listOf("Now: $now", "Rules: $settings", "Status: $status") + apart + items).joinToString("\n")
     }
 
     /** Everything the app shows about [entries] at [place] at [now]. [clock] as for [computeTimeline]. */

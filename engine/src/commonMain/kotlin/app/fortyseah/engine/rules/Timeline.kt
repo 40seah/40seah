@@ -43,6 +43,19 @@ fun HalachicClock.entryDate(
     place: Place,
 ): LocalDate = if (type.isOfADay) classify(at, place).entryDate(type) else place.dateOf(at)
 
+/**
+ * Whether [entry] is a mikvah at its nightfall itself: entered ahead, by day, and not once she had immersed (ADR 0120).
+ */
+@EngineOnly
+fun HalachicClock.enteredAhead(
+    entry: Entry,
+    fixed: FixedRules,
+): Boolean {
+    if (entry.type != EntryType.MIKVAH) return false
+    val nightfall = boundaries(entryDate(entry.type, entry.at, entry.place), entry.place).nightfall
+    return (entry.at - nightfall).absoluteValue <= fixed.nightfallAllowance
+}
+
 @EngineOnly
 fun HalachicClock.missedBedikahDates(entries: List<Entry>): Set<LocalDate> =
     entries
@@ -413,6 +426,8 @@ data class Cycle(
     val mikvahAt: Instant? = null,
     /** The Hebrew day of the mikvah, as a civil date: the day after day 7 when it was on time. */
     val mikvahDay: LocalDate? = null,
+    /** The mikvah is at its nightfall itself: she entered it ahead, by day, not once she had immersed (ADR 0120). */
+    val mikvahEnteredAhead: Boolean = false,
     /** A sighting during the seven days or before the mikvah ended this cycle and began the next. */
     val endedBySighting: Boolean = false,
     /** Shailahs asked during this cycle with no answer yet: mikvah night holds only if the answer is OK. */
@@ -648,8 +663,8 @@ data class Timeline(
 }
 
 /**
- * Pending from [at] to [until], the rest of the seven days up to mikvah night. [until] is null outside the seven
- * days or before a hefsek.
+ * Pending from [at] to [until], the rest of the seven days up to mikvah night. [until] is null outside the seven days,
+ * before a hefsek, or where she entered the mikvah ahead.
  */
 @EngineOnly
 data class PendingShailah(

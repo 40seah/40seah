@@ -18,9 +18,12 @@ import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.noteOnAnswer
+import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
@@ -261,12 +264,12 @@ class AppModelTest {
         model.entry.pickType(EntryType.MIKVAH)
         val draft = assertNotNull(model.entry.draft)
         assertTrue(draft.timeChosen)
-        // Half an hour after nightfall (72 minutes after sunset) that evening in Brooklyn.
+        // Half an hour after nightfall that evening in Brooklyn.
         assertEquals(model.calendar.usualTime(EntryType.MIKVAH, LocalDate(2026, 11, 24), brooklyn), draft.at)
         assertTrue(draft.at > Instant.parse("2026-11-24T23:00:00Z"))
         assertTrue(draft.at < Instant.parse("2026-11-25T00:00:00Z"))
         // Tonight's mikvah, entered right after nightfall, is saved as entered.
-        now = model.calendar.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 5.minutes
+        now = nightfall(LocalDate(2026, 11, 29)) + 5.minutes
         model.entry.press(Action.MIKVAH)
         assertEquals(now.wholeMillisUp(), model.entry.draft?.at)
     }
@@ -371,10 +374,10 @@ class AppModelTest {
 
     @Test
     fun aMikvahEnteredTheMorningAfterIsLastNights() {
-        // Sunday night's mikvah, entered at 8 AM Monday: half an hour after Sunday's nightfall, 72 minutes after sunset.
+        // Sunday night's mikvah, entered at 8 AM Monday: half an hour after Sunday's nightfall.
         now = Instant.parse("2026-11-30T13:00:00Z")
         model.entry.press(Action.MIKVAH)
-        val intoNight = model.calendar.sunset(LocalDate(2026, 11, 29), brooklyn) + 72.minutes + 30.minutes
+        val intoNight = nightfall(LocalDate(2026, 11, 29)) + 30.minutes
         assertEquals(intoNight.wholeMillisUp(), model.entry.draft?.at)
         assertEquals(LocalDate(2026, 11, 29), model.calendar.entryDay(EntryType.MIKVAH, now, brooklyn))
     }
@@ -444,11 +447,11 @@ class AppModelTest {
 
     @Test
     fun aMikvahPressedInTheSevenDaysKeepsThePressTime() {
-        store.add(sampleSeparation())
         // Day 3 in the afternoon: not last night, which would make her permitted days early.
-        now = Instant.parse("2026-12-06T19:00:00Z")
-        model.entry.press(Action.MIKVAH)
+        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 6))
         assertEquals(now, model.entry.draft?.at)
+        model.entry.submit()
+        assertFalse(permitted())
     }
 
     /** Permitted now: the round button is for a sighting again. */
@@ -465,20 +468,13 @@ class AppModelTest {
         model.entry.press(Action.MIKVAH)
     }
 
-    /** Synthetic: day 7 is the eve of Yom Kippur 5788, so mikvah night moves to Monday October 11, 2027. */
-    private fun movedNight() =
-        History().apply {
-            sighting("2027-09-28T10:00")
-            hefsek("2027-10-03T15:00")
-        }
-
     @Test
     fun aMikvahEnteredInTheDaytimeOfMikvahNightCountsFromNightfall() =
         tonightCountsFromNightfall(sampleSeparation(), LocalDate(2026, 12, 10))
 
     @Test
-    fun soDoesOneEnteredInTheDaytimeOfANightThatMoved() =
-        tonightCountsFromNightfall(movedNight(), LocalDate(2027, 10, 11))
+    fun soDoesOneEnteredInTheDaytimeOfAPostponedNight() =
+        tonightCountsFromNightfall(postponedSeparation(), LocalDate(2027, 10, 11))
 
     private fun tonightCountsFromNightfall(
         history: History,
@@ -489,12 +485,16 @@ class AppModelTest {
         assertEquals(night, model.calendar.entryDay(draft.type, draft.at, draft.place))
         assertFalse(draft.autoSave.running)
         model.entry.submit()
+        assertCountsFromNightfall(night)
+    }
+
+    /** The mikvah of [night] is saved, and she is separated until its nightfall. */
+    private fun assertCountsFromNightfall(night: LocalDate) {
         assertNull(model.entry.draft)
         assertFalse(permitted(), "still the day before the mikvah")
-        val nightfall = model.calendar.sunset(night, brooklyn) + 72.minutes
-        now = nightfall - 1.minutes
+        now = nightfall(night) - 1.minutes
         assertFalse(permitted(), "a minute before nightfall")
-        now = nightfall + 1.minutes
+        now = nightfall(night) + 1.minutes
         assertTrue(permitted(), "from nightfall")
     }
 
@@ -527,22 +527,79 @@ class AppModelTest {
     fun aMikvahOfTonightEnteredADayLateCountsFromNightfall() {
         val (_, tonight) = askedWhichNight()
         model.entry.saveNight(tonight)
-        assertFalse(permitted(), "still the day before the mikvah")
-        now = model.calendar.sunset(tonight, brooklyn) + 73.minutes
-        assertTrue(permitted(), "from nightfall")
+        assertCountsFromNightfall(tonight)
     }
 
     @Test
     fun anotherNightCanBePickedWhileItAsks() {
-        store.add(sampleSeparation())
-        now = Instant.parse("2026-12-13T19:00:00Z")
-        model.entry.press(Action.MIKVAH)
+        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 13))
         assertAsks(LocalDate(2026, 12, 12), LocalDate(2026, 12, 13))
         val mikvahNight = LocalDate(2026, 12, 10)
         model.entry.pickDate(mikvahNight)
         val picked = assertNotNull(model.entry.draft)
         assertTrue(picked.timeChosen && picked.nights.isEmpty())
         assertEquals(model.calendar.usualTime(EntryType.MIKVAH, mikvahNight, brooklyn), picked.at)
+        // It stays the night she picked through another type and another city.
+        model.entry.pickType(EntryType.SIGHTING)
+        model.entry.pickType(EntryType.MIKVAH)
+        model.entry.pickPlace(jerusalem)
+        val kept = assertNotNull(model.entry.draft)
+        assertEquals(mikvahNight, model.calendar.entryDay(kept.type, kept.at, kept.place))
+        assertTrue(kept.nights.isEmpty())
+    }
+
+    @Test
+    fun itAsksAfterSheChangedTheTimeOfAnotherTypeToo() {
+        val nights = askedWhichNight().toList().toTypedArray()
+        model.entry.pickType(EntryType.SIGHTING)
+        model.entry.pickClock(LocalTime(9, 0))
+        model.entry.pickType(EntryType.MIKVAH)
+        assertAsks(*nights)
+    }
+
+    @Test
+    fun aCityWhereNightfallIsStillAheadStopsTheCountdown() {
+        // 6:15 PM on mikvah night: night in Brooklyn, not yet in Miami.
+        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 10), LocalTime(18, 15))
+        assertTrue(assertNotNull(model.entry.draft).autoSave.running)
+        model.locations.foundPlace(miami)
+        val there = assertNotNull(model.entry.draft)
+        assertFalse(there.autoSave.running)
+        assertEquals(nightfall(LocalDate(2026, 12, 10), miami).wholeMillisUp(), there.at)
+    }
+
+    @Test
+    fun beforeAPostponedNightOnlySheSavesAMikvah() {
+        pressMikvah(postponedSeparation(), LocalDate(2027, 10, 10), LocalTime(22, 0))
+        val draft = assertNotNull(model.entry.draft)
+        assertFalse(draft.autoSave.running)
+        model.leaveApp()
+        assertNotNull(model.entry.draft, "leaving the app does not save it")
+    }
+
+    @Test
+    fun theButtonOpensTheMikvahAlreadyEnteredForTonight() {
+        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 10))
+        model.entry.submit()
+        val entered = store.entries.active().last()
+
+        fun assertOpen() =
+            assertEquals(
+                entered.id,
+                model.entry.draft
+                    ?.editing
+                    ?.id,
+            )
+        model.entry.press(Action.MIKVAH)
+        assertOpen()
+        model.entry.cancel()
+        // A new entry of another type made a mikvah gives way to it too.
+        model.entry.press(Action.SIGHTING)
+        model.entry.pickType(EntryType.MIKVAH)
+        assertOpen()
+        model.entry.deleteEditing()
+        model.entry.press(Action.MIKVAH)
+        assertNull(assertNotNull(model.entry.draft).editing)
     }
 
     @Test
@@ -575,14 +632,8 @@ class AppModelTest {
         model.entry.saveNight(lastNight)
         val saved = store.entries.active().last()
         // As if this entry were not there, tonight can be picked; with it there, no mikvah is due.
-        assertEquals(
-            tonight,
-            model.calendar
-                .mikvahNights(brooklyn, except = saved.id)
-                .offered
-                .last(),
-        )
-        assertEquals(listOf(lastNight), model.calendar.mikvahNights(brooklyn).offered)
+        assertEquals(listOf(lastNight, tonight), model.calendar.mikvahNights(brooklyn, changing = saved).offered)
+        assertEquals(listOf(lastNight), model.calendar.mikvahNights(brooklyn, changing = null).offered)
         model.entry.openEntry(saved.id)
         model.entry.pickDate(tonight)
         model.entry.submit()

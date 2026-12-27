@@ -4,7 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -35,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.res.Res
@@ -54,8 +58,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The main button at the bottom of a card, a sheet or a first-run step; [afterFields] leaves a gap above it. [fill] and
- * [onFill] are its color and its label's.
+ * A page's main button, with a gap above it [afterFields] and [detail] under its label. [passed] is how much of a
+ * countdown on it is over, from 0 to 1; a screen reader says a tap does [action], where the label does not.
  */
 @Composable
 fun MainButton(
@@ -65,6 +69,9 @@ fun MainButton(
     afterFields: Boolean = false,
     fill: Color = color(LocalPalette.current.text),
     onFill: Color = color(LocalPalette.current.background),
+    detail: String? = null,
+    passed: Float = 0f,
+    action: String? = null,
 ) {
     Button(
         onClick = onClick,
@@ -73,10 +80,29 @@ fun MainButton(
             Modifier
                 .then(if (afterFields) Modifier.padding(top = Space.Small) else Modifier)
                 .fillMaxWidth()
-                .heightIn(min = Sizes.Button),
+                .then(if (action != null) Modifier.semantics { onClick(action, null) } else Modifier),
         colors = ButtonDefaults.buttonColors(containerColor = fill, contentColor = onFill),
-    ) { Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center) }
+        contentPadding = PaddingValues(),
+    ) {
+        Box(Modifier.fillMaxWidth().heightIn(min = Sizes.Button), contentAlignment = Alignment.Center) {
+            // The part of the countdown already passed, darker, filling in the reading direction.
+            Box(Modifier.matchParentSize()) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(passed).background(Color.Black.copy(alpha = PASSED_SHADE)))
+            }
+            Column(
+                Modifier.padding(ButtonDefaults.ContentPadding),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                if (detail != null) {
+                    Text(detail, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                }
+            }
+        }
+    }
 }
+
+private const val PASSED_SHADE = 0.22f
 
 /** The platform's way to save a file where the person picks: its name, its bytes, and true once it is written. */
 typealias SaveFile = (name: String, bytes: ByteArray, onDone: (Boolean) -> Unit) -> Unit

@@ -32,6 +32,7 @@
     <string name="status_mikvah_night">[ליל טבילה](mikvah_night) · %1$s</string>
     <string name="status_mikvah_tonight">היינט [ליל טבילה](mikvah_night)</string>
     <string name="status_after_nightfall">נאך [צאת הכוכבים](nightfall) · %1$s</string>
+    <string name="status_mikvah_entered">[טבילה](mikvah) איז פארשריבן · נאך [צאת הכוכבים](nightfall), %1$s</string>
     <string name="status_before_mikvah">פאר [טבילה](mikvah)</string>
     <string name="status_night_onah">נאכט עונה</string>
     <string name="status_day_onah">טאג עונה</string>
@@ -74,13 +75,14 @@
     <string name="entry_time_note">די צייט איז ווען איר האט געדריקט דעם קנעפל.</string>
     <string name="entry_sunset_today">שקיעה יענעם טאג %1$s, %2$s.</string>
     <string name="entry_counts_from">ציילט פון צאת הכוכבים, %1$s, %2$s.</string>
-    <string name="entry_tonight_counts_from">היינט ביינאכט ציילט פון צאת הכוכבים, %1$s, %2$s.</string>
+    <string name="entry_tonight_counts_from">טבילה היינט ביינאכט ציילט פון צאת הכוכבים, %1$s, %2$s.</string>
+    <string name="entry_mikvah_postponed">ליל טבילה איז אפגעשטופט צו %1$s. א טבילה וואס מען פארשרייבט יעצט ציילט גלייך.</string>
     <string name="submit">אפהיטן</string>
     <string name="submit_seconds">אפהיטן · %1$s</string>
     <string name="hint_counting">ווערט אפגעהיטן אויטאמאטיש · רירט אן ערגעץ צו ענדערן</string>
     <string name="hint_paused">אפגעשטעלט · דריקט אפהיטן</string>
-    <string name="hint_submit">דריקט "אפהיטן"</string>
-    <string name="hint_which_night">פאר וועלכע נאכט איז דאס?</string>
+    <string name="hint_submit">דריקט אפהיטן</string>
+    <string name="hint_which_night">פאר וועלכע נאכט איז דאס? א דריק היט עס אפ</string>
     <string name="saved_title">אפגעהיטן</string>
     <string name="saved_edit">טוישן</string>
     <string name="location_off_note">דער אויטאמאטישער ארט איז אויסגעשטעלט.</string>
@@ -201,7 +203,7 @@
     <string name="settings_auto_save">אויטאמאטיש אפהיטן</string>
     <string name="auto_save_off">אויס</string>
     <string name="auto_save_seconds">%1$s סעקונדעס</string>
-    <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן.</string>
+    <string name="auto_save_explain">א נייע רעקארד היט זיך אפ אליין נאך דעם ציילן, חוץ א טבילה וואס מען פארשרייבט פאר צאת הכוכבים.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -585,8 +587,8 @@
     <string name="entry_day">טאג</string>
     <string name="entry_night_of">נאכט פון</string>
     <string name="entry_today">היינט</string>
-    <string name="entry_tonight">היינט ביינאכט, %1$s</string>
-    <string name="entry_last_night">נעכטן ביינאכט, %1$s</string>
+    <string name="entry_tonight">היינט ביינאכט</string>
+    <string name="entry_last_night">נעכטן ביינאכט</string>
     <string name="entry_edit_title">טוישן די רעקארד</string>
     <string name="entry_save">היט אפ</string>
     <string name="entry_delete">אויסמעקן</string>
@@ -838,7 +840,7 @@
     <string name="how_to_today_2">דער רינג</string>
     <string name="how_to_today_2_detail">וואו מען האלט. ער ווערט פול ווי די טעג ווערן געציילט, און ווען מען איז מותר ווערט ער ליידיג ווי די קומענדיגע [עונה](onah) קומט נענטער.</string>
     <string name="how_to_today_3">דער רונדער קנעפל</string>
-    <string name="how_to_today_3_detail">וואס עס קומט יעצט צו פארשרייבן. דריקט דערויף ווען עס פאסירט.</string>
+    <string name="how_to_today_3_detail">וואס עס קומט יעצט צו פארשרייבן. דריקט דערויף ווען עס פאסירט. א טבילה קען מען פארשרייבן שוין פריער דעם טאג.</string>
     <string name="how_to_today_4">די שורות דערונטער</string>
     <string name="how_to_today_4_detail">וואס עס קומט, און ווען. דריקט אויף א שורה וועגן א טאג צו עפענען יענעם טאג אינעם קאלענדאר.</string>
     <string name="how_to_today_note">דאס גלעקל ווייזט די קומענדיגע מעלדונג און די פריערדיגע. א פרעגצייכן נעבן דעם ווארט מיינט אז ס׳איז דא א שאלה פארן [רב](rav). דריקט אויף סיי וועלכן אונטערגעשטראכן ווארט צו זעהן וואס עס מיינט.</string>
@@ -848,7 +850,7 @@
     <string name="how_to_entry_1_detail">עס איז שוין אויסגעקליבן וואס קומט געווענליך יעצט. פאר עפעס אנדערש דריקט אויף אן אנדערן; אונטער "מער…" זענען דא נאך עטליכע.</string>
     <string name="how_to_entry_2">קוקט איבער דעם טאג, די צייט און דעם ארט</string>
     <string name="how_to_entry_2_detail">דריקט ערגעץ צו אפשטעלן דאס ציילן, און דריקט אויף א שורה עס צו טוישן.</string>
-    <string name="how_to_entry_3">דריקט "אפהיטן". אויב איר האט נישט אפגעשטעלט דאס ציילן, היט זיך עס אפ אליין</string>
+    <string name="how_to_entry_3">דריקט "אפהיטן". ווי לאנג עס ציילט, היט זיך עס אפ אליין</string>
     <string name="how_to_entry_3_detail">ווי לאנג עס ציילט, און צי עס ציילט בכלל, איז אונטער "אויטאמאטיש אפהיטן" אין סעטינגס.</string>
     <string name="how_to_entry_note">דערנאך ווייזט א פענסטער וואס איז אפגעהיטן געווארן. אויב עפעס איז נישט ריכטיג, דריקט דארט "טוישן".</string>
 

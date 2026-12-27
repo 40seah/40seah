@@ -33,6 +33,7 @@
     <string name="status_mikvah_night">[ליל טבילה](mikvah_night) · %1$s</string>
     <string name="status_mikvah_tonight">הלילה [ליל טבילה](mikvah_night)</string>
     <string name="status_after_nightfall">אחרי [צאת הכוכבים](nightfall) · %1$s</string>
+    <string name="status_mikvah_entered">[טבילה](mikvah) נרשמה · אחרי [צאת הכוכבים](nightfall), %1$s</string>
     <string name="status_before_mikvah">לפני [טבילה](mikvah)</string>
     <string name="status_night_onah">עונת לילה</string>
     <string name="status_day_onah">עונת יום</string>
@@ -75,13 +76,14 @@
     <string name="entry_time_note">השעה נקבעת לפי רגע הלחיצה על הכפתור.</string>
     <string name="entry_sunset_today">השקיעה באותו יום %1$s, %2$s.</string>
     <string name="entry_counts_from">נחשבת מצאת הכוכבים, %1$s, %2$s.</string>
-    <string name="entry_tonight_counts_from">הלילה נחשב מצאת הכוכבים, %1$s, %2$s.</string>
+    <string name="entry_tonight_counts_from">טבילה הלילה נחשבת מצאת הכוכבים, %1$s, %2$s.</string>
+    <string name="entry_mikvah_postponed">ליל הטבילה נדחה ל%1$s. טבילה שנרשמת עכשיו נחשבת מיד.</string>
     <string name="submit">שמירה</string>
     <string name="submit_seconds">שמירה · %1$s</string>
     <string name="hint_counting">יישמר אוטומטית · לעריכה הקישו בכל מקום</string>
     <string name="hint_paused">מושהה · כדי לשמור הקישו על "שמירה"</string>
     <string name="hint_submit">כדי לשמור הקישו על "שמירה"</string>
-    <string name="hint_which_night">לאיזה לילה הרישום?</string>
+    <string name="hint_which_night">לאיזה לילה הרישום? הקשה שומרת</string>
     <string name="saved_title">נשמר</string>
     <string name="saved_edit">עריכה</string>
     <string name="location_off_note">המיקום האוטומטי כבוי.</string>
@@ -204,7 +206,7 @@
     <string name="settings_auto_save">שמירה אוטומטית</string>
     <string name="auto_save_off">כבוי</string>
     <string name="auto_save_seconds">%1$s שניות</string>
-    <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה לאחור.</string>
+    <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה לאחור, חוץ מטבילה שנרשמת לפני צאת הכוכבים.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -588,8 +590,8 @@
     <string name="entry_day">יום</string>
     <string name="entry_night_of">ליל</string>
     <string name="entry_today">היום</string>
-    <string name="entry_tonight">הלילה, %1$s</string>
-    <string name="entry_last_night">אתמול בלילה, %1$s</string>
+    <string name="entry_tonight">הלילה</string>
+    <string name="entry_last_night">אתמול בלילה</string>
     <string name="entry_edit_title">עריכת רישום</string>
     <string name="entry_save">שמירה</string>
     <string name="entry_delete">מחיקה</string>
@@ -841,7 +843,7 @@
     <string name="how_to_today_2">הטבעת</string>
     <string name="how_to_today_2_detail">היכן עומדים עכשיו. היא מתמלאת ככל שנספרים הימים, וכשמותרת היא מתרוקנת ככל ש[העונה](onah) הבאה מתקרבת.</string>
     <string name="how_to_today_3">הכפתור העגול</string>
-    <string name="how_to_today_3_detail">הדבר הבא שיש לרשום. הקישו עליו כשזה קורה.</string>
+    <string name="how_to_today_3_detail">הדבר הבא שיש לרשום. הקישו עליו כשזה קורה. טבילה אפשר לרשום כבר באותו יום.</string>
     <string name="how_to_today_4">השורות שמתחתיו</string>
     <string name="how_to_today_4_detail">מה צפוי, ומתי. הקישו על שורה שמזכירה יום כדי לפתוח אותו בלוח השנה.</string>
     <string name="how_to_today_note">הפעמון מציג את ההתראה הבאה ואת הקודמות. סימן שאלה ליד המילה אומר שיש שאלה ל[רב](rav). הקישו על כל מילה עם קו תחתון כדי לראות מה פירושה.</string>
@@ -851,7 +853,7 @@
     <string name="how_to_entry_1_detail">כבר מסומן מה שבא בדרך כלל עכשיו. לדבר אחר הקישו על סוג אחר; תחת "עוד…" יש עוד כמה.</string>
     <string name="how_to_entry_2">בדקו את היום, השעה והמקום</string>
     <string name="how_to_entry_2_detail">הקישו בכל מקום כדי לעצור את הספירה לאחור, ואז הקישו על שורה כדי לשנות אותה.</string>
-    <string name="how_to_entry_3">הקישו על "שמירה". אם לא עצרתם את הספירה, זה נשמר מעצמו</string>
+    <string name="how_to_entry_3">הקישו על "שמירה". כל עוד הספירה רצה, זה נשמר מעצמו</string>
     <string name="how_to_entry_3_detail">אורך הספירה לאחור, או ביטולה, נמצא תחת "שמירה אוטומטית" בהגדרות.</string>
     <string name="how_to_entry_note">אחר כך חלון מראה מה נשמר. אם משהו לא נכון, הקישו שם על "עריכה".</string>
 

@@ -213,6 +213,7 @@ private fun WaitingWindow(
         SavedDialog(
             saved,
             model.calendar::entryDay,
+            model.calendar::mikvahNights,
             forNow = remember(saved, now) { model.saves.confirmingIsForNow },
             locationOff = model.rememberLocationOff(),
             onConfirm = model.saves::confirmed,
@@ -256,7 +257,7 @@ private fun PageContent(
                     recentPlaces = remember(model.revision) { model.entry.recentPlaces() },
                     sunset = model.calendar::sunset,
                     entryDay = model.calendar::entryDay,
-                    mikvahNights = { model.calendar.mikvahNights(it.place, it.editing?.id) },
+                    mikvahNights = model.calendar::mikvahNights,
                     actions = model.entry,
                     onSearchPlace = { model.pages.open(CardKind.ENTRY_PLACE) },
                     preview = model.shailahs::previewDraft,

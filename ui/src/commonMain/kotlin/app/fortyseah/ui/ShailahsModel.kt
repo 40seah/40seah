@@ -54,8 +54,7 @@ class ShailahsModel internal constructor(
     /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
     fun previewDraft(d: EntryDraft): TodayView {
         val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, d.place, aboutBedikah = d.aboutBedikah)
-        val others = store.entries.forEngine().filter { it.id != d.editing?.id }
-        return preview(others + shailah, DRAFT_ID, d.outcome, d.place)
+        return preview(calendar.entriesBut(d.editing) + shailah, DRAFT_ID, d.outcome, d.place)
     }
 
     /** What Today would show at [place] now, if the shailah [id] among [entries] were answered [outcome]. */

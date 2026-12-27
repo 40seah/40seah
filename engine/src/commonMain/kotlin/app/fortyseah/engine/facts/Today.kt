@@ -191,6 +191,12 @@ sealed interface StatusLine {
         override val date: LocalDate,
     ) : Dated
 
+    /** The mikvah is entered for tonight, the evening of [date], and counts from nightfall, [at]. */
+    data class MikvahEntered(
+        val at: Instant,
+        override val date: LocalDate,
+    ) : Dated
+
     /** After mikvah night, before a mikvah is entered. */
     data object BeforeMikvah : StatusLine
 
@@ -263,11 +269,12 @@ data class TodayView(
     val tone: Tone get() = ring.tone
 }
 
-/** What Today shows at [now], from the engine's [status] then. */
+/** What Today shows at [now], from the engine's [status] then, with a mikvah already [entered] for tonight, if any. */
 internal fun todayView(
     status: Status,
     place: Place,
     now: Instant,
+    entered: StatusLine.MikvahEntered? = null,
 ): TodayView {
     val today = place.dateOf(now)
     val cycle = status.cycle
@@ -307,13 +314,13 @@ internal fun todayView(
                     0 -> StatusLine.SevenDaysBegin
                     else -> StatusLine.DayOfSeven(day)
                 }
-            lines += mikvahLines(cycle, today, count)
+            lines += mikvahLines(cycle, today, count, entered)
         }
 
         PeriodKind.BEFORE_MIKVAH -> {
             val days = checkNotNull(cycle).sevenDays.size
             ring = Ring.Segments(Tone.SEVEN_DAYS, days, days)
-            lines += mikvahLines(cycle, today, StatusLine.BeforeMikvah)
+            lines += mikvahLines(cycle, today, StatusLine.BeforeMikvah, entered)
         }
 
         PeriodKind.PERMITTED -> {
@@ -362,7 +369,9 @@ internal fun todayView(
     /** Shows [line] in place of the detail line, or of the first line when the detail is today's deadline or time. */
     fun second(line: StatusLine) {
         val detail = lines.getOrNull(1)
-        if (detail is StatusLine.HefsekBy || detail is StatusLine.AfterNightfall) {
+        if (detail is StatusLine.HefsekBy || detail is StatusLine.AfterNightfall ||
+            detail is StatusLine.MikvahEntered
+        ) {
             lines[0] = line
             return
         }
@@ -424,12 +433,17 @@ internal fun todayView(
 internal fun Cycle.preparationOn(date: LocalDate): StatusLine.PrepareMikvah? =
     preparation?.takeIf { it.date == date && !endedBySighting }?.let(StatusLine::PrepareMikvah)
 
-/** "Mikvah tonight" with its time on the day of [cycle]'s mikvah night; before that, [otherwise] and when it is. */
+/**
+ * "Mikvah tonight" on the day of [cycle]'s mikvah night, with its time, or on any day with the one [entered] for
+ * tonight; before that, [otherwise] and when it is.
+ */
 private fun mikvahLines(
     cycle: Cycle?,
     today: LocalDate,
     otherwise: StatusLine,
+    entered: StatusLine.MikvahEntered?,
 ): List<StatusLine> {
+    if (entered != null) return listOf(StatusLine.MikvahTonight, entered)
     val night = cycle?.mikvahNight ?: return listOf(otherwise)
     return if (cycle.isMikvahNight(today)) {
         listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night, today))

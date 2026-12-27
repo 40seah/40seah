@@ -11,11 +11,14 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.TestWindow
@@ -315,13 +318,15 @@ fun EntryShot(
     recentPlaces = emptyList(),
     sunset = model.calendar::sunset,
     entryDay = model.calendar::entryDay,
-    mikvahNights = { model.calendar.mikvahNights(it.place, it.editing?.id) },
+    mikvahNights = model.calendar::mikvahNights,
     actions = NoEntryActions,
+    onSearchPlace = {},
     preview = model.shailahs::previewDraft,
+    shailahOpen = model.shailahs.openShailahs().isNotEmpty(),
 )
 
 /** An entry screen that does nothing, for drawing it. */
-object NoEntryActions : EntryActions {
+private object NoEntryActions : EntryActions {
     override fun cancel() {}
 
     override fun pause() {}
@@ -341,6 +346,21 @@ object NoEntryActions : EntryActions {
     override fun pickPlace(to: Place) {}
 
     override fun deleteEditing() {}
+
+    override fun saveNight(night: LocalDate) {}
+
+    override fun setCounts(
+        forVestos: Boolean,
+        forKavua: Boolean,
+    ) {}
+
+    override fun pickKind(kind: ShailahKind) {}
+
+    override fun pickSlot(slot: BedikahSlot) {}
+
+    override fun pickOutcome(outcome: ShailahOutcome) {}
+
+    override fun setNote(note: String) {}
 }
 
 /** Whether any pixel is exactly the palette's [rgb]. */

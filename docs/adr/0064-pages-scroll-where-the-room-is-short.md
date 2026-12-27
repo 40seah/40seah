@@ -1,7 +1,6 @@
 # 0064. Pages scroll where the room is short
 
-- Status: Accepted, amended by [0113](0113-the-calendar-never-scrolls-and-its-times-always-show.md) and
-  [0120](0120-a-mikvah-may-be-entered-before-its-night.md)
+- Status: Accepted, amended by [0113](0113-the-calendar-never-scrolls-and-its-times-always-show.md)
 - Date: 2026-12-18
 - Amends: [0018](0018-readable-type-and-calendar.md), [0020](0020-status-first-on-today.md),
   [0021](0021-calendar-sheet-and-quick-settings-strip.md), [0037](0037-soft-depth-and-expressive-motion.md)

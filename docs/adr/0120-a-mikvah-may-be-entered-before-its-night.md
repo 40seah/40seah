@@ -3,7 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-27
 - Amends: [0029](0029-hefsek-and-mikvah-are-entries-of-a-day.md), and in part
-  [0064](0064-pages-scroll-where-the-room-is-short.md) (one scroll level a page) and
+  [0014](0014-screens-theme-and-languages.md) (when an entry counts down) and
   [0091](0091-one-location-and-every-entry-confirmed.md) (entries saved before are not repaired)
 
 ## Context
@@ -24,25 +24,36 @@ clear, with no pop-up, on the entry card itself.
 ## Decision
 
 - **The engine says which nights she can mean.** `Snapshot.mikvahNights` (`MikvahNights`) gives tonight, the nights an
-  entry made now can be of, and the nightfall it counts from while that is ahead. The entry screen only shows them.
+  entry made now can be of, the nightfall it counts from while that is ahead, and the date a night is postponed to. The
+  entry screen only shows them.
 - **On the day of mikvah night, tonight.** The card says "Tonight" with the date, and "Counts from nightfall" with its
-  time. She stays apart until then. No countdown runs, since the entry is of something still to come: she presses
-  Submit. A postponed night is the same on the day it moved to.
+  time. No countdown runs, since the entry is of something still to come: she presses Submit. A postponed night is the
+  same on the day it moved to.
 - **On a later day with no mikvah entered, from dawn until nightfall, it asks.** The card has a button for last night
-  and one for tonight in place of Submit, and one tap saves. Nothing is chosen for her, and no countdown runs. "Night
-  of" opens the calendar for an earlier night.
+  and one for tonight in place of Submit, side by side where the page is wide enough, and one tap saves. Nothing is
+  chosen for her, and no countdown runs. "Night of" opens the calendar for an earlier night.
 - **From nightfall until dawn, as before,** with the countdown. "Night of" says "Tonight" with the date rather than
   "Today", and "Last night" where it is that.
-- **Before the date of mikvah night nothing changes.** A press then is most likely a mis-tap, keeps its time and does
-  not count (ADR 0029).
+- **Before the date of mikvah night a press is most likely a mis-tap.** In the seven days it keeps its time and does not
+  count (ADR 0029). Once they are over and the night is postponed, a mikvah does count at once, as before; the card says
+  so with the date it is postponed to, and only she saves it.
+- **A mikvah entered ahead changes nothing until its nightfall.** The engine leaves it out of the facts of now
+  (`EntriesNow`), so the calendar, her cautions, the bedikos and what comes next are as they would be without it. Today
+  says it is entered and from when it counts, its reminder does not come, and the button opens it rather than make a
+  second. It counts from nightfall where she is that evening, if she travels.
+- **An open shailah holds it.** She cannot know in the daytime what will still be open that evening, so a mikvah entered
+  ahead does not make her permitted over a shailah that waits for its answer, which keeps her apart (ADR 0027; Code of
+  Jewish Family Purity, p. 24). One entered at night is unchanged.
+- **A sighting before nightfall sets it aside.** It is then no mikvah of any seven days, and nothing warns her of it.
 - **A mikvah up to ten seconds before nightfall is at nightfall** (`FixedRules.nightfallAllowance`). An entry made
   early is saved at nightfall exactly, and when the zmanim are worked out more precisely nightfall moves: by up to 1.7
   seconds in Brooklyn and 7.2 in Reykjavik when the libraries changed (ADR 0105). Such an entry must not stop counting.
-  This is about the app's own arithmetic, not a halachic leniency: the app shows nightfall to the minute, and never
-  saves a mikvah of a night before the nightfall it worked out. `Engine.RULES_NUMBER` goes up to 4.
-- **The entry page scrolls whole where its foot leaves no room.** With two buttons, on a small phone on its side with
-  large text, the foot was cut off. `SheetPage` stands on `FillOrScroll` with a row's height as the floor of its body,
-  so Submit stays in view elsewhere. The body keeps its own scroll inside, the one page with two scroll levels.
+  Ten seconds is the app's own choice, about its own arithmetic and not a halachic leniency: the app shows nightfall to
+  the minute, and never saves a mikvah of a night before the nightfall it worked out. `Engine.RULES_NUMBER` goes up
+  to 4.
+- **The entry page stands on `PageFrame`.** Its foot of two buttons scrolls after the body in a short room, in the
+  page's one scroll (ADR 0064), read from a constant of the room (`Sizes.TallFootRoom`). Submit alone stays pinned, so
+  the countdown is always in view.
 
 ## Consequences
 
@@ -51,5 +62,5 @@ clear, with no pop-up, on the entry card itself.
 - Mikvahs that versions 0.1.0 to 0.1.3 saved a fraction of a millisecond before nightfall, which ADR 0091 left as they
   were, count now too.
 - Two phones that share a calendar tell by the rules number that one of them has the older answers.
-- `SnapshotTest`, `SeparationTest`, `AppModelTest` and `MikvahEntryScreenshotTest` hold this, and the fixture
-  `57-mikvah-seconds-before-nightfall-counts`.
+- `MikvahEnteredAheadTest`, `SnapshotTest`, `SeparationTest`, `AppModelTest` and `MikvahEntryScreenshotTest` hold this,
+  and the fixture `57-mikvah-seconds-before-nightfall-counts`.

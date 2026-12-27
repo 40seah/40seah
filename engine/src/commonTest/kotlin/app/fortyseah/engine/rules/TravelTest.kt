@@ -8,6 +8,7 @@ import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.flagKinds
+import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
@@ -30,7 +31,7 @@ class TravelTest {
     private fun History.timelineAt(where: Place): Timeline =
         timeline(from = LocalDate(2026, 11, 25), to = LocalDate(2027, 12, 31), where = where)
 
-    private fun nightfall(place: Place) = chassidishClock.boundaries(mikvahEvening, place).nightfall
+    private fun nightfall(place: Place) = nightfall(mikvahEvening, place)
 
     private fun Timeline.soonerFlags() = flags.filter { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE }
 

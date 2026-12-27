@@ -94,7 +94,7 @@ sealed interface Occasion {
 
 /**
  * The occasions from [from] to [last] at [place], from [timeline] and the [status] now. A hefsek recorded, a
- * mikvah, or an onah past drops out.
+ * mikvah ([mikvahEntered] for tonight too), or an onah past drops out.
  */
 internal fun occasions(
     timeline: Timeline,
@@ -105,6 +105,7 @@ internal fun occasions(
     from: LocalDate,
     last: LocalDate,
     settings: HalachicSettings,
+    mikvahEntered: Boolean,
 ): List<Occasion> {
     val out = mutableListOf<Occasion>()
     val next = status.next
@@ -117,7 +118,7 @@ internal fun occasions(
     }
     // Not while a shailah of these seven days waits: mikvah night holds only if the answer is OK.
     val heldByShailah = status.cycle?.mikvahNightHeld == true
-    if (next is NextEntry.Mikvah && !heldByShailah) out += Occasion.Mikvah(next.night, next.until)
+    if (next is NextEntry.Mikvah && !heldByShailah && !mikvahEntered) out += Occasion.Mikvah(next.night, next.until)
     if (!status.vestosPaused) {
         timeline.onahsWhilePermitted
             .filter { it.end > now }

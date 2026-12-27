@@ -2,6 +2,7 @@ package app.fortyseah.engine.rules
 
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /**
  * The calculator's numbers that no single option owns, valued once in [SHARED] (ADRs 0075 and 0078); a number only
@@ -40,6 +41,12 @@ data class FixedRules(
      */
     val nightfallAllowance: Duration,
 ) {
+    /** Whether [at] is at [nightfall] or after it, by [nightfallAllowance]. */
+    fun reaches(
+        nightfall: Instant,
+        at: Instant,
+    ): Boolean = at + nightfallAllowance >= nightfall
+
     companion object {
         /** The values of every root preset today. */
         val SHARED =

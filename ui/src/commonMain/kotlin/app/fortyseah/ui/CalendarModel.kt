@@ -276,11 +276,16 @@ class CalendarModel internal constructor(
         place: Place,
     ): LocalDate = snapshotOf(place).meantDate(type, at, place)
 
-    /** The nights a mikvah entered now at [place] can be of, as if the entry [except], being changed, were not there. */
+    /** The nights a mikvah entered now at [place] can be of, as if [changing], a saved entry, were not there. */
     fun mikvahNights(
         place: Place,
-        except: String? = null,
-    ): MikvahNights = snapshotOf(place, entries = store.entries.forEngine().filter { it.id != except }).mikvahNights
+        changing: StoredEntry?,
+    ): MikvahNights = snapshotOf(place, entries = entriesBut(changing)).mikvahNights
+
+    /** The stored entries without [changing], the one being changed. */
+    @ModelWorkings
+    internal fun entriesBut(changing: StoredEntry?): List<Entry> =
+        store.entries.forEngine().filter { it.id != changing?.id }
 
     /** When a hefsek or mikvah of [date] at [place] is saved ([Snapshot.usualTime]); null for other types. */
     internal fun usualTime(

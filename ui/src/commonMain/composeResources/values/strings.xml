@@ -38,6 +38,7 @@
     <string name="status_mikvah_night">[Mikvah night](mikvah_night) · %1$s</string>
     <string name="status_mikvah_tonight">[Mikvah tonight](mikvah_night)</string>
     <string name="status_after_nightfall">After [nightfall](nightfall) · %1$s</string>
+    <string name="status_mikvah_entered">[Mikvah](mikvah) entered · after [nightfall](nightfall), %1$s</string>
     <string name="status_before_mikvah">Before [mikvah](mikvah)</string>
     <string name="status_night_onah">Night onah</string>
     <string name="status_day_onah">Day onah</string>
@@ -82,12 +83,13 @@
     <string name="entry_sunset_today">Sunset that day %1$s, %2$s.</string>
     <string name="entry_counts_from">Counts from nightfall, %1$s, %2$s.</string>
     <string name="entry_tonight_counts_from">Tonight counts from nightfall, %1$s, %2$s.</string>
+    <string name="entry_mikvah_postponed">Mikvah night is postponed to %1$s. An entry now counts right away.</string>
     <string name="submit">Submit</string>
     <string name="submit_seconds">Submit · %1$s</string>
     <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
     <string name="hint_paused">Paused · press Submit to save</string>
     <string name="hint_submit">Press Submit to save</string>
-    <string name="hint_which_night">Which night is this for?</string>
+    <string name="hint_which_night">Which night is this for? A tap saves it</string>
     <string name="saved_title">Saved</string>
     <string name="saved_edit">Edit</string>
     <string name="location_off_note">Automatic location is off.</string>
@@ -211,7 +213,7 @@
     <string name="settings_auto_save">Entry auto-save</string>
     <string name="auto_save_off">Off</string>
     <string name="auto_save_seconds">%1$s seconds</string>
-    <string name="auto_save_explain">A new entry saves by itself after this countdown.</string>
+    <string name="auto_save_explain">A new entry saves by itself after this countdown, except a mikvah entered before nightfall.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -595,8 +597,8 @@
     <string name="entry_day">Day</string>
     <string name="entry_night_of">Night of</string>
     <string name="entry_today">Today</string>
-    <string name="entry_tonight">Tonight, %1$s</string>
-    <string name="entry_last_night">Last night, %1$s</string>
+    <string name="entry_tonight">Tonight</string>
+    <string name="entry_last_night">Last night</string>
     <string name="entry_edit_title">Edit entry</string>
     <string name="entry_save">Save</string>
     <string name="entry_delete">Delete</string>
@@ -849,7 +851,7 @@
     <string name="how_to_today_2">The ring</string>
     <string name="how_to_today_2_detail">Where things stand. It fills as the days are counted, and while you are permitted it empties as the next [onah](onah) comes near.</string>
     <string name="how_to_today_3">The round button</string>
-    <string name="how_to_today_3_detail">What there is to record next. Tap it when it happens.</string>
+    <string name="how_to_today_3_detail">What there is to record next. Tap it when it happens. A mikvah can be entered earlier that day.</string>
     <string name="how_to_today_4">The lines under it</string>
     <string name="how_to_today_4_detail">What is due, and when. Tap a line about a day to open that day in the calendar.</string>
     <string name="how_to_today_note">The bell shows the next notification and the earlier ones. A question mark beside the word means there is a question for your [rav](rav). Tap any underlined word to see what it means.</string>
@@ -859,7 +861,7 @@
     <string name="how_to_entry_1_detail">What usually comes next is already picked. For something else tap another one; under More… there are a few more.</string>
     <string name="how_to_entry_2">Check the day, the time and the location</string>
     <string name="how_to_entry_2_detail">Tap anywhere to stop the countdown, then tap a row to change it.</string>
-    <string name="how_to_entry_3">Tap Submit. If you did not stop the countdown, it saves by itself</string>
+    <string name="how_to_entry_3">Tap Submit. While a countdown runs, it saves by itself</string>
     <string name="how_to_entry_3_detail">How long the countdown is, or whether there is one, is under Entry auto-save in Settings.</string>
     <string name="how_to_entry_note">A window then shows what was saved. Tap Edit there if something is wrong.</string>
 

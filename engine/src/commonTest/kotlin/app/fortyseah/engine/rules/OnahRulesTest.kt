@@ -9,7 +9,9 @@ import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
+import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.onah
+import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.thirtiethBeforeAShortMonth
 import app.fortyseah.testing.vestSlots
@@ -424,14 +426,11 @@ class OnahRulesTest {
 
     @Test
     fun mikvahNightOnYomKippurMovesToTheNextNight() {
-        // Yom Kippur 5788 is 11 October 2027; day 7 is 10 October (p. 49).
-        val h = History()
-        h.sighting("2027-09-28T10:00")
-        h.hefsek("2027-10-03T15:00")
+        val h = postponedSeparation()
         val moved = h.timeline("2027-10-01", "2027-10-15")
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in moved.flagKinds())
         val night = moved.cycles.last().mikvahNight!!
-        val expected = startingClock.boundaries(LocalDate(2027, 10, 11), brooklyn).nightfall
+        val expected = nightfall(LocalDate(2027, 10, 11))
         assertEquals(expected, night)
         // Day 7 lasts until its nightfall; then the seven days are over, waiting for the moved night.
         assertEquals(7, h.status("2027-10-10T18:00").sevenDaysDay)

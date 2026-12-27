@@ -161,11 +161,18 @@ internal class TimelineCalculator(
         )
     }
 
-    /** Mikvah night of the cycle the shailah was asked in, if it was asked during that cycle's seven days. */
+    /**
+     * Mikvah night of the cycle the shailah was asked in, if it was asked during that cycle's seven days. A mikvah
+     * entered ahead says nothing about it: it stays open until the answer (Code of Jewish Family Purity, p. 24).
+     */
     private fun pendingUntil(
         cycles: List<Cycle>,
         shailah: Entry,
-    ): Instant? = cycles.lastOrNull { shailah.id in it.pendingShailahIds }?.mikvahNight?.takeIf { it > shailah.at }
+    ): Instant? =
+        cycles
+            .lastOrNull { shailah.id in it.pendingShailahIds && !it.mikvahEnteredAhead }
+            ?.mikvahNight
+            ?.takeIf { it > shailah.at }
 
     private fun cycleEnd(
         cycles: List<Cycle>,

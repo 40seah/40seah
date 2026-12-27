@@ -12,6 +12,7 @@ import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.days147
+import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
@@ -185,7 +186,7 @@ class RemindersTest {
         val sunset = clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunset
         assertEquals(ReminderText.Bedikah(BedikahSlot.OfDay(2), 7, sunset), bedikos.last().text)
         assertEquals(sunset - 30.minutes, bedikos.last().at)
-        val night = clock.boundaries(LocalDate(2026, 12, 10), brooklyn).nightfall
+        val night = nightfall(LocalDate(2026, 12, 10))
         val mikvah = list.single { it.kind == ReminderKind.MIKVAH }
         assertEquals(ReminderText.Mikvah(night), mikvah.text)
         assertEquals(night - 3.hours, mikvah.at)
@@ -255,7 +256,7 @@ class RemindersTest {
         // Hefsek on Friday Dec 4: the seven days end on Friday Dec 11, so mikvah night is Friday night.
         val list = schedule(sampleSeparation("2026-12-04T14:00").entries, Instant.parse("2026-12-10T15:00:00Z")).ahead
         val status = list.first { it.kind == ReminderKind.REST_STATUS }.text as ReminderText.RestStatus
-        assertEquals(clock.boundaries(LocalDate(2026, 12, 11), brooklyn).nightfall, status.mikvahNight)
+        assertEquals(nightfall(LocalDate(2026, 12, 11)), status.mikvahNight)
     }
 
     @Test
@@ -263,7 +264,7 @@ class RemindersTest {
         // Hefsek on Shabbos Dec 5: the seven days end on Shabbos Dec 12, so mikvah night is Motzei Shabbos.
         val list = schedule(sampleSeparation("2026-12-05T14:00").entries, Instant.parse("2026-12-10T15:00:00Z")).ahead
         val status = list.first { it.kind == ReminderKind.REST_STATUS }.text as ReminderText.RestStatus
-        assertEquals(clock.boundaries(LocalDate(2026, 12, 12), brooklyn).nightfall, status.mikvahNight)
+        assertEquals(nightfall(LocalDate(2026, 12, 12)), status.mikvahNight)
     }
 
     @Test
@@ -430,7 +431,7 @@ class RemindersTest {
 
     @Test
     fun mikvahNightIsShownUntilDawn() {
-        val night = clock.boundaries(LocalDate(2026, 12, 10), brooklyn).nightfall
+        val night = nightfall(LocalDate(2026, 12, 10))
         val dawn = clock.boundaries(LocalDate(2026, 12, 11), brooklyn).dawn
         val mikvah = ReminderText.Mikvah(night)
         assertTrue(schedule(separation, night + 2.hours).earlier.any { it.text == mikvah })

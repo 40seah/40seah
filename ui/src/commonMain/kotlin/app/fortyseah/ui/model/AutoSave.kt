@@ -16,6 +16,9 @@ data class AutoSave(
 ) {
     val running: Boolean get() = total != null && !paused && !saved
 
+    /** Stopped before it began to count, so nothing was paused that she saw. */
+    val neverRan: Boolean get() = total != null && paused && elapsed == Duration.ZERO
+
     /** Time left, or null when not counting. */
     val remaining: Duration? get() = if (running) (total!! - elapsed).coerceAtLeast(Duration.ZERO) else null
 

@@ -51,6 +51,8 @@ data class EntryDraft(
     val note: String = "",
     /** The nights to ask her which of them a new mikvah was, by day after mikvah night; none once it is known. */
     val nights: List<LocalDate> = emptyList(),
+    /** The night she picked for a mikvah herself, which a change of type and back, or of city, keeps. */
+    val nightPicked: LocalDate? = null,
     /** For a shailah: what it is about, and the answer when it is already known ("Ask rav" is pending). */
     val kind: ShailahKind? = null,
     val outcome: ShailahOutcome = ShailahOutcome.PENDING,
@@ -75,9 +77,6 @@ data class EntryDraft(
 
     /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else its night or its time is chosen first. */
     val timeChosen: Boolean get() = nights.isEmpty() && (type.isOfADay || ownTime != null)
-
-    /** A new entry with the time she pressed the button, which she has not changed. */
-    val asPressed: Boolean get() = editing == null && ownTime == openedAt
 
     /** A bedikah, or a shailah about one: either fills a bedikah's place in the day. */
     val aboutBedikah: Boolean
@@ -174,13 +173,23 @@ class EntryModel internal constructor(
         if (date == place.dateOf(core.now())) press(action) else draft = newDraft(action.type, place, date)
     }
 
-    /** The entry's type changed. The time she pressed, set or saved comes back with a type that has a time. */
+    /** A new entry of today whose night she has not picked: as a mikvah it is one she enters now. */
+    private fun isNewToday(d: EntryDraft): Boolean =
+        d.editing == null && d.nightPicked == null && core.isToday(d.ownTime ?: d.at, d.place)
+
+    /**
+     * The entry's type changed. The time she pressed, set or saved comes back with a type that has a time. A new entry
+     * made a mikvah when tonight's is already entered gives way to that one.
+     */
     override fun pickType(type: EntryType) {
+        if (type == EntryType.MIKVAH && draft?.editing == null && openMikvahAhead(draft?.place)) return
         edit { d ->
             when {
                 type == d.type -> d
 
-                type == EntryType.MIKVAH && d.asPressed -> d.asMikvahNow()
+                type == EntryType.MIKVAH && isNewToday(d) -> d.asMikvahNow()
+
+                type == EntryType.MIKVAH && d.nightPicked != null -> d.movedTo(type, d.nightPicked)
 
                 // From her own time, the day she means by the new type; else the day the screen shows.
                 else -> d.movedTo(type, d.ownTime?.let { calendar.meantDate(type, it, d.place) } ?: entryDay(d))
@@ -195,7 +204,11 @@ class EntryModel internal constructor(
     override fun pickDate(date: LocalDate) {
         edit { d ->
             val days = entryDay(d).daysUntil(date)
-            d.copy(ownTime = d.ownTime?.plus(days, DateTimeUnit.DAY, d.place.timeZone)).movedTo(d.type, date)
+            d
+                .copy(
+                    ownTime = d.ownTime?.plus(days, DateTimeUnit.DAY, d.place.timeZone),
+                    nightPicked = date.takeIf { d.type == EntryType.MIKVAH },
+                ).movedTo(d.type, date)
         }
     }
 
@@ -213,7 +226,7 @@ class EntryModel internal constructor(
     private fun EntryDraft.inPlace(to: Place): EntryDraft =
         when {
             to == place -> this
-            nights.isNotEmpty() -> copy(place = to).asMikvahNow()
+            type == EntryType.MIKVAH && isNewToday(this) -> copy(place = to).asMikvahNow()
             type.isOfADay || !timeChosen -> copy(place = to, at = savedAt(to) ?: timeInPlace(to))
             else -> copy(place = to)
         }
@@ -240,15 +253,18 @@ class EntryModel internal constructor(
 
     /**
      * This entry as a mikvah she enters now: of its night, or of one she still has to choose
-     * ([app.fortyseah.engine.facts.MikvahNights.offered]). Before nightfall only she saves it, not the countdown.
+     * ([app.fortyseah.engine.facts.MikvahNights.offered]). Only she saves one before its night, not the countdown.
      */
     private fun EntryDraft.asMikvahNow(): EntryDraft {
-        val nights = calendar.mikvahNights(place)
-        // Mikvah night is still days away (a mis-tap in the seven days): it keeps the press time.
-        val night = nights.offered.lastOrNull() ?: return copy(type = EntryType.MIKVAH, at = ownTime ?: at)
-        return movedTo(EntryType.MIKVAH, night).copy(
+        val nights = calendar.mikvahNights(place, changing = null)
+        val beforeItsNight = nights.countsFrom != null || nights.postponedTo != null
+        val mikvah =
+            nights.offered.lastOrNull()?.let { movedTo(EntryType.MIKVAH, it) }
+                // Mikvah night is on a later date: it keeps its own time, and in the seven days does not count.
+                ?: copy(type = EntryType.MIKVAH, at = ownTime ?: at)
+        return mikvah.copy(
             nights = nights.offered.takeIf { it.size > 1 }.orEmpty(),
-            autoSave = if (nights.countsFrom != null) autoSave.pause() else autoSave,
+            autoSave = if (beforeItsNight) autoSave.pause() else autoSave,
         )
     }
 
@@ -258,6 +274,16 @@ class EntryModel internal constructor(
         date: LocalDate,
         place: Place,
     ): Instant = calendar.usualTime(type, date, place, except = editing?.id) ?: ownTime ?: Estimates.noon(date, place)
+
+    /**
+     * Opens the mikvah already entered for tonight at [place], if any, in place of a second one; false when there is
+     * none.
+     */
+    private fun openMikvahAhead(place: Place?): Boolean {
+        val id = place?.let { calendar.snapshotOf(it).today.mikvahEnteredId } ?: return false
+        openEntry(id)
+        return true
+    }
 
     /** The entry's time of day changed; its day stays. A time she set is her own: it stays through type changes. */
     override fun pickClock(time: LocalTime) {
@@ -280,12 +306,14 @@ class EntryModel internal constructor(
 
     fun press(action: Action) {
         if (!core.mayEdit()) return
-        draft = newDraft(action.type, calendar.place() ?: return)
+        val place = calendar.place() ?: return
+        if (action == Action.MIKVAH && openMikvahAhead(place)) return
+        draft = newDraft(action.type, place)
     }
 
     /**
-     * An entry at [place]. From a press (no [date]) it counts down to save. On an earlier [date] it waits for Save, at
-     * [at] if known.
+     * An entry at [place]. From a press (no [date]) it counts down to save, but not a mikvah before its night
+     * ([asMikvahNow]). On an earlier [date] it waits for Submit, at [at] if known.
      */
     @ModelWorkings
     internal fun newDraft(

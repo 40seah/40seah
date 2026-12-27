@@ -72,13 +72,14 @@ fun CardPage(
 internal val LocalPageHeight = compositionLocalOf { Dp.Infinity }
 
 /**
- * What a [CardPage] and a [StepPage] stand on: a [top] row, a scrolling body told whether it is roomy enough for a
- * picture, and a [bottom] row at the foot, which scrolls after the body while the keyboard is open.
+ * What every page with a foot stands on: a [top] row, a scrolling body told whether it is roomy enough for a picture,
+ * and a [bottom] row, which scrolls after the body where [bottomScrolls] or the keyboard is open.
  */
 @Composable
 internal fun PageFrame(
     top: @Composable () -> Unit,
     bottom: (@Composable () -> Unit)?,
+    bottomScrolls: Boolean = false,
     content: @Composable ColumnScope.(roomy: Boolean) -> Unit,
 ) {
     val ime = WindowInsets.ime
@@ -89,6 +90,7 @@ internal fun PageFrame(
     // Movable, so what the bottom row remembers survives the move when the keyboard opens or closes.
     val latestBottom by rememberUpdatedState(bottom)
     val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
+    val pinned = !typing && !bottomScrolls
     Column(Modifier.wholePage()) {
         top()
         BoxWithConstraints(Modifier.weight(1f)) {
@@ -97,11 +99,11 @@ internal fun PageFrame(
             CompositionLocalProvider(LocalPageHeight provides maxHeight) {
                 Column(Modifier.scrollingPage(minHeight = maxHeight)) {
                     content(roomy)
-                    if (typing && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
+                    if (!pinned && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
                 }
             }
         }
-        if (!typing && bottom != null) PageFoot(bottomRow)
+        if (pinned && bottom != null) PageFoot(bottomRow)
     }
 }
 
