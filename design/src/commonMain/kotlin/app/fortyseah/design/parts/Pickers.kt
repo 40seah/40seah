@@ -38,6 +38,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.cancel
@@ -134,14 +136,17 @@ fun DateDialog(
                         val millis = state.selectedDateMillis
                         val chosen = formatter.formatDate(millis, state.locale)
                         if (millis == null || chosen == null) {
-                            DatePickerDefaults.DatePickerHeadline(millis, state.displayMode, formatter)
+                            CapFontScale(1f) {
+                                DatePickerDefaults.DatePickerHeadline(millis, state.displayMode, formatter)
+                            }
                         } else {
                             // Material's own cuts a date too long for its line, year first, as Yiddish's is.
+                            val spoken = formatter.formatDate(millis, state.locale, forContentDescription = true)
                             OneLine(
                                 chosen,
                                 MaterialTheme.typography.headlineLarge,
                                 color(LocalPalette.current.textMuted),
-                                Modifier.sayChanges(),
+                                Modifier.sayChanges().semantics { contentDescription = spoken.orEmpty() },
                             )
                             Text(
                                 hebrewDateText(millis.utcDate().hebrewDate()),

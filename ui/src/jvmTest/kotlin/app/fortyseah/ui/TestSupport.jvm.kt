@@ -319,7 +319,3 @@ object NoEntryActions : EntryActions {
 
     override fun deleteEditing() {}
 }
-
-/** Whether any pixel is exactly the palette's [rgb]. */
-fun Bitmap.shows(rgb: Int): Boolean =
-    (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }

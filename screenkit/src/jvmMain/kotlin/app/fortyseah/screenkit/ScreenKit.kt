@@ -253,8 +253,8 @@ abstract class ScreenshotTests {
     ) = File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.use { it.bytes })
 
     /**
-     * Draws [content] in [window], or [asPage] in its page's room, at [fontScale] and one pixel per dp, as [name], and
-     * fails on anything it shows only in part, or a word broken across two lines; then runs [check] on the same scene.
+     * [content] in [window] or, [asPage], its page's room, at [fontScale] and one pixel per dp, after what [open] does,
+     * such as a tap, saved as [name]; fails on anything shown in part or a word broken in two, then runs [check] on it.
      */
     protected fun drawnWhole(
         name: String,
@@ -262,12 +262,13 @@ abstract class ScreenshotTests {
         rtl: Boolean = false,
         fontScale: Float = 1f,
         asPage: Boolean = false,
+        open: (ImageComposeScene) -> Long = { 0 },
         check: (ImageComposeScene) -> Unit = {},
         content: @Composable () -> Unit,
     ) {
         val (width, _, insets) = scene(window, asPage, fontScale)
         whileInWindow(window, rtl, fontScale, asPage, content = content) { scene ->
-            scene.render().use { save(name, it) }
+            scene.render(open(scene)).use { save(name, it) }
             assertEquals(emptyList(), scene.cutOff(insets.clearAcross(width.toFloat())), "cut off in $name")
             check(scene)
         }
@@ -364,6 +365,10 @@ fun <T> Image.usePixels(read: (Bitmap) -> T): T = use { it.readPixels(read) }
 
 /** What [read] makes of this image's pixels, the image left open. */
 private fun <T> Image.readPixels(read: (Bitmap) -> T): T = Bitmap.makeFromImage(this).use(read)
+
+/** Whether any pixel is exactly the palette's [rgb]. */
+fun Bitmap.shows(rgb: Int): Boolean =
+    (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }
 
 /** The text of [key] in the language the test is in, its placeholders filled with [args] or, with none, left in it. */
 fun string(

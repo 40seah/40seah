@@ -1725,6 +1725,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   the module's `build/screenshots`, and a test that checks pixels passes `read`; none gets an image it must close.
 - `pixels`: what a scene draws on, which `whileComposed` and the drawings close with it, as Compose does not.
 - `usePixels`: what a test reads from the pixels of a frame of a scene kept on screen; closes it after.
+- `shows`: whether any pixel of a drawing is exactly a palette color.
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size and one
   pixel per dp, and fails on anything it shows only in part: clipped by anything but a list scrolling up and down,
   squeezed to no size, under the camera's cutout or the side buttons, or a text cut short, running past its box or
@@ -1813,7 +1814,6 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `TodayShot`, `NoEntryActions`: screens that do nothing when tapped.
 - `waiting`: the one entry saved and waiting to be confirmed.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
-- `shows`: whether any pixel of a drawing is exactly a palette color.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 
