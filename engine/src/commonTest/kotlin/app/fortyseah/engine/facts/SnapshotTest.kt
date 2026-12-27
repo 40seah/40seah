@@ -10,9 +10,11 @@ import app.fortyseah.places.Place
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.miami
+import app.fortyseah.testing.lateSunsetSeparation
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleSeparation
@@ -28,6 +30,7 @@ import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -125,6 +128,75 @@ class SnapshotTest {
         val snapshot = snapshot(history, "2026-12-12T12:00")
         assertTrue(mikvah.id in snapshot.day(LocalDate(2026, 12, 10)).entryIds)
         assertTrue(mikvah.id !in snapshot.day(LocalDate(2026, 12, 11)).entryIds)
+    }
+
+    private fun late(
+        at: String,
+        history: History = lateSunsetSeparation(),
+    ) = history.snapshot(history.at(at), REMINDED)
+
+    @Test
+    fun beforeASunsetAfterMidnightTodayIsTheDayGoingOut() {
+        val night = late("2026-06-17T00:30")
+        assertEquals(StatusLine.DayOfSeven(1), night.today.view.standing)
+        assertEquals(1, night.today.sevenDay?.day)
+        assertEquals(listOf(1), night.sevenDaysSoFar.map { it.day })
+        assertEquals(2, late("2026-06-17T01:00").today.sevenDay?.day, "at night, the calendar's day")
+        assertEquals(7, late("2026-06-23T00:30").today.sevenDay?.day)
+        // The earliest hefsek is on the 14th.
+        val sighting = History(fairbanks).apply { sighting("2026-06-10T10:00") }
+        val tooSoon = late("2026-06-14T00:20", sighting).today.view.lines
+        assertEquals(StatusLine.EarliestHefsek(LocalDate(2026, 6, 14)), tooSoon.last())
+        val due = late("2026-06-15T00:20", sighting).today.view.lines
+        assertEquals(LocalDate(2026, 6, 14), assertIs<StatusLine.HefsekBy>(due.last()).date)
+    }
+
+    @Test
+    fun mikvahNightIsTonightUntilItsNightfallAfterMidnight() {
+        val evening = LocalDate(2026, 6, 22)
+        val tonight = StatusLine.AfterNightfall(nightfall(evening, fairbanks), evening)
+        // Before sunset, and after it.
+        listOf("2026-06-22T12:00", "2026-06-23T00:30", "2026-06-23T01:30").forEach { at ->
+            val lines = lateSunsetSeparation().todayView(at).lines
+            assertEquals(listOf(StatusLine.MikvahTonight, tonight), lines, at)
+        }
+    }
+
+    @Test
+    fun anOnahThatBeginsAfterMidnightIsOfTheEveningBefore() {
+        val history = lateSunsetSeparation().apply { mikvah("2026-06-23T02:30") }
+        val evening = LocalDate(2026, 7, 8)
+        val before = late("2026-07-07T12:00", history).today.view
+        assertEquals(StatusLine.NextOnah(Onah.NIGHT, evening), before.standing)
+        assertEquals(1, before.permittedDays)
+        val today = assertIs<StatusLine.NextOnahToday>(late("2026-07-08T12:00", history).today.view.standing)
+        assertEquals(evening, today.date)
+        assertEquals(evening.plusDays(1), fairbanks.dateOf(today.start))
+    }
+
+    @Test
+    fun theDayAfterShabbosIsNotNamedForItWhereNightfallIsAfterMidnight() {
+        val sunday = LocalDate(2026, 6, 21)
+        assertEquals(sunday, helsinki.dateOf(nightfall(sunday.plusDays(-1), helsinki)))
+        val noon = History(helsinki).at("2026-06-21T12:00")
+        val name = Engine.snapshot(emptyList(), settings, helsinki, noon, clock).today.dayName
+        assertEquals(DayName.Weekday(DayOfWeek.SUNDAY), name)
+    }
+
+    @Test
+    fun theCardOfTheDayGoingOutIsTodaysUntilItsSunset() {
+        val night = late("2026-06-17T00:30")
+        assertEquals(StatusLine.DayOfSeven(1), night.day(LocalDate(2026, 6, 16)).standing)
+        assertEquals(StatusLine.DayOfSeven(2), night.day(LocalDate(2026, 6, 17)).standing)
+    }
+
+    @Test
+    fun aSightingBeforeASunsetAfterMidnightEndsThatDaysBedikos() {
+        val history = lateSunsetSeparation().apply { sighting("2026-06-19T00:30") }
+        val after = late("2026-06-19T00:35", history)
+        assertNull(after.today.sevenDay)
+        assertNull(after.day(LocalDate(2026, 6, 18)).sevenDay)
+        assertEquals(2, after.day(LocalDate(2026, 6, 17)).sevenDay?.day)
     }
 
     /** Where [entry], recorded in Brooklyn, goes in [to] by the snapshot at [now], and the day it is of there. */

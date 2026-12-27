@@ -21,6 +21,7 @@ import app.fortyseah.engine.rules.SightingAfterSunset
 import app.fortyseah.engine.rules.TishaBavPutOff
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.rules.dayInDoubt
+import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.enteredAhead
 import app.fortyseah.engine.rules.entryDate
@@ -228,7 +229,7 @@ internal class SeparationWalk(
                 startEntryId = e.id,
                 startType = e.type,
                 start = e.at,
-                startDate = e.place.dateOf(e.at),
+                startDate = clock.dayInProgress(e.at, e.place),
                 startSlot = item.slot,
                 isRestart = isRestart,
                 firstDay = firstDay,

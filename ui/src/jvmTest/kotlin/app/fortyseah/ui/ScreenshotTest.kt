@@ -141,7 +141,7 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayView(
                     Action.MIKVAH,
                     Ring.Segments(Tone.SEVEN_DAYS, 7, 3),
-                    listOf(StatusLine.DayOfSeven(3), StatusLine.MikvahNight(night, LocalDate(2026, 12, 17))),
+                    listOf(StatusLine.DayOfSeven(3), StatusLine.MikvahNight(LocalDate(2026, 12, 17))),
                 ),
             "6-mikvah-night" to
                 TodayView(
@@ -179,7 +179,7 @@ class ScreenshotTest : ScreenshotTests() {
             StatusLine.HefsekToday,
             StatusLine.HefsekBy(night, thursday),
             StatusLine.SevenDaysBegin,
-            StatusLine.MikvahNight(night, thursday),
+            StatusLine.MikvahNight(thursday),
             StatusLine.MikvahTonight,
             StatusLine.AfterNightfall(night, thursday),
             StatusLine.OnahTimes(night, night + (14 * 3600).seconds, reason = null),

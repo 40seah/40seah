@@ -62,3 +62,4 @@ fixture/55-the-24-months-from-a-30th-end-on-the-29th 3 a3585ecaca88f4b9aef812e51
 fixture/56-three-months-of-pregnancy-from-a-30th-end-on-the-29th 3 2f8d6bbdce0f2783e36beddc3817b3175ba16508ba12b2c8bef25c526e125491
 fixture/57-mikvah-seconds-before-nightfall-counts 4 3ac7f8b5d9b69de7ac4691f55ca7707594e12cb66e91a5068b6a805394e784be
 fixture/58-open-shailah-holds-the-mikvah 4 755e6e6e7c80fbaa5f82511d0c46bb737c60adc2821ee061b1d62cb4c2cbb707
+fixture/59-before-a-sunset-after-midnight-it-is-still-the-day 5 741d60bbac9ccc227b6155c1be303d2a3025a84db5b7b2d40d46aa1a15a938d0

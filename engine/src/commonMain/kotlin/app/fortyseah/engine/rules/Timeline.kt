@@ -33,8 +33,18 @@ fun HalachicClock.hefsekDeadline(
 }
 
 /**
+ * The civil date of the day in progress at [at] at [place]: at night the calendar's, and by day the day's own, also
+ * where its sunset is after 12 AM or its sunrise before it (ADR 0123).
+ */
+@EngineOnly
+fun HalachicClock.dayInProgress(
+    at: Instant,
+    place: Place,
+): LocalDate = classify(at, place).takeIf { it.onah == Onah.DAY }?.dayDate ?: place.dateOf(at)
+
+/**
  * The civil date an entry of [type] at [at] is for: a hefsek, the Hebrew day it counts for; a mikvah, the evening its
- * night began; any other, its own date.
+ * night began; any other, its own date, where the day's card lists it (what day a bedikah is for: [bedikahDate]).
  */
 @EngineOnly
 fun HalachicClock.entryDate(
@@ -101,17 +111,14 @@ fun HalachicClock.bedikahDeadline(
     place: Place,
 ): Instant = boundaries(date, place).sunset
 
-/**
- * A bedikah at [at] is for its calendar date at [place], the day she checked it off, and counts from sunrise or dawn,
- * by [from], until its deadline.
- */
+/** A bedikah at [at] is for the [dayInProgress], and counts from sunrise or dawn, by [from], until its deadline. */
 @EngineOnly
 fun HalachicClock.bedikahDate(
     at: Instant,
     place: Place,
     from: BedikahFrom,
 ): BedikahDate {
-    val date = place.dateOf(at)
+    val date = dayInProgress(at, place)
     return BedikahDate(date, at >= bedikahDeadline(date, place), from.takeIf { at < bedikahStart(date, place, from) })
 }
 
@@ -396,7 +403,7 @@ data class Cycle(
     val startSlot: OnahSlot,
     /** Began with a sighting during the seven days or before the mikvah. */
     val isRestart: Boolean,
-    /** The calendar date of [start] where it was entered. */
+    /** The day in progress at [start] where it was entered: its bedikos end with it. */
     val startDate: LocalDate,
     /** Day 1 of the days before the hefsek: [startSlot]'s, or the day before by [SightingAfterSunset]. */
     val firstDay: LocalDate,

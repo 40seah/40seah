@@ -127,43 +127,24 @@ class HalachicClock(
         instant: Instant,
         place: Place,
     ): HalachicMoment {
-        val tz = place.timeZone
-        val date = instant.toLocalDateTime(tz).date
+        val date = place.dateOf(instant)
         val today = boundaries(date, place)
         val yesterday = boundaries(date.eveningBefore(), place)
-
-        val onah: Onah
-        val hebrewDayDate: LocalDate
-        var approximate = today.isApproximate
-        when {
-            instant < today.sunrise -> {
-                onah = Onah.NIGHT
-                hebrewDayDate = date
-                approximate = approximate || yesterday.isApproximate
-            }
-
-            instant < today.sunset -> {
-                onah = Onah.DAY
-                hebrewDayDate = date
-            }
-
-            else -> {
-                onah = Onah.NIGHT
-                hebrewDayDate = date.dayOfNightAfter()
-                approximate = approximate || boundaries(hebrewDayDate, place).isApproximate
-            }
-        }
+        // In the far north a day can go on past 12 AM, and the next can begin before it.
+        val day =
+            listOf(yesterday, today).firstOrNull { instant < it.sunset } ?: boundaries(date.dayOfNightAfter(), place)
+        val onah = if (instant < day.sunrise) Onah.NIGHT else Onah.DAY
 
         fun either(test: DayBoundaries.(Instant) -> Boolean) = yesterday.test(instant) || today.test(instant)
         return HalachicMoment(
             instant = instant,
             place = place,
-            hebrewDate = zmanim.hebrewDate(hebrewDayDate),
-            dayDate = hebrewDayDate,
+            hebrewDate = zmanim.hebrewDate(day.date),
+            dayDate = day.date,
             onah = onah,
             isBeinHashmashos = either { isBeinHashmashos(it) },
             isRabbeinuTamBeinHashmashos = either { isRabbeinuTamBeinHashmashos(it) },
-            isApproximate = approximate,
+            isApproximate = onahWindow(day.date, onah, place).isApproximate,
         )
     }
 

@@ -66,7 +66,7 @@ class BedikosModel internal constructor(
                 it.date,
                 it.day,
                 calendar.dayTicks(it, stored),
-                it.date == snapshot.date,
+                it.date == snapshot.dayInProgress,
             )
         }
     }
@@ -149,5 +149,5 @@ class BedikosModel internal constructor(
         slot: BedikahSlot,
         day: LocalDate,
         snapshot: Snapshot,
-    ): AppTime? = AppTime(day, TimeChoice.USUAL).takeIf { day != snapshot.date && slot.ofDay != null }
+    ): AppTime? = AppTime(day, TimeChoice.USUAL).takeIf { day != snapshot.dayInProgress && slot.ofDay != null }
 }

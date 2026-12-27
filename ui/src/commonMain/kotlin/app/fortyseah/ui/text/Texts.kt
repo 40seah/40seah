@@ -260,7 +260,7 @@ fun statusText(
         }
 
         is StatusLine.MikvahNight -> {
-            stringResource(Res.string.status_mikvah_night, shortDateText(line.night, tz))
+            stringResource(Res.string.status_mikvah_night, shortDateText(line.date))
         }
 
         StatusLine.MikvahTonight -> {

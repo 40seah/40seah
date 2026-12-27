@@ -12,6 +12,7 @@ import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.rules.BedikahPlan
@@ -522,12 +523,15 @@ class ConfirmationTest : ScreenshotTests() {
         model.entry.press(Action.HEFSEK)
         model.entry.submit()
 
-        fun mikvahNightStart(): Instant =
-            assertNotNull(model.calendar.today())
-                .view.lines
-                .filterIsInstance<StatusLine.MikvahNight>()
+        fun mikvahNightStart(): Instant {
+            val here = assertNotNull(model.calendar.place())
+            val snapshot = Engine.snapshot(history.entries.forEngine(), model.settings.halachic(), here, clock.now())
+            return snapshot
+                .occasions(days = 14)
+                .filterIsInstance<Occasion.Mikvah>()
                 .single()
-                .night
+                .at
+        }
         val before = mikvahNightStart()
         model.saves.correctPlace(miami)
         assertEquals(miami, model.waiting.place)

@@ -203,6 +203,16 @@ fun postponedSeparation() =
         hefsek("2027-10-03T15:00")
     }
 
+/**
+ * Synthetic: Fairbanks in June 2026, where the sun sets at about 12:45 AM. The hefsek is on Monday the 15th, so the
+ * seven days run from Tuesday the 16th to Monday the 22nd, whose nightfall is at about 2 AM.
+ */
+fun lateSunsetSeparation() =
+    History(TestPlaces.fairbanks).apply {
+        sighting("2026-06-10T10:00")
+        hefsek("2026-06-15T23:00")
+    }
+
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
 

@@ -22,6 +22,12 @@ object TestPlaces {
     val melbourne = Place(-37.8136, 144.9631, "Australia/Melbourne", label = "Melbourne")
     val helsinki = Place(60.1699, 24.9384, "Europe/Helsinki", label = "Helsinki")
     val tromso = Place(69.6492, 18.9553, "Europe/Oslo", label = "Tromsø")
+
+    /** Its June sunset is after 12 AM. */
+    val fairbanks = Place(64.8378, -147.7164, "America/Anchorage", label = "Fairbanks, AK")
+
+    /** Its last sunrise before the midnight sun is before 12 AM. */
+    val naryanMar = Place(67.6755, 53.0, "Europe/Moscow", label = "Naryan-Mar")
     val london = Place(51.5074, -0.1278, "Europe/London", label = "London")
     val boston = Place(42.3601, -71.0589, "America/New_York", label = "Boston")
     val miami = Place(25.7617, -80.1918, "America/New_York", label = "Miami")
