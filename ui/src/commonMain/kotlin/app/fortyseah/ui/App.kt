@@ -346,10 +346,11 @@ private fun TabPage(
         }
 
         Tab.Calendar -> {
-            val place = model.rememberPlace() ?: return
+            val today =
+                remember(model.revision, now, model.locations.location) { model.calendar.today(now)?.date } ?: return
             val view = model.rememberCalendarView()
             CalendarScreen(
-                today = place.dateOf(now),
+                today = today,
                 selected = model.pages.calendarDay,
                 // The time too: today's square and the shading up to now move on with it.
                 revision = Triple(model.revision, model.locations.location, now),

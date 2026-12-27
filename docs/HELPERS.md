@@ -1180,7 +1180,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
     moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.
-  - `dayInProgress`: the day whose bedikos and card are today's, not always the calendar's `date` (ADR 0123).
+  - `dayInProgress`: the day whose bedikos, card and ring are today's, not always the calendar's `date` (ADR 0123).
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.

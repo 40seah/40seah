@@ -191,6 +191,19 @@ class SnapshotTest {
     }
 
     @Test
+    fun anEntryAfterMidnightIsListedOnTheCalendarsDateAndTickedOnTheDayItIsFor() {
+        val history = lateSunsetSeparation()
+        val bedikah = history.bedikah("2026-06-17T00:30")
+        val shailah = history.add(EntryType.SHAILAH, "2026-06-17T00:35", aboutBedikah = true)
+        val ids = listOf(bedikah.id, shailah.id)
+        val snapshot = late("2026-06-17T12:00", history)
+        val dayOne = snapshot.day(LocalDate(2026, 6, 16))
+        assertEquals(ids, dayOne.sevenDay?.bedikos?.map { it.entryId })
+        assertTrue(dayOne.entryIds.none { it in ids })
+        assertEquals(ids, snapshot.day(LocalDate(2026, 6, 17)).entryIds)
+    }
+
+    @Test
     fun aSightingBeforeASunsetAfterMidnightEndsThatDaysBedikos() {
         val history = lateSunsetSeparation().apply { sighting("2026-06-19T00:30") }
         val after = late("2026-06-19T00:35", history)

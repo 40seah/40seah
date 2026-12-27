@@ -783,6 +783,21 @@ class AppModelTest {
         model.bedikos.tapBedikah(week.ticks.last(), week.date)
         assertEquals(now, model.waiting.at)
         assertTrue(todayTicks().all { it.state == TickState.DONE })
+        val month = assertNotNull(model.calendar.month(LocalDate(2026, 6, 1)..LocalDate(2026, 6, 30), now))
+        assertEquals(
+            LocalDate(2026, 6, 16),
+            month.weeks
+                .flatten()
+                .single { it.isToday }
+                .date,
+        )
+        // On the entry screen the day beside its time is the calendar's, and stays the one picked.
+        model.entry.openEntry(model.waiting.id)
+        model.entry.pickClock(LocalTime(0, 20))
+        assertEquals(history.at("2026-06-17T00:20"), model.entry.draft?.at)
+        model.entry.pickDate(LocalDate(2026, 6, 18))
+        assertEquals(history.at("2026-06-18T00:20"), model.entry.draft?.at)
+        model.entry.cancel()
         // The button on the card of the day going out is Today's: it counts down.
         model.entry.pressOn(LocalDate(2026, 6, 16), Action.SIGHTING)
         assertEquals(now, model.entry.draft?.at)
