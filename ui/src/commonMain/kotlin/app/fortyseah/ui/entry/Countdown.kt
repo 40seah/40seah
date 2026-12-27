@@ -52,18 +52,6 @@ import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlin.time.TimeSource
 
-/** What a screen with an auto-save countdown does with it. */
-interface CountdownActions {
-    /** A tap anywhere but the buttons: the countdown stops, so the user can change things. */
-    fun pause()
-
-    /** [step] of the countdown passed. */
-    fun tick(step: Duration)
-
-    /** The save button. */
-    fun submit()
-}
-
 /** While [running], reports the time passed to [onTick] about ten times a second, for an auto-save countdown. */
 @Composable
 private fun CountdownTicker(
@@ -91,15 +79,14 @@ internal fun CountdownArea(
     draft: EntryDraft,
     entryDay: (EntryType, Instant, Place) -> LocalDate,
     actions: EntryActions,
-    countdown: CountdownActions,
 ) {
     val p = LocalPalette.current
     val autoSave = draft.autoSave
     val enabled = draft.timeChosen
-    CountdownTicker(autoSave.running && enabled, countdown::tick)
+    CountdownTicker(autoSave.running && enabled, actions::tick)
     // A Back gesture held over the page pauses it, so it cannot save what letting go of Back cancels.
     val back = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
-    LaunchedEffect(back, countdown) { back?.transitionState?.collect { if (it is InProgress) countdown.pause() } }
+    LaunchedEffect(back, actions) { back?.transitionState?.collect { if (it is InProgress) actions.pause() } }
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Medium),
@@ -121,7 +108,7 @@ internal fun CountdownArea(
                 .height(Sizes.Button)
                 .clip(CircleShape)
                 .background(color(colors.fill).copy(alpha = if (enabled) 1f else 0.4f))
-                .press(countdown::submit, label = action, enabled = enabled),
+                .press(actions::submit, label = action, enabled = enabled),
             contentAlignment = Alignment.Center,
         ) {
             // The part of the countdown already passed, darker, filling in the reading direction.

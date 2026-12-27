@@ -5,8 +5,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.fortyseah.diagnostics.DebugLog
-import app.fortyseah.engine.facts.Today
-import app.fortyseah.engine.rules.Entry
 import kotlinx.datetime.LocalDate
 
 /** The app's back stack: which tab and pages are open, and what opens and closes them (ADR 0065). */

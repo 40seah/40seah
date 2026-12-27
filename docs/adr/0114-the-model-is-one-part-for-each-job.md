@@ -2,7 +2,9 @@
 
 - Status: Accepted
 - Date: 2026-12-27
-- Amends: [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md)
+- Amends: [0014](0014-screens-theme-and-languages.md),
+  [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md),
+  [0069](0069-a-shailah-opens-on-the-entry-screen-like-every-entry.md)
 
 ## Context
 
@@ -23,10 +25,13 @@ nothing changed on screen.
   report). Each is a class in a file of its own, beside `AppModel.kt`.
 - **`AppModel` joins them.** It is still the one object the phone holds. It makes the parts, and keeps what belongs to
   none of them: what follows another phone's calendar coming or going, what only 40seah adds to her place
-  (`WhenSheMoves`), the app leaving the screen and returning, its lock, and which cards this phone offers.
-- **`ModelCore` is what every part works through:** the store, the phone, the clock, `revision`, which every write
-  raises, and `mayEdit`, which every writer asks first. `AppModel` is built on it, so `model.revision`, `model.platform`
-  and `model.flag` are as they were.
+  (`WhenSheMoves`), the app leaving the screen and returning, its lock, which cards this phone offers, the card at the
+  top of Today (`offer`), and another city picked on the Zmanim tab.
+- **`ModelCore` is what every part works through:** the phone, the clock, `revision`, which every write raises, and
+  `mayEdit`, which every writer asks first. `AppModel` is built on it, so `model.revision`, `model.platform` and
+  `model.flag` are as they were. A part that reads or writes the store is handed it.
+- **Only a part may write.** The store was private to `AppModel` and still reaches no screen. `mayEdit`, `put` and the
+  raising of `revision` are `@ModelWorkings`, which the parts opt in to; `SingleSourceTest` fails when another file does.
 - **A part takes the parts it needs when it is made, never the whole model.** Where two need each other, the later one
   is handed over as a function: the pages get a way to close the entry screen, and the saves get the moment an entry has
   in another city.
@@ -35,7 +40,8 @@ nothing changed on screen.
   already says: `model.setup.current` is the step on screen, `model.setup.stack` and `model.pages.stack` the two back
   stacks, and `model.reminders.schedule` the reminders over a span.
 - **The draft and its page are one class.** `DraftCountdown` is now part of `EntryModel`, which opens and closes the
-  entry's page with its draft, as ADR 0065 has it.
+  entry's page with its draft, as ADR 0065 has it. The entry screen is handed it once: `CountdownActions` is now part
+  of `EntryActions`.
 - **The types have files of their own:** `CardKind` and `Card` in `Card.kt`, the `remember…` helpers of screens in
   `Remember.kt`, and each state beside the part that makes it.
 

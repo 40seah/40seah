@@ -4,27 +4,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.LocalStore
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
-import app.fortyseah.data.slot
-import app.fortyseah.data.time
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.Estimates
 import app.fortyseah.engine.facts.Today
 import app.fortyseah.engine.rules.AfterBirth
-import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
-import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.Waiting
 import app.fortyseah.zmanim.instantIn
-import app.fortyseah.zmanim.ui.place.LocationKeeper
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -88,18 +84,18 @@ data class EntryDraft(
  * The entry on the entry screen, from the press that opens it to its save: [save] runs when the countdown ends or Save
  * is pressed. [Page.Entry] is among the pages exactly while there is a draft, so neither opens or closes alone.
  */
+@OptIn(ModelWorkings::class)
 class EntryModel(
     private val core: ModelCore,
+    private val store: LocalStore,
     private val settings: SettingsModel,
     private val calendar: CalendarModel,
     private val saves: SavesModel,
     private val shailahs: ShailahsModel,
     private val pages: PagesModel,
-    private val locations: LocationKeeper,
-    /** When the app last came to the front, or else started. */
+    /** [AppModel.returnedAt]. */
     private val returnedAt: () -> Instant,
-) : EntryActions,
-    CountdownActions {
+) : EntryActions {
     private var held: EntryDraft? by mutableStateOf(null)
 
     var draft: EntryDraft?
@@ -141,12 +137,7 @@ class EntryModel(
             val takesIt = d.editing == null && !d.keepsItsCity && isForNow(d)
             if (takesIt) draft = d.inPlace(place)
         }
-        val waiting =
-            saves.toConfirm.filter { save ->
-                val e = save.entries.singleOrNull()
-                e != null && e.createdAt >= returnedAt() && e.id !in saves.settledByHer && core.isToday(e.at, e.place)
-            }
-        saves.moveWaiting(waiting, place)
+        saves.arrivedLate(place, returnedAt())
     }
 
     /** She chose its city, or opened it before the app came back: a city that arrives late is not its own. */
@@ -178,20 +169,15 @@ class EntryModel(
     /** The entry's type changed. The time she pressed, set or saved comes back with a type that has a time. */
     override fun pickType(type: EntryType) {
         edit { d ->
+            if (type == d.type) return@edit d
             // From her own time, the day she means by the new type; else the day the screen shows.
-            if (type ==
-                d.type
-            ) {
-                d
-            } else {
-                d.movedTo(type, d.ownTime?.let { calendar.meantDate(type, it, d.place) } ?: entryDay(d))
-            }
+            d.movedTo(type, d.ownTime?.let { calendar.meantDate(type, it, d.place) } ?: entryDay(d))
         }
     }
 
     /**
-     * The entry's day changed. Its time of day stays, or it takes that day's [CalendarModel.usualTime]; a time she set moves by
-     * the same number of days, so it comes back on the day she picked.
+     * The entry's day changed. Its time of day stays, or it takes that day's [CalendarModel.usualTime]; a time she set
+     * moves by the same number of days, so it comes back on the day she picked.
      */
     override fun pickDate(date: LocalDate) {
         edit { d ->
@@ -213,7 +199,7 @@ class EntryModel(
             else -> copy(place = to)
         }
 
-    /** When it is saved, having no time she gave, once moved [to] a place ([Snapshot.timeInPlace]). */
+    /** When it is saved, having no time she gave, once moved [to] a place (the engine's `timeInPlace`). */
     private fun EntryDraft.timeInPlace(to: Place): Instant =
         calendar.snapshotOf(to).timeInPlace(type, at, place, to, editing?.id).wholeMillisUp()
 
@@ -229,7 +215,7 @@ class EntryModel(
         return copy(type = type, at = if (kept) at else timeOn(type, date, place), asSaved = asSaved && kept)
     }
 
-    /** A hefsek's or mikvah's [CalendarModel.usualTime] of [date] at [place]. Others keep their time, or noon still to choose. */
+    /** A hefsek's or mikvah's usual time of [date] at [place]. Others keep their time, or noon still to choose. */
     private fun EntryDraft.timeOn(
         type: EntryType,
         date: LocalDate,
@@ -253,7 +239,7 @@ class EntryModel(
     private fun entryDay(d: EntryDraft): LocalDate = calendar.entryDay(d.type, d.at, d.place)
 
     /** Places of earlier entries, newest first. */
-    fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(core.store.entries.active())
+    fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
 
     fun press(action: Action) {
         if (!core.mayEdit()) return
@@ -314,7 +300,7 @@ class EntryModel(
         val d = draft ?: return
         if (d.editing != null) {
             saves.saved {
-                core.store.entries.edit(
+                store.entries.edit(
                     d.editing.id,
                     type = d.type,
                     at = d.at,
@@ -323,21 +309,21 @@ class EntryModel(
                     kind = d.kind,
                     slot = d.slot,
                 )
-                val counted = core.store.entries.setCounts(d.editing.id, d.countsForVestos, d.countsForKavua)
+                val counted = store.entries.setCounts(d.editing.id, d.countsForVestos, d.countsForKavua)
                 // A note on the answer, from before the two notes were one, was moved into the note when opened.
                 val isShailah = d.type == EntryType.SHAILAH
-                Waiting(if (isShailah) core.store.entries.answerShailah(d.editing.id, d.outcome) else counted)
+                Waiting(if (isShailah) store.entries.answerShailah(d.editing.id, d.outcome) else counted)
             }
             draft = null
-            saves.settledByHer += d.editing.id
+            saves.settled(d.editing.id)
             shailahs.closeListWhenNoneOpen()
             return
         }
         val slot = d.slot ?: likelySlot(d)
-        core.store.transaction {
+        store.transaction {
             saves.saved {
                 val made =
-                    core.store.entries.add(
+                    store.entries.add(
                         d.type,
                         d.at,
                         d.place,
@@ -346,7 +332,7 @@ class EntryModel(
                         outcome = d.outcome,
                         slot = slot,
                     )
-                if (d.keepsItsCity) saves.settledByHer += made.id
+                if (d.keepsItsCity) saves.settled(made.id)
                 Waiting(made)
             }
             saves.choseCity(d.place, forNow = d.placeChosen && isForNow(d))
@@ -407,11 +393,9 @@ class EntryModel(
         if (!core.mayEdit()) return
         val d = draft ?: return
         val id = d.editing?.id ?: return
-        core.store.transaction {
-            core.store.entries.delete(id)
-            // Written without it, so an entry restored later is not asked about.
-            saves.keepToConfirm(saves.toConfirm)
-            saves.entriesChanged()
+        store.transaction {
+            store.entries.delete(id)
+            saves.deleted()
         }
         draft = null
         shailahs.closeListWhenNoneOpen()

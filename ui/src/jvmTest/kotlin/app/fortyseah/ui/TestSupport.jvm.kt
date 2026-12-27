@@ -14,6 +14,7 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.rules.BedikahPlan
@@ -40,7 +41,6 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
-import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
@@ -110,6 +110,9 @@ val AppModel.shares: Sharing get() = checkNotNull(sharing)
 
 /** What the Sharing page says first. */
 val AppModel.line: SharingLine get() = shares.status().line
+
+/** The one entry saved and waiting to be confirmed. */
+val AppModel.waiting: StoredEntry get() = saves.confirming.single()
 
 /** Presses the round button, which opens an entry that counts down until it is saved. */
 fun AppModel.press() = entry.press(checkNotNull(calendar.today()).view.action)
@@ -312,18 +315,15 @@ fun TodayShot(
     onChangeLocation = onChangeLocation,
 )
 
-/** A countdown that does nothing, for drawing the screens that have one. */
-object NoCountdownActions : CountdownActions {
+/** An entry screen that does nothing, for drawing it. */
+object NoEntryActions : EntryActions {
+    override fun cancel() {}
+
     override fun pause() {}
 
     override fun tick(step: Duration) {}
 
     override fun submit() {}
-}
-
-/** An entry screen that does nothing, for drawing it. */
-object NoEntryActions : EntryActions {
-    override fun cancel() {}
 
     override fun pickType(type: EntryType) {}
 

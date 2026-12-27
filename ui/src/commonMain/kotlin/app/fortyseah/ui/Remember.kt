@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalWindowInfo
 import app.fortyseah.calendar.ui.model.CalendarView
-import app.fortyseah.calendar.ui.model.calendarView
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.Flag

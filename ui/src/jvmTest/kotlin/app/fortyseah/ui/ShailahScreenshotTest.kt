@@ -244,7 +244,6 @@ class ShailahScreenshotTest : ScreenshotTests() {
             sunset = { _, _ -> Instant.parse("2026-12-06T21:29:00Z") },
             entryDay = model.calendar::entryDay,
             actions = NoEntryActions,
-            countdown = NoCountdownActions,
             preview = model.shailahs::previewDraft,
         )
     }

@@ -14,15 +14,22 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+/** What only the model's parts may do to it: a screen calls the part that does it (docs/rules/screens.md). */
+@RequiresOptIn("Call the part of the model that does this.", RequiresOptIn.Level.ERROR)
+@Retention(AnnotationRetention.BINARY)
+@Target(AnnotationTarget.FUNCTION, AnnotationTarget.PROPERTY_SETTER)
+annotation class ModelWorkings
+
 /**
  * What every part of the model works through: the [store], the phone, the clock, and the change every screen follows.
  * All calls come from the main thread, so the writes never meet.
  */
+@OptIn(ModelWorkings::class)
 open class ModelCore(
-    internal val store: LocalStore,
+    protected val store: LocalStore,
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform,
-    internal val clock: Clock,
+    protected val clock: Clock,
 ) {
     /** Whether this phone shows another phone's calendar. */
     val viewing: Boolean get() = store.viewing
@@ -42,6 +49,7 @@ open class ModelCore(
      * Whether a tap may change the calendar here: if not, it is [refused]. Every tap that writes asks this first, and the
      * store itself refuses the rest, as [RecordsModel.importFile].
      */
+    @ModelWorkings
     internal fun mayEdit(): Boolean {
         refused = !canEdit
         return canEdit
@@ -49,6 +57,7 @@ open class ModelCore(
 
     /** Bumped on every write, so screens that read the store recompose. */
     var revision: Int by mutableIntStateOf(0)
+        @ModelWorkings
         internal set
 
     val hasEntries: Boolean get() = store.entries.active().isNotEmpty()
@@ -61,6 +70,7 @@ open class ModelCore(
     ) = put(flag, JsonPrimitive(on))
 
     /** Keeps a setting on this phone; screens that read it recompose. */
+    @ModelWorkings
     internal fun put(
         setting: PhoneSetting,
         value: JsonElement,

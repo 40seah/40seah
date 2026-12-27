@@ -499,12 +499,7 @@ class LocationTest : ScreenshotTests() {
         model.locations.checkTravel()
         assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.locations.travel)
         model.locations.chooseDefaultPlace(jerusalem)
-        assertEquals(
-            jerusalem,
-            model.saves.confirming
-                .single()
-                .place,
-        )
+        assertEquals(jerusalem, model.waiting.place)
     }
 
     @Test
@@ -522,12 +517,7 @@ class LocationTest : ScreenshotTests() {
         model.locations.checkTravel()
         assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.locations.travel)
         model.locations.chooseDefaultPlace(jerusalem)
-        assertEquals(
-            brooklyn,
-            model.saves.confirming
-                .single()
-                .place,
-        )
+        assertEquals(brooklyn, model.waiting.place)
     }
 
     @Test
@@ -830,20 +820,9 @@ class LocationTest : ScreenshotTests() {
         assertEquals(jerusalem, model.entry.draft?.place)
         model.entry.submit()
         model.locations.foundPlace(brooklyn)
-        assertEquals(
-            jerusalem,
-            model.saves.confirming
-                .single()
-                .place,
-        )
+        assertEquals(jerusalem, model.waiting.place)
         model.locations.foundPlace(helsinki)
-        assertEquals(
-            helsinki,
-            model.saves.confirming
-                .single()
-                .place,
-            "on the phone's clock",
-        )
+        assertEquals(helsinki, model.waiting.place, "on the phone's clock")
     }
 
     @Test

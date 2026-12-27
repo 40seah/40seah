@@ -384,7 +384,6 @@ its page.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
-- `CountdownActions`: what the entry screen does with its auto-save countdown (pause, tick, submit).
 - `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, and Delete when
   editing, which asks first. A Back gesture held over it pauses the countdown.
 
@@ -533,8 +532,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ModelCore.kt` _(selected)_
 
-- `ModelCore`: what every part works through, and what `AppModel` is built on: the store, the phone (`platform`), the
-  clock, and `revision`, which every write raises so that screens read again.
+- `ModelCore`: what every part works through, and what `AppModel` is built on: the phone (`platform`), the clock
+  (`now`), and `revision`, which every write raises so that screens read again. A part is handed the store beside it.
+- `ModelWorkings`, `mayEdit`, `put`: what only a part may do, which it opts in to (`SingleSourceTest`): ask whether a
+  tap may write, keep a setting of the phone's and raise `revision`.
+- `isToday`, `standing`: whether a moment at a place is today there, and a stored entry unless it is gone or deleted.
 - `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
   A screen asks nothing first: every writer in a part begins with `mayEdit`, which sets it.
 - `flag`, `setFlag`: a `Flag` (`PhoneSettings.kt`). In a screen, `rememberFlag` reads it again when settings change.
@@ -564,8 +566,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/CalendarModel.kt` _(selected)_
 
-- `CalendarModel`: the calendar this phone holds as the engine answers about it. It keeps the engine's answer while
-  nothing it depends on changes, and Today, a day's card, a month and the rest are read from it.
+- `CalendarModel`: the calendar this phone holds as the engine answers about it. Today, a day's card, a month and the
+  rest are read from it.
+- `snapshot`, `snapshotOf`: the engine's answer for the calendar's place, kept while nothing it depends on changes, and
+  one for another place or other entries. Every part asks the engine through these, never with a run of its own.
 - `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
   another phone's calendar, the city of its latest entry.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
@@ -578,7 +582,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `SavesModel`, `confirming`, `confirmed`: the entries saved and waiting for the window that confirms them, kept per
   phone until she answers it. Every save goes through `saved`, which writes the entries and adds them in one
-  transaction.
+  transaction; any other write to the entries ends in `entriesChanged`, and a deletion in `deleted`.
+- `timeOf`: the moment the app gives an entry of an earlier day when she gave none (`AppTime`).
 - `correctPlace`, `confirmingIsForNow`: moves the entries the window shows to the city she was in, and whether they are
   of today, so their city is where she is.
 
@@ -1309,7 +1314,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `date`: the civil date of an entry, where it was made.
 - `BedikahSlot`, `bedikahSlot`: which bedikah of the day an entry checks off, kept in its payload.
-- `slot`, `time`: the slot a bedikah of the seven days is checked off in, and a slot's time, one numbering.
+- `slot`, `time`, `ofDay`: the slot a bedikah of the seven days is checked off in, a slot's time, one numbering, and
+  when in the day any slot is, null for the one after an onah.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
@@ -1720,7 +1726,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
   recreation.
 - `type`: types into a text field of a scene, after a text already in it.
-- `TodayShot`, `NoCountdownActions`, `NoEntryActions`: screens that do nothing when tapped.
+- `TodayShot`, `NoEntryActions`: screens that do nothing when tapped.
+- `waiting`: the one entry saved and waiting to be confirmed.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
 - `shows`: whether any pixel of a drawing is exactly a palette color.
 

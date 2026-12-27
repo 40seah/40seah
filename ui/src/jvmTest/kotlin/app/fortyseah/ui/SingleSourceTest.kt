@@ -4,7 +4,10 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** Only the engine works out a fact (AGENTS.md), and only the store and `:data` reach its raw parts (ADR 0107). */
+/**
+ * Only the engine works out a fact (AGENTS.md), only the store and `:data` reach its raw parts (ADR 0107), and only
+ * the model's parts what it works by (ADR 0114).
+ */
 class SingleSourceTest {
     /** The modules that work facts out, as the build lists them for the EngineOnly opt-in. */
     private val calculators =
@@ -37,6 +40,20 @@ class SingleSourceTest {
     fun onlyTheStoreAndItsDataReachTheRawStore() {
         val found = outside(setOf("store", "data", "testkit"), Regex("""\bStoreParts\b"""))
         assertTrue(found.isEmpty(), "Save through the settings or the entries (ADR 0107):\n" + found.joinToString("\n"))
+    }
+
+    /** A screen calls a part of the model, which alone may opt in to what the model works by (ADR 0114). */
+    @Test
+    fun onlyTheModelsPartsUseItsWorkings() {
+        val model = SourceScan.file("ui/src/commonMain/kotlin/app/fortyseah/ui")
+        val found =
+            SourceScan
+                .mainFolders(SourceScan.file("ui"))
+                .flatMap(SourceScan::kotlinFiles)
+                .filter { "ModelWorkings" in SourceScan.code(it.readText(), strings = true) }
+                .filterNot { it.parentFile == model && (it.name == "ModelCore.kt" || it.name.endsWith("Model.kt")) }
+                .map(SourceScan::path)
+        assertTrue(found.isEmpty(), "Call the part of the model that does this (ADR 0114): $found")
     }
 
     /** Where the main code and the build file of every module but [allowed] have [pattern], comments left out. */

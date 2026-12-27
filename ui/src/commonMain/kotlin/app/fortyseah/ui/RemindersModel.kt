@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.data.LocalStore
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PhoneValue
@@ -18,6 +19,7 @@ import kotlin.time.Instant
 /** What the phone sets its reminders from, and when it asks her to open the app. */
 class RemindersModel(
     private val core: ModelCore,
+    private val store: LocalStore,
     private val settings: SettingsModel,
     private val calendar: CalendarModel,
 ) {
@@ -28,7 +30,7 @@ class RemindersModel(
             snapshot,
             settings.notificationPrefs(),
             span,
-            checkedOff = handledBedikos(core.store.entries.active(), snapshot),
+            checkedOff = handledBedikos(store.entries.active(), snapshot),
             hers = !core.viewing,
         )
     }
@@ -62,12 +64,12 @@ class RemindersModel(
 
     /** When the app was last on screen; a rebuild of the reminders behind it does not count. */
     internal fun lastOpened(): Instant? =
-        core.store.settings[PhoneValue.LAST_OPENED]
+        store.settings[PhoneValue.LAST_OPENED]
             ?.jsonPrimitive
             ?.longOrNull
             ?.let(Instant::fromEpochMilliseconds)
 
     /** Kept without a new [ModelCore.revision]: no screen shows it. */
     internal fun keepOpened() =
-        core.store.settings.put(PhoneValue.LAST_OPENED, JsonPrimitive(core.now().toEpochMilliseconds()))
+        store.settings.put(PhoneValue.LAST_OPENED, JsonPrimitive(core.now().toEpochMilliseconds()))
 }

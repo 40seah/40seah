@@ -66,11 +66,21 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /** What the entry screen can do; the model behind it makes every change. */
 interface EntryActions {
     fun cancel()
+
+    /** A tap anywhere but the buttons: the countdown stops, so the user can change things. */
+    fun pause()
+
+    /** [step] of the countdown passed. */
+    fun tick(step: Duration)
+
+    /** The save button. */
+    fun submit()
 
     fun pickType(type: EntryType)
 
@@ -119,7 +129,6 @@ fun EntryScreen(
     /** The day an entry of a type at a moment is of, at a place: a mikvah entered the morning after is last night's. */
     entryDay: (EntryType, Instant, Place) -> LocalDate,
     actions: EntryActions,
-    countdown: CountdownActions,
     /** Opens the city search for the entry's place, over this screen. */
     onSearchPlace: () -> Unit = {},
     preview: (EntryDraft) -> TodayView? = { null },
@@ -132,7 +141,7 @@ fun EntryScreen(
     // The one picker open over the screen; opening one pauses the countdown.
     var picking by remember { mutableStateOf<Picker?>(null) }
     val open = { picker: Picker ->
-        countdown.pause()
+        actions.pause()
         picking = picker
     }
 
@@ -149,8 +158,8 @@ fun EntryScreen(
     SheetPage(
         title = stringResource(title),
         onClose = actions::cancel,
-        onTap = countdown::pause,
-        footer = { CountdownArea(draft, entryDay, actions, countdown) },
+        onTap = actions::pause,
+        footer = { CountdownArea(draft, entryDay, actions) },
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {

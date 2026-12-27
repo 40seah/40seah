@@ -268,7 +268,6 @@ private fun PageContent(
                     entryDay = model.calendar::entryDay,
                     actions = model.entry,
                     onSearchPlace = { model.pages.open(Card(CardKind.ENTRY_PLACE)) },
-                    countdown = model.entry,
                     preview = model.shailahs::previewDraft,
                     shailahOpen = remember(model.revision) { model.shailahs.openShailahs().isNotEmpty() },
                 )

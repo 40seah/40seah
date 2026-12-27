@@ -7,7 +7,6 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingPhone
 import app.fortyseah.data.sync.sharingPhone
-import app.fortyseah.engine.facts.Today
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
@@ -38,6 +37,7 @@ fun repositoryFile(path: String) = "$REPOSITORY/blob/main/$path"
  * The one object the phone holds behind 40seah's screens. Each job has a part of its own, and this joins them: what
  * follows another phone's calendar coming or going, the app leaving the screen and returning, and its lock.
  */
+@OptIn(ModelWorkings::class)
 class AppModel(
     store: LocalStore,
     platform: Platform = NoPlatform,
@@ -54,21 +54,22 @@ class AppModel(
     /** Shares this phone's calendar or shows another's; null where sharing is not offered. */
     val sharing: Sharing? = phone?.let { Sharing(store, it, clock, ::arrived, ::removed) }
 
-    val settings = SettingsModel(this)
+    val settings = SettingsModel(this, store)
 
     /** Her place: found, chosen, kept and asked about (ADR 0110). What only 40seah's calendar adds is [WhenSheMoves]. */
     val locations = LocationKeeper(store, store.settings, clock, WhenSheMoves()) { this.platform }
 
-    val calendar = CalendarModel(this, settings, locations)
-    val reminders = RemindersModel(this, settings, calendar)
+    val calendar = CalendarModel(this, store, settings, locations)
+    val reminders = RemindersModel(this, store, settings, calendar)
     val pages: PagesModel = PagesModel { entry.cancel() }
-    val saves: SavesModel = SavesModel(this, settings, calendar, locations) { saved, to -> entry.timeIn(saved, to) }
-    val shailahs = ShailahsModel(this, calendar, saves, pages)
-    val entry: EntryModel = EntryModel(this, settings, calendar, saves, shailahs, pages, locations) { returnedAt }
-    val bedikos = BedikosModel(this, calendar, saves, entry)
+    val saves: SavesModel =
+        SavesModel(this, store, settings, calendar, locations) { saved, to -> entry.timeIn(saved, to) }
+    val shailahs = ShailahsModel(this, store, calendar, saves, pages)
+    val entry: EntryModel = EntryModel(this, store, settings, calendar, saves, shailahs, pages) { returnedAt }
+    val bedikos = BedikosModel(this, store, calendar, saves, entry)
     val sync = SyncModel(this, sharing, sharingScope, onSynced)
-    val setup = SetupModel(this, settings, sharing, ::offers, calendar::place) { locked }
-    val records = RecordsModel(this, calendar, saves, sharing, sync)
+    val setup = SetupModel(this, store, settings, calendar, sharing, ::offers) { locked }
+    val records = RecordsModel(this, store, calendar, saves, sharing, sync)
 
     /** Another phone's calendar came, in the transaction that saves it: this phone is asked nothing more of setup. */
     private fun arrived() {

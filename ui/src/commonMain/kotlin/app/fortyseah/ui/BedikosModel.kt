@@ -1,9 +1,10 @@
 package app.fortyseah.ui
 
 import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.LocalStore
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.ofDay
 import app.fortyseah.data.slot
-import app.fortyseah.data.time
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.model.AppTime
@@ -17,8 +18,10 @@ import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /** The bedikos of the seven days: the week so far, a tick checked off, and her answer about a day with none. */
+@OptIn(ModelWorkings::class)
 class BedikosModel(
     private val core: ModelCore,
+    private val store: LocalStore,
     private val calendar: CalendarModel,
     private val saves: SavesModel,
     private val entry: EntryModel,
@@ -48,7 +51,7 @@ class BedikosModel(
         }
         saves.saved {
             Waiting(
-                core.store.entries.add(EntryType.MISSED_BEDIKAH, saves.timeOf(time, snapshot), snapshot.place),
+                store.entries.add(EntryType.MISSED_BEDIKAH, saves.timeOf(time, snapshot), snapshot.place),
                 time,
             )
         }
@@ -57,7 +60,7 @@ class BedikosModel(
     /** The seven days so far, each with its bedikos, for the week page; empty outside the seven days. */
     fun bedikahDays(now: Instant = core.now()): List<BedikahDay> {
         val snapshot = calendar.snapshot(now) ?: return emptyList()
-        val stored = core.store.entries.active()
+        val stored = store.entries.active()
         return snapshot.sevenDaysSoFar.map {
             BedikahDay(
                 it.date,
@@ -107,12 +110,12 @@ class BedikosModel(
         val open =
             when (slot) {
                 BedikahSlot.AfterOnah -> snapshot.today.afterOnah != null
-                is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(core.store.entries.active(), snapshot)
+                is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active(), snapshot)
             }
         if (!open) return
         val time = chosen ?: usualOf(slot, day, snapshot)
         val at = time?.let { saves.timeOf(it, snapshot, slot) } ?: now
-        saves.saved { Waiting(core.store.entries.add(EntryType.BEDIKAH, at, place, slot = slot), time) }
+        saves.saved { Waiting(store.entries.add(EntryType.BEDIKAH, at, place, slot = slot), time) }
     }
 
     /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */

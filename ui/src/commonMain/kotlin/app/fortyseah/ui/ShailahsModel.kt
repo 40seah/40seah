@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.data.LocalStore
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.Entry
@@ -9,15 +10,17 @@ import app.fortyseah.places.Place
 import app.fortyseah.ui.model.Waiting
 
 /** The shailahs still waiting for an answer, an answer given at once, and what Today would show after one. */
+@OptIn(ModelWorkings::class)
 class ShailahsModel(
     private val core: ModelCore,
+    private val store: LocalStore,
     private val calendar: CalendarModel,
     private val saves: SavesModel,
     private val pages: PagesModel,
 ) {
     /** Shailahs with no answer yet, oldest first: the open-shailos list. */
     fun openShailahs(): List<StoredEntry> =
-        core.store.entries
+        store.entries
             .active()
             .filter { it.type == EntryType.SHAILAH && it.shailahOutcome == ShailahOutcome.PENDING }
             .sortedBy { it.at }
@@ -31,8 +34,8 @@ class ShailahsModel(
         outcome: ShailahOutcome,
     ) {
         if (!core.mayEdit()) return
-        val before = core.store.entries.get(id) ?: return
-        saves.saved { Waiting(core.store.entries.answerShailah(id, outcome, before.answerNote)) }
+        val before = store.entries.get(id) ?: return
+        saves.saved { Waiting(store.entries.answerShailah(id, outcome, before.answerNote)) }
         closeListWhenNoneOpen()
     }
 
@@ -45,15 +48,12 @@ class ShailahsModel(
     fun previewAnswer(
         id: String,
         outcome: ShailahOutcome,
-    ): TodayView? = calendar.place()?.let { preview(core.store.entries.forEngine(), id, outcome, it) }
+    ): TodayView? = calendar.place()?.let { preview(store.entries.forEngine(), id, outcome, it) }
 
     /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
     fun previewDraft(d: EntryDraft): TodayView {
         val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, d.place, aboutBedikah = d.aboutBedikah)
-        val others =
-            core.store.entries
-                .forEngine()
-                .filter { it.id != d.editing?.id }
+        val others = store.entries.forEngine().filter { it.id != d.editing?.id }
         return preview(others + shailah, DRAFT_ID, d.outcome, d.place)
     }
 

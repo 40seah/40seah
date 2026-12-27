@@ -2,9 +2,9 @@ package app.fortyseah.ui
 
 import app.fortyseah.calendar.ui.model.MonthGrid
 import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.LocalStore
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
-import app.fortyseah.data.time
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.BedikahAfterOnah
@@ -95,6 +95,7 @@ internal fun Instant.wholeMillisUp(): Instant {
  */
 class CalendarModel(
     private val core: ModelCore,
+    private val store: LocalStore,
     private val settings: SettingsModel,
     private val locations: LocationKeeper,
 ) {
@@ -119,7 +120,7 @@ class CalendarModel(
     internal fun snapshotOf(
         place: Place,
         at: Instant = core.now(),
-        entries: List<Entry> = core.store.entries.forEngine(),
+        entries: List<Entry> = store.entries.forEngine(),
     ): Snapshot {
         val rules = settings.halachic()
         return Engine.snapshot(entries, rules, place, at, halachicClock(rules))
@@ -139,7 +140,7 @@ class CalendarModel(
 
     private fun theirPlace(): Place? =
         if (core.viewing) {
-            core.store.entries
+            store.entries
                 .active()
                 .lastOrNull { it.at <= core.now() }
                 ?.place
@@ -168,7 +169,7 @@ class CalendarModel(
         afterOnah: BedikahAfterOnah?,
         sevenDay: SevenDay?,
     ): List<BedikahTick> {
-        val stored = core.store.entries.active()
+        val stored = store.entries.active()
         if (afterOnah != null) {
             val since = stored.filter { it.at >= afterOnah.since }
             return bedikahTicks(List(afterOnah.count) { BedikahSlot.AfterOnah }, since)
@@ -220,10 +221,7 @@ class CalendarModel(
     ): DayState? {
         val snapshot = snapshot(now) ?: return null
         val day = snapshot.day(date)
-        val stored =
-            core.store.entries
-                .active()
-                .associateBy { it.id }
+        val stored = store.entries.active().associateBy { it.id }
         return DayState(
             date = date,
             calendarDay = day.calendarDay,

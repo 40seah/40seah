@@ -157,12 +157,7 @@ fun SettingsScreen(
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))
             Opens(CardKind.ZMANIM)
-            val review =
-                remember(revision) {
-                    model.calendar
-                        .kavuahs()
-                        .suggestions.size
-                }
+            val review = remember(revision) { model.calendar.kavuahs().suggestions }.size
             Opens(
                 CardKind.KAVUA,
                 stringResource(Res.string.settings_kavua_to_review, review.toString()).takeIf { review > 0 },

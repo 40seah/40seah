@@ -2,7 +2,7 @@ package app.fortyseah.ui
 
 import app.fortyseah.calendar.ui.model.CalendarView
 import app.fortyseah.calendar.ui.model.calendarView
-import app.fortyseah.data.time
+import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
@@ -24,16 +24,22 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
 
 /** What she set: her minhag and its rules, her rav's answers, and what this phone keeps for itself. */
+@OptIn(ModelWorkings::class)
 class SettingsModel(
     private val core: ModelCore,
+    private val store: LocalStore,
 ) {
     /** The rules of her minhag, without her decisions, bedikos or a rav's answers, for the tour's made-up calendar. */
-    fun minhagRules(): HalachicSettings = core.store.settings.minhagRules()
+    fun minhagRules(): HalachicSettings = store.settings.minhagRules()
 
-    fun halachic(): HalachicSettings = core.store.settings.halachic()
+    fun halachic(): HalachicSettings = store.settings.halachic()
+
+    private fun save(rules: HalachicSettings) {
+        store.settings.saveHalachic(rules)
+        core.revision++
+    }
 
     /**
      * Picks a preset, with its times (ADR 0042). Custom returns to the rules she last edited in it, or else starts from
@@ -44,7 +50,7 @@ class SettingsModel(
         val chosen =
             if (id == PresetId.CUSTOM) {
                 val current = halachic()
-                val stored = core.store.settings.storedRules()
+                val stored = store.settings.storedRules()
                 val start =
                     if (SettingsCodec.rules.any { it.key in stored }) {
                         SettingsCodec.decode(stored + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
@@ -55,15 +61,13 @@ class SettingsModel(
             } else {
                 Presets.of(id)
             }
-        core.store.settings.saveHalachic(chosen)
-        core.revision++
+        save(chosen)
     }
 
     /** Starts Custom again from the rules and times of the named preset [base], after she confirms. */
     fun startCustomFrom(base: PresetId) {
         if (!core.mayEdit()) return
-        core.store.settings.saveHalachic(Presets.custom(base))
-        core.revision++
+        save(Presets.custom(base))
     }
 
     /** Sets the calendar's times; under a named minhag, she has confirmed that it becomes Custom, starting from it. */
@@ -72,31 +76,30 @@ class SettingsModel(
         val settings = halachic()
         val custom = if (settings.isEditable) settings else Presets.custom(settings.preset)
         // Dawn is a rule of the preset, not a calendar time: it stays as it is.
-        core.store.settings.saveHalachic(custom.copy(time = rules.copy(dawn = custom.time.dawn)))
-        core.revision++
+        save(custom.copy(time = rules.copy(dawn = custom.time.dawn)))
     }
 
     /** The shitos on for each luach time, kept on this phone. */
-    fun shitos(): Map<LuachZman, List<Shita>> = core.store.settings.shitos()
+    fun shitos(): Map<LuachZman, List<Shita>> = store.settings.shitos()
 
     fun setShitos(
         zman: LuachZman,
         shitos: List<Shita>,
     ) {
-        core.store.settings.saveShitos(zman, shitos)
+        store.settings.saveShitos(zman, shitos)
         core.revision++
     }
 
     fun resetShitos() {
-        core.store.settings.resetShitos()
+        store.settings.resetShitos()
         core.revision++
     }
 
     /** The bedikos of the seven days she is reminded of, or none (ADR 0103). */
     fun remindOfBedikos(plan: BedikahPlan) {
         if (!core.mayEdit()) return
-        core.store.transaction {
-            core.store.settings.saveBedikahPlan(plan)
+        store.transaction {
+            store.settings.saveBedikahPlan(plan)
             // Off for good, not only while hidden: turned on again, the phone's reminders start off.
             if (plan.keepsNone) setNotificationPrefs(notificationPrefs())
         }
@@ -110,13 +113,12 @@ class SettingsModel(
     ): Boolean {
         if (!core.mayEdit()) return false
         val changed = SettingsCodec.change(halachic(), key, value) ?: return false
-        core.store.settings.saveHalachic(changed)
-        core.revision++
+        save(changed)
         return true
     }
 
     private fun storedAutoSaveSeconds(): Int? =
-        core.store.settings[PhoneValue.AUTO_SAVE_SECONDS]
+        store.settings[PhoneValue.AUTO_SAVE_SECONDS]
             ?.jsonPrimitive
             ?.intOrNull
 
@@ -126,7 +128,7 @@ class SettingsModel(
         answer: String?,
     ) {
         if (!core.mayEdit()) return
-        core.store.settings.answerRav(question, answer)
+        store.settings.answerRav(question, answer)
         core.revision++
     }
 
@@ -137,7 +139,7 @@ class SettingsModel(
         cancelsOnahBeinonis: Boolean? = null,
     ) {
         if (!core.mayEdit()) return
-        core.store.settings.decideKavua(
+        store.settings.decideKavua(
             pattern.key,
             choice?.let { KavuaDecision(pattern.key, it, cancelsOnahBeinonis) },
         )
@@ -155,7 +157,7 @@ class SettingsModel(
      */
     fun notificationPrefs(): NotificationPrefs {
         val prefs =
-            core.store.settings[PhoneValue.NOTIFICATIONS]?.let { NotificationPrefsCodec.decode(it) }
+            store.settings[PhoneValue.NOTIFICATIONS]?.let { NotificationPrefsCodec.decode(it) }
                 ?: NotificationPrefs()
         return if (halachic().bedikos.keepsNone) prefs.turned(ReminderKind.BEDIKAH, false) else prefs
     }
@@ -171,11 +173,11 @@ class SettingsModel(
     fun autoSaveDuration(): Duration? =
         AutoSave.durationFor(storedAutoSaveSeconds(), core.platform::accessibilityTimeout)
 
-    val calendarView: CalendarView get() = core.store.settings.calendarView
+    val calendarView: CalendarView get() = store.settings.calendarView
 
     /** Changes what is kept now, not what was last drawn, so two quick taps both count. */
     fun changeCalendarView(change: (CalendarView) -> CalendarView) {
-        core.store.settings.calendarView = change(calendarView)
+        store.settings.calendarView = change(calendarView)
         core.revision++
     }
 }

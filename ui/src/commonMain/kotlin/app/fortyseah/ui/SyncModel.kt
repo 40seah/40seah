@@ -18,18 +18,13 @@ import kotlin.time.Duration.Companion.minutes
 
 /**
  * Every pairing, sync and stop of [sharing] goes through here, so the open screens and the phone's reminders follow
- * what it changed.
+ * what it changed. What it is made with is as [AppModel] says of each.
  */
+@OptIn(ModelWorkings::class)
 class SyncModel(
     private val core: ModelCore,
-    /** Shares this phone's calendar or shows another's; null where sharing is not offered. */
     private val sharing: Sharing?,
-    /** Where sharing runs, on the main thread, and nothing else: [removeNow] ends all that is in it. */
     private val sharingScope: CoroutineScope,
-    /**
-     * The calendar here or how sharing stands may have changed with no tap: the phone sets its reminders and its next
-     * syncs again, and gives the job that does. Not the [Platform]'s, which goes with the screens while a sync goes on.
-     */
     private val onSynced: () -> Job?,
 ) {
     /** She read that the other phone never got her calendar. */

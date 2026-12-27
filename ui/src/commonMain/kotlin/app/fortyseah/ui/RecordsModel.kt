@@ -2,6 +2,7 @@ package app.fortyseah.ui
 
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.ExportFileException
+import app.fortyseah.data.LocalStore
 import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.StoredEntry
@@ -29,8 +30,10 @@ enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
  * Her records beside the day's entries: past periods added at once, what she deleted, a sealed copy made or
  * restored, and a problem report.
  */
+@OptIn(ModelWorkings::class)
 class RecordsModel(
     private val core: ModelCore,
+    private val store: LocalStore,
     private val calendar: CalendarModel,
     private val saves: SavesModel,
     private val sharing: Sharing?,
@@ -59,9 +62,9 @@ class RecordsModel(
         val times = chosen.keys.filter { it < now }.sorted()
         if (times.isEmpty()) return true
         saves.saved {
-            val begun = times.map { core.store.entries.add(EntryType.SIGHTING, it, place) }
+            val begun = times.map { store.entries.add(EntryType.SIGHTING, it, place) }
             val sightingTimes =
-                core.store.entries
+                store.entries
                     .forEngine()
                     .filter { it.type == EntryType.SIGHTING }
                     .map { it.at }
@@ -79,7 +82,7 @@ class RecordsModel(
         return true
     }
 
-    /** Saves the hefsek and mikvah that most likely closed a past period begun at [start] ([Snapshot.closing]). */
+    /** Saves the hefsek and mikvah that most likely closed a past period begun at [start] (the engine's `closing`). */
     private fun closePeriod(
         start: Instant,
         limit: Instant,
@@ -87,22 +90,19 @@ class RecordsModel(
         place: Place,
     ): List<StoredEntry> =
         calendar.snapshotOf(place).closing(start, limit, fitsOnly).map { (type, at) ->
-            core.store.entries.add(type, at, place)
+            store.entries.add(type, at, place)
         }
 
     /** The stored sightings, newest first and one a day. */
     fun sightings(): List<StoredEntry> =
-        core.store.entries
+        store.entries
             .active()
             .filter { it.type == EntryType.SIGHTING }
             .sortedByDescending { it.at }
             .distinctBy { it.date }
 
     /** The number of sightings stored, for the Ready summary. */
-    fun sightingCount(): Int =
-        core.store.entries
-            .active()
-            .count { it.type == EntryType.SIGHTING }
+    fun sightingCount(): Int = store.entries.active().count { it.type == EntryType.SIGHTING }
 
     /** Not of another phone's calendar: no copy of it is made here. */
     fun canExport(): Boolean = core.canEdit && core.platform.canPickFiles && phoneCrypto() != null
@@ -110,7 +110,7 @@ class RecordsModel(
     /** Everything entered, sealed with [passphrase]. The key derivation takes about a second, off the main thread. */
     suspend fun exportFile(passphrase: String): ByteArray {
         val crypto = phoneCrypto() ?: error("Export is not available")
-        val text = RecordsFile.write(core.store)
+        val text = RecordsFile.write(store)
         return withContext(Dispatchers.Default) { ExportFile.seal(text, passphrase, crypto) }
     }
 
@@ -120,7 +120,7 @@ class RecordsModel(
 
     /** A full problem report as of now (ADR 0049), with exact places and times. */
     suspend fun report(): Report =
-        core.now().let { Report(reportedApp, problemSections(core.store, sharing, calendar.place(), it), made = it) }
+        core.now().let { Report(reportedApp, problemSections(store, sharing, calendar.place(), it), made = it) }
 
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "$APP_NAME-${core.now().utcDate()}.$APP_NAME"
@@ -142,8 +142,8 @@ class RecordsModel(
                 }
             }
         try {
-            core.store.transaction {
-                RecordsFile.apply(core.store, text)
+            store.transaction {
+                RecordsFile.apply(store, text)
                 saves.entriesChanged()
             }
             DebugLog.note("entries imported")
@@ -159,12 +159,12 @@ class RecordsModel(
     }
 
     /** Deleted entries, most recently deleted first, for the Recently deleted card. */
-    fun recentlyDeleted(): List<StoredEntry> = core.store.entries.recentlyDeleted()
+    fun recentlyDeleted(): List<StoredEntry> = store.entries.recentlyDeleted()
 
     fun restore(id: String) {
         if (!core.mayEdit()) return
-        core.store.transaction {
-            core.store.entries.restore(id)
+        store.transaction {
+            store.entries.restore(id)
             saves.entriesChanged()
         }
     }

@@ -93,11 +93,7 @@ class AppModelTest {
                 .first(),
         )
         // Opened later from the day card, it keeps its own type, to delete or move to another day.
-        model.entry.openEntry(
-            model.saves.confirming
-                .single()
-                .id,
-        )
+        model.entry.openEntry(model.waiting.id)
         assertTrue(EntryType.MISSED_BEDIKAH in assertNotNull(model.entry.draft).types)
     }
 
@@ -215,12 +211,7 @@ class AppModelTest {
         assertNull(model.entry.draft)
         val saved = store.entries.active().single()
         assertEquals(Instant.parse("2026-11-29T15:00:00Z"), saved.at)
-        assertEquals(
-            EntryType.SIGHTING,
-            model.saves.confirming
-                .single()
-                .type,
-        )
+        assertEquals(EntryType.SIGHTING, model.waiting.type)
     }
 
     @Test
@@ -603,7 +594,7 @@ class AppModelTest {
 
         // A tap on today's morning tick checks it off at once.
         model.bedikos.tapBedikah(ticks.first())
-        val saved = model.saves.confirming.single()
+        val saved = model.waiting
         model.saves.confirmed()
         assertEquals(BedikahSlot.OfDay(1), saved.bedikahSlot)
         assertEquals(now, saved.at)
@@ -614,7 +605,7 @@ class AppModelTest {
         val week = model.bedikos.bedikahDays(now)
         assertEquals(listOf(1, 2, 3), week.map { it.number })
         model.bedikos.tapBedikah(week.first().ticks[1], week.first().date)
-        val missed = model.saves.confirming.single()
+        val missed = model.waiting
         assertTrue(missed.at in Instant.parse("2026-12-04T20:00:00Z")..Instant.parse("2026-12-04T22:00:00Z"))
         val firstDay = model.bedikos.bedikahDays(now).first()
         assertEquals(TickState.DONE, firstDay.ticks[1].state)

@@ -3,9 +3,9 @@ package app.fortyseah.ui
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import app.fortyseah.data.LocalStore
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.design.model.Progress
-import app.fortyseah.places.Place
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.WhatsNew
@@ -16,7 +16,7 @@ import kotlinx.serialization.json.jsonPrimitive
 
 /**
  * What the first run shows, in order. After an update a phone is shown once each whose [number] is above the last it
- * was asked ([SetupModel.askNew]), so numbers never go down: a new one goes last, or shares the number of the one after.
+ * was asked (`askNew`), so numbers never go down: a new one goes last, or shares the number of the one after.
  */
 enum class SetupStep(
     val number: Int,
@@ -47,14 +47,15 @@ enum class SetupStep(
 }
 
 /** The first run, and what a phone is asked once after an update: the step on screen, and the way through them. */
+@OptIn(ModelWorkings::class)
 class SetupModel(
     private val core: ModelCore,
+    private val store: LocalStore,
     private val settings: SettingsModel,
+    private val calendar: CalendarModel,
     private val sharing: Sharing?,
     /** Whether this phone can open a card ([AppModel.offers]): a step that leads to one is shown only then. */
     private val offers: (CardKind) -> Boolean,
-    /** Where the calendar's times are worked out for, which "Where are you?" waits for. */
-    private val place: () -> Place?,
     private val locked: () -> Boolean,
 ) {
     /** The step on screen, of the first run or new since an update; null when none is. */
@@ -74,7 +75,7 @@ class SetupModel(
      */
     internal fun asked(): Int =
         SetupStep.LATEST.takeIf { core.viewing }
-            ?: core.store.settings[PhoneValue.ASKED]
+            ?: store.settings[PhoneValue.ASKED]
                 ?.jsonPrimitive
                 ?.intOrNull
             ?: if (neverSetUp && !core.hasEntries) 0 else 1
@@ -86,7 +87,7 @@ class SetupModel(
     }
 
     /** No setup was finished on this phone: a new one, or one whose entries came from a backup. */
-    internal val neverSetUp: Boolean get() = core.store.settings[PhoneValue.SETUP_DONE] == null
+    internal val neverSetUp: Boolean get() = store.settings[PhoneValue.SETUP_DONE] == null
 
     /** Shows what this phone was not yet asked, if anything. */
     private fun startSetup() {
@@ -95,7 +96,7 @@ class SetupModel(
         current = shown.firstOrNull()
     }
 
-    /** What this run of setup shows. Not kept: the phone's [ModelCore.platform] is set only after a first run begins. */
+    /** What this run of setup shows. Not kept: the phone's `platform` is set only after a first run begins. */
     private val shown: List<SetupStep> get() = SetupStep.entries.filter { it.number > askedBefore && applies(it) }
 
     private fun applies(step: SetupStep): Boolean =
@@ -157,7 +158,7 @@ class SetupModel(
         step: SetupStep,
         fromAnotherPhone: Boolean = false,
     ) {
-        if (step != current || (step == SetupStep.WHERE && place() == null)) return
+        if (step != current || (step == SetupStep.WHERE && calendar.place() == null)) return
         if (step == SetupStep.WELCOME) {
             this.fromAnotherPhone = fromAnotherPhone
             sharing?.sawEnded()
@@ -184,14 +185,10 @@ class SetupModel(
 
     /** Every step up to [number] was shown or passed over; after a first run Today also offers past periods. */
     private fun keepAsked(number: Int) =
-        core.store.transaction {
+        store.transaction {
             val firstRun = asked() == 0
             // Setup before the numbers always asked for notifications and kept no word of it: no prompt may show again.
-            if (!neverSetUp &&
-                core.store.settings[PhoneValue.ASKED] == null
-            ) {
-                core.setFlag(Flag.NOTIFICATIONS_ASKED, true)
-            }
+            if (!neverSetUp && store.settings[PhoneValue.ASKED] == null) core.setFlag(Flag.NOTIFICATIONS_ASKED, true)
             core.put(PhoneValue.SETUP_DONE, JsonPrimitive(true))
             core.put(PhoneValue.ASKED, JsonPrimitive(number))
             if (firstRun) {
@@ -203,12 +200,10 @@ class SetupModel(
 
     /** What Today shows once after an update, past the first run and the lock; null until the next update. */
     fun whatsNew(): WhatsNew? {
-        val seen = core.store.settings.text(PhoneValue.WHATS_NEW_SEEN)
+        val seen = store.settings.text(PhoneValue.WHATS_NEW_SEEN)
         val running = core.platform.release
-        return WhatsNew(
-            running,
-            seen,
-        ).takeIf { running.isNotEmpty() && running != seen && current == null && !locked() }
+        val shows = running.isNotEmpty() && running != seen && current == null && !locked()
+        return WhatsNew(running, seen).takeIf { shows }
     }
 
     /** What's new was closed, or had nothing to show for this version. */
