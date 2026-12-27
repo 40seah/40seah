@@ -1,6 +1,6 @@
 # 0109. The calendar shows holidays, all of them KosherKotlin's
 
-- Status: Accepted
+- Status: Accepted, amended by [0111](0111-help-explains-the-calendars-holiday-marks.md)
 - Date: 2026-12-26
 - Amends: [0021](0021-calendar-sheet-and-quick-settings-strip.md), [0036](0036-one-tap-and-shared-controls.md),
   [0032](0032-kosherkotlin-types-in-the-engine.md)
