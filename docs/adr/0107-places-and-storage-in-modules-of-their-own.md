@@ -2,7 +2,9 @@
 
 - Status: Accepted
 - Date: 2026-12-26
-- Amends: [0012](0012-storage-and-change-log.md), [0039](0039-shared-modules-for-a-zmanim-app.md)
+- Amends: [0012](0012-storage-and-change-log.md),
+  [0013](0013-place-lookup-and-city-list.md), [0039](0039-shared-modules-for-a-zmanim-app.md),
+  [0102](0102-her-calendar-on-his-phone-read-only.md)
 
 ## Context
 
@@ -23,19 +25,20 @@ stored.
 - **`:store`** holds the database: the file, the tables with their migrations and snapshots, the drivers, the clock, the
   change log and the settings. `Store` is the database and `StoredSettings` its settings. It depends on `:zmanim`, whose
   luach list it keeps, and holds no niddah rule. The tables are the same for both apps, each with a file of its own; the
-  zmanim app leaves `entries` empty.
+  zmanim app leaves `entries` empty. Its only niddah words are in `2.sqm`, a released migration, which never changes.
 - **`:data`** keeps what is 40seah's: `LocalStore` is a `Store` with the entries and what sharing keeps, and
-  `SettingsRepository` is a `StoredSettings` with her minhag. Reading records from outside (`replay`), export and sharing
-  stay there.
-- **The store's raw parts are `@StoreParts`,** which only `:store` and `:data` opt in to. They were `internal` before,
-  and a second module now needs them. Every other module saves through the settings and the entries, which log the change.
+  `SettingsRepository` is a `StoredSettings` with her minhag. Reading records from outside (`replay`), export and
+  sharing stay there.
+- **The store's raw parts are `@StoreParts`,** which only `:store`, `:data` and the test-only `:testkit` opt in to
+  (`SingleSourceTest`). They were `internal` before, and a second module now needs them. Every other module saves
+  through the settings and the entries, which log the change.
 - **A setting is a `Setting`,** its key with where it may go, and no longer a text. A `PhoneSetting` never leaves the
   phone. 40seah's are listed once, in `PhoneSettings.kt`: `Flag` for switches, `PhoneValue` for the rest. The calendar's
-  are `CalendarSetting`, which only `:data` can make. `PhoneSettingsTest` fails when a released key changes or two
-  settings share one.
-- **Each module's packages are its own,** and begin with its namespace: `app.fortyseah.zmanim`, `app.fortyseah.places`,
+  are `CalendarSetting`, which only `:data` can make: a shared scope is one of the `@StoreParts`. `PhoneSettingsTest`
+  fails when a released key changes or two settings share one.
+- **Each module's packages are its own,** and begin with its name: `app.fortyseah.zmanim`, `app.fortyseah.places`,
   `app.fortyseah.store`, `app.fortyseah.design`, `app.fortyseah.zmanim.ui`, `app.fortyseah.diagnostics` and
-  `app.fortyseah.screenkit`. `SharedModulesTest` fails when a package is in two modules.
+  `app.fortyseah.screenkit`. `SharedModulesTest` fails when one does not, or is in two modules.
 
 ## Consequences
 

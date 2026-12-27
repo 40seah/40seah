@@ -27,6 +27,7 @@ import app.fortyseah.testing.addEveryKind
 import app.fortyseah.testing.emptyDriver
 import app.fortyseah.testing.fileThatSets
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.homePlace
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.testing.withUnknownField
 import app.fortyseah.testing.withUnknownType
@@ -321,11 +322,11 @@ class SharedCalendarTest {
     @Test
     fun aPlaceIsNotSetFromOutside() {
         for ((way, give) in falseWays) {
-            val source = freshStore(clock).also { it.settings.putPlace(home, brooklyn) }
-            val place = checkNotNull(source.settings[home])
+            val source = freshStore(clock).also { it.settings.putPlace(homePlace, brooklyn) }
+            val place = checkNotNull(source.settings[homePlace])
             val another = freshStore(clock)
-            another.give(fileThatSets(home.key, place))
-            assertNull(another.settings.place(home), way)
+            another.give(fileThatSets(homePlace.key, place))
+            assertNull(another.settings.place(homePlace), way)
         }
     }
 
@@ -427,7 +428,7 @@ class SharedCalendarTest {
         hers.settings.saveBedikahPlan(BedikahPlan.NONE)
         his.settings.put(reminder, JsonPrimitive(true))
         // A setting of the calendar that this version does not know.
-        val plan = hers.changeLog.current().single { it.rowId == SettingsRepository.BEDIKOS.key }
+        val plan = hers.changeLog.current().single { it.rowId == SettingsRepository.BEDIKOS }
         val later = plan.copy(rowId = "later", contents = plan.contents.replace(plan.rowId, "later"))
         his.take(hers.changeLog.current() + later)
         assertTrue(setOf("later", plan.rowId, reminder.key).all { it in his.settings.all() })
@@ -461,7 +462,6 @@ class SharedCalendarTest {
     private companion object {
         val reminder = TestSetting("notifications.enabled")
         val lock = TestSetting("app-lock")
-        val home = TestSetting("home-place")
 
         val link =
             Link("", lockedRoot = "synthetic-root", calendarBox = "calendar-box", receiptBox = "receipt-box", "note")

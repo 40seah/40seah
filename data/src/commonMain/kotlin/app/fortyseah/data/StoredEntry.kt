@@ -5,7 +5,6 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
-import app.fortyseah.store.Hlc
 import app.fortyseah.store.Version
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonObject
@@ -127,7 +126,7 @@ data class StoredEntry(
                 place = Place(r.lat, r.lng, r.tzId, r.placeLabel),
                 createdAt = Instant.fromEpochMilliseconds(r.createdEpoch),
                 updatedAt = Instant.fromEpochMilliseconds(r.updatedEpoch),
-                version = Version(Hlc.parse(r.hlc), r.deviceId),
+                version = Version.parse(r.hlc, r.deviceId),
                 authorRole = AuthorRole.of(r.authorRole),
                 payload = r.payload,
                 deleted = r.deleted,

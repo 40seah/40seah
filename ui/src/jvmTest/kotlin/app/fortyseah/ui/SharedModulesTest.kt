@@ -31,6 +31,12 @@ class SharedModulesTest {
 
     private val packageLine = Regex("""(?m)^package (\S+)""")
 
+    /** What of a module has names, comments or text of ours: its code, its text and its tables. */
+    private val written = setOf("kt", "xml", "sq", "sqm")
+
+    /** Released before the store was shared, and a released migration never changes (store/AGENTS.md). */
+    private val released = SourceScan.file("store/src/commonMain/sqldelight/app/fortyseah/store/db/2.sqm")
+
     @Test
     fun sharedModulesHoldNoNiddahRuleOrText() {
         val found =
@@ -39,7 +45,7 @@ class SharedModulesTest {
                 // Tests too: a zmanim app carries the shared modules' tests with their code.
                 File(module, "src")
                     .walkTopDown()
-                    .filter { it.extension == "kt" || it.extension == "xml" }
+                    .filter { it.extension in written && it != released }
                     .flatMap { file ->
                         SourceScan.lineHits(SourceScan.path(file), file.readLines()) { listOfNotNull(niddahWord(it)) }
                     }
@@ -47,18 +53,32 @@ class SharedModulesTest {
         assertTrue(found.isEmpty(), "Keep these in 40seah's own modules (ADR 0039):\n" + found.joinToString("\n"))
     }
 
+    /** The packages of what a module ships, each once. */
+    private fun packages(module: File): List<String> =
+        SourceScan
+            .mainFolders(module)
+            .flatMap { SourceScan.kotlinFiles(File(it, "kotlin")) }
+            .map { SourceScan.firstGroup(packageLine, SourceScan.path(it)) }
+            .distinct()
+
+    @Test
+    fun aSharedModulesPackagesBeginWithItsName() {
+        val others =
+            shared.flatMap { module ->
+                val own = "app.fortyseah." + module.name.replace('-', '.')
+                packages(module).filterNot { it == own || it.startsWith("$own.") }.map { "${module.name}: $it" }
+            }
+        assertTrue(others.isEmpty(), "Name these for their module (ADR 0107): $others")
+    }
+
     /** Two files of one package and name in two modules would make two classes of one name in the app. */
     @Test
     fun noPackageIsInTwoModules() {
-        val packages =
-            SourceScan.root.listFiles()!!.flatMap { module ->
-                SourceScan
-                    .mainFolders(module)
-                    .flatMap { SourceScan.kotlinFiles(File(it, "kotlin")) }
-                    .map { SourceScan.firstGroup(packageLine, SourceScan.path(it)) }
-                    .distinct()
-            }
-        val twice = packages.repeated()
+        val twice =
+            SourceScan.root
+                .listFiles()!!
+                .flatMap(::packages)
+                .repeated()
         assertTrue(twice.isEmpty(), "Give each module packages of its own (ADR 0107): $twice")
     }
 }

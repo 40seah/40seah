@@ -19,6 +19,7 @@ enum class SettingScope(
     val key: String,
 ) {
     /** Logged like an entry: backed up, and sent to a phone that shares the calendar. */
+    @StoreParts
     SHARED("shared"),
 
     /** Never leaves the phone. */
@@ -71,11 +72,19 @@ open class StoredSettings(
 
     /** Every setting kept, by key, for a problem report: this phone's own, and with [shared] the shared ones too. */
     fun all(shared: Boolean = true): Map<String, JsonElement> =
+        // By the scope a row came with: a newer version may share a key that this one does not know.
+        values { shared || it.scope == SettingScope.DEVICE.key }
+
+    /** Every setting kept whose key starts with [prefix], by the rest of its key. */
+    protected fun under(prefix: String): Map<String, JsonElement> =
+        values { it.key.startsWith(prefix) }.mapKeys { it.key.removePrefix(prefix) }
+
+    /** The rows in force that are [wanted], and only those read, by key. */
+    private fun values(wanted: (Settings) -> Boolean): Map<String, JsonElement> =
         queries
             .active()
             .executeAsList()
-            // By the scope a row came with: a newer version may share a key that this one does not know.
-            .filter { shared || it.scope == SettingScope.DEVICE.key }
+            .filter(wanted)
             .associate { it.key to recordJson.parseToJsonElement(it.value_) }
 
     /** Saves [value] for [setting]. Writing the value already stored changes nothing and logs nothing. */
@@ -93,9 +102,7 @@ open class StoredSettings(
     fun remove(setting: Setting) {
         store.write(shared = setting.scope == SettingScope.SHARED) { version, _ ->
             val old = row(setting) ?: return@write
-            save(
-                old.toRecord().copy(hlc = version.hlc.encode(), deviceId = version.deviceId, deleted = true),
-            )
+            save(old.toRecord().copy(hlc = version.hlc.encode(), deviceId = version.deviceId, deleted = true))
         }
     }
 
@@ -169,9 +176,7 @@ open class StoredSettings(
 
     @StoreParts
     fun currentVersion(key: String): Version? =
-        queries.byKey(key).executeAsOneOrNull()?.let {
-            Version(Hlc.parse(it.hlc), it.device_id)
-        }
+        queries.byKey(key).executeAsOneOrNull()?.let { Version.parse(it.hlc, it.device_id) }
 
     /** Every shared row, removed ones too, in the sync format. Per-phone rows are left out. */
     @StoreParts

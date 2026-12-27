@@ -6,8 +6,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
 /**
- * A shared setting as it travels in a change record; field names are column names. Per-phone settings are never
- * written as records. Changing a field's meaning or removing a required one raises [Store.SYNC_FORMAT_VERSION].
+ * A shared setting as it travels in a change record, in the format [Store.SYNC_FORMAT_VERSION] counts; field names are
+ * column names. Per-phone settings are never written as records.
  */
 @Serializable
 data class SettingRecord(

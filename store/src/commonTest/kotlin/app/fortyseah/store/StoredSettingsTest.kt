@@ -1,0 +1,74 @@
+package app.fortyseah.store
+
+import app.fortyseah.places.Place
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestSetting
+import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.homePlace
+import app.fortyseah.testing.startingShitos
+import app.fortyseah.zmanim.LuachZman
+import kotlinx.serialization.json.JsonPrimitive
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class StoredSettingsTest {
+    private val store = freshStore()
+    private val settings: StoredSettings = store.settings
+
+    @Test
+    fun perPhoneSettingsAreStoredButNotLogged() {
+        val shabbosMode = TestSetting("shabbos-mode")
+        settings.put(shabbosMode, JsonPrimitive(true))
+        assertEquals(JsonPrimitive(true), settings[shabbosMode])
+        assertEquals(0, store.changeLog.size())
+    }
+
+    @Test
+    fun theLuachListStaysOnThePhone() {
+        val dawn = LuachZman.DAWN
+        assertEquals(dawn.starting, settings.shitos().getValue(dawn))
+        settings.saveShitos(dawn, dawn.shitos)
+        settings.saveShitos(LuachZman.MIDDAY, emptyList())
+        assertEquals(mapOf(dawn to dawn.shitos, LuachZman.MIDDAY to emptyList()), settings.shitos())
+        assertEquals(0L, store.changeLog.size())
+        settings.resetShitos()
+        assertEquals(startingShitos, settings.shitos())
+    }
+
+    @Test
+    fun placesKeepTheirStoredForm() {
+        fun stored(setting: Setting) =
+            store.db.settingsQueries
+                .byKey(setting.key)
+                .executeAsOne()
+                .value_
+
+        // The text these values are stored as. An earlier version's elevation is ignored (see below).
+        settings.putPlace(homePlace, brooklyn)
+        assertEquals(
+            """{"lat":40.6501,"lng":-73.9496,"tz":"America/New_York","label":"Brooklyn, NY"}""",
+            stored(homePlace),
+        )
+        assertEquals(brooklyn, settings.place(homePlace))
+        val last = TestSetting("last-place")
+        val unnamed = Place(1e-7, 100.0, "Asia/Bangkok")
+        settings.putPlace(last, unnamed)
+        assertEquals("""{"lat":1.0E-7,"lng":100.0,"tz":"Asia/Bangkok"}""", stored(last))
+        assertEquals(unnamed, settings.place(last))
+    }
+
+    @Test
+    fun aPlaceThisVersionCannotReadIsNone() {
+        fun put(json: String) = settings.put(homePlace, recordJson.parseToJsonElement(json))
+
+        // An elevation, from an earlier version, is ignored.
+        put("""{"lat":40.0,"lng":-74.0,"tz":"America/New_York","elevation":58.5}""")
+        assertEquals(Place(40.0, -74.0, "America/New_York"), settings.place(homePlace))
+        put("""{"lat":95.0,"lng":-74.0,"tz":"America/New_York"}""")
+        assertNull(settings.place(homePlace))
+        put(""""Brooklyn"""")
+        assertNull(settings.place(homePlace))
+        assertNull(settings.place(TestSetting("never-set")))
+    }
+}

@@ -21,7 +21,7 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
   a full heading here.
 
 The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
-text in them (ADR 0039, `SharedModulesTest`). Each module's packages begin with its namespace (ADR 0107). Put a new
+text in them (ADR 0039, `SharedModulesTest`). Each one's packages begin with its name (ADR 0107). Put a new
 helper in the lowest module that can hold it.
 
 ## Design pieces
@@ -608,8 +608,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PhoneSettings.kt`
 
-- `Flag`, `PhoneValue`: every setting this phone keeps for itself, on/off or more. A new one is one entry, and its key in
-  `PhoneSettingsTest`.
+- `Flag`, `PhoneValue`: every setting this phone keeps for itself, on/off or more. A new one is one entry, and its key
+  in `PhoneSettingsTest`.
 - `setting`: the setting that a place from a `LocationSource` is kept in.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
@@ -1056,18 +1056,20 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `store/src/commonMain/kotlin/app/fortyseah/store/Store.kt` _(selected)_
 
 - `Store`: the phone's database, 40seah's as `LocalStore`.
-- `onLogged`: called for each change to a shared row made on this phone, once it is saved; not for the records of a file.
+- `onLogged`: called for each change to a shared row made on this phone, once it is saved; not for the records of a
+  file.
 - `transaction`: saves several writes together, all or none (data/AGENTS.md says when).
 - `onceCommitted`: runs something once the transaction it is called in is saved, and never if that is undone.
 - `write`, `log`, `cleanUpOnceCommitted`: how a repository changes a row, logs the change, and has the file cleaned of
   rows it removed.
 - `cleanUpIfDue`: tries that clean-up again when it did not get done.
-- `checkCanEdit`, `notSaved`: what an app's own store says of when what is shared may change, and how it reads again what
-  it kept in memory.
+- `checkCanEdit`, `notSaved`: what an app's own store says of when what is shared may change, and how it reads again
+  what it kept in memory.
 
 ### `store/src/commonMain/kotlin/app/fortyseah/store/StoreParts.kt`
 
-- `StoreParts`: marks the store's raw parts (its tables, clock and records). Only `:store` and `:data` opt in.
+- `StoreParts`: marks the store's raw parts (its tables, clock and records). Only `:store`, `:data` and `:testkit` opt
+  in.
 
 ### `store/src/commonMain/kotlin/app/fortyseah/store/ChangeLog.kt` _(selected)_
 
@@ -1080,8 +1082,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `store/src/commonMain/kotlin/app/fortyseah/store/StoredSettings.kt` _(selected)_
 
-- `Setting`, `PhoneSetting`, `SettingScope`: a setting's key and whether it may leave the phone. Never pass a key as text.
+- `Setting`, `PhoneSetting`, `SettingScope`: a setting's key and whether it may leave the phone. Never pass a key as
+  text.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
+- `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putOrRemove`: saves a value, or removes the row when it is null.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
@@ -1300,7 +1304,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
-- `TestSetting`: a made-up setting, the phone's own unless told otherwise.
+- `TestSetting`, `homePlace`: a made-up setting, the phone's own unless told otherwise, and the one a place is kept in.
 - `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`

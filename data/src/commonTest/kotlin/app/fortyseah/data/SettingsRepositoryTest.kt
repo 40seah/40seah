@@ -11,16 +11,10 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.places.Place
-import app.fortyseah.store.Setting
 import app.fortyseah.store.recordJson
-import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.TestSetting
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
-import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.CalendarTime
-import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.TwilightRule
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -31,8 +25,7 @@ class SettingsRepositoryTest {
     private val store = freshStore()
     private val settings = store.settings
     private val nightfall = CalendarSetting(CalendarTime.NIGHTFALL.key)
-    private val home = TestSetting("home-place")
-    private val last = TestSetting("last-place")
+    private val bedikos = CalendarSetting(SettingsRepository.BEDIKOS)
     private val preset = CalendarSetting(SettingsCodec.PRESET)
 
     @Test
@@ -69,14 +62,6 @@ class SettingsRepositoryTest {
         val before = store.changeLog.size()
         settings.saveHalachic(custom.copy(vestos = custom.vestos.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL)))
         assertEquals(before + 1, store.changeLog.size())
-    }
-
-    @Test
-    fun perPhoneSettingsAreStoredButNotLogged() {
-        val shabbosMode = TestSetting("shabbos-mode")
-        settings.put(shabbosMode, JsonPrimitive(true))
-        assertEquals(JsonPrimitive(true), settings[shabbosMode])
-        assertEquals(0, store.changeLog.size())
     }
 
     @Test
@@ -148,18 +133,6 @@ class SettingsRepositoryTest {
         }
 
     @Test
-    fun theLuachListStaysOnThePhone() {
-        val dawn = LuachZman.DAWN
-        assertEquals(dawn.starting, settings.shitos().getValue(dawn))
-        settings.saveShitos(dawn, dawn.shitos)
-        settings.saveShitos(LuachZman.MIDDAY, emptyList())
-        assertEquals(mapOf(dawn to dawn.shitos, LuachZman.MIDDAY to emptyList()), settings.shitos())
-        assertEquals(0L, store.changeLog.size())
-        settings.resetShitos()
-        assertEquals(startingShitos, settings.shitos())
-    }
-
-    @Test
     fun kavuaDecisionsAreSharedRowsThatRoundTrip() {
         val accepted = KavuaDecision("haflagah:28:0:day:a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false)
         val ignored = KavuaDecision("sirug:10:2:night:b", KavuaChoice.IGNORED)
@@ -208,62 +181,41 @@ class SettingsRepositoryTest {
         assertEquals(
             """{"1":[1],"7":[2]}""",
             store.db.settingsQueries
-                .byKey(SettingsRepository.BEDIKOS.key)
+                .byKey(SettingsRepository.BEDIKOS)
                 .executeAsOne()
                 .value_,
         )
         // Days or times this version does not know are skipped; a row it cannot read at all is none.
-        settings.put(SettingsRepository.BEDIKOS, JsonPrimitive("every"))
+        settings.put(bedikos, JsonPrimitive("every"))
         assertEquals(BedikahPlan.NONE, settings.bedikahPlan())
-        settings.put(SettingsRepository.BEDIKOS, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1]}"""))
+        settings.put(bedikos, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1]}"""))
         assertEquals(BedikahPlan(mapOf(1 to setOf(BedikahTime.MORNING))), settings.bedikahPlan())
     }
 
     @Test
-    fun placesAndKavuaDecisionsKeepTheirStoredForm() {
-        fun stored(setting: Setting) =
+    fun kavuaDecisionsKeepTheirStoredForm() {
+        fun stored(key: String) =
             store.db.settingsQueries
-                .byKey(setting.key)
+                .byKey(key)
                 .executeAsOne()
                 .value_
 
-        // The text these values are stored as. An earlier version's elevation is ignored (see below).
-        settings.putPlace(home, brooklyn)
-        assertEquals(
-            """{"lat":40.6501,"lng":-73.9496,"tz":"America/New_York","label":"Brooklyn, NY"}""",
-            stored(home),
-        )
-        assertEquals(brooklyn, settings.place(home))
-        val unnamed = Place(1e-7, 100.0, "Asia/Bangkok")
-        settings.putPlace(last, unnamed)
-        assertEquals("""{"lat":1.0E-7,"lng":100.0,"tz":"Asia/Bangkok"}""", stored(last))
-        assertEquals(unnamed, settings.place(last))
-
         settings.decideKavua("a", KavuaDecision("a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false))
         settings.decideKavua("b", KavuaDecision("b", KavuaChoice.IGNORED))
-        assertEquals("""{"choice":"accepted","cancels-onah-beinonis":false}""", stored(CalendarSetting("kavua.a")))
-        assertEquals("""{"choice":"ignored"}""", stored(CalendarSetting("kavua.b")))
+        assertEquals("""{"choice":"accepted","cancels-onah-beinonis":false}""", stored("kavua.a"))
+        assertEquals("""{"choice":"ignored"}""", stored("kavua.b"))
     }
 
     @Test
-    fun aValueThisVersionCannotReadIsSkipped() {
+    fun aKavuaDecisionThisVersionCannotReadIsSkipped() {
         fun put(
-            setting: Setting,
+            key: String,
             json: String,
-        ) = settings.put(setting, recordJson.parseToJsonElement(json))
+        ) = settings.put(CalendarSetting(key), recordJson.parseToJsonElement(json))
 
-        // An elevation, from an earlier version, is ignored.
-        put(home, """{"lat":40.0,"lng":-74.0,"tz":"America/New_York","elevation":58.5}""")
-        assertEquals(Place(40.0, -74.0, "America/New_York"), settings.place(home))
-        put(home, """{"lat":95.0,"lng":-74.0,"tz":"America/New_York"}""")
-        assertNull(settings.place(home))
-        put(home, """"Brooklyn"""")
-        assertNull(settings.place(home))
-        assertNull(settings.place(TestSetting("never-set")))
-
-        put(CalendarSetting("kavua.a"), """{"choice":"postponed"}""")
-        put(CalendarSetting("kavua.b"), """{"cancels-onah-beinonis":true}""")
-        put(CalendarSetting("kavua.c"), """{"choice":"ignored","added-later":1}""")
+        put("kavua.a", """{"choice":"postponed"}""")
+        put("kavua.b", """{"cancels-onah-beinonis":true}""")
+        put("kavua.c", """{"choice":"ignored","added-later":1}""")
         assertEquals(listOf(KavuaDecision("c", KavuaChoice.IGNORED)), settings.kavuaDecisions())
     }
 }

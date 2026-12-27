@@ -33,12 +33,7 @@ class SettingsRepository internal constructor(
     fun minhagRules(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
         return if (settings.isEditable) {
-            settings.copy(
-                time =
-                    ZmanimTable.timeRules(settings.time) {
-                        text(CalendarSetting(it))
-                    },
-            )
+            settings.copy(time = ZmanimTable.timeRules(settings.time) { text(CalendarSetting(it)) })
         } else {
             settings
         }
@@ -53,19 +48,12 @@ class SettingsRepository internal constructor(
 
     /** The bedikos of the seven days she is reminded of, a shared row; none until she turns them on (ADR 0103). */
     fun bedikahPlan(): BedikahPlan =
-        get(BEDIKOS)?.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
+        get(bedikos)?.readAs<Map<Int, List<Int>>, BedikahPlan> { days ->
             BedikahPlan.of(days.mapValues { (_, numbers) -> numbers.mapNotNull(BedikahTime::of).toSet() })
         } ?: BedikahPlan.NONE
 
     fun saveBedikahPlan(plan: BedikahPlan) =
-        put(
-            BEDIKOS,
-            recordJson.encodeToJsonElement(
-                plan.times.mapValues { (_, t) ->
-                    t.sorted().map { it.number }
-                },
-            ),
-        )
+        put(bedikos, recordJson.encodeToJsonElement(plan.times.mapValues { (_, t) -> t.sorted().map { it.number } }))
 
     /** Her rav's answers, one shared row each (ADR 0087), so they back up, sync and stay whatever the preset. */
     fun ravAnswers(): Map<RavQuestion, String> =
@@ -107,15 +95,13 @@ class SettingsRepository internal constructor(
 
     /** The user's answers to suggested kavua patterns, one shared row each, so they back up and sync. */
     fun kavuaDecisions(): List<KavuaDecision> =
-        all()
-            .filterKeys { it.startsWith(KAVUA_PREFIX) }
-            .mapNotNull { (key, value) ->
-                value.readAs<StoredKavuaDecision, KavuaDecision> { stored ->
-                    KavuaChoice.entries.firstOrNull { it.name.lowercase() == stored.choice }?.let {
-                        KavuaDecision(key.removePrefix(KAVUA_PREFIX), it, stored.cancelsOnahBeinonis)
-                    }
+        under(KAVUA_PREFIX).mapNotNull { (key, value) ->
+            value.readAs<StoredKavuaDecision, KavuaDecision> { stored ->
+                KavuaChoice.entries.firstOrNull { it.name.lowercase() == stored.choice }?.let {
+                    KavuaDecision(key, it, stored.cancelsOnahBeinonis)
                 }
             }
+        }
 
     /** Saves the user's answer to a pattern; null clears it, so the pattern is offered again. */
     fun decideKavua(
@@ -135,7 +121,8 @@ class SettingsRepository internal constructor(
         const val RAV_PREFIX = "rav."
 
         /** The bedikos she is reminded of: each day's number to its times' numbers. */
-        internal val BEDIKOS = CalendarSetting("bedikos")
+        const val BEDIKOS = "bedikos"
+        private val bedikos = CalendarSetting(BEDIKOS)
     }
 }
 

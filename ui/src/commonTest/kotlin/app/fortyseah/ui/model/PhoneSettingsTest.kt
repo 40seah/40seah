@@ -29,7 +29,8 @@ class PhoneSettingsTest {
     @Test
     fun noKeyIsAnotherSettingsToo() {
         val others =
-            SettingsCodec.names + CalendarTime.entries.map { it.key } + LuachZman.entries.map(ZmanimTable::key)
+            SettingsCodec.names + SettingsRepository.BEDIKOS + CalendarTime.entries.map { it.key } +
+                LuachZman.entries.map(ZmanimTable::key)
         assertEquals(emptySet(), keys.intersect(others.toSet()))
         assertEquals(keys.distinct(), keys)
         val prefixes = listOf(SettingsRepository.KAVUA_PREFIX, SettingsRepository.RAV_PREFIX)

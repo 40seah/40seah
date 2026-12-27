@@ -49,6 +49,14 @@ data class Version(
     val deviceId: String,
 ) : Comparable<Version> {
     override fun compareTo(other: Version): Int = compareValuesBy(this, other, Version::hlc, Version::deviceId)
+
+    companion object {
+        /** A row's version, from its two columns. */
+        fun parse(
+            hlc: String,
+            deviceId: String,
+        ) = Version(Hlc.parse(hlc), deviceId)
+    }
 }
 
 /**

@@ -173,13 +173,13 @@ open class Store(
         /** The schema this app writes. SQLDelight's schema version: 1 plus the number of migration files. */
         val SCHEMA_VERSION: Int = FortyseahDatabase.Schema.version.toInt()
 
-        /** The format of change records and backups. Raised only when a row's JSON changes meaning. */
+        /** The format of records and backups. Raised when a field's meaning changes or a required one goes, only then. */
         const val SYNC_FORMAT_VERSION: Int = 1
 
-        const val SCHEMA_VERSION_KEY = "schema_version"
-        const val SYNC_FORMAT_VERSION_KEY = "sync_format_version"
-        const val DEVICE_ID_KEY = "device_id"
-        const val HLC_KEY = "hlc"
+        private const val SCHEMA_VERSION_KEY = "schema_version"
+        private const val SYNC_FORMAT_VERSION_KEY = "sync_format_version"
+        private const val DEVICE_ID_KEY = "device_id"
+        private const val HLC_KEY = "hlc"
 
         /** Set from a removal until its clean-up is done. */
         @StoreParts

@@ -4,10 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 
-/**
- * The sync format; field names are column names. Changing a field's meaning or removing a required one raises
- * `Store.SYNC_FORMAT_VERSION`; an optional field does not.
- */
+/** An entry as it travels in a change record, in the format `Store.SYNC_FORMAT_VERSION` counts; as its columns are. */
 @Serializable
 data class EntryRecord(
     val id: String,

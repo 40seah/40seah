@@ -4,6 +4,7 @@ import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.sync.ShareState
 import app.fortyseah.data.sync.Showing
 import app.fortyseah.store.Store
+import app.fortyseah.store.StoreParts
 import app.fortyseah.store.recordJson
 import app.fortyseah.zmanim.validOrNull
 import kotlin.time.Clock
@@ -41,6 +42,7 @@ class LocalStore(
     /** Whether this phone may change the calendar it holds: the one place that decides it. */
     val canEdit: Boolean get() = !viewing
 
+    @StoreParts
     override fun checkCanEdit() = check(canEdit) { "Another phone's calendar is shown here, and only it changes it" }
 
     // The row says what holds.

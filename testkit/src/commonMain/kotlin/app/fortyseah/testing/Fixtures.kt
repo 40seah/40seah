@@ -54,5 +54,8 @@ class TestSetting(
     override val scope: SettingScope = SettingScope.DEVICE,
 ) : Setting
 
+/** The setting a place is kept in. */
+val homePlace = TestSetting("home-place")
+
 /** Every luach time's starting shitos: what a phone shows before any is chosen. */
 val startingShitos: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { it.starting }

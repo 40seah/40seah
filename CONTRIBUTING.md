@@ -114,9 +114,9 @@ Keep the code DRY: one piece of knowledge lives in one place.
   a settings accessor, a conversion or a test fixture, find the one that already does it there and use it.
 - **The second copy is the signal.** When you are about to write the same few lines a second time, move them into
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
-- **Put the helper where both callers can reach it,** at the lowest module that makes sense (docs/rules/shared-modules.md has the order),
-  and give it a name that says what it is for. What a zmanim app would share goes in the shared modules, which hold no
-  niddah rule or text (ADR 0039; `SharedModulesTest`).
+- **Put the helper where both callers can reach it,** at the lowest module that makes sense
+  (docs/rules/shared-modules.md has the order), and give it a name that says what it is for. What a zmanim app would
+  share goes in the shared modules, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
 - **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay
