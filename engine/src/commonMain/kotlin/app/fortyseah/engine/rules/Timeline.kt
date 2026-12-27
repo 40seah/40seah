@@ -614,8 +614,6 @@ data class Timeline(
     val nursing: OpenEndRange<Instant>? = null,
     /** Every shailah still waiting for an answer, oldest first, whatever the range. */
     val pendingShailahs: List<PendingShailah> = emptyList(),
-    /** The latest of [pendingShailahs] that no new cycle has ended the wait of. */
-    val waitingShailah: PendingShailah? = null,
     /** Patterns that look like a vest kavua and have no decision yet, oldest first, whatever the range. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /** Every vest kavua that was set, in effect or uprooted, oldest first, whatever the range. */
@@ -646,6 +644,9 @@ data class Timeline(
             pendingShailahs.map { SeparatedSpan(SeparatedBy.SHAILAH, it.at, it.until) }
     }
 
+    /** The latest shailah asked by [at] that no new cycle had ended the wait of by then. */
+    fun waitingShailah(at: Instant): PendingShailah? = pendingShailahs.lastOrNull { it.at <= at && it.waitsAt(at) }
+
     /** What keeps her separated at [at]: the first of [SeparatedBy] in effect then, or null. */
     fun separatedBy(at: Instant): SeparatedBy? =
         separatedSpans.filter { it.start <= at && (it.end == null || it.end > at) }.minOfOrNull { it.by }
@@ -675,9 +676,11 @@ data class PendingShailah(
     /** The civil date of [at] where she asked it. */
     val date: LocalDate,
     val until: Instant?,
+    /** The start of the cycle that ended the wait with no answer, or null while only the answer can end it. */
+    val endedAt: Instant?,
 ) {
-    /** Whether it still waits in [cycle], or a sighting since has ended the wait. */
-    fun waitsIn(cycle: Cycle): Boolean = until == null || until > cycle.start
+    /** Whether it still waits at [moment], or a new cycle has ended the wait by then. */
+    fun waitsAt(moment: Instant): Boolean = endedAt == null || endedAt > moment
 }
 
 /** The period [at] falls in; periods leave no gaps, so only an instant before the first falls in none. */

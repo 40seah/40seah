@@ -67,6 +67,8 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
             TodayScreen(
                 state,
                 {},
+                onLine = { null },
+                card = {},
                 termsHint = true,
                 today = { model.calendar.day(LocalDate(2026, 12, 11)) },
             )

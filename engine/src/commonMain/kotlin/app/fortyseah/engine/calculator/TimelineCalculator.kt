@@ -12,6 +12,7 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestStart
+import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.rules.leavesToRav
 import app.fortyseah.engine.rules.settled
@@ -133,9 +134,7 @@ internal class TimelineCalculator(
                 .build(vestos, rangeStart, rangeEnd)
 
         val pendingShailahs =
-            walk.pendingShailahs.map {
-                PendingShailah(it.id, it.at, it.place.dateOf(it.at), pendingUntil(cycles, it))
-            }
+            walk.pendingShailahs.map { pending(it, cycles) }
 
         // A question is raised only where her preset leaves it to her rav, and until he answers (ADRs 0086, 0087).
         val answered = settled(settings.ravAnswers)
@@ -156,7 +155,6 @@ internal class TimelineCalculator(
             vestosPausedFrom = record.pausedFromInstant,
             nursing = record.nursing?.run { windows.of(start).start..<windows.of(endExclusive).start },
             pendingShailahs = pendingShailahs,
-            waitingShailah = pendingShailahs.lastOrNull { cycles.isEmpty() || it.waitsIn(cycles.last()) },
             kavuaSuggestions = kavuahs.suggestions,
             kavuahs = kavuahs.set.map { it.toKavua(windows) },
             vestStarts =
@@ -168,17 +166,18 @@ internal class TimelineCalculator(
     }
 
     /**
-     * When [shailah] no longer waits without an answer: mikvah night of the cycle it was asked in, or the start of the
-     * next if sooner. None once she entered the mikvah (Code of Jewish Family Purity, p. 24; ADR 0120).
+     * [shailah] with when it no longer waits without an answer: mikvah night of its cycle, or the start of the next if
+     * sooner. Never, once she entered the mikvah (Code of Jewish Family Purity, p. 24; ADR 0120).
      */
-    private fun pendingUntil(
-        cycles: List<Cycle>,
+    private fun pending(
         shailah: Entry,
-    ): Instant? {
+        cycles: List<Cycle>,
+    ): PendingShailah {
         val index = cycles.indexOfLast { shailah.id in it.pendingShailahIds && it.mikvahAt == null }
-        val cycle = cycles.getOrNull(index) ?: return null
-        val night = cycle.mikvahNight?.takeIf { it > shailah.at }
-        return listOfNotNull(night, cycles.getOrNull(index + 1)?.start).minOrNull()
+        val night = cycles.getOrNull(index)?.mikvahNight?.takeIf { it > shailah.at }
+        val next = if (index < 0) null else cycles.getOrNull(index + 1)?.start
+        val date = clock.entryDate(shailah.type, shailah.at, shailah.place)
+        return PendingShailah(shailah.id, shailah.at, date, until = listOfNotNull(night, next).minOrNull(), next)
     }
 
     private fun cycleEnd(
@@ -192,7 +191,7 @@ internal class TimelineCalculator(
         end: Instant,
         pending: List<PendingShailah>,
     ): Boolean =
-        cycle.mikvahNight != null && cycle.mikvahNight <= end && pending.any { it.at < end && it.waitsIn(cycle) }
+        cycle.mikvahNight != null && cycle.mikvahNight <= end && pending.any { it.at < end && it.waitsAt(cycle.start) }
 
     /** The same spot for the times: a label is display only. */
     private fun Place.sameSpot(other: Place): Boolean = copy(label = null) == other.copy(label = null)

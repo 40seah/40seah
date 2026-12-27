@@ -35,7 +35,9 @@ class OpenShailahTest {
         asked: LocalDate = LocalDate(2026, 12, 9),
     ) = StatusLine.ShailahPending(id, asked)
 
-    private fun History.toneAt(now: String) = snapshot(at(now)).today.view.tone
+    private fun TodayView.namesAShailah() = lines.any { it is StatusLine.ShailahPending }
+
+    private fun History.toneAt(now: String) = todayView(now).tone
 
     private fun History.toneIfAnswered(
         now: String,
@@ -70,23 +72,19 @@ class OpenShailahTest {
             }
         val now = "2027-01-08T12:00"
         assertEquals(Tone.SHAILAH_HELD, history.toneIfAnswered(now, ShailahOutcome.CONTINUE))
+        val latest = waiting("shailah-7", LocalDate(2027, 1, 5))
+        assertEquals(latest, history.todayView(now).standing, "the latest is named")
         val snapshot = history.snapshot(history.at(now))
-        assertEquals(waiting("shailah-7", LocalDate(2027, 1, 5)), snapshot.today.view.standing, "the latest is named")
+        assertEquals(waiting(), snapshot.day(LocalDate(2026, 12, 13)).standing, "not one asked after the day shown")
     }
 
     /** Asked in Jerusalem on the 10th, when it was still the 9th at home. */
     @Test
     fun theLineNamesTheDateWhereSheAsked() {
         val history = sampleSeparation()
-        val home = history.at("2026-12-09T23:00")
-        history.add(EntryType.SHAILAH, home, where = TestPlaces.jerusalem)
-        assertEquals(
-            waiting(asked = thursday),
-            history
-                .snapshot(home)
-                .today.view.lines
-                .last(),
-        )
+        val now = "2026-12-09T23:00"
+        history.add(EntryType.SHAILAH, history.at(now), where = TestPlaces.jerusalem)
+        assertEquals(waiting(asked = thursday), history.todayView(now).lines.last())
     }
 
     @Test
@@ -169,16 +167,11 @@ class OpenShailahTest {
                 }
             val due = history.snapshot(history.at("2026-12-17T12:00"))
             assertTrue(!due.mikvahNights.held && due.occasions(7).any { it is Occasion.Mikvah }, at)
-            assertFalse(
-                due.today.view.lines
-                    .any { it is StatusLine.ShailahPending },
-                at,
-            )
+            assertFalse(due.today.view.namesAShailah(), at)
             history.mikvah("2026-12-22T20:00")
             assertEquals(Tone.PERMITTED, history.toneAt("2026-12-25T12:00"), at)
             // Also once the cycle is too long ago to be in the timeline.
-            val later = history.snapshot(history.at("2027-02-10T12:00")).today.view
-            assertFalse(later.lines.any { it is StatusLine.ShailahPending }, "$at ${later.lines}")
+            assertFalse(history.todayView("2027-02-10T12:00").namesAShailah(), at)
         }
     }
 }

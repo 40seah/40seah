@@ -49,6 +49,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.refused_text
 import app.fortyseah.ui.res.refused_title
+import app.fortyseah.ui.res.show_shailah
 import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
@@ -324,7 +325,7 @@ private fun TabPage(
                 onTick = { model.bedikos.tapBedikah(it) },
                 onWeek = model.pages::openBedikahWeek,
                 onChangeLocation = { model.pages.open(CardKind.WHERE) }.takeIf { cityMayBeOld },
-                card = todayCard(model, state),
+                card = { TodayCard(model, state) },
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.calendar.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
@@ -432,27 +433,25 @@ private fun <T : Any> lastOf(value: T?): T? {
 
 /** The one card at the top of Today, if any: a shailah that keeps her apart comes before an offer. */
 @Composable
-private fun todayCard(
+private fun TodayCard(
     model: AppModel,
     state: TodayState,
-): (@Composable () -> Unit)? {
-    val old = remember(model.revision, state) { model.shailahs.old(state.view.standing) }
+) {
+    val shailahs = model.shailahs
+    val waiting = state.view.standing as? StatusLine.ShailahPending
+    val old = remember(model.revision, waiting) { waiting?.let(shailahs::old) }
     val offer = model.rememberFromPhone { model.offer() }
-    return when {
-        old != null -> {
-            {
-                val shailahs = model.shailahs
-                OldShailahCard(old, shailahs::previewAnswer, shailahs::answerNow, shailahs::stillWaiting, state.place)
-            }
-        }
-
-        offer != null -> {
-            { OfferCard(offer, { model.take(offer) }, { model.dismiss(offer) }) }
-        }
-
-        else -> {
-            null
-        }
+    if (waiting != null && old != null) {
+        OldShailahCard(
+            old,
+            waiting.date,
+            shailahs::previewAnswer,
+            shailahs::answerNow,
+            shailahs::stillWaiting,
+            state.place,
+        )
+    } else if (offer != null) {
+        OfferCard(offer, { model.take(offer) }, { model.dismiss(offer) })
     }
 }
 
@@ -464,12 +463,12 @@ internal fun lineAction(
     line: StatusLine,
     openEntry: (String) -> Unit,
     ask: (MissingBedikah) -> Unit,
-): Pair<StringResource, () -> Unit>? {
-    val answer =
-        (line as? StatusLine.ShailahPending)?.let { { openEntry(it.entryId) } }
-            ?: askedAbout(line)?.let { { ask(it) } }
-    return answer?.let { Res.string.entry_answer to it }
-}
+): Pair<StringResource, () -> Unit>? =
+    if (line is StatusLine.ShailahPending) {
+        Res.string.show_shailah to { openEntry(line.entryId) }
+    } else {
+        askedAbout(line)?.let { Res.string.entry_answer to { ask(it) } }
+    }
 
 /** How long the phone gets to find her place before she is asked about another time zone. */
 private val FIND_TIME = 10.seconds

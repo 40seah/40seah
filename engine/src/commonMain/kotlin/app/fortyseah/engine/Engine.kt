@@ -207,7 +207,7 @@ object Engine {
                 cycle?.takeIf { inCycle }?.let { missingBedikah(it, timeline, settings, moment.dayDate) },
             ravQuestions = timeline.ravQuestions(until = now),
             kavuaSuggestions = timeline.kavuaSuggestions,
-            pendingShailah = timeline.waitingShailah,
+            pendingShailah = timeline.waitingShailah(now),
             warnings = if (inCycle) timeline.flags.filter { it.at >= (cycle.hefsekAt ?: cycle.start) } else emptyList(),
         )
     }

@@ -9,7 +9,7 @@ import app.fortyseah.ui.res.offer_reminders_body
 import app.fortyseah.ui.res.offer_reminders_title
 import org.jetbrains.compose.resources.StringResource
 
-/** What Today's top card can say: the first that applies, never without its [flag]. [take] is on its button. */
+/** What Today can offer her on its top card: the first that applies, never without its [flag]. [take] is on its button. */
 enum class Offer(
     val title: StringResource,
     val body: StringResource,

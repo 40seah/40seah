@@ -25,9 +25,16 @@ fun OfferCard(
     onTake: () -> Unit,
     onDismiss: () -> Unit,
 ) = TopCard(stringResource(offer.title), stringResource(offer.body)) {
-    QuietButton(stringResource(offer.take), onTake, tint = color(LocalPalette.current.accentText))
+    TopCardAnswer(stringResource(offer.take), onTake)
     QuietButton(stringResource(Res.string.offer_dismiss), onDismiss)
 }
+
+/** A button that answers a [TopCard], in the accent color, beside the plain one that puts it off. */
+@Composable
+internal fun TopCardAnswer(
+    text: String,
+    onTap: () -> Unit,
+) = QuietButton(text, onTap, tint = color(LocalPalette.current.accentText))
 
 /** The one card at the top of Today: [title] and [body] over its [buttons]. */
 @Composable

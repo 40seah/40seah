@@ -16,6 +16,7 @@
     <string name="type_more">מער…</string>
     <string name="record_action">פארשרייבן %1$s</string>
     <string name="show_day">ווייזן דעם טאג אין קאלענדאר</string>
+    <string name="show_shailah">ווייזן די שאלה</string>
 
     <string name="status_permitted">מותר</string>
     <plurals name="status_permitted_for">
@@ -189,7 +190,7 @@
     <string name="offer_reminders_body">דער פאון לאזט מער נישט אדורך די דערמאנונגען פון די עפ.</string>
     <string name="offer_dismiss">נישט יעצט</string>
     <string name="old_shailah_title">וואס האט דער רב געזאגט?</string>
-    <string name="old_shailah_body">אויף אייער שאלה פון %1$s איז נאכנישט דא קיין תשובה, דערפאר ווייזט די עפ "אפגעשיידט".</string>
+    <string name="old_shailah_body">אויף אייער [שאלה](shailah) פון %1$s איז נאכנישט דא קיין תשובה, דערפאר ווייזט די עפ "אפגעשיידט".</string>
     <string name="old_shailah_waiting">מען ווארט נאך</string>
     <string name="settings_past_periods">פריערדיגע וסתות</string>
     <string name="past_intro">לייגט צו די לעצטע אנהייב דאטומס, די נייסטע ערשט, ביז זעקס, כדי די הפלגה זאל ארבעטן פונעם ערשטן טאג.</string>
@@ -844,7 +845,7 @@
     <string name="how_to_today_3">דער רונדער קנעפל</string>
     <string name="how_to_today_3_detail">וואס עס קומט יעצט צו פארשרייבן. דריקט דערויף ווען עס פאסירט. א טבילה קען מען פארשרייבן שוין פריער דעם טאג.</string>
     <string name="how_to_today_4">די שורות דערונטער</string>
-    <string name="how_to_today_4_detail">וואס עס קומט, און ווען. דריקט אויף א שורה וועגן א טאג צו עפענען יענעם טאג אינעם קאלענדאר.</string>
+    <string name="how_to_today_4_detail">וואס עס קומט, און ווען. דריקט אויף א שורה וועגן א טאג צו עפענען יענעם טאג אינעם קאלענדאר, אדער אויף א שורה וועגן א שאלה צו פארשרייבן די תשובה.</string>
     <string name="how_to_today_note">דאס גלעקל ווייזט די קומענדיגע מעלדונג און די פריערדיגע. א פרעגצייכן נעבן דעם ווארט מיינט אז ס׳איז דא א שאלה פארן [רב](rav). דריקט אויף סיי וועלכן אונטערגעשטראכן ווארט צו זעהן וואס עס מיינט.</string>
 
     <string name="how_to_entry">מאכן א רעקארד</string>
@@ -881,9 +882,9 @@
     <string name="how_to_shailah_1">קלייבט "שאלה", און וועגן וואס עס איז</string>
     <string name="how_to_shailah_1_detail">אין די טעג פארן [הפסק טהרה](hefsek) ווערט עס נישט געוויזן.</string>
     <string name="how_to_shailah_2">לאזט די תשובה אויף "פרעגן א רב" און דריקט "סעיוו"</string>
-    <string name="how_to_shailah_3">ווען ער ענטפערט, דריקט אויף היינט אויף די שורה מיט די אפענע שאלות</string>
-    <string name="how_to_shailah_3_detail">דריקט אויף די שאלה, קלייבט זיין תשובה און דריקט "סעיוו".</string>
-    <string name="how_to_shailah_note">ווי לאנג די שאלה איז אפן, בלייבט מען אפגעשיידט אויך נאך דער טבילה. אויב די תשובה איז "טהור", איז עס ווי מען וואלט נישט געפרעגט. אויב עס איז "נדה", ציילט מען די טעג פון נדה דערפון.</string>
+    <string name="how_to_shailah_3">ווען ער ענטפערט, דריקט אויף היינט אויף די שורה פון די שאלה</string>
+    <string name="how_to_shailah_3_detail">קלייבט זיין תשובה און דריקט "סעיוו". די שורה מיט די אפענע שאלות, העכער, ווייזט זיי אלע.</string>
+    <string name="how_to_shailah_note">ווי לאנג די [שאלה](shailah) איז אפן, בלייבט מען אפגעשיידט אויך נאך דער טבילה. אויב די תשובה איז "טהור", איז עס ווי מען וואלט נישט געפרעגט. אויב עס איז "נדה", ציילט מען די טעג פון נדה דערפון.</string>
 
     <string name="how_to_pregnancy">פארשרייבן א הריון אדער א לידה</string>
     <string name="how_to_pregnancy_1">דריקט "מער…" און קלייבט "הריון", "לידה" אדער "הפלה"</string>
@@ -892,6 +893,7 @@
 
     <string name="how_to_calendar">וואס מען זעהט אינעם קאלענדאר</string>
     <string name="how_to_colors">קאלירן</string>
+    <string name="how_to_shailah_hatch">א שאלה וואס ווארט אויף א תשובה</string>
     <string name="how_to_tint_niddah">פון דער [ראיה](sighting) ביזן [הפסק טהרה](hefsek)</string>
     <string name="how_to_tint_seven_days">פונעם הפסק טהרה ביז די [טבילה](mikvah)</string>
     <string name="how_to_tint_onah">ווען א וסת קען קומען</string>

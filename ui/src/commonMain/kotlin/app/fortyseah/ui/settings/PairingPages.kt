@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
@@ -31,6 +28,7 @@ import app.fortyseah.design.parts.QrCode
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.codeSquare
+import app.fortyseah.design.parts.inView
 import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
@@ -185,18 +183,6 @@ private fun Agreement(
 @Composable
 private fun Says(text: StringResource?) {
     if (text != null) key(text) { Note(stringResource(text), Modifier.sayChanges().inView()) }
-}
-
-/** Scrolls the page to this as it appears, as large text above may leave it no room. */
-@Composable
-private fun Modifier.inView(): Modifier {
-    val place = remember { BringIntoViewRequester() }
-    LaunchedEffect(Unit) {
-        // A frame on, as until then it has no place.
-        withFrameNanos { }
-        place.bringIntoView()
-    }
-    return bringIntoViewRequester(place)
 }
 
 /** What one phone holds up to the other, drawn by [square] and seen whole, over the [hint] that says how. */

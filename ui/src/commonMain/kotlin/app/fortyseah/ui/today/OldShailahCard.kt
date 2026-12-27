@@ -4,37 +4,36 @@ import androidx.compose.runtime.Composable
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.text.dayMonthText
-import app.fortyseah.design.theme.LocalPalette
-import app.fortyseah.design.theme.color
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
-import app.fortyseah.ui.entry.askNiddah
+import app.fortyseah.ui.entry.askAnswer
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.old_shailah_body
 import app.fortyseah.ui.res.old_shailah_title
 import app.fortyseah.ui.res.old_shailah_waiting
 import app.fortyseah.ui.text.answerName
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-/** The card at the top of Today that asks once about an [old] shailah that keeps her apart since an update. */
+/** The card at the top of Today that asks once about an [old] shailah, [asked] on a date, that keeps her apart. */
 @Composable
 fun OldShailahCard(
     old: StoredEntry,
+    asked: LocalDate,
     preview: (String, ShailahOutcome) -> TodayView?,
     onAnswer: (String, ShailahOutcome) -> Unit,
     onStillWaiting: () -> Unit,
     /** Where [preview] works out its times. */
     here: Place,
 ) {
-    val confirmNiddah = askNiddah(preview, onAnswer, here)
+    val answers = listOf(ShailahOutcome.CONTINUE, ShailahOutcome.NIDDAH)
+    val asks = answers.associateWith { askAnswer(it, preview, onAnswer, here) }
     TopCard(
         stringResource(Res.string.old_shailah_title),
-        stringResource(Res.string.old_shailah_body, dayMonthText(old.date)),
+        stringResource(Res.string.old_shailah_body, dayMonthText(asked)),
     ) {
-        val tint = color(LocalPalette.current.accentText)
-        QuietButton(answerName(ShailahOutcome.CONTINUE), { onAnswer(old.id, ShailahOutcome.CONTINUE) }, tint = tint)
-        QuietButton(answerName(ShailahOutcome.NIDDAH), { confirmNiddah(old) }, tint = tint)
+        asks.forEach { (outcome, ask) -> TopCardAnswer(answerName(outcome), { ask(old) }) }
         QuietButton(stringResource(Res.string.old_shailah_waiting), onStillWaiting)
     }
 }

@@ -150,6 +150,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `FillOrScroll`: a page of one scroll level whose middle part takes the height the parts above and below it leave,
   down to a floor, and only then scrolls, such as Today's round button (ADR 0064). A scrolling `Column` cannot do
   this: its weighted child gets no height once the rest overflow.
+- `inView`: scrolls the page to a part once it is shown, such as the answer of a shailah that waits.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Buttons.kt`
 
@@ -736,7 +737,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
 
-- `Offer`: what the card at the top of Today can say, with its texts and its `Flag`. `AppModel.offer` picks one,
+- `Offer`: what Today can offer her on its top card, with its texts and its `Flag`. `AppModel.offer` picks one,
   `take` and `dismiss` answer it, and `OfferCard` draws it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Reminders.kt` _(selected)_
@@ -902,6 +903,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OfferCard.kt`
 
 - `TopCard`: the one card at the top of Today, a title and a text over buttons that wrap; `App` picks which shows.
+- `TopCardAnswer`: a button that answers it, beside the plain one that puts it off.
 - `OfferCard`: an `Offer` on it, to take or leave.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OldShailahCard.kt`
@@ -950,7 +952,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/ShailahScreen.kt` _(selected)_
 
 - `answerEffect`: what a shailah's answer would change, as lines of text.
-- `askNiddah`: asks first, with those lines, before a shailah is answered Niddah outside its own page.
+- `askAnswer`: asks first, with those lines and its date, before a shailah is answered outside its own page.
 - `ShailahPill`: a slate `Chip` for a shailah, with an optional `LineIcon`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_

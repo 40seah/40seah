@@ -74,6 +74,18 @@ class StringsTest {
     }
 
     @Test
+    fun aTextWithAPlaceForAValueIsNeverShownWithoutOne() {
+        val needsAValue = texts(ENGLISH).filterValues { "%1$" in it }.keys
+        val bare = Regex("""tringResource\(\s*(?:\w+\.)*string\.(\w+),?\s*\)""")
+        val shown =
+            SourceScan.screenModules.flatMap(SourceScan::mainFolders).flatMap(SourceScan::kotlinFiles).flatMap { file ->
+                bare.findAll(file.readText()).map { SourceScan.path(file) to it.groupValues[1] }
+            }
+        assertTrue(shown.isNotEmpty())
+        assertEquals(emptyList(), shown.filter { (_, key) -> key in needsAValue })
+    }
+
+    @Test
     fun noTwoOptionsOfARuleReadTheSameInTheCustomList() {
         (listOf(ENGLISH) + TRANSLATIONS).forEach { language ->
             val texts = texts(language)

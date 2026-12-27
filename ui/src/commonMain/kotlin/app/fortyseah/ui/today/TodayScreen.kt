@@ -92,15 +92,15 @@ import org.jetbrains.compose.resources.stringResource
 fun TodayScreen(
     state: TodayState,
     onPress: (Action) -> Unit,
+    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>?,
+    /** The one card under the date, an [OldShailahCard] or an [OfferCard], if any. */
+    card: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     openShailahs: Int = 0,
     onOpenShailahs: () -> Unit = {},
     onShowDay: (LocalDate) -> Unit = {},
-    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>? = { null },
     onTick: (BedikahTick) -> Unit = {},
     onWeek: () -> Unit = {},
-    /** The one card under the date, an [OldShailahCard] or an [OfferCard], if any. */
-    card: (@Composable () -> Unit)? = null,
     termsHint: Boolean = false,
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
@@ -139,7 +139,7 @@ fun TodayScreen(
                     if (syncDot != null) SyncIcon(syncDot, onOpenSharing)
                     if (notifications != null) NotificationsBell(notifications)
                 }
-                card?.invoke()
+                card()
             },
             above = {
                 StatusWord(state.view, explainer?.let { { it.open(whyPage(state, today)) } }, onAskRav)

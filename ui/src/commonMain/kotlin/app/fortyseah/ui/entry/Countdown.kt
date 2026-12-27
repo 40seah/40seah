@@ -5,12 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -21,6 +17,7 @@ import app.fortyseah.design.parts.Hint
 import app.fortyseah.design.parts.MainButton
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.askFirst
+import app.fortyseah.design.parts.inView
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
@@ -89,16 +86,9 @@ internal fun CountdownArea(
     // A Back gesture held over the page pauses it, so it cannot save what letting go of Back cancels.
     val back = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     LaunchedEffect(back, actions) { back?.transitionState?.collect { if (it is InProgress) actions.pause() } }
-    val question = remember { BringIntoViewRequester() }
     val asks = draft.nights.isNotEmpty()
-    LaunchedEffect(asks) {
-        if (!asks) return@LaunchedEffect
-        // In a short room it is below the body, and it is placed by the second frame.
-        repeat(2) { withFrameNanos {} }
-        question.bringIntoView()
-    }
     Column(
-        Modifier.bringIntoViewRequester(question),
+        Modifier.inView(asks),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Medium),
     ) {

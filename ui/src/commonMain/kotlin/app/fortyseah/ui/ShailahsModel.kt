@@ -28,10 +28,7 @@ class ShailahsModel internal constructor(
             .filter { it.type == EntryType.SHAILAH && it.shailahOutcome == ShailahOutcome.PENDING }
             .sortedBy { it.at }
 
-    /**
-     * Answers the shailah [id] at once: a swipe on the open-shailos list (right for OK, left and confirmed for
-     * Niddah).
-     */
+    /** Answers the shailah [id] at once, with no entry screen. */
     fun answerNow(
         id: String,
         outcome: ShailahOutcome,
@@ -44,18 +41,19 @@ class ShailahsModel internal constructor(
 
     /**
      * Keeps when this phone first ran a version in which an open shailah holds the mikvah (ADR 0120). One saved before
-     * may keep her apart since the update, so Today asks about it ([old]). On a new phone there is none.
+     * may keep her apart since the update, so Today asks about it ([old]). On a phone with no entries yet there is none.
      */
     @ModelWorkings
     internal fun keepOldBefore() {
-        if (store.settings.time(PhoneValue.OLD_SHAILAHS) == null) askOfThoseBefore(core.now())
+        if (store.settings.time(PhoneValue.OLD_SHAILAHS) != null) return
+        if (core.hasEntries) askOfThoseBefore(core.now()) else stillWaiting()
     }
 
-    /** The old shailah that keeps her apart, by where things stand on Today ([standing]), until [stillWaiting]. */
-    fun old(standing: StatusLine?): StoredEntry? {
+    /** The shailah that keeps her apart ([waiting]), if it was last saved before the update, until [stillWaiting]. */
+    fun old(waiting: StatusLine.ShailahPending): StoredEntry? {
         val before = store.settings.time(PhoneValue.OLD_SHAILAHS)
-        if (standing !is StatusLine.ShailahPending || before == null || !core.canEdit) return null
-        return core.standing(standing.entryId)?.takeIf { it.createdAt < before }
+        if (before == null || !core.canEdit) return null
+        return core.standing(waiting.entryId)?.takeIf { it.updatedAt < before }
     }
 
     /** She said the answer has not come: Today does not ask again. */

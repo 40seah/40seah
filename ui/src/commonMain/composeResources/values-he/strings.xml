@@ -16,6 +16,7 @@
     <string name="type_more">עוד…</string>
     <string name="record_action">רישום %1$s</string>
     <string name="show_day">הצגת יום זה בלוח השנה</string>
+    <string name="show_shailah">הצגת השאלה</string>
 
     <string name="status_permitted">מותרת</string>
     <plurals name="status_permitted_for">
@@ -192,7 +193,7 @@
     <string name="offer_reminders_body">הטלפון כבר לא מאפשר לתזכורות של האפליקציה להגיע.</string>
     <string name="offer_dismiss">לא עכשיו</string>
     <string name="old_shailah_title">מה ענה הרב?</string>
-    <string name="old_shailah_body">לשאלה מ־%1$s עדיין אין תשובה, ולכן האפליקציה מציגה "אסורה".</string>
+    <string name="old_shailah_body">ל[שאלה](shailah) מ־%1$s עדיין אין תשובה, ולכן האפליקציה מציגה "אסורה".</string>
     <string name="old_shailah_waiting">עדיין ממתינה</string>
     <string name="settings_past_periods">וסתות קודמות</string>
     <string name="past_intro">יש להוסיף את תאריכי ההתחלה האחרונים, מהחדש לישן, עד שישה, כדי שההפלגה תחושב מהיום הראשון.</string>
@@ -847,7 +848,7 @@
     <string name="how_to_today_3">הכפתור העגול</string>
     <string name="how_to_today_3_detail">הדבר הבא שיש לרשום. הקישו עליו כשזה קורה. טבילה אפשר לרשום כבר באותו יום.</string>
     <string name="how_to_today_4">השורות שמתחתיו</string>
-    <string name="how_to_today_4_detail">מה צפוי, ומתי. הקישו על שורה שמזכירה יום כדי לפתוח אותו בלוח השנה.</string>
+    <string name="how_to_today_4_detail">מה צפוי, ומתי. הקישו על שורה שמזכירה יום כדי לפתוח אותו בלוח השנה, או על שורה של שאלה כדי לרשום את התשובה.</string>
     <string name="how_to_today_note">הפעמון מציג את ההתראה הבאה ואת הקודמות. סימן שאלה ליד המילה אומר שיש שאלה ל[רב](rav). הקישו על כל מילה עם קו תחתון כדי לראות מה פירושה.</string>
 
     <string name="how_to_entry">הוספת רישום</string>
@@ -884,9 +885,9 @@
     <string name="how_to_shailah_1">בחרו "שאלה", ובמה היא עוסקת</string>
     <string name="how_to_shailah_1_detail">בימים שלפני [הפסק הטהרה](hefsek) היא אינה מוצעת.</string>
     <string name="how_to_shailah_2">השאירו את התשובה על "לשאול רב" והקישו על "שמירה"</string>
-    <string name="how_to_shailah_3">כשהוא עונה, הקישו במסך היום על השורה עם השאלות הפתוחות</string>
-    <string name="how_to_shailah_3_detail">הקישו על השאלה, בחרו את תשובתו והקישו על "שמירה".</string>
-    <string name="how_to_shailah_note">כל עוד השאלה פתוחה, גם אחרי הטבילה עדיין אסורה. בתשובה "טהור" הכול כאילו לא נשאלה השאלה. בתשובה "נדה" ימי הנדה נספרים ממנה.</string>
+    <string name="how_to_shailah_3">כשהוא עונה, הקישו במסך היום על השורה של השאלה</string>
+    <string name="how_to_shailah_3_detail">בחרו את תשובתו והקישו על "שמירה". השורה עם השאלות הפתוחות, למעלה, מציגה את כולן.</string>
+    <string name="how_to_shailah_note">כל עוד [השאלה](shailah) פתוחה, גם אחרי הטבילה עדיין אסורה. בתשובה "טהור" הכול כאילו לא נשאלה השאלה. בתשובה "נדה" ימי הנדה נספרים ממנה.</string>
 
     <string name="how_to_pregnancy">רישום הריון או לידה</string>
     <string name="how_to_pregnancy_1">הקישו על "עוד…" ובחרו "הריון", "לידה" או "הפלה"</string>
@@ -895,6 +896,7 @@
 
     <string name="how_to_calendar">איך קוראים את לוח השנה</string>
     <string name="how_to_colors">צבעים</string>
+    <string name="how_to_shailah_hatch">שאלה שממתינה לתשובה</string>
     <string name="how_to_tint_niddah">מ[הראייה](sighting) עד [הפסק הטהרה](hefsek)</string>
     <string name="how_to_tint_seven_days">מהפסק הטהרה עד [הטבילה](mikvah)</string>
     <string name="how_to_tint_onah">הזמן שבו הווסת עלולה לבוא</string>

@@ -21,6 +21,7 @@
     <string name="type_more">More…</string>
     <string name="record_action">Record %1$s</string>
     <string name="show_day">Show this day in the calendar</string>
+    <string name="show_shailah">Show this shailah</string>
 
     <!-- Today: status lines -->
     <string name="status_permitted">Permitted</string>
@@ -199,7 +200,7 @@
     <string name="offer_reminders_body">This phone no longer lets reminders from the app come.</string>
     <string name="offer_dismiss">Not now</string>
     <string name="old_shailah_title">What did the rav say?</string>
-    <string name="old_shailah_body">Your shailah from %1$s has no answer yet, so the app shows Apart.</string>
+    <string name="old_shailah_body">Your [shailah](shailah) from %1$s has no answer yet, so the app shows Apart.</string>
     <string name="old_shailah_waiting">Still waiting</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
@@ -856,7 +857,7 @@
     <string name="how_to_today_3">The round button</string>
     <string name="how_to_today_3_detail">What there is to record next. Tap it when it happens. A mikvah can be entered earlier that day.</string>
     <string name="how_to_today_4">The lines under it</string>
-    <string name="how_to_today_4_detail">What is due, and when. Tap a line about a day to open that day in the calendar.</string>
+    <string name="how_to_today_4_detail">What is due, and when. Tap a line about a day to open that day in the calendar, or one about a shailah to answer it.</string>
     <string name="how_to_today_note">The bell shows the next notification and the earlier ones. A question mark beside the word means there is a question for your [rav](rav). Tap any underlined word to see what it means.</string>
 
     <string name="how_to_entry">Record an entry</string>
@@ -893,9 +894,9 @@
     <string name="how_to_shailah_1">Pick Shailah, and what it is about</string>
     <string name="how_to_shailah_1_detail">In the days before the [hefsek](hefsek) it is not offered.</string>
     <string name="how_to_shailah_2">Leave the answer on Ask rav and tap Submit</string>
-    <string name="how_to_shailah_3">When he answers, tap the line with your open shailos on Today</string>
-    <string name="how_to_shailah_3_detail">Tap the shailah, pick his answer and tap Save.</string>
-    <string name="how_to_shailah_note">While it is open you stay apart, also after the mikvah. Answered OK, it is as if you had not asked. Answered Niddah, the niddah days are counted from it.</string>
+    <string name="how_to_shailah_3">When he answers, tap the line about the shailah on Today</string>
+    <string name="how_to_shailah_3_detail">Pick his answer and tap Save. The line with your open shailos, higher up, lists them all.</string>
+    <string name="how_to_shailah_note">While the [shailah](shailah) is open you stay apart, also after the mikvah. Answered OK, it is as if you had not asked. Answered Niddah, the niddah days are counted from it.</string>
 
     <string name="how_to_pregnancy">Record a pregnancy or birth</string>
     <string name="how_to_pregnancy_1">Tap More… and pick Pregnancy, Birth or Miscarriage</string>
@@ -904,6 +905,7 @@
 
     <string name="how_to_calendar">Read the calendar</string>
     <string name="how_to_colors">Colors</string>
+    <string name="how_to_shailah_hatch">A shailah waiting for an answer</string>
     <string name="how_to_tint_niddah">From the [sighting](sighting) to the [hefsek](hefsek)</string>
     <string name="how_to_tint_seven_days">From the hefsek to the [mikvah](mikvah)</string>
     <string name="how_to_tint_onah">When a period may come</string>

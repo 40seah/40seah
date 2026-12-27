@@ -15,6 +15,7 @@ import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.composed
@@ -27,6 +28,7 @@ import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.whileComposed
+import app.fortyseah.screenkit.whileInWindow
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -41,6 +43,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_ok
 import app.fortyseah.ui.res.answer_niddah
+import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.zmanim.ui.res.place_current
@@ -155,6 +158,21 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val editing = assertNotNull(model.entry.draft)
         val drafts = mapOf("entry" to newShailah, "edit" to editing)
         wholeInEveryWindow("shailah", drafts.mapValues { (_, draft) -> { EntryShot(model, draft) } })
+    }
+
+    @Test
+    fun theAnswerOfOneThatWaitsIsScrolledIntoView() {
+        model.entry.openEntry(
+            model.shailahs
+                .openShailahs()
+                .first()
+                .id,
+        )
+        val answer = string(Res.string.entry_answer)
+        whileInWindow(TestWindow.TINY, asPage = true, frames = SETTLING_FRAMES, content = { EntryShot(model) }) {
+            val row = it.placedNodes().single { node -> answer in textsOf(node) }
+            assertTrue(row.boundsInRoot.height >= row.size.height - 1, "${row.boundsInRoot}")
+        }
     }
 
     /** The list previews at the phone's place, so its lines name that city, not the shailah's. */

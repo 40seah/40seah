@@ -294,7 +294,7 @@ fun sampleModel(
 fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
-    card: (@Composable () -> Unit)? = null,
+    card: @Composable () -> Unit = {},
     onChangeLocation: (() -> Unit)? = null,
 ) = TodayScreen(
     state,

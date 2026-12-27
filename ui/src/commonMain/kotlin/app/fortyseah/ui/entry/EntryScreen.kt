@@ -25,6 +25,7 @@ import app.fortyseah.design.parts.SheetPage
 import app.fortyseah.design.parts.TextDialog
 import app.fortyseah.design.parts.TimeDialog
 import app.fortyseah.design.parts.ToggleRow
+import app.fortyseah.design.parts.inView
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalPalette
@@ -241,6 +242,8 @@ fun EntryScreen(
                     stringResource(Res.string.entry_answer),
                     value = answerName(draft.outcome),
                     onClick = { open(Picker.ANSWER) },
+                    // One that waits is opened for its answer.
+                    modifier = Modifier.inView(draft.editing?.shailahOutcome == ShailahOutcome.PENDING),
                 )
             }
             ListRow(

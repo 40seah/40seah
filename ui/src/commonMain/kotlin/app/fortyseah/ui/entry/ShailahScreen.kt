@@ -13,6 +13,7 @@ import app.fortyseah.design.parts.SwipeAction
 import app.fortyseah.design.parts.SwipeRow
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.text.dateLineText
+import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LineIcon
@@ -103,23 +104,23 @@ fun ShailahPill(
     )
 }
 
-/** Asks before a shailah is answered Niddah, with what that would change; the call it gives takes the shailah. */
+/** Asks before a shailah is answered [outcome], with when it was asked and what that changes; the call takes it. */
 @Composable
-internal fun askNiddah(
+internal fun askAnswer(
+    outcome: ShailahOutcome,
     preview: (String, ShailahOutcome) -> TodayView?,
     onAnswer: (String, ShailahOutcome) -> Unit,
     /** Where [preview] works out its times. */
     here: Place,
 ): (StoredEntry) -> Unit =
     askFirst(
-        answerName(ShailahOutcome.NIDDAH),
+        answerName(outcome),
         stringResource(Res.string.answer_confirm),
         { shailah ->
-            answerEffect(ShailahOutcome.NIDDAH, shailah.at, shailah.place, here, shailah) {
-                preview(shailah.id, ShailahOutcome.NIDDAH)
-            }
+            listOf(dateTimeText(shailah.at, shailah.place.timeZone)) +
+                answerEffect(outcome, shailah.at, shailah.place, here, shailah) { preview(shailah.id, outcome) }
         },
-    ) { onAnswer(it.id, ShailahOutcome.NIDDAH) }
+    ) { onAnswer(it.id, outcome) }
 
 /**
  * The open-shailos list (spec). Swiping toward the end answers OK at once; toward the start asks first, showing
@@ -135,7 +136,7 @@ fun ShailahListScreen(
     /** Where [preview] works out its times. */
     here: Place,
 ) {
-    val confirmNiddah = askNiddah(preview, onAnswer, here)
+    val confirmNiddah = askAnswer(ShailahOutcome.NIDDAH, preview, onAnswer, here)
     CardPage(stringResource(Res.string.shailos_title), onBack) {
         if (shailahs.isEmpty()) {
             Note(stringResource(Res.string.shailos_none))
