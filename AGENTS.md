@@ -12,10 +12,11 @@
 > Write our own only when the built-in cannot do what the app needs, and say why in a comment beside it. Reviewers
 > check every change for reinvented wheels.
 
-> **Hard rule: KosherKotlin first.** Before writing, deciding or asking the owner about any calculation to do with a
-> zman, look whether KosherKotlin already has it, in its own source at the version `gradle/libs.versions.toml` has
-> (`kdroidFilter/KosherKotlin`). Never write what it already has. When asking the owner to choose, say which of the
-> choices it has. Only what it lacks may be a calculation of ours, with its source, and a comment beside it saying why.
+> **Hard rule: KosherKotlin first.** For a time, a Hebrew date, or the name of a parsha, a holiday, a fast, a month or
+> a zman, look in KosherKotlin's code, at the version the app uses, before you write, decide or ask the owner anything.
+> Use what it has: never a second calculation, a typed list of its names, or a table from its numbers to names. A
+> question to the owner says which of the choices it has. Ours stays only where it has none, or where a decision
+> record chose another answer (such as ADRs 0077 and 0105), with a comment beside it saying why (ADR 0121).
 
 > **CRITICAL: one source of truth for every calculation.** The engine is the only place that works out a halachic
 > fact or a time: which day or onah a moment belongs to, a day's number in a count, a deadline, when she is

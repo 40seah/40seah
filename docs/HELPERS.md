@@ -5,9 +5,9 @@ built from, the text formatters, the model's shared definitions, and the test fi
 button, a dialog, a formatter, a conversion, a `when` over an enum or a test fixture, find the helper here that
 already does it and use it. If none fits, look for a near one to extend before you write a new one.
 
-These are the project's hard rules (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no boilerplate, always DRY, and
-built-ins first. This list holds only what the Kotlin standard library, Compose and Material, the platform and the
-app's libraries do not already do; check those before adding a helper here.
+These are the project's hard rules (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no boilerplate, always DRY,
+built-ins first and KosherKotlin first. This list holds only what the Kotlin standard library, Compose and Material,
+the platform and the app's libraries do not already do; check those before adding a helper here.
 
 **Keeping this list current is part of every change.** A pull request that adds, renames or removes a shared helper
 updates this file in the same pull request. `HelpersDocTest` checks it:
