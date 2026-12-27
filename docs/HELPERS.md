@@ -1232,6 +1232,38 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `withValues`: settings with each rule a lookup gives set to its value, as stored rows and the presets' table give
   them.
 
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/MonthDates.kt` _(selected)_
+
+- `MonthDates`: the same day of the Hebrew month in the months after a date, for the calculator's steps (ADR 0116):
+  `dateNextMonth` (null where the month lacks it), `aroundMissingDate`, `nextMonthDate`, `dilugMonthDate`,
+  `sameDayInMonthsAfter` and `monthDates`.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/Flows.kt` _(selected)_
+
+- `Flows`: where each period's flow lies (`duringLaterFlow`), and a haflagah's count in days or in onahs by the
+  setting: `inOnahs`, `intervalAt`, `afterInterval`.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/OnahWindows.kt` _(selected)_
+
+- `OnahWindows`: `of` gives an onah's times at a place, widened by the settings.
+- `soonerOnAnotherClock`: whether a time here comes before the same one there on another clock, the case to ask a rav.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/BeinonisCount.kt` _(selected)_
+
+- `BeinonisCount`: the `days` of onah beinonis after a sighting, and whether one `isDay31` or its `isSecondDay`.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
+
+- `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
+
+- `weeksApart`: the whole weeks between two periods an interval of days apart, or null.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/MikvahNightOnahs.kt` _(selected)_
+
+- `mikvahNightSlot`: the onah of a cycle's mikvah night, as its hefsek planned it.
+
 ### `store/src/commonMain/kotlin/app/fortyseah/store/Store.kt` _(selected)_
 
 - `Store`: the phone's database, 40seah's as `LocalStore`.

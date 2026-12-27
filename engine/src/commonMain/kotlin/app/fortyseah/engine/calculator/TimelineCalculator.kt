@@ -1,0 +1,177 @@
+package app.fortyseah.engine.calculator
+
+import app.fortyseah.engine.rules.Cycle
+import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.Flag
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.OnahSlot
+import app.fortyseah.engine.rules.PendingShailah
+import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.Reason
+import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.VestOnahOnMikvahNight
+import app.fortyseah.engine.rules.VestStart
+import app.fortyseah.engine.rules.isBedikah
+import app.fortyseah.engine.rules.leavesToRav
+import app.fortyseah.engine.rules.settled
+import app.fortyseah.engine.rules.slot
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.civilDays
+import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
+
+/**
+ * Works out the timeline: makes the steps, runs them in order over the whole history, since vestos depend on earlier
+ * periods, and starts over when a first pass shows it must. Onahs and the open cycle take [place]'s times (ADR 0082).
+ */
+internal class TimelineCalculator(
+    private val settings: HalachicSettings,
+    private val place: Place,
+    private val clock: HalachicClock = HalachicClock(settings.time),
+    /** Nights a vest's own onah keeps her from immersing, with the reasons, found by a first pass; else null. */
+    private val blockedNights: Map<OnahSlot, List<Reason>>? = null,
+    /** The start of the cycle still open, whose times are [place]'s, where she is now (ADR 0082); null at first. */
+    private val openFrom: Instant? = null,
+    /** Each hefsek's place of the mikvah that counted for it, found by the first pass (ADR 0082); null until then. */
+    private val mikvahPlaces: Map<String, Place>? = null,
+) {
+    fun compute(
+        entries: List<Entry>,
+        from: LocalDate,
+        to: LocalDate,
+    ): Timeline {
+        require(from <= to) { "from must not be after to" }
+        val sep = settings.separation
+        val ves = settings.vestos
+        val fixed = settings.fixed
+        // In the order raised; the same flag raised twice is kept once.
+        val flags = LinkedHashSet<Flag>()
+        val windows = OnahWindows(clock, settings.onahTimes, place)
+        val months = MonthDates(clock)
+        val beinonis = BeinonisCount(ves, fixed, clock, months)
+        val record = VestRecord(ves, clock, windows, flags)
+        val onMikvahNight = MikvahNightOnahs(sep, ves, beinonis, flags)
+
+        /** Starts over, with what this pass found: the nights blocked, the open cycle's start, the mikvahs' places. */
+        fun again(
+            blocked: Map<OnahSlot, List<Reason>>?,
+            openStart: Instant?,
+            mikvahs: Map<String, Place>?,
+        ) = TimelineCalculator(settings, place, clock, blocked, openStart, mikvahs).compute(entries, from, to)
+        // The bedikah entries in time order, with where each was recorded.
+        val bedikahEntries = entries.filter { it.isBedikah }.sortedBy { it.at }
+        // The onah of the latest entry she made, estimates for the days ahead left out: a kavua's onah after it is
+        // projected, not yet passed, and a day of the seven before its day is over.
+        val entered =
+            entries
+                .filter { !it.deleted && !it.estimated }
+                .maxOfOrNull { clock.classify(it.at, it.place).slot }
+        val bedikos = SevenDayBedikos(clock, sep, entries, entered, flags)
+        val items =
+            entries
+                .asSequence()
+                .filter { !it.deleted && it.type != EntryType.BEDIKAH && it.type != EntryType.MISSED_BEDIKAH }
+                .sortedWith(compareBy<Entry>({ it.at }, { it.id }))
+                .map { EntryMoment(it, clock.classify(it.at, it.place)) }
+                .toList()
+
+        val walk =
+            SeparationWalk(
+                sep,
+                ves,
+                fixed,
+                clock,
+                place,
+                openFrom,
+                mikvahPlaces,
+                blockedNights,
+                flags,
+                record,
+                onMikvahNight,
+                bedikos,
+            )
+        for (item in items) walk.process(item)
+        // An entry made elsewhere: once more, the open cycle on this place's times and each closed one on its mikvah's.
+        val open = walk.cycle
+        val openElsewhere = open != null && items.any { it.entry.at >= open.start && !it.entry.place.sameSpot(place) }
+        val closedElsewhere = items.any { item -> walk.mikvahsAt[item.entry.id]?.sameSpot(item.entry.place) == false }
+        if (mikvahPlaces == null && (openElsewhere || closedElsewhere)) {
+            return again(blockedNights, open?.start ?: Instant.DISTANT_FUTURE, walk.mikvahsAt)
+        }
+        val cycles = walk.close()
+
+        val (rangeStart, rangeEnd) = from.civilDays(place.timeZone, to)
+        val flows = Flows(ves, cycles)
+        val patterns = KavuaPatterns(ves, fixed, clock, flags, flows, months)
+        val kavuahs =
+            KavuaFinder(
+                ves,
+                fixed,
+                settings.kavuaDecisions,
+                flags,
+                record,
+                flows,
+                months,
+                windows,
+                patterns,
+                bedikahEntries,
+                entered,
+            ).find()
+        val projection = VestosProjection(ves, fixed, flags, record, cycles, flows, months, beinonis)
+        val vestos = projection.project(from, to, kavuahs)
+        // A vest's own onah on the mikvah night still ahead, where that moves it: once more, with that night blocked.
+        if (blockedNights == null && sep.vestOnahOnMikvahNight == VestOnahOnMikvahNight.MOVES) {
+            val blocked = onMikvahNight.blockedNights(cycles, projection, kavuahs)
+            if (cycles.lastOrNull()?.mikvahNightSlot in blocked) return again(blocked, openFrom, mikvahPlaces)
+        }
+        onMikvahNight.flag(cycles, vestos)
+        bedikos.flagBeforeSunrise(cycles)
+        val onahs =
+            OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis)
+                .build(vestos, rangeStart, rangeEnd)
+
+        // A question is raised only where her preset leaves it to her rav, and until he answers (ADRs 0086, 0087).
+        val answered = settled(settings.ravAnswers)
+
+        fun raised(question: RavQuestion?) =
+            question == null || (question !in answered && settings.leavesToRav(question))
+        return Timeline(
+            periods = walk.periods.filter { it.start < rangeEnd && (it.end == null || it.end > rangeStart) },
+            onahs = onahs,
+            cycles = cycles.filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(cycles, i) > rangeStart },
+            flags =
+                flags
+                    .filter { it.at >= rangeStart && it.at < rangeEnd && raised(it.question) }
+                    .sortedBy { it.at },
+            vestosPausedFrom = record.pausedFromInstant,
+            nursing = record.nursing?.run { windows.of(start).start..<windows.of(endExclusive).start },
+            pendingShailahs =
+                walk.pendingShailahs.map {
+                    PendingShailah(it.id, it.at, pendingUntil(cycles, it))
+                },
+            kavuaSuggestions = kavuahs.suggestions,
+            kavuahs = kavuahs.set.map { it.toKavua(windows) },
+            vestStarts =
+                record.sources.indices
+                    .filterNot { record.sources[it].keptOnce }
+                    .map { VestStart(record.sources[it].slot, record.sources.daysAt(it)) },
+            bedikahDates = bedikos.dates,
+        )
+    }
+
+    /** Mikvah night of the cycle the shailah was asked in, if it was asked during that cycle's seven days. */
+    private fun pendingUntil(
+        cycles: List<Cycle>,
+        shailah: Entry,
+    ): Instant? = cycles.lastOrNull { shailah.id in it.pendingShailahIds }?.mikvahNight?.takeIf { it > shailah.at }
+
+    private fun cycleEnd(
+        cycles: List<Cycle>,
+        index: Int,
+    ): Instant = cycles[index].mikvahAt ?: cycles.getOrNull(index + 1)?.start ?: Instant.DISTANT_FUTURE
+
+    /** The same spot for the times: a label is display only. */
+    private fun Place.sameSpot(other: Place): Boolean = copy(label = null) == other.copy(label = null)
+}

@@ -2,7 +2,8 @@
 
 These rules add to the root AGENTS.md, which applies here too.
 
-Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048, 0083.
+Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048, 0083,
+0116.
 `SettingsTest`, `PresetTableTest` and `GoldenFixtureTest` check part of this. To change a rule, use the
 `rule-change` skill.
 
@@ -37,9 +38,21 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
   refused. Never add a default to a rule class. A child preset's empty cell takes its root's value.
 - A settings key is never reused when its values change meaning. Make a new key; the old one is read as unknown.
 - Onahs are named by Hebrew day and onah (`OnahSlot`). Never count them in civil days or hours.
-- `TimelineCalculator.kt`, `Timeline.kt` and the `facts` folder write no number but 0 and 1 outside a named constant:
-  in the calculator, in its companion only; in the others, in a companion or named object or at the top level.
-  `NamedNumbersTest` checks it (ADRs 0080, 0081).
+- The `calculator` folder, `Timeline.kt` and the `facts` folder write no number but 0 and 1 outside a named constant:
+  in the calculator, in a companion only; in the others, in a companion or named object or at the top level.
+  `NamedNumbersTest` checks it (ADRs 0080, 0081, 0116).
+- The calculation is in the `calculator` folder, a class for each step (ADR 0116). `TimelineCalculator` makes the
+  steps, runs them in order, starts over when a first pass shows it must, and puts the `Timeline` together.
+  `SevenDayBedikos` has the day each bedikah counts for and the days that count as missed. `SeparationWalk` takes the
+  entries one by one: niddah, the seven days, before the mikvah, permitted, and each period's cycle. What of them sets
+  vestos it hands to `VestRecord`. `KavuaPatterns` and `KavuaFinder` find the vest kavuas and follow each as a
+  `SetKavua`, `VestosProjection` works out the onahs with their reasons, `MikvahNightOnahs` what an onah does on mikvah
+  night, and `OnahBuilder` the onahs of the timeline. `Flows`, `MonthDates`, `BeinonisCount` and `OnahWindows` answer
+  what several steps ask. A new rule goes into the step it belongs to; a question two steps ask gets one function, in
+  the class both read. A step reads another's lists and never writes them: show a list as `List`, `Set` or `Map`
+  over a field only its class can change.
+- The flags are one set, kept in the order the steps raise them, and the timeline sorts them by their time. So the
+  order of the steps decides which of two notes at the same moment comes first: keep it.
 - Hebrew dates, months and parshiyos are KosherKotlin's own types, used directly (ADR 0032). Never wrap them in
   types of your own.
 

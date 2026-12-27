@@ -1,6 +1,7 @@
 # 0080. The number guard covers the zmanim time folder
 
-- Status: Accepted; amended by [0081](0081-the-number-guard-covers-the-engines-timeline-and-facts.md)
+- Status: Accepted; amended by [0081](0081-the-number-guard-covers-the-engines-timeline-and-facts.md) and
+  [0116](0116-the-calculator-is-a-class-for-each-step.md)
 - Date: 2026-12-20
 - Amends: [0078](0078-the-days-of-onah-beinonis-are-fixed-rules.md)
 

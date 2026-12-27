@@ -1,6 +1,6 @@
 # 0081. The number guard covers the engine's timeline and facts
 
-- Status: Accepted
+- Status: Accepted, amended by [0116](0116-the-calculator-is-a-class-for-each-step.md)
 - Date: 2026-12-20
 - Amends: [0075](0075-halachic-numbers-are-named-outside-the-calculator.md),
   [0080](0080-the-number-guard-covers-the-zmanim-time-folder.md)

@@ -6,15 +6,15 @@ import kotlin.test.assertEquals
 
 /**
  * The engine's timeline, calculator and facts, `Place.kt` and the zmanim time code write no number but 0 and 1 outside
- * a named constant (ADRs 0080, 0081), not even on an option's entry; which constants are halachic is for reviewers.
+ * a named constant (ADRs 0080, 0081, 0116), not even on an option's entry; which constants are halachic is for reviewers.
  */
 class NamedNumbersTest {
     private val engine = "engine/src/commonMain/kotlin/app/fortyseah/engine"
     private val zmanimFolder = SourceScan.file("zmanim/src/commonMain/kotlin/app/fortyseah/zmanim")
     private val factsFolder = SourceScan.file("$engine/facts")
 
-    /** Its constants are in its companion only, never at the top level. */
-    private val calculator = SourceScan.file("$engine/rules/TimelineCalculator.kt")
+    /** Their constants are in a companion only, never at the top level. */
+    private val calculatorFolder = SourceScan.file("$engine/calculator")
 
     /** These may have constants in a named object or at the top level too. */
     private val others =
@@ -39,13 +39,15 @@ class NamedNumbersTest {
         listOf(
             zmanimFolder,
             factsFolder,
+            calculatorFolder,
         ).forEach { check(it.isDirectory) { "$it is gone: point the guard at where it went" } }
-        val found = unnamed(calculator, strict = true) + others.flatMap { unnamed(it, strict = false) }
+        val calculator = SourceScan.kotlinFiles(calculatorFolder).toList().flatMap { unnamed(it, strict = true) }
+        val found = calculator + others.flatMap { unnamed(it, strict = false) }
         assertEquals(
             emptyList(),
             found,
-            "Name these as constants: the calculator's in its companion, the others' also in a named object or at " +
-                "the top level; the engine's halachic ones in FixedRules or on their option (ADRs 0075, 0080, 0081)",
+            "Name these as constants: the calculator's in a companion, the others' also in a named object or at " +
+                "the top level; the engine's halachic ones in FixedRules or on their option (ADRs 0075, 0080, 0081, 0116)",
         )
     }
 
