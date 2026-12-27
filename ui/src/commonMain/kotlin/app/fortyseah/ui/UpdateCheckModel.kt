@@ -48,7 +48,7 @@ class UpdateCheckModel internal constructor(
                 ?.takeIf { it.rulesNumber != Engine.RULES_NUMBER }
                 ?.days
                 .orEmpty()
-                .filter { (id, was) -> id in days && days[id] != was }
+                .filter { (id, was) -> days[id] != was }
                 .mapValues { ChangedDay(it.value, now) }
         // One that waits already keeps the day it had before the first of the updates.
         keep(KeptDays(Engine.RULES_NUMBER, days, changed + before.untouched()))

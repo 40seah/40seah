@@ -37,6 +37,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -113,8 +114,12 @@ class UpdateCheckTest : ScreenshotTests() {
     }
 
     @Test
-    fun aDifferenceInTheSameVersionShowsNothing() =
-        assertEquals(emptyList(), updated(hefsek to day(2), rulesNumber = Engine.RULES_NUMBER).shown)
+    fun aDifferenceInTheSameVersionShowsNothing() {
+        val model = updated(hefsek to day(2), rulesNumber = Engine.RULES_NUMBER)
+        assertEquals(emptyList(), model.shown)
+        model.leaveApp()
+        assertEquals(emptyList(), model.shown)
+    }
 
     @Test
     fun leavingOneAsItIsKeepsTheOthersWaiting() {
@@ -151,6 +156,25 @@ class UpdateCheckTest : ScreenshotTests() {
     fun aSecondUpdateKeepsTheDayFromBeforeTheFirst() {
         updated(hefsek to day(2))
         assertEquals(listOf(hefsekChanged), updated(hefsek to day(4)).shown)
+    }
+
+    @Test
+    fun anEntryThatCountsAgainAsItDidWaitsNoLonger() {
+        updated(hefsek to day(2))
+        val row = assertNotNull(kept)
+        val before = row.copy(changed = row.changed.mapValues { it.value.copy(was = day(3)) })
+        store.settings.put(PhoneValue.ENTRY_DAYS, KeptDaysCodec.encode(before))
+        assertEquals(emptyList(), started().shown)
+    }
+
+    @Test
+    fun anEntryFromBeforeHerLastThreePeriodsWaitsNoLonger() {
+        val model = updated(hefsek to day(2))
+        clock.advance(90.days)
+        listOf("2026-12-28", "2027-01-26", "2027-02-24").forEach {
+            store.entries.add(EntryType.SIGHTING, Instant.parse("${it}T15:00:00Z"), brooklyn)
+        }
+        assertEquals(emptyList(), model.shown)
     }
 
     @Test
@@ -198,6 +222,11 @@ class UpdateCheckTest : ScreenshotTests() {
             tap(fix)
             assertEquals(hefsek, assertNotNull(model.entry.draft?.editing).id)
             assertFalse(check in texts(), "the entry's page is not under the list")
+            holdBack(progress = 0.5f)
+            assertTrue(
+                title(1) in texts() && check !in texts(),
+                "Today shows behind the page, not the list: ${texts()}",
+            )
             pressBack()
             render()
             assertTrue(check in texts() && fix in texts(), "${texts()}")
