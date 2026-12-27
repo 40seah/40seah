@@ -8,6 +8,7 @@ import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.design.res.ok
 import app.fortyseah.design.res.value_off
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaChoice
@@ -643,6 +644,14 @@ class ShowingTest {
             runBlocking { hisModel.records.importFile(anotherPhonesFile, PASSPHRASE) },
         )
         assertHersIsShown()
+    }
+
+    @Test
+    fun onlyHerPhoneAsksAboutAShailahFromBeforeTheUpdate() {
+        pair()
+        val held = StatusLine.ShailahPending(herShailah.id, herShailah.date)
+        assertEquals(herShailah.id, herModel.shailahs.old(held)?.id)
+        assertNull(hisModel.shailahs.old(held))
     }
 
     @Test

@@ -6,6 +6,7 @@ import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.text.dateLineText
+import app.fortyseah.design.text.dayMonthText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.shortWeekdayText
 import app.fortyseah.design.text.timeText
@@ -208,7 +209,7 @@ private val StatusLine.namesCity: Boolean
             is StatusLine.DayOfSeven,
             StatusLine.BeforeMikvah,
             is StatusLine.OnahNow,
-            StatusLine.ShailahPending,
+            is StatusLine.ShailahPending,
             StatusLine.PredictionsPaused,
             StatusLine.BedikahNeeded,
             is StatusLine.BedikahMissing,
@@ -310,8 +311,8 @@ fun statusText(
             stringResource(Res.string.status_next_onah, whenText)
         }
 
-        StatusLine.ShailahPending -> {
-            stringResource(Res.string.status_shailah_pending)
+        is StatusLine.ShailahPending -> {
+            stringResource(Res.string.status_shailah_pending, dayMonthText(line.date))
         }
 
         StatusLine.PredictionsPaused -> {

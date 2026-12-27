@@ -2,12 +2,15 @@ package app.fortyseah.ui
 
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.Waiting
+import kotlin.time.Instant
 
 /** The shailahs still waiting for an answer, an answer given at once, and what Today would show after one. */
 @OptIn(ModelWorkings::class)
@@ -38,6 +41,27 @@ class ShailahsModel internal constructor(
         saves.saved { Waiting(store.entries.edit(id, outcome = outcome)) }
         closeListWhenNoneOpen()
     }
+
+    /**
+     * Keeps when this phone first ran a version in which an open shailah holds the mikvah (ADR 0120). One saved before
+     * may keep her apart since the update, so Today asks about it ([old]). On a new phone there is none.
+     */
+    @ModelWorkings
+    internal fun keepOldBefore() {
+        if (store.settings.time(PhoneValue.OLD_SHAILAHS) == null) askOfThoseBefore(core.now())
+    }
+
+    /** The old shailah that keeps her apart, by where things stand on Today ([standing]), until [stillWaiting]. */
+    fun old(standing: StatusLine?): StoredEntry? {
+        val before = store.settings.time(PhoneValue.OLD_SHAILAHS)
+        if (standing !is StatusLine.ShailahPending || before == null || !core.canEdit) return null
+        return core.standing(standing.entryId)?.takeIf { it.createdAt < before }
+    }
+
+    /** She said the answer has not come: Today does not ask again. */
+    fun stillWaiting() = askOfThoseBefore(Instant.DISTANT_PAST)
+
+    private fun askOfThoseBefore(moment: Instant) = store.settings.putTime(PhoneValue.OLD_SHAILAHS, moment)
 
     /** The list closes with its last open shailah. */
     @ModelWorkings

@@ -46,7 +46,6 @@ import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.Flag
-import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
@@ -295,13 +294,14 @@ fun sampleModel(
 fun TodayShot(
     state: TodayState,
     openShailahs: Int = 0,
-    offer: Offer? = null,
+    card: (@Composable () -> Unit)? = null,
     onChangeLocation: (() -> Unit)? = null,
 ) = TodayScreen(
     state,
     {},
+    onLine = { lineAction(it, {}, {}) },
     openShailahs = openShailahs,
-    offer = offer,
+    card = card,
     notifications = { RecentNotifications(null, emptyList(), allOff = false) },
     onChangeLocation = onChangeLocation,
 )

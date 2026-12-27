@@ -85,7 +85,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val open = model.shailahs.openShailahs()
         assertEquals(2, open.size)
         val state = assertNotNull(model.calendar.today(now))
-        assertEquals(StatusLine.ShailahPending, state.view.lines.last())
+        assertEquals(StatusLine.ShailahPending(open.last().id, LocalDate(2026, 12, 6)), state.view.lines.last())
         lightAndDark("shailah-today-$suffix", rtl) { TodayShot(state, openShailahs = open.size) }
         // However large the text, the bell stays at the end of the date's line; the shailah line may go under it.
         val bellName = string(CardKind.NOTIFICATIONS.title)

@@ -44,7 +44,7 @@
     <string name="status_next_onah">[העונה](onah) הבאה · %1$s</string>
     <string name="onah_when_night">%1$s בלילה</string>
     <string name="onah_when_day">%1$s ביום</string>
-    <string name="status_shailah_pending">[שאלה](shailah) ממתינה לתשובה</string>
+    <string name="status_shailah_pending">שאלה מ־%1$s ממתינה לתשובה</string>
     <string name="status_predictions_paused">[חישוב הווסתות מושהה](vestos_paused) · יש לשאול [רב](rav)</string>
     <string name="status_caution_mikvah_early">[טבילה](mikvah) לפני [ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>
     <string name="status_caution_hefsek_too_early">[הפסק טהרה](hefsek) לפני היום המוקדם ביותר אינו נחשב</string>
@@ -191,6 +191,9 @@
     <string name="offer_reminders_title">התזכורות כבויות</string>
     <string name="offer_reminders_body">הטלפון כבר לא מאפשר לתזכורות של האפליקציה להגיע.</string>
     <string name="offer_dismiss">לא עכשיו</string>
+    <string name="old_shailah_title">מה ענה הרב?</string>
+    <string name="old_shailah_body">לשאלה מ־%1$s עדיין אין תשובה, ולכן האפליקציה מציגה "אסורה".</string>
+    <string name="old_shailah_waiting">עדיין ממתינה</string>
     <string name="settings_past_periods">וסתות קודמות</string>
     <string name="past_intro">יש להוסיף את תאריכי ההתחלה האחרונים, מהחדש לישן, עד שישה, כדי שההפלגה תחושב מהיום הראשון.</string>
     <string name="past_add">הוספת תאריך</string>

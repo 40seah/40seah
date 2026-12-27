@@ -418,7 +418,7 @@ beside its own.
     language. `App` provides it.
   - `clockText`: the one place a clock time is built.
 - Dates:
-  - `shortDateText`: "Thu, Dec 17".
+  - `shortDateText`: "Thu, Dec 17". `dayMonthText`: the same inside a sentence, "Dec 17".
   - `dateTimeText`: "Sat, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
   - `dateLineText`: two parts of one line, or a list of them, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
@@ -650,7 +650,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ShailahsModel.kt` _(selected)_
 
-- `ShailahsModel`: the shailahs still waiting for an answer, one answered at once, and what Today would show after.
+- `ShailahsModel`: the shailahs still waiting for an answer, one answered at once, and what Today would show after. `old`
+  and `stillWaiting`: the one from before an update that Today asks about once.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/RemindersModel.kt` _(selected)_
 
@@ -893,6 +894,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `StatusWord`: Today's word, apart or permitted, with its mark for a question for her rav.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OfferCard.kt`
+
+- `TopCard`: the one card at the top of Today, a title and a text over buttons that wrap. `OfferCard` draws an `Offer` on
+  it, and `OldShailahCard` asks for the answer to an old shailah; `App` picks which shows.
+
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/DaySquare.kt` _(selected)_
 
 - `Weeks`: weeks of the calendar's day squares, tapped as the calendar's are, or a picture of them with no tap. What
@@ -935,6 +941,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/ShailahScreen.kt` _(selected)_
 
 - `answerEffect`: what a shailah's answer would change, as lines of text.
+- `askNiddah`: asks first, with those lines, before a shailah is answered Niddah outside its own page.
 - `ShailahPill`: a slate `Chip` for a shailah, with an optional `LineIcon`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_
@@ -1326,6 +1333,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   text.
 - `isOn`: whether a switch is on, off until it is turned on.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
+- `time`, `putTime`: a moment kept for a setting, to the millisecond.
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null.

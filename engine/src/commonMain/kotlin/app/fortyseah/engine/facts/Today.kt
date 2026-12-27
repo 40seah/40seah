@@ -222,7 +222,11 @@ sealed interface StatusLine {
         override val date: LocalDate,
     ) : Dated
 
-    data object ShailahPending : StatusLine
+    /** The shailah [entryId], asked on [date], waits for its answer. */
+    data class ShailahPending(
+        val entryId: String,
+        val date: LocalDate,
+    ) : StatusLine
 
     /** Pregnancy, birth or miscarriage: predictions are paused; ask a rav. */
     data object PredictionsPaused : StatusLine
@@ -288,6 +292,7 @@ internal fun todayView(
     var ring: Ring
     var permittedDays: Int? = null
     val lines = mutableListOf<StatusLine>()
+    val shailah = status.pendingShailah?.let { StatusLine.ShailahPending(it.entryId, it.date) }
     when (status.kind) {
         PeriodKind.NIDDAH -> {
             // The engine begins every niddah period with its cycle, and counts its day.
@@ -342,7 +347,7 @@ internal fun todayView(
                 status.separatedBy == SeparatedBy.SHAILAH -> {
                     // Separated until the rav answers.
                     ring = Ring.Solid(Tone.SHAILAH_HELD)
-                    lines += StatusLine.ShailahPending
+                    lines += listOfNotNull(shailah)
                 }
 
                 status.vestosPaused || next == null || onahDate == null -> {
@@ -391,8 +396,8 @@ internal fun todayView(
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
     when {
-        status.pendingShailah != null -> {
-            if (standing != StatusLine.ShailahPending) second(StatusLine.ShailahPending)
+        shailah != null -> {
+            if (standing != shailah) second(shailah)
         }
 
         missing?.asked == true && tonight != null -> {

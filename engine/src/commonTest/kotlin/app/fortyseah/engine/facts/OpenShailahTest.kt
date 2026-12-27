@@ -1,7 +1,9 @@
 package app.fortyseah.engine.facts
 
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.History
+import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.mikvahAhead
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.zmanim.plusDays
@@ -26,6 +28,12 @@ class OpenShailahTest {
             sighting("2026-12-27T10:00")
             hefsek("2026-12-31T15:00")
         }
+
+    /** Today's line for the shailah asked at [asked], December 9 unless told otherwise. */
+    private fun waiting(
+        id: String = "shailah-3",
+        asked: LocalDate = LocalDate(2026, 12, 9),
+    ) = StatusLine.ShailahPending(id, asked)
 
     private fun History.toneAt(now: String) = snapshot(at(now)).today.view.tone
 
@@ -62,6 +70,23 @@ class OpenShailahTest {
             }
         val now = "2027-01-08T12:00"
         assertEquals(Tone.SHAILAH_HELD, history.toneIfAnswered(now, ShailahOutcome.CONTINUE))
+        val snapshot = history.snapshot(history.at(now))
+        assertEquals(waiting("shailah-7", LocalDate(2027, 1, 5)), snapshot.today.view.standing, "the latest is named")
+    }
+
+    /** Asked in Jerusalem on the 10th, when it was still the 9th at home. */
+    @Test
+    fun theLineNamesTheDateWhereSheAsked() {
+        val history = sampleSeparation()
+        val home = history.at("2026-12-09T23:00")
+        history.add(EntryType.SHAILAH, home, where = TestPlaces.jerusalem)
+        assertEquals(
+            waiting(asked = thursday),
+            history
+                .snapshot(home)
+                .today.view.lines
+                .last(),
+        )
     }
 
     @Test
@@ -96,9 +121,9 @@ class OpenShailahTest {
     fun afterTheMikvahEveryViewSaysSheWaits() {
         val history = asked().apply { mikvah("2026-12-10T20:00") }
         val snapshot = history.snapshot(history.at("2026-12-13T12:00"))
-        assertEquals(listOf<StatusLine>(StatusLine.ShailahPending), snapshot.today.view.lines)
+        assertEquals(listOf<StatusLine>(waiting()), snapshot.today.view.lines)
         for (days in 1..5) {
-            assertEquals(StatusLine.ShailahPending, snapshot.day(thursday.plusDays(days)).standing, "$days days after")
+            assertEquals(waiting(), snapshot.day(thursday.plusDays(days)).standing, "$days days after")
         }
         assertEquals(listOf(0f..1f), snapshot.tints(thursday.plusDays(1)).pending)
         assertTrue(snapshot.day(thursday).mikvahHeld)
@@ -116,7 +141,11 @@ class OpenShailahTest {
         assertTrue(snapshot.day(thursday).mikvahHeld)
         history.mikvahAhead(thursday)
         val entered = history.snapshot(history.at("2026-12-10T15:00"))
-        assertEquals(StatusLine.ShailahPending, entered.day(thursday.plusDays(1)).standing, "once it is entered")
+        assertEquals(
+            waiting(asked = LocalDate(2026, 12, 6)),
+            entered.day(thursday.plusDays(1)).standing,
+            "once it is entered",
+        )
     }
 
     @Test
@@ -140,12 +169,16 @@ class OpenShailahTest {
                 }
             val due = history.snapshot(history.at("2026-12-17T12:00"))
             assertTrue(!due.mikvahNights.held && due.occasions(7).any { it is Occasion.Mikvah }, at)
-            assertFalse(StatusLine.ShailahPending in due.today.view.lines, at)
+            assertFalse(
+                due.today.view.lines
+                    .any { it is StatusLine.ShailahPending },
+                at,
+            )
             history.mikvah("2026-12-22T20:00")
             assertEquals(Tone.PERMITTED, history.toneAt("2026-12-25T12:00"), at)
             // Also once the cycle is too long ago to be in the timeline.
             val later = history.snapshot(history.at("2027-02-10T12:00")).today.view
-            assertFalse(StatusLine.ShailahPending in later.lines, "$at ${later.lines}")
+            assertFalse(later.lines.any { it is StatusLine.ShailahPending }, "$at ${later.lines}")
         }
     }
 }

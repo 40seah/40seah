@@ -83,7 +83,12 @@ clear, with no pop-up, on the entry card itself.
 - A mikvah is saved at the nightfall of her settings then. If she later sets a later nightfall, that one is before it
   and no longer counts, as has been so of one entered at night; she enters it again.
 - A shailah she never answered keeps her apart from the update on, also one of an earlier cycle, as one asked while
-  permitted always has. Today shows it, and she records the answer there.
+  permitted always has. The owner decided on 27 December 2026 that she must be able to find it: Today's line names the
+  latest one by its date ("Shailah from Dec 6 waiting for an answer") and a tap opens it, and once after the update a
+  card at the top of Today asks what the rav said, with OK, Niddah and Still waiting. The card is only for a shailah
+  saved before this phone first ran such a version (`PhoneValue.OLD_SHAILAHS`), while it is what keeps her apart, and
+  never on a phone that shows another's calendar. Still waiting ends the question for good; the line stays.
 - Two phones that share a calendar tell by the rules number that one of them has the older answers.
-- `MikvahEnteredAheadTest`, `OpenShailahTest`, `SnapshotTest`, `SeparationTest`, `AppModelTest` and `MikvahEntryScreenshotTest` hold this,
-  and the fixtures `57-mikvah-seconds-before-nightfall-counts` and `58-open-shailah-holds-the-mikvah`.
+- `MikvahEnteredAheadTest`, `OpenShailahTest`, `SnapshotTest`, `SeparationTest`, `AppModelTest`, `OldShailahTest` and
+  `MikvahEntryScreenshotTest` hold this, and the fixtures `57-mikvah-seconds-before-nightfall-counts` and
+  `58-open-shailah-holds-the-mikvah`.

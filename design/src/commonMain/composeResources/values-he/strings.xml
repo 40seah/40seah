@@ -19,7 +19,7 @@
     <string name="pm">אחה״צ</string>
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
-    <string name="date_short">%1$s, %3$s ב%2$s</string>
+    <string name="date_day_month">%2$s ב%1$s</string>
     <string name="two_parts">%1$s, %2$s</string>
     <string name="adar_one">אדר א׳</string>
     <string-array name="hebrew_months">

@@ -11,9 +11,6 @@ import app.fortyseah.ui.model.handledBedikos
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.longOrNull
 import kotlin.time.Instant
 
 /** What the phone sets its reminders from, and when it asks her to open the app. */
@@ -65,13 +62,8 @@ class RemindersModel internal constructor(
 
     /** When the app was last on screen; a rebuild of the reminders behind it does not count. */
     @ModelWorkings
-    internal fun lastOpened(): Instant? =
-        store.settings[PhoneValue.LAST_OPENED]
-            ?.jsonPrimitive
-            ?.longOrNull
-            ?.let(Instant::fromEpochMilliseconds)
+    internal fun lastOpened(): Instant? = store.settings.time(PhoneValue.LAST_OPENED)
 
     @ModelWorkings
-    internal fun keepOpened() =
-        store.settings.put(PhoneValue.LAST_OPENED, JsonPrimitive(core.now().toEpochMilliseconds()))
+    internal fun keepOpened() = store.settings.putTime(PhoneValue.LAST_OPENED, core.now())
 }

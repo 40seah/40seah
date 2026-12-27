@@ -80,6 +80,7 @@ import app.fortyseah.ui.text.onahTimes
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.today.BedikahWeekScreen
+import app.fortyseah.ui.today.OfferCard
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
@@ -152,9 +153,11 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayView(
                     Action.MIKVAH,
                     Ring.Segments(Tone.SEVEN_DAYS, 7, 2),
-                    listOf(StatusLine.DayOfSeven(2), StatusLine.ShailahPending),
+                    listOf(StatusLine.DayOfSeven(2), shailahPending),
                 ),
         )
+
+    private val shailahPending get() = StatusLine.ShailahPending("asked", LocalDate(2026, 12, 11))
 
     private fun today(view: TodayView) =
         TodayState(
@@ -193,7 +196,7 @@ class ScreenshotTest : ScreenshotTests() {
             StatusLine.DayOfSeven(3),
             StatusLine.BeforeMikvah,
             StatusLine.OnahNow(Onah.NIGHT),
-            StatusLine.ShailahPending,
+            shailahPending,
             StatusLine.PredictionsPaused,
             StatusLine.BedikahNeeded,
             StatusLine.KavuaSuggested,
@@ -390,11 +393,11 @@ class ScreenshotTest : ScreenshotTests() {
             )
         val state = today(states.getValue("1-permitted"))
         inEveryLanguage { tag, rtl ->
-            lightAndDark("today-offer-$tag", rtl) { TodayShot(state, offer = Offer.PAST_PERIODS) }
-            lightAndDark("today-reminders-off-$tag", rtl) { TodayShot(state, offer = Offer.REMINDERS_OFF) }
+            lightAndDark("today-offer-$tag", rtl) { TodayShot(state, card = offered(Offer.PAST_PERIODS)) }
+            lightAndDark("today-reminders-off-$tag", rtl) { TodayShot(state, card = offered(Offer.REMINDERS_OFF)) }
             val texts = offer.map(::string)
             val tops =
-                nodesDrawn(rtl, content = { TodayShot(state, offer = Offer.PAST_PERIODS) }) { node ->
+                nodesDrawn(rtl, content = { TodayShot(state, card = offered(Offer.PAST_PERIODS)) }) { node ->
                     textsOf(node).map { it to node.boundsInRoot }
                 }.toMap()
             texts.forEach { assertTrue(it in tops, "$it on Today in $tag") }
@@ -408,6 +411,8 @@ class ScreenshotTest : ScreenshotTests() {
         }
     }
 
+    private fun offered(offer: Offer) = @Composable { OfferCard(offer, {}, {}) }
+
     /** Today plain, and as full as it gets: the offer, open shailos and the seven days' bedikos under the status. */
     private val todays: Map<String, @Composable () -> Unit> =
         mapOf(
@@ -417,7 +422,7 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayShot(
                     today(states.getValue("5-seven-days")).copy(ticks = ticks, inSevenDays = true),
                     2,
-                    offer = Offer.PAST_PERIODS,
+                    card = offered(Offer.PAST_PERIODS),
                 )
             },
         )

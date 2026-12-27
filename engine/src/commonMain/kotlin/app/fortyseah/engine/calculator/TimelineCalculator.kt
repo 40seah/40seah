@@ -132,7 +132,10 @@ internal class TimelineCalculator(
             OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis)
                 .build(vestos, rangeStart, rangeEnd)
 
-        val pendingShailahs = walk.pendingShailahs.map { PendingShailah(it.id, it.at, pendingUntil(cycles, it)) }
+        val pendingShailahs =
+            walk.pendingShailahs.map {
+                PendingShailah(it.id, it.at, it.place.dateOf(it.at), pendingUntil(cycles, it))
+            }
 
         // A question is raised only where her preset leaves it to her rav, and until he answers (ADRs 0086, 0087).
         val answered = settled(settings.ravAnswers)

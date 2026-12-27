@@ -160,6 +160,7 @@ class AppModel(
         setup.startFirstRun()
         // From before this was kept, or restored: counted from now.
         if (reminders.lastOpened() == null) reminders.keepOpened()
+        shailahs.keepOldBefore()
         store.onLogged = sync::sendSoon
     }
 

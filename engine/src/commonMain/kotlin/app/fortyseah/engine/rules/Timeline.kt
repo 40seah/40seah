@@ -672,6 +672,8 @@ data class Timeline(
 data class PendingShailah(
     val entryId: String,
     val at: Instant,
+    /** The civil date of [at] where she asked it. */
+    val date: LocalDate,
     val until: Instant?,
 ) {
     /** Whether it still waits in [cycle], or a sighting since has ended the wait. */

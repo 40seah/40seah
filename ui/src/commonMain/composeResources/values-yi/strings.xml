@@ -43,7 +43,7 @@
     <string name="status_next_onah">קומענדיגע [עונה](onah) · %1$s</string>
     <string name="onah_when_night">%1$s ביינאכט</string>
     <string name="onah_when_day">%1$s בייטאג</string>
-    <string name="status_shailah_pending">[שאלה](shailah) ווארט אויף א תשובה</string>
+    <string name="status_shailah_pending">שאלה פון %1$s ווארט אויף א תשובה</string>
     <string name="status_predictions_paused">[וסתות אפגעשטעלט](vestos_paused) · פרעגט א [רב](rav)</string>
     <string name="status_caution_mikvah_early">א [טבילה](mikvah) פאר [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>
     <string name="status_caution_hefsek_too_early">א [הפסק טהרה](hefsek) פארן ערשטן מעגלעכן טאג ציילט נישט</string>
@@ -188,6 +188,9 @@
     <string name="offer_reminders_title">די דערמאנונגען זענען אויסגעשטעלט</string>
     <string name="offer_reminders_body">דער פאון לאזט מער נישט אדורך די דערמאנונגען פון די עפ.</string>
     <string name="offer_dismiss">נישט יעצט</string>
+    <string name="old_shailah_title">וואס האט דער רב געזאגט?</string>
+    <string name="old_shailah_body">אויף אייער שאלה פון %1$s איז נאכנישט דא קיין תשובה, דערפאר ווייזט די עפ "אפגעשיידט".</string>
+    <string name="old_shailah_waiting">מען ווארט נאך</string>
     <string name="settings_past_periods">פריערדיגע וסתות</string>
     <string name="past_intro">לייגט צו די לעצטע אנהייב דאטומס, די נייסטע ערשט, ביז זעקס, כדי די הפלגה זאל ארבעטן פונעם ערשטן טאג.</string>
     <string name="past_add">צולייגן א דאטום</string>

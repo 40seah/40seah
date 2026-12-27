@@ -5,8 +5,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.adar_one
 import app.fortyseah.design.res.am
+import app.fortyseah.design.res.date_day_month
 import app.fortyseah.design.res.date_line
-import app.fortyseah.design.res.date_short
 import app.fortyseah.design.res.hebrew_date
 import app.fortyseah.design.res.hebrew_months
 import app.fortyseah.design.res.hebrew_numerals
@@ -113,10 +113,14 @@ fun shortWeekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.wee
 
 /** A short civil date: "Thu, Dec 17". */
 @Composable
-fun shortDateText(date: LocalDate): String {
-    val weekday = shortWeekdayText(date.dayOfWeek)
+fun shortDateText(date: LocalDate): String =
+    stringResource(Res.string.two_parts, shortWeekdayText(date.dayOfWeek), dayMonthText(date))
+
+/** A civil date in a sentence, with no day of the week: "Dec 17". */
+@Composable
+fun dayMonthText(date: LocalDate): String {
     val month = stringArrayResource(Res.array.months_short)[date.month.ordinal]
-    return stringResource(Res.string.date_short, weekday, month, date.day.toString())
+    return stringResource(Res.string.date_day_month, month, date.day.toString())
 }
 
 /** A short civil date of [instant] in [tz]. */

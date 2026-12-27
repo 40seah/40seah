@@ -49,7 +49,7 @@
     <string name="status_next_onah">Next [onah](onah) · %1$s</string>
     <string name="onah_when_night">%1$s night</string>
     <string name="onah_when_day">%1$s daytime</string>
-    <string name="status_shailah_pending">[Shailah](shailah) waiting for an answer</string>
+    <string name="status_shailah_pending">Shailah from %1$s waiting for an answer</string>
     <string name="status_predictions_paused">[Vestos paused](vestos_paused) · ask your [rav](rav)</string>
     <string name="status_caution_mikvah_early">A [mikvah](mikvah) before [mikvah night](mikvah_night) · ask your [rav](rav)</string>
     <string name="status_caution_hefsek_too_early">A [hefsek](hefsek) before the earliest day does not count</string>
@@ -198,6 +198,9 @@
     <string name="offer_reminders_title">Reminders are off</string>
     <string name="offer_reminders_body">This phone no longer lets reminders from the app come.</string>
     <string name="offer_dismiss">Not now</string>
+    <string name="old_shailah_title">What did the rav say?</string>
+    <string name="old_shailah_body">Your shailah from %1$s has no answer yet, so the app shows Apart.</string>
+    <string name="old_shailah_waiting">Still waiting</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
     <string name="past_add">Add a date</string>

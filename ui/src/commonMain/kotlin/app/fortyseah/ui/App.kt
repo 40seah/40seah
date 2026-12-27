@@ -59,6 +59,8 @@ import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.MissingBedikahDialog
+import app.fortyseah.ui.today.OfferCard
+import app.fortyseah.ui.today.OldShailahCard
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.today.TravelCaution
 import app.fortyseah.zmanim.plusDays
@@ -314,7 +316,7 @@ private fun TabPage(
                 state = state,
                 onPress = model.entry::press,
                 onShowDay = model.pages::showDay,
-                onLine = { line -> lineAction(line) { missing = it } },
+                onLine = { line -> lineAction(line, model.entry::openEntry) { missing = it } },
                 onAskRav = { model.pages.open(CardKind.RAV) },
                 modifier = modifier,
                 openShailahs = remember(model.revision) { model.shailahs.openShailahs().size },
@@ -322,9 +324,7 @@ private fun TabPage(
                 onTick = { model.bedikos.tapBedikah(it) },
                 onWeek = model.pages::openBedikahWeek,
                 onChangeLocation = { model.pages.open(CardKind.WHERE) }.takeIf { cityMayBeOld },
-                offer = model.rememberFromPhone { model.offer() },
-                onTakeOffer = model::take,
-                onDismissOffer = model::dismiss,
+                card = todayCard(model, state),
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.calendar.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
@@ -430,11 +430,46 @@ private fun <T : Any> lastOf(value: T?): T? {
     return last.value
 }
 
-/** What a tap on Today's [line] does, with its label for a screen reader ([askedAbout]); [ask] opens the question. */
-private fun lineAction(
+/** The one card at the top of Today, if any: a shailah that keeps her apart comes before an offer. */
+@Composable
+private fun todayCard(
+    model: AppModel,
+    state: TodayState,
+): (@Composable () -> Unit)? {
+    val old = remember(model.revision, state) { model.shailahs.old(state.view.standing) }
+    val offer = model.rememberFromPhone { model.offer() }
+    return when {
+        old != null -> {
+            {
+                val shailahs = model.shailahs
+                OldShailahCard(old, shailahs::previewAnswer, shailahs::answerNow, shailahs::stillWaiting, state.place)
+            }
+        }
+
+        offer != null -> {
+            { OfferCard(offer, { model.take(offer) }, { model.dismiss(offer) }) }
+        }
+
+        else -> {
+            null
+        }
+    }
+}
+
+/**
+ * What a tap on Today's [line] does, with its label for a screen reader: it opens the shailah that waits
+ * ([openEntry]), or the question of a missing bedikah ([askedAbout], [ask]).
+ */
+internal fun lineAction(
     line: StatusLine,
+    openEntry: (String) -> Unit,
     ask: (MissingBedikah) -> Unit,
-): Pair<StringResource, () -> Unit>? = askedAbout(line)?.let { missing -> Res.string.entry_answer to { ask(missing) } }
+): Pair<StringResource, () -> Unit>? {
+    val answer =
+        (line as? StatusLine.ShailahPending)?.let { { openEntry(it.entryId) } }
+            ?: askedAbout(line)?.let { { ask(it) } }
+    return answer?.let { Res.string.entry_answer to it }
+}
 
 /** How long the phone gets to find her place before she is asked about another time zone. */
 private val FIND_TIME = 10.seconds
