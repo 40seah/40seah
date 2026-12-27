@@ -85,7 +85,10 @@ open class Store(
         }
     }
 
-    /** Moves on with every transaction saved. */
+    /**
+     * Moves on with every transaction saved. SQLDelight's own listeners want each table named, in a list to keep in
+     * step, and are told before the work of [onceCommitted], which [onSaved] has to follow.
+     */
     @OptIn(ExperimentalAtomicApi::class)
     private val version = AtomicLong(0)
 

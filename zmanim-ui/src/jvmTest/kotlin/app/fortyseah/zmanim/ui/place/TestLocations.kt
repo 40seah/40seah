@@ -19,6 +19,9 @@ internal class TestRules : LocationRules {
     var cautionsAt: Place? = null
     val late = mutableListOf<Place>()
 
+    /** What else the app does in the transaction that keeps a place. */
+    var onLate: () -> Unit = {}
+
     override fun cautions(
         from: Place,
         to: Place,
@@ -26,6 +29,7 @@ internal class TestRules : LocationRules {
 
     override fun arrivedLate(place: Place) {
         late += place
+        onLate()
     }
 }
 

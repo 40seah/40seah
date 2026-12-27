@@ -56,8 +56,8 @@ class EntryRepository internal constructor(
         }
 
     /**
-     * Changes an entry, all in one record; what is null stays as it was, and a blank [note] clears it. The rav's answer
-     * on a shailah is its [outcome], which can be changed or, as [PENDING], taken back.
+     * Changes an entry, all in one record; what is null stays as it was, and a blank [note] clears it. [outcome] is the
+     * rav's answer, [PENDING] to take it back; only a shailah keeps it or a [kind], and any other type ignores them.
      */
     fun edit(
         id: String,

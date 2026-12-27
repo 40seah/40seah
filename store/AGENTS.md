@@ -11,7 +11,8 @@ Source: ADRs 0003, 0012, 0016, 0107, 0117. `MigrationTest` (in `data`) and `veri
 - Every write runs in one transaction that takes a new clock value, writes the row and, for a shared row, appends its
   change record. Never write a table outside that path, and never from more than one thread.
 - What is kept in memory of the tables is a `kept` property, and what follows a save hangs on `onSaved` (ADR 0117).
-  Never count changes or clear a copy by hand.
+  Never count changes or clear a copy by hand. A copy that Compose watches in a module with no `revision`, as
+  `LocationKeeper` has, is set in `onceCommitted`.
 - What reaches past that path is `@StoreParts`. Only this module, `data` and the test-only `testkit` opt in
   (`SingleSourceTest`).
 - A setting is a `Setting`: its key, and whether it is shared (logged, so it backs up and syncs) or a `PhoneSetting`

@@ -226,8 +226,7 @@ internal class SharingWork(
         if (changed != state) store.shareState = changed
     }
 
-    inline fun <reified P : Pairing> change(crossinline change: P.() -> Pairing) =
-        update { (pairing as? P)?.let { copy(pairing = it.change()) } ?: this }
+    inline fun <reified P : Pairing> change(crossinline change: P.() -> Pairing) = update { changing<P> { change() } }
 
     fun now(): Long = clock.now().toEpochMilliseconds()
 

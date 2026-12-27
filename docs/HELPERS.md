@@ -1408,6 +1408,7 @@ multiplatform module has (root `build.gradle.kts`).
 - `CountedDays`, `withTry`: days counted by tries, at most one a day whatever the clock does: for the days without a
   file, a waiting note and a key store that fails.
 - `tried`: a pairing with what its last try found, the same on both phones.
+- `changing`: a state with its pairing changed, if it is of the kind named. `SharingWork.change` saves one.
 - `withReceipt`: her sharing with a receipt just read, and what a new one says of his phone.
 - `NOT_TAKEN`: the mark of a file on its way, which the relay may not have.
 

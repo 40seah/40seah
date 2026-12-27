@@ -123,10 +123,7 @@ class Sharing(
         get() = ((state.pairing as? Sending)?.receipt?.everyMinutes ?: state.everyMinutes).minutes
         set(value) {
             work.update {
-                copy(
-                    pairing = (pairing as? Showing)?.copy(receiptSeen = null) ?: pairing,
-                    everyMinutes = value.inWholeMinutes.toInt(),
-                )
+                changing<Showing> { copy(receiptSeen = null) }.copy(everyMinutes = value.inWholeMinutes.toInt())
             }
         }
 

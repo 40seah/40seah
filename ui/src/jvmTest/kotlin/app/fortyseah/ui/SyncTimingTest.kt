@@ -92,6 +92,16 @@ class SyncTimingTest {
         }
 
     @Test
+    fun aSyncThatAFullPhoneCannotSaveIsShownAllTheSame() =
+        paired {
+            couple.sheAdds()
+            couple.herPhone.room = 0
+            val before = her.model.revision
+            her.model.sync.syncNow()
+            assertTrue(her.model.revision > before, "screens read again, though nothing was saved")
+        }
+
+    @Test
     fun aChangeWhileOneIsSentDoesNotStopIt() =
         paired {
             couple.sheAdds()
