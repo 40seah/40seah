@@ -141,7 +141,7 @@ object Sizes {
     val BandInset = 3.dp
 
     /** The icon beside a time in a day's square on the calendar. */
-    val TimeIcon = 12.dp
+    val TimeIcon = 10.dp
 
     /** The gap between the lines of the hatch over a day on the calendar. */
     val Hatch = 6.dp
