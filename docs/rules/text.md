@@ -15,7 +15,7 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
   say less than the full text, never something else, and no two options of a rule may read the same. It may repeat
   another key's text.
 - `search_<card>` holds other words one may type to find a setting card (ADR 0108). No screen shows them, but the rules
-  for words here hold for them too.
+  for words here hold for them too, except that `search_shabbos` has "Shabbos", which people type.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. English spells
   שבת "Shabbat" and "Motzei Shabbat", never "Shabbos" (ADR 0077, `StringsTest`). Keys and code names keep their
   current spelling.

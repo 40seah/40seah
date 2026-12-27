@@ -24,6 +24,7 @@ import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_search
 import app.fortyseah.ui.res.settings_search_none
+import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.FoundSettings
 import app.fortyseah.ui.settings.SettingCard
@@ -177,6 +178,7 @@ class SettingsSearchTest : ScreenshotTests() {
                     "import" to Res.string.settings_export,
                     "autosave" to Res.string.settings_auto_save,
                     "reset" to Res.string.settings_custom,
+                    "Shabbos" to Res.string.settings_shabbos,
                     "PIN" to Res.string.settings_app_lock,
                 ),
             "he" to

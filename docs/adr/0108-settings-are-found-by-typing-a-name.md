@@ -20,7 +20,9 @@ calendar counts by, a kind of reminder. The owner scrolled up and down for the n
   phone does not have is not found (`AppModel.offers`), and the Sharing page now asks the same function for its rows.
 - **By name, in the language of the app.** Any part of a name finds it, compared as the city search compares
   (`SearchKey`), so capitals, points and geresh do not matter. `search_<card>` holds a few other words for a card, such as
-  "husband" for sharing. They are found from their start only, and no screen shows them.
+  "husband" for sharing. They are found from their start only, and no screen shows them. One of them
+  is "Shabbos", which ADR 0077 keeps out of all text shown: many people will type it. `StringsTest` leaves out that one
+  line.
 - **Her minhag is never switched.** The owner decided on 26 December 2026 that a rule found while a named preset is in use
   opens the Minhag card, which says that the rule can be changed under Custom. Under Custom it opens the rule's own card,
   and a rule left to her rav opens the questions for her rav.
