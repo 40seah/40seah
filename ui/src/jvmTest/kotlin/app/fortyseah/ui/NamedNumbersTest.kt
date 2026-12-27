@@ -13,8 +13,8 @@ class NamedNumbersTest {
     private val zmanimFolder = SourceScan.file("zmanim/src/commonMain/kotlin/app/fortyseah/zmanim")
     private val factsFolder = SourceScan.file("$engine/facts")
 
-    /** Its constants are in its companion only, never at the top level. */
-    private val calculator = SourceScan.file("$engine/rules/TimelineCalculator.kt")
+    /** Their constants are in a companion only, never at the top level. */
+    private val calculatorFolder = SourceScan.file("$engine/calculator")
 
     /** These may have constants in a named object or at the top level too. */
     private val others =
@@ -39,8 +39,10 @@ class NamedNumbersTest {
         listOf(
             zmanimFolder,
             factsFolder,
+            calculatorFolder,
         ).forEach { check(it.isDirectory) { "$it is gone: point the guard at where it went" } }
-        val found = unnamed(calculator, strict = true) + others.flatMap { unnamed(it, strict = false) }
+        val calculator = SourceScan.kotlinFiles(calculatorFolder).toList().flatMap { unnamed(it, strict = true) }
+        val found = calculator + others.flatMap { unnamed(it, strict = false) }
         assertEquals(
             emptyList(),
             found,

@@ -1,5 +1,6 @@
 package app.fortyseah.engine
 
+import app.fortyseah.engine.calculator.TimelineCalculator
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.Cycle
@@ -12,7 +13,6 @@ import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.rules.TimelineCalculator
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.dayOf

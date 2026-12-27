@@ -1,6 +1,6 @@
 ---
 name: rule-change
-description: "Add, change or remove a halachic rule or setting in 40seah's engine, or a preset's value. Use for any change to HalachicSettings, Presets, SettingsCodec.rules, TimelineCalculator's fixed rules or docs/presets/. Give it the rule, the value and its source; it stops without a source."
+description: "Add, change or remove a halachic rule or setting in 40seah's engine, or a preset's value. Use for any change to HalachicSettings, Presets, SettingsCodec.rules, the calculator's fixed rules or docs/presets/. Give it the rule, the value and its source; it stops without a source."
 ---
 
 # Changing a halachic rule

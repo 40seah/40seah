@@ -1,0 +1,48 @@
+# 0116. The calculator is a class for each step
+
+- Status: Accepted
+- Date: 2026-12-27
+- Amends: [0080](0080-the-number-guard-covers-the-zmanim-time-folder.md),
+  [0081](0081-the-number-guard-covers-the-engines-timeline-and-facts.md)
+
+## Context
+
+`TimelineCalculator.kt` was one class of 2,160 lines. It walked the entries, kept what sets vestos, found the vest
+kavuas, worked out the onahs, moved a mikvah night for an onah and built the timeline, all over the same forty fields.
+A review of the whole code on 26 December 2026 named it, with `AppModel.kt`, as where most of the complexity sat, and
+[0114](0114-the-model-is-one-part-for-each-job.md) left it for a change of its own. The owner asked on 27 December
+2026 for the split, with no answer changed.
+
+## Decision
+
+- **A folder for the calculation.** The engine's `calculator` folder, package `app.fortyseah.engine.calculator`, beside
+  `rules` (the types and the settings) and `facts`. Every class in it is internal to the engine.
+- **A class for each step.** `SeparationWalk` takes the entries one by one and works out niddah, the seven days, before
+  the mikvah and permitted, with each period's cycle. `VestRecord` is what the walk hands the vestos: the periods and
+  findings that set them (`Source`), and where a pregnancy or a birth stops them (`Pause`). `KavuaPatterns` finds every
+  pattern, and `KavuaFinder` keeps those accepted or set by themselves and follows each as a `SetKavua`.
+  `VestosProjection` works out the onahs with their reasons, `MikvahNightOnahs` what an onah does on mikvah night, and
+  `OnahBuilder` the onahs of the timeline.
+- **What several steps ask has one class.** `Flows` (where each period's flow lies, and a haflagah's count in days or
+  in onahs), `MonthDates` (the same day of the Hebrew month in the months after), `BeinonisRules` (the days of onah
+  beinonis, and which is its second day) and `OnahWindows` (an onah's times at a place).
+- **`TimelineCalculator` runs the steps.** It is still what `Engine.computeTimeline` calls. It makes the steps, runs
+  them in the order they ran in, and starts over as before: once when an entry was made elsewhere, and once when a
+  vest's own onah moves the mikvah night still ahead.
+- **Moved, not rewritten.** Each function is the lines it was. What changed is where a step reads another's: a call
+  names the class that answers, such as `flows.afterInterval` or `record.sources`, and the few fields two steps shared
+  are handed over (`cycles.size` to `VestRecord.addSource`). One expression is shorter: to find a period's hefsek,
+  `Flows` reads the cycles alone. The old code added the open cycle to them again, though the walk had already put it
+  among them by then.
+- **The flags keep their order.** Every step writes the one set the calculator holds, in the order it did.
+- **The number guard reads the folder.** `NamedNumbersTest` holds every file of `calculator` to what 0080 and 0081 asked
+  of `TimelineCalculator.kt`: no number but 0 and 1 outside a constant in a companion.
+
+## Consequences
+
+- No answer changes, so `Engine.RULES_NUMBER` stays, and every engine test and golden fixture passes as it was.
+- A rule is read and changed in the step it belongs to, in a file of at most a few hundred lines. `engine/AGENTS.md`
+  says which step holds what.
+- A branch from before this change has to move what it changed in `TimelineCalculator.kt` to the class that holds it.
+- The engine is still one module. Cutting vestos and niddah into modules of their own is left for when another app
+  needs one of them.
