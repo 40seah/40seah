@@ -24,6 +24,7 @@ import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.SAMPLE_KAVUA
 import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.TestPlaces.boston
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
@@ -67,6 +68,7 @@ import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.ui.place.PlaceSetting
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonArray
@@ -499,6 +501,19 @@ class ShowingTest {
         hisModel.locations.chooseDefaultPlace(london)
         assertNoWindow()
         assertNull(hisModel.setup)
+    }
+
+    @Test
+    fun stillInHisCityIsKeptByWhereHisPhoneWasNotByHerCity() {
+        hisPhone.timeZone = london.timeZone
+        hisModel.locations.stayedInPlace()
+        hers.add(History(jerusalem).apply { bedikah("2027-01-05T09:00") })
+        pair()
+        assertEquals(jerusalem, hisModel.place())
+        assertEquals(brooklyn, hisModel.locations.place)
+        // On Brooklyn's clock, so he has not left it, though it is another clock than hers.
+        hisModel.locations.foundPlace(boston)
+        assertEquals(london.tzId, his.settings.text(PlaceSetting.STAYED_IN_ZONE))
     }
 
     private fun reportOf(model: AppModel): String = runBlocking { model.report().text("What he wrote", "en") }
