@@ -44,7 +44,7 @@ class PagesModel internal constructor(
     /** [tab] over Today, the root, with nothing over it: a draft still open, as its page slides in, is cancelled. */
     private fun show(tab: Tab) {
         cancelEntry()
-        opened.backToRoot(Page.Home(tab).takeIf { tab != Tab.Today })
+        opened.backToRoot(Page.Home(tab))
     }
 
     /** Back: closes the page on top as its own Back or Close button does; another tab goes to Today. */
@@ -63,7 +63,7 @@ class PagesModel internal constructor(
         if (fromToday) selectTab(Tab.Today)
     }
 
-    /** Opens [card] on top, or goes back to it when it is already open ([BackStack.push]). */
+    /** Opens [card] on top, or goes back to one already open, such as a rule from its own source ([BackStack.push]). */
     fun open(card: Card) {
         DebugLog.note("card ${card.kind} ${card.key.orEmpty()}")
         opened.push(Page.Setting(card))

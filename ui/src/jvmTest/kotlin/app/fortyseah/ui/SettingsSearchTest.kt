@@ -1,10 +1,7 @@
 package app.fortyseah.ui
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import app.fortyseah.design.parts.SearchField
-import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.parts.wholePage
 import app.fortyseah.design.res.clear
 import app.fortyseah.engine.rules.BedikahPlan
@@ -14,8 +11,7 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
-import app.fortyseah.shell.FoundSettings
-import app.fortyseah.shell.res.settings_search
+import app.fortyseah.shell.SettingsPage
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.TestClock
@@ -43,7 +39,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
-import app.fortyseah.shell.res.Res as ShellRes
 
 /** The search on Settings: what it finds, and where a tap on it leads. */
 class SettingsSearchTest : ScreenshotTests() {
@@ -72,12 +67,14 @@ class SettingsSearchTest : ScreenshotTests() {
         act()
     }
 
+    /** Settings with what [query] finds in place of its rows; the box stays empty, as a sweep cannot type in it. */
     @Composable
     private fun Found(query: String) =
-        Column(Modifier.wholePage().scrollingPage()) {
-            SearchField(query, stringResource(ShellRes.string.settings_search)) {}
-            FoundSettings(checkNotNull(model.settingsFound(query)?.ifEmpty { null }) { "nothing found by $query" }) {}
-        }
+        SettingsPage(
+            { checkNotNull(model.settingsFound(query)?.ifEmpty { null }) { "nothing found by $query" } },
+            {},
+            Modifier.wholePage(),
+        ) {}
 
     @Test
     fun everySettingIsFoundByItsOwnNameInEveryLanguage() =

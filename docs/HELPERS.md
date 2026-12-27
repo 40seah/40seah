@@ -1488,8 +1488,8 @@ and what it may do, never an app's model.
 - `SettingsPage`: the Settings tab: its title, the search box, and what was found or else the app's own sections.
 - `SettingKind`, `SettingTarget`: a kind of setting card, with its title, its row's icon or the card it is under, and
   what a tap opens, a card of that kind. 40seah's are `CardKind` and `Card`.
-- `SearchableSetting`, `settingsFound`, `FoundSettings`: a setting the search can find by its title or other words, what
-  a query finds among an app's, and their rows (ADR 0108).
+- `SearchableSetting`, `settingsFound`: a setting the search can find by its title or other words, and what a query
+  finds among an app's (ADR 0108).
 - `LanguageChoices`, `languageName`: the language card, which the first run's Language step shows too, and a
   language's name in itself, the language row's value.
 
@@ -1724,7 +1724,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
 - `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
   `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Never wait in real time.
-- `textsDrawn`: every text a composed screen places, to check a piece is on it.
+- `textsDrawn`: every text a composed screen places, at once or some frames on, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, its placeholders filled if given, to compare with what
   `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.

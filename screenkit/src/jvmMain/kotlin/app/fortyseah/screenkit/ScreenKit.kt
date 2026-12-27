@@ -815,5 +815,8 @@ fun textsOf(node: SemanticsNode): List<String> =
         .orEmpty()
         .map { it.text }
 
-/** Every text [content] places, composed once in a phone-sized scene in the light theme. */
-fun textsDrawn(content: @Composable () -> Unit): List<String> = nodesDrawn(content = content, read = ::textsOf)
+/** Every text [content] places in a phone-sized scene in the light theme, [frames] frames on, such as [SETTLING_FRAMES]. */
+fun textsDrawn(
+    frames: Int = 0,
+    content: @Composable () -> Unit,
+): List<String> = nodesDrawn(content = content, frames = frames, read = ::textsOf)

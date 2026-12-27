@@ -10,7 +10,7 @@ class BackStack<P : Any>(
 
     val pages: List<P> get() = opened
 
-    /** Opens [page] on top; one already open, such as a rule from its own source, is gone back to instead. */
+    /** Opens [page] on top; one already open is gone back to instead. */
     fun push(page: P) {
         val open = opened.indexOf(page)
         if (open >= 0) opened.removeRange(open + 1, opened.size) else opened += page
@@ -27,9 +27,9 @@ class BackStack<P : Any>(
         if (opened.lastIndex > 0 && opened.last() == page) opened.removeAt(opened.lastIndex)
     }
 
-    /** Leaves only the root, and [over] it if given. */
-    fun backToRoot(over: P?) {
+    /** Leaves only the root with [page] on it, or the root alone when [page] is the root. */
+    fun backToRoot(page: P) {
         opened.removeRange(1, opened.size)
-        if (over != null) opened += over
+        push(page)
     }
 }

@@ -17,6 +17,7 @@ import app.fortyseah.design.parts.SearchField
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.phone.PhoneLanguage
 import app.fortyseah.design.text.APP_LANGUAGES
+import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.shell.res.Res
 import app.fortyseah.shell.res.lang_en
@@ -71,7 +72,7 @@ fun <C : SettingTarget> settingsFound(
 
 /** The settings [found], each under its title with the page it is on, in place of Settings' own rows. */
 @Composable
-fun <C : SettingTarget> FoundSettings(
+private fun <C : SettingTarget> FoundSettings(
     found: List<Pair<String, SearchableSetting<C>>>,
     onOpen: (C) -> Unit,
 ) {
@@ -109,17 +110,16 @@ fun <C : SettingTarget> SettingsPage(
     }
 }
 
-/** The app's languages, each named in itself; null is the phone's own. */
-private val LANGUAGES =
-    listOf(null to Res.string.language_system) +
-        APP_LANGUAGES.zip(listOf(Res.string.lang_en, Res.string.lang_he, Res.string.lang_yi))
+/** Each of the app's languages, named in itself. */
+private val LANGUAGE_NAMES =
+    mapOf(ENGLISH to Res.string.lang_en, "he" to Res.string.lang_he, "yi" to Res.string.lang_yi)
 
+/** The name of the language [tag], or of the phone's own when it is null. */
 @Composable
-fun languageName(tag: String?): String =
-    stringResource(LANGUAGES.firstOrNull { it.first == tag }?.second ?: Res.string.language_system)
+fun languageName(tag: String?): String = stringResource(LANGUAGE_NAMES[tag] ?: Res.string.language_system)
 
 /** The language card: the phone's language, or English, Hebrew or Yiddish, each named in itself. */
 @Composable
 fun LanguageChoices(platform: PhoneLanguage) {
-    Choices(LANGUAGES.map { it.first }, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
+    Choices(listOf(null) + APP_LANGUAGES, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
 }

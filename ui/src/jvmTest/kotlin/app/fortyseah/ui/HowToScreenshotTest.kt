@@ -68,7 +68,7 @@ class HowToScreenshotTest : ScreenshotTests() {
             HowTo.entries.forEach { topic ->
                 val page = @Composable { Shown(pageOf(topic)) }
                 lightAndDark("how-to-${topic.name.lowercase()}-$language", rtl, content = page)
-                val texts = textsDrawn(page)
+                val texts = textsDrawn(content = page)
                 val steps = topic.steps.flatMap { (step, detail) -> listOf(step, detail) }
                 val expected = (steps + topic.title + topic.note).filterNotNull()
                 val missing = expected.map { plainTerms(string(it)) } - texts.toSet()
@@ -90,7 +90,7 @@ class HowToScreenshotTest : ScreenshotTests() {
                     listOf(g.title) +
                         HowTo.entries.filter { it.group == g }.map { it.title }
                 }
-            val texts = textsDrawn(list)
+            val texts = textsDrawn(content = list)
             assertEquals(named.map(::string), texts - string(Res.string.settings_how_to))
         }
 

@@ -1078,7 +1078,7 @@ class LocationTest : ScreenshotTests() {
             "recently deleted" to { Column { RecentlyDeleted(model) } },
             "the question" to { Shown(Travel.Ask(london.timeZone, unnamed)) },
             "the greeting" to { Shown(Travel.Moved(unnamed, cautioned = false)) },
-        ).forEach { (where, page) -> named(where, textsDrawn(page)) }
+        ).forEach { (where, page) -> named(where, textsDrawn(content = page)) }
         model.entry.openEntry(bedikah.id)
         drawingApp(model) { named("the entry screen", texts()) }
         model.entry.submit()

@@ -27,12 +27,10 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
-import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.textsDrawn
-import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.WhatsNew
@@ -203,8 +201,7 @@ class TabsScreenshotTest : ScreenshotTests() {
     ) {
         val notes = runBlocking { changelogs.notes(WhatsNew("0.1.2", "0.1.0"), language) }
         assertEquals(listOf("0.1.2", "0.1.1"), notes.map { it.version })
-        val sheet = @Composable { WhatsNewSheet(WhatsNew("0.1.2"), changelogs) {} }
-        val card = nodesDrawn(content = sheet, frames = SETTLING_FRAMES, read = ::textsOf)
+        val card = textsDrawn(SETTLING_FRAMES) { WhatsNewSheet(WhatsNew("0.1.2"), changelogs) {} }
         assertTrue(notes.first().items.first() in card, "the card reads the app's language's changelog")
         val link = changelogs.link(language)
         onSheet("whats-new-skipped-$language", rtl) { WhatsNewList(notes, link) }
@@ -219,7 +216,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         val model = AppModel(freshStore(clock), platform, clock)
         val welcome = @Composable { FirstRun(SetupStep.WELCOME, model, platform, now) }
         lightAndDark("setup-welcome-$suffix", rtl, content = welcome)
-        val shown = textsDrawn(welcome)
+        val shown = textsDrawn(content = welcome)
         listOf(
             Res.string.app_name,
             Res.string.welcome_line,
@@ -236,7 +233,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         val where = @Composable { FirstRun(SetupStep.WHERE, model, asksForLocation, now) }
         lightAndDark("setup-where-$suffix", rtl, content = where)
         themed("setup-where-keyboard-$suffix", rtl, window = TestWindow.TYPING, content = where)
-        val asks = textsDrawn(where)
+        val asks = textsDrawn(content = where)
         assertEquals(1, asks.count { it.length > LONGEST_LABEL }, "one text on why it asks for location: $asks")
         assertTrue(string(ZmanimRes.string.location_recommended) in asks, "$asks")
         model.platform = allowsLocation

@@ -188,7 +188,13 @@ class ShailahScreenshotTest : ScreenshotTests() {
                     brooklyn,
                 )
             }
-            assertEquals(1, textsDrawn(list).count { it.endsWith(end) }, "in the list in $tag: ${textsDrawn(list)}")
+            assertEquals(
+                1,
+                textsDrawn(content = list).count {
+                    it.endsWith(end)
+                },
+                "in the list in $tag: ${textsDrawn(content = list)}",
+            )
             val day = assertNotNull(model.calendar.day(LocalDate(2026, 12, 6), now))
             val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
             assertEquals(1, card.count { it.endsWith(end) }, "on the day's card in $tag: $card")

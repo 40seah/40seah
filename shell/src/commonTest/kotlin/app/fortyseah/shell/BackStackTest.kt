@@ -29,7 +29,7 @@ class BackStackTest {
 
     @Test
     fun theRootNeverCloses() {
-        stack.backToRoot(null)
+        stack.backToRoot("root")
         stack.close("root")
         stack.closeOnTop("root")
         assertEquals(listOf("root"), stack.pages)
@@ -39,7 +39,7 @@ class BackStackTest {
     fun backToTheRootLeavesItAloneOrWithOnePageOverIt() {
         stack.backToRoot("d")
         assertEquals(listOf("root", "d"), stack.pages)
-        stack.backToRoot(null)
-        assertEquals(listOf("root"), stack.pages)
+        stack.backToRoot("root")
+        assertEquals(listOf("root"), stack.pages, "the root is not opened over itself")
     }
 }

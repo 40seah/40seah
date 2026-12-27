@@ -1,18 +1,17 @@
 package app.fortyseah.shell
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.runtime.Composable
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.phone.PhoneLanguage
+import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
-import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.texts
-import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.res.Res
@@ -44,8 +43,7 @@ class ShellScreensTest : ScreenshotTests() {
 
     @Test
     fun whatsNewShowsTheRunningVersionsNotes() {
-        val sheet = @Composable { WhatsNewSheet(WhatsNew("0.2.0"), changelogs) {} }
-        val shown = nodesDrawn(content = sheet, frames = SETTLING_FRAMES, read = ::textsOf)
+        val shown = textsDrawn(SETTLING_FRAMES) { WhatsNewSheet(WhatsNew("0.2.0"), changelogs) {} }
         assertTrue("Something new" in shown, "$shown")
     }
 
@@ -100,6 +98,11 @@ class ShellScreensTest : ScreenshotTests() {
         whileComposed(content = { Column { LanguageChoices(phone) } }) { scene ->
             val time = scene.settle(0)
             assertTrue(scene.texts().containsAll(listOf("English", "עברית", "ייִדיש")), "${scene.texts()}")
+            assertEquals(
+                APP_LANGUAGES.size + 1,
+                scene.texts().toSet().size,
+                "a name of its own for each, and the phone's",
+            )
             scene.tapText("עברית", time)
         }
         assertEquals("he", chosen)

@@ -104,7 +104,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
                     drawn += Triple(day.date, start, end)
                 }
             }
-        assertTrue(LEGEND in textsDrawn(page))
+        assertTrue(LEGEND in textsDrawn(content = page))
         val days = month(0).weeks.flatten().map { it.date }
         val edges = days.map { Triple(it, it.dayOfWeek == DayOfWeek.SUNDAY, it.dayOfWeek == DayOfWeek.SATURDAY) }
         assertEquals(edges, drawn.distinct().filter { it.first in days })
@@ -122,7 +122,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
                 button = { Text("+") },
             ) { Text("times") }
         }
-        val texts = textsDrawn(frame)
+        val texts = textsDrawn(content = frame)
         assertTrue(texts.containsAll(listOf("Pesach", "a line", "+", "times")), "$texts")
         val actions = nodesDrawn(content = frame) { it.config.getOrElse(CustomActions) { emptyList() } }
         assertEquals(listOf(string(Res.string.day_previous), string(Res.string.day_next)), actions.map { it.label })
@@ -283,7 +283,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
     private fun april(holidays: HolidayLevel): Pair<List<String>, List<String>> {
         val view = CalendarView(holidays = holidays)
         val page = @Composable { Calendar(LocalDate(2027, 4, 7), view) }
-        return nodesDrawn(content = page, read = ::descriptionsOf) to textsDrawn(page)
+        return nodesDrawn(content = page, read = ::descriptionsOf) to textsDrawn(content = page)
     }
 
     @Test

@@ -288,7 +288,7 @@ class ScreenshotTest : ScreenshotTests() {
         val week = listOf(BedikahDay(LocalDate(2026, 12, 6), 3, listOf(ticked), isToday = true))
         inEveryLanguage { tag, _ ->
             for (page in listOf<@Composable () -> Unit>({ TodayShot(today) }, { Week(week) })) {
-                val texts = textsDrawn(page)
+                val texts = textsDrawn(content = page)
                 assertTrue(texts.any { it.endsWith(" · ${jerusalem.label}") }, "in $tag: $texts")
             }
         }
