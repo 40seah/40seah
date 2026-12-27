@@ -47,11 +47,7 @@ class HowToScreenshotTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
 
     /** A phone with every card the pages have a row to. */
-    private val phone =
-        object : Platform {
-            override val canPickFiles = true
-            override val backupName = "Google"
-        }
+    private val phone = ReminderPhone(canPickFiles = true, backupName = "Google")
 
     private fun modelOn(platform: Platform) = appOn(SharingTestPhone(clock) { MemoryRelay() }, clock, platform)
 

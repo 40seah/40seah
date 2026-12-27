@@ -13,6 +13,7 @@ import app.fortyseah.ui.rememberFromPhone
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.res.where_title_then
+import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationChoices
 import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.place.PhoneLocation
@@ -84,7 +85,10 @@ internal fun AppModel.rememberLocationOff(platform: Platform): Boolean =
 private fun AppModel.rememberLocationAllowed(platform: Platform): Boolean =
     rememberFromPhone { platform.locationAllowed }
 
-/** The location kept, titled by where it came from; [onClick] opens "Where are you?". */
+/** What the row to "Where are you?" is called: how the place is known. */
+internal val Location.rowTitle get() = source.title
+
+/** The location kept, under its [rowTitle]; [onClick] opens "Where are you?". */
 @Composable
 internal fun LocationRow(
     model: AppModel,
@@ -92,7 +96,7 @@ internal fun LocationRow(
 ) {
     val location = model.location ?: return
     ListRow(
-        stringResource(location.source.title),
+        stringResource(location.rowTitle),
         icon = CardKind.WHERE.icon,
         value = placeLabel(location.place),
         onClick = onClick,

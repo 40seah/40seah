@@ -91,8 +91,8 @@ class PairingScreenshotTest : ScreenshotTests() {
     /** A phone whose camera sees the codes that [sees] gives, at once; with none it stays open. Null refuses it. */
     private class CameraPhone(
         override val canScan: Boolean = true,
-        override val canPickFiles: Boolean = true,
-    ) : ReminderPhone(notificationsAllowed = false, canChooseLanguage = true) {
+        canPickFiles: Boolean = true,
+    ) : ReminderPhone(notificationsAllowed = false, canChooseLanguage = true, canPickFiles = canPickFiles) {
         var opened = 0
         var sees: () -> List<String>? = { emptyList() }
         var seesNow: (String) -> Unit = {}

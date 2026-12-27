@@ -81,7 +81,8 @@ class StringsTest {
             ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off", "Shabbos"),
             HEBREW to listOf("שבעת הימים", "נידה"),
         ).forEach { (language, words) ->
-            val text = shown(language)
+            // Never shown: she may type "Shabbos" to find the Shabbat card (ADR 0108).
+            val text = shown(language).lines().filterNot { "\"search_shabbos\"" in it }.joinToString("\n")
             words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0077)") }
         }
     }

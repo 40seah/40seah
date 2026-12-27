@@ -48,6 +48,7 @@ enum class LineIcon(
     FORWARD("M9 5l7 7-7 7", mirrored = true),
     BACK("M19 12H5M11 6l-6 6 6 6", mirrored = true),
     CLOSE("M6 6l12 12M18 6L6 18"),
+    SEARCH(circle(10.5f, 10.5f, 6.5f) + "M15.5 15.5L21 21"),
     CHECK(circle(12f, 12f, 9f) + "M8 12.5l3 3 5-6"),
 
     /** Something still to check off. */

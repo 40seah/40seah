@@ -31,6 +31,9 @@ enum class LuachZman(
 
     val shitos: List<Shita> = shitos.toList()
 
+    /** The shita of a time that has one alone: a switch among the settings, where more open a card; else null. */
+    val only: Shita? get() = shitos.singleOrNull()
+
     /** The shitos on until she chooses: the first, which the Zmanim page always showed. */
     val starting: List<Shita> get() = shitos.take(1)
 }

@@ -74,8 +74,7 @@ fun BedikosChoices(
         val next = plan.keeping(day, time, on)
         if (plan.leavesOutARequiredDay(next)) leaveOut(next) else model.remindOfBedikos(next)
     }
-    // The phone's own reminders are for the one who does them.
-    if (!model.viewing) BedikahNotifications(model, platform)
+    if (model.offers(ReminderKind.BEDIKAH)) BedikahNotifications(model, platform)
 }
 
 /** The phone's reminders of the bedikos: the clock time of the morning one, and how long before sunset the other goes. */

@@ -94,26 +94,27 @@ fun SharingPage(model: AppModel) {
         }
     }
     val server = sharing.server
-    // Until either of them stops, his phone checks for changes.
-    val checked = sharing.goesOn
     val open = { kind: CardKind -> { model.open(Card(kind)) } }
     Section(null) {
-        if (!checked && !model.viewing) CardRow(CardKind.SHARE_AGREE, onClick = open(CardKind.SHARE_AGREE))
-        if (!sharing.on) CardRow(CardKind.SHARE_CODE, onClick = open(CardKind.SHARE_CODE))
-        if (checked && model.viewing && server.isNotEmpty()) {
+        listOf(
+            CardKind.SHARE_AGREE,
+            CardKind.SHARE_CODE,
+        ).filter(model::offers).forEach { CardRow(it, onClick = open(it)) }
+        if (model.offers(CardKind.SYNC_EVERY)) {
             CardRow(CardKind.SYNC_EVERY, everyText(sharing.every), onClick = open(CardKind.SYNC_EVERY))
         }
         CardRow(
             CardKind.SYNC_SERVER,
             detail = server.ifEmpty { STANDARD_RELAY },
-            onClick = open(CardKind.SYNC_SERVER).takeUnless { sharing.on },
+            onClick = open(CardKind.SYNC_SERVER).takeIf { model.offers(CardKind.SYNC_SERVER) },
         )
     }
     if (!sharing.on) return
     var stopFailed by remember { mutableStateOf(false) }
     val stop = { stopFailed = !model.stopSharing() }
     when {
-        checked -> {
+        // Until either of them stops, his phone checks for changes.
+        sharing.goesOn -> {
             Note(stringResource(Res.string.sharing_how_often, everyText(sharing.every)))
             if (model.viewing) {
                 AskedRow(Res.string.sharing_stop, Res.string.sharing_stop_his, stop)

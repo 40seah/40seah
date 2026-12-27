@@ -363,18 +363,19 @@ enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
 
 /**
  * The setting cards, each opened over Settings (or as a first-run step), with its [title] and the [icon] on its
- * Settings row. A rule and a topic of rules take their titles from what they open.
+ * Settings row, or the card its row is [under]. A rule and a topic of rules take their titles from what they open.
  */
 enum class CardKind(
     val title: StringResource?,
     val icon: LineIcon? = null,
+    val under: CardKind? = null,
 ) {
     LANGUAGE(Res.string.settings_language, LineIcon.GLOBE),
     MINHAG(Res.string.settings_minhag, LineIcon.BOOK),
 
     /** Custom's own page: the preset it starts from, then every rule, each opening its own card. */
-    CUSTOM(Res.string.settings_custom),
-    RULE(null),
+    CUSTOM(Res.string.settings_custom, under = MINHAG),
+    RULE(null, under = CUSTOM),
 
     /** "Where are you?", on the first run and whenever no location is known too. */
     WHERE(Res.string.where_title, LineIcon.PIN),
@@ -393,7 +394,7 @@ enum class CardKind(
 
     /** The Zmanim settings page (ADR 0042): its rows open [ZMAN] cards. */
     ZMANIM(ZmanimRes.string.zmanim_settings, LineIcon.CLOCK),
-    ZMAN(null),
+    ZMAN(null, under = ZMANIM),
 
     NOTIFICATIONS(Res.string.settings_notifications, LineIcon.BELL),
     SHABBOS(Res.string.settings_shabbos, LineIcon.SUNSET),
@@ -403,43 +404,44 @@ enum class CardKind(
 
     SHARING(Res.string.sharing_title, LineIcon.PEOPLE),
 
-    /** Opened from [SHARING]: what the other phone will see, to agree to before its code is scanned. */
-    SHARE_AGREE(Res.string.sharing_share),
+    /** What the other phone will see, to agree to before its code is scanned. */
+    SHARE_AGREE(Res.string.sharing_share, under = SHARING),
 
-    /** Opened from [SHARING]: the code that brings another phone's calendar here. */
-    SHARE_CODE(Res.string.sharing_show),
+    /** The code that brings another phone's calendar here. */
+    SHARE_CODE(Res.string.sharing_show, under = SHARING),
 
-    /** Opened from [SHARING], as is [SYNC_EVERY], which only a phone that shows another's calendar has. */
-    SYNC_SERVER(Res.string.sharing_server),
-    SYNC_EVERY(Res.string.sharing_every),
+    SYNC_SERVER(Res.string.sharing_server, under = SHARING),
+
+    /** Only a phone that shows another's calendar has it. */
+    SYNC_EVERY(Res.string.sharing_every, under = SHARING),
     EXPORT(Res.string.settings_export, LineIcon.EXPORT),
     DELETED(Res.string.settings_deleted, LineIcon.TRASH),
 
     /** Help: how to do each thing in the app, each opening its own page (ADR 0096). */
     HOW_TO(Res.string.settings_how_to, LineIcon.QUESTION),
-    HOW_TO_PAGE(null),
+    HOW_TO_PAGE(null, under = HOW_TO),
 
     /** Help: the tour of the main screens. */
     TOUR(Res.string.settings_tour, LineIcon.PLAY),
 
     /** Help: the sources of rulings, each opening its own card. */
     SOURCES(Res.string.settings_sources, LineIcon.BOOK),
-    SOURCE(null),
+    SOURCE(null, under = SOURCES),
 
     /** Help: every term the app explains, each opening its explanation. */
     TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),
     ABOUT(Res.string.settings_about, LineIcon.INFO),
 
-    /** Report a problem, opened from About (ADR 0095). */
-    REPORT(DiagnosticsRes.string.report_problem),
+    /** Report a problem (ADR 0095). */
+    REPORT(DiagnosticsRes.string.report_problem, under = ABOUT),
 
     /** Another city for the Zmanim tab: a choice, not a setting. */
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
 }
 
 /**
- * An open card; [key] names the rule for [CardKind.RULE] or the zmanim table row for [CardKind.ZMAN], [source] the
- * source for [CardKind.SOURCE], [howTo] the page for [CardKind.HOW_TO_PAGE].
+ * An open card; [key] names the rule for [CardKind.RULE], or for [CardKind.MINHAG] one searched for that only Custom
+ * can change, or the zmanim table row for [CardKind.ZMAN]; [source] and [howTo] what their own kinds show.
  */
 data class Card(
     val kind: CardKind,
@@ -2114,17 +2116,40 @@ class AppModel(
     fun canExport(): Boolean = canEdit && platform.canPickFiles && phoneCrypto() != null
 
     /**
-     * Whether this phone has [kind]'s card: a row to it shows only then. What she deleted stays on her phone, so on
+     * Whether [kind]'s card can be opened on this phone; a row to it is a tap only then. What she deleted stays on her phone, so on
      * another the card would say that nothing was.
      */
     fun offers(kind: CardKind): Boolean =
         when (kind) {
             CardKind.LANGUAGE -> platform.canChooseLanguage
+
             CardKind.BACKUP -> canEdit && platform.backupName != null
+
             CardKind.EXPORT -> canExport()
+
             CardKind.DELETED -> canEdit
+
+            CardKind.CUSTOM -> halachic().isEditable
+
             CardKind.SHARING -> sharing != null
+
+            CardKind.SHARE_AGREE -> !viewing && sharing?.goesOn == false
+
+            CardKind.SHARE_CODE, CardKind.SYNC_SERVER -> sharing?.on == false
+
+            // How often is asked only for a server of one's own.
+            CardKind.SYNC_EVERY -> viewing && sharing?.let { it.goesOn && it.server.isNotEmpty() } == true
+
             CardKind.TOUR -> platform.memoryDriver != null
+
+            else -> true
+        }
+
+    /** Whether this phone sends reminders of [kind]: a hefsek and the bedikos are for the one who does them. */
+    fun offers(kind: ReminderKind): Boolean =
+        when (kind) {
+            ReminderKind.HEFSEK -> !viewing
+            ReminderKind.BEDIKAH -> !viewing && !halachic().bedikos.keepsNone
             else -> true
         }
 

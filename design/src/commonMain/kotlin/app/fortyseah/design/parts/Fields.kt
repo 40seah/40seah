@@ -2,6 +2,7 @@ package app.fortyseah.design.parts
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.OutlinedSecureTextField
@@ -9,20 +10,27 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.clear
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.LineIconView
+import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.color
+import org.jetbrains.compose.resources.stringResource
 
 private val fieldModifier = Modifier.fillMaxWidth().padding(vertical = Space.Small)
 
-/** Without [oneLine] it grows for a note. [action] names the keyboard's enter key. */
+/** Without [oneLine] it grows for a note. */
 @Composable
 fun LineField(
     value: String,
     label: String?,
     hint: String? = null,
     oneLine: Boolean = true,
-    action: ImeAction = ImeAction.Default,
     onChange: (String) -> Unit,
 ) {
     OutlinedTextField(
@@ -31,10 +39,44 @@ fun LineField(
         singleLine = oneLine,
         label = label?.let { { Text(it) } },
         placeholder = hint?.let { { Text(it) } },
-        keyboardOptions = KeyboardOptions(imeAction = action),
         modifier = fieldModifier,
     )
 }
+
+/**
+ * What to look for, on the page that shows what is found under it. Not Material's `SearchBar`, which shows it over the
+ * page and is gone once one is opened, so Back would not come back to the list.
+ */
+@Composable
+fun SearchField(
+    query: String,
+    label: String,
+    onChange: (String) -> Unit,
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+    OutlinedTextField(
+        value = query,
+        onValueChange = onChange,
+        singleLine = true,
+        label = { Text(label) },
+        leadingIcon = { LineIconView(LineIcon.SEARCH, color(LocalPalette.current.textMuted)) },
+        trailingIcon = {
+            if (query.isNotEmpty()) IconAction(LineIcon.CLOSE, stringResource(Res.string.clear), { onChange("") })
+        },
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        // It finds as one types, so the key has only the keyboard to put away.
+        keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+        modifier = fieldModifier,
+    )
+}
+
+/** What the [SearchField] over it [found], a [row] for each, or [none], which a screen reader says as it comes. */
+@Composable
+fun <T> FoundRows(
+    found: List<T>,
+    none: String,
+    row: @Composable (T) -> Unit,
+) = if (found.isEmpty()) Note(none, Modifier.sayChanges()) else RowsCard { found.forEach { row(it) } }
 
 /**
  * A passphrase, hidden but for the last letter typed when the phone allows it. [note] sits under the field, in the

@@ -23,6 +23,7 @@ import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
@@ -60,9 +61,7 @@ fun NotificationChoices(
 ) {
     val prefs = model.rememberNotificationPrefs()
     ReminderPermissions(model, platform)
-    // The status before Shabbos and Yom Tov and the bedikos have cards of their own; a hefsek only she does.
-    val hers = setOfNotNull(ReminderKind.HEFSEK.takeIf { model.viewing })
-    (ReminderKind.entries - ReminderKind.REST_STATUS - ReminderKind.BEDIKAH - hers).forEach { kind ->
+    ReminderKind.entries.filter { it.card == CardKind.NOTIFICATIONS && model.offers(it) }.forEach { kind ->
         // The bedikah after an onah is hers, so only her phone reminds of it.
         val note = Res.string.notif_onah_note.takeIf { kind == ReminderKind.ONAH && !model.viewing }
         ReminderSwitch(kind, prefs, model::setNotificationPrefs, note)
