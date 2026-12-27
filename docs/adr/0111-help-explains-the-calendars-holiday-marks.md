@@ -11,8 +11,8 @@ The owner decided on 26 December 2026 that Help should explain them, in one shor
 
 ## Decision
 
-- **A note on "Read the calendar".** `how_to_calendar_note` says what a picture or a line, the candle and the three
-  stars mean, and that the candles above the calendar change what shows.
+- **A note on "Read the calendar".** `how_to_calendar_note` says what a picture or a line means, that a tap on the
+  candles adds the times, what the candle and the three stars beside them mean, and how to hide it all.
 - **The calendar stays as it is.** Its key does not name the marks, and the button is still in the strip alone.
 
 ## Consequences

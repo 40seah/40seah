@@ -934,7 +934,7 @@
     <string name="how_to_calendar_parts">Getting around</string>
     <string name="how_to_calendar_1">Tap a day for its times and entries</string>
     <string name="how_to_calendar_2">Swipe sideways for another month</string>
-    <string name="how_to_calendar_note">A small picture or a line over a day means a holiday or Tishah B’Av. A small candle is the time of candle lighting, and three stars are when Shabbat or Yom Tov ends. To change what shows, pull the page down and tap the candles.</string>
+    <string name="how_to_calendar_note">A small picture or a line over a day means a holiday or Tishah B’Av. To see times too, pull the page down and tap the candles: a small candle is candle lighting, and three stars are when Shabbat or Yom Tov ends. Tap again to hide it all.</string>
 
     <string name="how_to_why_onah">See why a day is an onah</string>
     <string name="how_to_why_onah_1">Tap Why beside the onah</string>
