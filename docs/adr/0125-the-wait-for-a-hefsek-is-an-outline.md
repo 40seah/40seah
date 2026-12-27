@@ -40,4 +40,4 @@ drawing below from mockups in light and dark.
 - A hefsek made on its first day between candle lighting and sunset has a wait of those few minutes before it.
 - A second sighting entered during the wait is part of the same period, as before, and does not turn it crimson again,
   unless it comes so late that it begins a cycle of its own.
-- `Engine.RULES_NUMBER` goes up to 6, so two phones that share a calendar on different versions ask for an update.
+- `Engine.RULES_NUMBER` goes up to 7, so two phones that share a calendar on different versions ask for an update.
