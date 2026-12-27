@@ -129,10 +129,15 @@ class MikvahEnteredAheadTest {
     @Test
     fun aShailahStillOpenKeepsHerSeparatedUntilTheAnswer() {
         val times = listOf("2026-12-09T10:00", "2026-12-10T16:00")
-        for (asked in times) {
-            val history =
-                sampleSeparation().apply { shailah(asked) }.mikvahAhead(thursday)
-            val night = history.at("2026-12-10T21:00")
+        val enteredBy =
+            listOf<History.() -> Unit>(
+                { mikvahAhead(thursday) },
+                { mikvah("2026-12-10T20:00") },
+                { mikvah("2026-12-12T20:00") },
+            )
+        for ((asked, enter) in times.flatMap { asked -> enteredBy.map { asked to it } }) {
+            val history = sampleSeparation().apply { shailah(asked) }.apply(enter)
+            val night = history.at("2026-12-12T21:00")
 
             fun answered(outcome: ShailahOutcome) = history.snapshot(night).preview("shailah-3", outcome)
             assertEquals(
@@ -148,14 +153,15 @@ class MikvahEnteredAheadTest {
     }
 
     @Test
-    fun aMikvahEnteredAtNightStillEndsTheWaitForAnAnswer() {
-        val history =
-            sampleSeparation().apply {
-                shailah("2026-12-09T10:00")
-                mikvah("2026-12-10T20:00")
-            }
-        val today = history.snapshot(history.at("2026-12-10T21:00")).today
-        assertEquals(Tone.PERMITTED, today.view.tone)
+    fun aShailahOfAnEarlierCycleKeepsHerSeparatedToo() {
+        val history = sampleSeparation().apply { shailah("2026-12-09T10:00") }
+        history.mikvah("2026-12-10T20:00")
+        history.sighting("2026-12-27T10:00")
+        history.hefsek("2026-12-31T15:00")
+        history.mikvah("2027-01-07T20:00")
+        val snapshot = history.snapshot(history.at("2027-01-08T12:00"))
+        assertEquals(Tone.SHAILAH_HELD, snapshot.today.view.tone)
+        assertEquals(Tone.PERMITTED, snapshot.preview("shailah-3", ShailahOutcome.CONTINUE).tone)
     }
 
     @Test

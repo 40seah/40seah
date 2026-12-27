@@ -456,7 +456,6 @@ internal class SeparationWalk(
                 mikvahId = e.id,
                 mikvahAt = e.at,
                 mikvahDay = item.slot.dayDate,
-                mikvahEnteredAhead = ahead,
             )
         cycle = null
         state = PeriodKind.PERMITTED

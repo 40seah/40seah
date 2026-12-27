@@ -426,8 +426,6 @@ data class Cycle(
     val mikvahAt: Instant? = null,
     /** The Hebrew day of the mikvah, as a civil date: the day after day 7 when it was on time. */
     val mikvahDay: LocalDate? = null,
-    /** The mikvah is at its nightfall itself: she entered it ahead, by day, not once she had immersed (ADR 0120). */
-    val mikvahEnteredAhead: Boolean = false,
     /** A sighting during the seven days or before the mikvah ended this cycle and began the next. */
     val endedBySighting: Boolean = false,
     /** Shailahs asked during this cycle with no answer yet: mikvah night holds only if the answer is OK. */
@@ -664,7 +662,7 @@ data class Timeline(
 
 /**
  * Pending from [at] to [until], the rest of the seven days up to mikvah night. [until] is null outside the seven days,
- * before a hefsek, or where she entered the mikvah ahead.
+ * before a hefsek, or once she entered the mikvah.
  */
 @EngineOnly
 data class PendingShailah(

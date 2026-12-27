@@ -4,7 +4,7 @@
 - Date: 2026-12-27
 - Amends: [0029](0029-hefsek-and-mikvah-are-entries-of-a-day.md), and in part
   [0014](0014-screens-theme-and-languages.md) (when an entry counts down),
-  [0027](0027-booklet-bedikah-and-shailah-rules.md) (an open shailah and a mikvah entered ahead),
+  [0027](0027-booklet-bedikah-and-shailah-rules.md) (an open shailah and the mikvah),
   [0064](0064-pages-scroll-where-the-room-is-short.md) (when the entry page's foot scrolls),
   [0067](0067-today-shows-notifications-again.md) (the mikvah reminder once it is entered),
   [0091](0091-one-location-and-every-entry-confirmed.md) (entries saved before are not repaired) and
@@ -52,9 +52,11 @@ clear, with no pop-up, on the entry card itself.
   was made in is before the mikvah, and one made after it is after, wherever she is later, so no answer changes with
   where she is or once the night is over. The phone of one who sees her calendar goes by where she was when she saved
   it (ADR 0102), from then on and not from its nightfall.
-- **An open shailah holds it.** She cannot know in the daytime what will still be open that evening, so a mikvah entered
-  ahead does not make her permitted over a shailah that waits for its answer, which keeps her apart (ADR 0027; Code of
-  Jewish Family Purity, p. 24). One entered at night is unchanged.
+- **An open shailah holds the mikvah.** While a shailah waits for its answer a mikvah does not make her permitted, whether
+  she entered it ahead or at night: she stays apart until the answer (ADR 0027; Code of Jewish Family Purity, p. 24).
+  Until now one entered at night ended the wait. The owner decided on 27 December 2026 that both are held: it is the
+  cautious side, and one rule is clearer than two. The mikvah stays as entered, so with the answer OK she is permitted
+  from it on. A sighting before the mikvah still ends the wait, as the days start again from it.
 - **A sighting before nightfall sets it aside.** It is then no mikvah of any seven days, and nothing warns her of it,
   also when a new hefsek followed that day.
 - **A mikvah up to ten seconds before nightfall is at nightfall** (`FixedRules.nightfallAllowance`). An entry made
@@ -76,6 +78,8 @@ clear, with no pop-up, on the entry card itself.
   were, count now too.
 - A mikvah is saved at the nightfall of her settings then. If she later sets a later nightfall, that one is before it
   and no longer counts, as has been so of one entered at night; she enters it again.
+- A shailah she never answered keeps her apart from the update on, also one of an earlier cycle, as one asked while
+  permitted always has. Today shows it, and she records the answer there.
 - Two phones that share a calendar tell by the rules number that one of them has the older answers.
 - `MikvahEnteredAheadTest`, `SnapshotTest`, `SeparationTest`, `AppModelTest` and `MikvahEntryScreenshotTest` hold this,
   and the fixture `57-mikvah-seconds-before-nightfall-counts`.

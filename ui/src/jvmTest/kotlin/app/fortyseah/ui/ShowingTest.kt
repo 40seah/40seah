@@ -256,7 +256,8 @@ class ShowingTest {
 
     @Test
     fun theStatusBeforeShabbosReadsTheSameAsHers() {
-        // Friday morning, a week after her mikvah.
+        // Friday morning, a week after her mikvah, her shailah answered OK.
+        hers.entries.edit(herShailah.id, outcome = ShailahOutcome.CONTINUE)
         hers.add(History().apply { mikvah("2027-01-07T20:00") })
         clock.time = Instant.parse("2027-01-15T15:00:00Z")
         pair()
