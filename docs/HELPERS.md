@@ -72,7 +72,8 @@ For fully rounded ends, as on chips and one-line buttons, use Compose's own `Cir
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
   columns, and can slow its growth, so secondary text such as a row's value stays smaller than its title.
-- `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, or Skip beside the bar of steps.
+- `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, Skip beside the bar of steps, or
+  the date picker's days.
 - `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
 
 Text sizes come from the theme's `MaterialTheme.typography`; `displaySmall` is the Today status word's alone. Never
@@ -285,6 +286,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `FoundRows`: what a search found, a row for each, or the words for nothing found.
 - `SecretField`: a passphrase, on Material's secure field: hidden but for the last letter typed, never copied, with
   a note under it that can show an error.
+- `fieldColors`: a field's colors, with a label readable on a dark card while typing, for a field Material draws itself.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/CardParts.kt`
 

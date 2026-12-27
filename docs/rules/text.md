@@ -17,13 +17,13 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
 - `search_<card>` holds other words one may type to find a setting card (ADR 0108). No screen shows them, but the rules
   for words here hold for them too, except that `search_shabbos` has "Shabbat", which people type.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. English spells
-  שבת "Shabbos" and "Motzei Shabbos", never "Shabbat", as KosherKotlin does (ADR 0121, `StringsTest`). Keys and code names keep
-  their current spelling.
+  שבת "Shabbos" and "Motzei Shabbos", never "Shabbat", as KosherKotlin does (ADR 0121, `StringsTest`); only the
+  calendar's narrow columns keep "Sat". Keys and code names keep their current spelling.
 - Holidays, fasts, parshiyos and Hebrew months have KosherKotlin's names (`holidayText`, `parshaText`,
   `hebrewMonthName`), and our own English sentences spell them so: "Tishah B'Av", never "Tisha", and "Teves", never
   "Tevet" (ADRs 0109 and 0121). A zman's name is a text of ours, since the library has no Yiddish; its English and
   Hebrew are the library's `ZmanType` (`LibraryZmanNamesTest`), but for Havdalah, which it has none for, and "Bein
-  hashmashos" (ADR 0066).
+  hashmashos" (ADR 0066). It is written once, and whatever shows it asks for that text.
 - Use common parlance for halachic terms, in the words people use, and the term ADR 0066 settled for each:
   "seven clean days", שבעה נקיים; "Apart" or "Permitted", אסורה or מותרת; "postponed" for a mikvah night or a
   Tishah B'Av put off.

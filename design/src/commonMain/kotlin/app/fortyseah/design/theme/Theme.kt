@@ -87,7 +87,7 @@ fun CapFontScale(
 
 /**
  * The largest a word that shares a phone's width grows with its font size: a tab's name, the most four fit across a
- * phone in each language, and Skip, beside the bar of steps.
+ * phone in each language, Skip, beside the bar of steps, and the date picker's days.
  */
 internal const val SHARED_ROW_FONT_SCALE = 1.3f
 

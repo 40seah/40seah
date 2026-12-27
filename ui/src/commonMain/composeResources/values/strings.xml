@@ -301,7 +301,6 @@
     <string name="type_missed_bedikah">Bedikah missed</string>
     <string name="option_recount">You are asked; if you missed it, you count the seven clean days again</string>
     <string name="option_recount_short">Asked; count again</string>
-    <string name="rule_time_dawn">Dawn</string>
     <string name="option_degrees_19_8">19.8°, or where the sun stays higher, the earlier of 16.1° and 90 minutes before sunrise</string>
     <string name="option_degrees_19_8_short">19.8°</string>
     <string name="option_degrees_16_1">16.1°, or 72 minutes before sunrise</string>
@@ -541,7 +540,7 @@
     <string name="notif_lead">How long before</string>
     <string name="notif_mikvah_lead">How long before nightfall</string>
     <string name="notif_allow">Allow reminders</string>
-    <string name="notif_locked">Locked, every notification says only "Reminder".</string>
+    <string name="notif_locked">Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov".</string>
     <string name="notif_about">Get a reminder for a hefsek, an onah and mikvah night.</string>
     <string name="notif_keep">Keep them on if I don’t open the app for a while</string>
     <string name="notif_keep_how">On the next page, turn off the switch for unused apps.</string>
@@ -555,7 +554,7 @@
     <string name="shabbos_explain">Nothing is scheduled during Shabbos or Yom Tov. One notification before candle lighting gives the status until havdalah.</string>
     <string name="shabbos_status">Status before Shabbos and Yom Tov</string>
     <string name="shabbos_lead">How long before candle lighting</string>
-    <string name="discreet_explain">Locked, notifications already say only "Reminder". With this on, they say only that when unlocked too, or your own words if you write some below.</string>
+    <string name="discreet_explain">Locked, notifications already say only "Reminder", "Shabbos" or "Yom Tov". With this on, they say only "Reminder" when unlocked too, or your own words if you write some below.</string>
     <string name="discreet_on">Hide the details when unlocked too</string>
     <string name="discreet_text">Your own words instead</string>
 
@@ -944,7 +943,7 @@
     <string name="how_to_privacy_1">In Settings, turn on App lock</string>
     <string name="how_to_privacy_1_detail">The app then opens only with your fingerprint, face or screen lock.</string>
     <string name="how_to_privacy_2">Turn on Hide notification details</string>
-    <string name="how_to_privacy_2_detail">On a locked phone notifications say only Reminder. With this on, they say only that when it is unlocked too.</string>
+    <string name="how_to_privacy_2_detail">On a locked phone notifications say only Reminder, Shabbos or Yom Tov. With this on, they say only Reminder when it is unlocked too.</string>
     <string name="how_to_privacy_note">What you enter stays on this phone, unless you share it or make a backup or a file of it.</string>
 
     <string name="how_to_sharing">Share your calendar with your husband</string>

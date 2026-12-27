@@ -134,6 +134,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(CardKind.MINHAG, model, platform) }
         lightAndDark("settings-export-$suffix", rtl) { SettingCard(CardKind.EXPORT, model, platform) }
+        lightAndDark("settings-shabbos-$suffix", rtl) { SettingCard(CardKind.SHABBOS, model, platform) }
         val keeps147 = sampleModel(now, days147())
         lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, keeps147, platform) }
         themed("settings-bedikos-off-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, model, platform) }

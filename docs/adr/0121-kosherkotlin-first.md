@@ -22,7 +22,7 @@ choose between times without being told that the library has all of them.
   Hebrew months were such a list and are now the library's (`monthName`, on screen `hebrewMonthName`).
 - **English says "Shabbos",** and "Motzei Shabbos", as the library does. The owner had asked for "Shabbat" on 20 December
   (ADR 0077) and chose the library's word when he set this rule. `StringsTest` fails on "Shabbat". One may still type
-  it to find the setting (`search_shabbos`).
+  it to find the setting (`search_shabbos`). The calendar's narrow columns keep the civil "Sat".
 - **Two ways out.** Ours stays where the library has none, or where a decision record chose another answer: "Bein
   hashmashos" for the library's "Twilight" (ADR 0066), Rabbeinu Tam's bein hashmashos for any nightfall (ADRs 0047 and
   0105), and candle lighting and adding Hebrew months (ADR 0105).
@@ -32,8 +32,10 @@ choose between times without being told that the library has all of them.
 - **Half of a day or a night is the library's** (`getChatzos` of the two times), where `HalachicClock` halved them.
 - **Nightfall in degrees, on a day the sun does not get there, stays ours for now** (`HalachicClock.middleOfNightAfter`):
   halfway from sunset to the next sunrise, as the library's `chatzosHalayla` also has it when it is not asked for the
-  sun's transit. Where a sunset or a sunrise is missing the two differ: ours goes by the 18:00 fallback, the library by
-  solar midnight. Taking the library's there moves nightfall, so it is a change of its own.
+  sun's transit. Where a sunset or a sunrise is missing the two differ: ours takes 18:00 for the sunset, and 72 minutes
+  after sunset where no sunrise follows; the library takes solar midnight, as ADR 0010 has it. Taking the library's
+  there moves nightfall, so it is a change of its own.
+- **A zman's name is written once,** and every page asks for it: the rule for dawn in Custom had a "Dawn" of its own.
 
 ## Consequences
 
