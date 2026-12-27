@@ -261,7 +261,6 @@ private fun PageContent(
                     actions = model.entry,
                     onSearchPlace = { model.pages.open(CardKind.ENTRY_PLACE) },
                     preview = model.shailahs::previewDraft,
-                    shailahOpen = remember(model.revision) { model.shailahs.openShailahs().isNotEmpty() },
                 )
             }
         }

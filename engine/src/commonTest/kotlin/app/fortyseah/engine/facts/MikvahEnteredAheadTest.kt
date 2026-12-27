@@ -3,12 +3,12 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PeriodKind
-import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.miami
+import app.fortyseah.testing.mikvahAhead
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleSeparation
@@ -28,9 +28,6 @@ class MikvahEnteredAheadTest {
     /** Mikvah night of the sample separation. */
     private val thursday = LocalDate(2026, 12, 10)
     private val afternoon = "2026-12-10T15:00"
-
-    /** The mikvah of [night] entered before it, which the app saves at its nightfall. */
-    private fun History.mikvahAhead(night: LocalDate) = apply { add(EntryType.MIKVAH, nightfall(night)) }
 
     /** What Today, the day cards and the tints say at [now], but for the entry itself and the tint of its evening. */
     private fun History.standing(now: String) =
@@ -124,44 +121,6 @@ class MikvahEnteredAheadTest {
         assertEquals(local / dayLength, shade.end, absoluteTolerance = 1 / dayLength)
         assertEquals(emptyList(), snapshot.tints(friday.plusDays(1)).shades)
         assertEquals(listOf(history.entries.last().id), snapshot.day(friday).entryIds)
-    }
-
-    @Test
-    fun aShailahStillOpenKeepsHerSeparatedUntilTheAnswer() {
-        val times = listOf("2026-12-09T10:00", "2026-12-10T16:00")
-        val enteredBy =
-            listOf<History.() -> Unit>(
-                { mikvahAhead(thursday) },
-                { mikvah("2026-12-10T20:00") },
-                { mikvah("2026-12-12T20:00") },
-            )
-        for ((asked, enter) in times.flatMap { asked -> enteredBy.map { asked to it } }) {
-            val history = sampleSeparation().apply { shailah(asked) }.apply(enter)
-            val night = history.at("2026-12-12T21:00")
-
-            fun answered(outcome: ShailahOutcome) = history.snapshot(night).preview("shailah-3", outcome)
-            assertEquals(
-                Tone.SHAILAH_HELD,
-                history
-                    .snapshot(night)
-                    .today.view.tone,
-                asked,
-            )
-            assertEquals(Tone.PERMITTED, answered(ShailahOutcome.CONTINUE).tone, asked)
-            assertEquals(Tone.NIDDAH, answered(ShailahOutcome.NIDDAH).tone, asked)
-        }
-    }
-
-    @Test
-    fun aShailahOfAnEarlierCycleKeepsHerSeparatedToo() {
-        val history = sampleSeparation().apply { shailah("2026-12-09T10:00") }
-        history.mikvah("2026-12-10T20:00")
-        history.sighting("2026-12-27T10:00")
-        history.hefsek("2026-12-31T15:00")
-        history.mikvah("2027-01-07T20:00")
-        val snapshot = history.snapshot(history.at("2027-01-08T12:00"))
-        assertEquals(Tone.SHAILAH_HELD, snapshot.today.view.tone)
-        assertEquals(Tone.PERMITTED, snapshot.preview("shailah-3", ShailahOutcome.CONTINUE).tone)
     }
 
     @Test

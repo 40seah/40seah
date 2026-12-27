@@ -322,7 +322,6 @@ fun EntryShot(
     actions = NoEntryActions,
     onSearchPlace = {},
     preview = model.shailahs::previewDraft,
-    shailahOpen = model.shailahs.openShailahs().isNotEmpty(),
 )
 
 /** An entry screen that does nothing, for drawing it. */

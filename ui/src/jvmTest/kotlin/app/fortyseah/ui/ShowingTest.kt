@@ -51,6 +51,7 @@ import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.missing_bedikah_checked
 import app.fortyseah.ui.res.notif_onah_note
 import app.fortyseah.ui.res.notify_permitted_shabbos
+import app.fortyseah.ui.res.notify_separated_shabbos
 import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.refused_text
 import app.fortyseah.ui.res.refused_title
@@ -77,6 +78,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -256,16 +258,22 @@ class ShowingTest {
 
     @Test
     fun theStatusBeforeShabbosReadsTheSameAsHers() {
-        // Friday morning, a week after her mikvah, her shailah answered OK.
-        hers.entries.edit(herShailah.id, outcome = ShailahOutcome.CONTINUE)
+        // Friday morning, a week after her mikvah: her shailah still waits, then is answered OK.
         hers.add(History().apply { mikvah("2027-01-07T20:00") })
         clock.time = Instant.parse("2027-01-15T15:00:00Z")
         pair()
         hisModel.turnOn(ReminderKind.REST_STATUS)
         herModel.settings.setNotificationPrefs(hisModel.settings.notificationPrefs())
-        val (his, hers) = listOf(hisModel, herModel).map { runBlocking { recentNotifications(it, false) } }
-        assertEquals(hers, his)
-        assertEquals(string(Res.string.notify_permitted_shabbos), his.next?.text?.text)
+
+        fun sameOnBoth(text: StringResource) {
+            val (his, hers) = listOf(hisModel, herModel).map { runBlocking { recentNotifications(it, false) } }
+            assertEquals(hers, his)
+            assertEquals(string(text), his.next?.text?.text)
+        }
+        sameOnBoth(Res.string.notify_separated_shabbos)
+        hers.entries.edit(herShailah.id, outcome = ShailahOutcome.CONTINUE)
+        sync()
+        sameOnBoth(Res.string.notify_permitted_shabbos)
     }
 
     @Test

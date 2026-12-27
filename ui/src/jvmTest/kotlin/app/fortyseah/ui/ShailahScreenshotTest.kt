@@ -27,6 +27,7 @@ import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.whileComposed
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -39,7 +40,10 @@ import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
+import app.fortyseah.ui.res.answer_effect_ok
 import app.fortyseah.ui.res.answer_niddah
+import app.fortyseah.ui.res.entry_mikvah_shailah_open
+import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.zmanim.ui.res.place_current
 import kotlinx.datetime.LocalDate
@@ -218,6 +222,43 @@ class ShailahScreenshotTest : ScreenshotTests() {
             assertTrue(effect.drop(1).none { it.endsWith(end) }, "what follows it in $tag: $effect")
             drawnWhole("city-long-shailah-$tag", TestWindow.SPLIT, rtl, LARGEST_FONT, asPage = true, content = list)
         }
+    }
+
+    @Test
+    fun okSaysSheIsPermittedOnceOnlyTheAnswerIsWaitedFor() {
+        val (answered, open) = model.shailahs.openShailahs()
+        store.entries.edit(answered.id, outcome = ShailahOutcome.CONTINUE)
+        val unchanged = string(Res.string.answer_effect_ok)
+        val permitted = string(Res.string.status_permitted)
+
+        fun words(name: String): List<String> {
+            model.entry.openEntry(open.id)
+            model.entry.pickOutcome(ShailahOutcome.CONTINUE)
+            val editing = assertNotNull(model.entry.draft)
+            themed(name) { EntryShot(model, editing) }
+            return textsDrawn { EntryShot(model, editing) }.flatMap(String::lines).also { model.entry.cancel() }
+        }
+        val before = words("shailah-ok-seven-days")
+        assertTrue(unchanged in before && permitted !in before, "$before")
+        store.add(History().apply { mikvah("2026-12-10T20:00") })
+        clock.time = Instant.parse("2026-12-11T16:00:00Z")
+        val after = words("shailah-ok-after-mikvah")
+        assertTrue(permitted in after && unchanged !in after, "$after")
+    }
+
+    @Test
+    fun aMikvahOnAnOpenShailahSaysItHoldsOnlyIfItIsOk() {
+        clock.time = Instant.parse("2026-12-10T20:00:00Z")
+        val warning = string(Res.string.entry_mikvah_shailah_open)
+
+        fun words(): List<String> {
+            model.entry.press(Action.MIKVAH)
+            val draft = assertNotNull(model.entry.draft)
+            return textsDrawn { EntryShot(model, draft) }.flatMap(String::lines).also { model.entry.cancel() }
+        }
+        assertTrue(warning in words())
+        model.shailahs.openShailahs().forEach { store.entries.edit(it.id, outcome = ShailahOutcome.CONTINUE) }
+        assertFalse(warning in words())
     }
 
     @Test

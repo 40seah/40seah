@@ -788,7 +788,7 @@
     <string name="term_bedikah">An internal check with a soft white cloth, to see that there is no blood. In the [seven clean days](seven_clean_days) it is done twice a day, in the morning and before sunset, or as her rav says. It is also done after some [onahs](onah), before husband and wife are together again. The [hefsek](hefsek) is a bedikah too.</string>
     <string name="term_mikvah">A pool of water made by the laws of the Torah, where she immerses after the [seven clean days](seven_clean_days). After the immersion husband and wife are permitted again.</string>
     <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbat, Yom Tov or Tishah B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
-    <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and nothing changes, or Niddah, and the [niddah](niddah) days are counted from it.</string>
+    <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and it is as if you had not asked, or Niddah, and the [niddah](niddah) days are counted from it.</string>
     <string name="term_stain">A spot of color found on clothing, a sheet or the body, not on a bedikah cloth. Whether it makes her [niddah](niddah) depends on its size, color and place, so it is recorded as a [shailah](shailah). A stain never sets a vest.</string>
     <string name="term_rav">A rabbi who rules on these laws. Where poskim differ, or the answer depends on details, the app says “ask your rav” and does not decide.</string>
     <string name="term_onah">A half-day, the night or the day, when her next period may come, worked out from her past periods (the [vestos](vestos)). During an onah husband and wife do not have relations; what else they keep follows your [minhag](minhag). After some onahs a [bedikah](bedikah) is needed before they are together again.</string>
@@ -892,7 +892,7 @@
     <string name="how_to_shailah_2">Leave the answer on Ask rav and tap Submit</string>
     <string name="how_to_shailah_3">When he answers, tap the line with your open shailos on Today</string>
     <string name="how_to_shailah_3_detail">Tap the shailah, pick his answer and tap Save.</string>
-    <string name="how_to_shailah_note">Answered OK, nothing changes. Answered Niddah, the niddah days are counted from it.</string>
+    <string name="how_to_shailah_note">While it is open you stay apart, also after the mikvah. Answered OK, it is as if you had not asked. Answered Niddah, the niddah days are counted from it.</string>
 
     <string name="how_to_pregnancy">Record a pregnancy or birth</string>
     <string name="how_to_pregnancy_1">Tap More… and pick Pregnancy, Birth or Miscarriage</string>

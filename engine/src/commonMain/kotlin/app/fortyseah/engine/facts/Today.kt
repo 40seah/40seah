@@ -98,8 +98,8 @@ enum class Tone {
     PERMITTED,
 
     /**
-     * A shailah asked while permitted waits for its answer and keeps her separated meanwhile (the booklet, p. 24):
-     * a quiet ring with the word Apart.
+     * A shailah asked while permitted, or still open once she entered the mikvah, keeps her separated until its answer
+     * (the booklet, p. 24): a quiet ring with the word Apart.
      */
     SHAILAH_HELD,
 }
@@ -342,6 +342,7 @@ internal fun todayView(
                 status.separatedBy == SeparatedBy.SHAILAH -> {
                     // Separated until the rav answers.
                     ring = Ring.Solid(Tone.SHAILAH_HELD)
+                    lines += StatusLine.ShailahPending
                 }
 
                 status.vestosPaused || next == null || onahDate == null -> {
@@ -391,7 +392,7 @@ internal fun todayView(
     val missing = status.missingBedikah
     when {
         status.pendingShailah != null -> {
-            second(StatusLine.ShailahPending)
+            if (standing != StatusLine.ShailahPending) second(StatusLine.ShailahPending)
         }
 
         missing?.asked == true && tonight != null -> {

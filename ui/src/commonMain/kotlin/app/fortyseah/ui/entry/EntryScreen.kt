@@ -143,7 +143,6 @@ fun EntryScreen(
     /** Opens the city search for the entry's place, over this screen. */
     onSearchPlace: () -> Unit,
     preview: (EntryDraft) -> TodayView?,
-    shailahOpen: Boolean,
 ) {
     val p = LocalPalette.current
     val tz = draft.place.timeZone
@@ -264,7 +263,7 @@ fun EntryScreen(
             }
         val helper =
             buildList {
-                if (mikvah && shailahOpen) {
+                if (nights?.held == true) {
                     add(stringResource(Res.string.entry_mikvah_shailah_open))
                 }
                 addAll(effect)

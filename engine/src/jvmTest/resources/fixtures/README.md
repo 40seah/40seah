@@ -24,7 +24,8 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
     "onahs": { "night of 2027-01-31": ["beinonis30", "or-zarua"], "day of 2027-02-01": ["beinonis30", "hachodesh"] },
     "onahsComplete": true,
     "flags": ["bein-hashmashos-sighting"],
-    "pendingShailahs": ["5"]
+    "pendingShailahs": ["5"],
+    "separatedBy": { "2027-01-12T12:00": "seven_days", "2027-01-20T12:00": null }
   }
 }
 ```
@@ -51,4 +52,5 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   precedes) and `bedikah-onah` (an onah kept before a vest because bedikos found blood then). With `onahsComplete`, no
   other onah may appear in the range. `flags` lists every flag in the range, in time order. `questions` lists the
   questions for her rav raised, by `RavQuestion` name, each once. `kavuahs` and `kavuaSuggestions` list pattern keys;
-  `mikvahNight` is the civil date of the last cycle's mikvah night.
+  `mikvahNight` is the civil date of the last cycle's mikvah night. `separatedBy` gives, for local clock times, what
+  separates her then: `niddah`, `seven_days`, `onah`, `shailah`, or null while she is permitted.

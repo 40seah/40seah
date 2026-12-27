@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -122,6 +123,10 @@ class GoldenFixtureTest {
         }
         expect["questions"]?.let { assertEquals(it.list(), t.ravQuestions().map { q -> q.name }, "questions") }
         expect["pendingShailahs"]?.let { assertEquals(it.list(), t.pendingShailahIds, "pending shailahs") }
+        expect["separatedBy"]?.jsonObject?.forEach { (time, by) ->
+            val at = LocalDateTime.parse(time).instantIn(place.timeZone)
+            assertEquals(by.jsonPrimitive.contentOrNull?.uppercase(), t.separatedBy(at)?.name, "separated at $time")
+        }
         expect["kavuaSuggestions"]?.let {
             assertEquals(
                 it.list(),

@@ -162,17 +162,17 @@ internal class TimelineCalculator(
     }
 
     /**
-     * Mikvah night of the cycle the shailah was asked in, if it was asked during that cycle's seven days. Once she
-     * enters the mikvah it has no end but the answer (Code of Jewish Family Purity, p. 24; ADR 0120).
+     * When [shailah] no longer waits without an answer: mikvah night of the cycle it was asked in, or the sighting that
+     * began the next. None once she entered the mikvah (Code of Jewish Family Purity, p. 24; ADR 0120).
      */
     private fun pendingUntil(
         cycles: List<Cycle>,
         shailah: Entry,
-    ): Instant? =
-        cycles
-            .lastOrNull { shailah.id in it.pendingShailahIds && it.mikvahAt == null }
-            ?.mikvahNight
-            ?.takeIf { it > shailah.at }
+    ): Instant? {
+        val index = cycles.indexOfLast { shailah.id in it.pendingShailahIds && it.mikvahAt == null }
+        val cycle = cycles.getOrNull(index) ?: return null
+        return cycles.getOrNull(index + 1)?.start ?: cycle.mikvahNight?.takeIf { it > shailah.at }
+    }
 
     private fun cycleEnd(
         cycles: List<Cycle>,

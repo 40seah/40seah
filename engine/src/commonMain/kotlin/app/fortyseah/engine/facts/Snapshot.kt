@@ -26,6 +26,7 @@ import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
+import app.fortyseah.engine.rules.mikvahHeld
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarDay
@@ -101,6 +102,8 @@ data class MikvahNights(
     val countsFrom: Instant?,
     /** From day 7's night until a mikvah night postponed to a later date: once they began, a mikvah of them counts. */
     val postponed: OpenEndRange<LocalDate>?,
+    /** An open shailah holds the mikvah that is due: she stays separated after it until the answer. */
+    val held: Boolean,
 ) {
     val lastNight: LocalDate get() = tonight.eveningBefore()
 
@@ -246,7 +249,7 @@ class Snapshot internal constructor(
         val ahead = nightfall(tonight).takeIf { first != null && tonight in offered && now < it }
         val over = status.cycle?.takeIf { c -> offered.isEmpty() && c.sevenDaysEnd?.let { now >= it } == true }
         val postponed = first?.let { over?.sevenDays?.last()?.rangeUntil(it) }
-        MikvahNights(tonight, offered, ahead, postponed)
+        MikvahNights(tonight, offered, ahead, postponed, held = status.cycle?.let(timeline::mikvahHeld) == true)
     }
 
     /**
@@ -326,7 +329,7 @@ class Snapshot internal constructor(
             // A record of the day: its bedikos stay once the mikvah has ended the seven days.
             sevenDay = run.sevenDaysOn(date)?.let { sevenDay(it, date) },
             preparation = run.cycles.firstNotNullOfOrNull { it.preparationOn(date) },
-            mikvahHeld = run.cycles.any { it.mikvahNightHeld && it.isMikvahNight(date) },
+            mikvahHeld = run.cycles.any { it.isMikvahNight(date) && run.mikvahHeld(it) },
         )
     }
 
@@ -384,6 +387,15 @@ class Snapshot internal constructor(
         val answered = Engine.previewShailah(entries, settings, place, now, shailahId, outcome, clock)
         return todayView(answered, place, now, entered(answered))
     }
+
+    /** [preview] of an answer; null for an OK that leaves her standing as she does while it waits. */
+    fun effect(
+        shailahId: String,
+        outcome: ShailahOutcome,
+    ): TodayView? =
+        preview(shailahId, outcome).takeUnless {
+            outcome == ShailahOutcome.CONTINUE && it.tone == preview(shailahId, ShailahOutcome.PENDING).tone
+        }
 
     /**
      * The hefsek and mikvah that most likely closed a past period begun at [start], judged by the entries up to it.
@@ -457,8 +469,8 @@ class Snapshot internal constructor(
     }
 
     /**
-     * For the days ahead, the next steps on time: while a hefsek is due, one half an hour before its next deadline
-     * still ahead; then the mikvah on mikvah night, or the one she entered ahead. Null when neither is due.
+     * For the days ahead, the next steps on time, a hefsek and then the mikvah, with every open shailah answered OK, as
+     * the night holds only then; or as things stand, with the mikvah she entered ahead. Null when neither is due.
      */
     private fun projectedEntries(): List<Entry>? {
         entriesWithMikvah?.let { return it }
@@ -478,7 +490,13 @@ class Snapshot internal constructor(
                 hefsekAt?.let { estimate(EntryType.HEFSEK, it) },
                 mikvahAt?.let { estimate(EntryType.MIKVAH, it) },
             )
-        return projected.takeIf { it.isNotEmpty() }?.let { entries + it }
+        if (projected.isEmpty()) return null
+        val answered =
+            entries.map {
+                val open = it.type == EntryType.SHAILAH && it.outcome == ShailahOutcome.PENDING
+                if (open) it.copy(outcome = ShailahOutcome.CONTINUE) else it
+            }
+        return answered + projected
     }
 
     /** A hefsek or mikvah drawn on the calendar's days ahead, at [at]; never saved. */

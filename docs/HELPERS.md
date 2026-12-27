@@ -1131,8 +1131,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `sevenDaysOn`, `keepsSevenDaysOn`, `dayOfSevenOn`: the cycle whose seven days hold a date, until a sighting or the
   mikvah ends them, and a date's number in them.
 - `daysBeforeHefsek`: a cycle's days before its earliest hefsek, both ends counted: the niddah ring's segments.
-- `mikvahNightAhead`, `mikvahNightHeld`, `isMikvahNight`: mikvah night is still to come; a shailah of the cycle holds
-  it; a date is its evening.
+- `mikvahNightAhead`, `isMikvahNight`: mikvah night is still to come; a date is its evening.
+- `Timeline.mikvahHeld`: an open shailah, of the cycle or older, keeps its mikvah from making her permitted. The day
+  card, the entry card and the mikvah reminder all go by it.
 - `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period, onah
   (until its required bedikah) or pending shailah, and what separates her at a moment. The calendar's tints, Today's
   ring and the Shabbat status all read it.
@@ -1166,7 +1167,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
     nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
-  - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
+  - `preview`, `effect`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, the same but null for an OK
+    that changes nothing, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
   `MOMENT`: where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, at noon
   until she chooses a time, or just before a limit; and a moment past an entry.
@@ -1174,8 +1176,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Today.kt` _(selected)_
 
 - `Action`, `type`: the button's actions, each with the entry type it records.
-- `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, which keeps her
-  separated until it is answered.
+- `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, or open
+  once she entered the mikvah, which keeps her separated until it is answered.
 - `day`, `StatusLine.Dated`: the day a status line names, for opening it in the calendar, carried on the line.
 - `Caution`, `of`, `aboutTonight`: the engine flag Today names in its second line, the one most needing a rav first,
   and the first about mikvah night at a given night.
@@ -1643,6 +1645,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   the first two take another place.
 - `postponedSeparation`: a history whose mikvah night Yom Kippur puts off by a day.
 - `nightfall`: when a night begins, by the Chassidish preset, in Brooklyn or at another place.
+- `mikvahAhead`: a mikvah entered before its night, as the app saves it, at its nightfall.
 - `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
   those of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088). A preset by itself has none (ADR 0103).
 - `startingClock`, `chassidishClock`: a `HalachicClock` by the starting rules, and with the Chassidish preset's times.

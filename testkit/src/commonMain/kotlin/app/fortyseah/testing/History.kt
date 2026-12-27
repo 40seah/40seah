@@ -218,6 +218,9 @@ fun nightfall(
     place: Place = TestPlaces.brooklyn,
 ): Instant = chassidishClock.boundaries(date, place).nightfall
 
+/** The mikvah of [night] entered before it, which the app saves at its nightfall. */
+fun History.mikvahAhead(night: LocalDate) = apply { add(EntryType.MIKVAH, nightfall(night)) }
+
 /** The first civil date from [from] on whose daytime is day [day] of a Hebrew month. */
 fun hebrewDay(
     day: Int,

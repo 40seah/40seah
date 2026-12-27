@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.keptOn
+import app.fortyseah.engine.rules.mikvahHeld
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.places.Place
@@ -116,8 +117,8 @@ internal fun occasions(
                 date <= last
             }.forEach { out += Occasion.Hefsek(it.second) }
     }
-    // Not while a shailah of these seven days waits: mikvah night holds only if the answer is OK.
-    val heldByShailah = status.cycle?.mikvahNightHeld == true
+    // Not while a shailah waits: mikvah night holds only if the answer is OK.
+    val heldByShailah = status.cycle?.let(timeline::mikvahHeld) == true
     if (next is NextEntry.Mikvah && !heldByShailah && ahead === timeline) out += Occasion.Mikvah(next.night, next.until)
     if (!status.vestosPaused) {
         ahead.onahsWhilePermitted

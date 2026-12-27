@@ -448,7 +448,7 @@ internal class SeparationWalk(
         }
         if (!counts) return
         current.hefsekId?.let { mikvahsAt[it] = e.place }
-        if (current.mikvahNightHeld) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
+        if (current.pendingShailahIds.isNotEmpty()) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate
         cycles +=

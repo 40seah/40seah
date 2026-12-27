@@ -61,3 +61,4 @@ fixture/54-bedikah-before-sunrise-on-a-day-between 2 ff6cb5e79d7499404f2dec76b12
 fixture/55-the-24-months-from-a-30th-end-on-the-29th 3 a3585ecaca88f4b9aef812e51e373a37851e2cb637ab3d5cae4e534a50bbb8fe
 fixture/56-three-months-of-pregnancy-from-a-30th-end-on-the-29th 3 2f8d6bbdce0f2783e36beddc3817b3175ba16508ba12b2c8bef25c526e125491
 fixture/57-mikvah-seconds-before-nightfall-counts 4 3ac7f8b5d9b69de7ac4691f55ca7707594e12cb66e91a5068b6a805394e784be
+fixture/58-open-shailah-holds-the-mikvah 4 755e6e6e7c80fbaa5f82511d0c46bb737c60adc2821ee061b1d62cb4c2cbb707

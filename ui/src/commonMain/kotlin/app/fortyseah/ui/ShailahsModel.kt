@@ -6,7 +6,6 @@ import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.places.Place
 import app.fortyseah.ui.model.Waiting
 
 /** The shailahs still waiting for an answer, an answer given at once, and what Today would show after one. */
@@ -49,21 +48,14 @@ class ShailahsModel internal constructor(
     fun previewAnswer(
         id: String,
         outcome: ShailahOutcome,
-    ): TodayView? = calendar.place()?.let { preview(store.entries.forEngine(), id, outcome, it) }
+    ): TodayView? = calendar.place()?.let { calendar.snapshotOf(it).preview(id, outcome) }
 
-    /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
-    fun previewDraft(d: EntryDraft): TodayView {
+    /** What Today would show if the shailah on the entry screen were saved; null for an OK that changes nothing. */
+    fun previewDraft(d: EntryDraft): TodayView? {
         val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, d.place, aboutBedikah = d.aboutBedikah)
-        return preview(calendar.entriesBut(d.editing) + shailah, DRAFT_ID, d.outcome, d.place)
+        val entries = calendar.entriesBut(d.editing) + shailah
+        return calendar.snapshotOf(d.place, entries = entries).effect(DRAFT_ID, d.outcome)
     }
-
-    /** What Today would show at [place] now, if the shailah [id] among [entries] were answered [outcome]. */
-    private fun preview(
-        entries: List<Entry>,
-        id: String,
-        outcome: ShailahOutcome,
-        place: Place,
-    ): TodayView = calendar.snapshotOf(place, entries = entries).preview(id, outcome)
 
     private companion object {
         /** The id of a shailah on the entry screen, for its preview; never saved. */

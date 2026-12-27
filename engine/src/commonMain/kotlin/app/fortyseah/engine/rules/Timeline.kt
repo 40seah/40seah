@@ -460,9 +460,6 @@ data class Cycle(
 
     /** Mikvah night is still to come: neither the mikvah nor a sighting has ended the cycle. */
     val mikvahNightAhead: Boolean get() = mikvahAt == null && !endedBySighting
-
-    /** A shailah of this cycle waits: mikvah night holds only if its answer is OK. */
-    val mikvahNightHeld: Boolean get() = pendingShailahIds.isNotEmpty()
 }
 
 /**
@@ -661,8 +658,8 @@ data class Timeline(
 }
 
 /**
- * Pending from [at] to [until], the rest of the seven days up to mikvah night. [until] is null outside the seven days,
- * before a hefsek, or once she entered the mikvah.
+ * Pending from [at] to [until]: mikvah night, or a sighting that began the days again. [until] is null outside the seven
+ * days, before a hefsek, or once she entered the mikvah: then only the answer ends it.
  */
 @EngineOnly
 data class PendingShailah(
@@ -674,6 +671,17 @@ data class PendingShailah(
 /** The period [at] falls in; periods leave no gaps, so only an instant before the first falls in none. */
 @EngineOnly
 fun Timeline.periodAt(at: Instant): Period? = periods.lastOrNull { it.start <= at && (it.end == null || it.end > at) }
+
+/**
+ * An open shailah, of [cycle] or from before it, keeps its mikvah from making her permitted: mikvah night holds only if
+ * the answer is OK.
+ */
+@EngineOnly
+fun Timeline.mikvahHeld(cycle: Cycle): Boolean {
+    val night = cycle.mikvahNight ?: return false
+    val asked = pendingShailahs.filter { it.at < (cycle.mikvahAt ?: Instant.DISTANT_FUTURE) }
+    return asked.any { it.until == null || it.until >= night }
+}
 
 /** The cycle among [Timeline.cycles] whose [Cycle.bedikahDays] hold [date] and are still kept on it. */
 @EngineOnly
