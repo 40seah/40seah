@@ -98,7 +98,7 @@
     <string name="answer_ask_rav">פרעגן א רב</string>
     <string name="answer_ok">טהור</string>
     <string name="answer_niddah">נדה</string>
-    <string name="answer_effect_ok">גארנישט טוישט זיך</string>
+    <string name="answer_effect_ok">ווי מען וואלט נישט געפרעגט</string>
     <string name="answer_effect_niddah">ווערט גערעכנט ווי זי האט געזעהן ביי %1$s</string>
     <string name="answer_waiting">ווארט אויפן רב׳ס תשובה</string>
     <string name="answer_confirm">באשטעטיגן</string>
@@ -881,7 +881,7 @@
     <string name="how_to_shailah_2">לאזט די תשובה אויף "פרעגן א רב" און דריקט "סעיוו"</string>
     <string name="how_to_shailah_3">ווען ער ענטפערט, דריקט אויף היינט אויף די שורה מיט די אפענע שאלות</string>
     <string name="how_to_shailah_3_detail">דריקט אויף די שאלה, קלייבט זיין תשובה און דריקט "סעיוו".</string>
-    <string name="how_to_shailah_note">ווי לאנג די שאלה איז אפן, בלייבט מען אפגעשיידט אויך נאך די טבילה. אויב די תשובה איז "טהור", איז עס ווי מען וואלט נישט געפרעגט. אויב עס איז "נדה", ציילט מען די טעג פון נדה דערפון.</string>
+    <string name="how_to_shailah_note">ווי לאנג די שאלה איז אפן, בלייבט מען אפגעשיידט אויך נאך דער טבילה. אויב די תשובה איז "טהור", איז עס ווי מען וואלט נישט געפרעגט. אויב עס איז "נדה", ציילט מען די טעג פון נדה דערפון.</string>
 
     <string name="how_to_pregnancy">פארשרייבן א הריון אדער א לידה</string>
     <string name="how_to_pregnancy_1">דריקט "מער…" און קלייבט "הריון", "לידה" אדער "הפלה"</string>

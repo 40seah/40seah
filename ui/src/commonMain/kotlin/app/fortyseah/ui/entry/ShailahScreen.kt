@@ -29,7 +29,6 @@ import app.fortyseah.ui.res.answer_effect_niddah
 import app.fortyseah.ui.res.answer_effect_ok
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
-import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.statusText
@@ -38,8 +37,8 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
 /**
- * What an answer would change, in a line or two; nothing while it waits. The engine runs once per [key], and
- * [preview] is null for an OK that changes nothing.
+ * What an answer would change, in a line or two; nothing while it waits. The engine runs only for Niddah, once
+ * per [key].
  */
 @Composable
 internal fun answerEffect(
@@ -58,32 +57,21 @@ internal fun answerEffect(
         }
 
         ShailahOutcome.CONTINUE -> {
-            val view = remember(key) { preview() }
-            if (view == null) {
-                listOf(stringResource(Res.string.answer_effect_ok))
-            } else {
-                listOf(stringResource(Res.string.status_permitted)) + effectLines(view, previewedAt)
-            }
+            listOf(stringResource(Res.string.answer_effect_ok))
         }
 
         ShailahOutcome.NIDDAH -> {
             val view = remember(key) { preview() }
+            // Other shailahs still open are not this answer's doing.
             val counts = stringResource(Res.string.answer_effect_niddah, timeText(at, place.timeZone))
-            listOf(textInPlace(counts, place, current = previewedAt)) + effectLines(view, previewedAt)
+            listOf(textInPlace(counts, place, current = previewedAt)) +
+                view
+                    ?.lines
+                    .orEmpty()
+                    .filter { it != StatusLine.ShailahPending }
+                    .map { statusText(it, previewedAt) }
         }
     }
-
-/** The lines of [view] at [place], but for other shailahs still open, which are not this answer's doing. */
-@Composable
-private fun effectLines(
-    view: TodayView?,
-    place: Place,
-): List<String> =
-    view
-        ?.lines
-        .orEmpty()
-        .filter { it != StatusLine.ShailahPending }
-        .map { statusText(it, place) }
 
 /** A shailah's time, what it is about when picked, and its city: "9:05 AM · Bedikah · Brooklyn, NY". */
 @Composable

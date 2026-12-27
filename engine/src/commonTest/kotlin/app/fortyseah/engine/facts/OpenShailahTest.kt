@@ -8,9 +8,8 @@ import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** A shailah with no answer when she enters the mikvah keeps her separated until it has one (ADR 0120); synthetic. */
@@ -30,10 +29,10 @@ class OpenShailahTest {
 
     private fun History.toneAt(now: String) = snapshot(at(now)).today.view.tone
 
-    private fun History.effectAt(
+    private fun History.toneIfAnswered(
         now: String,
         outcome: ShailahOutcome,
-    ) = snapshot(at(now)).effect("shailah-3", outcome)
+    ) = snapshot(at(now)).preview("shailah-3", outcome).tone
 
     @Test
     fun sheIsSeparatedUntilTheAnswerHoweverSheEnteredTheMikvah() {
@@ -48,15 +47,49 @@ class OpenShailahTest {
             for (enter in entered) {
                 val history = asked(at).apply(enter)
                 assertEquals(Tone.SHAILAH_HELD, history.toneAt(now), at)
-                assertEquals(Tone.PERMITTED, assertNotNull(history.effectAt(now, ShailahOutcome.CONTINUE)).tone, at)
-                assertEquals(Tone.NIDDAH, history.effectAt(now, ShailahOutcome.NIDDAH)?.tone, at)
+                assertEquals(Tone.PERMITTED, history.toneIfAnswered(now, ShailahOutcome.CONTINUE), at)
+                assertEquals(Tone.NIDDAH, history.toneIfAnswered(now, ShailahOutcome.NIDDAH), at)
             }
         }
     }
 
     @Test
-    fun anOkInTheSevenDaysChangesNothing() {
-        assertNull(asked().effectAt("2026-12-09T12:00", ShailahOutcome.CONTINUE))
+    fun withTwoOpenAnOkToOneLeavesHerWaitingForTheOther() {
+        val history =
+            askedACycleAgo().apply {
+                shailah("2027-01-05T10:00")
+                mikvah("2027-01-07T20:00")
+            }
+        val now = "2027-01-08T12:00"
+        assertEquals(Tone.SHAILAH_HELD, history.toneIfAnswered(now, ShailahOutcome.CONTINUE))
+    }
+
+    @Test
+    fun aNightASightingCancelledIsHeldByNothing() {
+        val history = asked("2026-12-05T10:00").apply { sighting("2026-12-09T10:00") }
+        assertFalse(history.snapshot(history.at("2026-12-09T12:00")).day(thursday).mikvahHeld)
+    }
+
+    @Test
+    fun aShailahHoldsNoNightOfACycleBeforeIt() {
+        // No mikvah was entered on the first mikvah night, and a period began after it.
+        val history =
+            sampleSeparation().apply {
+                sighting("2026-12-14T10:00")
+                hefsek("2026-12-18T15:00")
+                shailah("2026-12-20T10:00")
+            }
+        val snapshot = history.snapshot(history.at("2026-12-21T12:00"))
+        assertFalse(snapshot.day(thursday).mikvahHeld)
+        assertTrue(snapshot.day(LocalDate(2026, 12, 25)).mikvahHeld)
+    }
+
+    @Test
+    fun aSightingAfterMikvahNightLeavesTheHatchEndingAtIt() {
+        val history = asked().apply { sighting("2026-12-14T10:00") }
+        val snapshot = history.snapshot(history.at("2026-12-15T12:00"))
+        assertEquals(1, snapshot.tints(thursday).pending.size)
+        assertEquals(emptyList(), snapshot.tints(thursday.plusDays(2)).pending)
     }
 
     @Test
@@ -81,6 +114,9 @@ class OpenShailahTest {
             assertIs<StatusLine.NextOnah>(snapshot.day(thursday.plusDays(days)).standing, "$days days after")
         }
         assertTrue(snapshot.day(thursday).mikvahHeld)
+        history.mikvahAhead(thursday)
+        val entered = history.snapshot(history.at("2026-12-10T15:00"))
+        assertEquals(StatusLine.ShailahPending, entered.day(thursday.plusDays(1)).standing, "once it is entered")
     }
 
     @Test
@@ -104,6 +140,7 @@ class OpenShailahTest {
                 }
             val due = history.snapshot(history.at("2026-12-17T12:00"))
             assertTrue(!due.mikvahNights.held && due.occasions(7).any { it is Occasion.Mikvah }, at)
+            assertFalse(StatusLine.ShailahPending in due.today.view.lines, at)
             history.mikvah("2026-12-22T20:00")
             assertEquals(Tone.PERMITTED, history.toneAt("2026-12-25T12:00"), at)
         }

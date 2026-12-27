@@ -106,7 +106,7 @@
     <string name="answer_ask_rav">Ask rav</string>
     <string name="answer_ok">OK</string>
     <string name="answer_niddah">Niddah</string>
-    <string name="answer_effect_ok">Nothing changes</string>
+    <string name="answer_effect_ok">As if you had not asked</string>
     <string name="answer_effect_niddah">Counts as a sighting at %1$s</string>
     <string name="answer_waiting">Waiting for the rav’s answer</string>
     <string name="answer_confirm">Confirm</string>

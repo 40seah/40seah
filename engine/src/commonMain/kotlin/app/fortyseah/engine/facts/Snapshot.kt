@@ -26,7 +26,6 @@ import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
-import app.fortyseah.engine.rules.mikvahHeld
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarDay
@@ -130,7 +129,7 @@ data class Day(
     val sevenDay: SevenDay?,
     /** Mikvah night is on Shabbos or Yom Tov, and this is the day to prepare for it. */
     val preparation: StatusLine.PrepareMikvah?,
-    /** This is mikvah night and a shailah of its cycle is still open: it holds only if the answer is OK. */
+    /** This is mikvah night and a shailah, of its cycle or older, is still open: it holds only if the answer is OK. */
     val mikvahHeld: Boolean,
 )
 
@@ -249,7 +248,7 @@ class Snapshot internal constructor(
         val ahead = nightfall(tonight).takeIf { first != null && tonight in offered && now < it }
         val over = status.cycle?.takeIf { c -> offered.isEmpty() && c.sevenDaysEnd?.let { now >= it } == true }
         val postponed = first?.let { over?.sevenDays?.last()?.rangeUntil(it) }
-        MikvahNights(tonight, offered, ahead, postponed, held = status.cycle?.let(timeline::mikvahHeld) == true)
+        MikvahNights(tonight, offered, ahead, postponed, held = status.cycle?.mikvahHeld == true)
     }
 
     /**
@@ -329,7 +328,7 @@ class Snapshot internal constructor(
             // A record of the day: its bedikos stay once the mikvah has ended the seven days.
             sevenDay = run.sevenDaysOn(date)?.let { sevenDay(it, date) },
             preparation = run.cycles.firstNotNullOfOrNull { it.preparationOn(date) },
-            mikvahHeld = run.cycles.any { it.isMikvahNight(date) && run.mikvahHeld(it) },
+            mikvahHeld = run.cycles.any { it.mikvahHeld && it.isMikvahNight(date) },
         )
     }
 
@@ -387,15 +386,6 @@ class Snapshot internal constructor(
         val answered = Engine.previewShailah(entries, settings, place, now, shailahId, outcome, clock)
         return todayView(answered, place, now, entered(answered))
     }
-
-    /** [preview] of an answer; null for an OK that leaves her standing as she does while it waits. */
-    fun effect(
-        shailahId: String,
-        outcome: ShailahOutcome,
-    ): TodayView? =
-        preview(shailahId, outcome).takeUnless {
-            outcome == ShailahOutcome.CONTINUE && it.tone == preview(shailahId, ShailahOutcome.PENDING).tone
-        }
 
     /**
      * The hefsek and mikvah that most likely closed a past period begun at [start], judged by the entries up to it.

@@ -428,8 +428,13 @@ data class Cycle(
     val mikvahDay: LocalDate? = null,
     /** A sighting during the seven days or before the mikvah ended this cycle and began the next. */
     val endedBySighting: Boolean = false,
-    /** Shailahs asked during this cycle with no answer yet: mikvah night holds only if the answer is OK. */
+    /** Shailahs asked during this cycle with no answer yet. */
     val pendingShailahIds: List<String> = emptyList(),
+    /**
+     * An open shailah, of this cycle or older, keeps its mikvah from making her permitted: mikvah night holds only if
+     * the answer is OK. Not where a sighting ended the cycle before that night.
+     */
+    val mikvahHeld: Boolean = false,
     /** Mikvah night falls on Shabbos or Yom Tov: when to prepare. */
     val preparation: MikvahPreparation? = null,
 ) {
@@ -658,7 +663,7 @@ data class Timeline(
 }
 
 /**
- * Pending from [at] to [until]: mikvah night, or a sighting that began the days again. [until] is null outside the seven
+ * Pending from [at] to [until]: mikvah night, or the start of a new cycle if sooner. [until] is null outside the seven
  * days, before a hefsek, or once she entered the mikvah: then only the answer ends it.
  */
 @EngineOnly
@@ -666,22 +671,14 @@ data class PendingShailah(
     val entryId: String,
     val at: Instant,
     val until: Instant?,
-)
+) {
+    /** Whether it still waits in [cycle], or a sighting since has ended the wait. */
+    fun waitsIn(cycle: Cycle): Boolean = until == null || until > cycle.start
+}
 
 /** The period [at] falls in; periods leave no gaps, so only an instant before the first falls in none. */
 @EngineOnly
 fun Timeline.periodAt(at: Instant): Period? = periods.lastOrNull { it.start <= at && (it.end == null || it.end > at) }
-
-/**
- * An open shailah, of [cycle] or from before it, keeps its mikvah from making her permitted: mikvah night holds only if
- * the answer is OK.
- */
-@EngineOnly
-fun Timeline.mikvahHeld(cycle: Cycle): Boolean {
-    val night = cycle.mikvahNight ?: return false
-    val asked = pendingShailahs.filter { it.at < (cycle.mikvahAt ?: Instant.DISTANT_FUTURE) }
-    return asked.any { it.until == null || it.until >= night }
-}
 
 /** The cycle among [Timeline.cycles] whose [Cycle.bedikahDays] hold [date] and are still kept on it. */
 @EngineOnly

@@ -100,7 +100,7 @@
     <string name="answer_ask_rav">לשאול רב</string>
     <string name="answer_ok">טהור</string>
     <string name="answer_niddah">נדה</string>
-    <string name="answer_effect_ok">שום דבר לא משתנה</string>
+    <string name="answer_effect_ok">כאילו לא נשאלה השאלה</string>
     <string name="answer_effect_niddah">נחשבת כראייה ב־%1$s</string>
     <string name="answer_waiting">ממתינה לתשובת הרב</string>
     <string name="answer_confirm">אישור</string>

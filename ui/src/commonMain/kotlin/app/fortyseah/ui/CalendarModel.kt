@@ -80,7 +80,7 @@ data class DayState(
     val bedikos: List<BedikahTick> = emptyList(),
     /** Mikvah night is on Shabbos or Yom Tov, and this is the day to prepare for it. */
     val preparation: StatusLine.PrepareMikvah? = null,
-    /** This is mikvah night and a shailah of its cycle is still open: it holds only if the answer is OK. */
+    /** This is mikvah night and a shailah, of its cycle or older, is still open: it holds only if the answer is OK. */
     val mikvahHeld: Boolean = false,
 )
 

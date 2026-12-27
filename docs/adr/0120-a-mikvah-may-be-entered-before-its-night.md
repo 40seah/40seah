@@ -56,9 +56,11 @@ clear, with no pop-up, on the entry card itself.
   she entered it ahead or at night: she stays apart until the answer (ADR 0027; Code of Jewish Family Purity, p. 24).
   Until now one entered at night ended the wait. The owner decided on 27 December 2026 that both are held: it is the
   cautious side, and one rule is clearer than two. The mikvah stays as entered, so with the answer OK she is permitted
-  from it on, and the answer's card says so. A sighting before the mikvah ends the wait, as the days start again from
-  it, also for a shailah asked on mikvah night. `Timeline.mikvahHeld` says whether a shailah holds a mikvah, for the day
-  card, the entry card and the mikvah reminder, and the days ahead are drawn as if the answer will be OK.
+  from it on, and the answer's card says of OK "As if you had not asked", which holds before the mikvah and after it.
+  A shailah asked after the sighting and before the mikvah no longer waits once another sighting begins the days again.
+  One asked while permitted waits for its answer through a sighting too.
+  `Cycle.mikvahHeld` says whether a shailah holds a mikvah, for the day card, the entry card and the mikvah reminder.
+  Until a mikvah is entered the days ahead are drawn as if it will be on time and the answer OK; after it, as waiting.
 - **A sighting before nightfall sets it aside.** It is then no mikvah of any seven days, and nothing warns her of it,
   also when a new hefsek followed that day.
 - **A mikvah up to ten seconds before nightfall is at nightfall** (`FixedRules.nightfallAllowance`). An entry made

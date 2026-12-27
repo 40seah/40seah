@@ -1101,7 +1101,7 @@ class AppModelTest {
         model.entry.press(Action.SIGHTING)
         model.entry.pickType(EntryType.SHAILAH)
         model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, outcome = ShailahOutcome.CONTINUE) }
-        val preview = assertNotNull(model.shailahs.previewDraft(assertNotNull(model.entry.draft)))
+        val preview = model.shailahs.previewDraft(assertNotNull(model.entry.draft))
         assertFalse(StatusLine.BedikahNeeded in preview.lines)
     }
 
@@ -1114,7 +1114,7 @@ class AppModelTest {
         model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, note = "  day 2  ", outcome = ShailahOutcome.NIDDAH) }
         val draft = assertNotNull(model.entry.draft)
         // Niddah would start the count again: a hefsek comes next.
-        assertEquals(Action.HEFSEK, model.shailahs.previewDraft(draft)?.action)
+        assertEquals(Action.HEFSEK, model.shailahs.previewDraft(draft).action)
         model.entry.submit()
         val saved = store.entries.active().single { it.type == EntryType.SHAILAH }
         assertEquals(ShailahKind.BEDIKAH, saved.shailahKind)

@@ -1131,9 +1131,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `sevenDaysOn`, `keepsSevenDaysOn`, `dayOfSevenOn`: the cycle whose seven days hold a date, until a sighting or the
   mikvah ends them, and a date's number in them.
 - `daysBeforeHefsek`: a cycle's days before its earliest hefsek, both ends counted: the niddah ring's segments.
-- `mikvahNightAhead`, `isMikvahNight`: mikvah night is still to come; a date is its evening.
-- `Timeline.mikvahHeld`: an open shailah, of the cycle or older, keeps its mikvah from making her permitted. The day
-  card, the entry card and the mikvah reminder all go by it.
+- `mikvahNightAhead`, `mikvahHeld`, `isMikvahNight`: mikvah night is still to come; an open shailah, of the cycle or
+  older, keeps the mikvah from making her permitted, for the day card, the entry card and the reminder; a date is its
+  evening.
 - `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period, onah
   (until its required bedikah) or pending shailah, and what separates her at a moment. The calendar's tints, Today's
   ring and the Shabbat status all read it.
@@ -1167,8 +1167,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
     nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
-  - `preview`, `effect`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, the same but null for an OK
-    that changes nothing, and the estimates for past periods.
+  - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
   `MOMENT`: where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, at noon
   until she chooses a time, or just before a limit; and a moment past an entry.
