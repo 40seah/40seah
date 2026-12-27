@@ -36,7 +36,7 @@ interface Setting {
     val scope: SettingScope
 }
 
-/** A setting this phone keeps for itself. Each app lists its own in one place. */
+/** A setting this phone keeps for itself. Each app, and each shared module that keeps any, lists its own in one place. */
 interface PhoneSetting : Setting {
     override val scope: SettingScope get() = SettingScope.DEVICE
 }

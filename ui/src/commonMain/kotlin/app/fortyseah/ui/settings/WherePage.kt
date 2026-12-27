@@ -13,6 +13,7 @@ import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.res.where_title_then
 import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationChoices
+import app.fortyseah.zmanim.ui.place.locationOff
 import app.fortyseah.zmanim.ui.place.placeLabel
 import org.jetbrains.compose.resources.stringResource
 
@@ -55,7 +56,7 @@ internal fun EntryPlacePage(
 
 /** Whether the phone offers location and it is not allowed. */
 @Composable
-internal fun AppModel.rememberLocationOff(): Boolean = rememberFromPhone { locations.phone.locationOff }
+internal fun AppModel.rememberLocationOff(): Boolean = rememberFromPhone { locations.phone.locationOff() }
 
 /** What the row to "Where are you?" is called: how the place is known. */
 internal val Location.rowTitle get() = source.title

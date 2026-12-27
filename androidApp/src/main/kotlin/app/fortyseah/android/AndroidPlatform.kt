@@ -34,10 +34,10 @@ import kotlinx.coroutines.launch
 import java.io.File
 
 /** What the Android phone supplies to the shared screens, while [activity] is open. */
-class AndroidPlatform(
+class AndroidPlatform private constructor(
     private val activity: ComponentActivity,
     private val model: AppModel,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Main),
+    private val scope: CoroutineScope,
     private val locator: AndroidLocator = AndroidLocator(activity, model.locations, scope),
 ) : Platform,
     PhoneLocator by locator,
@@ -45,6 +45,11 @@ class AndroidPlatform(
     PhoneLanguage by AndroidLanguage(activity),
     PhoneFiles by AndroidFiles(activity, scope),
     PhoneLock by AndroidLock(activity) {
+    constructor(
+        activity: ComponentActivity,
+        model: AppModel,
+    ) : this(activity, model, CoroutineScope(SupervisorJob() + Dispatchers.Main))
+
     private val app get() = activity.application as FortySeahApplication
 
     init {
@@ -138,7 +143,6 @@ class AndroidPlatform(
     override fun openBackupSettings() =
         openFirst(Intent("com.android.settings.BACKUP_SETTINGS"), Intent(Settings.ACTION_SETTINGS))
 
-    /** Updates the place if location was already allowed. */
     override fun onReturn() = locator.refresh()
 
     // Entries or settings may have changed: the reminders follow.

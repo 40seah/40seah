@@ -11,9 +11,6 @@ interface PhoneLocator {
     /** Whether the phone lets the app read its location now. */
     val locationAllowed: Boolean get() = false
 
-    /** Whether the phone could find her, and is not allowed to. */
-    val locationOff: Boolean get() = canRequestLocation && !locationAllowed
-
     /** Asks for the current location, with the phone's permission prompt if needed. The answer comes later. */
     fun requestLocation() {}
 
@@ -26,3 +23,6 @@ interface PhoneLocator {
     /** The phone's own place lookup, "Google" or "Apple", or null where there is none. A name, not translated. */
     val phoneLookupName: String? get() = null
 }
+
+/** Whether the phone could find her and is not [allowed] to; a screen that read that already passes it. */
+fun PhoneLocator.locationOff(allowed: Boolean = locationAllowed): Boolean = canRequestLocation && !allowed

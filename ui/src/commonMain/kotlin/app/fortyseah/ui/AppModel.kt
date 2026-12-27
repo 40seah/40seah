@@ -440,7 +440,7 @@ internal fun Instant.wholeMillisUp(): Instant {
 
 /**
  * The state behind the shared screens: reads entries and settings from [store], runs the engine, and makes every
- * write. All calls come from the main thread, so the store's writes stay in one place.
+ * write but those of [locations]. All calls come from the main thread, so the writes never meet.
  */
 class AppModel(
     private val store: LocalStore,

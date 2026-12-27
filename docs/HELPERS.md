@@ -875,7 +875,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/PhoneLocator.kt`
 
 - `PhoneLocator`: what a phone does for finding her place, filled in by `AndroidLocator` and `IosLocator`.
-- `locationOff`: whether the phone could find her and is not allowed to.
+- `locationOff`: whether the phone could find her and is not allowed to, asked now or as a screen read it.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/Travel.kt`
 
@@ -1328,6 +1328,10 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `finishedInBackground`: has iOS let the app run until a job is done, should it leave the screen meanwhile.
 
+### `ui/src/iosMain/kotlin/app/fortyseah/ui/IosPlatform.kt` _(selected)_
+
+- `infoString`: a text of the iPhone app's `Info.plist`, such as its version or name.
+
 ### `androidApp/src/main/kotlin/app/fortyseah/android/MainActivity.kt` _(selected)_
 
 - `toFront`: the intent that brings the app to the front as its icon does, for a notification or a link.
@@ -1475,6 +1479,11 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
+
+### `zmanim-ui/src/jvmTest/kotlin/app/fortyseah/zmanim/ui/place/TestLocations.kt`
+
+- `TestLocations`, `TestLocator`, `TestRules`, `keeper`: a `LocationKeeper` with its phone and an app's rules, all of which
+  a test sets. In 40seah's own tests the phone is `LocationPhone`, a whole `Platform`, which `zmanim-ui` cannot see.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/LocationPhone.kt`
 

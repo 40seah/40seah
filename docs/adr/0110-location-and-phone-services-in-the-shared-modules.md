@@ -38,6 +38,8 @@ what is stored.
 ## Consequences
 
 - Nothing changes for users. The settings' keys, the texts and what the phone is asked for are as they were.
+- One thing is put right on a phone that shows another's calendar: a place found there is compared with this phone's own
+  place, not with the city of that calendar, so "Still in ..." is kept or forgotten by where the phone itself was.
 - The zmanim app gets location by making a `LocationKeeper` with its own rules, and its phone classes by naming the
   parts it wants.
 - Android's lint, which ran on `:androidApp` alone, now reads the shared modules' Android code too.

@@ -16,11 +16,11 @@ import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
 
 /** What the iPhone supplies to the shared screens, which [recreate] draws again in a newly chosen language. */
-internal class IosPlatform(
+internal class IosPlatform private constructor(
     host: UIViewController,
     model: AppModel,
     recreate: () -> Unit,
-    scope: CoroutineScope = MainScope(),
+    scope: CoroutineScope,
     private val locator: IosLocator = IosLocator(model.locations, scope),
 ) : Platform,
     PhoneLocator by locator,
@@ -28,6 +28,12 @@ internal class IosPlatform(
     PhoneLanguage by IosLanguage(recreate),
     PhoneFiles by IosFiles(host, scope),
     PhoneLock by IosLock(scope) {
+    constructor(
+        host: UIViewController,
+        model: AppModel,
+        recreate: () -> Unit,
+    ) : this(host, model, recreate, MainScope())
+
     override val appVersion: String get() = infoString("CFBundleShortVersionString")
 
     override val memoryDriver = ::openMemoryDriver
@@ -63,4 +69,5 @@ internal class IosPlatform(
     override fun requestNotifications() = IosReminders.request()
 }
 
+/** What the app's `Info.plist` says for [key], or "" where it says nothing. */
 internal fun infoString(key: String): String = NSBundle.mainBundle.objectForInfoDictionaryKey(key) as? String ?: ""

@@ -90,7 +90,7 @@ fun LocationChoices(
             },
             onPick = pick,
         )
-    if (locations.phone.locationOff) {
+    if (locations.phone.locationOff(allowed)) {
         Note(stringResource(Res.string.location_recommended))
         OutlineButton(
             stringResource(Res.string.location_allow),
