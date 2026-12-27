@@ -49,10 +49,10 @@ import app.fortyseah.design.text.LocalUses24HourClock
 import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.breaksInsideAWord
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.skia.Bitmap
@@ -540,6 +540,7 @@ fun <T> composed(
  * Composes [content] in a [width] by [height] px scene, a phone's by default, at [density] with [insets], light, right to
  * left if [rtl], [frames] frames on, its delays on [waits], then hands back what [then] makes of it while on screen.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 fun <T> whileComposed(
     width: Int = TestWindow.PHONE.width,
     height: Int = TestWindow.PHONE.height,
@@ -547,7 +548,7 @@ fun <T> whileComposed(
     rtl: Boolean = false,
     insets: TestInsets = TestInsets(),
     frames: Int = 0,
-    waits: CoroutineContext = Dispatchers.Unconfined,
+    waits: CoroutineContext = UnconfinedTestDispatcher(),
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,
 ): T =
@@ -587,14 +588,14 @@ fun TestDispatcher.advance(by: Duration) {
  * What [then] makes of a scene [width] by [height] px at [density] with [insets], right to left if [rtl], Hebrew on the
  * 24 hour clock; closes the scene and its pixels after.
  */
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalCoroutinesApi::class)
 private fun <T> onScene(
     width: Int,
     height: Int,
     density: Density,
     rtl: Boolean,
     insets: TestInsets,
-    waits: CoroutineContext = Dispatchers.Unconfined,
+    waits: CoroutineContext = UnconfinedTestDispatcher(),
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,
 ): T {

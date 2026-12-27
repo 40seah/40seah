@@ -261,7 +261,7 @@ class LocationTest : ScreenshotTests() {
         pages.selectTab(Tab.Zmanim)
         place?.let(::showZmanimAt)
         // The pull-down's hint plays after a real wait, so it stands still: on a slow run it closed what the tap opened.
-        drawingApp(this, waits = UnconfinedTestDispatcher()) {
+        drawingApp(this) {
             tapIcon(string(ZmanimRes.string.zmanim_options))
             tapIcon(string(ZmanimRes.string.zmanim_other_city))
             steps()
@@ -941,7 +941,7 @@ class LocationTest : ScreenshotTests() {
 
         /** Whether the question shows as she returns on the clock of [zone], before the phone had time to find her. */
         fun asksOnReturnIn(zone: TimeZone): Boolean =
-            drawingApp(model, waits = UnconfinedTestDispatcher()) {
+            drawingApp(model) {
                 model.leaveApp()
                 platform.timeZone = zone
                 model.returnToApp()

@@ -47,7 +47,6 @@ import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.zmanim.Onah
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.TestDispatcher
@@ -133,10 +132,11 @@ fun pressBack(
  * The app for [model] kept on screen in [window] while [act] works it, its saved state [restored] from an earlier
  * [AppScene.save], as after the activity is recreated. Its delays run on [waits].
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 fun <T> drawingApp(
     model: AppModel,
     restored: Map<String, List<Any?>>? = null,
-    waits: CoroutineContext = Dispatchers.Unconfined,
+    waits: CoroutineContext = UnconfinedTestDispatcher(),
     window: TestWindow = TestWindow.PHONE,
     act: AppScene.() -> T,
 ): T {
