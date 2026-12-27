@@ -71,7 +71,7 @@ class TourCalendarTest {
         fun lines() = today().view.lines
         toHefsekDay()
         assertEquals(Action.HEFSEK, today().view.action, name)
-        model.press(Action.HEFSEK)
+        model.entry.press(Action.HEFSEK)
         assertEquals(
             3.seconds,
             model.entry.draft
@@ -96,14 +96,14 @@ class TourCalendarTest {
         assertFalse(today().view.askRav, name)
         findOnah()
         val date = assertNotNull(onahDay, name)
-        val onah = assertNotNull(model.day(date, now), name).onahs.filter { it.why.isNotEmpty() }[onahWhy]
+        val onah = assertNotNull(model.calendar.day(date, now), name).onahs.filter { it.why.isNotEmpty() }[onahWhy]
         assertTrue(onah.onah == Onah.DAY && onah.why.any { it is WhyLine.OnahBeinonis }, name)
-        val month = assertNotNull(model.month(monthAt(brooklyn.dateOf(now), 0, hebrew = false), now), name)
+        val month = assertNotNull(model.calendar.month(monthAt(brooklyn.dateOf(now), 0, hebrew = false), now), name)
         assertTrue(month.weeks.flatten().any { it.date == date }, "$name: $date is on the month's page")
         close()
     }
 
-    private fun TourCalendar.today() = checkNotNull(model.today(now))
+    private fun TourCalendar.today() = checkNotNull(model.calendar.today(now))
 
     private companion object {
         const val SEED = 40

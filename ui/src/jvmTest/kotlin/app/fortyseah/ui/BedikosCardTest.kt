@@ -36,7 +36,7 @@ class BedikosCardTest {
         model: AppModel,
         act: AppScene.() -> Unit,
     ) {
-        model.open(Card(CardKind.BEDIKOS))
+        model.pages.open(Card(CardKind.BEDIKOS))
         drawnStill(model, act = act)
     }
 
@@ -55,18 +55,18 @@ class BedikosCardTest {
         onCard(model) {
             assertFalse(notifications in texts())
             tap(reminders)
-            assertEquals(BedikahPlan.START, model.halachic().bedikos)
+            assertEquals(BedikahPlan.START, model.settings.halachic().bedikos)
             assertEquals(setOf(1, 7), BedikahPlan.START.times.keys)
             // The phone's own reminders are a second switch, still off.
-            assertFalse(model.notificationPrefs().on(ReminderKind.BEDIKAH))
+            assertFalse(model.settings.notificationPrefs().on(ReminderKind.BEDIKAH))
             tap(notifications)
-            assertTrue(model.notificationPrefs().on(ReminderKind.BEDIKAH))
+            assertTrue(model.settings.notificationPrefs().on(ReminderKind.BEDIKAH))
             tap(reminders)
-            assertEquals(BedikahPlan.NONE, model.halachic().bedikos)
+            assertEquals(BedikahPlan.NONE, model.settings.halachic().bedikos)
             assertFalse(notifications in texts())
             // Turned on again, the phone's start off again.
             tap(reminders)
-            assertFalse(model.notificationPrefs().on(ReminderKind.BEDIKAH))
+            assertFalse(model.settings.notificationPrefs().on(ReminderKind.BEDIKAH))
         }
     }
 
@@ -75,7 +75,7 @@ class BedikosCardTest {
         val model = sampleModel(now, days147())
         onCard(model) {
             repeat(2) { tap(reminders) }
-            assertEquals(days147(), model.halachic().bedikos)
+            assertEquals(days147(), model.settings.halachic().bedikos)
         }
     }
 
@@ -92,10 +92,10 @@ class BedikosCardTest {
     @Test
     fun aSwitchNotShownDoesNotCountAsAReminderOn() {
         val model = sampleModel(now)
-        model.setNotificationPrefs(everyReminderOff.turned(ReminderKind.BEDIKAH, true))
-        assertTrue(model.notificationPrefs().allOff)
-        model.remindOfBedikos(BedikahPlan.START)
-        assertFalse(model.notificationPrefs().allOff)
+        model.settings.setNotificationPrefs(everyReminderOff.turned(ReminderKind.BEDIKAH, true))
+        assertTrue(model.settings.notificationPrefs().allOff)
+        model.settings.remindOfBedikos(BedikahPlan.START)
+        assertFalse(model.settings.notificationPrefs().allOff)
     }
 
     @Test
@@ -108,10 +108,21 @@ class BedikosCardTest {
             tick(1, BedikahTime.BEFORE_SUNSET)
             assertTrue(required in texts())
             tap(string(Res.string.bedikos_keep))
-            assertEquals(listOf(BedikahTime.BEFORE_SUNSET), model.halachic().bedikos.on(1))
+            assertEquals(
+                listOf(BedikahTime.BEFORE_SUNSET),
+                model.settings
+                    .halachic()
+                    .bedikos
+                    .on(1),
+            )
             tick(1, BedikahTime.BEFORE_SUNSET)
             tap(string(Res.string.bedikos_leave_out))
-            assertFalse(1 in model.halachic().bedikos.times)
+            assertFalse(
+                1 in
+                    model.settings
+                        .halachic()
+                        .bedikos.times,
+            )
             // A day between is left out with no word, and so is day 1 once it is out.
             BedikahTime.entries.forEach { tick(4, it) }
             assertFalse(required in texts())
@@ -126,6 +137,6 @@ class BedikosCardTest {
             assertFalse(required in texts())
             assertFalse(notifications in texts())
         }
-        assertEquals(BedikahPlan.NONE, model.halachic().bedikos)
+        assertEquals(BedikahPlan.NONE, model.settings.halachic().bedikos)
     }
 }

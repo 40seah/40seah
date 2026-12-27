@@ -67,7 +67,7 @@ class SettingsSearchTest : ScreenshotTests() {
     private fun searching(
         query: String,
         act: AppScene.() -> Unit,
-    ) = drawnStill(model.apply { selectTab(Tab.Settings) }) {
+    ) = drawnStill(model.apply { pages.selectTab(Tab.Settings) }) {
         type(query)
         render()
         act()
@@ -101,8 +101,8 @@ class SettingsSearchTest : ScreenshotTests() {
     @Test
     fun aTapOpensAPageThatNamesTheSetting() =
         listOf(PresetId.CHASSIDISH, PresetId.CUSTOM).forEach { preset ->
-            model.choosePreset(preset)
-            model.remindOfBedikos(EVERY_BEDIKAH)
+            model.settings.choosePreset(preset)
+            model.settings.remindOfBedikos(EVERY_BEDIKAH)
             val missing =
                 model
                     .searchableSettings()
@@ -116,19 +116,19 @@ class SettingsSearchTest : ScreenshotTests() {
 
     @Test
     fun aRuleOpensItsOwnCardUnderCustomAndTheMinhagCardUnderAPreset() {
-        model.choosePreset(PresetId.CHASSIDISH)
-        val rule = SettingsCodec.rules.first { !it.setByRav(model.halachic()) }
+        model.settings.choosePreset(PresetId.CHASSIDISH)
+        val rule = SettingsCodec.rules.first { !it.setByRav(model.settings.halachic()) }
         val title = string(ruleTitle(rule.key))
         val note = string(Res.string.minhag_rule_searched, title)
         searching(title) {
             tap(title)
             assertTrue(note in texts(), "says where it is changed: ${texts()}")
-            assertEquals(PresetId.CHASSIDISH, model.halachic().preset, "her preset stays")
+            assertEquals(PresetId.CHASSIDISH, model.settings.halachic().preset, "her preset stays")
         }
-        model.choosePreset(PresetId.CUSTOM)
+        model.settings.choosePreset(PresetId.CUSTOM)
         searching(title) {
             tap(title)
-            assertEquals(Page.Setting(Card(CardKind.RULE, rule.key)), model.pages.last())
+            assertEquals(Page.Setting(Card(CardKind.RULE, rule.key)), model.pages.stack.last())
         }
     }
 
@@ -139,7 +139,7 @@ class SettingsSearchTest : ScreenshotTests() {
         searching("fingerprint") {
             assertTrue(lock in texts() && sharing !in texts(), "only what was found: ${texts()}")
             tap(lock)
-            assertEquals(Page.Setting(Card(CardKind.APP_LOCK)), model.pages.last())
+            assertEquals(Page.Setting(Card(CardKind.APP_LOCK)), model.pages.stack.last())
             pressBack()
             render()
             assertTrue(lock in texts() && sharing !in texts(), "found still: ${texts()}")
@@ -148,9 +148,9 @@ class SettingsSearchTest : ScreenshotTests() {
             type("fingerprint")
             render()
             assertTrue(sharing !in texts(), "found again: ${texts()}")
-            model.selectTab(Tab.Today)
+            model.pages.selectTab(Tab.Today)
             render()
-            model.selectTab(Tab.Settings)
+            model.pages.selectTab(Tab.Settings)
             render()
             assertTrue(sharing in texts(), "forgotten on leaving the tab: ${texts()}")
         }
@@ -163,9 +163,9 @@ class SettingsSearchTest : ScreenshotTests() {
                 it.title == ReminderKind.BEDIKAH.title &&
                     it.on == CardKind.BEDIKOS
             }
-        model.remindOfBedikos(EVERY_BEDIKAH)
+        model.settings.remindOfBedikos(EVERY_BEDIKAH)
         assertTrue(found(), "on")
-        model.remindOfBedikos(BedikahPlan.NONE)
+        model.settings.remindOfBedikos(BedikahPlan.NONE)
         assertFalse(found(), "off")
     }
 
@@ -215,7 +215,7 @@ class SettingsSearchTest : ScreenshotTests() {
             listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED, CardKind.SHARE_AGREE, CardKind.SHARE_CODE)
                 .map { checkNotNull(it.title) } + ReminderKind.HEFSEK.title
         assertEquals(emptyList(), notHis.map(::string).filterNot { it in model.titles() }, "hers has them")
-        model.choosePreset(PresetId.CHASSIDISH)
+        model.settings.choosePreset(PresetId.CHASSIDISH)
         runBlocking { couple.pair(his.shares) }
         assertEquals(emptyList(), notHis.map(::string).filter { it in his.titles() }, "his has them")
         val rule = his.searchableSettings().first { it.card.kind == CardKind.MINHAG && it.card.key != null }

@@ -83,7 +83,7 @@ class ReportPageTest : ScreenshotTests() {
     @Test
     fun aboutOpensReportAProblem() {
         onCard(CardKind.ABOUT) { val _ = it.tapText(string(DiagnosticsRes.string.report_problem), it.settle(0L)) }
-        assertEquals(Page.Setting(Card(CardKind.REPORT)), model.pages.last())
+        assertEquals(Page.Setting(Card(CardKind.REPORT)), model.pages.stack.last())
     }
 
     @Test
@@ -93,14 +93,14 @@ class ReportPageTest : ScreenshotTests() {
             val _ = it.tapText(string(DiagnosticsRes.string.report_mail), it.settle(0L))
         }
         val language = Locale.getDefault().toLanguageTag()
-        assertEquals(listOf(model.reportedApp.mail("The day was wrong", language)), opened)
+        assertEquals(listOf(model.records.reportedApp.mail("The day was wrong", language)), opened)
         assertTrue(opened.single().startsWith("mailto:help@40seah.org?"))
     }
 
     @Test
     fun aPhoneWithNoEmailAppSaysSoWithTheAddress() {
         canOpen = false
-        val failed = string(DiagnosticsRes.string.report_mail_failed, model.reportedApp.address)
+        val failed = string(DiagnosticsRes.string.report_mail_failed, model.records.reportedApp.address)
         onCard(CardKind.REPORT) {
             assertTrue(failed !in it.texts())
             val _ = it.tapText(string(DiagnosticsRes.string.report_mail), it.settle(0L))
@@ -125,6 +125,6 @@ class ReportPageTest : ScreenshotTests() {
         val text = assertNotNull(copied).asAwtTransferable!!.getTransferData(DataFlavor.stringFlavor) as String
         assertTrue(text.startsWith(problem + "The day was wrong\n"))
         assertTrue(string(Res.string.report_prompt, REPOSITORY) in text)
-        assertTrue(text.endsWith(model.reportedApp.facts(Locale.getDefault().toLanguageTag())))
+        assertTrue(text.endsWith(model.records.reportedApp.facts(Locale.getDefault().toLanguageTag())))
     }
 }

@@ -1,0 +1,129 @@
+package app.fortyseah.ui
+
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.diagnostics.res.report_problem
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.settings_about
+import app.fortyseah.ui.res.settings_app_lock
+import app.fortyseah.ui.res.settings_auto_save
+import app.fortyseah.ui.res.settings_backup
+import app.fortyseah.ui.res.settings_bedikos
+import app.fortyseah.ui.res.settings_calendar
+import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.settings_deleted
+import app.fortyseah.ui.res.settings_discreet
+import app.fortyseah.ui.res.settings_export
+import app.fortyseah.ui.res.settings_how_to
+import app.fortyseah.ui.res.settings_kavua
+import app.fortyseah.ui.res.settings_language
+import app.fortyseah.ui.res.settings_minhag
+import app.fortyseah.ui.res.settings_notifications
+import app.fortyseah.ui.res.settings_past_periods
+import app.fortyseah.ui.res.settings_place_lookup
+import app.fortyseah.ui.res.settings_rav
+import app.fortyseah.ui.res.settings_shabbos
+import app.fortyseah.ui.res.settings_sources
+import app.fortyseah.ui.res.settings_terms
+import app.fortyseah.ui.res.settings_tour
+import app.fortyseah.ui.res.sharing_every
+import app.fortyseah.ui.res.sharing_server
+import app.fortyseah.ui.res.sharing_share
+import app.fortyseah.ui.res.sharing_show
+import app.fortyseah.ui.res.sharing_title
+import app.fortyseah.ui.res.where_title
+import app.fortyseah.ui.settings.HowTo
+import app.fortyseah.ui.settings.Source
+import app.fortyseah.zmanim.ui.res.zmanim_other_city
+import app.fortyseah.zmanim.ui.res.zmanim_settings
+import org.jetbrains.compose.resources.StringResource
+import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
+
+/**
+ * The setting cards, each opened over Settings (or as a first-run step), with its [title] and the [icon] on its
+ * Settings row, or the card its row is [under]. A rule and a topic of rules take their titles from what they open.
+ */
+enum class CardKind(
+    val title: StringResource?,
+    val icon: LineIcon? = null,
+    val under: CardKind? = null,
+) {
+    LANGUAGE(Res.string.settings_language, LineIcon.GLOBE),
+    MINHAG(Res.string.settings_minhag, LineIcon.BOOK),
+
+    /** Custom's own page: the preset it starts from, then every rule, each opening its own card. */
+    CUSTOM(Res.string.settings_custom, under = MINHAG),
+    RULE(null, under = CUSTOM),
+
+    /** "Where are you?", on the first run and whenever no location is known too. */
+    WHERE(Res.string.where_title, LineIcon.PIN),
+
+    /** Where one entry was made: "Where are you?" or, for an earlier day, "Where were you?". */
+    ENTRY_PLACE(null),
+    PLACE_LOOKUP(Res.string.settings_place_lookup, LineIcon.PIN),
+    PAST_PERIODS(Res.string.settings_past_periods, LineIcon.HISTORY),
+    CALENDAR(Res.string.settings_calendar, LineIcon.CALENDAR),
+    AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
+    BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
+    KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
+
+    /** The questions for her rav and his answers (ADR 0087). */
+    RAV(Res.string.settings_rav, LineIcon.QUESTION),
+
+    /** The Zmanim settings page (ADR 0042): its rows open [ZMAN] cards. */
+    ZMANIM(ZmanimRes.string.zmanim_settings, LineIcon.CLOCK),
+    ZMAN(null, under = ZMANIM),
+
+    NOTIFICATIONS(Res.string.settings_notifications, LineIcon.BELL),
+    SHABBOS(Res.string.settings_shabbos, LineIcon.SUNSET),
+    DISCREET(Res.string.settings_discreet, LineIcon.EYE_OFF),
+    APP_LOCK(Res.string.settings_app_lock, LineIcon.LOCK),
+    BACKUP(Res.string.settings_backup, LineIcon.CLOUD),
+
+    SHARING(Res.string.sharing_title, LineIcon.PEOPLE),
+
+    /** What the other phone will see, to agree to before its code is scanned. */
+    SHARE_AGREE(Res.string.sharing_share, under = SHARING),
+
+    /** The code that brings another phone's calendar here. */
+    SHARE_CODE(Res.string.sharing_show, under = SHARING),
+
+    SYNC_SERVER(Res.string.sharing_server, under = SHARING),
+
+    /** Only a phone that shows another's calendar has it. */
+    SYNC_EVERY(Res.string.sharing_every, under = SHARING),
+    EXPORT(Res.string.settings_export, LineIcon.EXPORT),
+    DELETED(Res.string.settings_deleted, LineIcon.TRASH),
+
+    /** Help: how to do each thing in the app, each opening its own page (ADR 0096). */
+    HOW_TO(Res.string.settings_how_to, LineIcon.QUESTION),
+    HOW_TO_PAGE(null, under = HOW_TO),
+
+    /** Help: the tour of the main screens. */
+    TOUR(Res.string.settings_tour, LineIcon.PLAY),
+
+    /** Help: the sources of rulings, each opening its own card. */
+    SOURCES(Res.string.settings_sources, LineIcon.BOOK),
+    SOURCE(null, under = SOURCES),
+
+    /** Help: every term the app explains, each opening its explanation. */
+    TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),
+    ABOUT(Res.string.settings_about, LineIcon.INFO),
+
+    /** Report a problem (ADR 0095). */
+    REPORT(DiagnosticsRes.string.report_problem, under = ABOUT),
+
+    /** Another city for the Zmanim tab: a choice, not a setting. */
+    ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
+}
+
+/**
+ * An open card; [key] names the rule for [CardKind.RULE], or for [CardKind.MINHAG] one searched for that only Custom
+ * can change, or the zmanim table row for [CardKind.ZMAN]; [source] and [howTo] what their own kinds show.
+ */
+data class Card(
+    val kind: CardKind,
+    val key: String? = null,
+    val source: Source? = null,
+    val howTo: HowTo? = null,
+)

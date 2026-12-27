@@ -64,7 +64,7 @@ fun NotificationChoices(
     ReminderKind.entries.filter { it.card == CardKind.NOTIFICATIONS && model.offers(it) }.forEach { kind ->
         // The bedikah after an onah is hers, so only her phone reminds of it.
         val note = Res.string.notif_onah_note.takeIf { kind == ReminderKind.ONAH && !model.viewing }
-        ReminderSwitch(kind, prefs, model::setNotificationPrefs, note)
+        ReminderSwitch(kind, prefs, model.settings::setNotificationPrefs, note)
     }
 }
 
@@ -152,7 +152,7 @@ private val LEADS =
 fun ShabbosChoices(model: AppModel) {
     val prefs = model.rememberNotificationPrefs()
     Note(stringResource(Res.string.shabbos_explain))
-    ReminderSwitch(ReminderKind.REST_STATUS, prefs, model::setNotificationPrefs)
+    ReminderSwitch(ReminderKind.REST_STATUS, prefs, model.settings::setNotificationPrefs)
 }
 
 /** The Hide notification details card: the user's own words, or "Reminder", for every notification, even unlocked. */
@@ -162,12 +162,12 @@ fun DiscreetChoices(model: AppModel) {
     var text by remember { mutableStateOf(prefs.discreetText) }
     Note(stringResource(Res.string.discreet_explain))
     SwitchCard(stringResource(Res.string.discreet_on), prefs.discreet, {
-        model.setNotificationPrefs(prefs.copy(discreet = it, discreetText = text))
+        model.settings.setNotificationPrefs(prefs.copy(discreet = it, discreetText = text))
     })
     if (prefs.discreet) {
         LineField(text, stringResource(Res.string.discreet_text)) {
             text = it.take(MAX_WORDING)
-            model.setNotificationPrefs(prefs.copy(discreetText = text))
+            model.settings.setNotificationPrefs(prefs.copy(discreetText = text))
         }
     }
 }

@@ -75,7 +75,7 @@ fun PastPeriodsCard(
     var picking by remember { mutableStateOf(false) }
     val place = model.rememberPlace() ?: return
     val today = remember(place) { place.dateOf(model.now()) }
-    val saved = remember(model.revision) { model.sightings().take(PastPeriods.MAX) }
+    val saved = remember(model.revision) { model.records.sightings().take(PastPeriods.MAX) }
     // Only the newest period needs the question; one already saved and newer has its own entries.
     val asks = periods.isNotEmpty() && saved.none { it.date > periods.first().date }
 
@@ -85,7 +85,7 @@ fun PastPeriodsCard(
         bottom = {
             MainButton(
                 stringResource(Res.string.past_save),
-                onClick = { if (model.savePastPeriods(periods, went == true)) onDone() },
+                onClick = { if (model.records.savePastPeriods(periods, went == true)) onDone() },
                 enabled = periods.isNotEmpty() && (went != null || !asks),
             )
         },
@@ -93,7 +93,7 @@ fun PastPeriodsCard(
         Note(stringResource(Res.string.past_intro))
         if (saved.isNotEmpty()) {
             Section(stringResource(Res.string.past_already)) {
-                saved.forEach { ListRow(shortDateText(it.date), onClick = { model.openEntry(it.id) }) }
+                saved.forEach { ListRow(shortDateText(it.date), onClick = { model.entry.openEntry(it.id) }) }
             }
         }
         if (periods.isNotEmpty()) {

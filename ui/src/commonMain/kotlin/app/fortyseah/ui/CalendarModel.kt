@@ -1,0 +1,287 @@
+package app.fortyseah.ui
+
+import app.fortyseah.calendar.ui.model.MonthGrid
+import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.StoredEntry
+import app.fortyseah.data.slot
+import app.fortyseah.data.time
+import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.BedikahAfterOnah
+import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.DayTints
+import app.fortyseah.engine.facts.OnahDetail
+import app.fortyseah.engine.facts.SevenDay
+import app.fortyseah.engine.facts.Snapshot
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.rules.DayCounts
+import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.Kavua
+import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.places.Place
+import app.fortyseah.ui.model.BedikahTick
+import app.fortyseah.ui.model.DAY_SLOTS
+import app.fortyseah.ui.model.bedikahTicks
+import app.fortyseah.ui.model.tintedGrid
+import app.fortyseah.zmanim.CalendarDay
+import app.fortyseah.zmanim.DayBoundaries
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.ui.model.ZmanimDay
+import app.fortyseah.zmanim.ui.model.zmanimDay
+import app.fortyseah.zmanim.ui.place.LocationKeeper
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import kotlinx.datetime.LocalDate
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
+
+/** The Vest kavua card's content, as of [now]. */
+data class KavuaState(
+    val suggestions: List<KavuaPattern> = emptyList(),
+    val kavuahs: List<Kavua> = emptyList(),
+    val now: Instant = Instant.DISTANT_PAST,
+)
+
+/** The Today screen's content for one moment. */
+data class TodayState(
+    val view: TodayView,
+    /** The civil date at the place, for the day card behind Today's Why. */
+    val date: LocalDate,
+    /** The date line: what people call the day now, and the Hebrew date. */
+    val dayName: DayName,
+    val hebrewDate: HebrewLocalDate,
+    val place: Place,
+    /** Today's bedikos to check off in the seven days, or the one after an onah; none otherwise. */
+    val ticks: List<BedikahTick> = emptyList(),
+    /** Today is a day of the seven days, ticked or not: the week page is open to her. */
+    val inSevenDays: Boolean = false,
+)
+
+/** The day card's content for one civil date. */
+data class DayState(
+    val date: LocalDate,
+    /** What kind of day it is, with its Hebrew date and any holiday. */
+    val calendarDay: CalendarDay,
+    val status: StatusLine?,
+    val onahs: List<OnahDetail>,
+    val entries: List<StoredEntry>,
+    val zmanim: DayBoundaries,
+    val counts: DayCounts?,
+    /** The round button is hidden on future days. */
+    val isFuture: Boolean,
+    val isToday: Boolean,
+    val action: Action,
+    val place: Place,
+    /** The day's bedikos, on a day of the seven days; none on other days. */
+    val bedikos: List<BedikahTick> = emptyList(),
+    /** Mikvah night is on Shabbos or Yom Tov, and this is the day to prepare for it. */
+    val preparation: StatusLine.PrepareMikvah? = null,
+    /** This is mikvah night and a shailah of its cycle is still open: it holds only if the answer is OK. */
+    val mikvahHeld: Boolean = false,
+)
+
+/** This moment in whole milliseconds, rounded up: the store drops the rest, putting one at nightfall just before it. */
+internal fun Instant.wholeMillisUp(): Instant {
+    val whole = Instant.fromEpochMilliseconds(toEpochMilliseconds())
+    return if (whole < this) whole + 1.milliseconds else whole
+}
+
+/**
+ * The calendar this phone holds, as the engine answers about it: where its times are worked out for, and what Today,
+ * a day's card and a month show.
+ */
+class CalendarModel(
+    private val core: ModelCore,
+    private val settings: SettingsModel,
+    private val locations: LocationKeeper,
+) {
+    /** Kept while the settings stay the same: it caches the zmanim that take most of an engine run. Not thread-safe. */
+    internal fun halachicClock(rules: HalachicSettings = settings.halachic()): HalachicClock =
+        kept?.takeIf { it.rules == rules.time } ?: HalachicClock(rules.time).also { kept = it }
+
+    private var kept: HalachicClock? = null
+
+    /**
+     * The engine's answer about the entries at [at] in the calendar's [place]; null with no place. Kept while nothing
+     * it depends on changes, so paging the calendar reuses its runs. Not thread-safe.
+     */
+    internal fun snapshot(at: Instant = core.now()): Snapshot? {
+        val place = place() ?: return null
+        val key = SnapshotKey(core.revision, place, settings.halachic(), at)
+        snapshotKept?.takeIf { it.first == key }?.let { return it.second }
+        return snapshotOf(place, at).also { snapshotKept = key to it }
+    }
+
+    /** The engine's answer about [entries], the stored ones unless given, at [place] at [at]. */
+    internal fun snapshotOf(
+        place: Place,
+        at: Instant = core.now(),
+        entries: List<Entry> = core.store.entries.forEngine(),
+    ): Snapshot {
+        val rules = settings.halachic()
+        return Engine.snapshot(entries, rules, place, at, halachicClock(rules))
+    }
+
+    private data class SnapshotKey(
+        val revision: Int,
+        val place: Place,
+        val settings: HalachicSettings,
+        val at: Instant,
+    )
+
+    private var snapshotKept: Pair<SnapshotKey, Snapshot>? = null
+
+    /** Where the calendar's times are worked out for: here, or while another's is shown, by its latest entry so far. */
+    fun place(): Place? = theirPlace() ?: locations.place
+
+    private fun theirPlace(): Place? =
+        if (core.viewing) {
+            core.store.entries
+                .active()
+                .lastOrNull { it.at <= core.now() }
+                ?.place
+        } else {
+            null
+        }
+
+    /** The Today screen at [now], or null with no place to work out times for. */
+    fun today(now: Instant = core.now()): TodayState? {
+        val snapshot = snapshot(now) ?: return null
+        val today = snapshot.today
+        val ticks = ticksAt(today.afterOnah, today.sevenDay)
+        return TodayState(
+            today.view,
+            snapshot.date,
+            today.dayName,
+            today.hebrewDate,
+            snapshot.place,
+            ticks,
+            inSevenDays = today.sevenDay != null,
+        )
+    }
+
+    /** The bedikos to check off: those an onah calls for while it does, else those she keeps that day of the seven. */
+    internal fun ticksAt(
+        afterOnah: BedikahAfterOnah?,
+        sevenDay: SevenDay?,
+    ): List<BedikahTick> {
+        val stored = core.store.entries.active()
+        if (afterOnah != null) {
+            val since = stored.filter { it.at >= afterOnah.since }
+            return bedikahTicks(List(afterOnah.count) { BedikahSlot.AfterOnah }, since)
+        }
+        if (sevenDay == null) return emptyList()
+        return dayTicks(sevenDay, stored)
+    }
+
+    /**
+     * A day of the seven days' bedikos: those she keeps, and any other recorded in a slot of the day, from [stored] as
+     * the engine files them, marked when too late.
+     */
+    internal fun dayTicks(
+        day: SevenDay,
+        stored: List<StoredEntry>,
+    ): List<BedikahTick> {
+        val facts = day.bedikos.associateBy { it.entryId }
+        val entries = stored.filter { it.id in facts }
+        val slots = DAY_SLOTS.filter { s -> s in day.times.map { it.slot } || entries.any { it.bedikahSlot == s } }
+        return bedikahTicks(slots, entries) { facts.getValue(it.id) }
+    }
+
+    /**
+     * The month running over [days]; null with no place to work out times for. Kept with the snapshot it was drawn from,
+     * so paging back costs nothing. Not thread-safe.
+     */
+    fun month(
+        days: ClosedRange<LocalDate>,
+        now: Instant = core.now(),
+    ): MonthGrid<DayTints>? {
+        val snapshot = snapshot(now) ?: return null
+        if (gridsOf !== snapshot) {
+            grids.clear()
+            gridsOf = snapshot
+        }
+        return grids.getOrPut(days) { tintedGrid(days, snapshot) }
+    }
+
+    private var gridsOf: Snapshot? = null
+    private val grids = mutableMapOf<ClosedRange<LocalDate>, MonthGrid<DayTints>>()
+
+    /** The next day with onah beinonis by day, if one is ahead. */
+    fun nextOnahBeinonis(now: Instant): LocalDate? = snapshot(now)?.nextOnahBeinonis()
+
+    /** The day card for [date], or null with no place. */
+    fun day(
+        date: LocalDate,
+        now: Instant = core.now(),
+    ): DayState? {
+        val snapshot = snapshot(now) ?: return null
+        val day = snapshot.day(date)
+        val stored =
+            core.store.entries
+                .active()
+                .associateBy { it.id }
+        return DayState(
+            date = date,
+            calendarDay = day.calendarDay,
+            status = day.standing,
+            onahs = day.onahs,
+            entries = day.entryIds.mapNotNull(stored::get),
+            zmanim = day.zmanim,
+            counts = day.counts,
+            isFuture = date > snapshot.date,
+            isToday = date == snapshot.date,
+            action = day.action,
+            place = snapshot.place,
+            bedikos = day.sevenDay?.let { dayTicks(it, stored.values.toList()) }.orEmpty(),
+            preparation = day.preparation,
+            mikvahHeld = day.mikvahHeld,
+        )
+    }
+
+    /** Patterns waiting for a decision, and the vest kavua in effect or uprooted, for the Vest kavua card. */
+    fun kavuahs(now: Instant = core.now()): KavuaState {
+        val snapshot = snapshot(now) ?: return KavuaState()
+        return KavuaState(snapshot.kavuaSuggestions, snapshot.kavuahs, now)
+    }
+
+    fun ravQuestions(now: Instant = core.now()): List<RavQuestion> = snapshot(now)?.ravQuestions.orEmpty()
+
+    /** The Zmanim tab for [date] at [place]. */
+    fun zmanim(
+        date: LocalDate,
+        place: Place,
+        full: Boolean,
+    ): ZmanimDay = zmanimDay(date, place, halachicClock(), if (full) settings.shitos() else emptyMap())
+
+    /** The day an entry of [type] at [at] is of as the engine counts it ([entryDate]): the entry screen's Day row. */
+    fun entryDay(
+        type: EntryType,
+        at: Instant,
+        place: Place,
+    ): LocalDate = snapshotOf(place).entryDate(type, at, place)
+
+    /** The day she most likely means by an entry of [type] at [at] in [place] ([Snapshot.meantDate]). */
+    internal fun meantDate(
+        type: EntryType,
+        at: Instant,
+        place: Place,
+    ): LocalDate = snapshotOf(place).meantDate(type, at, place)
+
+    /** When a hefsek or mikvah of [date] at [place] is saved ([Snapshot.usualTime]); null for other types. */
+    internal fun usualTime(
+        type: EntryType,
+        date: LocalDate,
+        place: Place,
+        except: String? = null,
+    ): Instant? = snapshotOf(place).usualTime(type, date, place, except)?.wholeMillisUp()
+
+    /** Sunset on [date] at [place], for the helper line under the entry form. */
+    fun sunset(
+        date: LocalDate,
+        place: Place,
+    ): Instant = halachicClock().boundaries(date, place).sunset
+}

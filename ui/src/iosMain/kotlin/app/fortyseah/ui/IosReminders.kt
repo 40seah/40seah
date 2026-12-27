@@ -211,7 +211,7 @@ internal object IosReminders {
             center: UNUserNotificationCenter,
             openSettingsForNotification: UNNotification?,
         ) {
-            scope.launch { model.open(Card(CardKind.NOTIFICATIONS)) }
+            scope.launch { model.pages.open(Card(CardKind.NOTIFICATIONS)) }
         }
 
         /** Done on a bedikah reminder checks it off without opening the app. */
@@ -226,7 +226,7 @@ internal object IosReminders {
                 if (didReceiveNotificationResponse.actionIdentifier == DONE) {
                     model.checkOffReminder(request.content.userInfo)
                     center.removeDeliveredNotificationsWithIdentifiers(listOf(request.identifier))
-                    model.syncInBackground().finishedInBackground()
+                    model.sync.syncInBackground().finishedInBackground()
                     // Before iOS is told the work is done: it may suspend the app straight after.
                     planAhead().join()
                 }

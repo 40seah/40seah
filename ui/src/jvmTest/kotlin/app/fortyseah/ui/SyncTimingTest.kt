@@ -108,9 +108,9 @@ class SyncTimingTest {
     fun aFileOfHerOwnIsSentToo() {
         val another = couple.anotherPhone()
         another.store.entries.add(EntryType.BEDIKAH, couple.clock.now(), brooklyn)
-        val file = runBlocking { appOn(another, couple.clock).exportFile(PASSPHRASE) }
+        val file = runBlocking { appOn(another, couple.clock).records.exportFile(PASSPHRASE) }
         paired {
-            assertEquals(ImportResult.DONE, runBlocking { her.model.importFile(file, PASSPHRASE) })
+            assertEquals(ImportResult.DONE, runBlocking { her.model.records.importFile(file, PASSPHRASE) })
             assertEquals(1, asked { waits.advance(60.seconds) }.count { it == Call.PUT })
         }
     }
@@ -165,7 +165,7 @@ class SyncTimingTest {
         paired {
             couple.sheAdds()
             val _ = relay.holdRequests()
-            val sync = CoroutineScope(waits).launch { her.model.sync() }
+            val sync = CoroutineScope(waits).launch { her.model.sync.sync() }
             assertEquals(0, her.told)
             sync.cancel()
             assertEquals(1, her.told)
@@ -189,7 +189,7 @@ class SyncTimingTest {
     fun aSyncInTheBackgroundEndsOnceTheRemindersAreSet() =
         paired {
             his.takes = 1.seconds
-            val sync = his.model.syncInBackground()
+            val sync = his.model.sync.syncInBackground()
             assertEquals(1, his.told)
             assertFalse(sync.isCompleted, "the phone may stop the app once it ends")
             waits.advance(1.seconds)
@@ -200,9 +200,9 @@ class SyncTimingTest {
     fun removeNowEndsASyncInTheBackgroundToo() =
         paired {
             val held = relay.holdRequests()
-            val sync = his.model.syncInBackground()
-            his.model.stopSharing()
-            his.model.removeNow()
+            val sync = his.model.sync.syncInBackground()
+            his.model.sync.stopSharing()
+            his.model.sync.removeNow()
             assertTrue(sync.isCancelled)
             assertFalse(held.isCompleted)
             assertFalse(his.model.viewing)
@@ -212,13 +212,13 @@ class SyncTimingTest {
     fun aSyncInTheBackgroundTakesThePlaceOfTheWait() =
         paired {
             couple.sheAdds()
-            assertEquals(1, asked { her.model.syncInBackground() }.count { it == Call.PUT })
+            assertEquals(1, asked { her.model.sync.syncInBackground() }.count { it == Call.PUT })
             assertEquals(emptyList(), asked { waits.advance(1.days) })
         }
 
     @Test
     fun withNothingDueHerSyncInTheBackgroundOnlyAsksWhetherTheFileIsThere() =
-        paired { assertEquals(listOf(Call.HAS), asked { her.model.syncInBackground() }) }
+        paired { assertEquals(listOf(Call.HAS), asked { her.model.sync.syncInBackground() }) }
 
     @Test
     fun comingBackChecksOnce() =
@@ -234,13 +234,13 @@ class SyncTimingTest {
             val held = relay.holdRequests()
             val asked =
                 asked {
-                    repeat(5) { his.model.syncNow() }
-                    assertTrue(his.model.syncing)
+                    repeat(5) { his.model.sync.syncNow() }
+                    assertTrue(his.model.sync.syncing)
                     held.complete(Unit)
                 }
             assertEquals(listOf(Call.GET), asked)
-            assertFalse(his.model.syncing)
-            assertEquals(listOf(Call.GET), asked { his.model.syncNow() })
+            assertFalse(his.model.sync.syncing)
+            assertEquals(listOf(Call.GET), asked { his.model.sync.syncNow() })
         }
 
     @Test
@@ -250,7 +250,7 @@ class SyncTimingTest {
                 val before = texts()
                 couple.hers.add(History().apply { sighting("2026-12-14T06:30") })
                 runBlocking { couple.herSharing.sync() }
-                his.model.syncNow()
+                his.model.sync.syncNow()
                 render()
                 assertTrue(before != texts(), "$before")
             }
@@ -261,9 +261,9 @@ class SyncTimingTest {
     fun hisRemindersAreSetAgainWhenHerCalendarComesAndGoes() {
         runBlocking { couple.pair(his.model.shares) }
         assertEquals(1, his.told)
-        his.model.stopSharing()
+        his.model.sync.stopSharing()
         assertEquals(2, his.told)
-        assertEquals(SetupStep.WELCOME, his.model.setup)
+        assertEquals(SetupStep.WELCOME, his.model.setup.current)
         assertEquals(emptyList<StoredEntry>(), couple.his.entries.active())
     }
 
@@ -272,23 +272,23 @@ class SyncTimingTest {
         paired {
             val held = relay.holdRequests()
             val before = his.model.revision
-            his.model.stopSharing()
+            his.model.sync.stopSharing()
             assertEquals(SharingLine.REMOVING, his.model.line)
             assertTrue(his.model.revision > before, "the open page shows it before the server answers")
             assertTrue(his.model.viewing)
-            his.model.syncNow()
-            his.model.removeNow()
+            his.model.sync.syncNow()
+            his.model.sync.removeNow()
             assertFalse(his.model.viewing, "though two requests still wait for an answer")
-            assertFalse(his.model.syncing)
+            assertFalse(his.model.sync.syncing)
             assertFalse(held.isCompleted)
-            assertEquals(SetupStep.WELCOME, his.model.setup)
+            assertEquals(SetupStep.WELCOME, his.model.setup.current)
         }
 
     @Test
     fun whatIsLeftOfAStopGoesOutAsTheAppIsUsed() =
         paired {
             relay.down = true
-            her.model.stopSharing()
+            her.model.sync.stopSharing()
             assertEquals(SharingLine.ENDING, her.model.line)
             relay.down = false
             her.model.returnToApp()
@@ -303,7 +303,7 @@ class SyncTimingTest {
         phone.lock.busy = true
         val alone = CountingPhone(phone)
         repeat(24) {
-            alone.model.syncNow()
+            alone.model.sync.syncNow()
             alone.model.press()
             waits.advance(1.hours)
             couple.clock.advance(1.hours)
@@ -311,7 +311,7 @@ class SyncTimingTest {
             alone.model.returnToApp()
         }
         assertEquals(0, alone.told)
-        assertFalse(alone.model.syncing)
+        assertFalse(alone.model.sync.syncing)
     }
 
     private companion object {

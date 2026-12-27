@@ -131,7 +131,7 @@ class TourTest : ScreenshotTests() {
         name: String,
     ) {
         val model = played.model
-        val today = assertNotNull(model.today(played.calendar.now)).view
+        val today = assertNotNull(model.calendar.today(played.calendar.now)).view
         assertNull(model.entry.draft, name)
         when (page) {
             TourPage.TODAY -> {
@@ -145,7 +145,7 @@ class TourTest : ScreenshotTests() {
             }
 
             TourPage.CALENDAR -> {
-                assertEquals(played.calendar.onahDay, model.calendarDay, name)
+                assertEquals(played.calendar.onahDay, model.pages.calendarDay, name)
                 val reason = plainTerms(string(Res.string.reason_onah_beinonis))
                 assertTrue(texts.any { reason.lowercase() in it.lowercase() }, "$name: $reason in $texts")
             }
@@ -288,7 +288,7 @@ class TourTest : ScreenshotTests() {
     }
 
     private fun AppModel.entriesOf(type: EntryType) =
-        day(today(now())!!.date, now())!!.entries.count { it.type == type }
+        calendar.day(calendar.today(now())!!.date, now())!!.entries.count { it.type == type }
 
     @Test
     fun aPageComesBackAfreshAndEachTimeOpensOneCalendar() {

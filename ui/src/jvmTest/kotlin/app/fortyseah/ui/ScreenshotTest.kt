@@ -240,7 +240,7 @@ class ScreenshotTest : ScreenshotTests() {
         val model = sampleModel(Instant.parse("2026-12-11T17:00:00Z"))
         val day =
             (0..60).firstNotNullOf { ahead ->
-                model.day(LocalDate(2026, 12, 11).plusDays(ahead))?.takeIf { it.onahs.isNotEmpty() }
+                model.calendar.day(LocalDate(2026, 12, 11).plusDays(ahead))?.takeIf { it.onahs.isNotEmpty() }
             }
         val mikvahDay = mikvahDay()
         inEveryLanguage { tag, _ ->
@@ -323,7 +323,7 @@ class ScreenshotTest : ScreenshotTests() {
         val clock = TestClock(Instant.parse("2026-12-06T13:00:00Z"))
         val store = freshStore(clock).also { it.add(sampleSeparation()) }
         val model = AppModel(store, NoPlatform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
-        return checkNotNull(model.day(LocalDate(2026, 12, 10), clock.now()))
+        return checkNotNull(model.calendar.day(LocalDate(2026, 12, 10), clock.now()))
     }
 
     /** The states whose lines are not the longest, with the link under them. */

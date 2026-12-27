@@ -134,32 +134,59 @@ class ShowingTest {
             val pattern = KavuaPattern(KavuaKind.HAFLAGAH, Onah.DAY, 28, 0, listOf(entry.id), inOnahs = false)
             mapOf(
                 "press" to { press().also { leaveApp() } },
-                "pressOn" to { pressOn(NOT_RECORDED, checkNotNull(day(NOT_RECORDED)).action).also { entry(this) } },
+                "pressOn" to
+                    {
+                        this.entry
+                            .pressOn(
+                                NOT_RECORDED,
+                                checkNotNull(calendar.day(NOT_RECORDED)).action,
+                            ).also { entry(this) }
+                    },
                 "tapBedikah" to
-                    { bedikahDays().flatMap { it.ticks }.forEach { tapBedikah(it, NOT_RECORDED) }.also { cancel() } },
-                "checkOff" to { checkOff(BedikahSlot.OfDay(1)) },
+                    {
+                        bedikos
+                            .bedikahDays()
+                            .flatMap {
+                                it.ticks
+                            }.forEach { bedikos.tapBedikah(it, NOT_RECORDED) }
+                            .also { this.entry.cancel() }
+                    },
+                "checkOff" to { bedikos.checkOff(BedikahSlot.OfDay(1)) },
                 "checkOffReminder" to { checkOffReminder(mapOf("slot" to "1", "day" to "$NOT_RECORDED")) },
-                "askAboutBedikah" to { askAboutBedikah(bedikahDays().last()).also { entry(this) } },
-                "answerMissingBedikah checked" to { answerMissingBedikah(NOT_RECORDED, checked = true) },
-                "answerMissingBedikah missed" to { answerMissingBedikah(NOT_RECORDED, checked = false) },
-                "openEntry" to { openEntry(entry.id).also { setNote("his").also { this.entry.submit() } } },
-                "deleteEditing" to { openEntry(entry.id).also { deleteEditing() }.also { cancel() } },
-                "restore" to { restore(DELETED_ENTRY) },
-                "answerNow" to { answerNow(herShailah.id, ShailahOutcome.CONTINUE) },
+                "askAboutBedikah" to { bedikos.askAboutBedikah(bedikos.bedikahDays().last()).also { entry(this) } },
+                "answerMissingBedikah checked" to { bedikos.answerMissingBedikah(NOT_RECORDED, checked = true) },
+                "answerMissingBedikah missed" to { bedikos.answerMissingBedikah(NOT_RECORDED, checked = false) },
+                "openEntry" to
+                    { this.entry.openEntry(entry.id).also { this.entry.setNote("his").also { this.entry.submit() } } },
+                "deleteEditing" to
+                    {
+                        this.entry
+                            .openEntry(entry.id)
+                            .also { this.entry.deleteEditing() }
+                            .also { this.entry.cancel() }
+                    },
+                "restore" to { records.restore(DELETED_ENTRY) },
+                "answerNow" to { shailahs.answerNow(herShailah.id, ShailahOutcome.CONTINUE) },
                 "savePastPeriods" to
-                    { savePastPeriods(listOf(PastPeriod(LocalDate(2026, 10, 25), Onah.DAY)), wentToMikvah = true) },
-                "choosePreset" to { choosePreset(PresetId.CHABAD) },
-                "startCustomFrom" to { startCustomFrom(PresetId.CHABAD) },
-                "setRule" to { setRule("vestos.kavua-activation", "automatic-simple") },
-                "setCalendarTimes" to { setCalendarTimes(halachic().time.copy(candleLightingMinutes = 40)) },
-                "remindOfBedikos" to { remindOfBedikos(BedikahPlan.NONE) },
-                "answerRav" to { answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
-                "decideKavua" to { decideKavua(pattern, KavuaChoice.ACCEPTED) },
+                    {
+                        records.savePastPeriods(
+                            listOf(PastPeriod(LocalDate(2026, 10, 25), Onah.DAY)),
+                            wentToMikvah = true,
+                        )
+                    },
+                "choosePreset" to { settings.choosePreset(PresetId.CHABAD) },
+                "startCustomFrom" to { settings.startCustomFrom(PresetId.CHABAD) },
+                "setRule" to { settings.setRule("vestos.kavua-activation", "automatic-simple") },
+                "setCalendarTimes" to
+                    { settings.setCalendarTimes(settings.halachic().time.copy(candleLightingMinutes = 40)) },
+                "remindOfBedikos" to { settings.remindOfBedikos(BedikahPlan.NONE) },
+                "answerRav" to { settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
+                "decideKavua" to { settings.decideKavua(pattern, KavuaChoice.ACCEPTED) },
                 "correctPlace" to {
                     (if (this === hisModel) his else hers).keepWaiting(entry)
-                    correctPlace(london)
+                    saves.correctPlace(london)
                 },
-                "importFile" to { importFile(anotherPhonesFile, PASSPHRASE) },
+                "importFile" to { records.importFile(anotherPhonesFile, PASSPHRASE) },
             )
         }
 
@@ -173,14 +200,14 @@ class ShowingTest {
     fun nothingOnHisPhoneWrites() {
         pair()
         val before = his.changeLog.current()
-        val pages = hisModel.pages.toList()
+        val pages = hisModel.pages.stack.toList()
         writers.forEach { (name, write) ->
             runBlocking { hisModel.write() }
             assertEquals(name !in NOT_TAPS, hisModel.refused, name)
             hisModel.sawRefused()
             assertEquals(before, his.changeLog.current(), name)
             assertNull(hisModel.entry.draft, name)
-            assertEquals(pages, hisModel.pages, name)
+            assertEquals(pages, hisModel.pages.stack, name)
         }
     }
 
@@ -200,14 +227,14 @@ class ShowingTest {
         hers.entries.add(EntryType.BEDIKAH, clock.now() - 1.hours, miami)
         hers.entries.add(EntryType.BEDIKAH, clock.now() + 1.days, london)
         pair()
-        assertEquals(miami, hisModel.place())
+        assertEquals(miami, hisModel.calendar.place())
         assertEquals(brooklyn, hisModel.locations.place)
         herModel.locations.chooseDefaultPlace(miami)
-        assertEquals(herModel.today()?.view, hisModel.today()?.view)
-        assertEquals(miami, hisModel.today()?.place)
+        assertEquals(herModel.calendar.today()?.view, hisModel.calendar.today()?.view)
+        assertEquals(miami, hisModel.calendar.today()?.place)
         // Where he is moves only his own times.
         hisModel.locations.foundPlace(jerusalem)
-        assertEquals(miami, hisModel.place())
+        assertEquals(miami, hisModel.calendar.place())
         assertEquals(jerusalem, hisModel.locations.place)
     }
 
@@ -215,7 +242,7 @@ class ShowingTest {
     fun withNoEntryItIsHisOwnCity() {
         hers.entries.active().forEach { hers.entries.delete(it.id) }
         pair()
-        assertEquals(brooklyn, hisModel.place())
+        assertEquals(brooklyn, hisModel.calendar.place())
     }
 
     private fun textsOn(
@@ -230,7 +257,7 @@ class ShowingTest {
         clock.time = Instant.parse("2027-01-15T15:00:00Z")
         pair()
         hisModel.turnOn(ReminderKind.REST_STATUS)
-        herModel.setNotificationPrefs(hisModel.notificationPrefs())
+        herModel.settings.setNotificationPrefs(hisModel.settings.notificationPrefs())
         val (his, hers) = listOf(hisModel, herModel).map { runBlocking { recentNotifications(it, false) } }
         assertEquals(hers, his)
         assertEquals(string(Res.string.notify_permitted_shabbos), his.next?.text?.text)
@@ -241,19 +268,19 @@ class ShowingTest {
         pair()
         // The same phone, with the same reminders of its own.
         herModel.platform = hisPhone
-        herModel.sawWhatsNew()
-        herModel.setNotificationPrefs(hisModel.notificationPrefs())
+        herModel.setup.sawWhatsNew()
+        herModel.settings.setNotificationPrefs(hisModel.settings.notificationPrefs())
         val sighting = hers.entries.active().first { it.type == EntryType.SIGHTING }
         val pages: Map<String, AppModel.() -> Unit> =
             mapOf(
                 "today" to { },
-                "week" to { openBedikahWeek() },
-                "shailos" to { openShailahList() },
-                "day" to { showDay(NOT_RECORDED) },
-                "entry" to { openEntry(sighting.id) },
-                "zmanim" to { selectTab(Tab.Zmanim) },
-                "settings" to { selectTab(Tab.Settings) },
-                "rule" to { open(Card(CardKind.RULE, "vestos.kavua-activation")) },
+                "week" to { pages.openBedikahWeek() },
+                "shailos" to { pages.openShailahList() },
+                "day" to { pages.showDay(NOT_RECORDED) },
+                "entry" to { entry.openEntry(sighting.id) },
+                "zmanim" to { pages.selectTab(Tab.Zmanim) },
+                "settings" to { pages.selectTab(Tab.Settings) },
+                "rule" to { pages.open(Card(CardKind.RULE, "vestos.kavua-activation")) },
             )
         val notHis = listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED)
         // Sharing is told from each side (SharingScreenshotTest), and no row leads from it to pairing on his phone.
@@ -270,9 +297,11 @@ class ShowingTest {
                 CardKind.BEDIKOS.name to listOf(string(ReminderKind.BEDIKAH.title)),
                 CardKind.HOW_TO.name to listOf(string(HowTo.NEW_PHONE.title)),
             )
-        (pages + cards.associate { card -> card.name to { open(Card(card)) } }).forEach { (name, open) ->
+        (pages + cards.associate { card -> card.name to { this.pages.open(Card(card)) } }).forEach { (name, open) ->
             val (hersReads, hisReads) =
-                listOf(herModel, hisModel).map { model -> textsOn(model) { selectTab(Tab.Today).also { open() } } }
+                listOf(herModel, hisModel).map { model ->
+                    textsOn(model) { this.pages.selectTab(Tab.Today).also { open() } }
+                }
             assertEquals(onlyHers[name].orEmpty(), hersReads.without(hisReads), name)
             assertEquals(emptyList(), hisReads.without(hersReads), name)
         }
@@ -303,18 +332,18 @@ class ShowingTest {
         pair()
         val add = { action: Action -> string(typeNameResource(action.type)) }
         drawnStill(hisModel) {
-            assertRefused(add(checkNotNull(hisModel.today()).view.action))
+            assertRefused(add(checkNotNull(hisModel.calendar.today()).view.action))
             assertRefused(string(Res.string.slot_morning))
             assertRefused(ASKED, string(Res.string.missing_bedikah_checked))
-            hisModel.openBedikahWeek()
+            hisModel.pages.openBedikahWeek()
             render()
             assertRefused(string(Res.string.type_shailah))
-            hisModel.back()
-            hisModel.showDay(NOT_RECORDED)
+            hisModel.pages.back()
+            hisModel.pages.showDay(NOT_RECORDED)
             render()
-            assertRefused(add(checkNotNull(hisModel.day(NOT_RECORDED)).action))
+            assertRefused(add(checkNotNull(hisModel.calendar.day(NOT_RECORDED)).action))
             // Custom's page does not open behind the window, as the preset is not Custom.
-            hisModel.open(Card(CardKind.MINHAG))
+            hisModel.pages.open(Card(CardKind.MINHAG))
             render()
             assertRefused(string(Res.string.preset_custom))
         }
@@ -325,19 +354,19 @@ class ShowingTest {
     fun nothingButATapOpensTheWindow() {
         val old = mapOf("slot" to "1", "day" to "$NOT_RECORDED")
         pair()
-        hisModel.openEntry(herShailah.id)
+        hisModel.entry.openEntry(herShailah.id)
         hisModel.turnOn(ReminderKind.ONAH)
         val events: Map<String, suspend AppModel.() -> Unit> =
             mapOf(
                 "Done on an old reminder" to { checkOffReminder(old) },
-                "a file" to { importFile(anotherPhonesFile, PASSPHRASE) },
+                "a file" to { records.importFile(anotherPhonesFile, PASSPHRASE) },
                 "leaving with an entry open" to { leaveApp() },
                 "coming back" to { returnToApp() },
                 "the phone's place" to { locations.foundPlace(jerusalem) },
                 "a city for his zmanim" to { locations.chooseDefaultPlace(london) },
                 "his own settings" to {
-                    setAutoSaveSeconds(5)
-                    changeCalendarView { it.copy(hebrew = true) }
+                    settings.setAutoSaveSeconds(5)
+                    settings.changeCalendarView { it.copy(hebrew = true) }
                 },
                 "a later file of hers" to { couple.sheAdds().also { sync() } },
             )
@@ -352,7 +381,7 @@ class ShowingTest {
     @Test
     fun theWindowGoesWithHerCalendar() {
         pair()
-        hisModel.checkOff(BedikahSlot.OfDay(1))
+        hisModel.bedikos.checkOff(BedikahSlot.OfDay(1))
         assertTrue(hisModel.refused)
         runBlocking { hisModel.shares.stop() }
         assertFalse(hisModel.refused)
@@ -366,7 +395,7 @@ class ShowingTest {
         val sighting = hers.entries.active().last { it.type == EntryType.SIGHTING }
         hers.entries.edit(sighting.id, place = miami, note = "her own words")
         pair()
-        drawnStill(hisModel.apply { showDay(LocalDate.parse(SIGHTED)) }) {
+        drawnStill(hisModel.apply { pages.showDay(LocalDate.parse(SIGHTED)) }) {
             tap(string(Res.string.type_sighting))
             assertTrue(texts().any { "her own words" in it } && texts().any { "Miami" in it }, "${texts()}")
             assertFalse(checkNotNull(hisModel.entry.draft).autoSave.running)
@@ -385,10 +414,10 @@ class ShowingTest {
     @Test
     fun anEntryLeftOpenIsDroppedWhenHerCalendarArrives() {
         hisModel.press()
-        hisModel.open(Card(CardKind.AUTO_SAVE))
+        hisModel.pages.open(Card(CardKind.AUTO_SAVE))
         pair()
         assertNull(hisModel.entry.draft)
-        assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages)
+        assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages.stack)
         // What was still counting down for it ends too.
         hisModel.entry.tick(1.hours)
         hisModel.leaveApp()
@@ -398,7 +427,7 @@ class ShowingTest {
     @Test
     fun aSaveLeftToConfirmIsNotAskedAboutAfterHersCame() {
         val edit = string(Res.string.saved_edit)
-        drawnStill(hisModel.apply { checkOff(BedikahSlot.OfDay(1)) }) {
+        drawnStill(hisModel.apply { bedikos.checkOff(BedikahSlot.OfDay(1)) }) {
             assertTrue(edit in texts())
             pair()
             render()
@@ -412,23 +441,24 @@ class ShowingTest {
         runBlocking {
             his.add(separation())
             his.settings.saveBedikahPlan(EVERY_BEDIKAH)
-            hisModel.setNotificationPrefs(everyReminderOn)
+            hisModel.settings.setNotificationPrefs(everyReminderOn)
             val old = scheduledReminders(hisModel, false, ReminderSpan.ANDROID).firstNotNullOf { it.done }
             couple.pair(hisModel.shares)
             hisModel.checkOffReminder(old)
             assertHersIsShown()
         }
 
-    private fun AppModel.turnOn(kind: ReminderKind) = setNotificationPrefs(notificationPrefs().turned(kind, true))
+    private fun AppModel.turnOn(kind: ReminderKind) =
+        settings.setNotificationPrefs(settings.notificationPrefs().turned(kind, true))
 
     @Test
     fun hisRemindersStartOffAndHersNeverCome() =
         runBlocking {
             // His own were on, for his own calendar.
-            hisModel.setNotificationPrefs(NotificationPrefs())
+            hisModel.settings.setNotificationPrefs(NotificationPrefs())
             couple.pair(hisModel.shares)
             hisModel.locations.chooseDefaultPlace(london)
-            assertTrue(hisModel.notificationPrefs().allOff)
+            assertTrue(hisModel.settings.notificationPrefs().allOff)
             assertEquals(emptyList(), scheduledReminders(hisModel, false, ReminderSpan.IPHONE))
             hisPhone.notificationsAllowed = false
             HIS_REMINDERS.forEach { hisModel.turnOn(it) }
@@ -446,14 +476,14 @@ class ShowingTest {
             // A time in one names the city it is for, hers and not his, and never on a locked phone.
             assertTrue(scheduled.any { "Brooklyn" in it.text.text })
             assertTrue(scheduled.none { "London" in it.text.text || "Brooklyn" in it.text.public })
-            assertTrue(hisModel.backups(BackupReminders.entries.toSet()).isNotEmpty())
+            assertTrue(hisModel.reminders.backups(BackupReminders.entries.toSet()).isNotEmpty())
         }
 
     @Test
     fun noReminderFallsOnShabbatInHerCity() {
         pair()
         HIS_REMINDERS.forEach { hisModel.turnOn(it) }
-        val zmanim = HalachicClock(hisModel.halachic().time)
+        val zmanim = HalachicClock(hisModel.settings.halachic().time)
         var sent = 0
         repeat(CYCLES) { i ->
             val start = LocalDate(2027, 1, 24).plusDays(CYCLE * i)
@@ -469,8 +499,8 @@ class ShowingTest {
                 .last()
                 .at + 1.hours
             sync()
-            assertEquals(jerusalem, hisModel.place())
-            hisModel.reminders(ReminderSpan.IPHONE).ahead.forEach { reminder ->
+            assertEquals(jerusalem, hisModel.calendar.place())
+            hisModel.reminders.schedule(ReminderSpan.IPHONE).ahead.forEach { reminder ->
                 val day = jerusalem.dateOf(reminder.at)
                 val rest = zmanim.restWindows(day, day, jerusalem)
                 assertTrue(rest.none { reminder.at >= it.start && reminder.at < it.end }, "$reminder")
@@ -482,17 +512,17 @@ class ShowingTest {
 
     @Test
     fun noWindowOpensOnHisPhone() {
-        hisModel.checkOff(BedikahSlot.OfDay(1))
+        hisModel.bedikos.checkOff(BedikahSlot.OfDay(1))
         hisModel.press().also { hisModel.leaveApp() }
         hisModel.returnToApp()
-        assertTrue(hisModel.confirming.isNotEmpty())
+        assertTrue(hisModel.saves.confirming.isNotEmpty())
         hisPhone.timeZone = jerusalem.timeZone
         hisModel.locations.checkTravel()
         assertNotNull(hisModel.locations.travel)
         pair()
 
         fun assertNoWindow() {
-            assertEquals(emptyList(), hisModel.confirming)
+            assertEquals(emptyList(), hisModel.saves.confirming)
             assertNull(hisModel.locations.travel)
             assertNull(hisModel.offer())
         }
@@ -504,7 +534,7 @@ class ShowingTest {
         assertNoWindow()
         hisModel.locations.chooseDefaultPlace(london)
         assertNoWindow()
-        assertNull(hisModel.setup)
+        assertNull(hisModel.setup.current)
     }
 
     @Test
@@ -513,14 +543,14 @@ class ShowingTest {
         hisModel.locations.stayedInPlace()
         hers.add(History(jerusalem).apply { bedikah("2027-01-05T09:00") })
         pair()
-        assertEquals(jerusalem, hisModel.place())
+        assertEquals(jerusalem, hisModel.calendar.place())
         assertEquals(brooklyn, hisModel.locations.place)
         // On Brooklyn's clock, so he has not left it, though it is another clock than hers.
         hisModel.locations.foundPlace(boston)
         assertEquals(london.tzId, his.settings.text(PlaceSetting.STAYED_IN_ZONE))
     }
 
-    private fun reportOf(model: AppModel): String = runBlocking { model.report().text("What he wrote", "en") }
+    private fun reportOf(model: AppModel): String = runBlocking { model.records.report().text("What he wrote", "en") }
 
     @Test
     fun hisReportHoldsNothingOfHers() {
@@ -549,21 +579,24 @@ class ShowingTest {
     fun aLaterFileKeepsHisReminderChoices() {
         pair()
         hisModel.turnOn(ReminderKind.ONAH)
-        hisModel.changeCalendarView { it.copy(hebrew = true) }
+        hisModel.settings.changeCalendarView { it.copy(hebrew = true) }
         couple.sheAdds()
         sync()
         assertHersIsShown()
-        assertTrue(hisModel.notificationPrefs().on(ReminderKind.ONAH))
-        assertTrue(hisModel.calendarView.hebrew)
+        assertTrue(hisModel.settings.notificationPrefs().on(ReminderKind.ONAH))
+        assertTrue(hisModel.settings.calendarView.hebrew)
     }
 
     @Test
     fun noCopyIsOfferedOrMade() {
-        assertTrue(hisModel.canExport())
+        assertTrue(hisModel.records.canExport())
         pair()
-        assertFalse(hisModel.canExport())
+        assertFalse(hisModel.records.canExport())
         assertFalse(hisModel.offers(CardKind.BACKUP) || hisModel.offers(CardKind.EXPORT))
-        assertEquals(ImportResult.NOT_A_FILE, runBlocking { hisModel.importFile(anotherPhonesFile, PASSPHRASE) })
+        assertEquals(
+            ImportResult.NOT_A_FILE,
+            runBlocking { hisModel.records.importFile(anotherPhonesFile, PASSPHRASE) },
+        )
         assertHersIsShown()
     }
 
@@ -573,16 +606,16 @@ class ShowingTest {
         hisModel.locations.chooseDefaultPlace(london)
         pair()
         hisModel.turnOn(ReminderKind.ONAH)
-        hisModel.selectTab(Tab.Settings)
+        hisModel.pages.selectTab(Tab.Settings)
         runBlocking { hisModel.shares.stop() }
         assertTrue(hisModel.canEdit)
         assertEquals(emptyList(), his.changeLog.current())
-        assertEquals(SetupStep.WELCOME, hisModel.setup)
-        assertEquals(SetupStep.WELCOME, appAgain().setup)
-        assertEquals(NotificationPrefs(), hisModel.notificationPrefs())
-        assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages)
+        assertEquals(SetupStep.WELCOME, hisModel.setup.current)
+        assertEquals(SetupStep.WELCOME, appAgain().setup.current)
+        assertEquals(NotificationPrefs(), hisModel.settings.notificationPrefs())
+        assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages.stack)
         assertTrue(hisModel.flag(Flag.APP_LOCK))
-        assertEquals(london, hisModel.place())
+        assertEquals(london, hisModel.calendar.place())
         hisModel.pastFirstRun()
         assertEquals(Offer.PAST_PERIODS, hisModel.offer())
     }
@@ -592,20 +625,20 @@ class ShowingTest {
         hisPhone.memoryDriver = tourDriver
         // As one set up before there was a tour, which his own calendar would now be shown.
         his.settings.put(PhoneValue.ASKED, JsonPrimitive(SetupStep.TOUR.number - 1))
-        hisModel.sawWhatsNew()
+        hisModel.setup.sawWhatsNew()
 
-        fun opensByItself() = appAgain().apply { askNew() }.setup
+        fun opensByItself() = appAgain().apply { setup.askNew() }.setup.current
         assertEquals(SetupStep.TOUR, opensByItself())
         pair()
         assertNull(opensByItself())
         drawingApp(hisModel) {
-            hisModel.open(Card(CardKind.TOUR))
+            hisModel.pages.open(Card(CardKind.TOUR))
             render()
             (TourPage.entries - TourPage.RECORD).forEach { page ->
                 assertTrue(string(page.title) in texts(), "$page: ${texts()}")
                 tap(string(if (page == TourPage.entries.last()) Res.string.setup_done else Res.string.setup_continue))
             }
-            assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages, "Done closes it")
+            assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages.stack, "Done closes it")
         }
     }
 
@@ -613,15 +646,15 @@ class ShowingTest {
     fun onceHersGoesAPhoneAskedWhatWasNewIsAskedAllOfSetup() {
         hisPhone.memoryDriver = tourDriver
         his.settings.put(PhoneValue.ASKED, JsonPrimitive(SetupStep.TOUR.number - 1))
-        hisModel.sawWhatsNew()
-        hisModel.askNew()
-        hisModel.endSetup(SetupStep.TOUR)
+        hisModel.setup.sawWhatsNew()
+        hisModel.setup.askNew()
+        hisModel.setup.endSetup(SetupStep.TOUR)
         pair()
-        assertNull(hisModel.setup)
+        assertNull(hisModel.setup.current)
         runBlocking { hisModel.shares.stop() }
         assertEquals(
             SetupStep.entries - setOf(SetupStep.LANGUAGE, SetupStep.ANOTHER_CITY, SetupStep.CODE),
-            generateSequence(hisModel.setup) { hisModel.run { nextStep().let { setup } } }.toList(),
+            generateSequence(hisModel.setup.current) { hisModel.run { nextStep().let { setup.current } } }.toList(),
         )
     }
 
@@ -645,13 +678,13 @@ class ShowingTest {
         fun keepAll() {
             his.settings.put(PhoneValue.TO_CONFIRM, JsonPrimitive("any"))
             hisModel.setFlag(Flag.PAST_PERIODS_OFFER, true)
-            hisModel.showDay(NOT_RECORDED)
+            hisModel.pages.showDay(NOT_RECORDED)
         }
 
         fun assertAllGone(moment: String) {
             assertNull(his.settings[PhoneValue.TO_CONFIRM], moment)
             assertFalse(hisModel.flag(Flag.PAST_PERIODS_OFFER), moment)
-            assertNull(hisModel.calendarDay, moment)
+            assertNull(hisModel.pages.calendarDay, moment)
         }
         keepAll()
         pair()
@@ -664,12 +697,12 @@ class ShowingTest {
     @Test
     fun hiddenDetailsStayHiddenAndTheRemindersStartOver() {
         val hidden = NotificationPrefs(discreet = true, discreetText = "Water the plants")
-        hisModel.setNotificationPrefs(hidden.withLead(ReminderKind.MIKVAH, 5.hours))
+        hisModel.settings.setNotificationPrefs(hidden.withLead(ReminderKind.MIKVAH, 5.hours))
         pair()
-        assertEquals(hidden.copy(off = ReminderKind.entries.toSet()), hisModel.notificationPrefs())
+        assertEquals(hidden.copy(off = ReminderKind.entries.toSet()), hisModel.settings.notificationPrefs())
         hisModel.turnOn(ReminderKind.ONAH)
         runBlocking { hisModel.shares.stop() }
-        assertEquals(hidden, hisModel.notificationPrefs())
+        assertEquals(hidden, hisModel.settings.notificationPrefs())
     }
 
     @Test
@@ -688,11 +721,11 @@ class ShowingTest {
             }
         val model = appOn(couple.anotherPhone(), clock, updated, setUp = false)
         runBlocking { couple.pair(model.shares) }
-        assertNull(model.whatsNew())
+        assertNull(model.setup.whatsNew())
         // One that was in use before sees what its update brought.
         val inUse = appAgain(updated)
         runBlocking { couple.pair(inUse.shares) }
-        assertNotNull(inUse.whatsNew())
+        assertNotNull(inUse.setup.whatsNew())
     }
 
     @Test
@@ -701,7 +734,7 @@ class ShowingTest {
         pair()
         his.keepWaiting(forNow)
         val own = hisModel.locations.location
-        hisModel.correctPlace(london)
+        hisModel.saves.correctPlace(london)
         assertEquals(own, hisModel.locations.location)
     }
 
@@ -710,10 +743,10 @@ class ShowingTest {
         hers.entries.add(EntryType.BEDIKAH, clock.now(), miami)
         pair()
         hisModel.locations.chooseDefaultPlace(london)
-        val read = textsOn(hisModel) { selectTab(Tab.Zmanim) }
+        val read = textsOn(hisModel) { pages.selectTab(Tab.Zmanim) }
         assertTrue(read.any { "London" in it } && read.none { "Miami" in it }, "$read")
         // The card of a time shows it for tonight, there too.
-        val nightfall: AppModel.() -> Unit = { open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key)) }
+        val nightfall: AppModel.() -> Unit = { pages.open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key)) }
         val here = textsOn(hisModel, nightfall)
         hisModel.locations.chooseDefaultPlace(miami)
         assertTrue(here != textsOn(hisModel, nightfall), "$here")
@@ -723,7 +756,7 @@ class ShowingTest {
     fun hersAlreadyOnCustomOpensNoPageBehindTheWindow() {
         hers.settings.saveHalachic(Presets.custom(PresetId.CHASSIDISH))
         pair()
-        drawnStill(hisModel.apply { open(Card(CardKind.MINHAG)) }) {
+        drawnStill(hisModel.apply { pages.open(Card(CardKind.MINHAG)) }) {
             assertRefused(string(Res.string.preset_custom))
         }
     }
@@ -734,16 +767,16 @@ class ShowingTest {
             val shares = hisModel.shares
             val code = shares.newCode()
             couple.herSharing.share(code.text)
-            hisModel.showDay(NOT_RECORDED)
+            hisModel.pages.showDay(NOT_RECORDED)
             val needed =
                 (0..100).first { room ->
                     couple.hisPhone.room = room
                     val shown = shares.lookForCalendar(code) == ShowResult.SHOWN
-                    if (!shown) assertEquals(NOT_RECORDED, hisModel.calendarDay, "room for $room")
+                    if (!shown) assertEquals(NOT_RECORDED, hisModel.pages.calendarDay, "room for $room")
                     shown
                 }
             assertTrue(needed > 1)
-            assertNull(hisModel.calendarDay)
+            assertNull(hisModel.pages.calendarDay)
         }
 
     @Test
@@ -757,10 +790,10 @@ class ShowingTest {
         hisPhone.locationAllowed = false
         hisModel.returnToApp()
         (Tab.entries - Tab.Zmanim).forEach { tab ->
-            val read = textsOn(hisModel) { selectTab(tab) }
+            val read = textsOn(hisModel) { pages.selectTab(tab) }
             assertFalse(asks in read, "$tab: $read")
         }
-        drawnStill(hisModel.apply { selectTab(Tab.Zmanim) }) {
+        drawnStill(hisModel.apply { pages.selectTab(Tab.Zmanim) }) {
             assertTrue(asks in texts() && texts().containsAll(tabs), "asked, with the tabs to leave by: ${texts()}")
             hisModel.locations.chooseDefaultPlace(jerusalem)
             render()
@@ -780,19 +813,19 @@ class ShowingTest {
 
         fun open() = appOn(fresh, clock, hisPhone, setUp = false)
         val model = open()
-        assertEquals(SetupStep.WELCOME, model.setup)
+        assertEquals(SetupStep.WELCOME, model.setup.current)
         runBlocking { couple.pair(model.shares) }
-        assertNull(model.setup)
-        model.askNew()
-        assertNull(model.setup)
-        assertNull(open().setup)
+        assertNull(model.setup.current)
+        model.setup.askNew()
+        assertNull(model.setup.current)
+        assertNull(open().setup.current)
         assertFalse(model.flag(Flag.PAST_PERIODS_OFFER))
         // Nor, with a reminder on, whether they may come while the phone pauses the app.
         hisPhone.notificationsAllowed = true
         model.turnOn(ReminderKind.ONAH)
-        model.askNew()
-        assertNull(model.setup)
-        assertNull(open().setup)
+        model.setup.askNew()
+        assertNull(model.setup.current)
+        assertNull(open().setup.current)
     }
 
     @Test
@@ -831,7 +864,7 @@ class ShowingTest {
         val anotherPhonesFile: ByteArray by lazy {
             val store = freshStore(TestClock(Instant.parse("2027-01-05T17:00:00Z")))
             store.add(History(london).apply { sighting("2026-08-02T10:00") })
-            runBlocking { AppModel(store, NoPlatform, phone = null).exportFile(PASSPHRASE) }
+            runBlocking { AppModel(store, NoPlatform, phone = null).records.exportFile(PASSPHRASE) }
         }
     }
 }

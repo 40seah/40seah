@@ -177,29 +177,29 @@ class HowToScreenshotTest : ScreenshotTests() {
     @Test
     fun aPageOpensTheCardsAndTheTabItSpeaksOf() =
         drawingApp(model) {
-            model.open(Card(CardKind.HOW_TO))
+            model.pages.open(Card(CardKind.HOW_TO))
             render()
             tap(string(HowTo.FIX_ENTRY.title))
             tap(string(Res.string.settings_deleted))
-            assertEquals(Page.Setting(Card(CardKind.DELETED)), model.pages.last())
-            model.back()
+            assertEquals(Page.Setting(Card(CardKind.DELETED)), model.pages.stack.last())
+            model.pages.back()
             render()
             tap(string(Res.string.how_to_open_calendar))
-            assertEquals(Page.Home(Tab.Calendar), model.pages.last())
+            assertEquals(Page.Home(Tab.Calendar), model.pages.stack.last())
         }
 
     @Test
     fun helpOpensTheTourAndClosingItGoesBackToHelp() {
         val model = modelOn(ReminderPhone(memoryDriver = tourDriver))
         drawingApp(model) {
-            model.selectTab(Tab.Settings)
+            model.pages.selectTab(Tab.Settings)
             render()
             for (closed in listOf<AppScene.() -> Unit>({ tap(string(DesignRes.string.skip)) }, { pressBack() })) {
-                model.open(Card(CardKind.TOUR))
+                model.pages.open(Card(CardKind.TOUR))
                 render()
                 assertTrue(string(Res.string.tour_today_title) in texts(), "${texts()}")
                 closed()
-                assertEquals(Page.Home(Tab.Settings), model.pages.last())
+                assertEquals(Page.Home(Tab.Settings), model.pages.stack.last())
                 render()
             }
         }

@@ -79,15 +79,15 @@ fun AppModel.lockAfterAway(clock: TestClock) {
 
 /** Goes on from the setup question on screen, if there is one, as its button does. */
 fun AppModel.nextStep() {
-    setup?.let(::nextStep)
+    setup.current?.let(setup::nextStep)
 }
 
 /** [this] model with every setup question answered, in Brooklyn unless it has a place, so the app shows its tabs. */
 fun AppModel.pastFirstRun() =
     apply {
-        if (place() == null) locations.chooseDefaultPlace(brooklyn)
-        askNew()
-        while (setup != null) nextStep()
+        if (calendar.place() == null) locations.chooseDefaultPlace(brooklyn)
+        setup.askNew()
+        while (setup.current != null) nextStep()
     }
 
 /**
@@ -112,12 +112,12 @@ val AppModel.shares: Sharing get() = checkNotNull(sharing)
 val AppModel.line: SharingLine get() = shares.status().line
 
 /** Presses the round button, which opens an entry that counts down until it is saved. */
-fun AppModel.press() = press(checkNotNull(today()).view.action)
+fun AppModel.press() = entry.press(checkNotNull(calendar.today()).view.action)
 
 /** Opens the Sharing page as from Settings, and then the page of [kind] if that is another. */
 fun AppModel.openSharing(kind: CardKind = CardKind.SHARING) {
-    selectTab(Tab.Settings)
-    listOf(CardKind.SHARING, kind).forEach { open(Card(it)) }
+    pages.selectTab(Tab.Settings)
+    listOf(CardKind.SHARING, kind).forEach { pages.open(Card(it)) }
 }
 
 /**
@@ -280,8 +280,8 @@ fun ImageComposeScene.type(
 /** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */
 fun AppModel.withPastPeriod(date: LocalDate) =
     apply {
-        savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true)
-        confirmed()
+        records.savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true)
+        saves.confirmed()
     }
 
 /** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */

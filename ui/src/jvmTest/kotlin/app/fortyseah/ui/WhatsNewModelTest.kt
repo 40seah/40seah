@@ -30,37 +30,37 @@ class WhatsNewModelTest {
     @Test
     fun aNewPhoneNeverSeesWhatsNewNorAfterRestarting() {
         val model = AppModel(store, phone, clock)
-        assertNull(model.whatsNew(), "not over the first run")
+        assertNull(model.setup.whatsNew(), "not over the first run")
         model.pastFirstRun()
-        assertNull(model.whatsNew())
-        assertNull(reopened("0.1.2").whatsNew())
+        assertNull(model.setup.whatsNew())
+        assertNull(reopened("0.1.2").setup.whatsNew())
     }
 
     @Test
     fun anUpdateShowsItOnceFromTheVersionSeenUntilItIsClosed() {
         AppModel(store, phone, clock).pastFirstRun()
         val model = reopened("0.1.4+pr95.3")
-        assertEquals(WhatsNew("0.1.4", "0.1.2"), model.whatsNew())
-        model.sawWhatsNew()
-        assertNull(model.whatsNew())
-        assertNull(reopened("0.1.4").whatsNew())
+        assertEquals(WhatsNew("0.1.4", "0.1.2"), model.setup.whatsNew())
+        model.setup.sawWhatsNew()
+        assertNull(model.setup.whatsNew())
+        assertNull(reopened("0.1.4").setup.whatsNew())
     }
 
     @Test
     fun aPhoneSetUpBeforeWhatsNewSeesTheRunningVersionOnce() {
         // As 0.1.2 left it: setup done, and no version seen.
         store.settings.put(PhoneValue.SETUP_DONE, JsonPrimitive(true))
-        assertNull(AppModel(store, NoPlatform, clock).whatsNew(), "a build with no version shows nothing")
-        assertEquals(WhatsNew("0.1.3"), reopened("0.1.3").whatsNew())
+        assertNull(AppModel(store, NoPlatform, clock).setup.whatsNew(), "a build with no version shows nothing")
+        assertEquals(WhatsNew("0.1.3"), reopened("0.1.3").setup.whatsNew())
     }
 
     @Test
     fun itWaitsForTheAppToBeUnlocked() {
         AppModel(store, phone, clock).pastFirstRun().setFlag(Flag.APP_LOCK, true)
         val model = reopened("0.1.3")
-        assertNull(model.whatsNew())
+        assertNull(model.setup.whatsNew())
         model.unlock()
-        assertEquals(WhatsNew("0.1.3", "0.1.2"), model.whatsNew())
+        assertEquals(WhatsNew("0.1.3", "0.1.2"), model.setup.whatsNew())
     }
 
     @Test
@@ -74,7 +74,7 @@ class WhatsNewModelTest {
             render()
             assertFalse(string(Res.string.whats_new) in texts())
         }
-        assertNull(model.whatsNew())
+        assertNull(model.setup.whatsNew())
     }
 
     @Test
@@ -82,14 +82,14 @@ class WhatsNewModelTest {
         AppModel(store, phone, clock).pastFirstRun()
         val model = reopened("9.9.9")
         drawingApp(model) { render() }
-        assertNull(model.whatsNew())
+        assertNull(model.setup.whatsNew())
     }
 
     @Test
     fun aboutOpensTheRunningVersionsNotesAtAnyTime() {
         val model = reopened("0.1.2").pastFirstRun()
-        model.selectTab(Tab.Settings)
-        model.open(Card(CardKind.ABOUT))
+        model.pages.selectTab(Tab.Settings)
+        model.pages.open(Card(CardKind.ABOUT))
         drawingApp(model) {
             render()
             tap(string(Res.string.whats_new))

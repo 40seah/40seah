@@ -20,7 +20,7 @@ import org.jetbrains.compose.resources.stringResource
 /** The Recently deleted card: every deleted entry, most recently deleted first, each with Restore. */
 @Composable
 fun RecentlyDeleted(model: AppModel) {
-    val deleted = remember(model.revision) { model.recentlyDeleted() }
+    val deleted = remember(model.revision) { model.records.recentlyDeleted() }
     Note(stringResource(Res.string.deleted_explain))
     if (deleted.isEmpty()) {
         Note(stringResource(Res.string.deleted_none))
@@ -33,7 +33,7 @@ fun RecentlyDeleted(model: AppModel) {
             RowFrame(
                 typeName(e.type),
                 detail = textInPlace(at, e.place),
-                trailing = { QuietButton(stringResource(Res.string.deleted_restore), { model.restore(e.id) }) },
+                trailing = { QuietButton(stringResource(Res.string.deleted_restore), { model.records.restore(e.id) }) },
             )
         }
     }

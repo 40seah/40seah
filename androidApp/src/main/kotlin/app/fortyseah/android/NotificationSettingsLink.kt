@@ -9,7 +9,7 @@ import app.fortyseah.ui.CardKind
 class NotificationSettingsLink : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        (application as FortySeahApplication).model.open(Card(CardKind.NOTIFICATIONS))
+        (application as FortySeahApplication).model.pages.open(Card(CardKind.NOTIFICATIONS))
         startActivity(toFront())
         finish()
     }

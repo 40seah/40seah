@@ -16,7 +16,7 @@ class SyncJob : JobService() {
 
     override fun onStartJob(params: JobParameters): Boolean {
         val model = (application as FortySeahApplication).model
-        val sync = model.syncInBackground()
+        val sync = model.sync.syncInBackground()
         syncs[params.jobId] = sync
         sync.invokeOnCompletion {
             // After a failure Android waits longer each time.

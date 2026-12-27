@@ -385,8 +385,6 @@ its page.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
 - `CountdownActions`: what the entry screen does with its auto-save countdown (pause, tick, submit).
-- `DraftCountdown`: the entry screen's draft, and the holder that edits, ticks and saves it and keeps its page on the
-  back stack exactly while it is open.
 - `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, and Delete when
   editing, which asks first. A Back gesture held over it pauses the countdown.
 
@@ -519,50 +517,119 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/AppModel.kt` _(selected)_
 
-- `CardKind`, `title`, `icon`, `under`: every setting card, with its title and the icon on its Settings row, or the card
-  that has its row. `offers` says whether this phone can open a card or sends a kind of reminder.
+- `AppModel`: the one object the phone holds. Each job is a part of it with a file of its own, listed below, and a
+  screen or a test calls the part: `model.entry.press(action)`, `model.pages.open(card)`. A new job is a new part, never
+  a member added here; a part takes the parts it needs when it is made, and never the whole model.
+- `settings`, `calendar`, `reminders`, `pages`, `saves`, `shailahs`, `entry`, `bedikos`, `sync`, `setup`, `records`: its
+  parts.
+- `sharing`: the two phones' sharing as `:data` keeps it, or null where it is not offered. Every pairing, sync and stop
+  goes through `sync`.
+- `offers`: whether this phone can open a card or sends a kind of reminder.
+- `locations`: 40seah's `LocationKeeper`. `ownPlaceNeeded` says that her place has to be asked for once setup is over,
+  and `placeNeeded` that no screen can be drawn before it is.
+- `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
+- `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
+- `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/ModelCore.kt` _(selected)_
+
+- `ModelCore`: what every part works through, and what `AppModel` is built on: the store, the phone (`platform`), the
+  clock, and `revision`, which every write raises so that screens read again.
 - `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
-  A screen asks nothing first: every writer in the model begins with its private `mayEdit`, which sets it.
-- `sawNotReceived`: she read on the Sharing page that the other phone never got her calendar.
-- `syncs`, `sync`, `syncNow`, `syncing`, `share`, `lookForCalendar`, `stopSharing`, `removeNow`: every pairing, sync and
-  stop of `sharing` goes through these, so the open screens and the phone's reminders (`onSynced`, given when the model
-  is made) follow it. Where `syncs` is false a sync has nothing to do, and asks nothing. `syncInBackground` is the one no
-  screen waits for, as a job.
-- `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
-  another phone's calendar, the city of its latest entry.
-- `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
-  per phone until she answers it. Every save goes through the model's `saved`, which writes the entries and adds them
-  in one transaction.
-- `correctPlace`, `confirmingIsForNow`, `isForNow`: moves the entries the window shows to the city she was in, and
-  whether an entry is of today, so its city is where she is.
-- `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
-- `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
-- `SetupStep`, `askNew`: what the first run shows, numbered. Something to show every phone once after an update, or to
-  ask again, goes last with the next number, and says in `applies` whom it is for. One for new phones only shares the
-  number of the one after it.
-- `nextStep`, `stepBack`, `endSetup`, `progress`: on to the next step, back, or out of the rest for good, only from the
-  one on screen, and a question's place in the bar. `changeCity` opens the search over the city found. From Welcome,
-  `nextStep` may go on to a calendar from another phone, which asks less.
-- `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
-- `calendarView`, `rememberCalendarView`, `changeCalendarView`: what the calendar shows (`CalendarView`), kept on the
-  phone. A screen hands over the change, not its result, so two quick taps both count.
-- `flag`, `setFlag`, `rememberFlag`: a `Flag` (`PhoneSettings.kt`), read again in a screen when settings change.
-  `rememberHint` gives a one-time hint's "shown" call, null once shown.
+  A screen asks nothing first: every writer in a part begins with `mayEdit`, which sets it.
+- `flag`, `setFlag`: a `Flag` (`PhoneSettings.kt`). In a screen, `rememberFlag` reads it again when settings change.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/Remember.kt`
+
+- `rememberFlag`, `rememberHint`: a `Flag`, read again in a screen when settings change, and a one-time hint's "shown"
+  call, null once shown.
 - `rememberHalachic`, `rememberNotificationPrefs`, `rememberShitos`, `rememberPlace`: the halachic settings, the
   notification settings, the luach list and the place times are worked out for, read again in a screen when settings
   (or, for the place, the location) change.
-- `locations`: 40seah's `LocationKeeper`. `ownPlaceNeeded` says that her place has to be asked for once setup is over,
-  and `placeNeeded` that no screen can be drawn before it is.
+- `rememberCalendarView`: what the calendar shows, read again when it changes.
+- `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/Card.kt`
+
+- `CardKind`, `title`, `icon`, `under`: every setting card, with its title and the icon on its Settings row, or the card
+  that has its row. `AppModel.offers` says whether this phone can open one.
+- `Card`: an open card, with the rule, time, source or help page it shows.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/SettingsModel.kt` _(selected)_
+
+- `SettingsModel`, `halachic`: her minhag and its rules, her rav's answers and her decisions, and what the phone keeps
+  for itself; every change to them is made here.
+- `calendarView`, `changeCalendarView`: what the calendar shows (`CalendarView`), kept on the phone. A screen hands over
+  the change, not its result, so two quick taps both count.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/CalendarModel.kt` _(selected)_
+
+- `CalendarModel`: the calendar this phone holds as the engine answers about it. It keeps the engine's answer while
+  nothing it depends on changes, and Today, a day's card, a month and the rest are read from it.
+- `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
+  another phone's calendar, the city of its latest entry.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
   hefsek or mikvah is.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
-- `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
-- `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
-- `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/SavesModel.kt` _(selected)_
+
+- `SavesModel`, `confirming`, `confirmed`: the entries saved and waiting for the window that confirms them, kept per
+  phone until she answers it. Every save goes through `saved`, which writes the entries and adds them in one
+  transaction.
+- `correctPlace`, `confirmingIsForNow`: moves the entries the window shows to the city she was in, and whether they are
+  of today, so their city is where she is.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/EntryModel.kt` _(selected)_
+
+- `EntryModel`: the entry on the entry screen, from the press that opens it to its save. It holds the draft, edits,
+  ticks and saves it, and keeps its page on the back stack exactly while it is open.
+- `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
+- `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
+- `isForNow`, `editConfirming`: whether a draft is of today, so its city is where she is, and Edit on the window that
+  confirms a save, which opens its entry instead.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/SetupModel.kt` _(selected)_
+
+- `SetupStep`, `askNew`: what the first run shows, numbered. Something to show every phone once after an update, or to
+  ask again, goes last with the next number, and says in `applies` whom it is for. One for new phones only shares the
+  number of the one after it.
+- `SetupModel`, `current`, `nextStep`, `stepBack`, `endSetup`, `progress`: the step on screen, on to the next, back, or
+  out of the rest for good, only from the one on screen, and a question's place in the bar. `changeCity` opens the
+  search over the city found. From Welcome, `nextStep` may go on to a calendar from another phone, which asks less.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/SyncModel.kt` _(selected)_
+
+- `SyncModel`, `syncs`, `sync`, `syncNow`, `syncing`, `share`, `lookForCalendar`, `stopSharing`, `removeNow`: every
+  pairing, sync and stop of `AppModel.sharing` goes through these, so the open screens and the phone's reminders
+  (`onSynced`, given when the model is made) follow it. Where `syncs` is false a sync has nothing to do, and asks
+  nothing. `syncInBackground` is the one no screen waits for, as a job.
+- `sawNotReceived`: she read on the Sharing page that the other phone never got her calendar.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/PagesModel.kt` _(selected)_
+
+- `PagesModel`, `stack`, `open`, `back`: the app's back stack and everything that opens or closes a page on it.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/RecordsModel.kt` _(selected)_
+
+- `RecordsModel`: past periods added at once, what she deleted, and a sealed copy made or restored.
 - `reportedApp`: 40seah as a problem report names it, with the address reports go to (ADR 0095).
 - `report`: a tester's full report as of now (ADR 0049).
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/BedikosModel.kt` _(selected)_
+
+- `BedikosModel`, `checkOff`: the seven days' bedikos: the week so far, a tick checked off (the reminder's Done button
+  too), and her answer about a day with none.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/ShailahsModel.kt` _(selected)_
+
+- `ShailahsModel`: the shailahs still waiting for an answer, one answered at once, and what Today would show after.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/RemindersModel.kt` _(selected)_
+
+- `RemindersModel`, `schedule`: what each phone sets its reminders from, and when it asks her to open the app.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Search.kt`
 
@@ -622,7 +689,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Page.kt`
 
 - `Page`, `Home`, `Setting`, `Entry`, `ShailahList`, `BedikahWeek`: each page the app's back stack
-  (`AppModel.pages`) holds. A new page is one case here, pushed by the model and drawn in `App`'s `PageContent`; it
+  (`PagesModel.stack`) holds. A new page is one case here, pushed by the model and drawn in `App`'s `PageContent`; it
   gets Back, saved state and its motion from Navigation 3 (ADRs 0065 and 0099).
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Platform.kt`
