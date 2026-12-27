@@ -692,70 +692,9 @@
     <string name="calendar_hebrew">חודשים עבריים</string>
     <string name="calendar_other_dates">להציג גם את התאריך בלוח השני</string>
     <string name="calendar_options">אפשרויות לוח השנה</string>
-    <string name="calendar_dates_shown">תאריכים מוצגים</string>
-    <string-array name="parshiyos">
-        <item>בראשית</item>
-        <item>נח</item>
-        <item>לך לך</item>
-        <item>וירא</item>
-        <item>חיי שרה</item>
-        <item>תולדות</item>
-        <item>ויצא</item>
-        <item>וישלח</item>
-        <item>וישב</item>
-        <item>מקץ</item>
-        <item>ויגש</item>
-        <item>ויחי</item>
-        <item>שמות</item>
-        <item>וארא</item>
-        <item>בא</item>
-        <item>בשלח</item>
-        <item>יתרו</item>
-        <item>משפטים</item>
-        <item>תרומה</item>
-        <item>תצוה</item>
-        <item>כי תשא</item>
-        <item>ויקהל</item>
-        <item>פקודי</item>
-        <item>ויקרא</item>
-        <item>צו</item>
-        <item>שמיני</item>
-        <item>תזריע</item>
-        <item>מצורע</item>
-        <item>אחרי מות</item>
-        <item>קדושים</item>
-        <item>אמור</item>
-        <item>בהר</item>
-        <item>בחוקותי</item>
-        <item>במדבר</item>
-        <item>נשא</item>
-        <item>בהעלותך</item>
-        <item>שלח</item>
-        <item>קרח</item>
-        <item>חקת</item>
-        <item>בלק</item>
-        <item>פינחס</item>
-        <item>מטות</item>
-        <item>מסעי</item>
-        <item>דברים</item>
-        <item>ואתחנן</item>
-        <item>עקב</item>
-        <item>ראה</item>
-        <item>שופטים</item>
-        <item>כי תצא</item>
-        <item>כי תבוא</item>
-        <item>נצבים</item>
-        <item>וילך</item>
-        <item>האזינו</item>
-        <item>וזאת הברכה</item>
-        <item>ויקהל-פקודי</item>
-        <item>תזריע-מצורע</item>
-        <item>אחרי-קדושים</item>
-        <item>בהר-בחוקותי</item>
-        <item>חקת-בלק</item>
-        <item>מטות-מסעי</item>
-        <item>נצבים-וילך</item>
-    </string-array>
+    <string name="calendar_holidays">חגים</string>
+    <string name="calendar_holidays_pictures">ציורים</string>
+    <string name="calendar_holidays_times">ציורים וזמנים</string>
 
     <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): [הראייה](sighting) ב־%1$s, חוששים לו שוב כי התאריך חל בימי ראייה מאוחרת יותר</string>

@@ -71,6 +71,9 @@ enum class PhoneValue(
     /** The entry screen's countdown in whole seconds, 0 for off ([AutoSave]). */
     AUTO_SAVE_SECONDS("auto-save-seconds"),
 
+    /** What the calendar adds for holidays, as a [HolidayLevel]'s key. */
+    HOLIDAYS_SHOWN("calendar-holidays"),
+
     /** Which service names places and answers searches, as a `PlaceLookup`'s key. */
     PLACE_LOOKUP("place-lookup"),
 }

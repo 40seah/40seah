@@ -81,13 +81,7 @@ internal fun madeUpWeeks(): List<List<DayCell>> {
     // From the day after them, so none is circled as today, which the key under them does not name.
     val shown = madeUpOn(LocalDate(2027, 5, 30))
     val days = LocalDate(2027, 5, 9)..LocalDate(2027, 5, 29)
-    return spanGrid(
-        days,
-        hebrew = false,
-        shown.date,
-        parsha = { null },
-        shown::tints,
-    ).weeks
+    return spanGrid(days, hebrew = false, shown).weeks
 }
 
 /** The third of the seven days: apart, three of the ring's parts filled, the mikvah next. */

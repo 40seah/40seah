@@ -61,6 +61,34 @@ enum class LineIcon(
     PLAY(circle(12f, 12f, 9f) + "M10 8.5l6 3.5-6 3.5z"),
     PAUSE(circle(12f, 12f, 9f) + "M10 9v6M14 9v6"),
 
+    /** Holidays, on the calendar, and the switch that shows them there; Yom Kippur's open book is [GLOSSARY]. */
+    MATZAH(circle(12f, 12f, 9.5f) + "M8.5 8h2M13.5 8h2M6.5 12h2M11 12h2M15.5 12h2M8.5 16h2M13.5 16h2"),
+    SHOFAR(
+        "M2.5 6.5C4 14 10 19.5 17 19.5h1c1.5-3 2.5-6.5 2.5-11c-3.5 2-8 1.5-11-1.5L6 4.5z" +
+            "M20.5 8.5c1.5 3.5 0 9-2.5 11",
+    ),
+    SUKKAH("M4.5 10v11h15V10M1.5 10h21M5 10L3 4.5M9 10L8 3.5M15 10l1-6.5M19 10l2-5.5M12 10V3M10 21v-6h4v6"),
+    TORAH("M6 2v20M18 2v20M6 5.5h12v13H6M10 10h4M10 14h4"),
+    LUCHOS(
+        "M3.5 21V8a4.25 4.25 0 0 1 8.5 0a4.25 4.25 0 0 1 8.5 0v13zM12 8v13M6.5 11h2.5M6.5 15h2.5M15 11h2.5M15 15h2.5",
+    ),
+    MENORAH(
+        "M12 9v12M8 21h8M4 9v2.5a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V9M8 9v2a4 4 0 0 0 8 0V9" +
+            "M4 4.5v1M8 4.5v1M12 3.5v2M16 4.5v1M20 4.5v1",
+    ),
+    HAMANTASCH("M12 3L22 20H2zM12 11.5l3 5H9z"),
+    CANDLES(
+        "M7.5 11v7M16.5 11v7M4.5 21h6M13.5 21h6M7.5 18v3M16.5 18v3M7.5 3c1.8 2 1.8 4.5 0 4.5s-1.8-2.5 0-4.5z" +
+            "M16.5 3c1.8 2 1.8 4.5 0 4.5s-1.8-2.5 0-4.5z",
+    ),
+
+    /** Beside a time on the calendar: candle lighting, and the stars that end Shabbos or Yom Tov. */
+    CANDLE("M12 11v11M8 22h8M12 2c3 3 3 6.5 0 6.5S9 5 12 2z"),
+    STARS(
+        "M12 3l1.5 3.5L17 8l-3.5 1.5L12 13l-1.5-3.5L7 8l3.5-1.5zM5.5 14l1 2.5L9 17.5l-2.5 1-1 2.5-1-2.5L2 17.5l2.5-1z" +
+            "M18.5 14l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z",
+    ),
+
     /** The tabs. */
     TODAY(circle(12f, 12f, 8f) + circle(12f, 12f, 2.5f)),
     CLOCK(circle(12f, 12f, 8.5f) + "M12 7v5l3 2"),

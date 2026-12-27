@@ -59,24 +59,10 @@ class KosherZmanim(
 
     override fun hebrewDate(date: LocalDate): HebrewLocalDate = date.hebrewDate()
 
-    /** The Torah reading on [date], when it is a Shabbos with one (not a Yom Tov), else null. */
-    fun parsha(
-        date: LocalDate,
-        inIsrael: Boolean,
-    ): JewishCalendar.Parsha? = JewishCalendar(date, inIsrael).parshah.takeIf { it != JewishCalendar.Parsha.NONE }
-
     override fun calendarDay(
         date: LocalDate,
         inIsrael: Boolean,
-    ): CalendarDay {
-        val jewish = JewishCalendar(date, inIsrael)
-        return CalendarDay(
-            date = date,
-            hebrewDate = jewish.hebrewLocalDate,
-            yomTov = jewish.yomTovOrNull(),
-            isTishaBav = jewish.isTishaBav,
-        )
-    }
+    ): CalendarDay = CalendarDay(JewishCalendar(date, inIsrael))
 
     private fun twilight(
         calendar: ComprehensiveZmanimCalendar,
@@ -101,18 +87,6 @@ class KosherZmanim(
             GeoLocation(place.label.orEmpty(), place.latitude, place.longitude, 0.0, place.timeZone),
             date,
         )
-
-    private fun JewishCalendar.yomTovOrNull(): YomTov? =
-        when (yomTovIndex) {
-            JewishCalendar.ROSH_HASHANA -> YomTov.ROSH_HASHANA
-            JewishCalendar.YOM_KIPPUR -> YomTov.YOM_KIPPUR
-            JewishCalendar.SUCCOS -> YomTov.SUCCOS
-            JewishCalendar.SHEMINI_ATZERES -> YomTov.SHEMINI_ATZERES
-            JewishCalendar.SIMCHAS_TORAH -> YomTov.SIMCHAS_TORAH
-            JewishCalendar.PESACH -> YomTov.PESACH
-            JewishCalendar.SHAVUOS -> YomTov.SHAVUOS
-            else -> null
-        }
 }
 
 /**
@@ -124,8 +98,17 @@ fun hebrewNumeral(
     marks: Boolean = true,
 ): String {
     require(number > 0) { "Hebrew numerals start at 1, was $number" }
-    return (if (marks) WITH_MARKS else WITHOUT_MARKS).formatHebrewNumber(number)
+    return (if (marks) IN_HEBREW else WITHOUT_MARKS).formatHebrewNumber(number)
 }
 
-private val WITH_MARKS = HebrewDateFormatter()
+/** A [parsha]'s name as KosherKotlin has it, in English or [inHebrew]. */
+fun parshaName(
+    parsha: JewishCalendar.Parsha,
+    inHebrew: Boolean,
+): String = libraryText(inHebrew).formatParshah(parsha)
+
+internal fun libraryText(inHebrew: Boolean): HebrewDateFormatter = if (inHebrew) IN_HEBREW else IN_ENGLISH
+
+private val IN_ENGLISH = HebrewDateFormatter()
+private val IN_HEBREW = HebrewDateFormatter().apply { isHebrewFormat = true }
 private val WITHOUT_MARKS = HebrewDateFormatter().apply { isUseGershGershayim = false }

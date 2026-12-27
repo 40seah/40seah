@@ -20,13 +20,6 @@
     <string name="zmanim_options">Zmanim options</string>
     <string name="date_year">%1$s, %2$s</string>
     <string name="shabbos">Shabbat</string>
-    <string name="yomtov_rosh_hashana">Rosh Hashana</string>
-    <string name="yomtov_yom_kippur">Yom Kippur</string>
-    <string name="yomtov_succos">Succos</string>
-    <string name="yomtov_shemini_atzeres">Shemini Atzeres</string>
-    <string name="yomtov_simchas_torah">Simchas Torah</string>
-    <string name="yomtov_pesach">Pesach</string>
-    <string name="yomtov_shavuos">Shavuos</string>
 
     <!-- Picking a location -->
     <string name="place_current">Current location</string>

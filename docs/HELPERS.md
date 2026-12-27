@@ -33,6 +33,7 @@ A value or piece that is missing is added here, once.
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/Tokens.kt`
 
 - `Space`: every gap, margin and padding.
+  - `None` (0): no room for something a layout may leave out.
   - `Tight` (4), `Small` (8), `Medium` (12): within and between small things.
   - `Large` (16): a row's side padding.
   - `Page` (20): a page's margin.
@@ -53,6 +54,7 @@ A value or piece that is missing is added here, once.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
   - `Showcase`, `ShowcaseFloor`, `Finger`: the widest and the lowest a picture that plays the app's own screen is, and
     the finger in it.
+  - `TimeIcon`: the icon beside a time in a day's square on the calendar.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
   - `GridColumn`: a check grid's column, room for a heading of two words.
@@ -81,8 +83,14 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `LineIcon`: every icon in the app, drawn on one 24-unit grid with one stroke. This includes the tab icons
   (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `OPEN` (a bedikah not yet checked off), `QUESTION`, `WARNING`,
-  `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and `CLOSE`. Add an icon here, never a `Canvas` of your own.
+  `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and `CLOSE`, and the holidays' pictures. Add an icon here, never a
+  `Canvas` of your own.
 - `LineIconView`: shows a `LineIcon` in a tint, at `Sizes.Icon` unless a size is given.
+
+### `design/src/commonMain/kotlin/app/fortyseah/design/theme/HolidayPicture.kt`
+
+- `holidayPicture`: the picture of a `CalendarDay`'s holiday, by KosherKotlin's own number for it. Never a list of
+  holidays of your own (ADR 0109).
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/FitText.kt`
 
@@ -153,6 +161,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   marks it when something is wrong, such as Today's sync icon.
 - `IconToggle`: an on/off setting as a `LineIcon` alone, in full ink while on and outlined while off, read aloud
   with its state, such as the zmanim strip's Another city and All times.
+- `LevelIcon`: a switch of three levels in a pull-down strip, filled, outlined or plain, read aloud with its state, such
+  as the calendar strip's 12, א and candles.
 - `LinkLine`: a short line of text with a chevron that opens something, such as "2 Shailos" or a day ahead on
   Today. `strong` puts it in full ink; with no tap it is the same line as plain text.
 
@@ -395,7 +405,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 
 - Time:
   - `timeText`: a clock time on the clock the phone is set to ("4:29 PM", "16:29"), from a time or from an instant
-    and time zone.
+    and time zone; without AM or PM where a line has no room for it.
   - `LocalUses24HourClock`: whether the phone shows the 24 hour clock, as its own setting says, whatever the app's
     language. `App` provides it.
   - `clockText`: the one place a clock time is built.
@@ -413,6 +423,9 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `hebrewDateText`: "1 Tevet", or "א׳ טבת".
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
+- KosherKotlin's names, never respelled or listed again (ADR 0109):
+  - `holidayText`: a day's holiday or fast and its Rosh Chodesh, or null.
+  - `parshaText`: a parsha's name.
 - `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
 - `ENGLISH`, `APP_LANGUAGES`: English's code, the default and the language text is first written in, and the app's
   three languages, English first. Never write the codes out.
@@ -450,7 +463,6 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
 - `text`: a caution's line and an onah's rule on Today, found by name (`status_caution_<name>`, `reason_<name>`).
 - `onahText`: what Today's Why says of an onah under its name, its times then every reason, one to a line.
 - `onahTimes`, `onahReasons`: the two apart, the times with their city, for the day card's folding rows.
-- `parshaName`: a parsha's name.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Term.kt`
 
@@ -683,7 +695,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Tint`, `keyName`, `rgb`, `of`, `tint`: the calendar's tints, in the order they happen, each with its name in the
   key and its color in a palette; the tint of each kind of separation, and of an engine `Shade`.
-- `spanGrid`: a month as the calendar draws it, each day with the engine's tints for it.
+- `spanGrid`: a month as the calendar draws it, each day with what the engine's `Snapshot` says of it.
+- `HolidayLevel`: what the calendar adds for holidays: nothing, their pictures, or the times too.
+- `holidayMarks`, `HolidayMark`: each day's holiday mark in a week, a picture or a line.
 - `bandEnds`: where a tint's band is rounded in a week.
 - `monthAt`, `monthsBetween`: the days of the month an offset from today's, civil or Hebrew, and the offset of the
   month a day falls in. The model's month grids and the calendar's pages and picker all count months with them.
@@ -764,7 +778,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `WeekRow`: a week of the calendar's day squares, tinted and tapped as the calendar does, or a picture of one with
   no tap.
-- `dayCircle`: the circle around a day's number, which grows with the phone's font size.
+- `datesHeight`, `holidayLineRoom`: how high a day's dates are, which grows with the phone's font size, and the room a
+  holiday's line needs over them: the least height of a week.
 - `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
@@ -873,13 +888,15 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `HalachicClock`: day boundaries, onahs, Hebrew dates, Shabbos and Yom Tov; `calendarDayOfNightAfter`, the facts of
   the Hebrew day whose night begins on a civil evening; `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`, whether
   candles are lit before sunset on an evening, and the Shabbos or Yom Tov that ends on it; `yomTovOnOneSideOnly`,
-  whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date.
+  whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date; `restTimeOn`,
+  the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it.
 - `DayBoundaries`: a day's times, with `midday` and `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and
   `isRabbeinuTamBeinHashmashos`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Zmanim.kt` _(selected)_
 
-- `CalendarDay`: what kind of day a date is. Whether candles are lit before sunset or a rest day ends on an evening
+- `CalendarDay`: what kind of day a date is, read from KosherKotlin's `JewishCalendar`: its Hebrew date, holiday, parsha
+  and names. On screen, use `holidayText` and `parshaText`. Whether candles are lit before sunset or a rest day ends on an evening
   is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/HebrewDate.kt`
@@ -923,6 +940,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `hebrewNumeral`: a number in Hebrew letters, with or without the geresh marks, as Hebrew dates write it (the
   thousands left out), from KosherKotlin's `HebrewDateFormatter`. On screen, use `hebrewNumber`, which follows the
   language.
+- `parshaName`: a parsha's name in either language; on screen, `parshaText`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Timeline.kt` _(selected)_
 
@@ -968,7 +986,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   notification and card reads it and only formats it; a missing fact is added here, never worked out beside it.
   - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now; `sevenDaysEndSooner`:
     the caution after travel, even when Today shows something else in its place.
-  - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `occasions`: what reminders can be about.
+  - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `calendarDay`, `restTime`: what kind of day a date
+    is, and when Shabbos or Yom Tov begins or ends on it. `occasions`: what reminders can be about.
   - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
   - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbat or Yom Tov it falls in; and whether a
     moment is in one.

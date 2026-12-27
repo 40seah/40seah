@@ -26,6 +26,7 @@ import app.fortyseah.design.parts.RowsCard
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.pagePadding
 import app.fortyseah.design.text.dayTitleText
+import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.Sizes
@@ -117,10 +118,11 @@ internal fun DayCardContent(
         Row(Modifier.padding(horizontal = Space.Tight), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Tight)) {
                 Text(
-                    dayTitleText(day.date, day.hebrewDate),
+                    dayTitleText(day.date, day.calendarDay.hebrewDate),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.semantics { heading() },
                 )
+                holidayText(day.calendarDay)?.let { DetailText(it) }
                 day.status?.let { DetailText(statusText(it, day.place)) }
             }
             if (!day.isFuture) {

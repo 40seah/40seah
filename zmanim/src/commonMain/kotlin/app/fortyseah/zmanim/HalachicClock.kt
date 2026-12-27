@@ -197,7 +197,7 @@ class HalachicClock(
 
     /** Whether [date] is Yom Tov in Israel or abroad, but not in both. */
     fun yomTovOnOneSideOnly(date: LocalDate): Boolean =
-        (zmanim.calendarDay(date, true).yomTov == null) != (zmanim.calendarDay(date, false).yomTov == null)
+        zmanim.calendarDay(date, true).isYomTov != zmanim.calendarDay(date, false).isYomTov
 
     /** The Shabbos, Yom Tov and fast-day facts of the Hebrew day whose night begins on the civil [evening]. */
     @EngineOnly
@@ -217,6 +217,23 @@ class HalachicClock(
         evening: LocalDate,
         place: Place,
     ): CalendarDay? = calendarDay(evening, place).takeIf { it.endsBefore(calendarDayOfNightAfter(evening, place)) }
+
+    /**
+     * When candles are lit before sunset on [date] at [place], or Shabbos or Yom Tov ends that night; null on other
+     * days, and where the sun gives no exact time.
+     */
+    fun restTimeOn(
+        date: LocalDate,
+        place: Place,
+    ): RestTime? {
+        val begins = lightsCandlesBeforeSunsetOn(date, place)
+        if (!begins && restDayEndingOn(date, place) == null) return null
+        val day = boundaries(date, place).takeUnless { it.isApproximate } ?: return null
+        return RestTime(
+            (if (begins) day.candleLighting else day.nightfall).toLocalDateTime(place.timeZone).time,
+            begins,
+        )
+    }
 
     /** [date], or the last weekday before it when its daytime is Shabbos or Yom Tov at [place]. */
     fun weekdayBy(
@@ -298,6 +315,12 @@ class HalachicClock(
         const val FALLBACK_NIGHTFALL_MINUTES = TimeRules.RABBEINU_TAM_MINUTES
     }
 }
+
+/** Candle lighting where Shabbos or Yom Tov [begins], else its end, [at] a time on the place's clock. */
+data class RestTime(
+    val at: LocalTime,
+    val begins: Boolean,
+)
 
 data class OnahWindow(
     val start: Instant,

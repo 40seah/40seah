@@ -6,6 +6,7 @@ import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Companion.PURIM_MESHULASH
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import java.time.ZoneId
@@ -92,8 +93,10 @@ class KosherJavaOracleTest {
                 if (ours.hebrewDate.monthLength != theirs.daysInJewishMonth) failures += "$date: month length"
                 val where = "$date israel=$inIsrael"
                 if (ours.isRestDay != theirs.isAssurBemelacha) failures += "$where: rest day ${ours.isRestDay}"
-                val theirYomTov = theirs.yomTovOrNull()
-                if (ours.yomTov != theirYomTov) failures += "$where: ${ours.yomTov} vs $theirYomTov"
+                if (ours.isYomTov != theirs.isYomTovAssurBemelacha) failures += "$where: Yom Tov ${ours.isYomTov}"
+                // KosherJava 3 has no Purim Meshulash, which KosherKotlin does.
+                val theirHoliday = if (ours.holiday == PURIM_MESHULASH) PURIM_MESHULASH else theirs.yomTovIndex
+                if (ours.holiday != theirHoliday) failures += "$where: ${ours.holiday} vs $theirHoliday"
                 if (ours.isTishaBav != theirs.isTishaBav) failures += "$date: Tisha B'Av ${ours.isTishaBav}"
             }
             date = date.plusDays(1)
@@ -163,16 +166,4 @@ class KosherJavaOracleTest {
         val location = GeoLocation(place.label, place.latitude, place.longitude, 0.0, ZoneId.of(place.tzId))
         return ComprehensiveZmanimCalendar(location).apply { localDate = date.toJavaLocalDate() }
     }
-
-    private fun JewishCalendar.yomTovOrNull(): YomTov? =
-        when (yomTovIndex) {
-            JewishCalendar.ROSH_HASHANA -> YomTov.ROSH_HASHANA
-            JewishCalendar.YOM_KIPPUR -> YomTov.YOM_KIPPUR
-            JewishCalendar.SUCCOS -> YomTov.SUCCOS
-            JewishCalendar.SHEMINI_ATZERES -> YomTov.SHEMINI_ATZERES
-            JewishCalendar.SIMCHAS_TORAH -> YomTov.SIMCHAS_TORAH
-            JewishCalendar.PESACH -> YomTov.PESACH
-            JewishCalendar.SHAVUOS -> YomTov.SHAVUOS
-            else -> null
-        }
 }

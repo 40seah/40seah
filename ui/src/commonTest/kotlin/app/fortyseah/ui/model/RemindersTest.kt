@@ -318,7 +318,7 @@ class RemindersTest {
     fun twoDayYomTovIsOneWindow() {
         // Find a two-day Yom Tov on weekdays in 2027 and check its one status notification.
         val windows = clock.restWindows(LocalDate(2027, 1, 1), LocalDate(2027, 12, 31), brooklyn)
-        val twoDay = windows.first { w -> w.days.size == 2 && w.days.all { it.yomTov != null && !it.isShabbos } }
+        val twoDay = windows.first { w -> w.days.size == 2 && w.days.all { it.isYomTov && !it.isShabbos } }
         val now = twoDay.start - 30.hours
         val list = schedule(cycle, now).ahead
         assertEquals(1, list.count { it.kind == ReminderKind.REST_STATUS && it.at < twoDay.end })

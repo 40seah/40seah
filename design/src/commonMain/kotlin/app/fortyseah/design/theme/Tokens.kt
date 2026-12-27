@@ -8,6 +8,9 @@ import androidx.compose.ui.unit.dp
  * never write a number of dp of their own (DesignRulesTest checks); a new distance is added here, once.
  */
 object Space {
+    /** Where a layout leaves no room for something. */
+    val None = 0.dp
+
     /** Between a line of text and the line under it that belongs to it. */
     val Tight = 4.dp
 
@@ -136,6 +139,9 @@ object Sizes {
 
     /** How far a day's tints stop short of its square's top and bottom, so the weeks read as rows. */
     val BandInset = 3.dp
+
+    /** The icon beside a time in a day's square on the calendar. */
+    val TimeIcon = 12.dp
 
     /** The gap between the lines of the hatch over a day on the calendar. */
     val Hatch = 6.dp

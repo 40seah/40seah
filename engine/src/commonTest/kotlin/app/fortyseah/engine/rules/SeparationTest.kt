@@ -12,11 +12,12 @@ import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.zmanim.Dawn
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.TimeRules
-import app.fortyseah.zmanim.YomTov
 import app.fortyseah.zmanim.plusDays
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -863,8 +864,8 @@ class SeparationTest {
 
         // Shabbos 19 May 2029, the eve of Shavuos: candles are lit after nightfall, so the hefsek is by sunset.
         val shabbos = LocalDate(2029, 5, 19)
-        assertEquals(null, clock.calendarDay(shabbos, brooklyn).yomTov)
-        assertEquals(YomTov.SHAVUOS, clock.calendarDay(shabbos.plusDays(1), brooklyn).yomTov)
+        assertFalse(clock.calendarDay(shabbos, brooklyn).isYomTov)
+        assertEquals(JewishCalendar.SHAVUOS, clock.calendarDay(shabbos.plusDays(1), brooklyn).holiday)
         assertEquals(clock.boundaries(shabbos, brooklyn).sunset, clock.hefsekDeadline(shabbos, brooklyn))
     }
 

@@ -28,9 +28,11 @@ import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.places.Place
+import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.RestTime
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
@@ -85,8 +87,8 @@ data class Today(
 /** One day's card. */
 data class Day(
     val date: LocalDate,
-    /** The Hebrew date whose daytime falls on [date]. */
-    val hebrewDate: HebrewLocalDate,
+    /** What kind of day it is, by its daytime, with its Hebrew date. */
+    val calendarDay: CalendarDay,
     val standing: StatusLine?,
     val action: Action,
     val onahs: List<OnahDetail>,
@@ -249,7 +251,7 @@ class Snapshot internal constructor(
         val run = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), clock)
         return Day(
             date = date,
-            hebrewDate = clock.hebrewDate(date),
+            calendarDay = calendarDay(date),
             standing = view.standing,
             action = view.action,
             onahs = onahsOn(date, run.onahs, tz) { dates[it] },
@@ -279,6 +281,12 @@ class Snapshot internal constructor(
                 ?: CalendarRun(around(date), this).also { calendarRun = it }
         return dayTints(date, range.timeline, tz, now, range.projection)
     }
+
+    /** What kind of day [date] is at [place], by its daytime. */
+    fun calendarDay(date: LocalDate): CalendarDay = clock.calendarDay(date, place)
+
+    /** When Shabbos or Yom Tov begins or ends on [date], as [HalachicClock.restTimeOn] has it. */
+    fun restTime(date: LocalDate): RestTime? = clock.restTimeOn(date, place)
 
     /** It is Shabbos or Yom Tov at [place] now, from candle lighting to nightfall. */
     val resting: Boolean get() = dayName(now, place, clock).let { it == DayName.Shabbos || it == DayName.YomTov }

@@ -147,7 +147,7 @@ internal fun occasions(
             Occasion.Rest(
                 window.start,
                 window.end,
-                yomTov = window.days.any { it.yomTov != null },
+                yomTov = window.days.any { it.isYomTov },
                 state = restState(timeline, window),
                 hefsekDue = hefsekDueBefore(timeline, window),
                 mikvahNight =
