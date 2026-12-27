@@ -23,7 +23,6 @@ import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.Space
 import app.fortyseah.shell.LanguageChoices
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
@@ -50,7 +49,6 @@ import app.fortyseah.ui.settings.CodeToScan
 import app.fortyseah.ui.settings.MinhagChoices
 import app.fortyseah.ui.settings.ReminderPermissions
 import app.fortyseah.ui.settings.WhereChoices
-import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.settings.rememberNotificationsAllowed
 import app.fortyseah.ui.tour.Tour
 import app.fortyseah.zmanim.ui.place.placeName
@@ -104,7 +102,7 @@ fun FirstRun(
             Question(
                 step,
                 model,
-                cardTitle(Card(CardKind.LANGUAGE)),
+                stringResource(CardKind.LANGUAGE.title),
                 stringResource(Res.string.setup_later_in_settings),
                 picture = { CardPicture(SoftOutline.NINE, CardKind.LANGUAGE) },
             ) { LanguageChoices(platform) }
@@ -115,7 +113,7 @@ fun FirstRun(
             Question(
                 step,
                 model,
-                cardTitle(Card(CardKind.MINHAG)),
+                stringResource(CardKind.MINHAG.title),
                 stringResource(Res.string.setup_later_in_settings),
                 picture = { CardPicture(SoftOutline.TWELVE, CardKind.MINHAG) },
                 skippable = true,
@@ -215,7 +213,7 @@ private fun CitySearch(
 ) = Question(
     step,
     model,
-    cardTitle(Card(CardKind.WHERE)),
+    stringResource(CardKind.WHERE.title),
     line = null,
     picture = { CardPicture(SoftOutline.FOUR, CardKind.WHERE) },
     enabled = false,

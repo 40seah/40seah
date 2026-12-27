@@ -109,12 +109,12 @@ fun CalendarTimeRows(
     }
 }
 
-/** The title of the card that the row with zmanim table [key] opens; null for a key this version does not know. */
-fun zmanimCardTitle(key: String): StringResource? = CalendarTime.of(key)?.title ?: ZmanimTable.zmanOf(key)?.title
+/** The title of the card that the row with zmanim table [key] opens; a key of no row throws. */
+fun zmanimCardTitle(key: String): StringResource = CalendarTime.of(key)?.title ?: ZmanimTable.zmanOf(key).title
 
 /**
  * The card of the row with zmanim table [key]: a calendar time's editor, with the time it gives at [place] and the
- * host's [note] on what follows from it, or a switch for each shita of a luach time, with its time today.
+ * host's [note] on what follows, or a switch for each shita of a luach time, with its time today. Any other key throws.
  */
 @Composable
 fun ZmanimCard(
@@ -149,7 +149,7 @@ fun ZmanimCard(
         }
 
         null -> {
-            ZmanimTable.zmanOf(key)?.let { ShitaSwitches(it, shitos, place, today, onShitos) }
+            ShitaSwitches(ZmanimTable.zmanOf(key), shitos, place, today, onShitos)
         }
     }
     note?.let { Note(it) }

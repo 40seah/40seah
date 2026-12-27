@@ -9,7 +9,6 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.Card
-import app.fortyseah.ui.CardKind
 
 /** The questions page (ADR 0087): those [raised] now, the others still open for her preset, and his answers. */
 data class RavPage(
@@ -53,7 +52,7 @@ fun Rule.setByRav(settings: HalachicSettings): Boolean =
 
 /** The card to change this rule in, for [settings]: only Custom has one, and not for a rule [setByRav]. */
 fun Rule.ownCard(settings: HalachicSettings): Card? =
-    Card(CardKind.RULE, key).takeIf { settings.isEditable && !setByRav(settings) }
+    Card.Rule(key).takeIf { settings.isEditable && !setByRav(settings) }
 
 /** The day Today's [line] asks her whether she checked on, which a tap opens the question for; else null. */
 fun askedAbout(line: StatusLine): MissingBedikah? = (line as? StatusLine.BedikahMissing)?.missing?.takeIf { it.asked }

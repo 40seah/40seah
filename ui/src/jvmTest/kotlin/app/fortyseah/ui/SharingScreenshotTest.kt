@@ -110,7 +110,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         pair()
         both.forEach { model ->
             drawnStill(model) { tapIcon(icon) }
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), model.pages.stack.last())
+            assertEquals(Page.Setting(CardKind.SHARING), model.pages.stack.last())
         }
     }
 
@@ -211,7 +211,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     /** Each page in each of its states, drawn whole at a large font size; at the largest, only the address breaks. */
     @Test
     fun thePagesFitInEveryLanguage() {
-        val page = { model: AppModel, kind: CardKind -> @Composable { SettingCard(Card(kind), model, NoPlatform) } }
+        val page = { model: AppModel, kind: CardKind -> @Composable { SettingCard(kind, model, NoPlatform) } }
         val draw = { name: String, content: @Composable () -> Unit ->
             inEveryLanguage { suffix, rtl ->
                 drawnWhole("sharing-$name-large-$suffix", TestWindow.PHONE, rtl, fontScale = 1.5f, content = content)
@@ -288,11 +288,11 @@ class SharingScreenshotTest : ScreenshotTests() {
             held.complete(Unit)
             render()
             assertEquals(OWN_SERVER, herModel.shares.server)
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.stack.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
             tap(string(Res.string.sharing_server))
             doubleTap(STANDARD_RELAY)
             assertEquals("", herModel.shares.server)
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.stack.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
         }
 
     @Test
@@ -307,7 +307,7 @@ class SharingScreenshotTest : ScreenshotTests() {
             held.complete(Unit)
             render()
             assertEquals(OWN_SERVER, herModel.shares.server)
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.stack.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
         }
 
     @Test
@@ -432,8 +432,8 @@ class SharingScreenshotTest : ScreenshotTests() {
             onPage(model) { tap(string(Res.string.sharing_server)).let { texts() } }
             model.pages.stack.last()
         }
-        val page = Page.Setting(Card(CardKind.SHARING))
-        assertEquals(Page.Setting(Card(CardKind.SYNC_SERVER)), open(herModel))
+        val page = Page.Setting(CardKind.SHARING)
+        assertEquals(Page.Setting(CardKind.SYNC_SERVER), open(herModel))
         pair()
         both.forEach { model ->
             assertEquals(page, open(model))

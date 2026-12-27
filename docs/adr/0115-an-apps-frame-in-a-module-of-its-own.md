@@ -1,6 +1,6 @@
 # 0115. An app's frame in a module of its own
 
-- Status: Accepted
+- Status: Accepted, amended by [0118](0118-a-card-holds-what-it-shows.md)
 - Date: 2026-12-27
 - Amends: [0039](0039-shared-modules-for-a-zmanim-app.md),
   [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md),

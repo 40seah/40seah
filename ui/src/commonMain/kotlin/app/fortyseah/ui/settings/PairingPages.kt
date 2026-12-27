@@ -38,7 +38,6 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Page
 import app.fortyseah.ui.PhoneScanner
@@ -107,7 +106,7 @@ internal fun ShareAgreement(
     if (scanning) {
         return CodeScanner(platform, onRead = { code ->
             // The first code ends it, though the camera may see more, or one as its closed page slides away.
-            if (scanning && model.pages.stack.last() == Page.Setting(Card(CardKind.SHARE_AGREE))) {
+            if (scanning && model.pages.stack.last() == Page.Setting(CardKind.SHARE_AGREE)) {
                 scanning = false
                 busy = true
                 scope.launch { share(code) }
@@ -159,7 +158,7 @@ internal fun ShareCodePage(
         if (model.offers(CardKind.EXPORT)) {
             Section(null) {
                 ListRow(stringResource(Res.string.sharing_save_copy), onClick = {
-                    model.pages.open(Card(CardKind.EXPORT))
+                    model.pages.open(CardKind.EXPORT)
                 })
             }
         }

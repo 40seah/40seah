@@ -13,15 +13,20 @@ private val SharingWork.hers get() = (state.pairing as? Sending)?.takeUnless { i
 internal suspend fun SharingWork.syncHers(look: Boolean) {
     val link = hers?.link ?: return
     withKeys(link) { keys ->
-        attempt {
-            if (!answerTaken(scanned = false)) return@attempt
-            if (look) lookForReceipt(keys.receipt)
-            if (!fileDue() && !fileForgotten()) return@attempt
-            // Always before a file is sent, as he may have stopped.
-            if (!look) lookForReceipt(keys.receipt)
-            sendFile(keys.calendar)
-        }
+        if (answerTaken(scanned = false)) sendWhatIsDue(keys, look)
+        ended(failure = null)
     }
+}
+
+private suspend fun SharingWork.sendWhatIsDue(
+    keys: ShareKeys,
+    look: Boolean,
+) {
+    if (look) lookForReceipt(keys.receipt)
+    if (!fileDue() && !fileForgotten()) return
+    // Always before a file is sent, as he may have stopped.
+    if (!look) lookForReceipt(keys.receipt)
+    sendFile(keys.calendar)
 }
 
 private fun SharingWork.fileDue() = hers?.fileDue(store.changeLog.size(), now()) == true

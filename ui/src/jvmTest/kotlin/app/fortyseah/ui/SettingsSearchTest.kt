@@ -87,9 +87,13 @@ class SettingsSearchTest : ScreenshotTests() {
     fun everyCardOfSettingsAndEveryRuleCanBeFound() {
         val listed = model.searchableSettings()
         val rows = CardKind.entries.filter { it.icon != null && model.offers(it) }.toSet()
-        assertEquals(emptySet(), rows - listed.map { it.card.kind }.toSet())
-        val nowhere = CardKind.entries.filter { it.title != null && it.icon == null && it.under == null }
-        assertEquals(listOf(CardKind.ZMANIM_CITY), nowhere, "a card with no row of its own and no page that has one")
+        assertEquals(emptySet(), rows - listed.map { it.card }.toSet())
+        val nowhere = CardKind.entries.filter { it.icon == null && it.under == null }
+        assertEquals(
+            listOf(CardKind.ENTRY_PLACE, CardKind.ZMANIM_CITY),
+            nowhere,
+            "a card with no row of its own and no page that has one",
+        )
         assertEquals(emptyList(), SettingsCodec.rules.map { ruleTitle(it.key) } - listed.map { it.title }.toSet())
     }
 
@@ -102,7 +106,7 @@ class SettingsSearchTest : ScreenshotTests() {
             val missing =
                 model
                     .searchableSettings()
-                    .filterNot { it.card.kind in setOf(CardKind.WHERE, CardKind.TOUR) }
+                    .filterNot { it.card in setOf(CardKind.WHERE, CardKind.TOUR) }
                     .filter { setting ->
                         val title = string(setting.title)
                         textsDrawn { SettingCard(setting.card, model, phone) }.none { title in it }
@@ -124,7 +128,7 @@ class SettingsSearchTest : ScreenshotTests() {
         model.settings.choosePreset(PresetId.CUSTOM)
         searching(title) {
             tap(title)
-            assertEquals(Page.Setting(Card(CardKind.RULE, rule.key)), model.pages.stack.last())
+            assertEquals(Page.Setting(Card.Rule(rule.key)), model.pages.stack.last())
         }
     }
 
@@ -135,7 +139,7 @@ class SettingsSearchTest : ScreenshotTests() {
         searching("fingerprint") {
             assertTrue(lock in texts() && sharing !in texts(), "only what was found: ${texts()}")
             tap(lock)
-            assertEquals(Page.Setting(Card(CardKind.APP_LOCK)), model.pages.stack.last())
+            assertEquals(Page.Setting(CardKind.APP_LOCK), model.pages.stack.last())
             pressBack()
             render()
             assertTrue(lock in texts() && sharing !in texts(), "found still: ${texts()}")
@@ -206,12 +210,12 @@ class SettingsSearchTest : ScreenshotTests() {
         val his = appOn(couple.hisPhone, couple.clock, phone)
         val notHis =
             listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED, CardKind.SHARE_AGREE, CardKind.SHARE_CODE)
-                .map { checkNotNull(it.title) } + ReminderKind.HEFSEK.title
+                .map { it.title } + ReminderKind.HEFSEK.title
         assertEquals(emptyList(), notHis.map(::string).filterNot { it in model.titles() }, "hers has them")
         model.settings.choosePreset(PresetId.CHASSIDISH)
         runBlocking { couple.pair(his.shares) }
         assertEquals(emptyList(), notHis.map(::string).filter { it in his.titles() }, "his has them")
-        val rule = his.searchableSettings().first { it.card.kind == CardKind.MINHAG && it.card.key != null }
+        val rule = his.searchableSettings().first { it.card is Card.SearchedRule }
         val note = string(Res.string.minhag_rule_searched, string(rule.title))
         assertFalse(note in textsDrawn { SettingCard(rule.card, his, phone) }, "he cannot change it")
     }

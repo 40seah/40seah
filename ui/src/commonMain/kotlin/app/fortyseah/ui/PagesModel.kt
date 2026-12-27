@@ -65,7 +65,7 @@ class PagesModel internal constructor(
 
     /** Opens [card] on top, or goes back to one already open, such as a rule from its own source ([BackStack.push]). */
     fun open(card: Card) {
-        DebugLog.note("card ${card.kind} ${card.key.orEmpty()}")
+        DebugLog.note("card $card")
         opened.push(Page.Setting(card))
     }
 

@@ -371,7 +371,7 @@ class ConfirmationTest : ScreenshotTests() {
     fun theWindowWaitsBehindTheEntryScreenAndWhereAreYou() {
         model.bedikos.checkOff(BedikahSlot.OfDay(1))
         drawingApp(model) {
-            for (open in listOf({ model.entry.press(Action.SIGHTING) }, { model.pages.open(Card(CardKind.WHERE)) })) {
+            for (open in listOf({ model.entry.press(Action.SIGHTING) }, { model.pages.open(CardKind.WHERE) })) {
                 open()
                 render()
                 assertFalse(title in texts(), "${model.pages.stack.last()}")

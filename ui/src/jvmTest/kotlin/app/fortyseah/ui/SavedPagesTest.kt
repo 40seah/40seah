@@ -23,8 +23,6 @@ class SavedPagesTest {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
     private val store = freshStore(clock)
     private val model = AppModel(store, NoPlatform, clock).pastFirstRun()
-    private val minhag = Card(CardKind.MINHAG)
-    private val custom = Card(CardKind.CUSTOM)
 
     /** On Settings scrolled 300 px, with [cards] opened over it, the last scrolled 200 px when there are two. */
     private fun AppScene.settingsUnder(vararg cards: Card) {
@@ -47,7 +45,7 @@ class SavedPagesTest {
     @Test
     fun settingsIsWhereItWasLeftAfterACardOverIt() =
         drawingApp(model) {
-            settingsUnder(minhag)
+            settingsUnder(CardKind.MINHAG)
             back()
             assertEquals(300f, pageScroll(), 1f)
         }
@@ -55,8 +53,8 @@ class SavedPagesTest {
     @Test
     fun aCardUnderAnotherKeepsItsScroll() =
         drawingApp(model) {
-            settingsUnder(minhag, custom)
-            model.pages.open(Card(CardKind.RULE, "vestos.during-the-onah"))
+            settingsUnder(CardKind.MINHAG, CardKind.CUSTOM)
+            model.pages.open(Card.Rule("vestos.during-the-onah"))
             render()
             back()
             assertEquals(200f, pageScroll(), 1f)
@@ -69,7 +67,7 @@ class SavedPagesTest {
     fun pagesComeBackFromSavedStateWithTheirScroll() {
         val saved =
             drawingApp(model) {
-                settingsUnder(minhag, custom)
+                settingsUnder(CardKind.MINHAG, CardKind.CUSTOM)
                 save()
             }
         drawingApp(model, restored = saved) {
@@ -85,7 +83,7 @@ class SavedPagesTest {
     fun periodsNotYetSavedAreStillOnThePastPeriodsCardAfterASavedOnesEntryCloses() {
         val first = LocalDate(2026, 11, 8)
         val added = LocalDate(2026, 12, 4)
-        model.withPastPeriod(first).pages.open(Card(CardKind.PAST_PERIODS))
+        model.withPastPeriod(first).pages.open(CardKind.PAST_PERIODS)
         val (add, notYet, save) =
             listOf(
                 Res.string.past_add,
@@ -114,12 +112,12 @@ class SavedPagesTest {
     @Test
     fun theLockKeepsEachPagesState() =
         drawingApp(model) {
-            settingsUnder(minhag)
+            settingsUnder(CardKind.MINHAG)
             model.lockAfterAway(clock)
             render()
             model.unlock()
             render()
-            assertEquals(Page.Setting(minhag), model.pages.stack.last())
+            assertEquals(Page.Setting(CardKind.MINHAG), model.pages.stack.last())
             back()
             assertEquals(300f, pageScroll(), 1f)
         }
