@@ -17,6 +17,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerColors
 import androidx.compose.material3.DatePickerDefaults
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import app.fortyseah.design.res.Res
@@ -47,6 +50,7 @@ import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.SHARED_ROW_FONT_SCALE
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
@@ -108,9 +112,11 @@ fun DateDialog(
         onDismissRequest = { onDone(null) },
         confirmButton = { QuietButton(confirm, { state.selectedDateMillis?.let { onDone(it.utcDate()) } }) },
         dismissButton = { CancelButton { onDone(null) } },
+        // Material's never gets narrower, so the edges of the narrowest phone would cut it; there it is drawn smaller.
+        modifier = Modifier.scale((LocalWindowInfo.current.containerDpSize.width / Sizes.DatePicker).coerceAtMost(1f)),
     ) {
-        // Material's days are of one width and height: larger text is cut, and a short window has to scroll.
-        CapFontScale(SHARED_ROW_FONT_SCALE) {
+        // Material's days are of one width and height, so larger text is cut; typing a date has none.
+        CapFontScale(if (state.displayMode == DisplayMode.Picker) SHARED_ROW_FONT_SCALE else Float.MAX_VALUE) {
             DatePicker(
                 state,
                 Modifier.verticalScroll(rememberScrollState()),
@@ -125,17 +131,20 @@ fun DateDialog(
                 },
                 headline = {
                     Column(titleSides.padding(bottom = Space.Medium)) {
-                        // Large already, and one line: any larger, and its year is cut.
-                        CapFontScale(1f) {
-                            DatePickerDefaults.DatePickerHeadline(
-                                state.selectedDateMillis,
-                                state.displayMode,
-                                formatter,
+                        val millis = state.selectedDateMillis
+                        val chosen = formatter.formatDate(millis, state.locale)
+                        if (millis == null || chosen == null) {
+                            DatePickerDefaults.DatePickerHeadline(millis, state.displayMode, formatter)
+                        } else {
+                            // Material's own cuts a date too long for its line, year first, as Yiddish's is.
+                            OneLine(
+                                chosen,
+                                MaterialTheme.typography.headlineLarge,
+                                color(LocalPalette.current.textMuted),
+                                Modifier.sayChanges(),
                             )
-                        }
-                        state.selectedDateMillis?.let {
                             Text(
-                                hebrewDateText(it.utcDate().hebrewDate()),
+                                hebrewDateText(millis.utcDate().hebrewDate()),
                                 style = MaterialTheme.typography.titleMedium,
                                 color = color(LocalPalette.current.textMuted),
                             )

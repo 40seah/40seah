@@ -124,7 +124,7 @@ fun shortDateText(
     tz: TimeZone,
 ): String = shortDateText(instant.toLocalDateTime(tz).date)
 
-/** A short civil date and a time of [instant] in [tz]: "Sat, Dec 12, 3:10 AM". */
+/** A short civil date and a time of [instant] in [tz]: "Shabbos, Dec 12, 3:10 AM". */
 @Composable
 fun dateTimeText(
     instant: Instant,

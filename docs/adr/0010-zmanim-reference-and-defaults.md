@@ -2,6 +2,7 @@
 
 - Status: Accepted; havdalah as its own time, elevation and the comparison at high elevation are removed by
   [0031](0031-booklet-rules-fixed-in-code.md); amended by [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md)
+  and, on the middle of the night, [0121](0121-kosherkotlin-first.md)
 - Date: 2026-12-12
 
 ## Context

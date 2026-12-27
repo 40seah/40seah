@@ -13,7 +13,7 @@ Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066.
   `group_<group>`, `preset_<key>`, with dots and dashes in the key as underscores. A rule or option too long for
   one line of the Custom list has a short text beside it too, `rule_<key>_short` or `option_<value>_short`. It may
   say less than the full text, never something else, and no two options of a rule may read the same. It may repeat
-  another key's text.
+  another key's text. The rule for dawn has the zman's own name, `zman_dawn`.
 - `search_<card>` holds other words one may type to find a setting card (ADR 0108). No screen shows them, but the rules
   for words here hold for them too, except that `search_shabbos` has "Shabbat", which people type.
 - English spells וסת "vest" (plural "vestos") and "vest kavua". Never "veses" or "veset" in new text. English spells

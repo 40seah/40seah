@@ -51,6 +51,7 @@ A value or piece that is missing is added here, once.
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
+  - `DatePicker`: how wide Material's date picker always is, so a narrower window draws it smaller.
   - `Showcase`, `ShowcaseFloor`, `ShowcasedScreen`, `Finger`: the widest and the lowest a picture that plays the app's
     own screen is, the least height a `phoneTall` one is laid out at, and the finger in it.
   - `TimeIcon`: the icon beside a time in a day's square on the calendar.
@@ -286,7 +287,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `FoundRows`: what a search found, a row for each, or the words for nothing found.
 - `SecretField`: a passphrase, on Material's secure field: hidden but for the last letter typed, never copied, with
   a note under it that can show an error.
-- `fieldColors`: a field's colors, with a label readable on a dark card while typing, for a field Material draws itself.
+- `fieldColors`: a field's colors, its label, outline and cursor clear on a dark card while typing, for a field Material draws itself.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/CardParts.kt`
 
@@ -415,7 +416,7 @@ beside its own.
   - `clockText`: the one place a clock time is built.
 - Dates:
   - `shortDateText`: "Thu, Dec 17".
-  - `dateTimeText`: "Sat, Dec 12, 3:10 AM".
+  - `dateTimeText`: "Shabbos, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
   - `dateLineText`: two parts of one line, or a list of them, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
   - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".

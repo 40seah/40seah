@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalPlatformWindowInsets
@@ -778,8 +779,16 @@ fun ImageComposeScene.pageScroll(): Float = topPage().config[SemanticsProperties
 fun SemanticsNode.scrollers(axis: SemanticsPropertyKey<ScrollAxisRange>): Sequence<SemanticsNode> =
     generateSequence(parent) { it.parent }.filter { axis in it.config }
 
-/** Where this node is drawn, unclipped by anything around it: Compose's own unclippedBoundsInRoot is internal. */
-private fun SemanticsNode.drawnBounds() = Rect(positionInRoot, size.toSize())
+/**
+ * Where this node is drawn, unclipped by anything around it, at the scale it is drawn at, which [SemanticsNode.size]
+ * leaves out: Compose's own unclippedBoundsInRoot is internal, and leaves it out too.
+ */
+private fun SemanticsNode.drawnBounds(): Rect {
+    val laidOut = layoutInfo.coordinates
+    val drawn = laidOut.findRootCoordinates().localBoundingBoxOf(laidOut, clipBounds = false)
+    val scale = if (laidOut.size.width == 0) 1f else drawn.width / laidOut.size.width
+    return Rect(positionInRoot, size.toSize() * scale)
+}
 
 /** Whether [other] lies within a pixel of this on every side. */
 private fun Rect.sameAs(other: Rect) =

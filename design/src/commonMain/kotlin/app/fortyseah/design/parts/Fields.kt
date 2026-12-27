@@ -26,10 +26,16 @@ import org.jetbrains.compose.resources.stringResource
 
 private val fieldModifier = Modifier.fillMaxWidth().padding(vertical = Space.Small)
 
-/** Material's colors for a field, but its label while typing: that is the accent, too dim for text on a dark card. */
+/** Material's colors for a field, but while typing: its label, outline and cursor are the accent, too dim in the dark. */
 @Composable
-internal fun fieldColors(): TextFieldColors =
-    OutlinedTextFieldDefaults.colors(focusedLabelColor = color(LocalPalette.current.accentText))
+internal fun fieldColors(): TextFieldColors {
+    val typing = color(LocalPalette.current.accentText)
+    return OutlinedTextFieldDefaults.colors(
+        focusedLabelColor = typing,
+        focusedBorderColor = typing,
+        cursorColor = typing,
+    )
+}
 
 /** Without [oneLine] it grows for a note. */
 @Composable
