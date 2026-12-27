@@ -33,7 +33,8 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
 - `Engine.computeTimeline` stays one pure function of entries, settings and place: no clock, no I/O, no platform
   call, no stored result. A rule change recalculates history; it never migrates stored results.
 - The engine flags a case it cannot decide (a pending shailah, bein hashmashos, a missing entry). It never guesses.
-- Every preset's values are read from `docs/presets/presets.md`, never written in code. Rule classes have no
+- Every preset's values are read from `docs/presets/presets.md`, never written in code, but for what
+  the owner fixed there until it becomes a setting (ADRs 0082 and 0122). Rule classes have no
   default values; a new rule is set first in `Presets`' start, then in every root preset's cell, or the table is
   refused. Never add a default to a rule class. A child preset's empty cell takes its root's value.
 - A settings key is never reused when its values change meaning. Make a new key; the old one is read as unknown.

@@ -2,6 +2,7 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.TwilightRule
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
@@ -86,7 +87,7 @@ enum class PresetId(
     }
 }
 
-/** The named presets, read from [PresetTable], and Custom, which starts from one of them. */
+/** The named presets, their rules read from [PresetTable], and Custom, which starts from one of them. */
 object Presets {
     /** Set true once a rav has reviewed the presets: the testing notice then disappears everywhere. */
     const val REVIEWED_BY_RAV = false
@@ -96,9 +97,17 @@ object Presets {
 
     private val named: Map<PresetId, HalachicSettings> by lazy {
         PresetId.bases.associateWith { id ->
-            SettingsCodec.withValues(unset.copy(preset = id, base = id), table.values(id)::get)
+            val time = if (id == PresetId.CHABAD) BAAL_HATANYA else unset.time
+            SettingsCodec.withValues(unset.copy(preset = id, base = id, time = time), table.values(id)::get)
         }
     }
+
+    /** Chabad's nightfall and end of Shabbos, fixed here until they become settings, as their row says (ADR 0122). */
+    private val BAAL_HATANYA =
+        TimeRules(
+            nightfall = TwilightRule.DegreesBelowHorizon(6.0),
+            havdalah = TwilightRule.DegreesBelowHorizon(8.5),
+        )
 
     /** Custom starts as a copy of the named preset [base] with every value open. */
     fun custom(base: PresetId = PresetId.DEFAULT): HalachicSettings =

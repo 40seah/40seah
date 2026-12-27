@@ -19,7 +19,10 @@ import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_privacy
+import app.fortyseah.ui.res.minhag_times_confirm
+import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.settings.Source
+import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Onah
@@ -404,6 +407,56 @@ class SettingsModelJvmTest {
                 .separation.mikvahNightAfterRestDay,
         )
         assertEquals(Presets.custom().time, model.settings.halachic().time)
+    }
+
+    @Test
+    fun customTakesItsBasesTimesNotThoseOfTheMinhagLastInUse() {
+        val model = model()
+        model.settings.choosePreset(PresetId.CUSTOM)
+        assertTrue(model.settings.setRule("separation.mikvah-night-after-rest-day", "next-night"))
+        model.settings.choosePreset(PresetId.CHABAD)
+        model.settings.choosePreset(PresetId.CUSTOM)
+        // Her Custom is based on Chassidish, so it never takes on Chabad's nightfall unasked.
+        assertEquals(PresetId.CHASSIDISH, model.settings.halachic().base)
+        assertEquals(Presets.of(PresetId.CHASSIDISH).time, model.settings.halachic().time)
+        // Tapped again, Custom keeps a time she set in it.
+        model.settings.setCalendarTimes(
+            model.settings
+                .halachic()
+                .time
+                .copy(candleLightingMinutes = 40),
+        )
+        val hers = model.settings.halachic()
+        model.settings.choosePreset(PresetId.CUSTOM)
+        assertEquals(hers, model.settings.halachic())
+    }
+
+    @Test
+    fun aMinhagAsksOnlyBeforeItReplacesTimesOfHerOwn() {
+        val model = modelInBrooklyn().pastFirstRun()
+        model.settings.setCalendarTimes(TimeRules(candleLightingMinutes = 40))
+        val hers = model.settings.halachic()
+        model.pages.open(CardKind.MINHAG)
+        val chassidish = string(presetTitle(PresetId.CHASSIDISH))
+        drawingApp(model) {
+            render()
+            tap(chassidish)
+            assertTrue(string(Res.string.minhag_times_title) in texts())
+            assertEquals(hers, model.settings.halachic())
+            tap(string(Res.string.minhag_times_confirm))
+            assertFalse(string(Res.string.minhag_times_title) in texts())
+            // From a minhag's own times to another's there is nothing of hers to ask about.
+            tap(string(presetTitle(PresetId.CHABAD)))
+            assertFalse(string(Res.string.minhag_times_title) in texts())
+            assertEquals(Presets.of(PresetId.CHABAD), model.settings.halachic())
+            // Nor from a Custom whose times she left as its base has them.
+            model.settings.choosePreset(PresetId.CUSTOM)
+            assertTrue(model.settings.halachic().isEditable)
+            render()
+            tap(chassidish)
+            assertFalse(string(Res.string.minhag_times_title) in texts())
+        }
+        assertEquals(Presets.of(PresetId.CHASSIDISH), model.settings.halachic())
     }
 
     @Test

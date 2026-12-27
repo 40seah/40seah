@@ -326,6 +326,8 @@
     <string name="option_recount_short">מען ציילט איבער</string>
     <string name="option_degrees_19_8">19.8°, און וואו די זון גייט נישט אזוי טיף, דאס פריערע פון 16.1° און 90 מינוט פאר נץ החמה</string>
     <string name="option_degrees_19_8_short">19.8°</string>
+    <string name="option_degrees_16_9">16.9°, און וואו די זון גייט נישט אזוי טיף, דאס פריערע פון 16.1° און 72 מינוט פאר נץ החמה</string>
+    <string name="option_degrees_16_9_short">16.9°</string>
     <string name="option_degrees_16_1">16.1°, אדער 72 מינוט פאר נץ החמה</string>
     <string name="option_degrees_16_1_short">16.1°</string>
     <string name="rule_vestos_reminder_bedikah_until">א דערמאנונג פאר א בדיקה נאך אן עונה: ביז ווען</string>
@@ -784,7 +786,7 @@
     <string name="source_during_the_onah_affection_permitted_ruling">אין אן עונה איז אסור תשמיש, און מען שלאפט נישט אין איין בעט. חיבוק ונישוק איז מותר.</string>
     <string name="source_during_the_onah_affection_permitted_citation">בית יוסף קפד; טהרת הבית א, ב, ב; דרכי טהרה ו, יד; קיצור שו״ע מיט דרכי הלכה קנה, הערה א. אסור: ט״ז קפד, ג.</string>
 
-    <string name="zman_nightfall_note">דער קאלענדאר רעכנט לויט דעם ליל טבילה, דעם סוף פון די זיבן ריינע טעג און דעם סוף פון שבת. פרעגט אייער רב פאר איר טוישט.</string>
+    <string name="zman_nightfall_note">דער קאלענדאר רעכנט לויט דעם ליל טבילה און דעם סוף פון די זיבן ריינע טעג. שבת גייט אויך ארויס צאת הכוכבים, און ביי טייל מנהגים שפעטער. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="zman_candle_lighting_note">פאר שבת און יום טוב דארף דער הפסק טהרה זיין ביז דעמאלט, און די שבת מעלדונג קומט לויט דעם. פרעגט אייער רב פאר איר טוישט.</string>
     <string name="zman_custom_title">איבערגיין צו אייגענע?</string>
     <string name="zman_custom_text">אייער מנהג ווערט אייגענע, נאכאמאל פון %1$s, און נאר דער זמן טוישט זיך. פרעגט אייער רב פריער.</string>
@@ -817,7 +819,7 @@
     <string name="term_bein_hashmashos">די צייט נאך שקיעה, ווען ס׳איז א ספק צי ס׳איז נאך טאג אדער שוין נאכט. וועלכע מינוטן רעכענען זיך בין השמשות, גייט לויט אייער [מנהג](minhag). ווען [זי האט געזעהן](sighting) דעמאלט איז א ספק, דערפאר זאגט די עפ צו פרעגן א [רב](rav).</string>
     <string name="term_vestos_paused">נאך א לידה אדער א הפלה, און ביי א הריון פון ווען אייער מנהג זאגט, הערט די עפ אויף צו רעכענען [וסתות](vestos), ווייל די דינים טוישן זיך דעמאלט. פרעגט א [רב](rav) וואס אפצוהיטן דערווייל.</string>
     <string name="term_zmanim">די הלכה׳דיגע צייטן פון טאג, ווי [עלות השחר](dawn), שקיעה און [צאת הכוכבים](nightfall), לויט אייער ארט. דער קאלענדאר רעכנט לויט זיי די [עונות](onah), דעם [הפסק טהרה](hefsek) און [ליל טבילה](mikvah_night).</string>
-    <string name="term_nightfall">ווען דריי שטערן ווייזן זיך ארויס, דער אנהייב פון נאכט על פי הלכה. [ליל טבילה](mikvah_night), דער סוף פון [די זיבן ריינע טעג](seven_clean_days) און מוצאי שבת רעכענען זיך דערפון. ווי לאנג נאך שקיעה, גייט לויט אייער [מנהג](minhag); מען קען עס טוישן אין די סעטינגס, אונטער זמנים.</string>
+    <string name="term_nightfall">ווען דריי שטערן ווייזן זיך ארויס, דער אנהייב פון נאכט על פי הלכה. [ליל טבילה](mikvah_night) און דער סוף פון [די זיבן ריינע טעג](seven_clean_days) רעכענען זיך דערפון. ווי לאנג נאך שקיעה, גייט לויט אייער [מנהג](minhag); מען קען עס טוישן אין די סעטינגס, אונטער זמנים.</string>
     <string name="term_candle_lighting">די צייט ווען מען צינדט ליכט שבת און יום טוב, פאר שקיעה. אום די ערבים מאכט מען פאר דעם [הפסק טהרה](hefsek), און אויך די הכנה צו [טבילה](mikvah).</string>
     <string name="term_havdalah">דער סוף פון שבת אדער יום טוב, ווען מען מעג מאכן הבדלה.</string>
     <string name="term_midday">חצות, די מיטן פון טאג.</string>

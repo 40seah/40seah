@@ -22,26 +22,31 @@ class KosherZmanim(
         val calendar = calendarFor(date, place)
         val sunset = calendar.seaLevelSunset
         val dawn = dawn(calendar)
+        // Without a sunset there is no night to begin, though the sun may pass the degrees.
+        val nightfall = sunset?.let { twilight(calendar, it, rules.nightfall) }
         return DayZmanim(
             date = date,
             dawn = dawn.first,
             dawnIsFallback = dawn.second,
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
-            nightfall = twilight(calendar, sunset, rules.nightfall),
+            nightfall = nightfall,
+            havdalah =
+                nightfall?.let {
+                    twilight(calendar, sunset, rules.havdalah ?: rules.nightfall)?.coerceAtLeast(it)
+                },
             candleLighting = sunset?.let(rules::candleLighting),
         )
     }
 
     /**
-     * Dawn by [TimeRules.dawn], and whether the sun stays above it: then the shallower dawn it reaches, if any, and the
-     * clock takes the earlier of that and the fallback minutes ([HalachicClock.boundaries]).
+     * Dawn by [TimeRules.dawn], and whether the sun stays above it: then 16.1°, if it gets there, and the clock takes
+     * the earlier of that and the fallback minutes ([HalachicClock.boundaries]).
      */
     private fun dawn(calendar: ComprehensiveZmanimCalendar): Pair<Instant?, Boolean> {
         val dawn = rules.dawn
         dawn.at(calendar)?.let { return it to false }
-        // The entries are declared deepest first, so the shallower dawns are those after it.
-        return Dawn.entries.drop(dawn.ordinal + 1).firstNotNullOfOrNull { it.at(calendar) } to true
+        return Dawn.DEGREES_16_1.at(calendar) to true
     }
 
     /** The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. */
@@ -67,7 +72,7 @@ class KosherZmanim(
 
     private fun twilight(
         calendar: ComprehensiveZmanimCalendar,
-        sunset: Instant?,
+        sunset: Instant,
         rule: TwilightRule,
     ): Instant? =
         when (rule) {
@@ -76,7 +81,7 @@ class KosherZmanim(
             }
 
             is TwilightRule.MinutesAfterSunset -> {
-                sunset?.plus(rule.minutes.minutes)
+                sunset + rule.minutes.minutes
             }
         }
 

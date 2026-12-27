@@ -111,9 +111,12 @@ private fun zmanimRows(
     candles: Boolean,
     havdalah: Boolean,
 ): List<ZmanRow> {
-    val night = if (havdalah) Zman.HAVDALAH else Zman.NIGHTFALL
+    // One row for both where they are the same time; where the sun reaches neither, each keeps its own.
+    val ownEnd = rules.havdalah?.takeIf { havdalah && (times.havdalah == null || times.havdalah != times.nightfall) }
+    val night = if (havdalah && ownEnd == null) Zman.HAVDALAH else Zman.NIGHTFALL
     return buildList {
         addAll(keyRows(times.sunrise, times.sunset, times.nightfall, night, rules))
+        ownEnd?.let { add(ZmanRow(Zman.HAVDALAH.title, times.havdalah, How.AfterSunset(it.measure))) }
         val lit = How.BeforeSunset(rules.candleLightingMinutes)
         if (candles) add(ZmanRow(Zman.CANDLE_LIGHTING.title, times.candleLighting, lit))
         luach.forEach { add(ZmanRow(it.zman.title, it.at, it.shita.measure?.let(How::ByShita))) }

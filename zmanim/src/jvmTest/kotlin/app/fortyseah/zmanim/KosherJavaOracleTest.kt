@@ -1,6 +1,7 @@
 package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
+import app.fortyseah.testing.chabadClock
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
@@ -25,10 +26,10 @@ import java.time.Instant as JavaInstant
 class KosherJavaOracleTest {
     private val full = System.getProperty("fortyseah.oracle") == "full"
 
-    private val rules =
-        TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
+    /** The Baal HaTanya's nightfall and dawn, and havdalah at 8.5°. */
+    private val rules = chabadClock.rules
     private val seaLevel = KosherZmanim(rules)
-    private val earlyDawn = HalachicClock(rules.copy(dawn = Dawn.DEGREES_19_8))
+    private val clocks = Dawn.entries.associateWith { HalachicClock(rules.copy(dawn = it)) }
     private val seventyTwo = HalachicClock()
 
     private val everyShita = LuachZman.entries.associateWith { it.shitos }
@@ -124,28 +125,34 @@ class KosherJavaOracleTest {
                 val name = "${it.zman.key} ${it.shita.key}"
                 Triple(name, it.at, kosherJava.getValue(name)(theirs))
             }
+        // The clock's dawns: where the sun never gets so low, the earlier of 16.1° and the minutes. Only on days
+        // with a sunrise: without one the clock guesses it.
+        val dawns =
+            if (theirs.seaLevelSunrise == null) {
+                emptyList()
+            } else {
+                listOf(
+                    Triple(Dawn.DEGREES_19_8, theirs.alos19Point8Degrees, theirs.alos90Minutes),
+                    Triple(Dawn.DEGREES_16_9, theirs.alosBaalHatanya, theirs.alos72Minutes),
+                    Triple(Dawn.DEGREES_16_1, theirs.alos16Point1Degrees, theirs.alos72Minutes),
+                ).map { (dawn, at, minutes) ->
+                    val expected = at ?: listOfNotNull(theirs.alos16Point1Degrees, minutes).minOrNull()
+                    Triple(dawn.name, clocks.getValue(dawn).boundaries(date, place).dawn, expected)
+                }
+            }
         val pairs =
             listOf(
                 Triple("sea-level sunrise", ours.sunrise, theirs.seaLevelSunrise),
                 Triple("sea-level sunset", ours.sunset, theirs.seaLevelSunset),
-                Triple("nightfall 8.5", ours.nightfall, theirs.tzaisGeonim8Point5Degrees),
-                Triple("dawn 16.1", ours.dawn, theirs.alos16Point1Degrees),
-                // The clock's dawn: where the sun never reaches 19.8°, the earlier of 16.1° and 90 minutes. Checked only
-                // on days with a sunrise: without one the clock guesses it.
-                Triple(
-                    "dawn 19.8",
-                    earlyDawn.boundaries(date, place).dawn.takeIf { theirs.seaLevelSunrise != null },
-                    (
-                        theirs.alos19Point8Degrees
-                            ?: listOfNotNull(theirs.alos16Point1Degrees, theirs.alos90Minutes).minOrNull()
-                    ).takeIf { theirs.seaLevelSunrise != null },
-                ),
+                // Without a sunset both are the clock's own fallback, though the sun may pass the degrees.
+                Triple("nightfall 6", ours.nightfall, theirs.tzaisBaalHatanya?.takeIf { ours.sunset != null }),
+                Triple("end 8.5", ours.havdalah, theirs.tzaisGeonim8Point5Degrees?.takeIf { ours.sunset != null }),
                 Triple(
                     "bein hashmashos RT",
                     rabbeinuTam?.let { seventyTwo.boundaries(date, place).rabbeinuTamBeinHashmashos },
                     rabbeinuTam,
                 ),
-            ) + luach
+            ) + dawns + luach
         for ((name, our, their) in pairs) {
             val expected = their?.toKotlinInstant()
             val ok =

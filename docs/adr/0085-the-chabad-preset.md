@@ -1,6 +1,6 @@
 # 0085. The Chabad preset, a root of its own
 
-- Status: Accepted
+- Status: Accepted, amended by [0122](0122-the-chabad-presets-own-times.md), which gives the preset its own times
 - Date: 2026-12-20
 - Amends: [0041](0041-presets-as-layers-bneh-beisecha.md), [0044](0044-shulchan-aruch-and-sephardi-presets.md) and
   [0048](0048-two-presets-offered-for-now.md)
