@@ -53,4 +53,5 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   other onah may appear in the range. `flags` lists every flag in the range, in time order. `questions` lists the
   questions for her rav raised, by `RavQuestion` name, each once. `kavuahs` and `kavuaSuggestions` list pattern keys;
   `mikvahNight` is the civil date of the last cycle's mikvah night. `separatedBy` gives, for local clock times, what
-  separates her then: `niddah`, `seven_days`, `onah`, `shailah`, or null while she is permitted.
+  separates her then: `niddah` until the first deadline for a hefsek, `awaiting_hefsek` from then until one,
+  `seven_days`, `onah`, `shailah`, or null while she is permitted.

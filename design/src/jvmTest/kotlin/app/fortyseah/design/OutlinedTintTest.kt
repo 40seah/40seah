@@ -28,8 +28,10 @@ class OutlinedTintTest {
     /** Two days of one stretch meet with no mark between them, so every column of an open band is alike. */
     @Test
     fun aStretchThatRunsOnShowsNoSeam() {
-        val columns = drawn(OPEN, OPEN).subList(FIRST, LAST + 1)
-        assertEquals(1, columns.distinct().size)
+        assertEquals(1, drawn(OPEN, OPEN).subList(FIRST, LAST + 1).distinct().size)
+        // Also where the other side is round.
+        drawn(ROUND, OPEN).let { assertEquals(it[MIDDLE], it[LAST]) }
+        drawn(OPEN, ROUND).let { assertEquals(it[MIDDLE], it[FIRST]) }
     }
 
     /** The colors of a band drawn on a page, column by column. */
@@ -50,9 +52,9 @@ class OutlinedTintTest {
         const val INSET = 10f
 
         /** The first, middle and last pixel of the band. */
-        const val FIRST = 10
-        const val MIDDLE = 30
-        const val LAST = 49
+        const val FIRST = INSET.toInt()
+        const val MIDDLE = SIZE / 2
+        const val LAST = SIZE - FIRST - 1
         val OPEN = CornerRadius.Zero
         val ROUND = CornerRadius(12f)
         val FILL = Color.Yellow

@@ -69,7 +69,7 @@ class TintsTest {
     }
 
     @Test
-    fun aHefsekOnItsFirstDayIsNeverAwaited() {
+    fun aHefsekInItsTimeOnTheFirstDayIsNeverAwaited() {
         val days = LocalDate(2026, 11, 29)..LocalDate(2026, 12, 12)
         val timeline = timeline(entries, days)
         val shades = days.flatMap { dayShades(it, timeline, tz) }
@@ -83,6 +83,18 @@ class TintsTest {
         assertEquals(
             listOf(SeparatedBy.SEVEN_DAYS, SeparatedBy.NIDDAH, SeparatedBy.AWAITING_HEFSEK),
             day.map { it.by },
+        )
+    }
+
+    @Test
+    fun aSightingPastItsDaysDeadlineAwaitsAHefsekFromTheNextDays() {
+        // Friday, Dec 4, after candle lighting and before sunset: the next deadline is Shabbos's sunset.
+        val late = timeline(sampleSeparation().apply { sighting("2026-12-04T16:20") }.entries)
+        val friday = dayShades(LocalDate(2026, 12, 4), late, tz)
+        assertEquals(listOf(SeparatedBy.SEVEN_DAYS, SeparatedBy.NIDDAH), friday.map { it.by })
+        assertEquals(
+            chassidishClock.hefsekDeadline(LocalDate(2026, 12, 5), brooklyn),
+            late.separatedSpans.single { it.by == SeparatedBy.AWAITING_HEFSEK }.start,
         )
     }
 

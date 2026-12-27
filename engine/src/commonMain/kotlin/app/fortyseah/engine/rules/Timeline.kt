@@ -407,8 +407,9 @@ data class Cycle(
     val startDate: LocalDate,
     /** Day 1 of the days before the hefsek: [startSlot]'s, or the day before by [SightingAfterSunset]. */
     val firstDay: LocalDate,
-    /** The first civil date a hefsek can be done, and the deadline on that date. */
+    /** The first civil date a hefsek can be done. */
     val earliestHefsekDate: LocalDate,
+    /** The first deadline for one: that date's, or the day after's when the cycle began past it. */
     val earliestHefsekDeadline: Instant,
     val hefsekId: String? = null,
     val hefsekAt: Instant? = null,
@@ -659,11 +660,11 @@ data class Timeline(
 
     /** A niddah [period] up to the first hefsek deadline of its cycle, and from it on, while no hefsek is entered. */
     private fun beforeHefsek(period: Period): List<SeparatedSpan> {
-        val due = maxOf(period.start, cycles.last { it.start <= period.start }.earliestHefsekDeadline)
-        return listOf(
+        val due = checkNotNull(cycleAt(period.start)).earliestHefsekDeadline
+        return listOfNotNull(
             SeparatedSpan(SeparatedBy.NIDDAH, period.start, listOfNotNull(due, period.end).min()),
-            SeparatedSpan(SeparatedBy.AWAITING_HEFSEK, due, period.end),
-        ).filter { it.end == null || it.start < it.end }
+            SeparatedSpan(SeparatedBy.AWAITING_HEFSEK, due, period.end).takeIf { it.end == null || due < it.end },
+        )
     }
 
     /** The latest shailah asked by [at] that no new cycle had ended the wait of by then. */
@@ -708,6 +709,10 @@ data class PendingShailah(
 /** The period [at] falls in; periods leave no gaps, so only an instant before the first falls in none. */
 @EngineOnly
 fun Timeline.periodAt(at: Instant): Period? = periods.lastOrNull { it.start <= at && (it.end == null || it.end > at) }
+
+/** The latest cycle begun by [at], also once its mikvah ended it; null before the first. */
+@EngineOnly
+fun Timeline.cycleAt(at: Instant): Cycle? = cycles.lastOrNull { it.start <= at }
 
 /** The cycle among [Timeline.cycles] whose [Cycle.bedikahDays] hold [date] and are still kept on it. */
 @EngineOnly

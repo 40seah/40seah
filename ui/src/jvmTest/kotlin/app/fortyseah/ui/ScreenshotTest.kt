@@ -331,7 +331,7 @@ class ScreenshotTest : ScreenshotTests() {
     }
 
     /** The states whose lines are not the longest, with the link under them. */
-    private val cityStates = listOf("4-hefsek-day", "5-seven-days", "6-mikvah-night")
+    private val cityStates = listOf("4-hefsek-day", "4b-awaiting-hefsek", "5-seven-days", "6-mikvah-night")
 
     @Test
     fun theLinesNamingACityAreWholeAtEverySizeWithTheirLink() =

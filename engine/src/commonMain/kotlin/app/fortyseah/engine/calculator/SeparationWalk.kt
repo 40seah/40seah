@@ -234,7 +234,7 @@ internal class SeparationWalk(
                 isRestart = isRestart,
                 firstDay = firstDay,
                 earliestHefsekDate = earliest,
-                earliestHefsekDeadline = clock.hefsekDeadline(earliest, timesPlace(e.at, e.place)),
+                earliestHefsekDeadline = earliestDeadline(earliest, e.at, timesPlace(e.at, e.place)),
             )
         state = PeriodKind.NIDDAH
         begin(PeriodKind.NIDDAH, e.at, Reason.FromEntry(e.id, e.type))
@@ -329,8 +329,13 @@ internal class SeparationWalk(
         if (soonerOnAnotherClock(timesAt, sevenDaysEnd, e.place, atHefsek.nightfall, approximate)) {
             flags += Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, sevenDaysEnd, e.id)
         }
+        // The wait for a first hefsek ended where it was made; one made again changes nothing of it.
+        val waitedAt = e.place.takeIf { state == PeriodKind.NIDDAH }
         cycle =
             current.copy(
+                earliestHefsekDeadline =
+                    waitedAt?.let { earliestDeadline(current.earliestHefsekDate, current.start, it) }
+                        ?: current.earliestHefsekDeadline,
                 hefsekId = e.id,
                 hefsekAt = e.at,
                 hefsekDate = day,
@@ -416,6 +421,14 @@ internal class SeparationWalk(
         }
         return MikvahPreparation(clock.weekdayBy(evening, place), yomTov = holy.isYomTov, after = after)
     }
+
+    /** The deadline of [earliest] at [at], or of the day after when the sighting at [start] came later than it. */
+    private fun earliestDeadline(
+        earliest: LocalDate,
+        start: Instant,
+        at: Place,
+    ): Instant =
+        clock.hefsekDeadline(earliest, at).takeIf { it > start } ?: clock.hefsekDeadline(earliest.plusDays(1), at)
 
     /** The times of day 7 of [sevenDays] at [at], whose nightfall ends them. */
     private fun daySeven(

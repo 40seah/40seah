@@ -59,16 +59,16 @@ import org.jetbrains.compose.resources.stringResource
 // The pictures on How to's pages: the app's own pieces, drawn from what the engine says of made-up entries. They are
 // silent to a screen reader, as the rows under them say what they show.
 
-/** The made-up entries: a cycle whose onah has passed, one with its hefsek a day late, and a shailah. */
+/** The made-up entries: a cycle whose onah has passed, one with its hefsek three days late, and a shailah. */
 private val MADE_UP: List<Entry> =
     listOf(
         EntryType.SIGHTING to LocalDate(2027, 4, 12),
         EntryType.HEFSEK to LocalDate(2027, 4, 16),
         EntryType.MIKVAH to LocalDate(2027, 4, 23),
         EntryType.SIGHTING to LocalDate(2027, 5, 13),
-        EntryType.HEFSEK to LocalDate(2027, 5, 18),
-        EntryType.MIKVAH to LocalDate(2027, 5, 25),
-        EntryType.SHAILAH to LocalDate(2027, 5, 27),
+        EntryType.HEFSEK to LocalDate(2027, 5, 20),
+        EntryType.MIKVAH to LocalDate(2027, 5, 27),
+        EntryType.SHAILAH to LocalDate(2027, 5, 28),
     ).map { (type, date) ->
         val time = if (type == EntryType.MIKVAH) LocalTime(22, 0) else MadeUp.AFTERNOON
         Entry("$type $date", type, MadeUp.at(date, time), MadeUp.CITY)
@@ -89,7 +89,7 @@ internal fun madeUpWeeks(): List<List<DayCell<DayTints>>> {
 }
 
 /** The third of the seven days: apart, three of the ring's parts filled, the mikvah next. */
-internal fun madeUpToday(): TodayView = madeUpOn(LocalDate(2027, 5, 21)).today.view
+internal fun madeUpToday(): TodayView = madeUpOn(LocalDate(2027, 5, 23)).today.view
 
 /** Today's word, ring and button, and the line under them. */
 @Composable

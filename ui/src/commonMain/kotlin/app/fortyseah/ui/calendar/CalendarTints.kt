@@ -1,7 +1,6 @@
 package app.fortyseah.ui.calendar
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -16,10 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -29,7 +30,6 @@ import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.drawOutlinedTint
 import app.fortyseah.design.parts.drawSoftTint
 import app.fortyseah.design.parts.plainTerms
-import app.fortyseah.design.parts.softTint
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
@@ -64,17 +64,7 @@ internal fun rememberTints(): DayDrawing<DayTints> {
                 val a = x(shade.start)
                 val b = x(shade.end)
                 val band = Rect(minOf(a, b), inset, maxOf(a, b), size.height - inset)
-                val fill = color(shade.tint.rgb(p))
-                val outline = shade.tint.outline(p)
-                if (outline == null) {
-                    drawSoftTint(
-                        Path().apply { addRoundRect(RoundRect(band, left, right, right, left)) },
-                        fill,
-                        p.sheen,
-                    )
-                } else {
-                    drawOutlinedTint(band, left, right, fill, color(outline))
-                }
+                drawTint(shade.tint, band, left, right, p)
             }
             pending.forEach { span ->
                 val a = x(span.start)
@@ -82,6 +72,23 @@ internal fun rememberTints(): DayDrawing<DayTints> {
                 clipRect(minOf(a, b), inset, maxOf(a, b), size.height - inset) { drawHatch(p) }
             }
         }
+    }
+}
+
+/** [tint] over [band], in a square and in a key alike: with soft depth, or in its line when it has one. */
+private fun DrawScope.drawTint(
+    tint: Tint,
+    band: Rect,
+    left: CornerRadius,
+    right: CornerRadius,
+    p: Palette,
+) {
+    val fill = color(tint.rgb(p))
+    val outline = tint.outline(p)
+    if (outline == null) {
+        drawSoftTint(Path().apply { addRoundRect(RoundRect(band, left, right, right, left)) }, fill, p.sheen)
+    } else {
+        drawOutlinedTint(band, left, right, fill, color(outline))
     }
 }
 
@@ -135,14 +142,11 @@ internal fun Swatch(fill: @Composable Modifier.(Shape) -> Modifier) =
 
 @Composable
 internal fun TintSwatch(tint: Tint) =
-    Swatch { shape ->
+    Swatch {
         val p = LocalPalette.current
-        val fill = color(tint.rgb(p))
-        val outline = tint.outline(p)
-        if (outline == null) {
-            softTint(fill, shape)
-        } else {
-            background(fill, shape).border(Sizes.Outline, color(outline), shape)
+        drawBehind {
+            val round = CornerRadius(Corner.Tiny.toPx())
+            drawTint(tint, size.toRect(), round, round, p)
         }
     }
 

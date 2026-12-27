@@ -353,6 +353,13 @@ class TabsScreenshotTest : ScreenshotTests() {
     fun inEveryWindowTheKeyOfTheTintsIsWhole() =
         wholeInEveryWindow("tint-key", mapOf("key" to { CapFontScale(GRID_FONT_SCALE) { TintKey() } }))
 
+    @Test
+    fun theKeyNamesEveryTintInPlainWords() {
+        val names = textsDrawn { TintKey() }
+        assertEquals(Tint.entries.size, names.size, "$names")
+        assertTrue(names.none { "](" in it }, "$names")
+    }
+
     /** From a tap to what is kept and drawn: on the pull-down's icons, and on the Calendar card of Settings. */
     @Test
     fun aTapOnTheCalendarsOptionsRedrawsIt() =

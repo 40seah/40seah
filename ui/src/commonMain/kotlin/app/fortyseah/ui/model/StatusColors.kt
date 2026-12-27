@@ -39,7 +39,7 @@ data class StatusColors(
     val permittedText: Int,
     val pendingText: Int,
     /**
-     * Calendar tints: light shades of the entry color that began each stretch, and violet-gray for an onah. Each
+     * Calendar tints: light shades of the sighting's and the hefsek's color, and violet-gray for an onah. Each
      * stands off the page by at least [TINT_CONTRAST]; the wait for a hefsek by its outline, as its fill is paler.
      */
     val niddahTint: Int,
@@ -172,7 +172,7 @@ data class ToneColors(
     /** The status word. Meets 4.5:1 on the page ([ContrastTest]). */
     val text: Int,
     /**
-     * The soft wash behind the round button: the same tint the day has on the calendar. Null when permitted: color
+     * The soft wash behind the round button: the calendar's tint of this tone. Null when permitted: color
      * around the button means there is something to keep track of, and a plain screen means there is not.
      */
     val glow: Int?,

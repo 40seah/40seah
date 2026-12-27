@@ -14,7 +14,7 @@ sealed interface NextEntry {
     data object Sighting : NextEntry
 
     /**
-     * Niddah: a hefsek, possible from [earliestDate] (by [earliestDeadline] that day). [nextDate] is the first day it
+     * Niddah: a hefsek, possible from [earliestDate], its first deadline [earliestDeadline]. [nextDate] is the first day it
      * can still be done; [deadlineToday] is set from the earliest date on, until that deadline passes.
      */
     data class Hefsek(

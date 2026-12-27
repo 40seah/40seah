@@ -776,7 +776,7 @@
     <string name="minhag_times_line">%1$s: %2$s במקום %3$s</string>
     <string name="minhag_times_confirm">החלפה</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
-    <string name="term_niddah">מצב האישה מתחילת הווסת ועד הטבילה ב[מקווה](mikvah). כל הזמן הזה בני הזוג אסורים זה לזה ושומרים את ההרחקות. בלוח, האדום מסמן את הימים עד שאפשר לעשות [הפסק טהרה](hefsek), ומסגרת אדומה את הימים מאז ועד שעושים אותו; גם ב[שבעה נקיים](seven_clean_days) שאחריו היא עדיין נדה.</string>
+    <string name="term_niddah">מצב האישה מתחילת הווסת ועד הטבילה ב[מקווה](mikvah). כל הזמן הזה בני הזוג אסורים זה לזה ושומרים את ההרחקות. בלוח, האדום מסמן את הימים עד סוף היום הראשון שאפשר לעשות בו [הפסק טהרה](hefsek), ומסגרת אדומה מסמנת את הימים שאחריו, עד שעושים אותו. גם ב[שבעה נקיים](seven_clean_days) היא עדיין נדה.</string>
     <string name="term_sighting">ראיית דם שמתחילה את הווסת. מרגע זה היא [נדה](niddah), והאפליקציה סופרת ממנה את הימים ואת [הווסתות](vestos), ולכן רושמים אותה עם השעה שבה נראתה.</string>
     <string name="term_apart">אסור לבני הזוג להיות יחד עכשיו. כשהיא [נדה](niddah), גם ב[שבעה נקיים](seven_clean_days), שומרים גם את ההרחקות. ב[עונה](onah) נוהגים רק בדיני העונה.</string>
     <string name="term_permitted">בני הזוג מותרים זה לזה. השורה שמתחת סופרת את הימים עד [העונה](onah) הבאה.</string>
@@ -899,8 +899,8 @@
     <string name="how_to_calendar">איך קוראים את לוח השנה</string>
     <string name="how_to_colors">צבעים</string>
     <string name="how_to_shailah_hatch">שאלה שממתינה לתשובה</string>
-    <string name="how_to_tint_niddah">מ[הראייה](sighting) עד שאפשר לעשות [הפסק טהרה](hefsek)</string>
-    <string name="how_to_tint_awaiting_hefsek">מאז ועד הפסק הטהרה</string>
+    <string name="how_to_tint_niddah">מ[הראייה](sighting) עד סוף היום הראשון שאפשר לעשות בו [הפסק טהרה](hefsek)</string>
+    <string name="how_to_tint_awaiting_hefsek">אחרי שעבר היום הראשון להפסק טהרה, עד שעושים אותו</string>
     <string name="how_to_tint_seven_days">מהפסק הטהרה עד [הטבילה](mikvah)</string>
     <string name="how_to_tint_onah">הזמן שבו הווסת עלולה לבוא</string>
     <string name="how_to_colors_note">כל צבע מתחיל ומסתיים בשעה שלו, ולכן עונה שמתחילה בשקיעה ממלאת רק את סוף המשבצת.</string>

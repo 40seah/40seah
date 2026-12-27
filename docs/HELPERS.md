@@ -224,8 +224,6 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `drawSoftTint`: a calendar tint with soft depth, those colors from top to foot over a faint unblurred shade, for
   a tint drawn in a `Canvas` such as a day's bands.
 - `drawOutlinedTint`: a calendar tint too pale to show by itself, in a line that is open where its stretch runs on.
-- `Modifier.softTint`: the same tint filling a shape, for a tint that is a piece of its own, such as the calendar
-  key's swatch.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/NamedActions.kt`
 
@@ -1151,7 +1149,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   own, also where the sun sets after 12 AM (ADR 0123). Today, the bedikos and a hefsek's deadline go by it.
 - `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek its Hebrew day, a mikvah the evening its
   night began), and the one she most likely means by it (a late hefsek, the day it was late for).
-- `periodAt`: the period in effect at an instant.
+- `periodAt`, `cycleAt`: the period in effect at an instant, and the latest cycle begun by it.
 - `sevenDaysOn`, `keepsSevenDaysOn`, `dayOfSevenOn`: the cycle whose seven days hold a date, until a sighting or the
   mikvah ends them, and a date's number in them.
 - `daysBeforeHefsek`: a cycle's days before its earliest hefsek, both ends counted: the niddah ring's segments.

@@ -281,6 +281,18 @@ class TodayViewTest {
     }
 
     @Test
+    fun aDayGoneByWithoutItsHefsekWasOneOfTheWait() {
+        // The hefsek on Sunday, Dec 6, looked at on the day after.
+        val history = sampleSeparation("2026-12-06T15:00")
+        val snapshot = history.snapshot(history.at("2026-12-07T12:00"))
+
+        fun standing(day: Int) = snapshot.day(LocalDate(2026, 12, day)).standing
+        assertIs<StatusLine.Separated>(standing(2))
+        listOf(3, 4, 5).forEach { assertEquals(StatusLine.AwaitingHefsek, standing(it), "Dec $it") }
+        assertEquals(StatusLine.HefsekToday, standing(6))
+    }
+
+    @Test
     fun pregnancyPausesPredictions() {
         val v = History().apply { add(EntryType.PREGNANCY, "2026-11-29T10:00") }.todayView("2026-11-29T11:00")
         assertEquals(Ring.Countdown(1f), v.ring)

@@ -16,8 +16,8 @@ import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 
 /**
- * The light tints of the calendar, matching the entry that began each stretch, in the order they happen, with
- * each one's name in the calendar's key.
+ * The light tints of the calendar, in the order they happen, each a shade of the color of an entry or of an onah,
+ * with its name in the calendar's key.
  */
 enum class Tint(
     private val by: SeparatedBy,
