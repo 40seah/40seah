@@ -566,6 +566,21 @@ class PairingScreenshotTest : ScreenshotTests() {
     }
 
     @Test
+    fun herLookGoesOnThoughWhatItFindsChangesThePage() {
+        val code = runBlocking { couple.hisSharing.newCode() }
+        sheScans(code.text)
+        onPage(herModel) {
+            assertEquals(ShowResult.SHOWN, runBlocking { couple.hisSharing.lookForCalendar(code) })
+            val held = relay.holdRequests(Call.HAS)
+            pass(LOOK_EVERY)
+            assertEquals(SharingLine.MATCHED, herModel.line, "his receipt is read, and the look is not over")
+            held.complete(Unit)
+            render()
+            assertEquals(couple.clock.now(), herModel.shares.status().tried)
+        }
+    }
+
+    @Test
     fun aDifferentPhoneIsAskedAboutFirst() {
         runBlocking { couple.pair() }
         onPage(herModel) {

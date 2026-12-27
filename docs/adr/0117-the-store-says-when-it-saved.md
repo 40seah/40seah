@@ -25,8 +25,9 @@ December 2026, with nothing changed on screen.
 - **`Store.kept` keeps rows in memory.** A property made with it reads once and keeps the answer until a transaction
   is saved. Inside a transaction it reads each time: a restore is checked against the rows it just wrote, and nothing
   that is then undone is kept. The entries, the halachic settings and what sharing keeps are read through it, so
-  `dataVersion` and `notSaved` are gone. The one copy set by hand is `LocationKeeper`'s place, which Compose watches
-  in a module with no `revision`: it now changes in `onceCommitted`, so a place that could not be saved is not shown.
+  `dataVersion` and `notSaved` are gone. The copies set by hand are `LocationKeeper`'s place and search service, which
+  Compose watches in a module with no `revision`: they now change in `onceCommitted`, so a place that could not be
+  saved is not shown.
 - **Not SQLDelight's listeners.** They want each table named, in a list to keep in step, and are told before the work
   that waits with `onceCommitted`, which the screens' signal has to follow.
 - **The engine's kept answer goes by what the engine is given:** the entries, the settings, the place and the moment.
@@ -43,8 +44,10 @@ December 2026, with nothing changed on screen.
   stored, backed up and sent stays.
 - Every write now has the screens read again, also ones no screen shows, such as when the app was last opened. What
   they read is in memory, or a few rows. As after any write before, that brings a fresh moment, so the engine runs
-  again on the page in front. A sync in front of her may do so at each of its steps, not once at its end.
+  again on the page in front.
+- A sync's own saves are such writes, so the open Sharing page follows each step, not only the end. What that page
+  starts must not end with what it shows: its looks for the other phone run apart from it, by `SyncModel.lookAgain`.
 - Past periods, a corrected city and the rest of what one tap saves were already in one transaction each. Each entry
   still has a record of its own, as the log has one for each row.
 - `StoredSettingsTest`, `SettingsRepositoryTest`, `ReplayTest`, `EntryRepositoryTest`, `CalendarCacheTest`,
-  `AppModelTest`, `LocationKeeperTest`, `SharingTest` and `SyncTimingTest` hold these.
+  `AppModelTest`, `LocationKeeperTest`, `PairingScreenshotTest`, `SharingTest` and `SyncTimingTest` hold these.

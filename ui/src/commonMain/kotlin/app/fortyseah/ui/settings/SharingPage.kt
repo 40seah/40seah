@@ -71,7 +71,6 @@ import app.fortyseah.design.res.Res as DesignRes
 fun SharingPage(model: AppModel) {
     val sharing = model.sharing ?: return
     LaunchedEffect(Unit) { model.sync.syncNow() }
-    // Read again whenever a sync or a stop is done.
     val status = remember(model.revision) { sharing.status() }
     if (status.line == SharingLine.OFF) {
         Note(stringResource(Res.string.sharing_explain))
@@ -89,7 +88,7 @@ fun SharingPage(model: AppModel) {
         LaunchedEffect(Unit) {
             repeat((2.minutes / LOOK_EVERY).toInt()) {
                 delay(LOOK_EVERY)
-                model.sync.sync()
+                model.sync.lookAgain()
             }
         }
     }

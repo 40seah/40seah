@@ -208,7 +208,7 @@ class LocationKeeper(
         get() = lookup
         set(chosen) {
             settings.put(PlaceSetting.PLACE_LOOKUP, JsonPrimitive(chosen.key))
-            lookup = chosen
+            store.onceCommitted { lookup = chosen }
         }
 
     /** Searches through [placeLookup], with the city list in the app behind it. */

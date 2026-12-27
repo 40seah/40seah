@@ -117,7 +117,7 @@ class EntryRepository internal constructor(
 
     fun get(id: String): StoredEntry? = queries.byId(id).executeAsOneOrNull()?.toStored()
 
-    /** Entries not deleted, oldest first. Read once and kept until the next transaction. */
+    /** Entries not deleted, oldest first. */
     fun active(): List<StoredEntry> = snapshot.active
 
     /** Deleted entries, most recently deleted first. They stay until the whole calendar goes. */

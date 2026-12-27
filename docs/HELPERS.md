@@ -614,10 +614,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/SyncModel.kt` _(selected)_
 
-- `SyncModel`, `syncs`, `sync`, `syncNow`, `syncing`, `share`, `lookForCalendar`, `stopSharing`, `removeNow`: every
-  pairing, sync and stop of `AppModel.sharing` goes through these, so the open screens and the phone's reminders
-  (`onSynced`, given when the model is made) follow it. Where `syncs` is false a sync has nothing to do, and asks
-  nothing. `syncInBackground` is the one no screen waits for, as a job.
+- `SyncModel`, `syncs`, `sync`, `syncNow`, `syncing`, `share`, `lookForCalendar`, `lookAgain`, `stopSharing`,
+  `removeNow`: every pairing, sync and stop of `AppModel.sharing` goes through these, so the open screens and the
+  phone's reminders (`onSynced`, given when the model is made) follow it. Where `syncs` is false a sync has nothing to
+  do, and asks nothing. `syncInBackground` is the one no screen waits for, as a job.
 - `sawNotReceived`: she read on the Sharing page that the other phone never got her calendar.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/PagesModel.kt` _(selected)_

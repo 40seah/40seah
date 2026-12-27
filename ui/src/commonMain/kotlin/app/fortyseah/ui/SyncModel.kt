@@ -64,12 +64,17 @@ class SyncModel internal constructor(
             if (it == ShareResult.SOMEONE_ANSWERED) sawNotReceived()
         }
 
-    /** One look for the calendar that [code] asks for. It goes on without its page, which closes as the calendar comes. */
+    /** Runs [step] to its end, though the page that asked for it may change or close with something [step] saves. */
+    private suspend fun <T> withoutItsPage(step: suspend () -> T): T = sharingScope.async { step() }.await()
+
+    /** One look for the calendar that [code] asks for. */
     suspend fun lookForCalendar(code: ShownCode): ShowResult =
-        sharingScope
-            .async {
-                checkNotNull(sharing).lookForCalendar(code).also { if (it != ShowResult.NOTHING_YET) synced() }
-            }.await()
+        withoutItsPage {
+            checkNotNull(sharing).lookForCalendar(code).also { if (it != ShowResult.NOTHING_YET) synced() }
+        }
+
+    /** One look for what the other phone sent, for the open Sharing page. */
+    suspend fun lookAgain() = withoutItsPage { sync() }
 
     /** One sync, if this phone [syncs]; [look] as in [Sharing.sync]. */
     suspend fun sync(look: Boolean = true) {
