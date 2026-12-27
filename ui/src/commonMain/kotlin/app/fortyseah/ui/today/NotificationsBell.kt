@@ -31,7 +31,7 @@ fun NotificationsBell(load: suspend () -> RecentNotifications) {
     val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf<RecentNotifications?>(null) }
     val kind = CardKind.NOTIFICATIONS
-    val title = stringResource(kind.title!!)
+    val title = stringResource(kind.title)
     IconAction(kind.icon!!, title, { scope.launch { open = load() } })
     open?.let { BottomSheet({ open = null }, title) { NotificationList(it) } }
 }

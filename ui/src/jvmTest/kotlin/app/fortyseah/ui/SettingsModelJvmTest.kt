@@ -143,21 +143,20 @@ class SettingsModelJvmTest {
     fun cardsOpenAndBackClosesThemInOrder() {
         val model = model().pastFirstRun()
         model.pages.selectTab(Tab.Settings)
-        val custom = Card(CardKind.CUSTOM)
-        model.pages.open(Card(CardKind.MINHAG))
-        model.pages.open(custom)
-        model.pages.open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key))
+        model.pages.open(CardKind.MINHAG)
+        model.pages.open(CardKind.CUSTOM)
+        model.pages.open(Card.Zman(CalendarTime.NIGHTFALL.key))
         assertFalse(pressBack(model))
-        assertEquals(listOf(Card(CardKind.MINHAG), custom).map(Page::Setting), model.pages.stack.drop(2))
+        assertEquals(listOf(CardKind.MINHAG, CardKind.CUSTOM).map(Page::Setting), model.pages.stack.drop(2))
         repeat(2) { pressBack(model) }
         // The cards close first, on Settings; only then does Back go to Today.
         assertEquals(Tab.Settings, model.pages.tab)
         assertFalse(pressBack(model))
         assertTrue(pressBack(model))
         // A rule's source links back to the rule: going there again returns to it rather than stacking cards.
-        val rule = Card(CardKind.RULE, "vestos.during-the-onah")
+        val rule = Card.Rule("vestos.during-the-onah")
         model.pages.open(rule)
-        model.pages.open(Card(CardKind.SOURCE, source = Source.DURING_THE_ONAH))
+        model.pages.open(Card.Ruling(Source.DURING_THE_ONAH))
         model.pages.open(rule)
         assertEquals(listOf(Page.Home(Tab.Today), Page.Setting(rule)), model.pages.stack)
     }
@@ -302,8 +301,7 @@ class SettingsModelJvmTest {
     fun aSavedPeriodOnThePastPeriodsCardOpensItsEntryAndDeletingItGoesBackThere() {
         val model = model().pastFirstRun().withPastPeriod(LocalDate(2026, 11, 8))
         val sighting = model.records.sightings().single()
-        val card = Card(CardKind.PAST_PERIODS)
-        model.pages.open(card)
+        model.pages.open(CardKind.PAST_PERIODS)
         val row = composed { keep -> keep(shortDateText(sighting.date)) }
         drawingApp(model) {
             tap(row)
@@ -316,7 +314,7 @@ class SettingsModelJvmTest {
             assertEquals(Page.Entry, model.pages.stack.last())
             model.entry.deleteEditing()
             render()
-            assertEquals(Page.Setting(card), model.pages.stack.last())
+            assertEquals(Page.Setting(CardKind.PAST_PERIODS), model.pages.stack.last())
             assertTrue(row !in texts(), "it is gone from the card")
         }
     }
@@ -324,7 +322,7 @@ class SettingsModelJvmTest {
     @Test
     fun aboutLinksToThePrivacyPolicy() {
         val model = model().pastFirstRun()
-        model.pages.open(Card(CardKind.ABOUT))
+        model.pages.open(CardKind.ABOUT)
         drawingApp(model) { assertTrue(string(Res.string.about_privacy) in texts()) }
     }
 

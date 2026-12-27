@@ -28,18 +28,14 @@ import kotlin.test.assertTrue
 class ShellScreensTest : ScreenshotTests() {
     private val changelogs = Changelogs({ "## 0.2.0\n\n- Something new\n" }, { "https://example.org/$it" })
 
-    private enum class Kind(
+    private enum class Opened(
         override val title: StringResource,
         override val icon: LineIcon? = null,
-        override val under: Kind? = null,
-    ) : SettingKind {
+        override val under: Opened? = null,
+    ) : SettingTarget {
         LANGUAGE(Res.string.language_system, LineIcon.GLOBE),
         NEWS(Res.string.whats_new, under = LANGUAGE),
     }
-
-    private data class Opened(
-        override val kind: Kind,
-    ) : SettingTarget
 
     @Test
     fun whatsNewShowsTheRunningVersionsNotes() {
@@ -56,7 +52,7 @@ class ShellScreensTest : ScreenshotTests() {
 
     @Test
     fun settingsShowsTheAppsRowsUntilSomethingIsTypedAndThenWhatWasFound() {
-        val all = Kind.entries.map { SearchableSetting(it.title, Opened(it)) }
+        val all = Opened.entries.map { SearchableSetting(it.title, it) }
         val row = "A row of the app's"
         var opened: Opened? = null
         whileComposed(
@@ -71,7 +67,7 @@ class ShellScreensTest : ScreenshotTests() {
             assertTrue(scene.texts().containsAll(found), "${scene.texts()}")
             assertFalse(row in scene.texts())
             scene.tapText(found.first(), time)
-            assertEquals(Opened(Kind.NEWS), opened)
+            assertEquals(Opened.NEWS, opened)
         }
     }
 

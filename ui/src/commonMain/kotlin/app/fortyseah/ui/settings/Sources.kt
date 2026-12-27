@@ -11,7 +11,6 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
-import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.model.changedByRav
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
@@ -110,7 +109,7 @@ private fun SourceRow(
     model: AppModel,
     source: Source,
     title: String,
-) = ListRow(title, onClick = { model.pages.open(Card(CardKind.SOURCE, source = source)) })
+) = ListRow(title, onClick = { model.pages.open(Card.Ruling(source)) })
 
 /** On a rule's card, a row to the source of that rule, if it has one. */
 @Composable

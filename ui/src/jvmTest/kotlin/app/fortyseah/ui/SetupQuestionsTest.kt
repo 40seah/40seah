@@ -318,7 +318,7 @@ class SetupQuestionsTest {
     fun aMinhagPickedInSetupIsTheOneSettingsMarks() {
         onMinhag { tap(string(Res.string.preset_chabad)) }
         val marked =
-            nodesDrawn(content = { SettingCard(Card(CardKind.MINHAG), opened(), phone) }) { node ->
+            nodesDrawn(content = { SettingCard(CardKind.MINHAG, opened(), phone) }) { node ->
                 if (node.config.getOrNull(SemanticsProperties.Selected) == true) {
                     node.children.flatMap(::textsOf)
                 } else {

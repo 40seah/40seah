@@ -40,8 +40,8 @@ object ZmanimTable {
     /** A luach time's row holds the keys of the shitos that are on; an empty list is off. */
     fun key(zman: LuachZman): String = "zman.${zman.key}"
 
-    /** Null for a key that names no luach time, such as one a later version renamed. */
-    fun zmanOf(key: String): LuachZman? = LuachZman.entries.firstOrNull { key(it) == key }
+    /** The luach time whose row has this [key]; a key of no luach time throws. */
+    fun zmanOf(key: String): LuachZman = LuachZman.entries.first { key(it) == key }
 
     /** The calendar's times from [stored] rows by key, over [base] for what the table does not hold. */
     fun timeRules(

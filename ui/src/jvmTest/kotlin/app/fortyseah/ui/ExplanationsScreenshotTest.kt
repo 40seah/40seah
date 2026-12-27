@@ -117,7 +117,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         lightAndDark("explanations-day-card-open-$suffix", rtl, tap = whys.first().middle()) { dayCard() }
         assertTrue(plainTerms(parts.first().second) in open, "open, the reasons show: $open")
         themed("explanations-terms-$suffix", rtl) {
-            Explained(Term.glossary, {}) { SettingCard(Card(CardKind.TERMS), model, NoPlatform) }
+            Explained(Term.glossary, {}) { SettingCard(CardKind.TERMS, model, NoPlatform) }
         }
     }
 

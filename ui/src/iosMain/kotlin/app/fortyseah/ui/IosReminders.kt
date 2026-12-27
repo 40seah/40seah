@@ -211,7 +211,7 @@ internal object IosReminders {
             center: UNUserNotificationCenter,
             openSettingsForNotification: UNNotification?,
         ) {
-            scope.launch { model.pages.open(Card(CardKind.NOTIFICATIONS)) }
+            scope.launch { model.pages.open(CardKind.NOTIFICATIONS) }
         }
 
         /** Done on a bedikah reminder checks it off without opening the app. */

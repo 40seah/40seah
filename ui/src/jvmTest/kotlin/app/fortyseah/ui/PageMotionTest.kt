@@ -23,7 +23,6 @@ import kotlin.time.Instant
 /** A page slides over the one under it and away with the finger, a tapped tab shows at once, and none shows through. */
 class PageMotionTest {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
-    private val minhag = Card(CardKind.MINHAG)
 
     /** A text only the Minhag card has. */
     private val onMinhag = string(Res.string.preset_chabad)
@@ -138,7 +137,7 @@ class PageMotionTest {
                 val model = tabs(platform)
                 drawingApp(model) {
                     show(model, Tab.Settings)
-                    model.pages.open(minhag)
+                    model.pages.open(CardKind.MINHAG)
                     render(frames = MIDWAY_FRAMES)
                     val opening = across(onMinhag)
                     render()
@@ -174,7 +173,7 @@ class PageMotionTest {
             holdBack(progress = 0.5f)
             assertEquals(settings, drawn(left))
             letBackGo()
-            model.pages.open(minhag)
+            model.pages.open(CardKind.MINHAG)
             render(frames = 2)
             val card = drawn(left)
             render()

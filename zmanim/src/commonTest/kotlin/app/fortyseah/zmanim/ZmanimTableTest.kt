@@ -49,7 +49,6 @@ class ZmanimTableTest {
         // A shita this version does not know is skipped; the rest keep the luach's order.
         assertEquals(dawn.shitos, ZmanimTable.shitos(dawn, listOf("72-minutes", "19.8-degrees", "16.1-degrees")))
         assertEquals(dawn, ZmanimTable.zmanOf(ZmanimTable.key(dawn)))
-        assertNull(ZmanimTable.zmanOf("zman.renamed"))
         assertEquals(CalendarTime.NIGHTFALL, CalendarTime.of("zman.nightfall"))
         assertNull(CalendarTime.of(ZmanimTable.key(dawn)))
         assertEquals("zman.dawn", ZmanimTable.key(dawn))

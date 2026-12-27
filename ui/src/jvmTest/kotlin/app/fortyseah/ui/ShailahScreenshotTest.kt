@@ -87,7 +87,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
         assertEquals(StatusLine.ShailahPending, state.view.lines.last())
         lightAndDark("shailah-today-$suffix", rtl) { TodayShot(state, openShailahs = open.size) }
         // However large the text, the bell stays at the end of the date's line; the shailah line may go under it.
-        val bellName = string(assertNotNull(CardKind.NOTIFICATIONS.title))
+        val bellName = string(CardKind.NOTIFICATIONS.title)
         val where =
             nodesDrawn(rtl, LARGEST_FONT, { TodayShot(state, openShailahs = open.size) }) { node ->
                 (textsOf(node) + descriptionsOf(node)).map { it to node.boundsInRoot }

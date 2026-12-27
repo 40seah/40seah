@@ -60,13 +60,11 @@ class HowToScreenshotTest : ScreenshotTests() {
         on: AppModel = model,
     ) = Explained(Term.glossary, {}) { SettingCard(card, on, on.platform) }
 
-    private fun pageOf(topic: HowTo) = Card(CardKind.HOW_TO_PAGE, howTo = topic)
-
     @Test
     fun everyPageShowsItsStepsItsNoteAndAWayToWhatItSpeaksOf() =
         inEveryLanguage { language, rtl ->
             HowTo.entries.forEach { topic ->
-                val page = @Composable { Shown(pageOf(topic)) }
+                val page = @Composable { Shown(Card.Topic(topic)) }
                 lightAndDark("how-to-${topic.name.lowercase()}-$language", rtl, content = page)
                 val texts = textsDrawn(content = page)
                 val steps = topic.steps.flatMap { (step, detail) -> listOf(step, detail) }
@@ -83,7 +81,7 @@ class HowToScreenshotTest : ScreenshotTests() {
     @Test
     fun theListNamesEveryPageUnderItsHeading() =
         inEveryLanguage { language, rtl ->
-            val list = @Composable { Shown(Card(CardKind.HOW_TO)) }
+            val list = @Composable { Shown(CardKind.HOW_TO) }
             lightAndDark("how-to-list-$language", rtl, content = list)
             val named =
                 HowToGroup.entries.flatMap { g ->
@@ -99,17 +97,17 @@ class HowToScreenshotTest : ScreenshotTests() {
         wholeInEveryWindow(
             "how-to",
             mapOf(
-                "today" to { Shown(pageOf(HowTo.TODAY)) },
-                "calendar" to { Shown(pageOf(HowTo.CALENDAR)) },
-                "steps" to { Shown(pageOf(HowTo.NEW_PHONE)) },
+                "today" to { Shown(Card.Topic(HowTo.TODAY)) },
+                "calendar" to { Shown(Card.Topic(HowTo.CALENDAR)) },
+                "steps" to { Shown(Card.Topic(HowTo.NEW_PHONE)) },
             ),
         )
 
     @Test
     fun aPhoneThatCannotSaveAFileOrBackUpIsNotToldToMoveThatWay() {
         val title = string(HowTo.NEW_PHONE.title)
-        assertTrue(title in textsDrawn { Shown(Card(CardKind.HOW_TO)) })
-        assertTrue(title !in textsDrawn { Shown(Card(CardKind.HOW_TO), modelOn(NoPlatform)) })
+        assertTrue(title in textsDrawn { Shown(CardKind.HOW_TO) })
+        assertTrue(title !in textsDrawn { Shown(CardKind.HOW_TO, modelOn(NoPlatform)) })
     }
 
     @Test
@@ -166,7 +164,7 @@ class HowToScreenshotTest : ScreenshotTests() {
             )
         rows.forEach { (topic, count) ->
             val merged =
-                nodesDrawn(content = { Shown(pageOf(topic)) }) { node ->
+                nodesDrawn(content = { Shown(Card.Topic(topic)) }) { node ->
                     val row = node.config.isMergingSemanticsOfDescendants && SemanticsActions.OnClick !in node.config
                     if (row) listOf(node) else emptyList()
                 }
@@ -177,11 +175,11 @@ class HowToScreenshotTest : ScreenshotTests() {
     @Test
     fun aPageOpensTheCardsAndTheTabItSpeaksOf() =
         drawingApp(model) {
-            model.pages.open(Card(CardKind.HOW_TO))
+            model.pages.open(CardKind.HOW_TO)
             render()
             tap(string(HowTo.FIX_ENTRY.title))
             tap(string(Res.string.settings_deleted))
-            assertEquals(Page.Setting(Card(CardKind.DELETED)), model.pages.stack.last())
+            assertEquals(Page.Setting(CardKind.DELETED), model.pages.stack.last())
             model.pages.back()
             render()
             tap(string(Res.string.how_to_open_calendar))
@@ -195,7 +193,7 @@ class HowToScreenshotTest : ScreenshotTests() {
             model.pages.selectTab(Tab.Settings)
             render()
             for (closed in listOf<AppScene.() -> Unit>({ tap(string(DesignRes.string.skip)) }, { pressBack() })) {
-                model.pages.open(Card(CardKind.TOUR))
+                model.pages.open(CardKind.TOUR)
                 render()
                 assertTrue(string(Res.string.tour_today_title) in texts(), "${texts()}")
                 closed()

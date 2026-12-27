@@ -17,11 +17,15 @@ internal suspend fun SharingWork.syncHis() {
     val link = his?.link ?: return leave()
     val opened =
         withKeys(link) { keys ->
+            askForCalendar(keys.calendar)
+            ended(failure = null)
             // A receipt that does not get through stays due, but what he sees is up to date.
-            if (attempt { askForCalendar(keys.calendar) }) failureOf { sendReceipt(keys.receipt) }
+            failureOf { sendReceipt(keys.receipt) }
         }
-    // Without its key it still sees whether there is a file, so her stopping gets through in the end.
-    if (!opened) orFailed { if (ask(link.relay) { has(link.calendarBox) }) sawSameFile() else sawNoFile() }
+    if (opened) return
+    // Without its key it still sees whether there is a file, so her stopping gets through in the end. That is no
+    // success to say: a busy key store stays a failed try.
+    if (ask(link.relay) { has(link.calendarBox) }) sawSameFile() else sawNoFile()
 }
 
 private suspend fun SharingWork.askForCalendar(box: Box) {
@@ -185,10 +189,9 @@ internal suspend fun SharingWork.sendReceipt(box: Box) {
 
 internal suspend fun SharingWork.leave() {
     val link = (state.pairing as Showing).link
-    attempt {
-        ask(link.relay) { leaveNote(link.receiptBox, link.note) }
-        remove(endedThere = false, link.waitingNote(link.receiptBox, Note.STOPPED).copy(left = now()))
-    }
+    ask(link.relay) { leaveNote(link.receiptBox, link.note) }
+    remove(endedThere = false, link.waitingNote(link.receiptBox, Note.STOPPED).copy(left = now()))
+    ended(failure = null)
 }
 
 /** Removes her calendar from this phone. What the phone chose for sharing starts over, but for its server. */

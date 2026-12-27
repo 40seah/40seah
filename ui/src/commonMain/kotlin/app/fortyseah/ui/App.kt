@@ -53,7 +53,6 @@ import app.fortyseah.ui.settings.LockScreen
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.WhereChoices
-import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.settings.rememberLocationOff
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.Term
@@ -202,7 +201,7 @@ private fun WaitingWindow(
         return TravelDialog(
             travel,
             caution = { TravelCaution(it) },
-            onUpdate = { model.pages.open(Card(CardKind.WHERE)) },
+            onUpdate = { model.pages.open(CardKind.WHERE) },
             onStayed = model.locations::stayedInPlace,
             onSeen = model.locations::sawTravel,
         )
@@ -217,7 +216,7 @@ private fun WaitingWindow(
             forNow = remember(saved, now) { model.saves.confirmingIsForNow },
             locationOff = model.rememberLocationOff(),
             onConfirm = model.saves::confirmed,
-            onElsewhere = { model.pages.open(Card(CardKind.ENTRY_PLACE)) },
+            onElsewhere = { model.pages.open(CardKind.ENTRY_PLACE) },
             onEdit = model.entry::editConfirming,
         )
     }
@@ -226,7 +225,7 @@ private fun WaitingWindow(
 /** The pages on which she sets an entry or her place right: the window waits until they close. */
 private val CORRECTING =
     setOf(Page.Entry) +
-        listOf(CardKind.WHERE, CardKind.ENTRY_PLACE, CardKind.ZMANIM_CITY).map { Page.Setting(Card(it)) }
+        listOf(CardKind.WHERE, CardKind.ENTRY_PLACE, CardKind.ZMANIM_CITY).map(Page::Setting)
 
 /** [page] on the back stack: a tab's in the frame's room ([modifier]); any other over the whole window. */
 @Composable
@@ -258,7 +257,7 @@ private fun PageContent(
                     sunset = model.calendar::sunset,
                     entryDay = model.calendar::entryDay,
                     actions = model.entry,
-                    onSearchPlace = { model.pages.open(Card(CardKind.ENTRY_PLACE)) },
+                    onSearchPlace = { model.pages.open(CardKind.ENTRY_PLACE) },
                     preview = model.shailahs::previewDraft,
                     shailahOpen = remember(model.revision) { model.shailahs.openShailahs().isNotEmpty() },
                 )
@@ -315,13 +314,13 @@ private fun TabPage(
                 onPress = model.entry::press,
                 onShowDay = model.pages::showDay,
                 onLine = { line -> lineAction(line) { missing = it } },
-                onAskRav = { model.pages.open(Card(CardKind.RAV)) },
+                onAskRav = { model.pages.open(CardKind.RAV) },
                 modifier = modifier,
                 openShailahs = remember(model.revision) { model.shailahs.openShailahs().size },
                 onOpenShailahs = model.pages::openShailahList,
                 onTick = { model.bedikos.tapBedikah(it) },
                 onWeek = model.pages::openBedikahWeek,
-                onChangeLocation = { model.pages.open(Card(CardKind.WHERE)) }.takeIf { cityMayBeOld },
+                onChangeLocation = { model.pages.open(CardKind.WHERE) }.takeIf { cityMayBeOld },
                 offer = model.rememberFromPhone { model.offer() },
                 onTakeOffer = model::take,
                 onDismissOffer = model::dismiss,
@@ -329,7 +328,7 @@ private fun TabPage(
                 today = { model.calendar.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
                 syncDot = sharing?.takeIf { it.line != SharingLine.OFF }?.dot,
-                onOpenSharing = { model.pages.open(Card(CardKind.SHARING)) },
+                onOpenSharing = { model.pages.open(CardKind.SHARING) },
             )
             val whatsNew = remember(model.revision) { model.setup.whatsNew() }
             if (whatsNew != null) WhatsNewSheet(whatsNew, changelogs, model.setup::sawWhatsNew)
@@ -396,8 +395,8 @@ private fun TabPage(
                 otherCity = model.zmanimPlace != null,
                 onDayShown = { onZmanimDay(it.toEpochDays()) },
                 onToggleFull = { model.setFlag(Flag.ZMANIM_ALL, !full) },
-                onOtherCity = { model.pages.open(Card(CardKind.ZMANIM_CITY)) },
-                onSettings = { model.pages.open(Card(CardKind.ZMANIM)) },
+                onOtherCity = { model.pages.open(CardKind.ZMANIM_CITY) },
+                onSettings = { model.pages.open(CardKind.ZMANIM) },
                 modifier = modifier,
                 onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),
             )
@@ -412,7 +411,7 @@ private fun TabPage(
 /** Asks for this phone's own place, in place of what needs one. */
 @Composable
 private fun WhereAreYou(model: AppModel) =
-    CardPage(cardTitle(Card(CardKind.WHERE)), onBack = null) {
+    CardPage(stringResource(CardKind.WHERE.title), onBack = null) {
         WhereChoices(model, onPick = model.locations::chooseDefaultPlace)
     }
 

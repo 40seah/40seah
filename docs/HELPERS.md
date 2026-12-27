@@ -556,9 +556,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Card.kt`
 
-- `CardKind`, `title`, `icon`, `under`: every setting card, with its title and the icon on its Settings row, or the card
-  that has its row. `AppModel.offers` says whether this phone can open one.
-- `Card`: an open card, with the rule, time, source or help page it shows.
+- `Card`, `title`, `under`: a setting card, which `PagesModel.open` opens.
+- `Rule`, `SearchedRule`, `Zman`, `Ruling`, `Topic`: the cards that show a rule, a time, a ruling or a page of How to, each
+  with what it shows.
+- `CardKind`, `icon`: every other card, one of each, with the icon on its Settings row, or the card that has its row.
+  `AppModel.offers` says whether this phone can open one.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/SettingsModel.kt` _(selected)_
 
@@ -848,7 +850,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
-- `cardTitle`: a card's title on screen, including a rule's short name, a time's or a source's.
 - `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
   card and the first run's Minhag step show the same.
 - `CardRow`: the row to a setting's card, with the card's own title and icon.
@@ -1416,6 +1417,9 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `SharingWork`: what the steps of pairing (`PairPhones.kt`), her sync (`HerSync.kt`) and his (`HisSync.kt`) are made of:
   the saved state, requests to the relay, the keys, the waiting notes, and what became of a try. Only `Sharing` runs them.
+- `failureOf`, `ended`, `attempt`: runs what may fail and gives back the failure; puts how a try ended on the status; and
+  both, for a try of its own. A step of a sync lets its failure through to `Sharing.tryInTurn`, which records it, and says
+  itself that it went well, but for a phone without its key.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharingStatus.kt`
 
@@ -1518,8 +1522,8 @@ and what it may do, never an app's model.
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/Settings.kt`
 
 - `SettingsPage`: the Settings tab: its title, the search box, and what was found or else the app's own sections.
-- `SettingKind`, `SettingTarget`: a kind of setting card, with its title, its row's icon or the card it is under, and
-  what a tap opens, a card of that kind. 40seah's are `CardKind` and `Card`.
+- `SettingTarget`: the card a tap on a setting opens, with its title, and its row's icon or the card it is under.
+  40seah's is `Card`.
 - `SearchableSetting`, `settingsFound`: a setting the search can find by its title or other words, and what a query
   finds among an app's (ADR 0108).
 - `LanguageChoices`, `languageName`: the language card, which the first run's Language step shows too, and a

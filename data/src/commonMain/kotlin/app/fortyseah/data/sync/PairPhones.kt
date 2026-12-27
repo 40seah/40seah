@@ -79,9 +79,9 @@ private suspend fun SharingWork.begin(
 
 private suspend fun SharingWork.answered(): ShareResult {
     var taken = false
-    val sent = attempt { taken = answerTaken(scanned = true) }
+    val failure = attempt { taken = answerTaken(scanned = true) }
     return when {
-        !sent -> ShareResult.WAITING
+        failure != null -> ShareResult.WAITING
         taken -> ShareResult.SHARED
         else -> ShareResult.SOMEONE_ANSWERED
     }
@@ -119,7 +119,7 @@ internal suspend fun SharingWork.lookForCalendar(code: ShownCode): ShowResult {
     check(!on) { "This phone shares already" }
     beginTry()
     var result = ShowResult.NOTHING_YET
-    val failure = failureOf { result = look(code) }.also(::ended)
+    val failure = attempt { result = look(code) }
     // He may have left the page meanwhile.
     return code.outcome ?: if (failure == Failure.PHONE) ShowResult.PHONE_FAILED else result
 }

@@ -132,38 +132,38 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("calendar-large-text-$suffix", rtl, fontScale = LARGEST_FONT) { Calendar(model, null, both) }
         themed("settings-$suffix", rtl) { SettingsScreen(model, platform) }
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
-        themed("settings-minhag-$suffix", rtl) { SettingCard(Card(CardKind.MINHAG), model, platform) }
-        lightAndDark("settings-export-$suffix", rtl) { SettingCard(Card(CardKind.EXPORT), model, platform) }
+        themed("settings-minhag-$suffix", rtl) { SettingCard(CardKind.MINHAG, model, platform) }
+        lightAndDark("settings-export-$suffix", rtl) { SettingCard(CardKind.EXPORT, model, platform) }
         val keeps147 = sampleModel(now, days147())
-        lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), keeps147, platform) }
-        themed("settings-bedikos-off-$suffix", rtl) { SettingCard(Card(CardKind.BEDIKOS), model, platform) }
-        themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(Card(CardKind.MINHAG), model, platform) }
+        lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, keeps147, platform) }
+        themed("settings-bedikos-off-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, model, platform) }
+        themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(CardKind.MINHAG, model, platform) }
         val title = string(Res.string.testing_notice_title)
-        assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")
+        assertTrue(title in textsDrawn { SettingCard(CardKind.MINHAG, model, platform) }, "notice on Minhag card")
         ravShots(suffix, rtl)
         model.settings.choosePreset(PresetId.CUSTOM)
-        model.pages.open(Card(CardKind.CUSTOM))
-        themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
+        model.pages.open(CardKind.CUSTOM)
+        themed("settings-custom-$suffix", rtl) { SettingCard(CardKind.CUSTOM, model, platform) }
         themed("settings-rule-$suffix", rtl) {
-            SettingCard(Card(CardKind.RULE, "separation.mikvah-night-after-rest-day"), model, platform)
+            SettingCard(Card.Rule("separation.mikvah-night-after-rest-day"), model, platform)
         }
-        themed("settings-zmanim-$suffix", rtl) { SettingCard(Card(CardKind.ZMANIM), model, platform) }
+        themed("settings-zmanim-$suffix", rtl) { SettingCard(CardKind.ZMANIM, model, platform) }
         listOf(CalendarTime.NIGHTFALL.key, ZmanimTable.key(LuachZman.DAWN)).forEach { key ->
             themed(
                 "settings-${key.replace('.', '-')}-$suffix",
                 rtl,
-            ) { SettingCard(Card(CardKind.ZMAN, key), model, platform) }
+            ) { SettingCard(Card.Zman(key), model, platform) }
         }
         themed("settings-source-$suffix", rtl) {
-            SettingCard(Card(CardKind.SOURCE, source = Source.MISSING_30TH), model, platform)
+            SettingCard(Card.Ruling(Source.MISSING_30TH), model, platform)
         }
-        themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
+        themed("settings-past-periods-$suffix", rtl) { SettingCard(CardKind.PAST_PERIODS, model, platform) }
         model.settings.setNotificationPrefs(everyReminderOn)
-        themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
+        themed("settings-notifications-$suffix", rtl) { SettingCard(CardKind.NOTIFICATIONS, model, platform) }
         // On a phone with a version, so About offers What's new.
         val versioned = VersionedPhone("0.1.2")
-        themed("settings-about-$suffix", rtl) { SettingCard(Card(CardKind.ABOUT), model, versioned) }
-        lightAndDark("settings-report-$suffix", rtl) { SettingCard(Card(CardKind.REPORT), model, versioned) }
+        themed("settings-about-$suffix", rtl) { SettingCard(CardKind.ABOUT, model, versioned) }
+        lightAndDark("settings-report-$suffix", rtl) { SettingCard(CardKind.REPORT, model, versioned) }
         // Shabbos noon: its status was sent on Friday and stays on the card until havdalah.
         val onShabbos = runBlocking { recentNotifications(model(Instant.parse("2026-12-12T17:00:00Z")), false) }
         assertTrue(onShabbos.earlier.isNotEmpty())
@@ -180,9 +180,9 @@ class TabsScreenshotTest : ScreenshotTests() {
         val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T21:00") }) }
         val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.calendar.ravQuestions(now))
-        lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(Card(CardKind.RAV), model, platform) }
+        lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
         model.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
-        lightAndDark("settings-rav-answered-$suffix", rtl) { SettingCard(Card(CardKind.RAV), model, platform) }
+        lightAndDark("settings-rav-answered-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
     }
 
     /** A sheet's content, light and dark, on the sheet's own background, as the app shows it. */
@@ -255,11 +255,11 @@ class TabsScreenshotTest : ScreenshotTests() {
                 locations.foundPlace(jerusalem)
                 returnToApp()
             }
-        lightAndDark("where-$suffix", rtl) { SettingCard(Card(CardKind.WHERE), traveled, asksForLocation) }
+        lightAndDark("where-$suffix", rtl) { SettingCard(CardKind.WHERE, traveled, asksForLocation) }
         // The same page for the Zmanim tab, with another city on show.
         traveled.locations.chooseDefaultPlace(brooklyn)
         traveled.showZmanimAt(jerusalem)
-        lightAndDark("zmanim-city-$suffix", rtl) { SettingCard(Card(CardKind.ZMANIM_CITY), traveled, asksForLocation) }
+        lightAndDark("zmanim-city-$suffix", rtl) { SettingCard(CardKind.ZMANIM_CITY, traveled, asksForLocation) }
     }
 
     private val asksForLocation = LocationPhone()
@@ -370,7 +370,7 @@ class TabsScreenshotTest : ScreenshotTests() {
                 tapIcon("${string(candles)}, ${string(shown)}")
                 assertTrue(timesNamed() > 0, "${icons()}")
                 model.pages.selectTab(Tab.Settings)
-                model.pages.open(Card(CardKind.CALENDAR))
+                model.pages.open(CardKind.CALENDAR)
                 render()
                 tap(hebrew)
                 assertEquals(CalendarView(hebrew = true, holidays = HolidayLevel.TIMES), model.settings.calendarView)

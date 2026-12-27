@@ -39,8 +39,6 @@ class CustomListScreenshotTest : ScreenshotTests() {
 
     private fun textsOn(card: Card): List<String> = textsDrawn { Shown(card) }
 
-    private fun rulePage(key: String) = Card(CardKind.RULE, key)
-
     /** Custom from a base that lists [rule], so its row is drawn with its arrow, or from the first if none does. */
     private fun listing(rule: Rule): HalachicSettings =
         PresetId.bases.map(Presets::custom).let { all -> all.firstOrNull { !rule.setByRav(it) } ?: all.first() }
@@ -77,7 +75,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
     fun theCustomListShowsTheShortNamesAndValues() =
         inEveryLanguage { language, _ ->
             val settings = model.settings.halachic()
-            val texts = textsOn(Card(CardKind.CUSTOM))
+            val texts = textsOn(CardKind.CUSTOM)
             SettingsCodec.rules.filterNot { it.setByRav(settings) }.forEach { rule ->
                 val short = string(shortRuleTitle(rule.key))
                 val full = string(ruleTitle(rule.key))
@@ -93,8 +91,8 @@ class CustomListScreenshotTest : ScreenshotTests() {
         wholeInEveryWindow(
             "custom",
             mapOf(
-                "list" to { Shown(Card(CardKind.CUSTOM)) },
-                "rule" to { Shown(rulePage(DURING_THE_ONAH)) },
+                "list" to { Shown(CardKind.CUSTOM) },
+                "rule" to { Shown(Card.Rule(DURING_THE_ONAH)) },
             ),
         )
 
@@ -104,7 +102,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
             val expected =
                 listOf(shortRuleTitle(DURING_THE_ONAH), ruleTitle(DURING_THE_ONAH)) +
                     SettingsCodec.rule(DURING_THE_ONAH).options.map(::optionLabel)
-            val missing = expected.map(::string) - textsOn(rulePage(DURING_THE_ONAH)).toSet()
+            val missing = expected.map(::string) - textsOn(Card.Rule(DURING_THE_ONAH)).toSet()
             assertEquals(emptyList(), missing, "missing from the rule's page in $language")
         }
 
@@ -114,7 +112,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
         inEveryLanguage { language, _ ->
             listOf("time.dawn", "vestos.in-pregnancy").forEach { key ->
                 val name = string(ruleTitle(key))
-                assertEquals(1, textsOn(rulePage(key)).count { it == name }, "times $key is named in $language")
+                assertEquals(1, textsOn(Card.Rule(key)).count { it == name }, "times $key is named in $language")
             }
         }
 
@@ -122,7 +120,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
     fun aSourcesCardKeepsTheFullWording() =
         inEveryLanguage { language, _ ->
             val source = Source.WHOLE_DAYS
-            val texts = textsOn(Card(CardKind.SOURCE, source = source))
+            val texts = textsOn(Card.Ruling(source))
             assertTrue(string(ruleTitle(source.rule)) in texts, "the full name in $language")
             val value = SettingsCodec.rule(source.rule).value(model.settings.halachic())
             assertTrue(string(optionLabel(value)) in texts, "the full value in $language")

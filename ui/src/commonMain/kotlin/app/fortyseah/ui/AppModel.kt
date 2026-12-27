@@ -177,7 +177,7 @@ class AppModel(
     fun take(offer: Offer) =
         when (offer) {
             Offer.REMINDERS_OFF -> platform.requestNotifications()
-            Offer.PAST_PERIODS -> pages.open(Card(CardKind.PAST_PERIODS))
+            Offer.PAST_PERIODS -> pages.open(CardKind.PAST_PERIODS)
         }
 
     /** Not now: past periods are not offered again, nor are reminders until they have come again. */

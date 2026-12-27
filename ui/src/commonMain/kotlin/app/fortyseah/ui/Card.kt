@@ -2,7 +2,6 @@ package app.fortyseah.ui
 
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.res.report_problem
-import app.fortyseah.shell.SettingKind
 import app.fortyseah.shell.SettingTarget
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
@@ -35,33 +34,73 @@ import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.Source
+import app.fortyseah.ui.settings.shortRuleTitle
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import app.fortyseah.zmanim.ui.res.zmanim_settings
+import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.StringResource
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
-/**
- * The setting cards, each opened over Settings (or as a first-run step), with its [title] and the [icon] on its
- * Settings row, or the card its row is [under]. A rule and a topic of rules take their titles from what they open.
- */
+/** A card opened over Settings (or as a first-run step): a [CardKind], or one that names what it shows. */
+sealed interface Card : SettingTarget {
+    /** A rule of Custom's page, by its [key]. */
+    data class Rule(
+        val key: String,
+    ) : Card {
+        override val title get() = shortRuleTitle(key)
+        override val under get() = CardKind.CUSTOM
+    }
+
+    /** The Minhag card for the rule with [key], searched for and changed only under Custom. */
+    data class SearchedRule(
+        val key: String,
+    ) : Card {
+        override val title get() = CardKind.MINHAG.title
+    }
+
+    /** A row of the zmanim table, by its [key]. */
+    data class Zman(
+        val key: String,
+    ) : Card {
+        override val title get() = zmanimCardTitle(key)
+        override val under get() = CardKind.ZMANIM
+    }
+
+    /** A ruling and where it comes from. */
+    data class Ruling(
+        val source: Source,
+    ) : Card {
+        override val title get() = source.title
+        override val under get() = CardKind.SOURCES
+    }
+
+    /** A page of How to. */
+    data class Topic(
+        val howTo: HowTo,
+    ) : Card {
+        override val title get() = howTo.title
+        override val under get() = CardKind.HOW_TO
+    }
+}
+
+/** Each card that there is only one of, with the [icon] on its Settings row, or the card its row is [under]. */
 enum class CardKind(
-    override val title: StringResource?,
+    override val title: StringResource,
     override val icon: LineIcon? = null,
     override val under: CardKind? = null,
-) : SettingKind {
+) : Card {
     LANGUAGE(Res.string.settings_language, LineIcon.GLOBE),
     MINHAG(Res.string.settings_minhag, LineIcon.BOOK),
 
     /** Custom's own page: the preset it starts from, then every rule, each opening its own card. */
     CUSTOM(Res.string.settings_custom, under = MINHAG),
-    RULE(null, under = CUSTOM),
 
     /** "Where are you?", on the first run and whenever no location is known too. */
     WHERE(Res.string.where_title, LineIcon.PIN),
 
-    /** Where one entry was made: "Where are you?" or, for an earlier day, "Where were you?". */
-    ENTRY_PLACE(null),
+    /** Where one entry was made; for an earlier day its page asks "Where were you?". */
+    ENTRY_PLACE(Res.string.where_title),
     PLACE_LOOKUP(Res.string.settings_place_lookup, LineIcon.PIN),
     PAST_PERIODS(Res.string.settings_past_periods, LineIcon.HISTORY),
     CALENDAR(Res.string.settings_calendar, LineIcon.CALENDAR),
@@ -72,9 +111,8 @@ enum class CardKind(
     /** The questions for her rav and his answers (ADR 0087). */
     RAV(Res.string.settings_rav, LineIcon.QUESTION),
 
-    /** The Zmanim settings page (ADR 0042): its rows open [ZMAN] cards. */
+    /** The Zmanim settings page (ADR 0042): its rows open [Card.Zman] cards. */
     ZMANIM(ZmanimRes.string.zmanim_settings, LineIcon.CLOCK),
-    ZMAN(null, under = ZMANIM),
 
     NOTIFICATIONS(Res.string.settings_notifications, LineIcon.BELL),
     SHABBOS(Res.string.settings_shabbos, LineIcon.SUNSET),
@@ -99,14 +137,12 @@ enum class CardKind(
 
     /** Help: how to do each thing in the app, each opening its own page (ADR 0096). */
     HOW_TO(Res.string.settings_how_to, LineIcon.QUESTION),
-    HOW_TO_PAGE(null, under = HOW_TO),
 
     /** Help: the tour of the main screens. */
     TOUR(Res.string.settings_tour, LineIcon.PLAY),
 
     /** Help: the sources of rulings, each opening its own card. */
     SOURCES(Res.string.settings_sources, LineIcon.BOOK),
-    SOURCE(null, under = SOURCES),
 
     /** Help: every term the app explains, each opening its explanation. */
     TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),
@@ -118,14 +154,3 @@ enum class CardKind(
     /** Another city for the Zmanim tab: a choice, not a setting. */
     ZMANIM_CITY(ZmanimRes.string.zmanim_other_city),
 }
-
-/**
- * An open card; [key] names the rule for [CardKind.RULE], or for [CardKind.MINHAG] one searched for that only Custom
- * can change, or the zmanim table row for [CardKind.ZMAN]; [source] and [howTo] what their own kinds show.
- */
-data class Card(
-    override val kind: CardKind,
-    val key: String? = null,
-    val source: Source? = null,
-    val howTo: HowTo? = null,
-) : SettingTarget

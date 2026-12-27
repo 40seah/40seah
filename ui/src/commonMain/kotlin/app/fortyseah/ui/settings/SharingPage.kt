@@ -28,7 +28,6 @@ import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.ok
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_save
@@ -94,7 +93,7 @@ fun SharingPage(model: AppModel) {
         }
     }
     val server = sharing.server
-    val open = { kind: CardKind -> { model.pages.open(Card(kind)) } }
+    val open = { kind: CardKind -> { model.pages.open(kind) } }
     Section(null) {
         listOf(
             CardKind.SHARE_AGREE,
