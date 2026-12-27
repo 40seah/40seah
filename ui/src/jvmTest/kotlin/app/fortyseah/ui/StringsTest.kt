@@ -77,7 +77,7 @@ class StringsTest {
     @Test
     fun noTextKeepsAWordAdr0066Replaced() {
         mapOf(
-            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off", "Shabbos"),
+            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off", "Shabbos", "Tisha B"),
             HEBREW to listOf("שבעת הימים", "נידה"),
         ).forEach { (language, words) ->
             // Never shown: she may type "Shabbos" to find the Shabbat card (ADR 0108).

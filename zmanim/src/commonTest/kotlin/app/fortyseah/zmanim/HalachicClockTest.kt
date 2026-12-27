@@ -232,6 +232,14 @@ class HalachicClockTest {
     }
 
     @Test
+    fun aMissingNightfallLeavesTheCandlesTheirTime() {
+        val inDegrees = HalachicClock(TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5)))
+        // In Helsinki's June the sun never sinks 8.5 degrees, but it does set.
+        assertNotNull(inDegrees.restTimeOn(LocalDate(2026, 6, 19), TestPlaces.helsinki))
+        assertNull(inDegrees.restTimeOn(LocalDate(2026, 6, 20), TestPlaces.helsinki))
+    }
+
+    @Test
     fun oneDayYomTovGoesByThePlace() {
         assertTrue(clock.inIsrael(TestPlaces.jerusalem))
         // GeoNames' zone for East Jerusalem, saved on entries before the list moved it to Israel's (ADR 0033).

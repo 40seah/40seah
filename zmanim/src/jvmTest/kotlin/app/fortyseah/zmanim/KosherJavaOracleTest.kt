@@ -6,6 +6,7 @@ import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Companion.NO_HOLIDAY
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Companion.PURIM_MESHULASH
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
@@ -95,8 +96,12 @@ class KosherJavaOracleTest {
                 if (ours.isRestDay != theirs.isAssurBemelacha) failures += "$where: rest day ${ours.isRestDay}"
                 if (ours.isYomTov != theirs.isYomTovAssurBemelacha) failures += "$where: Yom Tov ${ours.isYomTov}"
                 // KosherJava 3 has no Purim Meshulash, which KosherKotlin does.
-                val theirHoliday = if (ours.holiday == PURIM_MESHULASH) PURIM_MESHULASH else theirs.yomTovIndex
-                if (ours.holiday != theirHoliday) failures += "$where: ${ours.holiday} vs $theirHoliday"
+                val expectedHoliday = if (ours.holiday == PURIM_MESHULASH) NO_HOLIDAY else ours.holiday
+                if (expectedHoliday !=
+                    theirs.yomTovIndex
+                ) {
+                    failures += "$where: ${ours.holiday} vs ${theirs.yomTovIndex}"
+                }
                 if (ours.isTishaBav != theirs.isTishaBav) failures += "$date: Tisha B'Av ${ours.isTishaBav}"
             }
             date = date.plusDays(1)

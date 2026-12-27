@@ -30,7 +30,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,6 +58,7 @@ import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.lineRoom
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.HolidayLevel
 import app.fortyseah.ui.model.MonthGrid
@@ -162,7 +162,7 @@ private fun MonthSheet(
     // for the week's parsha.
     val day = maxOf(Sizes.Touch, holidayLineRoom(holidays) + datesHeight(otherDates = true))
     val weekFloor =
-        if (grid.hebrew) day + with(LocalDensity.current) { type.labelSmall.lineHeight.toDp() } else day
+        if (grid.hebrew) day + type.labelSmall.lineRoom() else day
     val inView = remember { BringIntoViewRequester() }
     val shownWeek = { find: (DayCell) -> Boolean -> grid.weeks.indexOfFirst { week -> week.any(find) } }
     val keyWeek = shownWeek { it.date == selected }.takeIf { it >= 0 } ?: shownWeek { it.isToday }
@@ -235,7 +235,7 @@ private fun MonthSheet(
  */
 @Composable
 private fun Parsha(week: List<DayCell>) {
-    val name = week.firstNotNullOfOrNull { it.parsha }?.let { parshaText(it) }
+    val name = week.firstNotNullOfOrNull { it.day.parsha }?.let { parshaText(it) }
     OneLine(
         name.orEmpty(),
         MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.End),

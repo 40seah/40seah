@@ -61,11 +61,11 @@ data class CalendarDay(
     val isShabbos: Boolean get() = date.dayOfWeek == DayOfWeek.SATURDAY
 
     /** Shabbos or Yom Tov: melacha is forbidden. */
-    val isRestDay: Boolean get() = isShabbos || isYomTov
+    val isRestDay: Boolean get() = jewish.isAssurBemelacha
 
-    val isYomKippur: Boolean get() = holiday == JewishCalendar.YOM_KIPPUR
+    val isYomKippur: Boolean get() = jewish.isYomKippur
 
-    val isTishaBav: Boolean get() = holiday == JewishCalendar.TISHA_BEAV
+    val isTishaBav: Boolean get() = jewish.isTishaBav
 
     /** The Torah reading, on a Shabbos with one (not a Yom Tov), else null. */
     val parsha: JewishCalendar.Parsha? get() = jewish.parshah.takeIf { it != JewishCalendar.Parsha.NONE }

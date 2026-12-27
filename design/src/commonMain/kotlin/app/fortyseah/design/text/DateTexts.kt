@@ -220,7 +220,8 @@ private fun writesHebrew(): Boolean = stringResource(Res.string.hebrew_numerals)
 
 /** A day's holiday or fast and its Rosh Chodesh, by KosherKotlin's names (ADR 0109); null on a day with neither. */
 @Composable
-fun holidayText(day: CalendarDay): String? = day.names(writesHebrew()).reduceOrNull { a, b -> dateLineText(a, b) }
+fun holidayText(day: CalendarDay): String? =
+    day.names(writesHebrew()).takeIf { it.isNotEmpty() }?.let { dateLineText(it) }
 
 /** A parsha's name, KosherKotlin's own. */
 @Composable
@@ -232,6 +233,10 @@ fun dateLineText(
     first: String,
     second: String,
 ): String = stringResource(Res.string.date_line, first, second)
+
+/** One line of all the [parts], joined as two are; there must be one at least. */
+@Composable
+fun dateLineText(parts: List<String>): String = parts.reduce { line, part -> dateLineText(line, part) }
 
 /** The day card's heading: the civil and Hebrew dates, "Sun, Dec 6 · 26 Kislev". */
 @Composable

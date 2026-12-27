@@ -100,6 +100,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   the round button's label or a row's title. Centered unless told otherwise.
 - `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use, internal for
   `FitTextTest`. Screens never call them; `breaksInsideAWord` is public for screen tests that check a line's breaks.
+- `TextStyle.lineRoom`: how high a line of a style is at the phone's font size, for a layout that keeps room for one.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/Gestures.kt`
 
@@ -413,7 +414,7 @@ imports that module's `Res` under an alias, `DesignRes` or `ZmanimRes`, beside i
   - `shortDateText`: "Thu, Dec 17".
   - `dateTimeText`: "Sat, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
-  - `dateLineText`: two parts of one line, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
+  - `dateLineText`: two parts of one line, or a list of them, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
   - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".
 - Months, in either calendar:
   - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Tevet 5787".
@@ -1515,7 +1516,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
 - `texts`: every text a scene kept on screen shows now, such as after a tap.
-- `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
+- `nodesDrawn`, `textsOf`, `descriptionsOf`, `isDescribedFrom`, `layoutsOf`: what a check reads from each node of a composed screen's
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
   some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
   drawn.

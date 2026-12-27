@@ -53,16 +53,16 @@ import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.layoutIsRtl
+import app.fortyseah.design.theme.lineRoom
 import app.fortyseah.ui.model.DayCell
 import app.fortyseah.ui.model.HolidayLevel
 import app.fortyseah.ui.model.HolidayMark
 import app.fortyseah.ui.model.bandEnds
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.model.tint
-import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.RestTime
 import app.fortyseah.zmanim.hebrewNumeral
-import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.model.Zman
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -86,14 +86,14 @@ private fun DaySquare(
     val type = MaterialTheme.typography
     val rtl = layoutIsRtl()
     val date = shortDateText(cell.date)
-    val notes = dayNotes(cell, room.holidays)?.let { dateLineText(date, it) }
+    val description = dayDescription(cell, date, room.holidays)
     val ink = color(if (cell.inMonth) p.text else p.textMuted)
     Box(
         modifier
             // Around the press, whose description it takes over: the tour finds a day by its date alone.
             .semantics {
                 selected = isSelected
-                if (notes != null) contentDescription = notes
+                contentDescription = description
             }.press(onClick, description = date),
         contentAlignment = Alignment.Center,
     ) {
@@ -237,7 +237,7 @@ internal fun WeekRow(
     }
 }
 
-/** What a month's squares have room for beside their dates, the same in each. */
+/** What a week's squares have room for beside their dates; a month's weeks are as tall as each other, so all agree. */
 private class SquareRoom(
     val holidays: HolidayLevel,
     /** Room over the dates for a picture; without it, a holiday's first day has the line too. */
@@ -252,7 +252,7 @@ private class SquareRoom(
     fun showsLine(mark: HolidayMark): Boolean = holidays != HolidayLevel.OFF && shownPicture(mark) == null
 }
 
-/** The room in a [square] whose dates are [dates] high. */
+/** The room in a [square] whose dates are [dates] high. Where it is short, the picture gives way to a time. */
 @Composable
 private fun squareRoom(
     square: DpSize,
@@ -260,31 +260,26 @@ private fun squareRoom(
     dates: Dp,
 ): SquareRoom {
     val style = MaterialTheme.typography.labelSmall
-    val measurer = rememberTextMeasurer()
-    return with(LocalDensity.current) {
-        val spare = square.height - dates
-        val picture = Space.Tight + Sizes.InlineIcon
-        val time = style.lineHeight.toDp() + Space.Tight
-        val timeWidth =
-            measurer
-                .measure(WIDEST_TIME, style)
-                .size.width
-                .toDp() + Sizes.TimeIcon + Space.Tight
-        val pictures = holidays != HolidayLevel.OFF && spare >= picture
-        val times = holidays == HolidayLevel.TIMES && spare >= picture + time && timeWidth <= square.width
-        val over = if (pictures) picture else holidayLineRoom(holidays)
-        val under = if (times) time else Space.None
-        SquareRoom(
-            holidays,
-            pictures,
-            times,
-            dayCircle(),
-            PaddingValues(
-                top = (over * 2 - spare).coerceAtLeast(Space.None),
-                bottom = (under * 2 - spare).coerceAtLeast(Space.None),
-            ),
-        )
-    }
+    val digits = rememberTextMeasurer().measure(WIDEST_TIME, style).size.width
+    val timeWidth = Sizes.TimeIcon + Space.Tight + with(LocalDensity.current) { digits.toDp() }
+    val picture = Space.Tight + Sizes.InlineIcon
+    val time = style.lineRoom() + Space.Tight
+    val spare = square.height - dates
+    val times =
+        holidays == HolidayLevel.TIMES && spare >= holidayLineRoom(holidays) + time && timeWidth <= square.width
+    val under = if (times) time else Space.None
+    val pictures = holidays != HolidayLevel.OFF && spare >= picture + under
+    val over = if (pictures) picture else holidayLineRoom(holidays)
+    return SquareRoom(
+        holidays,
+        pictures,
+        times,
+        dayCircle(),
+        PaddingValues(
+            top = (over * 2 - spare).coerceAtLeast(Space.None),
+            bottom = (under * 2 - spare).coerceAtLeast(Space.None),
+        ),
+    )
 }
 
 /** Every digit is as wide as the next, so no time is wider. */
@@ -304,39 +299,28 @@ private fun TimeNote(
     Text(timeText(time.at, marked = false), style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1)
 }
 
-/** The holiday and the time that a day's picture, line and time stand for, for a screen reader. */
+/** What a screen reader says of a day: its date, then the holiday and the time its marks stand for. */
 @Composable
-private fun dayNotes(
+private fun dayDescription(
     cell: DayCell,
+    date: String,
     holidays: HolidayLevel,
-): String? {
+): String {
     val holiday = if (cell.holiday != null && holidays != HolidayLevel.OFF) holidayText(cell.day) else null
     val time =
         cell.restTime?.takeIf { holidays == HolidayLevel.TIMES }?.let {
-            val zman = if (it.begins) CalendarTime.CANDLE_LIGHTING else CalendarTime.NIGHTFALL
+            val zman = if (it.begins) Zman.CANDLE_LIGHTING else Zman.HAVDALAH
             dateLineText(stringResource(zman.title), timeText(it.at))
         }
-    return listOfNotNull(holiday, time).reduceOrNull { a, b -> dateLineText(a, b) }
+    return dateLineText(listOfNotNull(date, holiday, time))
 }
 
 /** How high a day's dates are: its number in its circle, and with [otherDates] the taller of the second line's styles. */
 @Composable
-internal fun datesHeight(otherDates: Boolean): Dp {
-    val number = dayCircle()
-    if (!otherDates) return number
-    return number +
-        with(LocalDensity.current) {
-            MaterialTheme.typography.labelMedium.lineHeight
-                .toDp()
-        }
-}
+internal fun datesHeight(otherDates: Boolean): Dp =
+    if (otherDates) dayCircle() + MaterialTheme.typography.labelMedium.lineRoom() else dayCircle()
 
 /** The circle around a day's number, which grows with the phone's font size. */
 @Composable
 private fun dayCircle(): Dp =
-    with(LocalDensity.current) {
-        (
-            MaterialTheme.typography.titleMedium.lineHeight
-                .toDp() + Space.Small
-        ).coerceIn(Sizes.DayMark, Sizes.Touch)
-    }
+    (MaterialTheme.typography.titleMedium.lineRoom() + Space.Small).coerceIn(Sizes.DayMark, Sizes.Touch)

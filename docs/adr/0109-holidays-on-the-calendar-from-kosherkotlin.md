@@ -2,7 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-26
-- Amends: [0021](0021-calendar-sheet-and-quick-settings-strip.md), [0032](0032-kosherkotlin-types-in-the-engine.md)
+- Amends: [0021](0021-calendar-sheet-and-quick-settings-strip.md), [0036](0036-one-tap-and-shared-controls.md),
+  [0032](0032-kosherkotlin-types-in-the-engine.md)
 
 ## Context
 
@@ -14,7 +15,7 @@ KosherKotlin has all of these, and every other holiday and fast. The owner asked
 ## Decision
 
 - **A picture, then a line.** A holiday's first day has a small picture over its number, and its other days a line:
-  thick on Yom Tov, thin on Chol Hamoed and Chanukah. A new week starts with the picture again. Tisha B'Av has the
+  thick on Yom Tov, thin on Chol Hamoed and Chanukah. A new week starts with the picture again. Tishah B'Av has the
   thin line alone. The marks are in the color of the day's number, with no words and nothing in the key.
   `holidayMarks` works them out, and `DaySquare` draws them. A square too short for the picture has the line in its
   place.
@@ -22,11 +23,12 @@ KosherKotlin has all of these, and every other holiday and fast. The owner asked
   (`holidayText`), and a screen reader says the name on a day that is marked.
 - **Candles in the strip.** They go from the pictures (outlined) to the times too (filled) to nothing (plain), and
   start at the pictures: `HolidayLevel`, kept as `calendar-holidays`. The strip has no text now, and its three
-  switches are one piece, `LevelIcon`.
+  switches are one piece, `LevelIcon`, where ADR 0036 left the two icons a control of their own.
 - **The times are the clock's.** At the foot of a square are candle lighting before sunset, or when Shabbat or Yom Tov
   ends: `HalachicClock.restTimeOn`, by the same rules, place and settings as the Zmanim tab. Candles lit at night,
-  from one day of Yom Tov to the next, are not shown, nor any time where the sun gives no exact one. Screens read it
-  from the snapshot.
+  from one day of Yom Tov to the next, are not shown, nor any time where the sun gives none. Screens read it from the
+  snapshot. Where a square has no room for a picture and a time, the picture gives way to its line; the time is left
+  out only where it does not fit even so, as on a very small screen or with very large text.
 - **The day is the library's.** `CalendarDay` holds KosherKotlin's `JewishCalendar` and reads every fact from it: the
   Hebrew date, the holiday by the library's own number, whether melacha is forbidden, and the parsha. `YomTov` is
   gone. What the rules asked of it, whether the day is Yom Tov, they ask of the library's `isYomTovAssurBemelacha`.

@@ -1,5 +1,7 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.holidayPicture
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Shade
 import app.fortyseah.engine.rules.PresetId
@@ -115,8 +117,8 @@ class CalendarGridTest {
         assertEquals(1, first.day.hebrewDate.dayOfMonth)
         assertTrue(first.inMonth)
         assertEquals(false, cells.first { it.date == LocalDate(2026, 12, 10) }.inMonth)
-        assertEquals(JewishCalendar.Parsha.VAYIGASH, cells.first { it.date == LocalDate(2026, 12, 19) }.parsha)
-        assertNull(cells.first { it.date == LocalDate(2026, 12, 18) }.parsha)
+        assertEquals(JewishCalendar.Parsha.VAYIGASH, cells.first { it.date == LocalDate(2026, 12, 19) }.day.parsha)
+        assertNull(cells.first { it.date == LocalDate(2026, 12, 18) }.day.parsha)
         assertTrue(grid.hebrew)
     }
 
@@ -140,6 +142,39 @@ class CalendarGridTest {
         // Tisha B'Av 5787, Thursday August 12, 2027, has a thin line and no picture; Tu B'Av, that Wednesday, nothing.
         assertEquals(". . . . - . .", marksOf(LocalDate(2027, 8, 8)))
         assertEquals(". . . . . . .", marksOf(LocalDate(2027, 8, 15)))
+    }
+
+    @Test
+    fun everyHolidayHasItsOwnPicture() {
+        // Each on its first day in 5787, by KosherKotlin's own names.
+        val pictures =
+            mapOf(
+                "Rosh Hashana" to LocalDate(2026, 9, 12),
+                "Yom Kippur" to LocalDate(2026, 9, 21),
+                "Succos" to LocalDate(2026, 9, 26),
+                "Shemini Atzeres" to LocalDate(2026, 10, 3),
+                "Chanukah 1" to LocalDate(2026, 12, 5),
+                "Purim" to LocalDate(2027, 3, 23),
+                "Pesach" to LocalDate(2027, 4, 22),
+                "Shavuos" to LocalDate(2027, 6, 11),
+            ).map { (name, date) ->
+                val day = zmanim.calendarDay(date, inIsrael = false)
+                assertEquals(name, day.names(inHebrew = false).single())
+                day.holidayPicture
+            }
+        assertEquals(
+            listOf(
+                LineIcon.SHOFAR,
+                LineIcon.GLOSSARY,
+                LineIcon.SUKKAH,
+                LineIcon.TORAH,
+                LineIcon.MENORAH,
+                LineIcon.HAMANTASCH,
+                LineIcon.MATZAH,
+                LineIcon.LUCHOS,
+            ),
+            pictures,
+        )
     }
 
     @Test

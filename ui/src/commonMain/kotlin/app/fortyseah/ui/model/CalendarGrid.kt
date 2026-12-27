@@ -19,7 +19,6 @@ import app.fortyseah.zmanim.hebrewDate
 import app.fortyseah.zmanim.hebrewMonthDays
 import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -154,8 +153,6 @@ data class DayCell(
     val holiday: HolidayMark?,
     /** When Shabbos or Yom Tov begins or ends on it. */
     val restTime: RestTime?,
-    /** The Torah reading, on a Shabbos that has one. */
-    val parsha: JewishCalendar.Parsha? = day.parsha,
 ) {
     val date: LocalDate get() = day.date
 }
