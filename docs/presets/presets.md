@@ -60,7 +60,7 @@ page and, in brackets, the Otzar position. Abbreviations: KDT = Kitzur Dinei Tah
 = Shulchan Aruch YD; BB = בנה ביתך; ROY = R. Ovadia Yosef; RME = R. Mordechai Eliyahu.
 
 The preset keeps the app's nightfall (72 minutes) and candle lighting (18 minutes), which no preset sets yet. Chabad
-calendars give nightfall by the sun's depth, 6° and 8.5° after Shabbat (chabad.org, website; not checked in print);
+calendars give nightfall by the sun's depth, 6° and 8.5° after Shabbos (chabad.org, website; not checked in print);
 KDT and TK say only "צאת הכוכבים" and leave the time to the local calendar.
 
 ## Preset `shulchan-aruch`: Shulchan Aruch
@@ -1014,7 +1014,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 
 ### Fixed in code: Hefsek time and moch dachuk
 
-- `chabad`: Before sunset and close to it, with no number of minutes; after sunset, even a little, the day is lost; on Erev Shabbat before candle lighting (bedieved, before sunset); moch dachuk from before sunset until after nightfall, a mitzvah min hamuvchar
+- `chabad`: Before sunset and close to it, with no number of minutes; after sunset, even a little, the day is lost; on Erev Shabbos before candle lighting (bedieved, before sunset); moch dachuk from before sunset until after nightfall, a mitzvah min hamuvchar
   - Who holds it: KDT 4:3 to 5, p. יב [181658:28] ("לפני שקיעת החמה וסמוך לה"; the moch "מלפני שקיעת החמה עד לאחר צאת הכוכבים"), and 4:6 to 7, p. יג [181658:29]; TK 16:32, p. רפח [26965:307] (after sunset is not valid even bedieved; n. 55: Piskei Dinim Tzemach Tzedek 196:1, "סמוך לבין השמשות כל מה דאפשר")
   - Who holds otherwise:
 - `ovadia-yosef`: After mincha ketanah, best near sunset; bedieved from the morning (13:1); a woman who prays arvit does it before arvit, and bedieved, even after arvit or, on Erev Shabbos, after candle lighting, until sunset (13:2); moch dachuk through bein hashmashos (about a quarter hour after sunset) "נכון להחמיר לכתחלה" (13:1)
@@ -1026,7 +1026,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 
 ### Fixed in code: Candle lighting before plag hamincha
 
-- `chassidish`: Candle lighting is the set minutes before sunset, even where that is before plag hamincha, and the last time for the hefsek on Erev Shabbat goes by it; the same for every preset **(kept as it was, ADR 0105)**
+- `chassidish`: Candle lighting is the set minutes before sunset, even where that is before plag hamincha, and the last time for the hefsek on Erev Shabbos goes by it; the same for every preset **(kept as it was, ADR 0105)**
   - Who holds it: No sefer read on it yet. It matters only on short days: from a setting of about 58 minutes in Brooklyn's winter and 37 in Helsinki's, and in the far north even at 18. For the hefsek it is the stricter side, as the last time is earlier
   - Who holds otherwise: Not before plag hamincha: Orach Chaim 267:2, as KosherJava cites it, not read; and by which plag
 - `chabad`: As Chassidish **(ADR 0105; not searched in the Chabad sefarim)**

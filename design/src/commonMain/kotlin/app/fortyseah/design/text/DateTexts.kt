@@ -3,12 +3,10 @@ package app.fortyseah.design.text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import app.fortyseah.design.res.Res
-import app.fortyseah.design.res.adar_one
 import app.fortyseah.design.res.am
 import app.fortyseah.design.res.date_line
 import app.fortyseah.design.res.date_short
 import app.fortyseah.design.res.hebrew_date
-import app.fortyseah.design.res.hebrew_months
 import app.fortyseah.design.res.hebrew_numerals
 import app.fortyseah.design.res.month_year
 import app.fortyseah.design.res.months_full
@@ -21,9 +19,9 @@ import app.fortyseah.design.res.weekdays
 import app.fortyseah.design.res.weekdays_short
 import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.hebrewNumeral
+import app.fortyseah.zmanim.monthName
 import app.fortyseah.zmanim.parshaName
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -126,32 +124,27 @@ fun shortDateText(
     tz: TimeZone,
 ): String = shortDateText(instant.toLocalDateTime(tz).date)
 
-/** A short civil date and a time of [instant] in [tz]: "Sat, Dec 12, 3:10 AM". */
+/** A short civil date and a time of [instant] in [tz]: "Shabbos, Dec 12, 3:10 AM". */
 @Composable
 fun dateTimeText(
     instant: Instant,
     tz: TimeZone,
 ): String = stringResource(Res.string.two_parts, shortDateText(instant, tz), timeText(instant, tz))
 
-/** A Hebrew date without the year: "1 Tevet", or "א׳ טבת" in Hebrew and Yiddish. */
+/** A Hebrew date without the year: "1 Teves", or "א׳ טבת" in Hebrew and Yiddish. */
 @Composable
 fun hebrewDateText(date: HebrewLocalDate): String =
     stringResource(Res.string.hebrew_date, hebrewNumber(date.dayOfMonth), hebrewMonthName(date))
 
-/** A Hebrew month's name: "Tevet", with Adar of a leap year as Adar I. */
+/** A Hebrew month's name, KosherKotlin's own: "Teves", with Adar of a leap year as Adar I. */
 @Composable
-fun hebrewMonthName(date: HebrewLocalDate): String =
-    if (date.month == HebrewMonth.ADAR && date.isJewishLeapYear) {
-        stringResource(Res.string.adar_one)
-    } else {
-        stringArrayResource(Res.array.hebrew_months)[date.month.value - 1]
-    }
+fun hebrewMonthName(date: HebrewLocalDate): String = monthName(date, writesHebrew())
 
 /** "December 2026". */
 @Composable
 fun civilMonthYear(date: LocalDate): String = monthYear(civilMonthName(date), date.year.toString())
 
-/** "Tevet 5787". */
+/** "Teves 5787". */
 @Composable
 fun hebrewMonthYear(date: HebrewLocalDate): String = monthYear(hebrewMonthName(date), hebrewNumber(date.year.toInt()))
 
@@ -162,7 +155,7 @@ fun civilSpan(
     last: LocalDate,
 ): String = monthsSpan(civilMonthName(first), civilMonthName(last), first.year.toString(), last.year.toString())
 
-/** The Hebrew months a stretch of days spans: "Kislev – Tevet 5787", or one month. */
+/** The Hebrew months a stretch of days spans: "Kislev – Teves 5787", or one month. */
 @Composable
 fun hebrewSpan(
     first: HebrewLocalDate,

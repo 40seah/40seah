@@ -48,7 +48,7 @@ class NextThirtiethTest {
     fun aKavuaOfThe30thSetThroughTishreiIsKeptOn30ShevatAndCanNowBeUprooted() {
         val h = History().apply { sightings("10:00", "$sivan30", "$av30", "$tishrei30") }
         assertTrue("kavua-hachodesh30" in h.timeline("$shevat30", "$shevat30").kinds("day of $shevat30"))
-        // 30 Shevat, 30 Adar I and 30 Nisan pass with no period: set aside from the night after 30 Nisan.
+        // 30 Shevat, 30 Adar I and 30 Nissan pass with no period: set aside from the night after 30 Nissan.
         val passes = Presets.of(PresetId.CHASSIDISH).uprootedByPasses()
         val kavua =
             h.timeline(passes, LocalDate(2024, 1, 1), LocalDate(2024, 12, 31)).kavuahs.single {

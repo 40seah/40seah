@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 26, 2026
+Last updated: December 27, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so what it does can be checked against the code in this
@@ -142,7 +142,7 @@ picture.
 ## Notifications and app lock
 
 Reminders are scheduled on the phone and involve no server. While the phone is locked, a reminder shows only the app's
-name and "Reminder", "Shabbat" or "Yom Tov", unless the phone is set to show whole notifications when locked. The
+name and "Reminder", "Shabbos" or "Yom Tov", unless the phone is set to show whole notifications when locked. The
 optional app lock uses the phone's own fingerprint, face or screen lock prompt. The app never sees your fingerprint or
 face.
 

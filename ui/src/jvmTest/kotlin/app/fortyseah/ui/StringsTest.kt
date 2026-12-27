@@ -7,13 +7,16 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.shell.changelog
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.text.Term
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.ui.model.Zman
+import app.fortyseah.zmanim.ui.model.title
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import app.fortyseah.design.text.ENGLISH as ENGLISH_CODE
 
-/** Every text exists in English, Hebrew and Yiddish, in one module, in ADR 0066's words; the parshiyos in order. */
+/** Every text exists in English, Hebrew and Yiddish, in one module, in ADR 0066's words. */
 class StringsTest {
     /** Every resource file of [language] in every module with text, strings.xml and any others beside it. */
     private fun files(language: String): List<File> =
@@ -60,6 +63,17 @@ class StringsTest {
     }
 
     @Test
+    fun aZmansNameIsWrittenOnce() {
+        val zmanim = (LuachZman.entries.map { it.title } + Zman.entries.map { it.title }).map { it.key }.toSet()
+        (listOf(ENGLISH) + TRANSLATIONS).forEach { language ->
+            val texts = texts(language)
+            val names = zmanim.map(texts::getValue)
+            val again = texts.filter { (key, text) -> text in names && key !in zmanim }.keys
+            assertTrue(again.isEmpty(), "$language writes a zman's name again (ADR 0121); use its own text: $again")
+        }
+    }
+
+    @Test
     fun noTwoOptionsOfARuleReadTheSameInTheCustomList() {
         (listOf(ENGLISH) + TRANSLATIONS).forEach { language ->
             val texts = texts(language)
@@ -77,12 +91,14 @@ class StringsTest {
     @Test
     fun noTextKeepsAWordAdr0066Replaced() {
         mapOf(
-            ENGLISH to listOf("seven days", "Separated", "Predictions paused", "put off", "Shabbos", "Tisha B"),
+            ENGLISH to
+                listOf("seven days", "Separated", "Predictions paused", "put off") +
+                listOf("Shabbat", "Tisha B", "Tevet", "Nisan"),
             HEBREW to listOf("שבעת הימים", "נידה"),
         ).forEach { (language, words) ->
-            // Never shown: she may type "Shabbos" to find the Shabbat card (ADR 0108).
+            // Never shown: she may type "Shabbat" to find the Shabbos card (ADR 0108).
             val text = shown(language).lines().filterNot { "\"search_shabbos\"" in it }.joinToString("\n")
-            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0077)") }
+            words.forEach { assertTrue(it !in text, "$language still says \"$it\" (ADRs 0066, 0109, 0121)") }
         }
     }
 

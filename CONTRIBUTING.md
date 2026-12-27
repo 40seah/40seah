@@ -15,6 +15,12 @@ so the bar for privacy and correctness is high.
 > Write our own only when the built-in cannot do what the app needs, and say why in a comment beside it. Reviewers
 > check every change for reinvented wheels.
 
+> **Hard rule: KosherKotlin first.** For the time of a zman, a Hebrew date, or the name of a parsha, a holiday, a
+> fast, a month or a zman, look in KosherKotlin's code, at the version the app uses, before you write, decide or ask
+> the owner anything. Use what it has: never a second calculation, a typed list of its names, or a table from its
+> numbers to names. A question to the owner says which of the choices it has. Ours stays only where it has none, or
+> where a decision record chose another answer (such as ADR 0105), with a comment beside it saying why (ADR 0121).
+
 > **Critical: one source of truth for every calculation.** Only the engine works out a halachic fact or a time
 > (the day or onah of a moment, a count, a deadline, when she is separated, what comes next), each in one function
 > that every other answer is derived from. Screens, reminders and notifications only read and format its answers.
@@ -139,6 +145,7 @@ boilerplate or DRY is fixed in the same pull request.
    works it out again, and nothing inside it is computed twice.
 3. **Built-ins first.** Nothing is written by hand that the Kotlin standard library, kotlinx, Compose and Material,
    the platform or a library the app already uses does. Where our own version stays, a comment beside it says why.
+   Zmanim, Hebrew dates and their names are KosherKotlin's, but for what ADR 0121 lets stay ours.
 4. **No boilerplate, always DRY,** as above, in the new code and in existing code that could now share a helper with
    it. docs/HELPERS.md is up to date.
 5. **No needless comments.** Every comment says something the code cannot, in at most two lines.

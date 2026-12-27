@@ -61,7 +61,6 @@ import app.fortyseah.ui.tour.Tour
 import app.fortyseah.ui.tour.TourCalendar
 import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.ui.tour.TourPicture
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -102,7 +101,7 @@ class TourTest : ScreenshotTests() {
             rtl: Boolean = false,
             then: (ImageComposeScene) -> T,
         ): T =
-            whileComposed(width, height, density, rtl, waits = UnconfinedTestDispatcher(), content = {
+            whileComposed(width, height, density, rtl, content = {
                 Content()
             }, then = then)
     }
@@ -393,7 +392,7 @@ class TourTest : ScreenshotTests() {
         DebugLog.start(folder.toString())
         DebugLog.turn(true)
         try {
-            whileComposed(waits = UnconfinedTestDispatcher(), content = { Tour(hers, {}) }) { scene ->
+            whileComposed(content = { Tour(hers, {}) }) { scene ->
                 var time = 0L
                 TourPage.entries.forEach { page ->
                     if (page == TourPage.RECORD) {

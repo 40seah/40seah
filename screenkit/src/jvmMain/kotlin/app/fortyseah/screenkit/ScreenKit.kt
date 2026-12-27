@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalPlatformWindowInsets
@@ -48,10 +49,10 @@ import app.fortyseah.design.text.LocalUses24HourClock
 import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.breaksInsideAWord
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.skia.Bitmap
@@ -252,8 +253,8 @@ abstract class ScreenshotTests {
     ) = File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.use { it.bytes })
 
     /**
-     * Draws [content] in [window], or [asPage] in its page's room, at [fontScale] and one pixel per dp, as [name], and
-     * fails on anything it shows only in part, or a word broken across two lines; then runs [check] on the same scene.
+     * [content] in [window] or, [asPage], its page's room, at [fontScale] and one pixel per dp, after what [open] does,
+     * such as a tap, saved as [name]; fails on anything shown in part or a word broken in two, then runs [check] on it.
      */
     protected fun drawnWhole(
         name: String,
@@ -261,12 +262,13 @@ abstract class ScreenshotTests {
         rtl: Boolean = false,
         fontScale: Float = 1f,
         asPage: Boolean = false,
+        open: (ImageComposeScene) -> Long = { 0 },
         check: (ImageComposeScene) -> Unit = {},
         content: @Composable () -> Unit,
     ) {
         val (width, _, insets) = scene(window, asPage, fontScale)
         whileInWindow(window, rtl, fontScale, asPage, content = content) { scene ->
-            scene.render().use { save(name, it) }
+            scene.render(open(scene)).use { save(name, it) }
             assertEquals(emptyList(), scene.cutOff(insets.clearAcross(width.toFloat())), "cut off in $name")
             check(scene)
         }
@@ -363,6 +365,10 @@ fun <T> Image.usePixels(read: (Bitmap) -> T): T = use { it.readPixels(read) }
 
 /** What [read] makes of this image's pixels, the image left open. */
 private fun <T> Image.readPixels(read: (Bitmap) -> T): T = Bitmap.makeFromImage(this).use(read)
+
+/** Whether any pixel is exactly the palette's [rgb]. */
+fun Bitmap.shows(rgb: Int): Boolean =
+    (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }
 
 /** The text of [key] in the language the test is in, its placeholders filled with [args] or, with none, left in it. */
 fun string(
@@ -534,6 +540,7 @@ fun <T> composed(
  * Composes [content] in a [width] by [height] px scene, a phone's by default, at [density] with [insets], light, right to
  * left if [rtl], [frames] frames on, its delays on [waits], then hands back what [then] makes of it while on screen.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 fun <T> whileComposed(
     width: Int = TestWindow.PHONE.width,
     height: Int = TestWindow.PHONE.height,
@@ -541,7 +548,7 @@ fun <T> whileComposed(
     rtl: Boolean = false,
     insets: TestInsets = TestInsets(),
     frames: Int = 0,
-    waits: CoroutineContext = Dispatchers.Unconfined,
+    waits: CoroutineContext = UnconfinedTestDispatcher(),
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,
 ): T =
@@ -581,14 +588,14 @@ fun TestDispatcher.advance(by: Duration) {
  * What [then] makes of a scene [width] by [height] px at [density] with [insets], right to left if [rtl], Hebrew on the
  * 24 hour clock; closes the scene and its pixels after.
  */
-@OptIn(ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class, ExperimentalCoroutinesApi::class)
 private fun <T> onScene(
     width: Int,
     height: Int,
     density: Density,
     rtl: Boolean,
     insets: TestInsets,
-    waits: CoroutineContext = Dispatchers.Unconfined,
+    waits: CoroutineContext = UnconfinedTestDispatcher(),
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,
 ): T {
@@ -778,8 +785,16 @@ fun ImageComposeScene.pageScroll(): Float = topPage().config[SemanticsProperties
 fun SemanticsNode.scrollers(axis: SemanticsPropertyKey<ScrollAxisRange>): Sequence<SemanticsNode> =
     generateSequence(parent) { it.parent }.filter { axis in it.config }
 
-/** Where this node is drawn, unclipped by anything around it: Compose's own unclippedBoundsInRoot is internal. */
-private fun SemanticsNode.drawnBounds() = Rect(positionInRoot, size.toSize())
+/**
+ * Where this node is drawn, unclipped by anything around it, at the scale it is drawn at, which [SemanticsNode.size]
+ * leaves out: Compose's own unclippedBoundsInRoot is internal, and leaves it out too.
+ */
+private fun SemanticsNode.drawnBounds(): Rect {
+    val laidOut = layoutInfo.coordinates
+    val drawn = laidOut.findRootCoordinates().localBoundingBoxOf(laidOut, clipBounds = false)
+    val scale = if (laidOut.size.width == 0) 1f else drawn.width / laidOut.size.width
+    return Rect(positionInRoot, size.toSize() * scale)
+}
 
 /** Whether [other] lies within a pixel of this on every side. */
 private fun Rect.sameAs(other: Rect) =

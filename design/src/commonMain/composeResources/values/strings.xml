@@ -24,29 +24,13 @@
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_short">%1$s, %2$s %3$s</string>
     <string name="two_parts">%1$s, %2$s</string>
-    <string name="adar_one">Adar I</string>
-    <string-array name="hebrew_months">
-        <item>Nisan</item>
-        <item>Iyar</item>
-        <item>Sivan</item>
-        <item>Tammuz</item>
-        <item>Av</item>
-        <item>Elul</item>
-        <item>Tishrei</item>
-        <item>Cheshvan</item>
-        <item>Kislev</item>
-        <item>Tevet</item>
-        <item>Shevat</item>
-        <item>Adar</item>
-        <item>Adar II</item>
-    </string-array>
     <string-array name="weekdays">
         <item>Monday</item>
         <item>Tuesday</item>
         <item>Wednesday</item>
         <item>Thursday</item>
         <item>Friday</item>
-        <item>Shabbat</item>
+        <item>Shabbos</item>
         <item>Sunday</item>
     </string-array>
     <string-array name="weekdays_short">
@@ -55,7 +39,7 @@
         <item>Wed</item>
         <item>Thu</item>
         <item>Fri</item>
-        <item>Shabbat</item>
+        <item>Shabbos</item>
         <item>Sun</item>
     </string-array>
     <string-array name="months_short">
@@ -90,7 +74,8 @@
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
 
-    <!-- The times the calendar counts by, and when Shabbat or Yom Tov ends -->
+    <!-- The times the calendar counts by, and when Shabbos or Yom Tov ends -->
+    <!-- KosherKotlin's names (ZmanType), but for Havdalah, which it has none for (ADR 0121) -->
     <string name="zman_nightfall">Nightfall</string>
     <string name="zman_candle_lighting">Candle lighting</string>
     <string name="zman_havdalah">Havdalah</string>

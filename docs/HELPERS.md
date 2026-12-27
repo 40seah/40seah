@@ -5,9 +5,9 @@ built from, the text formatters, the model's shared definitions, and the test fi
 button, a dialog, a formatter, a conversion, a `when` over an enum or a test fixture, find the helper here that
 already does it and use it. If none fits, look for a near one to extend before you write a new one.
 
-These are the project's hard rules (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no boilerplate, always DRY, and
-built-ins first. This list holds only what the Kotlin standard library, Compose and Material, the platform and the
-app's libraries do not already do; check those before adding a helper here.
+These are the project's hard rules (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no boilerplate, always DRY,
+built-ins first and KosherKotlin first. This list holds only what the Kotlin standard library, Compose and Material,
+the platform and the app's libraries do not already do; check those before adding a helper here.
 
 **Keeping this list current is part of every change.** A pull request that adds, renames or removes a shared helper
 updates this file in the same pull request. `HelpersDocTest` checks it:
@@ -51,6 +51,7 @@ A value or piece that is missing is added here, once.
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
+  - `DatePicker`: how wide Material's date picker always is, so a narrower window draws it smaller.
   - `Showcase`, `ShowcaseFloor`, `ShowcasedScreen`, `Finger`: the widest and the lowest a picture that plays the app's
     own screen is, the least height a `phoneTall` one is laid out at, and the finger in it.
   - `TimeIcon`: the icon beside a time in a day's square on the calendar.
@@ -72,7 +73,8 @@ For fully rounded ends, as on chips and one-line buttons, use Compose's own `Cir
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
   columns, and can slow its growth, so secondary text such as a row's value stays smaller than its title.
-- `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, or Skip beside the bar of steps.
+- `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, Skip beside the bar of steps, or
+  the date picker's days.
 - `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
 
 Text sizes come from the theme's `MaterialTheme.typography`; `displaySmall` is the Today status word's alone. Never
@@ -285,6 +287,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `FoundRows`: what a search found, a row for each, or the words for nothing found.
 - `SecretField`: a passphrase, on Material's secure field: hidden but for the last letter typed, never copied, with
   a note under it that can show an error.
+- `fieldColors`: a field's colors, its label, outline and cursor clear on a dark card while typing, for a field Material draws itself.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/CardParts.kt`
 
@@ -413,19 +416,19 @@ beside its own.
   - `clockText`: the one place a clock time is built.
 - Dates:
   - `shortDateText`: "Thu, Dec 17".
-  - `dateTimeText`: "Sat, Dec 12, 3:10 AM".
+  - `dateTimeText`: "Shabbos, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
   - `dateLineText`: two parts of one line, or a list of them, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
   - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".
 - Months, in either calendar:
-  - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Tevet 5787".
-  - `civilSpan`, `hebrewSpan`: the months a stretch of days spans, "Kislev – Tevet 5787", or one month; across a new
+  - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Teves 5787".
+  - `civilSpan`, `hebrewSpan`: the months a stretch of days spans, "Kislev – Teves 5787", or one month; across a new
     year, each month with its year.
 - Hebrew dates:
-  - `hebrewDateText`: "1 Tevet", or "א׳ טבת".
-  - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
+  - `hebrewDateText`: "1 Teves", or "א׳ טבת".
   - `hebrewNumber`: a day or year in Hebrew letters where the language writes them so, else in digits.
-- KosherKotlin's names, never respelled or listed again (ADR 0109):
+- KosherKotlin's names, never respelled or listed again (ADRs 0109 and 0121):
+  - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `holidayText`: a day's holiday or fast and its Rosh Chodesh, or null.
   - `parshaText`: a parsha's name.
 - `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
@@ -1087,7 +1090,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `hebrewNumeral`: a number in Hebrew letters, with or without the geresh marks, as Hebrew dates write it (the
   thousands left out), from KosherKotlin's `HebrewDateFormatter`. On screen, use `hebrewNumber`, which follows the
   language.
-- `parshaName`: a parsha's name in either language; on screen, `parshaText`.
+- `parshaName`, `monthName`: a parsha's or a month's name in either language; on screen, `parshaText` and
+  `hebrewMonthName`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Timeline.kt` _(selected)_
 
@@ -1096,7 +1100,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
 - `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
-- `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbat or Yom Tov are lit before sunset,
+- `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbos or Yom Tov are lit before sunset,
   on a `HalachicClock`.
 - `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
@@ -1122,7 +1126,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   it; a date is its evening.
 - `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period, onah
   (until its required bedikah) or pending shailah, and what separates her at a moment. The calendar's tints, Today's
-  ring and the Shabbat status all read it.
+  ring and the Shabbos status all read it.
 - `onahsWhilePermitted`, `onahsAwaitingBedikah`, `bedikahMissing`: the onahs that separate her while permitted, and
   those that wait for their bedikah within one permitted period (Today and the reminders).
 - `DayCounts`, `dayCounts`: the day since the last period that set vestos, and the intervals before it.
@@ -1136,7 +1140,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `calendarDay`, `restTime`: what kind of day a date
     is, and when Shabbos or Yom Tov begins or ends on it. `occasions`: what reminders can be about.
   - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
-  - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbat or Yom Tov it falls in; and whether a
+  - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbos or Yom Tov it falls in; and whether a
     moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.
@@ -1721,6 +1725,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   the module's `build/screenshots`, and a test that checks pixels passes `read`; none gets an image it must close.
 - `pixels`: what a scene draws on, which `whileComposed` and the drawings close with it, as Compose does not.
 - `usePixels`: what a test reads from the pixels of a frame of a scene kept on screen; closes it after.
+- `shows`: whether any pixel of a drawing is exactly a palette color.
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size and one
   pixel per dp, and fails on anything it shows only in part: clipped by anything but a list scrolling up and down,
   squeezed to no size, under the camera's cutout or the side buttons, or a text cut short, running past its box or
@@ -1768,7 +1773,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.
 - `whileComposed`: composes something off screen and hands back what a step makes of it while it is still there.
 - `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
-  `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Never wait in real time.
+  `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Without one they stand still.
 - `textsDrawn`: every text a composed screen places, at once or some frames on, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, its placeholders filled if given, to compare with what
   `textsDrawn` found.
@@ -1809,7 +1814,6 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `TodayShot`, `NoEntryActions`: screens that do nothing when tapped.
 - `waiting`: the one entry saved and waiting to be confirmed.
 - `sampleModel`: the sample history in Brooklyn, on a phone whose clock reads a given time.
-- `shows`: whether any pixel of a drawing is exactly a palette color.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
 

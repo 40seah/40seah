@@ -120,7 +120,7 @@ class HalachicClockTest {
     }
 
     @Test
-    fun farNorthSummerFallsBackToSolarMidnightForNightfallInDegrees() {
+    fun farNorthSummerFallsBackToTheMiddleOfTheNightForNightfallInDegrees() {
         val helsinki = TestPlaces.helsinki
         val rules = TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
         val degreesClock = HalachicClock(rules)
@@ -128,9 +128,23 @@ class HalachicClockTest {
         assertTrue(day.isApproximate)
         assertNotNull(KosherZmanim(rules).day(LocalDate(2026, 6, 21), helsinki).sunset)
         assertNull(KosherZmanim(rules).day(LocalDate(2026, 6, 21), helsinki).nightfall)
-        assertTrue(day.nightfall > day.sunset)
+        val nextSunrise = degreesClock.boundaries(LocalDate(2026, 6, 22), helsinki).sunrise
+        assertHalfway(day.sunset, day.nightfall, nextSunrise)
         assertFalse(degreesClock.boundaries(LocalDate(2026, 12, 21), helsinki).isApproximate)
     }
+
+    @Test
+    fun middayIsHalfwayFromSunriseToSunset() {
+        val day = clock.boundaries(LocalDate(2026, 12, 11), TestPlaces.brooklyn)
+        assertHalfway(day.sunrise, day.midday, day.sunset)
+    }
+
+    /** To the microsecond: KosherKotlin halves by twelfths, which can lose a few nanoseconds. */
+    private fun assertHalfway(
+        from: Instant,
+        middle: Instant,
+        to: Instant,
+    ) = assertEquals((middle - from).inWholeMicroseconds, (to - middle).inWholeMicroseconds)
 
     @Test
     fun nightfallDefaultsToSeventyTwoMinutesAfterSunset() {

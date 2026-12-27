@@ -7,7 +7,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -24,6 +26,17 @@ import org.jetbrains.compose.resources.stringResource
 
 private val fieldModifier = Modifier.fillMaxWidth().padding(vertical = Space.Small)
 
+/** Material's colors for a field, but while typing: its label, outline and cursor are the accent, too dim in the dark. */
+@Composable
+internal fun fieldColors(): TextFieldColors {
+    val typing = color(LocalPalette.current.accentText)
+    return OutlinedTextFieldDefaults.colors(
+        focusedLabelColor = typing,
+        focusedBorderColor = typing,
+        cursorColor = typing,
+    )
+}
+
 /** Without [oneLine] it grows for a note. */
 @Composable
 fun LineField(
@@ -39,6 +52,7 @@ fun LineField(
         singleLine = oneLine,
         label = label?.let { { Text(it) } },
         placeholder = hint?.let { { Text(it) } },
+        colors = fieldColors(),
         modifier = fieldModifier,
     )
 }
@@ -66,6 +80,7 @@ fun SearchField(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         // It finds as one types, so the key has only the keyboard to put away.
         keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
+        colors = fieldColors(),
         modifier = fieldModifier,
     )
 }
@@ -98,6 +113,7 @@ fun SecretField(
         // Material's own options are private, so the password keyboard and no autocorrect are restated beside [action].
         keyboardOptions =
             KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false, imeAction = action),
+        colors = fieldColors(),
         modifier = fieldModifier,
     )
 }

@@ -49,7 +49,7 @@ class CalendarGridTest {
 
     @Test
     fun hebrewMonthsRunFromTheFirstToTheLastHebrewDay() {
-        // Tevet 5787 has 29 days: 1 Tevet is Friday 11 December 2026.
+        // Teves 5787 has 29 days: 1 Teves is Friday 11 December 2026.
         val tevet = hebrewMonthDays(LocalDate(2026, 12, 12))
         assertEquals(LocalDate(2026, 12, 11)..LocalDate(2027, 1, 8), tevet)
         assertEquals(LocalDate(2027, 1, 9), hebrewMonthAt(LocalDate(2026, 12, 12), 1).start)

@@ -5,9 +5,10 @@
 -->
 <resources>
     <!-- Zmanim -->
+    <!-- KosherKotlin's names (ZmanType); texts of ours for Yiddish's sake (ADR 0121) -->
     <string name="zman_dawn">Dawn</string>
     <string name="zman_sunrise">Sunrise</string>
-    <string name="zman_midday">Midday</string>
+    <string name="zman_midday">Halachic midday</string>
     <string name="zman_sunset">Sunset</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">All times</string>
@@ -16,7 +17,7 @@
     <string name="zmanim_rule_degrees">The sun %1$s below the horizon</string>
     <string name="zmanim_options">Zmanim options</string>
     <string name="date_year">%1$s, %2$s</string>
-    <string name="shabbos">Shabbat</string>
+    <string name="shabbos">Shabbos</string>
 
     <!-- Picking a location -->
     <string name="place_current">Current location</string>

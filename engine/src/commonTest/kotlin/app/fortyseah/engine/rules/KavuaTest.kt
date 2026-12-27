@@ -474,7 +474,7 @@ class KavuaTest {
 
     @Test
     fun aSirugIsFoundAfterAnEarlierDateWhoseChainBroke() {
-        // 10 Nisan by day, 10 Iyar by night (breaking a sirug from Nisan), then 10 Sivan, Av and Tishrei by day.
+        // 10 Nissan by day, 10 Iyar by night (breaking a sirug from Nissan), then 10 Sivan, Av and Tishrei by day.
         val nisan = hebrewDay(10, LocalDate(2027, 4, 1))
         val h = History()
         h.sighting("${nisan}T10:00")

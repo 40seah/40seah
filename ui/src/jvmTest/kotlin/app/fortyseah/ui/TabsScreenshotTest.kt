@@ -28,6 +28,7 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.textsDrawn
@@ -134,6 +135,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-large-text-$suffix", rtl, fontScale = largeFont) { SettingsScreen(model, platform) }
         themed("settings-minhag-$suffix", rtl) { SettingCard(CardKind.MINHAG, model, platform) }
         lightAndDark("settings-export-$suffix", rtl) { SettingCard(CardKind.EXPORT, model, platform) }
+        lightAndDark("settings-shabbos-$suffix", rtl) { SettingCard(CardKind.SHABBOS, model, platform) }
         val keeps147 = sampleModel(now, days147())
         lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, keeps147, platform) }
         themed("settings-bedikos-off-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, model, platform) }
@@ -353,13 +355,12 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     /** From a tap to what is kept and drawn: on the pull-down's icons, and on the Calendar card of Settings. */
     @Test
-    @OptIn(ExperimentalCoroutinesApi::class)
     fun aTapOnTheCalendarsOptionsRedrawsIt() =
         inLanguage("en") { _, _ ->
             val model = model()
             val hebrew = string(CalendarRes.string.calendar_hebrew)
             // The pull-down's hint stands still, as in `LocationTest.pickingZmanimCity`.
-            drawingApp(model, waits = UnconfinedTestDispatcher()) {
+            drawingApp(model) {
                 fun timesNamed() = icons().count { "Candle lighting" in it }
                 model.pages.selectTab(Tab.Calendar)
                 render()
