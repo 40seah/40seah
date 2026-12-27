@@ -358,11 +358,13 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     /** From a tap to what is kept and drawn: on the pull-down's icons, and on the Calendar card of Settings. */
     @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun aTapOnTheCalendarsOptionsRedrawsIt() =
         inLanguage("en") { _, _ ->
             val model = model()
             val hebrew = string(CalendarRes.string.calendar_hebrew)
-            drawingApp(model) {
+            // The pull-down's hint stands still, as in `LocationTest.pickingZmanimCity`.
+            drawingApp(model, waits = UnconfinedTestDispatcher()) {
                 fun timesNamed() = icons().count { "Candle lighting" in it }
                 model.pages.selectTab(Tab.Calendar)
                 render()
