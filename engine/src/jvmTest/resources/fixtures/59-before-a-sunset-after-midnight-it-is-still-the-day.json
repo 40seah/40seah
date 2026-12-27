@@ -1,0 +1,22 @@
+{
+  "name": "Before a sunset after 12 AM it is still the day before",
+  "notes": "Synthetic. In Fairbanks the sun sets on 10 June 2026 at about 12:34 AM on the 11th, and on 15 June at about 12:43 AM on the 16th. A sighting at 12:10 AM on the 11th is in the day of 10 June, whose 30th day is 9 July and whose Hebrew date, 25 Sivan, comes again on 10 July. A hefsek at 12:20 AM on the 16th is for 15 June.",
+  "place": { "lat": 64.8378, "lng": -147.7164, "tz": "America/Anchorage", "label": "Fairbanks, AK" },
+  "range": ["2026-06-10", "2026-07-12"],
+  "entries": [
+    { "type": "sighting", "at": "2026-06-11T00:10" },
+    { "type": "hefsek", "at": "2026-06-16T00:20" }
+  ],
+  "expect": {
+    "cycles": [{ "earliestHefsek": "2026-06-14", "day1": "2026-06-16", "day7": "2026-06-22" }],
+    "mikvahNight": "2026-06-22",
+    "onahs": {
+      "night of 2026-07-08": ["beinonis30"],
+      "day of 2026-07-09": ["beinonis30"],
+      "night of 2026-07-09": ["beinonis31", "or-zarua"],
+      "day of 2026-07-10": ["beinonis31", "hachodesh"]
+    },
+    "onahsComplete": true,
+    "flags": []
+  }
+}

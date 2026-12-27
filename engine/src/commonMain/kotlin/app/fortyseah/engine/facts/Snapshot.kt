@@ -21,6 +21,7 @@ import app.fortyseah.engine.rules.bedikahDate
 import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.dayCounts
+import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.hefsekDeadline
@@ -149,6 +150,9 @@ class Snapshot internal constructor(
     /** The calendar date at [place]. */
     val date: LocalDate = place.dateOf(now)
 
+    /** The day in progress ([HalachicClock.dayInProgress]): today's bedikos and card are its. */
+    val dayInProgress: LocalDate by lazy { clock.dayInProgress(now, place) }
+
     private val current = EntriesNow(saved, settings, place, now, clock)
     private val entries: List<Entry> get() = current.counted
 
@@ -161,12 +165,12 @@ class Snapshot internal constructor(
 
     val today: Today by lazy {
         Today(
-            view = todayView(status, place, now, entered),
+            view = todayView(status, now, entered),
             kind = status.kind,
             dayName = dayName(now, place, clock),
             hebrewDate = clock.classify(now, place).hebrewDate,
             afterOnah = status.bedikahNeeded?.let { BedikahAfterOnah(it.bedikos, it.start) },
-            sevenDay = sevenDaysNow?.takeUnless { settings.bedikos.keepsNone }?.let { sevenDay(it, date) },
+            sevenDay = sevenDaysNow?.takeUnless { settings.bedikos.keepsNone }?.let { sevenDay(it, dayInProgress) },
             nursing = status.nursing,
             mikvahEnteredId = current.waiting?.id.takeIf { entered != null },
             sevenDaysEndSooner = Caution.SEVEN_DAYS_END_SOONER_HERE.calledFor(status.warnings),
@@ -187,7 +191,7 @@ class Snapshot internal constructor(
     /** The days of the seven days so far, and any counted as missed, each with its bedikos, for the week page. */
     val sevenDaysSoFar: List<SevenDay> by lazy {
         val cycle = sevenDaysNow ?: return@lazy emptyList()
-        cycle.bedikahDays.filter { it <= date }.map { sevenDay(cycle, it) }
+        cycle.bedikahDays.filter { it <= dayInProgress }.map { sevenDay(cycle, it) }
     }
 
     val kavuaSuggestions: List<KavuaPattern> get() = timeline.kavuaSuggestions
@@ -306,8 +310,8 @@ class Snapshot internal constructor(
     fun day(date: LocalDate): Day {
         val zmanim = clock.boundaries(date, place)
         // Days ahead show the next steps on time, as the calendar draws them.
-        val ahead = if (date > this.date) projected else entries
-        val view = if (date == this.date) today.view else viewAt(zmanim.midday, ahead)
+        val ahead = if (date > dayInProgress) projected else entries
+        val view = if (date == dayInProgress) today.view else viewAt(zmanim.midday, ahead)
         val dates = current.all.associate { it.id to clock.entryDate(it.type, it.at, it.place) }
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
         val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
@@ -336,7 +340,7 @@ class Snapshot internal constructor(
     fun nextOnahBeinonis(): LocalDate? =
         timeline.onahs
             .firstOrNull { onah ->
-                onah.slot.onah == Onah.DAY && onah.slot.dayDate >= date &&
+                onah.slot.onah == Onah.DAY && onah.slot.dayDate >= dayInProgress &&
                     onah.reasons.any { it is Reason.OnahBeinonis }
             }?.slot
             ?.dayDate
@@ -384,7 +388,7 @@ class Snapshot internal constructor(
         outcome: ShailahOutcome,
     ): TodayView {
         val answered = Engine.previewShailah(entries, settings, place, now, shailahId, outcome, clock)
-        return todayView(answered, place, now, entered(answered))
+        return todayView(answered, now, entered(answered))
     }
 
     /**
@@ -428,7 +432,7 @@ class Snapshot internal constructor(
     private fun viewAt(
         at: Instant,
         with: List<Entry>,
-    ): TodayView = todayView(Engine.status(with, settings, place, at, clock), place, at)
+    ): TodayView = todayView(Engine.status(with, settings, place, at, clock), at)
 
     /** The entries with the next steps on time, for the days ahead: see [projectedEntries]. */
     private val projected: List<Entry> by lazy { projectedEntries() ?: entries }
@@ -442,7 +446,7 @@ class Snapshot internal constructor(
     private val sevenDaysNow: Cycle? by lazy {
         timeline
             .sevenDaysOn(
-                date,
+                dayInProgress,
             )?.takeIf { status.kind != PeriodKind.PERMITTED }
     }
 

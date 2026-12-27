@@ -49,7 +49,7 @@ data class KavuaState(
 /** The Today screen's content for one moment. */
 data class TodayState(
     val view: TodayView,
-    /** The civil date at the place, for the day card behind Today's Why. */
+    /** The day in progress at the place, for the day card behind Today's Why. */
     val date: LocalDate,
     /** The date line: what people call the day now, and the Hebrew date. */
     val dayName: DayName,
@@ -71,9 +71,8 @@ data class DayState(
     val entries: List<StoredEntry>,
     val zmanim: DayBoundaries,
     val counts: DayCounts?,
-    /** The round button is hidden on future days. */
+    /** The day has not begun: no round button, and no bedikah to check off. */
     val isFuture: Boolean,
-    val isToday: Boolean,
     val action: Action,
     val place: Place,
     /** The day's bedikos, on a day of the seven days; none on other days. */
@@ -163,7 +162,7 @@ class CalendarModel internal constructor(
         val ticks = ticksAt(today.afterOnah, today.sevenDay)
         return TodayState(
             today.view,
-            snapshot.date,
+            snapshot.dayInProgress,
             today.dayName,
             today.hebrewDate,
             snapshot.place,
@@ -240,8 +239,7 @@ class CalendarModel internal constructor(
             entries = day.entryIds.mapNotNull(stored::get),
             zmanim = day.zmanim,
             counts = day.counts,
-            isFuture = date > snapshot.date,
-            isToday = date == snapshot.date,
+            isFuture = date > snapshot.dayInProgress,
             action = day.action,
             place = snapshot.place,
             bedikos = day.sevenDay?.let { dayTicks(it, stored.values.toList()) }.orEmpty(),

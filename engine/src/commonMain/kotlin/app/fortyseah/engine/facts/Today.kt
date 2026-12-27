@@ -178,9 +178,8 @@ sealed interface StatusLine {
         val day: Int,
     ) : StatusLine
 
-    /** Mikvah night begins at [night], on the evening of [date]. */
+    /** Mikvah night is on the evening of [date]. */
     data class MikvahNight(
-        val night: Instant,
         override val date: LocalDate,
     ) : Dated
 
@@ -276,11 +275,10 @@ data class TodayView(
 /** What Today shows at [now], from the engine's [status] then, with a mikvah already [entered] for tonight, if any. */
 internal fun todayView(
     status: Status,
-    place: Place,
     now: Instant,
     entered: StatusLine.MikvahEntered? = null,
 ): TodayView {
-    val today = place.dateOf(now)
+    val today = status.today
     val cycle = status.cycle
     val action =
         when (status.next) {
@@ -302,7 +300,7 @@ internal fun todayView(
             val next = status.next as? NextEntry.Hefsek
             if (next?.deadlineToday != null) {
                 lines += StatusLine.HefsekToday
-                lines += StatusLine.HefsekBy(next.deadlineToday, today)
+                lines += StatusLine.HefsekBy(next.deadlineToday, next.nextDate)
             } else {
                 lines += StatusLine.Separated(day)
                 next?.let { lines += StatusLine.EarliestHefsek(it.nextDate) }
@@ -319,18 +317,18 @@ internal fun todayView(
                     0 -> StatusLine.SevenDaysBegin
                     else -> StatusLine.DayOfSeven(day)
                 }
-            lines += mikvahLines(cycle, today, count, entered)
+            lines += mikvahLines(status, count, entered)
         }
 
         PeriodKind.BEFORE_MIKVAH -> {
             val days = checkNotNull(cycle).sevenDays.size
             ring = Ring.Segments(Tone.SEVEN_DAYS, days, days)
-            lines += mikvahLines(cycle, today, StatusLine.BeforeMikvah, entered)
+            lines += mikvahLines(status, StatusLine.BeforeMikvah, entered)
         }
 
         PeriodKind.PERMITTED -> {
             val next = status.nextOnah
-            val onahDate = next?.let { place.dateOf(it.start) }
+            val onahDate = next?.slot?.startDate
             when {
                 status.separatedBy == SeparatedBy.ONAH -> {
                     ring = Ring.Solid(Tone.ONAH)
@@ -392,7 +390,7 @@ internal fun todayView(
     // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else the bedikah.
     val caution = Caution.of(status.warnings)
     val tonight =
-        cycle?.takeIf { it.isMikvahNight(today) }?.mikvahNight?.let { Caution.aboutTonight(status.warnings, it) }
+        cycle?.mikvahNight?.takeIf { status.mikvahTonight }?.let { Caution.aboutTonight(status.warnings, it) }
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
     when {
@@ -440,21 +438,21 @@ internal fun Cycle.preparationOn(date: LocalDate): StatusLine.PrepareMikvah? =
     preparation?.takeIf { it.date == date && !endedBySighting }?.let(StatusLine::PrepareMikvah)
 
 /**
- * "Mikvah tonight" on the day of [cycle]'s mikvah night, with its time, or on any day with the one [entered] for
- * tonight; before that, [otherwise] and when it is.
+ * "Mikvah tonight" on the day of mikvah night, with its time, or on any day with the one [entered] for tonight; before
+ * that, [otherwise] and when it is.
  */
 private fun mikvahLines(
-    cycle: Cycle?,
-    today: LocalDate,
+    status: Status,
     otherwise: StatusLine,
     entered: StatusLine.MikvahEntered?,
 ): List<StatusLine> {
     if (entered != null) return listOf(StatusLine.MikvahTonight, entered)
-    val night = cycle?.mikvahNight ?: return listOf(otherwise)
-    return if (cycle.isMikvahNight(today)) {
-        listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night, today))
+    val night = status.cycle?.mikvahNight ?: return listOf(otherwise)
+    val date = checkNotNull(status.cycle.mikvahNightDate)
+    return if (status.mikvahTonight) {
+        listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night, date))
     } else {
-        listOf(otherwise, StatusLine.MikvahNight(night, checkNotNull(cycle.mikvahNightDate)))
+        listOf(otherwise, StatusLine.MikvahNight(date))
     }
 }
 
@@ -504,7 +502,7 @@ sealed interface DayName {
 
     data object YomTov : DayName
 
-    /** From nightfall at the end of Shabbos until midnight. */
+    /** From nightfall at the end of Shabbos until midnight; never where nightfall is after it. */
     data object MotzeiShabbos : DayName
 
     data object MotzeiYomTov : DayName
@@ -523,7 +521,7 @@ internal fun dayName(
         val rest = w.days.firstOrNull { it.date == day } ?: w.days.first()
         return if (rest.isShabbos) DayName.Shabbos else DayName.YomTov
     }
-    val ended = windows.lastOrNull { it.end <= now && place.dateOf(it.end) == date }
+    val ended = windows.lastOrNull { it.end <= now && it.days.last().date == date }
     return when {
         ended == null -> DayName.Weekday(date.dayOfWeek)
         ended.days.last().isShabbos -> DayName.MotzeiShabbos

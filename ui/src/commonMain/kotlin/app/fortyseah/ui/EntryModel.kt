@@ -171,8 +171,8 @@ class EntryModel internal constructor(
         action: Action,
     ) {
         if (!core.mayEdit()) return
-        val place = calendar.place() ?: return
-        if (date == place.dateOf(core.now())) press(action) else draft = newDraft(action.type, place, date)
+        val snapshot = calendar.snapshot() ?: return
+        if (date == snapshot.dayInProgress) press(action) else draft = newDraft(action.type, snapshot.place, date)
     }
 
     /** A new entry of today whose night she has not picked: as a mikvah it is one she enters now. */

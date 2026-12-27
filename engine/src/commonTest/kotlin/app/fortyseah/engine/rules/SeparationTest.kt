@@ -8,6 +8,7 @@ import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
+import app.fortyseah.testing.lateSunsetSeparation
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleSeparation
@@ -477,6 +478,32 @@ class SeparationTest {
             MissingBedikah(7, asked = true, LocalDate(2027, 1, 14)),
             h.status("2027-01-15T12:00", REMINDED).missingBedikah,
         )
+    }
+
+    @Test
+    fun aHefsekIsDueTodayFromItsFirstDayUntilThatDaysSunset() {
+        // Synthetic. In Fairbanks the sun sets at about 12:43 AM, and the earliest hefsek is on 14 June.
+        val h = History(TestPlaces.fairbanks).apply { sighting("2026-06-10T10:00") }
+
+        fun due(at: String) = assertIs<NextEntry.Hefsek>(h.status(at).next).deadlineToday
+        assertNull(due("2026-06-14T00:20"), "still 13 June")
+        val sunset = startingClock.boundaries(LocalDate(2026, 6, 14), h.place).sunset
+        assertEquals(sunset, due("2026-06-14T12:00"))
+        assertEquals(sunset, due("2026-06-15T00:20"), "still 14 June")
+        // Synthetic. In Naryan-Mar the sun rises for 28 May before 12 AM.
+        val early = History(TestPlaces.naryanMar).apply { sighting("2026-05-20T10:00") }
+        assertNotNull(assertIs<NextEntry.Hefsek>(early.status("2026-05-27T23:50").next).deadlineToday)
+    }
+
+    @Test
+    fun aBedikahBeforeASunsetAfterMidnightIsForTheDayGoingOut() {
+        val h = lateSunsetSeparation()
+        val inTime = h.bedikah("2026-06-18T00:30")
+        val afterSunset = h.bedikah("2026-06-19T00:55")
+        val dates = h.timeline("2026-06-01", "2026-06-30").bedikahDates
+        assertEquals(BedikahDate(LocalDate(2026, 6, 17), afterSunset = false, tooEarly = null), dates[inTime.id])
+        val early = BedikahDate(LocalDate(2026, 6, 19), afterSunset = false, tooEarly = BedikahFrom.SUNRISE)
+        assertEquals(early, dates[afterSunset.id])
     }
 
     @Test

@@ -1144,6 +1144,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `dayOf`, `dayInDoubt`: the Hebrew day a moment counts as in the days before the hefsek of a cycle (after a first
   sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;
   and whether a sighting then asks a rav. Never work out the day of a moment anywhere else.
+- `dayInProgress`: the civil date of the day in progress at a moment: the calendar's at night, and by day the day's
+  own, also where the sun sets after 12 AM (ADR 0123). Today, the bedikos and a hefsek's deadline go by it.
 - `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek its Hebrew day, a mikvah the evening its
   night began), and the one she most likely means by it (a late hefsek, the day it was late for).
 - `periodAt`: the period in effect at an instant.
@@ -1178,6 +1180,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
     moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.
+  - `dayInProgress`: the day whose bedikos, card and ring are today's, not always the calendar's `date` (ADR 0123).
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
@@ -1623,6 +1626,8 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `TestPlaces`: places used across the tests.
 - `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`, `miami`: each a city of `TestPlaces`.
 - `losAngeles`: another, far to the west.
+- `fairbanks`: far north, its June sunset after 12 AM.
+- `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
 - `TestClock`: a clock the test moves by hand. `beforeRead` can stop the app at a look at the time.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
@@ -1662,6 +1667,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
+- `lateSunsetSeparation`: a hefsek and seven days in Fairbanks in June, where the sun sets after 12 AM.
 - `postponedSeparation`: a history whose mikvah night Yom Kippur puts off by a day.
 - `nightfall`: when a night begins, by the Chassidish preset, in Brooklyn or at another place.
 - `mikvahAhead`: a mikvah entered before its night, as the app saves it, at its nightfall.

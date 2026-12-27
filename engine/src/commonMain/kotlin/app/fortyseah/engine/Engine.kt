@@ -16,6 +16,7 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
+import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
@@ -26,6 +27,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.EngineOnly
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.dayNumberOn
+import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -37,7 +39,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 4
+    const val RULES_NUMBER: Int = 5
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -143,7 +145,7 @@ object Engine {
     ): Status {
         val period = timeline.periodAt(now)!!
         val cycle = timeline.cycles.lastOrNull { it.start <= now }
-        val today = place.dateOf(now)
+        val today = clock.dayInProgress(now, place)
         val moment = clock.classify(now, place)
         val inCycle = period.kind != PeriodKind.PERMITTED && cycle != null
         // The days before the hefsek count as the cycle's first day did; every other day, and a bedikah's, at sunset.
@@ -186,8 +188,13 @@ object Engine {
                 }
             }
         val nextOnah = timeline.onahs.firstOrNull { it.start > now }
+        val mikvahTonight =
+            cycle?.mikvahNight?.let { night ->
+                cycle.isMikvahNight(today) || (now < night && cycle.isMikvahNight(today.eveningBefore()))
+            } == true
         return Status(
             kind = period.kind,
+            today = today,
             period = period,
             cycle = cycle,
             niddahDay = niddahDay,
@@ -197,6 +204,7 @@ object Engine {
             onah = timeline.onahs.firstOrNull { now >= it.start && now < it.end },
             nextOnah = nextOnah,
             next = next,
+            mikvahTonight = mikvahTonight,
             vestosPaused = timeline.vestosPausedFrom != null && timeline.vestosPausedFrom <= now,
             nursing = timeline.nursing?.contains(now) == true,
             bedikahNeeded =

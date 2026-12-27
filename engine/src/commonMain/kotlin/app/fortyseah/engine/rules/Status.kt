@@ -37,6 +37,8 @@ sealed interface NextEntry {
 @EngineOnly
 data class Status(
     val kind: PeriodKind,
+    /** The day in progress ([HalachicClock.dayInProgress]). */
+    val today: LocalDate,
     val period: Period,
     /** The cycle in progress, or the last one when permitted. */
     val cycle: Cycle?,
@@ -56,6 +58,8 @@ data class Status(
     /** The next onah to begin after [at], within the look-ahead. */
     val nextOnah: VesesOnah?,
     val next: NextEntry,
+    /** Mikvah night is on [today]'s evening, or its nightfall, after 12 AM, is still ahead. */
+    val mikvahTonight: Boolean,
     /** Vestos are paused (pregnancy, birth, miscarriage). */
     val vestosPaused: Boolean,
     /** In the 24 months after a birth, under [AfterBirth.WHILE_NURSING], with no "stopped nursing" entered yet. */

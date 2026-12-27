@@ -82,8 +82,11 @@ class HalachicClockTest {
             } else {
                 listOf("2026-03-05" to "2026-04-08", "2026-09-30" to "2026-11-04")
             }
-        for (place in listOf(brooklyn, TestPlaces.jerusalem, TestPlaces.melbourne, TestPlaces.london)) {
-            for ((from, to) in ranges) {
+        val places = listOf(brooklyn, TestPlaces.jerusalem, TestPlaces.melbourne, TestPlaces.london)
+        // From May 31 the sun sets in Fairbanks after 12 AM.
+        val lateSunsets = TestPlaces.fairbanks to listOf("2026-05-28" to "2026-06-12")
+        for ((place, rangesThere) in places.associateWith { ranges } + lateSunsets) {
+            for ((from, to) in rangesThere) {
                 var instant = at(place, "${from}T00:00")
                 val end = at(place, "${to}T00:00")
                 var previous = clock.classify(instant, place)
@@ -110,6 +113,38 @@ class HalachicClockTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun theDayGoesOnPastMidnightUntilItsSunset() {
+        val fairbanks = TestPlaces.fairbanks
+        val day = LocalDate(2026, 6, 21)
+        val sunset = clock.boundaries(day, fairbanks).sunset
+        assertEquals(day.plusDays(1), fairbanks.dateOf(sunset))
+
+        val stillDay = clock.classify(at(fairbanks, "2026-06-22T00:30"), fairbanks)
+        assertEquals(Onah.DAY, stillDay.onah)
+        assertEquals(day, stillDay.dayDate)
+        assertEquals(clock.hebrewDate(day), stillDay.hebrewDate)
+        assertEquals(sunset, window(stillDay).end)
+
+        val night = clock.classify(sunset, fairbanks)
+        assertEquals(Onah.NIGHT, night.onah)
+        assertEquals(day.plusDays(1), night.dayDate)
+        assertTrue(night.isBeinHashmashos)
+    }
+
+    @Test
+    fun aSunriseBeforeMidnightBeginsTheDay() {
+        val naryanMar = TestPlaces.naryanMar
+        val day = LocalDate(2026, 5, 28)
+        val sunrise = clock.boundaries(day, naryanMar).sunrise
+        assertEquals(day.plusDays(-1), naryanMar.dateOf(sunrise))
+        assertEquals(Onah.NIGHT, clock.classify(sunrise - 1.minutes, naryanMar).onah)
+
+        val moment = clock.classify(sunrise, naryanMar)
+        assertEquals(Onah.DAY, moment.onah)
+        assertEquals(day, moment.dayDate)
     }
 
     @Test

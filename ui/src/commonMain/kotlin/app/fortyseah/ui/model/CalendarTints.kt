@@ -90,4 +90,5 @@ private const val SAME_MOMENT = 0.001f
 fun tintedGrid(
     days: ClosedRange<LocalDate>,
     snapshot: Snapshot,
-): MonthGrid<DayTints> = spanGrid(days, snapshot.date, snapshot::calendarDay, snapshot::restTime, snapshot::tints)
+): MonthGrid<DayTints> =
+    spanGrid(days, snapshot.dayInProgress, snapshot::calendarDay, snapshot::restTime, snapshot::tints)

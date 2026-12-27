@@ -21,6 +21,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.lateSunsetSeparation
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.noteOnAnswer
 import app.fortyseah.testing.postponedSeparation
@@ -760,6 +761,46 @@ class AppModelTest {
                 ?.view
                 ?.action,
         )
+    }
+
+    @Test
+    fun beforeASunsetAfterMidnightATickIsSavedNowForTheDayGoingOut() {
+        val history = lateSunsetSeparation()
+        store.add(history)
+        model.locations.chooseDefaultPlace(history.place)
+        now = history.at("2026-06-17T00:30")
+        model.bedikos.tapBedikah(todayTicks().first())
+        assertEquals(now, model.waiting.at)
+        assertEquals(TickState.DONE, todayTicks().first().state)
+
+        fun day(day: Int) = assertNotNull(model.calendar.day(LocalDate(2026, 6, day), now))
+        assertEquals(TickState.DONE, day(16).bedikos.first().state)
+        // The calendar's date has a card, but its button and bedikos wait until its day begins.
+        assertFalse(day(16).isFuture)
+        assertTrue(day(17).isFuture)
+        val week = model.bedikos.bedikahDays(now).single()
+        assertTrue(week.isToday)
+        model.bedikos.tapBedikah(week.ticks.last(), week.date)
+        assertEquals(now, model.waiting.at)
+        assertTrue(todayTicks().all { it.state == TickState.DONE })
+        val month = assertNotNull(model.calendar.month(LocalDate(2026, 6, 1)..LocalDate(2026, 6, 30), now))
+        assertEquals(
+            LocalDate(2026, 6, 16),
+            month.weeks
+                .flatten()
+                .single { it.isToday }
+                .date,
+        )
+        // On the entry screen the day beside its time is the calendar's, and stays the one picked.
+        model.entry.openEntry(model.waiting.id)
+        model.entry.pickClock(LocalTime(0, 20))
+        assertEquals(history.at("2026-06-17T00:20"), model.entry.draft?.at)
+        model.entry.pickDate(LocalDate(2026, 6, 18))
+        assertEquals(history.at("2026-06-18T00:20"), model.entry.draft?.at)
+        model.entry.cancel()
+        // The button on the card of the day going out is Today's: it counts down.
+        model.entry.pressOn(LocalDate(2026, 6, 16), Action.SIGHTING)
+        assertEquals(now, model.entry.draft?.at)
     }
 
     @Test
