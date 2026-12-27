@@ -9,7 +9,6 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.rememberFromPhone
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.res.where_title_then
 import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationChoices
@@ -46,7 +45,7 @@ internal fun EntryPlacePage(
     // Read once, so the page keeps its title while it slides away after a pick.
     val draft = remember { model.entry.draft }
     val forNow = remember { draft?.let(model.entry::isForNow) ?: model.saves.confirmingIsForNow }
-    CardPage(stringResource(if (forNow) Res.string.where_title else Res.string.where_title_then), onBack) {
+    CardPage(stringResource(if (forNow) CardKind.ENTRY_PLACE.title else Res.string.where_title_then), onBack) {
         WhereChoices(model, takesPhonesPlace = forNow) {
             if (draft != null) model.entry.pickPlace(it) else model.saves.correctPlace(it)
             onBack()

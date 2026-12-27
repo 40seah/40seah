@@ -280,13 +280,13 @@ class ShowingTest {
                 "entry" to { entry.openEntry(sighting.id) },
                 "zmanim" to { pages.selectTab(Tab.Zmanim) },
                 "settings" to { pages.selectTab(Tab.Settings) },
-                "rule" to { pages.open(Card(CardKind.RULE, "vestos.kavua-activation")) },
+                "rule" to { pages.open(Card.Rule("vestos.kavua-activation")) },
             )
         val notHis = listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED)
         // Sharing is told from each side (SharingScreenshotTest), and no row leads from it to pairing on his phone.
         val sharing = setOf(CardKind.SHARING, CardKind.SHARE_AGREE, CardKind.SHARE_CODE)
-        val cards = CardKind.entries.filter { it.title != null } - notHis - sharing
-        val (backup, export, deleted) = notHis.map { string(checkNotNull(it.title)) }
+        val cards = CardKind.entries - CardKind.ENTRY_PLACE - notHis - sharing
+        val (backup, export, deleted) = notHis.map { string(it.title) }
         // What only hers reads, by page. The backup's row says when it last ran.
         val onlyHers =
             mapOf(
@@ -297,7 +297,7 @@ class ShowingTest {
                 CardKind.BEDIKOS.name to listOf(string(ReminderKind.BEDIKAH.title)),
                 CardKind.HOW_TO.name to listOf(string(HowTo.NEW_PHONE.title)),
             )
-        (pages + cards.associate { card -> card.name to { this.pages.open(Card(card)) } }).forEach { (name, open) ->
+        (pages + cards.associate { card -> card.name to { this.pages.open(card) } }).forEach { (name, open) ->
             val (hersReads, hisReads) =
                 listOf(herModel, hisModel).map { model ->
                     textsOn(model) { this.pages.selectTab(Tab.Today).also { open() } }
@@ -343,7 +343,7 @@ class ShowingTest {
             render()
             assertRefused(add(checkNotNull(hisModel.calendar.day(NOT_RECORDED)).action))
             // Custom's page does not open behind the window, as the preset is not Custom.
-            hisModel.pages.open(Card(CardKind.MINHAG))
+            hisModel.pages.open(CardKind.MINHAG)
             render()
             assertRefused(string(Res.string.preset_custom))
         }
@@ -414,7 +414,7 @@ class ShowingTest {
     @Test
     fun anEntryLeftOpenIsDroppedWhenHerCalendarArrives() {
         hisModel.press()
-        hisModel.pages.open(Card(CardKind.AUTO_SAVE))
+        hisModel.pages.open(CardKind.AUTO_SAVE)
         pair()
         assertNull(hisModel.entry.draft)
         assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages.stack)
@@ -632,7 +632,7 @@ class ShowingTest {
         pair()
         assertNull(opensByItself())
         drawingApp(hisModel) {
-            hisModel.pages.open(Card(CardKind.TOUR))
+            hisModel.pages.open(CardKind.TOUR)
             render()
             (TourPage.entries - TourPage.RECORD).forEach { page ->
                 assertTrue(string(page.title) in texts(), "$page: ${texts()}")
@@ -746,7 +746,7 @@ class ShowingTest {
         val read = textsOn(hisModel) { pages.selectTab(Tab.Zmanim) }
         assertTrue(read.any { "London" in it } && read.none { "Miami" in it }, "$read")
         // The card of a time shows it for tonight, there too.
-        val nightfall: AppModel.() -> Unit = { pages.open(Card(CardKind.ZMAN, CalendarTime.NIGHTFALL.key)) }
+        val nightfall: AppModel.() -> Unit = { pages.open(Card.Zman(CalendarTime.NIGHTFALL.key)) }
         val here = textsOn(hisModel, nightfall)
         hisModel.locations.chooseDefaultPlace(miami)
         assertTrue(here != textsOn(hisModel, nightfall), "$here")
@@ -756,7 +756,7 @@ class ShowingTest {
     fun hersAlreadyOnCustomOpensNoPageBehindTheWindow() {
         hers.settings.saveHalachic(Presets.custom(PresetId.CHASSIDISH))
         pair()
-        drawnStill(hisModel.apply { pages.open(Card(CardKind.MINHAG)) }) {
+        drawnStill(hisModel.apply { pages.open(CardKind.MINHAG) }) {
             assertRefused(string(Res.string.preset_custom))
         }
     }
@@ -781,7 +781,7 @@ class ShowingTest {
 
     @Test
     fun whereHeIsIsAskedOnlyForHisZmanim() {
-        val asks = string(checkNotNull(CardKind.WHERE.title))
+        val asks = string(CardKind.WHERE.title)
         val tabs = Tab.entries.map { string(it.label) }
         // The phone found his city, and then he turned location off.
         hisPhone.locationAllowed = true

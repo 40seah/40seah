@@ -149,15 +149,10 @@ internal class SharingWork(
     fun Opened.receipt(): Receipt? =
         (this as? Opened.Content)?.let { validOrNull { recordJson.decodeFromString<Receipt>(it.text) } }
 
-    /** Whether [work] went well. The status says so if not. */
-    suspend fun attempt(work: suspend () -> Unit): Boolean = failureOf(work).also(::ended) == null
-
-    /** For a try that has an [attempt] in it: whatever goes wrong around that is a failed try too. */
-    suspend fun orFailed(work: suspend () -> Unit) {
-        failureOf(work)?.let(::ended)
-    }
-
-    /** What went wrong in [work], if anything did; only that it was cancelled is thrown. */
+    /**
+     * What went wrong in [work], if anything did; only that it was cancelled is thrown. Its kind is kept for a problem
+     * report, but the status says so only once the try has [ended] with it.
+     */
     suspend fun failureOf(work: suspend () -> Unit): Failure? =
         try {
             work()
@@ -167,6 +162,9 @@ internal class SharingWork(
         } catch (e: Exception) {
             keep(e)
         }
+
+    /** [failureOf] for a whole try of its own: the status says how it ended. */
+    suspend fun attempt(work: suspend () -> Unit): Failure? = failureOf(work).also(::ended)
 
     fun beginTry() = record { copy(lastFailure = null) }
 

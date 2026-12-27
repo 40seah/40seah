@@ -1062,9 +1062,9 @@ class AppModelTest {
     @Test
     fun backClosesTheTopPageAsItsButtonDoes() {
         model.pages.selectTab(Tab.Settings)
-        model.pages.open(Card(CardKind.MINHAG))
+        model.pages.open(CardKind.MINHAG)
         val settings = listOf(Page.Home(Tab.Today), Page.Home(Tab.Settings))
-        assertEquals(settings + Page.Setting(Card(CardKind.MINHAG)), model.pages.stack)
+        assertEquals(settings + Page.Setting(CardKind.MINHAG), model.pages.stack)
         model.pages.back()
         assertEquals(settings, model.pages.stack)
         model.pages.back()

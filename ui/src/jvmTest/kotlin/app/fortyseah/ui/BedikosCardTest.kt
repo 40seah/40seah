@@ -36,7 +36,7 @@ class BedikosCardTest {
         model: AppModel,
         act: AppScene.() -> Unit,
     ) {
-        model.pages.open(Card(CardKind.BEDIKOS))
+        model.pages.open(CardKind.BEDIKOS)
         drawnStill(model, act = act)
     }
 

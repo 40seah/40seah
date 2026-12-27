@@ -89,7 +89,7 @@ class WhatsNewModelTest {
     fun aboutOpensTheRunningVersionsNotesAtAnyTime() {
         val model = reopened("0.1.2").pastFirstRun()
         model.pages.selectTab(Tab.Settings)
-        model.pages.open(Card(CardKind.ABOUT))
+        model.pages.open(CardKind.ABOUT)
         drawingApp(model) {
             render()
             tap(string(ShellRes.string.whats_new))

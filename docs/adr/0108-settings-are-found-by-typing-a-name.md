@@ -35,4 +35,4 @@ calendar counts by, a kind of reminder. The owner scrolled up and down for the n
 A new card, rule, time or kind of reminder can be found with no change to the search; `SettingsSearchTest` opens
 everything that can be found and checks that the page names it. The pages under Help are found by their row, not each
 topic in them, and Debug mode, a switch on Settings itself, is not found. Nothing is stored, and nothing typed leaves the
-page. The Hebrew and Yiddish words need a native speaker's check.
+page. The owner checked the Yiddish; the Hebrew words need a native speaker's check.

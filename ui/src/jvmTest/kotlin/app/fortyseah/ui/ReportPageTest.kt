@@ -75,7 +75,7 @@ class ReportPageTest : ScreenshotTests() {
             height = 2 * TestWindow.PHONE.height,
             content = {
                 CompositionLocalProvider(LocalUriHandler provides uris, LocalClipboard provides clipboard) {
-                    SettingCard(Card(kind), model, phone)
+                    SettingCard(kind, model, phone)
                 }
             },
             then = read,
@@ -84,7 +84,7 @@ class ReportPageTest : ScreenshotTests() {
     @Test
     fun aboutOpensReportAProblem() {
         onCard(CardKind.ABOUT) { val _ = it.tapText(string(DiagnosticsRes.string.report_problem), it.settle(0L)) }
-        assertEquals(Page.Setting(Card(CardKind.REPORT)), model.pages.stack.last())
+        assertEquals(Page.Setting(CardKind.REPORT), model.pages.stack.last())
     }
 
     @Test

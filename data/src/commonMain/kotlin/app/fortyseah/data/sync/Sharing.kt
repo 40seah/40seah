@@ -101,6 +101,14 @@ class Sharing(
 
     private suspend fun <T> inTurn(step: suspend SharingWork.() -> T): T = turn.withLock { work.timed(step) }
 
+    /** [step] in its turn, as a try that says itself when it went well. True when anything is other than before. */
+    private suspend fun tryInTurn(step: suspend SharingWork.() -> Unit): Boolean =
+        inTurn {
+            val before = shownState
+            failureOf { step() }?.let(::ended)
+            shownState != before
+        }
+
     val on: Boolean get() = work.on
 
     /** Whether the two phones share, and neither stopped. */
@@ -171,12 +179,7 @@ class Sharing(
      * Sends what waits, or on his phone asks for a new calendar. With [look], her phone looks for his receipt even when it
      * has nothing to send. [status] says if it failed. True when anything is other than before, the calendar here too.
      */
-    suspend fun sync(look: Boolean = true): Boolean =
-        inTurn {
-            val before = shownState
-            orFailed { syncNow(look) }
-            shownState != before
-        }
+    suspend fun sync(look: Boolean = true): Boolean = tryInTurn { syncNow(look) }
 
     private suspend fun SharingWork.syncNow(look: Boolean) {
         store.cleanUpIfDue()
@@ -198,11 +201,11 @@ class Sharing(
      * save that, nothing ended: [on] stays as it was, and a [share] under way goes on and gives its own result, not STOPPED.
      */
     suspend fun stop() {
-        if (!work.attempt { work.end() }) return
+        if (work.attempt { work.end() } != null) return
         // Whatever a share was waiting for, it never goes on to save anything.
         shares.toList().forEach { it.cancel() }
         work.beginning = null
-        inTurn { orFailed { syncNow(look = false) } }
+        tryInTurn { syncNow(look = false) }
     }
 
     private fun SharingWork.end() =
@@ -223,8 +226,9 @@ class Sharing(
         }
 
     /** His phone: ends the wait for a relay that may be gone for good. Her phone is not told. */
-    suspend fun removeNow() =
-        inTurn { orFailed { if ((state.pairing as? Showing)?.stopping == true) remove(endedThere = false) } }
+    suspend fun removeNow() {
+        tryInTurn { if ((state.pairing as? Showing)?.stopping == true) remove(endedThere = false) }
+    }
 
     /** Tries [address] first, unless it is the standard server's; "" is that one too. */
     suspend fun useServer(address: String): Boolean =
@@ -236,7 +240,7 @@ class Sharing(
             attempt {
                 if (own.isNotEmpty()) ask(own) { tryOut() }
                 update { copy(server = own) }
-            }
+            } == null
         }
 
     private suspend fun Relay.tryOut() {

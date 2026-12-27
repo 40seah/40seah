@@ -30,30 +30,25 @@ import app.fortyseah.shell.res.tab_settings
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** A kind of setting card, as Settings lists it: its [title] and the [icon] on its row, or the card it is [under]. */
-interface SettingKind {
-    val title: StringResource?
-    val icon: LineIcon?
-    val under: SettingKind?
-}
-
-/** What a tap on a setting opens: a card of a [kind], with whatever else an app needs to name what it shows. */
+/** The card a tap on a setting opens: its [title], and the [icon] on its row of Settings or the card it is [under]. */
 interface SettingTarget {
-    val kind: SettingKind
+    val title: StringResource
+    val icon: LineIcon? get() = null
+    val under: SettingTarget? get() = null
 }
 
 /**
  * A setting the search can find by its [title], or by [words] that say more of it. A tap opens [card]; [on] is the page
  * that has its row, null for a row of Settings.
  */
-class SearchableSetting<C : SettingTarget>(
+class SearchableSetting<out C : SettingTarget>(
     val title: StringResource,
     val card: C,
-    val on: SettingKind? = card.kind.under,
+    val on: SettingTarget? = card.under,
     val words: List<StringResource> = emptyList(),
 ) {
     /** Its row's, or that of the row of Settings that leads to it. */
-    val icon get() = generateSequence(on ?: card.kind) { it.under }.last().icon
+    val icon get() = generateSequence(on ?: card) { it.under }.last().icon
 }
 
 /** What [query] finds among [all], each with its title on screen; null when there is nothing to look for. */
@@ -81,7 +76,7 @@ private fun <C : SettingTarget> FoundSettings(
         ListRow(
             title,
             icon = setting.icon,
-            value = setting.on?.title?.let { stringResource(it) },
+            value = setting.on?.let { stringResource(it.title) },
             onClick = {
                 focus.clearFocus()
                 onOpen(setting.card)

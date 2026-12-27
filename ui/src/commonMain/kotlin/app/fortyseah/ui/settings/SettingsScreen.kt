@@ -104,7 +104,6 @@ import app.fortyseah.zmanim.ui.CalendarTimeRows
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.ZmanimSettingsPage
 import app.fortyseah.zmanim.ui.text.measureText
-import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.stringResource
 
 /** The Settings tab: one row per setting, each opening its own card. */
@@ -116,7 +115,7 @@ fun SettingsScreen(
 ) {
     val revision = model.revision
     SettingsPage({ model.settingsFound(it) }, model.pages::open, modifier) {
-        val open = { kind: CardKind -> { model.pages.open(Card(kind)) } }
+        val open = { kind: CardKind -> { model.pages.open(kind) } }
 
         @Composable
         fun Opens(
@@ -184,7 +183,7 @@ internal fun CardRow(
     value: String? = null,
     detail: String? = null,
     onClick: (() -> Unit)?,
-) = ListRow(cardTitle(Card(kind)), icon = kind.icon, detail = detail, value = value, onClick = onClick)
+) = ListRow(stringResource(kind.title), icon = kind.icon, detail = detail, value = value, onClick = onClick)
 
 /** The rules row, naming the preset; [onClick] opens it. */
 @Composable
@@ -207,33 +206,6 @@ private fun PastPeriodsRow(
     onClick = onClick,
 )
 
-/** A card's title: its own, or the rule's or topic's it opens. */
-@Composable
-fun cardTitle(card: Card): String =
-    when (card.kind) {
-        CardKind.RULE -> {
-            stringResource(shortRuleTitle(card.key.orEmpty()))
-        }
-
-        CardKind.SOURCE -> {
-            card.source?.let { stringResource(it.title) }.orEmpty()
-        }
-
-        CardKind.HOW_TO_PAGE -> {
-            card.howTo?.let { stringResource(it.title) }.orEmpty()
-        }
-
-        CardKind.ZMAN -> {
-            zmanimCardTitle(card.key.orEmpty())?.let { stringResource(it) }.orEmpty()
-        }
-
-        else -> {
-            card.kind.title
-                ?.let { stringResource(it) }
-                .orEmpty()
-        }
-    }
-
 /** The card on top, drawn over the tabs. */
 @Composable
 fun SettingCard(
@@ -243,16 +215,20 @@ fun SettingCard(
 ) {
     val back = { model.pages.closeCard(card) }
     // Past periods has its own Save button, an entry's place its own title, the tour its steps: each draws its page.
-    if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
-    if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, onBack = back)
-    if (card.kind == CardKind.TOUR) return Tour(model, onClose = back)
-    CardPage(cardTitle(card), back) {
-        when (card.kind) {
+    if (card == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
+    if (card == CardKind.ENTRY_PLACE) return EntryPlacePage(model, onBack = back)
+    if (card == CardKind.TOUR) return Tour(model, onClose = back)
+    CardPage(stringResource(card.title), back) {
+        when (card) {
             CardKind.LANGUAGE -> {
                 LanguageChoices(platform)
             }
 
             CardKind.MINHAG -> {
+                MinhagCard(model)
+            }
+
+            is Card.SearchedRule -> {
                 MinhagCard(model, card.key)
             }
 
@@ -260,22 +236,22 @@ fun SettingCard(
                 CustomPage(model)
             }
 
-            CardKind.RULE -> {
-                card.key?.let { RuleEditor(model, it) }
+            is Card.Rule -> {
+                RuleEditor(model, card.key)
             }
 
             CardKind.ZMANIM -> {
                 ZmanimSettingsPage(
                     model.rememberHalachic().time,
                     model.rememberShitos(),
-                    onOpen = { model.pages.open(Card(CardKind.ZMAN, it)) },
+                    onOpen = { model.pages.open(Card.Zman(it)) },
                     onShitos = model.settings::setShitos,
                     onResetList = model.settings::resetShitos,
                 )
             }
 
-            CardKind.ZMAN -> {
-                card.key?.let { ZmanCard(model, it) }
+            is Card.Zman -> {
+                ZmanCard(model, card.key)
             }
 
             CardKind.WHERE -> {
@@ -357,16 +333,16 @@ fun SettingCard(
                 HowToList(model)
             }
 
-            CardKind.HOW_TO_PAGE -> {
-                card.howTo?.let { HowToPage(model, it) }
+            is Card.Topic -> {
+                HowToPage(model, card.howTo)
             }
 
             CardKind.SOURCES -> {
                 SourcesList(model)
             }
 
-            CardKind.SOURCE -> {
-                card.source?.let { SourceCard(model, it) }
+            is Card.Ruling -> {
+                SourceCard(model, card.source)
             }
 
             CardKind.TERMS -> {
@@ -378,7 +354,7 @@ fun SettingCard(
             }
 
             CardKind.ABOUT -> {
-                AboutChoices(platform) { model.pages.open(Card(CardKind.REPORT)) }
+                AboutChoices(platform) { model.pages.open(CardKind.REPORT) }
             }
 
             CardKind.REPORT -> {
@@ -422,9 +398,9 @@ private fun autoSaveText(seconds: Int): String =
 @Composable
 private fun MinhagCard(
     model: AppModel,
-    rule: String?,
+    rule: String? = null,
 ) {
-    val custom = { model.pages.open(Card(CardKind.CUSTOM)) }
+    val custom = { model.pages.open(CardKind.CUSTOM) }
     val editable = model.rememberHalachic().isEditable
     if (rule != null && !editable && model.canEdit) {
         Note(stringResource(Res.string.minhag_rule_searched, stringResource(ruleTitle(rule))))
@@ -515,7 +491,7 @@ private fun RuleSections(
     settings: HalachicSettings,
 ) {
     Section(stringResource(Res.string.group_times)) {
-        CalendarTimeRows(settings.time) { model.pages.open(Card(CardKind.ZMAN, it)) }
+        CalendarTimeRows(settings.time) { model.pages.open(Card.Zman(it)) }
     }
     // A rule this preset leaves to her rav, or that he answered, is changed only on the questions page (ADR 0087).
     SettingsCodec.rules.filter { !it.setByRav(settings) }.groupBy { it.group }.forEach { (group, rules) ->

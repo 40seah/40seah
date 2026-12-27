@@ -117,7 +117,7 @@ fun AppModel.press() = entry.press(checkNotNull(calendar.today()).view.action)
 /** Opens the Sharing page as from Settings, and then the page of [kind] if that is another. */
 fun AppModel.openSharing(kind: CardKind = CardKind.SHARING) {
     pages.selectTab(Tab.Settings)
-    listOf(CardKind.SHARING, kind).forEach { pages.open(Card(it)) }
+    listOf(CardKind.SHARING, kind).forEach { pages.open(it) }
 }
 
 /**
