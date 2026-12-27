@@ -67,7 +67,7 @@ object ReminderScheduler {
         val (scheduled, backups) =
             withContext(Dispatchers.Main) {
                 scheduledReminders(model, AndroidDisplay(context).uses24HourClock, ReminderSpan.ANDROID) to
-                    backupReminders(model, model.backupsNeeded(context.pausesWhenUnused(), isSamsung))
+                    backupReminders(model, model.reminders.backupsNeeded(context.pausesWhenUnused(), isSamsung))
             }
         withContext(Dispatchers.IO) {
             val alarms = context.getSystemService(AlarmManager::class.java)
@@ -122,7 +122,7 @@ object ReminderScheduler {
         alarm: Intent,
     ) {
         val ends = alarm.getLongExtra(EXTRA_ENDS, Long.MAX_VALUE)
-        if (!withContext(Dispatchers.Main) { model.mayRemind(Instant.fromEpochMilliseconds(ends)) }) return
+        if (!withContext(Dispatchers.Main) { model.reminders.mayRemind(Instant.fromEpochMilliseconds(ends)) }) return
         val id = alarm.getIntExtra(EXTRA_ID, 0)
         val words =
             NotificationText(alarm.getStringExtra(EXTRA_TEXT).orEmpty(), alarm.getStringExtra(EXTRA_PUBLIC).orEmpty())

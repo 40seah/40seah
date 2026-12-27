@@ -97,7 +97,7 @@ internal fun ShareAgreement(
         // Stopped with this page, as by the app lock: the Sharing page says whether it was sent or sharing is off.
         var says: StringResource? = null
         try {
-            says = model.share(code).failure
+            says = model.sync.share(code).failure
         } finally {
             busy = false
             failed = says
@@ -107,7 +107,7 @@ internal fun ShareAgreement(
     if (scanning) {
         return CodeScanner(platform, onRead = { code ->
             // The first code ends it, though the camera may see more, or one as its closed page slides away.
-            if (scanning && model.pages.last() == Page.Setting(Card(CardKind.SHARE_AGREE))) {
+            if (scanning && model.pages.stack.last() == Page.Setting(Card(CardKind.SHARE_AGREE))) {
                 scanning = false
                 busy = true
                 scope.launch { share(code) }
@@ -159,7 +159,7 @@ internal fun ShareCodePage(
         if (model.offers(CardKind.EXPORT)) {
             Section(null) {
                 ListRow(stringResource(Res.string.sharing_save_copy), onClick = {
-                    model.open(Card(CardKind.EXPORT))
+                    model.pages.open(Card(CardKind.EXPORT))
                 })
             }
         }
@@ -229,7 +229,7 @@ internal fun CodeToScan(model: AppModel) {
             launch { delay(shown.until - model.now()).also { this@LaunchedEffect.cancel() } }
             do {
                 delay(LOOK_EVERY)
-                result = model.lookForCalendar(shown)
+                result = model.sync.lookForCalendar(shown)
                 failed = result.failure
                 // A phone that failed for a moment can still use its code.
                 val waits = result == ShowResult.NOTHING_YET || result == ShowResult.PHONE_FAILED

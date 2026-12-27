@@ -61,10 +61,10 @@ class LockAndExportTest {
         // Past the first run, so without the lock the tabs would show and Back would go to Today.
         AppModel(store, platform, clock).pastFirstRun().setFlag(Flag.APP_LOCK, true)
         val model = AppModel(store, platform, clock)
-        model.selectTab(Tab.Settings)
+        model.pages.selectTab(Tab.Settings)
         assertTrue(model.locked)
         assertTrue(pressBack(model))
-        assertEquals(Tab.Settings, model.tab)
+        assertEquals(Tab.Settings, model.pages.tab)
     }
 
     @Test
@@ -72,25 +72,28 @@ class LockAndExportTest {
         runBlocking {
             val store = store()
             val model = AppModel(store, platform, clock)
-            assertTrue(model.canExport())
+            assertTrue(model.records.canExport())
             store.entries.add(EntryType.SIGHTING, now, brooklyn)
-            val file = model.exportFile("correct horse")
+            val file = model.records.exportFile("correct horse")
             // With days 1, 4 and 7 kept, a backup carries them to a new phone.
             store.settings.saveBedikahPlan(days147())
-            val planned = model.exportFile("correct horse")
+            val planned = model.records.exportFile("correct horse")
             val fresh = AppModel(store(), platform, clock).pastFirstRun()
-            assertEquals(ImportResult.DONE, fresh.importFile(planned, "correct horse"))
-            assertEquals(days147(), fresh.halachic().bedikos)
-            assertTrue(model.exportName().matches(Regex("""40seah-\d{4}-\d{2}-\d{2}\.40seah""")))
+            assertEquals(ImportResult.DONE, fresh.records.importFile(planned, "correct horse"))
+            assertEquals(days147(), fresh.settings.halachic().bedikos)
+            assertTrue(model.records.exportName().matches(Regex("""40seah-\d{4}-\d{2}-\d{2}\.40seah""")))
 
             val other = AppModel(store(), platform, clock).pastFirstRun()
-            assertEquals(ImportResult.WRONG_PASSPHRASE, other.importFile(file, "correct house"))
-            assertEquals(ImportResult.NOT_A_FILE, other.importFile("hello".encodeToByteArray(), "correct horse"))
-            assertEquals(0, other.sightingCount())
-            assertEquals(ImportResult.DONE, other.importFile(file, "correct horse"))
-            assertEquals(1, other.sightingCount())
+            assertEquals(ImportResult.WRONG_PASSPHRASE, other.records.importFile(file, "correct house"))
+            assertEquals(
+                ImportResult.NOT_A_FILE,
+                other.records.importFile("hello".encodeToByteArray(), "correct horse"),
+            )
+            assertEquals(0, other.records.sightingCount())
+            assertEquals(ImportResult.DONE, other.records.importFile(file, "correct horse"))
+            assertEquals(1, other.records.sightingCount())
             // Restoring twice adds nothing.
-            assertEquals(ImportResult.DONE, other.importFile(file, "correct horse"))
-            assertEquals(1, other.sightingCount())
+            assertEquals(ImportResult.DONE, other.records.importFile(file, "correct horse"))
+            assertEquals(1, other.records.sightingCount())
         }
 }

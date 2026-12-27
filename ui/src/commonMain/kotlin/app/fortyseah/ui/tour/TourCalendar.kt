@@ -61,7 +61,7 @@ internal class TourCalendar(
             phone = null,
         ).apply {
             locations.chooseDefaultPlace(MadeUp.CITY)
-            setAutoSaveSeconds(COUNTDOWN_SECONDS)
+            settings.setAutoSaveSeconds(COUNTDOWN_SECONDS)
             // Hints for a first look at the app, not at the tour.
             setFlag(Flag.TERMS_HINTED, true)
             setFlag(Flag.CALENDAR_STRIP_HINTED, true)
@@ -73,7 +73,7 @@ internal class TourCalendar(
 
     /** Records [action] now, with no page in between. */
     fun record(action: Action) {
-        model.press(action)
+        model.entry.press(action)
         model.entry.submit()
     }
 
@@ -90,10 +90,10 @@ internal class TourCalendar(
 
     /** Finds the next onah beinonis, by day, which the calendar shades across its square. */
     fun findOnah() {
-        onahDay = model.nextOnahBeinonis(now)
+        onahDay = model.calendar.nextOnahBeinonis(now)
         val reasons =
             onahDay
-                ?.let { model.day(it, now) }
+                ?.let { model.calendar.day(it, now) }
                 ?.onahs
                 .orEmpty()
                 .filter { it.why.isNotEmpty() }
@@ -102,7 +102,7 @@ internal class TourCalendar(
 
     fun close() = driver.close()
 
-    private fun today() = model.today(now)!!
+    private fun today() = model.calendar.today(now)!!
 
     private inline fun <reified T : StatusLine> line(): T? = today().view.lines.firstNotNullOfOrNull { it as? T }
 

@@ -31,7 +31,7 @@ fun WhereChoices(
     model.locations,
     allowed = model.rememberFromPhone { model.locations.phone.locationAllowed },
     needed = model.ownPlaceNeeded,
-    recent = remember(model.revision) { model.recentPlaces() },
+    recent = remember(model.revision) { model.entry.recentPlaces() },
     onPick = onPick,
     takesPhonesPlace = takesPhonesPlace,
     showsAnotherCity = showsAnotherCity,
@@ -45,10 +45,10 @@ internal fun EntryPlacePage(
 ) {
     // Read once, so the page keeps its title while it slides away after a pick.
     val draft = remember { model.entry.draft }
-    val forNow = remember { draft?.let(model::isForNow) ?: model.confirmingIsForNow }
+    val forNow = remember { draft?.let(model.entry::isForNow) ?: model.saves.confirmingIsForNow }
     CardPage(stringResource(if (forNow) Res.string.where_title else Res.string.where_title_then), onBack) {
         WhereChoices(model, takesPhonesPlace = forNow) {
-            if (draft != null) model.pickPlace(it) else model.correctPlace(it)
+            if (draft != null) model.entry.pickPlace(it) else model.saves.correctPlace(it)
             onBack()
         }
     }

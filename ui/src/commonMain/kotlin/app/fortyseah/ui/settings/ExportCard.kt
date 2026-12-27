@@ -71,7 +71,7 @@ fun ExportChoices(
     )
     SaveFileButton(
         stringResource(Res.string.export_save),
-        { model.exportName() to model.exportFile(typed.passphrase) },
+        { model.records.exportName() to model.records.exportFile(typed.passphrase) },
         platform::saveFile,
         enabled = typed.ready,
     ) {
@@ -106,7 +106,7 @@ private fun RestoreFromFile(
             val bytes = file ?: return@MainButton
             working = true
             scope.launch {
-                result = model.importFile(bytes, passphrase.text.toString())
+                result = model.records.importFile(bytes, passphrase.text.toString())
                 working = false
                 if (result == ImportResult.DONE) {
                     file = null

@@ -148,8 +148,8 @@ internal enum class TourPage(
         start = {
             throughTheMikvah()
             // Not selectTab, which debug mode's log notes as hers.
-            onahDay?.let(model::showDay)
-            model.calendarDay = null
+            onahDay?.let(model.pages::showDay)
+            model.pages.calendarDay = null
         },
         play = { calendar, names ->
             rest(LOOK)
@@ -168,7 +168,7 @@ internal enum class TourPage(
         Res.string.tour_words_line,
         start = {
             throughTheMikvah()
-            onahDay?.let(model::showDay)
+            onahDay?.let(model.pages::showDay)
         },
         play = { calendar, names ->
             closeOn(names.why, calendar.onahWhy)
@@ -212,7 +212,7 @@ internal fun Tour(
     val driver = model.platform.memoryDriver ?: return
     val open =
         remember {
-            model.minhagRules().let { rules ->
+            model.settings.minhagRules().let { rules ->
                 { TourCalendar(driver(), rules, model.platform.pagesSlide) }
             }
         }

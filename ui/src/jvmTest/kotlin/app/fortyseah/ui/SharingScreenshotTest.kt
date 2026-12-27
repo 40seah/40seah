@@ -98,10 +98,10 @@ class SharingScreenshotTest : ScreenshotTests() {
         pair()
         both.forEach { assertIcon(icon, it) }
         relay.down = true
-        herModel.stopSharing()
+        herModel.sync.stopSharing()
         assertIcon(iconWithDot, herModel)
         relay.down = false
-        herModel.syncNow()
+        herModel.sync.syncNow()
         assertIcon(null, herModel)
     }
 
@@ -110,7 +110,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         pair()
         both.forEach { model ->
             drawnStill(model) { tapIcon(icon) }
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), model.pages.last())
+            assertEquals(Page.Setting(Card(CardKind.SHARING)), model.pages.stack.last())
         }
     }
 
@@ -122,11 +122,11 @@ class SharingScreenshotTest : ScreenshotTests() {
             drawnStill(model) {
                 assertEquals(listOf(icon), syncIcons())
                 relay.down = true
-                model.syncNow()
+                model.sync.syncNow()
                 render()
                 assertEquals(listOf(iconWithDot), syncIcons())
                 relay.down = false
-                model.syncNow()
+                model.sync.syncNow()
                 render()
                 assertEquals(listOf(icon), syncIcons())
             }
@@ -222,13 +222,13 @@ class SharingScreenshotTest : ScreenshotTests() {
         draw("server", page(herModel, CardKind.SYNC_SERVER))
         runBlocking { couple.shareTooLate(couple.anotherPhone()) }
         draw("not-received", page(herModel, CardKind.SHARING))
-        herModel.sawNotReceived()
+        herModel.sync.sawNotReceived()
         pairOnOwnServer()
         draw("hers", page(herModel, CardKind.SHARING))
         draw("his", page(hisModel, CardKind.SHARING))
         draw("every", page(hisModel, CardKind.SYNC_EVERY))
         relay.down = true
-        both.forEach { it.stopSharing() }
+        both.forEach { it.sync.stopSharing() }
         draw("ending", page(herModel, CardKind.SHARING))
         draw("removing", page(hisModel, CardKind.SHARING))
     }
@@ -288,11 +288,11 @@ class SharingScreenshotTest : ScreenshotTests() {
             held.complete(Unit)
             render()
             assertEquals(OWN_SERVER, herModel.shares.server)
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
+            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.stack.last())
             tap(string(Res.string.sharing_server))
             doubleTap(STANDARD_RELAY)
             assertEquals("", herModel.shares.server)
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
+            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.stack.last())
         }
 
     @Test
@@ -307,7 +307,7 @@ class SharingScreenshotTest : ScreenshotTests() {
             held.complete(Unit)
             render()
             assertEquals(OWN_SERVER, herModel.shares.server)
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
+            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.stack.last())
         }
 
     @Test
@@ -350,7 +350,7 @@ class SharingScreenshotTest : ScreenshotTests() {
             )
             tap(string(Res.string.sharing_remove_now))
         }
-        assertEquals(SetupStep.WELCOME, hisModel.setup)
+        assertEquals(SetupStep.WELCOME, hisModel.setup.current)
     }
 
     private val checksOften by lazy { string(Res.string.sharing_how_often, "4 hours") }
@@ -359,7 +359,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     fun aCalendarOnItsWayOutIsNoLongerChecked() {
         pairOnOwnServer()
         relay.down = true
-        hisModel.stopSharing()
+        hisModel.sync.stopSharing()
         onPage(hisModel) {
             assertShows(
                 listOf(Res.string.sharing_now, Res.string.sharing_server, Res.string.sharing_remove_now),
@@ -372,7 +372,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     @Test
     fun afterHeStoppedHerPageSaysSoUntilSheStopsToo() {
         pair()
-        hisModel.stopSharing()
+        hisModel.sync.stopSharing()
         onPage(herModel) {
             assertEquals(SharingLine.STOPPED_THERE, herModel.line)
             assertShows(
@@ -398,7 +398,7 @@ class SharingScreenshotTest : ScreenshotTests() {
             tap(string(DesignRes.string.ok))
             assertTrue("Both phones match" in texts(), "the first phone still shows it: ${texts()}")
         }
-        herModel.selectTab(Tab.Today)
+        herModel.pages.selectTab(Tab.Today)
         drawnStill(herModel) { assertEquals(listOf(icon), syncIcons()) }
     }
 
@@ -430,7 +430,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     fun theServerCannotChangeWhileSharing() {
         val open = { model: AppModel ->
             onPage(model) { tap(string(Res.string.sharing_server)).let { texts() } }
-            model.pages.last()
+            model.pages.stack.last()
         }
         val page = Page.Setting(Card(CardKind.SHARING))
         assertEquals(Page.Setting(Card(CardKind.SYNC_SERVER)), open(herModel))
@@ -485,7 +485,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         pairOnOwnServer()
         both.forEach { model -> assertTrue(says("4 hours") in onPage(model) { texts() }) }
         hisModel.shares.every = 15.minutes
-        hisModel.syncNow()
+        hisModel.sync.syncNow()
         both.reversed().forEach { model -> assertTrue(says("15 minutes") in onPage(model) { texts() }) }
     }
 
@@ -495,7 +495,8 @@ class SharingScreenshotTest : ScreenshotTests() {
         listOf(herModel to true, cannot to false).forEach { (model, can) ->
             assertEquals(
                 can,
-                string(Res.string.sharing_title) in drawnStill(model.apply { selectTab(Tab.Settings) }) { texts() },
+                string(Res.string.sharing_title) in
+                    drawnStill(model.apply { pages.selectTab(Tab.Settings) }) { texts() },
             )
         }
     }
@@ -516,7 +517,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         // On both, so that each has its dot.
         couple.sheAdds()
         relay.down = true
-        both.forEach { it.syncNow() }
+        both.forEach { it.sync.syncNow() }
         inEveryLanguage { suffix, rtl ->
             both.zip(listOf("hers", "his")).forEach { (model, whose) ->
                 val name = "today-synced-$whose"

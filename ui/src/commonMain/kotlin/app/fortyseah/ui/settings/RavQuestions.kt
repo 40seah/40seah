@@ -35,14 +35,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun RavQuestionsPage(model: AppModel) {
     val settings = model.rememberHalachic()
-    val page = remember(model.revision) { ravPage(model.ravQuestions(), settings) }
+    val page = remember(model.revision) { ravPage(model.calendar.ravQuestions(), settings) }
     var asking by remember { mutableStateOf<RavQuestion?>(null) }
     val takeBack =
         askFirst<RavQuestion>(
             stringResource(Res.string.rav_take_back_title),
             stringResource(Res.string.rav_take_back_confirm),
             { listOf(stringResource(Res.string.rav_take_back_text)) },
-        ) { model.answerRav(it, null) }
+        ) { model.settings.answerRav(it, null) }
     listOf(Res.string.rav_open to page.raised, Res.string.rav_other to page.others).forEach { (title, questions) ->
         if (questions.isNotEmpty()) {
             Section(stringResource(title)) {
@@ -65,7 +65,7 @@ internal fun RavQuestionsPage(model: AppModel) {
     asking?.let { q ->
         RavAnswerDialog(q, settings) { answer ->
             asking = null
-            answer?.let { model.answerRav(q, it) }
+            answer?.let { model.settings.answerRav(q, it) }
         }
     }
 }

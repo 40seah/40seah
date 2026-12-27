@@ -70,7 +70,7 @@ import app.fortyseah.design.res.Res as DesignRes
 @Composable
 fun SharingPage(model: AppModel) {
     val sharing = model.sharing ?: return
-    LaunchedEffect(Unit) { model.syncNow() }
+    LaunchedEffect(Unit) { model.sync.syncNow() }
     // Read again whenever a sync or a stop is done.
     val status = remember(model.revision) { sharing.status() }
     if (status.line == SharingLine.OFF) {
@@ -78,10 +78,10 @@ fun SharingPage(model: AppModel) {
     } else {
         StatusCard(status)
         if (status.line == SharingLine.NOT_RECEIVED) {
-            MainButton(stringResource(DesignRes.string.ok), model::sawNotReceived, afterFields = true)
-        } else if (model.syncs) {
-            val now = stringResource(if (model.syncing) DesignRes.string.file_working else Res.string.sharing_now)
-            MainButton(now, model::syncNow, !model.syncing, afterFields = true)
+            MainButton(stringResource(DesignRes.string.ok), model.sync::sawNotReceived, afterFields = true)
+        } else if (model.sync.syncs) {
+            val now = stringResource(if (model.sync.syncing) DesignRes.string.file_working else Res.string.sharing_now)
+            MainButton(now, model.sync::syncNow, !model.sync.syncing, afterFields = true)
         }
     }
     // Every few seconds for two minutes, while the two may still be together: her answer to his code, then his receipt.
@@ -89,12 +89,12 @@ fun SharingPage(model: AppModel) {
         LaunchedEffect(Unit) {
             repeat((2.minutes / LOOK_EVERY).toInt()) {
                 delay(LOOK_EVERY)
-                model.sync()
+                model.sync.sync()
             }
         }
     }
     val server = sharing.server
-    val open = { kind: CardKind -> { model.open(Card(kind)) } }
+    val open = { kind: CardKind -> { model.pages.open(Card(kind)) } }
     Section(null) {
         listOf(
             CardKind.SHARE_AGREE,
@@ -111,7 +111,7 @@ fun SharingPage(model: AppModel) {
     }
     if (!sharing.on) return
     var stopFailed by remember { mutableStateOf(false) }
-    val stop = { stopFailed = !model.stopSharing() }
+    val stop = { stopFailed = !model.sync.stopSharing() }
     when {
         // Until either of them stops, his phone checks for changes.
         sharing.goesOn -> {
@@ -125,7 +125,7 @@ fun SharingPage(model: AppModel) {
         }
 
         model.viewing -> {
-            ActionRow(stringResource(Res.string.sharing_remove_now), model::removeNow)
+            ActionRow(stringResource(Res.string.sharing_remove_now), model.sync::removeNow)
         }
 
         // He stopped, so there is nothing to ask her.

@@ -92,7 +92,7 @@ fun FirstRun(
                     // Not at the foot: a short window at the largest text has no room there for a second button.
                     QuietButton(
                         stringResource(Res.string.welcome_other_phone),
-                        rememberPastDoubleTap()({ model.nextStep(step, fromAnotherPhone = true) }),
+                        rememberPastDoubleTap()({ model.setup.nextStep(step, fromAnotherPhone = true) }),
                         Modifier.fillMaxWidth().padding(top = Space.Large),
                     )
                 }
@@ -128,7 +128,7 @@ fun FirstRun(
                     model.revision,
                     model.locations.location,
                     now,
-                ) { model.today(now)?.let { model.day(it.date, now) } }
+                ) { model.calendar.today(now)?.let { model.calendar.day(it.date, now) } }
             if (today == null) {
                 CitySearch(step, model)
             } else {
@@ -142,7 +142,10 @@ fun FirstRun(
                     picture = { PictureIcon(SoftOutline.FOUR, LineIcon.SUNSET) },
                 ) {
                     DayTimes(today)
-                    LinkLine(stringResource(Res.string.change_location), rememberPastDoubleTap()(model::changeCity))
+                    LinkLine(
+                        stringResource(Res.string.change_location),
+                        rememberPastDoubleTap()(model.setup::changeCity),
+                    )
                 }
             }
         }
@@ -192,7 +195,7 @@ fun FirstRun(
         }
 
         SetupStep.TOUR -> {
-            Tour(model, onClose = { model.endSetup(step) }, ownsBack = true)
+            Tour(model, onClose = { model.setup.endSetup(step) }, ownsBack = true)
         }
     }
 }
@@ -218,9 +221,9 @@ private fun CitySearch(
     enabled = false,
 ) {
     WhereChoices(model) {
-        if (model.setup == step) {
+        if (model.setup.current == step) {
             model.locations.chooseDefaultPlace(it)
-            if (step.over != null) model.stepBack(step)?.invoke()
+            if (step.over != null) model.setup.stepBack(step)?.invoke()
         }
     }
 }
@@ -244,22 +247,22 @@ private fun Question(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pastDoubleTap = rememberPastDoubleTap()
-    val next = pastDoubleTap { model.nextStep(step) }
+    val next = pastDoubleTap { model.setup.nextStep(step) }
     StepPage(
         title,
         line,
-        model.stepBack(step)?.let(pastDoubleTap),
+        model.setup.stepBack(step)?.let(pastDoubleTap),
         bottom =
             button?.let { onward ->
                 {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        instead?.let { QuietButton(stringResource(it), pastDoubleTap { model.endSetup(step) }) }
+                        instead?.let { QuietButton(stringResource(it), pastDoubleTap { model.setup.endSetup(step) }) }
                         MainButton(stringResource(onward), next, enabled = enabled)
                     }
                 }
             },
         picture = picture,
-        progress = model.progress(step),
+        progress = model.setup.progress(step),
         onSkip = next.takeIf { skippable },
         centered = centered,
         content = content,

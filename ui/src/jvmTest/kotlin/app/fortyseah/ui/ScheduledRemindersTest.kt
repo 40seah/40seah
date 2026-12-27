@@ -54,7 +54,9 @@ class ScheduledRemindersTest {
     /** A separation on record, with notification details hidden behind [words]. */
     private fun hideDetails(words: String) {
         store.add(sampleSeparation())
-        model.setNotificationPrefs(model.notificationPrefs().copy(discreet = true, discreetText = words))
+        model.settings.setNotificationPrefs(
+            model.settings.notificationPrefs().copy(discreet = true, discreetText = words),
+        )
     }
 
     @Test
@@ -62,7 +64,7 @@ class ScheduledRemindersTest {
         runBlocking {
             store.add(sampleSeparation())
             store.settings.saveBedikahPlan(EVERY_BEDIKAH)
-            model.setNotificationPrefs(everyReminderOn)
+            model.settings.setNotificationPrefs(everyReminderOn)
             val scheduled = schedule()
             val bedikah = scheduled.first { it.reminder.bedikahSlot != null }
             assertNull(scheduled.first { it.reminder.bedikahSlot == null }.done)
@@ -104,7 +106,7 @@ class ScheduledRemindersTest {
         clock.time = history.entries.last().at
         val model = AppModel(store, NoPlatform, clock)
         model.locations.chooseDefaultPlace(place)
-        model.setNotificationPrefs(prefs)
+        model.settings.setNotificationPrefs(prefs)
         return scheduledReminders(model, false, ReminderSpan.IPHONE) to recentNotifications(model, false)
     }
 
@@ -209,7 +211,7 @@ class ScheduledRemindersTest {
             ends: String = "2027-02-01T12:00",
         ): Boolean {
             clock.time = LocalDateTime.parse(at).instantIn(brooklyn.timeZone)
-            return model.mayRemind(LocalDateTime.parse(ends).instantIn(brooklyn.timeZone))
+            return model.reminders.mayRemind(LocalDateTime.parse(ends).instantIn(brooklyn.timeZone))
         }
         assertTrue(mayRemind("2027-01-07T12:00"))
         assertFalse(mayRemind("2027-01-07T12:00", ends = "2027-01-07T12:00"), "what it is about is over")
@@ -223,12 +225,12 @@ class ScheduledRemindersTest {
 
     @Test
     fun aPhoneNeedsABackupOnlyForWhatMayStopItsReminders() {
-        assertEquals(emptySet(), model.backupsNeeded(pausesWhenUnused = null, hasNeverSleepingList = false))
-        assertEquals(emptySet(), model.backupsNeeded(pausesWhenUnused = false, hasNeverSleepingList = false))
-        assertEquals(setOf(BackupReminders.PAUSED), model.backupsNeeded(true, hasNeverSleepingList = false))
-        assertEquals(setOf(BackupReminders.SAMSUNG), model.backupsNeeded(false, hasNeverSleepingList = true))
+        assertEquals(emptySet(), model.reminders.backupsNeeded(pausesWhenUnused = null, hasNeverSleepingList = false))
+        assertEquals(emptySet(), model.reminders.backupsNeeded(pausesWhenUnused = false, hasNeverSleepingList = false))
+        assertEquals(setOf(BackupReminders.PAUSED), model.reminders.backupsNeeded(true, hasNeverSleepingList = false))
+        assertEquals(setOf(BackupReminders.SAMSUNG), model.reminders.backupsNeeded(false, hasNeverSleepingList = true))
         model.setFlag(Flag.NEVER_SLEEPING, true)
-        assertEquals(setOf(BackupReminders.PAUSED), model.backupsNeeded(true, hasNeverSleepingList = true))
+        assertEquals(setOf(BackupReminders.PAUSED), model.reminders.backupsNeeded(true, hasNeverSleepingList = true))
     }
 
     @Test

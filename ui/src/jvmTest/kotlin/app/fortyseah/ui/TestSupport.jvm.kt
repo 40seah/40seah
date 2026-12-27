@@ -14,6 +14,7 @@ import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.rules.BedikahPlan
@@ -40,7 +41,6 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
-import app.fortyseah.ui.entry.CountdownActions
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
@@ -79,15 +79,15 @@ fun AppModel.lockAfterAway(clock: TestClock) {
 
 /** Goes on from the setup question on screen, if there is one, as its button does. */
 fun AppModel.nextStep() {
-    setup?.let(::nextStep)
+    setup.current?.let(setup::nextStep)
 }
 
 /** [this] model with every setup question answered, in Brooklyn unless it has a place, so the app shows its tabs. */
 fun AppModel.pastFirstRun() =
     apply {
-        if (place() == null) locations.chooseDefaultPlace(brooklyn)
-        askNew()
-        while (setup != null) nextStep()
+        if (calendar.place() == null) locations.chooseDefaultPlace(brooklyn)
+        setup.askNew()
+        while (setup.current != null) nextStep()
     }
 
 /**
@@ -111,13 +111,16 @@ val AppModel.shares: Sharing get() = checkNotNull(sharing)
 /** What the Sharing page says first. */
 val AppModel.line: SharingLine get() = shares.status().line
 
+/** The one entry saved and waiting to be confirmed. */
+val AppModel.waiting: StoredEntry get() = saves.confirming.single()
+
 /** Presses the round button, which opens an entry that counts down until it is saved. */
-fun AppModel.press() = press(checkNotNull(today()).view.action)
+fun AppModel.press() = entry.press(checkNotNull(calendar.today()).view.action)
 
 /** Opens the Sharing page as from Settings, and then the page of [kind] if that is another. */
 fun AppModel.openSharing(kind: CardKind = CardKind.SHARING) {
-    selectTab(Tab.Settings)
-    listOf(CardKind.SHARING, kind).forEach { open(Card(it)) }
+    pages.selectTab(Tab.Settings)
+    listOf(CardKind.SHARING, kind).forEach { pages.open(Card(it)) }
 }
 
 /**
@@ -280,8 +283,8 @@ fun ImageComposeScene.type(
 /** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */
 fun AppModel.withPastPeriod(date: LocalDate) =
     apply {
-        savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true)
-        confirmed()
+        records.savePastPeriods(listOf(PastPeriod(date, Onah.DAY)), wentToMikvah = true)
+        saves.confirmed()
     }
 
 /** The sample history in Brooklyn, on a phone whose clock reads [at], keeping the bedikos of [bedikos] if given. */
@@ -312,18 +315,15 @@ fun TodayShot(
     onChangeLocation = onChangeLocation,
 )
 
-/** A countdown that does nothing, for drawing the screens that have one. */
-object NoCountdownActions : CountdownActions {
+/** An entry screen that does nothing, for drawing it. */
+object NoEntryActions : EntryActions {
+    override fun cancel() {}
+
     override fun pause() {}
 
     override fun tick(step: Duration) {}
 
     override fun submit() {}
-}
-
-/** An entry screen that does nothing, for drawing it. */
-object NoEntryActions : EntryActions {
-    override fun cancel() {}
 
     override fun pickType(type: EntryType) {}
 

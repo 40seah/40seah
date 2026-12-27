@@ -43,7 +43,7 @@ internal class SearchableSetting(
 
 /** Every setting this phone has, read from the lists its pages are drawn from. */
 internal fun AppModel.searchableSettings(): List<SearchableSetting> {
-    val rules = halachic()
+    val rules = settings.halachic()
     return CardKind.entries.filter { (it.icon != null || it.under != null) && offers(it) }.mapNotNull(::cardSetting) +
         PARTS.filter { (_, on) -> offers(on) }.map { (title, on) -> SearchableSetting(title, Card(on), on) } +
         ReminderKind.entries.filter(::offers).map {
@@ -68,7 +68,8 @@ internal fun AppModel.searchableSettings(): List<SearchableSetting> {
 /** The row to [kind]'s card, found by `search_<kind>` too where there is one; null for a card that one row cannot name. */
 private fun AppModel.cardSetting(kind: CardKind): SearchableSetting? {
     val title = locations.location?.rowTitle.takeIf { kind == CardKind.WHERE } ?: kind.title ?: return null
-    val presets = if (kind == CardKind.MINHAG) PresetId.choices(PresetId.entries, halachic().preset) else emptyList()
+    val presets =
+        if (kind == CardKind.MINHAG) PresetId.choices(PresetId.entries, settings.halachic().preset) else emptyList()
     val more = listOfNotNull(textNamedOrNull("search_${kind.name.lowercase()}"))
     return SearchableSetting(title, Card(kind), words = more + presets.map(::presetTitle))
 }

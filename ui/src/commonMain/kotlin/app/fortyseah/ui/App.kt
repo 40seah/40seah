@@ -117,7 +117,7 @@ private fun Screens(
 
     // With location on, the phone gets time to find her first. A place it reports does not end the wait: it may
     // be old. One reported later is checked as it comes.
-    LaunchedEffect(model.returnedAt, model.inFront, model.locked, model.setup == null) {
+    LaunchedEffect(model.returnedAt, model.inFront, model.locked, model.setup.current == null) {
         if (platform.locationAllowed) delay(FIND_TIME)
         snapshotFlow { model.locations.location }.collect { model.locations.checkTravel() }
     }
@@ -131,11 +131,11 @@ private fun Screens(
             LockScreen(platform, model::unlock)
         }
 
-        model.setup != null -> {
+        model.setup.current != null -> {
             // The steps shown are a back stack of their own; what Back does on the first is that step's own.
             val motion = pageMotion(platform)
             pages.SaveableStateProvider(SETUP) {
-                NavDisplay(model.setupSteps, onBack = { model.stepBack()?.invoke() }) { step ->
+                NavDisplay(model.setup.stack, onBack = { model.setup.stepBack()?.invoke() }) { step ->
                     NavEntry(step, metadata = motion) { FirstRun(step, model, platform, now) }
                 }
             }
@@ -150,12 +150,12 @@ private fun Screens(
             pages.SaveableStateProvider(PAGES) {
                 TabFrame(
                     Tab.entries,
-                    model.tab,
-                    model::selectTab,
-                    showTabs = model.pages.last() is Page.Home,
+                    model.pages.tab,
+                    model.pages::selectTab,
+                    showTabs = model.pages.stack.last() is Page.Home,
                 ) { modifier ->
                     AppPages(model, platform, now, modifier, zmanimDay, { zmanimDay = it }) { page ->
-                        if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, now)
+                        if (page == model.pages.stack.last() && page !in CORRECTING) WaitingWindow(model, now)
                     }
                 }
             }
@@ -192,14 +192,14 @@ internal fun AppPages(
         over(page)
     }
     // Clipped, so on a wide window a page sliding away does not cross the rail.
-    NavDisplay(model.pages, Modifier.fillMaxSize().clipToBounds(), onBack = model::back) { page ->
+    NavDisplay(model.pages.stack, Modifier.fillMaxSize().clipToBounds(), onBack = model.pages::back) { page ->
         NavEntry(page, metadata = if (page is Page.Home) motion + TAPPED_AT_ONCE else motion) { content(page) }
     }
 }
 
 /** The entries whose save she has still to confirm, read again whenever anything is saved. */
 @Composable
-private fun AppModel.rememberConfirming() = remember(revision) { confirming }
+private fun AppModel.rememberConfirming() = remember(revision) { saves.confirming }
 
 /** The one window she has to answer now, if any: where she is after travel, then the first save to be confirmed. */
 @Composable
@@ -211,7 +211,7 @@ private fun WaitingWindow(
         return TravelDialog(
             travel,
             caution = { TravelCaution(it) },
-            onUpdate = { model.open(Card(CardKind.WHERE)) },
+            onUpdate = { model.pages.open(Card(CardKind.WHERE)) },
             onStayed = model.locations::stayedInPlace,
             onSeen = model.locations::sawTravel,
         )
@@ -222,12 +222,12 @@ private fun WaitingWindow(
     key(saved.map { it.id }) {
         SavedDialog(
             saved,
-            model::entryDay,
-            forNow = remember(saved, now) { model.confirmingIsForNow },
+            model.calendar::entryDay,
+            forNow = remember(saved, now) { model.saves.confirmingIsForNow },
             locationOff = model.rememberLocationOff(),
-            onConfirm = model::confirmed,
-            onElsewhere = { model.open(Card(CardKind.ENTRY_PLACE)) },
-            onEdit = model::editConfirming,
+            onConfirm = model.saves::confirmed,
+            onElsewhere = { model.pages.open(Card(CardKind.ENTRY_PLACE)) },
+            onEdit = model.entry::editConfirming,
         )
     }
 }
@@ -262,15 +262,14 @@ private fun PageContent(
                 EntryScreen(
                     draft = draft,
                     now = now,
-                    currentPlace = model.place(),
-                    recentPlaces = remember(model.revision) { model.recentPlaces() },
-                    sunset = model::sunset,
-                    entryDay = model::entryDay,
-                    actions = model,
-                    onSearchPlace = { model.open(Card(CardKind.ENTRY_PLACE)) },
-                    countdown = model.entry,
-                    preview = model::previewDraft,
-                    shailahOpen = remember(model.revision) { model.openShailahs().isNotEmpty() },
+                    currentPlace = model.calendar.place(),
+                    recentPlaces = remember(model.revision) { model.entry.recentPlaces() },
+                    sunset = model.calendar::sunset,
+                    entryDay = model.calendar::entryDay,
+                    actions = model.entry,
+                    onSearchPlace = { model.pages.open(Card(CardKind.ENTRY_PLACE)) },
+                    preview = model.shailahs::previewDraft,
+                    shailahOpen = remember(model.revision) { model.shailahs.openShailahs().isNotEmpty() },
                 )
             }
         }
@@ -278,21 +277,21 @@ private fun PageContent(
         Page.ShailahList -> {
             val here = model.rememberPlace() ?: return
             ShailahListScreen(
-                shailahs = remember(model.revision) { model.openShailahs() },
-                preview = model::previewAnswer,
-                onOpen = model::openEntry,
-                onAnswer = model::answerNow,
-                onBack = model::closeShailahList,
+                shailahs = remember(model.revision) { model.shailahs.openShailahs() },
+                preview = model.shailahs::previewAnswer,
+                onOpen = model.entry::openEntry,
+                onAnswer = model.shailahs::answerNow,
+                onBack = model.pages::closeShailahList,
                 here = here,
             )
         }
 
         Page.BedikahWeek -> {
             BedikahWeekScreen(
-                days = remember(model.revision, now) { model.bedikahDays(now) },
-                onTick = { date, tick -> model.tapBedikah(tick, date) },
-                onAsk = model::askAboutBedikah,
-                onBack = model::closeBedikahWeek,
+                days = remember(model.revision, now) { model.bedikos.bedikahDays(now) },
+                onTick = { date, tick -> model.bedikos.tapBedikah(tick, date) },
+                onAsk = model.bedikos::askAboutBedikah,
+                onBack = model.pages::closeBedikahWeek,
             )
         }
     }
@@ -314,7 +313,7 @@ private fun TabPage(
 ) {
     when (tab) {
         Tab.Today -> {
-            val state = remember(model.revision, now, model.locations.location) { model.today(now) } ?: return
+            val state = remember(model.revision, now, model.locations.location) { model.calendar.today(now) } ?: return
             val clock24 = LocalUses24HourClock.current
             var missing by remember { mutableStateOf<MissingBedikah?>(null) }
             val sharing = remember(model.revision, now) { model.sharing?.status() }
@@ -322,34 +321,34 @@ private fun TabPage(
             val cityMayBeOld = !model.viewing && model.rememberLocationOff()
             TodayScreen(
                 state = state,
-                onPress = model::press,
-                onShowDay = model::showDay,
+                onPress = model.entry::press,
+                onShowDay = model.pages::showDay,
                 onLine = { line -> lineAction(line) { missing = it } },
-                onAskRav = { model.open(Card(CardKind.RAV)) },
+                onAskRav = { model.pages.open(Card(CardKind.RAV)) },
                 modifier = modifier,
-                openShailahs = remember(model.revision) { model.openShailahs().size },
-                onOpenShailahs = model::openShailahList,
-                onTick = { model.tapBedikah(it) },
-                onWeek = model::openBedikahWeek,
-                onChangeLocation = { model.open(Card(CardKind.WHERE)) }.takeIf { cityMayBeOld },
+                openShailahs = remember(model.revision) { model.shailahs.openShailahs().size },
+                onOpenShailahs = model.pages::openShailahList,
+                onTick = { model.bedikos.tapBedikah(it) },
+                onWeek = model.pages::openBedikahWeek,
+                onChangeLocation = { model.pages.open(Card(CardKind.WHERE)) }.takeIf { cityMayBeOld },
                 offer = model.rememberFromPhone { model.offer() },
                 onTakeOffer = model::take,
                 onDismissOffer = model::dismiss,
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
-                today = { model.day(state.date, now) },
+                today = { model.calendar.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
                 syncDot = sharing?.takeIf { it.line != SharingLine.OFF }?.dot,
-                onOpenSharing = { model.open(Card(CardKind.SHARING)) },
+                onOpenSharing = { model.pages.open(Card(CardKind.SHARING)) },
             )
-            val whatsNew = remember(model.revision) { model.whatsNew() }
-            if (whatsNew != null) WhatsNewSheet(whatsNew, model::sawWhatsNew)
+            val whatsNew = remember(model.revision) { model.setup.whatsNew() }
+            if (whatsNew != null) WhatsNewSheet(whatsNew, model.setup::sawWhatsNew)
             // Whatever waits for her answer comes before a question about settings.
             val waits = whatsNew != null || model.locations.travel != null || model.rememberConfirming().any()
-            LaunchedEffect(waits) { if (!waits) model.askNew() }
+            LaunchedEffect(waits) { if (!waits) model.setup.askNew() }
             missing?.let { m ->
                 MissingBedikahDialog(m, model.rememberHalachic().separation) { checked ->
                     missing = null
-                    checked?.let { model.answerMissingBedikah(m.date, it) }
+                    checked?.let { model.bedikos.answerMissingBedikah(m.date, it) }
                 }
             }
         }
@@ -359,31 +358,31 @@ private fun TabPage(
             val view = model.rememberCalendarView()
             CalendarScreen(
                 today = place.dateOf(now),
-                selected = model.calendarDay,
+                selected = model.pages.calendarDay,
                 // The time too: today's square and the shading up to now move on with it.
                 revision = Triple(model.revision, model.locations.location, now),
-                month = { model.month(it, now) },
-                onSelect = { model.calendarDay = it },
+                month = { model.calendar.month(it, now) },
+                onSelect = { model.pages.calendarDay = it },
                 modifier = modifier,
                 view = view,
-                onView = model::changeCalendarView,
+                onView = model.settings::changeCalendarView,
                 onStripHinted = model.rememberHint(Flag.CALENDAR_STRIP_HINTED),
                 legend = { TintKey() },
                 behind = rememberTints(),
             )
             // Its window is over the whole app, so it is not drawn until the entry opened from it is closed.
-            val shown = model.calendarDay.takeIf { model.pages.last() == Page.Home(tab) }
+            val shown = model.pages.calendarDay.takeIf { model.pages.stack.last() == Page.Home(tab) }
             if (shown != null) {
                 val state =
-                    remember(shown, model.revision, now, model.locations.location) { model.day(shown, now) }
+                    remember(shown, model.revision, now, model.locations.location) { model.calendar.day(shown, now) }
                 if (state != null) {
                     DayCard(
                         day = state,
-                        onMove = { model.calendarDay = shown.plusDays(it) },
-                        onPress = { model.pressOn(shown, it) },
-                        onClose = model::closeDay,
-                        onOpenEntry = model::openEntry,
-                        onTick = { model.tapBedikah(it, shown) },
+                        onMove = { model.pages.calendarDay = shown.plusDays(it) },
+                        onPress = { model.entry.pressOn(shown, it) },
+                        onClose = model.pages::closeDay,
+                        onOpenEntry = model.entry::openEntry,
+                        onTick = { model.bedikos.tapBedikah(it, shown) },
                     )
                 }
             }
@@ -400,14 +399,14 @@ private fun TabPage(
                 place = place,
                 shownDay = zmanimDay?.let(LocalDate::fromEpochDays),
                 revision = model.revision,
-                day = { model.zmanim(it, place, full) },
+                day = { model.calendar.zmanim(it, place, full) },
                 now = now,
                 full = full,
                 otherCity = model.zmanimPlace != null,
                 onDayShown = { onZmanimDay(it.toEpochDays()) },
                 onToggleFull = { model.setFlag(Flag.ZMANIM_ALL, !full) },
-                onOtherCity = { model.open(Card(CardKind.ZMANIM_CITY)) },
-                onSettings = { model.open(Card(CardKind.ZMANIM)) },
+                onOtherCity = { model.pages.open(Card(CardKind.ZMANIM_CITY)) },
+                onSettings = { model.pages.open(Card(CardKind.ZMANIM)) },
                 modifier = modifier,
                 onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),
             )

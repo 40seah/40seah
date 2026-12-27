@@ -2,7 +2,8 @@
 
 - Status: Accepted, amended by [0069](0069-a-shailah-opens-on-the-entry-screen-like-every-entry.md) and
   [0070](0070-close-for-a-task-back-for-a-place.md), amended by
-  [0099](0099-pages-slide-and-a-held-back-moves-the-page.md)
+  [0099](0099-pages-slide-and-a-held-back-moves-the-page.md), amended by
+  [0114](0114-the-model-is-one-part-for-each-job.md)
 - Date: 2026-12-18
 - Amends: [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md),
   [0063](0063-back-goes-to-today-from-the-other-tabs-and-works-on-iphone.md)

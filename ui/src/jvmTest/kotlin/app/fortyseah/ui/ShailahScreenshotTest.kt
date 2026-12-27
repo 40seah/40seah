@@ -81,9 +81,9 @@ class ShailahScreenshotTest : ScreenshotTests() {
         suffix: String,
         rtl: Boolean,
     ) {
-        val open = model.openShailahs()
+        val open = model.shailahs.openShailahs()
         assertEquals(2, open.size)
-        val state = assertNotNull(model.today(now))
+        val state = assertNotNull(model.calendar.today(now))
         assertEquals(StatusLine.ShailahPending, state.view.lines.last())
         lightAndDark("shailah-today-$suffix", rtl) { TodayShot(state, openShailahs = open.size) }
         // However large the text, the bell stays at the end of the date's line; the shailah line may go under it.
@@ -96,9 +96,9 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val date = where.filterKeys { it != bellName }.values.minBy { it.top }
         assertTrue(bell.top < date.bottom, "the bell is on the date's line in $suffix")
         assertTrue(if (rtl) bell.right <= date.left else bell.left >= date.right, "the bell is at the end in $suffix")
-        val list = @Composable { ShailahListScreen(open, model::previewAnswer, {}, { _, _ -> }, {}, brooklyn) }
+        val list = @Composable { ShailahListScreen(open, model.shailahs::previewAnswer, {}, { _, _ -> }, {}, brooklyn) }
         lightAndDark("shailah-list-$suffix", rtl, content = list)
-        val week = @Composable { BedikahWeekScreen(model.bedikahDays(now), { _, _ -> }, {}, {}) }
+        val week = @Composable { BedikahWeekScreen(model.bedikos.bedikahDays(now), { _, _ -> }, {}, {}) }
         lightAndDark("bedikah-week-$suffix", rtl, content = week)
         // Places gone into, so Back as on the Settings pages, not the entry screen's Close.
         for (page in listOf(list, week)) {
@@ -118,7 +118,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
                         brooklyn,
                         shailah,
                     ) {
-                        model.previewAnswer(shailah.id, ShailahOutcome.NIDDAH)
+                        model.shailahs.previewAnswer(shailah.id, ShailahOutcome.NIDDAH)
                     },
                 )
             }
@@ -134,12 +134,12 @@ class ShailahScreenshotTest : ScreenshotTests() {
         assertTrue(effect.isNotEmpty() && asked.containsAll(effect.map(::plainTerms)), "what Niddah changes in $suffix")
         assertTrue(asked.none { markedTerms(it).isNotEmpty() }, "no term marks in $suffix")
         // Opened from Today or the list, a shailah is on the entry screen, as any saved entry is.
-        model.openEntry(shailah.id)
-        model.pickOutcome(ShailahOutcome.NIDDAH)
+        model.entry.openEntry(shailah.id)
+        model.entry.pickOutcome(ShailahOutcome.NIDDAH)
         val editing = assertNotNull(model.entry.draft)
         themed("shailah-edit-$suffix", rtl) { Entry(editing) }
-        model.cancel()
-        val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
+        model.entry.cancel()
+        val day = assertNotNull(model.calendar.day(LocalDate(2026, 12, 6), now))
         themed("shailah-day-card-$suffix", rtl) { DayCardContent(day, {}, {}, {}) }
         themed("shailah-entry-$suffix", rtl) { Entry(newShailah) }
         themed("shailah-list-empty-$suffix", rtl, dark = true) {
@@ -157,7 +157,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
                 listOf(StatusLine.HefsekBy(now, LocalDate(2026, 12, 6))),
             )
         val list = @Composable {
-            ShailahListScreen(model.openShailahs(), { _, _ -> preview }, {}, { _, _ -> }, {}, jerusalem)
+            ShailahListScreen(model.shailahs.openShailahs(), { _, _ -> preview }, {}, { _, _ -> }, {}, jerusalem)
         }
         val asked =
             whileComposed(content = list) { scene ->
@@ -181,7 +181,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
             val list = @Composable {
                 ShailahListScreen(
                     listOf(there),
-                    model::previewAnswer,
+                    model.shailahs::previewAnswer,
                     {},
                     { _, _ -> },
                     {},
@@ -189,14 +189,14 @@ class ShailahScreenshotTest : ScreenshotTests() {
                 )
             }
             assertEquals(1, textsDrawn(list).count { it.endsWith(end) }, "in the list in $tag: ${textsDrawn(list)}")
-            val day = assertNotNull(model.day(LocalDate(2026, 12, 6), now))
+            val day = assertNotNull(model.calendar.day(LocalDate(2026, 12, 6), now))
             val card = textsDrawn { DayCardContent(day, {}, {}, {}) }
             assertEquals(1, card.count { it.endsWith(end) }, "on the day's card in $tag: $card")
             val effect =
                 composed { keep ->
                     keep(
                         answerEffect(ShailahOutcome.NIDDAH, at, jerusalem, brooklyn, there) {
-                            model.previewAnswer(there.id, ShailahOutcome.NIDDAH)
+                            model.shailahs.previewAnswer(there.id, ShailahOutcome.NIDDAH)
                         },
                     )
                 }
@@ -213,7 +213,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
             composed { keep ->
                 keep(
                     answerEffect(ShailahOutcome.NIDDAH, now, unnamed, unnamed, null) {
-                        model.previewDraft(newShailah.copy(place = unnamed))
+                        model.shailahs.previewDraft(newShailah.copy(place = unnamed))
                     },
                 )
             }
@@ -242,10 +242,9 @@ class ShailahScreenshotTest : ScreenshotTests() {
             currentPlace = brooklyn,
             recentPlaces = emptyList(),
             sunset = { _, _ -> Instant.parse("2026-12-06T21:29:00Z") },
-            entryDay = model::entryDay,
+            entryDay = model.calendar::entryDay,
             actions = NoEntryActions,
-            countdown = NoCountdownActions,
-            preview = model::previewDraft,
+            preview = model.shailahs::previewDraft,
         )
     }
 

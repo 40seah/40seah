@@ -28,11 +28,11 @@ class SavedPagesTest {
 
     /** On Settings scrolled 300 px, with [cards] opened over it, the last scrolled 200 px when there are two. */
     private fun AppScene.settingsUnder(vararg cards: Card) {
-        model.selectTab(Tab.Settings)
+        model.pages.selectTab(Tab.Settings)
         render()
         scrollPageBy(300f)
         for (card in cards) {
-            model.open(card)
+            model.pages.open(card)
             render()
         }
         if (cards.size > 1) scrollPageBy(200f)
@@ -40,7 +40,7 @@ class SavedPagesTest {
 
     /** Back as the page's own button does it, and the page under it drawn. */
     private fun AppScene.back() {
-        model.back()
+        model.pages.back()
         render()
     }
 
@@ -56,7 +56,7 @@ class SavedPagesTest {
     fun aCardUnderAnotherKeepsItsScroll() =
         drawingApp(model) {
             settingsUnder(minhag, custom)
-            model.open(Card(CardKind.RULE, "vestos.during-the-onah"))
+            model.pages.open(Card(CardKind.RULE, "vestos.during-the-onah"))
             render()
             back()
             assertEquals(200f, pageScroll(), 1f)
@@ -85,7 +85,7 @@ class SavedPagesTest {
     fun periodsNotYetSavedAreStillOnThePastPeriodsCardAfterASavedOnesEntryCloses() {
         val first = LocalDate(2026, 11, 8)
         val added = LocalDate(2026, 12, 4)
-        model.withPastPeriod(first).open(Card(CardKind.PAST_PERIODS))
+        model.withPastPeriod(first).pages.open(Card(CardKind.PAST_PERIODS))
         val (add, notYet, save) =
             listOf(
                 Res.string.past_add,
@@ -102,13 +102,13 @@ class SavedPagesTest {
             tap(add)
             tap(notYet)
             tap(saved)
-            assertEquals(Page.Entry, model.pages.last())
+            assertEquals(Page.Entry, model.pages.stack.last())
             pressBack()
             render()
             assertTrue(unsaved in texts(), "the period added is still there: ${texts()}")
             tap(save)
         }
-        assertEquals(listOf(added, first), model.sightings().map { it.date })
+        assertEquals(listOf(added, first), model.records.sightings().map { it.date })
     }
 
     @Test
@@ -119,7 +119,7 @@ class SavedPagesTest {
             render()
             model.unlock()
             render()
-            assertEquals(Page.Setting(minhag), model.pages.last())
+            assertEquals(Page.Setting(minhag), model.pages.stack.last())
             back()
             assertEquals(300f, pageScroll(), 1f)
         }

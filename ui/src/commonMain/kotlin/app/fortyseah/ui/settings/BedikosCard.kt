@@ -49,13 +49,13 @@ fun BedikosChoices(
             stringResource(Res.string.bedikos_leave_out),
             { listOf(stringResource(Res.string.bedikos_required_note)) },
             cancel = stringResource(Res.string.bedikos_keep),
-            onConfirm = model::remindOfBedikos,
+            onConfirm = model.settings::remindOfBedikos,
         )
     // Turned off and on again before she leaves the page, by a slip of the finger, her own ticks come back.
     var ticked by remember { mutableStateOf(BedikahPlan.START) }
     val turn = { on: Boolean ->
         if (!on) ticked = plan
-        model.remindOfBedikos(if (on) ticked else BedikahPlan.NONE)
+        model.settings.remindOfBedikos(if (on) ticked else BedikahPlan.NONE)
     }
     SwitchCard(
         stringResource(Res.string.section_reminders),
@@ -72,7 +72,7 @@ fun BedikosChoices(
         { day, time -> time in plan.on(day) },
     ) { day, time, on ->
         val next = plan.keeping(day, time, on)
-        if (plan.leavesOutARequiredDay(next)) leaveOut(next) else model.remindOfBedikos(next)
+        if (plan.leavesOutARequiredDay(next)) leaveOut(next) else model.settings.remindOfBedikos(next)
     }
     if (model.offers(ReminderKind.BEDIKAH)) BedikahNotifications(model, platform)
 }
@@ -85,10 +85,10 @@ private fun BedikahNotifications(
 ) {
     val prefs = model.rememberNotificationPrefs()
     val allowed = model.rememberNotificationsAllowed(platform)
-    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model::setNotificationPrefs) {
+    ReminderSwitch(ReminderKind.BEDIKAH, prefs, model.settings::setNotificationPrefs) {
         if (!allowed) PermissionRow(Res.string.notif_allow, done = false, platform::requestNotifications)
         ChipsBlock(slotName(BedikahTime.MORNING.slot), choices = false) {
-            TimeChip(prefs.bedikahTime) { model.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
+            TimeChip(prefs.bedikahTime) { model.settings.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
         }
     }
 }

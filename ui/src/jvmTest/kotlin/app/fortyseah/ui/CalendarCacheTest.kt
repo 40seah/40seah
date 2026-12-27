@@ -48,11 +48,11 @@ class CalendarCacheTest {
     fun aMonthIsWorkedOutOnceUntilSomethingChanges() {
         val now = clock.now()
         val days = monthAt(brooklyn.dateOf(now), 0, hebrew = false)
-        val first = model.month(days, now)
-        assertSame(first, model.month(days, now))
+        val first = model.calendar.month(days, now)
+        assertSame(first, model.calendar.month(days, now))
 
-        model.press(Action.SIGHTING)
+        model.entry.press(Action.SIGHTING)
         model.entry.submit()
-        assertNotEquals(first, model.month(days, now))
+        assertNotEquals(first, model.calendar.month(days, now))
     }
 }

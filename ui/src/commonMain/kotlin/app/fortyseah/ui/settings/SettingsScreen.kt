@@ -136,8 +136,8 @@ fun SettingsScreen(
         var query by rememberSaveable { mutableStateOf("") }
         SearchField(query, stringResource(Res.string.settings_search)) { query = it }
         val found = model.settingsFound(query)
-        if (found != null) return@Column FoundSettings(found, model::open)
-        val open = { kind: CardKind -> { model.open(Card(kind)) } }
+        if (found != null) return@Column FoundSettings(found, model.pages::open)
+        val open = { kind: CardKind -> { model.pages.open(Card(kind)) } }
 
         @Composable
         fun Opens(
@@ -151,18 +151,18 @@ fun SettingsScreen(
                 CardRow(CardKind.LANGUAGE, languageName(platform.language), onClick = open(CardKind.LANGUAGE))
             }
             Opens(CardKind.CALENDAR, calendarName(model.rememberCalendarView().hebrew))
-            Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
+            Opens(CardKind.AUTO_SAVE, autoSaveText(model.settings.autoSaveSeconds()))
             Opens(CardKind.BEDIKOS, onOff(!model.rememberHalachic().bedikos.keepsNone))
         }
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))
             Opens(CardKind.ZMANIM)
-            val review = remember(revision) { model.kavuahs().suggestions.size }
+            val review = remember(revision) { model.calendar.kavuahs().suggestions }.size
             Opens(
                 CardKind.KAVUA,
                 stringResource(Res.string.settings_kavua_to_review, review.toString()).takeIf { review > 0 },
             )
-            val asks = remember(revision) { model.ravQuestions().size }
+            val asks = remember(revision) { model.calendar.ravQuestions().size }
             Opens(CardKind.RAV, asks.toString().takeIf { asks > 0 })
             PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
         }
@@ -224,7 +224,7 @@ private fun PastPeriodsRow(
     onClick: () -> Unit,
 ) = CardRow(
     CardKind.PAST_PERIODS,
-    stringResource(Res.string.past_count, remember(model.revision) { model.sightingCount() }.toString()),
+    stringResource(Res.string.past_count, remember(model.revision) { model.records.sightingCount() }.toString()),
     onClick = onClick,
 )
 
@@ -262,7 +262,7 @@ fun SettingCard(
     model: AppModel,
     platform: Platform,
 ) {
-    val back = { model.closeCard(card) }
+    val back = { model.pages.closeCard(card) }
     // Past periods has its own Save button, an entry's place its own title, the tour its steps: each draws its page.
     if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
     if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, onBack = back)
@@ -289,9 +289,9 @@ fun SettingCard(
                 ZmanimSettingsPage(
                     model.rememberHalachic().time,
                     model.rememberShitos(),
-                    onOpen = { model.open(Card(CardKind.ZMAN, it)) },
-                    onShitos = model::setShitos,
-                    onResetList = model::resetShitos,
+                    onOpen = { model.pages.open(Card(CardKind.ZMAN, it)) },
+                    onShitos = model.settings::setShitos,
+                    onResetList = model.settings::resetShitos,
                 )
             }
 
@@ -311,7 +311,7 @@ fun SettingCard(
             }
 
             CardKind.CALENDAR -> {
-                CalendarChoices(model.rememberCalendarView(), model::changeCalendarView)
+                CalendarChoices(model.rememberCalendarView(), model.settings::changeCalendarView)
             }
 
             CardKind.AUTO_SAVE -> {
@@ -399,15 +399,15 @@ fun SettingCard(
             }
 
             CardKind.ABOUT -> {
-                AboutChoices(platform) { model.open(Card(CardKind.REPORT)) }
+                AboutChoices(platform) { model.pages.open(Card(CardKind.REPORT)) }
             }
 
             CardKind.REPORT -> {
                 ReportPage(
-                    model.reportedApp,
+                    model.records.reportedApp,
                     stringResource(Res.string.report_prompt, REPOSITORY),
                     platform.canPickFiles,
-                    model::report,
+                    model.records::report,
                     platform::saveFile,
                 )
             }
@@ -460,7 +460,7 @@ private fun MinhagCard(
     model: AppModel,
     rule: String?,
 ) {
-    val custom = { model.open(Card(CardKind.CUSTOM)) }
+    val custom = { model.pages.open(Card(CardKind.CUSTOM)) }
     val editable = model.rememberHalachic().isEditable
     if (rule != null && !editable && model.canEdit) {
         Note(stringResource(Res.string.minhag_rule_searched, stringResource(ruleTitle(rule))))
@@ -490,7 +490,7 @@ fun MinhagChoices(
                 listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) +
                     timeChanges(settings.time, Presets.of(preset).time)
             },
-            onConfirm = model::choosePreset,
+            onConfirm = model.settings::choosePreset,
         )
     Choices(
         PresetId.choices(PresetId.entries, settings.preset),
@@ -504,7 +504,7 @@ fun MinhagChoices(
         if (preset != PresetId.CUSTOM && timesDiffer(Presets.of(preset).time, settings.time)) {
             replace(preset)
         } else {
-            model.choosePreset(preset)
+            model.settings.choosePreset(preset)
             if (preset == PresetId.CUSTOM && !model.refused) onCustom()
         }
     }
@@ -522,7 +522,7 @@ private fun CustomPage(model: AppModel) {
             stringResource(Res.string.custom_reset_title),
             stringResource(Res.string.custom_reset_confirm),
             { listOf(stringResource(Res.string.custom_reset_text, presetName(it))) },
-            onConfirm = model::startCustomFrom,
+            onConfirm = model.settings::startCustomFrom,
         )
     val changed = settings.editedFromBase()
     Choices(
@@ -532,7 +532,7 @@ private fun CustomPage(model: AppModel) {
         title = stringResource(Res.string.custom_base),
         onPick = { base ->
             if (base != settings.base) {
-                if (changed) restart(base) else model.startCustomFrom(base)
+                if (changed) restart(base) else model.settings.startCustomFrom(base)
             }
         },
     )
@@ -551,7 +551,7 @@ private fun RuleSections(
     settings: HalachicSettings,
 ) {
     Section(stringResource(Res.string.group_times)) {
-        CalendarTimeRows(settings.time) { model.open(Card(CardKind.ZMAN, it)) }
+        CalendarTimeRows(settings.time) { model.pages.open(Card(CardKind.ZMAN, it)) }
     }
     // A rule this preset leaves to her rav, or that he answered, is changed only on the questions page (ADR 0087).
     SettingsCodec.rules.filter { !it.setByRav(settings) }.groupBy { it.group }.forEach { (group, rules) ->
@@ -573,7 +573,7 @@ internal fun RuleRow(
     stringResource(if (short) shortRuleTitle(rule.key) else ruleTitle(rule.key)),
     detail = ravChangedMark(rule.question, settings),
     value = stringResource(rule.value(settings).let { if (short) shortOptionLabel(it) else optionLabel(it) }),
-    onClick = rule.ownCard(settings)?.let { { model.open(it) } },
+    onClick = rule.ownCard(settings)?.let { { model.pages.open(it) } },
 )
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */
@@ -606,7 +606,7 @@ private fun ZmanCard(
             stringResource(Res.string.zman_custom_title),
             stringResource(Res.string.zman_custom_confirm),
             { listOf(stringResource(Res.string.zman_custom_text, presetName(settings.preset))) },
-            onConfirm = model::setCalendarTimes,
+            onConfirm = model.settings::setCalendarTimes,
         )
     ZmanimCard(
         key,
@@ -615,8 +615,8 @@ private fun ZmanCard(
         model.locations.place,
         model.now(),
         CalendarTime.of(key)?.let { stringResource(Res.allStringResources.named(it.key + ".note")) },
-        onRules = if (settings.isEditable) model::setCalendarTimes else makeCustom,
-        onShitos = model::setShitos,
+        onRules = if (settings.isEditable) model.settings::setCalendarTimes else makeCustom,
+        onShitos = model.settings::setShitos,
     )
 }
 
@@ -631,7 +631,7 @@ private fun RuleEditor(
     // The texts are compared, not their keys: a short name may repeat the full one in some languages.
     val name = stringResource(ruleTitle(key))
     if (name != stringResource(shortRuleTitle(key))) Note(name)
-    Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.setRule(key, it) }
+    Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.settings.setRule(key, it) }
     RuleSourceRow(model, key)
 }
 
@@ -641,7 +641,7 @@ private fun RuleEditor(
  */
 @Composable
 private fun KavuaChoices(model: AppModel) {
-    val state = remember(model.revision) { model.kavuahs() }
+    val state = remember(model.revision) { model.calendar.kavuahs() }
     Note(stringResource(Res.string.kavua_explain))
     if (state.suggestions.isEmpty() && state.kavuahs.isEmpty()) Note(stringResource(Res.string.kavua_none))
     if (state.suggestions.isNotEmpty()) {
@@ -650,10 +650,10 @@ private fun KavuaChoices(model: AppModel) {
                 RowFrame(kavuaText(pattern), trailing = {
                     Row {
                         QuietButton(stringResource(Res.string.kavua_accept), {
-                            model.decideKavua(pattern, KavuaChoice.ACCEPTED)
+                            model.settings.decideKavua(pattern, KavuaChoice.ACCEPTED)
                         })
                         QuietButton(stringResource(Res.string.kavua_ignore), {
-                            model.decideKavua(pattern, KavuaChoice.IGNORED)
+                            model.settings.decideKavua(pattern, KavuaChoice.IGNORED)
                         })
                     }
                 })
@@ -680,12 +680,12 @@ private fun KavuaChoices(model: AppModel) {
                     ToggleRow(
                         stringResource(Res.string.kavua_cancels_beinonis),
                         kavua.cancelsOnahBeinonis,
-                        { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
+                        { model.settings.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
                     )
                 }
                 ListRow(
                     stringResource(Res.string.kavua_stop),
-                    onClick = { model.decideKavua(pattern, KavuaChoice.IGNORED) },
+                    onClick = { model.settings.decideKavua(pattern, KavuaChoice.IGNORED) },
                     opens = false,
                 )
             }
@@ -715,7 +715,7 @@ private fun PlaceLookupChoices(model: AppModel) {
 /** The auto-save card: the countdown before a new entry saves itself, or off. */
 @Composable
 private fun AutoSaveChoices(model: AppModel) {
-    val current = remember(model.revision) { model.autoSaveSeconds() }
+    val current = remember(model.revision) { model.settings.autoSaveSeconds() }
     Note(stringResource(Res.string.auto_save_explain))
-    Choices(AutoSave.CHOICES_SECONDS, current, { autoSaveText(it) }, onPick = model::setAutoSaveSeconds)
+    Choices(AutoSave.CHOICES_SECONDS, current, { autoSaveText(it) }, onPick = model.settings::setAutoSaveSeconds)
 }

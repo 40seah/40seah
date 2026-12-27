@@ -53,7 +53,7 @@ class PageMotionTest {
         model: AppModel,
         tab: Tab,
     ) {
-        model.selectTab(tab)
+        model.pages.selectTab(tab)
         render()
     }
 
@@ -65,12 +65,12 @@ class PageMotionTest {
         val model = tabs(platform)
         return drawingApp(model, rtl = rtl) {
             show(model, Tab.Settings)
-            model.open(minhag)
+            model.pages.open(minhag)
             render(frames = MIDWAY)
             val opening = across(onMinhag)
             render()
             val open = across(onMinhag)
-            model.back()
+            model.pages.back()
             render(frames = MIDWAY)
             listOf(opening, open, across(onMinhag))
         }
@@ -115,7 +115,7 @@ class PageMotionTest {
             assertNotEquals(page, drawn(left))
             letBackGo()
             assertEquals(page, drawn(left))
-            assertEquals(Tab.Settings, model.tab)
+            assertEquals(Tab.Settings, model.pages.tab)
         }
     }
 
@@ -136,7 +136,7 @@ class PageMotionTest {
         drawingApp(model) {
             render()
             for (tab in listOf(Tab.Settings, Tab.Today)) {
-                model.selectTab(tab)
+                model.pages.selectTab(tab)
                 render(frames = 2)
                 val first = drawn(left)
                 render()
@@ -191,7 +191,7 @@ class PageMotionTest {
             holdBack(progress = 0.5f)
             assertEquals(settings, drawn(left))
             letBackGo()
-            model.open(minhag)
+            model.pages.open(minhag)
             render(frames = 2)
             val card = drawn(left)
             render()
@@ -209,17 +209,17 @@ class PageMotionTest {
         drawingApp(model) {
             fun cardShows() = texts().any { it.startsWith(times) }
             show(model, Tab.Calendar)
-            model.calendarDay = day
+            model.pages.calendarDay = day
             render()
             assertTrue(cardShows())
-            model.pressOn(day, Action.SIGHTING)
+            model.entry.pressOn(day, Action.SIGHTING)
             render(frames = MIDWAY)
             assertFalse(cardShows(), "the entry slides in with no card over it")
             render()
             holdBack(progress = 0.5f)
             assertFalse(cardShows(), "and moves with the finger alone")
             letBackGo()
-            model.back()
+            model.pages.back()
             render()
             assertTrue(cardShows(), "the card is back")
         }

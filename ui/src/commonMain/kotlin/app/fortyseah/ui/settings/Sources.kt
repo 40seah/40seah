@@ -110,7 +110,7 @@ private fun SourceRow(
     model: AppModel,
     source: Source,
     title: String,
-) = ListRow(title, onClick = { model.open(Card(CardKind.SOURCE, source = source)) })
+) = ListRow(title, onClick = { model.pages.open(Card(CardKind.SOURCE, source = source)) })
 
 /** On a rule's card, a row to the source of that rule, if it has one. */
 @Composable

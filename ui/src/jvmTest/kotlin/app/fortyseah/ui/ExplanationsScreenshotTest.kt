@@ -53,7 +53,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
     private val model = sampleModel(now)
 
     /** The two months of days from the sample's today. */
-    private val days by lazy { (0..60).mapNotNull { model.day(LocalDate(2026, 12, 11).plusDays(it), now) } }
+    private val days by lazy { (0..60).mapNotNull { model.calendar.day(LocalDate(2026, 12, 11).plusDays(it), now) } }
 
     /** [day]'s card in the app's explanations. */
     private fun dayCard(day: DayState) =
@@ -62,13 +62,13 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
     /** Today in the app's explanations, its hint showing, telling [onOpen] when a card opens. */
     @Composable
     private fun Today(onOpen: () -> Unit = {}) {
-        val state = assertNotNull(model.today(now))
+        val state = assertNotNull(model.calendar.today(now))
         Explained(Term.glossary, onOpen) {
             TodayScreen(
                 state,
                 {},
                 termsHint = true,
-                today = { model.day(LocalDate(2026, 12, 11)) },
+                today = { model.calendar.day(LocalDate(2026, 12, 11)) },
             )
         }
     }
@@ -166,7 +166,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
 
         fun shown(at: Place) =
             sampleModel(now).apply { locations.chooseDefaultPlace(at) }.let { model ->
-                textsDrawn(dayCard(assertNotNull(model.day(date, now))))
+                textsDrawn(dayCard(assertNotNull(model.calendar.day(date, now))))
             }
         assertTrue(note in shown(TestPlaces.jerusalem))
         assertTrue(note !in shown(TestPlaces.brooklyn))

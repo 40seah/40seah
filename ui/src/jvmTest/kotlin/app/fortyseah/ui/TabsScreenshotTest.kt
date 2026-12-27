@@ -111,7 +111,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         today,
         selected,
         0,
-        { model.month(it, now) },
+        { model.calendar.month(it, now) },
         {},
         view = view,
         legend = { TintKey() },
@@ -143,8 +143,8 @@ class TabsScreenshotTest : ScreenshotTests() {
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(Card(CardKind.MINHAG), model, platform) }, "notice on Minhag card")
         ravShots(suffix, rtl)
-        model.choosePreset(PresetId.CUSTOM)
-        model.open(Card(CardKind.CUSTOM))
+        model.settings.choosePreset(PresetId.CUSTOM)
+        model.pages.open(Card(CardKind.CUSTOM))
         themed("settings-custom-$suffix", rtl) { SettingCard(Card(CardKind.CUSTOM), model, platform) }
         themed("settings-rule-$suffix", rtl) {
             SettingCard(Card(CardKind.RULE, "separation.mikvah-night-after-rest-day"), model, platform)
@@ -160,7 +160,7 @@ class TabsScreenshotTest : ScreenshotTests() {
             SettingCard(Card(CardKind.SOURCE, source = Source.MISSING_30TH), model, platform)
         }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(Card(CardKind.PAST_PERIODS), model, platform) }
-        model.setNotificationPrefs(everyReminderOn)
+        model.settings.setNotificationPrefs(everyReminderOn)
         themed("settings-notifications-$suffix", rtl) { SettingCard(Card(CardKind.NOTIFICATIONS), model, platform) }
         // On a phone with a version, so About offers What's new.
         val versioned = VersionedPhone("0.1.2")
@@ -181,9 +181,9 @@ class TabsScreenshotTest : ScreenshotTests() {
     ) {
         val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T21:00") }) }
         val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.ravQuestions(now))
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.calendar.ravQuestions(now))
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(Card(CardKind.RAV), model, platform) }
-        model.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        model.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
         lightAndDark("settings-rav-answered-$suffix", rtl) { SettingCard(Card(CardKind.RAV), model, platform) }
     }
 
@@ -358,13 +358,15 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     /** From a tap to what is kept and drawn: on the pull-down's icons, and on the Calendar card of Settings. */
     @Test
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun aTapOnTheCalendarsOptionsRedrawsIt() =
         inLanguage("en") { _, _ ->
             val model = model()
             val hebrew = string(CalendarRes.string.calendar_hebrew)
-            drawingApp(model) {
+            // The pull-down's hint stands still, as in `LocationTest.pickingZmanimCity`.
+            drawingApp(model, waits = UnconfinedTestDispatcher()) {
                 fun timesNamed() = icons().count { "Candle lighting" in it }
-                model.selectTab(Tab.Calendar)
+                model.pages.selectTab(Tab.Calendar)
                 render()
                 assertEquals(0, timesNamed(), "pictures only, to begin with")
                 assertTrue(string(Tint.NIDDAH.keyName) in texts(), "the key of the tints: ${texts()}")
@@ -372,18 +374,18 @@ class TabsScreenshotTest : ScreenshotTests() {
                 val (candles, shown) = CalendarRes.string.calendar_holidays to HolidayLevel.PICTURES.stateName
                 tapIcon("${string(candles)}, ${string(shown)}")
                 assertTrue(timesNamed() > 0, "${icons()}")
-                model.selectTab(Tab.Settings)
-                model.open(Card(CardKind.CALENDAR))
+                model.pages.selectTab(Tab.Settings)
+                model.pages.open(Card(CardKind.CALENDAR))
                 render()
                 tap(hebrew)
-                assertEquals(CalendarView(hebrew = true, holidays = HolidayLevel.TIMES), model.calendarView)
+                assertEquals(CalendarView(hebrew = true, holidays = HolidayLevel.TIMES), model.settings.calendarView)
             }
         }
 
     @Test
     fun theDayCardNamesItsHoliday() =
         inLanguage("en") { _, _ ->
-            val day = assertNotNull(model().day(LocalDate(2027, 4, 22)))
+            val day = assertNotNull(model().calendar.day(LocalDate(2027, 4, 22)))
             assertTrue("Pesach" in textsDrawn { DayCardContent(day, {}, {}, {}) })
         }
 

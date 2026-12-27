@@ -137,7 +137,7 @@ class LocationTest : ScreenshotTests() {
     fun turningLocationOffAsksWhereSheIs() {
         val model = locationTurnedOff()
         assertTrue(model.placeNeeded)
-        assertEquals(brooklyn, model.place())
+        assertEquals(brooklyn, model.calendar.place())
         model.locations.chooseDefaultPlace(jerusalem)
         assertFalse(model.placeNeeded)
     }
@@ -152,7 +152,7 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun aRestoredPhoneAsksWhereSheIs() {
         val model = restoredPhone()
-        assertNull(model.place())
+        assertNull(model.calendar.place())
         assertTrue(model.placeNeeded)
     }
 
@@ -161,7 +161,7 @@ class LocationTest : ScreenshotTests() {
         val model = model().pastFirstRun()
         model.locations.foundPlace(brooklyn)
         platform.locationAllowed = true
-        model.open(Card(CardKind.WHERE))
+        model.pages.open(Card(CardKind.WHERE))
         drawingApp(model) { tap(string(ZmanimRes.string.place_use_current)) }
         assertEquals(Location(brooklyn, LocationSource.PHONE), model.locations.location)
     }
@@ -230,7 +230,7 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun withLocationOnTheNoteIsGone() {
         val model = model().pastFirstRun()
-        model.open(Card(CardKind.WHERE))
+        model.pages.open(Card(CardKind.WHERE))
         drawingApp(model) { assertTrue(string(ZmanimRes.string.location_recommended) in texts()) }
         platform.locationAllowed = true
         drawingApp(model) {
@@ -242,7 +242,7 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun allowingLocationInThePhonesSettingsTakesTheNoteAwayOnTheWayBack() {
         val model = model().pastFirstRun()
-        model.open(Card(CardKind.WHERE))
+        model.pages.open(Card(CardKind.WHERE))
         drawingApp(model) {
             model.leaveApp()
             render()
@@ -258,9 +258,10 @@ class LocationTest : ScreenshotTests() {
         place: Place? = null,
         steps: AppScene.() -> Unit,
     ) {
-        selectTab(Tab.Zmanim)
+        pages.selectTab(Tab.Zmanim)
         place?.let(::showZmanimAt)
-        drawingApp(this) {
+        // The pull-down's hint plays after a real wait, so it stands still: on a slow run it closed what the tap opened.
+        drawingApp(this, waits = UnconfinedTestDispatcher()) {
             tapIcon(string(ZmanimRes.string.zmanim_options))
             tapIcon(string(ZmanimRes.string.zmanim_other_city))
             steps()
@@ -277,7 +278,7 @@ class LocationTest : ScreenshotTests() {
             assertTrue(string(ZmanimRes.string.location_recent) in texts())
             tap(checkNotNull(jerusalem.label))
         }
-        assertEquals(Page.Home(Tab.Zmanim), model.pages.last())
+        assertEquals(Page.Home(Tab.Zmanim), model.pages.stack.last())
         assertEquals(jerusalem, model.zmanimPlace)
         assertEquals(own, model.locations.location)
     }
@@ -317,7 +318,7 @@ class LocationTest : ScreenshotTests() {
         model.locations.chooseDefaultPlace(brooklyn)
         model.pickingZmanimCity {
             model.showZmanimAt(jerusalem)
-            model.back()
+            model.pages.back()
             render(frames = 4)
             assertTrue(string(ZmanimRes.string.place_search_hint) in texts(), "still sliding")
             assertFalse(string(ZmanimRes.string.location_default) in texts())
@@ -328,12 +329,12 @@ class LocationTest : ScreenshotTests() {
     fun theTravelQuestionWaitsUntilTheZmanimCityIsPicked() {
         val model = inLondon()
         val title = string(ZmanimRes.string.travel_title)
-        model.open(Card(CardKind.ZMANIM_CITY))
+        model.pages.open(Card(CardKind.ZMANIM_CITY))
         assertEquals(ask, model.onReturnIn(london.timeZone))
         drawingApp(model) {
             render()
             assertFalse(title in texts())
-            model.back()
+            model.pages.back()
             render()
             assertTrue(title in texts())
         }
@@ -392,7 +393,7 @@ class LocationTest : ScreenshotTests() {
             platform.locationAllowed = false
             val lines =
                 composed { keep ->
-                    val said = checkNotNull(model.today(clock.now())).view.lines
+                    val said = checkNotNull(model.calendar.today(clock.now())).view.lines
                     keep(said.map { plainTerms(statusText(it, brooklyn.timeZone)) })
                 }
             drawingApp(model) {
@@ -403,7 +404,7 @@ class LocationTest : ScreenshotTests() {
                 tap(change)
                 assertTrue(string(Res.string.where_title) in texts())
             }
-            model.back()
+            model.pages.back()
         }
         shows("no entries")
         store.add(sampleSighting())
@@ -474,15 +475,15 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun aCorrectedOrSavedEntryThatMovesHerShowsANewCaution() {
         val model = inSevenDays()
-        model.checkOff(BedikahSlot.OfDay(1))
-        model.correctPlace(jerusalem)
+        model.bedikos.checkOff(BedikahSlot.OfDay(1))
+        model.saves.correctPlace(jerusalem)
         assertEquals(Travel.Moved(jerusalem, cautioned = true), model.locations.travel, "corrected in the window")
         model.locations.sawTravel()
         model.locations.chooseDefaultPlace(brooklyn)
         assertNull(model.locations.travel)
-        model.press(Action.SIGHTING)
-        model.pickType(EntryType.BEDIKAH)
-        model.pickPlace(jerusalem)
+        model.entry.press(Action.SIGHTING)
+        model.entry.pickType(EntryType.BEDIKAH)
+        model.entry.pickPlace(jerusalem)
         model.entry.submit()
         assertEquals(Travel.Moved(jerusalem, cautioned = true), model.locations.travel, "picked on the entry screen")
     }
@@ -495,19 +496,19 @@ class LocationTest : ScreenshotTests() {
         clock.advance(1.hours)
         platform.timeZone = jerusalem.timeZone
         model.returnToApp()
-        model.checkOff(BedikahSlot.OfDay(1))
+        model.bedikos.checkOff(BedikahSlot.OfDay(1))
         model.locations.checkTravel()
         assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.locations.travel)
         model.locations.chooseDefaultPlace(jerusalem)
-        assertEquals(jerusalem, model.confirming.single().place)
+        assertEquals(jerusalem, model.waiting.place)
     }
 
     @Test
     fun aCityChosenFromTheQuestionLeavesAnEntryOpenedBeforeSheLeft() {
         val model = inSevenDays()
         platform.locationAllowed = true
-        model.press(Action.SIGHTING)
-        model.pickType(EntryType.BEDIKAH)
+        model.entry.press(Action.SIGHTING)
+        model.entry.pickType(EntryType.BEDIKAH)
         model.entry.pause()
         model.leaveApp()
         clock.advance(1.hours)
@@ -517,7 +518,7 @@ class LocationTest : ScreenshotTests() {
         model.locations.checkTravel()
         assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.locations.travel)
         model.locations.chooseDefaultPlace(jerusalem)
-        assertEquals(brooklyn, model.confirming.single().place)
+        assertEquals(brooklyn, model.waiting.place)
     }
 
     @Test
@@ -659,7 +660,7 @@ class LocationTest : ScreenshotTests() {
         val model = model().pastFirstRun()
         model.locations.foundPlace(brooklyn)
         assertEquals(ask, model.onReturnIn(london.timeZone))
-        model.open(Card(CardKind.WHERE))
+        model.pages.open(Card(CardKind.WHERE))
         drawingApp(model) {
             tap(string(ZmanimRes.string.place_use_current))
             assertEquals(ask, model.locations.travel, "the place found before the trip is not taken")
@@ -675,7 +676,7 @@ class LocationTest : ScreenshotTests() {
         model: AppModel,
         row: String,
     ) {
-        model.open(Card(CardKind.WHERE))
+        model.pages.open(Card(CardKind.WHERE))
         val title = string(Res.string.where_title)
         val saved =
             drawingApp(model) {
@@ -713,7 +714,7 @@ class LocationTest : ScreenshotTests() {
         val model = inSevenDays()
         model.locations.foundPlace(brooklyn)
         assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.onReturnIn(jerusalem.timeZone))
-        model.open(Card(CardKind.WHERE))
+        model.pages.open(Card(CardKind.WHERE))
         drawingApp(model) {
             assertEquals(1, texts().count { it == brooklyn.label }, "among the recent ones, not on the row")
             // Reported before her tap: not what she asked for.
@@ -815,27 +816,27 @@ class LocationTest : ScreenshotTests() {
     fun anOldPlaceDoesNotReachAnEntryMadeInTheCityShePicked() {
         val model = pickedJerusalem()
         model.returnToApp()
-        model.press(Action.SIGHTING)
+        model.entry.press(Action.SIGHTING)
         model.locations.foundPlace(brooklyn)
         assertEquals(jerusalem, model.entry.draft?.place)
         model.entry.submit()
         model.locations.foundPlace(brooklyn)
-        assertEquals(jerusalem, model.confirming.single().place)
+        assertEquals(jerusalem, model.waiting.place)
         model.locations.foundPlace(helsinki)
-        assertEquals(helsinki, model.confirming.single().place, "on the phone's clock")
+        assertEquals(helsinki, model.waiting.place, "on the phone's clock")
     }
 
     @Test
     fun thePhonesPlaceIsStillTakenWhenSheAsksForIt() {
         val model = pickedJerusalem()
-        model.open(Card(CardKind.WHERE))
+        model.pages.open(Card(CardKind.WHERE))
         drawingApp(model) {
             tap(string(ZmanimRes.string.place_use_current))
             model.locations.foundPlace(london)
             render()
             assertFalse(string(Res.string.where_title) in texts())
         }
-        assertEquals(london, model.place())
+        assertEquals(london, model.calendar.place())
     }
 
     @Test
@@ -1013,7 +1014,7 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun theTravelWindowComesBeforeAWaitingEntry() {
         val model = inLondon()
-        model.checkOff(BedikahSlot.OfDay(1))
+        model.bedikos.checkOff(BedikahSlot.OfDay(1))
         val travel = string(ZmanimRes.string.travel_title)
         val saved = string(Res.string.saved_title)
         drawingApp(model) {
@@ -1059,7 +1060,7 @@ class LocationTest : ScreenshotTests() {
         val bedikah = store.entries.add(EntryType.BEDIKAH, clock.now(), unnamed, slot = BedikahSlot.OfDay(1))
         store.entries.add(EntryType.SHAILAH, clock.now(), unnamed)
         store.entries.delete(store.entries.add(EntryType.SIGHTING, clock.now(), unnamed).id)
-        val day = checkNotNull(model.day(brooklyn.dateOf(clock.now())))
+        val day = checkNotNull(model.calendar.day(brooklyn.dateOf(clock.now())))
         val coordinates = composed { keep -> keep(placeLabel(unnamed)) }
         val current = string(ZmanimRes.string.place_current)
 
@@ -1071,15 +1072,15 @@ class LocationTest : ScreenshotTests() {
         mapOf<String, @Composable () -> Unit>(
             "the day card" to { DayCardContent(day, {}, {}, {}) },
             "a missed day" to { DayCardContent(missed, {}, {}, {}) },
-            "the week" to { BedikahWeekScreen(model.bedikahDays(), { _, _ -> }, {}, {}) },
+            "the week" to { BedikahWeekScreen(model.bedikos.bedikahDays(), { _, _ -> }, {}, {}) },
             "the shailos" to {
-                ShailahListScreen(model.openShailahs(), { _, _ -> null }, {}, { _, _ -> }, {}, here = brooklyn)
+                ShailahListScreen(model.shailahs.openShailahs(), { _, _ -> null }, {}, { _, _ -> }, {}, here = brooklyn)
             },
             "recently deleted" to { Column { RecentlyDeleted(model) } },
             "the question" to { Shown(Travel.Ask(london.timeZone, unnamed)) },
             "the greeting" to { Shown(Travel.Moved(unnamed, cautioned = false)) },
         ).forEach { (where, page) -> named(where, textsDrawn(page)) }
-        model.openEntry(bedikah.id)
+        model.entry.openEntry(bedikah.id)
         drawingApp(model) { named("the entry screen", texts()) }
         model.entry.submit()
         drawingApp(model) { named("the confirmation", texts()) }

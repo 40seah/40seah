@@ -1,0 +1,412 @@
+package app.fortyseah.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.LocalStore
+import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.Estimates
+import app.fortyseah.engine.facts.Today
+import app.fortyseah.engine.rules.AfterBirth
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.places.Place
+import app.fortyseah.ui.entry.EntryActions
+import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.EntryChoices
+import app.fortyseah.ui.model.TickState
+import app.fortyseah.ui.model.Waiting
+import app.fortyseah.zmanim.instantIn
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration
+import kotlin.time.Instant
+
+/** The entry being made: everything filled in from the button press, editable until it saves. */
+data class EntryDraft(
+    val type: EntryType,
+    /** The effective time: the press, the time chosen, or a hefsek's or mikvah's usual time. Pausing never moves it. */
+    val at: Instant,
+    val place: Place,
+    val autoSave: AutoSave,
+    val showMore: Boolean = type in EntryChoices.more,
+    /** The time she pressed, set or saved, kept while the type is a hefsek or mikvah so it comes back after. */
+    val ownTime: Instant? = null,
+    /** The saved entry being changed, as it is stored; null for a new entry. */
+    val editing: StoredEntry? = null,
+    /** She changed neither the type nor the day of [editing]: back in its own place it has its own moment again. */
+    val asSaved: Boolean = true,
+    /** For a saved sighting: whether it counts for vestos and toward a vest kavua (off only on the rav's word). */
+    val countsForVestos: Boolean = true,
+    val countsForKavua: Boolean = true,
+    /** A note the user typed; blank is none. */
+    val note: String = "",
+    /** For a shailah: what it is about, and the answer when it is already known ("Ask rav" is pending). */
+    val kind: ShailahKind? = null,
+    val outcome: ShailahOutcome = ShailahOutcome.PENDING,
+    /** For a bedikah, or a shailah about one: which of the day's it is, or the one after an onah. */
+    val slot: BedikahSlot? = null,
+    /**
+     * Types not offered unless the entry already is one: Shailah in the niddah days before a hefsek, when a question
+     * changes nothing; Stopped nursing except after a birth whose 24 months it can still change.
+     */
+    val hidden: Set<EntryType> = emptySet(),
+    /** She picked [place] herself: one the phone finds later does not replace it. */
+    val placeChosen: Boolean = false,
+    /** When the screen opened: a city that arrives late is not that of an entry opened before she left the app. */
+    val openedAt: Instant = at,
+) {
+    /** The type chips: the main ones, and the rest once More… is open; an answer saved as an entry, its own. */
+    val types: List<EntryType>
+        get() =
+            (EntryChoices.main + EntryChoices.more.takeIf { showMore }.orEmpty())
+                .filter { it !in hidden || it == type }
+                .let { chips -> if (type in EntryChoices.main + EntryChoices.more) chips else chips + type }
+
+    /** Its time is known: a hefsek's or mikvah's usual time, or her own. Else (a past day) it must be chosen first. */
+    val timeChosen: Boolean get() = type.isOfADay || ownTime != null
+
+    /** A bedikah, or a shailah about one: either fills a bedikah's place in the day. */
+    val aboutBedikah: Boolean
+        get() = type == EntryType.BEDIKAH || (type == EntryType.SHAILAH && kind == ShailahKind.BEDIKAH)
+}
+
+/**
+ * The entry on the entry screen, from the press that opens it to its save: [save] runs when the countdown ends or Save
+ * is pressed. [Page.Entry] is among the pages exactly while there is a draft, so neither opens or closes alone.
+ */
+@OptIn(ModelWorkings::class)
+class EntryModel internal constructor(
+    private val core: ModelCore,
+    private val store: LocalStore,
+    private val settings: SettingsModel,
+    private val calendar: CalendarModel,
+    private val saves: SavesModel,
+    private val shailahs: ShailahsModel,
+    private val pages: PagesModel,
+    /** When the app last came to the front ([AppModel.returnedAt]). */
+    private val returnedAt: () -> Instant,
+) : EntryActions {
+    private var held: EntryDraft? by mutableStateOf(null)
+
+    var draft: EntryDraft?
+        get() = held
+
+        @ModelWorkings
+        internal set(value) {
+            if (held == null && value != null) pages.push(Page.Entry)
+            if (held != null && value == null) pages.close(Page.Entry)
+            held = value
+        }
+
+    /** Changes the draft; any change but the countdown's own ticks pauses it. */
+    internal fun edit(change: (EntryDraft) -> EntryDraft) {
+        val d = draft ?: return
+        draft = change(d).let { it.copy(autoSave = it.autoSave.pause()) }
+    }
+
+    override fun pause() = edit { it }
+
+    override fun tick(step: Duration) = step { it.advance(step) }
+
+    override fun submit() = step { it.submit() }
+
+    /** The app went to the background: a draft still counting down saves at once. */
+    @ModelWorkings
+    internal fun leaveApp() = step { it.leaveApp() }
+
+    private fun step(next: (AutoSave) -> AutoSave) {
+        val d = draft?.takeIf { it.timeChosen } ?: return
+        val stepped = d.copy(autoSave = next(d.autoSave))
+        draft = stepped
+        if (stepped.autoSave.saved) save()
+    }
+
+    /**
+     * She was at [place] since the app came back: the draft and every save waiting that were made for now since then
+     * take it, unless she chose the city or edited the entry.
+     */
+    @ModelWorkings
+    internal fun cityArrivedLate(place: Place) {
+        draft?.let { d ->
+            val takesIt = d.editing == null && !d.keepsItsCity && isForNow(d)
+            if (takesIt) draft = d.inPlace(place)
+        }
+        saves.arrivedLate(place, returnedAt())
+    }
+
+    /** She chose its city, or opened it before the app came back: a city that arrives late is not its own. */
+    private val EntryDraft.keepsItsCity: Boolean get() = placeChosen || openedAt < returnedAt()
+
+    /** Whether [draft] is of today, so its city is where she is. */
+    fun isForNow(draft: EntryDraft): Boolean = core.isToday(draft.at, draft.place)
+
+    /** Edit on the window: its entry opens instead. */
+    fun editConfirming() {
+        val entry = saves.confirming.singleOrNull() ?: return
+        saves.confirmed()
+        openEntry(entry.id)
+    }
+
+    /**
+     * The day card's button on [date]. Today behaves like the Today screen's button; on a past day the screen has
+     * no countdown (see [newDraft]).
+     */
+    fun pressOn(
+        date: LocalDate,
+        action: Action,
+    ) {
+        if (!core.mayEdit()) return
+        val place = calendar.place() ?: return
+        if (date == place.dateOf(core.now())) press(action) else draft = newDraft(action.type, place, date)
+    }
+
+    /** The entry's type changed. The time she pressed, set or saved comes back with a type that has a time. */
+    override fun pickType(type: EntryType) {
+        edit { d ->
+            if (type == d.type) return@edit d
+            // From her own time, the day she means by the new type; else the day the screen shows.
+            d.movedTo(type, d.ownTime?.let { calendar.meantDate(type, it, d.place) } ?: entryDay(d))
+        }
+    }
+
+    /**
+     * The entry's day changed. Its time of day stays, or it takes that day's [CalendarModel.usualTime]; a time she set
+     * moves by the same number of days, so it comes back on the day she picked.
+     */
+    override fun pickDate(date: LocalDate) {
+        edit { d ->
+            val days = entryDay(d).daysUntil(date)
+            d.copy(ownTime = d.ownTime?.plus(days, DateTimeUnit.DAY, d.place.timeZone)).movedTo(d.type, date)
+        }
+    }
+
+    override fun pickPlace(to: Place) = edit { it.inPlace(to).copy(placeChosen = true) }
+
+    /**
+     * This entry [to] another place. A time she set keeps its moment; a hefsek or mikvah, or a day still waiting for
+     * its time, stays on the day it showed, at that day's time there, or at [savedAt].
+     */
+    private fun EntryDraft.inPlace(to: Place): EntryDraft =
+        when {
+            to == place -> this
+            type.isOfADay || !timeChosen -> copy(place = to, at = savedAt(to) ?: timeInPlace(to))
+            else -> copy(place = to)
+        }
+
+    /**
+     * When it is saved, having no time she gave, once moved [to] a place
+     * ([app.fortyseah.engine.facts.Snapshot.timeInPlace]).
+     */
+    private fun EntryDraft.timeInPlace(to: Place): Instant =
+        calendar.snapshotOf(to).timeInPlace(type, at, place, to, editing?.id).wholeMillisUp()
+
+    /** The moment it is stored with, if that was at [to] and she changed neither its type nor its day since. */
+    private fun EntryDraft.savedAt(to: Place): Instant? = editing?.takeIf { asSaved && it.place == to }?.at
+
+    /** This entry as a [type] of [date], at its [timeOn] that day, unless it is saved and still on its own day. */
+    private fun EntryDraft.movedTo(
+        type: EntryType,
+        date: LocalDate,
+    ): EntryDraft {
+        val kept = editing != null && type == this.type && calendar.entryDay(type, at, place) == date
+        return copy(type = type, at = if (kept) at else timeOn(type, date, place), asSaved = asSaved && kept)
+    }
+
+    /** A hefsek's or mikvah's usual time of [date] at [place]. Others keep their time, or noon still to choose. */
+    private fun EntryDraft.timeOn(
+        type: EntryType,
+        date: LocalDate,
+        place: Place,
+    ): Instant = calendar.usualTime(type, date, place, except = editing?.id) ?: ownTime ?: Estimates.noon(date, place)
+
+    /** The entry's time of day changed; its day stays. A time she set is her own: it stays through type changes. */
+    override fun pickClock(time: LocalTime) {
+        edit { d ->
+            val tz = d.place.timeZone
+            val at =
+                d.at
+                    .toLocalDateTime(tz)
+                    .date
+                    .atTime(time)
+                    .instantIn(tz)
+            d.copy(at = at, ownTime = at)
+        }
+    }
+
+    private fun entryDay(d: EntryDraft): LocalDate = calendar.entryDay(d.type, d.at, d.place)
+
+    /** Places of earlier entries, newest first. */
+    fun recentPlaces(): List<Place> = EntryChoices.recentPlaces(store.entries.active())
+
+    fun press(action: Action) {
+        if (!core.mayEdit()) return
+        draft = newDraft(action.type, calendar.place() ?: return)
+    }
+
+    /**
+     * An entry at [place]. From a press (no [date]) it counts down to save. On an earlier [date] it waits for Save, at
+     * [at] if known.
+     */
+    @ModelWorkings
+    internal fun newDraft(
+        type: EntryType,
+        place: Place,
+        date: LocalDate? = null,
+        at: Instant? = null,
+    ): EntryDraft {
+        val now = core.now()
+        val today by lazy { calendar.snapshotOf(place, now).today }
+        val draft =
+            EntryDraft(
+                type,
+                at ?: now,
+                place,
+                AutoSave(if (date == null) settings.autoSaveDuration() else null),
+                ownTime = at ?: now.takeIf { date == null },
+                hidden = hiddenTypes { today } + setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
+                openedAt = now,
+            )
+        if (at != null) return draft
+        // A mikvah pressed while mikvah night has not come (a mis-tap in the seven days) keeps the press time.
+        if (type == EntryType.MIKVAH && date == null && today.kind == PeriodKind.SEVEN_DAYS) return draft
+        return draft.movedTo(type, date ?: calendar.meantDate(type, now, place))
+    }
+
+    /** Closes the entry screen. The open-shailos list stays under it. */
+    override fun cancel() {
+        draft = null
+    }
+
+    override fun showMore() = edit { it.copy(showMore = true) }
+
+    override fun setCounts(
+        forVestos: Boolean,
+        forKavua: Boolean,
+    ) = edit { it.copy(countsForVestos = forVestos, countsForKavua = forKavua) }
+
+    override fun pickKind(kind: ShailahKind) = edit { it.copy(kind = kind) }
+
+    override fun pickSlot(slot: BedikahSlot) = edit { it.copy(slot = slot) }
+
+    override fun pickOutcome(outcome: ShailahOutcome) = edit { it.copy(outcome = outcome) }
+
+    override fun setNote(note: String) = edit { it.copy(note = note) }
+
+    private fun save() {
+        // Left open as submitted, it would be tried again on leaving the app.
+        if (!core.mayEdit()) return cancel()
+        val d = draft ?: return
+        if (d.editing != null) {
+            saves.saved {
+                store.entries.edit(
+                    d.editing.id,
+                    type = d.type,
+                    at = d.at,
+                    place = d.place,
+                    note = d.note,
+                    kind = d.kind,
+                    slot = d.slot,
+                )
+                val counted = store.entries.setCounts(d.editing.id, d.countsForVestos, d.countsForKavua)
+                // A note on the answer, from before the two notes were one, was moved into the note when opened.
+                val isShailah = d.type == EntryType.SHAILAH
+                Waiting(if (isShailah) store.entries.answerShailah(d.editing.id, d.outcome) else counted)
+            }
+            draft = null
+            saves.settled(d.editing.id)
+            shailahs.closeListWhenNoneOpen()
+            return
+        }
+        val slot = d.slot ?: likelySlot(d)
+        store.transaction {
+            saves.saved {
+                val made =
+                    store.entries.add(
+                        d.type,
+                        d.at,
+                        d.place,
+                        d.note,
+                        kind = d.kind,
+                        outcome = d.outcome,
+                        slot = slot,
+                    )
+                if (d.keepsItsCity) saves.settled(made.id)
+                Waiting(made)
+            }
+            saves.choseCity(d.place, forNow = d.placeChosen && isForNow(d))
+        }
+        draft = null
+    }
+
+    /**
+     * The bedikah a new [d] most likely fills when none was picked: the one after an onah while it is needed, else
+     * the first of its day still open. Null for other entries.
+     */
+    private fun likelySlot(d: EntryDraft): BedikahSlot? {
+        if (!d.aboutBedikah) return null
+        val then = calendar.snapshotOf(d.place, d.at).today
+        return calendar.ticksAt(then.afterOnah, then.sevenDay).firstOrNull { it.state == TickState.OPEN }?.slot
+    }
+
+    /** Opens a saved entry to change or delete it, in place of a day's card. Only Save saves: there is no countdown. */
+    fun openEntry(id: String) {
+        val e = core.standing(id) ?: return
+        pages.calendarDay = null
+        draft = draftOf(e)
+    }
+
+    /** The moment the [saved] entry has once moved [to] another place, as [inPlace] moves one on the screen. */
+    @ModelWorkings
+    internal fun timeIn(
+        saved: StoredEntry,
+        to: Place,
+    ): Instant = draftOf(saved).inPlace(to).at
+
+    /** The saved entry [e] as the entry screen changes it. */
+    private fun draftOf(e: StoredEntry): EntryDraft =
+        EntryDraft(
+            e.type,
+            e.at,
+            e.place,
+            AutoSave(null),
+            ownTime = e.at.takeUnless { e.type.isOfADay },
+            editing = e,
+            countsForVestos = e.countsForVestos,
+            countsForKavua = e.countsForKavua,
+            // A shailah has one note; one on its answer, saved before, joins it.
+            note = listOfNotNull(e.note, e.answerNote).joinToString("\n"),
+            kind = e.shailahKind,
+            outcome = e.shailahOutcome,
+            slot = e.bedikahSlot,
+            hidden = hiddenTypes(),
+        )
+
+    /** Stopped nursing, unless she is still counted as nursing after a birth ([Today.nursing]) by [today] now. */
+    private fun hiddenTypes(today: () -> Today? = { calendar.snapshot()?.today }): Set<EntryType> {
+        val nursing = settings.halachic().vestos.afterBirth == AfterBirth.WHILE_NURSING && today()?.nursing == true
+        return setOfNotNull(EntryType.STOPPED_NURSING.takeUnless { nursing })
+    }
+
+    /** Deletes the entry being changed: it moves to Recently deleted, and nothing waits for it. */
+    override fun deleteEditing() {
+        if (!core.mayEdit()) return
+        val d = draft ?: return
+        val id = d.editing?.id ?: return
+        store.transaction {
+            store.entries.delete(id)
+            saves.deleted()
+        }
+        draft = null
+        shailahs.closeListWhenNoneOpen()
+    }
+}

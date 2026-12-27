@@ -19,7 +19,7 @@ class ProblemReportTest {
         val store = freshStore(clock)
         store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:37.250Z"), home, id = "sighting-1")
         val model = AppModel(store, clock = clock).apply { locations.foundPlace(home) }
-        val text = runBlocking { model.report().text("The onah looks wrong", "en") }
+        val text = runBlocking { model.records.report().text("The onah looks wrong", "en") }
 
         val records = text.section("Records")
         assertTrue("sighting-1" in records && "40.635" in records && "Home street" in records, records)

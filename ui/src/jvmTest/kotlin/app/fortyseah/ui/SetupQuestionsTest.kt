@@ -108,10 +108,10 @@ class SetupQuestionsTest {
         model.nextStep()
         assertEquals(
             listOf(SetupStep.WELCOME, SetupStep.MINHAG, SetupStep.WHERE, SetupStep.REMINDERS),
-            model.setupSteps,
+            model.setup.stack,
         )
         model.nextStep()
-        assertNull(model.setup)
+        assertNull(model.setup.current)
         assertAsksNothing()
     }
 
@@ -126,15 +126,15 @@ class SetupQuestionsTest {
             }
         assertFailsWith<IllegalStateException> { model.nextStep() }
         val again = opened()
-        again.askNew()
-        assertEquals(SetupStep.WELCOME, again.setup)
+        again.setup.askNew()
+        assertEquals(SetupStep.WELCOME, again.setup.current)
     }
 
     /** The app opened once more asks nothing. */
     private fun assertAsksNothing() {
         val again = opened()
-        again.askNew()
-        assertNull(again.setup)
+        again.setup.askNew()
+        assertNull(again.setup.current)
     }
 
     /** A new phone's app that has the tour, on the page after the last question. */
@@ -149,10 +149,10 @@ class SetupQuestionsTest {
     @Test
     fun aNewPhoneIsOfferedTheTourLast() {
         val model = onFinish()
-        assertEquals(listOf(SetupStep.FINISH), model.setupSteps, "with nothing to go back to")
-        assertNull(model.stepBack())
-        assertNotNull(model.stepBack(SetupStep.REMINDERS), "as Reminders slides away")
-        assertEquals(Progress(3, 3), model.progress(SetupStep.REMINDERS), "as Reminders slides away")
+        assertEquals(listOf(SetupStep.FINISH), model.setup.stack, "with nothing to go back to")
+        assertNull(model.setup.stepBack())
+        assertNotNull(model.setup.stepBack(SetupStep.REMINDERS), "as Reminders slides away")
+        assertEquals(Progress(3, 3), model.setup.progress(SetupStep.REMINDERS), "as Reminders slides away")
     }
 
     @Test
@@ -161,7 +161,7 @@ class SetupQuestionsTest {
         drawingApp(model) {
             render()
             tap(string(Res.string.offer_dismiss))
-            assertNull(model.setup)
+            assertNull(model.setup.current)
             assertTrue(string(Res.string.status_permitted) in texts(), "${texts()}")
         }
         assertAsksNothing()
@@ -173,10 +173,10 @@ class SetupQuestionsTest {
         drawingApp(model) {
             render()
             tap(string(Res.string.tour_show))
-            assertEquals(listOf(SetupStep.TOUR), model.setupSteps)
+            assertEquals(listOf(SetupStep.TOUR), model.setup.stack)
             assertTrue(string(Res.string.tour_today_title) in texts(), "${texts()}")
             tap(string(DesignRes.string.skip))
-            assertNull(model.setup)
+            assertNull(model.setup.current)
         }
         assertEquals(Offer.PAST_PERIODS, model.offer(), "a first run still offers past periods")
         assertAsksNothing()
@@ -200,9 +200,9 @@ class SetupQuestionsTest {
                 doubleTap(string(Res.string.setup_continue))
             }
             assertEquals(TourPage.entries.last(), tourPage())
-            assertEquals(SetupStep.TOUR, model.setup)
+            assertEquals(SetupStep.TOUR, model.setup.current)
             doubleTap(string(Res.string.setup_done))
-            assertNull(model.setup)
+            assertNull(model.setup.current)
         }
     }
 
@@ -226,10 +226,10 @@ class SetupQuestionsTest {
     fun leavingTheAppOnTheLastPageDoesNotAskSetupAgain() {
         onFinish()
         val again = opened()
-        assertNull(again.setup)
-        assertNull(again.whatsNew(), "nothing is new on a new phone")
-        again.askNew()
-        assertEquals(listOf(SetupStep.TOUR), again.setupSteps)
+        assertNull(again.setup.current)
+        assertNull(again.setup.whatsNew(), "nothing is new on a new phone")
+        again.setup.askNew()
+        assertEquals(listOf(SetupStep.TOUR), again.setup.stack)
     }
 
     @Test
@@ -240,19 +240,19 @@ class SetupQuestionsTest {
             store.settings.remove(PhoneValue.ASKED)
             phone.pausesWhenUnused = remindersDue
             val model = opened()
-            model.askNew()
-            assertNull(model.setup, "What's new comes first")
-            model.sawWhatsNew()
-            model.askNew()
+            model.setup.askNew()
+            assertNull(model.setup.current, "What's new comes first")
+            model.setup.sawWhatsNew()
+            model.setup.askNew()
             if (remindersDue) {
-                assertEquals(SetupStep.REMINDERS, model.setup)
+                assertEquals(SetupStep.REMINDERS, model.setup.current)
                 model.nextStep()
             }
-            assertEquals(listOf(SetupStep.TOUR), model.setupSteps)
+            assertEquals(listOf(SetupStep.TOUR), model.setup.stack)
             drawingApp(model) {
                 render()
                 assertFalse(pressBack(), "Back on its first page closes it")
-                assertNull(model.setup)
+                assertNull(model.setup.current)
             }
             assertNull(model.offer(), "only a first run offers past periods")
             assertAsksNothing()
@@ -264,21 +264,21 @@ class SetupQuestionsTest {
         phone.memoryDriver = tourDriver
         fromBefore()
         opened().apply {
-            sawWhatsNew()
-            askNew()
+            setup.sawWhatsNew()
+            setup.askNew()
             nextStep()
-            assertEquals(SetupStep.TOUR, setup)
+            assertEquals(SetupStep.TOUR, setup.current)
         }
         val again = opened()
-        again.askNew()
-        assertEquals(SetupStep.TOUR, again.setup, "without the question she has answered")
+        again.setup.askNew()
+        assertEquals(SetupStep.TOUR, again.setup.current, "without the question she has answered")
     }
 
     @Test
     fun theBarHasAPartForEachQuestionAndNoneForWelcomeOrTheTour() {
         fun bars(language: Boolean): List<Progress?> {
             phone.canChooseLanguage = language
-            return (SetupStep.entries - setOf(SetupStep.ANOTHER_CITY, SetupStep.CODE)).map(opened()::progress)
+            return (SetupStep.entries - setOf(SetupStep.ANOTHER_CITY, SetupStep.CODE)).map(opened().setup::progress)
         }
         phone.memoryDriver = tourDriver
         val afterThem = listOf(null, null)
@@ -292,7 +292,7 @@ class SetupQuestionsTest {
         model.nextStep()
         drawingApp(model) {
             render()
-            assertEquals(SetupStep.MINHAG, model.setup)
+            assertEquals(SetupStep.MINHAG, model.setup.current)
             act(model)
         }
     }
@@ -301,8 +301,8 @@ class SetupQuestionsTest {
     fun skippingTheMinhagKeepsChassidish() =
         onMinhag { model ->
             tap(string(DesignRes.string.skip))
-            assertEquals(PresetId.CHASSIDISH, model.halachic().preset)
-            assertEquals(SetupStep.WHERE, model.setup)
+            assertEquals(PresetId.CHASSIDISH, model.settings.halachic().preset)
+            assertEquals(SetupStep.WHERE, model.setup.current)
         }
 
     @Test
@@ -310,8 +310,8 @@ class SetupQuestionsTest {
         onMinhag { model ->
             tap(string(Res.string.preset_chabad))
             tap(string(DesignRes.string.skip))
-            assertEquals(PresetId.CHABAD, model.halachic().preset)
-            assertEquals(SetupStep.WHERE, model.setup)
+            assertEquals(PresetId.CHABAD, model.settings.halachic().preset)
+            assertEquals(SetupStep.WHERE, model.setup.current)
         }
 
     @Test
@@ -333,7 +333,7 @@ class SetupQuestionsTest {
         onMinhag { model ->
             PresetId.bases.filter { it.offered }.forEach { preset ->
                 tap(string(presetTitle(preset)))
-                assertEquals(preset, model.halachic().preset)
+                assertEquals(preset, model.settings.halachic().preset)
                 assertFalse(string(Res.string.minhag_times_title) in texts(), "$preset")
             }
         }
@@ -341,13 +341,13 @@ class SetupQuestionsTest {
     @Test
     fun customIsPickedInSetupAndSetupGoesOn() =
         onMinhag { model ->
-            val pages = model.pages.toList()
+            val pages = model.pages.stack.toList()
             tap(string(presetTitle(PresetId.CUSTOM)))
-            assertEquals(Presets.custom(PresetId.CHASSIDISH), model.halachic())
-            assertEquals(pages, model.pages.toList())
+            assertEquals(Presets.custom(PresetId.CHASSIDISH), model.settings.halachic())
+            assertEquals(pages, model.pages.stack.toList())
             assertFalse(string(Res.string.settings_custom) in texts(), "its rules are set in Settings")
             tap(string(Res.string.setup_continue))
-            assertEquals(SetupStep.WHERE, model.setup)
+            assertEquals(SetupStep.WHERE, model.setup.current)
         }
 
     @Test
@@ -357,9 +357,9 @@ class SetupQuestionsTest {
         model.nextStep()
         drawingApp(model) {
             render()
-            assertEquals(SetupStep.LANGUAGE, model.setup)
+            assertEquals(SetupStep.LANGUAGE, model.setup.current)
             doubleTap(string(Res.string.setup_continue))
-            assertEquals(SetupStep.MINHAG, model.setup)
+            assertEquals(SetupStep.MINHAG, model.setup.current)
         }
     }
 
@@ -372,9 +372,9 @@ class SetupQuestionsTest {
             fun back(time: Long) = scene.settle(scene.tapOn(scene.nodeNamed(string(DesignRes.string.back)), time))
             // The second tap, on the page that the first brought.
             val time = back(scene.settle(0L, frames = 6))
-            assertEquals(SetupStep.MINHAG, model.setup)
+            assertEquals(SetupStep.MINHAG, model.setup.current)
             back(time)
-            assertEquals(SetupStep.LANGUAGE, model.setup)
+            assertEquals(SetupStep.LANGUAGE, model.setup.current)
         }
     }
 
@@ -389,13 +389,13 @@ class SetupQuestionsTest {
                 var time = scene.settle(0L)
                 val had = canGoBack()
                 assertEquals(leaving != SetupStep.WELCOME, had, "$leaving")
-                if (coming > leaving) model.nextStep() else model.stepBack()!!()
+                if (coming > leaving) model.nextStep() else model.setup.stepBack()!!()
                 time = scene.settle(time)
                 assertEquals(had, canGoBack(), "$leaving on its way to $coming")
                 if (had) time = scene.tapOn(scene.nodeNamed(string(DesignRes.string.back)), time)
                 val proceed = if (leaving == SetupStep.WELCOME) Res.string.welcome_start else Res.string.setup_continue
                 scene.settle(scene.tapText(string(proceed), time))
-                assertEquals(coming, model.setup, "$leaving tapped on its way out")
+                assertEquals(coming, model.setup.current, "$leaving tapped on its way out")
             }
         }
     }
@@ -404,14 +404,14 @@ class SetupQuestionsTest {
     fun backFromTheCityReturnsToTheMinhag() =
         onMinhag { model ->
             tap(string(Res.string.setup_continue))
-            assertEquals(SetupStep.WHERE, model.setup)
+            assertEquals(SetupStep.WHERE, model.setup.current)
             assertFalse(pressBack())
-            assertEquals(SetupStep.MINHAG, model.setup)
+            assertEquals(SetupStep.MINHAG, model.setup.current)
         }
 
     /** The sunrise, sunset and nightfall of today in [model]'s place, as the engine has them, by that place's clock. */
     private fun timesIn(model: AppModel): List<String> {
-        val day = model.day(model.today()!!.date)!!
+        val day = model.calendar.day(model.calendar.today()!!.date)!!
         return textsDrawn {
             day.zmanim.run { listOf(sunrise, sunset, nightfall) }.forEach {
                 Text(timeText(it, day.place.timeZone))
@@ -439,7 +439,7 @@ class SetupQuestionsTest {
     fun theCityPagesNightfallFollowsTheRules() {
         val model = opened(LocationPhone()).apply { locations.chooseDefaultPlace(brooklyn) }
         val before = timesIn(model).last()
-        model.setCalendarTimes(TimeRules(TwilightRule.DegreesBelowHorizon(8.5)))
+        model.settings.setCalendarTimes(TimeRules(TwilightRule.DegreesBelowHorizon(8.5)))
         val after = timesIn(model).last()
         assertNotEquals(before, after)
         val page = cityPage(model)
@@ -461,12 +461,12 @@ class SetupQuestionsTest {
             render()
             tap(string(Res.string.change_location))
             assertTrue(searchHint in texts())
-            assertEquals(Progress(2, 3), model.progress(model.setup!!))
+            assertEquals(Progress(2, 3), model.setup.progress(model.setup.current!!))
             act(model)
             render()
-            assertEquals(SetupStep.WHERE, model.setup)
+            assertEquals(SetupStep.WHERE, model.setup.current)
             assertFalse(searchHint in texts(), "${texts()}")
-            assertTrue(string(ZmanimRes.string.moved_title, model.place()!!.label!!) in texts())
+            assertTrue(string(ZmanimRes.string.moved_title, model.calendar.place()!!.label!!) in texts())
             assertTrue(texts().containsAll(timesIn(model)))
         }
 
@@ -474,9 +474,9 @@ class SetupQuestionsTest {
     fun backFromTheSearchReturnsToTheCityKept() =
         changingCity { model ->
             tap(string(Res.string.setup_continue))
-            assertEquals(SetupStep.ANOTHER_CITY, model.setup, "Continue waits for a city")
+            assertEquals(SetupStep.ANOTHER_CITY, model.setup.current, "Continue waits for a city")
             assertFalse(pressBack())
-            assertEquals(brooklyn, model.place())
+            assertEquals(brooklyn, model.calendar.place())
         }
 
     @Test
@@ -506,9 +506,9 @@ class SetupQuestionsTest {
             var time = scene.tapOn(scene.nodeShowing(boston.label!!), scene.settle(0L))
             time = scene.settle(time, frames = 6)
             time = scene.tapText(string(Res.string.change_location), time)
-            assertEquals(SetupStep.WHERE, model.setup)
+            assertEquals(SetupStep.WHERE, model.setup.current)
             scene.tapText(string(Res.string.change_location), scene.settle(time))
-            assertEquals(SetupStep.ANOTHER_CITY, model.setup, "a tap of its own opens it")
+            assertEquals(SetupStep.ANOTHER_CITY, model.setup.current, "a tap of its own opens it")
         }
     }
 
@@ -516,12 +516,12 @@ class SetupQuestionsTest {
     fun aSearchOnItsWayOutKeepsTheCityShown() {
         offer(boston)
         val model = onWhere(LocationPhone()).apply { locations.chooseDefaultPlace(brooklyn) }
-        model.changeCity()
+        model.setup.changeCity()
         whileComposed(content = { FirstRun(SetupStep.ANOTHER_CITY, model, model.platform, now) }) { scene ->
             val time = scene.settle(0L)
-            model.stepBack()!!()
+            model.setup.stepBack()!!()
             scene.settle(scene.tapText(boston.label!!, scene.settle(time)))
-            assertEquals(brooklyn, model.place())
+            assertEquals(brooklyn, model.calendar.place())
         }
     }
 
@@ -566,13 +566,13 @@ class SetupQuestionsTest {
     @Test
     fun theSearchKeepsItsBackAndBarOnItsWayOut() {
         val model = onWhere().apply { locations.chooseDefaultPlace(brooklyn) }
-        model.changeCity()
-        val bar = model.progress(SetupStep.ANOTHER_CITY)
-        model.stepBack()!!()
-        assertEquals(SetupStep.WHERE, model.setup)
-        assertEquals(bar, model.progress(SetupStep.ANOTHER_CITY))
-        assertNotNull(model.stepBack(SetupStep.ANOTHER_CITY))()
-        assertEquals(SetupStep.WHERE, model.setup)
+        model.setup.changeCity()
+        val bar = model.setup.progress(SetupStep.ANOTHER_CITY)
+        model.setup.stepBack()!!()
+        assertEquals(SetupStep.WHERE, model.setup.current)
+        assertEquals(bar, model.setup.progress(SetupStep.ANOTHER_CITY))
+        assertNotNull(model.setup.stepBack(SetupStep.ANOTHER_CITY))()
+        assertEquals(SetupStep.WHERE, model.setup.current)
     }
 
     @Test
@@ -602,31 +602,31 @@ class SetupQuestionsTest {
     fun aQuestionAskedAloneHasNoBar() {
         fromBefore()
         val model = opened()
-        model.sawWhatsNew()
-        model.askNew()
-        assertEquals(SetupStep.REMINDERS, model.setup)
-        assertNull(model.progress(SetupStep.REMINDERS))
+        model.setup.sawWhatsNew()
+        model.setup.askNew()
+        assertEquals(SetupStep.REMINDERS, model.setup.current)
+        assertNull(model.setup.progress(SetupStep.REMINDERS))
         phone.pausesWhenUnused = false
-        assertNull(model.progress(SetupStep.REMINDERS), "answered, and still on screen")
+        assertNull(model.setup.progress(SetupStep.REMINDERS), "answered, and still on screen")
     }
 
     @Test
     fun aPhoneAlreadySetUpIsAskedOnceAfterWhatsNew() {
         fromBefore()
         val model = opened()
-        assertNull(model.setup)
-        model.askNew()
-        assertNull(model.setup, "What's new comes first")
-        model.sawWhatsNew()
-        model.askNew()
-        assertEquals(listOf(SetupStep.REMINDERS), model.setupSteps)
-        assertNull(model.stepBack(), "nothing before it")
+        assertNull(model.setup.current)
+        model.setup.askNew()
+        assertNull(model.setup.current, "What's new comes first")
+        model.setup.sawWhatsNew()
+        model.setup.askNew()
+        assertEquals(listOf(SetupStep.REMINDERS), model.setup.stack)
+        assertNull(model.setup.stepBack(), "nothing before it")
         model.nextStep()
-        assertNull(model.setup)
+        assertNull(model.setup.current)
         assertNull(model.offer(), "only a first run offers past periods")
         val again = opened()
-        again.askNew()
-        assertNull(again.setup)
+        again.setup.askNew()
+        assertNull(again.setup.current)
     }
 
     @Test
@@ -637,7 +637,7 @@ class SetupQuestionsTest {
                 "the phone never pauses apps" to { phone.pausesWhenUnused = null },
                 "the phone was told not to pause it" to { phone.pausesWhenUnused = false },
                 "every reminder is off" to { model ->
-                    model.setNotificationPrefs(everyReminderOff)
+                    model.settings.setNotificationPrefs(everyReminderOff)
                 },
             )
         for ((why, set) in reasons) {
@@ -647,9 +647,9 @@ class SetupQuestionsTest {
             phone.notificationsAllowed = true
             phone.pausesWhenUnused = true
             val model = opened().also(set)
-            model.sawWhatsNew()
-            model.askNew()
-            assertNull(model.setup, why)
+            model.setup.sawWhatsNew()
+            model.setup.askNew()
+            assertNull(model.setup.current, why)
             assertEquals(JsonPrimitive(SetupStep.LATEST), store.settings[PhoneValue.ASKED], why)
         }
     }
@@ -662,16 +662,16 @@ class SetupQuestionsTest {
         phone.pausesWhenUnused = null
         opened().locations.chooseDefaultPlace(brooklyn)
         val model = opened()
-        assertNull(model.setup)
-        model.sawWhatsNew()
-        model.askNew()
-        assertEquals(SetupStep.REMINDERS, model.setup)
+        assertNull(model.setup.current)
+        model.setup.sawWhatsNew()
+        model.setup.askNew()
+        assertEquals(SetupStep.REMINDERS, model.setup.current)
         model.nextStep()
-        assertNull(model.setup)
+        assertNull(model.setup.current)
         assertFalse(model.flag(Flag.PAST_PERIODS_OFFER), "she has a history")
         val again = opened()
-        again.askNew()
-        assertNull(again.setup)
+        again.setup.askNew()
+        assertNull(again.setup.current)
     }
 
     @Test
@@ -679,9 +679,9 @@ class SetupQuestionsTest {
         fromBefore()
         repeat(2) {
             val model = opened()
-            model.sawWhatsNew()
-            model.askNew()
-            assertEquals(SetupStep.REMINDERS, model.setup)
+            model.setup.sawWhatsNew()
+            model.setup.askNew()
+            assertEquals(SetupStep.REMINDERS, model.setup.current)
         }
     }
 
@@ -689,12 +689,12 @@ class SetupQuestionsTest {
     fun aStepOnScreenStaysWhenItStopsApplying() {
         fromBefore()
         val model = opened()
-        model.sawWhatsNew()
-        model.askNew()
+        model.setup.sawWhatsNew()
+        model.setup.askNew()
         phone.pausesWhenUnused = false
-        assertEquals(listOf(SetupStep.REMINDERS), model.setupSteps)
+        assertEquals(listOf(SetupStep.REMINDERS), model.setup.stack)
         model.nextStep()
-        assertNull(model.setup)
+        assertNull(model.setup.current)
     }
 
     @Test
@@ -702,32 +702,32 @@ class SetupQuestionsTest {
         fromBefore()
         opened().setFlag(Flag.APP_LOCK, true)
         val model = opened()
-        model.sawWhatsNew()
-        model.askNew()
-        assertNull(model.setup)
+        model.setup.sawWhatsNew()
+        model.setup.askNew()
+        assertNull(model.setup.current)
         model.unlock()
-        model.askNew()
-        assertEquals(SetupStep.REMINDERS, model.setup)
+        model.setup.askNew()
+        assertEquals(SetupStep.REMINDERS, model.setup.current)
     }
 
     @Test
     fun todayAsksOnceWhatsNewIsClosedAndNothingWaits() {
         fromBefore()
         opened().apply {
-            press(Action.SIGHTING)
+            entry.press(Action.SIGHTING)
             entry.submit()
         }
         val model = opened()
         drawingApp(model) {
             render()
-            assertNull(model.setup, "What's new is open")
-            model.sawWhatsNew()
+            assertNull(model.setup.current, "What's new is open")
+            model.setup.sawWhatsNew()
             render()
-            assertTrue(model.confirming.isNotEmpty())
-            assertNull(model.setup, "an entry waits to be confirmed")
-            model.confirmed()
+            assertTrue(model.saves.confirming.isNotEmpty())
+            assertNull(model.setup.current, "an entry waits to be confirmed")
+            model.saves.confirmed()
             render()
-            assertEquals(SetupStep.REMINDERS, model.setup)
+            assertEquals(SetupStep.REMINDERS, model.setup.current)
         }
     }
 
@@ -736,9 +736,9 @@ class SetupQuestionsTest {
         fromBefore()
         phone.timeZone = jerusalem.timeZone
         val model = opened()
-        model.sawWhatsNew()
-        model.askNew()
-        assertEquals(SetupStep.REMINDERS, model.setup)
+        model.setup.sawWhatsNew()
+        model.setup.askNew()
+        assertEquals(SetupStep.REMINDERS, model.setup.current)
         drawingApp(model) {
             model.locations.foundPlace(jerusalem)
             render()
@@ -755,7 +755,7 @@ class SetupQuestionsTest {
         fromBefore()
         phone.pausesWhenUnused = false
         val model = opened()
-        model.sawWhatsNew()
+        model.setup.sawWhatsNew()
         model.returnToApp()
         assertNull(model.offer())
         phone.notificationsAllowed = null
@@ -771,7 +771,7 @@ class SetupQuestionsTest {
         model.platformChanged()
         phone.notificationsAllowed = false
         assertEquals(Offer.REMINDERS_OFF, model.offer())
-        model.setNotificationPrefs(everyReminderOff)
+        model.settings.setNotificationPrefs(everyReminderOff)
         assertNull(model.offer(), "she turned every kind off in the app")
     }
 
@@ -794,8 +794,8 @@ class SetupQuestionsTest {
 
         fun askedAfterItsQuestions(): Boolean {
             val model = opened().pastFirstRun()
-            model.sawWhatsNew()
-            model.askNew()
+            model.setup.sawWhatsNew()
+            model.setup.askNew()
             return model.flag(Flag.NOTIFICATIONS_ASKED)
         }
         assertFalse(askedAfterItsQuestions(), "a new phone, whose prompt has still to show")

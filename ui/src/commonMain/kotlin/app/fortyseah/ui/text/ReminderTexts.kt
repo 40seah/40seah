@@ -196,10 +196,10 @@ suspend fun scheduledReminders(
     uses24HourClock: Boolean,
     span: ReminderSpan,
 ): List<ScheduledReminder> {
-    val prefs = model.notificationPrefs()
+    val prefs = model.settings.notificationPrefs()
     val tz = model.reminderZone()
-    val city = model.place()?.label
-    return model.reminders(span).ahead.map { reminder ->
+    val city = model.calendar.place()?.label
+    return model.reminders.schedule(span).ahead.map { reminder ->
         // The day's bedikah names its day; the one after an onah needs none.
         val done =
             reminder.bedikahSlot?.let { slot ->
@@ -224,8 +224,8 @@ suspend fun backupReminders(
     which: Set<BackupReminders>,
 ): List<ScheduledBackup> {
     val words = getString(Res.string.notify_backup)
-    val text = model.notificationPrefs().notification(words, getString(Res.string.notify_public))
-    return model.backups(which).map { ScheduledBackup(it, text) }
+    val text = model.settings.notificationPrefs().notification(words, getString(Res.string.notify_public))
+    return model.reminders.backups(which).map { ScheduledBackup(it, text) }
 }
 
 /** A notification on Today's card, and the weekday and time it goes or went, such as "Friday 3:11 PM". */
@@ -253,8 +253,8 @@ suspend fun recentNotifications(
     uses24HourClock: Boolean,
 ): RecentNotifications {
     // As far ahead on an iPhone too: the card is about the coming days.
-    val schedule = model.reminders(ReminderSpan.ANDROID)
-    val settings = model.notificationPrefs()
+    val schedule = model.reminders.schedule(ReminderSpan.ANDROID)
+    val settings = model.settings.notificationPrefs()
     val prefs = settings.copy(discreet = false)
     val tz = model.reminderZone()
 
@@ -271,14 +271,14 @@ suspend fun recentNotifications(
 }
 
 /** The place's time zone, or the phone's with no place yet. */
-private fun AppModel.reminderZone(): TimeZone = place()?.timeZone ?: TimeZoneContext.System.currentTimeZone()
+private fun AppModel.reminderZone(): TimeZone = calendar.place()?.timeZone ?: TimeZoneContext.System.currentTimeZone()
 
 /** Done on a bedikah reminder: checks off the bedikah its [done] names, as the phone kept it. */
 fun AppModel.checkOffReminder(done: Map<*, *>) {
     // One left from before another phone's calendar came is not of that calendar.
     if (!canEdit) return
     val slot = (done[DONE_SLOT] as? String)?.let(BedikahSlot::of) ?: return
-    checkOff(slot, (done[DONE_DAY] as? String)?.let(LocalDate::parse))
+    bedikos.checkOff(slot, (done[DONE_DAY] as? String)?.let(LocalDate::parse))
 }
 
 private const val DONE_SLOT = "slot"

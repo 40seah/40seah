@@ -103,7 +103,7 @@ internal fun HowToList(model: AppModel) {
             Section(stringResource(group.title)) {
                 topics.forEach { topic ->
                     ListRow(stringResource(topic.title), onClick = {
-                        model.open(Card(CardKind.HOW_TO_PAGE, howTo = topic))
+                        model.pages.open(Card(CardKind.HOW_TO_PAGE, howTo = topic))
                     })
                 }
             }
@@ -140,9 +140,9 @@ internal fun HowToPage(
             ListRow(
                 stringResource(textNamed("how_to_open_${tab.name.lowercase()}")),
                 icon = tab.icon,
-                onClick = { model.selectTab(tab) },
+                onClick = { model.pages.selectTab(tab) },
             )
         }
-        topic.cards.filter(model::offers).forEach { CardRow(it) { model.open(Card(it)) } }
+        topic.cards.filter(model::offers).forEach { CardRow(it) { model.pages.open(Card(it)) } }
     }
 }

@@ -32,7 +32,7 @@ import kotlin.time.Instant
 /** Custom's list in short names and values, and each rule explained in full on its own page. */
 class CustomListScreenshotTest : ScreenshotTests() {
     private val model =
-        sampleModel(Instant.parse("2026-12-11T17:00:00Z")).also { it.choosePreset(PresetId.CUSTOM) }
+        sampleModel(Instant.parse("2026-12-11T17:00:00Z")).also { it.settings.choosePreset(PresetId.CUSTOM) }
 
     @Composable
     private fun Shown(card: Card) = SettingCard(card, model, NoPlatform)
@@ -76,7 +76,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
     @Test
     fun theCustomListShowsTheShortNamesAndValues() =
         inEveryLanguage { language, _ ->
-            val settings = model.halachic()
+            val settings = model.settings.halachic()
             val texts = textsOn(Card(CardKind.CUSTOM))
             SettingsCodec.rules.filterNot { it.setByRav(settings) }.forEach { rule ->
                 val short = string(shortRuleTitle(rule.key))
@@ -124,7 +124,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
             val source = Source.WHOLE_DAYS
             val texts = textsOn(Card(CardKind.SOURCE, source = source))
             assertTrue(string(ruleTitle(source.rule)) in texts, "the full name in $language")
-            val value = SettingsCodec.rule(source.rule).value(model.halachic())
+            val value = SettingsCodec.rule(source.rule).value(model.settings.halachic())
             assertTrue(string(optionLabel(value)) in texts, "the full value in $language")
             assertTrue(string(shortRuleTitle(source.rule)) !in texts, "no short name in $language")
         }
