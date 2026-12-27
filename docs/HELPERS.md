@@ -1275,7 +1275,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `onSaved`: called once each time a transaction is saved, whatever it wrote. 40seah's `ModelCore` has it.
 - `transaction`: saves several writes together, all or none (data/AGENTS.md says when).
 - `kept`: a property that keeps in memory what it read from the store until something is saved. Inside a transaction it
-  reads anew. Never keep a copy of stored rows any other way.
+  reads anew. Never keep a copy of stored rows any other way, but for one that Compose watches in a module with no
+  `revision`, set in `onceCommitted` (store/AGENTS.md).
 - `onceCommitted`: runs something once the transaction it is called in is saved, and never if that is undone.
 - `write`, `log`, `cleanUpOnceCommitted`: how a repository changes a row, logs the change, and has the file cleaned of
   rows it removed.
