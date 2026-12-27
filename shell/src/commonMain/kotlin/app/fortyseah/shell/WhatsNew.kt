@@ -1,7 +1,6 @@
-package app.fortyseah.ui.model
+package app.fortyseah.shell
 
 import app.fortyseah.design.text.ENGLISH
-import app.fortyseah.ui.Platform
 
 /** One release's section of a changelog: its version and its items, in the file's order. */
 data class ReleaseNotes(
@@ -39,8 +38,17 @@ fun releases(changelog: String): List<ReleaseNotes> =
 
 private val SECTION = Regex("^## ", RegexOption.MULTILINE)
 
-/** The version the store lists, without the build CI adds to a test build's name (0.1.2+pr71.57); "" if none. */
-val Platform.release: String get() = appVersion.substringBefore('+')
-
 /** A language's changelog, as both the repository and the app's files name it: CHANGELOG.md, CHANGELOG.he.md. */
 fun changelog(language: String) = if (language == ENGLISH) "CHANGELOG.md" else "CHANGELOG.$language.md"
+
+/** An app's changelogs: how to [read] the text of one by its file's name, and the [link] to it for the whole list. */
+class Changelogs(
+    val read: suspend (file: String) -> String,
+    val link: (file: String) -> String,
+) {
+    /** [update]'s notes in [language]. */
+    suspend fun notes(
+        update: WhatsNew,
+        language: String,
+    ): List<ReleaseNotes> = update.notes(read(changelog(language)))
+}

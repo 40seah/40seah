@@ -5,11 +5,6 @@
   and values-ji.
 -->
 <resources>
-    <!-- Tabs -->
-    <string name="tab_calendar">Calendar</string>
-    <string name="tab_zmanim">Zmanim</string>
-    <string name="tab_settings">Settings</string>
-
     <!-- Entry types -->
     <string name="type_sighting">Sighting</string>
     <string name="type_hefsek">Hefsek</string>

@@ -1,6 +1,5 @@
-package app.fortyseah.ui.model
+package app.fortyseah.shell
 
-import app.fortyseah.ui.VersionedPhone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -73,7 +72,10 @@ class WhatsNewTest {
 
     @Test
     fun theReleaseLeavesOutTheBuildCiAddsToATestBuild() {
-        fun named(version: String) = VersionedPhone(version).release
+        fun named(version: String) =
+            object : PhoneApp {
+                override val appVersion = version
+            }.release
         assertEquals("0.1.2", named("0.1.2+pr71.57"))
         assertEquals("0.1.2", named("0.1.2"))
         assertEquals("", named(""))

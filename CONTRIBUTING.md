@@ -67,7 +67,7 @@ so the bar for privacy and correctness is high.
 | Check | Before a push (`quick`) | CI, every push | CI, merges to `develop` and `main` |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
-| JVM tests (places, zmanim, store, engine, data, design, calendar-ui, zmanim-ui, diagnostics, ui, city list tool) | yes | yes | yes |
+| JVM tests (places, zmanim, store, engine, data, design, calendar-ui, zmanim-ui, diagnostics, shell, ui, city list tool) | yes | yes | yes |
 | Two phones syncing over the relay itself (`RealRelayTest`) | by hand ([docker/README.md](docker/README.md#the-relay)) | yes | yes |
 | KosherJava comparison | sample | sample, full when zmanim code changes | the same |
 | Database migration check | yes | yes | yes |

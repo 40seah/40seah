@@ -8,9 +8,11 @@ import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingPhone
 import app.fortyseah.data.sync.sharingPhone
 import app.fortyseah.places.Place
+import app.fortyseah.shell.Changelogs
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.res.Res
 import app.fortyseah.zmanim.ui.place.LocationKeeper
 import app.fortyseah.zmanim.ui.place.LocationRules
 import kotlinx.coroutines.CoroutineScope
@@ -29,6 +31,9 @@ const val REPOSITORY = "https://github.com/40seah/40seah"
 
 /** [path] in the repository, as `main` has it. */
 fun repositoryFile(path: String) = "$REPOSITORY/blob/main/$path"
+
+/** The app's changelogs: the build puts them among its files (ui/build.gradle.kts), and the repository has them all. */
+val changelogs = Changelogs({ Res.readBytes("files/$it").decodeToString() }, ::repositoryFile)
 
 /**
  * The one object the phone holds behind 40seah's screens. Each job has a part of its own, and this joins them: what

@@ -15,6 +15,7 @@ class SharedModulesTest {
             "calendar-ui",
             "zmanim-ui",
             "diagnostics",
+            "shell",
             "screenkit",
         ).map(SourceScan::file)
 

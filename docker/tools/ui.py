@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 APP_ID = "app.fortyseah"
-MODULES = ("ui", "design", "calendar-ui", "zmanim-ui", "diagnostics")
+MODULES = ("ui", "design", "calendar-ui", "zmanim-ui", "diagnostics", "shell")
 VALUES_DIR = {"en": "values", "he": "values-he", "yi": "values-yi"}
 LANG_OF_LOCALE = {"iw": "he", "he": "he", "ji": "yi", "yi": "yi"}
 PLACEHOLDER = re.compile(r"%(\d+\$)?[sd]")

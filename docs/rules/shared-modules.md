@@ -6,7 +6,8 @@ Source: ADRs 0039, 0107, 0110 and 0112, CONTRIBUTING.md "Shared helpers before b
 - `places` (a place, the city list and its search), `zmanim` (times, Hebrew dates), `store` (the database, the change
   log and the settings), `design` (the theme, the shared pieces, date and time text, the phone's display settings and
   language), `calendar-ui` (the month calendar, with what an app adds to a day passed in), `zmanim-ui` (the zmanim
-  page, and her place: finding, keeping and picking it), `diagnostics` (Report a problem and debug mode) and the
+  page, and her place: finding, keeping and picking it), `diagnostics` (Report a problem and debug mode), `shell`
+  (an app's frame: how its pages move, its back stack, What's new) and the
   test-only `screenkit` (drawing support for screen tests) are shared with a zmanim app to come. They hold no niddah
   rule and no niddah text, in code, names, comments or strings: not niddah, hefsek, mikvah, bedikah, shailah, vest,
   kavua, sighting, stain, tevilah or their plurals, and not inside a name such as `hefsekDeadline`. "Onah" is the one
@@ -14,8 +15,8 @@ Source: ADRs 0039, 0107, 0110 and 0112, CONTRIBUTING.md "Shared helpers before b
 - A rule or a piece built on 40seah's types stays in `engine`, `data` or `ui`. If a shared piece needs one, pass
   it in from `ui`; never import it.
 - Put a new helper in the lowest module that can hold it: `places` before `zmanim` before `store` before `data` before
-  `ui`, `zmanim` before `engine` before `data`, and `design` and `store` before `calendar-ui` and `zmanim-ui`, which
-  do not depend on each other, before `ui`.
+  `ui`, `zmanim` before `engine` before `data`, and `design` and `store` before `calendar-ui`, `zmanim-ui` and
+  `shell`, which do not depend on each other, before `ui`.
 - A shared module's packages begin with its name (`zmanim-ui`: `app.fortyseah.zmanim.ui`), and no other module has a
   file in them (ADR 0107).
 - When code moves to another module, check that its tests and checks go with it: that lint, the Mac's iPhone tests and

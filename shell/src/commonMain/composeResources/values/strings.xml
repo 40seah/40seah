@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The text of an app's frame, in English: What's new. Hebrew is in values-he and Yiddish in values-yi, both right to
+  left. No text here may name what an app is for: every app built on this base shows it.
+-->
+<resources>
+    <string name="whats_new">What’s new</string>
+    <string name="whats_new_in">What’s new in %1$s</string>
+    <string name="whats_new_beta">You are using a beta version of the app, and things may change.</string>
+    <string name="whats_new_all">All changes on GitHub</string>
+</resources>

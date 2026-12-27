@@ -2,8 +2,8 @@ package app.fortyseah.ui
 
 import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.design.text.ENGLISH
-import app.fortyseah.ui.model.changelog
-import app.fortyseah.ui.model.releases
+import app.fortyseah.shell.changelog
+import app.fortyseah.shell.releases
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

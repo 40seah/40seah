@@ -529,6 +529,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
 - `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
 - `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
+- `changelogs`: 40seah's changelogs for What's new, from the app's files, with the repository's for the whole list.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ModelCore.kt` _(selected)_
 
@@ -706,13 +707,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `PhoneReminders`, `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`: the parts only 40seah uses. The rest are
   `PhoneLocator`, `PhoneDisplay` and `PhoneLanguage`.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/PageMotion.kt`
-
-- `pageMotion`: how a page of a back stack comes and goes, given to each `NavEntry` as its metadata: sliding, with the
-  finger on a held Back, or at once when the phone asks for less motion. The app's pages and the first run's steps use
-  it.
-- `TAPPED_AT_ONCE`: added to it for a tab's page, so a tapped tab shows at once.
-
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
 - `Tab`, `label`, `icon`: the four tabs, each with its name and icon.
@@ -854,15 +848,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `tone`: a status's ring, track, word and glow colors, and the round button's `face` where the status has its
     own, as permitted's quiet one.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/WhatsNew.kt`
-
-- `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
-  shows (ADR 0073).
-- `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items;
-  `beta`: a release whose micro number, the third, is not 0, which What's new marks as a beta.
-- `release`: the platform's app version without the `+` build CI adds to a test build, as the changelogs name it.
-- `changelog`: a language's changelog file, as the repository and the app's files name it.
-
 ## Shared screen parts
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
@@ -942,10 +927,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `answerEffect`: what a shailah's answer would change, as lines of text.
 - `ShailahPill`: a slate `Chip` for a shailah, with an optional `LineIcon`.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/WhatsNewSheet.kt` _(selected)_
-
-- `WhatsNewSheet`: the What's new card, over Today after an update and from Settings, About.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_
 
@@ -1461,6 +1442,47 @@ multiplatform module has (root `build.gradle.kts`).
 ### `androidApp/src/main/kotlin/app/fortyseah/android/MainActivity.kt` _(selected)_
 
 - `toFront`: the intent that brings the app to the front as its icon does, for a notification or a link.
+
+## An app's frame
+
+`shell` holds what every app on this base needs apart from its features (ADR 0115). A piece here takes what it shows
+and what it may do, never an app's model.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/PageMotion.kt`
+
+- `pageMotion`: how a page of a back stack comes and goes, given to each `NavEntry` as its metadata: sliding, with the
+  finger on a held Back, or at once when the phone asks for less motion. The app's pages and the first run's steps use
+  it.
+- `TAPPED_AT_ONCE`: added to it for a tab's page, so a tapped tab shows at once.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/BackStack.kt`
+
+- `BackStack`, `pages`, `push`, `close`, `closeOnTop`, `backToRoot`: what is open in an app, its root always. An app's
+  model keeps one and says what its pages are; 40seah's is in `PagesModel`.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/Now.kt`
+
+- `rememberNow`: the moment the screens are drawn for, read again each minute while the app is in front and whenever
+  something changed.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneApp.kt`
+
+- `PhoneApp`, `appVersion`: what the phone says of the app that runs on it; an app's `Platform` is one.
+- `release`: the app's version without the `+` build CI adds to a test build, as the changelogs name it.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/WhatsNew.kt`
+
+- `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
+  shows (ADR 0073).
+- `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items;
+  `beta`: a release whose micro number, the third, is not 0, which What's new marks as a beta.
+- `changelog`: a language's changelog file, as the repository and the app's files name it.
+- `Changelogs`: how an app reads its changelogs and links to them; 40seah's is `changelogs`, beside `AppModel`.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/WhatsNewSheet.kt`
+
+- `WhatsNewSheet`: the What's new card, over Today after an update and from Settings, About.
+- `WhatsNewList`: the card's content, for a test that draws it.
 
 ## Bug reports
 

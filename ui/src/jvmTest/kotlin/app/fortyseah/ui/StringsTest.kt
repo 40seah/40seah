@@ -4,7 +4,7 @@ import app.fortyseah.design.parts.markedTerms
 import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.parts.termWords
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.ui.model.changelog
+import app.fortyseah.shell.changelog
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.text.Term
 import java.io.File

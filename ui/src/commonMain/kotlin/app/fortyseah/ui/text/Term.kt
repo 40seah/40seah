@@ -5,6 +5,7 @@ import app.fortyseah.design.parts.ExplainPage
 import app.fortyseah.design.parts.Explanation
 import app.fortyseah.design.parts.Glossary
 import app.fortyseah.design.parts.termWords
+import app.fortyseah.design.res.tab_zmanim
 import app.fortyseah.design.res.zman_candle_lighting
 import app.fortyseah.design.res.zman_havdalah
 import app.fortyseah.design.res.zman_nightfall
@@ -24,7 +25,6 @@ import app.fortyseah.ui.res.shailah_kind_stain
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_predictions_paused
 import app.fortyseah.ui.res.status_separated
-import app.fortyseah.ui.res.tab_zmanim
 import app.fortyseah.ui.res.type_bedikah
 import app.fortyseah.ui.res.type_hefsek
 import app.fortyseah.ui.res.type_mikvah
@@ -69,7 +69,7 @@ enum class Term(
     BEDIKAH_ONAH(Res.string.reason_bedikah_onah),
     BEIN_HASHMASHOS,
     VESTOS_PAUSED(Res.string.status_predictions_paused),
-    ZMANIM(Res.string.tab_zmanim),
+    ZMANIM(DesignRes.string.tab_zmanim),
     NIGHTFALL(DesignRes.string.zman_nightfall),
     CANDLE_LIGHTING(DesignRes.string.zman_candle_lighting),
     HAVDALAH(DesignRes.string.zman_havdalah),

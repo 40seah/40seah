@@ -34,6 +34,10 @@ import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.whileComposed
+import app.fortyseah.shell.WhatsNew
+import app.fortyseah.shell.WhatsNewList
+import app.fortyseah.shell.WhatsNewSheet
+import app.fortyseah.shell.changelog
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -45,7 +49,6 @@ import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
 import app.fortyseah.ui.model.Tint
-import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
@@ -65,9 +68,6 @@ import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.today.NotificationList
-import app.fortyseah.ui.today.WhatsNewList
-import app.fortyseah.ui.today.WhatsNewSheet
-import app.fortyseah.ui.today.notesOf
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.ZmanimTable
@@ -201,16 +201,17 @@ class TabsScreenshotTest : ScreenshotTests() {
         language: String,
         rtl: Boolean,
     ) {
-        val notes = runBlocking { notesOf(WhatsNew("0.1.2", "0.1.0"), language) }
+        val notes = runBlocking { changelogs.notes(WhatsNew("0.1.2", "0.1.0"), language) }
         assertEquals(listOf("0.1.2", "0.1.1"), notes.map { it.version })
         val card =
-            whileComposed(content = { WhatsNewSheet(WhatsNew("0.1.2")) {} }) {
+            whileComposed(content = { WhatsNewSheet(WhatsNew("0.1.2"), changelogs) {} }) {
                 it.settle(0)
                 it.texts()
             }
         assertTrue(notes.first().items.first() in card, "the card reads the app's language's changelog")
-        onSheet("whats-new-skipped-$language", rtl) { WhatsNewList(notes, language) }
-        onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), language) }
+        val link = changelogs.link(changelog(language))
+        onSheet("whats-new-skipped-$language", rtl) { WhatsNewList(notes, link) }
+        onSheet("whats-new-$language", rtl) { WhatsNewList(notes.take(1), link) }
     }
 
     /** Every setup page, on a phone that has not been set up. */

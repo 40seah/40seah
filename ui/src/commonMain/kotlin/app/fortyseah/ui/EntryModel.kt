@@ -103,8 +103,8 @@ class EntryModel internal constructor(
 
         @ModelWorkings
         internal set(value) {
-            if (held == null && value != null) pages.push(Page.Entry)
-            if (held != null && value == null) pages.close(Page.Entry)
+            if (held == null && value != null) pages.opened.push(Page.Entry)
+            if (held != null && value == null) pages.opened.close(Page.Entry)
             held = value
         }
 

@@ -11,6 +11,9 @@
     <string name="increase">מער</string>
     <string name="decrease">ווייניגער</string>
     <string name="tab_today">היינט</string>
+    <string name="tab_calendar">קאלענדאר</string>
+    <string name="tab_zmanim">זמנים</string>
+    <string name="tab_settings">סעטינגס</string>
     <string name="go_to_date">גיין צו א דאטום</string>
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->

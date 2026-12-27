@@ -25,6 +25,7 @@ import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.phone.PhoneLanguage
+import app.fortyseah.design.res.tab_settings
 import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
@@ -105,7 +106,6 @@ import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
 import app.fortyseah.ui.res.settings_search
-import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
@@ -119,6 +119,7 @@ import app.fortyseah.zmanim.ui.ZmanimSettingsPage
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.design.res.Res as DesignRes
 
 /** The Settings tab: one row per setting, each opening its own card. */
 @Composable
@@ -132,7 +133,7 @@ fun SettingsScreen(
         modifier
             .scrollingPage(),
     ) {
-        PageTitle(stringResource(Res.string.tab_settings))
+        PageTitle(stringResource(DesignRes.string.tab_settings))
         var query by rememberSaveable { mutableStateOf("") }
         SearchField(query, stringResource(Res.string.settings_search)) { query = it }
         val found = model.settingsFound(query)

@@ -1,15 +1,14 @@
 package app.fortyseah.ui
 
 import app.fortyseah.screenkit.string
+import app.fortyseah.shell.WhatsNew
+import app.fortyseah.shell.res.whats_new
+import app.fortyseah.shell.res.whats_new_beta
+import app.fortyseah.shell.res.whats_new_in
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PhoneValue
-import app.fortyseah.ui.model.WhatsNew
-import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.whats_new
-import app.fortyseah.ui.res.whats_new_beta
-import app.fortyseah.ui.res.whats_new_in
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,6 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import app.fortyseah.shell.res.Res as ShellRes
 
 class WhatsNewModelTest {
     private val clock = TestClock(Instant.parse("2026-12-20T12:00:00Z"))
@@ -69,10 +69,10 @@ class WhatsNewModelTest {
         val model = reopened("0.1.2")
         drawingApp(model) {
             render()
-            assertTrue(listOf(string(Res.string.whats_new), "0.1.2", "0.1.1").all { it in texts() })
+            assertTrue(listOf(string(ShellRes.string.whats_new), "0.1.2", "0.1.1").all { it in texts() })
             pressBack()
             render()
-            assertFalse(string(Res.string.whats_new) in texts())
+            assertFalse(string(ShellRes.string.whats_new) in texts())
         }
         assertNull(model.setup.whatsNew())
     }
@@ -92,8 +92,8 @@ class WhatsNewModelTest {
         model.pages.open(Card(CardKind.ABOUT))
         drawingApp(model) {
             render()
-            tap(string(Res.string.whats_new))
-            assertTrue(string(Res.string.whats_new_in, "0.1.2") in texts())
+            tap(string(ShellRes.string.whats_new))
+            assertTrue(string(ShellRes.string.whats_new_in, "0.1.2") in texts())
         }
     }
 
@@ -102,7 +102,7 @@ class WhatsNewModelTest {
         reopened("0.1.1").pastFirstRun()
         drawingApp(reopened("0.1.2")) {
             render()
-            assertTrue(string(Res.string.whats_new_beta) in texts())
+            assertTrue(string(ShellRes.string.whats_new_beta) in texts())
         }
     }
 }
