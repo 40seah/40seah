@@ -7,9 +7,7 @@ import androidx.compose.runtime.setValue
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.places.Place
-import app.fortyseah.store.PhoneSetting
 import app.fortyseah.ui.model.Flag
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -55,10 +53,19 @@ sealed class ModelCore(
         return canEdit
     }
 
-    /** Bumped on every write, so screens that read the store recompose. */
+    /** Raised each time the store saves anything, and by [readAgain], so that screens read again. */
     var revision: Int by mutableIntStateOf(0)
-        @ModelWorkings
-        internal set
+        private set
+
+    init {
+        store.onSaved = ::readAgain
+    }
+
+    /** Something screens show, but the store does not hold, has changed. */
+    @ModelWorkings
+    internal fun readAgain() {
+        revision++
+    }
 
     val hasEntries: Boolean get() = store.entries.active().isNotEmpty()
 
@@ -67,17 +74,7 @@ sealed class ModelCore(
     fun setFlag(
         flag: Flag,
         on: Boolean,
-    ) = put(flag, JsonPrimitive(on))
-
-    /** Keeps a setting on this phone; screens that read it recompose. */
-    @ModelWorkings
-    internal fun put(
-        setting: PhoneSetting,
-        value: JsonElement,
-    ) {
-        store.settings.put(setting, value)
-        revision++
-    }
+    ) = store.settings.put(flag, JsonPrimitive(on))
 
     fun now(): Instant = clock.now()
 

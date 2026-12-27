@@ -1252,7 +1252,7 @@ class ConfirmationTest : ScreenshotTests() {
 
     @Test
     fun theWindowDrawsInEveryLanguage() {
-        val answered = store.entries.answerShailah(openShailah().id, ShailahOutcome.CONTINUE)
+        val answered = store.entries.edit(openShailah().id, outcome = ShailahOutcome.CONTINUE)
         val mikvah = store.entries.add(EntryType.MIKVAH, Instant.parse("2026-12-11T02:00:00Z"), brooklyn)
         inEveryLanguage { suffix, rtl ->
             mapOf(
@@ -1273,7 +1273,7 @@ class ConfirmationTest : ScreenshotTests() {
 
     @Test
     fun theWindowIsWholeOrAScrollAwayInEveryWindow() {
-        val answered = store.entries.answerShailah(openShailah().id, ShailahOutcome.CONTINUE)
+        val answered = store.entries.edit(openShailah().id, outcome = ShailahOutcome.CONTINUE)
         wholeInEveryWindow("saved", mapOf("shailah" to { Saved(listOf(answered)) }))
     }
 

@@ -78,7 +78,8 @@ class SavesModel internal constructor(
                 .orEmpty()
                 .filter { it.entries.isNotEmpty() }
 
-    private fun keepToConfirm(saves: List<Waiting>) = core.put(PhoneValue.TO_CONFIRM, ToConfirmCodec.encode(saves))
+    private fun keepToConfirm(saves: List<Waiting>) =
+        store.settings.put(PhoneValue.TO_CONFIRM, ToConfirmCodec.encode(saves))
 
     /** What the confirmation window shows: the entries of the first save waiting for her, none when none is. */
     val confirming: List<StoredEntry> get() = toConfirm.firstOrNull()?.entries.orEmpty()
@@ -170,11 +171,10 @@ class SavesModel internal constructor(
             entriesChanged()
         }
 
-    /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
+    /** Every entry write ends here: Today's offer ends once an entry stands. */
     @ModelWorkings
     internal fun entriesChanged() {
         val offer = Offer.PAST_PERIODS.flag
         if (core.flag(offer) && core.hasEntries) core.setFlag(offer, false)
-        core.revision++
     }
 }

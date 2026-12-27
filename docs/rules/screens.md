@@ -44,6 +44,8 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 - Screen logic is plain Kotlin in `model/` with no Compose import, so it is tested without drawing (ADR 0014).
 - Every write to the store goes through a part of `AppModel`, or for the user's place its `LocationKeeper`, on the
   main thread. A new job of the model is a part of its own (ADR 0114, docs/HELPERS.md), which takes the parts it needs.
+- What a screen reads from the store it reads in a `remember(model.revision)`, which the store raises as it saves (ADR
+  0117). Never raise it for a write.
 - A `when` over an enum that other screens also switch on is a sign the data belongs on the enum. Look in
   docs/HELPERS.md "Shared definitions" first.
 

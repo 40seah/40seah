@@ -464,7 +464,7 @@ class ShowingTest {
             HIS_REMINDERS.forEach { hisModel.turnOn(it) }
             assertEquals(1, hisPhone.asked, "asked for with the first")
             // Before her mikvah, with the shailah answered, and after it.
-            hers.entries.answerShailah(herShailah.id, ShailahOutcome.CONTINUE)
+            hers.entries.edit(herShailah.id, outcome = ShailahOutcome.CONTINUE)
             sync()
             val before = scheduledReminders(hisModel, false, ReminderSpan.IPHONE)
             hers.add(History().apply { mikvah("2027-01-07T20:00") })

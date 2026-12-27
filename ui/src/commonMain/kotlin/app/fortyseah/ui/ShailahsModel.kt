@@ -34,8 +34,8 @@ class ShailahsModel internal constructor(
         outcome: ShailahOutcome,
     ) {
         if (!core.mayEdit()) return
-        val before = store.entries.get(id) ?: return
-        saves.saved { Waiting(store.entries.answerShailah(id, outcome, before.answerNote)) }
+        if (store.entries.get(id) == null) return
+        saves.saved { Waiting(store.entries.edit(id, outcome = outcome)) }
         closeListWhenNoneOpen()
     }
 

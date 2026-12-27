@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
@@ -13,6 +14,7 @@ import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
@@ -50,6 +52,10 @@ class CalendarCacheTest {
         val days = monthAt(brooklyn.dateOf(now), 0, hebrew = false)
         val first = model.calendar.month(days, now)
         assertSame(first, model.calendar.month(days, now))
+        val revision = model.revision
+        model.setFlag(Flag.TERMS_HINTED, true)
+        assertTrue(model.revision > revision, "screens read again")
+        assertSame(first, model.calendar.month(days, now), "a hint changes nothing in the calendar")
 
         model.entry.press(Action.SIGHTING)
         model.entry.submit()

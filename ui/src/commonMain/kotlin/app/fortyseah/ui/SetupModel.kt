@@ -199,8 +199,8 @@ class SetupModel internal constructor(
             val firstRun = asked() == 0
             // Setup before the numbers always asked for notifications and kept no word of it: no prompt may show again.
             if (!neverSetUp && store.settings[PhoneValue.ASKED] == null) core.setFlag(Flag.NOTIFICATIONS_ASKED, true)
-            core.put(PhoneValue.SETUP_DONE, JsonPrimitive(true))
-            core.put(PhoneValue.ASKED, JsonPrimitive(number))
+            store.settings.put(PhoneValue.SETUP_DONE, JsonPrimitive(true))
+            store.settings.put(PhoneValue.ASKED, JsonPrimitive(number))
             if (firstRun) {
                 core.setFlag(Flag.PAST_PERIODS_OFFER, true)
                 // A new phone has nothing new to see: What's new waits for the next update.
@@ -217,5 +217,5 @@ class SetupModel internal constructor(
     }
 
     /** What's new was closed, or had nothing to show for this version. */
-    fun sawWhatsNew() = core.put(PhoneValue.WHATS_NEW_SEEN, JsonPrimitive(core.platform.release))
+    fun sawWhatsNew() = store.settings.put(PhoneValue.WHATS_NEW_SEEN, JsonPrimitive(core.platform.release))
 }

@@ -535,10 +535,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ModelCore.kt` _(selected)_
 
 - `ModelCore`: what every part works through, and what `AppModel` is built on: the phone (`platform`), the clock
-  (`now`), and `revision`, which every write raises so that screens read again. A part is handed the store beside it.
+  (`now`), and `revision`, which the store raises by itself each time it saves, so that screens read again. A part is
+  handed the store beside it.
+- `readAgain`: raises `revision` for what screens show and the store does not hold, such as a permission. A write to the
+  store never needs it.
 - `ModelWorkings`: marks what only the parts may call, of the core and of each other, and a part opts in to it
   (`SingleSourceTest`). What one part needs of another is `internal` and marked so, never public.
-- `mayEdit`, `put`: whether a tap may write, and a setting kept on the phone, which raises `revision`.
+- `mayEdit`: whether a tap may write.
 - `isToday`, `standing`: whether a moment at a place is today there, and a stored entry unless it is gone or deleted.
 - `refused`, `sawRefused`: a tap would have changed another phone's calendar, so `App` says so in a window until OK.
   A screen asks nothing first: every writer in a part begins with `mayEdit`, which sets it.
@@ -1269,13 +1272,15 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Store`: the phone's database, 40seah's as `LocalStore`.
 - `onLogged`: called for each change to a shared row made on this phone, once it is saved; not for the records of a
   file.
+- `onSaved`: called once each time a transaction is saved, whatever it wrote. 40seah's `ModelCore` has it.
 - `transaction`: saves several writes together, all or none (data/AGENTS.md says when).
+- `kept`: a property that keeps in memory what it read from the store until something is saved. Inside a transaction it
+  reads anew. Never keep a copy of stored rows any other way.
 - `onceCommitted`: runs something once the transaction it is called in is saved, and never if that is undone.
 - `write`, `log`, `cleanUpOnceCommitted`: how a repository changes a row, logs the change, and has the file cleaned of
   rows it removed.
 - `cleanUpIfDue`: tries that clean-up again when it did not get done.
-- `checkCanEdit`, `notSaved`: what an app's own store says of when what is shared may change, and how it reads again
-  what it kept in memory.
+- `checkCanEdit`: what an app's own store says of when what is shared may change.
 
 ### `store/src/commonMain/kotlin/app/fortyseah/store/StoreParts.kt`
 
@@ -1313,6 +1318,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/EntryRepository.kt` _(selected)_
 
 - `active`, `forEngine`: the entries, read once until the next write.
+- `edit`: every change to an entry but its deletion, a rav's answer too, in one call and so one change record.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/Replay.kt` _(selected)_
 
@@ -1329,8 +1335,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
 - `CalendarSetting`: a setting of the calendar, which is shared.
-- `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times; `minhagRules` leaves out her
-  own answers, for a calendar that is not hers.
+- `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times, `halachic` read once until the
+  next write; `minhagRules` leaves out her own answers, for a calendar that is not hers.
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
@@ -1573,6 +1579,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
+- `noteOnAnswer`: gives a stored shailah a note on its answer, as one was saved before ADR 0069.
 - `TestSetting`, `homePlace`: a made-up setting, the phone's own unless told otherwise, and the one a place is kept in.
 - `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
 

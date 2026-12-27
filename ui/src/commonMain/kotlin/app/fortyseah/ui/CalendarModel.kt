@@ -113,7 +113,7 @@ class CalendarModel internal constructor(
     @ModelWorkings
     internal fun snapshot(at: Instant = core.now()): Snapshot? {
         val place = place() ?: return null
-        val key = SnapshotKey(core.revision, place, settings.halachic(), at)
+        val key = SnapshotKey(store.entries.forEngine(), place, settings.halachic(), at)
         snapshotKept?.takeIf { it.first == key }?.let { return it.second }
         return snapshotOf(place, at).also { snapshotKept = key to it }
     }
@@ -130,7 +130,7 @@ class CalendarModel internal constructor(
     }
 
     private data class SnapshotKey(
-        val revision: Int,
+        val entries: List<Entry>,
         val place: Place,
         val settings: HalachicSettings,
         val at: Instant,

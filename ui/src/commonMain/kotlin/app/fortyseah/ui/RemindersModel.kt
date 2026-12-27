@@ -71,7 +71,6 @@ class RemindersModel internal constructor(
             ?.longOrNull
             ?.let(Instant::fromEpochMilliseconds)
 
-    /** Kept without a new [ModelCore.revision]: no screen shows it. */
     @ModelWorkings
     internal fun keepOpened() =
         store.settings.put(PhoneValue.LAST_OPENED, JsonPrimitive(core.now().toEpochMilliseconds()))

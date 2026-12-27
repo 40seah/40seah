@@ -30,7 +30,6 @@ class SyncModel internal constructor(
     /** She read that the other phone never got her calendar. */
     fun sawNotReceived() {
         sharing?.sawNotReceived()
-        core.revision++
     }
 
     /** Whether a sync has anything to do: the two phones share, or the relay may not have word that this one stopped. */
@@ -53,7 +52,8 @@ class SyncModel internal constructor(
     }
 
     private suspend fun synced(plans: Boolean = true) {
-        core.revision++
+        // A phone too full to save how it went shows it all the same.
+        core.readAgain()
         if (plans) onSynced()?.join()
     }
 
@@ -115,7 +115,6 @@ class SyncModel internal constructor(
     fun stopSharing(): Boolean {
         // What it saves before it asks the server anything shows at once.
         sharingScope.launch(start = CoroutineStart.UNDISPATCHED) { follow { stop() } }
-        core.revision++
         val sharing = checkNotNull(sharing)
         return if (core.viewing) !sharing.goesOn else !sharing.on
     }

@@ -6,8 +6,12 @@ import app.fortyseah.places.Place
 import app.fortyseah.store.Setting
 import app.fortyseah.store.SettingScope
 import app.fortyseah.store.db.FortyseahDatabase
+import app.fortyseah.store.recordJson
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -47,6 +51,16 @@ expect fun emptyDriver(): SqlDriver
 /** A store on an in-memory database of its own, with the current schema. */
 fun freshStore(clock: Clock = TestClock()): LocalStore =
     LocalStore(emptyDriver().also { FortyseahDatabase.Schema.create(it) }, clock)
+
+/** Puts [note] on the answer of the shailah [id], beside the shailah's own note, as one was saved before ADR 0069. */
+fun LocalStore.noteOnAnswer(
+    id: String,
+    note: String,
+) = transaction {
+    val row = db.entriesQueries.byId(id).executeAsOne()
+    val extras = recordJson.parseToJsonElement(row.payload).jsonObject + ("answer-note" to JsonPrimitive(note))
+    db.entriesQueries.upsert(row.copy(payload = JsonObject(extras).toString()))
+}
 
 /** A made-up setting, one of the phone's own unless [scope] says otherwise. */
 class TestSetting(

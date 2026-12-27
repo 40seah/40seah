@@ -20,6 +20,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.noteOnAnswer
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
@@ -733,7 +734,7 @@ class AppModelTest {
                 ?.id,
         )
         model.entry.cancel()
-        store.entries.answerShailah(shailah.id, ShailahOutcome.CONTINUE, null)
+        store.entries.edit(shailah.id, outcome = ShailahOutcome.CONTINUE)
         assertEquals(TickState.DONE, todayTicks().first().state)
     }
 
@@ -793,10 +794,23 @@ class AppModelTest {
     }
 
     @Test
+    fun aSavedEntryChangedOnItsScreenIsOneChange() {
+        val shailah = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
+        val before = store.changeLog.all().size
+        model.entry.openEntry(shailah.id)
+        model.entry.pickOutcome(ShailahOutcome.CONTINUE)
+        model.entry.pickClock(LocalTime(9, 30))
+        model.entry.setNote("day 2")
+        model.entry.submit()
+        assertEquals(before + 1, store.changeLog.all().size)
+    }
+
+    @Test
     fun aNoteOnTheAnswerSavedBeforeJoinsTheShailahsNote() {
         val shailah =
             store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn, note = "day 2")
-        store.entries.answerShailah(shailah.id, ShailahOutcome.CONTINUE, "Rabbi K.")
+        store.noteOnAnswer(shailah.id, "Rabbi K.")
+        store.entries.edit(shailah.id, outcome = ShailahOutcome.CONTINUE)
         model.entry.openEntry(shailah.id)
         assertEquals("day 2\nRabbi K.", model.entry.draft?.note)
         model.entry.submit()
@@ -1038,7 +1052,7 @@ class AppModelTest {
         assertEquals(listOf(Page.Home(Tab.Today)), model.pages.stack)
 
         // Deleted instead.
-        store.entries.answerShailah(earlier.id, ShailahOutcome.PENDING)
+        store.entries.edit(earlier.id, outcome = ShailahOutcome.PENDING)
         model.pages.openShailahList()
         model.entry.openEntry(earlier.id)
         model.entry.deleteEditing()

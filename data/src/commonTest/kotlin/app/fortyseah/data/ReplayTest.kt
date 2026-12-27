@@ -41,8 +41,8 @@ class ReplayTest {
         e.delete(hefsek.id)
         e.restore(hefsek.id)
         val shailah = e.add(EntryType.SHAILAH, Instant.parse("2026-11-08T17:00:00Z"), jerusalem)
-        e.answerShailah(shailah.id, ShailahOutcome.NIDDAH)
-        e.answerShailah(shailah.id, ShailahOutcome.CONTINUE)
+        e.edit(shailah.id, outcome = ShailahOutcome.NIDDAH)
+        e.edit(shailah.id, outcome = ShailahOutcome.CONTINUE)
         store.settings.saveHalachic(
             Presets.custom().copy(
                 separation =
@@ -202,7 +202,10 @@ class ReplayTest {
             newer("\"next-night\"", "\"future\""),
         )) {
             val target = freshStore()
+            // Read before, as an open app has: what is kept in memory must not hide the bad row.
+            val rules = target.settings.halachic()
             assertFailsWith<NewerDataException> { target.replay(changed) }
+            assertEquals(rules, target.settings.halachic())
             assertEquals(0, target.changeLog.size())
             assertEquals(emptyList(), target.entries.active())
         }

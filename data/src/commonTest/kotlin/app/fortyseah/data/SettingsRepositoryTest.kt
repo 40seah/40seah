@@ -19,7 +19,9 @@ import app.fortyseah.zmanim.TwilightRule
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 class SettingsRepositoryTest {
     private val store = freshStore()
@@ -99,6 +101,23 @@ class SettingsRepositoryTest {
         assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
         settings.put(preset, JsonPrimitive("custom"))
         assertEquals(TwilightRule.MinutesAfterSunset(50), settings.halachic().time.nightfall)
+    }
+
+    @Test
+    fun theKeptRulesFollowEveryWriteAndNothingThatFailed() {
+        val kept = settings.halachic()
+        assertSame(kept, settings.halachic(), "read once until something is saved")
+        val custom = herOwnCustom()
+        assertFailsWith<UnsupportedOperationException> {
+            store.transaction {
+                settings.saveHalachic(custom)
+                assertEquals(custom, settings.halachic(), "read as just written")
+                throw UnsupportedOperationException("Synthetic")
+            }
+        }
+        assertEquals(kept, settings.halachic())
+        settings.saveHalachic(custom)
+        assertEquals(custom, settings.halachic())
     }
 
     @Test

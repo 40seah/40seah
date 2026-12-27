@@ -1,7 +1,8 @@
 # 0114. The model is one part for each job
 
 - Status: Accepted,
-  amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md)
+  amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md),
+  amended by [0117](0117-the-store-says-when-it-saved.md)
 - Date: 2026-12-27
 - Amends: [0014](0014-screens-theme-and-languages.md),
   [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md),

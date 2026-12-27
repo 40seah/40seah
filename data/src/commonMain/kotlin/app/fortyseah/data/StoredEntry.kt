@@ -131,12 +131,6 @@ data class StoredEntry(
                 payload = r.payload,
                 deleted = r.deleted,
             )
-
-        internal fun payloadWith(
-            payload: JsonObject,
-            key: String,
-            value: String?,
-        ): JsonObject = JsonObject(if (value == null) payload - key else payload + (key to JsonPrimitive(value)))
     }
 }
 

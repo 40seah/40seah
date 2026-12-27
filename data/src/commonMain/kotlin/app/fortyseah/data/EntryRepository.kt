@@ -3,6 +3,7 @@ package app.fortyseah.data
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.rules.ShailahOutcome.PENDING
 import app.fortyseah.places.Place
 import app.fortyseah.store.ChangeRecord
 import app.fortyseah.store.Version
@@ -10,7 +11,7 @@ import app.fortyseah.store.db.Entries
 import app.fortyseah.store.recordJson
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
-import kotlin.concurrent.Volatile
+import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
@@ -34,7 +35,7 @@ class EntryRepository internal constructor(
         note: String? = null,
         id: String = Uuid.random().toString(),
         kind: ShailahKind? = null,
-        outcome: ShailahOutcome = ShailahOutcome.PENDING,
+        outcome: ShailahOutcome = PENDING,
         slot: BedikahSlot? = null,
     ): StoredEntry =
         store.write(shared = true) { version, now ->
@@ -49,16 +50,15 @@ class EntryRepository internal constructor(
                     updatedAt = now,
                     version = version,
                     authorRole = AuthorRole.WIFE,
-                    payload =
-                        JsonObject(emptyMap())
-                            .let { StoredEntry.payloadWith(it, StoredEntry.NOTE, typed(note)) }
-                            .let { StoredEntry.payloadWith(it, StoredEntry.SLOT, slot?.key) }
-                            .let { if (type == EntryType.SHAILAH) withShailah(it, kind, outcome) else it },
+                    payload = JsonObject(emptyMap()).with(type, note, kind, slot, outcome),
                 )
             save(entry)
         }
 
-    /** Changes the time, place, type, note or bedikah slot of an entry, a blank [note] clearing it, in the same row. */
+    /**
+     * Changes an entry, all in one record; what is null stays as it was, and a blank [note] clears it. The rav's answer
+     * on a shailah is its [outcome], which can be changed or, as [PENDING], taken back.
+     */
     fun edit(
         id: String,
         type: EntryType? = null,
@@ -67,71 +67,47 @@ class EntryRepository internal constructor(
         note: String? = null,
         kind: ShailahKind? = null,
         slot: BedikahSlot? = null,
+        outcome: ShailahOutcome? = null,
+        countsForVestos: Boolean? = null,
+        countsForKavua: Boolean? = null,
     ): StoredEntry =
         change(id) { old ->
-            val slotted = slot?.let { StoredEntry.payloadWith(old.payload, StoredEntry.SLOT, it.key) } ?: old.payload
-            val noted = note?.let { StoredEntry.payloadWith(slotted, StoredEntry.NOTE, typed(it)) } ?: slotted
-            val isShailah = (type ?: old.type) == EntryType.SHAILAH
-            val payload = if (isShailah) withKind(noted, kind) else JsonObject(noted - StoredEntry.SHAILAH_KEYS)
-            old.copy(type = type ?: old.type, at = at ?: old.at, place = place ?: old.place, payload = payload)
+            val changed = old.copy(type = type ?: old.type, at = at ?: old.at, place = place ?: old.place)
+            val payload = old.payload.with(changed.type, note, kind, slot, outcome, countsForVestos, countsForKavua)
+            changed.copy(payload = payload)
         }
 
-    /**
-     * Saves the rav's answer on a shailah; [ShailahOutcome.PENDING] clears it. The answer can be changed or
-     * undone later the same way.
-     */
-    fun answerShailah(
-        id: String,
-        outcome: ShailahOutcome,
-        note: String? = null,
-    ): StoredEntry =
-        change(id) { old ->
-            require(old.type == EntryType.SHAILAH) { "Entry $id is not a shailah" }
-            val withOutcome = withShailah(old.payload, null, outcome)
-            old.copy(payload = StoredEntry.payloadWith(withOutcome, StoredEntry.ANSWER_NOTE, typed(note)))
-        }
-
-    /** Text the user typed, trimmed; blank is none, so it is removed rather than stored. */
-    private fun typed(text: String?): String? = text?.trim()?.ifEmpty { null }
-
-    /** A shailah's [kind], kept as it was when null. */
-    private fun withKind(
-        payload: JsonObject,
+    /** These extras of an entry of [type] with those given; null leaves one as it is. */
+    private fun JsonObject.with(
+        type: EntryType,
+        note: String?,
         kind: ShailahKind?,
-    ): JsonObject = kind?.let { StoredEntry.payloadWith(payload, StoredEntry.KIND, it.key) } ?: payload
-
-    /** A shailah's [kind] and [outcome]; pending is stored as no answer. */
-    private fun withShailah(
-        payload: JsonObject,
-        kind: ShailahKind?,
-        outcome: ShailahOutcome,
-    ): JsonObject =
-        StoredEntry.payloadWith(
-            withKind(payload, kind),
-            StoredEntry.OUTCOME,
-            outcome.takeUnless { it == ShailahOutcome.PENDING }?.key,
-        )
-
-    /**
-     * Whether a sighting counts for vestos and for finding a vest kavua, as a rav may rule (for example, a
-     * sighting from a medical cause). Both count unless set otherwise; only "does not count" is stored.
-     */
-    fun setCounts(
-        id: String,
-        forVestos: Boolean,
-        forKavua: Boolean,
-    ): StoredEntry =
-        change(id) { old ->
-            val vestos =
-                StoredEntry.payloadWith(
-                    old.payload,
-                    StoredEntry.IGNORE_VESTOS,
-                    "true".takeUnless { forVestos },
-                )
-            old.copy(
-                payload = StoredEntry.payloadWith(vestos, StoredEntry.IGNORE_KAVUA, "true".takeUnless { forKavua }),
-            )
-        }
+        slot: BedikahSlot?,
+        outcome: ShailahOutcome?,
+        countsForVestos: Boolean? = null,
+        countsForKavua: Boolean? = null,
+    ): JsonObject {
+        val changes =
+            buildMap {
+                if (note != null) {
+                    put(StoredEntry.NOTE, note.trim().ifEmpty { null })
+                    // From before a shailah's two notes were one: the entry screen shows it as part of [note].
+                    put(StoredEntry.ANSWER_NOTE, null)
+                }
+                if (slot != null) put(StoredEntry.SLOT, slot.key)
+                // Only "does not count" is stored, and only an answer given.
+                if (countsForVestos != null) put(StoredEntry.IGNORE_VESTOS, "true".takeUnless { countsForVestos })
+                if (countsForKavua != null) put(StoredEntry.IGNORE_KAVUA, "true".takeUnless { countsForKavua })
+                if (type == EntryType.SHAILAH) {
+                    if (kind != null) put(StoredEntry.KIND, kind.key)
+                    if (outcome != null) put(StoredEntry.OUTCOME, outcome.key.takeIf { outcome != PENDING })
+                } else {
+                    StoredEntry.SHAILAH_KEYS.forEach { put(it, null) }
+                }
+            }
+        val kept = this - changes.keys
+        return JsonObject(kept + changes.mapNotNull { (key, value) -> value?.let { key to JsonPrimitive(it) } })
+    }
 
     /** Moves an entry to Recently deleted. */
     fun delete(id: String): StoredEntry = change(id) { it.copy(deleted = true) }
@@ -142,33 +118,22 @@ class EntryRepository internal constructor(
     fun get(id: String): StoredEntry? = queries.byId(id).executeAsOneOrNull()?.toStored()
 
     /** Entries not deleted, oldest first. Read once and kept until the next transaction. */
-    fun active(): List<StoredEntry> = snapshot().active
+    fun active(): List<StoredEntry> = snapshot.active
 
     /** Deleted entries, most recently deleted first. They stay until the whole calendar goes. */
     fun recentlyDeleted(): List<StoredEntry> = queries.recentlyDeleted().executeAsList().map { it.toStored() }
 
     /** What the engine needs: every entry not deleted. Kept with [active]. */
-    fun forEngine(): List<Entry> = snapshot().forEngine
+    fun forEngine(): List<Entry> = snapshot.forEngine
 
-    /**
-     * Every screen reads these, and decoding years of rows costs milliseconds. The version is read before the rows, so
-     * a concurrent write only makes the next read refetch.
-     */
     private class Snapshot(
-        val version: Long,
         val active: List<StoredEntry>,
     ) {
         val forEngine: List<Entry> by lazy { active.map { it.toEngineEntry() } }
     }
 
-    @Volatile
-    private var snapshot: Snapshot? = null
-
-    private fun snapshot(): Snapshot {
-        val version = store.dataVersion
-        snapshot?.takeIf { it.version == version }?.let { return it }
-        return Snapshot(version, queries.active().executeAsList().map { it.toStored() }).also { snapshot = it }
-    }
+    /** Every screen reads these, and decoding years of rows costs milliseconds. */
+    private val snapshot by store.kept { Snapshot(queries.active().executeAsList().map { it.toStored() }) }
 
     private fun change(
         id: String,
