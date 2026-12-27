@@ -3,7 +3,11 @@ package app.fortyseah.ui.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.fortyseah.engine.place.PlaceLookup
 import app.fortyseah.engine.rules.HalachicSettings
@@ -26,6 +30,7 @@ import app.fortyseah.ui.extras.AboutChoices
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.editedFromBase
+import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.model.timesDiffer
 import app.fortyseah.ui.model.title
@@ -37,6 +42,7 @@ import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.PageTitle
 import app.fortyseah.ui.parts.QuietButton
 import app.fortyseah.ui.parts.RowFrame
+import app.fortyseah.ui.parts.SearchField
 import app.fortyseah.ui.parts.Section
 import app.fortyseah.ui.parts.SwitchCard
 import app.fortyseah.ui.parts.TestingNotice
@@ -81,6 +87,7 @@ import app.fortyseah.ui.res.language_system
 import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
+import app.fortyseah.ui.res.minhag_rule_searched
 import app.fortyseah.ui.res.minhag_times_confirm
 import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
@@ -96,6 +103,7 @@ import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
+import app.fortyseah.ui.res.settings_search
 import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
@@ -125,6 +133,10 @@ fun SettingsScreen(
             .scrollingPage(),
     ) {
         PageTitle(stringResource(Res.string.tab_settings))
+        var query by rememberSaveable { mutableStateOf("") }
+        SearchField(query, stringResource(Res.string.settings_search)) { query = it }
+        val found = model.settingsFound(query)
+        if (found != null) return@Column FoundSettings(found, model::open)
         val open = { kind: CardKind -> { model.open(Card(kind)) } }
 
         @Composable
@@ -263,7 +275,7 @@ fun SettingCard(
             }
 
             CardKind.MINHAG -> {
-                MinhagCard(model)
+                MinhagCard(model, card.key)
             }
 
             CardKind.CUSTOM -> {
@@ -446,12 +458,22 @@ fun LanguageChoices(platform: Platform) {
     Choices(LANGUAGES.map { it.first }, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
 }
 
-/** The Minhag card: the [MinhagChoices] and, under Custom, a row to its page, the only one with the rules. */
+/**
+ * The Minhag card: the [MinhagChoices] and, under Custom, a row to its page, the only one with the rules. Under a named
+ * preset it says where the rule searched for ([rule]) is changed, to her who can change it.
+ */
 @Composable
-private fun MinhagCard(model: AppModel) {
+private fun MinhagCard(
+    model: AppModel,
+    rule: String?,
+) {
     val custom = { model.open(Card(CardKind.CUSTOM)) }
+    val editable = model.rememberHalachic().isEditable
+    if (rule != null && !editable && model.canEdit) {
+        Note(stringResource(Res.string.minhag_rule_searched, stringResource(ruleTitle(rule))))
+    }
     MinhagChoices(model, custom)
-    if (model.rememberHalachic().isEditable) {
+    if (editable) {
         Section(null) { ListRow(stringResource(Res.string.settings_custom), onClick = custom) }
     }
 }
@@ -558,7 +580,7 @@ internal fun RuleRow(
     stringResource(if (short) shortRuleTitle(rule.key) else ruleTitle(rule.key)),
     detail = ravChangedMark(rule.question, settings),
     value = stringResource(rule.value(settings).let { if (short) shortOptionLabel(it) else optionLabel(it) }),
-    onClick = { model.open(Card(CardKind.RULE, rule.key)) }.takeIf { settings.isEditable && !rule.setByRav(settings) },
+    onClick = rule.ownCard(settings)?.let { { model.open(it) } },
 )
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */

@@ -165,6 +165,7 @@
     <string name="preset_custom">אייגענע: אייערע סעטינגס</string>
     <string name="testing_notice_title">טעסט ווערסיע</string>
     <string name="testing_notice_body">די מנהג־סעטינגס זענען נאכנישט איבערגעקוקט געווארן דורך א רב. פרעגט אייער רב איידער איר פארלאזט זיך אויף זיי.</string>
+    <string name="minhag_rule_searched">"%1$s" קען מען טוישן ביי אייגענע.</string>
     <string name="custom_base">אנהייבן פון</string>
     <string name="custom_base_note">אייגענע הייבט אן פון די סעטינגס פון דעם מנהג. פרעגט אייער רב פאר איר טוישט א כלל.</string>
     <string name="custom_based_on">באזירט אויף %1$s</string>
@@ -187,6 +188,8 @@
     <string name="section_places">ערטער</string>
     <string name="section_reminders">דערמאנונגען</string>
     <string name="section_privacy">פריוואטקייט און דאטא</string>
+    <string name="settings_search">זוכן סעטינגס</string>
+    <string name="settings_search_none">קיין סעטינגס נישט געפונען</string>
     <string name="settings_place_lookup">זוכן ערטער</string>
     <string name="lookup_offline">לאקאל</string>
     <string name="lookup_offline_note">ארבעט אן אינטערנעט; גארנישט ווערט געשיקט</string>
@@ -1041,4 +1044,33 @@
     <string name="how_to_new_phone_3">דארט, עפנט נאכאמאל "עקספארט" און דריקט "קלייבט אויס א פייל"</string>
     <string name="how_to_new_phone_4">שרייבט אריין דעם פאסווארט און דריקט "שטעלט צוריק"</string>
     <string name="how_to_new_phone_note">אויף אן Android פאון וואו "באקאפ" איז אן, קומען די רעקארדס אויך צוריק ווען די עפ ווערט צוריקגעשטעלט אויפן נייעם פאון.</string>
+
+    <!-- Settings search (ADR 0108): search_<card>, what else one may type for a card than its name. No screen shows
+         them. -->
+    <string name="search_language">ענגליש לשון הקודש אידיש איבערזעצן</string>
+    <string name="search_minhag">כללים שיטה פוסקים</string>
+    <string name="search_custom">ריסעט צוריקשטעלן</string>
+    <string name="search_where">שטאט אדרעס פלאץ לאקעישאן</string>
+    <string name="search_place_lookup">שטאט לאקעישאן אדרעס אינטערנעט</string>
+    <string name="search_past_periods">היסטאריע אמאליגע ראיות צולייגן</string>
+    <string name="search_calendar">אידישע לועזישע ענגלישע חדשים דאטומס לוח</string>
+    <string name="search_auto_save">סעיוו טיימער סעקונדעס ציילן</string>
+    <string name="search_bedikos">בדיקה זיבן ריינע טעג דערמאנונגען</string>
+    <string name="search_kavua">רעגלמעסיג סדר מחזור</string>
+    <string name="search_rav">תשובות שאלה פסק</string>
+    <string name="search_zmanim">צייטן לוח ריסעט צוריקשטעלן</string>
+    <string name="search_notifications">דערמאנונגען רימיינדערס</string>
+    <string name="search_shabbos">יום טוב שטיל</string>
+    <string name="search_discreet">פריוואט פריוואטקייט ווערטער</string>
+    <string name="search_app_lock">פאסווארט קאד פינגער פנים</string>
+    <string name="search_backup">גוגל עפל קלאוד צוריקשטעלן</string>
+    <string name="search_sharing">מאן ווייב סינק צווייטער פאון אויפהערן סערווער</string>
+    <string name="search_export">סעיוו פייל קאפיע פאסווארט נייער פאון אימפארט</string>
+    <string name="search_deleted">מעקן צוריקברענגען אויסמעקן</string>
+    <string name="search_how_to">הילף אינסטראקציעס</string>
+    <string name="search_tour">הילף</string>
+    <string name="search_sources">הילף ספרים פוסקים</string>
+    <string name="search_terms">הילף טייטש</string>
+    <string name="search_about">ווערסיע וואס איז ניי פריוואטקייט</string>
+    <string name="search_report">הילף באג אימעיל</string>
 </resources>

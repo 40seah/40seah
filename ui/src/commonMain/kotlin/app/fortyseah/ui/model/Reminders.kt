@@ -9,6 +9,7 @@ import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.time.Onah
 import app.fortyseah.engine.time.instantIn
 import app.fortyseah.engine.time.plusDays
+import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notif_bedikah_lead
 import app.fortyseah.ui.res.notif_hefsek
@@ -32,7 +33,7 @@ import kotlin.time.Instant
 
 /**
  * [key] and [leadKey] name it in the stored settings. A bedikah's lead is before sunset; the others go at clock
- * times.
+ * times. [card] has its switch.
  */
 enum class ReminderKind(
     val key: String,
@@ -41,6 +42,7 @@ enum class ReminderKind(
     val title: StringResource,
     val leadTitle: StringResource,
     val startsOn: Boolean = true,
+    val card: CardKind = CardKind.NOTIFICATIONS,
 ) {
     HEFSEK("hefsek", "hefsek-lead", 1.hours, Res.string.notif_hefsek, Res.string.notif_lead),
 
@@ -55,13 +57,21 @@ enum class ReminderKind(
         Res.string.settings_notifications,
         Res.string.notif_bedikah_lead,
         startsOn = false,
+        card = CardKind.BEDIKOS,
     ),
 
     /** "Afternoon of day 7": this long before nightfall. */
     MIKVAH("mikvah", "mikvah-lead", 3.hours, Res.string.notif_mikvah, Res.string.notif_mikvah_lead),
 
     /** The one status notification before Shabbos or Yom Tov. */
-    REST_STATUS("rest-status", "rest-lead", 1.hours, Res.string.shabbos_status, Res.string.shabbos_lead),
+    REST_STATUS(
+        "rest-status",
+        "rest-lead",
+        1.hours,
+        Res.string.shabbos_status,
+        Res.string.shabbos_lead,
+        card = CardKind.SHABBOS,
+    ),
     ;
 
     companion object {

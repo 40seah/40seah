@@ -90,10 +90,8 @@ class ShowingTest {
     private val herShailah = hers.entries.active().single { it.type == EntryType.SHAILAH }
     private val his = couple.his
     private val hisPhone =
-        object : ReminderPhone() {
-            override val canPickFiles = true
+        object : ReminderPhone(canPickFiles = true, backupName = "Google") {
             override val canRequestLocation = true
-            override val backupName = "Google"
             var asked = 0
 
             override var locationAllowed = false
