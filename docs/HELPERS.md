@@ -1522,6 +1522,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   that check how code is written and what the app declares, such as `DesignRulesTest`, `UnusedImportsTest`,
   `HelpersDocTest`, `ConfigChangesTest` and `VersionsTest`.
 - `file`, `firstGroup`: the project's file at a path, and a pattern's first group where it first matches in one.
+- `packageOf`: the package a Kotlin file declares.
 - `lineHits`: each hit in a file's lines, as `path:line: hit`, for a test's failure message.
 - `files`: every file under a folder, leaving out build output and hidden folders, as Gradle's input trees do.
 - `path`: a file's path under the root or a folder, with forward slashes, as those tests report it.

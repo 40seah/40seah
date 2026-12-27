@@ -74,6 +74,11 @@ internal object SourceScan {
         path: String,
     ): String = checkNotNull(pattern.find(file(path).readText())) { "$path has no $pattern" }.groupValues[1]
 
+    /** The package that [text], a Kotlin file's, declares; null when it declares none, as a build file does. */
+    fun packageOf(text: String): String? = packageLine.find(text)?.groupValues?.get(1)
+
+    private val packageLine = Regex("""(?m)^package (\S+)""")
+
     /** Every file under [root], leaving out build output and hidden folders. */
     fun files(root: File): Sequence<File> =
         root

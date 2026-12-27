@@ -1,6 +1,5 @@
 package app.fortyseah.ui.model
 
-import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.offer_past_add

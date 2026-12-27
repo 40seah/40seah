@@ -29,8 +29,6 @@ class SharedModulesTest {
             .map { it.value.lowercase() }
             .firstOrNull { it in niddahWords || it.removeSuffix("s") in niddahWords }
 
-    private val packageLine = Regex("""(?m)^package (\S+)""")
-
     /** What of a module has names, comments or text of ours: its code, its text and its tables. */
     private val written = setOf("kt", "xml", "sq", "sqm")
 
@@ -58,7 +56,7 @@ class SharedModulesTest {
         SourceScan
             .mainFolders(module)
             .flatMap { SourceScan.kotlinFiles(File(it, "kotlin")) }
-            .map { SourceScan.firstGroup(packageLine, SourceScan.path(it)) }
+            .mapNotNull { SourceScan.packageOf(it.readText()) }
             .distinct()
 
     @Test

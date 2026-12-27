@@ -173,7 +173,7 @@ open class Store(
         /** The schema this app writes. SQLDelight's schema version: 1 plus the number of migration files. */
         val SCHEMA_VERSION: Int = FortyseahDatabase.Schema.version.toInt()
 
-        /** The format of records and backups. Raised when a field's meaning changes or a required one goes, only then. */
+        /** The format of records and backups. Raised only when a field's meaning changes or a required one goes. */
         const val SYNC_FORMAT_VERSION: Int = 1
 
         private const val SCHEMA_VERSION_KEY = "schema_version"
