@@ -146,7 +146,7 @@ boilerplate or DRY is fixed in the same pull request.
    works it out again, and nothing inside it is computed twice.
 3. **Built-ins first.** Nothing is written by hand that the Kotlin standard library, kotlinx, Compose and Material,
    the platform or a library the app already uses does. Where our own version stays, a comment beside it says why.
-   Times and names KosherKotlin has are its own (ADR 0121).
+   Zmanim, Hebrew dates and their names are KosherKotlin's, but for what ADR 0121 lets stay ours.
 4. **No boilerplate, always DRY,** as above, in the new code and in existing code that could now share a helper with
    it. docs/HELPERS.md is up to date.
 5. **No needless comments.** Every comment says something the code cannot, in at most two lines.

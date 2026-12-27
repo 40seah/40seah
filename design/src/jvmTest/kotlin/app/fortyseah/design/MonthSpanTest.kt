@@ -1,6 +1,7 @@
 package app.fortyseah.design
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.text.civilSpan
 import app.fortyseah.design.text.hebrewMonthName
 import app.fortyseah.design.text.hebrewSpan
@@ -45,6 +46,6 @@ class MonthSpanTest : ScreenshotTests() {
             val adars = listOf(LocalDate(2024, 2, 10), LocalDate(2024, 3, 11), LocalDate(2025, 3, 1))
             val names = adars.map { text { hebrewMonthName(it.hebrewDate()) } }
             val hebrew = listOf("אדר א׳", "אדר ב׳", "אדר")
-            assertEquals(if (language == "en") listOf("Adar I", "Adar II", "Adar") else hebrew, names, language)
+            assertEquals(if (language == ENGLISH) listOf("Adar I", "Adar II", "Adar") else hebrew, names, language)
         }
 }

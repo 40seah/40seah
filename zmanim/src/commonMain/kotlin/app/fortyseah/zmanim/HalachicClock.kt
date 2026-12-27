@@ -1,6 +1,7 @@
 package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
+import io.github.kdroidfilter.kosherkotlin.ZmanimCalendar
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -57,7 +58,7 @@ data class RestWindow(
 
 /**
  * Not thread-safe (it caches zmanim). Where the sun never gets there, flagged fallbacks: 06:00 and 18:00 for
- * sunrise and sunset, solar midnight for nightfall, and that sunset less the minutes for candle lighting.
+ * sunrise and sunset, [solarMidnightAfter] for nightfall, and that sunset less the minutes for candle lighting.
  */
 class HalachicClock(
     val rules: TimeRules = TimeRules(),
@@ -276,7 +277,7 @@ class HalachicClock(
 
     /**
      * Halfway from [sunset] to the next sunrise, or [FALLBACK_NIGHTFALL_MINUTES] after it if none follows. Not
-     * KosherKotlin's `chatzosHalayla`: [sunset] may be a fallback, which the library has no time for.
+     * KosherKotlin's `chatzosHalayla`, the sun's own midnight, which would move nightfall (ADR 0121).
      */
     private fun solarMidnightAfter(
         sunset: Instant,
@@ -356,13 +357,13 @@ data class DayBoundaries(
     fun isRabbeinuTamBeinHashmashos(instant: Instant): Boolean = instant in rabbeinuTamBeinHashmashos..<nightfall
 }
 
-/** Not KosherKotlin's `getSunTransit`: that is asked of a calendar at a place, and these times may be fallbacks. */
 private fun halfway(
     from: Instant,
     to: Instant,
-): Instant = from + (to - from) / HALVES
+): Instant = checkNotNull(ANY_CALENDAR.getChatzos(from, to))
 
-private const val HALVES = 2
+/** KosherKotlin asks its half of a day or a night of a calendar, but reads only the two times given. */
+private val ANY_CALENDAR = ZmanimCalendar()
 
 /** 13 of 16: 3¼ of 4 mil (ADR 0047); no sefer cited yet. */
 private const val MIL_SIXTEENTHS = 13

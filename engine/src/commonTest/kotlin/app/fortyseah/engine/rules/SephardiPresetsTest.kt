@@ -113,7 +113,7 @@ class SephardiPresetsTest {
 
     @Test
     fun theDateOfAnEarlierFlowIsStillKeptOnceAfterANewFlow() {
-        // 24 Tevet, then a flow on 16 Shevat: 24 Shevat (1 Feb) is still kept by the root (Rema 189:13), not by R.
+        // 24 Teves, then a flow on 16 Shevat: 24 Shevat (1 Feb) is still kept by the root (Rema 189:13), not by R.
         // Ovadia Yosef, who keeps only the latest date (YT 189:2).
         val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-25") }
         assertEquals(listOf("hachodesh"), h.timeline("2027-01-26", "2027-03-01", root).kinds("day of 2027-02-01"))
@@ -261,7 +261,7 @@ class SephardiPresetsTest {
 
     @Test
     fun onAVestKavuaSheImmersesAndTheyStayApart() {
-        // A vest kavua of 10 Nisan, by night (three nights of 10 Shevat, Adar I and Adar II); mikvah night on it.
+        // A vest kavua of 10 Nissan, by night (three nights of 10 Shevat, Adar I and Adar II); mikvah night on it.
         val h =
             History().apply {
                 sightings("22:00", "2027-01-17", "2027-02-16", "2027-03-18")

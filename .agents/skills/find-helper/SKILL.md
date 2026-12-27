@@ -10,7 +10,7 @@ Given what someone is about to write, look in this order and stop at the first t
 
 1. **The built-ins:** the Kotlin standard library, kotlinx (datetime, serialization, coroutines), Compose and
    Material 3, the Android or iOS platform, and every library in `gradle/libs.versions.toml` (KosherKotlin above
-   all, for Hebrew dates, zmanim, numerals and parshiyos).
+   all, for Hebrew dates, zmanim and numerals, and for the names of parshiyos, holidays, fasts, months and zmanim).
 2. **docs/HELPERS.md**, read whole: the design pieces, the text formatters, the shared definitions, the fixtures.
 3. **The code:** grep for the job, not only the name. A near helper that could take one more case is an answer.
 

@@ -22,7 +22,7 @@ class HebrewCalendarTest {
             HebrewLocalDate(5787, HebrewMonth.TISHREI, 1),
             zmanim.hebrewDate(LocalDate(2026, 9, 12)),
         )
-        // 15 Nisan 5786, first day of Pesach, is Thursday 2 April 2026.
+        // 15 Nissan 5786, first day of Pesach, is Thursday 2 April 2026.
         assertEquals(
             HebrewLocalDate(5786, HebrewMonth.NISSAN, 15),
             zmanim.hebrewDate(LocalDate(2026, 4, 2)),
@@ -47,7 +47,7 @@ class HebrewCalendarTest {
 
     @Test
     fun aDayMonthsLaterStaysOnThe29thOnceAMonthHadNo30th() {
-        val first = LocalDate(2024, 2, 9) // 30 Shevat 5784, a leap year: Adar I has 30 days, Adar II 29 and Nisan 30.
+        val first = LocalDate(2024, 2, 9) // 30 Shevat 5784, a leap year: Adar I has 30 days, Adar II 29 and Nissan 30.
         assertEquals(30, zmanim.hebrewDate(first).dayOfMonth)
         val later = (1..3).map { zmanim.hebrewDate(first.plusHebrewMonths(it)) }
         assertEquals(
@@ -123,7 +123,7 @@ class HebrewCalendarTest {
 
     @Test
     fun parshaOnShabbosOnly() {
-        // Shabbos 9 Tevet 5787 reads Vayigash; Friday has no reading of its own.
+        // Shabbos 9 Teves 5787 reads Vayigash; Friday has no reading of its own.
         assertEquals(
             JewishCalendar.Parsha.VAYIGASH,
             zmanim.calendarDay(LocalDate(2026, 12, 19), inIsrael = false).parsha,
