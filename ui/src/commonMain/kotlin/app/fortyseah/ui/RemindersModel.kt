@@ -18,7 +18,7 @@ import kotlin.time.Instant
 
 /** What the phone sets its reminders from, and when it asks her to open the app. */
 @OptIn(ModelWorkings::class)
-class RemindersModel(
+class RemindersModel internal constructor(
     private val core: ModelCore,
     private val store: LocalStore,
     private val settings: SettingsModel,

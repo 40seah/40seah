@@ -31,7 +31,7 @@ enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
  * restored, and a problem report.
  */
 @OptIn(ModelWorkings::class)
-class RecordsModel(
+class RecordsModel internal constructor(
     private val core: ModelCore,
     private val store: LocalStore,
     private val calendar: CalendarModel,
@@ -82,7 +82,10 @@ class RecordsModel(
         return true
     }
 
-    /** Saves the hefsek and mikvah that most likely closed a past period begun at [start] (the engine's `closing`). */
+    /**
+     * Saves the hefsek and mikvah that most likely closed a past period begun at [start]
+     * ([app.fortyseah.engine.facts.Snapshot.closing]).
+     */
     private fun closePeriod(
         start: Instant,
         limit: Instant,

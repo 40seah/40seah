@@ -33,14 +33,16 @@ nothing changed on screen.
   `model.flag` are as they were. A part that reads or writes the store is handed it.
 - **Only a part may write.** The store was private to `AppModel` and still reaches no screen. What was private there
   and a part now needs, of the core or of another part, is `internal` and `@ModelWorkings`, which the parts opt in to;
-  `SingleSourceTest` fails when another file or the build file does.
+  `SingleSourceTest` fails when another file or the build file does. Each part clears its own settings when another
+  phone's calendar comes or goes; `AppModel` only says when.
 - **A part takes the parts it needs when it is made, never the whole model.** Where two need each other, the later one
   is handed over as a function: the pages get a way to close the entry screen, and the saves get the moment an entry has
   in another city.
 - **A caller names the part.** A screen or a test calls `model.entry.press(action)` or `model.pages.open(card)`; the
   model has no member that only passes a call on. The members kept their names, but for four that the part's name
   already says: `model.setup.current` is the step on screen, `model.setup.stack` and `model.pages.stack` the two back
-  stacks, and `model.reminders.schedule` the reminders over a span.
+  stacks, and `model.reminders.schedule` the reminders over a span. In `:data`, `BedikahSlot.ofDay` took in
+  `BedikahSlot.OfDay.time`, which only it used.
 - **The draft and its page are one class.** `DraftCountdown` is now part of `EntryModel`, which opens and closes the
   entry's page with its draft, as ADR 0065 has it. The entry screen is handed it once: `CountdownActions` is now part
   of `EntryActions`.

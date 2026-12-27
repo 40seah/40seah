@@ -48,7 +48,7 @@ enum class SetupStep(
 
 /** The first run, and what a phone is asked once after an update: the step on screen, and the way through them. */
 @OptIn(ModelWorkings::class)
-class SetupModel(
+class SetupModel internal constructor(
     private val core: ModelCore,
     private val store: LocalStore,
     private val settings: SettingsModel,
@@ -91,6 +91,13 @@ class SetupModel(
     /** No setup was finished on this phone: a new one, or one whose entries came from a backup. */
     @ModelWorkings
     internal val neverSetUp: Boolean get() = store.settings[PhoneValue.SETUP_DONE] == null
+
+    /** This phone is as one never set up: called in the transaction that removes another phone's calendar. */
+    @ModelWorkings
+    internal fun forget() {
+        store.settings.remove(PhoneValue.SETUP_DONE)
+        store.settings.remove(PhoneValue.ASKED)
+    }
 
     /** Shows what this phone was not yet asked, if anything. */
     private fun startSetup() {

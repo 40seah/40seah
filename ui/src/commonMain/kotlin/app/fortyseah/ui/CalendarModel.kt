@@ -94,7 +94,7 @@ internal fun Instant.wholeMillisUp(): Instant {
  * a day's card and a month show.
  */
 @OptIn(ModelWorkings::class)
-class CalendarModel(
+class CalendarModel internal constructor(
     private val core: ModelCore,
     private val store: LocalStore,
     private val settings: SettingsModel,

@@ -7,7 +7,7 @@ import app.fortyseah.data.ofDay
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.AppTime
-import app.fortyseah.ui.model.Flag
+import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.TimeChoice
 import app.fortyseah.ui.model.ToConfirmCodec
@@ -22,7 +22,7 @@ import kotlin.time.Instant
  * write ends in [saved] or [entriesChanged].
  */
 @OptIn(ModelWorkings::class)
-class SavesModel(
+class SavesModel internal constructor(
     private val core: ModelCore,
     private val store: LocalStore,
     private val settings: SettingsModel,
@@ -149,6 +149,10 @@ class SavesModel(
         entriesChanged()
     }
 
+    /** Nothing waits any more: called in the transaction in which another calendar comes here or goes. */
+    @ModelWorkings
+    internal fun forget() = store.settings.remove(PhoneValue.TO_CONFIRM)
+
     /** She confirmed [confirming]: the next save waiting, if any, shows. */
     fun confirmed() = keepToConfirm(toConfirm.drop(1))
 
@@ -169,7 +173,8 @@ class SavesModel(
     /** Every entry write ends here: screens recompose, and Today's offer ends once an entry stands. */
     @ModelWorkings
     internal fun entriesChanged() {
-        if (core.flag(Flag.PAST_PERIODS_OFFER) && core.hasEntries) core.setFlag(Flag.PAST_PERIODS_OFFER, false)
+        val offer = Offer.PAST_PERIODS.flag
+        if (core.flag(offer) && core.hasEntries) core.setFlag(offer, false)
         core.revision++
     }
 }

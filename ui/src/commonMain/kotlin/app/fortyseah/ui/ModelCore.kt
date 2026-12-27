@@ -25,7 +25,7 @@ internal annotation class ModelWorkings
  * All calls come from the main thread, so the writes never meet.
  */
 @OptIn(ModelWorkings::class)
-open class ModelCore(
+sealed class ModelCore(
     protected val store: LocalStore,
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform,

@@ -21,7 +21,7 @@ import kotlin.time.Duration.Companion.minutes
  * what it changed. What it is made with is as [AppModel] says of each.
  */
 @OptIn(ModelWorkings::class)
-class SyncModel(
+class SyncModel internal constructor(
     private val core: ModelCore,
     private val sharing: Sharing?,
     private val sharingScope: CoroutineScope,

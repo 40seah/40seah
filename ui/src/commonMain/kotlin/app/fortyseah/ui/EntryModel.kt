@@ -85,7 +85,7 @@ data class EntryDraft(
  * is pressed. [Page.Entry] is among the pages exactly while there is a draft, so neither opens or closes alone.
  */
 @OptIn(ModelWorkings::class)
-class EntryModel(
+class EntryModel internal constructor(
     private val core: ModelCore,
     private val store: LocalStore,
     private val settings: SettingsModel,
@@ -93,13 +93,15 @@ class EntryModel(
     private val saves: SavesModel,
     private val shailahs: ShailahsModel,
     private val pages: PagesModel,
-    /** [AppModel.returnedAt]. */
+    /** When the app last came to the front ([AppModel.returnedAt]). */
     private val returnedAt: () -> Instant,
 ) : EntryActions {
     private var held: EntryDraft? by mutableStateOf(null)
 
     var draft: EntryDraft?
         get() = held
+
+        @ModelWorkings
         internal set(value) {
             if (held == null && value != null) pages.push(Page.Entry)
             if (held != null && value == null) pages.close(Page.Entry)
@@ -107,7 +109,7 @@ class EntryModel(
         }
 
     /** Changes the draft; any change but the countdown's own ticks pauses it. */
-    fun edit(change: (EntryDraft) -> EntryDraft) {
+    internal fun edit(change: (EntryDraft) -> EntryDraft) {
         val d = draft ?: return
         draft = change(d).let { it.copy(autoSave = it.autoSave.pause()) }
     }
@@ -119,7 +121,8 @@ class EntryModel(
     override fun submit() = step { it.submit() }
 
     /** The app went to the background: a draft still counting down saves at once. */
-    fun leaveApp() = step { it.leaveApp() }
+    @ModelWorkings
+    internal fun leaveApp() = step { it.leaveApp() }
 
     private fun step(next: (AutoSave) -> AutoSave) {
         val d = draft?.takeIf { it.timeChosen } ?: return
@@ -200,7 +203,10 @@ class EntryModel(
             else -> copy(place = to)
         }
 
-    /** When it is saved, having no time she gave, once moved [to] a place (the engine's `timeInPlace`). */
+    /**
+     * When it is saved, having no time she gave, once moved [to] a place
+     * ([app.fortyseah.engine.facts.Snapshot.timeInPlace]).
+     */
     private fun EntryDraft.timeInPlace(to: Place): Instant =
         calendar.snapshotOf(to).timeInPlace(type, at, place, to, editing?.id).wholeMillisUp()
 

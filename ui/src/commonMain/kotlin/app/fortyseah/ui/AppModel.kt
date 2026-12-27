@@ -9,10 +9,7 @@ import app.fortyseah.data.sync.SharingPhone
 import app.fortyseah.data.sync.sharingPhone
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.Flag
-import app.fortyseah.ui.model.NotificationPrefs
-import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.Offer
-import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.zmanim.ui.place.LocationKeeper
 import app.fortyseah.zmanim.ui.place.LocationRules
@@ -86,19 +83,14 @@ class AppModel(
     private fun removed() {
         store.onceCommitted(::startOver)
         forgetCalendar()
-        store.settings.remove(PhoneValue.SETUP_DONE)
-        store.settings.remove(PhoneValue.ASKED)
+        setup.forget()
     }
 
     /** Drops what this phone keeps about the calendar on it, as another's comes in its place or goes. */
     private fun forgetCalendar() {
-        store.settings.remove(PhoneValue.TO_CONFIRM)
+        saves.forget()
         store.settings.remove(Flag.PAST_PERIODS_OFFER)
-        // Another's reminders are off until turned on. What is hidden stays hidden: a choice of privacy, as the lock is.
-        val old = settings.notificationPrefs()
-        val off = if (viewing) ReminderKind.entries.toSet() else ReminderKind.START_OFF
-        val prefs = NotificationPrefs(off, discreet = old.discreet, discreetText = old.discreetText)
-        store.settings.put(PhoneValue.NOTIFICATIONS, NotificationPrefsCodec.encode(prefs))
+        settings.startRemindersOver()
     }
 
     /** Another calendar is here than before: whatever was open or asked over the last one is dropped. */

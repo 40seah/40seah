@@ -19,7 +19,7 @@ import kotlin.time.Instant
 
 /** The bedikos of the seven days: the week so far, a tick checked off, and her answer about a day with none. */
 @OptIn(ModelWorkings::class)
-class BedikosModel(
+class BedikosModel internal constructor(
     private val core: ModelCore,
     private val store: LocalStore,
     private val calendar: CalendarModel,

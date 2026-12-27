@@ -574,7 +574,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
   another phone's calendar, the city of its latest entry.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
-  `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
+  `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's). The
+  first is the entry part's and the tests', so it is `internal` and not fenced.
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
   hefsek or mikvah is.
 

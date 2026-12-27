@@ -27,7 +27,7 @@ import kotlin.time.Duration
 
 /** What she set: her minhag and its rules, her rav's answers, and what this phone keeps for itself. */
 @OptIn(ModelWorkings::class)
-class SettingsModel(
+class SettingsModel internal constructor(
     private val core: ModelCore,
     private val store: LocalStore,
 ) {
@@ -165,9 +165,24 @@ class SettingsModel(
     fun setNotificationPrefs(prefs: NotificationPrefs) {
         // Setup, which asks for this elsewhere, was not gone through on a phone that shows another's calendar.
         val firstOn = core.viewing && notificationPrefs().allOff && !prefs.allOff
-        core.put(PhoneValue.NOTIFICATIONS, NotificationPrefsCodec.encode(prefs))
+        keep(prefs)
+        core.revision++
         if (firstOn && core.platform.notificationsAllowed != true) core.platform.requestNotifications()
     }
+
+    /**
+     * Another calendar came here or went, in its transaction: its reminders are off until turned on. What is hidden
+     * stays hidden, a choice of privacy as the lock is. No screen reads again until that is saved.
+     */
+    @ModelWorkings
+    internal fun startRemindersOver() {
+        val old = notificationPrefs()
+        val off = if (core.viewing) ReminderKind.entries.toSet() else ReminderKind.START_OFF
+        keep(NotificationPrefs(off, discreet = old.discreet, discreetText = old.discreetText))
+    }
+
+    private fun keep(prefs: NotificationPrefs) =
+        store.settings.put(PhoneValue.NOTIFICATIONS, NotificationPrefsCodec.encode(prefs))
 
     /** The countdown for this phone: the auto-save setting, scaled by the accessibility timeout. */
     fun autoSaveDuration(): Duration? =

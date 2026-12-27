@@ -11,7 +11,7 @@ import app.fortyseah.ui.model.Waiting
 
 /** The shailahs still waiting for an answer, an answer given at once, and what Today would show after one. */
 @OptIn(ModelWorkings::class)
-class ShailahsModel(
+class ShailahsModel internal constructor(
     private val core: ModelCore,
     private val store: LocalStore,
     private val calendar: CalendarModel,

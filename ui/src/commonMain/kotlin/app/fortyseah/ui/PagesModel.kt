@@ -9,7 +9,7 @@ import kotlinx.datetime.LocalDate
 
 /** The app's back stack: which tab and pages are open, and what opens and closes them (ADR 0065). */
 @OptIn(ModelWorkings::class)
-class PagesModel(
+class PagesModel internal constructor(
     /** Closes the entry screen, whose page is here exactly while it holds a draft. */
     private val cancelEntry: () -> Unit,
 ) {
@@ -58,8 +58,7 @@ class PagesModel(
     fun back() {
         when (val top = opened.last()) {
             Page.Entry -> cancelEntry()
-            Page.ShailahList -> closeShailahList()
-            Page.BedikahWeek -> closeBedikahWeek()
+            Page.ShailahList, Page.BedikahWeek -> close(top)
             is Page.Setting -> closeCard(top.card)
             is Page.Home -> if (top.tab != Tab.Today) selectTab(Tab.Today)
         }
