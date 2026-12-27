@@ -1,6 +1,6 @@
 # 0089. Yiddish in everyday spoken words, from one word list
 
-- Status: Accepted
+- Status: Accepted; amended by [0119](0119-a-reviewer-for-each-part-of-the-app.md)
 - Date: 2026-12-21
 - Amends: [0066](0066-common-parlance-for-halachic-terms.md)
 

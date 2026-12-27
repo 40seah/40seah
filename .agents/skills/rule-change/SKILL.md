@@ -40,6 +40,6 @@ pull request says so at the top, with the source.
 ## 3. Check
 
 - `docker/dev.sh quick` passes.
-- The `review-halacha` skill, run in a fresh agent, finds nothing missing.
+- The `review-pr` skill's reviewers find nothing missing, `review-calculations` among them.
 - The pull request lists each source. What the rav has to review goes to the owner privately, never in the repository
   or a pull request (`docs/rules/privacy.md`).

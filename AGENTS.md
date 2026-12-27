@@ -52,9 +52,9 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   Mac (README.md). Run `docker/dev.sh quick` before pushing, and push finished work in one push: every push starts
   a CI run.
 - Before calling a pull request ready, have it reviewed against the
-  [review checklist](CONTRIBUTING.md#review-checklist) by a reviewer who sees only the diff and the repository, not
-  the author's reasoning: run the `review-pr` skill (and `review-halacha` for a rule change) in a fresh agent given
-  only the branch name, and fix every finding.
+  [review checklist](CONTRIBUTING.md#review-checklist) by reviewers who see only the diff and the repository, not
+  the author's reasoning: follow the `review-pr` skill, which runs one for each part of the app side by side, and fix
+  every finding.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
 - Use common parlance for halachic terms (ADR 0066). Nothing visible on a locked phone may say what the app is for.
 - In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset", and "Shabbat" (and "Motzei Shabbat") for שבת, never "Shabbos" (ADR 0077). Resource keys and code names keep their current spelling.
@@ -90,4 +90,5 @@ folder. Use them:
 - `rule-change` for any change to a halachic rule, setting or preset.
 - `new-adr` for a decision record.
 - `see-the-app` to look at a visible change in the app.
-- `review-pr`, and `review-halacha` for a rule change, before a pull request is ready.
+- `review-pr` before a pull request is ready. It runs the reviewers: `review-calculations`, `review-bugs`, `review-ux`,
+  `review-quality`, and `review-fixes` once their findings are fixed.
