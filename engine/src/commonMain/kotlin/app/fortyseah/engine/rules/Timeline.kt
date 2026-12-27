@@ -676,7 +676,7 @@ data class PendingShailah(
     /** The civil date of [at] where she asked it. */
     val date: LocalDate,
     val until: Instant?,
-    /** The start of the cycle that ended the wait with no answer, or null while only the answer can end it. */
+    /** The start of the cycle that ended the wait with no answer, or null while none has. */
     val endedAt: Instant?,
 ) {
     /** Whether it still waits at [moment], or a new cycle has ended the wait by then. */

@@ -84,7 +84,7 @@ class OldShailahTest : ScreenshotTests() {
         val model = updated()
         drawnStill(model) {
             tap(string(button))
-            assertTrue(texts().any { it.startsWith("Sun, Dec 6, ") }, "${texts()}")
+            assertTrue("Sun, Dec 6" in texts(), "${texts()}")
             assertEquals(ShailahOutcome.PENDING, outcome(shailah))
             tap(string(Res.string.answer_confirm))
             assertFalse(title in texts())

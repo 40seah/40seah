@@ -41,7 +41,7 @@ class ShailahsModel internal constructor(
 
     /**
      * Keeps when this phone first ran a version in which an open shailah holds the mikvah (ADR 0120). One saved before
-     * may keep her apart since the update, so Today asks about it ([old]). On a phone with no entries yet there is none.
+     * may keep her apart since the update, so Today asks about it ([old]). A phone with no entries yet has none.
      */
     @ModelWorkings
     internal fun keepOldBefore() {

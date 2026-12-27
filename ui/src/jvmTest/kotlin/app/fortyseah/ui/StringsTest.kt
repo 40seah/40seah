@@ -76,13 +76,15 @@ class StringsTest {
     @Test
     fun aTextWithAPlaceForAValueIsNeverShownWithoutOne() {
         val needsAValue = texts(ENGLISH).filterValues { "%1$" in it }.keys
-        val bare = Regex("""tringResource\(\s*(?:\w+\.)*string\.(\w+),?\s*\)""")
+        val bare = Regex("""(?:stringResource|getString)\(\s*(?:\w+\.)*string\.(\w+),?\s*\)""")
         val shown =
             SourceScan.screenModules.flatMap(SourceScan::mainFolders).flatMap(SourceScan::kotlinFiles).flatMap { file ->
                 bare.findAll(file.readText()).map { SourceScan.path(file) to it.groupValues[1] }
             }
         assertTrue(shown.isNotEmpty())
         assertEquals(emptyList(), shown.filter { (_, key) -> key in needsAValue })
+        // Read by its name, with no value (`textNamed`).
+        assertEquals(emptyList(), needsAValue.filter { it.startsWith("how_to_") })
     }
 
     @Test

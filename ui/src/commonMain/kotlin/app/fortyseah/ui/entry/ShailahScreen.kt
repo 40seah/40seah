@@ -13,7 +13,6 @@ import app.fortyseah.design.parts.SwipeAction
 import app.fortyseah.design.parts.SwipeRow
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.text.dateLineText
-import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LineIcon
@@ -104,7 +103,7 @@ fun ShailahPill(
     )
 }
 
-/** Asks before a shailah is answered [outcome], with when it was asked and what that changes; the call takes it. */
+/** Asks before a shailah is answered [outcome], with its date and what that changes; the call takes it. */
 @Composable
 internal fun askAnswer(
     outcome: ShailahOutcome,
@@ -117,7 +116,7 @@ internal fun askAnswer(
         answerName(outcome),
         stringResource(Res.string.answer_confirm),
         { shailah ->
-            listOf(dateTimeText(shailah.at, shailah.place.timeZone)) +
+            listOf(shortDateText(shailah.at, shailah.place.timeZone)) +
                 answerEffect(outcome, shailah.at, shailah.place, here, shailah) { preview(shailah.id, outcome) }
         },
     ) { onAnswer(it.id, outcome) }
