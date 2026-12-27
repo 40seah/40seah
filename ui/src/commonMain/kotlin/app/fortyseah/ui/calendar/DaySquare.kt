@@ -7,19 +7,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -32,37 +33,45 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.drawSoftTint
 import app.fortyseah.design.parts.press
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.holidayText
+import app.fortyseah.design.text.parshaText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
+import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.layoutIsRtl
 import app.fortyseah.design.theme.lineRoom
 import app.fortyseah.ui.model.DayCell
+import app.fortyseah.ui.model.DayRoom
 import app.fortyseah.ui.model.HolidayLevel
-import app.fortyseah.ui.model.HolidayMark
+import app.fortyseah.ui.model.TimeFit
+import app.fortyseah.ui.model.WeekLines
 import app.fortyseah.ui.model.bandEnds
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.model.tint
 import app.fortyseah.zmanim.RestTime
 import app.fortyseah.zmanim.hebrewNumeral
 import app.fortyseah.zmanim.ui.model.Zman
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -78,7 +87,9 @@ private fun DaySquare(
     isSelected: Boolean,
     weekStart: Boolean,
     weekEnd: Boolean,
-    room: SquareRoom,
+    holidays: HolidayLevel,
+    room: DayRoom,
+    time: TimeFit?,
     onClick: (() -> Unit)?,
     modifier: Modifier,
 ) {
@@ -86,7 +97,7 @@ private fun DaySquare(
     val type = MaterialTheme.typography
     val rtl = layoutIsRtl()
     val date = shortDateText(cell.date)
-    val description = dayDescription(cell, date, room.holidays)
+    val description = dayDescription(cell, date, holidays)
     val ink = color(if (cell.inMonth) p.text else p.textMuted)
     Box(
         modifier
@@ -135,10 +146,10 @@ private fun DaySquare(
         cell.holiday?.let(room::shownPicture)?.let {
             LineIconView(it, ink, Modifier.align(Alignment.TopCenter).padding(top = Space.Tight), Sizes.InlineIcon)
         }
-        cell.restTime?.takeIf { room.times }?.let {
-            TimeNote(it, ink, Modifier.align(Alignment.BottomCenter).padding(bottom = Space.Tight))
+        if (cell.restTime != null && time != null) {
+            TimeNote(cell.restTime, ink, time, Modifier.align(Alignment.BottomCenter).padding(bottom = room.foot.dp))
         }
-        val ring = Modifier.size(room.circle)
+        val ring = Modifier.height(room.number.dp).requiredSize(room.circle.dp)
         val mark =
             when {
                 isSelected -> ring.background(color(p.text), CircleShape)
@@ -148,7 +159,10 @@ private fun DaySquare(
         // As printed calendars show it, with no geresh marks, in every language.
         val hebrewDay = hebrewNumeral(cell.day.hebrewDate.dayOfMonth, marks = false)
         val civilDay = cell.date.day.toString()
-        Column(Modifier.padding(room.shift), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.padding(top = room.top.dp, bottom = room.bottom.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             Box(mark, contentAlignment = Alignment.Center) {
                 Text(
                     if (hebrew) hebrewDay else civilDay,
@@ -161,25 +175,10 @@ private fun DaySquare(
                     softWrap = false,
                 )
             }
-            // Hebrew letters run a size larger than digits: several look alike when small (ה and ח, ו and ז).
-            val (second, style) =
-                when {
-                    !otherDates -> {
-                        null to type.labelSmall
-                    }
-
-                    hebrew -> {
-                        civilDay to type.labelSmall
-                    }
-
-                    else -> {
-                        hebrewDay to type.labelMedium
-                    }
-                }
-            if (second != null) {
+            if (otherDates) {
                 Text(
-                    second,
-                    style = style,
+                    if (hebrew) civilDay else hebrewDay,
+                    style = secondStyle(hebrew),
                     color = color(p.textMuted),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -206,97 +205,140 @@ internal fun DrawScope.drawHatch(p: Palette) {
     }
 }
 
-/** A week's squares side by side, in the calendar's own; with no [onSelect] a picture of a week. */
+/**
+ * The weeks of the calendar, sharing their height evenly, on the [hebrew] grid each over its parsha; with no [onSelect]
+ * a picture of them. What they show gives way to that height, all alike, from their [normal] lines (ADR 0113).
+ */
 @Composable
-internal fun WeekRow(
-    week: List<DayCell>,
+internal fun Weeks(
+    weeks: List<List<DayCell>>,
     modifier: Modifier = Modifier,
     hebrew: Boolean = false,
     otherDates: Boolean = false,
     selected: LocalDate? = null,
     holidays: HolidayLevel = HolidayLevel.OFF,
+    normal: WeekLines = weekLines(weeks, hebrew, otherDates, holidays, normalText()),
     onSelect: ((LocalDate) -> Unit)? = null,
 ) {
+    val line = color(LocalPalette.current.border)
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val room = squareRoom(DpSize(maxWidth / week.size, maxHeight), holidays, datesHeight(otherDates))
-        Row {
-            week.forEachIndexed { i, cell ->
-                DaySquare(
-                    cell = cell,
-                    hebrew = hebrew,
-                    otherDates = otherDates,
-                    isSelected = cell.date == selected,
-                    weekStart = i == 0,
-                    weekEnd = i == week.lastIndex,
-                    room = room,
-                    onClick = onSelect?.let { { it(cell.date) } },
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
-                )
+        val height = maxHeight.value / weeks.size
+        val fitted = normal.fittedTo(height)
+        val time = normal.timeIn(dayWidth(maxWidth))
+        CapFontScale(fitted.scale) {
+            val lines = weekLines(weeks, hebrew, otherDates, holidays, LocalDensity.current)
+            val room = lines.dayRoom(if (fitted.parsha) height - lines.parsha else height)
+            Column(Modifier.padding(horizontal = WeeksSide)) {
+                weeks.forEachIndexed { w, week ->
+                    Column(
+                        Modifier.weight(1f).drawBehind {
+                            if (w == weeks.lastIndex) return@drawBehind
+                            drawLine(line, Offset(0f, size.height), Offset(size.width, size.height))
+                        },
+                    ) {
+                        Row(Modifier.weight(1f)) {
+                            week.forEachIndexed { i, cell ->
+                                DaySquare(
+                                    cell = cell,
+                                    hebrew = hebrew,
+                                    otherDates = otherDates,
+                                    isSelected = cell.date == selected,
+                                    weekStart = i == 0,
+                                    weekEnd = i == week.lastIndex,
+                                    holidays = holidays,
+                                    room = room,
+                                    time = time,
+                                    onClick = onSelect?.let { { it(cell.date) } },
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                )
+                            }
+                        }
+                        if (fitted.parsha) Parsha(week)
+                    }
+                }
             }
         }
     }
 }
 
-/** What a week's squares have room for beside their dates; a month's weeks are as tall as each other, so all agree. */
-private class SquareRoom(
-    val holidays: HolidayLevel,
-    /** Room over the dates for a picture; without it, a holiday's first day has the line too. */
-    val pictures: Boolean,
-    val times: Boolean,
-    val circle: Dp,
-    /** Moves the dates off the middle where the square is too short for what is over or under them. */
-    val shift: PaddingValues,
-) {
-    fun shownPicture(mark: HolidayMark): LineIcon? = mark.picture.takeIf { pictures && mark.first }
+/** Either side of the weeks, and of their days' names. */
+internal val WeeksSide = Space.Tight
 
-    fun showsLine(mark: HolidayMark): Boolean = holidays != HolidayLevel.OFF && shownPicture(mark) == null
-}
+/** How wide a day is, in dp, where the weeks have [width]. */
+internal fun dayWidth(width: Dp): Float = ((width - WeeksSide * 2) / DayOfWeek.entries.size).value
 
-/** The room in a [square] whose dates are [dates] high. Where it is short, the picture gives way to a time. */
+/**
+ * The week's parsha on a line of its own under its days, at Shabbos's end: a day's square is too narrow for names such
+ * as Mishpatim. Blank, keeping its line, in a week with none.
+ */
 @Composable
-private fun squareRoom(
-    square: DpSize,
-    holidays: HolidayLevel,
-    dates: Dp,
-): SquareRoom {
-    val style = MaterialTheme.typography.labelSmall
-    val digits = rememberTextMeasurer().measure(WIDEST_TIME, style).size.width
-    val timeWidth = Sizes.TimeIcon + Space.Tight + with(LocalDensity.current) { digits.toDp() }
-    val picture = Space.Tight + Sizes.InlineIcon
-    val time = style.lineRoom() + Space.Tight
-    val spare = square.height - dates
-    val times =
-        holidays == HolidayLevel.TIMES && spare >= holidayLineRoom(holidays) + time && timeWidth <= square.width
-    val under = if (times) time else Space.None
-    val pictures = holidays != HolidayLevel.OFF && spare >= picture + under
-    val over = if (pictures) picture else holidayLineRoom(holidays)
-    return SquareRoom(
-        holidays,
-        pictures,
-        times,
-        dayCircle(),
-        PaddingValues(
-            top = (over * 2 - spare).coerceAtLeast(Space.None),
-            bottom = (under * 2 - spare).coerceAtLeast(Space.None),
-        ),
+private fun Parsha(week: List<DayCell>) {
+    val name = week.firstNotNullOfOrNull { it.day.parsha }?.let { parshaText(it) }
+    OneLine(
+        name.orEmpty(),
+        MaterialTheme.typography.labelSmall.copy(textAlign = TextAlign.End),
+        color(LocalPalette.current.textMuted),
+        Modifier.fillMaxWidth().padding(horizontal = Space.Small),
     )
 }
 
-/** Every digit is as wide as the next, so no time is wider. */
-private const val WIDEST_TIME = "00:00"
+/** The screen at the phone's normal text size. */
+@Composable
+internal fun normalText(): Density = Density(LocalDensity.current.density)
 
-/** The room over the dates that a holiday's line needs in the shortest square. */
-internal fun holidayLineRoom(holidays: HolidayLevel): Dp = if (holidays == HolidayLevel.OFF) Space.None else Space.Small
+/** The lines [weeks] have when they show all they were asked to, at the text size of [density]. */
+@Composable
+internal fun weekLines(
+    weeks: List<List<DayCell>>,
+    hebrew: Boolean,
+    otherDates: Boolean,
+    holidays: HolidayLevel,
+    density: Density,
+): WeekLines {
+    val type = MaterialTheme.typography
+    val times = holidays == HolidayLevel.TIMES
+    val shown = if (times) weeks.flatten().mapNotNull { it.restTime } else emptyList()
+    val widest = shown.map { noteText(it) }.maxByOrNull { it.length }
+    val measurer = rememberTextMeasurer()
 
-/** Candle lighting, or when Shabbos or Yom Tov ends, small at the foot of its day. */
+    fun TextStyle.lineIf(shown: Boolean) = if (shown) lineRoom(density).value else 0f
+    return WeekLines(
+        number = type.titleMedium.lineRoom(density).value,
+        second = secondStyle(hebrew).lineIf(otherDates),
+        time = type.labelSmall.lineIf(times),
+        parsha = type.labelSmall.lineIf(hebrew),
+        timeWidth =
+            widest?.let {
+                // The theme asks for digits of one width, but a phone's own font may not have them.
+                val size = measurer.measure(it.replace(DIGIT, "0"), type.labelSmall, density = density).size
+                size.width / density.density
+            } ?: 0f,
+        holidays = holidays != HolidayLevel.OFF,
+    )
+}
+
+private val DIGIT = Regex("\\d")
+
+/** The other calendar's date: Hebrew letters run a size larger than digits, as ה and ח look alike when small. */
+@Composable
+private fun secondStyle(hebrew: Boolean): TextStyle =
+    if (hebrew) MaterialTheme.typography.labelSmall else MaterialTheme.typography.labelMedium
+
+@Composable
+private fun noteText(time: RestTime): String = timeText(time.at, marked = false)
+
+/** Candle lighting, or when Shabbos or Yom Tov ends, small, as large as [fit] has it. */
 @Composable
 private fun TimeNote(
     time: RestTime,
     ink: Color,
+    fit: TimeFit,
     modifier: Modifier,
 ) = Row(modifier, Arrangement.spacedBy(Space.Tight), Alignment.CenterVertically) {
-    LineIconView(if (time.begins) LineIcon.CANDLE else LineIcon.STARS, ink, size = Sizes.TimeIcon)
-    Text(timeText(time.at, marked = false), style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1)
+    if (fit.icon) LineIconView(if (time.begins) LineIcon.CANDLE else LineIcon.STARS, ink, size = Sizes.TimeIcon)
+    CapFontScale(fit.scale) {
+        Text(noteText(time), style = MaterialTheme.typography.labelSmall, color = ink, maxLines = 1)
+    }
 }
 
 /** What a screen reader says of a day: its date, then the holiday and the time its marks stand for. */
@@ -314,13 +356,3 @@ private fun dayDescription(
         }
     return dateLineText(listOfNotNull(date, holiday, time))
 }
-
-/** How high a day's dates are: its number in its circle, and with [otherDates] the taller of the second line's styles. */
-@Composable
-internal fun datesHeight(otherDates: Boolean): Dp =
-    if (otherDates) dayCircle() + MaterialTheme.typography.labelMedium.lineRoom() else dayCircle()
-
-/** The circle around a day's number, which grows with the phone's font size. */
-@Composable
-private fun dayCircle(): Dp =
-    (MaterialTheme.typography.titleMedium.lineRoom() + Space.Small).coerceIn(Sizes.DayMark, Sizes.Touch)

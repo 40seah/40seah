@@ -24,6 +24,7 @@ import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
@@ -45,6 +46,7 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.calendar_no_room
 import app.fortyseah.ui.res.reason_onah_beinonis
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
@@ -193,6 +195,18 @@ class TourTest : ScreenshotTests() {
                 assertTrue(first.positionInRoot.y in 0f..250f, "$lessMotion: at ${first.positionInRoot}")
             }
         }
+
+    @Test
+    fun inTheLowestPictureTheCalendarPlaysToItsEnd() {
+        val floor = Sizes.ShowcaseFloor.value.toInt()
+        FONT_SCALES.forEach { fontScale ->
+            val played = Played(TourPage.CALENDAR)
+            played.drawn(floor, floor, Density(1f, fontScale)) { scene ->
+                scene.playUntil(played) { scene.offers(Res.string.tour_again) }
+                assertAtItsEnd(TourPage.CALENDAR, played, scene.texts(), "at $fontScale")
+            }
+        }
+    }
 
     @Test
     fun theFingerTapsAWordThatShowsInTheLowestPictureAtTheLargestText() {
@@ -455,5 +469,6 @@ class TourTest : ScreenshotTests() {
             assertTrue(frame.height >= Sizes.ShowcaseFloor.value, "$name has a picture $frame")
             assertTrue(scene.offers(Res.string.setup_continue) || scene.offers(Res.string.setup_done), name)
             assertTrue(scene.offers(Res.string.tour_pause), "$name has its button")
+            assertFalse(string(Res.string.calendar_no_room) in scene.texts(), "$name has a whole month")
         }
 }

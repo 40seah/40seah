@@ -87,7 +87,7 @@ fun ZmanimScreen(
         },
         modifier,
         onStripHinted,
-    ) { toggle ->
+    ) { toggle, _ ->
         PullDownHandle(toggle, stringResource(Res.string.zmanim_options))
         PageTitle(placeName(place), Modifier.pageSides())
         HomePager(pager, Modifier.weight(1f).fillMaxWidth(), { onDayShown(today.plusDays(it)) }) { offset ->

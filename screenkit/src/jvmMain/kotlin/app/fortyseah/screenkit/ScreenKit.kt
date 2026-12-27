@@ -95,8 +95,8 @@ enum class TestWindow(
     /** A small phone (360 by 640) on its side, with its status bar. */
     SMALL_SIDE(640, 360, TestInsets(statusBar = 24.dp)),
 
-    /** The smallest phone, or a larger one at its largest display size, upright. */
-    TINY(320, 568, TestInsets(statusBar = 24.dp)),
+    /** The smallest phone, or a larger one at its largest display size, upright, with three-button navigation. */
+    TINY(320, 568, TestInsets(statusBar = 24.dp, navigationBar = 48.dp)),
 
     /** [TINY] on its side. */
     TINY_SIDE(568, 320, TestInsets(statusBar = 24.dp)),
@@ -118,8 +118,8 @@ enum class TestWindow(
 }
 
 /**
- * What a test window's status bar, camera cutout at either side, navigation bar (gestures below, or three buttons at
- * the side of a phone on its side) and keyboard take.
+ * What a test window's status bar, camera cutout at either side, navigation bar (gestures or three buttons below, or
+ * the buttons at the side of a phone on its side) and keyboard take.
  */
 data class TestInsets(
     val statusBar: Dp = 0.dp,

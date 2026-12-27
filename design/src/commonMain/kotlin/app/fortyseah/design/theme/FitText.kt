@@ -8,12 +8,12 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
@@ -130,6 +130,5 @@ private data class FitToTheme(
     ): TextUnit = firstFitting(sizes, fit) { performLayout(constraints, text, it) }
 }
 
-/** The height of a line in this style, at the phone's font size. */
-@Composable
-fun TextStyle.lineRoom(): Dp = with(LocalDensity.current) { lineHeight.toDp() }
+/** The height of a line in this style, at the font size of [density]. */
+fun TextStyle.lineRoom(density: Density): Dp = with(density) { lineHeight.toDp() }

@@ -64,7 +64,7 @@ class ShowcaseTest : ScreenshotTests() {
     ) {
         state = rememberShowcase()
         LaunchedEffect(Unit) { state.play() }
-        Box(Modifier.padding(MARGIN.dp)) { Showcase(state, content) }
+        Box(Modifier.padding(MARGIN.dp)) { Showcase(state, content = content) }
     }
 
     /** Two pieces of one name, far apart, each telling [onTap] which it is. */

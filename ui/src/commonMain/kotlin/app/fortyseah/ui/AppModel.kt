@@ -1619,10 +1619,20 @@ class AppModel(
         }
     }
 
-    fun holidaysShown(): HolidayLevel = HolidayLevel.of(store.settings.text(PhoneValue.HOLIDAYS_SHOWN))
+    /** The level the candles were tapped to, without the times while the other calendar's dates show (ADR 0113). */
+    fun holidaysShown(): HolidayLevel {
+        val chosen = HolidayLevel.of(store.settings.text(PhoneValue.HOLIDAYS_SHOWN))
+        return if (flag(Flag.OTHER_DATES)) minOf(chosen, HolidayLevel.PICTURES) else chosen
+    }
 
-    /** The calendar's candles go to the next level, and from the last to off. */
-    fun tapHolidays() = put(PhoneValue.HOLIDAYS_SHOWN, JsonPrimitive(holidaysShown().next.key))
+    /** The calendar's candles go to the next level, and from the last to off; the times put the other dates away. */
+    fun tapHolidays() {
+        val next = holidaysShown().next
+        store.transaction {
+            put(PhoneValue.HOLIDAYS_SHOWN, JsonPrimitive(next.key))
+            if (next == HolidayLevel.TIMES) setFlag(Flag.OTHER_DATES, false)
+        }
+    }
 
     /** The next day with onah beinonis by day, if one is ahead. */
     fun nextOnahBeinonis(now: Instant): LocalDate? = snapshot(now)?.nextOnahBeinonis()

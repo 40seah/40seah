@@ -33,7 +33,6 @@ A value or piece that is missing is added here, once.
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/Tokens.kt`
 
 - `Space`: every gap, margin and padding.
-  - `None` (0): no room for something a layout may leave out.
   - `Tight` (4), `Small` (8), `Medium` (12): within and between small things.
   - `Large` (16): a row's side padding.
   - `Page` (20): a page's margin.
@@ -52,8 +51,8 @@ A value or piece that is missing is added here, once.
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
-  - `Showcase`, `ShowcaseFloor`, `Finger`: the widest and the lowest a picture that plays the app's own screen is, and
-    the finger in it.
+  - `Showcase`, `ShowcaseFloor`, `ShowcasedScreen`, `Finger`: the widest and the lowest a picture that plays the app's
+    own screen is, the least height a `phoneTall` one is laid out at, and the finger in it.
   - `TimeIcon`: the icon beside a time in a day's square on the calendar.
   - `Dot`, `Outline`, `Line`, `Mark`: a chip's dot, an outline, a hairline, today's ring on the calendar.
   - `SwipeToMove`: how far a swipe goes before it moves to the next or previous day.
@@ -100,7 +99,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   the round button's label or a row's title. Centered unless told otherwise.
 - `Fit`, `breaksInsideAWord`, `sizesDownFrom`, `firstFitting`: the fitting rules both of these use, internal for
   `FitTextTest`. Screens never call them; `breaksInsideAWord` is public for screen tests that check a line's breaks.
-- `TextStyle.lineRoom`: how high a line of a style is at the phone's font size, for a layout that keeps room for one.
+- `TextStyle.lineRoom`: how high a line of a style is at a density's font size, for a layout that keeps room for one.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/Gestures.kt`
 
@@ -145,8 +144,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/FillOrScroll.kt`
 
 - `FillOrScroll`: a page of one scroll level whose middle part takes the height the parts above and below it leave,
-  down to a floor, and only then scrolls, such as Today's round button and the calendar's weeks (ADR 0064). A
-  scrolling `Column` cannot do this: its weighted child gets no height once the rest overflow.
+  down to a floor, and only then scrolls, such as Today's round button (ADR 0064). A scrolling `Column` cannot do
+  this: its weighted child gets no height once the rest overflow.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Buttons.kt`
 
@@ -248,14 +247,13 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint (the
   calendar and the zmanim page). The strip is one line of icons. A list that scrolls inside it hands
-  the pull over once it is at its top.
+  the pull over once it is at its top. Its content can read how far it is pulled down.
 - `PullDownHandle`: the handle along the top of the page, which opens or closes the strip when tapped.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Pager.kt`
 
 - `HomePager`, `HomePagerState`, `rememberHomePager`: pages counted from a home page (this month, today), swiped
-  between, with `go` to move to a page, `shown` for the one on show and `settled` for the one it last came to rest on
-  (the calendar's months, the zmanim's days).
+  between, with `go` to move to a page and `shown` for the one on show (the calendar's months, the zmanim's days).
   `toToday` is the Today chip's action for a page, null on the home page.
 - `PagerHeading`: a page's heading in it: a title, a muted line under it and the Today chip when away from home.
 
@@ -324,7 +322,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Showcase.kt`
 
 - `Showcase`: plays the app's own screen in a frame, smaller or from close. It takes no touch and no focus, a screen
-  reader passes it by, and a sheet in it (`BottomSheet`, a term's page) opens inside it.
+  reader passes it by, and a sheet in it (`BottomSheet`, a term's page) opens inside it. A low frame lays the screen
+  out low; `phoneTall` keeps a phone's height, for a page with a whole month.
 - `ShowcaseState`, `rememberShowcase`: what plays in it: `rest` waits, `tap` has a finger tap a piece, `closeOn` and
   `wide` move in and out. A paused one draws no frames; with less motion, `still`, there is no wait and no finger.
 - `showcased`, `ShowcasedNode`, `LocalShowcase`: how the finger finds a piece, by what a screen reader calls it.
@@ -685,6 +684,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   turn. Given the engine's word on each, it marks one checked off too late or too early for its day.
 - `handledBedikos`: the bedikos checked off or asked about, by the engine's day of each, which need no reminder.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/WeekLines.kt` _(selected)_
+
+- `WeekLines`, `TimeFit`, `DayRoom`: the lines a month's weeks have, and what gives way where the room is short: how
+  large the text and a time are, and where a day's dates and marks go.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/CalendarGrid.kt` _(selected)_
 
 - `Tint`, `keyName`, `rgb`, `of`, `tint`: the calendar's tints, in the order they happen, each with its name in the
@@ -788,10 +792,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DaySquare.kt` _(selected)_
 
-- `WeekRow`: a week of the calendar's day squares, tinted and tapped as the calendar does, or a picture of one with
-  no tap.
-- `datesHeight`, `holidayLineRoom`: how high a day's dates are, which grows with the phone's font size, and the room a
-  holiday's line needs over them: the least height of a week.
+- `Weeks`: weeks of the calendar's day squares, tinted and tapped as the calendar does, or a picture of them with no
+  tap. What they show gives way to their height (ADR 0113), by the rules in `model/WeekLines.kt`.
+- `weekLines`, `normalText`: how high a week's lines are and how wide its widest time, at a text size; and the phone's
+  normal one.
+- `WeeksSide`, `dayWidth`: the margin at either side of the weeks, and how wide that leaves a day.
 - `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
@@ -1552,7 +1557,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `middle`, `firstWord`: the middle of a node's bounds, and a point on the first word of its text drawn left to
   right, such as a term it starts with, for a `tap` or `tapAt`.
 - `TestInsets`, `clearAcross`: what a test window's status bar, camera cutout at either side, navigation bar
-  (gestures below or three buttons at the side) and keyboard take, and what is left clear of the camera and the buttons.
+  (gestures or three buttons below, or buttons at the side) and keyboard take, and what is left clear of the camera
+  and the buttons.
 - `LARGEST_FONT`, `FONT_SCALES`: the largest font-size setting a screen has to hold, and the normal size with it.
 - `inEveryLanguage`: `inLanguage` in English, Hebrew and Yiddish in turn.
 - `composed`: composes something once off screen and hands back a value it kept, such as a text or a size.

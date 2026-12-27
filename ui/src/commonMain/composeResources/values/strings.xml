@@ -692,6 +692,7 @@
     <string name="calendar_civil">Gregorian months</string>
     <string name="calendar_hebrew">Hebrew months</string>
     <string name="calendar_other_dates">Show the other calendar’s dates too</string>
+    <string name="calendar_no_room">A whole month does not fit here. Turn the phone upright, or make the app’s window bigger.</string>
     <string name="calendar_options">Calendar options</string>
     <string name="calendar_holidays">Holidays</string>
     <string name="calendar_holidays_pictures">pictures</string>
@@ -928,7 +929,7 @@
     <string name="how_to_calendar_parts">Getting around</string>
     <string name="how_to_calendar_1">Tap a day for its times and entries</string>
     <string name="how_to_calendar_2">Swipe sideways for another month</string>
-    <string name="how_to_calendar_note">A small picture or a line over a day means a holiday or Tishah B’Av. To see times too, pull the page down and tap the candles: a small candle is candle lighting, and three stars are when Shabbat or Yom Tov ends. Tap again to hide it all.</string>
+    <string name="how_to_calendar_note">A small picture or a line over a day means a holiday or Tishah B’Av. To see times too, pull the page down and tap the candles: candle lighting is on the day before, by a small candle, and when Shabbat or Yom Tov ends is on the day itself, by three stars. A narrow screen has the times alone. Tap again to hide it all. The calendar shows these times or the other calendar’s dates, not both.</string>
 
     <string name="how_to_why_onah">See why a day is an onah</string>
     <string name="how_to_why_onah_1">Tap Why beside the onah</string>
