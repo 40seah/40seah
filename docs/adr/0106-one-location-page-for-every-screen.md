@@ -1,6 +1,6 @@
 # 0106. One location page for every screen
 
-- Status: Accepted
+- Status: Accepted, amended by [0110](0110-location-and-phone-services-in-the-shared-modules.md)
 - Date: 2026-12-26
 - Amends: [0091](0091-one-location-and-every-entry-confirmed.md)
 

@@ -16,7 +16,7 @@ import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Platform
+import app.fortyseah.ui.PhoneReminders
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
@@ -40,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun BedikosChoices(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneReminders,
 ) {
     val plan = model.rememberHalachic().bedikos
     val leaveOut =
@@ -81,7 +81,7 @@ fun BedikosChoices(
 @Composable
 private fun BedikahNotifications(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneReminders,
 ) {
     val prefs = model.rememberNotificationPrefs()
     val allowed = model.rememberNotificationsAllowed(platform)

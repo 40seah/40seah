@@ -771,7 +771,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         tapOn(Res.string.welcome_other_phone)
         assertEquals(SetupStep.LANGUAGE to Progress(1, 3), newApp.setup!! to newApp.progress(newApp.setup!!))
         tapOn(Res.string.setup_continue)
-        newApp.chooseDefaultPlace(brooklyn)
+        newApp.locations.chooseDefaultPlace(brooklyn)
         render()
         assertEquals(SetupStep.WHERE to Progress(2, 3), newApp.setup!! to newApp.progress(newApp.setup!!))
         tapOn(Res.string.setup_continue)

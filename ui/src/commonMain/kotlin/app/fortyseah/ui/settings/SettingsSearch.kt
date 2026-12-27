@@ -65,7 +65,7 @@ internal fun AppModel.searchableSettings(): List<SearchableSetting> {
 
 /** The row to [kind]'s card, found by `search_<kind>` too where there is one; null for a card that one row cannot name. */
 private fun AppModel.cardSetting(kind: CardKind): SearchableSetting? {
-    val title = location?.rowTitle.takeIf { kind == CardKind.WHERE } ?: kind.title ?: return null
+    val title = locations.location?.rowTitle.takeIf { kind == CardKind.WHERE } ?: kind.title ?: return null
     val presets = if (kind == CardKind.MINHAG) PresetId.choices(PresetId.entries, halachic().preset) else emptyList()
     val more = listOfNotNull(textNamedOrNull("search_${kind.name.lowercase()}"))
     return SearchableSetting(title, Card(kind), words = more + presets.map(::presetTitle))
@@ -75,7 +75,7 @@ private fun AppModel.cardSetting(kind: CardKind): SearchableSetting? {
 @Composable
 internal fun AppModel.settingsFound(query: String): List<Pair<String, SearchableSetting>>? {
     if (query.isBlank()) return null
-    val all = remember(revision, location) { searchableSettings() }.map { stringResource(it.title) to it }
+    val all = remember(revision, locations.location) { searchableSettings() }.map { stringResource(it.title) to it }
     val words = all.associate { (_, setting) -> setting to setting.words.map { stringResource(it) }.joinToString(" ") }
     return find(query, all, { it.first }, { words.getValue(it.second) })
 }

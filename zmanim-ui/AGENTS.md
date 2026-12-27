@@ -1,4 +1,4 @@
-# zmanim-ui: the zmanim page and the location page, shared with a zmanim app
+# zmanim-ui: the zmanim page and the user's place, shared with a zmanim app
 
 These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 

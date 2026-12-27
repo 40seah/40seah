@@ -25,6 +25,10 @@ kotlin {
             api(libs.compose.components.resources)
             implementation(libs.kotlinx.coroutines.core)
         }
+        androidMain.dependencies {
+            // The permission prompt, whose answer comes back to the activity.
+            api(libs.androidx.activity.compose)
+        }
         named("javaMain") {
             dependencies { implementation(libs.zxing.core) }
         }

@@ -13,6 +13,7 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.core.content.edit
 import androidx.core.os.bundleOf
+import app.fortyseah.design.phone.AndroidDisplay
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.text.NotificationText
@@ -65,7 +66,7 @@ object ReminderScheduler {
         // The model is main-thread only (its zmanim cache is not thread-safe); with the cache warm this is quick.
         val (scheduled, backups) =
             withContext(Dispatchers.Main) {
-                scheduledReminders(model, context.phoneUses24HourClock(), ReminderSpan.ANDROID) to
+                scheduledReminders(model, AndroidDisplay(context).uses24HourClock, ReminderSpan.ANDROID) to
                     backupReminders(model, model.backupsNeeded(context.pausesWhenUnused(), isSamsung))
             }
         withContext(Dispatchers.IO) {

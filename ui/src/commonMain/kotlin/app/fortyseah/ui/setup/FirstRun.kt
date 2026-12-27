@@ -31,8 +31,6 @@ import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.change_location
-import app.fortyseah.ui.res.moved_plain
-import app.fortyseah.ui.res.moved_title
 import app.fortyseah.ui.res.notif_about
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.section_reminders
@@ -56,9 +54,12 @@ import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.settings.rememberNotificationsAllowed
 import app.fortyseah.ui.tour.Tour
 import app.fortyseah.zmanim.ui.place.placeName
+import app.fortyseah.zmanim.ui.res.moved_plain
+import app.fortyseah.zmanim.ui.res.moved_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /**
  * One step of the first run at [now], or one new since an update. Each question is drawn from the card it has in
@@ -123,17 +124,21 @@ fun FirstRun(
 
         SetupStep.WHERE -> {
             val today =
-                remember(model.revision, model.location, now) { model.today(now)?.let { model.day(it.date, now) } }
+                remember(
+                    model.revision,
+                    model.locations.location,
+                    now,
+                ) { model.today(now)?.let { model.day(it.date, now) } }
             if (today == null) {
-                CitySearch(step, model, platform)
+                CitySearch(step, model)
             } else {
                 // A place no city is near has no name to greet, and is called what its times call it.
                 val city = today.place.label
                 Question(
                     step,
                     model,
-                    city?.let { stringResource(Res.string.moved_title, it) } ?: placeName(today.place),
-                    city?.let { stringResource(Res.string.moved_plain, it) },
+                    city?.let { stringResource(ZmanimRes.string.moved_title, it) } ?: placeName(today.place),
+                    city?.let { stringResource(ZmanimRes.string.moved_plain, it) },
                     picture = { PictureIcon(SoftOutline.FOUR, LineIcon.SUNSET) },
                 ) {
                     DayTimes(today)
@@ -143,7 +148,7 @@ fun FirstRun(
         }
 
         SetupStep.ANOTHER_CITY -> {
-            CitySearch(step, model, platform)
+            CitySearch(step, model)
         }
 
         SetupStep.CODE -> {
@@ -204,7 +209,6 @@ private fun CardPicture(
 private fun CitySearch(
     step: SetupStep,
     model: AppModel,
-    platform: Platform,
 ) = Question(
     step,
     model,
@@ -213,9 +217,9 @@ private fun CitySearch(
     picture = { CardPicture(SoftOutline.FOUR, CardKind.WHERE) },
     enabled = false,
 ) {
-    WhereChoices(model, platform) {
+    WhereChoices(model) {
         if (model.setup == step) {
-            model.chooseDefaultPlace(it)
+            model.locations.chooseDefaultPlace(it)
             if (step.over != null) model.stepBack(step)?.invoke()
         }
     }

@@ -23,6 +23,7 @@ import app.fortyseah.design.parts.SwitchCard
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.parts.scrollingPage
+import app.fortyseah.design.phone.PhoneLanguage
 import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
@@ -169,7 +170,7 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_places)) {
             LocationRow(model, open(CardKind.WHERE))
-            Opens(CardKind.PLACE_LOOKUP, lookupName(model.placeLookup(), platform))
+            Opens(CardKind.PLACE_LOOKUP, model.lookupName(model.locations.placeLookup))
         }
         Section(stringResource(Res.string.section_reminders)) {
             val prefs = model.rememberNotificationPrefs()
@@ -266,7 +267,7 @@ fun SettingCard(
     val back = { model.closeCard(card) }
     // Past periods has its own Save button, an entry's place its own title, the tour its steps: each draws its page.
     if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
-    if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, platform, onBack = back)
+    if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, onBack = back)
     if (card.kind == CardKind.TOUR) return Tour(model, onClose = back)
     CardPage(cardTitle(card), back) {
         when (card.kind) {
@@ -301,14 +302,14 @@ fun SettingCard(
             }
 
             CardKind.WHERE -> {
-                WhereChoices(model, platform) {
-                    model.chooseDefaultPlace(it)
+                WhereChoices(model) {
+                    model.locations.chooseDefaultPlace(it)
                     back()
                 }
             }
 
             CardKind.PLACE_LOOKUP -> {
-                PlaceLookupChoices(model, platform)
+                PlaceLookupChoices(model)
             }
 
             CardKind.CALENDAR -> {
@@ -416,7 +417,7 @@ fun SettingCard(
             CardKind.ZMANIM_CITY -> {
                 // Read once, so the way back does not come in as the page slides away after the first pick.
                 val another = remember { model.zmanimPlace != null }
-                WhereChoices(model, platform, showsAnotherCity = another) {
+                WhereChoices(model, showsAnotherCity = another) {
                     model.showZmanimAt(it)
                     back()
                 }
@@ -439,10 +440,8 @@ private fun calendarName(hebrew: Boolean): String =
     stringResource(if (hebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
 
 @Composable
-private fun lookupName(
-    lookup: PlaceLookup,
-    platform: Platform,
-): String = platform.phoneLookupName.takeIf { lookup == PlaceLookup.PHONE } ?: stringResource(Res.string.lookup_offline)
+private fun AppModel.lookupName(lookup: PlaceLookup): String =
+    locations.phone.phoneLookupName.takeIf { lookup == PlaceLookup.PHONE } ?: stringResource(Res.string.lookup_offline)
 
 @Composable
 private fun autoSaveText(seconds: Int): String =
@@ -454,7 +453,7 @@ private fun autoSaveText(seconds: Int): String =
 
 /** The language card: the phone's language, or English, Hebrew or Yiddish, each named in itself. */
 @Composable
-fun LanguageChoices(platform: Platform) {
+fun LanguageChoices(platform: PhoneLanguage) {
     Choices(LANGUAGES.map { it.first }, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
 }
 
@@ -619,7 +618,7 @@ private fun ZmanCard(
         key,
         settings.time,
         model.rememberShitos(),
-        model.ownPlace(),
+        model.locations.place,
         model.now(),
         CalendarTime.of(key)?.let { stringResource(Res.allStringResources.named(it.key + ".note")) },
         onRules = if (settings.isEditable) model::setCalendarTimes else makeCustom,
@@ -702,15 +701,11 @@ private fun KavuaChoices(model: AppModel) {
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */
 @Composable
-private fun PlaceLookupChoices(
-    model: AppModel,
-    platform: Platform,
-) {
-    val lookup = remember(model.revision) { model.placeLookup() }
+private fun PlaceLookupChoices(model: AppModel) {
     Choices(
-        listOfNotNull(PlaceLookup.OFFLINE, PlaceLookup.PHONE.takeIf { platform.phoneLookupName != null }),
-        lookup,
-        { lookupName(it, platform) },
+        listOfNotNull(PlaceLookup.OFFLINE, PlaceLookup.PHONE.takeIf { model.locations.phone.phoneLookupName != null }),
+        model.locations.placeLookup,
+        { model.lookupName(it) },
         note = {
             stringResource(
                 when (it) {
@@ -719,7 +714,7 @@ private fun PlaceLookupChoices(
                 },
             )
         },
-        onPick = model::setPlaceLookup,
+        onPick = { model.locations.placeLookup = it },
     )
 }
 

@@ -85,7 +85,7 @@ fun AppModel.nextStep() {
 /** [this] model with every setup question answered, in Brooklyn unless it has a place, so the app shows its tabs. */
 fun AppModel.pastFirstRun() =
     apply {
-        if (place() == null) chooseDefaultPlace(brooklyn)
+        if (place() == null) locations.chooseDefaultPlace(brooklyn)
         askNew()
         while (setup != null) nextStep()
     }

@@ -14,7 +14,8 @@ import app.fortyseah.design.parts.wholePage
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Platform
+import app.fortyseah.ui.PhoneBackup
+import app.fortyseah.ui.PhoneLock
 import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.rememberFlag
@@ -39,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun LockScreen(
-    platform: Platform,
+    platform: PhoneLock,
     onUnlocked: () -> Unit,
 ) {
     val ask = { platform.authenticate { if (it) onUnlocked() } }
@@ -53,7 +54,7 @@ fun LockScreen(
 @Composable
 fun AppLockChoices(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneLock,
 ) {
     val on = model.rememberFlag(Flag.APP_LOCK)
     Note(stringResource(Res.string.app_lock_explain))
@@ -70,7 +71,7 @@ fun AppLockChoices(
 @Composable
 fun BackupChoices(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneBackup,
 ) {
     val name = platform.backupName ?: return
     Note(stringResource(Res.string.backup_explain))

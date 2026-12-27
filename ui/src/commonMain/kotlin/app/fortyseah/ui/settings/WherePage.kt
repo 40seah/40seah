@@ -7,16 +7,13 @@ import app.fortyseah.design.parts.ListRow
 import app.fortyseah.places.Place
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
-import app.fortyseah.ui.Platform
-import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.rememberFromPhone
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.res.where_title_then
 import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationChoices
-import app.fortyseah.zmanim.ui.place.LocationSource
-import app.fortyseah.zmanim.ui.place.PhoneLocation
+import app.fortyseah.zmanim.ui.place.locationOff
 import app.fortyseah.zmanim.ui.place.placeLabel
 import org.jetbrains.compose.resources.stringResource
 
@@ -27,48 +24,30 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun WhereChoices(
     model: AppModel,
-    platform: Platform,
     takesPhonesPlace: Boolean = true,
     showsAnotherCity: Boolean = false,
     onPick: (Place) -> Unit,
-) {
-    val location = model.location
-    val allowed = model.rememberLocationAllowed(platform)
-    // Not while the travel question is open, as she may have left it.
-    val current =
-        location
-            ?.takeIf { it.source == LocationSource.PHONE && allowed && !model.ownPlaceNeeded }
-            ?.place
-            .takeUnless { model.travel is Travel.Ask }
-    LocationChoices(
-        PhoneLocation(
-            off = model.rememberLocationOff(platform),
-            allowed,
-            current,
-            model.lastFound,
-            model.timesFound,
-            platform::requestLocation,
-        ),
-        model::search,
-        recent = remember(model.revision) { model.recentPlaces() },
-        onPick = onPick,
-        kept = location?.takeIf { model.ownPlaceNeeded || (showsAnotherCity && it.place != current) },
-        takesPhonesPlace = takesPhonesPlace,
-    )
-}
+) = LocationChoices(
+    model.locations,
+    allowed = model.rememberFromPhone { model.locations.phone.locationAllowed },
+    needed = model.ownPlaceNeeded,
+    recent = remember(model.revision) { model.recentPlaces() },
+    onPick = onPick,
+    takesPhonesPlace = takesPhonesPlace,
+    showsAnotherCity = showsAnotherCity,
+)
 
 /** [WhereChoices] for one entry: the draft on the entry screen, or else the one the confirmation window shows. */
 @Composable
 internal fun EntryPlacePage(
     model: AppModel,
-    platform: Platform,
     onBack: () -> Unit,
 ) {
     // Read once, so the page keeps its title while it slides away after a pick.
     val draft = remember { model.entry.draft }
     val forNow = remember { draft?.let(model::isForNow) ?: model.confirmingIsForNow }
     CardPage(stringResource(if (forNow) Res.string.where_title else Res.string.where_title_then), onBack) {
-        WhereChoices(model, platform, takesPhonesPlace = forNow) {
+        WhereChoices(model, takesPhonesPlace = forNow) {
             if (draft != null) model.pickPlace(it) else model.correctPlace(it)
             onBack()
         }
@@ -77,13 +56,7 @@ internal fun EntryPlacePage(
 
 /** Whether the phone offers location and it is not allowed. */
 @Composable
-internal fun AppModel.rememberLocationOff(platform: Platform): Boolean =
-    platform.canRequestLocation && !rememberLocationAllowed(platform)
-
-/** Whether location is allowed. */
-@Composable
-private fun AppModel.rememberLocationAllowed(platform: Platform): Boolean =
-    rememberFromPhone { platform.locationAllowed }
+internal fun AppModel.rememberLocationOff(): Boolean = rememberFromPhone { locations.phone.locationOff() }
 
 /** What the row to "Where are you?" is called: how the place is known. */
 internal val Location.rowTitle get() = source.title
@@ -94,7 +67,7 @@ internal fun LocationRow(
     model: AppModel,
     onClick: () -> Unit,
 ) {
-    val location = model.location ?: return
+    val location = model.locations.location ?: return
     ListRow(
         stringResource(location.rowTitle),
         icon = CardKind.WHERE.icon,

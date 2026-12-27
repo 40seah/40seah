@@ -55,10 +55,11 @@ import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.MissingBedikahDialog
 import app.fortyseah.ui.today.TodayScreen
-import app.fortyseah.ui.today.TravelDialog
+import app.fortyseah.ui.today.TravelCaution
 import app.fortyseah.ui.today.WhatsNewSheet
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.ZmanimScreen
+import app.fortyseah.zmanim.ui.place.TravelDialog
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
@@ -116,7 +117,7 @@ private fun Screens(
     // be old. One reported later is checked as it comes.
     LaunchedEffect(model.returnedAt, model.inFront, model.locked, model.setup == null) {
         if (platform.locationAllowed) delay(FIND_TIME)
-        snapshotFlow { model.location }.collect { model.checkTravel() }
+        snapshotFlow { model.locations.location }.collect { model.locations.checkTravel() }
     }
 
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -140,7 +141,7 @@ private fun Screens(
 
         // No screen is drawn without a place; the page goes as soon as there is one.
         model.placeNeeded -> {
-            WhereAreYou(model, platform)
+            WhereAreYou(model)
         }
 
         else -> {
@@ -152,7 +153,7 @@ private fun Screens(
                     showTabs = model.pages.last() is Page.Home,
                 ) { modifier ->
                     AppPages(model, platform, now, modifier, zmanimDay, { zmanimDay = it }) { page ->
-                        if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, platform, now)
+                        if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, now)
                     }
                 }
             }
@@ -202,15 +203,15 @@ private fun AppModel.rememberConfirming() = remember(revision) { confirming }
 @Composable
 private fun WaitingWindow(
     model: AppModel,
-    platform: Platform,
     now: Instant,
 ) {
-    model.travel?.let { travel ->
+    model.locations.travel?.let { travel ->
         return TravelDialog(
             travel,
+            caution = { TravelCaution(it) },
             onUpdate = { model.open(Card(CardKind.WHERE)) },
-            onStayed = model::stayedInPlace,
-            onSeen = model::sawTravel,
+            onStayed = model.locations::stayedInPlace,
+            onSeen = model.locations::sawTravel,
         )
     }
     val saved = model.rememberConfirming()
@@ -221,7 +222,7 @@ private fun WaitingWindow(
             saved,
             model::entryDay,
             forNow = remember(saved, now) { model.confirmingIsForNow },
-            locationOff = model.rememberLocationOff(platform),
+            locationOff = model.rememberLocationOff(),
             onConfirm = model::confirmed,
             onElsewhere = { model.open(Card(CardKind.ENTRY_PLACE)) },
             onEdit = model::editConfirming,
@@ -311,12 +312,12 @@ private fun TabPage(
 ) {
     when (tab) {
         Tab.Today -> {
-            val state = remember(model.revision, now, model.location) { model.today(now) } ?: return
+            val state = remember(model.revision, now, model.locations.location) { model.today(now) } ?: return
             val clock24 = LocalUses24HourClock.current
             var missing by remember { mutableStateOf<MissingBedikah?>(null) }
             val sharing = remember(model.revision, now) { model.sharing?.status() }
             // Another phone's calendar goes by the city of her entries, not by this phone's.
-            val cityMayBeOld = !model.viewing && model.rememberLocationOff(platform)
+            val cityMayBeOld = !model.viewing && model.rememberLocationOff()
             TodayScreen(
                 state = state,
                 onPress = model::press,
@@ -341,7 +342,7 @@ private fun TabPage(
             val whatsNew = remember(model.revision) { model.whatsNew() }
             if (whatsNew != null) WhatsNewSheet(whatsNew, model::sawWhatsNew)
             // Whatever waits for her answer comes before a question about settings.
-            val waits = whatsNew != null || model.travel != null || model.rememberConfirming().any()
+            val waits = whatsNew != null || model.locations.travel != null || model.rememberConfirming().any()
             LaunchedEffect(waits) { if (!waits) model.askNew() }
             missing?.let { m ->
                 MissingBedikahDialog(m, model.rememberHalachic().separation) { checked ->
@@ -358,7 +359,7 @@ private fun TabPage(
                 today = place.dateOf(now),
                 selected = model.calendarDay,
                 // The time too: today's square and the shading up to now move on with it.
-                revision = Triple(model.revision, model.location, now),
+                revision = Triple(model.revision, model.locations.location, now),
                 month = { model.month(it, hebrew, now) },
                 onSelect = { model.calendarDay = it },
                 modifier = modifier,
@@ -373,7 +374,7 @@ private fun TabPage(
             val shown = model.calendarDay.takeIf { model.pages.last() == Page.Home(tab) }
             if (shown != null) {
                 val state =
-                    remember(shown, model.revision, now, model.location) { model.day(shown, now) }
+                    remember(shown, model.revision, now, model.locations.location) { model.day(shown, now) }
                 if (state != null) {
                     DayCard(
                         day = state,
@@ -390,9 +391,9 @@ private fun TabPage(
         Tab.Zmanim -> {
             if (model.zmanimPlace == null && model.ownPlaceNeeded) {
                 // Only while another phone's calendar is shown: else "Where are you?" is asked before any tab.
-                return Box(modifier) { WhereAreYou(model, platform) }
+                return Box(modifier) { WhereAreYou(model) }
             }
-            val place = model.zmanimPlace ?: model.ownPlace() ?: return
+            val place = model.zmanimPlace ?: model.locations.place ?: return
             val full = model.rememberFlag(Flag.ZMANIM_ALL)
             ZmanimScreen(
                 place = place,
@@ -419,12 +420,10 @@ private fun TabPage(
 
 /** Asks for this phone's own place, in place of what needs one. */
 @Composable
-private fun WhereAreYou(
-    model: AppModel,
-    platform: Platform,
-) = CardPage(cardTitle(Card(CardKind.WHERE)), onBack = null) {
-    WhereChoices(model, platform, onPick = model::chooseDefaultPlace)
-}
+private fun WhereAreYou(model: AppModel) =
+    CardPage(cardTitle(Card(CardKind.WHERE)), onBack = null) {
+        WhereChoices(model, onPick = model.locations::chooseDefaultPlace)
+    }
 
 /** [value], or once it is gone the last it was, so a closing page keeps its content while it slides away. */
 @Composable

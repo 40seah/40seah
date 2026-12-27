@@ -1,0 +1,77 @@
+package app.fortyseah.zmanim.ui.place
+
+import app.fortyseah.places.PlaceLookup
+import app.fortyseah.testing.TestPlaces.boston
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.london
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** What any app gets from [LocationKeeper], by rules other than 40seah's; `LocationTest` has the whole of it there. */
+class LocationKeeperTest {
+    private val app = TestLocations()
+    private val phone = app.phone
+    private val rules = app.rules
+    private val locations = app.keeper()
+
+    @Test
+    fun thePlaceKeptIsThereWhenTheAppOpensAgain() {
+        assertTrue(locations.needed)
+        locations.chooseDefaultPlace(london)
+        assertEquals(Location(london, LocationSource.CHOSEN), app.keeper().location)
+        locations.foundPlace(brooklyn)
+        assertEquals(Location(brooklyn, LocationSource.PHONE), app.keeper().location)
+        assertFalse(locations.needed)
+    }
+
+    @Test
+    fun thePhonesPlaceIsNotEnoughOnceLocationIsOff() {
+        locations.foundPlace(brooklyn)
+        phone.locationAllowed = false
+        locations.onReturn()
+        assertTrue(locations.needed)
+        locations.chooseDefaultPlace(brooklyn)
+        assertFalse(locations.needed)
+    }
+
+    @Test
+    fun theAppSaysWhenSheMayBeAskedAndTold() {
+        locations.foundPlace(brooklyn)
+        phone.timeZone = london.timeZone
+        rules.mayAsk = false
+        locations.checkTravel()
+        assertNull(locations.travel)
+        rules.mayAsk = true
+        locations.checkTravel()
+        assertEquals(Travel.Ask(london.timeZone, brooklyn), locations.travel)
+
+        rules.tellsOfMoves = false
+        locations.foundPlace(london)
+        assertNull(locations.travel)
+        assertEquals(listOf(brooklyn, london), rules.late)
+    }
+
+    @Test
+    fun aMoveOnTheSameClockIsToldOnlyWithACaution() {
+        locations.foundPlace(brooklyn)
+        locations.foundPlace(boston)
+        assertNull(locations.travel)
+        rules.cautionsAt = brooklyn
+        locations.foundPlace(brooklyn)
+        assertEquals(Travel.Moved(brooklyn, cautioned = true), locations.travel)
+    }
+
+    @Test
+    fun whatShePickedAndWasAskedIsThereWhenTheAppOpensAgain() {
+        assertEquals(PlaceLookup.OFFLINE, locations.placeLookup)
+        assertFalse(locations.askedPhone)
+        locations.placeLookup = PlaceLookup.PHONE
+        locations.askedPhone = true
+        assertEquals(PlaceLookup.PHONE, locations.placeLookup)
+        assertEquals(PlaceLookup.PHONE, app.keeper().placeLookup)
+        assertTrue(app.keeper().askedPhone)
+    }
+}

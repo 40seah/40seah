@@ -7,7 +7,6 @@ import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.places.PlaceLookup
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
@@ -47,7 +46,7 @@ class SettingsModelJvmTest {
 
     private fun model() = AppModel(store, platform, clock)
 
-    private fun modelInBrooklyn() = model().also { it.chooseDefaultPlace(brooklyn) }
+    private fun modelInBrooklyn() = model().also { it.locations.chooseDefaultPlace(brooklyn) }
 
     @Test
     fun firstRunSkipsTheLanguageWhereItCannotBeChosen() {
@@ -57,7 +56,7 @@ class SettingsModelJvmTest {
         assertEquals(SetupStep.MINHAG, model.setup)
         model.nextStep()
         assertEquals(SetupStep.WHERE, model.setup)
-        model.chooseDefaultPlace(brooklyn)
+        model.locations.chooseDefaultPlace(brooklyn)
         model.nextStep()
         assertEquals(SetupStep.REMINDERS, model.setup)
         model.nextStep()
@@ -70,7 +69,7 @@ class SettingsModelJvmTest {
         val model = model()
         repeat(5) { model.nextStep() }
         assertEquals(SetupStep.WHERE, model.setup)
-        model.chooseDefaultPlace(brooklyn)
+        model.locations.chooseDefaultPlace(brooklyn)
         model.nextStep()
         assertEquals(SetupStep.REMINDERS, model.setup)
         model.nextStep()
@@ -206,9 +205,6 @@ class SettingsModelJvmTest {
         model.setAutoSaveSeconds(0)
         assertEquals(0, model.autoSaveSeconds())
         assertNull(model.autoSaveDuration())
-        assertEquals(PlaceLookup.OFFLINE, model.placeLookup())
-        model.setPlaceLookup(PlaceLookup.PHONE)
-        assertEquals(PlaceLookup.PHONE, model.placeLookup())
     }
 
     @Test

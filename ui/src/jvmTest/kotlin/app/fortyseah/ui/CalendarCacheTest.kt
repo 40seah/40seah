@@ -22,7 +22,7 @@ import kotlin.time.Instant
 class CalendarCacheTest {
     private val clock = TestClock(Instant.parse("2026-12-13T04:00:00Z"))
     private val store = freshStore(clock)
-    private val model = AppModel(store, clock = clock).also { it.chooseDefaultPlace(brooklyn) }
+    private val model = AppModel(store, clock = clock).also { it.locations.chooseDefaultPlace(brooklyn) }
 
     init {
         // A synthetic history: two years of regular cycles, the last ended with a mikvah, so no hefsek is due.

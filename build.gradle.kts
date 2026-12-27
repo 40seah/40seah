@@ -80,6 +80,9 @@ subprojects {
             }
         }
 
+        // The multiplatform Android plugin has no lint of its own; :androidApp's lint reads what this one finds.
+        pluginManager.withPlugin("com.android.kotlin.multiplatform.library") { apply(plugin = "com.android.lint") }
+
         // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. Each
         // module with text gets values-he and values-yi copied under each old code, and may add files (ui does).
         pluginManager.withPlugin("org.jetbrains.compose") {

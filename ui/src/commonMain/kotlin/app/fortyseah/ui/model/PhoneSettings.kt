@@ -1,10 +1,9 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.store.PhoneSetting
-import app.fortyseah.zmanim.ui.place.LocationSource
 
-// Every setting this phone keeps for itself: a switch in Flag, anything else in PhoneValue. The Zmanim page's list of
-// shitos is the one other, in StoredSettings. A released key never changes, or what she chose is lost.
+// What 40seah keeps on this phone for itself: a switch in Flag, anything else in PhoneValue. The shared modules keep the
+// others: PlaceSetting, and the Zmanim page's shitos in StoredSettings. A released key never changes.
 
 /** An on/off setting kept on this phone, off until it is turned on. */
 enum class Flag(
@@ -25,10 +24,7 @@ enum class Flag(
     /** Today offers to add past periods, until the first entry or "Not now". */
     PAST_PERIODS_OFFER("past-periods-offer"),
 
-    /** The phone has been asked for location once: Android stops showing its prompt after two refusals. */
-    LOCATION_ASKED("location-asked"),
-
-    /** The same for notifications. */
+    /** The phone has been asked for notifications once: Android stops showing its prompt after two refusals. */
     NOTIFICATIONS_ASKED("notifications-asked"),
 
     /** The phone let reminders come when the app was last open, and she has not said Not now since it stopped. */
@@ -59,29 +55,9 @@ enum class PhoneValue(
     /** The saves waiting to be confirmed ([ToConfirmCodec]). */
     TO_CONFIRM("to-confirm"),
 
-    /** The time zone the phone was in when she said she is still at her place. */
-    STAYED_IN_ZONE("stayed-in-zone"),
-
-    /** The place she chose. */
-    HOME_PLACE("home-place"),
-
-    /** The place the phone last found. */
-    LAST_PLACE("last-place"),
-
     /** The entry screen's countdown in whole seconds, 0 for off ([AutoSave]). */
     AUTO_SAVE_SECONDS("auto-save-seconds"),
 
     /** What the calendar adds for holidays, as a [HolidayLevel]'s key. */
     HOLIDAYS_SHOWN("calendar-holidays"),
-
-    /** Which service names places and answers searches, as a `PlaceLookup`'s key. */
-    PLACE_LOOKUP("place-lookup"),
 }
-
-/** The setting a place from this source is kept in. */
-internal val LocationSource.setting: PhoneValue
-    get() =
-        when (this) {
-            LocationSource.CHOSEN -> PhoneValue.HOME_PLACE
-            LocationSource.PHONE -> PhoneValue.LAST_PLACE
-        }

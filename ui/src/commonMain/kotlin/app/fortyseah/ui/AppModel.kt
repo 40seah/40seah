@@ -7,9 +7,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
-import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.ExportFileException
@@ -61,17 +59,12 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.places.ChosenLocationService
-import app.fortyseah.places.LocationService
 import app.fortyseah.places.Place
-import app.fortyseah.places.PlaceLookup
-import app.fortyseah.places.PlaceMatch
 import app.fortyseah.store.PhoneSetting
 import app.fortyseah.ui.entry.DraftCountdown
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.AppTime
 import app.fortyseah.ui.model.AutoSave
-import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
@@ -92,16 +85,13 @@ import app.fortyseah.ui.model.Reminders
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.TimeChoice
 import app.fortyseah.ui.model.ToConfirmCodec
-import app.fortyseah.ui.model.Travel
 import app.fortyseah.ui.model.Waiting
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.handledBedikos
 import app.fortyseah.ui.model.monthAt
-import app.fortyseah.ui.model.onAnotherClock
 import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.release
-import app.fortyseah.ui.model.setting
 import app.fortyseah.ui.model.spanGrid
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
@@ -144,9 +134,8 @@ import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.zmanimDay
-import app.fortyseah.zmanim.ui.place.BundledPlaces
-import app.fortyseah.zmanim.ui.place.Location
-import app.fortyseah.zmanim.ui.place.LocationSource
+import app.fortyseah.zmanim.ui.place.LocationKeeper
+import app.fortyseah.zmanim.ui.place.LocationRules
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import app.fortyseah.zmanim.ui.res.zmanim_settings
 import app.fortyseah.zmanim.utcDate
@@ -166,7 +155,6 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
@@ -174,7 +162,6 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
@@ -197,138 +184,6 @@ const val REPOSITORY = "https://github.com/40seah/40seah"
 /** [path] in the repository, as `main` has it. */
 fun repositoryFile(path: String) = "$REPOSITORY/blob/main/$path"
 
-/** What each phone supplies to the shared screens. */
-interface Platform {
-    /**
-     * The accessibility timeout for content the user must act on: Android's "Time to take action" setting.
-     * Takes and returns milliseconds; returns [millis] where the phone has no such setting.
-     */
-    fun accessibilityTimeout(millis: Long): Long = millis
-
-    /** The app came to the front, before the model catches up: the phone refreshes what it supplies. */
-    fun onReturn() {}
-
-    /** The app left the screen, after an entry counting down was saved: the phone sets its reminders again. */
-    fun onLeave() {}
-
-    /** The app left the screen while [job] sends what changed: the phone lets the app run until it is done, if it can. */
-    fun finishAfterLeaving(job: Job) {}
-
-    /** Asks for the current location, with the phone's permission prompt if needed. The answer comes later. */
-    fun requestLocation() {}
-
-    /** Whether [requestLocation] can do anything on this phone. */
-    val canRequestLocation: Boolean get() = false
-
-    /** Whether the phone lets the app read its location now. */
-    val locationAllowed: Boolean get() = false
-
-    /** The phone's own place lookup, which needs [offline] for time zones; null where there is none. */
-    fun phoneLookup(offline: LocationService): LocationService? = null
-
-    /** The phone's own place lookup, "Google" or "Apple", or null where there is none. A name, not translated. */
-    val phoneLookupName: String? get() = null
-
-    /** Whether the app's language can be chosen apart from the phone's. */
-    val canChooseLanguage: Boolean get() = false
-
-    /** The app's chosen language ("en", "he" or "yi"), or null to follow the phone. */
-    val language: String? get() = null
-
-    /** Switches the app's language; null follows the phone again. The screens are recreated. */
-    fun chooseLanguage(tag: String?) {}
-
-    /** Whether the phone lets this app post notifications; null until the phone has answered. */
-    val notificationsAllowed: Boolean? get() = true
-
-    /** The time zone the phone's own clock is on now; null where it is not asked about. */
-    val timeZone: TimeZone? get() = null
-
-    /** Asks for permission to post notifications: the phone's prompt, or its settings once it no longer prompts. */
-    fun requestNotifications() {}
-
-    /** Whether the phone may stop this app, reminders and all, when it is left unopened; null where phones never do. */
-    val pausesWhenUnused: Boolean? get() = null
-
-    /** Opens the phone's page with the switch behind [pausesWhenUnused]. */
-    fun openPauseSetting() {}
-
-    /** Whether the phone has a list of its own of apps it never puts to sleep, which the app cannot read (Samsung). */
-    val hasNeverSleepingList: Boolean get() = false
-
-    /** Opens that list. */
-    fun openNeverSleepingList() {}
-
-    /** The phone's own backup service, "Google" or "Apple", or null where backup is not offered. */
-    val backupName: String? get() = null
-
-    /** Turns the phone's backup on or off; the choice is kept by the platform, outside the backed-up data. */
-    fun setBackupOn(on: Boolean) {}
-
-    /** When backup last ran and since when it has been on; null while it is off, so it also says whether it is on. */
-    fun backupRecord(): BackupRecord? = null
-
-    /** Opens the phone's own backup screen: only there can the user back up now or allow mobile data. */
-    fun openBackupSettings() {}
-
-    /** Whether the phone can save a file where the user picks and open one they pick. */
-    val canPickFiles: Boolean get() = false
-
-    /** Asks where to save [bytes], suggesting [name]; [onDone] is true once the file is written. */
-    fun saveFile(
-        name: String,
-        bytes: ByteArray,
-        onDone: (Boolean) -> Unit,
-    ) {
-        onDone(false)
-    }
-
-    /** Asks the user for a file and reads it; null when they cancel or it cannot be read. */
-    fun openFile(onOpened: (ByteArray?) -> Unit) {
-        onOpened(null)
-    }
-
-    /** Whether this phone has a camera for [CodeCamera], and lets apps use it at all. */
-    val canScan: Boolean get() = false
-
-    /**
-     * What the camera sees, on for as long as this is on the page: [onRead] gets what a QR code in it says, maybe more
-     * than once. The phone asks for the camera first where it has to. [onFailed] when she refused it, or it did not work.
-     */
-    @Composable
-    fun CodeCamera(
-        onRead: (String) -> Unit,
-        onFailed: (refused: Boolean) -> Unit,
-        modifier: Modifier,
-    ) = Unit
-
-    /** Opens a database in memory, for the tour's made-up calendar; null where the tour is not offered. */
-    val memoryDriver: (() -> SqlDriver)? get() = null
-
-    /** The app's version as the build names it, CI's test builds with "+" and the build after it; "" where none. */
-    val appVersion: String get() = ""
-
-    /** Whether the user turned animations off on the phone. */
-    val reduceMotion: Boolean get() = false
-
-    /** Whether Navigation 3's own pages slide here, as on the iPhone; elsewhere the app slides them. */
-    val pagesSlide: Boolean get() = false
-
-    /** Whether the phone itself shows the time on the 24 hour clock ("16:29"), as its own clock does. */
-    val uses24HourClock: Boolean get() = false
-
-    /** Whether the phone can ask for a fingerprint, face or screen lock (it has a screen lock). */
-    val canLock: Boolean get() = false
-
-    /** Asks for the fingerprint, face or screen lock; [onResult] is true once the user is let in. */
-    fun authenticate(onResult: (Boolean) -> Unit) {
-        onResult(false)
-    }
-}
-
-/** Stands in where the phone supplies nothing: every member keeps its default. */
-object NoPlatform : Platform
-
 /** A switch, read again whenever a setting changes. */
 @Composable
 fun AppModel.rememberFlag(flag: Flag): Boolean = remember(revision) { flag(flag) }
@@ -347,13 +202,13 @@ fun AppModel.rememberShitos(): Map<LuachZman, List<Shita>> = remember(revision) 
 
 /** Where times are worked out for ([AppModel.place]), read again when a setting or the location changes. */
 @Composable
-fun AppModel.rememberPlace(): Place? = remember(revision, location) { place() }
+fun AppModel.rememberPlace(): Place? = remember(revision, locations.location) { place() }
 
 /** What [read] asks the phone, asked again on the way back from its prompt or its settings, or once it finds her. */
 @Composable
 fun <T> AppModel.rememberFromPhone(read: () -> T): T {
     val focused = LocalWindowInfo.current.isWindowFocused
-    return remember(revision, location, inFront, focused) { read() }
+    return remember(revision, locations.location, inFront, focused) { read() }
 }
 
 /** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
@@ -585,7 +440,7 @@ internal fun Instant.wholeMillisUp(): Instant {
 
 /**
  * The state behind the shared screens: reads entries and settings from [store], runs the engine, and makes every
- * write. All calls come from the main thread, so the store's writes stay in one place.
+ * write but those of [locations]. All calls come from the main thread, so the writes never meet.
  */
 class AppModel(
     private val store: LocalStore,
@@ -660,7 +515,7 @@ class AppModel(
     private fun startOver() {
         selectTab(Tab.Today)
         calendarDay = null
-        sawTravel()
+        locations.sawTravel()
         sawRefused()
         startFirstRun()
         revision++
@@ -768,138 +623,26 @@ class AppModel(
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform = platform
 
-    /** The one location kept on the phone, so the app opens with it and background reminders use it. */
-    var location: Location? by mutableStateOf(null)
-        private set
+    /** Her place: found, chosen, kept and asked about (ADR 0110). What only 40seah's calendar adds is [WhenSheMoves]. */
+    val locations = LocationKeeper(store, store.settings, clock, WhenSheMoves()) { this.platform }
 
-    /** The app came to the front with location not allowed, and the phone has found nothing since. */
-    private var locationOff: Boolean by mutableStateOf(false)
+    private inner class WhenSheMoves : LocationRules {
+        override val mayAsk: Boolean get() = !viewing && inFront && !locked && setup == null
 
-    /** What the travel window shows, if anything. */
-    var travel: Travel? by mutableStateOf(null)
-        private set
+        /** Not of another phone's calendar, which does not move with this one, nor as she first says where she is. */
+        override val tellsOfMoves: Boolean get() = !viewing && asked() > 0
 
-    /** Where she was before a move she has not yet been told of, or has not read about. */
-    private var movedFrom: Place? = null
-
-    /** How many times the phone has reported its place, the same one again included. */
-    var timesFound: Int by mutableIntStateOf(0)
-        private set
-
-    /** The place the phone last reported, even one [foundPlace] did not take. */
-    var lastFound: Place? by mutableStateOf(null)
-        private set
-
-    /** Asks where she is if the phone's clock is not that of her place, unless she said she is still there. */
-    fun checkTravel() {
-        if (viewing || !inFront || locked || setup != null) return
-        val zone = platform.timeZone ?: return
-        val place = place() ?: return
-        val stayedIn = store.settings.text(PhoneValue.STAYED_IN_ZONE)
-        if (stayedIn != null && stayedIn != zone.id) store.settings.remove(PhoneValue.STAYED_IN_ZONE)
-        if (stayedIn != zone.id && onAnotherClock(zone, place, clock.now())) {
-            travel = Travel.Ask(zone, place)
-        } else if (travel !is Travel.Moved) {
-            tellMoved(greet = true)
+        /** Whether the seven days end sooner than where the hefsek was made at [to], and not at [from]. */
+        override fun cautions(
+            from: Place,
+            to: Place,
+        ): Boolean {
+            val now = clock.now()
+            val soonerAt = { place: Place -> snapshotOf(place, now).today.sevenDaysEndSooner }
+            return soonerAt(to) && !soonerAt(from)
         }
-    }
 
-    /** She is still at her place, whatever clock the phone is on: not asked again until it is in another zone. */
-    fun stayedInPlace() {
-        rememberZone()
-        tellMoved(greet = false)
-    }
-
-    private fun rememberZone() {
-        platform.timeZone?.let { put(PhoneValue.STAYED_IN_ZONE, JsonPrimitive(it.id)) }
-    }
-
-    /** She read that her times moved with her. */
-    fun sawTravel() {
-        travel = null
-        movedFrom = null
-    }
-
-    /** Tells her what the move from [movedFrom] did: the caution always, another clock only if [greet]. */
-    private fun tellMoved(greet: Boolean) {
-        val from = movedFrom
-        val to = place()
-        sawTravel()
-        // The calendar of another phone does not move with this one.
-        if (viewing || from == null || to == null) return
-        val sooner = endsSooner(from, to)
-        if (sooner || (greet && onAnotherClock(from.timeZone, to, clock.now()))) {
-            travel = Travel.Moved(to, sooner)
-            movedFrom = from
-        }
-    }
-
-    private fun offPhonesClock(place: Place) = platform.timeZone?.let { onAnotherClock(it, place, clock.now()) } == true
-
-    /** Whether the seven days end sooner than where the hefsek was made at [to], and not at [from]. */
-    private fun endsSooner(
-        from: Place,
-        to: Place,
-    ): Boolean {
-        val now = clock.now()
-        val soonerAt = { place: Place -> snapshotOf(place, now).today.sevenDaysEndSooner }
-        return soonerAt(to) && !soonerAt(from)
-    }
-
-    /**
-     * She picked [place]: it replaces whatever was kept. The phone's own place stays the phone's while it finds it. It
-     * answers the travel window's question. She is told only when the seven days now end sooner.
-     */
-    fun chooseDefaultPlace(place: Place) {
-        val told = travel
-        val from = place()
-        movedFrom = movedFrom ?: from
-        store.transaction {
-            if (platform.locationAllowed && location == Location(place, LocationSource.PHONE)) {
-                locationOff = false
-            } else {
-                keep(Location(place, LocationSource.CHOSEN))
-            }
-            if (told is Travel.Ask && place != from) cityArrivedLate(place)
-            if (offPhonesClock(place)) rememberZone()
-        }
-        // Else the phone found this place while she was picking it, and the window tells her so.
-        if ((told as? Travel.Moved)?.place != place) tellMoved(greet = false)
-    }
-
-    /**
-     * The phone found [place]: it replaces what was kept, and she is told of a move. One off the phone's own clock may
-     * be old: it does not replace a city she picked that is on that clock, and otherwise [checkTravel] asks.
-     */
-    fun foundPlace(place: Place) {
-        timesFound++
-        lastFound = place
-        locationOff = false
-        val found = Location(place, LocationSource.PHONE)
-        // The phone reports its place each time the app opens, usually the same one: nothing to redo then.
-        if (found == location) return
-        val offClock = offPhonesClock(place)
-        val picked = location?.takeIf { it.source == LocationSource.CHOSEN }?.place
-        if (offClock && picked != null && !offPhonesClock(picked)) return
-        val from = place()
-        // In the first run she is only now saying where she is.
-        if (asked() > 0) movedFrom = movedFrom ?: from
-        store.transaction {
-            keep(found)
-            if (place != from) cityArrivedLate(place)
-            // "Still in ..." was said of where she was.
-            if (offClock && from != null && onAnotherClock(from.timeZone, place, clock.now())) {
-                store.settings.remove(PhoneValue.STAYED_IN_ZONE)
-            }
-        }
-        if (!offClock) {
-            tellMoved(greet = true)
-            return
-        }
-        // The question was about where she was, and [checkTravel] asks nothing while she is away.
-        val asked = travel is Travel.Ask
-        travel = null
-        if (asked) checkTravel()
+        override fun arrivedLate(place: Place) = cityArrivedLate(place)
     }
 
     /**
@@ -925,27 +668,8 @@ class AppModel(
     /** The entries saved since the app started that she edited or that keep their city ([keepsItsCity]). */
     private val settledByHer = mutableSetOf<String>()
 
-    private fun keep(kept: Location) {
-        val other = LocationSource.entries.single { it != kept.source }
-        store.settings.putPlace(kept.source.setting, kept.place, replacing = other.setting)
-        location = kept
-    }
-
-    private fun storedLocation(source: LocationSource): Location? =
-        store.settings.place(source.setting)?.let { Location(it, source) }
-
-    /** A phone from before one location may hold both rows: the phone's stays only while location is allowed. */
-    private fun settleLocation() {
-        val allowed = platform.locationAllowed
-        locationOff = !allowed
-        val chosen = storedLocation(LocationSource.CHOSEN) ?: return
-        val found = storedLocation(LocationSource.PHONE) ?: return
-        keep(if (allowed) found else chosen)
-    }
-
-    /** Where this phone is has to be said: there is no place, or the phone's is kept with location off. */
-    val ownPlaceNeeded: Boolean
-        get() = setup == null && location.let { it == null || (it.source == LocationSource.PHONE && locationOff) }
+    /** Where this phone is has to be said, and setup, which asks for it, is over. */
+    val ownPlaceNeeded: Boolean get() = setup == null && locations.needed
 
     /** As [ownPlaceNeeded], before any screen; another phone's calendar needs only a [place], and the Zmanim tab asks. */
     val placeNeeded: Boolean get() = if (viewing) place() == null else ownPlaceNeeded
@@ -980,7 +704,7 @@ class AppModel(
 
     /** Shows [place] on the Zmanim tab: another city, unless it is this phone's own and needs no asking. */
     fun showZmanimAt(place: Place) {
-        zmanimPlace = place.takeIf { ownPlaceNeeded || it != ownPlace() }
+        zmanimPlace = place.takeIf { ownPlaceNeeded || it != locations.place }
     }
 
     /** The tab under whatever is open over it. */
@@ -1042,7 +766,6 @@ class AppModel(
     private var newBefore = false
 
     init {
-        location = storedLocation(LocationSource.PHONE) ?: storedLocation(LocationSource.CHOSEN)
         locked = flag(Flag.APP_LOCK)
         startFirstRun()
         // From before this was kept, or restored: counted from now.
@@ -1298,7 +1021,7 @@ class AppModel(
         place: Place,
         forNow: Boolean,
     ) {
-        if (forNow && !platform.locationAllowed) chooseDefaultPlace(place)
+        if (forNow && !platform.locationAllowed) locations.chooseDefaultPlace(place)
     }
 
     /** Moves [saves] to [to] as [inPlace] does, but a time the app chose is chosen again there ([timeOf]). */
@@ -1472,7 +1195,7 @@ class AppModel(
         return true
     }
 
-    fun flag(flag: Flag): Boolean = store.settings[flag]?.jsonPrimitive?.booleanOrNull ?: false
+    fun flag(flag: Flag): Boolean = store.settings.isOn(flag)
 
     fun setFlag(
         flag: Flag,
@@ -1552,10 +1275,6 @@ class AppModel(
 
     fun setAutoSaveSeconds(seconds: Int) = put(PhoneValue.AUTO_SAVE_SECONDS, JsonPrimitive(seconds))
 
-    fun placeLookup(): PlaceLookup = PlaceLookup.of(store.settings.text(PhoneValue.PLACE_LOOKUP))
-
-    fun setPlaceLookup(lookup: PlaceLookup) = put(PhoneValue.PLACE_LOOKUP, JsonPrimitive(lookup.key))
-
     /**
      * The notification settings: per phone, never backed up. The bedikos' are off while she is reminded of none, as
      * their switch is not shown then (ADR 0103).
@@ -1627,13 +1346,6 @@ class AppModel(
     fun platformChanged() {
         revision++
         noteReminders()
-    }
-
-    /** Searches through the chosen lookup, with the city list in the app behind it. */
-    suspend fun search(query: String): List<PlaceMatch> {
-        if (query.isBlank()) return emptyList()
-        val offline = BundledPlaces.service()
-        return ChosenLocationService(placeLookup(), offline, platform.phoneLookup(offline)).search(query.trim())
     }
 
     /**
@@ -1709,7 +1421,7 @@ class AppModel(
     fun now(): Instant = clock.now()
 
     /** Where the calendar's times are worked out for: here, or while another's is shown, by its latest entry so far. */
-    fun place(): Place? = theirPlace() ?: ownPlace()
+    fun place(): Place? = theirPlace() ?: locations.place
 
     private fun theirPlace(): Place? =
         if (viewing) {
@@ -1720,9 +1432,6 @@ class AppModel(
         } else {
             null
         }
-
-    /** Where this phone is, for its own zmanim. */
-    fun ownPlace(): Place? = location?.place
 
     /** The Today screen at [now], or null with no place to work out times for. */
     fun today(now: Instant = clock.now()): TodayState? {
@@ -2210,13 +1919,11 @@ class AppModel(
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
     fun returnToApp() {
         keepOpened()
-        settleLocation()
+        locations.onReturn()
         returnedAt = clock.now()
         platform.onReturn()
         noteReminders()
         inFront = true
-        // Back on the clock of the place it asks about: no wait for the phone to find her.
-        (travel as? Travel.Ask)?.let { if (!offPhonesClock(it.place)) travel = null }
         val left = leftAt
         if (flag(Flag.APP_LOCK) && (left == null || clock.now() - left >= LOCK_GRACE)) locked = true
         syncNow()

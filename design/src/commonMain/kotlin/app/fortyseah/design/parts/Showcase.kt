@@ -382,6 +382,8 @@ internal class ShowcasedNode(
         placed = true
     }
 
+    // A picture gives its own state to all inside it once, so it never changes while this is attached.
+    @Suppress("SuspiciousCompositionLocalModifierRead")
     override fun onAttach() {
         showcase = currentValueOf(LocalShowcase)?.also { it.pieces += this }
     }

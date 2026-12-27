@@ -520,8 +520,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   stop of `sharing` goes through these, so the open screens and the phone's reminders (`onSynced`, given when the model
   is made) follow it. Where `syncs` is false a sync has nothing to do, and asks nothing. `syncInBackground` is the one no
   screen waits for, as a job.
-- `place`, `ownPlace`: where the calendar's times are worked out for, and where this phone is. They differ only while
-  it shows another phone's calendar, which is worked out for the city of its latest entry.
+- `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
+  another phone's calendar, the city of its latest entry.
 - `confirming`, `confirmed`, `editConfirming`: the entries saved and waiting for the window that confirms them, kept
   per phone until she answers it. Every save goes through the model's `saved`, which writes the entries and adds them
   in one transaction.
@@ -541,20 +541,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `rememberHalachic`, `rememberNotificationPrefs`, `rememberShitos`, `rememberPlace`: the halachic settings, the
   notification settings, the luach list and the place times are worked out for, read again in a screen when settings
   (or, for the place, the location) change.
-- `location`, `chooseDefaultPlace`, `foundPlace`: the one location kept on the phone,
-  and whether she picked it or the phone found it. `ownPlace` is its place. `ownPlaceNeeded` says that it has to be
-  asked for, and `placeNeeded` that no screen can be drawn before it is.
-- `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
-  where she is when the phone's clock is another than her place's, or tells her a found place is on another clock or
-  ends the seven days sooner. `timesFound` counts the phone's reports and `lastFound` is the last,
-  even one not taken.
+- `locations`: 40seah's `LocationKeeper`. `ownPlaceNeeded` says that her place has to be asked for once setup is over,
+  and `placeNeeded` that no screen can be drawn before it is.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
   hefsek or mikvah is.
 - `halachicClock`: the clock kept between calls. Pass it to every engine run.
-- `search`: place search through the chosen lookup, with the city list behind it.
-- `NoPlatform`: where the phone supplies nothing (desktop, tests).
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
 - `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
 - `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
@@ -622,6 +615,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   (`AppModel.pages`) holds. A new page is one case here, pushed by the model and drawn in `App`'s `PageContent`; it
   gets Back, saved state and its motion from Navigation 3 (ADRs 0065 and 0099).
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/Platform.kt`
+
+- `Platform`, `NoPlatform`: everything 40seah asks of the phone, and a phone that supplies nothing (desktop, tests). A
+  screen takes the one part it uses, not `Platform`.
+- `PhoneReminders`, `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`: the parts only 40seah uses. The rest are
+  `PhoneLocator`, `PhoneDisplay` and `PhoneLanguage`.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/PageMotion.kt`
 
 - `pageMotion`: how a page of a back stack comes and goes, given to each `NavEntry` as its metadata: sliding, with the
@@ -635,9 +635,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PhoneSettings.kt`
 
-- `Flag`, `PhoneValue`: every setting this phone keeps for itself, on/off or more. A new one is one entry, and its key
+- `Flag`, `PhoneValue`: what 40seah keeps on this phone for itself, on/off or more. A new one is one entry, and its key
   in `PhoneSettingsTest`.
-- `setting`: the setting that a place from a `LocationSource` is kept in.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
 
@@ -663,12 +662,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Waiting`, `AppTime`, `TimeChoice`: the entries of one save waiting to be confirmed, and the day and way the app chose
   an entry's time by, so another city gets its own time.
 - `ToConfirmCodec`, `encode`, `decode`: the stored row of those saves, under fixed keys.
-
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Travel.kt`
-
-- `Travel`, `Ask`, `Moved`: what the travel window says, a question or news.
-- `onAnotherClock`: whether a time zone and a place show another time at a moment.
-- `zoneCity`: the city a time zone is named for, "New York".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
@@ -712,6 +705,24 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
+
+### `design/src/commonMain/kotlin/app/fortyseah/design/phone/PhoneDisplay.kt`
+
+- `PhoneDisplay`: the phone's settings that every screen follows, filled in by `AndroidDisplay` and `IosDisplay`. In a
+  screen, `LocalUses24HourClock` carries the clock; a notification asks `uses24HourClock` directly.
+
+### `design/src/commonMain/kotlin/app/fortyseah/design/phone/PhoneLanguage.kt`
+
+- `PhoneLanguage`: the app's language as the phone keeps it, filled in by `AndroidLanguage` and `IosLanguage`.
+
+### `design/src/androidMain/kotlin/app/fortyseah/design/phone/PermissionPrompt.kt`
+
+- `PermissionPrompt`: asks for one Android permission, or opens a page of Settings once Android no longer prompts.
+- `appPage`: the app's own page in Android's Settings.
+
+### `design/src/iosMain/kotlin/app/fortyseah/design/phone/OpenSettings.kt`
+
+- `openSettings`: opens one of the app's pages in the iPhone's Settings.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/model/Progress.kt`
 
@@ -819,9 +830,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `BedikahWeekScreen`: the seven days' bedikos, to check off a missed one or ask about one.
 - `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TravelDialog.kt`
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TravelCaution.kt`
 
-- `TravelDialog`: the window for a `Travel`, drawn by `App` before the one that confirms an entry.
+- `TravelCaution`: what 40seah adds to `TravelDialog` when the seven days end sooner where she moved to.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimScreen.kt` _(selected)_
 
@@ -839,20 +850,52 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `LocationChoices`: the one page body that picks a place: the advice to allow location, the place to go back to, the
   phone's place, the search and recent places. Never build another; a page that asks for a city shows this one.
-- `PhoneLocation`: what the phone can say of where it is, for `LocationChoices`.
 - `Location`, `LocationSource`: a place kept as where she is, and whether she chose it or the phone found it, with the
-  title of each.
+  title and the `setting` of each.
 - `placeName`: a place's name, or "Current location" while it has none.
 - `placeLabel`: the same, but a place with no name shows its coordinates unless it is the one passed as `current`.
+
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/LocationKeeper.kt`
+
+- `LocationKeeper`, `LocationRules`: the one location an app keeps on the phone, and what the app adds to it (ADR 0110).
+  `location` and `place` are what is kept, and `needed` says that she has to be asked. An app calls `onReturn` when it
+  comes to the front.
+- `foundPlace`, `chooseDefaultPlace`: the phone found her, or she picked a place. `timesFound` counts the phone's
+  reports and `lastFound` is the last, even one not taken.
+- `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
+  where she is when the phone's clock is another than her place's, or tells her that a found place is on another clock
+  or calls for a caution.
+- `placeLookup`, `search`: which service searches places, and a search through it with the city list behind it.
+- `askedPhone`: whether the phone's prompt for location was shown before.
+
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/PlaceSetting.kt`
+
+- `PlaceSetting`: what `LocationKeeper` keeps on the phone. A new one is one entry, and its key in `PhoneSettingsTest`.
+
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/PhoneLocator.kt`
+
+- `PhoneLocator`: what a phone does for finding her place, filled in by `AndroidLocator` and `IosLocator`.
+- `locationOff`: whether the phone could find her and is not allowed to, asked now or as a screen read it.
+
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/Travel.kt`
+
+- `Travel`, `Ask`, `Moved`: what the travel window says, a question or news.
+- `onAnotherClock`: whether a time zone and a place show another time at a moment.
+- `zoneCity`: the city a time zone is named for, "New York".
+
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/TravelDialog.kt`
+
+- `TravelDialog`: the window for a `Travel`, with the `caution` its app draws in it.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/BundledPlaces.kt`
 
 - `BundledPlaces`, `service`: the city list that ships in the app, read once. Never read the file another way.
 
-### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/LocationFixes.kt`
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/FindingLocator.kt`
 
-- `LocationFixes`, `publish`: turns the phone's location fixes into places, the latest fix winning; a fix
-  near the known place reports it again. Each phone's platform passes its fixes here.
+- `FindingLocator`: what `AndroidLocator` and `IosLocator` do alike: `requestLocation`, the time zone, and `refresh`,
+  which an app calls when it comes to the front. Each adds how it finds her and asks for the permission.
+- `publish`: turns a location fix into a place, the latest fix winning; a fix near the known place reports it again.
 
 ## Places, zmanim, engine and storage
 
@@ -1121,6 +1164,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `Setting`, `PhoneSetting`, `SettingScope`: a setting's key and whether it may leave the phone. Never pass a key as
   text.
+- `isOn`: whether a switch is on, off until it is turned on.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putOrRemove`: saves a value, or removes the row when it is null.
@@ -1284,14 +1328,13 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `finishedInBackground`: has iOS let the app run until a job is done, should it leave the screen meanwhile.
 
+### `ui/src/iosMain/kotlin/app/fortyseah/ui/IosPlatform.kt` _(selected)_
+
+- `infoString`: a text of the iPhone app's `Info.plist`, such as its version or name.
+
 ### `androidApp/src/main/kotlin/app/fortyseah/android/MainActivity.kt` _(selected)_
 
 - `toFront`: the intent that brings the app to the front as its icon does, for a notification or a link.
-
-### `androidApp/src/main/kotlin/app/fortyseah/android/AndroidPlatform.kt` _(selected)_
-
-- `phoneUses24HourClock`: whether the phone itself shows the 24 hour clock, whatever language the app is in. For a
-  screen, `LocalUses24HourClock` carries it; a notification asks this directly.
 
 ## Bug reports
 
@@ -1436,6 +1479,11 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
+
+### `zmanim-ui/src/jvmTest/kotlin/app/fortyseah/zmanim/ui/place/TestLocations.kt`
+
+- `TestLocations`, `TestLocator`, `TestRules`, `keeper`: a `LocationKeeper` with its phone and an app's rules, all of which
+  a test sets. In 40seah's own tests the phone is `LocationPhone`, a whole `Platform`, which `zmanim-ui` cannot see.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/LocationPhone.kt`
 

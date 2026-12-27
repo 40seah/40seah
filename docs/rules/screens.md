@@ -41,7 +41,7 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 ## Logic
 
 - Screen logic is plain Kotlin in `model/` with no Compose import, so it is tested without drawing (ADR 0014).
-- Every write to the store goes through `AppModel`, on the main thread.
+- Every write to the store goes through `AppModel`, or for the user's place its `LocationKeeper`, on the main thread.
 - A `when` over an enum that other screens also switch on is a sign the data belongs on the enum. Look in
   docs/HELPERS.md "Shared definitions" first.
 

@@ -47,7 +47,7 @@ import kotlin.time.Instant
 class ScheduledRemindersTest {
     private val clock = TestClock(Instant.parse("2026-12-06T13:00:00Z"))
     private val store = freshStore(clock)
-    private val model = AppModel(store, NoPlatform, clock).also { it.chooseDefaultPlace(brooklyn) }
+    private val model = AppModel(store, NoPlatform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
 
     private suspend fun schedule() = scheduledReminders(model, uses24HourClock = false, ReminderSpan.ANDROID)
 
@@ -103,7 +103,7 @@ class ScheduledRemindersTest {
         store.settings.saveBedikahPlan(EVERY_BEDIKAH)
         clock.time = history.entries.last().at
         val model = AppModel(store, NoPlatform, clock)
-        model.chooseDefaultPlace(place)
+        model.locations.chooseDefaultPlace(place)
         model.setNotificationPrefs(prefs)
         return scheduledReminders(model, false, ReminderSpan.IPHONE) to recentNotifications(model, false)
     }

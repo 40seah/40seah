@@ -14,6 +14,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(project(":design"))
+            // Where she is, kept on the phone.
+            api(project(":store"))
             implementation(libs.kotlinx.coroutines.core)
         }
     }
