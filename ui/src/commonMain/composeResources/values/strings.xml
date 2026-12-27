@@ -202,6 +202,29 @@
     <string name="old_shailah_title">What did the rav say?</string>
     <string name="old_shailah_body">Your [shailah](shailah) from %1$s has no answer yet, so the app shows Apart.</string>
     <string name="old_shailah_waiting">Still waiting</string>
+    <plurals name="changed_title">
+        <item quantity="one">%1$d of your entries changed</item>
+        <item quantity="other">%1$d of your entries changed</item>
+    </plurals>
+    <plurals name="changed_body">
+        <item quantity="one">After this update, it counts for another day.</item>
+        <item quantity="other">After this update, they count for another day.</item>
+    </plurals>
+    <plurals name="changed_check">
+        <item quantity="one">Check it</item>
+        <item quantity="other">Check them</item>
+    </plurals>
+    <string name="changed_list_title">Check your entries</string>
+    <plurals name="changed_list_note">
+        <item quantity="one">After this update, this entry counts for another day.</item>
+        <item quantity="other">After this update, these entries count for another day.</item>
+    </plurals>
+    <string name="changed_was">Was %1$s</string>
+    <string name="changed_was_not">Didn’t count before</string>
+    <string name="changed_now">Now %1$s</string>
+    <string name="changed_now_not">Now doesn’t count</string>
+    <string name="changed_fix">Fix</string>
+    <string name="changed_leave">Leave it</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
     <string name="past_add">Add a date</string>

@@ -533,8 +533,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `AppModel`: the one object the phone holds. Each job is a part of it with a file of its own, listed below, and a
   screen or a test calls the part: `model.entry.press(action)`, `model.pages.open(card)`. A new job is a new part, never
   a member added here; a part takes the parts it needs when it is made, and never the whole model.
-- `settings`, `calendar`, `reminders`, `pages`, `saves`, `shailahs`, `entry`, `bedikos`, `sync`, `setup`, `records`: its
-  parts.
+- `settings`, `calendar`, `reminders`, `pages`, `saves`, `shailahs`, `entry`, `bedikos`, `updateCheck`, `sync`, `setup`,
+  `records`: its parts.
 - `sharing`: the two phones' sharing as `:data` keeps it, or null where it is not offered. Every pairing, sync and stop
   goes through `sync`.
 - `offers`: whether this phone can open a card or sends a kind of reminder.
@@ -658,6 +658,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ShailahsModel`: the shailahs still waiting for an answer, one answered at once, and what Today would show after. `old`
   and `stillWaiting`: the one from before an update that Today asks about once.
 
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/UpdateCheckModel.kt`
+
+- `UpdateCheckModel`, `ChangedEntry`: the entries an update counts for another day (ADR 0124). `waiting` lists those she
+  has not seen to and `leave` takes one off; `keepDays` keeps today's days for the next update to compare with.
+
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/RemindersModel.kt` _(selected)_
 
 - `RemindersModel`, `schedule`: what each phone sets its reminders from, and when it asks her to open the app.
@@ -759,6 +764,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Waiting`, `AppTime`, `TimeChoice`: the entries of one save waiting to be confirmed, and the day and way the app chose
   an entry's time by, so another city gets its own time.
 - `ToConfirmCodec`, `encode`, `decode`: the stored row of those saves, under fixed keys.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/KeptDays.kt`
+
+- `KeptDays`, `ChangedDay`: the day each entry counted for by one version's answers, and the changed ones that wait.
+- `KeptDaysCodec`, `encode`, `decode`: their stored row.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
@@ -902,13 +912,19 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OfferCard.kt`
 
-- `TopCard`: the one card at the top of Today, a title and a text over buttons that wrap; `App` picks which shows.
+- `AnswerCard`: a card that asks something, a title and a text over buttons that wrap.
+- `TopCard`: the one card at the top of Today, an `AnswerCard`; `App` picks which shows.
 - `TopCardAnswer`: a button that answers it, beside the plain one that puts it off.
 - `OfferCard`: an `Offer` on it, to take or leave.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OldShailahCard.kt`
 
 - `OldShailahCard`: the `TopCard` that asks for the answer to a shailah from before an update.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/ChangedEntriesCard.kt`
+
+- `ChangedEntriesCard`, `ChangedEntryList`: the `TopCard` that says an update counts entries for another day, and the
+  list it opens, each with its day before and now, to fix or leave.
 
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/DaySquare.kt` _(selected)_
 
@@ -1167,6 +1183,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `EntriesNow`: the entries as they stand at a moment, for the snapshot alone: those that count, and a mikvah entered
   ahead that waits for its nightfall, where she is that evening (ADR 0120).
 
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/EntryDays.kt`
+
+- `EntryDay`, `entryDays`: what an entry counts for, its date and for a sighting its onah; behind `Snapshot.entryDays`.
+
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Snapshot.kt` _(selected)_
 
 - `Snapshot`: the engine's one answer about the entries at a place and moment (`Engine.snapshot`). Every screen,
@@ -1188,6 +1208,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
     nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
+  - `entryDays`: the day each entry of the last three periods counts for, to compare after an update (ADR 0124).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and

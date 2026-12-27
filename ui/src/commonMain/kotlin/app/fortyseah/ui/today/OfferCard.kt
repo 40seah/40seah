@@ -29,29 +29,37 @@ fun OfferCard(
     QuietButton(stringResource(Res.string.offer_dismiss), onDismiss)
 }
 
-/** A button that answers a [TopCard], in the accent color, beside the plain one that puts it off. */
+/** A button that answers an [AnswerCard], in the accent color, beside the plain one that puts it off. */
 @Composable
 internal fun TopCardAnswer(
     text: String,
     onTap: () -> Unit,
 ) = QuietButton(text, onTap, tint = color(LocalPalette.current.accentText))
 
-/** The one card at the top of Today: [title] and [body] over its [buttons]. */
+/** The one card at the top of Today, an [AnswerCard] in the page's margins. */
 @Composable
 internal fun TopCard(
     title: String,
     body: String,
     buttons: @Composable () -> Unit,
 ) {
-    Box(Modifier.padding(horizontal = Space.Page)) {
-        RowsCard {
-            TitledNote(title, body) {
-                // Those that do not fit across go under the others rather than squeeze to a letter a line.
-                FlowRow(
-                    Modifier.fillMaxWidth().padding(horizontal = Space.Small),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) { buttons() }
-            }
+    Box(Modifier.padding(horizontal = Space.Page)) { AnswerCard(title, body, buttons) }
+}
+
+/** A card that asks something: [title] and [body] over its [buttons]. */
+@Composable
+internal fun AnswerCard(
+    title: String,
+    body: String,
+    buttons: @Composable () -> Unit,
+) {
+    RowsCard {
+        TitledNote(title, body) {
+            // Those that do not fit across go under the others rather than squeeze to a letter a line.
+            FlowRow(
+                Modifier.fillMaxWidth().padding(horizontal = Space.Small),
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) { buttons() }
         }
     }
 }

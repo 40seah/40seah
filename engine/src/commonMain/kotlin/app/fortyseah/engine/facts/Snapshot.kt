@@ -234,6 +234,12 @@ class Snapshot internal constructor(
         where: Place,
     ): LocalDate = clock.meantDate(type, at, where)
 
+    /** What each entry of the last three periods counts for ([Timeline.entryDays]), to compare after an update. */
+    val entryDays: Map<String, EntryDay?> by lazy {
+        val first = entries.minOfOrNull { place.dateOf(it.at) } ?: date
+        run(first..date, entries).entryDays(entries, clock)
+    }
+
     /** The nights a mikvah entered now can be of. */
     val mikvahNights: MikvahNights by lazy {
         // Far north in summer, nightfall can come after midnight.

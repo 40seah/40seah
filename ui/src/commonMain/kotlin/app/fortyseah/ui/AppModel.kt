@@ -69,6 +69,7 @@ class AppModel(
     val shailahs = ShailahsModel(this, store, calendar, saves, pages)
     val entry: EntryModel = EntryModel(this, store, settings, calendar, saves, shailahs, pages) { returnedAt }
     val bedikos = BedikosModel(this, store, calendar, saves, entry)
+    val updateCheck = UpdateCheckModel(this, store, calendar)
     val sync = SyncModel(this, sharing, sharingScope, onSynced)
     val setup = SetupModel(this, store, settings, calendar, sharing, ::offers) { locked }
     val records = RecordsModel(this, store, calendar, saves, sharing, sync)
@@ -94,6 +95,7 @@ class AppModel(
     /** Drops what this phone keeps about the calendar on it, as another's comes in its place or goes. */
     private fun forgetCalendar() {
         saves.forget()
+        updateCheck.forget()
         store.settings.remove(Flag.PAST_PERIODS_OFFER)
         settings.startRemindersOver()
     }
@@ -161,10 +163,11 @@ class AppModel(
         // From before this was kept, or restored: counted from now.
         if (reminders.lastOpened() == null) reminders.keepOpened()
         shailahs.keepOldBefore()
+        updateCheck.afterUpdate()
         store.onLogged = sync::sendSoon
     }
 
-    /** What Today has to offer, if anything; an old shailah's card comes before it (ADR 0120). */
+    /** What Today has to offer, if anything, once no old shailah and no changed entry waits (ADRs 0120 and 0124). */
     fun offer(): Offer? = Offer.entries.firstOrNull(::applies)
 
     private fun applies(offer: Offer): Boolean =
@@ -257,6 +260,7 @@ class AppModel(
         // Allowed since she opened the app, as in setup.
         noteReminders()
         entry.leaveApp()
+        updateCheck.keepDays()
         platform.onLeave()
         if (sharing?.plan()?.soon == true) platform.finishAfterLeaving(sync.syncInBackground())
     }

@@ -192,6 +192,29 @@
     <string name="old_shailah_title">וואס האט דער רב געזאגט?</string>
     <string name="old_shailah_body">אויף אייער [שאלה](shailah) פון %1$s איז נאכנישט דא קיין תשובה, דערפאר ווייזט די עפ "אפגעשיידט".</string>
     <string name="old_shailah_waiting">מען ווארט נאך</string>
+    <plurals name="changed_title">
+        <item quantity="one">איינס פון אייערע רעקארדס האט זיך געטוישט</item>
+        <item quantity="other">%1$d פון אייערע רעקארדס האבן זיך געטוישט</item>
+    </plurals>
+    <plurals name="changed_body">
+        <item quantity="one">נאך דעם אפדעיט ציילט עס פאר אן אנדערן טאג.</item>
+        <item quantity="other">נאך דעם אפדעיט ציילן זיי פאר אן אנדערן טאג.</item>
+    </plurals>
+    <plurals name="changed_check">
+        <item quantity="one">קוקט עס איבער</item>
+        <item quantity="other">קוקט זיי איבער</item>
+    </plurals>
+    <string name="changed_list_title">קוקט איבער אייערע רעקארדס</string>
+    <plurals name="changed_list_note">
+        <item quantity="one">נאך דעם אפדעיט ציילט די רעקארד פאר אן אנדערן טאג.</item>
+        <item quantity="other">נאך דעם אפדעיט ציילן די רעקארדס פאר אן אנדערן טאג.</item>
+    </plurals>
+    <string name="changed_was">פריער: %1$s</string>
+    <string name="changed_was_not">פריער האט עס נישט געציילט</string>
+    <string name="changed_now">יעצט: %1$s</string>
+    <string name="changed_now_not">יעצט ציילט עס נישט</string>
+    <string name="changed_fix">פאררעכטן</string>
+    <string name="changed_leave">לאזן אזוי</string>
     <string name="settings_past_periods">פריערדיגע וסתות</string>
     <string name="past_intro">לייגט צו די לעצטע אנהייב דאטומס, די נייסטע ערשט, ביז זעקס, כדי די הפלגה זאל ארבעטן פונעם ערשטן טאג.</string>
     <string name="past_add">צולייגן א דאטום</string>

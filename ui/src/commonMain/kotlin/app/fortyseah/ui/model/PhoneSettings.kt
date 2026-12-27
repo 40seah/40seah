@@ -58,4 +58,7 @@ enum class PhoneValue(
 
     /** The entry screen's countdown in whole seconds, 0 for off ([AutoSave]). */
     AUTO_SAVE_SECONDS("auto-save-seconds"),
+
+    /** The day each entry counted for when the app was last left, for an update to compare ([KeptDaysCodec]). */
+    ENTRY_DAYS("entry-days"),
 }
