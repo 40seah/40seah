@@ -137,10 +137,6 @@
 
     <!-- Settings -->
     <string name="settings_language">שפראך</string>
-    <string name="language_system">דעם פאון’ס שפראך</string>
-    <string name="lang_en">English</string>
-    <string name="lang_he">עברית</string>
-    <string name="lang_yi">ייִדיש</string>
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">אייגענע</string>
     <string name="preset_chassidish">חסידיש</string>
@@ -174,8 +170,6 @@
     <string name="section_places">ערטער</string>
     <string name="section_reminders">דערמאנונגען</string>
     <string name="section_privacy">פריוואטקייט און דאטא</string>
-    <string name="settings_search">זוכן סעטינגס</string>
-    <string name="settings_search_none">קיין סעטינגס נישט געפונען</string>
     <string name="settings_place_lookup">זוכן ערטער</string>
     <string name="lookup_offline">לאקאל</string>
     <string name="lookup_offline_note">ארבעט אן אינטערנעט; גארנישט ווערט געשיקט</string>

@@ -2,6 +2,8 @@ package app.fortyseah.ui
 
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.res.report_problem
+import app.fortyseah.shell.SettingCard
+import app.fortyseah.shell.SettingKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
@@ -44,10 +46,10 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
  * Settings row, or the card its row is [under]. A rule and a topic of rules take their titles from what they open.
  */
 enum class CardKind(
-    val title: StringResource?,
-    val icon: LineIcon? = null,
-    val under: CardKind? = null,
-) {
+    override val title: StringResource?,
+    override val icon: LineIcon? = null,
+    override val under: CardKind? = null,
+) : SettingKind {
     LANGUAGE(Res.string.settings_language, LineIcon.GLOBE),
     MINHAG(Res.string.settings_minhag, LineIcon.BOOK),
 
@@ -122,8 +124,8 @@ enum class CardKind(
  * can change, or the zmanim table row for [CardKind.ZMAN]; [source] and [howTo] what their own kinds show.
  */
 data class Card(
-    val kind: CardKind,
+    override val kind: CardKind,
     val key: String? = null,
     val source: Source? = null,
     val howTo: HowTo? = null,
-)
+) : SettingCard

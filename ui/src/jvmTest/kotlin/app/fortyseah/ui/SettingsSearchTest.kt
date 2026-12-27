@@ -15,6 +15,9 @@ import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.shell.FoundSettings
+import app.fortyseah.shell.res.settings_search
+import app.fortyseah.shell.res.settings_search_none
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.TestClock
@@ -27,11 +30,8 @@ import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_export
-import app.fortyseah.ui.res.settings_search
-import app.fortyseah.ui.res.settings_search_none
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.sharing_title
-import app.fortyseah.ui.settings.FoundSettings
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.ruleTitle
@@ -45,6 +45,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** The search on Settings: what it finds, and where a tap on it leads. */
 class SettingsSearchTest : ScreenshotTests() {
@@ -76,7 +77,7 @@ class SettingsSearchTest : ScreenshotTests() {
     @Composable
     private fun Found(query: String) =
         Column(Modifier.wholePage().scrollingPage()) {
-            SearchField(query, stringResource(Res.string.settings_search)) {}
+            SearchField(query, stringResource(ShellRes.string.settings_search)) {}
             FoundSettings(checkNotNull(model.settingsFound(query)?.ifEmpty { null }) { "nothing found by $query" }) {}
         }
 
@@ -170,7 +171,10 @@ class SettingsSearchTest : ScreenshotTests() {
     }
 
     @Test
-    fun saysSoWhenNothingIsFound() = searching("xyz") { assertTrue(string(Res.string.settings_search_none) in texts()) }
+    fun saysSoWhenNothingIsFound() =
+        searching("xyz") {
+            assertTrue(string(ShellRes.string.settings_search_none) in texts())
+        }
 
     @Test
     fun aWordSheMayTypeFindsWhatIsCalledSomethingElse() {

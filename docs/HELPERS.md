@@ -639,17 +639,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `RemindersModel`, `schedule`: what each phone sets its reminders from, and when it asks her to open the app.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Search.kt`
-
-- `find`: what typed words find in a list, by each thing's name and its other words, best first. It compares as the city
-  search does (`SearchKey`).
-
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsSearch.kt`
 
-- `SearchableSetting`, `searchableSettings`: every setting the search on Settings can find, read from the lists the pages
-  are drawn from (`CardKind`, `ReminderKind`, the times, the rules), with the card a tap opens. A new card, rule, time or
-  reminder is found with no change here; `search_<card>` adds other words for a card (ADR 0108).
-- `settingsFound`, `FoundSettings`: what a query finds, and its rows.
+- `searchableSettings`: every setting the search on Settings can find, read from the lists the pages are drawn from
+  (`CardKind`, `ReminderKind`, the times, the rules), with the card a tap opens. A new card, rule, time or reminder is
+  found with no change here; `search_<card>` adds other words for a card (ADR 0108).
+- `settingsFound`: what a query finds among them, which are listed only once something is typed.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
@@ -853,10 +848,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
 - `cardTitle`: a card's title on screen, including a rule's short name, a time's or a source's.
-- `LanguageChoices`: the language card's choices; the first run's Language step shows the same.
 - `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
   card and the first run's Minhag step show the same.
-- `languageName`: the language row's value.
 - `CardRow`: the row to a setting's card, with the card's own title and icon.
 - `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
   full.
@@ -1483,6 +1476,21 @@ and what it may do, never an app's model.
 
 - `WhatsNewSheet`: the What's new card, over Today after an update and from Settings, About.
 - `WhatsNewList`: the card's content, for a test that draws it.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/Search.kt`
+
+- `find`: what typed words find in a list, by each thing's name and its other words, best first. It compares as the city
+  search does (`SearchKey`).
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/Settings.kt`
+
+- `SettingsPage`: the Settings tab: its title, the search box, and what was found or else the app's own sections.
+- `SettingKind`, `SettingCard`: a kind of setting card, with its title, its row's icon or the card it is under, and a
+  card of that kind. 40seah's are `CardKind` and `Card`.
+- `SearchableSetting`, `settingsFound`, `FoundSettings`: a setting the search can find by its title or other words, what
+  a query finds among an app's, and their rows (ADR 0108).
+- `LanguageChoices`, `languageName`: the language card, which the first run's Language step shows too, and a
+  language's name in itself, the language row's value.
 
 ## Bug reports
 

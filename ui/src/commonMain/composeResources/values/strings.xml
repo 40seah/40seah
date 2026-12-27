@@ -146,10 +146,6 @@
 
     <!-- Settings -->
     <string name="settings_language">Language</string>
-    <string name="language_system">The phone’s language</string>
-    <string name="lang_en">English</string>
-    <string name="lang_he">עברית</string>
-    <string name="lang_yi">ייִדיש</string>
     <string name="settings_minhag">Minhag</string>
     <string name="settings_custom">Custom</string>
     <string name="preset_chassidish">Chassidish</string>
@@ -183,8 +179,6 @@
     <string name="section_places">Places</string>
     <string name="section_reminders">Reminders</string>
     <string name="section_privacy">Privacy and data</string>
-    <string name="settings_search">Search settings</string>
-    <string name="settings_search_none">No settings found</string>
     <string name="settings_place_lookup">Place lookup</string>
     <string name="lookup_offline">Local</string>
     <string name="lookup_offline_note">Works with no internet; nothing is sent</string>

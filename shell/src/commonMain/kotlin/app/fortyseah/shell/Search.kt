@@ -1,4 +1,4 @@
-package app.fortyseah.ui.model
+package app.fortyseah.shell
 
 import app.fortyseah.places.SearchKey
 
