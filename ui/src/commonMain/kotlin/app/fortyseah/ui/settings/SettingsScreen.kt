@@ -117,7 +117,6 @@ import app.fortyseah.zmanim.ui.CalendarTimeRows
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.ZmanimSettingsPage
 import app.fortyseah.zmanim.ui.model.title
-import app.fortyseah.zmanim.ui.place.PhoneLocator
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.stringResource
@@ -171,7 +170,7 @@ fun SettingsScreen(
         }
         Section(stringResource(Res.string.section_places)) {
             LocationRow(model, open(CardKind.WHERE))
-            Opens(CardKind.PLACE_LOOKUP, lookupName(model.locations.placeLookup, platform))
+            Opens(CardKind.PLACE_LOOKUP, model.lookupName(model.locations.placeLookup))
         }
         Section(stringResource(Res.string.section_reminders)) {
             val prefs = model.rememberNotificationPrefs()
@@ -310,7 +309,7 @@ fun SettingCard(
             }
 
             CardKind.PLACE_LOOKUP -> {
-                PlaceLookupChoices(model, platform)
+                PlaceLookupChoices(model)
             }
 
             CardKind.CALENDAR -> {
@@ -441,10 +440,8 @@ private fun calendarName(hebrew: Boolean): String =
     stringResource(if (hebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
 
 @Composable
-private fun lookupName(
-    lookup: PlaceLookup,
-    platform: PhoneLocator,
-): String = platform.phoneLookupName.takeIf { lookup == PlaceLookup.PHONE } ?: stringResource(Res.string.lookup_offline)
+private fun AppModel.lookupName(lookup: PlaceLookup): String =
+    locations.phone.phoneLookupName.takeIf { lookup == PlaceLookup.PHONE } ?: stringResource(Res.string.lookup_offline)
 
 @Composable
 private fun autoSaveText(seconds: Int): String =
@@ -704,15 +701,11 @@ private fun KavuaChoices(model: AppModel) {
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */
 @Composable
-private fun PlaceLookupChoices(
-    model: AppModel,
-    platform: PhoneLocator,
-) {
-    val lookup = model.locations.placeLookup
+private fun PlaceLookupChoices(model: AppModel) {
     Choices(
-        listOfNotNull(PlaceLookup.OFFLINE, PlaceLookup.PHONE.takeIf { platform.phoneLookupName != null }),
-        lookup,
-        { lookupName(it, platform) },
+        listOfNotNull(PlaceLookup.OFFLINE, PlaceLookup.PHONE.takeIf { model.locations.phone.phoneLookupName != null }),
+        model.locations.placeLookup,
+        { model.lookupName(it) },
         note = {
             stringResource(
                 when (it) {

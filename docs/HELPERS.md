@@ -874,8 +874,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/PhoneLocator.kt`
 
-- `PhoneLocator`: what a phone does for finding her place, filled in by `AndroidLocator` and `IosLocator`, whose
-  `refresh` an app calls when it comes to the front.
+- `PhoneLocator`: what a phone does for finding her place, filled in by `AndroidLocator` and `IosLocator`.
+- `locationOff`: whether the phone could find her and is not allowed to.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/Travel.kt`
 
@@ -891,10 +891,11 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `BundledPlaces`, `service`: the city list that ships in the app, read once. Never read the file another way.
 
-### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/LocationFixes.kt`
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/FindingLocator.kt`
 
-- `LocationFixes`, `publish`: turns the phone's location fixes into places, the latest fix winning; a fix
-  near the known place reports it again. Each phone's platform passes its fixes here.
+- `FindingLocator`: what `AndroidLocator` and `IosLocator` do alike: `requestLocation`, the time zone, and `refresh`,
+  which an app calls when it comes to the front. Each adds how it finds her and asks for the permission.
+- `publish`: turns a location fix into a place, the latest fix winning; a fix near the known place reports it again.
 
 ## Places, zmanim, engine and storage
 

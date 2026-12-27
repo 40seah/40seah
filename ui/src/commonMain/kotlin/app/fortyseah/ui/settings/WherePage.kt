@@ -28,8 +28,8 @@ fun WhereChoices(
     onPick: (Place) -> Unit,
 ) = LocationChoices(
     model.locations,
-    model.rememberLocationAllowed(),
-    model.ownPlaceNeeded,
+    allowed = model.rememberFromPhone { model.locations.phone.locationAllowed },
+    needed = model.ownPlaceNeeded,
     recent = remember(model.revision) { model.recentPlaces() },
     onPick = onPick,
     takesPhonesPlace = takesPhonesPlace,
@@ -55,10 +55,7 @@ internal fun EntryPlacePage(
 
 /** Whether the phone offers location and it is not allowed. */
 @Composable
-internal fun AppModel.rememberLocationOff(): Boolean = locations.phone.canRequestLocation && !rememberLocationAllowed()
-
-@Composable
-private fun AppModel.rememberLocationAllowed(): Boolean = rememberFromPhone { locations.phone.locationAllowed }
+internal fun AppModel.rememberLocationOff(): Boolean = rememberFromPhone { locations.phone.locationOff }
 
 /** What the row to "Where are you?" is called: how the place is known. */
 internal val Location.rowTitle get() = source.title

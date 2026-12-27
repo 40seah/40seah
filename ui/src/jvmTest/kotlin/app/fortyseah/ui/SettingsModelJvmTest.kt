@@ -7,7 +7,6 @@ import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.places.PlaceLookup
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
@@ -206,9 +205,6 @@ class SettingsModelJvmTest {
         model.setAutoSaveSeconds(0)
         assertEquals(0, model.autoSaveSeconds())
         assertNull(model.autoSaveDuration())
-        assertEquals(PlaceLookup.OFFLINE, model.locations.placeLookup)
-        model.locations.placeLookup = PlaceLookup.PHONE
-        assertEquals(PlaceLookup.PHONE, model.locations.placeLookup)
     }
 
     @Test

@@ -11,8 +11,6 @@ import app.fortyseah.design.phone.PermissionPrompt
 import app.fortyseah.design.phone.appPage
 import app.fortyseah.places.LocationService
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.TimeZoneContext
 import android.location.Location as Fix
 
 /**
@@ -23,9 +21,8 @@ class AndroidLocator(
     private val activity: ComponentActivity,
     private val locations: LocationKeeper,
     scope: CoroutineScope,
-) : PhoneLocator {
+) : FindingLocator(scope, locations) {
     private val manager = activity.getSystemService(LocationManager::class.java)
-    private val fixes = LocationFixes(scope, locations::place, locations::foundPlace)
 
     private val prompt =
         PermissionPrompt(
@@ -37,13 +34,9 @@ class AndroidLocator(
             settings = { activity.startActivity(activity.appPage()) },
         )
 
-    override val canRequestLocation: Boolean get() = true
-
     override val locationAllowed: Boolean get() = prompt.allowed
 
-    override fun requestLocation() = if (prompt.allowed) refresh() else prompt.ask()
-
-    override val timeZone: TimeZone get() = TimeZoneContext.System.currentTimeZone()
+    override fun ask() = prompt.ask()
 
     override fun phoneLookup(offline: LocationService): LocationService? =
         phoneLookupName?.let { GoogleLocationService(activity, offline) }
@@ -51,10 +44,8 @@ class AndroidLocator(
     /** Google gives no time zone, so its lookup works only on top of the city list. */
     override val phoneLookupName: String? get() = if (Geocoder.isPresent()) "Google" else null
 
-    /** Updates the place if location was already allowed. */
     @SuppressLint("MissingPermission") // Checked before every call.
-    fun refresh() {
-        if (!prompt.allowed) return
+    override fun find() {
         val provider = bestProvider() ?: return
         manager.getLastKnownLocation(provider)?.let(::publish)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -64,7 +55,7 @@ class AndroidLocator(
         }
     }
 
-    private fun publish(fix: Fix) = fixes.publish(fix.latitude, fix.longitude)
+    private fun publish(fix: Fix) = publish(fix.latitude, fix.longitude)
 
     /** City accuracy is enough: zmanim move about a minute for every 15 to 20 km east or west. */
     private fun bestProvider(): String? {

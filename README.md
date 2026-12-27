@@ -32,8 +32,8 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `store` | The phone's database in SQLite (SQLDelight): its tables, the change log that backup and sync replay, and the settings. Shared like `places`. |
 | `engine` | Pure Kotlin halachic engine, built on `zmanim`. No platform code, so it is tested on any machine. |
 | `data` | What 40seah keeps in the `store`: the user's entries and minhag, with export and partner sharing. |
-| `design` | The design system in Compose Multiplatform: the theme, the shared pieces, and date and time text. Shared like `places`. |
-| `zmanim-ui` | The zmanim page, the location page and the city list file. Shared like `places`. |
+| `design` | The design system in Compose Multiplatform: the theme, the shared pieces, date and time text, and the phone's display settings and language. Shared like `places`. |
+| `zmanim-ui` | The zmanim page, the user's place (finding, keeping and picking it) and the city list file. Shared like `places`. |
 | `diagnostics` | Reporting a problem: the page, and for testers debug mode, its log and a full report they save. Shared like `places`. |
 | `ui` | 40seah's own screens, built on `design` and `zmanim-ui` and used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |

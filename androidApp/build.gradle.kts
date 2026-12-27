@@ -47,6 +47,8 @@ android {
     lint {
         warningsAsErrors = false
         abortOnError = true
+        // The Android code of the modules under this one too.
+        checkDependencies = true
         // `check` already runs lint on the debug build; a second pass inside the release build finds nothing new.
         checkReleaseBuilds = false
     }

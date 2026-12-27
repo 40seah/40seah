@@ -153,7 +153,7 @@ private fun Screens(
                     showTabs = model.pages.last() is Page.Home,
                 ) { modifier ->
                     AppPages(model, platform, now, modifier, zmanimDay, { zmanimDay = it }) { page ->
-                        if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, platform, now)
+                        if (page == model.pages.last() && page !in CORRECTING) WaitingWindow(model, now)
                     }
                 }
             }
@@ -203,7 +203,6 @@ private fun AppModel.rememberConfirming() = remember(revision) { confirming }
 @Composable
 private fun WaitingWindow(
     model: AppModel,
-    platform: Platform,
     now: Instant,
 ) {
     model.locations.travel?.let { travel ->
