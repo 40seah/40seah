@@ -14,7 +14,6 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.ui.model.Flag
-import app.fortyseah.ui.model.HolidayLevel
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PhoneValue
@@ -294,49 +293,6 @@ class SettingsModelJvmTest {
         val model = model().pastFirstRun()
         model.open(Card(CardKind.ABOUT))
         drawingApp(model) { assertTrue(string(Res.string.about_privacy) in texts()) }
-    }
-
-    @Test
-    fun calendarIconsCycleOffOverlayMain() {
-        val model = model()
-        assertFalse(model.flag(Flag.HEBREW_CALENDAR))
-        model.tapCalendar(hebrew = false) // the main one, with no overlay: stays alone
-        assertFalse(model.flag(Flag.OTHER_DATES))
-        model.tapCalendar(hebrew = true) // off to overlay
-        assertFalse(model.flag(Flag.HEBREW_CALENDAR))
-        assertTrue(model.flag(Flag.OTHER_DATES))
-        model.tapCalendar(hebrew = true) // overlay to main; Gregorian stays as the overlay
-        assertTrue(model.flag(Flag.HEBREW_CALENDAR))
-        assertTrue(model.flag(Flag.OTHER_DATES))
-        model.tapCalendar(hebrew = true) // the main one again: the overlay goes off
-        assertTrue(model.flag(Flag.HEBREW_CALENDAR))
-        assertFalse(model.flag(Flag.OTHER_DATES))
-    }
-
-    @Test
-    fun theCandlesGoFromThePicturesToTheTimesToOff() {
-        val model = model()
-        val levels =
-            List(4) {
-                model.holidaysShown().also { model.tapHolidays() }
-            }
-        assertEquals(
-            listOf(HolidayLevel.PICTURES, HolidayLevel.TIMES, HolidayLevel.OFF, HolidayLevel.PICTURES),
-            levels,
-        )
-    }
-
-    @Test
-    fun theCalendarShowsTheTimesOrTheOtherDatesNeverBoth() {
-        val model = model()
-        model.tapCalendar(hebrew = true)
-        model.tapHolidays() // from the pictures to the times: the other dates go
-        assertEquals(HolidayLevel.TIMES, model.holidaysShown())
-        assertFalse(model.flag(Flag.OTHER_DATES))
-        model.setFlag(Flag.OTHER_DATES, true) // from Settings, as from the strip: the times go
-        assertEquals(HolidayLevel.PICTURES, model.holidaysShown())
-        model.setFlag(Flag.OTHER_DATES, false) // and come back with the other dates put away
-        assertEquals(HolidayLevel.TIMES, model.holidaysShown())
     }
 
     @Test

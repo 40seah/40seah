@@ -128,8 +128,8 @@ class HowToScreenshotTest : ScreenshotTests() {
     fun thePictureOfTheCalendarShowsEveryColorTheKeyNames() {
         val cells = madeUpWeeks().flatten()
         assertEquals(21, cells.size)
-        assertEquals(Tint.entries.toSet(), cells.flatMap { it.shades }.map { it.tint }.toSet())
-        assertTrue(cells.any { it.pending.isNotEmpty() }, "and the hatch")
+        assertEquals(Tint.entries.toSet(), cells.flatMap { it.own.shades }.map { it.tint }.toSet())
+        assertTrue(cells.any { it.own.pending.isNotEmpty() }, "and the hatch")
         assertTrue(cells.none { it.isToday }, "a circle the key says nothing of")
     }
 

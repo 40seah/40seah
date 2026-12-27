@@ -33,9 +33,10 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `engine` | Pure Kotlin halachic engine, built on `zmanim`. No platform code, so it is tested on any machine. |
 | `data` | What 40seah keeps in the `store`: the user's entries and minhag, with export and partner sharing. |
 | `design` | The design system in Compose Multiplatform: the theme, the shared pieces, date and time text, and the phone's display settings and language. Shared like `places`. |
+| `calendar-ui` | The month calendar, with Hebrew months, holidays and their times, its settings and the frame of a day's card. Shared like `places`. |
 | `zmanim-ui` | The zmanim page, the user's place (finding, keeping and picking it) and the city list file. Shared like `places`. |
 | `diagnostics` | Reporting a problem: the page, and for testers debug mode, its log and a full report they save. Shared like `places`. |
-| `ui` | 40seah's own screens, built on `design` and `zmanim-ui` and used by every app below. |
+| `ui` | 40seah's own screens, built on `design`, `calendar-ui` and `zmanim-ui` and used by every app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
 | `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |

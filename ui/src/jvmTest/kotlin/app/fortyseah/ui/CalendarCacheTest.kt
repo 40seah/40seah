@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.calendar.ui.model.monthAt
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.TestClock
@@ -46,11 +47,12 @@ class CalendarCacheTest {
     @Test
     fun aMonthIsWorkedOutOnceUntilSomethingChanges() {
         val now = clock.now()
-        val first = model.month(0, hebrew = false, now)
-        assertSame(first, model.month(0, hebrew = false, now))
+        val days = monthAt(brooklyn.dateOf(now), 0, hebrew = false)
+        val first = model.month(days, now)
+        assertSame(first, model.month(days, now))
 
         model.press(Action.SIGHTING)
         model.entry.submit()
-        assertNotEquals(first, model.month(0, hebrew = false, now))
+        assertNotEquals(first, model.month(days, now))
     }
 }

@@ -6,8 +6,8 @@ import androidx.compose.ui.unit.dp
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.startingShitos
-import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.zmanimDay
 import kotlinx.datetime.LocalDate
@@ -18,7 +18,6 @@ import kotlin.time.Instant
 class ZmanimScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")
     private val today = LocalDate(2026, 12, 11)
-    private val clock = HalachicClock()
 
     /** Where a pull-down's handle sits, near the top of the page, mid-width (360 dp and up). */
     private val handle = DpOffset(180.dp, 20.dp)
@@ -41,7 +40,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         brooklyn,
         day,
         0,
-        { zmanimDay(it, brooklyn, clock, if (full) startingShitos else emptyMap()) },
+        { zmanimDay(it, brooklyn, startingClock, if (full) startingShitos else emptyMap()) },
         now,
         full,
         false,

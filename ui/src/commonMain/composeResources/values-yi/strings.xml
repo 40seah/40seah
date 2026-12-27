@@ -113,8 +113,6 @@
     <string name="entry_choose_time">אויסקלייבן</string>
     <string name="hint_needs_time">קלייבט אויס די צייט צו אפהיטן</string>
 
-    <string name="day_previous">פריערדיגער טאג</string>
-    <string name="day_next">קומענדיגער טאג</string>
     <string name="day_entries">רעקארדס</string>
     <string name="day_times">זמנים</string>
     <string name="onah_sooner_here">אן [עונה](onah) הייבט זיך דא אן פריער ווי וואו אייער לעצטע [ראיה](sighting) האט זיך אנגעהויבן · פרעגט א [רב](rav)</string>
@@ -139,15 +137,6 @@
     <string name="calendar_key_niddah">נדה</string>
     <string name="calendar_key_seven_days">די זיבן ריינע טעג</string>
     <string name="calendar_key_onah">עונה</string>
-    <string-array name="weekdays_calendar">
-        <item>ב</item>
-        <item>ג</item>
-        <item>ד</item>
-        <item>ה</item>
-        <item>ו</item>
-        <item>ש</item>
-        <item>א</item>
-    </string-array>
 
     <!-- Settings -->
     <string name="settings_language">שפראך</string>
@@ -675,18 +664,7 @@
     <string name="deleted_none">גארנישט אויסגעמעקט.</string>
     <string name="deleted_restore">שטעלט צוריק</string>
     <string name="deleted_explain">אויסגעמעקטע רעקארדס בלייבן דא און ציילן נישט ביז איר שטעלט זיי צוריק.</string>
-    <string name="calendar_state_main">הויפט</string>
-    <string name="calendar_state_overlay">קליין געוויזן</string>
-    <string name="calendar_state_off">אויס</string>
     <string name="settings_calendar">קאלענדאר</string>
-    <string name="calendar_civil">לועזישע חדשים</string>
-    <string name="calendar_hebrew">אידישע חדשים</string>
-    <string name="calendar_other_dates">ווייזן אויך דעם דאטום אינעם אנדערן קאלענדאר</string>
-    <string name="calendar_no_room">א גאנצער חודש גייט נישט אריין דא. האלט דעם פאון גראד ארויף, אדער מאכט די עפ גרעסער אויפן סקרין.</string>
-    <string name="calendar_options">קאלענדאר־אפציעס</string>
-    <string name="calendar_holidays">ימים טובים</string>
-    <string name="calendar_holidays_pictures">בילדלעך</string>
-    <string name="calendar_holidays_times">בילדלעך און צייטן</string>
 
     <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): די [ראיה](sighting) %1$s, נאכאמאל געהאלטן ווייל דער דאטום איז געפאלן בעת א שפעטערער ראיה</string>

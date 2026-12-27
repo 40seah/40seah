@@ -7,7 +7,16 @@ import kotlin.test.assertTrue
 /** The modules a zmanim app will share with 40seah stay free of niddah rules and text (ADR 0039). */
 class SharedModulesTest {
     private val shared =
-        listOf("places", "zmanim", "store", "design", "zmanim-ui", "diagnostics", "screenkit").map(SourceScan::file)
+        listOf(
+            "places",
+            "zmanim",
+            "store",
+            "design",
+            "calendar-ui",
+            "zmanim-ui",
+            "diagnostics",
+            "screenkit",
+        ).map(SourceScan::file)
 
     /**
      * Words of 40seah's own rules, in English; the other languages hold the same keys (StringsTest). The day's two

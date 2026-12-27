@@ -10,9 +10,9 @@ import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
+import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.thirtiethBeforeAShortMonth
 import app.fortyseah.testing.vestSlots
-import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
@@ -431,7 +431,7 @@ class OnahRulesTest {
         val moved = h.timeline("2027-10-01", "2027-10-15")
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in moved.flagKinds())
         val night = moved.cycles.last().mikvahNight!!
-        val expected = HalachicClock().boundaries(LocalDate(2027, 10, 11), brooklyn).nightfall
+        val expected = startingClock.boundaries(LocalDate(2027, 10, 11), brooklyn).nightfall
         assertEquals(expected, night)
         // Day 7 lasts until its nightfall; then the seven days are over, waiting for the moved night.
         assertEquals(7, h.status("2027-10-10T18:00").sevenDaysDay)
@@ -727,9 +727,8 @@ class OnahRulesTest {
     fun theOnahsRunFromSunriseToSunsetAndSunsetToSunrise() {
         // P. 63: "for this purpose, the day is considered from sunrise to sunset".
         val t = one().timeline("2027-01-31", "2027-02-01")
-        val clock = HalachicClock()
-        val eve = clock.boundaries(LocalDate(2027, 1, 31), brooklyn)
-        val day = clock.boundaries(LocalDate(2027, 2, 1), brooklyn)
+        val eve = startingClock.boundaries(LocalDate(2027, 1, 31), brooklyn)
+        val day = startingClock.boundaries(LocalDate(2027, 2, 1), brooklyn)
         val onah = t.onah("day of 2027-02-01")!!
         assertEquals(day.sunrise, onah.start)
         assertEquals(day.sunset, onah.end)

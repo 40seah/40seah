@@ -5,10 +5,7 @@
     <string name="zman_dawn">עלות השחר</string>
     <string name="zman_sunrise">נץ החמה</string>
     <string name="zman_midday">חצות</string>
-    <string name="zman_candle_lighting">ליכט צינדן</string>
     <string name="zman_sunset">שקיעה</string>
-    <string name="zman_nightfall">צאת הכוכבים</string>
-    <string name="zman_havdalah">הבדלה</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">אלע זמנים</string>
     <string name="zmanim_other_city">אן אנדער שטאט</string>

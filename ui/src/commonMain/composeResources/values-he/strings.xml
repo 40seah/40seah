@@ -116,8 +116,6 @@
     <string name="entry_choose_time">בחירה</string>
     <string name="hint_needs_time">יש לבחור שעה כדי לשמור</string>
 
-    <string name="day_previous">היום הקודם</string>
-    <string name="day_next">היום הבא</string>
     <string name="day_entries">רישומים</string>
     <string name="day_times">זמנים</string>
     <string name="onah_sooner_here">[עונה](onah) מתחילה כאן מוקדם יותר מאשר במקום שבו הייתה [הראייה](sighting) האחרונה שלך · יש לשאול [רב](rav)</string>
@@ -142,15 +140,6 @@
     <string name="calendar_key_niddah">נדה</string>
     <string name="calendar_key_seven_days">שבעה נקיים</string>
     <string name="calendar_key_onah">עונה</string>
-    <string-array name="weekdays_calendar">
-        <item>ב</item>
-        <item>ג</item>
-        <item>ד</item>
-        <item>ה</item>
-        <item>ו</item>
-        <item>ש</item>
-        <item>א</item>
-    </string-array>
 
     <!-- Settings -->
     <string name="settings_language">שפה</string>
@@ -678,18 +667,7 @@
     <string name="deleted_none">אין רישומים שנמחקו.</string>
     <string name="deleted_restore">שחזור</string>
     <string name="deleted_explain">רישומים שנמחקו נשמרים כאן ואינם נחשבים עד שמשחזרים אותם.</string>
-    <string name="calendar_state_main">ראשי</string>
-    <string name="calendar_state_overlay">משני</string>
-    <string name="calendar_state_off">כבוי</string>
     <string name="settings_calendar">לוח שנה</string>
-    <string name="calendar_civil">חודשים לועזיים</string>
-    <string name="calendar_hebrew">חודשים עבריים</string>
-    <string name="calendar_other_dates">להציג גם את התאריך בלוח השני</string>
-    <string name="calendar_no_room">אין כאן מקום לחודש שלם. החזיקו את הטלפון זקוף, או הגדילו את חלון האפליקציה.</string>
-    <string name="calendar_options">אפשרויות לוח השנה</string>
-    <string name="calendar_holidays">חגים</string>
-    <string name="calendar_holidays_pictures">ציורים</string>
-    <string name="calendar_holidays_times">ציורים וזמנים</string>
 
     <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): [הראייה](sighting) ב־%1$s, חוששים לו שוב כי התאריך חל בימי ראייה מאוחרת יותר</string>

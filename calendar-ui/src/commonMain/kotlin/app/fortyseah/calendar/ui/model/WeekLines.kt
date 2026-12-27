@@ -1,4 +1,4 @@
-package app.fortyseah.ui.model
+package app.fortyseah.calendar.ui.model
 
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.Sizes

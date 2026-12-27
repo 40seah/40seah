@@ -9,6 +9,7 @@ import app.fortyseah.testing.days147
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.startingClock
 import app.fortyseah.zmanim.Dawn
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.TimeRules
@@ -26,7 +27,6 @@ import kotlin.time.Duration.Companion.minutes
 
 /** Niddah days, hefsek, the seven days and the mikvah. Sunday 3 January 2027 starts most histories. */
 class SeparationTest {
-    private val clock = HalachicClock()
     private val brooklyn = TestPlaces.brooklyn
 
     /** Synthetic: a hefsek on Thursday 7 January 2027, and day 1's only bedikah at 7:00 AM, before sunrise. */
@@ -63,7 +63,7 @@ class SeparationTest {
         val c = t.cycles.single()
         assertEquals(LocalDate(2027, 1, 7), c.earliestHefsekDate, "day 5, counting Sunday as day 1")
         assertEquals((8..14).map { LocalDate(2027, 1, it) }, c.sevenDays)
-        assertEquals(clock.boundaries(LocalDate(2027, 1, 14), brooklyn).nightfall, c.mikvahNight)
+        assertEquals(startingClock.boundaries(LocalDate(2027, 1, 14), brooklyn).nightfall, c.mikvahNight)
         assertEquals(c.mikvahNight, t.periods[3].start)
         assertEquals(h.at("2027-01-14T20:00"), t.periods[3].end)
         assertTrue(t.flags.isEmpty())
@@ -94,14 +94,14 @@ class SeparationTest {
         h.sighting("2027-01-04T10:00") // Monday: day 5 is Friday 8 January
         val c = h.timeline("2027-01-01", "2027-01-10").cycles.single()
         assertEquals(LocalDate(2027, 1, 8), c.earliestHefsekDate)
-        assertEquals(clock.boundaries(LocalDate(2027, 1, 8), brooklyn).candleLighting, c.earliestHefsekDeadline)
+        assertEquals(startingClock.boundaries(LocalDate(2027, 1, 8), brooklyn).candleLighting, c.earliestHefsekDeadline)
     }
 
     @Test
     fun aHefsekBetweenCandleLightingAndSunsetIsFlaggedButCounts() {
         val h = History()
         h.sighting("2027-01-04T10:00")
-        val b = clock.boundaries(LocalDate(2027, 1, 8), brooklyn)
+        val b = startingClock.boundaries(LocalDate(2027, 1, 8), brooklyn)
         val between = b.candleLighting + (b.sunset - b.candleLighting) / 2
         h.entries += Entry("h", EntryType.HEFSEK, between, brooklyn)
         val t = h.timeline("2027-01-01", "2027-01-20")
@@ -327,7 +327,7 @@ class SeparationTest {
         val next = customSeparation { it.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.NEXT_NIGHT) }
         val t = h.timeline("2027-01-01", "2027-01-20", next)
         val cycle = t.cycles.single()
-        assertEquals(clock.boundaries(LocalDate(2027, 1, 17), brooklyn).nightfall, cycle.mikvahNight)
+        assertEquals(startingClock.boundaries(LocalDate(2027, 1, 17), brooklyn).nightfall, cycle.mikvahNight)
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in t.flagKinds())
         assertNull(cycle.preparation)
     }
@@ -687,7 +687,7 @@ class SeparationTest {
         val next = customSeparation { it.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.NEXT_NIGHT) }
         val cycle = h.timeline("2027-09-25", "2027-10-15", next).cycles.single()
         assertEquals(LocalDate(2027, 10, 9), cycle.sevenDays.last())
-        assertEquals(clock.boundaries(LocalDate(2027, 10, 9), brooklyn).nightfall, cycle.mikvahNight)
+        assertEquals(startingClock.boundaries(LocalDate(2027, 10, 9), brooklyn).nightfall, cycle.mikvahNight)
         assertEquals(MikvahPreparation(LocalDate(2027, 10, 8), yomTov = false, after = true), cycle.preparation)
     }
 
@@ -780,7 +780,7 @@ class SeparationTest {
         // Synthetic: seen 10 minutes after sunset on Sunday Jan 3, it counts as Sunday (BB 14:3), and so does now.
         val sunday = LocalDate(2027, 1, 3)
         val h = History().apply { sightingAfterSunset(sunday, 10) }
-        val sunset = HalachicClock().boundaries(sunday, TestPlaces.brooklyn).sunset
+        val sunset = startingClock.boundaries(sunday, TestPlaces.brooklyn).sunset
         val soon = h.status(sunset + 15.minutes)
         assertEquals(1, soon.niddahDay)
         assertEquals(LocalDate(2027, 1, 7), assertIs<NextEntry.Hefsek>(soon.next).earliestDate)
@@ -797,7 +797,7 @@ class SeparationTest {
         // Synthetic: a daytime sighting on Sunday Jan 3; on Tuesday the count moves on at Rabbeinu Tam's bein
         // hashmashos, as the day a sighting then would count as (BB 14:3), not at sunset.
         val h = History().apply { sighting("2027-01-03T10:00") }
-        val sunset = HalachicClock().boundaries(LocalDate(2027, 1, 5), TestPlaces.brooklyn).sunset
+        val sunset = startingClock.boundaries(LocalDate(2027, 1, 5), TestPlaces.brooklyn).sunset
         assertEquals(3, h.status(sunset + 15.minutes).niddahDay)
         assertEquals(4, h.status(sunset + 65.minutes).niddahDay)
     }
@@ -807,7 +807,7 @@ class SeparationTest {
         // Synthetic. BB 14:4: a sighting in the seven days has no five days, so it and Today go by sunset.
         val day3 = LocalDate(2026, 12, 6)
         val h = sampleSeparation().apply { sightingAfterSunset(day3, 10) }
-        val now = h.status(HalachicClock().boundaries(day3, TestPlaces.brooklyn).sunset + 15.minutes)
+        val now = h.status(startingClock.boundaries(day3, TestPlaces.brooklyn).sunset + 15.minutes)
         assertEquals(1, now.niddahDay)
     }
 
@@ -844,9 +844,9 @@ class SeparationTest {
     @Test
     fun onAYomTovBeforeShabbosTheHefsekIsByCandleLighting() {
         // Pesach 2027 in Brooklyn: Thursday and Friday 22 and 23 April are Yom Tov, then Shabbos (pp. 26 to 27).
-        fun times(day: Int) = clock.boundaries(LocalDate(2027, 4, day), brooklyn)
+        fun times(day: Int) = startingClock.boundaries(LocalDate(2027, 4, day), brooklyn)
 
-        fun deadline(day: Int) = clock.hefsekDeadline(LocalDate(2027, 4, day), brooklyn)
+        fun deadline(day: Int) = startingClock.hefsekDeadline(LocalDate(2027, 4, day), brooklyn)
         assertEquals(times(21).candleLighting, deadline(21))
         assertEquals(times(22).sunset, deadline(22))
         assertEquals(times(23).candleLighting, deadline(23))
@@ -864,9 +864,12 @@ class SeparationTest {
 
         // Shabbos 19 May 2029, the eve of Shavuos: candles are lit after nightfall, so the hefsek is by sunset.
         val shabbos = LocalDate(2029, 5, 19)
-        assertFalse(clock.calendarDay(shabbos, brooklyn).isYomTov)
-        assertEquals(JewishCalendar.SHAVUOS, clock.calendarDay(shabbos.plusDays(1), brooklyn).holiday)
-        assertEquals(clock.boundaries(shabbos, brooklyn).sunset, clock.hefsekDeadline(shabbos, brooklyn))
+        assertFalse(startingClock.calendarDay(shabbos, brooklyn).isYomTov)
+        assertEquals(JewishCalendar.SHAVUOS, startingClock.calendarDay(shabbos.plusDays(1), brooklyn).holiday)
+        assertEquals(
+            startingClock.boundaries(shabbos, brooklyn).sunset,
+            startingClock.hefsekDeadline(shabbos, brooklyn),
+        )
     }
 
     @Test

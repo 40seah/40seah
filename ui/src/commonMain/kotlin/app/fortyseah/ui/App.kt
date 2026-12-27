@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.ui.NavDisplay
+import app.fortyseah.calendar.ui.CalendarScreen
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.Explained
@@ -32,8 +33,9 @@ import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.MissingBedikah
-import app.fortyseah.ui.calendar.CalendarScreen
 import app.fortyseah.ui.calendar.DayCard
+import app.fortyseah.ui.calendar.TintKey
+import app.fortyseah.ui.calendar.rememberTints
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.entry.ShailahListScreen
@@ -354,21 +356,20 @@ private fun TabPage(
 
         Tab.Calendar -> {
             val place = model.rememberPlace() ?: return
-            val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
+            val view = model.rememberCalendarView()
             CalendarScreen(
                 today = place.dateOf(now),
                 selected = model.calendarDay,
                 // The time too: today's square and the shading up to now move on with it.
                 revision = Triple(model.revision, model.locations.location, now),
-                month = { model.month(it, hebrew, now) },
+                month = { model.month(it, now) },
                 onSelect = { model.calendarDay = it },
                 modifier = modifier,
-                hebrew = hebrew,
-                otherDates = model.rememberFlag(Flag.OTHER_DATES),
-                onTapCalendar = model::tapCalendar,
-                holidays = remember(model.revision) { model.holidaysShown() },
-                onTapHolidays = model::tapHolidays,
+                view = view,
+                onView = model::changeCalendarView,
                 onStripHinted = model.rememberHint(Flag.CALENDAR_STRIP_HINTED),
+                legend = { TintKey() },
+                behind = rememberTints(),
             )
             // Its window is over the whole app, so it is not drawn until the entry opened from it is closed.
             val shown = model.calendarDay.takeIf { model.pages.last() == Page.Home(tab) }

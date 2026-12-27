@@ -8,6 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalWindowInfo
+import app.fortyseah.calendar.ui.model.CalendarView
+import app.fortyseah.calendar.ui.model.MonthGrid
+import app.fortyseah.calendar.ui.model.calendarView
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ExportFile
 import app.fortyseah.data.ExportFileException
@@ -35,6 +38,7 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.BedikahAfterOnah
 import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.DayTints
 import app.fortyseah.engine.facts.Estimates
 import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.SevenDay
@@ -71,8 +75,6 @@ import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.Flag
-import app.fortyseah.ui.model.HolidayLevel
-import app.fortyseah.ui.model.MonthGrid
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.NotificationPrefsCodec
 import app.fortyseah.ui.model.Offer
@@ -89,10 +91,9 @@ import app.fortyseah.ui.model.Waiting
 import app.fortyseah.ui.model.WhatsNew
 import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.handledBedikos
-import app.fortyseah.ui.model.monthAt
 import app.fortyseah.ui.model.problemSections
 import app.fortyseah.ui.model.release
-import app.fortyseah.ui.model.spanGrid
+import app.fortyseah.ui.model.tintedGrid
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
@@ -187,6 +188,10 @@ fun repositoryFile(path: String) = "$REPOSITORY/blob/main/$path"
 /** A switch, read again whenever a setting changes. */
 @Composable
 fun AppModel.rememberFlag(flag: Flag): Boolean = remember(revision) { flag(flag) }
+
+/** What the calendar shows, read again whenever a setting changes. */
+@Composable
+fun AppModel.rememberCalendarView(): CalendarView = remember(revision) { calendarView }
 
 /** The halachic settings, read again whenever a setting changes. */
 @Composable
@@ -1581,57 +1586,31 @@ class AppModel(
     /** When in the day the bedikah is; null for the one after an onah. */
     private val BedikahSlot.ofDay: BedikahTime? get() = (this as? BedikahSlot.OfDay)?.time
 
-    /** The month [offset] months from this one, a Hebrew month with [hebrew]; null with no place to work out times for. */
+    /**
+     * The month running over [days]; null with no place to work out times for. Kept with the snapshot it was drawn from,
+     * so paging back costs nothing. Not thread-safe.
+     */
     fun month(
-        offset: Int,
-        hebrew: Boolean,
-        now: Instant = clock.now(),
-    ): MonthGrid? {
-        val snapshot = snapshot(now) ?: return null
-        return grid(monthAt(snapshot.date, offset, hebrew), hebrew, now)
-    }
-
-    /** Kept with the snapshot they were drawn from, so paging back costs nothing. Not thread-safe. */
-    private fun grid(
         days: ClosedRange<LocalDate>,
-        hebrew: Boolean,
-        now: Instant,
-    ): MonthGrid? {
+        now: Instant = clock.now(),
+    ): MonthGrid<DayTints>? {
         val snapshot = snapshot(now) ?: return null
         if (gridsOf !== snapshot) {
             grids.clear()
             gridsOf = snapshot
         }
-        return grids.getOrPut(days to hebrew) { spanGrid(days, hebrew, snapshot) }
+        return grids.getOrPut(days) { tintedGrid(days, snapshot) }
     }
 
     private var gridsOf: Snapshot? = null
-    private val grids = mutableMapOf<Pair<ClosedRange<LocalDate>, Boolean>, MonthGrid>()
+    private val grids = mutableMapOf<ClosedRange<LocalDate>, MonthGrid<DayTints>>()
 
-    /**
-     * The other calendar's icon cycles off, overlay, main (the old main becomes the overlay); main's turns overlay off.
-     */
-    fun tapCalendar(hebrew: Boolean) {
-        when {
-            hebrew == flag(Flag.HEBREW_CALENDAR) -> setFlag(Flag.OTHER_DATES, false)
-            flag(Flag.OTHER_DATES) -> setFlag(Flag.HEBREW_CALENDAR, hebrew)
-            else -> setFlag(Flag.OTHER_DATES, true)
-        }
-    }
+    val calendarView: CalendarView get() = store.settings.calendarView
 
-    /** The level the candles were tapped to, without the times while the other calendar's dates show (ADR 0113). */
-    fun holidaysShown(): HolidayLevel {
-        val chosen = HolidayLevel.of(store.settings.text(PhoneValue.HOLIDAYS_SHOWN))
-        return if (flag(Flag.OTHER_DATES)) minOf(chosen, HolidayLevel.PICTURES) else chosen
-    }
-
-    /** The calendar's candles go to the next level, and from the last to off; the times put the other dates away. */
-    fun tapHolidays() {
-        val next = holidaysShown().next
-        store.transaction {
-            put(PhoneValue.HOLIDAYS_SHOWN, JsonPrimitive(next.key))
-            if (next == HolidayLevel.TIMES) setFlag(Flag.OTHER_DATES, false)
-        }
+    /** Changes what is kept now, not what was last drawn, so two quick taps both count. */
+    fun changeCalendarView(change: (CalendarView) -> CalendarView) {
+        store.settings.calendarView = change(calendarView)
+        revision++
     }
 
     /** The next day with onah beinonis by day, if one is ahead. */

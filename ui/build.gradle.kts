@@ -24,6 +24,7 @@ kotlin {
         commonMain.dependencies {
             api(project(":data"))
             // The shared screens and, through them, the design pieces and Compose.
+            api(project(":calendar-ui"))
             api(project(":zmanim-ui"))
             // Debug mode and bug reports, which 40seah fills with its own sections.
             api(project(":diagnostics"))

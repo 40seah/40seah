@@ -87,6 +87,11 @@
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
 
+    <!-- The times the calendar counts by, and when Shabbat or Yom Tov ends -->
+    <string name="zman_nightfall">צאת הכוכבים</string>
+    <string name="zman_candle_lighting">הדלקת נרות</string>
+    <string name="zman_havdalah">הבדלה</string>
+
     <string name="value_on">מופעל</string>
     <string name="value_off">כבוי</string>
     <string name="file_working">מעבד…</string>

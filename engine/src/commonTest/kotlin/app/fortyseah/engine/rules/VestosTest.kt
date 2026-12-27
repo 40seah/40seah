@@ -10,8 +10,8 @@ import app.fortyseah.testing.onah
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.slots
+import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.uprootedByPasses
-import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
@@ -25,7 +25,6 @@ import kotlin.test.assertTrue
 
 /** Onah beinonis, haflagah, yom hachodesh, Or Zarua and simple vest kavua. */
 class VestosTest {
-    private val clock = HalachicClock()
     private val brooklyn = TestPlaces.brooklyn
 
     @Test
@@ -41,7 +40,10 @@ class VestosTest {
         assertEquals(listOf("beinonis30", "hachodesh"), t.onahs[1].kinds())
         assertEquals(listOf("beinonis31"), t.onahs[2].kinds())
         assertEquals(listOf("beinonis31"), t.onahs[3].kinds())
-        assertEquals(clock.onahWindow(LocalDate(2027, 2, 1), t.onahs[1].slot.onah, brooklyn).start, t.onahs[1].start)
+        assertEquals(
+            startingClock.onahWindow(LocalDate(2027, 2, 1), t.onahs[1].slot.onah, brooklyn).start,
+            t.onahs[1].start,
+        )
     }
 
     @Test
@@ -189,8 +191,8 @@ class VestosTest {
         val fourth = first.plusHebrewMonths(3)
         val fifth = first.plusHebrewMonths(4)
         val t = h.timeline(fourth.toString(), fifth.toString())
-        assertTrue("kavua-hachodesh${clock.hebrewDate(first).dayOfMonth}" in t.onah("day of $fourth")!!.kinds())
-        assertTrue("kavua-hachodesh${clock.hebrewDate(first).dayOfMonth}" in t.onah("day of $fifth")!!.kinds())
+        assertTrue("kavua-hachodesh${startingClock.hebrewDate(first).dayOfMonth}" in t.onah("day of $fourth")!!.kinds())
+        assertTrue("kavua-hachodesh${startingClock.hebrewDate(first).dayOfMonth}" in t.onah("day of $fifth")!!.kinds())
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.OnahBeinonis })
     }
 
@@ -255,8 +257,8 @@ class VestosTest {
         // on the same Hebrew date a month earlier puts its yom hachodesh on that night (Bneh Beisecha 18:5).
         val mikvahNightDay = LocalDate(2027, 1, 16)
         var earlier = LocalDate(2026, 12, 10)
-        while (clock.hebrewDate(earlier).dayOfMonth !=
-            clock.hebrewDate(mikvahNightDay).dayOfMonth
+        while (startingClock.hebrewDate(earlier).dayOfMonth !=
+            startingClock.hebrewDate(mikvahNightDay).dayOfMonth
         ) {
             earlier = earlier.plusDays(1)
         }

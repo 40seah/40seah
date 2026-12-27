@@ -13,9 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
@@ -71,15 +68,9 @@ fun SwipeRow(
     ) {
         // The row on the card's own white, sliding over the color of the answer it would give.
         row(
-            Modifier.background(color(LocalPalette.current.surface)).semantics {
-                customActions =
-                    listOf(toEnd, toStart).map {
-                        CustomAccessibilityAction(it.name) {
-                            it.onSwipe()
-                            true
-                        }
-                    }
-            },
+            Modifier
+                .background(color(LocalPalette.current.surface))
+                .namedActions(toEnd.name to toEnd.onSwipe, toStart.name to toStart.onSwipe),
         )
     }
 }

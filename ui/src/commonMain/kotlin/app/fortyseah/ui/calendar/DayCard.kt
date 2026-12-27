@@ -1,38 +1,18 @@
 package app.fortyseah.ui.calendar
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import app.fortyseah.calendar.ui.DayFrame
 import app.fortyseah.design.parts.BottomSheet
-import app.fortyseah.design.parts.DetailText
 import app.fortyseah.design.parts.FoldingRow
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.RowsCard
 import app.fortyseah.design.parts.Section
-import app.fortyseah.design.parts.pagePadding
-import app.fortyseah.design.text.dayTitleText
-import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.Sizes
-import app.fortyseah.design.theme.Space
-import app.fortyseah.design.theme.layoutIsRtl
-import app.fortyseah.design.theme.swipeToMove
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.DayState
@@ -46,8 +26,6 @@ import app.fortyseah.ui.res.day_bedikos
 import app.fortyseah.ui.res.day_counts
 import app.fortyseah.ui.res.day_entries
 import app.fortyseah.ui.res.day_intervals
-import app.fortyseah.ui.res.day_next
-import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.res.onah_sooner_here
@@ -92,39 +70,11 @@ internal fun DayCardContent(
     onOpenEntry: (String) -> Unit,
     onTick: (BedikahTick) -> Unit = {},
 ) {
-    val rtl = layoutIsRtl()
-    val previous = stringResource(Res.string.day_previous)
-    val next = stringResource(Res.string.day_next)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .swipeToMove(day.date, rtl, onMove)
-            .semantics {
-                customActions =
-                    listOf(
-                        CustomAccessibilityAction(previous) {
-                            onMove(-1)
-                            true
-                        },
-                        CustomAccessibilityAction(next) {
-                            onMove(1)
-                            true
-                        },
-                    )
-            }.pagePadding(),
-        verticalArrangement = Arrangement.spacedBy(Space.Large),
-    ) {
-        Row(Modifier.padding(horizontal = Space.Tight), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Tight)) {
-                Text(
-                    dayTitleText(day.date, day.calendarDay.hebrewDate),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.semantics { heading() },
-                )
-                holidayText(day.calendarDay)?.let { DetailText(it) }
-                day.status?.let { DetailText(statusText(it, day.place)) }
-            }
+    DayFrame(
+        day.calendarDay,
+        onMove,
+        status = day.status?.let { statusText(it, day.place) },
+        button = {
             if (!day.isFuture) {
                 val label = typeName(day.action.type)
                 RoundButton(
@@ -135,7 +85,8 @@ internal fun DayCardContent(
                     diameter = Sizes.SmallRoundButton,
                 )
             }
-        }
+        },
+    ) {
         if (day.onahs.isNotEmpty()) {
             val why = stringResource(Res.string.why)
             RowsCard {

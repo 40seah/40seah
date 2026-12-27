@@ -36,6 +36,7 @@ import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Offer
+import app.fortyseah.ui.model.PHONE_KEYS
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.ReminderKind
@@ -334,7 +335,10 @@ class ShowingTest {
                 "coming back" to { returnToApp() },
                 "the phone's place" to { locations.foundPlace(jerusalem) },
                 "a city for his zmanim" to { locations.chooseDefaultPlace(london) },
-                "his own settings" to { setAutoSaveSeconds(5).also { setFlag(Flag.HEBREW_CALENDAR, true) } },
+                "his own settings" to {
+                    setAutoSaveSeconds(5)
+                    changeCalendarView { it.copy(hebrew = true) }
+                },
                 "a later file of hers" to { couple.sheAdds().also { sync() } },
             )
         events.forEach { (name, event) ->
@@ -545,12 +549,12 @@ class ShowingTest {
     fun aLaterFileKeepsHisReminderChoices() {
         pair()
         hisModel.turnOn(ReminderKind.ONAH)
-        hisModel.setFlag(Flag.HEBREW_CALENDAR, true)
+        hisModel.changeCalendarView { it.copy(hebrew = true) }
         couple.sheAdds()
         sync()
         assertHersIsShown()
         assertTrue(hisModel.notificationPrefs().on(ReminderKind.ONAH))
-        assertTrue(hisModel.flag(Flag.HEBREW_CALENDAR))
+        assertTrue(hisModel.calendarView.hebrew)
     }
 
     @Test
@@ -627,7 +631,7 @@ class ShowingTest {
     @Test
     fun aFalseFileNeitherTakesTheLockOffNorStopsTheAppFromOpening() {
         val list = JsonArray(listOf(JsonPrimitive(true)))
-        for (key in (Flag.entries + PhoneValue.entries).map { it.key }) {
+        for (key in PHONE_KEYS) {
             RecordsFile.apply(his, fileThatSets(key, list))
         }
         assertFalse(appAgain().locked, "it was never on")

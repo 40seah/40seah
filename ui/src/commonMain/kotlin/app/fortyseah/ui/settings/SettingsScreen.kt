@@ -9,6 +9,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import app.fortyseah.calendar.ui.CalendarChoices
+import app.fortyseah.calendar.ui.calendarName
 import app.fortyseah.design.parts.ActionRow
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.Choices
@@ -19,7 +21,6 @@ import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.RowFrame
 import app.fortyseah.design.parts.SearchField
 import app.fortyseah.design.parts.Section
-import app.fortyseah.design.parts.SwitchCard
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.parts.scrollingPage
@@ -27,6 +28,7 @@ import app.fortyseah.design.phone.PhoneLanguage
 import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
+import app.fortyseah.design.text.title
 import app.fortyseah.diagnostics.AdvancedSection
 import app.fortyseah.diagnostics.ReportPage
 import app.fortyseah.engine.rules.HalachicSettings
@@ -50,6 +52,7 @@ import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.model.timesDiffer
 import app.fortyseah.ui.parts.TestingNotice
+import app.fortyseah.ui.rememberCalendarView
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
@@ -59,9 +62,6 @@ import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
-import app.fortyseah.ui.res.calendar_civil
-import app.fortyseah.ui.res.calendar_hebrew
-import app.fortyseah.ui.res.calendar_other_dates
 import app.fortyseah.ui.res.custom_base
 import app.fortyseah.ui.res.custom_base_note
 import app.fortyseah.ui.res.custom_based_on
@@ -116,7 +116,6 @@ import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.ui.CalendarTimeRows
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.ZmanimSettingsPage
-import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.stringResource
@@ -151,8 +150,7 @@ fun SettingsScreen(
             if (model.offers(CardKind.LANGUAGE)) {
                 CardRow(CardKind.LANGUAGE, languageName(platform.language), onClick = open(CardKind.LANGUAGE))
             }
-            val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
-            Opens(CardKind.CALENDAR, calendarName(hebrew))
+            Opens(CardKind.CALENDAR, calendarName(model.rememberCalendarView().hebrew))
             Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
             Opens(CardKind.BEDIKOS, onOff(!model.rememberHalachic().bedikos.keepsNone))
         }
@@ -313,7 +311,7 @@ fun SettingCard(
             }
 
             CardKind.CALENDAR -> {
-                CalendarChoices(model)
+                CalendarChoices(model.rememberCalendarView(), model::changeCalendarView)
             }
 
             CardKind.AUTO_SAVE -> {
@@ -434,10 +432,6 @@ private val LANGUAGES =
 @Composable
 fun languageName(tag: String?): String =
     stringResource(LANGUAGES.firstOrNull { it.first == tag }?.second ?: Res.string.language_system)
-
-@Composable
-private fun calendarName(hebrew: Boolean): String =
-    stringResource(if (hebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
 
 @Composable
 private fun AppModel.lookupName(lookup: PlaceLookup): String =
@@ -724,13 +718,4 @@ private fun AutoSaveChoices(model: AppModel) {
     val current = remember(model.revision) { model.autoSaveSeconds() }
     Note(stringResource(Res.string.auto_save_explain))
     Choices(AutoSave.CHOICES_SECONDS, current, { autoSaveText(it) }, onPick = model::setAutoSaveSeconds)
-}
-
-/** The Calendar card: civil or Hebrew months, and whether each square also shows the other calendar's date. */
-@Composable
-private fun CalendarChoices(model: AppModel) {
-    val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
-    val other = model.rememberFlag(Flag.OTHER_DATES)
-    Choices(listOf(false, true), hebrew, { calendarName(it) }, onPick = { model.setFlag(Flag.HEBREW_CALENDAR, it) })
-    SwitchCard(stringResource(Res.string.calendar_other_dates), other, { model.setFlag(Flag.OTHER_DATES, it) })
 }

@@ -102,6 +102,11 @@ open class StoredSettings(
         }
     }
 
+    /** Saves every one of [values] in one transaction, as one tap may change several. */
+    fun putAll(values: Iterable<Pair<Setting, JsonElement>>) {
+        store.transaction { values.forEach { (setting, value) -> put(setting, value) } }
+    }
+
     /** Removes [setting], so its default applies again. The row stays, flagged, so the removal can sync. */
     fun remove(setting: Setting) {
         store.write(shared = setting.scope == SettingScope.SHARED) { version, _ ->

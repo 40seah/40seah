@@ -84,7 +84,7 @@ class History(
     fun sightingAfterSunset(
         date: LocalDate,
         minutes: Int,
-    ) = add(EntryType.SIGHTING, testClock.boundaries(date, place).sunset + minutes.minutes)
+    ) = add(EntryType.SIGHTING, startingClock.boundaries(date, place).sunset + minutes.minutes)
 
     /** Sightings at the same local time on each of [dates] ("2027-01-03"). */
     fun sightings(
@@ -196,7 +196,8 @@ fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
 
-private val testClock = HalachicClock()
+/** A clock by the starting rules, for a test that works a time or a date out itself. */
+val startingClock = HalachicClock()
 
 /** A clock with the Chassidish preset's times, for a test that works one out itself. */
 val chassidishClock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
@@ -207,14 +208,14 @@ fun hebrewDay(
     from: LocalDate,
 ): LocalDate {
     var d = from
-    while (testClock.hebrewDate(d).dayOfMonth != day) d = d.plusDays(1)
+    while (startingClock.hebrewDate(d).dayOfMonth != day) d = d.plusDays(1)
     return d
 }
 
 /** The first 30th of a Hebrew month from [from] on that is followed by a month of 29 days. */
 fun thirtiethBeforeAShortMonth(from: LocalDate): LocalDate {
     var d = hebrewDay(30, from)
-    while (testClock.hebrewDate(d.plusDays(1)).monthLength == 30) d = hebrewDay(30, d.plusDays(1))
+    while (startingClock.hebrewDate(d.plusDays(1)).monthLength == 30) d = hebrewDay(30, d.plusDays(1))
     return d
 }
 
