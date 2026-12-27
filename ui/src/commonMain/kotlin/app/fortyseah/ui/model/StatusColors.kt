@@ -40,9 +40,11 @@ data class StatusColors(
     val pendingText: Int,
     /**
      * Calendar tints: light shades of the entry color that began each stretch, and violet-gray for an onah. Each
-     * stands off the page by at least [TINT_CONTRAST].
+     * stands off the page by at least [TINT_CONTRAST]; the wait for a hefsek by its outline, as its fill is paler.
      */
     val niddahTint: Int,
+    val awaitingHefsekTint: Int,
+    val awaitingHefsekOutline: Int,
     val sevenDaysTint: Int,
     val onahTint: Int,
 ) {
@@ -76,6 +78,8 @@ data class StatusColors(
                 permittedText = 0x2C7353,
                 pendingText = 0x5B6675,
                 niddahTint = 0xEBC4C9,
+                awaitingHefsekTint = 0xFEF3F4,
+                awaitingHefsekOutline = 0xE4B9BF,
                 sevenDaysTint = 0xF0D699,
                 onahTint = 0xDAD5E8,
             )
@@ -106,6 +110,8 @@ data class StatusColors(
                 permittedText = 0x6CC79A,
                 pendingText = 0xA9B2BE,
                 niddahTint = 0x4A2A31,
+                awaitingHefsekTint = 0x2C2123,
+                awaitingHefsekOutline = 0x5F3C43,
                 sevenDaysTint = 0x40341E,
                 onahTint = 0x302D3B,
             )

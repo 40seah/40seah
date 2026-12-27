@@ -28,14 +28,20 @@ class ContrastTest {
             val c = p.fillColors(it)
             assertContrast("$theme Submit text on $it", c.onFill, c.fill, 4.5)
         }
-        Tint.entries.map { it.rgb(p) }.forEach {
-            val tint = "tint #${it.toString(16)}"
-            assertContrast("$theme day number on $tint", p.text, it, 4.5)
+        Tint.entries.forEach { tint ->
+            val fill = tint.rgb(p)
+            assertContrast("$theme day number on $tint", p.text, fill, 4.5)
             // The small second date sits on the tints in the muted color.
-            assertContrast("$theme muted text on $tint", p.textMuted, it, 4.5)
-            assertContrast("$theme $tint against the page", it, p.background, StatusColors.TINT_CONTRAST)
+            assertContrast("$theme muted text on $tint", p.textMuted, fill, 4.5)
+            val outline = tint.outline(p)
+            assertContrast("$theme $tint against the page", outline ?: fill, p.background, StatusColors.TINT_CONTRAST)
+            if (outline != null) {
+                // Drawn flat, and shown by its line, on the sheet too.
+                assertContrast("$theme $tint's line on the sheet", outline, p.surface, StatusColors.TINT_CONTRAST)
+                return@forEach
+            }
             // The lit top of a stretch of days sits on the month sheet, and the day numbers can reach it.
-            val top = softTintColors(color(it), p.sheen).first().toArgb()
+            val top = softTintColors(color(fill), p.sheen).first().toArgb()
             if (p.sheen >
                 0f
             ) {

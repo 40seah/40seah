@@ -6,9 +6,12 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MissingBedikah
+import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
@@ -264,9 +267,17 @@ class TodayViewTest {
     }
 
     @Test
-    fun afterSunsetTheHefsekIsTomorrow() {
-        val v = sampleSighting().todayView("2026-12-03T19:00")
-        assertEquals(listOf(StatusLine.Separated(6), StatusLine.EarliestHefsek(LocalDate(2026, 12, 4))), v.lines)
+    fun afterTheFirstDaysSunsetTheHefsekIsAwaited() {
+        val history = sampleSighting()
+        // Friday's hefsek is by candle lighting.
+        val friday = LocalDate(2026, 12, 4)
+        val lines =
+            listOf(
+                StatusLine.AwaitingHefsek,
+                StatusLine.NextHefsek(chassidishClock.hefsekDeadline(friday, brooklyn), friday),
+            )
+        assertEquals(lines, history.todayView("2026-12-03T19:00").lines)
+        assertEquals(StatusLine.HefsekToday, history.todayView("2026-12-04T10:00").lines.first())
     }
 
     @Test

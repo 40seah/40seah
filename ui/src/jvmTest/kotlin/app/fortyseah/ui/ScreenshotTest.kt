@@ -137,6 +137,12 @@ class ScreenshotTest : ScreenshotTests() {
                         StatusLine.HefsekBy(Instant.parse("2026-12-10T21:29:00Z"), LocalDate(2026, 12, 10)),
                     ),
                 ),
+            "4b-awaiting-hefsek" to
+                TodayView(
+                    Action.HEFSEK,
+                    Ring.Segments(Tone.NIDDAH, 5, 5),
+                    listOf(StatusLine.AwaitingHefsek, StatusLine.NextHefsek(night, LocalDate(2026, 12, 11))),
+                ),
             "5-seven-days" to
                 TodayView(
                     Action.MIKVAH,
@@ -176,6 +182,7 @@ class ScreenshotTest : ScreenshotTests() {
     private val linesWithACity =
         listOf(
             StatusLine.EarliestHefsek(thursday),
+            StatusLine.NextHefsek(night, thursday),
             StatusLine.HefsekToday,
             StatusLine.HefsekBy(night, thursday),
             StatusLine.SevenDaysBegin,
@@ -193,6 +200,7 @@ class ScreenshotTest : ScreenshotTests() {
     private val linesWithNoCity =
         listOf(
             StatusLine.Separated(3),
+            StatusLine.AwaitingHefsek,
             StatusLine.DayOfSeven(3),
             StatusLine.BeforeMikvah,
             StatusLine.OnahNow(Onah.NIGHT),

@@ -223,6 +223,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `softTintColors`: a calendar tint's color at its top and its foot, lit from above by the palette's `sheen`.
 - `drawSoftTint`: a calendar tint with soft depth, those colors from top to foot over a faint unblurred shade, for
   a tint drawn in a `Canvas` such as a day's bands.
+- `drawOutlinedTint`: a calendar tint too pale to show by itself, in a line that is open where its stretch runs on.
 - `Modifier.softTint`: the same tint filling a shape, for a tint that is a piece of its own, such as the calendar
   key's swatch.
 
@@ -808,8 +809,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/CalendarTints.kt` _(selected)_
 
-- `Tint`, `keyName`, `rgb`, `of`, `tint`: the calendar's tints, in the order they happen, each with its name in the
-  key and its color in a palette; the tint of each kind of separation, and of an engine `Shade`.
+- `Tint`, `keyName`, `rgb`, `outline`, `of`, `tint`: the calendar's tints, in the order they happen, each with its name
+  in the key and its color in a palette, and the line around one too pale without it; the tint of each kind of
+  separation, and of an engine `Shade`.
 - `tintedGrid`: a month of the shared calendar, each day with what the engine's `Snapshot` says of it.
 - `bandEnds`: where a tint's band is rounded in a week.
 
@@ -886,7 +888,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `rememberTints`: draws a day's tints and hatch behind its square, for the shared calendar's `behind`.
 - `TintKey`: what each tint means, under the weeks.
-- `Swatch`, `TintSwatch`: a small sample of what the squares show, for a key, and one filled with a tint.
+- `Swatch`, `TintSwatch`, `tintName`: a small sample of what the squares show, for a key, one drawn as a tint is, and
+  the tint's name beside it.
 - `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
 
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/CalendarScreen.kt` _(selected)_
@@ -1155,9 +1158,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `mikvahNightAhead`, `mikvahHeld`, `isMikvahNight`: mikvah night is still to come; an open shailah, of the cycle or
   older, keeps the mikvah from making her permitted, for the day card, the entry card and the reminder; a date is its
   evening.
-- `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period, onah
-  (until its required bedikah) or pending shailah, and what separates her at a moment. The calendar's tints, Today's
-  ring and the Shabbos status all read it.
+- `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period (the
+  wait for a hefsek apart from the niddah days before it), onah (until its required bedikah) or pending shailah, and
+  what separates her at a moment. The calendar's tints, Today's ring and the Shabbos status all read it.
 - `onahsWhilePermitted`, `onahsAwaitingBedikah`, `bedikahMissing`: the onahs that separate her while permitted, and
   those that wait for their bedikah within one permitted period (Today and the reminders).
 - `DayCounts`, `dayCounts`: the day since the last period that set vestos, and the intervals before it.

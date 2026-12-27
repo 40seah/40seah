@@ -1,6 +1,7 @@
 package app.fortyseah.ui.calendar
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.FlowRow
@@ -25,7 +26,9 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import app.fortyseah.calendar.ui.DayDrawing
 import app.fortyseah.design.model.Palette
+import app.fortyseah.design.parts.drawOutlinedTint
 import app.fortyseah.design.parts.drawSoftTint
+import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.parts.softTint
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LocalPalette
@@ -61,11 +64,17 @@ internal fun rememberTints(): DayDrawing<DayTints> {
                 val a = x(shade.start)
                 val b = x(shade.end)
                 val band = Rect(minOf(a, b), inset, maxOf(a, b), size.height - inset)
-                drawSoftTint(
-                    Path().apply { addRoundRect(RoundRect(band, left, right, right, left)) },
-                    color(shade.tint.rgb(p)),
-                    p.sheen,
-                )
+                val fill = color(shade.tint.rgb(p))
+                val outline = shade.tint.outline(p)
+                if (outline == null) {
+                    drawSoftTint(
+                        Path().apply { addRoundRect(RoundRect(band, left, right, right, left)) },
+                        fill,
+                        p.sheen,
+                    )
+                } else {
+                    drawOutlinedTint(band, left, right, fill, color(outline))
+                }
             }
             pending.forEach { span ->
                 val a = x(span.start)
@@ -91,7 +100,7 @@ internal fun DrawScope.drawHatch(p: Palette) {
     }
 }
 
-/** The key: what each tint means, in one quiet line along the foot of the sheet. */
+/** The key: what each tint means, along the foot of the sheet. */
 @Composable
 internal fun TintKey() {
     val p = LocalPalette.current
@@ -110,7 +119,7 @@ internal fun TintKey() {
             ) {
                 TintSwatch(tint)
                 Text(
-                    stringResource(tint.keyName),
+                    tintName(tint),
                     style = MaterialTheme.typography.labelMedium,
                     color = color(p.textMuted),
                 )
@@ -125,4 +134,18 @@ internal fun Swatch(fill: @Composable Modifier.(Shape) -> Modifier) =
     Box(Modifier.size(Sizes.Swatch).fill(RoundedCornerShape(Corner.Tiny)))
 
 @Composable
-internal fun TintSwatch(tint: Tint) = Swatch { softTint(color(tint.rgb(LocalPalette.current)), it) }
+internal fun TintSwatch(tint: Tint) =
+    Swatch { shape ->
+        val p = LocalPalette.current
+        val fill = color(tint.rgb(p))
+        val outline = tint.outline(p)
+        if (outline == null) {
+            softTint(fill, shape)
+        } else {
+            background(fill, shape).border(Sizes.Outline, color(outline), shape)
+        }
+    }
+
+/** What [tint] means, for a key: plain, also where Today's line of the same words marks a term. */
+@Composable
+internal fun tintName(tint: Tint): String = plainTerms(stringResource(tint.keyName))

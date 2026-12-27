@@ -1,6 +1,6 @@
 # 0037. Soft depth and springy motion
 
-- Status: Accepted, amended by [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md), [0064](0064-pages-scroll-where-the-room-is-short.md), [0071](0071-a-quiet-button-while-permitted.md)
+- Status: Accepted, amended by [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md), [0064](0064-pages-scroll-where-the-room-is-short.md), [0071](0071-a-quiet-button-while-permitted.md), [0125](0125-the-wait-for-a-hefsek-is-an-outline.md)
 - Date: 2026-12-14
 
 ## Context

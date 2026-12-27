@@ -11,6 +11,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_key_niddah
 import app.fortyseah.ui.res.calendar_key_onah
 import app.fortyseah.ui.res.calendar_key_seven_days
+import app.fortyseah.ui.res.status_awaiting_hefsek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 
@@ -22,13 +23,23 @@ enum class Tint(
     private val by: SeparatedBy,
     val keyName: StringResource,
     private val inColors: (StatusColors) -> Int,
+    private val outlineInColors: ((StatusColors) -> Int)? = null,
 ) {
     NIDDAH(SeparatedBy.NIDDAH, Res.string.calendar_key_niddah, StatusColors::niddahTint),
+    AWAITING_HEFSEK(
+        SeparatedBy.AWAITING_HEFSEK,
+        Res.string.status_awaiting_hefsek,
+        StatusColors::awaitingHefsekTint,
+        StatusColors::awaitingHefsekOutline,
+    ),
     SEVEN_DAYS(SeparatedBy.SEVEN_DAYS, Res.string.calendar_key_seven_days, StatusColors::sevenDaysTint),
     ONAH(SeparatedBy.ONAH, Res.string.calendar_key_onah, StatusColors::onahTint),
     ;
 
     fun rgb(p: Palette): Int = inColors(p.status)
+
+    /** The line around a tint too pale to show without one; null for the rest. */
+    fun outline(p: Palette): Int? = outlineInColors?.invoke(p.status)
 
     companion object {
         /** The tint of a stretch separated [by] that; none for a pending shailah, which is hatched instead. */
