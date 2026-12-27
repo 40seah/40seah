@@ -10,16 +10,18 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.engine.rules.VestosRules
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.plusDays
 
 /** What a vest's onah does on mikvah night: whether it keeps her from immersing, and what it notes and asks. */
 internal class MikvahNightOnahs(
     private val sep: SeparationRules,
     private val ves: VestosRules,
-    private val beinonis: BeinonisRules,
+    private val beinonis: BeinonisCount,
     private val flags: MutableSet<Flag>,
 ) {
     /** Whether [reason] keeps her from immersing on its night: a vest's own onah, the night of day 30 (18:5). */
-    fun blocksMikvahNight(reason: Reason): Boolean =
+    private fun blocksMikvahNight(reason: Reason): Boolean =
         when (reason) {
             is Reason.OrZarua -> ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.KEPT
             is Reason.BedikahOnah -> blocksMikvahNight(reason.of)
@@ -44,6 +46,20 @@ internal class MikvahNightOnahs(
     fun blockingQuestions(reasons: List<Reason>): List<RavQuestion> {
         val questions = reasons.filter(::blocksMikvahNight).map(::stricterBlock)
         return if (null in questions) emptyList() else questions.filterNotNull().distinct()
+    }
+
+    /** The nights a vest's own onah keeps her from immersing on, from the mikvah night still ahead, if any. */
+    fun blockedNights(
+        cycles: List<Cycle>,
+        projection: VestosProjection,
+        kavuahs: KavuaResult,
+    ): Map<OnahSlot, List<Reason>> {
+        val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot ?: return emptyMap()
+        return projection
+            .project(ahead.dayDate, ahead.dayDate.plusDays(SeparationWalk.MAX_MOVE_DAYS), kavuahs)
+            .filterKeys { it.onah == Onah.NIGHT }
+            .mapValues { (_, reasons) -> reasons.filter(::blocksMikvahNight) }
+            .filterValues { it.isNotEmpty() }
     }
 
     /** A note on each mikvah night of [cycles] in an onah of [found], by what the onah is and what the settings do. */

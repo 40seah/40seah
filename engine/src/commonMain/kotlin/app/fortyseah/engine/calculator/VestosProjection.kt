@@ -30,7 +30,7 @@ internal class VestosProjection(
     private val cycles: List<Cycle>,
     private val flows: Flows,
     private val months: MonthDates,
-    private val beinonis: BeinonisRules,
+    private val beinonis: BeinonisCount,
 ) {
     /** Onah slots with their reasons, in the order the reasons were found. */
     fun project(
@@ -306,7 +306,7 @@ internal class VestosProjection(
     /** Whether [reason] has an Or Zarua onah, [carriedOver] for one carried on; onah beinonis's setting places its. */
     private fun hasOrZarua(
         reason: Reason,
-        carriedOver: Boolean = false,
+        carriedOver: Boolean,
     ): Boolean {
         if (carriedOver && ves.orZaruaCarriedOver == Kept.NOT_KEPT) return false
         return reason is Reason.OnahBeinonis ||

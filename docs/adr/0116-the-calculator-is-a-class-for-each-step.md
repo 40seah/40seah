@@ -17,23 +17,31 @@ A review of the whole code on 26 December 2026 named it, with `AppModel.kt`, as 
 
 - **A folder for the calculation.** The engine's `calculator` folder, package `app.fortyseah.engine.calculator`, beside
   `rules` (the types and the settings) and `facts`. Every class in it is internal to the engine.
-- **A class for each step.** `SeparationWalk` takes the entries one by one and works out niddah, the seven days, before
-  the mikvah and permitted, with each period's cycle. `VestRecord` is what the walk hands the vestos: the periods and
-  findings that set them (`Source`), and where a pregnancy or a birth stops them (`Pause`). `KavuaPatterns` finds every
-  pattern, and `KavuaFinder` keeps those accepted or set by themselves and follows each as a `SetKavua`.
-  `VestosProjection` works out the onahs with their reasons, `MikvahNightOnahs` what an onah does on mikvah night, and
-  `OnahBuilder` the onahs of the timeline.
+- **A class for each step.** `SevenDayBedikos` has the day each bedikah of the seven days counts for, the days that
+  count as missed, and the question of one before sunrise. `SeparationWalk` takes the entries one by one and works out
+  niddah, the seven days, before the mikvah and permitted, with each period's cycle. `VestRecord` is what the walk hands
+  the vestos: the periods and findings that set them (`Source`), and where a pregnancy or a birth stops them (`Pause`).
+  `KavuaPatterns` finds every pattern, and `KavuaFinder` keeps those accepted or set by themselves and follows each as a
+  `SetKavua`. `VestosProjection` works out the onahs with their reasons, `MikvahNightOnahs` what an onah does on mikvah
+  night, and `OnahBuilder` the onahs of the timeline.
 - **What several steps ask has one class.** `Flows` (where each period's flow lies, and a haflagah's count in days or
-  in onahs), `MonthDates` (the same day of the Hebrew month in the months after), `BeinonisRules` (the days of onah
+  in onahs), `MonthDates` (the same day of the Hebrew month in the months after), `BeinonisCount` (the days of onah
   beinonis, and which is its second day) and `OnahWindows` (an onah's times at a place).
 - **`TimelineCalculator` runs the steps.** It is still what `Engine.computeTimeline` calls. It makes the steps, runs
-  them in the order they ran in, and starts over as before: once when an entry was made elsewhere, and once when a
-  vest's own onah moves the mikvah night still ahead.
+  them in the order they ran in, starts over as before (once when an entry was made elsewhere, and once when a vest's
+  own onah moves the mikvah night still ahead), and puts the `Timeline` together from what the steps found.
 - **Moved, not rewritten.** Each function is the lines it was. What changed is where a step reads another's: a call
-  names the class that answers, such as `flows.afterInterval` or `record.sources`, and the few fields two steps shared
-  are handed over (`cycles.size` to `VestRecord.addSource`). One expression is shorter: to find a period's hefsek,
-  `Flows` reads the cycles alone. The old code added the open cycle to them again, though the walk had already put it
-  among them by then.
+  names the class that answers, and the few values two steps shared are handed over (`cycles.size` to
+  `VestRecord.addSource`). A step shows the others its lists to read only. One expression is shorter: to find a
+  period's hefsek, `Flows` reads the cycles alone. The old code added the open cycle to them again, though the walk had
+  already put it among them by then.
+- **What has another name.** `Item` is `EntryMoment`. `slot.window()` is `windows.of(slot)`. `isPaused(slot, k)` and
+  `datesPaused(slot, k)` are `k.pausedAt(slot)` and `k.datesPausedAt(slot)`. `reason.isDay31` and `reason.isSecondDay`
+  are `beinonis.isDay31(reason)` and `beinonis.isSecondDay(reason)`, and `beinonisDays` is `beinonis.days`.
+  `list.intervalAt(j)` is `flows.intervalAt(list, j)`. `findKavuahs`, `findPatterns`, `projectVestos`, `buildOnahs` and
+  `flagOnahsOnMikvahNight` are `find`, `find`, `project`, `build` and `flag` of their classes. The birth, pregnancy and
+  blood on a bedikah parts of the walk are `VestRecord.birth`, `pregnancy` and `bedikahFoundBlood`. The bedikah entries
+  and the latest entry's onah are values `compute` hands on, and the missed days are `SevenDayBedikos`'s.
 - **The flags keep their order.** Every step writes the one set the calculator holds, in the order it did.
 - **The number guard reads the folder.** `NamedNumbersTest` holds every file of `calculator` to what 0080 and 0081 asked
   of `TimelineCalculator.kt`: no number but 0 and 1 outside a constant in a companion.

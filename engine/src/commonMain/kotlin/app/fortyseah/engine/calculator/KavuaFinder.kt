@@ -1,9 +1,9 @@
 package app.fortyseah.engine.calculator
 
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
-import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
@@ -12,6 +12,7 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -19,21 +20,19 @@ import kotlinx.datetime.plus
 
 /** Finds the vest kavuas: every pattern, which are kept, and how each is followed, set aside and brought back. */
 internal class KavuaFinder(
-    private val settings: HalachicSettings,
+    private val ves: VestosRules,
+    private val fixed: FixedRules,
+    /** Her answers, with her rav, to the patterns suggested. */
+    private val decided: List<KavuaDecision>,
     private val flags: MutableSet<Flag>,
     private val record: VestRecord,
     private val flows: Flows,
     private val months: MonthDates,
     private val windows: OnahWindows,
-    private val patterns: KavuaPatterns,
-    /** The bedikah entries in time order, with where each was recorded. */
+    private val kavuaPatterns: KavuaPatterns,
     private val bedikahEntries: List<Entry>,
-    /** The onah of the latest entry she made, estimates for the days ahead left out. */
     private val entered: OnahSlot?,
 ) {
-    private val ves = settings.vestos
-    private val fixed = settings.fixed
-
     /** Finds every pattern, then keeps those accepted or set by themselves and offers the rest. */
     fun find(): KavuaResult {
         if (record.sources.isEmpty() && record.findings.isEmpty()) return KavuaResult(emptyList(), emptyList())
@@ -44,16 +43,16 @@ internal class KavuaFinder(
             if (withBirthMonths.size == kavuaSources.size) {
                 emptyList()
             } else {
-                patterns.find(withBirthMonths).filter { it.first.lechumraBy == RavQuestion.KAVUA_WITHIN_24_MONTHS }
+                kavuaPatterns.find(withBirthMonths).filter { it.first.lechumraBy == RavQuestion.KAVUA_WITHIN_24_MONTHS }
             }
         val patterns =
             (
-                patterns.find(
+                kavuaPatterns.find(
                     kavuaSources,
                     notify = true,
-                ) + withinMonths + patterns.find(record.findings)
+                ) + withinMonths + kavuaPatterns.find(record.findings)
             ).sortedBy { it.second.slot }
-        val decisions = settings.kavuaDecisions.associateBy { it.key }
+        val decisions = decided.associateBy { it.key }
         val set = mutableListOf<SetKavua>()
         val suggestions = mutableListOf<KavuaPattern>()
 

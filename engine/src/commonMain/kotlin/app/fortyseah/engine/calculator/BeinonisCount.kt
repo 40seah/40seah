@@ -10,8 +10,8 @@ import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.monthLength
 
-/** The days of onah beinonis after a sighting, and which of them is its second day (ADR 0078). */
-internal class BeinonisRules(
+/** Counts the days of onah beinonis after a sighting, and says which of them is its second day (ADR 0078). */
+internal class BeinonisCount(
     private val ves: VestosRules,
     private val fixed: FixedRules,
     private val clock: HalachicClock,

@@ -13,7 +13,7 @@ internal class SetKavua(
     val pattern: KavuaPattern,
     val setSlot: OnahSlot,
     val setAt: Instant,
-    val automatic: Boolean,
+    private val automatic: Boolean,
     val cancelsOnahBeinonis: Boolean,
     private val pauses: List<Pause>,
     private val flows: Flows,
@@ -28,13 +28,13 @@ internal class SetKavua(
     val hits = mutableSetOf(setSlot)
 
     /** Where its misses set it aside, each until a period on it brought it back, if one did. */
-    val aside = mutableListOf<Stretch>()
+    private val aside = mutableListOf<Stretch>()
 
     /** Set by sightings in the months after a birth: kept in them too. */
     val withinBirthMonths get() = pattern.lechumraBy == RavQuestion.KAVUA_WITHIN_24_MONTHS
 
     /** Set within the months after the birth [pause] stops vestos for, and so kept in them. */
-    fun setWithin(pause: Stretch): Boolean = withinBirthMonths && setSlot in pause
+    private fun setWithin(pause: Stretch): Boolean = withinBirthMonths && setSlot in pause
 
     /** Its onahs that passed with no period and no bedikah, which did not count toward uprooting it. */
     val unchecked = mutableListOf<OnahSlot>()
@@ -46,11 +46,11 @@ internal class SetKavua(
     fun cancelsAt(slot: OnahSlot): Boolean = cancelsOnahBeinonis && inEffectAt(slot) && !inDoubtAt(slot)
 
     /** Whether a pass with no bedikah, and no period on it since, leaves it in doubt on [slot]. */
-    fun inDoubtAt(slot: OnahSlot): Boolean =
+    private fun inDoubtAt(slot: OnahSlot): Boolean =
         unchecked.any { pass -> pass < slot && hits.none { it > pass && it <= slot } }
 
     /** From the pregnancy to the end of the months after a birth, a kavua set before waits (DT p. 94). */
-    val waits: List<Stretch> =
+    private val waits: List<Stretch> =
         pauses
             .filter { it.kavuaUntil != null && setSlot < it.from }
             .map { p -> Stretch(p.from).also { it.until = p.kavuaUntil } }
@@ -79,7 +79,7 @@ internal class SetKavua(
     }
 
     /** Kept only lechumra, it gives way from [from] to the same vest kavua in full. */
-    var gaveWay = false
+    private var gaveWay = false
 
     fun giveWay(from: OnahSlot) {
         setAside(from)

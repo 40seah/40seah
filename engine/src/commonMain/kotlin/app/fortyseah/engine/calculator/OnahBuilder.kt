@@ -25,9 +25,8 @@ internal class OnahBuilder(
     private val windows: OnahWindows,
     private val cycles: List<Cycle>,
     private val record: VestRecord,
-    /** The bedikah entries in time order. */
     private val bedikahEntries: List<Entry>,
-    private val beinonis: BeinonisRules,
+    private val beinonis: BeinonisCount,
 ) {
     /** The onahs of [found] that reach the range, each with its times, its reasons and the bedikah it asks for. */
     fun build(

@@ -3,9 +3,9 @@ package app.fortyseah.engine.calculator
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
-import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MissedBedikahDay
@@ -15,17 +15,21 @@ import app.fortyseah.engine.rules.Period
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
+import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.SightingAfterSunset
 import app.fortyseah.engine.rules.TishaBavPutOff
+import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.rules.dayInDoubt
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.hefsekDeadline
+import app.fortyseah.engine.rules.slot
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.HalachicMoment
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.dayNumbered
 import app.fortyseah.zmanim.plusDays
@@ -33,46 +37,51 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlin.time.Instant
 
+/** An entry, with the halachic moment it was made at. */
+internal class EntryMoment(
+    val entry: Entry,
+    val moment: HalachicMoment,
+) {
+    val slot = moment.slot
+}
+
 /**
  * Walks the entries in time order and works out when she is niddah, in her seven days, before the mikvah and
  * permitted, with each period's cycle; what of them sets vestos it hands to [record].
  */
 internal class SeparationWalk(
-    settings: HalachicSettings,
+    private val sep: SeparationRules,
+    private val ves: VestosRules,
+    private val fixed: FixedRules,
     private val clock: HalachicClock,
     private val place: Place,
-    /** The start of the cycle still open, whose times are [place]'s (ADR 0082); null on the first pass. */
+    /** As [TimelineCalculator]'s: what a first pass found, for the pass that starts over. */
     private val openFrom: Instant?,
-    /** Each hefsek's place of the mikvah that counted for it, found by the first pass (ADR 0082); null until then. */
     private val mikvahPlaces: Map<String, Place>?,
-    /** Nights a vest's own onah keeps her from immersing, with the reasons, found by a first pass; else null. */
     private val blockedNights: Map<OnahSlot, List<Reason>>?,
     private val flags: MutableSet<Flag>,
     private val record: VestRecord,
     private val onMikvahNight: MikvahNightOnahs,
-    /** Days of the seven days she said she did not check on, when [MissedBedikahDay.asksHer]. */
-    private val missedDays: Set<LocalDate>,
-    /** Days already over whose recorded bedikos all count for no day, by [SeparationRules.bedikahFrom]. */
-    private val overUncounted: Set<LocalDate>,
+    private val bedikos: SevenDayBedikos,
 ) {
-    private val sep = settings.separation
-    private val ves = settings.vestos
-    private val fixed = settings.fixed
-
-    val periods = mutableListOf(Period(PeriodKind.PERMITTED, Instant.DISTANT_PAST, null, Reason.NoEntries))
-    val cycles = mutableListOf<Cycle>()
-    val pendingShailahs = mutableListOf<Entry>()
+    private val _periods = mutableListOf(Period(PeriodKind.PERMITTED, Instant.DISTANT_PAST, null, Reason.NoEntries))
+    val periods: List<Period> get() = _periods
+    private val cycles = mutableListOf<Cycle>()
+    private val _pendingShailahs = mutableListOf<Entry>()
+    val pendingShailahs: List<Entry> get() = _pendingShailahs
 
     private var state = PeriodKind.PERMITTED
-    private var cycle: Cycle? = null
+
+    /** The cycle still open. */
+    var cycle: Cycle? = null
+        private set
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
 
-    /** The cycle still open, once the entries are walked. */
-    val open: Cycle? get() = cycle
+    private val _mikvahsAt = mutableMapOf<String, Place>()
 
     /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
-    val mikvahsAt = mutableMapOf<String, Place>()
+    val mikvahsAt: Map<String, Place> get() = _mikvahsAt
 
     /** Takes the next entry, in time order. */
     fun process(item: EntryMoment) {
@@ -113,10 +122,11 @@ internal class SeparationWalk(
         }
     }
 
-    /** Ends the walk: the time before the mikvah follows the seven days, and the open cycle joins [cycles]. */
-    fun close() {
+    /** Ends the walk: the time before the mikvah follows the seven days. Hands back every cycle, the open one last. */
+    fun close(): List<Cycle> {
         pendingBeforeMikvah?.let { beginBeforeMikvah(it) }
         cycle?.let { cycles += it }
+        return cycles
     }
 
     private fun shailah(item: EntryMoment) {
@@ -124,7 +134,7 @@ internal class SeparationWalk(
         when (e.outcome) {
             ShailahOutcome.PENDING -> {
                 flags += Flag(FlagKind.SHAILAH_PENDING, e.at, e.id)
-                pendingShailahs += e
+                _pendingShailahs += e
                 cycle?.let {
                     if (state !=
                         PeriodKind.PERMITTED
@@ -262,21 +272,21 @@ internal class SeparationWalk(
             date: LocalDate,
             number: Int,
         ) {
-            if (date in overUncounted) countedAsMissed[date] = number
+            if (date in bedikos.overUncounted) countedAsMissed[date] = number
         }
         while (true) {
-            while (first in missedDays) {
+            while (first in bedikos.missedDays) {
                 skip(first, 1)
                 first = first.plusDays(1)
             }
             last = first.plusDays(fixed.cleanDays - 1)
             if (sep.missedBedikahDay == MissedBedikahDay.ADD_A_DAY) {
-                while (last in missedDays) {
+                while (last in bedikos.missedDays) {
                     skip(last, fixed.cleanDays)
                     last = last.plusDays(1)
                 }
             }
-            if (last !in missedDays) break
+            if (last !in bedikos.missedDays) break
             skip(last, fixed.cleanDays)
             first = last.plusDays(1)
         }
@@ -432,7 +442,7 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
         }
         if (!counts) return
-        current.hefsekId?.let { mikvahsAt[it] = e.place }
+        current.hefsekId?.let { _mikvahsAt[it] = e.place }
         if (current.mikvahNightHeld) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate
@@ -453,10 +463,10 @@ internal class SeparationWalk(
         at: Instant,
         reason: Reason,
     ) {
-        val last = periods.last()
+        val last = _periods.last()
         if (last.kind == kind && kind != PeriodKind.NIDDAH) return
-        periods[periods.lastIndex] = last.copy(end = at)
-        periods += Period(kind, at, null, reason)
+        _periods[_periods.lastIndex] = last.copy(end = at)
+        _periods += Period(kind, at, null, reason)
     }
 
     companion object {

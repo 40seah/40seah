@@ -3,7 +3,6 @@ package app.fortyseah.engine.calculator
 import app.fortyseah.engine.rules.AfterBirth
 import app.fortyseah.engine.rules.BedikahBlood
 import app.fortyseah.engine.rules.BeinHashmashosSighting
-import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.FindingsSetAVest
 import app.fortyseah.engine.rules.Flag
@@ -12,24 +11,14 @@ import app.fortyseah.engine.rules.KavuaWithin24Months
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.VestosRules
-import app.fortyseah.engine.rules.slot
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
-import app.fortyseah.zmanim.HalachicMoment
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.plusHebrewMonths
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
-
-/** An entry, with the halachic moment it was made at. */
-internal class EntryMoment(
-    val entry: Entry,
-    val moment: HalachicMoment,
-) {
-    val slot = moment.slot
-}
 
 /** A period start that sets vestos. */
 internal class Source(
@@ -108,19 +97,26 @@ internal class VestRecord(
     /** From the latest birth to the end of its months or "stopped nursing", by [AfterBirth.WHILE_NURSING]. */
     var nursing: OpenEndRange<OnahSlot>? = null
         private set
-    val sources = mutableListOf<Source>()
-    val pauses = mutableListOf<Pause>()
+    private val _sources = mutableListOf<Source>()
+    val sources: List<Source> get() = _sources
+    private val _pauses = mutableListOf<Pause>()
+    val pauses: List<Pause> get() = _pauses
     private var segment = 0
     var pausedFromInstant: Instant? = null
         private set
     private var awaitingResume = false
-    val pregnancies = mutableListOf<OnahSlot>()
+    private val _pregnancies = mutableListOf<OnahSlot>()
+    val pregnancies: List<OnahSlot> get() = _pregnancies
+
+    private val _bloodOnBedikah = mutableListOf<Pair<Int, OnahSlot>>()
 
     /** Each time a bedikah found blood, with the cycle it was in, counted from 0. */
-    val bloodOnBedikah = mutableListOf<Pair<Int, OnahSlot>>()
+    val bloodOnBedikah: List<Pair<Int, OnahSlot>> get() = _bloodOnBedikah
+
+    private val _findings = mutableListOf<Source>()
 
     /** Blood found on a bedikah, for the vest kavua it sets by the setting (BB 10:7; TH 1, 8:37). */
-    val findings = mutableListOf<Source>()
+    val findings: List<Source> get() = _findings
 
     /** The onah of the last period or finding entered: what comes after is known only if nothing more is entered. */
     val known: OnahSlot get() = listOfNotNull(sources.lastOrNull(), findings.lastOrNull()).maxOf { it.slot }
@@ -169,7 +165,7 @@ internal class VestRecord(
                 lastMikvahDate?.let { OnahSlot(it.plusHebrewMonths(months), Onah.NIGHT) }
             }
         pause(item, maxOf(item.slot, fromMonths ?: item.slot))
-        pregnancies += item.slot
+        _pregnancies += item.slot
     }
 
     /** Ordinary vestos from here, within the months after a birth, by [AfterBirth.WHILE_NURSING] (TH 1, 2:8). */
@@ -188,7 +184,7 @@ internal class VestRecord(
         if (openPause == null) {
             pausedFromInstant =
                 if (from == item.slot) item.entry.at else windows.of(from).start
-            pauses += Pause(from)
+            _pauses += Pause(from)
             segment++
             flags += Flag(FlagKind.PREDICTIONS_PAUSED, item.entry.at, item.entry.id)
         }
@@ -229,7 +225,7 @@ internal class VestRecord(
                 stopped && awaitingResume && !keptOnce && e.countsForKavua &&
                     ves.kavuaWithin24Months == KavuaWithin24Months.LECHUMRA
             }
-        sources +=
+        _sources +=
             Source(
                 e.id,
                 e.at,
@@ -251,9 +247,9 @@ internal class VestRecord(
         cycle: Int,
     ) {
         val e = item.entry
-        bloodOnBedikah += cycle to item.slot
+        _bloodOnBedikah += cycle to item.slot
         if (ves.bedikahBlood != BedikahBlood.AS_A_SIGHTING && ves.findingsSetAVest != FindingsSetAVest.NO_VEST) {
-            findings +=
+            _findings +=
                 Source(
                     e.id,
                     e.at,

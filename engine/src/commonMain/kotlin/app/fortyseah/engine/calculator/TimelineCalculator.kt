@@ -1,7 +1,5 @@
 package app.fortyseah.engine.calculator
 
-import app.fortyseah.engine.rules.BedikahDate
-import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
@@ -14,26 +12,19 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestStart
-import app.fortyseah.engine.rules.bedikahDates
-import app.fortyseah.engine.rules.countNeedsBedikah
-import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.rules.leavesToRav
-import app.fortyseah.engine.rules.missedBedikahDates
 import app.fortyseah.engine.rules.settled
 import app.fortyseah.engine.rules.slot
-import app.fortyseah.engine.rules.uncountedDays
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
-import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.civilDays
-import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /**
- * One per calculation (caches zmanim, not thread-safe). Walks the whole history, since vestos depend on earlier
- * periods; onahs and the open cycle take [place]'s times, and entries and closed cycles where she was (ADR 0082).
+ * Works out the timeline: makes the steps, runs them in order over the whole history, since vestos depend on earlier
+ * periods, and starts over when a first pass shows it must. One per calculation (caches zmanim, not thread-safe).
  */
 internal class TimelineCalculator(
     private val settings: HalachicSettings,
@@ -54,7 +45,7 @@ internal class TimelineCalculator(
     private val flags = LinkedHashSet<Flag>()
     private val windows = OnahWindows(clock, settings.onahTimes, place)
     private val months = MonthDates(clock)
-    private val beinonis = BeinonisRules(ves, fixed, clock, months)
+    private val beinonis = BeinonisCount(ves, fixed, clock, months)
     private val record = VestRecord(ves, clock, windows, flags)
     private val onMikvahNight = MikvahNightOnahs(sep, ves, beinonis, flags)
 
@@ -64,6 +55,13 @@ internal class TimelineCalculator(
         to: LocalDate,
     ): Timeline {
         require(from <= to) { "from must not be after to" }
+
+        /** Starts over, with what this pass found: the nights blocked, the open cycle's start, the mikvahs' places. */
+        fun again(
+            blocked: Map<OnahSlot, List<Reason>>?,
+            openStart: Instant?,
+            mikvahs: Map<String, Place>?,
+        ) = TimelineCalculator(settings, place, clock, blocked, openStart, mikvahs).compute(entries, from, to)
         // The bedikah entries in time order, with where each was recorded.
         val bedikahEntries = entries.filter { it.isBedikah }.sortedBy { it.at }
         // The onah of the latest entry she made, estimates for the days ahead left out: a kavua's onah after it is
@@ -72,20 +70,7 @@ internal class TimelineCalculator(
             entries
                 .filter { !it.deleted && !it.estimated }
                 .maxOfOrNull { clock.classify(it.at, it.place).slot }
-        // Each bedikah entry's day, by the setting for when a bedikah counts from.
-        val bedikahDates = clock.bedikahDates(entries, sep.bedikahFrom)
-        // Days of the seven days she said she did not check on, where the setting asks her.
-        val missedDays = mutableSetOf<LocalDate>()
-        // Days already over whose recorded bedikos all count for no day, by that setting.
-        val overUncounted = mutableSetOf<LocalDate>()
-        if (sep.missedBedikahDay.asksHer) {
-            missedDays += clock.missedBedikahDates(entries)
-            // A day whose bedikos all count for no day, too early or late, is missed too, once it is over (an entry made on
-            // a later Hebrew day): the stricter side. Only day 1 and the last move it.
-            val over = entered?.dayDate
-            overUncounted += bedikahDates.values.uncountedDays.filter { over != null && it < over }
-            missedDays += overUncounted
-        }
+        val bedikos = SevenDayBedikos(clock, sep, entries, entered, flags)
         val items =
             entries
                 .asSequence()
@@ -96,7 +81,9 @@ internal class TimelineCalculator(
 
         val walk =
             SeparationWalk(
-                settings,
+                sep,
+                ves,
+                fixed,
                 clock,
                 place,
                 openFrom,
@@ -105,34 +92,26 @@ internal class TimelineCalculator(
                 flags,
                 record,
                 onMikvahNight,
-                missedDays,
-                overUncounted,
+                bedikos,
             )
         for (item in items) walk.process(item)
         // An entry made elsewhere: once more, the open cycle on this place's times and each closed one on its mikvah's.
-        val open = walk.open
+        val open = walk.cycle
         val openElsewhere = open != null && items.any { it.entry.at >= open.start && !it.entry.place.sameSpot(place) }
         val closedElsewhere = items.any { item -> walk.mikvahsAt[item.entry.id]?.sameSpot(item.entry.place) == false }
         if (mikvahPlaces == null && (openElsewhere || closedElsewhere)) {
-            val openStart = open?.start ?: Instant.DISTANT_FUTURE
-            return TimelineCalculator(
-                settings,
-                place,
-                clock,
-                blockedNights,
-                openStart,
-                walk.mikvahsAt,
-            ).compute(entries, from, to)
+            return again(blockedNights, open?.start ?: Instant.DISTANT_FUTURE, walk.mikvahsAt)
         }
-        walk.close()
-        val cycles = walk.cycles
+        val cycles = walk.close()
 
         val (rangeStart, rangeEnd) = from.civilDays(place.timeZone, to)
         val flows = Flows(ves, cycles)
         val patterns = KavuaPatterns(ves, fixed, clock, flags, flows, months)
         val kavuahs =
             KavuaFinder(
-                settings,
+                ves,
+                fixed,
+                settings.kavuaDecisions,
                 flags,
                 record,
                 flows,
@@ -146,20 +125,11 @@ internal class TimelineCalculator(
         val vestos = projection.project(from, to, kavuahs)
         // A vest's own onah on the mikvah night still ahead, where that moves it: once more, with that night blocked.
         if (blockedNights == null && sep.vestOnahOnMikvahNight == VestOnahOnMikvahNight.MOVES) {
-            val blocked = blockedNights(cycles, projection, kavuahs)
-            if (cycles.lastOrNull()?.mikvahNightSlot in blocked) {
-                return TimelineCalculator(
-                    settings,
-                    place,
-                    clock,
-                    blocked,
-                    openFrom,
-                    mikvahPlaces,
-                ).compute(entries, from, to)
-            }
+            val blocked = onMikvahNight.blockedNights(cycles, projection, kavuahs)
+            if (cycles.lastOrNull()?.mikvahNightSlot in blocked) return again(blocked, openFrom, mikvahPlaces)
         }
         onMikvahNight.flag(cycles, vestos)
-        flagBedikosBeforeSunrise(entries, bedikahDates, cycles)
+        bedikos.flagBeforeSunrise(cycles)
         val onahs =
             OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis)
                 .build(vestos, rangeStart, rangeEnd)
@@ -189,7 +159,7 @@ internal class TimelineCalculator(
                 record.sources.indices
                     .filterNot { record.sources[it].keptOnce }
                     .map { VestStart(record.sources[it].slot, record.sources.daysAt(it)) },
-            bedikahDates = bedikahDates,
+            bedikahDates = bedikos.dates,
         )
     }
 
@@ -206,39 +176,4 @@ internal class TimelineCalculator(
 
     /** The same spot for the times: a label is display only. */
     private fun Place.sameSpot(other: Place): Boolean = copy(label = null) == other.copy(label = null)
-
-    /** The nights a vest's own onah keeps her from immersing on, from the mikvah night still ahead, if any. */
-    private fun blockedNights(
-        cycles: List<Cycle>,
-        projection: VestosProjection,
-        kavuahs: KavuaResult,
-    ): Map<OnahSlot, List<Reason>> {
-        val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot ?: return emptyMap()
-        return projection
-            .project(ahead.dayDate, ahead.dayDate.plusDays(SeparationWalk.MAX_MOVE_DAYS), kavuahs)
-            .filterKeys { it.onah == Onah.NIGHT }
-            .mapValues { (_, reasons) -> reasons.filter(onMikvahNight::blocksMikvahNight) }
-            .filterValues { it.isNotEmpty() }
-    }
-
-    /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting. */
-    private fun flagBedikosBeforeSunrise(
-        entries: List<Entry>,
-        bedikahDates: Map<String, BedikahDate>,
-        cycles: List<Cycle>,
-    ) {
-        if (sep.bedikahFrom != BedikahFrom.SUNRISE) return
-        val fromDawn = clock.bedikahDates(entries, BedikahFrom.DAWN)
-        // Only where the day has no bedikah that counts, and the count needs one: then the question changes it.
-        val counted = bedikahDates.values.countedDays
-        for (e in entries) {
-            val fromSunrise = bedikahDates[e.id] ?: continue
-            // Not for a count a sighting cancelled. It is recorded, so raised whatever she ticks.
-            val needed = cycles.any { !it.endedBySighting && it.countNeedsBedikah(fromSunrise.date) }
-            if (!needed || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
-            if (fromDawn.getValue(e.id).tooEarly == null) {
-                flags += Flag.ask(RavQuestion.BEDIKAH_BEFORE_SUNRISE, e.at, e.id)
-            }
-        }
-    }
 }
