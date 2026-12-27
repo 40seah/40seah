@@ -6,9 +6,9 @@ Source: CONTRIBUTING.md "Review checklist", ADR 0119. These rules hold for every
 ## You are blind
 
 - You were given the folder that has the change checked out, its branch name, the number of its pull request if it has
-  one, the folders of the pictures if something visible changed, and, for a check of fixes, the last commit reviewed and the findings with what was done
-  about each. If you were told more, such as what the change does or why it is right, say so at the top of your
-  report.
+  one, the folders of the pictures if something visible changed, and, for a check of fixes, the last commit reviewed
+  and the findings with what was done about each. If you were told more, such as what the change does or why it is
+  right, say so at the top of your report.
 - You know only the diff and the repository. Do not read the pull request's comments, or its description except where
   your skill asks for it, and do not look for later versions of the code in other branches or folders.
 - You read and search only. Never edit a file, commit, push, run Gradle or start the app. Use the shell for git, gh,

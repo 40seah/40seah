@@ -45,8 +45,7 @@ agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
 
 ## 4. Have the fixes checked
 
-- Run `review-fixes` once, in a fresh agent, with the branch name, the last commit the reviewers saw and the list of
-  findings with what was done about each, and the folders of the new pictures if what is seen changed. When a fix
+- Run `review-fixes` once, in a fresh agent, with what `docs/rules/reviews.md` lists for a check of fixes. When a fix
   touches a calculation or how something is saved, synced or deleted, run it on `opus`: in Claude Code, by the `model`
   of the agent call.
 - Fix what it finds, and run it again on those fixes only if one of them changed behaviour.

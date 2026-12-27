@@ -16,7 +16,7 @@ you may expect:
 
 - Nothing is written twice, not a few lines, not in tests. Older code that could share a new helper moves onto it in
   this change.
-- No parameter, default or layer that only a test uses, or nobody.
+- No dead code, and no parameter, default or layer that only a test uses, or nobody.
 - When a screen or a text changes, its code keeps `docs/rules/screens.md` and `docs/rules/text.md`; the tests see only
   part of that.
 - The documents are true of the code as it is now, the rule files and changelogs too. Read a new decision record
