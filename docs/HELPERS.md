@@ -1158,7 +1158,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/EngineOnly.kt`
 
-- `EngineOnly`: marks the engine's raw parts (the timeline, the status, the rule functions such as `classify`). Only
+- `EngineOnly`: marks the calculators' raw parts (the timeline, the status, the rule functions such as `classify`). Only
   the modules `fortyseah.calculators` lists opt in, with every module's tests; screens read `Engine.snapshot`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/HalachicClock.kt` _(selected)_
