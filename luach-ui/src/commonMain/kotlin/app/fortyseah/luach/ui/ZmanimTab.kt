@@ -60,10 +60,10 @@ import app.fortyseah.zmanim.ui.model.timeLeft
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.place.placeName
 import app.fortyseah.zmanim.ui.res.change_location
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
