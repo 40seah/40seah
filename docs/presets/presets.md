@@ -255,7 +255,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 - `chabad`: Always kept; only a vest kavua exempts (`ALWAYS_KEPT`)
   - Who holds it: TK 24:26, p. תרט [26966:251] ("בין אם הוא יותר משלושים יום, מכל מקום מכיון שלא קבעה לעצמה וסת עליה לחשוש לעונה בינונית"); KDT 8:10, p. ל [181658:46] (while she has no vest kavua she keeps all three)
   - Who holds otherwise: After three cycles longer than 30 days: Sidrei Taharah 189:20; Igros Moshe YD 3:46; ROY (YT 189:1). Two or more days from day 30, three times: RME DT p. סז
-- `mordechai-willig`: After three periods in a row that began on day 31 or later, or three by day 29, day 30 is not kept (`AFTER_THREE_PAST_30_OR_BY_29`) **(inferred: when it ends)**
+- `mordechai-willig`: After three periods in a row that began on day 31 or later, or three by day 29 with no bleeding again after a hefsek, day 30 is not kept (`AFTER_THREE_PAST_30_OR_BY_29`) **(inferred: when it ends, and bleeding again)**
   - Who holds it: AM p. קכט [128], of a woman who never sees before day 31 ("א"צ, דיש לה וסת קבוע דלא פחות מל"א, שהוא וסת שלילי, ואשה שיש לה וסת א"צ לחוש לעו"ב"); p. קכד [123] ("ולעולם גם בלי הצירוף הזה מותר, וא"צ לפרוש"); (website), shiur 51. Of one who three times saw by day 29, AM p. קכט [128] ("ולכאורה נ"מ גם באשה שהוחזקה ג"פ לראות לא יותר מכ"ט יום ... וא"צ לחוש לעונה בינונית"), and his conclusion, p. קל [129] ("ונראה דגם בוסת שלילי לימים יש דין וסת קבוע וא"צ לחוש לוסת אחר או לעו"ב"), which the preset follows **(owner's decision, ADR 0145)**. He gives no end; it was set by three, so three off that side end it
   - Who holds otherwise: Always kept: the root (SSH 189:1:4); Badei Hashulchan, whom he brings there and does not follow. The notes to the Ritva (Mossad Harav Kook), which he brings on p. קכד [123], speak of one who never sees before day 32
 - `shulchan-aruch`: Always kept; only a vest kavua exempts (`ALWAYS_KEPT`)
@@ -784,7 +784,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 - `chabad`: Kept (`KEPT`)
   - Who holds it: KDT 8:10, p. ל [181658:46] (while she has no vest kavua she keeps all three)
   - Who holds otherwise: as Chassidish
-- `mordechai-willig`: Not kept (`NOT_KEPT`), once she has had three intervals in a row with no pause between them; one sooner or later period moves the days at once **(inferred: when it begins on the sooner side, and when it ends)**
+- `mordechai-willig`: Not kept (`NOT_KEPT`), once she has had three cycles in a row with no pause or bleeding again after a hefsek; one sooner or later period moves the days at once **(inferred: when it begins on the sooner side, when it ends, and bleeding again)**
   - Who holds it: sooner, AM p. קכח [127] ("אשה שאינה רואה פחות מכ"ו ימים דינה כאשה שיש לה וסת לכל דבר לפני יום כ"ו ... א"צ לחוש לוסת שאינו קבוע באותו הזמן אם לא ראתה אף פעם אחת בתוך אותו זמן"); p. קכט [128] ("ולפ"ז ברואה לא פחות מכ"ו יש לה דין אשה שיש לה וסת ממש, וא"צ לחוש לוסת שא"ק"). Later, his conclusion, p. קל [129] ("ונראה דגם בוסת שלילי לימים יש דין וסת קבוע וא"צ לחוש לוסת אחר או לעו"ב"), set by three times as on p. קכט [128] ("שהוחזקה ג"פ") **(owner's decision, ADR 0145)**
   - Who holds otherwise: Kept: the root; Badei Hashulchan (biurim 186:3), whom he brings there and does not follow
 - `shulchan-aruch`: Kept (`KEPT`)

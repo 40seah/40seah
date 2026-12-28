@@ -540,7 +540,7 @@ enum class LongCycles(
     /** After three periods in a row that began on day 31 or later, until three in a row begin by day 30. */
     AFTER_THREE_PAST_30(cycles = IN_A_ROW, daysAway = null),
 
-    /** So too after three in a row that began by day 29, until three in a row begin later. */
+    /** So too after three in a row by day 29, none bleeding again after a hefsek, until three in a row begin later. */
     AFTER_THREE_PAST_30_OR_BY_29(cycles = IN_A_ROW, daysAway = null),
 
     /** When her last three periods all began two or more days away from day 30, on the same side. */

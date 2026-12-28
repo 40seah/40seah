@@ -588,6 +588,22 @@ class KavuaTest {
     }
 
     @Test
+    fun theFirstPeriodAfterAPauseIsNoChangeThoughSheBleedsAgain() {
+        // It has no interval to be off by. Then two sooner periods.
+        val h = every28Days()
+        h.add(EntryType.MISCARRIAGE, "2027-04-10T10:00")
+        h.sighting("2027-05-20T10:00")
+        h.hefsek("2027-05-24T13:00")
+        h.sighting("2027-05-30T10:00")
+        h.hefsek("2027-06-03T13:00")
+        h.mikvah("2027-06-10T23:30")
+        h.sightings("10:00", "2027-06-14", "2027-06-30")
+        assertFalse(h.isSetAsideBy("2027-06-30T10:00"))
+        h.sighting("2027-07-18T10:00")
+        assertTrue(h.isSetAsideBy("2027-07-18T10:00"), "the third since")
+    }
+
+    @Test
     fun aVestKavuaOfADateIsGoneAfterThreePeriodsOnOtherDates() {
         val sooner = soonerThanThe15th()
         assertFalse(sooner.isSetAsideBy("2027-11-13T10:00", passes))

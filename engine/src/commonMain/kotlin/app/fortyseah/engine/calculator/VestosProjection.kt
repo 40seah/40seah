@@ -103,7 +103,7 @@ internal class VestosProjection(
             val interval = flows.intervalAt(record.sources, i)
             if (!s.keptOnce) {
                 val wasExempt = longCycles.exempt
-                longCycles.add(record.sources.daysAt(i))
+                longCycles.add(i)
                 // A pause ends the exemption, the stricter side.
                 if (wasExempt && record.sources.daysAt(i) == null) {
                     flags += Flag.ask(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE, s.at, s.id)
@@ -313,21 +313,19 @@ internal class VestosProjection(
     }
 
     /**
-     * Whether [slot] comes sooner or later after the period before it than she has ever seen, once she has a run of
-     * intervals as long as a vest takes to set, with no pause in it (Am Mordechai 24, pp. 128-130). A haflagah never does.
+     * Whether [slot] is sooner or later after her last period than she has ever seen, once as many [cycleAt] in a row as
+     * set a vest had no pause or bleeding again (Am Mordechai 24, pp. 128-130). A haflagah never is.
      */
     private fun isOutsideHerCycles(slot: OnahSlot): Boolean {
         val seen = record.sources.filter { it.slot < slot }
-        val run = seen.withDays().takeLast(fixed.kavuaTimes)
-        if (run.size < fixed.kavuaTimes || run.any { (_, days) -> days == null }) return false
-        // Blood kept once was seen too, so it widens them.
-        val intervals = seen.indices.mapNotNull(seen::daysAt)
+        val run = seen.indices.filterNot { seen[it].keptOnce }.takeLast(fixed.kavuaTimes)
+        if (run.size < fixed.kavuaTimes || run.any { seen.cycleAt(it) == null }) return false
         val day =
-            run
-                .last()
-                .first.slot.dayDate
+            seen[run.last()]
+                .slot.dayDate
                 .dayNumberOn(slot.dayDate)
-        return day !in intervals.min()..intervals.max()
+        // Every interval she had: blood kept once too, and from a period that bled again, its beginning and its end.
+        return day < seen.indices.mapNotNull(seen::daysAt).min() || day > seen.indices.mapNotNull(seen::cycleAt).max()
     }
 
     /** Whether [reason] has an Or Zarua onah, [carriedOver] for one carried on; onah beinonis's setting places its. */
@@ -373,10 +371,11 @@ internal class VestosProjection(
 
     /** Whether onah beinonis is set aside for long cycles, from the intervals in days so far. */
     private inner class LongCycleTracker {
-        private val recent = ArrayDeque<Int>()
+        /** By [daysAt], each with its [cycleAt]. */
+        private val recent = ArrayDeque<Pair<Int, Int?>>()
 
         /** The sides of day 30, by the setting: enough in a row on one of them set onah beinonis aside. */
-        private val sides: List<(Int) -> Boolean> =
+        private val sides: List<(Pair<Int, Int?>) -> Boolean> =
             with(ves.onahBeinonisLongCycles) {
                 val first = fixed.beinonisDay
                 when (this) {
@@ -385,36 +384,39 @@ internal class VestosProjection(
                     }
 
                     LongCycles.AFTER_THREE_LONG -> {
-                        listOf { it > fixed.beinonisSecondDay }
+                        listOf { (days) -> days > fixed.beinonisSecondDay }
                     }
 
                     // YT 189:1, from day 31; when it ends is not stated, so as the option above (ADR 0044).
                     LongCycles.AFTER_THREE_PAST_30 -> {
-                        listOf { it > first }
+                        listOf { (days) -> days > first }
                     }
 
                     LongCycles.AFTER_THREE_PAST_30_OR_BY_29 -> {
-                        listOf({ it > first }, { it < first })
+                        // Bleeding again in the clean days is no cycle by day 29.
+                        listOf({ (days) -> days > first }, { (_, cycle) -> cycle != null && cycle < first })
                     }
 
                     LongCycles.TWO_DAYS_AWAY, LongCycles.THREE_AWAY_HAFLAGAH_ONLY -> {
                         val away = checkNotNull(daysAway)
-                        listOf({ it <= first - away }, { it >= first + away })
+                        listOf({ (days) -> days <= first - away }, { (days) -> days >= first + away })
                     }
                 }
             }
 
         /** The side her periods are on, if one sets it aside. */
-        private var side: ((Int) -> Boolean)? = null
+        private var side: ((Pair<Int, Int?>) -> Boolean)? = null
 
         val exempt: Boolean get() = side != null
 
         /** Yom hachodesh is set aside with onah beinonis, leaving the haflagah alone. */
         val haflagahOnly: Boolean get() = exempt && ves.onahBeinonisLongCycles == LongCycles.THREE_AWAY_HAFLAGAH_ONLY
 
-        fun add(days: Int?) {
+        /** Adds the interval to the [i]th source. */
+        fun add(i: Int) {
             val inARow = ves.onahBeinonisLongCycles.cycles ?: return
-            if (days == null) recent.clear() else recent.addLast(days)
+            val days = record.sources.daysAt(i)
+            if (days == null) recent.clear() else recent.addLast(days to record.sources.cycleAt(i))
             if (recent.size > inARow) recent.removeFirst()
             // Set aside until as many come off that side; where days from day 30 decide, only while all are on it.
             val lasts = ves.onahBeinonisLongCycles.daysAway == null

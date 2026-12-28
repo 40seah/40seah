@@ -775,7 +775,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   its switch and lead titles, and the card that has its switch. `startsOn` and `START_OFF`: which are on, or off, until
   she says otherwise.
 - `NotificationPrefs`, `on`, `allOff`, `lead`, `turned`, `withLead`: which kinds are on, if any, and how long before.
-- `bedikahAt`: when a day's bedikah is due; the second of two goes before sunset by the bedikah lead.
+- `bedikahAt`, `morningOf`: when a day's bedikah is due, and her morning time for one; the second of two goes before sunset by the bedikah lead.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
   due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card. `Reminders.schedule`
   turns the engine's `occasions` into notifications by her settings; it decides no time of its own.
@@ -1374,7 +1374,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
-- `withDays`: every source an interval is counted from, each with its own.
+- `onsetBefore`, `cycleAt`: where the period before began, which may have bled again since, and the days from it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
 

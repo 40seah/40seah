@@ -410,6 +410,38 @@ class OnahRulesTest {
     }
 
     @Test
+    fun bleedingAgainInTheCleanDaysIsNoCycleOfItsOwn() {
+        val settings =
+            customVestos {
+                it.copy(
+                    outsideHerCycles = Kept.NOT_KEPT,
+                    onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30_OR_BY_29,
+                )
+            }
+
+        fun bleedingAgain(
+            first: String,
+            hefsek: String,
+            again: String,
+            vararg then: String,
+        ) = History().apply {
+            sighting("${first}T10:00")
+            hefsek("${hefsek}T15:00")
+            sightings("10:00", again, *then)
+        }
+        // Periods on 30 January and 27 February are two cycles, though the flows are 28, 12 and 18 days apart.
+        val two = bleedingAgain("2027-01-30", "2027-02-03", "2027-02-10", "2027-02-27")
+        two.sighting("2027-01-03T10:00")
+        val kept = two.timeline("2027-03-28", "2027-03-29", settings)
+        assertTrue("beinonis30" in kept.kinds("day of 2027-03-28"))
+        assertTrue("hachodesh" in kept.kinds("day of 2027-03-29"))
+        // The period of 5 February came on day 34 from where the one before it began, though 23 from its last flow.
+        val long = bleedingAgain("2027-01-03", "2027-01-07", "2027-01-14", "2027-02-05", "2027-03-04", "2027-03-31")
+        val day30 = long.timeline("2027-04-29", "2027-04-29", settings).kinds("day of 2027-04-29")
+        assertTrue(day30.containsAll(listOf("beinonis30", "hachodesh")), "$day30")
+    }
+
+    @Test
     fun bloodOnABedikahThatSetAVestCountsAmongHerCycles() {
         // Intervals of 28, 29 and 28 days, and blood on day 24 before the last: its date comes on day 26.
         val h = one().apply { sightings("10:00", "2027-01-30", "2027-02-27") }

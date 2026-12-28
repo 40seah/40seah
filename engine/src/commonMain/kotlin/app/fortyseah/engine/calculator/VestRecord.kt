@@ -111,9 +111,17 @@ internal fun List<Source>.previousOf(j: Int): Source? =
 /** The interval in days from the source before the [j]th, both counted (p. 65); null across a pause. */
 internal fun List<Source>.daysAt(j: Int): Int? = previousOf(j)?.slot?.dayDate?.dayNumberOn(this[j].slot.dayDate)
 
-/** Each source an interval is counted from, with its own interval by [daysAt]: all but blood kept once. */
-internal fun List<Source>.withDays(): List<Pair<Source, Int?>> =
-    indices.filterNot { this[it].keptOnce }.map { this[it] to daysAt(it) }
+/** The source that began the period [previousOf] the [j]th is in, which may have bled again since. */
+internal fun List<Source>.onsetBefore(j: Int): Source? =
+    previousOf(j)?.let { last -> first { !it.keptOnce && it.flow.period == last.flow.period } }
+
+/** The days from [onsetBefore] to the [j]th source; null across a pause, and for bleeding again in the same period. */
+internal fun List<Source>.cycleAt(j: Int): Int? =
+    onsetBefore(j)
+        ?.takeIf { it.flow.period != this[j].flow.period }
+        ?.slot
+        ?.dayDate
+        ?.dayNumberOn(this[j].slot.dayDate)
 
 /**
  * What the entries give the vestos: the periods and findings that set them, and where a pregnancy or a birth stops

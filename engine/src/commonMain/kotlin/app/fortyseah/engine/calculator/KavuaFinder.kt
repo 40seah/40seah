@@ -231,9 +231,9 @@ internal class KavuaFinder(
                     val due = previous?.let { k.after(it, expected) }
                     val on = s.slot == due
                     // Counted from where the period before it began, it is on it, though that one bled again since.
-                    val onset = previous?.let { last -> kavuaSources.first { it.flow.period == last.flow.period } }
-                    val onIt = onset?.let { s.slot == k.after(it, expected) }
-                    if (onIt == true) {
+                    val onIt = kavuaSources.onsetBefore(j)?.let { s.slot == k.after(it, expected) }
+                    // Nor is the first after a pause, which has no interval, off it.
+                    if (onIt != false) {
                         changes = 0
                         counted = s.flow.period
                     }
