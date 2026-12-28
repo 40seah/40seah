@@ -187,6 +187,9 @@ object SettingsCodec {
             hachodesh.choice<Kept>("yom-hachodesh-carried", {
                 it.yomHachodeshDuringFlow
             }, { r, v -> r.copy(yomHachodeshDuringFlow = v) }),
+            hachodesh.choice<Kept>("outside-her-cycles", {
+                it.outsideHerCycles
+            }, { r, v -> r.copy(outsideHerCycles = v) }),
             hachodesh.choice<MissingMonthDay>("missing-30th", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
@@ -200,6 +203,9 @@ object SettingsCodec {
                 { r, v -> r.copy(kavuaUprooting = v) },
                 RavQuestion.UPROOTING_WITHOUT_BEDIKAH,
             ),
+            ves.choice<KavuaAfterChanges>("kavua-after-changes", {
+                it.kavuaAfterChanges
+            }, { r, v -> r.copy(kavuaAfterChanges = v) }),
             ves.choice<WeekdayVest>("weekday-vest", {
                 it.weekdayVest
             }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST),

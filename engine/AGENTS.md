@@ -4,7 +4,7 @@ These rules add to the root AGENTS.md, which applies here too. Read the file bel
 
 - @../docs/rules/40seah.md (what may change, and with what source)
 
-Source: CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048, 0083, 0116, 0143.
+Source: CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048, 0083, 0116, 0143, 0145.
 `SettingsTest`, `PresetTableTest` and `GoldenFixtureTest` check part of this.
 
 ## What a rule change touches

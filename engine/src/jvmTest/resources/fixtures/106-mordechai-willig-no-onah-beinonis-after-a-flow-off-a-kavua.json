@@ -1,0 +1,22 @@
+{
+  "name": "R. Mordechai Willig: a flow off a vest kavua keeps no onah beinonis beside it",
+  "notes": "Synthetic. Periods on 10 Adar I, Adar II, Nisan and Iyar set a vest kavua of the date, with cycles of 31, 30 and 31 days, so her cycles set nothing. The one of 9 June, 4 Sivan, came off it: its haflagah of 24 and its date, 4 Tammuz, are kept beside the kavua, and its day 30, 8 July, is not (Am Mordechai 24, p. 129). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-willig" },
+  "range": ["2027-06-20", "2027-07-16"],
+  "entries": [
+    { "type": "sighting", "at": "2027-02-17T10:00" },
+    { "type": "sighting", "at": "2027-03-19T10:00" },
+    { "type": "sighting", "at": "2027-04-17T10:00" },
+    { "type": "sighting", "at": "2027-05-17T10:00" },
+    { "type": "sighting", "at": "2027-06-09T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-07-02": ["haflagah24"],
+      "day of 2027-07-09": ["hachodesh"],
+      "day of 2027-07-15": ["kavua-hachodesh10"]
+    },
+    "onahsComplete": true
+  }
+}

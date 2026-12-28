@@ -100,13 +100,8 @@ internal class VestosProjection(
             val paused: (OnahSlot) -> Boolean = if (s.whileStopped) ({ false }) else record::isPaused
             val lead = leads[i]
             val interval = flows.intervalAt(record.sources, i)
-            if (!s.keptOnce) {
-                val wasExempt = longCycles.exempt
-                longCycles.add(record.sources.daysAt(i))
-                // A pause ends the exemption, the stricter side.
-                if (wasExempt && record.sources.daysAt(i) == null) {
-                    flags += Flag.ask(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE, s.at, s.id)
-                }
+            if (!s.keptOnce && longCycles.add(i)) {
+                flags += Flag.ask(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE, s.at, s.id)
             }
             // While vestos are stopped, only a kavua set in the months after a birth. One from bedikahs kept lechumra
             // keeps its onahs from them alone, below; in full, it is like any other (TH 1, 8:37).
@@ -212,6 +207,7 @@ internal class VestosProjection(
             // vest kavua; not while long cycles keep the haflagah alone (DT p. 76).
             fun keepHachodesh(slot: OnahSlot) =
                 ownVest(slot) && onKavua.none { it > s.slot && it < slot } &&
+                    (ves.outsideHerCycles == Kept.KEPT || !isOutsideHerCycles(slot)) &&
                     (ves.yomHachodeshAfterNewFlow == YomHachodeshAfterNewFlow.KEPT_ONCE || keep(slot))
             if (!longCycles.haflagahOnly) {
                 for (o in s.origins) {
@@ -310,6 +306,23 @@ internal class VestosProjection(
         return leads
     }
 
+    /**
+     * Whether [slot] is sooner or later after her last period began than she has ever seen, once as many cycles as set
+     * a vest kavua came with no pause between them (Am Mordechai 24, pp. 128-130).
+     */
+    private fun isOutsideHerCycles(slot: OnahSlot): Boolean {
+        val seen = record.sources.filter { it.slot < slot }
+        val last = seen.lastOrNull { !it.keptOnce } ?: return false
+        val setting =
+            seen.indices
+                .filter { seen.cycleForKavuaAt(it) != null }
+                .groupingBy { seen[it].segment }
+                .eachCount()
+        if (last.whileStopped || setting.values.none { it >= fixed.kavuaTimes }) return false
+        val had = seen.indices.mapNotNull(seen::cycleAt)
+        return seen.onsetOf(last).daysTo(slot) !in had.min()..had.max()
+    }
+
     /** Whether [reason] has an Or Zarua onah, [carriedOver] for one carried on; onah beinonis's setting places its. */
     private fun hasOrZarua(
         reason: Reason,
@@ -351,45 +364,81 @@ internal class VestosProjection(
         }
     }
 
-    /** Whether onah beinonis is set aside for long cycles, from the intervals in days so far. */
+    /** Whether onah beinonis is set aside for long or short cycles, from the intervals in days so far. */
     private inner class LongCycleTracker {
         private val recent = ArrayDeque<Int>()
-        var exempt = false
-            private set
 
-        /** Yom hachodesh is set aside with onah beinonis, leaving the haflagah alone. */
-        val haflagahOnly: Boolean get() = exempt && ves.onahBeinonisLongCycles == LongCycles.THREE_AWAY_HAFLAGAH_ONLY
-
-        fun add(days: Int?) {
-            val inARow = ves.onahBeinonisLongCycles.cycles
-            if (days == null) recent.clear() else recent.addLast(days)
-            if (inARow != null && recent.size > inARow) recent.removeFirst()
-            val full = recent.size == inARow
-            val first = fixed.beinonisDay
-
-            // Exempt after enough in a row past [day], until as many come back by it.
-            fun afterRunPast(day: Int) = full && if (exempt) recent.any { it > day } else recent.all { it > day }
-            exempt =
-                when (ves.onahBeinonisLongCycles) {
+        /** The sides of day 30, by the setting: enough in a row on one of them set onah beinonis aside. */
+        private val sides: List<(Int) -> Boolean> =
+            with(ves.onahBeinonisLongCycles) {
+                val first = fixed.beinonisDay
+                when (this) {
                     LongCycles.ALWAYS_KEPT -> {
-                        false
+                        emptyList()
                     }
 
                     LongCycles.AFTER_THREE_LONG -> {
-                        afterRunPast(fixed.beinonisSecondDay)
+                        listOf { it > fixed.beinonisSecondDay }
                     }
 
                     // YT 189:1, from day 31; when it ends is not stated, so as the option above (ADR 0044).
                     LongCycles.AFTER_THREE_PAST_30 -> {
-                        afterRunPast(first)
+                        listOf { it > first }
                     }
 
-                    // Far enough from day 30, all on one side.
+                    LongCycles.AFTER_THREE_PAST_30_OR_BY_29 -> {
+                        listOf({ it > first }, { it < first })
+                    }
+
                     LongCycles.TWO_DAYS_AWAY, LongCycles.THREE_AWAY_HAFLAGAH_ONLY -> {
-                        val away = ves.onahBeinonisLongCycles.daysAway
-                        full && away != null && (recent.all { it <= first - away } || recent.all { it >= first + away })
+                        val away = checkNotNull(daysAway)
+                        listOf({ it <= first - away }, { it >= first + away })
                     }
                 }
+            }
+
+        /** The side her periods are on, if one sets it aside, and how many in a row since came off it. */
+        private var side: ((Int) -> Boolean)? = null
+        private var off = 0
+
+        /** Held as a vest kavua, it waits, as one does, while vestos are stopped. */
+        private var waits = false
+
+        /** The segment of the last source added. */
+        private var segment = 0
+
+        val exempt: Boolean get() = side != null && !waits
+
+        /** Yom hachodesh is set aside with onah beinonis, leaving the haflagah alone. */
+        val haflagahOnly: Boolean get() = exempt && ves.onahBeinonisLongCycles == LongCycles.THREE_AWAY_HAFLAGAH_ONLY
+
+        /**
+         * Adds the [i]th source by its interval, or, held as a vest kavua, by its whole cycle; whether a pause before it
+         * ended what was set aside.
+         */
+        fun add(i: Int): Boolean {
+            val inARow = ves.onahBeinonisLongCycles.cycles ?: return false
+            val asAVestKavua = ves.onahBeinonisLongCycles.asAVestKavua
+            val s = record.sources[i]
+            waits = asAVestKavua && s.whileStopped
+            if (s.segment != segment) recent.clear()
+            segment = s.segment
+            val days = if (asAVestKavua) record.sources.cycleForKavuaAt(i) else record.sources.daysAt(i)
+            // With none after a pause, all starts again, the stricter side; held as a vest kavua, it counts for nothing.
+            if (days == null) {
+                val ended = !asAVestKavua && side != null
+                if (ended) side = null
+                return ended
+            }
+            recent.addLast(days)
+            if (recent.size > inARow) recent.removeFirst()
+            off = if (side?.invoke(days) == true) 0 else off + 1
+            // Set aside until as many come off that side; where days from day 30 decide, until one does.
+            val until = if (ves.onahBeinonisLongCycles.daysAway == null) inARow else 1
+            val set = sides.firstOrNull { recent.size == inARow && recent.all(it) }
+            if (set != null) off = 0
+            side = set ?: side?.takeIf { off < until }
+            return false
         }
     }
 

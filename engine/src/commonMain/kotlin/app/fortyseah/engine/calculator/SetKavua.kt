@@ -31,7 +31,7 @@ internal class SetKavua(
     val hits: Set<OnahSlot>
         field = mutableSetOf(setSlot)
 
-    /** Where its misses set it aside, each until a period on it brought it back, if one did. */
+    /** Where misses, changes or another kavua set it aside, each until a period on it brought it back, if one did. */
     private val aside = mutableListOf<Stretch>()
 
     /** Set by sightings in the months after a birth: kept in them too. */
@@ -93,6 +93,16 @@ internal class SetKavua(
 
     fun setAside(from: OnahSlot) {
         aside += Stretch(from)
+    }
+
+    /** Changes ended it, by the setting: nothing brings it back. */
+    var isGone = false
+        private set
+
+    /** It is gone for good from [from], or from where it was set aside before. */
+    fun endForGood(from: OnahSlot) {
+        if (uprootedAt == null) setAside(from)
+        isGone = true
     }
 
     /** It gives way from [from] to another vest kavua of the same days: the same in full, or a fixed interval. */

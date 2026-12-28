@@ -54,7 +54,7 @@
     <string name="zmanim_settings_open">זמנים סעטינגס</string>
     <string name="zmanim_on_page">אויפן זמנים בלאט</string>
     <string name="zmanim_sea_level_note">נץ החמה און שקיעה זענען אויפן סי לעוועל, ווי אין די געדרוקטע לוחות.</string>
-    <string name="zmanim_tonight">היינט ביי נאכט: %1$s</string>
+    <string name="zmanim_tonight">היינט ביינאכט: %1$s</string>
     <string name="zmanim_this_friday">דעם פרייטאג: %1$s</string>
     <string name="zmanim_out_of_range">דער נומער איז אויסער די גרעניצן.</string>
     <string name="zmanim_choose_shitos">שטעלט אן יעדן זמן וואס שטייט אין אייער לוח. ביי יעדן שטייט זיין זמן פאר היינט.</string>

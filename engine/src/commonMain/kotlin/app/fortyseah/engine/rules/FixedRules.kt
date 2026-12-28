@@ -24,13 +24,13 @@ data class FixedRules(
      */
     val missingEntriesDays: Int,
     /**
-     * Times that set a vest kavua (SA 189:2; BB 8:1, 8:7): intervals for a haflagah, its dilug and a weekday, so one
-     * more period; periods for a date, its dilug and a sirug. For a dilug BB differs (ADR 0075); a weekday, ADR 0086.
+     * Times that set a vest kavua (SA 189:2; BB 8:1, 8:7; ADRs 0075 and 0086): periods for a date, its dilug and a sirug,
+     * else intervals, so one more period. As many intervals show when she sees ([VestosRules.outsideHerCycles]).
      */
     val kavuaTimes: Int,
     /**
-     * Misses that uproot a vest kavua (SA 189:2; Code of Jewish Family Purity, p. 69). As many periods in a row with no
-     * blood on a bedikah before them end the onahs kept before each vest (inferred: THK 16:8 with SA 189:2).
+     * Misses that uproot a vest kavua (SA 189:2; Code of Jewish Family Purity, p. 69), or periods not on it, by
+     * [KavuaAfterChanges]. As many with no blood on a bedikah before end the onahs kept before vests (inferred: THK 16:8).
      */
     val uprootingMisses: Int,
     /** A sirug's step, no source quoted yet (ADR 0075): the same day that many months on, each one that has it. */

@@ -246,6 +246,11 @@ sealed interface StatusLine {
     /** An onah that needs a bedikah ended with none recorded: separated until one is. */
     data object BedikahNeeded : StatusLine
 
+    /** As [BedikahNeeded], where it is best made by day on [date], still ahead; one made sooner is enough. */
+    data class BedikahBestOn(
+        override val date: LocalDate,
+    ) : Dated
+
     /** Mikvah night is on Shabbos or Yom Tov, or after one: today is the day to prepare for it. */
     data class PrepareMikvah(
         val preparation: MikvahPreparation,
@@ -354,7 +359,8 @@ internal fun todayView(
                         lines += StatusLine.OnahNow(onah.slot.onah)
                         lines += StatusLine.OnahTimes(onah.told.start, onah.told.endExclusive, mainReason(onah))
                     } else {
-                        lines += StatusLine.BedikahNeeded
+                        val best = status.bedikahNeeded?.bedikahBest?.takeIf { now < it.from }
+                        lines += best?.let { StatusLine.BedikahBestOn(it.date) } ?: StatusLine.BedikahNeeded
                     }
                 }
 

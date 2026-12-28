@@ -72,7 +72,8 @@ class PresetTableTest {
 
     @Test
     fun aRuleTheAppLacksIsRefused() {
-        val table = edited("### `vestos.long-cycles`: Long cycles") { it.replace("long-cycles", "longer-cycles") }
+        val table =
+            edited("### `vestos.long-cycles`: Long or short cycles") { it.replace("long-cycles", "longer-cycles") }
         assertFailsWith<IllegalArgumentException> { PresetTable.parse(table) }
     }
 

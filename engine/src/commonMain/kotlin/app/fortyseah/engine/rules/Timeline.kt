@@ -393,6 +393,12 @@ enum class BedikahOnOnah(
     REQUIRED(null),
 }
 
+/** The day whose day onah a bedikah is best made in: on [date], [from] its start. */
+data class BestBedikah(
+    val date: LocalDate,
+    val from: Instant,
+)
+
 /** An onah on which a period is expected. Several vestos on one onah are one [VesesOnah] with several reasons. */
 @EngineOnly
 data class VesesOnah(
@@ -406,8 +412,8 @@ data class VesesOnah(
     /** On another clock, it begins sooner here than where her latest period was: ask a rav (ADR 0084). */
     val startsSoonerHere: Boolean,
     /**
-     * The bedikah after the onah, the strongest its reasons call for: required after a vest kavua, and after onah
-     * beinonis by the setting; a reminder after haflagah and yom hachodesh. Null when none is, or a period began since.
+     * The bedikah after the onah, the strongest its reasons call for: required after a vest kavua and, by the settings,
+     * after onah beinonis, or a reminder after haflagah and yom hachodesh. Null when none is, or a period began since.
      */
     val bedikah: BedikahOnOnah? = null,
     /** How many bedikos it calls for, from its start: two at its start and its end, by the setting. */
@@ -419,6 +425,8 @@ data class VesesOnah(
      * when it is asked for until recorded, or when none is called for.
      */
     val bedikahAwaitedUntil: Instant? = null,
+    /** When the bedikah after it is best made, by [BeinonisBedikahDays.bestTheNextDay]; null for as it ends. */
+    val bedikahBest: BestBedikah? = null,
 ) {
     /**
      * Until when the onah keeps her separated: its end, or with a required bedikah the later of its end and the
@@ -426,6 +434,9 @@ data class VesesOnah(
      */
     val heldUntil: Instant?
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
+
+    /** From when she is reminded of the bedikah after it: its end, or [bedikahBest]. */
+    val bedikahAskedFrom: Instant get() = bedikahBest?.from ?: end
 
     /** Its start and end as the app says them, to the minute (ADR 0126). */
     val told: OpenEndRange<Instant> get() = (start..<end).rounded()

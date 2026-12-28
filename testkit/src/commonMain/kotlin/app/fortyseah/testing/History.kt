@@ -98,6 +98,11 @@ class History(
     fun sightings(
         time: String,
         vararg dates: String,
+    ) = sightings(time, dates.map(LocalDate::parse))
+
+    fun sightings(
+        time: String,
+        dates: List<LocalDate>,
     ) = dates.forEach { sighting("${it}T$time") }
 
     /** Answers a suggested pattern, as the user does with her rav. */

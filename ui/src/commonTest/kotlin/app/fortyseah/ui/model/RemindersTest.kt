@@ -7,7 +7,10 @@ import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.hefsekDeadline
+import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.chassidishClock
@@ -149,6 +152,35 @@ class RemindersTest {
             Instant.parse("2027-01-08T14:00:00Z"),
             NotificationPrefs().bedikahAt(date, BedikahTime.MORNING, sunset, start, brooklyn.timeZone),
         )
+    }
+
+    @Test
+    fun aBedikahBestMadeADayLaterIsRemindedThatMorningOrAroundShabbosAndYomTov() {
+        /** When she is reminded of the bedikah of day 30 after a period at [onset], five days before it. */
+        fun reminded(
+            onset: String,
+            prefs: NotificationPrefs = everyReminderOn,
+        ): Instant {
+            val h = History().apply { cycle(onset) }
+            val now = h.at(onset) + 24.days
+            val list = schedule(h.entries, now, prefs, settings = Presets.of(PresetId.MORDECHAI_WILLIG)).ahead
+            return list.single { it.text == ReminderText.Bedikah(BedikahSlot.AfterOnah) }.at
+        }
+
+        fun day(
+            month: Int,
+            day: Int,
+        ) = clock.boundaries(LocalDate(2027, month, day), brooklyn)
+        assertEquals(Instant.parse("2027-02-02T14:00:00Z"), reminded("2027-01-03T10:00"), "her morning time, 9:00")
+        // Day 31 is Shabbos, 6 February: as the night of day 30 ends, or once Shabbos is over after a day onset.
+        assertEquals(day(2, 5).sunrise.roundedLater(), reminded("2027-01-07T03:00"))
+        val shabbos = clock.restWindows(LocalDate(2027, 2, 6), LocalDate(2027, 2, 6), brooklyn).single()
+        assertEquals(shabbos.end.roundedLater(), reminded("2027-01-07T10:00"))
+        // Day 31 is Friday, 5 February, and her time is after candle lighting.
+        val late = everyReminderOn.copy(bedikahTime = LocalTime(19, 0))
+        assertEquals(day(2, 5).sunrise.roundedLater(), reminded("2027-01-06T10:00", late))
+        // Day 31 is the first day of Pesach, 22 April.
+        assertEquals(day(4, 21).sunrise.roundedLater(), reminded("2027-03-23T03:00"))
     }
 
     @Test

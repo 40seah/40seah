@@ -58,6 +58,7 @@ import app.fortyseah.ui.res.slot_before_sunset
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_awaiting_hefsek
+import app.fortyseah.ui.res.status_bedikah_best_on
 import app.fortyseah.ui.res.status_bedikah_counted_as_missed
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_missing_asked
@@ -246,6 +247,7 @@ private val StatusLine.namesCity: Boolean
             is StatusLine.ShailahPending,
             StatusLine.PredictionsPaused,
             StatusLine.BedikahNeeded,
+            is StatusLine.BedikahBestOn,
             is StatusLine.BedikahMissing,
             StatusLine.KavuaSuggested,
             is StatusLine.Cautioned,
@@ -357,6 +359,10 @@ fun statusText(
 
         StatusLine.BedikahNeeded -> {
             stringResource(Res.string.status_bedikah_needed)
+        }
+
+        is StatusLine.BedikahBestOn -> {
+            stringResource(Res.string.status_bedikah_best_on, shortDateText(line.date))
         }
 
         StatusLine.KavuaSuggested -> {

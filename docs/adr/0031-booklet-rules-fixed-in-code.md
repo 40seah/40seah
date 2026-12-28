@@ -6,8 +6,9 @@
   which names their numbers outside the calculator, and by
   [0086](0086-the-stricter-side-until-her-rav-answers.md), which makes a missing bedikah on day 1 or 7 and uprooting
   a vest kavua settings, and by [0088](0088-the-bedikos-she-keeps-are-her-ravs-instruction.md), which lets her keep
-  fewer bedikos, as her rav tells her, and by [0122](0122-the-chabad-presets-own-times.md), where Shabbos may end
-  after nightfall
+  fewer bedikos, as her rav tells her, by [0122](0122-the-chabad-presets-own-times.md), where Shabbos may end
+  after nightfall, and by [0145](0145-a-preset-by-rav-willig-under-general-ashkenazi.md), which makes
+  an early period, one return and a reminder bedikah settings
 - Date: 2026-12-14
 
 ## Context

@@ -40,7 +40,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 9
+    const val RULES_NUMBER: Int = 10
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -214,7 +214,14 @@ object Engine {
             bedikahNeeded =
                 timeline.onahsAwaitingBedikah
                     .filter { it.awaitsBedikah(now) && timeline.periodAt(it.start) == period }
-                    .maxWithOrNull(compareBy({ it.bedikah == BedikahOnOnah.REQUIRED }, { it.start })),
+                    // One due already before one best made later.
+                    .maxWithOrNull(
+                        compareBy(
+                            { it.bedikah == BedikahOnOnah.REQUIRED },
+                            { it.bedikahAskedFrom <= now },
+                            { it.start },
+                        ),
+                    ),
             missingBedikah =
                 cycle?.takeIf { inCycle }?.let { missingBedikah(it, timeline, settings, moment.dayDate) },
             ravQuestions = timeline.ravQuestions(until = now),

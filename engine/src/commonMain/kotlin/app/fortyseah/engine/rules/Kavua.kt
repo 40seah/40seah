@@ -99,8 +99,8 @@ data class Kavua(
     /** The sighting that completed the pattern. */
     val setAt: Instant,
     /**
-     * When it was set aside, having passed enough times with no sighting; null while in effect. It can be later than
-     * the last entry: the onah that would be its last miss, if no period is entered.
+     * When it was set aside, having passed enough times with no sighting or, by [KavuaAfterChanges], after enough
+     * periods not on it; null while in effect. It can be later than the last entry: the onah that would be its last miss.
      */
     val uprootedFrom: Instant?,
     /** A pass with no bedikah since its last period on it leaves it in doubt: onah beinonis is kept too. */

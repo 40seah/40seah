@@ -1,10 +1,13 @@
 package app.fortyseah.engine.facts
 
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.mikvahAhead
+import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.onah
 import app.fortyseah.testing.sampleCycle
@@ -62,6 +65,13 @@ class RoundedMinutesTest {
         val during = cycle.run { snapshot(at("2026-12-28T12:00")) }
         val (starts, ends) = during.todaysTimes()
         val onCard = before.day(LocalDate(2026, 12, 28)).onahs.first { it.onah == Onah.DAY }
+        val willig = Presets.of(PresetId.MORDECHAI_WILLIG)
+        val bestNextDay = cycle.run { snapshot(at("2026-12-28T12:00"), willig) }.next<Occasion.BedikahAfterOnah>()
+        val dayAfter = chassidishClock.boundaries(LocalDate(2026, 12, 29), brooklyn).sunrise
+        // Day 30 is Friday, 1 January, so its bedikah is best made on Shabbos.
+        val onErevShabbos = mikvahDue(LocalDate(2026, 12, 15)).apply { mikvah("2026-12-15T20:00") }
+        val bestOnShabbos =
+            onErevShabbos.run { snapshot(at("2027-01-01T12:00"), willig) }.next<Occasion.BedikahAfterOnah>()
         return mapOf(
             "hefsek by, Today" to (hefsekBy to hefsek.todaysTimes().single()),
             "hefsek by, reminder" to (hefsekBy to hefsek.next<Occasion.Hefsek>().at),
@@ -73,6 +83,8 @@ class RoundedMinutesTest {
             "onah starts, day card" to (onah.start to onCard.start),
             "onah ends, day card" to (onah.end to onCard.end),
             "bedikah after the onah, reminder" to (onah.end to during.next<Occasion.BedikahAfterOnah>().at),
+            "bedikah best the next day, reminder" to (dayAfter to bestNextDay.at),
+            "bedikah best on Shabbos, reminder" to (nightfall(LocalDate(2027, 1, 2)) to bestOnShabbos.at),
             "onah to come, reminder" to (toCome.start to before.next<Occasion.OnahStart>().at),
             "mikvah night, Today" to (night to due.todaysTimes().single()),
             "mikvah entered, Today" to (night to entered.todaysTimes().single()),
@@ -93,6 +105,8 @@ class RoundedMinutesTest {
                 "onah ends, Today",
                 "onah ends, day card",
                 "bedikah after the onah, reminder",
+                "bedikah best the next day, reminder",
+                "bedikah best on Shabbos, reminder",
                 "mikvah night, Today",
                 "mikvah entered, Today",
                 "mikvah night, reminder",

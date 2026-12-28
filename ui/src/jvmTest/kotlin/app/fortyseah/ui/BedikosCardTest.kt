@@ -21,6 +21,7 @@ import app.fortyseah.ui.res.bedikos_leave_out
 import app.fortyseah.ui.res.bedikos_required
 import app.fortyseah.ui.res.missing_bedikah_moves
 import app.fortyseah.ui.res.missing_bedikah_recount
+import app.fortyseah.ui.res.morning_bedikah
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.text.slotName
@@ -39,12 +40,13 @@ class BedikosCardTest {
     private val notifications = string(ReminderKind.BEDIKAH.title)
     private val required = string(Res.string.bedikos_required)
 
-    /** The card of [model] on screen while [act] works it. */
+    /** The [card] of [model] on screen while [act] works it. */
     private fun onCard(
         model: AppModel,
+        card: CardKind = CardKind.BEDIKOS,
         act: AppScene.() -> Unit,
     ) {
-        model.pages.open(CardKind.BEDIKOS)
+        model.pages.open(card)
         drawnStill(model, act = act)
     }
 
@@ -94,6 +96,16 @@ class BedikosCardTest {
                 assertFalse(string(Res.string.notif_allow) in texts())
                 tap(notifications)
                 assertEquals(!allowed, string(Res.string.notif_allow) in texts())
+            }
+        }
+
+    @Test
+    fun theNotificationsPageHasTheMorningTimeWhereABedikahIsBestThen() =
+        listOf(PresetId.CHASSIDISH to false, PresetId.MORDECHAI_WILLIG to true).forEach { (preset, shown) ->
+            val model = sampleModel(now)
+            model.settings.choosePreset(preset)
+            onCard(model, CardKind.NOTIFICATIONS) {
+                assertEquals(shown, string(Res.string.morning_bedikah) in texts(), "$preset")
             }
         }
 

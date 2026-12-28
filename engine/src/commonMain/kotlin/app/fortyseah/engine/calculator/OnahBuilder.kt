@@ -2,11 +2,13 @@ package app.fortyseah.engine.calculator
 
 import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.BeinonisBedikah
+import app.fortyseah.engine.rules.BestBedikah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.ONE_BEDIKAH
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.Reason
+import app.fortyseah.engine.rules.ReminderBedikahUntil
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestSpan
 import app.fortyseah.engine.rules.VestosRules
@@ -14,6 +16,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.OnahWindow
+import app.fortyseah.zmanim.plusDays
 import kotlin.time.Instant
 
 /** Builds the onahs of the timeline from what was projected: their times here, and the bedikah each asks for. */
@@ -38,19 +41,20 @@ internal class OnahBuilder(
             .mapNotNull { (slot, reasons) ->
                 val window = windows.of(slot)
                 if (window.start >= rangeEnd) return@mapNotNull null
-                // Only an onah while she is permitted calls for one, and once a period begins, whether or not it
-                // counts for vestos, it no longer matters.
+                // Only an onah that begins while she is permitted calls for one, and once a period begins, whether or
+                // not it counts for vestos, it no longer matters.
                 val before = cycles.lastOrNull { it.start < window.start }
-                val permitted = before == null || before.mikvahAt?.let { it < window.end } == true
-                val bedikah =
-                    bedikahAfter(
-                        slot,
-                        reasons,
-                    ).takeIf { permitted && cycles.none { it.start >= window.start } }
-                val needsBedikah = bedikah != null
+                val permitted = before == null || before.mikvahAt?.let { it <= window.start } == true
+                val asking =
+                    if (permitted && cycles.none { it.start >= window.start }) {
+                        reasons.mapNotNull { reason -> bedikahFor(slot, reason)?.let { reason to it } }
+                    } else {
+                        emptyList()
+                    }
+                val bedikah = asking.maxOfOrNull { it.second }
                 // At the start and the end of the onah, by the setting, for onah beinonis (DTH 6:8).
                 val bedikos =
-                    if (reasons.any { it is Reason.OnahBeinonis && beinonisBedikah(slot, it) != null }) {
+                    if (asking.any { (reason, _) -> reason is Reason.OnahBeinonis }) {
                         ves.beinonisBedikah.count
                     } else {
                         ONE_BEDIKAH
@@ -72,8 +76,9 @@ internal class OnahBuilder(
                             .map { it.at }
                             .filter { it >= window.start }
                             .getOrNull(bedikos - 1)
-                            ?.takeIf { needsBedikah },
+                            ?.takeIf { bedikah != null },
                     bedikahAwaitedUntil = bedikah?.awaitedFor?.let { reminderUntil(slot, window.end + it) },
+                    bedikahBest = bestBedikah(slot, asking.map { it.first }),
                 )
             }
             // An onah before the range still belongs to it while a required bedikah keeps her separated into it.
@@ -102,21 +107,44 @@ internal class OnahBuilder(
     }
 
     /**
-     * Onah beinonis and a vest kavua require a bedikah after the onah (SA 189:4; Bneh Beisecha 11:1, 11:12); haflagah
-     * and yom hachodesh only remind; Or Zarua needs none.
+     * By the setting, the day onah of the day after [slot]'s, where only day 30 of onah beinonis is [asking] for a
+     * bedikah: another vest that asks for one asks as it ends.
      */
-    private fun bedikahAfter(
+    private fun bestBedikah(
         slot: OnahSlot,
-        reasons: List<Reason>,
+        asking: List<Reason>,
+    ): BestBedikah? {
+        if (!ves.beinonisBedikahDays.bestTheNextDay || asking.isEmpty()) return null
+        if (!asking.all { it is Reason.OnahBeinonis && beinonis.isDay30(it) }) return null
+        val day = OnahSlot(slot.dayDate.plusDays(1), Onah.DAY)
+        return BestBedikah(day.dayDate, windows.of(day).start)
+    }
+
+    /**
+     * Onah beinonis and a vest kavua require a bedikah after the onah (SA 189:4; Bneh Beisecha 11:1, 11:12); haflagah
+     * and yom hachodesh only remind, if they do by the setting; Or Zarua needs none.
+     */
+    private fun bedikahFor(
+        slot: OnahSlot,
+        reason: Reason,
     ): BedikahOnOnah? =
-        reasons
-            .mapNotNull {
-                when (it) {
-                    is Reason.OnahBeinonis -> beinonisBedikah(slot, it)
-                    is Reason.Haflagah, is Reason.YomHachodesh -> BedikahOnOnah.REMINDER_ONLY
-                    else -> BedikahOnOnah.REQUIRED.takeIf { _ -> it is Reason.KavuaOnah }
-                }
-            }.maxOrNull()
+        when (reason) {
+            is Reason.OnahBeinonis -> {
+                beinonisBedikah(slot, reason)
+            }
+
+            is Reason.Haflagah, is Reason.YomHachodesh -> {
+                BedikahOnOnah.REMINDER_ONLY.takeIf { ves.reminderBedikahUntil != ReminderBedikahUntil.NOT_ASKED }
+            }
+
+            is Reason.KavuaOnah -> {
+                BedikahOnOnah.REQUIRED
+            }
+
+            else -> {
+                null
+            }
+        }
 
     /** The bedikah onah beinonis [reason] asks for after [slot], if any. */
     private fun beinonisBedikah(
