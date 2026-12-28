@@ -1,7 +1,7 @@
 # Yiddish
 
 Source: ADRs 0066 and 0089. Read this before you write or change a single Yiddish word: a string in any `values-yi`
-file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`.
+file, either app's `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`. Both apps go by this one list.
 
 ## How to write it
 
@@ -11,7 +11,7 @@ file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`.
   קענסל, מאוד. Never coin or revive a Yiddish word for it.
 - Unpointed spelling: no פּ, אָ, ײַ or ִ. The one exception is the language's own name, ייִדיש, in the language
   picker.
-- Speak to her as איר, with the plural command: קלייבט, שטעלט, דריקט, סעיווט. Never the singular קלייב or שטעל.
+- Speak to the user as איר, with the plural command: קלייבט, שטעלט, דריקט, סעיווט. Never the singular קלייב or שטעל.
 - Genders: דער דאטום (plural דאטומס), די רעקארד, דער נומער, דער פייל, די עפ (plural עפס), דער פאון (plural פאונס).
 - When a word you need is not below and you are not sure people say it, write the spoken word, list it in the pull
   request for the owner to check, and add the owner's choice to the table in the same change.
@@ -19,7 +19,7 @@ file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`.
 ## Words
 
 Each word, halachic term and spelling has one row. `StringsTest.noYiddishTextUsesAWordTheRulesForbid` reads the
-Never column and fails when a Yiddish string or `CHANGELOG.yi.md` has one of its words at the start of a word. A
+Never column and fails when a Yiddish string or changelog of either app has one of its words at the start of a word. A
 Never word followed by its sense in brackets is wrong only in that sense, so reviewers check it, not the test.
 
 | Write | Never |

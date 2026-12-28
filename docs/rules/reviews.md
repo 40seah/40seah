@@ -10,7 +10,8 @@ Source: CONTRIBUTING.md "Review checklist", ADR 0119. These rules hold for every
   fixes, the last commit reviewed and the findings with what was done about each. If you were told more, such as what
   the change does or why it is right, say so at the top of your report.
 - You know only the diff and the repository. Do not read the pull request's comments, or its description except where
-  your skill asks for it, and do not look for later versions of the code in other branches or folders.
+  your skill or "Which app" below asks for it, and do not look for later versions of the code in other branches or
+  folders.
 - You read and search only. Never edit a file, commit, push, run Gradle or start the app. Use the shell for git, gh,
   grep and ls.
 - Never guess what a library does. Read its source on GitHub (`gh api`), at the version `gradle/libs.versions.toml`
@@ -21,6 +22,12 @@ Source: CONTRIBUTING.md "Review checklist", ADR 0119. These rules hold for every
 1. `AGENTS.md` and CONTRIBUTING.md's "Review checklist".
 2. The AGENTS.md of every folder with a file you check, and each `docs/rules/` file it links.
 3. Every ADR the changed code or its comments name.
+
+## Which app
+
+AGENTS.md says which modules are whose. Check a change to a shared module in both apps, and read as much of the pull
+request's description as says, at its top, what changes in the other app. "The user" in your skill is the user of each
+app the change reaches, as `docs/rules/40seah.md` and `docs/rules/zmanim-app.md` describe her and him.
 
 ## Get the change
 

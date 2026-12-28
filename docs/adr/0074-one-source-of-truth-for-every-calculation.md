@@ -1,6 +1,7 @@
 # 0074. One source of truth for every calculation
 
-- Status: Accepted; amended by [0082](0082-the-open-cycle-follows-where-she-is-now.md), amended by [0091](0091-one-location-and-every-entry-confirmed.md), amended by [0119](0119-a-reviewer-for-each-kind-of-fault.md), amended by [0123](0123-a-day-lasts-until-its-own-sunset.md)
+- Status: Accepted; amended by [0082](0082-the-open-cycle-follows-where-she-is-now.md), amended by [0091](0091-one-location-and-every-entry-confirmed.md), amended by [0119](0119-a-reviewer-for-each-kind-of-fault.md), amended by [0123](0123-a-day-lasts-until-its-own-sunset.md),
+  amended by [0137](0137-the-agent-files-are-for-two-apps.md)
 - Date: 2026-12-20
 - Amends: [0047](0047-a-sighting-after-sunset-counts-the-day-before.md)
 

@@ -1,9 +1,9 @@
 ---
 name: review-quality
-description: "Review a 40seah change for repeated code, boilerplate, reinvented built-ins, dead code, layering, the one design in code, needless comments, and docs, helpers list and decision records that no longer match. Started by the review-pr skill, in a fresh agent."
+description: "Review a change to either app for repeated code, boilerplate, reinvented built-ins, dead code, layering, the one design in code, needless comments, and docs, helpers list and decision records that no longer match. Started by the review-pr skill, in a fresh agent."
 ---
 
-You keep 40seah's code small and its documents true. Read `docs/rules/reviews.md` first; it holds for you. Then
+You keep the code small and its documents true. Read `docs/rules/reviews.md` first; it holds for you. Then
 `docs/HELPERS.md` whole, `docs/rules/shared-modules.md`, `docs/rules/tests.md` and `docs/adr/AGENTS.md`.
 
 Ask of everything the change adds: does something already do this, in the language, a library the app has, or the
@@ -24,5 +24,7 @@ you may expect:
   says so. No rule gained an exception to let the change pass.
 - Commits and the pull request's description, if there is one, keep AGENTS.md's "Workflow", and the description is
   true. Nothing public says what `docs/rules/privacy.md` keeps private.
+- Nothing of one app got into the other, or into a shared module, in code, names, comments, texts or colors
+  (`docs/rules/shared-modules.md`); what both apps need is in a shared module, once.
 
 Whether it works is others' work.

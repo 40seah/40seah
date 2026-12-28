@@ -1,10 +1,24 @@
-# zmanim: times and Hebrew dates, shared with the zmanim app
+# zmanim: times and Hebrew dates, for both apps
 
 These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 
 - @../docs/rules/shared-modules.md
 
 `zmanim` has no Compose dependency, ever.
+
+It is the zmanim app's calculator: whatever that app shows is worked out here, each question in one function. 40seah's
+engine is built on it.
+
+What 40seah counts by is here too: `TimeRules` with its nightfall and `Dawn`, and the onahs and bein hashmashos of
+`HalachicClock`. Those are 40seah's halachic rules. Change one only as `docs/rules/40seah.md` and the `rule-change`
+skill say, and raise `Engine.RULES_NUMBER` (`engine/AGENTS.md`).
+
+The shitos of a zman that is shown are KosherKotlin's own, each under a key that never changes, since phones store it
+(ADRs 0042, 0135). `LuachZman.shitos` are the common ones, all that 40seah offers. `LuachZman.library` and
+`TZEIS_SHITOS` have the rest too, with what the library warns of. The zmanim app's presets are lists in `ZmanimPreset`.
+A new one is an entry of `ALL`, with its `Authority` where there is none yet and its name in three languages. Another
+shita in a preset, or another time that an app starts with, needs its source and says in the pull request who will see
+other times. `LibraryShitosTest`, `ZmanimPresetTest` and `KosherJavaOracleTest` check part of this.
 
 CI runs the full KosherJava comparison (`FORTYSEAH_ORACLE=full`) when code of `zmanim` or `Place.kt` changes. A
 change to how a time is worked out names, in the pull request, the zmanim whose values moved and why.

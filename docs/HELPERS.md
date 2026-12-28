@@ -1,11 +1,11 @@
 # Shared helpers
 
-**Read this before you write any code.** It lists every shared helper in the project: the design pieces screens are
+**Read this before you write any code.** It lists every shared helper of both apps: the design pieces screens are
 built from, the text formatters, the model's shared definitions, and the test fixtures. Before you write a row, a
 button, a dialog, a formatter, a conversion, a `when` over an enum or a test fixture, find the helper here that
 already does it and use it. If none fits, look for a near one to extend before you write a new one.
 
-These are the project's hard rules (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no boilerplate, always DRY,
+These are the project's hard rules (see [AGENTS.md](../AGENTS.md)): no boilerplate, always DRY,
 built-ins first and KosherKotlin first. This list holds only what the Kotlin standard library, Compose and Material,
 the platform and the app's libraries do not already do; check those before adding a helper here.
 
@@ -22,7 +22,8 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
 
 The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
 text in them (ADR 0039, `SharedModulesTest`). Each one's packages begin with its name (ADR 0107). Put a new
-helper in the lowest module that can hold it.
+helper in the lowest module that can hold it. A helper in `engine`, `data` or `ui` is 40seah's alone, and one in
+`luach-ui` the zmanim app's.
 
 ## Design pieces
 
@@ -1156,7 +1157,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/EngineOnly.kt`
 
-- `EngineOnly`: marks the engine's raw parts (the timeline, the status, the rule functions such as `classify`). Only
+- `EngineOnly`: marks the calculators' raw parts (the timeline, the status, the rule functions such as `classify`). Only
   the modules `fortyseah.calculators` lists opt in, with every module's tests; screens read `Engine.snapshot`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/HalachicClock.kt` _(selected)_
@@ -1421,7 +1422,7 @@ keep the exact moment.
 - `SettingsCodec`: a new halachic rule is one field in the rules class (no defaults), set in `Presets`' start,
   plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
   the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, with a `_short` one
-  beside each too long for one line of the Custom list (docs/rules/text.md), and its row in docs/presets/presets.md,
+  beside each too long for one line of the Custom list (docs/rules/40seah.md), and its row in docs/presets/presets.md,
   with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
   zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
@@ -1682,8 +1683,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 ## An app's frame
 
-`shell` holds what every app on this base needs apart from its features (ADR 0115). A piece here takes what it shows
-and what it may do, never an app's model.
+`shell` holds what every app on this base needs apart from its features (ADR 0115).
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PageMotion.kt`
 

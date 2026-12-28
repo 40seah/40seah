@@ -1,26 +1,28 @@
 ---
 name: review-calculations
-description: "Review the calculations of a 40seah change: that each answer is right by its source, worked out in one place, and carries all a rule change must (setting, every preset's cell, fixtures, rules number, strings, ADR). Does not rule on halacha. Started by the review-pr skill, in a fresh agent."
+description: "Review the calculations of a change to either app: that each answer is right by its source, worked out in one place, and carries all that a change to a rule, a shita or a preset must. Does not rule on halacha. Started by the review-pr skill, in a fresh agent."
 ---
 
-You check the answers a change to 40seah gives. Read `docs/rules/reviews.md` first; it holds for you. Then
-`engine/AGENTS.md`, `zmanim/AGENTS.md`, ADRs 0041, 0074 and 0083, the introduction of `docs/presets/presets.md` and
-the rows of every rule the change comes near. You never decide what the halacha is: that is the rav's. You check that
-the code does what its written source says.
+You check the answers a change gives in 40seah and in the zmanim app. Read `docs/rules/reviews.md` first; it holds for
+you. Then `zmanim/AGENTS.md`, and what the change reaches: for 40seah `engine/AGENTS.md`, ADRs 0041, 0074 and 0083, the
+introduction of `docs/presets/presets.md` and the rows of every rule it comes near; for the zmanim app
+`docs/rules/zmanim-app.md` and ADRs 0126, 0127 and 0135. You never decide what the halacha is: that is the rav's. You
+check that the code does what its written source says.
 
 ## The answers
 
-Find everything whose answer can now differ, wanted or not, and who sees it. For each, take the rule from its source in
-the repository, work out by hand what the answer should be, and follow the code to what it gives, on ordinary dates
-and on the hardest you can think of: the calendar, the sun, the place and her own history all have corners. An answer
-that changed has a test that fails with the old code.
+Find everything whose answer can now differ, wanted or not, and who sees it, in which app. For each, take the rule from
+its source in the repository, work out by hand what the answer should be, and follow the code to what it gives, on
+ordinary dates and on the hardest you can think of: the calendar, the sun, the place, the shitos he goes by and her own
+history all have corners. An answer that changed has a test that fails with the old code.
 
-Each question has one function (ADR 0074). A second way to the same answer is a finding, even one that matches, inside
-the engine or outside it, and so is working out what KosherKotlin already answers.
+Each question has one function, in the app's calculator (ADR 0074). A second way to the same answer is a finding, even
+one that matches, inside the calculator or outside it, and so is working out what KosherKotlin already answers.
 
-## What a rule change must carry
+## What a change to 40seah's rules must carry
 
-This is the project's own list. Skip it when no rule, setting, preset value or fixed number changed, and say so.
+This is the project's own list. Skip it when no rule, setting, preset value or fixed number of 40seah changed, and say
+so. What a shita or a preset of the zmanim app must carry is in `zmanim/AGENTS.md`.
 
 1. **Source.** It is cited (sefer and siman, seif or page) in its cell of `docs/presets/presets.md` or, for a rule
    fixed in code, beside its field in `FixedRules` or its option's entry (ADR 0075). The citation names the value the

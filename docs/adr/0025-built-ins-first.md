@@ -1,6 +1,7 @@
 # 0025. Built-ins first
 
-- Status: Accepted; the city list hash is gone since [0033](0033-city-list-ships-in-the-app.md); amended by [0063](0063-back-goes-to-today-from-the-other-tabs-and-works-on-iphone.md), amended by [0091](0091-one-location-and-every-entry-confirmed.md), amended by [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md), amended by [0121](0121-kosherkotlin-first.md)
+- Status: Accepted; the city list hash is gone since [0033](0033-city-list-ships-in-the-app.md); amended by [0063](0063-back-goes-to-today-from-the-other-tabs-and-works-on-iphone.md), amended by [0091](0091-one-location-and-every-entry-confirmed.md), amended by [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md), amended by [0121](0121-kosherkotlin-first.md),
+  amended by [0137](0137-the-agent-files-are-for-two-apps.md)
 - Date: 2026-12-13
 
 ## Context

@@ -68,7 +68,7 @@ subprojects {
             jvm()
             iosArm64()
             iosSimulatorArm64()
-            // Only the calculators use the engine's building blocks; other modules' tests may, to check its answers.
+            // Only the calculators use each other's building blocks; other modules' tests may, to check their answers.
             val engineOnly = "app.fortyseah.zmanim.EngineOnly"
             if (path in calculators) {
                 compilerOptions { optIn.add(engineOnly) }

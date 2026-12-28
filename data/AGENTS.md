@@ -1,7 +1,8 @@
 # data: her entries and minhag, backup and sync
 
-These rules add to the root AGENTS.md, which applies here too. Read the file below before you change a file here.
+These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 
+- @../docs/rules/40seah.md
 - @../store/AGENTS.md (how anything is stored)
 
 Source: ADRs 0003, 0012, 0016, 0102, 0107, 0117, PRIVACY.md.
