@@ -3,13 +3,16 @@ package app.fortyseah.design
 import androidx.compose.runtime.Composable
 import app.fortyseah.design.parts.DateDialog
 import app.fortyseah.design.parts.TimeDialog
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.middleOf
 import app.fortyseah.screenkit.nodeNamed
+import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.texts
@@ -58,7 +61,12 @@ class PickersScreenshotTest : ScreenshotTests() {
     fun theTimePickerIsWholeInEveryWindow() {
         val picker = @Composable { TimeDialog("Tue, Dec 8", LocalTime(16, 10)) {} }
         inEveryWindow("time-picker", mapOf("day" to picker)) { name, window, fontScale, rtl, page ->
-            drawnWhole(name, window, rtl, fontScale, open = { it.settle(0) }, content = page)
+            drawnWhole(name, window, rtl, fontScale, open = { it.settle(0) }, check = { scene ->
+                val named = scene.placedNodes().filter { (textsOf(it) + descriptionsOf(it)).any() }
+                val rows = named.map { it.boundsInRoot }.sortedBy { it.top }
+                val blank = rows.zipWithNext { above, below -> below.top - above.bottom }.max()
+                assertTrue(blank < 2 * Sizes.Touch.value, "$name has $blank px with nothing in them")
+            }, content = page)
         }
     }
 

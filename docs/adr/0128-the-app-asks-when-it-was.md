@@ -48,8 +48,8 @@ The owner decided on 28 December 2026 that where the app cannot know when a new 
   or mikvah takes the usual time of its day or night (ADR 0029). Anything else has the time she gives.
 - **Today's bedikos are of the day that ended until the next day's may begin,** at sunrise or dawn by her settings
   (`Snapshot.bedikahDay`), and the week page goes by it too. From that day's sunset the count line is of the next day,
-  so over the bedikos Today says which day they are of, as the week page does: "Day 5 · Tue, Dec 8". Both call it Today
-  only while an entry made now is still of that date (`SevenDay.isToday`).
+  so over the bedikos the Today screen says which day they are of, by its date: "Day 5 · Tue, Dec 8". The week page calls
+  a day Today only while an entry made now is still of that date (`SevenDay.isToday`), as a rule until midnight.
 - **A bedikah checked off after its day's sunset is saved at its usual time that day,** the time its reminder goes by,
   and not at the tap (`Snapshot.bedikahOver`). Done on a reminder does the same. Before sunset it is still saved at the
   tap. A shailah asked about one from the week page goes by the same time. The mark "after sunset" is left for one whose

@@ -27,6 +27,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -220,7 +221,8 @@ fun TimeDialog(
         CapFontScale(1f) {
             // Material's own least height for its clock leaves out the title, the buttons and the phone's bars.
             if (LocalWindowInfo.current.containerDpSize.height >= Sizes.ClockWindow) {
-                TimePicker(state)
+                // Its sideways one, which a wide window gets, stretches the dialog down the whole screen.
+                TimePicker(state, layoutType = TimePickerLayoutType.Vertical)
             } else {
                 TimeInput(state)
             }

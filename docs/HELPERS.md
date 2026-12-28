@@ -988,7 +988,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_
 
 - `BedikahChip`: one bedikah tick, on Today and in the week of bedikos.
-- `bedikahDayText`: which day of the seven days bedikos are of, over them: "Day 5 · Today" or "Day 5 · Tue, Dec 8".
 - `tickValue`: where a tick stands, beside its name, on a chip or a day card's row.
 - `BedikahWeekScreen`: the seven days' bedikos, to check off a missed one or ask about one.
 - `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.

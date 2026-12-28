@@ -186,10 +186,10 @@ fun sampleSeparation(
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
 
-/** Synthetic: a mikvah due on [night], after a sighting eleven days before it and a hefsek seven. */
+/** Synthetic: a mikvah due on [night], after a sighting twelve days before it and a hefsek seven. */
 fun mikvahDue(night: LocalDate) =
     History().apply {
-        sighting("${night.plusDays(-11)}T10:00")
+        sighting("${night.plusDays(-12)}T10:00")
         hefsek("${night.plusDays(-7)}T15:00")
     }
 
@@ -206,11 +206,7 @@ fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 
  * Synthetic: day 7 is Sunday 2027-10-10, the eve of Yom Kippur 5788, so mikvah night is postponed to Monday the 11th
  * (Code of Jewish Family Purity, p. 49).
  */
-fun postponedSeparation() =
-    History().apply {
-        sighting("2027-09-28T10:00")
-        hefsek("2027-10-03T15:00")
-    }
+fun postponedSeparation() = mikvahDue(LocalDate(2027, 10, 10))
 
 /**
  * Synthetic: Fairbanks in June 2026, where the sun sets at about 12:45 AM. The hefsek is on Monday the 15th, so the

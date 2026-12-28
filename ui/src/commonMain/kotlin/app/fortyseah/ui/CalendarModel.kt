@@ -24,7 +24,6 @@ import app.fortyseah.engine.rules.Kavua
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.places.Place
-import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.bedikahTicks
@@ -61,7 +60,7 @@ data class TodayState(
     /** The [ticks] are of a day of the seven days, or it has none: the week page is open to her. */
     val inSevenDays: Boolean = false,
     /** That day once its sunset is past, when the count line is already of the next. */
-    val endedDay: BedikahDay? = null,
+    val endedDay: SevenDay? = null,
 )
 
 /** The day card's content for one civil date. */
@@ -165,10 +164,6 @@ class CalendarModel internal constructor(
         val snapshot = snapshot(now) ?: return null
         val today = snapshot.today
         val ticks = ticksAt(today.afterOnah, today.sevenDay)
-        val ended =
-            today.sevenDay
-                ?.takeIf { today.afterOnah == null && snapshot.bedikahOver(it.date) }
-                ?.let { BedikahDay(it.date, it.day, ticks, it.isToday) }
         return TodayState(
             today.view,
             snapshot.dayInProgress,
@@ -177,7 +172,7 @@ class CalendarModel internal constructor(
             snapshot.place,
             ticks,
             inSevenDays = today.sevenDay != null,
-            endedDay = ended,
+            endedDay = today.sevenDay?.takeIf { today.afterOnah == null && snapshot.bedikahOver(it.date) },
         )
     }
 

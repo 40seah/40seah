@@ -1357,10 +1357,9 @@ class AppModelTest {
         store.add(sampleSeparation())
         val (tuesday, wednesday) = (8..9).map { LocalDate(2026, 12, it) }
 
-        fun ended(at: Instant) = assertNotNull(model.calendar.today(at)).endedDay?.run { Triple(date, number, isToday) }
+        fun ended(at: Instant) = assertNotNull(model.calendar.today(at)).endedDay?.run { date to day }
         assertNull(ended(tuesday.at(15)))
-        assertEquals(Triple(tuesday, 5, true), ended(tuesday.at(21)))
-        assertEquals(Triple(tuesday, 5, false), ended(wednesday.at(0, 30)))
+        for (at in listOf(tuesday.at(21), wednesday.at(0, 30))) assertEquals(tuesday to 5, ended(at))
         assertNull(ended(wednesday.at(8)))
     }
 

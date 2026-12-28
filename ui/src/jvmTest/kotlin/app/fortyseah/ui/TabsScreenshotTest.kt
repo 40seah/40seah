@@ -46,6 +46,7 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.add
+import app.fortyseah.testing.at
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
@@ -404,17 +405,18 @@ class TabsScreenshotTest : ScreenshotTests() {
     /** Synthetic: 12:30 AM on Wednesday Dec 9, day 6, its bedikos still ahead and Tuesday's not checked off. */
     private val atNight = Instant.parse("2026-12-09T05:30:00Z")
 
-    private fun modelAtNight() = sampleModel(atNight, EVERY_BEDIKAH, history = sampleSeparation())
+    private fun modelAtNight(at: Instant = atNight) = sampleModel(at, EVERY_BEDIKAH, history = sampleSeparation())
 
     @Test
     fun atNightInTheSevenDaysTheBedikosSayWhichDayTheyAreOf() {
         val model = modelAtNight()
-        val today = assertNotNull(model.calendar.today())
+        // From sunset, when the count line is of Wednesday already, and the week page still calls Tuesday Today.
+        val today = assertNotNull(modelAtNight(LocalDate(2026, 12, 8).at(21)).calendar.today())
         val ahead = assertNotNull(model.calendar.day(LocalDate(2026, 12, 9), atNight))
         inEveryLanguage { suffix, rtl ->
             val todayPage = @Composable { TodayShot(today) }
             val week = @Composable { BedikahWeekScreen(model.bedikos.bedikahDays(atNight), { _, _ -> }, {}, {}) }
-            lightAndDark("today-at-night-$suffix", rtl, content = todayPage)
+            lightAndDark("today-after-sunset-$suffix", rtl, content = todayPage)
             lightAndDark("week-at-night-$suffix", rtl, content = week)
             onSheet("day-card-at-night-$suffix", rtl) { DayCardContent(ahead, {}, {}, {}) }
             val day = string(Res.string.bedikah_week_day, "5", composed { it(shortDateText(LocalDate(2026, 12, 8))) })
