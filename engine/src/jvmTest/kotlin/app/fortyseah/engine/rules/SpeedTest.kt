@@ -30,20 +30,23 @@ class SpeedTest {
             n++
         }
 
-        fun run() =
-            Engine.computeTimeline(
-                h.entries,
-                Presets.of(PresetId.CHASSIDISH),
-                h.place,
-                LocalDate(2026, 12, 1),
-                LocalDate(2027, 2, 28),
-            )
-        repeat(WARM_UP) { run() }
-        val budget = scaledBudget(BUDGET)
-        val best = fastestCpuTime(budget) { run() }
-        println("5 years, ${h.entries.size} entries ($n cycles): fastest = $best, budget $budget")
-        assertTrue(best < budget, "took $best, budget $budget")
-        assertTrue(best > Duration.ZERO)
+        // The second counts every cycle she has had for each date.
+        for (preset in listOf(PresetId.CHASSIDISH, PresetId.MORDECHAI_WILLIG)) {
+            fun run() =
+                Engine.computeTimeline(
+                    h.entries,
+                    Presets.of(preset),
+                    h.place,
+                    LocalDate(2026, 12, 1),
+                    LocalDate(2027, 2, 28),
+                )
+            repeat(WARM_UP) { run() }
+            val budget = scaledBudget(BUDGET)
+            val best = fastestCpuTime(budget) { run() }
+            println("$preset, 5 years, ${h.entries.size} entries ($n cycles): fastest = $best, budget $budget")
+            assertTrue(best < budget, "$preset took $best, budget $budget")
+            assertTrue(best > Duration.ZERO)
+        }
     }
 
     private companion object {

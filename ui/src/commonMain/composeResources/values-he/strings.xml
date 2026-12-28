@@ -294,10 +294,10 @@
     <string name="option_by_itself_short">די בכך שהעונה עברה</string>
     <string name="rule_vestos_kavua_after_changes">וסת קבוע אחרי שלוש ראיות רצופות שלא בזמנו</string>
     <string name="rule_vestos_kavua_after_changes_short">אחרי שלושה שינויים</string>
-    <string name="option_comes_back">חוזר בראייה אחת בזמנו; ראיות מוקדמות אינן עוקרות אותו</string>
+    <string name="option_comes_back">הפלגה או יום החודש חוזרים בראייה אחת בזמנם; ראיות מוקדמות אינן עוקרות וסת קבוע</string>
     <string name="option_comes_back_short">חוזר בראייה אחת</string>
-    <string name="option_gone">נעקר לגמרי, גם אם כולן היו מוקדמות</string>
-    <string name="option_gone_short">נעקר לגמרי</string>
+    <string name="option_gone">נעקר ואינו חוזר, גם אם כולן היו מוקדמות, וגם בלי בדיקה</string>
+    <string name="option_gone_short">אינו חוזר</string>
     <string name="rule_vestos_weekday_vest">כמה ראיות קובעות וסת לימי השבוע</string>
     <string name="rule_vestos_weekday_vest_short">וסת לימי השבוע</string>
     <string name="option_three_periods">שלוש ראיות, ורק לחומרא עד הרביעית</string>
@@ -366,7 +366,7 @@
     <string name="missing_bedikah_moves">אם לא נעשתה בדיקה, ליל הטבילה נדחה.</string>
     <string name="missing_bedikah_recount">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
-    <string name="rav_question_long_cycles_after_a_pause">מחזורים ארוכים, אחרי הריון, לידה או הפלה</string>
+    <string name="rav_question_long_cycles_after_a_pause">מחזורים ארוכים או קצרים, אחרי הריון, לידה או הפלה</string>
     <string name="rav_question_months_after_a_birth">כ״ד חודש אחר לידה, וחודש העיבור נמנה</string>
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב שנוהג רק בארץ ישראל או רק בחו״ל</string>
     <string name="rav_answer_each_time">הרב רוצה שישאלו אותו בכל פעם</string>
@@ -412,7 +412,7 @@
     <string name="option_day_30_and_ask_on_31">יום ל׳, ותזכורת ביום ל״א</string>
     <string name="option_day_30_and_ask_on_31_short">ל׳, ותזכורת בל״א</string>
     <string name="option_day_30">יום ל׳</string>
-    <string name="option_day_30_best_on_31">יום ל׳, ועדיף לבדוק ביום ל״א, או לפני כן כדי להיות מותרת מוקדם יותר</string>
+    <string name="option_day_30_best_on_31">יום ל׳, ועדיף לבדוק ביום ל״א; אם בדקה קודם, היא מותרת כבר אז</string>
     <string name="option_day_30_best_on_31_short">ל׳, עדיף בל״א</string>
     <string name="option_day_31">יום ל״א</string>
     <string name="option_day_31_and_30_after_short_month">יום ל״א, ויום ל׳ אחרי חודש חסר</string>
@@ -477,8 +477,8 @@
     <string name="option_uprooted_short">נעקרת</string>
     <string name="rule_vestos_yom_hachodesh_carried">יום החודש שחל בזמן ראייה מאוחרת, חודש אחר כך</string>
     <string name="rule_vestos_yom_hachodesh_carried_short">בזמן ראייה מאוחרת</string>
-    <string name="rule_vestos_outside_her_cycles">יום החודש שחל אחרי ראייה מוקדם או מאוחר מכפי שראתה אי פעם, אחרי שלושה מחזורים</string>
-    <string name="rule_vestos_outside_her_cycles_short">מוקדם או מאוחר מתמיד</string>
+    <string name="rule_vestos_outside_her_cycles">יום החודש שחל מוקדם או מאוחר מכל המחזורים שהיו לה, אחרי שלושה מחזורים</string>
+    <string name="rule_vestos_outside_her_cycles_short">מחוץ למחזורים שלה</string>
     <string name="rule_vestos_in_pregnancy">הווסתות פוסקים בהריון</string>
     <string name="rule_vestos_in_pregnancy_short">הווסתות פוסקים בהריון</string>
     <string name="option_at_three_months">משלושה חודשים</string>
@@ -542,7 +542,7 @@
     <string name="option_after_three_past_30">לא אחרי שלושה מחזורים מיום ל״א ואילך</string>
     <string name="option_after_three_past_30_short">עד שלושה מל״א ואילך</string>
     <string name="option_after_three_past_30_or_by_29">לא אחרי שלושה מחזורים מיום ל״א ואילך, או שלושה עד יום כ״ט</string>
-    <string name="option_after_three_past_30_or_by_29_short">עד שלושה לפני או אחרי ל׳</string>
+    <string name="option_after_three_past_30_or_by_29_short">עד שלושה מצד אחד</string>
     <string name="option_three_away_haflagah_only">אחרי שלושה מחזורים שסטו ביומיים או יותר מיום ל׳, רק ההפלגה</string>
     <string name="option_three_away_haflagah_only_short">אחרי שלושה, רק ההפלגה</string>
     <string name="option_once_near_end">פעם אחת, סמוך לסוף העונה</string>
@@ -723,7 +723,7 @@
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): [הראייה](sighting) ב־%1$s, חוששים לו שוב כי התאריך חל בימי ראייה מאוחרת יותר</string>
     <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s</string>
     <string name="status_bedikah_needed">נדרשת בדיקה אחרי העונה</string>
-    <string name="status_bedikah_best_on">נדרשת בדיקה אחרי העונה · עדיף ב%1$s, בשעות היום</string>
+    <string name="status_bedikah_best_on">נדרשת בדיקה אחרי העונה · אפשר כבר עכשיו, ועדיף ב%1$s, בשעות היום</string>
     <string name="status_kavua_suggested">ייתכן שנקבע וסת קבוע · ראו בהגדרות</string>
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">כל %1$s ימים</string>

@@ -178,10 +178,13 @@ internal fun occasions(
 
 /** The bedikah after this onah; the day it is best on in one of [rests], asked for before it, or else after it. */
 private fun VesesOnah.bedikahAfter(rests: List<RestWindow>): Occasion.BedikahAfterOnah {
-    val until = bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE
-    val best = bedikahBest ?: return Occasion.BedikahAfterOnah(told.endExclusive, until)
-    if (rests.none { best.from in it }) return Occasion.BedikahAfterOnah(best.from.roundedLater(), until, best.date)
-    return Occasion.BedikahAfterOnah((rests.firstOrNull { end in it }?.end ?: end).roundedLater(), until)
+    val best = bedikahBest?.takeIf { day -> rests.none { day.from in it } }
+    val rest = rests.firstOrNull { bedikahBest != null && end in it }
+    return Occasion.BedikahAfterOnah(
+        (best?.from ?: rest?.end ?: end).roundedLater(),
+        bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE,
+        best?.date,
+    )
 }
 
 /** Separated (any period but permitted, an onah, or a shailah) for none, all or part of [window]. */

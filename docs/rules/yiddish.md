@@ -61,6 +61,7 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | אינדערפרי (a morning slot) | פארמיטאג, פרימארגן |
 | AM, PM (beside a clock time) | אינדערפרי (beside a clock time), נאכמיטאג (beside a clock time) |
 | פארנאכט | אוונט |
+| ביינאכט (at night) | ביי נאכט |
 | מער פונקטליך, פונקטליכע | גענוי |
 | געוויזן (an option offered) | אנגעבאטן |
 | אוועקגעסוויפט (a notification) | אוועקגעווישט |

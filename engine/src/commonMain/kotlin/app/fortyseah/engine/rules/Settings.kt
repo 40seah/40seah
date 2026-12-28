@@ -529,7 +529,7 @@ enum class OrZaruaBeforeBeinonis {
     ALWAYS,
 }
 
-/** When a woman whose cycles are long stops keeping onah beinonis. */
+/** When a woman whose cycles are long, or short, stops keeping onah beinonis. */
 enum class LongCycles(
     /** The latest cycles in a row it looks at; null when nothing sets onah beinonis aside. */
     val cycles: Int?,

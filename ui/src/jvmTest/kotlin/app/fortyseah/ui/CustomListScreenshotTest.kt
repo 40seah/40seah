@@ -34,7 +34,8 @@ class CustomListScreenshotTest : ScreenshotTests() {
     private val model =
         sampleModel(Instant.parse("2026-12-11T17:00:00Z")).also { it.settings.choosePreset(PresetId.CUSTOM) }
 
-    private val longest =
+    /** Rules whose options each take a sentence to tell apart. */
+    private val explained =
         listOf(
             "vestos.kavua-after-changes",
             "vestos.outside-her-cycles",
@@ -102,14 +103,14 @@ class CustomListScreenshotTest : ScreenshotTests() {
             mapOf(
                 "list" to { Shown(CardKind.CUSTOM) },
                 "rule" to { Shown(Card.Rule(DURING_THE_ONAH)) },
+                "explained" to { Shown(Card.Rule(explained.first())) },
             ),
         )
 
-    /** The rules with the longest names and options. */
     @Test
     fun aRulesPageInLightAndDark() =
         inEveryLanguage { language, rtl ->
-            for (key in longest) {
+            for (key in explained) {
                 lightAndDark("custom-page-${key.substringAfter('.')}-$language", rtl) { Shown(Card.Rule(key)) }
             }
         }

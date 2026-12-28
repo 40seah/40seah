@@ -54,7 +54,7 @@ internal class OnahBuilder(
                 val bedikah = asking.maxOfOrNull { it.second }
                 // At the start and the end of the onah, by the setting, for onah beinonis (DTH 6:8).
                 val bedikos =
-                    if (reasons.any { it is Reason.OnahBeinonis && beinonisBedikah(slot, it) != null }) {
+                    if (asking.any { (reason, _) -> reason is Reason.OnahBeinonis }) {
                         ves.beinonisBedikah.count
                     } else {
                         ONE_BEDIKAH

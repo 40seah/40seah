@@ -215,10 +215,16 @@ data class NotificationPrefs(
         start: Instant,
         tz: TimeZone,
     ): Instant =
-        if (time == BedikahTime.BEFORE_SUNSET) sunset - lead(ReminderKind.BEDIKAH) else morningOf(date, start, tz)
+        if (time ==
+            BedikahTime.BEFORE_SUNSET
+        ) {
+            sunset - lead(ReminderKind.BEDIKAH)
+        } else {
+            morningBedikahAt(date, start, tz)
+        }
 
     /** Her [bedikahTime] on [date], but not before [start]. */
-    fun morningOf(
+    fun morningBedikahAt(
         date: LocalDate,
         start: Instant,
         tz: TimeZone,
@@ -292,10 +298,12 @@ object Reminders {
                         }
 
                         is Occasion.BedikahAfterOnah -> {
+                            // Her morning time, unless it is after candle lighting, when no reminder comes.
+                            val morning = o.bestOn?.let { prefs.morningBedikahAt(it, o.at, tz) }
                             listOf(
                                 Reminder(
                                     ReminderKind.ONAH,
-                                    o.bestOn?.let { prefs.morningOf(it, o.at, tz) } ?: o.at,
+                                    morning?.takeIf { at -> windows.none { at in it } } ?: o.at,
                                     ReminderText.Bedikah(BedikahSlot.AfterOnah),
                                     o.ends,
                                 ),

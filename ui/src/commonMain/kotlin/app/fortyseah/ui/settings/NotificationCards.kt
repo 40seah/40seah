@@ -30,6 +30,7 @@ import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberFromPhone
+import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.discreet_explain
@@ -60,11 +61,17 @@ fun NotificationChoices(
     platform: PhoneReminders,
 ) {
     val prefs = model.rememberNotificationPrefs()
+    val rules = model.rememberHalachic().vestos
     ReminderPermissions(model, platform)
     ReminderKind.entries.filter { it.card == CardKind.NOTIFICATIONS && model.offers(it) }.forEach { kind ->
-        // The bedikah after an onah is hers, so only her phone reminds of it.
-        val note = Res.string.notif_onah_note.takeIf { kind == ReminderKind.ONAH && !model.viewing }
-        ReminderSwitch(kind, prefs, model.settings::setNotificationPrefs, note)
+        // The bedikah after an onah is hers, so only her phone reminds of it: in the morning, where that is best.
+        val bedikahToo = kind == ReminderKind.ONAH && !model.viewing
+        val note = Res.string.notif_onah_note.takeIf { bedikahToo }
+        ReminderSwitch(kind, prefs, model.settings::setNotificationPrefs, note) {
+            if (bedikahToo && rules.beinonisBedikahDays.bestTheNextDay) {
+                MorningBedikahTime(prefs, model.settings::setNotificationPrefs)
+            }
+        }
     }
 }
 

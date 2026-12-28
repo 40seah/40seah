@@ -290,10 +290,10 @@
     <string name="option_by_itself_short">די עונה גייט פארביי</string>
     <string name="rule_vestos_kavua_after_changes">א וסת קבוע נאך דריי ראיות נאכאנאנד נישט אין זיין צייט</string>
     <string name="rule_vestos_kavua_after_changes_short">נאך דריי ענדערונגען</string>
-    <string name="option_comes_back">איין ראיה אין זיין צייט ברענגט אים צוריק; פריערדיגע ראיות רייסן אים נישט אפ</string>
+    <string name="option_comes_back">א הפלגה אדער א יום החודש קומט צוריק נאך איין ראיה אין זיין צייט; פריערדיגע ראיות רייסן נישט אפ א וסת קבוע</string>
     <string name="option_comes_back_short">קומט צוריק</string>
-    <string name="option_gone">אינגאנצן אפגערייסן, אויך אויב אלע זענען געווען פריער</string>
-    <string name="option_gone_short">אינגאנצן אפגערייסן</string>
+    <string name="option_gone">אפגערייסן און קומט נישט צוריק, אויך אויב אלע זענען געווען פריער, און אויך אן א בדיקה</string>
+    <string name="option_gone_short">קומט נישט צוריק</string>
     <string name="rule_vestos_weekday_vest">וויפיל מאל שטעלן א וסת אויף א טאג אין דער וואך</string>
     <string name="rule_vestos_weekday_vest_short">וסת אויף א טאג אין דער וואך</string>
     <string name="option_three_periods">דריי מאל, נאר לחומרא ביז א פערטע</string>
@@ -362,7 +362,7 @@
     <string name="missing_bedikah_moves">אויב נישט, רוקט זיך ליל טבילה.</string>
     <string name="missing_bedikah_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="rav_question_next_thirtieth">דער קומענדיגער ל׳, נאך מער ווי איין חודש אן ל׳</string>
-    <string name="rav_question_long_cycles_after_a_pause">לאנגע וועגן, נאך א הריון, לידה אדער מפלה</string>
+    <string name="rav_question_long_cycles_after_a_pause">לאנגע אדער קורצע וועגן, נאך א הריון, לידה אדער מפלה</string>
     <string name="rav_question_months_after_a_birth">די כ״ד חדשים נאך א לידה, מיט א חודש העיבור מיטגערעכנט</string>
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב וואס מען האלט נאר אין ארץ ישראל אדער נאר אין חו״ל</string>
     <string name="rav_answer_each_time">דער רב וויל מען זאל אים פרעגן יעדעס מאל</string>
@@ -408,7 +408,7 @@
     <string name="option_day_30_and_ask_on_31">טאג ל׳, און א דערמאנונג טאג ל״א</string>
     <string name="option_day_30_and_ask_on_31_short">ל׳, דערמאנונג ל״א</string>
     <string name="option_day_30">טאג ל׳</string>
-    <string name="option_day_30_best_on_31">טאג ל׳, און בעסער בודק זיין טאג ל״א, אדער פריער כדי צו זיין מותר פריער</string>
+    <string name="option_day_30_best_on_31">טאג ל׳, און בעסער בודק זיין טאג ל״א; אויב איז זי בודק פריער, איז זי שוין דעמאלט מותר</string>
     <string name="option_day_30_best_on_31_short">ל׳, בעסער ל״א</string>
     <string name="option_day_31">טאג ל״א</string>
     <string name="option_day_31_and_30_after_short_month">טאג ל״א, און טאג ל׳ נאך א חודש חסר</string>
@@ -423,13 +423,13 @@
     <string name="option_night_and_day_short">די נאכט און דער טאג</string>
     <string name="option_sighting_onah">די עונה פון דער ראיה</string>
     <string name="option_sighting_onah_short">די עונה פון דער ראיה</string>
-    <string name="rule_vestos_long_cycles">עונה בינונית ביי לאנגע אדער קורצע מחזורים</string>
-    <string name="rule_vestos_long_cycles_short">לענג פון מחזור</string>
+    <string name="rule_vestos_long_cycles">עונה בינונית ביי לאנגע אדער קורצע וועגן</string>
+    <string name="rule_vestos_long_cycles_short">לענג פון וועג</string>
     <string name="option_always_kept">שטענדיג; נאר א וסת קבוע עוקר׳ט עס</string>
     <string name="option_always_kept_short">שטענדיג</string>
-    <string name="option_after_three_long">נישט נאך דריי מחזורים לענגער ווי ל״א טעג</string>
+    <string name="option_after_three_long">נישט נאך דריי וועגן לענגער ווי ל״א טעג</string>
     <string name="option_after_three_long_short">ביז דריי לענגער ווי ל״א</string>
-    <string name="option_two_days_away">נישט נאך דריי מחזורים צוויי טעג אדער מער ווייט פון טאג ל׳</string>
+    <string name="option_two_days_away">נישט נאך דריי וועגן צוויי טעג אדער מער ווייט פון טאג ל׳</string>
     <string name="option_two_days_away_short">ביז דריי צוויי טעג ווייט</string>
     <string name="rule_vestos_beinonis_bedikah_days">א בדיקה נאך דער עונה בינונית</string>
     <string name="rule_vestos_beinonis_bedikah_days_short">א בדיקה דערנאך</string>
@@ -473,8 +473,8 @@
     <string name="option_uprooted_short">נעקר</string>
     <string name="rule_vestos_yom_hachodesh_carried">א יום החודש וואס איז געפאלן בעת א שפעטערער ראיה, א חודש שפעטער</string>
     <string name="rule_vestos_yom_hachodesh_carried_short">בעת א שפעטערער ראיה</string>
-    <string name="rule_vestos_outside_her_cycles">א יום החודש וואס קומט נאך א ראיה פריער אדער שפעטער ווי זי האט אמאל געזעהן, נאך דריי מחזורים</string>
-    <string name="rule_vestos_outside_her_cycles_short">נישט ווי אלעמאל</string>
+    <string name="rule_vestos_outside_her_cycles">א יום החודש וואס פאלט פריער אדער שפעטער ווי יעדער וועג וואס זי האט געהאט, נאך דריי וועגן</string>
+    <string name="rule_vestos_outside_her_cycles_short">אינדרויסן פון אירע וועגן</string>
     <string name="rule_vestos_in_pregnancy">די וסתות הערן אויף ביי הריון</string>
     <string name="rule_vestos_in_pregnancy_short">וסתות הערן אויף</string>
     <string name="option_at_three_months">פון דריי חדשים</string>
@@ -535,11 +535,11 @@
     <string name="rule_vestos_beinonis_in_early_pregnancy_short">אנהייב הריון</string>
     <string name="option_days_60_and_90">טעג ל׳, ס׳ און צ׳</string>
     <string name="option_days_60_and_90_short">טעג ל׳, ס׳ און צ׳</string>
-    <string name="option_after_three_past_30">נישט נאך דריי מחזורים פון טאג ל״א און ווייטער</string>
+    <string name="option_after_three_past_30">נישט נאך דריי וועגן פון טאג ל״א און ווייטער</string>
     <string name="option_after_three_past_30_short">ביז דריי פון ל״א ווייטער</string>
-    <string name="option_after_three_past_30_or_by_29">נישט נאך דריי מחזורים פון טאג ל״א און ווייטער, אדער דריי ביז טאג כ״ט</string>
-    <string name="option_after_three_past_30_or_by_29_short">ביז דריי פאר אדער נאך ל׳</string>
-    <string name="option_three_away_haflagah_only">נאך דריי מחזורים צוויי טעג אדער מער ווייט פון טאג ל׳, נאר די הפלגה</string>
+    <string name="option_after_three_past_30_or_by_29">נישט נאך דריי וועגן פון טאג ל״א און ווייטער, אדער דריי ביז טאג כ״ט</string>
+    <string name="option_after_three_past_30_or_by_29_short">ביז דריי אויף איין זייט</string>
+    <string name="option_three_away_haflagah_only">נאך דריי וועגן צוויי טעג אדער מער ווייט פון טאג ל׳, נאר די הפלגה</string>
     <string name="option_three_away_haflagah_only_short">נאך דריי, נאר די הפלגה</string>
     <string name="option_once_near_end">איין מאל, נאנט צום סוף פון דער עונה</string>
     <string name="option_once_near_end_short">איין מאל, נאנט צום סוף</string>
@@ -719,7 +719,7 @@
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): די [ראיה](sighting) %1$s, נאכאמאל געהאלטן ווייל דער דאטום איז געפאלן בעת א שפעטערער ראיה</string>
     <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s</string>
     <string name="status_bedikah_needed">מ׳דארף א בדיקה נאך דער עונה</string>
-    <string name="status_bedikah_best_on">מ׳דארף א בדיקה נאך דער עונה · בעסער %1$s, בייטאג</string>
+    <string name="status_bedikah_best_on">מ׳דארף א בדיקה נאך דער עונה · מען קען שוין יעצט, בעסער %1$s, בייטאג</string>
     <string name="status_kavua_suggested">א סדר קען זיין א וסת קבוע · זעהט אין סעטינגס</string>
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">יעדע %1$s טעג</string>
@@ -963,7 +963,7 @@
     <string name="how_to_past_periods_1">אין סעטינגס, עפנט "פריערדיגע וסתות"</string>
     <string name="how_to_past_periods_2">דריקט "צולייגן א דאטום" און קלויבט דעם טאג ווען א וסת האט זיך אנגעהויבן</string>
     <string name="how_to_past_periods_2_detail">הייבט אן מיט די לעצטע. ביז זעקס איז גענוג.</string>
-    <string name="how_to_past_periods_3">ביי יעדע קלויבט צי עס האט זיך אנגעהויבן ביי טאג אדער ביי נאכט</string>
+    <string name="how_to_past_periods_3">ביי יעדע קלויבט צי עס האט זיך אנגעהויבן בייטאג אדער ביינאכט</string>
     <string name="how_to_past_periods_4">אויב מען פרעגט אייך וועגן מקוה, ענטפערט, און דריקט "סעיוו"</string>
 
     <string name="how_to_minhag">איינשטעלן דעם מנהג און דעם רב׳ס תשובות</string>

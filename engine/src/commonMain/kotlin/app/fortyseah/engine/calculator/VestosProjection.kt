@@ -17,7 +17,6 @@ import app.fortyseah.engine.rules.VestSpan
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.rules.YomHachodeshAfterNewFlow
 import app.fortyseah.zmanim.Onah
-import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.dayNumbered
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
@@ -101,13 +100,8 @@ internal class VestosProjection(
             val paused: (OnahSlot) -> Boolean = if (s.whileStopped) ({ false }) else record::isPaused
             val lead = leads[i]
             val interval = flows.intervalAt(record.sources, i)
-            if (!s.keptOnce) {
-                val wasExempt = longCycles.exempt
-                longCycles.add(i)
-                // A pause ends the exemption, the stricter side, unless the setting holds it as a vest kavua.
-                if (wasExempt && !ves.onahBeinonisLongCycles.asAVestKavua && record.sources.daysAt(i) == null) {
-                    flags += Flag.ask(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE, s.at, s.id)
-                }
+            if (!s.keptOnce && longCycles.add(i)) {
+                flags += Flag.ask(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE, s.at, s.id)
             }
             // While vestos are stopped, only a kavua set in the months after a birth. One from bedikahs kept lechumra
             // keeps its onahs from them alone, below; in full, it is like any other (TH 1, 8:37).
@@ -321,20 +315,12 @@ internal class VestosProjection(
         val last = seen.lastOrNull { !it.keptOnce } ?: return false
         val setting =
             seen.indices
-                .filter {
-                    seen.cycleForKavuaAt(
-                        it,
-                    ) != null
-                }.groupingBy { seen[it].segment }
+                .filter { seen.cycleForKavuaAt(it) != null }
+                .groupingBy { seen[it].segment }
                 .eachCount()
         if (last.whileStopped || setting.values.none { it >= fixed.kavuaTimes }) return false
         val had = seen.indices.mapNotNull(seen::cycleAt)
-        val day =
-            seen
-                .onsetOf(last)
-                .slot.dayDate
-                .dayNumberOn(slot.dayDate)
-        return day !in had.min()..had.max()
+        return seen.onsetOf(last).daysTo(slot) !in had.min()..had.max()
     }
 
     /** Whether [reason] has an Or Zarua onah, [carriedOver] for one carried on; onah beinonis's setting places its. */
@@ -378,7 +364,7 @@ internal class VestosProjection(
         }
     }
 
-    /** Whether onah beinonis is set aside for long cycles, from the intervals in days so far. */
+    /** Whether onah beinonis is set aside for long or short cycles, from the intervals in days so far. */
     private inner class LongCycleTracker {
         private val recent = ArrayDeque<Int>()
 
@@ -427,20 +413,22 @@ internal class VestosProjection(
         val haflagahOnly: Boolean get() = exempt && ves.onahBeinonisLongCycles == LongCycles.THREE_AWAY_HAFLAGAH_ONLY
 
         /**
-         * Adds the [i]th source by its interval: with none, all starts again. Held as a vest kavua, by its whole cycle:
-         * with none it counts neither for nor against, and a pause starts again only the count that sets a side.
+         * Adds the [i]th source by its interval, or, held as a vest kavua, by its whole cycle; whether a pause before it
+         * ended what was set aside.
          */
-        fun add(i: Int) {
-            val inARow = ves.onahBeinonisLongCycles.cycles ?: return
+        fun add(i: Int): Boolean {
+            val inARow = ves.onahBeinonisLongCycles.cycles ?: return false
             val asAVestKavua = ves.onahBeinonisLongCycles.asAVestKavua
             val s = record.sources[i]
             waits = asAVestKavua && s.whileStopped
             if (s.segment != segment) recent.clear()
             segment = s.segment
             val days = if (asAVestKavua) record.sources.cycleForKavuaAt(i) else record.sources.daysAt(i)
+            // With none after a pause, all starts again, the stricter side; held as a vest kavua, it counts for nothing.
             if (days == null) {
-                if (!asAVestKavua) side = null
-                return
+                val ended = !asAVestKavua && side != null
+                if (ended) side = null
+                return ended
             }
             recent.addLast(days)
             if (recent.size > inARow) recent.removeFirst()
@@ -450,6 +438,7 @@ internal class VestosProjection(
             val set = sides.firstOrNull { recent.size == inARow && recent.all(it) }
             if (set != null) off = 0
             side = set ?: side?.takeIf { off < until }
+            return false
         }
     }
 

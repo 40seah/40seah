@@ -913,7 +913,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   its switch and lead titles, and the card that has its switch. `startsOn` and `START_OFF`: which are on, or off, until
   she says otherwise.
 - `NotificationPrefs`, `on`, `allOff`, `lead`, `turned`, `withLead`: which kinds are on, if any, and how long before.
-- `bedikahAt`, `morningOf`: when a day's bedikah is due, and her morning time for one; the second of two goes before
+- `bedikahAt`, `morningBedikahAt`: when a day's bedikah is due, and her morning time for one; the second of two goes before
   sunset by the bedikah lead.
 - `ReminderSchedule`: what `Reminders.schedule` gives: the reminders ahead for the phone to send, and those already
   due whose subject is not over yet (each `Reminder`'s `ends`), for Today's notifications card. `Reminders.schedule`
@@ -1128,7 +1128,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
 
 - `ReminderSwitch`, `PermissionRow`: one kind of reminder, with its switch and times, and one thing for the phone to
-  allow; the Notifications and Bedikos cards draw them.
+  allow; the Notifications and Bedikos cards draw them. `MorningBedikahTime` (`BedikosCard.kt`): her time for one.
 - `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming, and what a locked phone
   shows of them; the Notifications card and the first run's Reminders step show the same.
 
@@ -1628,8 +1628,8 @@ keep the exact moment.
 
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
-- `beginsPeriodAt`, `onsetOf`, `onsetBefore`, `cycleAt`: whether a source began its period or only bled again in it, where
-  that period or the one before began, and the days from it. `cycleForKavuaAt`: the cycles that count three in a row.
+- `daysTo`, `onsetOf`, `onsetBefore`, `cycleAt`: the days from a source to an onah, where its period or the one before
+  began, and the days from there. `cycleForKavuaAt`: the cycles that count three in a row.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
 

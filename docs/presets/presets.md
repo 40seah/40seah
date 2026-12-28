@@ -91,7 +91,9 @@ the root's values, with the overrides marked **override** below. It follows his 
 Shulchan Aruch: siman 24, on vestos, and siman 23, cited by page. For each rule: the value chosen, who holds it, and who
 holds otherwise, with the key of its Custom setting. Values read off what he says rather than stated are marked
 **(inferred)**. A rule with no source of his was not found in those simanim: it has the root's value, with the root's
-sources. Decided in [ADR 0145](../adr/0145-a-preset-by-rav-willig-under-general-ashkenazi.md).
+sources. Decided in [ADR 0145](../adr/0145-a-preset-by-rav-willig-under-general-ashkenazi.md). Two of his rulings need
+something new for her to enter, and the app does not follow them: she separates while stains come before the flow (p. קטו
+[114]), and a vest haguf (pp. קכט to קל [128 to 129]).
 
 Sources were read from the page images in Otzar HaChochma (Otzar id 675816) unless marked (website). Page references
 give the printed page and, in brackets, the Otzar position. Abbreviations: AM = עם מרדכי; (website) = Halachipedia's
@@ -775,7 +777,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 ### `vestos.outside-her-cycles`: A date sooner or later than she has ever seen
 
-- `chassidish`: Kept (`KEPT`), whenever her other periods came. Only a yom hachodesh can be sooner or later than all of them: a haflagah is an interval she had, and day 30 goes by `vestos.long-cycles`
+- `chassidish`: Kept (`KEPT`), whenever her other periods came. Only a yom hachodesh can be sooner or later than all of them: a haflagah is an interval she had, from the last bleeding, and day 30 goes by `vestos.long-cycles`
   - Who holds it: BB 8:15 has her keep onah beinonis while she has no vest kavua, however late she always sees; the date is taken as the same **(inferred)**
   - Who holds otherwise: Not kept: R. Mordechai Willig (עם מרדכי 24)
 - `general-ashkenazi`: Kept (`KEPT`)
@@ -1126,7 +1128,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds it: KDT 8:17, p. לג [181658:49] ("אין מחשבין חששות לוסתות מטומאת כתם"); SA 190:54 ("אין בכתמים משום וסת") with SAH 190 s.k. 121 to 122, p. רב [27194:206]; Hendel p. 174 [85199:170], item 10 (a stain before the period makes her niddah, but the separation follows the start of the period)
   - Who holds otherwise:
 - `mordechai-willig`: Sets no vest
-  - Who holds it: AM p. קטו [114] ("והכי קיימא לן גם לענין וסת שאינו קבוע, דתלוי בתחילת הוסת הגמור ולא בכתמים, ולא בעד, ולא בראייה בלי הרגשה"). The app does not ask about a הרגשה, so a sighting without one sets a vest as any other (ADR 0145)
+  - Who holds it: AM p. קטו [114] ("והכי קיימא לן גם לענין וסת שאינו קבוע, דתלוי בתחילת הוסת הגמור ולא בכתמים, ולא בעד, ולא בראייה בלי הרגשה"). The app does not ask about a הרגשה, so a sighting without one sets a vest as any other **(owner's decision until it becomes a setting, ADR 0082 and ADR 0145)**
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: Sets no vest
   - Who holds it: SA 190:54, p. קל [153] ("אין בכתמים משום וסת כיצד מצאה כתם בראש חודש אפילו שלש פעמים לא קבעתו ולא עוקרתו"); Taz 190:41, p. קל [153] (blood on an unchecked cloth "לא הוה כראיה ממש גם לענין וסת"); ROY TH 2:3 note ("שאין בכתמים משום וסת"); RME DT p. סט

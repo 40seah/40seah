@@ -44,7 +44,7 @@ writes tentatively and then concludes, the owner decided the same day to go by t
 - **Two rules are new,** open to Custom too. Every other preset has the value the app worked by before:
   - `vestos.outside-her-cycles`: whether a yom hachodesh is kept when it falls sooner or later after her last period
     began than any cycle she has had, once she has had three. Blood that set a vest of its own counts among them. A
-    haflagah is never outside them, being an interval she had. One period in that time is enough for such a date to be
+    haflagah is always kept, being an interval she had: from the last bleeding, as in every preset. One period in that time is enough for such a date to be
     kept again: he writes "אם לא ראתה אף פעם אחת" (p. קכח).
   - `vestos.kavua-after-changes`: whether a vest kavua is gone for good after three periods in a row not on it, sooner
     ones too, or an interval or a date comes back with one period on it. The three need no bedikah: "כל ששינתה ג"פ נעקר
@@ -54,7 +54,8 @@ writes tentatively and then concludes, the owner decided the same day to go by t
 - **Three rules have a new option:**
   - `BeinonisBedikahDays.DAY_30_BEST_ON_31`: she stays separated after day 30's onah until a bedikah, and one made at
     any time since that onah began is enough, but Today says it is best on day 31 (`StatusLine.BedikahBestOn`) and the
-    reminder comes at her morning bedikah time (`VesesOnah.bedikahBest`). If that day is Shabbos or Yom Tov, it comes as
+    reminder comes at her morning bedikah time (`VesesOnah.bedikahBest`), which the Notifications page then shows, or at
+    sunrise if that time is after candle lighting. If that day is Shabbos or Yom Tov, it comes as
     the onah ends, or once the Shabbos or Yom Tov is over if that is within it too. If another vest on that onah asks for
     a bedikah, it is asked for as the onah ends. While one from an earlier onah is still due, Today shows that one.
   - `ReminderBedikahUntil.NOT_ASKED`: a haflagah or a yom hachodesh asks for no bedikah. The reminder of day 31, which is
@@ -63,8 +64,9 @@ writes tentatively and then concludes, the owner decided the same day to go by t
     either, until three in a row come later.
 - **Her own cycles are held as a vest kavua** in both rules, by his "גם בוסת שלילי לימים יש דין וסת קבוע" (p. קל). What
   follows from that, or from his other words, is marked **(inferred)** in the table:
-  - A cycle goes from where one period began to where the next did. Bleeding again after a hefsek counts neither for her
-    cycles nor against them, and in a period that is not on a vest kavua it is no second change. He says that a vest goes
+  - A cycle goes from where one period began to where the next did. Bleeding again before the seven clean days are over
+    counts neither for her cycles nor against them, and in a period that is not on a vest kavua it is no second change.
+    After them it is a new period, whether or not a mikvah is entered. He says that a vest goes
     by the beginning of the full period and not by stains (p. קטו).
   - A pause ends nothing, as it does not end a vest kavua. As for one, only cycles with no pause between them set it, and
     changes on both sides of one join to end it (the table brings the sources, which are not his). For a vest kavua of an

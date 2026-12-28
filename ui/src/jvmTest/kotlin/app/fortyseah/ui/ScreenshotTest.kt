@@ -456,10 +456,13 @@ class ScreenshotTest : ScreenshotTests() {
     @Test
     fun everyRingStateInLightAndDark() {
         for ((name, view) in states) lightAndDark("today-$name") { TodayShot(today(view)) }
+    }
+
+    @Test
+    fun aBedikahBestOnTheNextDayInLightAndDark() =
         inEveryLanguage { tag, rtl ->
             lightAndDark("today-bedikah-best-on-$tag", rtl) { todays.getValue("bedikah-best-on")() }
         }
-    }
 
     @Test
     fun hebrewAndYiddishTodayLayOutRightToLeft() {

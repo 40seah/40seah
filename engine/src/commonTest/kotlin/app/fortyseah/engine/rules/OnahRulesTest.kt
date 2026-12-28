@@ -494,21 +494,15 @@ class OnahRulesTest {
         // As a vest kavua does; nor do the cycles in them set any (Am Mordechai 24, p. 121).
         val h = pastDay31()
         h.add(EntryType.BIRTH, "2028-01-20T10:00")
-        val within = listOf("2028-04-02", "2028-05-08", "2028-06-13", "2028-07-19")
-        h.sightings("10:00", *within.toTypedArray())
-        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter(within.last()))
+        h.sightings("10:00", "2028-04-02", "2028-05-08", "2028-06-13", "2028-07-19")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2028-07-19"))
     }
 
     @Test
     fun bleedingAgainInTheCleanDaysCountsNeitherForHerCyclesNorAgainstThem() {
-        fun bleedingAgain(vararg then: String) =
-            History().apply {
-                sighting("2027-01-30T10:00")
-                hefsek("2027-02-03T15:00")
-                sightings("10:00", "2027-02-10", *then)
-            }
         // Periods on 3 and 30 January and 27 February are two cycles, though the flows are 28, 12 and 18 days apart.
-        val h = bleedingAgain("2027-02-27").apply { sighting("2027-01-03T10:00") }
+        val h = one().apply { sightings("10:00", "2027-01-30", "2027-02-10", "2027-02-27") }
+        h.hefsek("2027-02-03T15:00")
         assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-02-27"))
         // The third, on day 28.
         h.sighting("2027-03-26T10:00")
@@ -522,6 +516,15 @@ class OnahRulesTest {
         within.hefsek("2027-05-01T15:00")
         within.sighting("2027-05-08T10:00")
         assertEquals(setOf("hachodesh"), within.keptAfter("2027-05-08"))
+    }
+
+    @Test
+    fun aPeriodAfterTheSevenCleanDaysIsACycleWithNoMikvahEntered() {
+        // Days 26, 30, 31 and 28, the last 13 days after the seven clean days: its date comes on day 31.
+        val h = one().apply { sightings("10:00", "2027-01-28", "2027-02-26", "2027-03-28") }
+        h.hefsek("2027-04-04T13:00")
+        h.sighting("2027-04-24T10:00")
+        assertTrue(h.keepsTheDateOf("2027-04-24"))
     }
 
     @Test

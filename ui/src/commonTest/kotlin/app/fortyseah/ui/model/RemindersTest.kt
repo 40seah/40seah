@@ -157,10 +157,13 @@ class RemindersTest {
     @Test
     fun aBedikahBestMadeADayLaterIsRemindedThatMorningOrAroundShabbosAndYomTov() {
         /** When she is reminded of the bedikah of day 30 after a period at [onset], five days before it. */
-        fun reminded(onset: String): Instant {
+        fun reminded(
+            onset: String,
+            prefs: NotificationPrefs = everyReminderOn,
+        ): Instant {
             val h = History().apply { cycle(onset) }
             val now = h.at(onset) + 24.days
-            val list = schedule(h.entries, now, settings = Presets.of(PresetId.MORDECHAI_WILLIG)).ahead
+            val list = schedule(h.entries, now, prefs, settings = Presets.of(PresetId.MORDECHAI_WILLIG)).ahead
             return list.single { it.text == ReminderText.Bedikah(BedikahSlot.AfterOnah) }.at
         }
 
@@ -173,6 +176,9 @@ class RemindersTest {
         assertEquals(day(2, 5).sunrise.roundedLater(), reminded("2027-01-07T03:00"))
         val shabbos = clock.restWindows(LocalDate(2027, 2, 6), LocalDate(2027, 2, 6), brooklyn).single()
         assertEquals(shabbos.end.roundedLater(), reminded("2027-01-07T10:00"))
+        // Day 31 is Friday, 5 February, and her time is after candle lighting.
+        val late = everyReminderOn.copy(bedikahTime = LocalTime(19, 0))
+        assertEquals(day(2, 5).sunrise.roundedLater(), reminded("2027-01-06T10:00", late))
         // Day 31 is the first day of Pesach, 22 April.
         assertEquals(day(4, 21).sunrise.roundedLater(), reminded("2027-03-23T03:00"))
     }

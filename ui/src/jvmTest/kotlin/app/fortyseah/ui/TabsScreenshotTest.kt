@@ -239,6 +239,10 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-past-periods-$suffix", rtl) { SettingCard(CardKind.PAST_PERIODS, model, platform) }
         model.settings.setNotificationPrefs(everyReminderOn)
         themed("settings-notifications-$suffix", rtl) { SettingCard(CardKind.NOTIFICATIONS, model, platform) }
+        model.settings.choosePreset(PresetId.MORDECHAI_WILLIG)
+        themed("settings-notifications-morning-$suffix", rtl) {
+            SettingCard(CardKind.NOTIFICATIONS, model, platform)
+        }
         // On a phone with a version, so About offers What's new.
         val versioned = VersionedPhone("0.1.2")
         themed("settings-about-$suffix", rtl) { SettingCard(CardKind.ABOUT, model, versioned) }

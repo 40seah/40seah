@@ -92,6 +92,12 @@ internal class SeparationWalk(
 
     /** The start of the wait for a hefsek: that of [cycle], or a hefsek a bedikah cancelled, then the blood after it. */
     private var waitFrom: OnahSlot? = null
+
+    /**
+     * Where the period in progress began: blood before its seven clean days are over is of the same period (ADR 0145),
+     * and after them of a new one, whether or not a mikvah is entered.
+     */
+    private var periodFrom: OnahSlot? = null
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
 
@@ -247,7 +253,7 @@ internal class SeparationWalk(
             val beganPeriod = current.takeIf { it.startEntryId == item.entry.id }
             record.beginFlow(
                 item,
-                if (current.isRestart) checkNotNull(flow).period else current.startSlot,
+                checkNotNull(periodFrom),
                 beganPeriod?.earliestHefsekDate ?: earliestHefsek(firstDayOf(item, stopped), stopped),
             )
         } else if (flow.ofBirth || record.sources.any { it.slot >= flow.start && !it.keptOnce }) {
@@ -281,6 +287,7 @@ internal class SeparationWalk(
         isRestart: Boolean,
     ) {
         val e = item.entry
+        if (!isRestart || state == PeriodKind.BEFORE_MIKVAH) periodFrom = item.slot
         cycle?.let { cycles += it }
         val firstDay = firstDayOf(item, isRestart)
         val earliest = earliestHefsek(firstDay, isRestart)

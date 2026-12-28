@@ -24,7 +24,7 @@ import kotlin.time.Instant
 /** A flow, which the vestos go by. A period can have more than one ([SeparationWalk.bleeding]). */
 internal class Flow(
     val start: OnahSlot,
-    /** Where the period it is in began: one with bleeding again after its hefsek is still one period. */
+    /** Where the period it is in began: bleeding again before its seven clean days are over is still of it. */
     val period: OnahSlot,
     /** A birth or miscarriage began it. */
     val ofBirth: Boolean,
@@ -108,30 +108,26 @@ internal class Pause(
 internal fun List<Source>.previousOf(j: Int): Source? =
     subList(0, j).lastOrNull { !it.keptOnce }?.takeIf { it.segment == this[j].segment }
 
-/** The interval in days from the source before the [j]th, both counted (p. 65); null across a pause. */
-internal fun List<Source>.daysAt(j: Int): Int? = previousOf(j)?.slot?.dayDate?.dayNumberOn(this[j].slot.dayDate)
+/** The days from this source to [slot], both counted (p. 65). */
+internal fun Source.daysTo(slot: OnahSlot): Int = this.slot.dayDate.dayNumberOn(slot.dayDate)
 
-/** The source that began the period [s] is in, which may have bled again since. */
+/** The interval in days from the source before the [j]th; null across a pause. */
+internal fun List<Source>.daysAt(j: Int): Int? = previousOf(j)?.daysTo(this[j].slot)
+
+/** The source that began the period [s] is in, which may have bled again since, or its first after a pause within it. */
 internal fun List<Source>.onsetOf(s: Source): Source =
     first { !it.keptOnce && it.flow.period == s.flow.period && it.segment == s.segment }
 
-/** The [onsetOf] the period before the [j]th source. */
-internal fun List<Source>.onsetBefore(j: Int): Source? = previousOf(j)?.let(::onsetOf)
+/** The [onsetOf] the period before the [j]th source's; null across a pause, and for bleeding again in the same period. */
+internal fun List<Source>.onsetBefore(j: Int): Source? =
+    previousOf(j)?.let(::onsetOf)?.takeIf { it.flow.period != this[j].flow.period }
 
-/** The days from [onsetBefore] to the [j]th source; null across a pause, and for bleeding again in the same period. */
-internal fun List<Source>.cycleAt(j: Int): Int? =
-    onsetBefore(j)
-        ?.takeIf { it.flow.period != this[j].flow.period }
-        ?.slot
-        ?.dayDate
-        ?.dayNumberOn(this[j].slot.dayDate)
+/** The days from [onsetBefore] to the [j]th source. */
+internal fun List<Source>.cycleAt(j: Int): Int? = onsetBefore(j)?.daysTo(this[j].slot)
 
-/** The [cycleAt] the [j]th source as a vest kavua counts it: null too where either period does not count for one. */
+/** The [cycleAt] the [j]th source, where both its periods may set a vest kavua. */
 internal fun List<Source>.cycleForKavuaAt(j: Int): Int? =
-    cycleAt(j)?.takeIf { this[j].countsForKavua && checkNotNull(onsetBefore(j)).countsForKavua }
-
-/** Whether the [j]th source began its period, and did not only bleed again in it. */
-internal fun List<Source>.beginsPeriodAt(j: Int): Boolean = subList(0, j).none { it.flow.period == this[j].flow.period }
+    onsetBefore(j)?.takeIf { it.countsForKavua && this[j].countsForKavua }?.daysTo(this[j].slot)
 
 /**
  * What the entries give the vestos: the periods and findings that set them, and where a pregnancy or a birth stops
