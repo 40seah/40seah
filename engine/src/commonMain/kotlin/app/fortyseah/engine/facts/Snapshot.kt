@@ -238,7 +238,7 @@ class Snapshot internal constructor(
 
     /**
      * What each entry of the last [PERIODS_BACK] periods counts for, by id, to compare after an update (ADR 0124): null
-     * where it does not count, as a bedikah outside the seven days.
+     * where it does not count. A bedikah outside the seven days is left out: that follows from her other entries.
      */
     val entryDays: Map<String, EntryDay?> by lazy {
         val whole = run(entries.firstDate(place, date)..date, entries)
@@ -251,9 +251,9 @@ class Snapshot internal constructor(
                 ?.start
         val recent = entries.filter { from != null && it.at >= from }.map { it.id }.toSet()
         val bedikos =
-            whole.bedikahDates.mapValues { (_, bedikah) ->
-                EntryDay(bedikah.date).takeIf { bedikah.counts && whole.sevenDaysOn(bedikah.date) != null }
-            }
+            whole.bedikahDates
+                .filterValues { whole.sevenDaysOn(it.date) != null }
+                .mapValues { (_, bedikah) -> EntryDay(bedikah.date).takeIf { bedikah.counts } }
         (whole.entryDays + bedikos).filterKeys { it in recent }
     }
 

@@ -391,6 +391,7 @@ class EntryModel internal constructor(
         val d = draft ?: return
         if (d.editing != null) {
             saves.saved {
+                updateCheck.sawTo(d.editing.id)
                 Waiting(
                     store.entries.edit(
                         d.editing.id,
@@ -408,7 +409,6 @@ class EntryModel internal constructor(
             }
             draft = null
             saves.settled(d.editing.id)
-            updateCheck.sawTo(d.editing.id)
             shailahs.closeListWhenNoneOpen()
             return
         }

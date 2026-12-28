@@ -20,7 +20,8 @@ leaves the list to look at her calendar.
 - **The engine says what day each entry counts for.** `Snapshot.entryDays` gives an `EntryDay` for each entry of the
   last three periods, or null where the entry does not count. A sighting, a birth, a miscarriage and a shailah answered
   Niddah also say night or daytime, since they count from their onah, and a mikvah says night. A pregnancy and stopped
-  nursing are left out, since no day is counted from them, and so is a missed bedikah, which is for the day she chose.
+  nursing are left out, since no day is counted from them, and so are a missed bedikah, which is for the day she chose, a
+  bedikah outside the seven days, since that follows from her hefsek, and any other shailah.
 - **The phone keeps those days** each time she leaves the app, with the `Engine.RULES_NUMBER` they were worked out by
   (`PhoneValue.ENTRY_DAYS`, `UpdateCheckModel`). This is the one result the app stores. An older version's answer
   cannot be worked out again, and it is never read as an answer, only compared. The row stays on this phone: it is in no
@@ -34,8 +35,7 @@ leaves the list to look at her calendar.
 - **An entry waits until she has seen to it:** she leaves it, saves it, changed or not, or deletes it. It also goes when
   it counts again for the day it had, or is older than her last three periods. Opening it and closing it unsaved changes
   nothing. A mikvah that stopped counting because nightfall is now later counts again once she saves it, since its
-  screen has no time she could correct. If a second update comes first, it keeps the day from before
-  the first.
+  screen has no time she could correct. If a second update comes first, it keeps the day from before the first.
 - **A phone that shows another's calendar** (ADR 0102) neither keeps the days nor shows the card, and the row goes when
   a calendar comes or goes.
 

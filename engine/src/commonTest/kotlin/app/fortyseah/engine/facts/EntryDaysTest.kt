@@ -95,16 +95,12 @@ class EntryDaysTest {
     }
 
     @Test
-    fun aBedikahOutsideTheSevenDaysCountsForNone() {
-        val history = sampleCycle()
-        assertNull(history.dayOf(history.bedikah("2026-12-29T10:00")))
-    }
-
-    @Test
     fun whatNoRuleGivesADayIsLeftOut() {
         val history = sampleCycle()
+        val bedikah = history.bedikah("2026-12-29T10:00")
         val stain = history.shailah("2026-12-30T10:00", ShailahOutcome.CONTINUE)
-        assertFalse(stain.id in history.days())
+        val days = history.days()
+        assertFalse(bedikah.id in days || stain.id in days, "$days")
     }
 
     @Test

@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import app.fortyseah.design.parts.BottomSheet
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.QuietButton
+import app.fortyseah.design.parts.rememberPastDoubleTap
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.ui.ChangedEntry
@@ -60,18 +61,18 @@ internal fun ChangedEntryList(
     onFix: (String) -> Unit,
     onLeave: (String) -> Unit,
 ) {
+    // Begun anew as one goes, so a double tap on it does not leave the next, which takes its place.
+    val pastDoubleTap = key(changed.size) { rememberPastDoubleTap() }
     Note(changedText(changed))
     changed.forEach { (entry, was, now) ->
-        key(entry.id) {
-            val days =
-                listOf(
-                    dayText(was, Res.string.changed_was, Res.string.changed_was_not),
-                    dayText(now, Res.string.changed_now, Res.string.changed_now_not),
-                )
-            AnswerCard(typeName(entry.type), days.joinToString("\n")) {
-                CardAnswer(stringResource(Res.string.changed_fix), { onFix(entry.id) })
-                QuietButton(stringResource(Res.string.changed_leave), { onLeave(entry.id) })
-            }
+        val days =
+            listOf(
+                dayText(was, Res.string.changed_was, Res.string.changed_was_not),
+                dayText(now, Res.string.changed_now, Res.string.changed_now_not),
+            )
+        AnswerCard(typeName(entry.type), days.joinToString("\n")) {
+            CardAnswer(stringResource(Res.string.changed_fix), { onFix(entry.id) })
+            QuietButton(stringResource(Res.string.changed_leave), pastDoubleTap { onLeave(entry.id) })
         }
     }
 }

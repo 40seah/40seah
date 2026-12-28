@@ -3,6 +3,9 @@ package app.fortyseah.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.design.parts.scrollingPage
@@ -12,7 +15,11 @@ import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.doubleTapOn
+import app.fortyseah.screenkit.nodeShowing
+import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
@@ -252,6 +259,21 @@ class UpdateCheckTest : ScreenshotTests() {
             tap(leave)
             assertFalse(check in texts() || title(1) in texts(), "${texts()}")
         }
+    }
+
+    @Test
+    fun aDoubleTapOnLeaveItLeavesOnlyThatEntry() {
+        val model = updated(hefsek to day(2), sighting to null, idOf(EntryType.MIKVAH) to null)
+        var changed by mutableStateOf(model.updateCheck.waiting(model.now()))
+        val list =
+            @Composable {
+                Column { ChangedEntryList(changed, {}) { id -> changed = changed.filter { it.entry.id != id } } }
+            }
+        whileComposed(content = list) { scene ->
+            val time = scene.settle(0)
+            scene.settle(scene.doubleTapOn(scene.nodeShowing(leave), time))
+        }
+        assertEquals(2, changed.size)
     }
 
     @Test
