@@ -757,6 +757,7 @@
     <string name="status_prepare_shabbos">Mikvah night is on Shabbos: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_yomtov">Mikvah night is on Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="slot_morning">Morning</string>
+    <string name="morning_bedikah">Morning bedikah</string>
     <string name="slot_before_sunset">Before sunset</string>
     <string name="slot_after_onah">After onah</string>
     <string name="notif_bedikah_lead">Bedikah before sunset</string>

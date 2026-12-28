@@ -28,6 +28,7 @@ import app.fortyseah.ui.res.bedikos_keep
 import app.fortyseah.ui.res.bedikos_leave_out
 import app.fortyseah.ui.res.bedikos_required
 import app.fortyseah.ui.res.bedikos_required_note
+import app.fortyseah.ui.res.morning_bedikah
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.text.slotName
@@ -89,17 +90,19 @@ private fun BedikahNotifications(
     val allowed = model.rememberNotificationsAllowed(platform)
     ReminderSwitch(ReminderKind.BEDIKAH, prefs, model.settings::setNotificationPrefs) {
         if (!allowed) PermissionRow(Res.string.notif_allow, done = false, platform::requestNotifications)
-        MorningBedikahTime(slotName(BedikahTime.MORNING.slot), prefs, model.settings::setNotificationPrefs)
+        MorningBedikahTime(prefs, model.settings::setNotificationPrefs)
     }
 }
 
-/** The clock time of the morning bedikah's reminder, under [name]. */
+/** The clock time of the morning bedikah's reminder. */
 @Composable
 internal fun MorningBedikahTime(
-    name: String,
     prefs: NotificationPrefs,
     set: (NotificationPrefs) -> Unit,
-) = ChipsBlock(name, choices = false) { TimeChip(name, prefs.bedikahTime) { set(prefs.copy(bedikahTime = it)) } }
+) {
+    val name = stringResource(Res.string.morning_bedikah)
+    ChipsBlock(name, choices = false) { TimeChip(name, prefs.bedikahTime) { set(prefs.copy(bedikahTime = it)) } }
+}
 
 /** The time of the bedikah [name]; tapping it opens a time picker. */
 @Composable

@@ -753,6 +753,7 @@
     <string name="status_prepare_shabbos">ליל הטבילה בשבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_yomtov">ליל הטבילה ביום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="slot_morning">בוקר</string>
+    <string name="morning_bedikah">בדיקת הבוקר</string>
     <string name="slot_before_sunset">לפני השקיעה</string>
     <string name="slot_after_onah">אחרי העונה</string>
     <string name="notif_bedikah_lead">בדיקה לפני השקיעה</string>

@@ -21,8 +21,8 @@ import app.fortyseah.ui.res.bedikos_leave_out
 import app.fortyseah.ui.res.bedikos_required
 import app.fortyseah.ui.res.missing_bedikah_moves
 import app.fortyseah.ui.res.missing_bedikah_recount
+import app.fortyseah.ui.res.morning_bedikah
 import app.fortyseah.ui.res.notif_allow
-import app.fortyseah.ui.res.notify_bedikah_after_onah
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.today.MissingBedikahDialog
@@ -105,9 +105,7 @@ class BedikosCardTest {
             val model = sampleModel(now)
             model.settings.choosePreset(preset)
             onCard(model, CardKind.NOTIFICATIONS) {
-                val morning = composed { keep -> keep(slotName(BedikahTime.MORNING.slot)) }
-                val name = string(DesignRes.string.two_parts, string(Res.string.notify_bedikah_after_onah), morning)
-                assertEquals(shown, name in texts(), "$preset")
+                assertEquals(shown, string(Res.string.morning_bedikah) in texts(), "$preset")
             }
         }
 

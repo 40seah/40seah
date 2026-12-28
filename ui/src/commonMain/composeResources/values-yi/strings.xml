@@ -749,6 +749,7 @@
     <string name="status_prepare_shabbos">ליל טבילה איז שבת: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="status_prepare_yomtov">ליל טבילה איז יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="slot_morning">אינדערפרי</string>
+    <string name="morning_bedikah">בדיקה אינדערפרי</string>
     <string name="slot_before_sunset">פאר שקיעה</string>
     <string name="slot_after_onah">נאך דער עונה</string>
     <string name="notif_bedikah_lead">בדיקה פאר שקיעה</string>

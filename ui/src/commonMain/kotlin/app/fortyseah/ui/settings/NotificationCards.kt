@@ -8,7 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import app.fortyseah.data.slot
 import app.fortyseah.design.parts.Chip
 import app.fortyseah.design.parts.ChipsBlock
 import app.fortyseah.design.parts.LineField
@@ -18,13 +17,11 @@ import app.fortyseah.design.parts.RowFrame
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.SwitchCard
 import app.fortyseah.design.parts.ToggleRow
-import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
-import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.PhoneReminders
@@ -51,14 +48,11 @@ import app.fortyseah.ui.res.notif_locked
 import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.notif_never_sleeping_added
 import app.fortyseah.ui.res.notif_onah_note
-import app.fortyseah.ui.res.notify_bedikah_after_onah
 import app.fortyseah.ui.res.shabbos_explain
-import app.fortyseah.ui.text.slotName
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
-import app.fortyseah.design.res.Res as DesignRes
 
 /** The Notifications card: each kind of reminder with its switch and how long before. */
 @Composable
@@ -75,13 +69,7 @@ fun NotificationChoices(
         val note = Res.string.notif_onah_note.takeIf { bedikahToo }
         ReminderSwitch(kind, prefs, model.settings::setNotificationPrefs, note) {
             if (bedikahToo && rules.beinonisBedikahDays.bestTheNextDay) {
-                val name =
-                    stringResource(
-                        DesignRes.string.two_parts,
-                        stringResource(Res.string.notify_bedikah_after_onah),
-                        slotName(BedikahTime.MORNING.slot),
-                    )
-                MorningBedikahTime(name, prefs, model.settings::setNotificationPrefs)
+                MorningBedikahTime(prefs, model.settings::setNotificationPrefs)
             }
         }
     }
