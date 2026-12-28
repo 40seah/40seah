@@ -38,7 +38,7 @@ enum class CalendarTime(
  */
 object ZmanimTable {
     /** A luach time's row holds the keys of the shitos that are on; an empty list is off. */
-    fun key(zman: LuachZman): String = "zman.${zman.key}"
+    fun key(zman: DayZman): String = "zman.${zman.key}"
 
     /** The luach time whose row has this [key]; a key of no luach time throws. */
     fun zmanOf(key: String): LuachZman = LuachZman.entries.first { key(it) == key }

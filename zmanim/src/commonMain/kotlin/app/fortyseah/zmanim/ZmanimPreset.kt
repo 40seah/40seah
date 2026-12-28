@@ -80,3 +80,10 @@ class ZmanimPreset(
             )
     }
 }
+
+/** The shitos of this zman to show first: the usual ones, and whatever a preset goes by. */
+val LuachZman.common: List<Shita>
+    get() = (library.common + ZmanimPreset.ALL.mapNotNull { it.shitos[this] }).distinct()
+
+/** Tzeis's, as [LuachZman.common]. */
+val COMMON_TZEIS: List<Shita> by lazy { (TZEIS_SHITOS.common + ZmanimPreset.ALL.map { it.tzeis }).distinct() }

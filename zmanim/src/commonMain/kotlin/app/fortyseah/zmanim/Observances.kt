@@ -216,7 +216,7 @@ private fun HalachicClock.dayOf(
 }
 
 /** Dawn by [shita], or the clock's own where the sun stays above it, which counts from sunrise: null without one. */
-private fun HalachicClock.dawnOn(
+internal fun HalachicClock.dawnOn(
     date: LocalDate,
     place: Place,
     shita: Shita,

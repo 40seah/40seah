@@ -1,6 +1,7 @@
 package app.fortyseah.luach.ui.model
 
 import app.fortyseah.places.Place
+import app.fortyseah.zmanim.COMMON_TZEIS
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.LuachZman
@@ -9,8 +10,8 @@ import app.fortyseah.zmanim.ShitaList
 import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
-import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.common
 import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.luachBySun
 import app.fortyseah.zmanim.tzeisBySun
@@ -25,14 +26,11 @@ internal class ZmanChoice private constructor(
     val chosen: Shita?,
     val canBeOff: Boolean,
     library: ShitaList,
-    /** What the presets have for it. */
-    ofPresets: List<Shita>,
+    /** The shitos to show first. */
+    val common: List<Shita>,
 ) {
     /** Whether it comes every day, and so has to say why on a day it does not. */
     val isDaily: Boolean = zman?.occasional != true
-
-    /** The shitos to show first: the usual ones, and whatever a preset goes by. */
-    val common: List<Shita> = (library.common + ofPresets).distinct()
 
     /** The rest of what the library has. */
     val others: List<Shita> = library.all - common.toSet()
@@ -65,7 +63,7 @@ internal class ZmanChoice private constructor(
             zman: LuachZman,
             chosen: Shita?,
             canBeOff: Boolean,
-        ) = ZmanChoice(zman, chosen, canBeOff, zman.library, ZmanimPreset.ALL.mapNotNull { it.shitos[zman] })
+        ) = ZmanChoice(zman, chosen, canBeOff, zman.library, zman.common)
 
         fun ofTzeis(rules: TimeRules) =
             ZmanChoice(
@@ -73,7 +71,7 @@ internal class ZmanChoice private constructor(
                 (rules.nightfall as TwilightRule.ByShita).shita,
                 canBeOff = false,
                 TZEIS_SHITOS,
-                ZmanimPreset.ALL.map { it.tzeis },
+                COMMON_TZEIS,
             )
     }
 }

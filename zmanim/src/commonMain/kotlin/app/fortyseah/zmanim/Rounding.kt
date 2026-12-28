@@ -25,14 +25,15 @@ fun Instant.upFrom(
  * be set is [CalendarTime]'s list; the luach's times are [LuachZman]s.
  */
 enum class Zman(
+    override val key: String,
     private val exact: (DayZmanim) -> Instant?,
-    val rounded: (Instant) -> Instant,
-) {
-    SUNRISE(DayZmanim::sunrise, Instant::roundedLater),
-    CANDLE_LIGHTING(DayZmanim::candleLighting, Instant::roundedEarlier),
-    SUNSET(DayZmanim::sunset, Instant::roundedEarlier),
-    NIGHTFALL(DayZmanim::nightfall, Instant::roundedLater),
-    HAVDALAH(DayZmanim::havdalah, Instant::roundedLater),
+    override val rounded: (Instant) -> Instant,
+) : DayZman {
+    SUNRISE("sunrise", DayZmanim::sunrise, Instant::roundedLater),
+    CANDLE_LIGHTING("candle-lighting", DayZmanim::candleLighting, Instant::roundedEarlier),
+    SUNSET("sunset", DayZmanim::sunset, Instant::roundedEarlier),
+    NIGHTFALL("nightfall", DayZmanim::nightfall, Instant::roundedLater),
+    HAVDALAH("havdalah", DayZmanim::havdalah, Instant::roundedLater),
     ;
 
     /** This time on [day], to the minute; null where the sun gives none. */

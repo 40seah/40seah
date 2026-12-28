@@ -59,12 +59,14 @@ internal val FIRST_DAWN = Shita("16.1-degrees") { it.alos16Point1Degrees }
  * one changes nothing a calendar counts. The only list (ADR 0042); the times every list shows are [Zman]s.
  */
 enum class LuachZman(
-    val key: String,
-    val rounded: (Instant) -> Instant,
+    override val key: String,
+    override val rounded: (Instant) -> Instant,
     vararg shitos: Shita,
     /** It comes on some days only, and is not listed on the others. */
     val occasional: Boolean = false,
-) {
+    /** The last time for something that a day has: who missed it by his shita may still make it by a later one. */
+    val isDeadline: Boolean = false,
+) : DayZman {
     DAWN(
         "dawn",
         Instant::roundedEarlier,
@@ -88,6 +90,7 @@ enum class LuachZman(
         Shita("mga-16.1-degrees") { it.sofZmanShmaMGA16Point1Degrees },
         Shita("mga-72-seasonal-minutes") { it.sofZmanShmaMGA72MinutesZmanis },
         Shita("gra") { it.sofZmanShmaGRA },
+        isDeadline = true,
     ),
     LATEST_SHACHARIS(
         "latest-shacharis",
@@ -96,6 +99,7 @@ enum class LuachZman(
         Shita("mga-16.1-degrees") { it.sofZmanTfilaMGA16Point1Degrees },
         Shita("mga-72-seasonal-minutes") { it.sofZmanTfilaMGA72MinutesZmanis },
         Shita("gra") { it.sofZmanTfilaGRA },
+        isDeadline = true,
     ),
     LATEST_EATING_CHAMETZ(
         "latest-eating-chametz",
@@ -104,6 +108,7 @@ enum class LuachZman(
         Shita("mga-16.1-degrees") { it.sofZmanAchilasChametzMGA16Point1Degrees },
         Shita("gra") { it.sofZmanAchilasChametzGRA },
         occasional = true,
+        isDeadline = true,
     ),
     LATEST_BURNING_CHAMETZ(
         "latest-burning-chametz",
@@ -112,6 +117,7 @@ enum class LuachZman(
         Shita("mga-16.1-degrees") { it.sofZmanBiurChametzMGA16Point1Degrees },
         Shita("gra") { it.sofZmanBiurChametzGRA },
         occasional = true,
+        isDeadline = true,
     ),
     MIDDAY("midday", Instant::roundedEarlier, Shita("chatzos") { it.chatzosHayom }),
     MINCHA_GEDOLAH(
