@@ -132,4 +132,73 @@ class HebrewCalendarTest {
         // Rosh Hashana 5787 falls on Shabbos: a Yom Tov reading, not a parsha.
         assertNull(zmanim.calendarDay(LocalDate(2026, 9, 12), inIsrael = false).parsha)
     }
+
+    private fun abroad(date: LocalDate) = zmanim.calendarDay(date, inIsrael = false)
+
+    @Test
+    fun theOmerHasItsDayAndItsWholeWeeksAndDays() {
+        // The night of Sunday 16 May 2027 counts the 25th, which goes with Monday's daytime.
+        val omer = abroad(LocalDate(2027, 5, 17)).omer!!
+        assertEquals(listOf(25, 3, 4), listOf(omer.day, omer.weeks, omer.days))
+        assertEquals(Omer(1), abroad(LocalDate(2027, 4, 23)).omer)
+        assertEquals(Omer(49), abroad(LocalDate(2027, 6, 10)).omer)
+        assertNull(abroad(LocalDate(2027, 4, 22)).omer)
+        assertNull(abroad(LocalDate(2027, 6, 11)).omer)
+    }
+
+    @Test
+    fun chanukahHasEightDays() {
+        // 25 Kislev 5787 is Shabbos 5 December 2026.
+        val days = (-1..8).map { abroad(LocalDate(2026, 12, 5).plusDays(it)).dayOfChanukah }
+        assertEquals(listOf(null, 1, 2, 3, 4, 5, 6, 7, 8, null), days)
+    }
+
+    @Test
+    fun theMoladOfShabbosMevorchimIsTheComingMonths() {
+        // Shabbos Mevorchim of Adar II 5787, whose molad KosherKotlin gives on a day of that month.
+        val shabbos = abroad(LocalDate(2027, 3, 6))
+        assertTrue(shabbos.isShabbosMevorchim)
+        assertFalse(abroad(LocalDate(2027, 3, 13)).isShabbosMevorchim)
+        val molad = shabbos.comingMolad
+        val expected = JewishCalendar(LocalDate(2027, 3, 13)).molad
+        assertEquals(expected, molad)
+        assertEquals(LocalDate(2027, 3, 8), molad.gregorianLocalDate)
+        assertEquals(
+            listOf(expected.moladHours, expected.moladMinutes, expected.moladChalakim),
+            listOf(molad.moladHours, molad.moladMinutes, molad.moladChalakim),
+        )
+        // The day itself stays as it was.
+        assertEquals(LocalDate(2027, 3, 6), shabbos.date)
+    }
+
+    @Test
+    fun veseinTalUmatarStartsByTheTekufahAbroadAndInCheshvanInIsrael() {
+        val abroad = LocalDate(2027, 12, 5)
+        val inIsrael = LocalDate(2027, 11, 6) // 6 Cheshvan 5788
+        for ((date, israel) in listOf(abroad to false, inIsrael to true)) {
+            val starting =
+                (-1..1).map {
+                    zmanim
+                        .calendarDay(
+                            date.plusDays(it),
+                            israel,
+                        ).isVeseinTalUmatarStartingTonight
+                }
+            assertEquals(listOf(false, true, false), starting)
+        }
+    }
+
+    @Test
+    fun dafYomiHasTheLibrarysNamesAndNoneBeforeItBegan() {
+        // Pinned to what KosherKotlin gives: a cycle of the Bavli began on 5 January 2020, of the Yerushalmi on 14 November 2022.
+        val berachos = abroad(LocalDate(2020, 1, 5))
+        assertEquals("Berachos 2", berachos.dafYomiBavli(inHebrew = false))
+        assertEquals("ברכות ב׳", berachos.dafYomiBavli(inHebrew = true))
+        val yerushalmi = abroad(LocalDate(2022, 11, 14))
+        assertEquals("Berachos 1", yerushalmi.dafYomiYerushalmi(inHebrew = false))
+        assertEquals("ברכות א׳", yerushalmi.dafYomiYerushalmi(inHebrew = true))
+        assertEquals("No Daf Today", abroad(LocalDate(2026, 9, 21)).dafYomiYerushalmi(inHebrew = false))
+        assertNull(abroad(LocalDate(1923, 9, 10)).dafYomiBavli(inHebrew = false))
+        assertNull(abroad(LocalDate(1980, 2, 1)).dafYomiYerushalmi(inHebrew = false))
+    }
 }

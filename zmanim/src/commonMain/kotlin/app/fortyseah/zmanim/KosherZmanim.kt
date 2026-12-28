@@ -23,7 +23,7 @@ class KosherZmanim(
         val sunset = calendar.seaLevelSunset
         val dawn = dawn(calendar)
         // Without a sunset there is no night to begin, though the sun may pass the degrees.
-        val nightfall = sunset?.let { twilight(calendar, it, rules.nightfall) }
+        val (nightfall, havdalah) = nights { rule -> sunset?.let { twilight(calendar, it, rule) } }
         return DayZmanim(
             date = date,
             dawn = dawn.first,
@@ -31,11 +31,49 @@ class KosherZmanim(
             sunrise = calendar.seaLevelSunrise,
             sunset = sunset,
             nightfall = nightfall,
-            havdalah =
-                nightfall?.let {
-                    twilight(calendar, sunset, rules.havdalah ?: rules.nightfall)?.coerceAtLeast(it)
-                },
+            havdalah = havdalah,
             candleLighting = sunset?.let(rules::candleLighting),
+        )
+    }
+
+    /** Nightfall and havdalah, never the earlier of them, with each rule's time given by [at]. */
+    private fun nights(at: (TwilightRule) -> Instant?): Pair<Instant?, Instant?> {
+        val nightfall = at(rules.nightfall)
+        return nightfall to nightfall?.let { at(rules.havdalah ?: rules.nightfall)?.coerceAtLeast(it) }
+    }
+
+    /** [HalachicClock.sunDay]. */
+    internal fun sunDay(
+        date: LocalDate,
+        place: Place,
+    ): SunDay {
+        val calendar = calendarFor(date, place)
+        val times = day(date, place)
+        if (times.havdalah != null) return SunDay(SunKind.ORDINARY, times)
+        val midnight = calendar.chatzosHalayla.momentOfOccurrence
+        // Midnight when the sun stays up, midday when it stays far down. On the first day it stays up it still rose.
+        val polarStart = calendar.polarStartOfDayTeshuvosVehanhagos.momentOfOccurrence
+        val neverSets = times.sunset == null && (times.sunrise != null || polarStart == midnight)
+        // The library gives the sun due west in the winter too, when it is below the horizon.
+        val sunset = if (neverSets) calendar.polarSunsetBenIshChai.momentOfOccurrence else times.sunset
+        val (nightfall, havdalah) =
+            nights { twilight(calendar, times.sunset, it) ?: midnight.takeIf { sunset != null } }
+        val kind =
+            when {
+                neverSets -> SunKind.NEVER_SETS
+                sunset != null -> SunKind.NEVER_DARK
+                nightfall != null -> SunKind.NEVER_RISES
+                rules.nightfall is TwilightRule.DegreesBelowHorizon || polarStart != null -> SunKind.ALWAYS_DARK
+                else -> SunKind.NEVER_RISES
+            }
+        return SunDay(
+            kind,
+            times.copy(
+                sunset = sunset,
+                nightfall = nightfall,
+                havdalah = havdalah,
+                candleLighting = sunset?.let(rules::candleLighting),
+            ),
         )
     }
 
@@ -73,7 +111,7 @@ class KosherZmanim(
 
     private fun twilight(
         calendar: ComprehensiveZmanimCalendar,
-        sunset: Instant,
+        sunset: Instant?,
         rule: TwilightRule,
     ): Instant? =
         when (rule) {
@@ -82,7 +120,7 @@ class KosherZmanim(
             }
 
             is TwilightRule.MinutesAfterSunset -> {
-                sunset + rule.minutes.minutes
+                sunset?.plus(rule.minutes.minutes)
             }
         }
 

@@ -4,7 +4,9 @@ import app.fortyseah.places.Place
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.everyShita
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
+import com.kosherjava.zmanim.hebrewcalendar.HebrewDateFormatter
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
+import com.kosherjava.zmanim.hebrewcalendar.TefilaRules
 import com.kosherjava.zmanim.util.GeoLocation
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
@@ -12,6 +14,7 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Compani
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar.Companion.PURIM_MESHULASH
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
+import kotlinx.datetime.toKotlinLocalDate
 import java.time.ZoneId
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,6 +38,7 @@ class KosherJavaOracleTest {
     private val seaLevel = KosherZmanim(rules)
     private val clocks = Dawn.entries.associateWith { HalachicClock(rules.copy(dawn = it)) }
     private val seventyTwo = HalachicClock()
+    private val names = HebrewDateFormatter().apply { isHebrewFormat = true }
 
     /** KosherJava's time for each shita in the catalog, by its zman's key and its own. */
     private val kosherJava: Map<String, (ComprehensiveZmanimCalendar) -> JavaInstant?> =
@@ -145,6 +149,7 @@ class KosherJavaOracleTest {
                 val holiday = if (ours.holiday == PURIM_MESHULASH) NO_HOLIDAY else ours.holiday
                 if (holiday != theirs.yomTovIndex) failures += "$where: $holiday vs ${theirs.yomTovIndex}"
                 if (ours.isTishaBav != theirs.isTishaBav) failures += "$date: Tisha B'Av ${ours.isTishaBav}"
+                for ((name, our, their) in dayFacts(ours, theirs)) if (our != their) failures += "$where: $name $our"
             }
             date = date.plusDays(1)
         }
@@ -154,6 +159,56 @@ class KosherJavaOracleTest {
                     failures.take(20).joinToString("\n"),
             )
         }
+    }
+
+    /** The facts of what a day is, in KosherKotlin's answer and KosherJava's. */
+    private fun dayFacts(
+        ours: CalendarDay,
+        theirs: JewishCalendar,
+    ): List<Triple<String, Any?, Any?>> {
+        // KosherJava moves the calendar it is asked of, so the coming month has one of its own.
+        val coming = (theirs.clone() as JewishCalendar).apply { plusMonths(1) }.molad
+        val rain = TefilaRules().isVeseinTalUmatarStartingTonight(theirs)
+
+        // Null before Daf Yomi began, as ours is.
+        fun daf(name: JewishCalendar.() -> String) =
+            try {
+                theirs.name()
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        return listOf(
+            Triple("fast", ours.isFast, theirs.isTaanis),
+            Triple("Chanukah", ours.dayOfChanukah ?: -1, theirs.dayOfChanukah),
+            Triple("Omer", ours.omer?.day ?: -1, theirs.dayOfOmer),
+            Triple("Shabbos Mevorchim", ours.isShabbosMevorchim, theirs.isShabbosMevorchim),
+            Triple("Vesein Tal Umatar", ours.isVeseinTalUmatarStartingTonight, rain),
+            Triple(
+                "molad",
+                ours.comingMolad.let {
+                    listOf(
+                        it.gregorianLocalDate,
+                        it.moladHours,
+                        it.moladMinutes,
+                        it.moladChalakim,
+                    )
+                },
+                coming.let {
+                    listOf(
+                        it.localDate.toKotlinLocalDate(),
+                        it.moladHours,
+                        it.moladMinutes,
+                        it.moladChalakim,
+                    )
+                },
+            ),
+            Triple("Bavli", ours.dafYomiBavli(inHebrew = true), daf { names.formatDafYomiBavli(dafYomiBavli) }),
+            Triple(
+                "Yerushalmi",
+                ours.dafYomiYerushalmi(inHebrew = true),
+                daf { names.formatDafYomiYerushalmi(dafYomiYerushalmi) },
+            ),
+        )
     }
 
     private fun compareDay(

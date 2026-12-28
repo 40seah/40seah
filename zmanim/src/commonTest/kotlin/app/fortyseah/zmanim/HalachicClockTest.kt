@@ -3,6 +3,7 @@ package app.fortyseah.zmanim
 import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.chabadClock
+import app.fortyseah.testing.degreesClock
 import app.fortyseah.testing.restEnd
 import app.fortyseah.testing.thorough
 import kotlinx.datetime.LocalDate
@@ -159,12 +160,10 @@ class HalachicClockTest {
     @Test
     fun farNorthSummerFallsBackToTheMiddleOfTheNightForNightfallInDegrees() {
         val helsinki = TestPlaces.helsinki
-        val rules = TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
-        val degreesClock = HalachicClock(rules)
         val day = degreesClock.boundaries(LocalDate(2026, 6, 21), helsinki)
         assertTrue(day.isApproximate)
-        assertNotNull(KosherZmanim(rules).day(LocalDate(2026, 6, 21), helsinki).sunset)
-        assertNull(KosherZmanim(rules).day(LocalDate(2026, 6, 21), helsinki).nightfall)
+        assertNotNull(KosherZmanim(degreesClock.rules).day(LocalDate(2026, 6, 21), helsinki).sunset)
+        assertNull(KosherZmanim(degreesClock.rules).day(LocalDate(2026, 6, 21), helsinki).nightfall)
         val nextSunrise = degreesClock.boundaries(LocalDate(2026, 6, 22), helsinki).sunrise
         assertHalfway(day.sunset, day.nightfall, nextSunrise)
         assertFalse(degreesClock.boundaries(LocalDate(2026, 12, 21), helsinki).isApproximate)
@@ -305,10 +304,9 @@ class HalachicClockTest {
 
     @Test
     fun aMissingNightfallLeavesTheCandlesTheirTime() {
-        val inDegrees = HalachicClock(TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5)))
         // In Helsinki's June the sun never sinks 8.5 degrees, but it does set.
-        assertNotNull(inDegrees.restTimeOn(LocalDate(2026, 6, 19), TestPlaces.helsinki))
-        assertNull(inDegrees.restTimeOn(LocalDate(2026, 6, 20), TestPlaces.helsinki))
+        assertNotNull(degreesClock.restTimeOn(LocalDate(2026, 6, 19), TestPlaces.helsinki))
+        assertNull(degreesClock.restTimeOn(LocalDate(2026, 6, 20), TestPlaces.helsinki))
     }
 
     @Test

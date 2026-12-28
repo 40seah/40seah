@@ -24,6 +24,9 @@ object TestPlaces {
     val helsinki = Place(60.1699, 24.9384, "Europe/Helsinki", label = "Helsinki")
     val tromso = Place(69.6492, 18.9553, "Europe/Oslo", label = "Tromsø")
 
+    /** Its December noon is still more than 8.5° dark. */
+    val longyearbyen = Place(78.2232, 15.6267, "Arctic/Longyearbyen", label = "Longyearbyen")
+
     /** Its June sunset is after 12 AM. */
     val fairbanks = Place(64.8378, -147.7164, "America/Anchorage", label = "Fairbanks, AK")
 

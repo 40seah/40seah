@@ -129,6 +129,12 @@ class HalachicClock(
         chosen: Map<LuachZman, List<Shita>>,
     ): List<LuachTime> = KosherZmanim(rules).luach(boundaries(date, place), place, chosen)
 
+    /** What the sun does on [date] at [place], and the times to go by there (ADR 0127). */
+    fun sunDay(
+        date: LocalDate,
+        place: Place,
+    ): SunDay = KosherZmanim(rules).sunDay(date, place)
+
     /** Day or night onah, Hebrew date and bein hashmashos for [instant] at [place]. */
     @EngineOnly
     fun classify(
