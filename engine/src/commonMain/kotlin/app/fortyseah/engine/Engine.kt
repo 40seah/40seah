@@ -16,8 +16,10 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
+import app.fortyseah.engine.rules.cycleAt
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.dayOf
+import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.periodAt
@@ -39,7 +41,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 6
+    const val RULES_NUMBER: Int = 7
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -75,7 +77,7 @@ object Engine {
         now: Instant,
     ): String {
         val today = place.dateOf(now)
-        val first = entries.minOfOrNull { it.at }?.let(place::dateOf) ?: today
+        val first = entries.firstDate(place, today)
         // A clock of its own, as the app's is not shared across threads; both runs use it, so zmanim are worked out once.
         val clock = HalachicClock(settings.time)
         val current = EntriesNow(entries, settings, place, now, clock)
@@ -94,6 +96,7 @@ object Engine {
                 "Pending shailah" to timeline.pendingShailahs,
                 "Vest start" to timeline.vestStarts,
                 "Bedikah" to timeline.bedikahDates.entries,
+                "Entry day" to timeline.entryDays.entries,
             ).flatMap { (name, list) -> list.map { "$name: $it" } }
         val apart =
             listOf(
@@ -144,7 +147,7 @@ object Engine {
         clock: HalachicClock,
     ): Status {
         val period = timeline.periodAt(now)!!
-        val cycle = timeline.cycles.lastOrNull { it.start <= now }
+        val cycle = timeline.cycleAt(now)
         val today = clock.dayInProgress(now, place)
         val moment = clock.classify(now, place)
         val inCycle = period.kind != PeriodKind.PERMITTED && cycle != null

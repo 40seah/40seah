@@ -162,6 +162,7 @@ internal class TimelineCalculator(
                     .filterNot { record.sources[it].keptOnce }
                     .map { VestStart(record.sources[it].slot, record.sources.daysAt(it)) },
             bedikahDates = bedikos.dates,
+            entryDays = walk.entryDays,
         )
     }
 

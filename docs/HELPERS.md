@@ -225,8 +225,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `softTintColors`: a calendar tint's color at its top and its foot, lit from above by the palette's `sheen`.
 - `drawSoftTint`: a calendar tint with soft depth, those colors from top to foot over a faint unblurred shade, for
   a tint drawn in a `Canvas` such as a day's bands.
-- `Modifier.softTint`: the same tint filling a shape, for a tint that is a piece of its own, such as the calendar
-  key's swatch.
+- `drawOutlinedTint`: a calendar tint too pale to show by itself, in a line that is open where its stretch runs on.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/NamedActions.kt`
 
@@ -476,6 +475,7 @@ beside its own.
 - `answerName`: a shailah's answer as a choice.
 - `answerState`: a shailah's state on a line of its own, such as under it on the day card.
 - `onahName`: "Night onah" or "Day onah".
+- `onahWhen`: a day already in words with its onah, "Wednesday night".
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
@@ -541,8 +541,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `AppModel`: the one object the phone holds. Each job is a part of it with a file of its own, listed below, and a
   screen or a test calls the part: `model.entry.press(action)`, `model.pages.open(card)`. A new job is a new part, never
   a member added here; a part takes the parts it needs when it is made, and never the whole model.
-- `settings`, `calendar`, `reminders`, `pages`, `saves`, `shailahs`, `entry`, `bedikos`, `sync`, `setup`, `records`: its
-  parts.
+- `settings`, `calendar`, `reminders`, `pages`, `saves`, `shailahs`, `entry`, `bedikos`, `updateCheck`, `sync`, `setup`,
+  `records`: its parts.
 - `sharing`: the two phones' sharing as `:data` keeps it, or null where it is not offered. Every pairing, sync and stop
   goes through `sync`.
 - `offers`: whether this phone can open a card or sends a kind of reminder.
@@ -649,6 +649,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/PagesModel.kt` _(selected)_
 
 - `PagesModel`, `stack`, `open`, `back`: the app's back stack and everything that opens or closes a page on it.
+- `nothingOver`: whether a tab has no page open over it, when it may show a sheet of its own.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/RecordsModel.kt` _(selected)_
 
@@ -665,6 +666,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `ShailahsModel`: the shailahs still waiting for an answer, one answered at once, and what Today would show after. `old`
   and `stillWaiting`: the one from before an update that Today asks about once.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/UpdateCheckModel.kt`
+
+- `UpdateCheckModel`, `ChangedEntry`: the entries an update counts for another day (ADR 0124). `waiting` lists those she
+  has not seen to and `sawTo` takes one off; `keepDays` keeps today's days for the next update to compare with.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/RemindersModel.kt` _(selected)_
 
@@ -742,6 +748,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Flag`, `PhoneValue`: what 40seah keeps on this phone for itself, on/off or more. A new one is one entry, and its key
   in `PhoneSettingsTest`.
+- `read`: a `PhoneValue`'s row through its codec, or null when there is none or this version cannot read it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
 
@@ -767,6 +774,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Waiting`, `AppTime`, `TimeChoice`: the entries of one save waiting to be confirmed, and the day and way the app chose
   an entry's time by, so another city gets its own time.
 - `ToConfirmCodec`, `encode`, `decode`: the stored row of those saves, under fixed keys.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/KeptDays.kt`
+
+- `KeptDays`: the day each entry counts for by one version's answers, and the changed ones that wait.
+- `KeptDaysCodec`, `encode`, `decode`: their stored row.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
@@ -816,8 +828,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/CalendarTints.kt` _(selected)_
 
-- `Tint`, `keyName`, `rgb`, `of`, `tint`: the calendar's tints, in the order they happen, each with its name in the
-  key and its color in a palette; the tint of each kind of separation, and of an engine `Shade`.
+- `Tint`, `keyName`, `rgb`, `outline`, `of`, `tint`: the calendar's tints, in the order they happen, each with its name
+  in the key and its color in a palette, and the line around one too pale without it; the tint of each kind of
+  separation, and of an engine `Shade`.
 - `tintedGrid`: a month of the shared calendar, each day with what the engine's `Snapshot` says of it.
 - `bandEnds`: where a tint's band is rounded in a week.
 
@@ -894,7 +907,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `rememberTints`: draws a day's tints and hatch behind its square, for the shared calendar's `behind`.
 - `TintKey`: what each tint means, under the weeks.
-- `Swatch`, `TintSwatch`: a small sample of what the squares show, for a key, and one filled with a tint.
+- `Swatch`, `TintSwatch`, `tintName`: a small sample of what the squares show, for a key, one drawn as a tint is, and
+  the tint's name beside it.
 - `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
 
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/CalendarScreen.kt` _(selected)_
@@ -910,13 +924,19 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OfferCard.kt`
 
-- `TopCard`: the one card at the top of Today, a title and a text over buttons that wrap; `App` picks which shows.
-- `TopCardAnswer`: a button that answers it, beside the plain one that puts it off.
+- `AnswerCard`: a card that asks something, a title and a text over buttons that wrap.
+- `TopCard`: the one card at the top of Today, an `AnswerCard`; `App` picks which shows.
+- `CardAnswer`: a button that answers either, beside the plain one that puts it off.
 - `OfferCard`: an `Offer` on it, to take or leave.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OldShailahCard.kt`
 
 - `OldShailahCard`: the `TopCard` that asks for the answer to a shailah from before an update.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/ChangedEntriesCard.kt`
+
+- `ChangedEntriesCard`, `ChangedEntryList`: the `TopCard` that says an update counts entries for another day, and the
+  list it opens, each with its day before and now, to fix or leave.
 
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/DaySquare.kt` _(selected)_
 
@@ -1145,6 +1165,7 @@ keep the exact moment.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Timeline.kt` _(selected)_
 
+- `EntryDay`: what an entry counts for, its date and its onah if it has one.
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
 - `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
@@ -1172,16 +1193,16 @@ keep the exact moment.
   own, also where the sun sets after 12 AM (ADR 0123). Today, the bedikos and a hefsek's deadline go by it.
 - `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek its Hebrew day, a mikvah the evening its
   night began), and the one she most likely means by it (a late hefsek, the day it was late for).
-- `periodAt`: the period in effect at an instant.
+- `periodAt`, `cycleAt`: the period in effect at an instant, and the latest cycle begun by it.
 - `sevenDaysOn`, `keepsSevenDaysOn`, `dayOfSevenOn`: the cycle whose seven days hold a date, until a sighting or the
   mikvah ends them, and a date's number in them.
 - `daysBeforeHefsek`: a cycle's days before its earliest hefsek, both ends counted: the niddah ring's segments.
 - `mikvahNightAhead`, `mikvahHeld`, `isMikvahNight`: mikvah night is still to come; an open shailah, of the cycle or
   older, keeps the mikvah from making her permitted, for the day card, the entry card and the reminder; a date is its
   evening.
-- `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period, onah
-  (until its required bedikah) or pending shailah, and what separates her at a moment. The calendar's tints, Today's
-  ring and the Shabbos status all read it.
+- `SeparatedBy`, `SeparatedSpan`, `separatedSpans`, `separatedBy`: every stretch she is separated, by period (the
+  wait for a hefsek apart from the niddah days before it), onah (until its required bedikah) or pending shailah, and
+  what separates her at a moment. The calendar's tints, Today's ring and the Shabbos status all read it.
 - `onahsWhilePermitted`, `onahsAwaitingBedikah`, `bedikahMissing`: the onahs that separate her while permitted, and
   those that wait for their bedikah within one permitted period (Today and the reminders).
 - `DayCounts`, `dayCounts`: the day since the last period that set vestos, and the intervals before it.
@@ -1212,6 +1233,8 @@ keep the exact moment.
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
     nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
+  - `entryDays`: the day, and for a sighting or mikvah the onah, each entry of the last three periods counts for, to
+    compare after an update (ADR 0124).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
@@ -1255,8 +1278,8 @@ keep the exact moment.
 
 - `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache. `status` from a
   timeline already worked out answers for another moment without a second run.
-- `RULES_NUMBER`: the version of the app's answers, for telling whether two phones may differ; engine/AGENTS.md says
-  when it goes up.
+- `RULES_NUMBER`: the version of the app's answers, for telling whether two phones may differ and whether an update may
+  count an entry for another day; engine/AGENTS.md says when it goes up.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/RavQuestion.kt` _(selected)_
 
@@ -1879,6 +1902,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `lockAfterAway`: locks the app as she would, by leaving it long enough.
 - `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
+- `startedLater`: the app as it starts on a phone in use a minute after the last save, as after an update.
 - `appOn`: the app on a `SharingTestPhone`, past its first run unless told not, whose syncs and waits run in virtual
   time.
 - `shares`, `line`: the app's `Sharing`, and what the Sharing page says first.

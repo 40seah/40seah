@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.Kavua
@@ -24,6 +25,7 @@ import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.entryDate
+import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
@@ -235,6 +237,27 @@ class Snapshot internal constructor(
         where: Place,
     ): LocalDate = clock.meantDate(type, at, where)
 
+    /**
+     * What each entry of the last [PERIODS_BACK] periods counts for, by id, to compare after an update (ADR 0124): null
+     * where it does not count. A bedikah outside the seven days is left out: that follows from her other entries.
+     */
+    val entryDays: Map<String, EntryDay?> by lazy {
+        val whole = run(entries.firstDate(place, date)..date, entries)
+        // A sighting in the seven days or before the mikvah begins a cycle, but not another period.
+        val from =
+            whole.cycles
+                .filterNot { it.isRestart }
+                .takeLast(PERIODS_BACK)
+                .firstOrNull()
+                ?.start
+        val recent = entries.filter { from != null && it.at >= from }.map { it.id }.toSet()
+        val bedikos =
+            whole.bedikahDates
+                .filterValues { whole.sevenDaysOn(it.date) != null }
+                .mapValues { (_, bedikah) -> EntryDay(bedikah.date).takeIf { bedikah.counts } }
+        (whole.entryDays + bedikos).filterKeys { it in recent }
+    }
+
     /** The nights a mikvah entered now can be of. */
     val mikvahNights: MikvahNights by lazy {
         // Far north in summer, nightfall can come after midnight.
@@ -317,17 +340,18 @@ class Snapshot internal constructor(
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
         val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
         val run = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), clock)
+        val ofDay = current.all.filter { dates[it.id] == date }.sortedBy { it.at }
+        // A day gone by without its hefsek was one of the wait: nothing was done on it, nor can be now.
+        val waited =
+            date < dayInProgress && view.standing == StatusLine.HefsekToday &&
+                ofDay.none { it.type == EntryType.HEFSEK }
         return Day(
             date = date,
             calendarDay = calendarDay(date),
-            standing = view.standing,
+            standing = if (waited) StatusLine.AwaitingHefsek else view.standing,
             action = view.action,
             onahs = onahsOn(date, run.onahs, tz) { dates[it] },
-            entryIds =
-                current.all
-                    .filter { dates[it.id] == date }
-                    .sortedBy { it.at }
-                    .map { it.id },
+            entryIds = ofDay.map { it.id },
             zmanim = zmanim,
             counts = run.dayCounts(date, DAY_CARD_INTERVALS),
             // A record of the day: its bedikos stay once the mikvah has ended the seven days.
@@ -536,6 +560,9 @@ class Snapshot internal constructor(
 
         /** The intervals between periods a day card lists, newest first. */
         const val DAY_CARD_INTERVALS = 3
+
+        /** How far back an update's changes are shown to her. */
+        const val PERIODS_BACK = 3
     }
 }
 

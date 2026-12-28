@@ -33,7 +33,7 @@ fun OldShailahCard(
         stringResource(Res.string.old_shailah_title),
         stringResource(Res.string.old_shailah_body, dayMonthText(asked)),
     ) {
-        asks.forEach { (outcome, ask) -> TopCardAnswer(answerName(outcome), { ask(old) }) }
+        asks.forEach { (outcome, ask) -> CardAnswer(answerName(outcome), { ask(old) }) }
         QuietButton(stringResource(Res.string.old_shailah_waiting), onStillWaiting)
     }
 }

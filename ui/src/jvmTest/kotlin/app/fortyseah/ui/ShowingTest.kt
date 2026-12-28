@@ -656,6 +656,14 @@ class ShowingTest {
     }
 
     @Test
+    fun onlyHerPhoneKeepsTheDaysThatAnUpdateIsComparedBy() {
+        pair()
+        listOf(herModel, hisModel).forEach { it.leaveApp() }
+        assertNotNull(hers.settings[PhoneValue.ENTRY_DAYS])
+        assertNull(his.settings[PhoneValue.ENTRY_DAYS])
+    }
+
+    @Test
     fun afterStoppingThePhoneIsLikeNew() {
         hisModel.setFlag(Flag.APP_LOCK, true)
         hisModel.locations.chooseDefaultPlace(london)
@@ -730,14 +738,16 @@ class ShowingTest {
 
     @Test
     fun whatHisPhoneKeptAboutACalendarGoesWithEachChangeOfIt() {
+        val ofTheCalendar = listOf(PhoneValue.TO_CONFIRM, PhoneValue.ENTRY_DAYS)
+
         fun keepAll() {
-            his.settings.put(PhoneValue.TO_CONFIRM, JsonPrimitive("any"))
+            ofTheCalendar.forEach { his.settings.put(it, JsonPrimitive("any")) }
             hisModel.setFlag(Flag.PAST_PERIODS_OFFER, true)
             hisModel.pages.showDay(NOT_RECORDED)
         }
 
         fun assertAllGone(moment: String) {
-            assertNull(his.settings[PhoneValue.TO_CONFIRM], moment)
+            ofTheCalendar.forEach { assertNull(his.settings[it], "$it $moment") }
             assertFalse(hisModel.flag(Flag.PAST_PERIODS_OFFER), moment)
             assertNull(hisModel.pages.calendarDay, moment)
         }

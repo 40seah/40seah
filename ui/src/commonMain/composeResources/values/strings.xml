@@ -32,6 +32,8 @@
     <string name="status_separated">Apart</string>
     <string name="status_separated_day">[Niddah](niddah) · day %1$s</string>
     <string name="status_earliest_hefsek">Earliest [hefsek](hefsek) · %1$s</string>
+    <string name="status_awaiting_hefsek">Waiting for [hefsek](hefsek)</string>
+    <string name="status_next_hefsek">%1$s, by %2$s</string>
     <string name="status_hefsek_today">[Hefsek](hefsek) today</string>
     <string name="status_hefsek_by">By %1$s</string>
     <string name="status_seven_days_begin">The [seven clean days](seven_clean_days) begin at sunset</string>
@@ -202,6 +204,24 @@
     <string name="old_shailah_title">What did the rav say?</string>
     <string name="old_shailah_body">Your [shailah](shailah) from %1$s has no answer yet, so the app shows Apart.</string>
     <string name="old_shailah_waiting">Still waiting</string>
+    <plurals name="changed_title">
+        <item quantity="other">%1$d of your entries changed</item>
+    </plurals>
+    <plurals name="changed_body">
+        <item quantity="one">After this update, the app counts this entry differently.</item>
+        <item quantity="other">After this update, the app counts these entries differently.</item>
+    </plurals>
+    <plurals name="changed_check">
+        <item quantity="one">Check it</item>
+        <item quantity="other">Check them</item>
+    </plurals>
+    <string name="changed_list_title">Check your entries</string>
+    <string name="changed_was">Was %1$s</string>
+    <string name="changed_was_not">Didn’t count before</string>
+    <string name="changed_now">Now %1$s</string>
+    <string name="changed_now_not">Now doesn’t count</string>
+    <string name="changed_fix">Fix</string>
+    <string name="changed_leave">Leave it</string>
     <string name="settings_past_periods">Past periods</string>
     <string name="past_intro">Add the last few start dates, newest first, up to six, so haflagah works from the first day.</string>
     <string name="past_add">Add a date</string>
@@ -784,7 +804,7 @@
     <string name="minhag_times_line">%1$s: %2$s instead of %3$s</string>
     <string name="minhag_times_confirm">Replace</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
-    <string name="term_niddah">A woman’s state from the start of her period until she immerses in the [mikvah](mikvah). All that time husband and wife stay apart and keep the harchakos, the rules of distance. On the calendar, crimson marks the days up to the [hefsek](hefsek); through the [seven clean days](seven_clean_days) after it she is still niddah.</string>
+    <string name="term_niddah">A woman’s state from the start of her period until she immerses in the [mikvah](mikvah). All that time husband and wife stay apart and keep the harchakos, the rules of distance. On the calendar, crimson marks the days through the first day a [hefsek](hefsek) can be done, and a crimson outline marks the days after that, until it is done. Through the [seven clean days](seven_clean_days) she is still niddah.</string>
     <string name="term_sighting">Seeing blood that starts a period. From that moment she is [niddah](niddah), and the app counts the days and the [vestos](vestos) from it, so enter it with the time it was seen.</string>
     <string name="term_apart">Husband and wife may not be together now. While she is [niddah](niddah), through the [seven clean days](seven_clean_days) too, they also keep the harchakos, the rules of distance. During an [onah](onah) only the onah’s own rules apply.</string>
     <string name="term_permitted">Husband and wife may be together. The line under it counts the days to the next [onah](onah).</string>
@@ -908,7 +928,8 @@
     <string name="how_to_calendar">Read the calendar</string>
     <string name="how_to_colors">Colors</string>
     <string name="how_to_shailah_hatch">A shailah waiting for an answer</string>
-    <string name="how_to_tint_niddah">From the [sighting](sighting) to the [hefsek](hefsek)</string>
+    <string name="how_to_tint_niddah">From the [sighting](sighting) through the first day a [hefsek](hefsek) can be done</string>
+    <string name="how_to_tint_awaiting_hefsek">Once the first day for a hefsek has passed, until it is done</string>
     <string name="how_to_tint_seven_days">From the hefsek to the [mikvah](mikvah)</string>
     <string name="how_to_tint_onah">When a period may come</string>
     <string name="how_to_colors_note">A color starts and stops at its time of day, so an onah that begins at sunset fills only the end of the square.</string>

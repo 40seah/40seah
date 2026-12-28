@@ -55,6 +55,7 @@ import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_before_sunset
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
+import app.fortyseah.ui.res.status_awaiting_hefsek
 import app.fortyseah.ui.res.status_bedikah_counted_as_missed
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_missing_asked
@@ -71,6 +72,7 @@ import app.fortyseah.ui.res.status_kavua_suggested
 import app.fortyseah.ui.res.status_mikvah_entered
 import app.fortyseah.ui.res.status_mikvah_night
 import app.fortyseah.ui.res.status_mikvah_tonight
+import app.fortyseah.ui.res.status_next_hefsek
 import app.fortyseah.ui.res.status_next_onah
 import app.fortyseah.ui.res.status_next_onah_today
 import app.fortyseah.ui.res.status_next_onah_tonight
@@ -208,6 +210,7 @@ private val StatusLine.namesCity: Boolean
         when (this) {
             is StatusLine.EarliestHefsek,
             StatusLine.HefsekToday,
+            is StatusLine.NextHefsek,
             is StatusLine.HefsekBy,
             StatusLine.SevenDaysBegin,
             is StatusLine.MikvahNight,
@@ -221,6 +224,7 @@ private val StatusLine.namesCity: Boolean
             -> true
 
             is StatusLine.Separated,
+            StatusLine.AwaitingHefsek,
             is StatusLine.DayOfSeven,
             StatusLine.BeforeMikvah,
             is StatusLine.OnahNow,
@@ -256,6 +260,14 @@ fun statusText(
 
         is StatusLine.EarliestHefsek -> {
             stringResource(Res.string.status_earliest_hefsek, shortDateText(line.date))
+        }
+
+        StatusLine.AwaitingHefsek -> {
+            stringResource(Res.string.status_awaiting_hefsek)
+        }
+
+        is StatusLine.NextHefsek -> {
+            stringResource(Res.string.status_next_hefsek, shortDateText(line.date), timeText(line.deadline, tz))
         }
 
         StatusLine.HefsekToday -> {
@@ -317,13 +329,7 @@ fun statusText(
         }
 
         is StatusLine.NextOnah -> {
-            val weekday = weekdayText(line.date.dayOfWeek)
-            val whenText =
-                stringResource(
-                    if (line.onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day,
-                    weekday,
-                )
-            stringResource(Res.string.status_next_onah, whenText)
+            stringResource(Res.string.status_next_onah, onahWhen(weekdayText(line.date.dayOfWeek), line.onah))
         }
 
         is StatusLine.ShailahPending -> {
@@ -554,6 +560,13 @@ fun nightName(
         nights.lastNight -> stringResource(Res.string.entry_last_night)
         else -> null
     }
+
+/** An onah of a [day] already in words: "Wednesday night", "Sun, Nov 29 daytime". */
+@Composable
+fun onahWhen(
+    day: String,
+    onah: Onah,
+): String = stringResource(if (onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day, day)
 
 /** A mikvah's [night] by its [nightName] with its date; null for a night with no name. */
 @Composable
