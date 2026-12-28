@@ -35,8 +35,7 @@ To change one, use the `rule-change` skill.
   code names keep their current spelling.
 - Each halachic term has the word ADR 0066 settled for it: "seven clean days", שבעה נקיים; "Apart" or "Permitted",
   אסורה or מותרת; "postponed" for a mikvah night or a Tishah B'Av put off.
-- Hebrew writes נדה so, the one word that does not follow the modern spelling, and doubles the vav of וסת after a
-  prefix: לווסת.
+- Hebrew writes נדה so, the one word that does not follow the modern spelling.
 - Rule and preset text follows the pattern `RuleText.kt` reads: `rule_<key>`, `option_<value>`,
   `group_<group>`, `preset_<key>`, with dots and dashes in the key as underscores. A rule or option too long for
   one line of the Custom list has a short text beside it too, `rule_<key>_short` or `option_<value>_short`. It may

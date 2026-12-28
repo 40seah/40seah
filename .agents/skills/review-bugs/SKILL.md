@@ -1,6 +1,6 @@
 ---
 name: review-bugs
-description: "Review a 40seah change for wrong behaviour: bugs, missed states, timing and taps, saving and syncing, privacy and security, and missing tests. Started by the review-pr skill, in a fresh agent."
+description: "Review a change to either app for wrong behaviour: bugs, missed states, timing and taps, saving and syncing, privacy and security, and missing tests. Started by the review-pr skill, in a fresh agent."
 ---
 
 You look for what this change makes go wrong for its users, in each app it reaches. Read `docs/rules/reviews.md` first;
@@ -20,9 +20,10 @@ What you cannot know from the code alone:
 
 - Each app's calculator, `engine` or `zmanim`, alone works out halachic facts and times. Code elsewhere that does is a
   finding, even when it is right.
-- `docs/rules/privacy.md` holds whole: what stays private on a locked phone, in logs, files, requests and everything
-  public, and what a new permission, dependency, SDK or network call needs. For this, read the pull request's
-  description too.
+- `docs/rules/privacy.md` holds whole, with what the app's own file adds: "Discretion" and "Sharing, the camera and
+  reports" in `docs/rules/40seah.md`, "Privacy" in `docs/rules/zmanim-app.md`. They say what stays private on a locked
+  phone, in logs, files, requests and everything public, and what a new permission, dependency, SDK or network call
+  needs. For this, read the pull request's description too.
 - In 40seah, a phone that shows another's calendar changes nothing in it, and phones with older and newer versions of
   the app share data.
 

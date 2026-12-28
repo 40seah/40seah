@@ -13,8 +13,7 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
 - **Contributor license agreement.** Every contribution needs a signed contributor license agreement (CLA) before
   it can be merged. The CLA text and the bot that collects signatures will be set up before the first outside
   pull request is accepted.
-- **Halachic rules** change only with a source and with test cases: 40seah's as
-  [docs/rules/40seah.md](docs/rules/40seah.md) says, a zman and its shitos as [zmanim/AGENTS.md](zmanim/AGENTS.md) does.
+- **Halachic rules** change only with a source and with test cases, as [AGENTS.md](AGENTS.md#halachic-rules) says.
 - **Speed tests** measure CPU time with `fastestCpuTime` (in `testkit/src/jvmMain`), never wall-clock time or a
   fixed number of samples: CI runs many Gradle tasks at once, which only ever slows a run down, so the test passes
   as soon as one run fits the budget and fails only when none does. Budgets go through `scaledBudget`, which
@@ -25,8 +24,8 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
 
 ## Workflow
 
-1. Branch from `develop` and open your pull request against `develop`. Nothing is pushed or merged to `main`
-   except releases.
+1. Branch from `develop` and open your pull request against `develop`, or against an app's own branch while it has one
+   (AGENTS.md). Nothing is pushed or merged to `main` except releases.
 2. Run Gradle and the app only through `docker/dev.sh`, never on the host (see
    [docker/README.md](docker/README.md)); the iPhone app is the exception and builds on a Mac (README.md). Run
    `docker/dev.sh quick` before each push: ktlint and every test that runs on the JVM (zmanim and place lookup,
@@ -128,8 +127,8 @@ boilerplate or DRY is fixed in the same pull request.
 3. **Built-ins first.** Nothing is written by hand that the Kotlin standard library, kotlinx, Compose and Material,
    the platform or a library the app already uses does. Where our own version stays, a comment beside it says why.
    Zmanim, Hebrew dates and their names are KosherKotlin's, but for what ADR 0121 lets stay ours.
-4. **No boilerplate, always DRY,** as AGENTS.md and "Shared helpers before boilerplate" say, in the new code and in existing code that could now share a helper with
-   it. docs/HELPERS.md is up to date.
+4. **No boilerplate, always DRY,** as AGENTS.md and "Shared helpers before boilerplate" say, in the new code and in
+   existing code that could now share a helper with it. docs/HELPERS.md is up to date.
 5. **No needless comments.** Every comment says something the code cannot, in at most two lines.
 6. **One design.** Screens use the shared tokens and pieces (above).
 7. **Text, privacy and security.** The rules below hold, and every new line of on-screen text is in English, Hebrew
@@ -151,7 +150,8 @@ boilerplate or DRY is fixed in the same pull request.
 
 - Use common parlance for halachic terms (ADR 0066).
 - Write Yiddish in the words and spelling of [docs/rules/yiddish.md](docs/rules/yiddish.md).
-- 40seah's notifications, and anything of it visible on a locked screen, must not reveal what the app is about.
+- What of 40seah may show on a locked phone is under ["Discretion"](docs/rules/40seah.md#discretion) in its own
+  rules.
 
 ## Reporting security problems
 

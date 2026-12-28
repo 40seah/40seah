@@ -5,8 +5,8 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Only an app's calculator works out a fact (AGENTS.md), only the store and `:data` reach its raw parts (ADR 0107), and only
- * the model's parts what it works by (ADR 0114).
+ * Only an app's calculator works out a fact (AGENTS.md), only the store and `:data` reach its raw parts (ADR 0107), and
+ * only the model's parts what it works by (ADR 0114).
  */
 class SingleSourceTest {
     /** The modules that work facts out, as the build lists them for the EngineOnly opt-in. */
@@ -17,7 +17,7 @@ class SingleSourceTest {
             .map { it.removePrefix(":") }
             .toSet()
 
-    /** Opting in to the engine's building blocks, or reading the fields that decide a day, onah or separation. */
+    /** Opting in to the calculators' building blocks, or reading the fields that decide a day, onah or separation. */
     private val deciding =
         Regex(
             listOf(

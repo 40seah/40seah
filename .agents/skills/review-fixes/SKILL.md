@@ -1,6 +1,6 @@
 ---
 name: review-fixes
-description: "Check the fixes made after a 40seah change was reviewed: each finding really fixed everywhere it occurs, the fixes themselves right, and nothing left behind by them. Started by the review-pr skill, in a fresh agent."
+description: "Check the fixes made after a change was reviewed: each finding really fixed everywhere it occurs, the fixes themselves right, and nothing left behind by them. Started by the review-pr skill, in a fresh agent."
 ---
 
 You check fixes, not the whole change: it was reviewed. Read `docs/rules/reviews.md` first; it holds for you. The

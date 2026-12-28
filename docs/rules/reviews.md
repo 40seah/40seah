@@ -25,10 +25,9 @@ Source: CONTRIBUTING.md "Review checklist", ADR 0119. These rules hold for every
 
 ## Which app
 
-The repository holds two apps, and AGENTS.md says which modules are whose. A change to a shared module reaches both, and
-so has to be right in both. A change made for one app leaves the other as it was, unless the pull request's description
-says so at its top; read that much of it. "The user" in your skill is the user of each app the change reaches, as
-`docs/rules/40seah.md` and `docs/rules/zmanim-app.md` describe her and him.
+AGENTS.md says which modules are whose. Check a change to a shared module in both apps, and read as much of the pull
+request's description as says, at its top, what changes in the other app. "The user" in your skill is the user of each
+app the change reaches, as `docs/rules/40seah.md` and `docs/rules/zmanim-app.md` describe her and him.
 
 ## Get the change
 

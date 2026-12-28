@@ -1,6 +1,6 @@
 ---
 name: new-adr
-description: "Write a new decision record in docs/adr/ for 40seah. Use whenever a change affects the architecture, privacy, storage, sync, the design system or a halachic rule, or amends or supersedes an earlier ADR. Give it a short title for the decision."
+description: "Write a new decision record in docs/adr/, for either app. Use whenever a change affects the architecture, privacy, storage, sync, the design system or a halachic rule, or amends or supersedes an earlier ADR. Give it a short title for the decision."
 ---
 
 # A new decision record

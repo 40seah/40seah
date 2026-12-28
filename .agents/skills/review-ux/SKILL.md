@@ -1,6 +1,6 @@
 ---
 name: review-ux
-description: "Review what a 40seah change looks, reads and feels like: real pictures in English, Hebrew and Yiddish, light and dark, at large text and in small windows, the wording and the screen reader. Started by the review-pr skill, in a fresh agent."
+description: "Review what a change to either app looks, reads and feels like: real pictures in English, Hebrew and Yiddish, light and dark, at large text and in small windows, the wording and the screen reader. Started by the review-pr skill, in a fresh agent."
 ---
 
 You look at this change as its users will, in each app it reaches: in English, Hebrew or Yiddish, on small and large

@@ -1,6 +1,6 @@
 ---
 name: review-pr
-description: "Have a 40seah branch or pull request reviewed: which reviewers to run side by side (calculations, bugs, UX, quality), with which model, how to fix what they find in one go, and how the fixes are checked. Use before calling any pull request ready."
+description: "Have a branch or pull request of either app reviewed: which reviewers to run side by side (calculations, bugs, UX, quality), with which model, how to fix what they find in one go, and how the fixes are checked. Use before calling any pull request ready."
 ---
 
 # Having a change reviewed
@@ -14,7 +14,8 @@ agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
   branch such as `zmanim-app`). The work is committed on its branch, off it, and `docker/dev.sh quick` passes. A
   reviewer's time is not for what a test finds.
 - Sweep the whole change once for what it left behind: unused imports, parameters, strings and helpers; comments and
-  docs that say what the code no longer does; blocks written twice.
+  docs that say what the code no longer does; blocks written twice. When a rule, a text or a helper moved, search for
+  every file that pointed to it, and check that everyone it was for is still sent to it.
 - When something visible changed, `docker/dev.sh screenshots` draws the pictures anew into each module's
   `build/screenshots/` (`quick` may skip tests that have not changed, and leaves none), and the `see-the-app` skill
   makes the ones it does not draw. They must be of the code as it is now, and of both apps when a shared module changed.
@@ -23,7 +24,7 @@ agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
 
 | Reviewer | Run it when the change touches |
 |---|---|
-| `review-calculations` | `engine/`, `zmanim/` or `docs/presets/` |
+| `review-calculations` | `engine/`, `zmanim/`, `docs/presets/` or `Place.kt`, or what an app starts with or goes by, such as `STARTING_SHITOS` or `ShitosKeeper` |
 | `review-bugs` | anything but Markdown, the changelogs and `docs/presets/` apart: the apps are built from them |
 | `review-ux` | anything a user sees, hears or reads: a screen, a text, a notification, a drawing piece, a changelog |
 | `review-quality` | anything |

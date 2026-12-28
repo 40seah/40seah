@@ -1,6 +1,6 @@
 ---
 name: find-helper
-description: "Before writing a helper, a screen piece, a formatter, a conversion, a when over an enum or a test fixture in 40seah, find what already does the job: a built-in, a library the app has, or a helper in the repository. Give it one line on what you are about to write and where."
+description: "Before writing a helper, a screen piece, a formatter, a conversion, a when over an enum or a test fixture for either app, find what already does the job: a built-in, a library the app has, or a helper in the repository. Give it one line on what you are about to write and where."
 ---
 
 You find what already exists, so nothing is written twice. You never write code. Run it in a helper agent when

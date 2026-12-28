@@ -21,8 +21,9 @@ two apps, and approved the plan.
     private on a locked phone, and sharing,
   - for the zmanim app, in `docs/rules/zmanim-app.md`: what it is built from, `zmanim` as its calculator, its names and
     colors, and that it sends nothing.
-- **AGENTS.md opens with a map** of which modules are whose. Each module's AGENTS.md links its app's file, so an agent
-  reads only the rules of what it changes. A rule for one module stays in that module's file, as ADR 0053 has it.
+- **AGENTS.md opens with a map** of which modules are whose. Each module's AGENTS.md links the file the map names
+  for it, so an agent reads only the rules of what it changes. Where a shared module holds what 40seah counts by, shows
+  or logs, its rules send the reader to 40seah's. A rule for one module stays in that module's file, as ADR 0053 has it.
 - **One source of truth is a rule of both apps.** Each has one calculator, `engine` or `zmanim`.
 - **A new hard rule:** a change for one app leaves the other as it was, unless the pull request says so at its top.
 - **What holds for every shell** is in `docs/rules/app-shells.md`.

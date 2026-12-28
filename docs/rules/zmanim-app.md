@@ -10,7 +10,7 @@ code comments, documents and texts.
 
 - Its own modules, `luach-ui` and `zmanimApp`, are built on the shared modules alone. They never depend on `engine`,
   `data` or `ui`, and hold nothing of 40seah's: not its subject, its words, its colors or its icon.
-- What it needs of 40seah's code is first moved to a shared module, never copied, and 40seah stays as it was.
+- What it needs of 40seah's code is first moved to a shared module, never copied.
 - Its model is `LuachModel`, and `LuachSetting` lists what it keeps on the phone.
 
 ## `zmanim` works out everything it shows

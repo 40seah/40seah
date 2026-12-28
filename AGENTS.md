@@ -7,7 +7,8 @@ AGENTS.md of its modules links; what is here, and in the other files of `docs/ru
 |---|---|---|
 | 40seah, the calendar for the laws of family purity | `engine`, `data`, `ui`, `androidApp`, `iosApp`, `desktopApp`, `relay`, and `docs/presets` | `docs/rules/40seah.md` |
 | The zmanim app, Zmanim & Jewish Calendar | `luach-ui`, `zmanimApp` | `docs/rules/zmanim-app.md` |
-| Both | `places`, `zmanim`, `store`, `design`, `calendar-ui`, `zmanim-ui`, `diagnostics`, `shell`, and for tests `testkit` and `screenkit` | `docs/rules/shared-modules.md` |
+| Both | `places`, `zmanim`, `store`, `design`, `calendar-ui`, `zmanim-ui`, `diagnostics`, `shell`, and for tests `screenkit` | `docs/rules/shared-modules.md` |
+| Both, and may know 40seah's types | `testkit`, the fixtures of every module's tests, and `tools/placelist`, which builds the city list | `docs/rules/tests.md`, and the tool's README |
 
 > **Hard rule: no boilerplate, always DRY.** No pull request merges with a repeated block, a pasted-and-edited
 > copy, a hand-built version of a shared piece, a wrapper that adds nothing, or an unused import. Every review
@@ -62,7 +63,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 
 ## Workflow
 
-- Branch from `develop` and open pull requests against `develop`. Never push or merge to `main`.
+- Branch from `develop` and open pull requests against `develop`, or from and against an app's own branch, such as
+  `zmanim-app`, while it has one. Never push or merge to `main`.
 - Run Gradle and the app only through `docker/dev.sh`, never on the host, except the iPhone app, which builds on a
   Mac (README.md). Run `docker/dev.sh quick` before pushing, and push finished work in one push: every push starts
   a CI run.
@@ -77,16 +79,17 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 
 ## Halachic rules
 
-- A change to a halachic rule, to a shita or to what an app starts with needs a source and test cases. 40seah's rules
-  are changed as `docs/rules/40seah.md` says, a zman and its shitos as `zmanim/AGENTS.md` does.
+- A change to a halachic rule, to a shita or to what an app starts with needs a source and test cases. What 40seah
+  counts by, in `zmanim` too, is changed as `docs/rules/40seah.md` says; the shitos of a zman that is shown, and the
+  zmanim app's presets, as `zmanim/AGENTS.md` does.
 - Other apps (for example Luach) may be read for behaviour, but their code is never copied: every contribution must
   be ours to license under the contributor agreement.
 
 ## Rules for each part
 
-Each module, and `docs/adr` and `docs/presets`, has its own AGENTS.md with the rules for that part, and links in
-the shared rule files under `docs/rules/` that it needs. Read it before you change a file there; some tools load it
-on their own. Three rule files apply everywhere:
+Each module, and `docs/adr` and `docs/presets`, has its own AGENTS.md with the rules for that part, and links in the
+rule files under `docs/rules/` that it needs (`tools/placelist` has only its README). Read it before you change a file
+there; some tools load it on their own. Three rule files apply everywhere:
 
 - Tests, in every module: @docs/rules/tests.md
 - Privacy, permissions, dependencies and build files: @docs/rules/privacy.md

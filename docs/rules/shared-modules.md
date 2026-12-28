@@ -16,8 +16,10 @@ Source: ADRs 0039, 0107, 0110, 0112, 0115 and 0132, CONTRIBUTING.md "Shared help
   plurals, and not inside a name such as `hefsekDeadline`. "Onah" is the one word allowed.
 - Nor do they hold either app's own words or colors. An app passes them in, as the zmanim app passes its palette to
   `AppTheme` and its names of the zmanim through `LocalZmanNames`. What is left from before the second app is 40seah's
-  `Palette.of` in `design`, which a theme given no palette takes, and the full report's words in `diagnostics`, which only
-  40seah offers.
+  `Palette.of` in `design`, which a theme given no palette takes, its icon there (`AppMark` and its colors), and the
+  full report's words in `diagnostics`, which only 40seah offers. A comment says "the user"; older ones still say "she".
+- What a shared module shows on a locked phone, names, logs or saves reaches 40seah's user too, so it keeps "Discretion"
+  and "Sharing, the camera and reports" of `docs/rules/40seah.md`.
 - A rule or a piece built on one app's types stays in that app's modules: `engine`, `data` or `ui`, or `luach-ui`. If a
   shared piece needs one, pass it in; never import it. A shared piece takes what it shows and what it may do, never an
   app's model.

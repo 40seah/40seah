@@ -1,6 +1,6 @@
 ---
 name: review-calculations
-description: "Review the calculations of a 40seah change: that each answer is right by its source, worked out in one place, and carries all a rule change must (setting, every preset's cell, fixtures, rules number, strings, ADR). Does not rule on halacha. Started by the review-pr skill, in a fresh agent."
+description: "Review the calculations of a change to either app: that each answer is right by its source, worked out in one place, and carries all that a change to a rule, a shita or a preset must. Does not rule on halacha. Started by the review-pr skill, in a fresh agent."
 ---
 
 You check the answers a change gives in 40seah and in the zmanim app. Read `docs/rules/reviews.md` first; it holds for

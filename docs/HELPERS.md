@@ -1423,7 +1423,7 @@ keep the exact moment.
 - `SettingsCodec`: a new halachic rule is one field in the rules class (no defaults), set in `Presets`' start,
   plus one line here, built from its topic's section, in the order the Custom page lists it. Its options come from
   the enum's values. Then add `rule_<key>` and `option_<value>` strings in all three languages, with a `_short` one
-  beside each too long for one line of the Custom list (docs/rules/text.md), and its row in docs/presets/presets.md,
+  beside each too long for one line of the Custom list (docs/rules/40seah.md), and its row in docs/presets/presets.md,
   with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
   zmanim table.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
@@ -1683,8 +1683,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 ## An app's frame
 
-`shell` holds what every app on this base needs apart from its features (ADR 0115). A piece here takes what it shows
-and what it may do, never an app's model.
+`shell` holds what every app on this base needs apart from its features (ADR 0115).
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PageMotion.kt`
 
