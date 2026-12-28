@@ -262,6 +262,32 @@ class ObservancesTest {
         assertEquals(tromso.at("2027-01-10T22:35"), evening)
         val until = startingClock.kiddushLevana(LocalDate(2026, 1, 3), tromso, threeDays, betweenMoldos).until
         assertEquals(tromso.at("2026-01-03T19:23"), until)
+        // By an alos in minutes there is none without a sunrise, and it is still night until 16.1 degrees.
+        for (his in LuachZman.DAWN.library.all) {
+            val (from) = clock.kiddushLevanaIn(LocalDate(2025, 12, 25), tromso, threeDays, betweenMoldos, his)
+            assertEquals(tromso.at("2025-12-23T01:02"), from, his.key)
+            val (_, end) = clock.kiddushLevanaIn(LocalDate(2026, 1, 3), tromso, threeDays, betweenMoldos, his)
+            assertEquals(tromso.at("2026-01-03T19:23"), end, his.key)
+        }
+    }
+
+    @Test
+    fun kiddushLevanaThatBeginsAfterHisOwnDawnWaitsForTheNight() {
+        // Between 26 and 16.1 degrees before sunrise it is night by the one and day by the other.
+        val byHis =
+            LuachZman.DAWN.library.all
+                .first { it.key == "26-degrees" }
+        val begins =
+            (0L..60L).map { hebrewMonthDays(LocalDate(2026, 1, 1).plusDays(it.toInt() * 30)).start }.map { month ->
+                listOf(dawn, byHis).map { clock.kiddushLevanaIn(month, brooklyn, sevenDays, betweenMoldos, it).from!! }
+            }
+        val moved = begins.filter { (night, day) -> night != day }
+        assertTrue(moved.isNotEmpty())
+        for ((night, waits) in moved) {
+            val date = brooklyn.dateOf(night)
+            assertTrue(night > clock.dawnOn(date, brooklyn, byHis)!! && night <= clock.dawnOn(date, brooklyn, dawn)!!)
+            assertEquals(Zman.NIGHTFALL.on(clock.sunDay(date, brooklyn).times), waits)
+        }
     }
 
     @Test

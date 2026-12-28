@@ -12,7 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -56,7 +56,7 @@ internal fun BannerPicture(
         Canvas(Modifier.fillMaxWidth().weight(1f)) { draw(isRtl) }
         if (ends != null) {
             // Its room is kept, so that the picture does not grow under a name.
-            Row(Modifier.fillMaxWidth().alpha(if (isNaming) 0f else 1f), Arrangement.SpaceBetween) {
+            Row(Modifier.fillMaxWidth().drawWithContent { if (!isNaming) drawContent() }, Arrangement.SpaceBetween) {
                 ends.toList().forEach { OneLine(it, MaterialTheme.typography.labelSmall, ink) }
             }
         }

@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -66,6 +68,16 @@ class ListRowTest {
     fun aLongDetailWrapsAndLeavesTheValueBesideTheTitle() {
         val detail = "The language of the texts, the dates and the reminders, whatever the phone's own is"
         assertEquals(size(800, null, detail = detail).height, size(800, "English", detail = detail).height)
+    }
+
+    @Test
+    fun aScreenReaderHearsThatAValuePassed() {
+        fun said(isOver: Boolean) =
+            nodesDrawn(content = { ListRow("Shema", value = "9:02", isOver = isOver) }) {
+                listOfNotNull(it.config.getOrNull(SemanticsProperties.StateDescription))
+            }
+        assertEquals(listOf("Passed"), said(isOver = true))
+        assertEquals(emptyList(), said(isOver = false))
     }
 
     @Test

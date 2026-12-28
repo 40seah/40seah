@@ -334,6 +334,12 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
+    fun aZmansSheetSaysWhatItIsInTheAppsOwnWords() {
+        model.openZman = LuachZman.MINCHA_GEDOLAH to brooklyn.dateOf(model.now())
+        onToday { assertTrue("The first time for Mincha, half an hour after chatzos." in texts(), "${texts()}") }
+    }
+
+    @Test
     fun hisOwnShitaThatIsOnlyLechumraSaysSoOnItsSheet() {
         val dawn = LuachZman.DAWN
         model.goBy("26-degrees", dawn)

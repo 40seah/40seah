@@ -1375,6 +1375,12 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   then which `OpenShita` it is still open by. `HalachicClock.zmanFacts` has any zman's.
 - `Stretch`: a stretch of time and how much of it has passed. `placeOf` is where a moment stands in it.
 
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanTimes.kt` _(selected)_
+
+- `timesOf`: when a zman is on a day by each of some shitos, Kiddush Levana's too.
+- `has`: whether a day has a zman, such as candle lighting or havdalah.
+- `firstToEnd`: the first of some things to be over, such as cards by their deadline.
+
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanSheet.kt` _(selected)_
 
 - `ZmanSheet`, `zmanSheet`: a zman by the user's shita and by the others, in the order the sheet lists them.

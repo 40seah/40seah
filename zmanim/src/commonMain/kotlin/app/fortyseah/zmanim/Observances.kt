@@ -111,8 +111,8 @@ fun HalachicClock.chanukahLitOn(
 }
 
 /**
- * The time of Kiddush Levana in the Hebrew month of [date], by a shita for each end: a beginning that falls by
- * day waits for nightfall, null without one, and an end that falls by day goes back to [dawn], or the nightfall after it.
+ * The time of Kiddush Levana in the Hebrew month of [date], by a shita for each end. By day, which is from [dawn], a
+ * beginning waits for nightfall, null without one, and an end goes back to dawn, or to the nightfall after it.
  */
 fun HalachicClock.kiddushLevanaIn(
     date: LocalDate,
@@ -224,9 +224,10 @@ private fun HalachicClock.dayOf(
 ): Pair<Instant, Instant?>? {
     val (kind, times) = sunDay(date, place)
     if (kind == SunKind.ALWAYS_DARK) return null
+    // Dawn by minutes counts from a sunrise. Where there is none, the first dawn still tells the day from the night.
+    val morning = exactDawnOn(date, place, dawn) ?: times.dawn
     val start =
-        listOfNotNull(exactDawnOn(date, place, dawn), sunDay(date.eveningBefore(), place).times.nightfall).maxOrNull()
-            ?: return null
+        listOfNotNull(morning, sunDay(date.eveningBefore(), place).times.nightfall).maxOrNull() ?: return null
     val end = times.nightfall ?: KosherZmanim(rules).dusk(date, place) ?: return null
     return (start to times.nightfall).takeIf { instant > start && instant < end }
 }
