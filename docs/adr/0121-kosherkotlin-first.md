@@ -1,6 +1,6 @@
 # 0121. KosherKotlin first
 
-- Status: Accepted
+- Status: Accepted, amended by [0126](0126-every-zman-and-its-strict-minute.md)
 - Date: 2026-12-27
 - Amends: [0010](0010-zmanim-reference-and-defaults.md), [0014](0014-screens-theme-and-languages.md),
   [0025](0025-built-ins-first.md), [0066](0066-common-parlance-for-halachic-terms.md),

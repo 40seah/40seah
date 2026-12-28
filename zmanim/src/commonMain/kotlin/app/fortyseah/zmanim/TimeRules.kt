@@ -35,7 +35,7 @@ val TwilightRule.measure: Measure
     get() =
         when (this) {
             is TwilightRule.DegreesBelowHorizon -> Measure.Degrees(degrees.roundToTenth())
-            is TwilightRule.MinutesAfterSunset -> Measure.Minutes(minutes)
+            is TwilightRule.MinutesAfterSunset -> Measure.Minutes(minutes.toDouble())
         }
 
 /** Rounded to a tenth, as fine as a degree setting goes. */

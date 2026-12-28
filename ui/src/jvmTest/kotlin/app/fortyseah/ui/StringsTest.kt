@@ -8,7 +8,7 @@ import app.fortyseah.shell.changelog
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.text.Term
 import app.fortyseah.zmanim.LuachZman
-import app.fortyseah.zmanim.ui.model.Zman
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
 import java.io.File
 import kotlin.test.Test

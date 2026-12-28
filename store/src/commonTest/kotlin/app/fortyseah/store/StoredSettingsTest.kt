@@ -50,10 +50,11 @@ class StoredSettingsTest {
     @Test
     fun theLuachListStaysOnThePhone() {
         val dawn = LuachZman.DAWN
-        assertEquals(dawn.starting, settings.shitos().getValue(dawn))
+        assertEquals(startingShitos[dawn], settings.shitos().getValue(dawn))
         settings.saveShitos(dawn, dawn.shitos)
         settings.saveShitos(LuachZman.MIDDAY, emptyList())
-        assertEquals(mapOf(dawn to dawn.shitos, LuachZman.MIDDAY to emptyList()), settings.shitos())
+        val chosen = mapOf(dawn to dawn.shitos, LuachZman.MIDDAY to emptyList())
+        assertEquals(startingShitos + chosen, settings.shitos())
         assertEquals(0L, store.changeLog.size())
         settings.resetShitos()
         assertEquals(startingShitos, settings.shitos())

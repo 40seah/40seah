@@ -28,6 +28,7 @@ import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.testing.sunset
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.zmanim.instantIn
@@ -282,7 +283,7 @@ class AppModelTest {
         val tuesday = assertNotNull(model.entry.draft)
         assertTrue(tuesday.timeChosen)
         assertEquals(
-            (model.calendar.sunset(LocalDate(2026, 11, 24), brooklyn) - 30.minutes).wholeMillisUp(),
+            (sunset(LocalDate(2026, 11, 24)) - 30.minutes).wholeMillisUp(),
             tuesday.at,
         )
         // Moved to Friday, Nov 27: half an hour before candle lighting.
@@ -308,7 +309,7 @@ class AppModelTest {
     @Test
     fun aHefsekEnteredAfterSunsetIsSavedBeforeIt() {
         val today = LocalDate(2026, 11, 29)
-        val beforeSunset = (model.calendar.sunset(today, brooklyn) - 30.minutes).wholeMillisUp()
+        val beforeSunset = (sunset(today) - 30.minutes).wholeMillisUp()
         // Pressed at 2 PM: the press time, well before sunset.
         now = Instant.parse("2026-11-29T19:00:00Z")
         model.entry.press(Action.HEFSEK)
@@ -386,7 +387,7 @@ class AppModelTest {
     @Test
     fun aHefsekNeverGoesPastTheDeadline() {
         // A sighting in sunset's last minute: the hefsek entered later still goes before sunset.
-        val sunset = model.calendar.sunset(LocalDate(2026, 11, 29), brooklyn)
+        val sunset = sunset(LocalDate(2026, 11, 29))
         store.entries.add(EntryType.SIGHTING, sunset - 20.seconds, brooklyn)
         now = Instant.parse("2026-11-29T23:30:00Z")
         model.entry.press(Action.HEFSEK)
@@ -410,7 +411,7 @@ class AppModelTest {
         val sunday = LocalDate(2026, 11, 29)
         now = Instant.parse("2026-11-30T05:30:00Z")
         model.entry.press(Action.HEFSEK)
-        assertEquals((model.calendar.sunset(sunday, brooklyn) - 30.minutes).wholeMillisUp(), model.entry.draft?.at)
+        assertEquals((sunset(sunday) - 30.minutes).wholeMillisUp(), model.entry.draft?.at)
         model.entry.pickType(EntryType.MIKVAH)
         assertEquals(model.calendar.usualTime(EntryType.MIKVAH, sunday, brooklyn), model.entry.draft?.at)
         assertTrue(assertNotNull(model.entry.draft).at < now)

@@ -16,6 +16,8 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedEarlier
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -144,8 +146,8 @@ enum class OnahReason {
 }
 
 /**
- * One line of status under the button. The screen turns each into text in the user's language. Whether she is
- * permitted or separated is not a line: the status word above the button says it, from [Ring.tone].
+ * One line of status, whose times are to the minute on their strict side (ADR 0126); the screen turns it into text.
+ * Whether she is permitted or separated is not a line: the status word above the button says it, from [Ring.tone].
  */
 sealed interface StatusLine {
     /** Separated, Hebrew day [day] of the niddah days. */
@@ -300,7 +302,7 @@ internal fun todayView(
             val next = status.next as? NextEntry.Hefsek
             if (next?.deadlineToday != null) {
                 lines += StatusLine.HefsekToday
-                lines += StatusLine.HefsekBy(next.deadlineToday, next.nextDate)
+                lines += StatusLine.HefsekBy(next.deadlineToday.roundedEarlier(), next.nextDate)
             } else {
                 lines += StatusLine.Separated(day)
                 next?.let { lines += StatusLine.EarliestHefsek(it.nextDate) }
@@ -336,7 +338,12 @@ internal fun todayView(
                     val onah = status.onah
                     if (onah != null) {
                         lines += StatusLine.OnahNow(onah.slot.onah)
-                        lines += StatusLine.OnahTimes(onah.start, onah.end, mainReason(onah))
+                        lines +=
+                            StatusLine.OnahTimes(
+                                onah.start.roundedEarlier(),
+                                onah.end.roundedLater(),
+                                mainReason(onah),
+                            )
                     } else {
                         lines += StatusLine.BedikahNeeded
                     }
@@ -358,7 +365,7 @@ internal fun todayView(
                     val days = today.daysUntil(onahDate)
                     ring = Ring.Countdown(fractionRemaining(from, next.start, now))
                     if (days <= 0) {
-                        lines += StatusLine.NextOnahToday(next.slot.onah, next.start, onahDate)
+                        lines += StatusLine.NextOnahToday(next.slot.onah, next.start.roundedEarlier(), onahDate)
                     } else {
                         permittedDays = days
                         lines += StatusLine.NextOnah(next.slot.onah, onahDate)
@@ -450,7 +457,7 @@ private fun mikvahLines(
     val night = status.cycle?.mikvahNight ?: return listOf(otherwise)
     val date = checkNotNull(status.cycle.mikvahNightDate)
     return if (status.mikvahTonight) {
-        listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night, date))
+        listOf(StatusLine.MikvahTonight, StatusLine.AfterNightfall(night.roundedLater(), date))
     } else {
         listOf(otherwise, StatusLine.MikvahNight(date))
     }

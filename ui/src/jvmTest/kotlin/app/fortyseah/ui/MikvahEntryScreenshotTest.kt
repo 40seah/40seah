@@ -37,6 +37,7 @@ import app.fortyseah.ui.res.hint_which_night
 import app.fortyseah.ui.res.status_mikvah_entered
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.submit_seconds
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -77,7 +78,7 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
         line: StringResource,
         night: LocalDate,
     ): String {
-        val time = composed { keep -> keep(timeText(nightfall(night), brooklyn.timeZone)) }
+        val time = composed { keep -> keep(timeText(nightfall(night).roundedLater(), brooklyn.timeZone)) }
         return string(line, time, brooklyn.label!!)
     }
 
@@ -174,7 +175,7 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
             string(
                 Res.string.status_mikvah_entered,
                 composed { keep ->
-                    keep(timeText(nightfall(thursday), brooklyn.timeZone))
+                    keep(timeText(nightfall(thursday).roundedLater(), brooklyn.timeZone))
                 },
             )
         assertDraws(plainTerms(entered)) { TodayShot(assertNotNull(model.calendar.today())) }

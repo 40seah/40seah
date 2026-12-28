@@ -2,6 +2,7 @@ package app.fortyseah.testing
 
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.STARTING_SHITOS
 import app.fortyseah.places.Place
 import app.fortyseah.store.Setting
 import app.fortyseah.store.SettingScope
@@ -78,4 +79,4 @@ class TestSetting(
 val homePlace = TestSetting("home-place")
 
 /** Every luach time's starting shitos: what a phone shows before any is chosen. */
-val startingShitos: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { it.starting }
+val startingShitos: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { STARTING_SHITOS[it].orEmpty() }

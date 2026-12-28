@@ -13,6 +13,8 @@ import app.fortyseah.store.SettingScope
 import app.fortyseah.store.StoredSettings
 import app.fortyseah.store.readAs
 import app.fortyseah.store.recordJson
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.ZmanimTable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -26,10 +28,14 @@ internal class CalendarSetting(
     override val scope get() = SettingScope.SHARED
 }
 
+/** The luach times on 40seah's Zmanim page until she chooses: dawn at 16.1° and midday. */
+val STARTING_SHITOS: Map<LuachZman, List<Shita>> =
+    listOf(LuachZman.DAWN, LuachZman.MIDDAY).associateWith { it.shitos.take(1) }
+
 /** 40seah's settings: this phone's own as [StoredSettings] keeps them, and her minhag, which is shared. */
 class SettingsRepository internal constructor(
     private val store: LocalStore,
-) : StoredSettings(store) {
+) : StoredSettings(store, STARTING_SHITOS) {
     /** Her minhag alone: a named preset as it is, or Custom with the rules she edited and the zmanim table's times. */
     fun minhagRules(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())

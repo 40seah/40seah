@@ -23,7 +23,7 @@ enum class CalendarTime(
         "zman.candle-lighting",
         { "${it.candleLightingMinutes}" },
         { r, v -> r.copy(candleLightingMinutes = v.toInt()) },
-        { Measure.Minutes(it.candleLightingMinutes) },
+        { Measure.Minutes(it.candleLightingMinutes.toDouble()) },
     ),
     ;
 
@@ -34,7 +34,7 @@ enum class CalendarTime(
 
 /**
  * The zmanim table (ADR 0042): every time's choice as stored rows, by key. Only what was set is stored: with no row
- * this version can read, a calendar's time is her minhag's and a luach time has the starting list, as each now is.
+ * this version can read, a calendar's time is her minhag's and a luach time has the app's starting list.
  */
 object ZmanimTable {
     /** A luach time's row holds the keys of the shitos that are on; an empty list is off. */
@@ -61,15 +61,9 @@ object ZmanimTable {
             time.key to time.stored(rules).takeIf { it != time.stored(base) }
         }
 
-    /** The shitos on for [zman], from its row's shita keys: no row is the starting list, an unknown key is skipped. */
+    /** The shitos of [zman] that its row's [stored] keys turn on, in the catalog's order; an unknown key is skipped. */
     fun shitos(
         zman: LuachZman,
-        stored: List<String>?,
-    ): List<Shita> = stored?.let { keys -> zman.shitos.filter { it.key in keys } } ?: zman.starting
-
-    /** The row for [shitos] of [zman]; null when they are the starting list, so the row is removed. */
-    fun row(
-        zman: LuachZman,
-        shitos: List<Shita>,
-    ): List<String>? = shitos.map { it.key }.takeIf { shitos != zman.starting }
+        stored: List<String>,
+    ): List<Shita> = zman.shitos.filter { it.key in stored }
 }

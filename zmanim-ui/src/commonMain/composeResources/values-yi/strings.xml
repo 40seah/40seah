@@ -6,6 +6,18 @@
     <string name="zman_sunrise">נץ החמה</string>
     <string name="zman_midday">חצות</string>
     <string name="zman_sunset">שקיעה</string>
+    <string name="zman_misheyakir">משיכיר</string>
+    <string name="zman_latest_shema">סוף זמן קריאת שמע</string>
+    <string name="zman_latest_shacharis">סוף זמן תפילה</string>
+    <string name="zman_latest_eating_chametz">סוף זמן אכילת חמץ</string>
+    <string name="zman_latest_burning_chametz">סוף זמן ביעור חמץ</string>
+    <string name="zman_mincha_gedolah">מנחה גדולה</string>
+    <string name="zman_mincha_ketanah">מנחה קטנה</string>
+    <string name="zman_plag_hamincha">פלג המנחה</string>
+    <string name="zman_rabbeinu_tam_bein_hashmashos">רבינו תם׳ס בין השמשות</string>
+    <string name="zman_midnight">חצות ביינאכט</string>
+    <string name="zman_earliest_kiddush_levana">אנהייב זמן קידוש לבנה</string>
+    <string name="zman_latest_kiddush_levana">סוף זמן קידוש לבנה</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">אלע זמנים</string>
     <string name="zmanim_other_city">אן אנדער שטאט</string>
@@ -52,5 +64,28 @@
     <string name="zmanim_reset_list_text">דער זמנים בלאט וועט נאכאמאל ווייזן די זמנים פון אנהייב. צאת הכוכבים און ליכט צינדן בלייבן ווי זיי זענען.</string>
     <string name="zmanim_reset_confirm">צוריקשטעלן</string>
     <string name="zman_dawn_about">ווען די ערשטע ליכט ווייזט זיך אין מזרח, פאר נץ החמה.</string>
+    <string name="zman_misheyakir_about">ווען עס איז שוין גענוג ליכטיג אנצוטון טלית און תפילין.</string>
+    <string name="zman_latest_shema_about">דער סוף פון דער דריטער שעה פון טאג, פאר קריאת שמע.</string>
+    <string name="zman_latest_shacharis_about">דער סוף פון דער פערטער שעה פון טאג, פאר שחרית.</string>
+    <string name="zman_latest_eating_chametz_about">דער סוף פון דער פערטער שעה פון טאג. ווייזט זיך נאר ערב פסח.</string>
+    <string name="zman_latest_burning_chametz_about">דער סוף פון דער פינפטער שעה פון טאג. ווייזט זיך נאר ערב פסח.</string>
+    <string name="zman_mincha_gedolah_about">דער ערשטער זמן פאר מנחה, א האלבע שעה נאך חצות.</string>
+    <string name="zman_mincha_ketanah_about">צוויי און א האלב שעה פארן סוף פון טאג.</string>
+    <string name="zman_plag_hamincha_about">א שעה און א פערטל פארן סוף פון טאג.</string>
+    <string name="zman_rabbeinu_tam_bein_hashmashos_about">ווען בין השמשות הייבט זיך אן לויט רבינו תם, א היפשע צייט נאך שקיעה.</string>
+    <string name="zman_earliest_kiddush_levana_about">זיבן אדער דריי טעג נאכן מולד. ווייזט זיך נאר דעם טאג וואס עס געפאלט.</string>
+    <string name="zman_latest_kiddush_levana_about">ארום אינמיטן חודש. ווייזט זיך נאר דעם טאג וואס עס געפאלט.</string>
+
+    <!-- How a time is worked out -->
+    <string name="shita_gra">גר״א</string>
+    <string name="shita_magen_avraham">מגן אברהם, %1$s</string>
+    <string name="shita_seasonal_minutes">%1$s מינוט זמניות</string>
+    <string name="shita_after_midday">%1$s נאך חצות</string>
+    <string name="shita_later_of_two">די שפעטערע פון די צוויי</string>
+    <string name="shita_two_stars">ווען צוויי שטערן קומען ארויס</string>
+    <string name="shita_after_molad">%1$s טעג נאכן מולד</string>
+    <string name="shita_between_moldos">אינמיטן ביזן נעקסטן מולד</string>
+    <string name="shita_only_stricter">נאר לחומרא</string>
+
     <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
 </resources>

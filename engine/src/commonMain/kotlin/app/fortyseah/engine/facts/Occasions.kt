@@ -16,6 +16,8 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.RestWindow
+import app.fortyseah.zmanim.roundedEarlier
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Instant
@@ -32,7 +34,10 @@ sealed interface RestState {
     ) : RestState
 }
 
-/** Something a reminder can be about: the moment it is about, [at], and when it is over, [ends]. */
+/**
+ * Something a reminder can be about: the moment it is about, [at], and when it is over, [ends]. A time the reminder
+ * names is to the minute, on its strict side (ADR 0126).
+ */
 sealed interface Occasion {
     val at: Instant
     val ends: Instant
@@ -114,15 +119,17 @@ internal fun occasions(
             .deadlines(clock, place)
             .takeWhile { (date, _) ->
                 date <= last
-            }.forEach { out += Occasion.Hefsek(it.second) }
+            }.forEach { out += Occasion.Hefsek(it.second.roundedEarlier()) }
     }
     // Not while a shailah waits: mikvah night holds only if the answer is OK.
     val held = status.cycle?.mikvahHeld == true
-    if (next is NextEntry.Mikvah && !held && ahead === timeline) out += Occasion.Mikvah(next.night, next.until)
+    if (next is NextEntry.Mikvah && !held && ahead === timeline) {
+        out += Occasion.Mikvah(next.night.roundedLater(), next.until)
+    }
     if (!status.vestosPaused) {
         ahead.onahsWhilePermitted
             .filter { it.end > now }
-            .forEach { out += Occasion.OnahStart(it.slot.onah, it.start, it.end) }
+            .forEach { out += Occasion.OnahStart(it.slot.onah, it.start.roundedEarlier(), it.end) }
     }
     timeline.cycles.forEach { cycle ->
         cycle.sevenDays
@@ -134,7 +141,7 @@ internal fun occasions(
                     Occasion.BedikahDay(
                         it,
                         cycle.bedikahDayNumber(it),
-                        clock.bedikahDeadline(it, place),
+                        clock.bedikahDeadline(it, place).roundedEarlier(),
                         clock.bedikahStart(it, place, settings.separation.bedikahFrom),
                         times,
                     )
@@ -154,7 +161,8 @@ internal fun occasions(
                 mikvahNight =
                     timeline.cycles
                         .firstOrNull { it.mikvahNightAhead && it.preparation?.date == window.eve }
-                        ?.run { if (preparation?.after == true) window.end else mikvahNight },
+                        ?.run { if (preparation?.after == true) window.end else mikvahNight }
+                        ?.roundedLater(),
             )
     }
     return out
@@ -171,7 +179,8 @@ internal fun restState(
             .filterNot { it.isEmpty() }
             .joinTouching({ it.start }, { it.endExclusive }) { span, end -> span.start..<end }
     if (spans.isEmpty()) return RestState.AllPermitted
-    return if (spans.singleOrNull() == window.span) RestState.AllSeparated else RestState.SeparatedPart(spans)
+    if (spans.singleOrNull() == window.span) return RestState.AllSeparated
+    return RestState.SeparatedPart(spans.map { it.start.roundedEarlier()..<it.endExclusive.roundedLater() })
 }
 
 /**

@@ -267,11 +267,11 @@ class HalachicClockTest {
         val friday = LocalDate(2026, 12, 11)
         val lit = assertNotNull(shown(friday))
         assertTrue(lit.begins)
-        lit.isAt(clock.boundaries(friday, brooklyn).candleLighting)
+        lit.isAt(clock.boundaries(friday, brooklyn).candleLighting.roundedEarlier())
         val shabbos = friday.plusDays(1)
         val ends = assertNotNull(shown(shabbos))
         assertFalse(ends.begins)
-        ends.isAt(clock.boundaries(shabbos, brooklyn).nightfall)
+        ends.isAt(clock.boundaries(shabbos, brooklyn).nightfall.roundedLater())
         assertNull(shown(friday.plusDays(-1)))
         assertNull(shown(shabbos.plusDays(1)))
         // Pesach 5786 is Thursday April 2 and Friday: lit on Wednesday, nothing on Thursday, whose candles are lit at
@@ -289,7 +289,7 @@ class HalachicClockTest {
         val later = checkNotNull(chabadClock.rules.havdalah)
         val end = chabadClock.restEnd(shabbos)
         assertEquals(HalachicClock(TimeRules(later)).boundaries(shabbos, brooklyn).nightfall, end)
-        assertEquals(end.toLocalDateTimeAt(brooklyn).time, chabadClock.restTimeOn(shabbos, brooklyn)?.at)
+        assertEquals(end.roundedLater().toLocalDateTimeAt(brooklyn).time, chabadClock.restTimeOn(shabbos, brooklyn)?.at)
         // Nightfall at 72 minutes is later than 8.5° here, so Shabbos waits for it.
         assertEquals(clock.restEnd(shabbos), HalachicClock(TimeRules(havdalah = later)).restEnd(shabbos))
         // In Helsinki in late June 6° is reached and 8.5° is not: Shabbos ends in the middle of the night.

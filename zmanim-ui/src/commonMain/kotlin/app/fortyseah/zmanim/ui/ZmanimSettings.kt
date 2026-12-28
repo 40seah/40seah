@@ -13,6 +13,7 @@ import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.Stepper
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
+import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.timeText
@@ -24,6 +25,7 @@ import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.plusDays
@@ -31,6 +33,7 @@ import app.fortyseah.zmanim.ui.model.TwilightValue
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
+import app.fortyseah.zmanim.ui.res.shita_only_stricter
 import app.fortyseah.zmanim.ui.res.twilight_degrees
 import app.fortyseah.zmanim.ui.res.twilight_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_calendar_uses
@@ -46,6 +49,7 @@ import app.fortyseah.zmanim.ui.res.zmanim_this_friday
 import app.fortyseah.zmanim.ui.res.zmanim_tonight
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.minutesText
+import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.validOrNull
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -131,7 +135,7 @@ fun ZmanimCard(
     when (CalendarTime.of(key)) {
         CalendarTime.NIGHTFALL -> {
             NightfallEditor(rules, onRules)
-            TimeItGives(place, today, rules, Res.string.zmanim_tonight) { it.nightfall }
+            TimeItGives(place, today, rules, Res.string.zmanim_tonight, Zman.NIGHTFALL) { it.nightfall }
         }
 
         CalendarTime.CANDLE_LIGHTING -> {
@@ -145,7 +149,7 @@ fun ZmanimCard(
                 onUp = { onRules(rules.copy(candleLightingMinutes = minutes + 1)) },
             )
             val friday = today?.let { it.plusDays((DayOfWeek.FRIDAY.isoDayNumber - it.dayOfWeek.isoDayNumber).mod(7)) }
-            TimeItGives(place, friday, rules, Res.string.zmanim_this_friday) { it.candleLighting }
+            TimeItGives(place, friday, rules, Res.string.zmanim_this_friday, Zman.CANDLE_LIGHTING) { it.candleLighting }
         }
 
         null -> {
@@ -183,18 +187,19 @@ private fun NightfallEditor(
     if (refused) Note(stringResource(Res.string.zmanim_out_of_range))
 }
 
-/** The time [rules] give on [date] at [place], as "[text]: 5:14 PM"; nothing without a place. */
+/** The [time] [rules] give [zman] on [date] at [place], as "[text]: 5:14 PM"; nothing without a place. */
 @Composable
 private fun TimeItGives(
     place: Place?,
     date: LocalDate?,
     rules: TimeRules,
     text: StringResource,
+    zman: Zman,
     time: (DayZmanim) -> Instant?,
 ) {
     if (place == null || date == null) return
     val at = remember(rules, place, date) { time(KosherZmanim(rules).day(date, place)) } ?: return
-    Note(stringResource(text, timeText(at, place.timeZone)))
+    Note(stringResource(text, timeText(zman.rounded(at), place.timeZone)))
 }
 
 /** A switch for each shita of [zman], each with its time today at [place]; any number can be on. */
@@ -220,12 +225,12 @@ private fun ShitaSwitches(
                 shitaText(shita),
                 shita in on,
                 { checked -> onShitos(zman, zman.shitos.filter { if (it == shita) checked else it in on }) },
-                note = place?.let { p -> times[shita]?.let { timeText(it, p.timeZone) } },
+                note =
+                    listOfNotNull(
+                        place?.let { p -> times[shita]?.let { timeText(it, p.timeZone) } },
+                        if (shita.onlyStricter) stringResource(Res.string.shita_only_stricter) else null,
+                    ).takeIf { it.isNotEmpty() }?.let { dateLineText(it) },
             )
         }
     }
 }
-
-/** A shita's label, how it is measured: "16.1°" or "72 minutes". */
-@Composable
-private fun shitaText(shita: Shita): String = shita.measure?.let { measureText(it) }.orEmpty()

@@ -39,7 +39,41 @@ class KosherJavaOracleTest {
         mapOf(
             "dawn 16.1-degrees" to { it.alos16Point1Degrees },
             "dawn 72-minutes" to { it.alos72Minutes },
+            "dawn 90-minutes" to { it.alos90Minutes },
+            "dawn 72-seasonal-minutes" to { it.alos72Zmanis },
+            "misheyakir 11.5-degrees" to { it.misheyakir11Point5Degrees },
+            "misheyakir 11-degrees" to { it.misheyakir11Degrees },
+            "misheyakir 10.2-degrees" to { it.misheyakir10Point2Degrees },
+            "misheyakir 7.65-degrees" to { it.misheyakir7Point65Degrees },
+            "latest-shema mga-72-minutes" to { it.sofZmanShmaMGA72Minutes },
+            "latest-shema mga-16.1-degrees" to { it.sofZmanShmaMGA16Point1Degrees },
+            "latest-shema mga-72-seasonal-minutes" to { it.sofZmanShmaMGA72MinutesZmanis },
+            "latest-shema gra" to { it.sofZmanShmaGRA },
+            "latest-shacharis mga-72-minutes" to { it.sofZmanTfilaMGA72Minutes },
+            "latest-shacharis mga-16.1-degrees" to { it.sofZmanTfilaMGA16Point1Degrees },
+            "latest-shacharis mga-72-seasonal-minutes" to { it.sofZmanTfilaMGA72MinutesZmanis },
+            "latest-shacharis gra" to { it.sofZmanTfilaGRA },
+            "latest-eating-chametz mga-72-minutes" to { it.sofZmanAchilasChametzMGA72Minutes },
+            "latest-eating-chametz mga-16.1-degrees" to { it.sofZmanAchilasChametzMGA16Point1Degrees },
+            "latest-eating-chametz gra" to { it.sofZmanAchilasChametzGRA },
+            "latest-burning-chametz mga-72-minutes" to { it.sofZmanBiurChametzMGA72Minutes },
+            "latest-burning-chametz mga-16.1-degrees" to { it.sofZmanBiurChametzMGA16Point1Degrees },
+            "latest-burning-chametz gra" to { it.sofZmanBiurChametzGRA },
             "midday chatzos" to { it.chatzosHayom },
+            "mincha-gedolah gra" to { it.minchaGedolaGRA },
+            "mincha-gedolah 30-minutes" to { it.minchaGedola30Minutes },
+            "mincha-gedolah later-of-two" to { it.minchaGedolaGRAGreaterThan30 },
+            "mincha-ketanah gra" to { it.minchaKetanaGRA },
+            "mincha-ketanah mga-72-minutes" to { it.minchaKetana72Minutes },
+            "plag-hamincha gra" to { it.plagHaminchaGRA },
+            "plag-hamincha mga-72-minutes" to { it.plagHamincha72Minutes },
+            "rabbeinu-tam-bein-hashmashos 58.5-minutes" to { it.bainHashmashosRT58Point5Minutes },
+            "rabbeinu-tam-bein-hashmashos two-stars" to { it.bainHashmashosRT2Stars },
+            "midnight chatzos" to { it.chatzosHalayla },
+            "earliest-kiddush-levana 7-days" to { it.tchilasZmanKidushLevana7Days },
+            "earliest-kiddush-levana 3-days" to { it.tchilasZmanKidushLevana3Days },
+            "latest-kiddush-levana between-moldos" to { it.sofZmanKidushLevanaBetweenMoldos },
+            "latest-kiddush-levana 15-days" to { it.sofZmanKidushLevana15Days },
         )
 
     @Test
@@ -120,11 +154,8 @@ class KosherJavaOracleTest {
         val theirs = calendarAt(place, date)
         // Rabbeinu Tam's bein hashmashos at the app's own 72-minute nightfall, where KosherJava has one.
         val rabbeinuTam = theirs.bainHashmashosRT58Point5Minutes
-        val luach =
-            seaLevel.luach(date, place, everyShita).map {
-                val name = "${it.zman.key} ${it.shita.key}"
-                Triple(name, it.at, kosherJava.getValue(name)(theirs))
-            }
+        val listed = seaLevel.luach(date, place, everyShita).associate { "${it.zman.key} ${it.shita.key}" to it.exact }
+        val luach = kosherJava.map { (name, their) -> Triple(name, listed[name], their(theirs)) }
         // The clock's dawns: where the sun never gets so low, the earlier of 16.1° and the minutes. Only on days
         // with a sunrise: without one the clock guesses it.
         val dawns =

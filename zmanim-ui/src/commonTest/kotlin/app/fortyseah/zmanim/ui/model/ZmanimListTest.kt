@@ -12,6 +12,10 @@ import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.Zman
+import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedEarlier
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -55,8 +59,14 @@ class ZmanimListTest {
         val rows = list(LocalDate(2026, 12, 9), every)
         assertEquals(rows.sortedBy { it.at }, rows)
         val dawn = rows.filter { it.title == LuachZman.DAWN.title }
-        assertEquals(listOf(How.ByShita(Measure.Degrees(16.1)), How.ByShita(Measure.Minutes(72))), dawn.map { it.how })
-        assertTrue(rows.any { it.title == LuachZman.MIDDAY.title })
+        assertEquals(
+            LuachZman.DAWN.shitos
+                .map(How::ByShita)
+                .toSet(),
+            dawn.map { it.how }.toSet(),
+        )
+        // With one shita alone there is none to name.
+        assertNull(rows.single { it.title == LuachZman.MIDDAY.title }.how)
         assertEquals(LuachZman.DAWN.title, rows.first().title)
     }
 
@@ -110,6 +120,39 @@ class ZmanimListTest {
         // On Shabbos 19 May 2029, the eve of Shavuos, candles are lit after nightfall.
         assertTrue(Zman.CANDLE_LIGHTING.title !in titles(LocalDate(2029, 5, 19)))
         assertTrue(Zman.HAVDALAH.title in titles(LocalDate(2027, 4, 24)))
+    }
+
+    @Test
+    fun theTimesOfSomeDaysOnlyAreListedOnThoseAlone() {
+        val chametz =
+            listOf(
+                LuachZman.LATEST_EATING_CHAMETZ,
+                LuachZman.LATEST_BURNING_CHAMETZ,
+            ).associateWith { it.shitos }
+        val moon = listOf(LuachZman.EARLIEST_KIDDUSH_LEVANA).associateWith { it.shitos.take(1) }
+
+        fun listed(
+            from: LocalDate,
+            luach: Map<LuachZman, List<Shita>>,
+        ) = List(30) { from.plusDays(it) }.filter { date ->
+            titles(date, luach).any {
+                it in
+                    luach.keys.map(LuachZman::title)
+            }
+        }
+        // Erev Pesach 5787, and seven days after the molad of Iyar.
+        assertEquals(listOf(LocalDate(2027, 4, 21)), listed(LocalDate(2027, 4, 1), chametz))
+        assertEquals(1, listed(LocalDate(2027, 4, 22), moon).size)
+    }
+
+    @Test
+    fun everyRowIsToTheMinuteOnItsStrictSide() {
+        val date = LocalDate(2026, 12, 9)
+        val times = zmanim.day(date, brooklyn)
+        val exact = listOf(times.sunrise, times.sunset, times.nightfall).map { checkNotNull(it) }
+        val shown = listOf(exact[0].roundedLater(), exact[1].roundedEarlier(), exact[2].roundedLater())
+        assertEquals(shown, list(date).map { it.at })
+        assertEquals(shown, clock.boundaries(date, brooklyn).keyRows().map { it.at })
     }
 
     @Test

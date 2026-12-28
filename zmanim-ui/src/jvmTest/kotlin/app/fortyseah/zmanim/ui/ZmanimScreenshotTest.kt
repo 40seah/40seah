@@ -8,8 +8,8 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.startingClock
-import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.zmanimDay
 import kotlinx.datetime.LocalDate
@@ -34,7 +34,9 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         val clock: HalachicClock = startingClock,
     )
 
-    /** The page on [day] by [clock], with all times when [full]; nothing happens on a tap. */
+    private val everyShita = LuachZman.entries.associateWith { it.shitos }
+
+    /** The page on [day] by [clock], with every time by every shita when [full]; nothing happens on a tap. */
     @Composable
     private fun Page(
         day: LocalDate,
@@ -44,7 +46,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         brooklyn,
         day,
         0,
-        { zmanimDay(it, brooklyn, clock, if (full) startingShitos else emptyMap()) },
+        { zmanimDay(it, brooklyn, clock, if (full) everyShita else emptyMap()) },
         now,
         full,
         false,
@@ -81,7 +83,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
             }
         }
 
-    /** All times on a Shabbos by Chabad's times, the longest page: whole, or a scroll away, in every window. */
+    /** Every shita on a Shabbos by Chabad's times, the longest page: whole, or a scroll away, in every window. */
     @Test
     fun thePageIsWholeOrAScrollAwayInEveryWindow() =
         wholeInEveryWindow("zmanim", mapOf("full" to { Page(today.plusDays(1), full = true, chabadClock) }))

@@ -228,7 +228,7 @@ fun SyncEveryChoices(
 @Composable
 private fun everyText(every: Duration): String =
     when {
-        every < 1.hours -> minutesText(every.inWholeMinutes.toInt())
+        every < 1.hours -> minutesText(every.inWholeMinutes)
         every == 1.hours -> stringResource(Res.string.lead_1h)
         else -> stringResource(Res.string.sharing_every_hours, every.inWholeHours.toString())
     }

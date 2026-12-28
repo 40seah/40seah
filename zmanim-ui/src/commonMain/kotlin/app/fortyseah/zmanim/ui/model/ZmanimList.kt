@@ -15,6 +15,7 @@ import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.ui.res.Res
@@ -27,16 +28,16 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
-/** The times the calendar counts by, each with its name; the others are [LuachZman]s. */
-enum class Zman(
-    val title: StringResource,
-) {
-    SUNRISE(Res.string.zman_sunrise),
-    CANDLE_LIGHTING(DesignRes.string.zman_candle_lighting),
-    SUNSET(Res.string.zman_sunset),
-    NIGHTFALL(DesignRes.string.zman_nightfall),
-    HAVDALAH(DesignRes.string.zman_havdalah),
-}
+/** The name of a time the calendar counts by. */
+val Zman.title: StringResource
+    get() =
+        when (this) {
+            Zman.SUNRISE -> Res.string.zman_sunrise
+            Zman.CANDLE_LIGHTING -> DesignRes.string.zman_candle_lighting
+            Zman.SUNSET -> Res.string.zman_sunset
+            Zman.NIGHTFALL -> DesignRes.string.zman_nightfall
+            Zman.HAVDALAH -> DesignRes.string.zman_havdalah
+        }
 
 /** A luach time's name, named by its zmanim table row (`zman_dawn`), so a new one needs only its strings. */
 val LuachZman.title: StringResource
@@ -56,16 +57,23 @@ sealed interface How {
     ) : How
 
     data class ByShita(
-        val measure: Measure,
+        val shita: Shita,
     ) : How
 }
 
-/** One row of the Zmanim tab: a time, or null where the sun does not reach that position that day. */
+/** One row of the Zmanim tab: a time to the minute, or null where the sun does not reach that position that day. */
 data class ZmanRow(
     val title: StringResource,
     val at: Instant?,
     val how: How? = null,
 )
+
+/** The row of [zman], which is [at] a moment, on its strict side. */
+private fun zmanRow(
+    zman: Zman,
+    at: Instant?,
+    how: How?,
+) = ZmanRow(zman.title, at?.let(zman.rounded), how)
 
 /** One day of the Zmanim tab, as the page shows it. */
 data class ZmanimDay(
@@ -116,10 +124,12 @@ private fun zmanimRows(
     val night = if (havdalah && ownEnd == null) Zman.HAVDALAH else Zman.NIGHTFALL
     return buildList {
         addAll(keyRows(times.sunrise, times.sunset, times.nightfall, night, rules))
-        ownEnd?.let { add(ZmanRow(Zman.HAVDALAH.title, times.havdalah, How.AfterSunset(it.measure))) }
+        ownEnd?.let { add(zmanRow(Zman.HAVDALAH, times.havdalah, How.AfterSunset(it.measure))) }
         val lit = How.BeforeSunset(rules.candleLightingMinutes)
-        if (candles) add(ZmanRow(Zman.CANDLE_LIGHTING.title, times.candleLighting, lit))
-        luach.forEach { add(ZmanRow(it.zman.title, it.at, it.shita.measure?.let(How::ByShita))) }
+        if (candles) add(zmanRow(Zman.CANDLE_LIGHTING, times.candleLighting, lit))
+        luach.forEach { time ->
+            add(ZmanRow(time.zman.title, time.at, How.ByShita(time.shita).takeIf { time.zman.only == null }))
+        }
     }.sortedWith(compareBy(nullsLast()) { it.at })
 }
 
@@ -136,9 +146,9 @@ private fun keyRows(
 ): List<ZmanRow> {
     val seaLevel = How.SeaLevel.takeIf { rules != null }
     return listOf(
-        ZmanRow(Zman.SUNRISE.title, sunrise, seaLevel),
-        ZmanRow(Zman.SUNSET.title, sunset, seaLevel),
-        ZmanRow(night.title, nightfall, rules?.let { How.AfterSunset(it.nightfall.measure) }),
+        zmanRow(Zman.SUNRISE, sunrise, seaLevel),
+        zmanRow(Zman.SUNSET, sunset, seaLevel),
+        zmanRow(night, nightfall, rules?.let { How.AfterSunset(it.nightfall.measure) }),
     )
 }
 
