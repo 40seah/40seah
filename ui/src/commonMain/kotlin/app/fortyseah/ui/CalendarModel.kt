@@ -71,8 +71,10 @@ data class DayState(
     val entries: List<StoredEntry>,
     val zmanim: DayBoundaries,
     val counts: DayCounts?,
-    /** The day has not begun: no round button, and no bedikah to check off. */
+    /** The day has not begun: no round button. */
     val isFuture: Boolean,
+    /** The day's bedikah may not begin yet: none to check off. */
+    val bedikosAhead: Boolean,
     val action: Action,
     val place: Place,
     /** The day's bedikos, on a day of the seven days; none on other days. */
@@ -240,6 +242,7 @@ class CalendarModel internal constructor(
             zmanim = day.zmanim,
             counts = day.counts,
             isFuture = date > snapshot.dayInProgress,
+            bedikosAhead = date > snapshot.bedikahDay,
             action = day.action,
             place = snapshot.place,
             bedikos = day.sevenDay?.let { dayTicks(it, stored.values.toList()) }.orEmpty(),

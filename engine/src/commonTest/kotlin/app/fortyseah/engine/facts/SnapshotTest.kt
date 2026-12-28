@@ -158,6 +158,31 @@ class SnapshotTest {
     }
 
     @Test
+    fun todaysBedikosAreOfTheDayThatEndedUntilTheNextDaysMayBegin() {
+        // Synthetic: day 1 is Friday Dec 4 and day 7 Thursday Dec 10; the sun rises at about 7:10 AM.
+        val history = sampleSeparation()
+
+        fun day(at: String) =
+            history
+                .snapshot(history.at(at), REMINDED)
+                .today.sevenDay
+                ?.day
+        assertEquals(listOf(5, 5, 6), listOf("08T21:00", "09T06:00", "09T08:00").map { day("2026-12-$it") })
+        assertNull(day("2026-12-04T00:30"), "before day 1's")
+        assertEquals(7, day("2026-12-11T00:30"))
+        assertNull(day("2026-12-11T08:00"))
+    }
+
+    @Test
+    fun aSightingAfterMidnightLeavesNoBedikosToCheckOff() {
+        val history = sampleSeparation().apply { sighting("2026-12-09T00:10") }
+        val snapshot = history.snapshot(history.at("2026-12-09T00:30"), REMINDED)
+        assertNull(snapshot.today.sevenDay)
+        assertTrue(snapshot.sevenDaysSoFar.isEmpty())
+        assertEquals(WhenWasIt.Known, snapshot.whenWasIt(EntryType.BEDIKAH))
+    }
+
+    @Test
     fun theCalendarAheadDrawsTheNextStepsOnTime() {
         // A sighting and nothing after: the days ahead show the hefsek and the mikvah on time.
         val ahead = snapshot(sampleSighting(), "2026-12-01T12:00")
@@ -196,7 +221,7 @@ class SnapshotTest {
         assertEquals(StatusLine.DayOfSeven(1), night.today.view.standing)
         assertEquals(1, night.today.sevenDay?.day)
         assertEquals(listOf(1), night.sevenDaysSoFar.map { it.day })
-        assertEquals(2, late("2026-06-17T01:00").today.sevenDay?.day, "at night, the calendar's day")
+        assertEquals(1, late("2026-06-17T01:00").today.sevenDay?.day, "after its sunset too, until day 2's may begin")
         assertEquals(7, late("2026-06-23T00:30").today.sevenDay?.day)
         // The earliest hefsek is on the 14th.
         val sighting = History(fairbanks).apply { sighting("2026-06-10T10:00") }

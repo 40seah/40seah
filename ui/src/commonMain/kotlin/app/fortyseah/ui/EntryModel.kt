@@ -439,8 +439,9 @@ class EntryModel internal constructor(
      */
     private fun likelySlot(d: EntryDraft): BedikahSlot? {
         if (!d.aboutBedikah) return null
-        val then = calendar.snapshotOf(d.place, d.at).today
-        return calendar.ticksAt(then.afterOnah, then.sevenDay).firstOrNull { it.state == TickState.OPEN }?.slot
+        val then = calendar.snapshotOf(d.place, d.at)
+        val day = then.day(then.bedikahDate(d.at, d.place).date)
+        return calendar.ticksAt(then.today.afterOnah, day.sevenDay).firstOrNull { it.state == TickState.OPEN }?.slot
     }
 
     /** Opens a saved entry to change or delete it, in place of a day's card. Only Save saves: there is no countdown. */

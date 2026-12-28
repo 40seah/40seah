@@ -32,6 +32,7 @@ data class BedikahDay(
     val date: LocalDate,
     val number: Int,
     val ticks: List<BedikahTick>,
+    /** Today's bedikos are its ([Snapshot.bedikahDay]). */
     val isToday: Boolean,
 )
 

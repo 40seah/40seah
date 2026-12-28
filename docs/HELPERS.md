@@ -1168,7 +1168,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;
   and whether a sighting then asks a rav. Never work out the day of a moment anywhere else.
 - `dayInProgress`: the civil date of the day in progress at a moment: the calendar's at night, and by day the day's
-  own, also where the sun sets after 12 AM (ADR 0123). Today, the bedikos and a hefsek's deadline go by it.
+  own, also where the sun sets after 12 AM (ADR 0123). Today, the day a bedikah counts for and a hefsek's deadline go
+  by it.
 - `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek its Hebrew day, a mikvah the evening its
   night began), and the one she most likely means by it (a late hefsek, the day it was late for).
 - `periodAt`, `cycleAt`: the period in effect at an instant, and the latest cycle begun by it.
@@ -1203,7 +1204,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
     moment is in one.
   - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
     engine, and those an onah calls for.
-  - `dayInProgress`: the day whose bedikos, card and ring are today's, not always the calendar's `date` (ADR 0123).
+  - `dayInProgress`: the day whose card and ring are today's, not always the calendar's `date` (ADR 0123).
+  - `bedikahDay`, `bedikahOver`: the day Today's bedikos are of, the one that ended until the next day's bedikah may
+    begin; and whether a day's sunset is past, when one checked off is saved at its usual time that day.
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
@@ -1211,8 +1214,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
     nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
-  - `whenWasIt`: whether a new entry of a type needs asking when it was, and the days, or now or earlier, to ask from:
-    what a screen shows in place of working out the stretch of Shabbos and Yom Tov itself.
+  - `whenWasIt`: whether a new entry of a type needs asking when it was, and the days, now or earlier, or the time of a
+    bedikah's day, to ask for: what a screen shows in place of working out the stretch of Shabbos and Yom Tov itself.
   - `entryDays`: the day, and for a sighting or mikvah the onah, each entry of the last three periods counts for, to
     compare after an update (ADR 0124).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.

@@ -3,8 +3,10 @@ package app.fortyseah.ui
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
@@ -43,6 +45,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -933,20 +936,131 @@ class AppModelTest {
     }
 
     @Test
-    fun aTickAfterSunsetIsMarkedEverywhere() {
+    fun onlyATimeSheSetAfterSunsetIsMarkedAndThatEverywhere() {
         store.add(sampleSeparation())
         // Sunday 6 December in Brooklyn: the afternoon bedikah at 3 PM, before sunset, has no hint.
         now = Instant.parse("2026-12-06T20:00:00Z")
         model.bedikos.tapBedikah(todayTicks()[1])
-        // The morning one ticked at 6 PM, after sunset: saved as she ticked it, with the quiet hint (decided Dec 13).
+        model.saves.confirmed()
+        // The morning one ticked at 6 PM, after sunset: saved at its usual time that day, with no hint.
         now = Instant.parse("2026-12-06T23:00:00Z")
         model.bedikos.tapBedikah(todayTicks()[0])
-        val marks = listOf(true, false)
-        assertEquals(marks, todayTicks().map { it.fact?.timing?.afterSunset == true })
-        val week = model.bedikos.bedikahDays(now).last()
-        assertEquals(marks, week.ticks.map { it.fact?.timing?.afterSunset == true })
-        assertEquals(marks, card(6).map { it.fact?.timing?.afterSunset == true })
-        assertTrue(todayTicks().all { it.state == TickState.DONE })
+        assertEquals(LocalDate(2026, 12, 6).atTime(9, 0).instantIn(brooklyn.timeZone), model.waiting.at)
+
+        fun assertMarked(vararg marks: Boolean) {
+            val week = model.bedikos.bedikahDays(now).last()
+            for (ticks in listOf(todayTicks(), week.ticks, card(6))) {
+                assertEquals(marks.toList(), ticks.map { it.fact?.timing?.afterSunset == true })
+                assertTrue(ticks.all { it.state == TickState.DONE })
+            }
+        }
+        assertMarked(false, false)
+        // Its time set to 6 PM by her: that is when it was, with the quiet hint.
+        model.entry.openEntry(model.waiting.id)
+        model.entry.pickClock(LocalTime(18, 0))
+        model.entry.submit()
+        assertMarked(true, false)
+    }
+
+    @Test
+    fun doneOnAReminderAfterSunsetIsSavedInItsTimeThatDay() {
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-06T23:00:00Z")
+        val sunday = LocalDate(2026, 12, 6)
+        model.bedikos.checkOff(BedikahSlot.OfDay(2), sunday)
+        assertTrue(model.waiting.at < model.calendar.sunset(sunday, brooklyn))
+        assertEquals(listOf(TickState.OPEN, TickState.DONE), card(6).map { it.state })
+    }
+
+    @Test
+    fun aBedikahCheckedOffAtNightMovesNothingInAnyPreset() {
+        // Synthetic: day 1 is Monday Dec 7 and day 7 Sunday Dec 13.
+        val separated =
+            History().apply {
+                sighting("2026-12-02T10:00")
+                hefsek("2026-12-06T15:00")
+            }
+        for (preset in PresetId.entries - PresetId.CUSTOM) {
+            for (day in listOf(7, 13).map { LocalDate(2026, 12, it) }) {
+                for (after in listOf(21.hours, 24.5.hours)) assertMovesNothing(separated, preset, day, after)
+            }
+        }
+    }
+
+    /** With [separated] under [preset], a bedikah of [day] tapped on Today, [after] its midnight, is saved in its time. */
+    private fun assertMovesNothing(
+        separated: History,
+        preset: PresetId,
+        day: LocalDate,
+        after: Duration,
+    ) {
+        val store = freshStore(clock).also { it.settings.saveBedikahPlan(EVERY_BEDIKAH) }
+        val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
+        model.settings.choosePreset(preset)
+        store.add(separated)
+
+        fun mikvahNight() =
+            assertNotNull(
+                Engine
+                    .snapshot(store.entries.forEngine(), model.settings.halachic(), brooklyn, now)
+                    .occasions(days = 14)
+                    .filterIsInstance<Occasion.Mikvah>()
+                    .singleOrNull(),
+                "$preset",
+            ).at
+        // Day 1's own is checked off in its time.
+        if (day != LocalDate(2026, 12, 7)) {
+            store.entries.add(EntryType.BEDIKAH, separated.at("2026-12-07T10:00"), brooklyn)
+        }
+        now = separated.at("${day}T00:00") + after
+        val night = mikvahNight()
+        model.bedikos.tapBedikah(assertNotNull(model.calendar.today(now)).ticks.first())
+        assertEquals(night, mikvahNight(), "$preset, $day after $after")
+        assertEquals(separated.at("${day}T09:00"), model.waiting.at, "$preset, $day after $after")
+    }
+
+    @Test
+    fun afterMidnightTheBedikosAreStillOfTheDayThatEnded() {
+        // Synthetic: 12:30 AM on Wednesday Dec 9, day 6, before its bedikah may begin.
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-09T05:30:00Z")
+        val tuesday = LocalDate(2026, 12, 8)
+        val shown = model.bedikos.bedikahDays(now).last()
+        assertEquals(tuesday to true, shown.date to shown.isToday)
+        // A shailah about one is of its time that day, and waits for Save.
+        model.bedikos.askAboutBedikah(shown)
+        val ask = assertNotNull(model.entry.draft)
+        assertEquals(tuesday.atTime(9, 0).instantIn(brooklyn.timeZone), ask.at)
+        assertNull(ask.autoSave.total)
+        model.entry.cancel()
+        model.bedikos.tapBedikah(todayTicks().first())
+        assertEquals(listOf(TickState.DONE, TickState.OPEN), card(8).map { it.state })
+        // Wednesday's own card is today's, but its bedikos wait.
+        val wednesday = assertNotNull(model.calendar.day(LocalDate(2026, 12, 9), now))
+        assertFalse(wednesday.isFuture)
+        assertTrue(wednesday.bedikosAhead)
+        now = Instant.parse("2026-12-09T13:00:00Z")
+        assertFalse(assertNotNull(model.calendar.day(LocalDate(2026, 12, 9), now)).bedikosAhead)
+    }
+
+    @Test
+    fun aBedikahEnteredBeforeItsDayMayBeginFillsThatDaysMorning() {
+        // Synthetic: 6:30 AM on Wednesday Dec 9, day 6, before sunrise: too early, and shown so on that day.
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-09T11:30:00Z")
+        model.bedikos.tapBedikah(todayTicks().first())
+        model.saves.confirmed()
+        model.entry.press(Action.SIGHTING)
+        model.entry.pickType(EntryType.BEDIKAH)
+        model.entry.submit()
+        assertEquals(BedikahSlot.OfDay(1), model.waiting.bedikahSlot)
+        assertNotNull(
+            card(9)
+                .first()
+                .fact
+                ?.timing
+                ?.tooEarly,
+        )
     }
 
     @Test

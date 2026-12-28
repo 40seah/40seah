@@ -3,6 +3,7 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.facts.WhenWasIt.Days
 import app.fortyseah.engine.facts.WhenWasIt.Known
 import app.fortyseah.engine.facts.WhenWasIt.NowOrEarlier
+import app.fortyseah.engine.facts.WhenWasIt.TimeOf
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.EntryType.BEDIKAH
 import app.fortyseah.engine.rules.EntryType.BIRTH
@@ -27,7 +28,9 @@ class WhenWasItTest {
         now: String,
     ) = snapshot(at(now)).whenWasIt(type)
 
-    private fun december(days: IntRange) = days.map { LocalDate(2026, 12, it) }
+    private fun day(december: Int) = LocalDate(2026, 12, december)
+
+    private fun december(days: IntRange) = days.map(::day)
 
     private fun april(days: IntRange) = days.map { LocalDate(2027, 4, it) }
 
@@ -36,7 +39,7 @@ class WhenWasItTest {
         // Synthetic: the earliest day for a hefsek is Friday Dec 4.
         val history = History().apply { sighting("2026-11-30T10:00") }
         assertEquals(Days(december(4..5)), history.ask(HEFSEK, "2026-12-05T19:00"))
-        assertEquals(Days(december(4..6), today = LocalDate(2026, 12, 6)), history.ask(HEFSEK, "2026-12-06T09:00"))
+        assertEquals(Days(december(4..6), today = day(6)), history.ask(HEFSEK, "2026-12-06T09:00"))
         assertEquals(Known, history.ask(HEFSEK, "2026-12-06T13:00"))
         assertEquals(Known, history.ask(HEFSEK, "2026-12-04T14:00"), "before Shabbos")
     }
@@ -86,6 +89,20 @@ class WhenWasItTest {
                 hefsek("2027-04-14T15:00")
             }
         assertEquals(Days(april(21..24)), due.ask(MIKVAH, "2027-04-24T22:00"))
+    }
+
+    @Test
+    fun aBedikahAfterSunsetInTheCleanDaysIsOfTheDayThatEnded() {
+        // Synthetic: day 1 is Friday Dec 4 and day 7 Thursday Dec 10.
+        val history = sampleSeparation()
+        assertEquals(Known, history.ask(BEDIKAH, "2026-12-08T15:00"))
+        assertEquals(TimeOf(day(8)), history.ask(BEDIKAH, "2026-12-08T21:00"))
+        assertEquals(TimeOf(day(8)), history.ask(BEDIKAH, "2026-12-09T00:30"))
+        assertEquals(Known, history.ask(BEDIKAH, "2026-12-09T09:00"), "the next day's has begun")
+        assertEquals(TimeOf(day(10)), history.ask(BEDIKAH, "2026-12-10T21:00"), "day 7")
+        assertEquals(TimeOf(day(5)), history.ask(BEDIKAH, "2026-12-05T19:00"), "also after Shabbos")
+        assertEquals(Known, history.ask(BEDIKAH, "2026-12-03T21:00"), "the evening of the hefsek")
+        assertEquals(Known, sampleCycle().ask(BEDIKAH, "2026-12-10T21:00"), "after the mikvah")
     }
 
     @Test
