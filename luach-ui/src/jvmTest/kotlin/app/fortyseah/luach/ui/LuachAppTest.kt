@@ -1,13 +1,23 @@
 package app.fortyseah.luach.ui
 
+import androidx.compose.foundation.layout.Column
 import app.fortyseah.calendar.ui.res.day_next
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.remove
 import app.fortyseah.design.res.setup_continue
+import app.fortyseah.design.res.skip
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.chanukah_candles
+import app.fortyseah.luach.ui.res.chanukah_sunset
+import app.fortyseah.luach.ui.res.help_chanukah
+import app.fortyseah.luach.ui.res.help_chanukah_shitos
+import app.fortyseah.luach.ui.res.help_rounding
+import app.fortyseah.luach.ui.res.help_rounding_sides
 import app.fortyseah.luach.ui.res.place_remove
 import app.fortyseah.luach.ui.res.places_saved
+import app.fortyseah.luach.ui.res.preset_replace
+import app.fortyseah.luach.ui.res.preset_undo
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.sun_never_dark
@@ -16,6 +26,8 @@ import app.fortyseah.luach.ui.res.tab_siddur
 import app.fortyseah.luach.ui.res.time_left_hours
 import app.fortyseah.luach.ui.res.time_left_in
 import app.fortyseah.luach.ui.res.time_left_minutes
+import app.fortyseah.luach.ui.res.zman_all_shitos
+import app.fortyseah.luach.ui.res.zman_yours
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.res.zmanim_tomorrow
@@ -23,13 +35,17 @@ import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.screenkit.string
+import app.fortyseah.shell.res.section_help
 import app.fortyseah.shell.res.whats_new_in
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.tab_zmanim
@@ -51,7 +67,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     private val app = TestApp()
 
     @Test
-    fun theFirstRunAsksTheLanguageAndThePlaceAndOpensTheZmanim() {
+    fun theFirstRunAsksTheLanguageThePlaceAndThePresetAndOpensTheZmanim() {
         val model = app.open()
         onScreen(model) {
             tap(string(DesignRes.string.setup_continue))
@@ -60,11 +76,126 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             render()
             assertTrue("Shkiah" in texts(), "his place's times show that it is right: ${texts()}")
             tap(string(DesignRes.string.setup_continue))
+            assertTrue(isChosen("Gra"))
+            tap("Ba’al HaTanya")
+            tap(string(DesignRes.string.setup_continue))
             assertTrue(brooklyn.label!! in texts())
             assertTrue(string(DesignRes.string.tab_today) in texts())
         }
         assertFalse(app.open().settingUp)
+        assertEquals(
+            "baal-hatanya",
+            app
+                .open()
+                .shitos.preset.authority.key,
+        )
     }
+
+    @Test
+    fun thePresetQuestionCanBeSkipped() {
+        val model = app.open().apply { pickPlace(brooklyn) }
+        onScreen(model) {
+            repeat(2) { tap(string(DesignRes.string.setup_continue)) }
+            tap(string(DesignRes.string.skip))
+            assertTrue(string(DesignRes.string.tab_today) in texts())
+        }
+        assertEquals(
+            "gra",
+            app
+                .open()
+                .shitos.preset.authority.key,
+        )
+    }
+
+    /** Settings, Zmanim, for [model], opened by the row that names his preset. */
+    private fun onZmanimSettings(
+        model: LuachModel,
+        act: AppScene.() -> Unit,
+    ) = onScreen(model.apply { selectTab(LuachTab.SETTINGS) }) {
+        tap("Gra")
+        act()
+    }
+
+    @Test
+    fun aZmanHeChangesCountsUnderHisPresetAndGoesBackInOneTap() =
+        onZmanimSettings(app.openAt()) {
+            assertFalse(string(Res.string.preset_undo) in texts())
+            tap("Alos hashachar")
+            // His own first, then the common ones by the clock.
+            val shown = listOf("16.1°", "90 minutes", "72 minutes", "72 minutes zmaniyos")
+            assertEquals(shown, shown.sortedBy { down(it) }, "${texts()}")
+            assertTrue(isChosen("16.1°"))
+            assertFalse("26°" in texts())
+            tap(string(Res.string.zman_all_shitos, "10"))
+            tap("26°")
+            assertTrue(isChosen("26°"))
+            assertTrue(
+                texts().any { it.startsWith(string(Res.string.zman_yours)) && it.endsWith("Only l’chumra") },
+                "${texts()}",
+            )
+            assertTrue(down("16.1°")!! < down("26°")!!, "no row moves under his finger")
+
+            pressBack()
+            render()
+            assertTrue("Gra, 1 changed" in texts(), "${texts()}")
+            tap(string(Res.string.preset_undo))
+            assertFalse("Gra, 1 changed" in texts())
+            assertFalse(string(Res.string.preset_undo) in texts())
+        }
+
+    @Test
+    fun anotherPresetAsksBeforeItReplacesWhatHeChanged() {
+        val model = app.openAt()
+        onZmanimSettings(model) {
+            tap("Ateret Torah")
+            assertEquals("ateret-torah", model.shitos.preset.authority.key, "with nothing to replace, nothing is asked")
+            model.shitos.saveRules(model.shitos.rules.copy(candleLightingMinutes = 40))
+            render()
+            tap("Ba’al HaTanya")
+            assertTrue("Hadlakas neiros · 40 minutes before shkiah" in texts(), "${texts()}")
+            tap(string(DesignRes.string.cancel))
+            assertTrue(isChosen("Ateret Torah, 1 changed"))
+            tap("Ba’al HaTanya")
+            tap(string(Res.string.preset_replace))
+        }
+        assertEquals("baal-hatanya", model.shitos.preset.authority.key)
+        assertEquals(emptyList(), model.shitos.changed())
+    }
+
+    @Test
+    fun aGroupOfPresetsHasAHeadingAndItsOwnPresetsUnderIt() {
+        val group = ZmanimPreset(Authority.OHR_HACHAIM, tzeis = "72-minutes")
+        val inside = ZmanimPreset(Authority.AHAVAT_SHALOM, group)
+        var picked = group
+        drawingApp(content = {
+            Column { PresetChoices(ZmanimPreset.ALL + group + inside, picked) { picked = it } }
+        }) {
+            render()
+            val name = "Luach HaMaor Ohr HaChaim (Rabbi Ovadia Yosef)"
+            assertEquals(2, texts().count { it == name }, "over its presets, and to pick on its own: ${texts()}")
+            tap("Rabbi Yaakov Moshe Hillel (Yeshivat Chevrat Ahavat Shalom)")
+        }
+        assertEquals(inside, picked)
+    }
+
+    @Test
+    fun aSettingLinksToItsHelp() =
+        onScreen(app.openAt().apply { selectTab(LuachTab.SETTINGS) }) {
+            tap("Gra")
+            scrollPageBy(1000f)
+            tap(string(Res.string.chanukah_candles))
+            tap(string(Res.string.chanukah_sunset))
+            assertTrue(isChosen(string(Res.string.chanukah_sunset)))
+            tap(string(Res.string.help_chanukah))
+            assertTrue(string(Res.string.help_chanukah_shitos) in texts())
+            repeat(3) {
+                pressBack()
+                render()
+            }
+            tap(string(ShellRes.string.section_help))
+            tap(string(Res.string.help_rounding))
+            assertTrue(string(Res.string.help_rounding_sides) in texts())
+        }
 
     @Test
     fun whatPassedTodayIsOneLineThatOpens() =

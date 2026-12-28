@@ -3,9 +3,11 @@ package app.fortyseah.luach.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.zman_all_shitos
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.text.OwnZmanNames
@@ -26,6 +28,10 @@ import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.nearThePole
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.TZEIS_SHITOS
+import app.fortyseah.zmanim.ZmanimTable
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 
@@ -50,6 +56,11 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                 val name = if (page is LuachPage.Home) "tab-${page.tab}" else "card-$page"
                 app("${name.lowercase()}-$suffix", rtl, model(page))
             }
+            HelpTopic.entries.forEach { app("help-${it.name.lowercase()}-$suffix", rtl, model(LuachPage.Help(it))) }
+            listOf(ZmanimTable.key(LuachZman.DAWN), CalendarTime.CANDLE_LIGHTING.key).forEach { key ->
+                app("${key.replace('.', '-')}-$suffix", rtl, model(LuachPage.OfZman(key)))
+            }
+            app("card-zmanim-changed-$suffix", rtl, changed(), height = WHOLE_CARD)
             app("place-of-the-phone-$suffix", rtl, model(LuachPage.Card.PLACE, followsPhone = true))
             val day = model(LuachPage.Home(LuachTab.LUACH)).apply { luachDay = LocalDate(2027, 4, 21) }
             app("day-card-$suffix", rtl, day, height = WHOLE_CARD)
@@ -58,6 +69,12 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                 app("setup-${step.name.lowercase()}-$suffix", rtl, asked)
             }
             app("setup-answer-$suffix", rtl, answered())
+        }
+
+    /** Settings, Zmanim, with his own nightfall. */
+    private fun changed() =
+        model(LuachPage.Card.ZMANIM).apply {
+            shitos.choose(shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("72-minutes"))
         }
 
     /** The first run, once it knows his place. */
@@ -85,15 +102,35 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                 fun whole(
                     name: String,
                     model: LuachModel,
+                    page: (@Composable (LuachModel) -> Unit)? = null,
                     open: (ImageComposeScene) -> Long = { it.settle(0) },
-                ) = drawnWhole("$name-x${fontScale.toInt()}-$suffix", TestWindow.PHONE, rtl, fontScale, open = open) {
-                    LuachApp(model, dark = false)
-                }
+                ) = drawnWhole(
+                    "$name-x${fontScale.toInt()}-$suffix",
+                    TestWindow.PHONE,
+                    rtl,
+                    fontScale,
+                    asPage = page != null,
+                    open = open,
+                    content = page?.let { named(model, it) } ?: { LuachApp(model, dark = false) },
+                )
                 whole("time-left", model()) {
                     it.settle(it.tapOn(it.nodeNamed(string(Res.string.zmanim_time_left)), it.settle(0)))
                 }
                 whole("passed", model()) { it.tapText(string(Res.string.zmanim_passed, "4"), it.settle(0)) }
                 whole("answer", answered())
+                val ateretTorah = if (suffix == "en") "Ateret Torah" else "עטרת תורה"
+                whole("replace", changed(), page = { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) }) {
+                    it.tapText(ateretTorah, it.settle(0))
+                }
+                val plag = ZmanimTable.key(LuachZman.PLAG_HAMINCHA)
+                val others =
+                    model()
+                        .shitos
+                        .choice(plag)
+                        .others.size
+                whole("all-shitos", model(), page = { CardPage("", {}) { ZmanPage(it, plag, brooklyn, it.now()) } }) {
+                    it.tapText(string(Res.string.zman_all_shitos, "$others"), it.settle(0))
+                }
             }
         }
 
@@ -115,6 +152,13 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                 mapOf(
                     "settings" to named(model()) { SettingsTab(it, Modifier) },
                     "place" to named(model()) { PlacePage(it, onBack = {}) },
+                ) +
+                listOf(LuachPage.Card.ZMANIM, LuachPage.Card.CHANUKAH, LuachPage.Card.HELP).associate { card ->
+                    "$card".lowercase() to named(model()) { CardOf(card, it, brooklyn, it.now()) }
+                } +
+                mapOf(
+                    "help-chanukah" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.CHANUKAH) } },
+                    "preset" to named(model()) { PresetQuestion(it, SetupStep.PRESET) },
                 ),
         )
     }

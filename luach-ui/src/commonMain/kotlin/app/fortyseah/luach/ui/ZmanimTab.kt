@@ -38,9 +38,9 @@ import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.passed_hide
-import app.fortyseah.luach.ui.res.passed_show
+import app.fortyseah.luach.ui.res.hide
 import app.fortyseah.luach.ui.res.settings_place
+import app.fortyseah.luach.ui.res.show
 import app.fortyseah.luach.ui.res.time_left_in
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
@@ -156,8 +156,8 @@ private fun TodaysRows(
     if (passed.isNotEmpty()) {
         FoldedRows(
             stringResource(Res.string.zmanim_passed, passed.size.toString()),
-            stringResource(Res.string.passed_show),
-            stringResource(Res.string.passed_hide),
+            stringResource(Res.string.show),
+            stringResource(Res.string.hide),
         ) { passed.forEach { DayRow(today, it) } }
     }
     DayRows(today, now, timeLeft, ahead, nextZman(ahead, now))

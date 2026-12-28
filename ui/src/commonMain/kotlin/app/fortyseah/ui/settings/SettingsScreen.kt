@@ -36,6 +36,7 @@ import app.fortyseah.places.PlaceLookup
 import app.fortyseah.shell.LanguageChoices
 import app.fortyseah.shell.SettingsPage
 import app.fortyseah.shell.languageName
+import app.fortyseah.shell.res.section_help
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -95,7 +96,6 @@ import app.fortyseah.ui.res.report_prompt_app
 import app.fortyseah.ui.res.report_prompt_end
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
-import app.fortyseah.ui.res.section_help
 import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
@@ -113,6 +113,7 @@ import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.ZmanimSettingsPage
 import app.fortyseah.zmanim.ui.text.measureText
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** The Settings tab: one row per setting, each opening its own card. */
 @Composable
@@ -173,7 +174,7 @@ fun SettingsScreen(
             if (model.offers(CardKind.EXPORT)) Opens(CardKind.EXPORT)
             if (model.offers(CardKind.DELETED)) Opens(CardKind.DELETED)
         }
-        Section(stringResource(Res.string.section_help)) {
+        Section(stringResource(ShellRes.string.section_help)) {
             Opens(CardKind.HOW_TO)
             if (model.offers(CardKind.TOUR)) Opens(CardKind.TOUR)
             Opens(CardKind.SOURCES)

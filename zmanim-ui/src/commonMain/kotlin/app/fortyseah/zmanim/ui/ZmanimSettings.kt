@@ -48,7 +48,7 @@ import app.fortyseah.zmanim.ui.res.zmanim_this_friday
 import app.fortyseah.zmanim.ui.res.zmanim_tonight
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.minutesText
-import app.fortyseah.zmanim.ui.text.onlyStricterText
+import app.fortyseah.zmanim.ui.text.shitaNote
 import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.validOrNull
 import kotlinx.datetime.DayOfWeek
@@ -225,13 +225,7 @@ private fun ShitaSwitches(
                 shitaText(shita),
                 shita in on,
                 { checked -> onShitos(zman, zman.shitos.filter { if (it == shita) checked else it in on }) },
-                note =
-                    dateLineOrNull(
-                        listOfNotNull(
-                            place?.let { p -> times[shita]?.let { timeText(it, p.timeZone) } },
-                            onlyStricterText(shita),
-                        ),
-                    ),
+                note = shitaNote(shita, times[shita], place),
             )
         }
     }

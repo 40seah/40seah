@@ -74,7 +74,7 @@ class StoredSettingsTest {
         assertEquals(0L, store.changeLog.size())
         // Set back to its start, a time is no longer stored: an app that starts it off reads it as off.
         settings.saveShitos(dawn, startingShitos.getValue(dawn))
-        assertEquals(emptyList(), StoredSettings(store, emptyMap()).shitos().getValue(dawn))
+        assertEquals(emptyList(), StoredSettings(store) { emptyMap() }.shitos().getValue(dawn))
         settings.resetShitos()
         assertEquals(startingShitos, settings.shitos())
     }

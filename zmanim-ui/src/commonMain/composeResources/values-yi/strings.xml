@@ -77,6 +77,16 @@
 
     <!-- How a time is worked out -->
     <string name="shita_gra">גר״א</string>
+    <string name="shita_baal_hatanya">בעל התניא</string>
+    <string name="shita_ateret_torah">עטרת תורה</string>
+    <string name="shita_ahavat_shalom">הרב יעקב משה הלל (ישיבת חברת אהבת שלום)</string>
+    <string name="shita_ohr_hachaim">לוח המאור אור החיים (הרב עובדיה יוסף)</string>
+    <string name="shita_by_fixed_midday">%1$s, לויט הרב משה פיינשטיין</string>
+    <string name="shita_16_1_degrees_to_sunset">פון עלות השחר ביי 16.1° ביז די שקיעה</string>
+    <string name="shita_16_1_degrees_to_7_083_degrees">פון עלות השחר ביי 16.1° ביז צאת הכוכבים ביי 7.083°</string>
+    <string name="shita_3_hours_before_midday">3 שעה פאר חצות</string>
+    <string name="shita_2_hours_before_midday">2 שעה פאר חצות</string>
+    <string name="shita_13_5_minutes_before_7_083_degrees">13.5 מינוט פאר צאת הכוכבים ביי 7.083°</string>
     <string name="shita_magen_avraham">מגן אברהם, %1$s</string>
     <string name="shita_seasonal_minutes">%1$s מינוט זמניות</string>
     <string name="shita_after_midday">%1$s נאך חצות</string>

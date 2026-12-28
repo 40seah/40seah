@@ -20,24 +20,30 @@ import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.luach_report_ai_end
 import app.fortyseah.luach.ui.res.luach_report_mail_end
 import app.fortyseah.luach.ui.res.luach_report_prompt_app
 import app.fortyseah.luach.ui.res.luach_report_prompt_end
 import app.fortyseah.luach.ui.res.settings_place
+import app.fortyseah.places.Place
 import app.fortyseah.shell.AboutChoices
 import app.fortyseah.shell.Changelogs
 import app.fortyseah.shell.LanguageChoices
 import app.fortyseah.shell.languageName
+import app.fortyseah.shell.res.section_help
 import app.fortyseah.shell.res.settings_about
 import app.fortyseah.shell.res.settings_language
 import app.fortyseah.shell.res.tab_settings
 import app.fortyseah.zmanim.ui.place.placeName
+import app.fortyseah.zmanim.ui.res.tab_zmanim
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.shell.res.Res as ShellRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The app's name as the stores have it, never translated: in a problem report. */
 internal const val APP_NAME = "Zmanim & Jewish Calendar"
@@ -63,7 +69,14 @@ internal fun SettingsTab(
     val hebrew = remember(model.revision) { model.calendarView().hebrew }
     PageTitle(stringResource(ShellRes.string.tab_settings))
     Section(null) {
+        val shitos = remember(model.revision) { model.shitos.preset to model.shitos.changed().size }
         val place = model.locations.place?.let { placeName(it) }
+        Opens(
+            LuachPage.Card.ZMANIM,
+            ZmanimRes.string.tab_zmanim,
+            LineIcon.CLOCK,
+            presetText(shitos.first, shitos.second),
+        )
         Opens(LuachPage.Card.PLACE, Res.string.settings_place, LineIcon.PIN, place)
         Opens(LuachPage.Card.CALENDAR, CalendarRes.string.tab_calendar, LineIcon.CALENDAR, calendarName(hebrew))
         if (model.phone.canChooseLanguage) {
@@ -72,6 +85,7 @@ internal fun SettingsTab(
         }
     }
     Section(null) {
+        Opens(LuachPage.Card.HELP, ShellRes.string.section_help, LineIcon.QUESTION, value = null)
         Opens(LuachPage.Card.ABOUT, ShellRes.string.settings_about, LineIcon.INFO, model.phone.appVersion)
     }
 }
@@ -81,6 +95,8 @@ internal fun SettingsTab(
 internal fun CardOf(
     card: LuachPage.Card,
     model: LuachModel,
+    place: Place,
+    now: Instant,
 ) {
     val back = { model.pages.closeOnTop(card) }
 
@@ -90,6 +106,18 @@ internal fun CardOf(
         content: @Composable () -> Unit,
     ) = CardPage(stringResource(title), back) { content() }
     when (card) {
+        LuachPage.Card.ZMANIM -> {
+            Page(ZmanimRes.string.tab_zmanim) { ZmanimPage(model, place, place.dateOf(now)) }
+        }
+
+        LuachPage.Card.CHANUKAH -> {
+            Page(Res.string.chanukah_candles) { ChanukahPage(model, place, place.dateOf(now)) }
+        }
+
+        LuachPage.Card.HELP -> {
+            Page(ShellRes.string.section_help) { HelpList(model) }
+        }
+
         LuachPage.Card.PLACE -> {
             PlacePage(model, back)
         }

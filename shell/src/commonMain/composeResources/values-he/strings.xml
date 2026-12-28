@@ -15,6 +15,8 @@
 
     <!-- Settings that every app has, and About -->
     <string name="settings_language">שפה</string>
+    <string name="section_help">עזרה</string>
+    <string name="settings_sources">מקורות</string>
     <string name="settings_about">אודות</string>
     <string name="about_version">גרסה</string>
     <string name="about_source">קוד המקור ב־GitHub</string>

@@ -10,8 +10,7 @@ import app.fortyseah.calendar.ui.model.spanGrid
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.FrameTab
 import app.fortyseah.design.theme.LineIcon
-import app.fortyseah.luach.ui.model.LUACH_RULES
-import app.fortyseah.luach.ui.model.LUACH_SHITOS
+import app.fortyseah.luach.ui.model.chanukahRow
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
@@ -24,8 +23,6 @@ import app.fortyseah.shell.res.tab_settings
 import app.fortyseah.shell.updateSince
 import app.fortyseah.store.PhoneSetting
 import app.fortyseah.store.Store
-import app.fortyseah.store.StoredSettings
-import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.zmanimDay
 import app.fortyseah.zmanim.ui.place.LocationKeeper
@@ -57,12 +54,24 @@ sealed interface LuachPage {
     ) : LuachPage
 
     enum class Card : LuachPage {
+        ZMANIM,
         PLACE,
+        CHANUKAH,
         CALENDAR,
         LANGUAGE,
+        HELP,
         ABOUT,
         REPORT,
     }
+
+    /** The page of the zman whose row in the zmanim table has this [key]. */
+    data class OfZman(
+        val key: String,
+    ) : LuachPage
+
+    data class Help(
+        val topic: HelpTopic,
+    ) : LuachPage
 }
 
 /** The first run's questions, in order; [ANOTHER_CITY] opens over [PLACE] to answer it again. */
@@ -70,6 +79,7 @@ enum class SetupStep {
     LANGUAGE,
     PLACE,
     ANOTHER_CITY,
+    PRESET,
 }
 
 /** What this app keeps on the phone of its own. A released key never changes, or what he chose is lost. */
@@ -80,6 +90,8 @@ internal enum class LuachSetting(
     WHATS_NEW_SEEN("whats-new-seen"),
     SAVED_PLACES("saved-places"),
     CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
+    PRESET("zmanim-preset"),
+    CHANUKAH_LIGHTING("chanukah-lighting"),
 }
 
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
@@ -87,7 +99,9 @@ class LuachModel(
     private val store: Store,
     clock: Clock = Clock.System,
 ) : AppState(clock) {
-    private val settings = StoredSettings(store, LUACH_SHITOS)
+    val shitos = ShitosKeeper(store)
+
+    private val settings = shitos.settings
 
     /** The activity sets it, and restores [NoPhone] when destroyed. */
     var phone: LuachPhone = NoPhone
@@ -158,9 +172,11 @@ class LuachModel(
     /** The first run's pages. Made when first shown, once the [phone] can say whether its language can be chosen. */
     val steps by lazy { BackStack(if (phone.canChooseLanguage) SetupStep.LANGUAGE else SetupStep.PLACE) }
 
-    /** Where [step] is among the questions, for its bar; null where only one is asked. */
-    fun progress(step: SetupStep): Progress? =
-        Progress(if (step == SetupStep.LANGUAGE) 1 else 2, 2).takeIf { steps.pages.first() == SetupStep.LANGUAGE }
+    /** Where [step] is among the questions, for its bar. */
+    fun progress(step: SetupStep): Progress {
+        val asked = SetupStep.entries.filter { it != SetupStep.ANOTHER_CITY && it >= steps.pages.first() }
+        return Progress(asked.count { it <= step }, asked.size)
+    }
 
     /** The way back from [step]; null on the first. */
     fun stepBack(step: SetupStep): (() -> Unit)? =
@@ -191,26 +207,30 @@ class LuachModel(
         settings.calendarView = change(settings.calendarView)
     }
 
-    private val halachicClock = HalachicClock(LUACH_RULES)
-
     /** The times of [date] at [place], by what the sun does there that day. */
     fun zmanim(
         date: LocalDate,
         place: Place,
-    ): ZmanimDay = zmanimDay(date, place, halachicClock, settings.shitos(), halachicClock.sunDay(date, place))
+    ): ZmanimDay {
+        val clock = shitos.clock
+        val candles = chanukahRow(clock, date, place, shitos.chanukah)
+        return zmanimDay(date, place, clock, shitos.shitos(), clock.sunDay(date, place), listOfNotNull(candles))
+    }
 
     /** The month running over [days] at [place]. */
     fun month(
         days: ClosedRange<LocalDate>,
         today: LocalDate,
         place: Place,
-    ): MonthGrid<Unit> =
-        spanGrid(
+    ): MonthGrid<Unit> {
+        val clock = shitos.clock
+        return spanGrid(
             days,
             today,
-            calendarDay = { halachicClock.calendarDay(it, place) },
+            calendarDay = { clock.calendarDay(it, place) },
             // By what the sun does, as the day's own card.
-            restTime = { halachicClock.restTimeOn(it, place, halachicClock.sunDay(it, place).times) },
+            restTime = { clock.restTimeOn(it, place, clock.sunDay(it, place).times) },
             own = {},
         )
+    }
 }

@@ -14,20 +14,22 @@ data class ToldSpan(
 
 /** When Chanukah candles are lit on a weekday (Yisroel Vehazmanim vol. 1, siman 55, pp. 642-649). */
 enum class ChanukahLighting(
+    /** What it is stored by; it never changes, or what he chose is lost. */
+    val key: String,
     private val exact: (DayZmanim) -> Instant?,
 ) {
     /** Most poskim, the Shulchan Aruch among them. */
-    NIGHTFALL(DayZmanim::nightfall),
+    NIGHTFALL("nightfall", DayZmanim::nightfall),
 
     /** The practice of the Chazon Ish. */
-    TWENTY_MINUTES_AFTER_SUNSET({ it.sunset?.plus(CHAZON_ISH_MINUTES.minutes) }),
+    TWENTY_MINUTES_AFTER_SUNSET("20-minutes", { it.sunset?.plus(CHAZON_ISH_MINUTES.minutes) }),
 
     /** The practice of the Gra. */
-    SUNSET(DayZmanim::sunset),
+    SUNSET("sunset", DayZmanim::sunset),
     ;
 
     /** This time on [day], to the minute after, as it permits; null where the sun gives none. */
-    internal fun on(day: DayZmanim): Instant? = exact(day)?.roundedLater()
+    fun on(day: DayZmanim): Instant? = exact(day)?.roundedLater()
 }
 
 /** As [ChanukahLighting.TWENTY_MINUTES_AFTER_SUNSET] says. */
@@ -142,6 +144,16 @@ fun HalachicClock.luachBySun(
             null
         }
     return LuachZman.entries.flatMap { zman -> chosen[zman].orEmpty().mapNotNull { timeOf(zman, it) } }
+}
+
+/** Tzeis on [date] at [place] by [shita], to the minute, by what the sun does that day; null where it does not come. */
+fun tzeisBySun(
+    shita: Shita,
+    date: LocalDate,
+    place: Place,
+): Instant? {
+    val sun = HalachicClock(TimeRules(nightfall = TwilightRule.ByShita(shita))).sunDay(date, place)
+    return Zman.NIGHTFALL.on(sun.times)?.takeIf { sun.gives(Zman.NIGHTFALL) }
 }
 
 /**

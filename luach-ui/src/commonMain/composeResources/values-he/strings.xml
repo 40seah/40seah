@@ -12,8 +12,8 @@
     <string name="time_left_days">%1$s ימ׳ %2$s שע׳</string>
     <string name="time_left_in">בעוד %1$s</string>
     <string name="zmanim_passed">עברו היום: %1$s</string>
-    <string name="passed_show">הצגה</string>
-    <string name="passed_hide">הסתרה</string>
+    <string name="show">הצגה</string>
+    <string name="hide">הסתרה</string>
 
     <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
     <string name="sun_stays_high">השמש אינה יורדת מספיק</string>
@@ -28,6 +28,48 @@
     <string name="places_saved">מקומות שמורים</string>
     <string name="place_remove">הסרת %1$s</string>
     <string name="places_remove">להסיר מהמקומות השמורים?</string>
+
+    <!-- Whose shitos he goes by, and the page of each zman -->
+    <string name="zmanim_lead">בחרו לפי אילו שיטות אתם נוהגים. הבחירה קובעת את כל הזמנים, ואחר כך אפשר לשנות כל אחד מהם.</string>
+    <string name="preset_question">לפי אילו שיטות אתם נוהגים?</string>
+    <string name="preset_changed">%1$s, %2$s שונו</string>
+    <string name="preset_undo">ביטול השינויים</string>
+    <string name="preset_replace">החלפה</string>
+    <string name="preset_replace_title">להחליף את השינויים?</string>
+    <string name="preset_replace_text">כל הזמנים יהיו לפי %1$s, במקום מה ששיניתם:</string>
+    <string name="zman_yours">הבחירה שלך</string>
+    <string name="zman_all_shitos">כל השיטות: עוד %1$s</string>
+
+    <!-- Chanukah candles -->
+    <string name="chanukah_candles">נרות חנוכה</string>
+    <string name="chanukah_lead">מתי מדליקים ביום חול. בערב שבת זה לפני נרות שבת, ובמוצאי שבת לעולם לא לפני צאת השבת.</string>
+    <string name="chanukah_nightfall">בצאת הכוכבים</string>
+    <string name="chanukah_twenty_minutes">20 דקות אחרי השקיעה</string>
+    <string name="chanukah_sunset">בשקיעה</string>
+    <string name="chanukah_before_shabbos">לפני נרות שבת</string>
+    <string name="chanukah_after_shabbos">אחרי צאת השבת</string>
+
+    <!-- Help, a page a subject; its sources are ADR 0135 -->
+    <string name="help_rounding">עיגול הזמנים</string>
+    <string name="help_rounding_why_title">למה זמן כאן שונה בדקה מהלוח שלי?</string>
+    <string name="help_rounding_why">זמן נופל רק לעיתים רחוקות בדיוק על הדקה. השקיעה יכולה להיות ב־4:37 ו־35 שניות. לוח שמעגל לדקה הקרובה מדפיס 4:38, וזה כבר אחרי השקיעה. האפליקציה תמיד מעגלת לחומרא, ולכן היא מראה 4:37.</string>
+    <string name="help_rounding_sides_title">לאיזה צד מתעגל כל זמן?</string>
+    <string name="help_rounding_sides">מוקדם יותר, כשזה סוף הזמן לדבר מסוים: עלות השחר, סוף זמן קריאת שמע, סוף זמן תפילה, זמני החמץ, חצות היום, הדלקת נרות, שקיעה, חצות הלילה וסוף זמן קידוש לבנה.\n\nמאוחר יותר, כשמשהו מתחיל או נעשה מותר: משיכיר, נץ החמה, מנחה גדולה, מנחה קטנה, פלג המנחה, בין השמשות של רבינו תם, צאת הכוכבים, הבדלה ותחילת זמן קידוש לבנה.</string>
+    <string name="help_rounding_passed_title">ומה אם אני מחכה שזמן יעבור?</string>
+    <string name="help_rounding_passed">יש זמנים שהם סוף לדבר אחד והתחלה לדבר אחר. האפליקציה מראה דקה אחת, לפי השימוש הנפוץ יותר. אם הזמן מעוגל למוקדם ואתם מחכים שיעבור, חכו לדקה הבאה: כשהאפליקציה מראה שקיעה ב־4:37, ב־4:38 היא כבר עברה.</string>
+    <string name="help_rounding_last_minute_title">אפשר לסמוך על הזמן עד הדקה האחרונה?</string>
+    <string name="help_rounding_last_minute">עדיף שלא. העיגול מכסה רק את השניות. בספר ישראל והזמנים כתוב לא לצמצם בזמן שתלוי בו דין תורה, ולהמתין כמה דקות אחרי ה־72 המודפסות במוצאי שבת. שאלו את הרב כמה להשאיר.</string>
+    <string name="help_rounding_sources">הכול מתוך ישראל והזמנים, מאת הרב ישראל דוד הארפענעס:\n\nחלק ב, פרק ז, סימן ב, אות י, עמ׳ 919: הלוחות המודפסים מעגלים לדקות שלמות, ולכן השקיעה יכולה להופיע מאוחר מדי וצאת הכוכבים מוקדם מדי, בערך בחצי דקה.\n\nחלק ב, פרק ז, סימן ב, עמ׳ 919-920, וחלק א, סימן ז, פרק ג, עמ׳ 64: לא לצמצם בזמן.\n\nחלק א, סימן לד, פרק ב, עמ׳ 468: מוצאי שבת.\n\nהספר מצביע על הבעיה אבל אינו נותן כלל לאיזה צד לעגל. העיגול לחומרא בכל זמן הוא בחירה של האפליקציה.</string>
+    <string name="help_chanukah">מתי מדליקים נרות חנוכה</string>
+    <string name="help_chanukah_app_title">מה מראה האפליקציה?</string>
+    <string name="help_chanukah_app">את צאת הכוכבים, לפי השיטה שבחרתם לו. אפשר לשנות את זה בהגדרות, תחת זמנים.</string>
+    <string name="help_chanukah_shitos_title">מי סובר מה?</string>
+    <string name="help_chanukah_shitos">בצאת הכוכבים: רבינו תם, הטור, השולחן ערוך, הב״ח, הט״ז, המגן אברהם, החיי אדם, הקיצור שולחן ערוך ועוד. מסקנת הספר היא שיש להדליק אז, כי כך סוברים רוב הפוסקים.\n\n20 דקות אחרי השקיעה: מנהג החזון איש.\n\nבשקיעה: מנהג הגר״א במעשה רב, פשטות לשון הרמב״ם, והפרושים בירושלים.\n\nשאלו את הרב לפי מי לנהוג.</string>
+    <string name="help_chanukah_tzeis_title">איזה צאת הכוכבים?</string>
+    <string name="help_chanukah_tzeis">הספר מוצא מקום לסמוך על צאת הכוכבים המוקדם, בערך 45 דקות אחרי השקיעה בניו יורק בחורף, וכותב שמי שנוהג כרבינו תם במוצאי שבת יכול לנהוג כך גם כאן.</string>
+    <string name="help_chanukah_shabbos_title">ובערב שבת ובמוצאי שבת?</string>
+    <string name="help_chanukah_shabbos">בערב שבת נרות חנוכה קודמים, כפי שהספר מביא מהלבוש. הוא מתאר הדלקה של שניהם בערך רבע שעה לפני השקיעה, ומזהיר מאוד שלא לעבור את השקיעה. האפליקציה מראה את זמן הדלקת הנרות שלכם.\n\nבמוצאי שבת האפליקציה לעולם אינה מראה זמן שלפני צאת השבת לפי השיטה שלכם.</string>
+    <string name="help_chanukah_sources">הכול מתוך ישראל והזמנים, מאת הרב ישראל דוד הארפענעס, שמביא את השמות שלמעלה:\n\nחלק א, סימן נה, פרק א, עמ׳ 642-649: השיטות, ואיזה צאת הכוכבים.\n\nחלק א, סימן נה, פרק ז, עמ׳ 659: ערב שבת.\n\nחלק א, סימן כה, פרק ג, עמ׳ 381: הלבוש.</string>
 
     <!-- What Report a problem says of this app: how its email ends, what an AI gets, and its prompt -->
     <string name="luach_report_mail_end">שום דבר אחר לא נוסף, ושום דבר לא נשלח עד השליחה שלך.</string>

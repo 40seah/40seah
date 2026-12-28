@@ -20,7 +20,14 @@ import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.res.shita_13_5_minutes_before_7_083_degrees
+import app.fortyseah.zmanim.ui.res.shita_16_1_degrees_to_7_083_degrees
+import app.fortyseah.zmanim.ui.res.shita_16_1_degrees_to_sunset
+import app.fortyseah.zmanim.ui.res.shita_2_hours_before_midday
+import app.fortyseah.zmanim.ui.res.shita_3_hours_before_midday
 import app.fortyseah.zmanim.ui.res.shita_after_midday
+import app.fortyseah.zmanim.ui.res.shita_only_stricter
+import app.fortyseah.zmanim.ui.res.shita_seasonal_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_before_sunset
 import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
 import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
@@ -62,6 +69,13 @@ private val ENGLISH_DETAILS: Map<StringResource, String> =
         ZmanimRes.string.zmanim_before_sunset to "%1\$s before shkiah",
         ZmanimRes.string.zmanim_rule_minutes to "%1\$s after shkiah",
         ZmanimRes.string.shita_after_midday to "%1\$s after chatzos",
+        ZmanimRes.string.shita_seasonal_minutes to "%1\$s minutes zmaniyos",
+        ZmanimRes.string.shita_only_stricter to "Only l’chumra",
+        ZmanimRes.string.shita_16_1_degrees_to_sunset to "From alos at 16.1° to shkiah",
+        ZmanimRes.string.shita_16_1_degrees_to_7_083_degrees to "From alos at 16.1° to tzeis at 7.083°",
+        ZmanimRes.string.shita_3_hours_before_midday to "3 hours before chatzos",
+        ZmanimRes.string.shita_2_hours_before_midday to "2 hours before chatzos",
+        ZmanimRes.string.shita_13_5_minutes_before_7_083_degrees to "13.5 minutes before tzeis at 7.083°",
     )
 
 /** Degrees alone, as the other rows have them: this app's names already say which of the two twilights it is. */

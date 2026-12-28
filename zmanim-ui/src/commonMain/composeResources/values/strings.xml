@@ -83,6 +83,16 @@
 
     <!-- How a time is worked out -->
     <string name="shita_gra">Gra</string>
+    <string name="shita_baal_hatanya">Ba’al HaTanya</string>
+    <string name="shita_ateret_torah">Ateret Torah</string>
+    <string name="shita_ahavat_shalom">Rabbi Yaakov Moshe Hillel (Yeshivat Chevrat Ahavat Shalom)</string>
+    <string name="shita_ohr_hachaim">Luach HaMaor Ohr HaChaim (Rabbi Ovadia Yosef)</string>
+    <string name="shita_by_fixed_midday">%1$s, according to Rabbi Moshe Feinstein</string>
+    <string name="shita_16_1_degrees_to_sunset">From dawn at 16.1° to sunset</string>
+    <string name="shita_16_1_degrees_to_7_083_degrees">From dawn at 16.1° to nightfall at 7.083°</string>
+    <string name="shita_3_hours_before_midday">3 hours before halachic midday</string>
+    <string name="shita_2_hours_before_midday">2 hours before halachic midday</string>
+    <string name="shita_13_5_minutes_before_7_083_degrees">13.5 minutes before nightfall at 7.083°</string>
     <string name="shita_magen_avraham">Magen Avraham, %1$s</string>
     <string name="shita_seasonal_minutes">%1$s seasonal minutes</string>
     <string name="shita_after_midday">%1$s after halachic midday</string>

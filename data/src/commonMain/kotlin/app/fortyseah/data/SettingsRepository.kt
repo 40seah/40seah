@@ -35,7 +35,7 @@ val STARTING_SHITOS: Map<LuachZman, List<Shita>> =
 /** 40seah's settings: this phone's own as [StoredSettings] keeps them, and her minhag, which is shared. */
 class SettingsRepository internal constructor(
     private val store: LocalStore,
-) : StoredSettings(store, STARTING_SHITOS) {
+) : StoredSettings(store, { STARTING_SHITOS }) {
     /** Her minhag alone: a named preset as it is, or Custom with the rules she edited and the zmanim table's times. */
     fun minhagRules(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())

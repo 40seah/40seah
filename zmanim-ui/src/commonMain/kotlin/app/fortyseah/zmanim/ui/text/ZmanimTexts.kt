@@ -1,9 +1,14 @@
 package app.fortyseah.zmanim.ui.text
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.named
+import app.fortyseah.design.text.timeText
+import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.text.zmanText
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.ui.model.How
@@ -11,7 +16,7 @@ import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
 import app.fortyseah.zmanim.ui.res.shita_after_midday
 import app.fortyseah.zmanim.ui.res.shita_after_molad
-import app.fortyseah.zmanim.ui.res.shita_gra
+import app.fortyseah.zmanim.ui.res.shita_by_fixed_midday
 import app.fortyseah.zmanim.ui.res.shita_later_of
 import app.fortyseah.zmanim.ui.res.shita_magen_avraham
 import app.fortyseah.zmanim.ui.res.shita_only_stricter
@@ -23,6 +28,7 @@ import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
 import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_sea_level
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Instant
 
 /** "18 minutes", "58.5 minutes". */
 @Composable
@@ -44,7 +50,7 @@ fun measureText(measure: Measure): String =
         }
 
         is Measure.SeasonalMinutes -> {
-            stringResource(Res.string.shita_seasonal_minutes, amountText(measure.minutes))
+            zmanText(Res.string.shita_seasonal_minutes, amountText(measure.minutes))
         }
 
         is Measure.AfterMidday -> {
@@ -55,8 +61,12 @@ fun measureText(measure: Measure): String =
             stringResource(Res.string.shita_after_molad, "${measure.days}")
         }
 
-        Measure.Gra -> {
-            stringResource(Res.string.shita_gra)
+        is Measure.By -> {
+            authorityText(measure.authority)
+        }
+
+        is Measure.ByFixedMidday -> {
+            stringResource(Res.string.shita_by_fixed_midday, measureText(measure.measure))
         }
 
         is Measure.MagenAvraham -> {
@@ -68,15 +78,33 @@ fun measureText(measure: Measure): String =
         }
     }
 
+/** Whose shitos they are, by the name each has in the shitos' texts (`shita_gra`). */
+@Composable
+fun authorityText(authority: Authority): String = stringResource(Res.allStringResources.named("shita.${authority.key}"))
+
 /** A shita's label: how it is measured, or its own text by its key (`shita_two_stars`) where the library does not say. */
 @Composable
 fun shitaText(shita: Shita): String =
-    shita.measure?.let { measureText(it) } ?: stringResource(Res.allStringResources.named("shita.${shita.key}"))
+    shita.measure?.let { measureText(it) } ?: zmanName(Res.allStringResources.named("shita.${shita.key}"))
 
 /** The library's warning on [shita], wherever its time is shown or chosen; null when it gives none. */
 @Composable
-internal fun onlyStricterText(shita: Shita): String? =
-    if (shita.onlyStricter) stringResource(Res.string.shita_only_stricter) else null
+private fun onlyStricterText(shita: Shita): String? = onlyStricterText(shita.onlyStricter)
+
+/** What stands under [shita] where it is chosen: the time it gives, [at], if any, and the library's warning. */
+@Composable
+fun shitaNote(
+    shita: Shita,
+    at: Instant?,
+    place: Place?,
+): String? =
+    dateLineOrNull(
+        listOfNotNull(place?.let { p -> at?.let { timeText(it, p.timeZone) } }, onlyStricterText(shita)),
+    )
+
+@Composable
+private fun onlyStricterText(onlyStricter: Boolean): String? =
+    if (onlyStricter) zmanName(Res.string.shita_only_stricter) else null
 
 /** The quiet line under a row of the Zmanim page: "72 minutes after sunset", "At sea level". */
 @Composable
@@ -88,14 +116,16 @@ fun howText(how: How): String =
 
         is How.AfterSunset -> {
             val degrees = how.measure is Measure.Degrees
-            zmanText(
-                if (degrees) Res.string.zmanim_rule_degrees else Res.string.zmanim_rule_minutes,
-                measureText(how.measure),
-            )
+            val rule = if (degrees) Res.string.zmanim_rule_degrees else Res.string.zmanim_rule_minutes
+            dateLineText(listOfNotNull(zmanText(rule, measureText(how.measure)), onlyStricterText(how.onlyStricter)))
         }
 
         is How.BeforeSunset -> {
             zmanText(Res.string.zmanim_before_sunset, minutesText(how.minutes))
+        }
+
+        is How.InWords -> {
+            stringResource(how.text)
         }
 
         is How.ByShita -> {

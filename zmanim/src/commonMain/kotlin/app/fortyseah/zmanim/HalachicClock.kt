@@ -100,7 +100,7 @@ class HalachicClock(
                     sunset + rule.minutes.minutes
                 }
 
-                is TwilightRule.DegreesBelowHorizon -> {
+                is TwilightRule.DegreesBelowHorizon, is TwilightRule.ByShita -> {
                     middleOfNightAfter(sunset, date, place)
                 }
             }

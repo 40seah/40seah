@@ -51,7 +51,7 @@ class ZmanimTableTest {
         val dawn = LuachZman.DAWN
         assertEquals(emptyList(), ZmanimTable.shitos(dawn, emptyList()))
         // A shita this version does not know is skipped; the rest keep the luach's order.
-        val stored = listOf("72-minutes", "19.8-degrees", "16.1-degrees")
+        val stored = listOf("72-minutes", "1-degree", "16.1-degrees")
         assertEquals(dawn.shitos.take(2), ZmanimTable.shitos(dawn, stored))
         assertEquals(dawn, ZmanimTable.zmanOf(ZmanimTable.key(dawn)))
         assertEquals(CalendarTime.NIGHTFALL, CalendarTime.of("zman.nightfall"))
@@ -71,7 +71,7 @@ class ZmanimTableTest {
     fun eachShitaSaysHowItIsMeasured() {
         val dawns =
             listOf(Measure.Degrees(16.1), Measure.Minutes(72.0), Measure.Minutes(90.0), Measure.SeasonalMinutes(72.0))
-        val hours = listOf(dawns[1], dawns[0], dawns[3]).map(Measure::MagenAvraham) + Measure.Gra
+        val hours = listOf(dawns[1], dawns[0], dawns[3]).map(Measure::MagenAvraham) + Measure.By(Authority.GRA)
         val chametz = hours - hours[2]
         val measures =
             mapOf(
@@ -84,12 +84,12 @@ class ZmanimTableTest {
                 LuachZman.MIDDAY to listOf(null),
                 LuachZman.MINCHA_GEDOLAH to
                     listOf(
-                        Measure.Gra,
+                        Measure.By(Authority.GRA),
                         Measure.AfterMidday(30.0),
-                        Measure.LaterOf(Measure.AfterMidday(30.0), Measure.Gra),
+                        Measure.LaterOf(Measure.AfterMidday(30.0), Measure.By(Authority.GRA)),
                     ),
-                LuachZman.MINCHA_KETANAH to listOf(Measure.Gra, hours[0]),
-                LuachZman.PLAG_HAMINCHA to listOf(Measure.Gra, hours[0]),
+                LuachZman.MINCHA_KETANAH to listOf(Measure.By(Authority.GRA), hours[0]),
+                LuachZman.PLAG_HAMINCHA to listOf(Measure.By(Authority.GRA), hours[0]),
                 LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS to listOf(Measure.Minutes(58.5), null),
                 LuachZman.MIDNIGHT to listOf(null),
                 LuachZman.EARLIEST_KIDDUSH_LEVANA to listOf(7, 3).map(Measure::AfterMolad),

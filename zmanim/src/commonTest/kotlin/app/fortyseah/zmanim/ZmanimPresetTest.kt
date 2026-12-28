@@ -1,0 +1,64 @@
+package app.fortyseah.zmanim
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class ZmanimPresetTest {
+    private fun preset(authority: Authority) = ZmanimPreset.ALL.single { it.authority == authority }
+
+    /** What [preset] has for the zmanim of the settings page, by key, as the design's table lists them. */
+    private fun table(preset: ZmanimPreset): List<String?> =
+        listOf(
+            LuachZman.DAWN,
+            LuachZman.MISHEYAKIR,
+            LuachZman.LATEST_SHEMA,
+            LuachZman.LATEST_SHACHARIS,
+            LuachZman.LATEST_EATING_CHAMETZ,
+            LuachZman.LATEST_BURNING_CHAMETZ,
+            LuachZman.MINCHA_GEDOLAH,
+            LuachZman.MINCHA_KETANAH,
+            LuachZman.PLAG_HAMINCHA,
+        ).map { preset.shitos[it]?.key } +
+            listOf(CalendarTime.NIGHTFALL, CalendarTime.CANDLE_LIGHTING).map { it.stored(preset.rules) }
+
+    @Test
+    fun thePresetsAreUnchangedByThisRelease() {
+        // A change here changes everyone who goes by the preset: say so in the pull request, with its source.
+        val gra = "gra"
+        assertEquals(
+            listOf("16.1-degrees", null, gra, gra, gra, gra, gra, gra, gra, "shita:8.5-degrees", "18"),
+            table(preset(Authority.GRA)),
+        )
+        val tanya = "baal-hatanya"
+        assertEquals(
+            listOf("16.9-degrees", null, tanya, tanya, tanya, tanya, tanya, tanya, tanya, "shita:6-degrees", "18"),
+            table(preset(Authority.BAAL_HATANYA)),
+        )
+        // The library has no alos and no chametz times of Ateret Torah's.
+        val ateret = "ateret-torah"
+        assertEquals(
+            listOf("16.1-degrees", null, ateret, ateret, gra, gra, ateret, ateret, ateret, "shita:40-minutes", "18"),
+            table(preset(Authority.ATERET_TORAH)),
+        )
+        assertEquals(ZmanimPreset.GRA, ZmanimPreset.ALL.first())
+    }
+
+    @Test
+    fun aPresetInAGroupSaysOnlyWhatDiffersFromIt() {
+        val group = ZmanimPreset(Authority.OHR_HACHAIM, tzeis = "72-minutes", shitos = mapOf(SHEMA to "mga-72-minutes"))
+        val inside =
+            ZmanimPreset(Authority.AHAVAT_SHALOM, group, shitos = mapOf(LuachZman.DAWN to "90-minutes"))
+        assertEquals("90-minutes", inside.shitos[LuachZman.DAWN]?.key)
+        assertEquals("mga-72-minutes", inside.shitos[SHEMA]?.key)
+        assertEquals(group.rules, inside.rules)
+        // What neither names is the Gra's, whose own list stays as it is.
+        assertEquals("gra", inside.shitos[LuachZman.PLAG_HAMINCHA]?.key)
+        assertEquals("gra", ZmanimPreset.GRA.shitos[SHEMA]?.key)
+        assertNull(inside.shitos[LuachZman.MISHEYAKIR])
+    }
+
+    private companion object {
+        val SHEMA = LuachZman.LATEST_SHEMA
+    }
+}

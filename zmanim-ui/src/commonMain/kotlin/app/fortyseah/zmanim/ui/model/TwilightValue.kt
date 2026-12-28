@@ -33,10 +33,12 @@ data class TwilightValue(
         const val DEFAULT_MINUTES = TimeRules.RABBEINU_TAM_MINUTES.toDouble()
         const val DEFAULT_DEGREES = 8.5
 
+        /** The value of a twilight that was typed in, not one of the library's. */
         fun of(rule: TwilightRule): TwilightValue =
             when (rule) {
                 is TwilightRule.DegreesBelowHorizon -> TwilightValue(true, rule.degrees)
                 is TwilightRule.MinutesAfterSunset -> TwilightValue(false, rule.minutes.toDouble())
+                is TwilightRule.ByShita -> throw IllegalArgumentException("Not typed in: ${rule.shita.key}")
             }
     }
 }

@@ -64,7 +64,7 @@ class KosherZmanim(
 
                 nightfall != null -> SunKind.NEVER_RISES
 
-                rules.nightfall is TwilightRule.DegreesBelowHorizon -> SunKind.ALWAYS_DARK
+                rules.nightfall.measure is Measure.Degrees -> SunKind.ALWAYS_DARK
 
                 // Minutes cannot say, so the library does: it has a start of the day where 16.1° is not reached.
                 calendar.polarStartOfDayTeshuvosVehanhagos.momentOfOccurrence != null -> SunKind.ALWAYS_DARK
@@ -145,6 +145,10 @@ class KosherZmanim(
 
             is TwilightRule.MinutesAfterSunset -> {
                 sunset?.plus(rule.minutes.minutes)
+            }
+
+            is TwilightRule.ByShita -> {
+                rule.shita.time(calendar).momentOfOccurrence
             }
         }
 
