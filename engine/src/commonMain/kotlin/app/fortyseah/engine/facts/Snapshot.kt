@@ -217,6 +217,9 @@ class Snapshot internal constructor(
 
     val kavuaSuggestions: List<KavuaPattern> get() = timeline.kavuaSuggestions
 
+    /** The ids of the shailahs still waiting for an answer: not a spot from before a hefsek, which is only kept. */
+    val openShailahs: Set<String> by lazy { timeline.pendingShailahIds.toSet() }
+
     val ravQuestions: List<RavQuestion> get() = status.ravQuestions
     val kavuahs: List<Kavua> get() = timeline.kavuahs
 

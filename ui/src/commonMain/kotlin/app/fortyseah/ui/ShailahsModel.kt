@@ -1,6 +1,7 @@
 package app.fortyseah.ui
 
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
@@ -21,12 +22,14 @@ class ShailahsModel internal constructor(
     private val saves: SavesModel,
     private val pages: PagesModel,
 ) {
-    /** Shailahs with no answer yet, oldest first: the open-shailos list. */
-    fun openShailahs(): List<StoredEntry> =
-        store.entries
+    /** The shailahs the engine counts as waiting for an answer, oldest first: the open-shailos list. */
+    fun openShailahs(now: Instant = core.now()): List<StoredEntry> {
+        val open = calendar.snapshot(now)?.openShailahs.orEmpty()
+        return store.entries
             .active()
-            .filter { it.type == EntryType.SHAILAH && it.shailahOutcome == ShailahOutcome.PENDING }
+            .filter { it.id in open }
             .sortedBy { it.at }
+    }
 
     /** Answers the shailah [id] at once, with no entry screen. */
     fun answerNow(
@@ -75,7 +78,15 @@ class ShailahsModel internal constructor(
 
     /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
     fun previewDraft(d: EntryDraft): TodayView {
-        val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, d.place, aboutBedikah = d.aboutBedikah)
+        val shailah =
+            Entry(
+                DRAFT_ID,
+                EntryType.SHAILAH,
+                d.at,
+                d.place,
+                aboutBedikah = d.aboutBedikah,
+                aboutSpotting = d.kind == ShailahKind.SPOTTING,
+            )
         return preview(calendar.entriesBut(d.editing) + shailah, DRAFT_ID, d.outcome, d.place)
     }
 

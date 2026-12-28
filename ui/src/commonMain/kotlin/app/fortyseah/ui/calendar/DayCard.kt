@@ -15,6 +15,7 @@ import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.ui.DayState
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.TickState
@@ -106,10 +107,11 @@ internal fun DayCardContent(
             if (day.entries.isNotEmpty()) {
                 Section(stringResource(Res.string.day_entries)) {
                     day.entries.forEach { e ->
-                        // Tapping an entry opens it to change or delete. A shailah says whether it was answered.
+                        // Tapping an entry opens it to change or delete. A shailah says its answer, or that it waits.
+                        val answered = e.type == EntryType.SHAILAH && e.shailahOutcome != ShailahOutcome.PENDING
                         ListRow(
                             typeName(e.type),
-                            detail = if (e.type == EntryType.SHAILAH) answerState(e.shailahOutcome) else null,
+                            detail = if (answered || e.id in day.openShailahs) answerState(e.shailahOutcome) else null,
                             value =
                                 if (e.type.hasTime) {
                                     textInPlace(timeText(e.at, e.place.timeZone), e.place)

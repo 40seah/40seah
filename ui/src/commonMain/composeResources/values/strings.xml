@@ -917,7 +917,7 @@
 
     <string name="how_to_shailah">Record a shailah and its answer</string>
     <string name="how_to_shailah_1">Pick Shailah, and what it is about</string>
-    <string name="how_to_shailah_1_detail">In the days before the [hefsek](hefsek) it is not offered.</string>
+    <string name="how_to_shailah_1_detail">In the days before the [hefsek](hefsek) it can only be [spotting](spotting). That is only kept, and waits for no answer.</string>
     <string name="how_to_shailah_2">Leave the answer on Ask rav and tap Submit</string>
     <string name="how_to_shailah_3">When he answers, tap the line about the shailah on Today</string>
     <string name="how_to_shailah_3_detail">Pick his answer and tap Save. The line with your open shailos, higher up, lists them all.</string>

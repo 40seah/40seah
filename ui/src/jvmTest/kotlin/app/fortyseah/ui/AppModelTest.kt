@@ -1627,21 +1627,56 @@ class AppModelTest {
     }
 
     @Test
-    fun shailahIsNotOfferedBeforeTheHefsek() {
-        store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
-        now = Instant.parse("2026-11-30T15:00:00Z")
-        assertEquals(
-            Action.HEFSEK,
-            model.calendar
-                .today(now)
-                ?.view
-                ?.action,
-        )
+    fun beforeAHefsekAShailahCanOnlyBeSpotting() {
+        store.add(sampleSighting())
+        now = Instant.parse("2026-12-03T15:00:00Z")
+        assertEquals(Action.HEFSEK, assertNotNull(model.calendar.today(now)).view.action)
         model.entry.press(Action.HEFSEK)
-        assertFalse(EntryType.SHAILAH in assertNotNull(model.entry.draft).types)
-        model.entry.cancel()
-        model.entry.press(Action.SIGHTING)
         assertTrue(EntryType.SHAILAH in assertNotNull(model.entry.draft).types)
+        model.entry.pickType(EntryType.SHAILAH)
+        val spot = assertNotNull(model.entry.draft)
+        assertEquals(listOf(ShailahKind.SPOTTING), spot.kinds)
+        assertEquals(ShailahKind.SPOTTING, spot.kind)
+        model.entry.cancel()
+
+        // In the seven days it can be about anything, and she says what.
+        store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        model.entry.press(Action.MIKVAH)
+        model.entry.pickType(EntryType.SHAILAH)
+        val asked = assertNotNull(model.entry.draft)
+        assertEquals(ShailahKind.entries.toList(), asked.kinds)
+        assertNull(asked.kind)
+    }
+
+    @Test
+    fun aSpotBeforeAHefsekIsNotAnOpenShailah() {
+        val day = LocalDate(2026, 12, 3)
+        store.add(sampleSighting())
+        now = Instant.parse("2026-12-03T15:00:00Z")
+        val before = todayLines()
+        model.entry.press(Action.HEFSEK)
+        model.entry.pickType(EntryType.SHAILAH)
+        model.entry.submit()
+        val spot = store.entries.active().single { it.type == EntryType.SHAILAH }
+        now += 1.minutes
+        assertTrue(model.shailahs.openShailahs().isEmpty())
+        assertEquals(before, todayLines())
+        val card = assertNotNull(model.calendar.day(day, now))
+        assertEquals(listOf(spot.id), card.entries.map { it.id })
+        assertTrue(card.openShailahs.isEmpty())
+        // Opened again it is as it was made: only a spot, with nothing to answer.
+        model.entry.openEntry(spot.id)
+        assertEquals(listOf(ShailahKind.SPOTTING), assertNotNull(model.entry.draft).kinds)
+        model.entry.cancel()
+
+        // A question of any other kind, or of none, waits there.
+        val others = listOf(ShailahKind.BEDIKAH, ShailahKind.OTHER, null)
+        val open = others.map { store.entries.add(EntryType.SHAILAH, spot.at, brooklyn, kind = it).id }.toSet()
+        assertEquals(open, model.shailahs.openShailahs().map { it.id }.toSet())
+        assertEquals(open, assertNotNull(model.calendar.day(day, now)).openShailahs)
+        model.entry.openEntry(open.first())
+        assertEquals(ShailahKind.entries.toList(), assertNotNull(model.entry.draft).kinds)
     }
 
     @Test

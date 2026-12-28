@@ -43,8 +43,12 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_ok
 import app.fortyseah.ui.res.answer_niddah
+import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
+import app.fortyseah.ui.res.shailah_kind_bedikah
+import app.fortyseah.ui.res.shailah_kind_other
+import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.zmanim.ui.res.place_current
 import kotlinx.datetime.LocalDate
@@ -237,6 +241,27 @@ class ShailahScreenshotTest : ScreenshotTests() {
             assertTrue(effect.first().endsWith(end), "what Niddah counts as in $tag: $effect")
             assertTrue(effect.drop(1).none { it.endsWith(end) }, "what follows it in $tag: $effect")
             drawnWhole("city-long-shailah-$tag", TestWindow.SPLIT, rtl, LARGEST_FONT, asPage = true, content = list)
+        }
+    }
+
+    /** Before a hefsek a spot is only kept: the page asks for no answer, and the day's card says of none that it waits. */
+    @Test
+    fun aSpotBeforeAHefsekAsksNothing() {
+        val at = Instant.parse("2026-12-02T15:00:00Z")
+        store.entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.SPOTTING)
+        inEveryLanguage { tag, rtl ->
+            val day = assertNotNull(model.calendar.day(LocalDate(2026, 12, 2), now))
+            val card = @Composable { DayCardContent(day, {}, {}, {}) }
+            assertFalse(string(Res.string.answer_waiting) in textsDrawn(content = card), "on the day's card in $tag")
+            themed("spotting-day-card-$tag", rtl, content = card)
+            val draft = newShailah.copy(at = at, kinds = listOf(ShailahKind.SPOTTING), outcome = ShailahOutcome.PENDING)
+            val page = @Composable { EntryShot(model, draft) }
+            val words = textsDrawn(content = page)
+            assertTrue(string(Res.string.shailah_kind_spotting) in words, "$words")
+            listOf(Res.string.shailah_kind_bedikah, Res.string.shailah_kind_other, Res.string.entry_answer).forEach {
+                assertFalse(string(it) in words, "$words")
+            }
+            themed("spotting-entry-$tag", rtl, content = page)
         }
     }
 

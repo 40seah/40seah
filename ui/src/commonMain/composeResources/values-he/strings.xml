@@ -910,7 +910,7 @@
 
     <string name="how_to_shailah">רישום שאלה ותשובתה</string>
     <string name="how_to_shailah_1">בחרו "שאלה", ובמה היא עוסקת</string>
-    <string name="how_to_shailah_1_detail">בימים שלפני [הפסק הטהרה](hefsek) היא אינה מוצעת.</string>
+    <string name="how_to_shailah_1_detail">בימים שלפני [הפסק הטהרה](hefsek) היא יכולה להיות רק על [כתם](spotting). הוא רק נרשם, ואינו ממתין לתשובה.</string>
     <string name="how_to_shailah_2">השאירו את התשובה על "לשאול רב" והקישו על "שמירה"</string>
     <string name="how_to_shailah_3">כשהוא עונה, הקישו במסך היום על השורה של השאלה</string>
     <string name="how_to_shailah_3_detail">בחרו את תשובתו והקישו על "שמירה". השורה עם השאלות הפתוחות, למעלה, מציגה את כולן.</string>
