@@ -120,6 +120,10 @@ enum class TestWindow(
 
     /** A ten-inch tablet on its side, with its status bar and gesture bar. */
     TABLET(1280, 800, TestInsets(statusBar = 24.dp, navigationBar = 16.dp)),
+    ;
+
+    /** The middle of the window, in px at density 1, as [whileComposed] draws. */
+    val middle: Offset get() = Offset(width / 2f, height / 2f)
 }
 
 /**
@@ -173,7 +177,7 @@ enum class SampleTab(
     Third(Res.string.back, LineIcon.SETTINGS),
 }
 
-/** The tab frame with [SampleTab]s, shown or hidden, around [page], or an empty one tagged [SAMPLE_PAGE]. */
+/** The tab frame with [SampleTab]s, shown or hidden, around [page] or an empty one tagged [SAMPLE_PAGE]. */
 @Composable
 fun SampleFrame(
     showTabs: Boolean = true,
@@ -477,6 +481,10 @@ fun ImageComposeScene.tapAt(
     time: Long,
     density: Density = Density(1f),
 ): Long = touch(with(density) { Offset(at.x.toPx(), at.y.toPx()) }, Offset.Zero, 0, time)
+
+/** A finger's swipe in a phone's window to a pager's next page, let settle; hands back the time after. */
+fun ImageComposeScene.swipeToNextPage(time: Long): Long =
+    settle(touch(TestWindow.PHONE.middle, Offset(-30f, 0f), 8, time))
 
 /** A finger's tap on the first text reading exactly [text] at [time], let settle; hands back the time after. */
 fun ImageComposeScene.tapText(
