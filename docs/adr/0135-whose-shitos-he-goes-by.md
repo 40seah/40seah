@@ -58,10 +58,9 @@ it is. The list of shitos both apps read had the common ones alone, 2 to 4 for a
 
 ## Consequences
 
-- Nothing changes in 40seah: its list of shitos, its nightfall and its texts are as they were. "Help" and "Sources"
-  moved to `:shell`, where both apps read them.
+- Nothing changes in 40seah: its list of shitos, its nightfall and its texts are as they were. "Help", "Sources"
+  and "Replace" moved to `:shell`, where both apps read them.
 - A new preset is one entry in `ZmanimPreset.ALL`, its `Authority` where there is none yet, and its name in three
-  languages. A new version of KosherKotlin that
-  adds a shita fails a test until it is listed.
+  languages. A new version of KosherKotlin that adds a shita fails a test until it is listed.
 - A correction to a preset reaches everyone who goes by it, but for a zman he changed himself.
 - Netz and shkiah by the height of his town, and the Chassidish presets, come later.
