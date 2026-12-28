@@ -6,6 +6,28 @@ under the same heading in Hebrew in [CHANGELOG.he.md](CHANGELOG.he.md) and in Yi
 [CHANGELOG.yi.md](CHANGELOG.yi.md). After an update, the app shows the section's `- ` items in its language. Write
 each item on one line, since GitHub shows every line break in release notes and the app reads one line per item.
 
+## 0.1.5
+
+- The minhagim are in two groups now, Ashkenazi and Sephardi. New to choose in Settings, under Minhag: General Ashkenazi, R. Mordechai Willig, General Sephardi and R. Mordechai Eliyahu.
+- The update does not change your minhag. Only a new phone starts on General Ashkenazi. What was called Shulchan Aruch is now General Sephardi.
+- The minhagim have not been reviewed by a rav yet. Check all your settings with your rav.
+- The Chabad minhag, and a Custom that started from it, go by the Ba’al HaTanya's times. Mikvah night stays the same night but begins earlier in the evening, and Shabbos ends earlier.
+- While a shailah has no answer the app shows Apart, also after the mikvah. Tap its line on Today to enter what the rav said.
+- If a bedikah later on the day of the hefsek was not clean, that hefsek does not count, and the next can be done the day after. This can also change what you already entered.
+- An answer of Niddah before a hefsek no longer begins new niddah days, so some past days and onahs can change.
+- Some past days showed Apart by mistake after a mikvah on the night of an onah. They show Permitted now.
+- If you share your calendar, update the app on both phones. Until then the two can show different things.
+- Under Shailah, spotting can also be entered in the days before the hefsek. It is only recorded, needs no answer and changes nothing.
+- On the day of mikvah night, the mikvah can be entered before nightfall, and counts from nightfall.
+- When you make an entry after Shabbos or Yom Tov, the app asks when it was, so it is saved for the right day.
+- The calendar shows holidays with small pictures. Pull it down and tap the candles to see when Shabbos and Yom Tov begin and end.
+- The days you wait for a hefsek have only an outline on the calendar, and no longer look like more niddah days. A small ring marks a bedikah that was not clean.
+- Times are rounded to the careful side, so nightfall and havdalah can read a minute later than before.
+- Settings has a search box at the top.
+- In another month on the calendar, tap Calendar at the bottom again to go back to today.
+- A file restored on a phone with no entries brings its minhag and settings too.
+- The app has a new icon, and reminders on Android have it too.
+
 ## 0.1.4
 
 - Bedikah reminders are now off unless you turn them on. Check yours in Settings, under Bedikos.
