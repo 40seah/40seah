@@ -1690,6 +1690,11 @@ class AppModelTest {
         }
         model.entry.pickClock(LocalTime(21, 0))
         assertEquals(picked, about())
+        // Spotting she taps herself is picked too.
+        model.entry.pickClock(LocalTime(13, 0))
+        model.entry.pickKind(ShailahKind.SPOTTING)
+        model.entry.pickClock(LocalTime(21, 0))
+        assertEquals(ShailahKind.SPOTTING, about().second)
     }
 
     @Test

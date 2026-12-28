@@ -169,6 +169,12 @@ class TodayViewTest {
         val evening = history.todayView("2026-12-03T21:30").lines
         assertEquals(why, evening.first())
         assertEquals(LocalDate(2026, 12, 4), assertIs<StatusLine.NextHefsek>(evening.last()).date)
+        // Before that first day's sunset too, when she is not yet said to be waiting.
+        val afternoon = sampleSeparation().apply { bloodOnBedikah("2026-12-03T15:15") }
+        assertEquals(
+            listOf(why, StatusLine.EarliestHefsek(LocalDate(2026, 12, 4))),
+            afternoon.todayView("2026-12-03T15:30").lines,
+        )
         val friday = history.todayView("2026-12-04T10:00").lines
         assertEquals(why, friday.first())
         assertIs<StatusLine.HefsekBy>(friday.last())
@@ -294,6 +300,12 @@ class TodayViewTest {
             )
         assertEquals(lines, history.todayView("2026-12-03T19:00").lines)
         assertEquals(StatusLine.HefsekToday, history.todayView("2026-12-04T10:00").lines.first())
+        // A caution about anything but a bedikah that was not clean stands under it.
+        history.hefsek("2026-12-02T15:00")
+        assertEquals(
+            listOf(StatusLine.AwaitingHefsek, StatusLine.Cautioned(Caution.HEFSEK_TOO_EARLY)),
+            history.todayView("2026-12-03T19:00").lines,
+        )
     }
 
     @Test

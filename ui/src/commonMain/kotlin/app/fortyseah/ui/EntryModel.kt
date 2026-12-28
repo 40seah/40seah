@@ -434,7 +434,7 @@ class EntryModel internal constructor(
 
     override fun pickKind(kind: ShailahKind) =
         edit { d ->
-            val picked = d.copy(kind = kind)
+            val picked = d.copy(kind = kind, picked = d.picked?.copy(first = kind))
             // One about a bedikah may be asked about where another is not.
             if (isOfItsPress(picked, d.type)) picked.asPressed(d.type) else picked
         }

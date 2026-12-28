@@ -231,7 +231,7 @@ class Snapshot internal constructor(
     val openShailahs: Set<String> by lazy { timeline.pendingShailahIds.toSet() }
 
     /** Whether she waited for a hefsek at [at]: a spot of then is only kept, and an answer of niddah begins nothing. */
-    fun awaitedHefsekAt(at: Instant): Boolean = reaching(at, entries).periodAt(at)?.kind == PeriodKind.NIDDAH
+    fun awaitedHefsekAt(at: Instant): Boolean = reaching(at, timeline, entries).periodAt(at)?.kind == PeriodKind.NIDDAH
 
     val ravQuestions: List<RavQuestion> get() = status.ravQuestions
     val kavuahs: List<Kavua> get() = timeline.kavuahs
@@ -524,10 +524,11 @@ class Snapshot internal constructor(
                 entries.find { it.id == shailahId && it.type == EntryType.SHAILAH },
             ) { "No shailah $shailahId" }
         val answered = entries.map { if (it.id == shailahId) it.copy(outcome = outcome) else it }
-        val status = Engine.status(run(near, answered), settings, place, now, clock)
+        val timeline = run(near, answered)
+        val status = Engine.status(timeline, settings, place, now, clock)
         return AnswerPreview(
             todayView(status, now, entered(status)),
-            isSighting = reaching(shailah.at, answered).cycles.any { it.startEntryId == shailahId },
+            isSighting = reaching(shailah.at, timeline, answered).cycles.any { it.startEntryId == shailahId },
         )
     }
 
@@ -668,11 +669,15 @@ class Snapshot internal constructor(
         with: List<Entry>,
     ): Timeline = Engine.computeTimeline(with, settings, place, days.start, days.endInclusive, clock)
 
-    /** The timeline around now, and back to [at] when that is before it: a shailah can be of any age. */
+    /** [around], the timeline around now [with] these entries, or one back to [at]: a shailah can be of any age. */
     private fun reaching(
         at: Instant,
+        around: Timeline,
         with: List<Entry>,
-    ): Timeline = run(minOf(near.start, place.dateOf(at))..near.endInclusive, with)
+    ): Timeline {
+        val from = place.dateOf(at)
+        return if (from >= near.start) around else run(from..near.endInclusive, with)
+    }
 
     private fun around(date: LocalDate): ClosedRange<LocalDate> {
         val month = date.yearMonth

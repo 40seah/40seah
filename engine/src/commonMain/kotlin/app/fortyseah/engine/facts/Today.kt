@@ -390,10 +390,13 @@ internal fun todayView(
      * [line] says why the hefsek the detail names is needed.
      */
     fun second(line: StatusLine) {
-        val detail = lines.getOrNull(1)
-        if (detail is StatusLine.HefsekBy || detail is StatusLine.AfterNightfall ||
-            detail is StatusLine.MikvahEntered || (line == notClean && detail is StatusLine.NextHefsek)
-        ) {
+        val keepsDetail =
+            when (lines.getOrNull(1)) {
+                is StatusLine.HefsekBy, is StatusLine.AfterNightfall, is StatusLine.MikvahEntered -> true
+                is StatusLine.NextHefsek, is StatusLine.EarliestHefsek -> line == notClean
+                else -> false
+            }
+        if (keepsDetail) {
             lines[0] = line
             return
         }
