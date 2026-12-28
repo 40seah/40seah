@@ -2,6 +2,7 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
 import app.fortyseah.testing.flagKinds
+import app.fortyseah.zmanim.Onah
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -149,5 +150,73 @@ class ShailahTest {
                 .single()
                 .earliestHefsekDate,
         )
+    }
+
+    /** Synthetic: a sighting on Sunday 2027-01-03, a hefsek on Thursday, and what [and] adds. */
+    private fun separationAnd(and: History.() -> Unit = {}): Timeline =
+        History()
+            .apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+                and()
+            }.timeline("2027-01-01", "2027-03-01")
+
+    @Test
+    fun aSpotBeforeTheHefsekHoldsNoMikvah() {
+        assertEquals(separationAnd(), separationAnd { spotting("2027-01-06T10:00") })
+    }
+
+    @Test
+    fun aSpotAfterTheHefsekStillWaits() {
+        val t = separationAnd { spotting("2027-01-10T08:00") }
+        assertEquals(listOf("shailah-3"), t.pendingShailahIds)
+        assertEquals(listOf("shailah-3"), t.cycles.single().pendingShailahIds)
+        assertTrue(t.cycles.single().mikvahHeld)
+    }
+
+    @Test
+    fun anyOtherQuestionBeforeTheHefsekStillHoldsTheMikvah() {
+        for (aboutBedikah in listOf(true, false)) {
+            val t = separationAnd { add(EntryType.SHAILAH, "2027-01-06T10:00", aboutBedikah = aboutBedikah) }
+            assertEquals(listOf("shailah-3"), t.pendingShailahIds, "about a bedikah: $aboutBedikah")
+            assertTrue(t.cycles.single().mikvahHeld, "about a bedikah: $aboutBedikah")
+        }
+    }
+
+    @Test
+    fun niddahBeforeAHefsekBeginsNothingHoweverLate() {
+        val day20 = "2026-12-18T10:00"
+        for (id in PresetId.bases) {
+            // Synthetic: a birth or a spot answered niddah, and on day 20 of the wait another answer of niddah.
+            val begins =
+                listOf<History.() -> Unit>(
+                    { add(EntryType.BIRTH, "2026-11-29T10:00") },
+                    { spotting("2026-11-29T10:00", ShailahOutcome.NIDDAH) },
+                )
+            val answered =
+                listOf<History.() -> Entry>(
+                    { bloodOnBedikah(day20) },
+                    { spotting(day20, ShailahOutcome.NIDDAH) },
+                    { shailah(day20, ShailahOutcome.NIDDAH) },
+                )
+            for (begin in begins) for (answer in answered) {
+                fun timeline(and: History.() -> Unit) =
+                    History().apply(begin).apply(and).timeline("2026-11-01", "2027-03-01", Presets.of(id))
+                val alone = timeline {}
+                val with = timeline { answer() }
+                assertEquals(1, with.cycles.size, "$id")
+                assertEquals(
+                    alone.cycles.single().earliestHefsekDate,
+                    with.cycles.single().earliestHefsekDate,
+                    "$id",
+                )
+                // Only the day it is on is added: no period, onah, vest or note.
+                assertEquals(EntryDay(LocalDate(2026, 12, 18), Onah.DAY), with.entryDays["shailah-2"], "$id")
+                assertEquals(alone.periods, with.periods, "$id")
+                assertEquals(alone.onahs, with.onahs, "$id")
+                assertEquals(alone.vestStarts, with.vestStarts, "$id")
+                assertEquals(alone.flags, with.flags, "$id")
+            }
+        }
     }
 }

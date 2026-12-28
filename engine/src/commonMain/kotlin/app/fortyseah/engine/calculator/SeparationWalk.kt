@@ -46,6 +46,9 @@ internal class EntryMoment(
     val moment: HalachicMoment,
 ) {
     val slot = moment.slot
+
+    /** The day and onah it is on. */
+    val day get() = EntryDay(slot.startDate, slot.onah)
 }
 
 /**
@@ -139,6 +142,15 @@ internal class SeparationWalk(
 
     private fun shailah(item: EntryMoment) {
         val e = item.entry
+        if (state == PeriodKind.NIDDAH) {
+            // While she waits for a hefsek a spot asks nothing, and an answer of niddah tells her nothing new: she is
+            // niddah already, so it begins no period and sets no vest, however late it is (ADR 0129).
+            if (e.outcome == ShailahOutcome.PENDING && e.aboutSpotting) return
+            if (e.outcome == ShailahOutcome.NIDDAH) {
+                entryDays[e.id] = item.day
+                return
+            }
+        }
         when (e.outcome) {
             ShailahOutcome.PENDING -> {
                 flags += Flag(FlagKind.SHAILAH_PENDING, e.at, e.id)
@@ -168,7 +180,7 @@ internal class SeparationWalk(
         setsVestos: Boolean,
     ) {
         val e = item.entry
-        entryDays[e.id] = EntryDay(item.slot.startDate, item.slot.onah)
+        entryDays[e.id] = item.day
         val inDoubt = e.type == EntryType.SIGHTING && sep.dayInDoubt(item.moment)
         if (inDoubt) flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
         // Only where the options part: a first sighting before Rabbeinu Tam's bein hashmashos (BB 14:3 to 4).
