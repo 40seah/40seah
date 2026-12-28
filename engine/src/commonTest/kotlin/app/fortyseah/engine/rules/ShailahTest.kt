@@ -199,23 +199,25 @@ class ShailahTest {
                     { spotting(day20, ShailahOutcome.NIDDAH) },
                     { shailah(day20, ShailahOutcome.NIDDAH) },
                 )
-            for (begin in begins) for (answer in answered) {
-                fun timeline(and: History.() -> Unit) =
-                    History().apply(begin).apply(and).timeline("2026-11-01", "2027-03-01", Presets.of(id))
-                val alone = timeline {}
-                val with = timeline { answer() }
-                assertEquals(1, with.cycles.size, "$id")
-                assertEquals(
-                    alone.cycles.single().earliestHefsekDate,
-                    with.cycles.single().earliestHefsekDate,
-                    "$id",
-                )
-                // Only the day it is on is added: no period, onah, vest or note.
-                assertEquals(EntryDay(LocalDate(2026, 12, 18), Onah.DAY), with.entryDays["shailah-2"], "$id")
-                assertEquals(alone.periods, with.periods, "$id")
-                assertEquals(alone.onahs, with.onahs, "$id")
-                assertEquals(alone.vestStarts, with.vestStarts, "$id")
-                assertEquals(alone.flags, with.flags, "$id")
+            for (begin in begins) {
+                for (answer in answered) {
+                    fun timeline(and: History.() -> Unit) =
+                        History().apply(begin).apply(and).timeline("2026-11-01", "2027-03-01", Presets.of(id))
+                    val alone = timeline {}
+                    val with = timeline { answer() }
+                    assertEquals(1, with.cycles.size, "$id")
+                    assertEquals(
+                        alone.cycles.single().earliestHefsekDate,
+                        with.cycles.single().earliestHefsekDate,
+                        "$id",
+                    )
+                    // Only the day it is on is added: no period, onah, vest or note.
+                    assertEquals(EntryDay(LocalDate(2026, 12, 18), Onah.DAY), with.entryDays["shailah-2"], "$id")
+                    assertEquals(alone.periods, with.periods, "$id")
+                    assertEquals(alone.onahs, with.onahs, "$id")
+                    assertEquals(alone.vestStarts, with.vestStarts, "$id")
+                    assertEquals(alone.flags, with.flags, "$id")
+                }
             }
         }
     }

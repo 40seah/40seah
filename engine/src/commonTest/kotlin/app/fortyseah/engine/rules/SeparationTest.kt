@@ -1013,7 +1013,13 @@ class SeparationTest {
     @Test
     fun aBedikahNotCleanAfterTheHefsekTheSameDayCancelsIt() {
         val whole = sampleSeparation().timeline("2026-11-29", "2027-02-28")
-        assertEquals(LocalDate(2026, 12, 4), whole.cycles.single().sevenDays.first())
+        assertEquals(
+            LocalDate(2026, 12, 4),
+            whole.cycles
+                .single()
+                .sevenDays
+                .first(),
+        )
         for (failed in listOf("2026-12-03T16:00", "2026-12-03T21:00", "2026-12-04T01:00")) {
             val history = sampleSeparation().apply { bloodOnBedikah(failed) }
             val status = history.status("2026-12-04T09:00")

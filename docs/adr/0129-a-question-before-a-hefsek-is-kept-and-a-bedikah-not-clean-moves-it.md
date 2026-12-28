@@ -1,0 +1,63 @@
+# 0129. A question before a hefsek is kept, and a bedikah that was not clean moves the hefsek
+
+- Status: Accepted
+- Date: 2026-12-28
+- Amends: [0022](0022-shailah-screens.md) (the word Stain, no shailah before a hefsek, and which shailahs are open) and
+  [0120](0120-a-mikvah-may-be-entered-before-its-night.md) (which open shailah holds the mikvah)
+
+## Context
+
+Before a hefsek the app offered no shailah at all, as a question changes nothing then (ADR 0022). So a woman who saw a
+spot on day 6 had nowhere to write it. One entered another way, or an old one, was treated as any other: unanswered, it
+held up her mikvah weeks later (ADR 0120), and answered niddah 14 or more days into her period it began a new one. A
+bedikah that was not clean could not be entered in these days either, and the app went on saying "Hefsek today" after it.
+
+The owner decided the following on 27 December 2026. What the sefarim say of a spot in these days is under "Sources".
+
+## Decision
+
+- **A spot from before a hefsek is only kept.** Unanswered, it raises nothing, holds no mikvah and is not in the list of
+  open shailahs (`Entry.aboutSpotting`, `SeparationWalk.shailah`). A spot in the clean days waits for the rav as
+  before, and so does an unanswered shailah about anything else, or about nothing named, from before a hefsek.
+- **An answer of niddah before a hefsek begins no period and sets no vest,** whatever it is about and however late it is,
+  since she is niddah already.
+- **A bedikah that was not clean moves the hefsek to the next day.** It belongs to the day a hefsek entered at that
+  moment would (`FailedTry`, `Cycle.failedTries`), so one entered at 9 PM is of the day that ended. `Engine.status`
+  gives the next day, and the reminders, the hefsek note before Shabbos and Today follow it.
+- **After a hefsek on the same day it cancels that hefsek.** She waits for one again, from the next day. Nothing is
+  deleted: both entries stay on the day, and with the bedikah deleted the hefsek counts again. One saved at the same
+  moment as the hefsek cancels it too, the cautious side. A hefsek made later that day than the bedikah counts.
+- **From the next morning on it is as before:** a bedikah answered niddah in the clean days begins them again.
+- **The engine says which shailahs are open** (`Snapshot.openShailahs`). The list, the count on Today and the day card
+  read it, where each used to look for entries with no answer.
+- **Before a hefsek a shailah can only be Spotting** (`EntryChoices.beforeHefsek`), with no row for an answer. The
+  entry screen shows a spot kept from then the same way when it is opened again.
+- **Stain is called Spotting,** with a Hebrew and a Yiddish word of its own. It is still saved as `stain`
+  (`ShailahKind.SPOTTING`), so old entries, backups and shared calendars read as they did.
+- **A little ring marks a day whose bedikah was not clean** (`DayTints.bedikahNotClean`, `drawNotClean`), on any kind of
+  day, in the corner of its square under a holiday's line. It is a drawn shape, not a color alone, and Help names it.
+- **`Engine.RULES_NUMBER` goes up to 8,** so two phones that share a calendar on different versions ask for an update.
+
+## Sources
+
+- **The days before the hefsek go on counting.** They run from the day she became niddah, also after a stain (Shulchan
+  Aruch and Rema YD 196:11), and blood seen later does not begin them again (Bneh Beisecha 14:4, p. 177).
+- **A stain sets no vest,** even three times (Shulchan Aruch YD 190:54).
+- **Until she checks she is presumed to be still seeing,** also when it seemed to stop (Taharah Kehalachah 24, vol. 2,
+  p. 622), so for Chabad too a spot before the hefsek does not move the haflagah.
+- **Some keep a second date** for blood seen after a clean night and day (Chut Shani 184, p. 48), also for a drop on a
+  bedikah cloth (Minchas Ish 4:85 to 88, pp. 365 to 369). The app does not.
+- **That a bedikah not clean moves the hefsek to the next day has no source here.** It is the app's cautious choice, by
+  the owner's decision above. `docs/presets/presets.md` has both as "Fixed in code", the same in every preset.
+
+## Consequences
+
+- An old unanswered spot from before a hefsek stops holding up a mikvah, and leaves the list of open shailahs.
+- An old shailah answered niddah before a hefsek no longer begins a period or sets a vest, so past days and the onahs
+  after them can change for those who have one.
+- No other calendar changes. The answers for 500 made-up calendars, in every preset but Custom, were compared before and
+  after: only those with such an entry differ.
+- `ShailahTest`, `SeparationTest`, `TintsTest`, `AppModelTest`, `ShowingTest` and `ShailahScreenshotTest` hold this, and
+  the fixture `63-a-hefsek-not-clean-that-evening`.
+- Entering a bedikah that was not clean in one step is left for a later change. Until then it is a shailah about a
+  bedikah, answered niddah.

@@ -1235,6 +1235,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `entryDays`: the day, and for a sighting or mikvah the onah, each entry of the last three periods counts for, to
     compare after an update (ADR 0124).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
+  - `openShailahs`: the shailahs still waiting for an answer, which a spot from before a hefsek is not (ADR 0129).
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
   `MOMENT`: where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, at noon
@@ -1259,7 +1260,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Tints.kt` _(selected)_
 
-- `Shade`, `DayTints`: a day's tints by kind of separation, and where a shailah waits on it, as shares of the day.
+- `Shade`, `DayTints`: a day's tints by kind of separation, and where a shailah waits on it, as shares of the day; and
+  whether a bedikah of it was not clean.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Spans.kt`
 

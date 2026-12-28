@@ -1673,7 +1673,13 @@ class AppModelTest {
         // A question of any other kind, or of none, waits there.
         val others = listOf(ShailahKind.BEDIKAH, ShailahKind.OTHER, null)
         val open = others.map { store.entries.add(EntryType.SHAILAH, spot.at, brooklyn, kind = it).id }.toSet()
-        assertEquals(open, model.shailahs.openShailahs().map { it.id }.toSet())
+        assertEquals(
+            open,
+            model.shailahs
+                .openShailahs()
+                .map { it.id }
+                .toSet(),
+        )
         assertEquals(open, assertNotNull(model.calendar.day(day, now)).openShailahs)
         model.entry.openEntry(open.first())
         assertEquals(ShailahKind.entries.toList(), assertNotNull(model.entry.draft).kinds)

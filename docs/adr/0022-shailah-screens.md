@@ -1,6 +1,6 @@
 # 0022. Shailah screens: the open-shailos list, the shailah card and the answer on the entry screen
 
-- Status: Accepted; the round button no longer opens a shailah since [0034](0034-outside-review-engine-fixes.md): the chip does; amended by [0069](0069-a-shailah-opens-on-the-entry-screen-like-every-entry.md) and [0070](0070-close-for-a-task-back-for-a-place.md), amended by [0091](0091-one-location-and-every-entry-confirmed.md)
+- Status: Accepted; the round button no longer opens a shailah since [0034](0034-outside-review-engine-fixes.md): the chip does; amended by [0069](0069-a-shailah-opens-on-the-entry-screen-like-every-entry.md) and [0070](0070-close-for-a-task-back-for-a-place.md), amended by [0091](0091-one-location-and-every-entry-confirmed.md), amended by [0129](0129-a-question-before-a-hefsek-is-kept-and-a-bedikah-not-clean-moves-it.md)
 - Date: 2026-12-13
 
 ## Context
