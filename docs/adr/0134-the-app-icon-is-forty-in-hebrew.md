@@ -1,6 +1,6 @@
 # 0134. The app icon is forty in Hebrew letters
 
-- Status: Accepted
+- Status: Accepted, amended by [0136](0136-reminders-have-the-app-icons-letters.md) (the notification icon)
 - Date: 2026-12-28
 - Amends: [0055](0055-iphone-builds-on-a-mac.md) (the iPhone icon)
 

@@ -21,17 +21,18 @@ class LauncherIconTest : ScreenshotTests() {
         }) { AppIcon(side.dp, RectangleShape) }
     }
 
-    /** A vector cannot cut one path out of another, so the one-color icon holds the letters a second time. */
+    /** A vector cannot take a path from another file, or cut one out of another, so three files hold the letters. */
     @Test
-    fun theOneColorIconIsTheDiscWithTheSameLettersCutOut() {
-        val (_, disc, _, mem, geresh) = paths("foreground")
-        assertEquals(listOf(disc + mem + geresh), paths("monochrome"))
+    fun theOneColorAndNotificationIconsHaveTheSameLetters() {
+        val (_, disc, _, mem, geresh) = paths("ic_launcher_foreground")
+        assertEquals(listOf(disc + mem + geresh), paths("ic_launcher_monochrome"))
+        assertEquals(listOf(mem, geresh), paths("ic_stat_reminder"))
     }
 
-    /** The paths the [layer] of the launcher icon draws, in order, without their line breaks. */
-    private fun paths(layer: String): List<String> =
+    /** The paths Android's [icon] draws, in order, without their line breaks. */
+    private fun paths(icon: String): List<String> =
         Regex("""pathData="([^"]+)"""")
-            .findAll(SourceScan.file("androidApp/src/main/res/drawable/ic_launcher_$layer.xml").readText())
+            .findAll(SourceScan.file("androidApp/src/main/res/drawable/$icon.xml").readText())
             .map { it.groupValues[1].replace(Regex("""\n\s*"""), "") }
             .toList()
 }

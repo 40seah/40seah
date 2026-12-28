@@ -149,16 +149,9 @@ object ReminderScheduler {
                 context.toFront(),
                 PendingIntent.FLAG_IMMUTABLE,
             )
-        val publicVersion =
-            Notification
-                .Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_reminder)
-                .setContentTitle(words.public)
-                .build()
+        val publicVersion = withAppIcon(context).setContentTitle(words.public).build()
         val notification =
-            Notification
-                .Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_reminder)
+            withAppIcon(context)
                 .setContentTitle(words.title)
                 .apply { if (words.body.isNotEmpty()) setContentText(words.body) }
                 .setStyle(Notification.BigTextStyle().bigText(words.text))
@@ -171,6 +164,13 @@ object ReminderScheduler {
                 .build()
         manager.notify(id, notification)
     }
+
+    /** A notification with the app icon's letters on its violet. */
+    private fun withAppIcon(context: Context) =
+        Notification
+            .Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_reminder)
+            .setColor(context.getColor(R.color.notification))
 
     /** Done on a bedikah reminder: the [alarm]'s bedikah, day and notification, back to [ReminderReceiver]. */
     private suspend fun doneAction(

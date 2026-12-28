@@ -24,10 +24,7 @@ import app.fortyseah.ui.res.notify_public
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * A locked phone with a reminder, by the app's icon as on an iPhone; Android has a plain ring there (ADR 0134). Silent
- * to a screen reader: the page's note says the same.
- */
+/** A locked phone with a reminder, by the app's icon. Silent to a screen reader: the page's note says the same. */
 @Composable
 internal fun LockedReminder() {
     val p = LocalPalette.current
