@@ -119,6 +119,16 @@ class HalachicClock(
         )
     }
 
+    /**
+     * The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. One that comes
+     * on some days only is left out on the others.
+     */
+    fun luach(
+        date: LocalDate,
+        place: Place,
+        chosen: Map<LuachZman, List<Shita>>,
+    ): List<LuachTime> = KosherZmanim(rules).luach(boundaries(date, place), place, chosen)
+
     /** Day or night onah, Hebrew date and bein hashmashos for [instant] at [place]. */
     @EngineOnly
     fun classify(

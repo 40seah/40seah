@@ -152,7 +152,8 @@ class TabsScreenshotTest : ScreenshotTests() {
             SettingCard(Card.Rule("separation.mikvah-night-after-rest-day"), model, platform)
         }
         themed("settings-zmanim-$suffix", rtl, height = WHOLE_LIST) { SettingCard(CardKind.ZMANIM, model, platform) }
-        val luach = listOf(LuachZman.DAWN, LuachZman.PLAG_HAMINCHA).map(ZmanimTable::key)
+        val moon = listOf(LuachZman.EARLIEST_KIDDUSH_LEVANA, LuachZman.LATEST_KIDDUSH_LEVANA)
+        val luach = (listOf(LuachZman.DAWN, LuachZman.PLAG_HAMINCHA) + moon).map(ZmanimTable::key)
         (luach + CalendarTime.NIGHTFALL.key).forEach { key ->
             themed(
                 "settings-${key.replace('.', '-')}-$suffix",

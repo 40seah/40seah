@@ -1111,7 +1111,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `onlyStricter`: a shita that the library says to go by only to be stricter.
 - `Measure`: degrees, minutes, the Gra's or the Magen Avraham's day and the rest, for a shita's label.
 - `FIRST_DAWN`: the luach's first dawn, 16.1°, which `Dawn.DEGREES_16_1` reads too.
-- `LuachTime`: one luach time on a day, to the minute; `KosherZmanim.luach` gives them, and leaves out one that does not
+- `LuachTime`: one luach time on a day, to the minute; `HalachicClock.luach` gives them, and leaves out one that does not
   come that day, such as the last time to eat chametz.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Rounding.kt`

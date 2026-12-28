@@ -26,7 +26,8 @@ time printed to the nearest minute can be lenient by half a minute.
 - **A time that comes on some days only is left out on the others:** the times of chametz are listed on Erev Pesach,
   and those of Kiddush Levana on the day they fall. A daily time the sun does not reach still has its row.
 - **Kiddush Levana begins and ends at night.** A start that falls by day is shown at that day's nightfall and an end at
-  its dawn, by the library's own functions and the calendar's dawn and nightfall.
+  its dawn, by the library's own functions and the calendar's dawn and nightfall, with the ones it fills in where the
+  sun gives none.
 - **Two times say "Only to be stricter",** beside their switch and on the page, since the library warns against them
   otherwise: Plag Hamincha by the Magen Avraham's day, which can come after sunset, and 30 minutes after midday for
   Greater Mincha, which in summer comes before the Gra's.

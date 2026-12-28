@@ -14,13 +14,13 @@ import app.fortyseah.design.parts.Stepper
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.text.dateLineOrNull
-import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.title
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
@@ -83,7 +83,7 @@ fun ZmanimSettingsPage(
             } else {
                 ListRow(
                     stringResource(zman.title),
-                    value = dateLineText(on.map { shitaText(it) }.ifEmpty { listOf(onOff(false)) }),
+                    value = dateLineOrNull(on.map { shitaText(it) }) ?: onOff(false),
                     onClick = { onOpen(ZmanimTable.key(zman)) },
                 )
             }
@@ -217,7 +217,7 @@ private fun ShitaSwitches(
     val times =
         remember(zman, rules, place, today) {
             if (place == null || today == null) return@remember emptyMap()
-            KosherZmanim(rules).luach(today, place, mapOf(zman to zman.shitos)).associate { it.shita to it.at }
+            HalachicClock(rules).luach(today, place, mapOf(zman to zman.shitos)).associate { it.shita to it.at }
         }
     Section(null) {
         zman.shitos.forEach { shita ->

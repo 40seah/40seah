@@ -9,6 +9,7 @@ import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.startingClock
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.plusDays
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 
 /** The zmanim page as every app built on it shows it, by the starting rules and luach times. */
@@ -18,7 +19,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
 
     private data class Shot(
         val name: String,
-        val day: Int,
+        val day: LocalDate,
         val full: Boolean,
         val dark: Boolean = false,
         val height: Int = TestWindow.PHONE.height,
@@ -28,20 +29,20 @@ class ZmanimScreenshotTest : ScreenshotTests() {
     )
 
     /**
-     * Today's page, Shabbos by Chabad's times, one three days on (with the Today chip), and the
+     * Today's page, Shabbos by Chabad's times, Erev Pesach with every time there is (and the Today chip), and the
      * pull-down open at the largest text with All times on and Another city off, in both themes and every language.
      */
     @Test
     fun thePageDrawsInEveryLanguageAndTheme() =
         inEveryLanguage { suffix, rtl ->
             listOf(
-                Shot("zmanim", 0, full = false),
-                Shot("zmanim-havdalah", 1, full = false, clock = chabadClock),
-                Shot("zmanim-full", 3, full = true, dark = true, height = WHOLE_PAGE),
-                Shot("zmanim-strip-large-text", 0, full = true, fontScale = LARGEST_FONT, tap = handle),
+                Shot("zmanim", friday, full = false),
+                Shot("zmanim-havdalah", friday.plusDays(1), full = false, clock = chabadClock),
+                Shot("zmanim-full", LocalDate(2027, 4, 21), full = true, dark = true, height = WHOLE_PAGE),
+                Shot("zmanim-strip-large-text", friday, full = true, fontScale = LARGEST_FONT, tap = handle),
                 Shot(
                     "zmanim-strip-large-text-dark",
-                    0,
+                    friday,
                     full = true,
                     dark = true,
                     fontScale = LARGEST_FONT,
@@ -56,7 +57,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                     fontScale = shot.fontScale,
                     tap = shot.tap,
                 ) {
-                    Page(friday.plusDays(shot.day), shot.full, shot.clock)
+                    Page(shot.day, shot.full, shot.clock)
                 }
             }
         }
@@ -68,6 +69,6 @@ class ZmanimScreenshotTest : ScreenshotTests() {
 
     private companion object {
         /** Tall enough, in dp, for the page with every shita to be drawn to its end. */
-        const val WHOLE_PAGE = 2000
+        const val WHOLE_PAGE = 2400
     }
 }

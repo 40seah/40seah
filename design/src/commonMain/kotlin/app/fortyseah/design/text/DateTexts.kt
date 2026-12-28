@@ -236,7 +236,7 @@ fun dateLineOrNull(parts: List<String>): String? = parts.reduceOrNull { line, pa
 
 /** One line of all the [parts], joined as two are; there must be one at least. */
 @Composable
-fun dateLineText(parts: List<String>): String = parts.reduce { line, part -> dateLineText(line, part) }
+fun dateLineText(parts: List<String>): String = checkNotNull(dateLineOrNull(parts))
 
 /** The day card's heading: the civil and Hebrew dates, "Sun, Dec 6 · 26 Kislev". */
 @Composable

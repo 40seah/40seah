@@ -95,11 +95,10 @@ fun zmanimDay(
     shitos: Map<LuachZman, List<Shita>>,
 ): ZmanimDay {
     val today = clock.calendarDay(date, place)
-    val zmanim = KosherZmanim(clock.rules)
-    val luach = if (shitos.isEmpty()) emptyList() else zmanim.luach(date, place, shitos)
+    val luach = if (shitos.isEmpty()) emptyList() else clock.luach(date, place, shitos)
     val rows =
         zmanimRows(
-            zmanim.day(date, place),
+            KosherZmanim(clock.rules).day(date, place),
             clock.rules,
             luach,
             candles = clock.lightsCandlesBeforeSunsetOn(date, place),

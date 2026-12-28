@@ -1,6 +1,7 @@
 package app.fortyseah.zmanim
 
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.chabadClock
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -108,14 +109,17 @@ class ZmanimTableTest {
     @Test
     fun kiddushLevanaBeginsAtNightfallAndEndsAtDawnWhenItsTimeIsByDay() {
         val ends = listOf(LuachZman.EARLIEST_KIDDUSH_LEVANA, LuachZman.LATEST_KIDDUSH_LEVANA)
-        val zmanim = KosherZmanim()
-        val times =
-            List(90) { LocalDate(2026, 12, 1).plusDays(it) }.flatMap { date ->
-                val day = zmanim.day(date, brooklyn)
-                zmanim.luach(date, brooklyn, ends.associateWith { it.shitos }).map { it to day }
-            }
-        assertTrue(times.none { (time, day) -> time.exact!! > day.dawn!! && time.exact < day.nightfall!! }, "$times")
-        assertTrue(times.any { (time, day) -> time.zman == ends[0] && time.exact == day.nightfall })
-        assertTrue(times.any { (time, day) -> time.zman == ends[1] && time.exact == day.dawn })
+        val clock = HalachicClock()
+        // In June the sun gives London no dawn, and the calendar's own stands in for it.
+        for (place in listOf(brooklyn, london)) {
+            val times =
+                List(90) { LocalDate(2027, 4, 15).plusDays(it) }.flatMap { date ->
+                    val day = clock.boundaries(date, place)
+                    clock.luach(date, place, ends.associateWith { it.shitos }).map { it to day }
+                }
+            assertTrue(times.none { (time, day) -> time.exact!! > day.dawn && time.exact < day.nightfall }, "$times")
+            assertTrue(times.any { (time, day) -> time.zman == ends[0] && time.exact == day.nightfall })
+            assertTrue(times.any { (time, day) -> time.zman == ends[1] && time.exact == day.dawn })
+        }
     }
 }

@@ -26,8 +26,8 @@ class Shita internal constructor(
     /** When it is on [calendar]'s day, which goes from [dawn] to [nightfall]; null where it is not. */
     internal fun on(
         calendar: ComprehensiveZmanimCalendar,
-        dawn: Instant?,
-        nightfall: Instant?,
+        dawn: Instant,
+        nightfall: Instant,
     ): Instant? = if (atNight == null) time(calendar).momentOfOccurrence else atNight(calendar, dawn, nightfall)
 }
 
