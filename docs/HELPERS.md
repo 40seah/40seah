@@ -598,7 +598,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   first is the entry part's and the tests', so it is `internal` and not fenced.
 - `mikvahNights`: the nights a mikvah entered now can be of at a place (`Snapshot.mikvahNights`), without the entry
   being changed (`entriesBut`).
-- `whenWasIt`: what to ask about when an entry of a type made now at a place was (`Snapshot.whenWasIt`).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
   hefsek or mikvah is.
 
@@ -619,8 +618,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `asked`: what to ask her about when a new entry was (`WhenWasIt`); while it asks, nothing saves the draft. `saveOn`
   and `saveNow` are her answers that save it, of one of the days or at the press; `pickDate` and `pickClock` answer too.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
-- `isForNow`, `editConfirming`: whether a draft is of today, so its city is where she is, and Edit on the window that
-  confirms a save, which opens its entry instead.
+- `isForNow`, `editConfirming`: whether a draft is of today, or she is still asked when it was, so its city is where she
+  is; and Edit on the window that confirms a save, which opens its entry instead.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/SetupModel.kt` _(selected)_
 
@@ -1204,8 +1203,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
   - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbos or Yom Tov it falls in; and whether a
     moment is in one.
-  - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
-    engine, and those an onah calls for.
+  - `sevenDaysSoFar`, `sevenDayInProgress`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven
+    days, filed by the engine, those of the day a bedikah made now is one of, and those an onah calls for.
   - `dayInProgress`: the day whose card and ring are today's, not always the calendar's `date` (ADR 0123).
   - `bedikahDay`, `bedikahOver`: the day Today's bedikos are of, the one that ended until the next day's bedikah may
     begin; and whether a day's sunset is past, when one checked off is saved at its usual time that day.

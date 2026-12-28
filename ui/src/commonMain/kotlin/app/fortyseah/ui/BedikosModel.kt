@@ -131,7 +131,7 @@ class BedikosModel internal constructor(
                     slot?.let { bedikahTime(it, day.date, snapshot) },
                 )
             } else {
-                entry.newDraft(EntryType.SHAILAH, snapshot.place)
+                entry.newDraft(EntryType.SHAILAH, snapshot.place, at = snapshot.now)
             }
         entry.draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
     }

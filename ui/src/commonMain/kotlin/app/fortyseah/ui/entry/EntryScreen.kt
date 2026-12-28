@@ -94,7 +94,10 @@ interface EntryActions {
 
     fun showMore()
 
-    /** A new day for the entry; its time of day stays (a hefsek or mikvah takes that day's usual time). */
+    /**
+     * A new day for the entry. A time she set stays, but one she was still asked about is then to be chosen; a hefsek or
+     * mikvah takes that day's usual time.
+     */
     fun pickDate(date: LocalDate)
 
     /** A new time of day for the entry; its day stays. */

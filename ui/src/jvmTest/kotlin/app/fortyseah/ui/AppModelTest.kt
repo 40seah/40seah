@@ -843,6 +843,74 @@ class AppModelTest {
     }
 
     @Test
+    fun theNextMorningItStillAsksAboutTheMomentOfThePress() {
+        hefsekAfterShabbos("2026-11-30")
+        val pressed = now
+        now = LocalDate(2026, 12, 6).atTime(8, 0).instantIn(brooklyn.timeZone)
+        for (type in listOf(EntryType.SIGHTING, EntryType.SHAILAH, EntryType.BEDIKAH)) {
+            model.entry.pickType(type)
+            assertAsks(NowOrEarlier)
+            assertEquals(pressed, model.entry.draft?.at, "$type")
+        }
+        model.entry.pickType(EntryType.HEFSEK)
+        assertAsks(Days(listOf(LocalDate(2026, 12, 4), LocalDate(2026, 12, 5))))
+    }
+
+    @Test
+    fun aCityPickedAfterMidnightLeavesThePressAsItWas() {
+        press(Action.SIGHTING, sampleCycle(), LocalDate(2026, 12, 12), LocalTime(23, 50))
+        val pressed = now
+        now += 1.hours
+        model.entry.pickPlace(miami)
+        assertAsks(NowOrEarlier)
+        model.entry.saveNow()
+        assertEquals(pressed to miami, model.waiting.run { at to place })
+    }
+
+    @Test
+    fun aBedikahPressedBeforeSunsetIsNotAskedAboutAfterIt() {
+        // Pressed at 4:25 PM; Bedikah tapped at 4:33, after sunset.
+        press(Action.SIGHTING, sampleSeparation(), LocalDate(2026, 12, 8), LocalTime(16, 25))
+        val pressed = now
+        now += 8.minutes
+        model.entry.pickType(EntryType.BEDIKAH)
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(Known to pressed, draft.asked to draft.at)
+    }
+
+    @Test
+    fun thePressIsNoTimeOfADayPickedWhileItAsked() {
+        val friday = LocalDate(2026, 12, 4)
+        hefsekAfterShabbos("2026-11-30")
+        model.entry.pickDate(friday)
+        model.entry.pickType(EntryType.SIGHTING)
+        val sighting = assertNotNull(model.entry.draft)
+        assertFalse(sighting.timeChosen)
+        assertEquals(friday, model.calendar.entryDay(sighting.type, sighting.at, sighting.place))
+        model.entry.cancel()
+        // A time she set herself moves with the day.
+        model.entry.press(Action.SIGHTING)
+        model.entry.pickClock(LocalTime(18, 30))
+        model.entry.pickType(EntryType.HEFSEK)
+        model.entry.pickDate(friday)
+        model.entry.pickType(EntryType.SIGHTING)
+        val set = assertNotNull(model.entry.draft)
+        assertTrue(set.timeChosen)
+        assertEquals(friday.atTime(18, 30).instantIn(brooklyn.timeZone), set.at)
+    }
+
+    @Test
+    fun aShailahAboutTodaysBedikahIsNotAskedAboutOnSundayMorning() {
+        store.add(sampleSeparation())
+        now = LocalDate(2026, 12, 6).atTime(9, 0).instantIn(brooklyn.timeZone)
+        model.bedikos.askAboutBedikah(model.bedikos.bedikahDays(now).last())
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(Known to now, draft.asked to draft.at)
+        assertEquals(BedikahSlot.OfDay(1), draft.slot)
+        assertTrue(draft.autoSave.running)
+    }
+
+    @Test
     fun theQuestionFollowsThePlace() {
         val days = Days(listOf(LocalDate(2026, 12, 4), LocalDate(2026, 12, 5)))
         hefsekAfterShabbos("2026-11-30", atHour = 18)
@@ -924,6 +992,7 @@ class AppModelTest {
 
     @Test
     fun autoSaveOffMeansSubmitOnly() {
+        afterMidday()
         store.settings.put(PhoneValue.AUTO_SAVE_SECONDS, JsonPrimitive(0))
         model.entry.press(Action.SIGHTING)
         assertNull(
@@ -1257,12 +1326,17 @@ class AppModelTest {
     }
 
     @Test
-    fun aBedikahEnteredOnceSheIsPermittedTakesNoPlaceInTheDay() {
-        // 9 PM on Thursday Dec 10, day 7, an hour after the mikvah.
-        press(Action.SIGHTING, sampleCycle(), LocalDate(2026, 12, 10), LocalTime(21, 0))
-        model.entry.pickType(EntryType.BEDIKAH)
-        model.entry.submit()
-        assertNull(model.waiting.bedikahSlot)
+    fun aBedikahEnteredOnceTheSevenDaysEndedTakesNoPlaceInTheDay() {
+        // An hour after what ended them: the mikvah of Thursday Dec 10, day 7, or a sighting on Tuesday evening, day 5.
+        val sightedAgain = sampleSeparation().apply { sighting("2026-12-08T20:00") }
+        for ((history, day) in listOf(sampleCycle() to 10, sightedAgain to 8)) {
+            store.entries.active().forEach { store.entries.delete(it.id) }
+            press(Action.SIGHTING, history, LocalDate(2026, 12, day), LocalTime(21, 0))
+            model.entry.pickType(EntryType.BEDIKAH)
+            model.entry.submit()
+            assertNull(model.waiting.bedikahSlot, "$day")
+            model.saves.confirmed()
+        }
     }
 
     @Test
@@ -1577,6 +1651,7 @@ class AppModelTest {
 
     @Test
     fun backCancelsAnOpenEntryLikeItsCloseButton() {
+        afterMidday()
         model.entry.press(Action.SIGHTING)
         assertFalse(back())
         assertNull(model.entry.draft)
@@ -1679,7 +1754,7 @@ class AppModelTest {
         store.add(sampleSeparation())
         val later = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
         val earlier = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
-        now = Instant.parse("2026-12-06T16:00:00Z")
+        now = Instant.parse("2026-12-06T18:00:00Z")
         return earlier to later
     }
 }

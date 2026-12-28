@@ -23,6 +23,7 @@ import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.restEnd
 import app.fortyseah.testing.rests
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.zmanim.Onah
@@ -171,6 +172,16 @@ class SnapshotTest {
         assertNull(day("2026-12-04T00:30"), "before day 1's")
         assertEquals(7, day("2026-12-11T00:30"))
         assertNull(day("2026-12-11T08:00"))
+    }
+
+    @Test
+    fun theDayInProgressTakesABedikahUntilTheMikvahOrASightingEndsTheSevenDays() {
+        fun History.day(now: String) = snapshot(at(now), REMINDED).sevenDayInProgress?.day
+        val history = sampleSeparation()
+        assertEquals(listOf(5, 6), listOf("08T21:00", "09T06:00").map { history.day("2026-12-$it") })
+        assertNull(history.day("2026-12-03T21:00"), "the evening of the hefsek")
+        assertNull(sampleCycle().day("2026-12-10T21:00"), "after the mikvah")
+        assertNull(history.apply { sighting("2026-12-08T20:00") }.day("2026-12-08T21:00"), "after a sighting")
     }
 
     @Test

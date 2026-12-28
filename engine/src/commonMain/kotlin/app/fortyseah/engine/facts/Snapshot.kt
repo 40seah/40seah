@@ -195,6 +195,11 @@ class Snapshot internal constructor(
             ?.let { StatusLine.MikvahEntered(it.at, entryDate(it.type, it.at, it.place)) }
     }
 
+    /** [dayInProgress] as a day of the seven days, while a bedikah made now can be one of its own; null otherwise. */
+    val sevenDayInProgress: SevenDay? by lazy {
+        sevenDaysStillOn(dayInProgress)?.let { sevenDay(it, dayInProgress) }
+    }
+
     /** The days of the seven days so far, and any counted as missed, each with its bedikos, for the week page. */
     val sevenDaysSoFar: List<SevenDay> by lazy {
         val cycle = sevenDaysNow ?: return@lazy emptyList()
@@ -520,13 +525,12 @@ class Snapshot internal constructor(
         current.waiting?.takeIf { entered != null }?.let { entries + it.copy(estimated = true) }
     }
 
-    /**
-     * The cycle whose seven days hold [bedikahDay], with bedikos still to check off: none once the mikvah ended them,
-     * or a sighting did after midnight.
-     */
-    private val sevenDaysNow: Cycle? by lazy {
-        timeline.sevenDaysOn(bedikahDay)?.takeIf { it == status.cycle && status.kind != PeriodKind.PERMITTED }
-    }
+    /** The cycle whose seven days hold [bedikahDay], with bedikos still to check off. */
+    private val sevenDaysNow: Cycle? by lazy { sevenDaysStillOn(bedikahDay) }
+
+    /** The cycle whose seven days hold [date], unless by now the mikvah ended them, or a sighting did after midnight. */
+    private fun sevenDaysStillOn(date: LocalDate): Cycle? =
+        timeline.sevenDaysOn(date)?.takeIf { it == status.cycle && status.kind != PeriodKind.PERMITTED }
 
     /** The bedikah entries of [date], a day of [cycle]'s seven days, and the times she keeps on it. */
     private fun sevenDay(
