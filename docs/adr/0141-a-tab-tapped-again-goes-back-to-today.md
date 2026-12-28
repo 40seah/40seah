@@ -14,8 +14,8 @@ asked for the same on 28 December 2026.
 ## Decision
 
 - **A tap on the tab on show takes its pages home:** the calendar to this month, the zmanim page to today. On that page
-  already, or on a tab without such pages, it does nothing, and it leaves how far a day's list is scrolled. While
-  another page is opening over the tab, a tap only closes that page, as before (ADR 0065).
+  already, or on a tab without such pages, it does nothing. Today's list of times comes back scrolled as it was left, as
+  with the Today chip. While another page is opening over the tab, a tap only closes that page, as before (ADR 0065).
 - **Once, in `:design`.** `TabFrame` tells of each such tap through `LocalTabTappedAgain`, and every `HomePager` in it
   goes home, as its Today chip does. An app with a `TabFrame` around its screens has it with no code of its own.
   Material's navigation suite and its items have no callback for a tab tapped again.
