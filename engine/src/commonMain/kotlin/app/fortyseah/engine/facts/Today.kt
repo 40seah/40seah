@@ -244,7 +244,7 @@ sealed interface StatusLine {
     /** An onah that needs a bedikah ended with none recorded: separated until one is. */
     data object BedikahNeeded : StatusLine
 
-    /** As [BedikahNeeded], where it is best made by day on [date], still ahead: sooner if she wants to be permitted. */
+    /** As [BedikahNeeded], where it is best made by day on [date], still ahead; one made sooner is enough. */
     data class BedikahBestOn(
         override val date: LocalDate,
     ) : Dated

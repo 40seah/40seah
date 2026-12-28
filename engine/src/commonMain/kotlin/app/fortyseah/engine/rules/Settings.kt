@@ -262,8 +262,8 @@ enum class KavuaUprooting {
 }
 
 /**
- * What becomes of a vest kavua once [FixedRules.uprootingMisses] periods in a row came on other days with no other
- * vest kavua set.
+ * What becomes of a vest kavua of an interval or a date once [FixedRules.uprootingMisses] periods in a row, not flows,
+ * were not on it, with no other vest kavua set.
  */
 enum class KavuaAfterChanges {
     /** One period on it brings it back (SA 189:15), and sooner periods do not uproot it (BB 8:25). */
@@ -792,8 +792,8 @@ data class VestosRules(
     val kavuaPastShortMonth: KavuaPastShortMonth,
     val kavuaWithin24Months: KavuaWithin24Months,
     val findingsSetAVest: FindingsSetAVest,
-    /** A yom hachodesh that falls before the earliest day she has ever seen on. */
-    val beforeEarliestDay: Kept,
+    /** A yom hachodesh that comes sooner or later after a period than she has ever seen. */
+    val outsideHerCycles: Kept,
     val kavuaAfterChanges: KavuaAfterChanges,
 )
 

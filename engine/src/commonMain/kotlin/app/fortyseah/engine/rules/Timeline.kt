@@ -411,8 +411,8 @@ data class VesesOnah(
     /** On another clock, it begins sooner here than where her latest period was: ask a rav (ADR 0084). */
     val startsSoonerHere: Boolean,
     /**
-     * The bedikah after the onah, the strongest its reasons call for: required after a vest kavua, and after onah
-     * beinonis by the setting; a reminder after haflagah and yom hachodesh. Null when none is, or a period began since.
+     * The bedikah after the onah, the strongest its reasons call for: required after a vest kavua and, by the settings,
+     * after onah beinonis, or a reminder after haflagah and yom hachodesh. Null when none is, or a period began since.
      */
     val bedikah: BedikahOnOnah? = null,
     /** How many bedikos it calls for, from its start: two at its start and its end, by the setting. */

@@ -24,6 +24,8 @@ import kotlin.time.Instant
 /** A flow, which the vestos go by. A period can have more than one ([SeparationWalk.bleeding]). */
 internal class Flow(
     val start: OnahSlot,
+    /** Where the period it is in began: one with bleeding again after its hefsek is still one period. */
+    val period: OnahSlot,
     /** A birth or miscarriage began it. */
     val ofBirth: Boolean,
     /** The first day a hefsek could end it. */
@@ -108,6 +110,10 @@ internal fun List<Source>.previousOf(j: Int): Source? =
 
 /** The interval in days from the source before the [j]th, both counted (p. 65); null across a pause. */
 internal fun List<Source>.daysAt(j: Int): Int? = previousOf(j)?.slot?.dayDate?.dayNumberOn(this[j].slot.dayDate)
+
+/** Each source an interval is counted from, with its own interval by [daysAt]: all but blood kept once. */
+internal fun List<Source>.withDays(): List<Pair<Source, Int?>> =
+    indices.filterNot { this[it].keptOnce }.map { this[it] to daysAt(it) }
 
 /**
  * What the entries give the vestos: the periods and findings that set them, and where a pregnancy or a birth stops
@@ -214,13 +220,14 @@ internal class VestRecord(
         }
     }
 
-    /** [onset] begins another flow, which a hefsek could end from [earliestHefsek]. */
+    /** [onset] begins another flow, in the period begun at [period], which a hefsek could end from [earliestHefsek]. */
     fun beginFlow(
         onset: EntryMoment,
+        period: OnahSlot,
         earliestHefsek: LocalDate,
     ) {
         val type = onset.entry.type
-        flows += Flow(onset.slot, type == EntryType.BIRTH || type == EntryType.MISCARRIAGE, earliestHefsek)
+        flows += Flow(onset.slot, period, type == EntryType.BIRTH || type == EntryType.MISCARRIAGE, earliestHefsek)
     }
 
     /** Sets vestos from [onset], the start of the bleeding of the flow in progress, unless it sets none. */

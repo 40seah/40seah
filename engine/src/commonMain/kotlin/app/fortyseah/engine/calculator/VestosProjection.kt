@@ -213,7 +213,7 @@ internal class VestosProjection(
             // vest kavua; not while long cycles keep the haflagah alone (DT p. 76).
             fun keepHachodesh(slot: OnahSlot) =
                 ownVest(slot) && onKavua.none { it > s.slot && it < slot } &&
-                    (ves.beforeEarliestDay == Kept.KEPT || !isBeforeEarliestDay(slot)) &&
+                    (ves.outsideHerCycles == Kept.KEPT || !isOutsideHerCycles(slot)) &&
                     (ves.yomHachodeshAfterNewFlow == YomHachodeshAfterNewFlow.KEPT_ONCE || keep(slot))
             if (!longCycles.haflagahOnly) {
                 for (o in s.origins) {
@@ -313,15 +313,21 @@ internal class VestosProjection(
     }
 
     /**
-     * Whether [slot] comes sooner after the period before it than any she had until then, once she has a run of
-     * intervals as long as a vest takes to set, with no pause in it (Am Mordechai 24, pp. 128-129). A haflagah never does.
+     * Whether [slot] comes sooner or later after the period before it than she has ever seen, once she has a run of
+     * intervals as long as a vest takes to set, with no pause in it (Am Mordechai 24, pp. 128-130). A haflagah never does.
      */
-    private fun isBeforeEarliestDay(slot: OnahSlot): Boolean {
+    private fun isOutsideHerCycles(slot: OnahSlot): Boolean {
         val seen = record.sources.filter { it.slot < slot }
-        val last = seen.lastOrNull { !it.keptOnce } ?: return false
-        val intervals = seen.indices.filterNot { seen[it].keptOnce }.map(seen::daysAt)
-        if (intervals.size < fixed.kavuaTimes || null in intervals.takeLast(fixed.kavuaTimes)) return false
-        return last.slot.dayDate.dayNumberOn(slot.dayDate) < intervals.filterNotNull().min()
+        val run = seen.withDays().takeLast(fixed.kavuaTimes)
+        if (run.size < fixed.kavuaTimes || run.any { (_, days) -> days == null }) return false
+        // Blood kept once was seen too, so it widens them.
+        val intervals = seen.indices.mapNotNull(seen::daysAt)
+        val day =
+            run
+                .last()
+                .first.slot.dayDate
+                .dayNumberOn(slot.dayDate)
+        return day !in intervals.min()..intervals.max()
     }
 
     /** Whether [reason] has an Or Zarua onah, [carriedOver] for one carried on; onah beinonis's setting places its. */

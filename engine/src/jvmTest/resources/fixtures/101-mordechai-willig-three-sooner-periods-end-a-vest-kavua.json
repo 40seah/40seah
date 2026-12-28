@@ -1,6 +1,6 @@
 {
   "name": "R. Mordechai Willig: three periods sooner than a vest kavua end it",
-  "notes": "Synthetic. A vest kavua of 20 days, set on 1 March, then periods 15, 17 and 16 days apart: gone from the third of them, 15 April, so onah beinonis is kept again (Am Mordechai 24, pp. 126 to 128). The last interval, the date of 31 March, which comes on day 15 and she has seen on day 15, and the date of 15 April are kept too. Checked by hand.",
+  "notes": "Synthetic. A vest kavua of 20 days, set on 1 March, then periods 15, 17 and 16 days apart: gone from the third of them, 15 April (Am Mordechai 24, pp. 126 to 128). The last interval is kept, and the date of 31 March, which comes on day 15, as she has seen on day 15. Day 30 is not, as every cycle was by day 29, nor the date of 15 April, on day 31, later than she has ever seen (pp. 129 to 130). Checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "settings": { "preset": "mordechai-willig" },
   "range": ["2027-04-16", "2027-05-31"],
@@ -16,9 +16,7 @@
   "expect": {
     "onahs": {
       "day of 2027-04-29": ["hachodesh"],
-      "day of 2027-04-30": ["haflagah16"],
-      "day of 2027-05-14": ["beinonis30"],
-      "day of 2027-05-15": ["hachodesh"]
+      "day of 2027-04-30": ["haflagah16"]
     },
     "onahsComplete": true
   }

@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.cycleAt
@@ -72,10 +73,14 @@ sealed interface Occasion {
         override val ends: Instant get() = at
     }
 
-    /** An onah that calls for a bedikah after it ends at [at]; it is asked for until [ends]. */
+    /**
+     * The bedikah after an onah, asked for from [at] until [ends]: as the onah ends, or from the start of the day
+     * [bestOn] where it is best made then.
+     */
     data class BedikahAfterOnah(
         override val at: Instant,
         override val ends: Instant,
+        val bestOn: LocalDate? = null,
     ) : Occasion
 
     /** A Shabbos or Yom Tov from [at] to [ends], when no reminder goes; one note before it says where things stand. */
@@ -141,12 +146,11 @@ internal fun occasions(
                     )
             }
     }
+    val restWindows = clock.restWindows(from, last, place)
     ahead.onahsAwaitingBedikah
-        .filter { it.bedikahAskedFrom > from.atStartOfDayIn(place.timeZone) }
-        .forEach {
-            out += Occasion.BedikahAfterOnah(it.bedikahAskedFrom, it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE)
-        }
-    clock.restWindows(from, last, place).forEach { window ->
+        .map { it.bedikahAfter(restWindows) }
+        .filterTo(out) { it.at > from.atStartOfDayIn(place.timeZone) }
+    restWindows.forEach { window ->
         out +=
             Occasion.Rest(
                 window.start,
@@ -161,6 +165,14 @@ internal fun occasions(
             )
     }
     return out
+}
+
+/** The bedikah after this onah; the day it is best on in one of [rests], asked for before it, or else after it. */
+private fun VesesOnah.bedikahAfter(rests: List<RestWindow>): Occasion.BedikahAfterOnah {
+    val until = bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE
+    val best = bedikahBest ?: return Occasion.BedikahAfterOnah(end, until)
+    if (rests.none { best.from in it }) return Occasion.BedikahAfterOnah(best.from, until, best.date)
+    return Occasion.BedikahAfterOnah(rests.firstOrNull { end in it }?.end ?: end, until)
 }
 
 /** Separated (any period but permitted, an onah, or a shailah) for none, all or part of [window]. */

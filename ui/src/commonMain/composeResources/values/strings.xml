@@ -308,12 +308,12 @@
     <string name="option_needs_bedikah_short">Pass with bedikah</string>
     <string name="option_by_itself">The onah passing is enough</string>
     <string name="option_by_itself_short">Pass alone</string>
-    <string name="rule_vestos_kavua_after_changes">A vest kavua after three periods in a row on other days</string>
+    <string name="rule_vestos_kavua_after_changes">A vest kavua after three periods in a row not on it</string>
     <string name="rule_vestos_kavua_after_changes_short">After three changes</string>
     <string name="option_comes_back">One period on it brings it back; sooner periods do not uproot it</string>
     <string name="option_comes_back_short">Comes back</string>
-    <string name="option_gone">Gone for good, even if they all came sooner</string>
-    <string name="option_gone_short">Gone for good</string>
+    <string name="option_gone">Uprooted for good, even if they all came sooner</string>
+    <string name="option_gone_short">Uprooted</string>
     <string name="rule_vestos_weekday_vest">How many periods find a weekday vest</string>
     <string name="rule_vestos_weekday_vest_short">Weekday vest</string>
     <string name="option_three_periods">Three periods, kept only lechumra until a fourth</string>
@@ -361,7 +361,8 @@
     <string name="option_second_onah_or_a_day_short">To second onah</string>
     <string name="option_a_day">A day after the onah</string>
     <string name="option_a_day_short">For a day</string>
-    <string name="option_not_asked">Not asked for</string>
+    <string name="option_not_asked">No reminder after a haflagah or yom hachodesh</string>
+    <string name="option_not_asked_short">None</string>
     <string name="status_ask_rav">A question for your rav</string>
     <string name="settings_rav">Questions for your rav</string>
     <string name="rav_open">To ask</string>
@@ -427,7 +428,7 @@
     <string name="option_day_30_and_ask_on_31">Day 30, and a reminder on day 31</string>
     <string name="option_day_30_and_ask_on_31_short">30, reminder on 31</string>
     <string name="option_day_30">Day 30</string>
-    <string name="option_day_30_best_on_31">Day 30, best made on day 31</string>
+    <string name="option_day_30_best_on_31">Day 30, best made on day 31, or sooner to be permitted sooner</string>
     <string name="option_day_30_best_on_31_short">30, best on 31</string>
     <string name="option_day_31">Day 31</string>
     <string name="option_day_31_and_30_after_short_month">Day 31, and day 30 after a 29-day month</string>
@@ -442,8 +443,8 @@
     <string name="option_night_and_day_short">Night and day</string>
     <string name="option_sighting_onah">The onah of the sighting</string>
     <string name="option_sighting_onah_short">Sighting’s onah</string>
-    <string name="rule_vestos_long_cycles">Onah beinonis with long cycles</string>
-    <string name="rule_vestos_long_cycles_short">Long cycles</string>
+    <string name="rule_vestos_long_cycles">Onah beinonis with long or short cycles</string>
+    <string name="rule_vestos_long_cycles_short">Cycle length</string>
     <string name="option_always_kept">Always kept; only a vest kavua ends it</string>
     <string name="option_always_kept_short">Always kept</string>
     <string name="option_after_three_long">Not after three cycles longer than 31 days</string>
@@ -492,8 +493,8 @@
     <string name="option_uprooted_short">Uprooted</string>
     <string name="rule_vestos_yom_hachodesh_carried">A yom hachodesh that fell during a later flow, a month on</string>
     <string name="rule_vestos_yom_hachodesh_carried_short">During a later flow</string>
-    <string name="rule_vestos_before_earliest_day">A yom hachodesh sooner than any cycle so far, after three cycles</string>
-    <string name="rule_vestos_before_earliest_day_short">Sooner than ever</string>
+    <string name="rule_vestos_outside_her_cycles">A yom hachodesh sooner or later after a period than she has ever seen, after three cycles</string>
+    <string name="rule_vestos_outside_her_cycles_short">Sooner or later than ever</string>
     <string name="rule_vestos_in_pregnancy">Vestos stop in pregnancy</string>
     <string name="rule_vestos_in_pregnancy_short">In pregnancy</string>
     <string name="option_at_three_months">From three months</string>
@@ -557,7 +558,7 @@
     <string name="option_after_three_past_30">Not after three cycles from day 31 on</string>
     <string name="option_after_three_past_30_short">Until three past 30</string>
     <string name="option_after_three_past_30_or_by_29">Not after three cycles from day 31 on, or three by day 29</string>
-    <string name="option_after_three_past_30_or_by_29_short">Three past 30 or by 29</string>
+    <string name="option_after_three_past_30_or_by_29_short">Until three off day 30</string>
     <string name="option_three_away_haflagah_only">After three cycles two days or more from day 30, only the haflagah</string>
     <string name="option_three_away_haflagah_only_short">After three, haflagah only</string>
     <string name="option_once_near_end">Once, near the end of the onah kept</string>
@@ -742,7 +743,7 @@
     <string name="why_yom_hachodesh_carried">[Yom hachodesh](yom_hachodesh): the [sighting](sighting) on %1$s, kept again because its date fell during a later flow</string>
     <string name="why_kavua">[Vest kavua](vest_kavua): %1$s</string>
     <string name="status_bedikah_needed">Bedikah needed after the onah</string>
-    <string name="status_bedikah_best_on">Bedikah needed after the onah: best by day on %1$s, or before that to be permitted sooner</string>
+    <string name="status_bedikah_best_on">Bedikah needed after the onah · best on %1$s, in the daytime</string>
     <string name="status_kavua_suggested">A pattern may be a vest kavua · see Settings</string>
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">every %1$s days</string>

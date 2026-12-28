@@ -31,7 +31,7 @@ internal class SetKavua(
     val hits: Set<OnahSlot>
         field = mutableSetOf(setSlot)
 
-    /** Where its misses set it aside, each until a period on it brought it back, if one did. */
+    /** Where misses, changes or another kavua set it aside, each until a period on it brought it back, if one did. */
     private val aside = mutableListOf<Stretch>()
 
     /** Set by sightings in the months after a birth: kept in them too. */

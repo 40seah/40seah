@@ -1374,6 +1374,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
+- `withDays`: every source an interval is counted from, each with its own.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
 

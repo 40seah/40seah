@@ -244,7 +244,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
   - Who holds it: DT p. ס [69] ("ראוי"); DTH 6:5 Q&A, p. 93 [91] ("לכן, די לנו אם תחשוש לעונה קודם עונה בינונית ... וליום ההפלגה ויום החודש אין צריך לחשוש עונה קודם")
   - Who holds otherwise: Not kept: SA 184:2; ROY
 
-### `vestos.long-cycles`: Long cycles
+### `vestos.long-cycles`: Long or short cycles
 
 - `chassidish`: Always kept; only a vest kavua exempts (`ALWAYS_KEPT`)
   - Who holds it: BB 8:15 ("מ"מ צריכה לחוש בכל פעם לעונה בינונית כל זמן שלא קבעה לה וסת קבוע") and n. 20 ("וכן נקטינן להלכה שלא נעקר העו"ב רק בקבעה לה וסת"); Chavas Daas 186 biurim 3, 189 biurim 13 (in BB 8 n. 20); Shevet Halevi 4:101; Chut Shani
@@ -255,8 +255,8 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 - `chabad`: Always kept; only a vest kavua exempts (`ALWAYS_KEPT`)
   - Who holds it: TK 24:26, p. תרט [26966:251] ("בין אם הוא יותר משלושים יום, מכל מקום מכיון שלא קבעה לעצמה וסת עליה לחשוש לעונה בינונית"); KDT 8:10, p. ל [181658:46] (while she has no vest kavua she keeps all three)
   - Who holds otherwise: After three cycles longer than 30 days: Sidrei Taharah 189:20; Igros Moshe YD 3:46; ROY (YT 189:1). Two or more days from day 30, three times: RME DT p. סז
-- `mordechai-willig`: After three periods in a row that began on day 31 or later, day 30 is not kept (`AFTER_THREE_PAST_30`) **(inferred: when it ends)**
-  - Who holds it: AM p. קכט [128], of a woman who never sees before day 31 ("א"צ, דיש לה וסת קבוע דלא פחות מל"א, שהוא וסת שלילי, ואשה שיש לה וסת א"צ לחוש לעו"ב"); p. קכד [123] ("ולעולם גם בלי הצירוף הזה מותר, וא"צ לפרוש"); (website), shiur 51. Set by three times, as he says there of short cycles ("שהוחזקה ג"פ"). He gives no end; it was set by three, so three by day 30 end it. He says the same tentatively ("ולכאורה") of one who three times saw by day 29, p. קכט [128] and p. קל [129]: an option of its own (`AFTER_THREE_PAST_30_OR_BY_29`)
+- `mordechai-willig`: After three periods in a row that began on day 31 or later, or three by day 29, day 30 is not kept (`AFTER_THREE_PAST_30_OR_BY_29`) **(inferred: when it ends)**
+  - Who holds it: AM p. קכט [128], of a woman who never sees before day 31 ("א"צ, דיש לה וסת קבוע דלא פחות מל"א, שהוא וסת שלילי, ואשה שיש לה וסת א"צ לחוש לעו"ב"); p. קכד [123] ("ולעולם גם בלי הצירוף הזה מותר, וא"צ לפרוש"); (website), shiur 51. Of one who three times saw by day 29, AM p. קכט [128] ("ולכאורה נ"מ גם באשה שהוחזקה ג"פ לראות לא יותר מכ"ט יום ... וא"צ לחוש לעונה בינונית"), and his conclusion, p. קל [129] ("ונראה דגם בוסת שלילי לימים יש דין וסת קבוע וא"צ לחוש לוסת אחר או לעו"ב"), which the preset follows **(owner's decision, ADR 0145)**. He gives no end; it was set by three, so three off that side end it
   - Who holds otherwise: Always kept: the root (SSH 189:1:4); Badei Hashulchan, whom he brings there and does not follow. The notes to the Ritva (Mossad Harav Kook), which he brings on p. קכד [123], speak of one who never sees before day 32
 - `shulchan-aruch`: Always kept; only a vest kavua exempts (`ALWAYS_KEPT`)
   - Who holds it: SA 189:1, p. סד [87] ("כל אשה שאין לה וסת קבוע"; "ואם יש לה וסת קבוע ... חוששת לזמן הידוע"), with no exemption for long cycles. Taz 189:1, p. סד [87], makes the kavua exemption explicit: "אין צריכה לחוש לסתם עונה שהוא שלשים יום, אלא זמן הידוע לחוד, כיון שיש לה וסת קבוע". BB 8:15
@@ -374,6 +374,9 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
 - `chabad`: Not kept (`NOT_KEPT`); moot, as no vest has an Or Zarua onah
   - Who holds it: moot here: no vest has an Or Zarua onah in this preset (`vestos.or-zarua`), so none is carried over
   - Who holds otherwise: Kept: BB 9:10
+- `mordechai-willig`: Kept (`KEPT`); moot, as no vest has an Or Zarua onah
+  - Who holds it: moot here: no vest has an Or Zarua onah in this preset (`vestos.or-zarua-vestos`), so none is carried over
+  - Who holds otherwise: Not kept: BB 9 n. יא*
 - `shulchan-aruch`: Not kept (`NOT_KEPT`); moot, as no vest has an Or Zarua onah
   - Who holds it: as above
   - Who holds otherwise: Kept: BB 9:10
@@ -394,6 +397,9 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
   - Who holds otherwise: as Chassidish
 - `chabad`: Waived (`WAIVED`); moot, as Chabad keeps no Or Zarua onah
   - Who holds it: Hendel p. 173; Taharah Kehalachah 24:29 n. 57
+  - Who holds otherwise: Ask a rav: BB 18:6
+- `mordechai-willig`: Waived, with a bedikah before (`WAIVED_AFTER_BEDIKAH`); moot, as no vest has an Or Zarua onah
+  - Who holds it: moot here: no vest has an Or Zarua onah in this preset (`vestos.or-zarua-vestos`)
   - Who holds otherwise: Ask a rav: BB 18:6
 - `shulchan-aruch`: Waived (`WAIVED`); moot, as no vest has an Or Zarua onah
   - Who holds it: as above; PT 184:4, p. ו [29]: Tiferes LeMoshe, where tevilah cannot come earlier ("אין להחמיר בליל טבילתה ... משום עונה שלפני עונת וסתה כדעת האור זרוע"), and the PT himself, rather than count the seven days earlier ("יותר טוב לחוש לחומרת הרמ"א ז"ל מלחוש לחומרת האור זרוע שלא נזכר בשו"ע כלל"); Chasam Sofer YD 179 (PT 184:4), a woman whose vest keeps changing ("להתיר בעונה הסמוכה לעונת ראיה כדי שלא תתגרש"); Chasam Sofer YD 170 (PT 184:22, p. טו [38]), mikvah night on the day her husband leaves on a journey ("בעונה דאביאסף ודאור זרוע בהאי יש להקל קצת")
@@ -470,6 +476,9 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
   - Who holds otherwise: As Chassidish
 - `chabad`: Waived (`WAIVED`); moot, as Chabad keeps day 30 only
   - Who holds it: SAH 189 s.k. 1 ("ולהלכה אין לנו אלא דברי השלחן ערוך", day 30 only); KDT 8:7
+  - Who holds otherwise: Ask a rav: BB 18:6
+- `mordechai-willig`: After a sighting by night, kept like day 30; after one by day, set aside (`KEPT_AFTER_NIGHT_ONSET`); moot, as day 31 is not kept
+  - Who holds it: moot here: day 30 alone is kept in this preset (`vestos.onah-beinonis-days`)
   - Who holds otherwise: Ask a rav: BB 18:6
 - `shulchan-aruch`: Waived (`WAIVED`); moot, as day 31 is not kept
   - Who holds it: SA 189:1 (day 30 only)
@@ -764,22 +773,22 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds it: Not addressed in DT, DTH or KDH (searched again on the sefarim, December 2026: DT pp. סו to עב, DTH 7:11 to 7:35 with the Q&A, KDH 155 with notes; DT p. סז [76], p. סט [78] and DTH 7:16, 7:20 say only that a date that passes without a sighting is gone; KDH 155:10 n. יד, p. תר [622], says only which day of a long flow counts)
   - Who holds otherwise: Carried a month: BB 8:3
 
-### `vestos.before-earliest-day`: A date sooner than she has ever seen
+### `vestos.outside-her-cycles`: A date sooner or later than she has ever seen
 
-- `chassidish`: Kept (`KEPT`), whenever her other periods came. Only a yom hachodesh can be sooner: a haflagah is an interval she had, and day 30 goes by `vestos.long-cycles`
+- `chassidish`: Kept (`KEPT`), whenever her other periods came. Only a yom hachodesh can be sooner or later than all of them: a haflagah is an interval she had, and day 30 goes by `vestos.long-cycles`
   - Who holds it: BB 8:15 has her keep onah beinonis while she has no vest kavua, however late she always sees; the date is taken as the same **(inferred)**
-  - Who holds otherwise: Not kept: R. Mordechai Willig (AM 24)
+  - Who holds otherwise: Not kept: R. Mordechai Willig (עם מרדכי 24)
 - `general-ashkenazi`: Kept (`KEPT`)
   - Who holds it: SSH 189:1:4, p. שצג [400], has one who never sees until after day 30 keep days 30 and 31 like any other; the date is taken as the same **(inferred)**
   - Who holds otherwise: as Chassidish
 - `chabad`: Kept (`KEPT`)
   - Who holds it: KDT 8:10, p. ל [181658:46] (while she has no vest kavua she keeps all three)
   - Who holds otherwise: as Chassidish
-- `mordechai-willig`: Not kept (`NOT_KEPT`), once she has had three intervals in a row with no pause between them; one sooner period moves the day at once **(inferred: when it begins and ends)**
-  - Who holds it: AM p. קכח [127] ("אשה שאינה רואה פחות מכ"ו ימים דינה כאשה שיש לה וסת לכל דבר לפני יום כ"ו ... א"צ לחוש לוסת שאינו קבוע באותו הזמן אם לא ראתה אף פעם אחת בתוך אותו זמן"); p. קכט [128] ("ולפ"ז ברואה לא פחות מכ"ו יש לה דין אשה שיש לה וסת ממש, וא"צ לחוש לוסת שא"ק")
+- `mordechai-willig`: Not kept (`NOT_KEPT`), once she has had three intervals in a row with no pause between them; one sooner or later period moves the days at once **(inferred: when it begins on the sooner side, and when it ends)**
+  - Who holds it: sooner, AM p. קכח [127] ("אשה שאינה רואה פחות מכ"ו ימים דינה כאשה שיש לה וסת לכל דבר לפני יום כ"ו ... א"צ לחוש לוסת שאינו קבוע באותו הזמן אם לא ראתה אף פעם אחת בתוך אותו זמן"); p. קכט [128] ("ולפ"ז ברואה לא פחות מכ"ו יש לה דין אשה שיש לה וסת ממש, וא"צ לחוש לוסת שא"ק"). Later, his conclusion, p. קל [129] ("ונראה דגם בוסת שלילי לימים יש דין וסת קבוע וא"צ לחוש לוסת אחר או לעו"ב"), set by three times as on p. קכט [128] ("שהוחזקה ג"פ") **(owner's decision, ADR 0145)**
   - Who holds otherwise: Kept: the root; Badei Hashulchan (biurim 186:3), whom he brings there and does not follow
 - `shulchan-aruch`: Kept (`KEPT`)
-  - Who holds it: SA 189:1, p. סד [87] ("כל אשה שאין לה וסת קבוע"), with no exemption for one who always sees later **(inferred)**
+  - Who holds it: SA 189:1, p. סד [87] ("כל אשה שאין לה וסת קבוע"), with no exemption for one who always sees later or sooner **(inferred)**
   - Who holds otherwise: as Chassidish
 
 ### `vestos.kavua-past-a-short-month`: A vest kavua on the 30th past a month with no 30th
@@ -903,18 +912,18 @@ line on it.
   - Who holds it: SA 189:2; THK 16:8
   - Who holds otherwise: Uprooted only with a rav: KDT 8:11, p. לא [181658:47] ("במקרה שקבעה וסת, תשאל רב מורה הוראה")
 
-### `vestos.kavua-after-changes`: A vest kavua after three periods in a row on other days
+### `vestos.kavua-after-changes`: A vest kavua after three periods in a row not on it
 
 - `chassidish`: One period on it brings it back, and sooner periods do not uproot it (`COMES_BACK`)
   - Who holds it: SA 189:15, p. פב [147781:105] ("ואם חזרה לראות ביום הוסת הראשון חזר לקביעותו הראשון וחוששת לו תמיד עד שיעקר ממנה שלש פעמים"); for three sooner ones, BB 8:25, p. פט [109] ("ובכגון זה מחמירין שעדיין לא נעקר, עד שיעבור ג"פ הפלגה של ל"ג יום שלא תראה בו"); Code of Jewish Family Purity, pp. 74-75, 81-82
-  - Who holds otherwise: Gone for good: Lechem Vesimlah, and R. Mordechai Willig after him (AM 24). BB 8:25 says that whether three sooner ones uproot it depends on the dispute over a longer interval (`vestos.longer-interval`)
+  - Who holds otherwise: Gone for good: Lechem Vesimlah, and R. Mordechai Willig after him (עם מרדכי 24). BB 8:25 says that whether three sooner ones uproot it depends on the dispute over a longer interval (`vestos.longer-interval`)
 - `general-ashkenazi`: As Chassidish (`COMES_BACK`)
   - Who holds it: SSH 189:15:2, p. שצז [404] ("אם חזרה לראות ביום הוסת הראשון, חזרה לקביעותה בפעם אחת וצריך עקירה ג"פ, כיון שעדיין לא קבעה וסת אחר"). Whether three sooner ones uproot a longer vest he leaves open (189:14:7, "וצ"ע"), so it is kept, the stricter side
   - Who holds otherwise: as Chassidish
 - `chabad`: As Chassidish (`COMES_BACK`)
   - Who holds it: SA 189:15, as Chassidish; not searched in the Chabad sefarim. Related: KDT 8:11 sends uprooting a vest kavua to a rav
   - Who holds otherwise: as Chassidish
-- `mordechai-willig`: Gone for good, also when they all came sooner (`GONE`). One that passed three times with no other period at all still comes back with one
+- `mordechai-willig`: Gone for good, also when they all came sooner (`GONE`). One that passed three times with no other period at all still comes back with one. He speaks of an interval and of a date; the other kinds of vest kavua are uprooted as in every preset. A period with bleeding again after its hefsek is one, and a pass with no bedikah, where one is needed, is no change and starts the count again **(inferred)**
   - Who holds it: AM p. קכו [125] ("ובלחם ושמלה פסק כן, דלא כשו"ע, וכן נראה מסברא, דאל"כ תצטרך לזכור וסתה הקבוע עשרות שנים לאחר שנעקר"); for sooner ones, p. קכז [126] ("נראה דוסת קבוע ארוך נעקר ע"י ג' הפלגות קצרות שאינן שוות ... וכ"נ לדינא לפי הלחם ושמלה הנ"ל, ודלא כהראב"ד") and p. קכח [127] ("אם שינתה ג"פ להפלגות קצרות, אע"פ שאינם שוות ... נעקר הוסת הקבוע"), where he brings Shevet Halevi 5:107 as leaning so; for a flow that began before the date and went on until it, p. קכח [127] ("ומסברא (הנ"ל) נראה להקל אף בקבוע")
   - Who holds otherwise: Comes back with one: SA 189:15 and the root. Not uprooted by sooner ones: the Raavad, whom he brings there
 - `shulchan-aruch`: As Chassidish (`COMES_BACK`)
@@ -1114,7 +1123,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds it: KDT 8:17, p. לג [181658:49] ("אין מחשבין חששות לוסתות מטומאת כתם"); SA 190:54 ("אין בכתמים משום וסת") with SAH 190 s.k. 121 to 122, p. רב [27194:206]; Hendel p. 174 [85199:170], item 10 (a stain before the period makes her niddah, but the separation follows the start of the period)
   - Who holds otherwise:
 - `mordechai-willig`: Sets no vest
-  - Who holds it: AM p. קטו [114] ("והכי קיימא לן גם לענין וסת שאינו קבוע, דתלוי בתחילת הוסת הגמור ולא בכתמים, ולא בעד, ולא בראייה בלי הרגשה")
+  - Who holds it: AM p. קטו [114] ("והכי קיימא לן גם לענין וסת שאינו קבוע, דתלוי בתחילת הוסת הגמור ולא בכתמים, ולא בעד, ולא בראייה בלי הרגשה"). The app does not ask about a הרגשה, so a sighting without one sets a vest as any other (ADR 0145)
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: Sets no vest
   - Who holds it: SA 190:54, p. קל [153] ("אין בכתמים משום וסת כיצד מצאה כתם בראש חודש אפילו שלש פעמים לא קבעתו ולא עוקרתו"); Taz 190:41, p. קל [153] (blood on an unchecked cloth "לא הוה כראיה ממש גם לענין וסת"); ROY TH 2:3 note ("שאין בכתמים משום וסת"); RME DT p. סט

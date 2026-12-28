@@ -167,10 +167,7 @@ internal class TimelineCalculator(
             pendingShailahs = pendingShailahs,
             kavuaSuggestions = kavuahs.suggestions,
             kavuahs = kavuahs.set.map { it.toKavua(windows) },
-            vestStarts =
-                record.sources.indices
-                    .filterNot { record.sources[it].keptOnce }
-                    .map { VestStart(record.sources[it].slot, record.sources.daysAt(it)) },
+            vestStarts = record.sources.withDays().map { (source, days) -> VestStart(source.slot, days) },
             bedikahDates = bedikos.dates,
             entryDays = walk.entryDays,
         )

@@ -243,9 +243,11 @@ internal class SeparationWalk(
         val stopped = flow?.hefsek != null
         if (flow == null || stopped || isWeeksAfter(flow.start, item)) {
             if (stopped) waitFrom = item.slot
-            val beganPeriod = cycle!!.takeIf { it.startEntryId == item.entry.id }
+            val current = cycle!!
+            val beganPeriod = current.takeIf { it.startEntryId == item.entry.id }
             record.beginFlow(
                 item,
+                if (current.isRestart) checkNotNull(flow).period else current.startSlot,
                 beganPeriod?.earliestHefsekDate ?: earliestHefsek(firstDayOf(item, stopped), stopped),
             )
         } else if (flow.ofBirth || record.sources.any { it.slot >= flow.start && !it.keptOnce }) {

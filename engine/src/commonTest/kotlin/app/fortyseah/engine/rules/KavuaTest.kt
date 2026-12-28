@@ -34,6 +34,9 @@ class KavuaTest {
             sightings("10:00", "2027-01-03", "2027-01-31", "2027-02-28", "2027-03-28")
         }
 
+    /** The Chassidish preset, where a pass counts with no bedikah. */
+    private val passes = Presets.of(PresetId.CHASSIDISH).uprootedByPasses()
+
     private fun Timeline.suggestion(kind: KavuaKind) = kavuaSuggestions.single { it.kind == kind }
 
     @Test
@@ -372,7 +375,7 @@ class KavuaTest {
         // Two periods 30 days apart after the kavua of 20; the next onah of the kavua is 17 May (p. 74).
         val h = every20Days()
         h.sightings("10:00", "2027-03-30", "2027-04-28")
-        val t = h.timeline("2027-04-29", "2027-06-30", Presets.of(PresetId.CHASSIDISH).uprootedByPasses())
+        val t = h.timeline("2027-04-29", "2027-06-30", passes)
         assertEquals(listOf("kavua-haflagah20"), t.kinds("day of 2027-05-17"))
         assertTrue("beinonis30" in t.kinds("day of 2027-05-27"), "day 30 of the current period, once it is set aside")
         val kavua = t.kavuahs.single()
@@ -380,20 +383,20 @@ class KavuaTest {
         assertTrue(kavua.uprootedBy(h.at("2027-05-18T12:00")))
     }
 
+    /** The kavua of 20 missed three times (30, 30 and 32 days), then a period 20 days on (pp. 74 to 75). */
+    private fun missedAndSeenAgain() =
+        every20Days().apply { sightings("10:00", "2027-03-30", "2027-04-28", "2027-05-29", "2027-06-17") }
+
     @Test
     fun aKavuaSetAsideComesBackAfterOnePeriodOnIt() {
-        // Three misses (30, 30 and 32 days), then a period 20 days on (pp. 74 to 75).
-        val h = every20Days()
-        h.sightings("10:00", "2027-03-30", "2027-04-28", "2027-05-29", "2027-06-17")
-        val back = h.timeline("2027-06-18", "2027-07-31")
+        val back = missedAndSeenAgain().timeline("2027-06-18", "2027-07-31")
         assertEquals(listOf("kavua-haflagah20"), back.kinds("day of 2027-07-06"))
         assertNull(back.kavuahs.single().uprootedFrom)
     }
 
     @Test
     fun aKavuaCanBeSetAsideAndComeBackMoreThanOnce() {
-        val h = every20Days()
-        h.sightings("10:00", "2027-03-30", "2027-04-28", "2027-05-29", "2027-06-17") // three misses, then back
+        val h = missedAndSeenAgain()
         h.sightings("10:00", "2027-07-16", "2027-08-14", "2027-09-14", "2027-10-03") // and again
         val t = h.timeline("2027-10-04", "2027-10-31")
         assertEquals(listOf("kavua-haflagah20"), t.kinds("day of 2027-10-22"))
@@ -423,20 +426,22 @@ class KavuaTest {
     /** A kavua on the 15th: 15 Sivan, 15 Tammuz and 15 Av 5787, by day. */
     private fun onThe15th() = History().apply { sightings("10:00", "2027-06-20", "2027-07-20", "2027-08-18") }
 
+    /** Then periods on 20 Elul, 22 Tishrei and 19 Cheshvan miss the 15th three times, and one comes on 15 Kislev. */
+    private fun missedThe15thAndSeenAgain() =
+        onThe15th().apply { sightings("10:00", "2027-09-22", "2027-10-23", "2027-11-19", "2027-12-15") }
+
+    /** Or periods on 13 Elul, 14 Tishrei and 13 Cheshvan, each still flowing on the 15th (p. 91). */
+    private fun soonerThanThe15th() = onThe15th().apply { sightings("10:00", "2027-09-15", "2027-10-15", "2027-11-13") }
+
     @Test
     fun aKavuaOfADateComesBackAfterOnePeriodOnIt() {
-        // Periods on 20 Elul, 22 Tishrei and 19 Cheshvan miss the 15th three times; then one on 15 Kislev.
-        val h = onThe15th()
-        h.sightings("10:00", "2027-09-22", "2027-10-23", "2027-11-19", "2027-12-15")
-        val t = h.timeline("2028-01-01", "2028-01-31")
+        val t = missedThe15thAndSeenAgain().timeline("2028-01-01", "2028-01-31")
         assertEquals(listOf("kavua-hachodesh15"), t.kinds("day of 2028-01-14")) // 15 Teves
     }
 
     @Test
     fun aDateThatFallsWhileStillNiddahFromAnEarlyPeriodIsNotAMiss() {
-        // Periods on 13 Elul, 14 Tishrei and 13 Cheshvan, each still flowing on the 15th (p. 91).
-        val h = onThe15th()
-        h.sightings("10:00", "2027-09-15", "2027-10-15", "2027-11-13")
+        val h = soonerThanThe15th()
         val after = h.at("2027-11-16T12:00")
         assertFalse(
             h
@@ -454,7 +459,7 @@ class KavuaTest {
         val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-28", "2027-02-23", "2027-03-22") }
         h.decide(h.timeline("2027-04-01", "2027-04-30").suggestion(KavuaKind.DILUG_HAFLAGAH), KavuaChoice.ACCEPTED)
         h.sightings("10:00", "2027-04-23", "2027-05-28", "2027-06-30", "2027-07-28")
-        val t = h.timeline("2027-07-29", "2027-08-31", Presets.of(PresetId.CHASSIDISH).uprootedByPasses())
+        val t = h.timeline("2027-07-29", "2027-08-31", passes)
         assertNotNull(t.kavuahs.single { it.pattern.kind == KavuaKind.DILUG_HAFLAGAH }.uprootedFrom)
     }
 
@@ -500,38 +505,48 @@ class KavuaTest {
         assertEquals(listOf(KavuaKind.YOM_HACHODESH), t.kavuahs.map { it.pattern.kind })
     }
 
-    /** Three periods in a row on other days end a vest kavua for good (Am Mordechai 24, pp. 126-128). */
+    /** Three periods in a row not on it end a vest kavua for good (Am Mordechai 24, pp. 126-128). */
     private val gone = customVestos { it.copy(kavuaAfterChanges = KavuaAfterChanges.GONE) }.uprootedByPasses()
+
+    /** The same, where a pass counts only with a bedikah. */
+    private val goneNeedsBedikah =
+        gone.copy(vestos = gone.vestos.copy(kavuaUprooting = KavuaUprooting.NEEDS_BEDIKAH))
+
+    /** Whether the one vest kavua of [settings] is set aside by the entries at [time]. */
+    private fun History.isSetAsideBy(
+        time: String,
+        settings: HalachicSettings = gone,
+    ): Boolean = timeline(time.take(10), time.take(10), settings).kavuahs.single().uprootedBy(at(time))
 
     @Test
     fun threeSoonerPeriodsEndAVestKavuaOnlyByTheSetting() {
         // After the kavua of 20, periods 15, 17 and 16 days on: each before its day.
         val h = every20Days().apply { sightings("10:00", "2027-03-15", "2027-03-31") }
-        val next = "day of 2027-04-19"
-        assertTrue("kavua-haflagah20" in h.timeline("2027-04-01", "2027-04-30", gone).kinds(next), "two changes so far")
+        assertFalse(h.isSetAsideBy("2027-03-31T10:00"), "two changes so far")
         h.sighting("2027-04-15T10:00")
-        val comesBack = h.timeline("2027-04-16", "2027-05-31", Presets.of(PresetId.CHASSIDISH).uprootedByPasses())
-        assertEquals(listOf("kavua-haflagah20"), comesBack.kinds("day of 2027-05-04"))
-        val t = h.timeline("2027-04-16", "2027-05-31", gone)
-        assertTrue(t.kinds("day of 2027-05-04").none { it.startsWith("kavua") })
-        assertTrue("beinonis30" in t.kinds("day of 2027-05-14"), "with no vest kavua, onah beinonis is kept")
+        assertFalse(h.isSetAsideBy("2027-04-15T10:00", passes))
         // From the third of them on, not from its day passing.
-        assertTrue(t.kavuahs.single().uprootedBy(h.at("2027-04-15T10:00")))
+        assertTrue(h.isSetAsideBy("2027-04-15T10:00"))
     }
 
     @Test
     fun aVestKavuaThatIsGoneDoesNotComeBackAfterOnePeriodOnIt() {
-        // Three periods later than its day (30, 30 and 32 days), then one 20 days on.
-        val h = every20Days()
-        h.sightings("10:00", "2027-03-30", "2027-04-28", "2027-05-29", "2027-06-17")
-        val t = h.timeline("2027-06-18", "2027-07-31", gone)
-        assertEquals(listOf("haflagah20"), t.kinds("day of 2027-07-06").filterNot { it == "or-zarua" })
-        assertNotNull(t.kavuahs.single().uprootedFrom)
+        val h = missedAndSeenAgain()
+        assertTrue(h.isSetAsideBy("2027-06-18T10:00"))
         // A pass with no bedikah, where one is needed, is no change: whether she saw then is in doubt.
-        val needsBedikah = gone.copy(vestos = gone.vestos.copy(kavuaUprooting = KavuaUprooting.NEEDS_BEDIKAH))
-        assertTrue(
-            "kavua-haflagah20" in h.timeline("2027-06-18", "2027-07-31", needsBedikah).kinds("day of 2027-07-06"),
-        )
+        assertFalse(h.isSetAsideBy("2027-06-18T10:00", goneNeedsBedikah))
+    }
+
+    @Test
+    fun aPassWithNoBedikahStartsTheCountOfChangesAgain() {
+        // Two sooner periods, then 19 April passes with no bedikah, and she sees on the 25th and then twice sooner.
+        val h = every20Days()
+        h.sightings("10:00", "2027-03-15", "2027-03-31", "2027-04-25", "2027-05-10", "2027-05-26")
+        assertFalse(h.isSetAsideBy("2027-05-26T10:00", goneNeedsBedikah))
+        h.sighting("2027-06-09T10:00")
+        assertTrue(h.isSetAsideBy("2027-06-09T10:00", goneNeedsBedikah), "the third since")
+        // The same for a date: with no bedikah, none of the three later periods is known to be off it.
+        assertFalse(missedThe15thAndSeenAgain().isSetAsideBy("2027-12-16T10:00", goneNeedsBedikah))
     }
 
     @Test
@@ -539,21 +554,47 @@ class KavuaTest {
         // Two sooner periods, one on its day, and two sooner again.
         val h = every20Days()
         h.sightings("10:00", "2027-03-15", "2027-03-31", "2027-04-19", "2027-05-03", "2027-05-19")
-        assertTrue("kavua-haflagah20" in h.timeline("2027-05-20", "2027-06-30", gone).kinds("day of 2027-06-07"))
+        assertFalse(h.isSetAsideBy("2027-05-19T10:00"))
+    }
+
+    @Test
+    fun everyUncleanBedikahOfOnePeriodIsOneChangeAtMost() {
+        // Blood on a bedikah sets a vest kavua of 28 days, and is found on its day again; three tries at a hefsek fail.
+        val findings = gone.copy(vestos = gone.vestos.copy(findingsSetAVest = FindingsSetAVest.FULL))
+        val h = History()
+        for (month in listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25").map(LocalDate::parse)) {
+            h.bloodOnBedikah("${month}T10:00")
+            h.hefsek("${month.plusDays(4)}T13:00")
+            h.mikvah("${month.plusDays(11)}T23:30")
+        }
+        for (day in listOf(21, 25, 26, 27)) h.bloodOnBedikah("2027-04-${day}T10:00")
+        assertFalse(h.isSetAsideBy("2027-04-28T10:00", findings))
+    }
+
+    @Test
+    fun bleedingInTheCleanDaysIsNoChange() {
+        // On its day, 21 April, by the count from where the period before it began; bleeding again after each hefsek.
+        val h = every28Days()
+        h.hefsek("2027-03-29T13:00")
+        h.sighting("2027-04-04T10:00")
+        h.hefsek("2027-04-08T13:00")
+        h.mikvah("2027-04-15T23:30")
+        h.sighting("2027-04-21T10:00")
+        h.hefsek("2027-04-25T13:00")
+        h.sighting("2027-04-30T10:00")
+        // Then two sooner.
+        h.sightings("10:00", "2027-05-15", "2027-06-05")
+        assertFalse(h.isSetAsideBy("2027-06-05T10:00"))
     }
 
     @Test
     fun aVestKavuaOfADateIsGoneAfterThreePeriodsOnOtherDates() {
-        // Periods on 13 Elul, 14 Tishrei and 13 Cheshvan, each still flowing on the 15th.
-        val sooner = onThe15th().apply { sightings("10:00", "2027-09-15", "2027-10-15", "2027-11-13") }
-        val kavua = "kavua-hachodesh15"
-        val to15Kislev = { settings: HalachicSettings -> sooner.timeline("2027-11-14", "2027-12-31", settings) }
-        assertTrue(kavua in to15Kislev(Presets.of(PresetId.CHASSIDISH)).kinds("day of 2027-12-15"))
-        assertTrue(kavua !in to15Kislev(gone).kinds("day of 2027-12-15"))
-        // Periods after it, on 20 Elul, 22 Tishrei and 19 Cheshvan, and then one on 15 Kislev.
-        val later = onThe15th()
-        later.sightings("10:00", "2027-09-22", "2027-10-23", "2027-11-19", "2027-12-15")
-        assertTrue(kavua !in later.timeline("2028-01-01", "2028-01-31", gone).kinds("day of 2028-01-14"))
+        val sooner = soonerThanThe15th()
+        assertFalse(sooner.isSetAsideBy("2027-11-13T10:00", passes))
+        assertTrue(sooner.isSetAsideBy("2027-11-13T10:00"))
+        // Two of the three between two of its dates: 18 Elul, 13 Tishrei and 13 Cheshvan.
+        val crowded = onThe15th().apply { sightings("10:00", "2027-09-20", "2027-10-14", "2027-11-13") }
+        assertTrue(crowded.isSetAsideBy("2027-11-13T10:00"))
     }
 
     @Test
@@ -561,5 +602,20 @@ class KavuaTest {
         // No period at all on 15 Elul, 15 Tishrei and 15 Cheshvan, then one on 15 Kislev.
         val h = onThe15th().apply { sighting("2027-12-15T10:00") }
         assertTrue("kavua-hachodesh15" in h.timeline("2028-01-01", "2028-01-31", gone).kinds("day of 2028-01-14"))
+    }
+
+    @Test
+    fun theMonthsBetweenASirugsDatesAreNoChanges() {
+        // Set on the 10th of three months, one between each; then two of its dates missed, and a period in every month.
+        val nisan = hebrewDay(10, LocalDate(2027, 4, 1))
+
+        fun dates(vararg months: Pair<Int, Int>) =
+            months.map { (month, later) -> "${nisan.plusHebrewMonths(month).plusDays(later)}" }.toTypedArray()
+        val h = History().apply { sightings("10:00", *dates(0 to 0, 2 to 0, 4 to 0)) }
+        h.decide(h.timeline("$nisan", dates(5 to 0).single()).suggestion(KavuaKind.SIRUG), KavuaChoice.ACCEPTED)
+        h.sightings("10:00", *dates(5 to 2, 6 to 3, 7 to 2, 8 to 3))
+        val day = dates(8 to 4).single()
+        val sirug = h.timeline(day, day, gone).kavuahs.single { it.pattern.kind == KavuaKind.SIRUG }
+        assertFalse(sirug.uprootedBy(h.at("${day}T10:00")))
     }
 }

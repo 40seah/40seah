@@ -214,7 +214,14 @@ object Engine {
             bedikahNeeded =
                 timeline.onahsAwaitingBedikah
                     .filter { it.awaitsBedikah(now) && timeline.periodAt(it.start) == period }
-                    .maxWithOrNull(compareBy({ it.bedikah == BedikahOnOnah.REQUIRED }, { it.start })),
+                    // One due already before one best made later.
+                    .maxWithOrNull(
+                        compareBy(
+                            { it.bedikah == BedikahOnOnah.REQUIRED },
+                            { it.bedikahAskedFrom <= now },
+                            { it.start },
+                        ),
+                    ),
             missingBedikah =
                 cycle?.takeIf { inCycle }?.let { missingBedikah(it, timeline, settings, moment.dayDate) },
             ravQuestions = timeline.ravQuestions(until = now),

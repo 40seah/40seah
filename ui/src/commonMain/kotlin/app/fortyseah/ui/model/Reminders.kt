@@ -215,11 +215,14 @@ data class NotificationPrefs(
         start: Instant,
         tz: TimeZone,
     ): Instant =
-        if (time == BedikahTime.BEFORE_SUNSET) {
-            sunset - lead(ReminderKind.BEDIKAH)
-        } else {
-            maxOf(LocalDateTime(date, bedikahTime).instantIn(tz), start)
-        }
+        if (time == BedikahTime.BEFORE_SUNSET) sunset - lead(ReminderKind.BEDIKAH) else morningOf(date, start, tz)
+
+    /** Her [bedikahTime] on [date], but not before [start]. */
+    fun morningOf(
+        date: LocalDate,
+        start: Instant,
+        tz: TimeZone,
+    ): Instant = maxOf(LocalDateTime(date, bedikahTime).instantIn(tz), start)
 
     companion object {
         val DEFAULT_LEADS: Map<ReminderKind, Duration> =
@@ -292,7 +295,7 @@ object Reminders {
                             listOf(
                                 Reminder(
                                     ReminderKind.ONAH,
-                                    o.at,
+                                    o.bestOn?.let { prefs.morningOf(it, o.at, tz) } ?: o.at,
                                     ReminderText.Bedikah(BedikahSlot.AfterOnah),
                                     o.ends,
                                 ),

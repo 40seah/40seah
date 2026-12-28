@@ -83,7 +83,7 @@ class SettingsTest {
                 "vestos.longer-interval" to "until-passed",
                 "vestos.yom-hachodesh-after-new-flow" to "kept-once",
                 "vestos.yom-hachodesh-carried" to "kept",
-                "vestos.before-earliest-day" to "kept",
+                "vestos.outside-her-cycles" to "kept",
                 "vestos.missing-30th" to "both-and-next-30th",
                 "vestos.kavua-past-a-short-month" to "lechumra",
                 "vestos.kavua-activation" to "automatic-simple",

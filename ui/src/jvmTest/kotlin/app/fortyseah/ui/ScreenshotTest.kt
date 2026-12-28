@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.text.shortDateText
@@ -361,13 +362,6 @@ class ScreenshotTest : ScreenshotTests() {
             },
         )
 
-    /** The longest line that names no city. */
-    @Test
-    fun theBedikahBestMadeADayLaterIsWholeInEveryWindow() {
-        val view = states.getValue("2-onah").copy(lines = listOf(StatusLine.BedikahBestOn(thursday)))
-        wholeInEveryWindow("today-line", mapOf("bedikah-best-on" to { TodayShot(today(view)) }))
-    }
-
     /** The longest lines, chips and rows that name a city, in the shortest upright window and the narrowest. */
     @Test
     fun theLongestTextsNamingACityAreWholeAtTheLargestFont() {
@@ -404,6 +398,9 @@ class ScreenshotTest : ScreenshotTests() {
     @Test
     fun everyRingStateInLightAndDark() {
         for ((name, view) in states) lightAndDark("today-$name") { TodayShot(today(view)) }
+        inEveryLanguage { tag, rtl ->
+            lightAndDark("today-bedikah-best-on-$tag", rtl) { todays.getValue("bedikah-best-on")() }
+        }
     }
 
     @Test
@@ -447,10 +444,18 @@ class ScreenshotTest : ScreenshotTests() {
 
     private fun offered(offer: Offer) = @Composable { OfferCard(offer, {}, {}) }
 
-    /** Today plain, and as full as it gets: the offer, open shailos and the seven days' bedikos under the status. */
+    /**
+     * Today plain, with the longest line that names no city, and as full as it gets: the offer, open shailos and the
+     * seven days' bedikos under the status.
+     */
     private val todays: Map<String, @Composable () -> Unit> =
         mapOf(
             "plain" to { TodayShot(today(states.getValue("1-permitted"))) },
+            "bedikah-best-on" to {
+                val ticks = listOf(BedikahTick(BedikahSlot.AfterOnah, TickState.OPEN))
+                val view = states.getValue("2-onah").copy(lines = listOf(StatusLine.BedikahBestOn(thursday)))
+                TodayShot(today(view).copy(ticks = ticks))
+            },
             "full" to {
                 val ticks = DAY_SLOTS.map { BedikahTick(it, TickState.OPEN) }
                 TodayShot(

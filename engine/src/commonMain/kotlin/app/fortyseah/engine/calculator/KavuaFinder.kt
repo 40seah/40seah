@@ -172,6 +172,9 @@ internal class KavuaFinder(
         val start = kavuaSources.indexOfFirst { it.slot == k.setSlot }
         var misses = 0
         var changes = 0
+        // The period counted last, on it or not, and whether what came of its onah since is in doubt.
+        var counted = kavuaSources[start].flow.period
+        var inDoubt = false
 
         fun comesBack(at: OnahSlot): Boolean = p.kind.simple && replacedAt.none { it <= at }
 
@@ -180,11 +183,12 @@ internal class KavuaFinder(
          * counts only with a bedikah during it, and one without is noted for her to say.
          */
         fun miss(onah: OnahSlot): Boolean {
-            // A pass she may have seen on, unchecked, starts the count of misses again, the stricter side.
+            // A pass she may have seen on, unchecked, starts both counts again, the stricter side.
             if (!checked(onah)) {
                 k.passedUnchecked(onah)
                 misses = 0
                 changes = 0
+                inDoubt = true
                 return false
             }
             val from = onah.plusOnahs(1)
@@ -195,18 +199,24 @@ internal class KavuaFinder(
             return true
         }
 
-        /** Counts a period [at] another day than its own; whether, by the setting, enough of them ended it there. */
-        fun change(at: OnahSlot): Boolean {
-            changes++
-            if (ves.kavuaAfterChanges == KavuaAfterChanges.COMES_BACK || changes < fixed.uprootingMisses) return false
-            if (k.uprootedAt == null) k.setAside(at)
+        /** Counts the period [s] is in, once, as one not on it; whether, by the setting, enough of them ended it there. */
+        fun change(s: Source): Boolean {
+            if (ves.kavuaAfterChanges == KavuaAfterChanges.COMES_BACK || !p.kind.simple) return false
+            if (s.flow.period == counted) return false
+            counted = s.flow.period
+            if (!inDoubt) changes++
+            inDoubt = false
+            if (changes < fixed.uprootingMisses) return false
+            if (k.uprootedAt == null) k.setAside(s.slot)
             return true
         }
 
-        fun hit(at: OnahSlot) {
-            k.hit(at)
+        fun hit(s: Source) {
+            k.hit(s.slot)
             misses = 0
             changes = 0
+            counted = s.flow.period
+            inDoubt = false
         }
         when {
             p.kind.byInterval -> {
@@ -217,29 +227,41 @@ internal class KavuaFinder(
                 for (j in start + 1 until kavuaSources.size) {
                     val s = kavuaSources[j]
                     if (k.waitsAt(s.slot)) continue
-                    val due = kavuaSources.previousOf(j)?.let { k.after(it, expected) }
+                    val previous = kavuaSources.previousOf(j)
+                    val due = previous?.let { k.after(it, expected) }
                     val on = s.slot == due
+                    // Counted from where the period before it began, it is on it, though that one bled again since.
+                    val onset = previous?.let { last -> kavuaSources.first { it.flow.period == last.flow.period } }
+                    val onIt = onset?.let { s.slot == k.after(it, expected) }
+                    if (onIt == true) {
+                        changes = 0
+                        counted = s.flow.period
+                    }
                     when {
                         k.uprootedAt != null -> {
-                            if (on && comesBack(s.slot)) hit(s.slot) else continue
+                            when {
+                                on && comesBack(s.slot) -> hit(s)
+                                onIt == false && change(s) -> return
+                                else -> continue
+                            }
                         }
 
                         due == null -> {}
 
                         on -> {
-                            hit(s.slot)
+                            hit(s)
                             if (p.kind == KavuaKind.DILUG_HAFLAGAH) expected += p.step
                         }
 
                         // A period before the kavua's onah, even on its day, never reached it (p. 82).
                         s.slot < due -> {
-                            if (change(s.slot)) return
+                            if (onIt == false && change(s)) return
                         }
 
                         // Missed when its onah passed.
                         else -> {
                             val aside = miss(due)
-                            if (due !in k.unchecked && change(s.slot)) return
+                            if (onIt == false && change(s)) return
                             if (aside) continue
                         }
                     }
@@ -266,22 +288,23 @@ internal class KavuaFinder(
                     val prev = slot
                     val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
-                    val on = kavuaSources.any { it.slot == slot }
-                    // A period between two of its dates is one off it, unless the first passed with no bedikah.
-                    val off = kavuaSources.lastOrNull { it.slot > prev && it.slot < slot }
-                    if (off != null && prev !in k.unchecked && !k.waitsAt(off.slot) && change(off.slot)) return
+                    val on = kavuaSources.firstOrNull { it.slot == slot }
+                    // Each period between two of its dates is one not on it.
+                    kavuaSources
+                        .filter { it.slot > prev && it.slot < slot && !k.waitsAt(it.slot) }
+                        .forEach { if (change(it)) return }
                     when {
                         k.uprootedAt != null -> {
                             // Nothing after the last entry can bring it back.
                             if (slot > record.known) return
-                            if (on && comesBack(slot)) hit(slot) else return@repeat
+                            if (on != null && comesBack(slot)) hit(on) else return@repeat
                         }
 
                         // Nothing on it counts while it waits for the months after a birth to end (DT p. 94).
                         k.waitsAt(slot) -> {}
 
-                        on -> {
-                            hit(slot)
+                        on != null -> {
+                            hit(on)
                         }
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a

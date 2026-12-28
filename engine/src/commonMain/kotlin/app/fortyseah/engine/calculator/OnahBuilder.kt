@@ -41,16 +41,17 @@ internal class OnahBuilder(
             .mapNotNull { (slot, reasons) ->
                 val window = windows.of(slot)
                 if (window.start >= rangeEnd) return@mapNotNull null
-                // Only an onah while she is permitted calls for one, and once a period begins, whether or not it
-                // counts for vestos, it no longer matters.
+                // Only an onah that begins while she is permitted calls for one, and once a period begins, whether or
+                // not it counts for vestos, it no longer matters.
                 val before = cycles.lastOrNull { it.start < window.start }
-                val permitted = before == null || before.mikvahAt?.let { it < window.end } == true
-                val bedikah =
-                    reasons
-                        .mapNotNull { bedikahFor(slot, it) }
-                        .maxOrNull()
-                        .takeIf { permitted && cycles.none { it.start >= window.start } }
-                val needsBedikah = bedikah != null
+                val permitted = before == null || before.mikvahAt?.let { it <= window.start } == true
+                val asking =
+                    if (permitted && cycles.none { it.start >= window.start }) {
+                        reasons.mapNotNull { reason -> bedikahFor(slot, reason)?.let { reason to it } }
+                    } else {
+                        emptyList()
+                    }
+                val bedikah = asking.maxOfOrNull { it.second }
                 // At the start and the end of the onah, by the setting, for onah beinonis (DTH 6:8).
                 val bedikos =
                     if (reasons.any { it is Reason.OnahBeinonis && beinonisBedikah(slot, it) != null }) {
@@ -75,9 +76,9 @@ internal class OnahBuilder(
                             .map { it.at }
                             .filter { it >= window.start }
                             .getOrNull(bedikos - 1)
-                            ?.takeIf { needsBedikah },
+                            ?.takeIf { bedikah != null },
                     bedikahAwaitedUntil = bedikah?.awaitedFor?.let { reminderUntil(slot, window.end + it) },
-                    bedikahBest = nextDay(slot).takeIf { needsBedikah && bestTheNextDay(slot, reasons) },
+                    bedikahBest = bestBedikah(slot, asking.map { it.first }),
                 )
             }
             // An onah before the range still belongs to it while a required bedikah keeps her separated into it.
@@ -105,19 +106,19 @@ internal class OnahBuilder(
         )
     }
 
-    /** The day after [slot]'s, as the best time for its bedikah: from the start of its day onah. */
-    private fun nextDay(slot: OnahSlot): BestBedikah {
+    /**
+     * By the setting, the day onah of the day after [slot]'s, where only day 30 of onah beinonis is [asking] for a
+     * bedikah: another vest that asks for one asks as it ends.
+     */
+    private fun bestBedikah(
+        slot: OnahSlot,
+        asking: List<Reason>,
+    ): BestBedikah? {
+        if (!ves.beinonisBedikahDays.bestTheNextDay || asking.isEmpty()) return null
+        if (!asking.all { it is Reason.OnahBeinonis && beinonis.isDay30(it) }) return null
         val day = OnahSlot(slot.dayDate.plusDays(1), Onah.DAY)
         return BestBedikah(day.dayDate, windows.of(day).start)
     }
-
-    /** By the setting, only for day 30 of onah beinonis: another vest on [slot] that asks for one asks as it ends. */
-    private fun bestTheNextDay(
-        slot: OnahSlot,
-        reasons: List<Reason>,
-    ): Boolean =
-        ves.beinonisBedikahDays.bestTheNextDay &&
-            reasons.filter { bedikahFor(slot, it) != null }.all { it is Reason.OnahBeinonis && beinonis.isDay30(it) }
 
     /**
      * Onah beinonis and a vest kavua require a bedikah after the onah (SA 189:4; Bneh Beisecha 11:1, 11:12); haflagah
@@ -136,8 +137,12 @@ internal class OnahBuilder(
                 BedikahOnOnah.REMINDER_ONLY.takeIf { ves.reminderBedikahUntil != ReminderBedikahUntil.NOT_ASKED }
             }
 
+            is Reason.KavuaOnah -> {
+                BedikahOnOnah.REQUIRED
+            }
+
             else -> {
-                BedikahOnOnah.REQUIRED.takeIf { reason is Reason.KavuaOnah }
+                null
             }
         }
 

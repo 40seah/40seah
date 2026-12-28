@@ -187,9 +187,9 @@ object SettingsCodec {
             hachodesh.choice<Kept>("yom-hachodesh-carried", {
                 it.yomHachodeshDuringFlow
             }, { r, v -> r.copy(yomHachodeshDuringFlow = v) }),
-            hachodesh.choice<Kept>("before-earliest-day", {
-                it.beforeEarliestDay
-            }, { r, v -> r.copy(beforeEarliestDay = v) }),
+            hachodesh.choice<Kept>("outside-her-cycles", {
+                it.outsideHerCycles
+            }, { r, v -> r.copy(outsideHerCycles = v) }),
             hachodesh.choice<MissingMonthDay>("missing-30th", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
