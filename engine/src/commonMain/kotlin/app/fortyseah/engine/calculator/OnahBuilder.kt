@@ -2,11 +2,13 @@ package app.fortyseah.engine.calculator
 
 import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.BeinonisBedikah
+import app.fortyseah.engine.rules.BestBedikah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.ONE_BEDIKAH
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.Reason
+import app.fortyseah.engine.rules.ReminderBedikahUntil
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestSpan
 import app.fortyseah.engine.rules.VestosRules
@@ -14,6 +16,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.OnahWindow
+import app.fortyseah.zmanim.plusDays
 import kotlin.time.Instant
 
 /** Builds the onahs of the timeline from what was projected: their times here, and the bedikah each asks for. */
@@ -43,10 +46,10 @@ internal class OnahBuilder(
                 val before = cycles.lastOrNull { it.start < window.start }
                 val permitted = before == null || before.mikvahAt?.let { it < window.end } == true
                 val bedikah =
-                    bedikahAfter(
-                        slot,
-                        reasons,
-                    ).takeIf { permitted && cycles.none { it.start >= window.start } }
+                    reasons
+                        .mapNotNull { bedikahFor(slot, it) }
+                        .maxOrNull()
+                        .takeIf { permitted && cycles.none { it.start >= window.start } }
                 val needsBedikah = bedikah != null
                 // At the start and the end of the onah, by the setting, for onah beinonis (DTH 6:8).
                 val bedikos =
@@ -74,6 +77,7 @@ internal class OnahBuilder(
                             .getOrNull(bedikos - 1)
                             ?.takeIf { needsBedikah },
                     bedikahAwaitedUntil = bedikah?.awaitedFor?.let { reminderUntil(slot, window.end + it) },
+                    bedikahBest = nextDay(slot).takeIf { needsBedikah && bestTheNextDay(slot, reasons) },
                 )
             }
             // An onah before the range still belongs to it while a required bedikah keeps her separated into it.
@@ -101,22 +105,41 @@ internal class OnahBuilder(
         )
     }
 
-    /**
-     * Onah beinonis and a vest kavua require a bedikah after the onah (SA 189:4; Bneh Beisecha 11:1, 11:12); haflagah
-     * and yom hachodesh only remind; Or Zarua needs none.
-     */
-    private fun bedikahAfter(
+    /** The day after [slot]'s, as the best time for its bedikah: from the start of its day onah. */
+    private fun nextDay(slot: OnahSlot): BestBedikah {
+        val day = OnahSlot(slot.dayDate.plusDays(1), Onah.DAY)
+        return BestBedikah(day.dayDate, windows.of(day).start)
+    }
+
+    /** By the setting, only for day 30 of onah beinonis: another vest on [slot] that asks for one asks as it ends. */
+    private fun bestTheNextDay(
         slot: OnahSlot,
         reasons: List<Reason>,
+    ): Boolean =
+        ves.beinonisBedikahDays.bestTheNextDay &&
+            reasons.filter { bedikahFor(slot, it) != null }.all { it is Reason.OnahBeinonis && beinonis.isDay30(it) }
+
+    /**
+     * Onah beinonis and a vest kavua require a bedikah after the onah (SA 189:4; Bneh Beisecha 11:1, 11:12); haflagah
+     * and yom hachodesh only remind, if they do by the setting; Or Zarua needs none.
+     */
+    private fun bedikahFor(
+        slot: OnahSlot,
+        reason: Reason,
     ): BedikahOnOnah? =
-        reasons
-            .mapNotNull {
-                when (it) {
-                    is Reason.OnahBeinonis -> beinonisBedikah(slot, it)
-                    is Reason.Haflagah, is Reason.YomHachodesh -> BedikahOnOnah.REMINDER_ONLY
-                    else -> BedikahOnOnah.REQUIRED.takeIf { _ -> it is Reason.KavuaOnah }
-                }
-            }.maxOrNull()
+        when (reason) {
+            is Reason.OnahBeinonis -> {
+                beinonisBedikah(slot, reason)
+            }
+
+            is Reason.Haflagah, is Reason.YomHachodesh -> {
+                BedikahOnOnah.REMINDER_ONLY.takeIf { ves.reminderBedikahUntil != ReminderBedikahUntil.NOT_ASKED }
+            }
+
+            else -> {
+                BedikahOnOnah.REQUIRED.takeIf { reason is Reason.KavuaOnah }
+            }
+        }
 
     /** The bedikah onah beinonis [reason] asks for after [slot], if any. */
     private fun beinonisBedikah(

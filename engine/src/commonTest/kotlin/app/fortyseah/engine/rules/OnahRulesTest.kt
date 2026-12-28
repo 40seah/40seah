@@ -1,5 +1,7 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.facts.Occasion
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.chassidishClock
@@ -316,6 +318,57 @@ class OnahRulesTest {
     }
 
     @Test
+    fun onahBeinonisMayBeSetAsideForPeriodsThatAlwaysComeByDay29() {
+        // Intervals of 27, 28 and 26 days (Am Mordechai 24, pp. 129-130).
+        val h = History().apply { sightings("10:00", "2027-01-03", "2027-01-29", "2027-02-25", "2027-03-22") }
+
+        fun day30(
+            option: LongCycles,
+            on: String,
+        ) = "beinonis30" in
+            h.timeline(on, on, customVestos { it.copy(onahBeinonisLongCycles = option) }).kinds("day of $on")
+        assertTrue(day30(LongCycles.AFTER_THREE_PAST_30, "2027-04-20"))
+        assertFalse(day30(LongCycles.AFTER_THREE_PAST_30_OR_BY_29, "2027-04-20"))
+        // One of 30 days does not end it; 30, 30 and 32 in a row do.
+        h.sighting("2027-04-20T10:00")
+        assertFalse(day30(LongCycles.AFTER_THREE_PAST_30_OR_BY_29, "2027-05-19"))
+        h.sightings("10:00", "2027-05-19", "2027-06-19")
+        assertTrue(day30(LongCycles.AFTER_THREE_PAST_30_OR_BY_29, "2027-07-18"))
+    }
+
+    @Test
+    fun aDateSoonerThanSheHasEverSeenIsKeptOrNotByTheSetting() {
+        // Intervals of 36, 37 and then 35 days: 18 April is 11 Nisan, and 11 Iyar, 18 May, is day 31.
+        val h = History().apply { sightings("10:00", "2027-01-03", "2027-02-07", "2027-03-15") }
+        val notKept = customVestos { it.copy(beforeEarliestDay = Kept.NOT_KEPT) }
+
+        fun date(
+            settings: HalachicSettings,
+            sightingOn: LocalDate,
+        ) = sightingOn.plusHebrewMonths(1).let { "hachodesh" in h.timeline("$it", "$it", settings).kinds("day of $it") }
+        assertTrue(date(notKept, LocalDate(2027, 3, 15)), "after two intervals it is not set")
+        h.sighting("2027-04-18T10:00")
+        assertTrue(date(customVestos { it }, LocalDate(2027, 4, 18)))
+        assertFalse(date(notKept, LocalDate(2027, 4, 18)))
+        // Her own interval is never sooner; and once she sees sooner, 27 days on, the date after it is kept.
+        assertTrue("haflagah35" in h.timeline("2027-05-22", "2027-05-22", notKept).kinds("day of 2027-05-22"))
+        h.sighting("2027-05-14T10:00")
+        assertTrue(date(notKept, LocalDate(2027, 5, 14)))
+    }
+
+    @Test
+    fun aPauseEndsTheEarliestDaySheHasSeen() {
+        // The intervals above, then a miscarriage and one more period: her run starts again.
+        val h = History()
+        h.sightings("10:00", "2027-01-03", "2027-02-07", "2027-03-15", "2027-04-18")
+        h.add(EntryType.MISCARRIAGE, "2027-05-20T10:00")
+        h.sighting("2027-07-01T10:00")
+        val date = LocalDate(2027, 7, 1).plusHebrewMonths(1)
+        val notKept = customVestos { it.copy(beforeEarliestDay = Kept.NOT_KEPT) }
+        assertTrue("hachodesh" in h.timeline("$date", "$date", notKept).kinds("day of $date"))
+    }
+
+    @Test
     fun anOnahIsKeptInTheDaysAfterAPeriodBegan() {
         // Yom hachodesh of 3 January falls on 1 February, three days after a period on 29 January. She keeps it even
         // while niddah, to see whether it comes (p. 82).
@@ -383,6 +436,71 @@ class OnahRulesTest {
                     it.kinds()
             }
         assertEquals(plain.end + 1.days, plain.bedikahAwaitedUntil)
+    }
+
+    @Test
+    fun anIrregularVestMayAskForNoBedikah() {
+        // The haflagah of 20 above, and day 31, whose own reminder stays.
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.cycle("2027-01-22T10:00")
+        val settings =
+            customVestos {
+                it.copy(
+                    reminderBedikahUntil = ReminderBedikahUntil.NOT_ASKED,
+                    beinonisBedikahDays = BeinonisBedikahDays.DAY_30_AND_ASK_ON_31,
+                )
+            }
+        val onahs = h.timeline(settings, LocalDate(2027, 2, 5), LocalDate(2027, 2, 28)).onahs
+        assertNull(onahs.single { "haflagah20" in it.kinds() }.bedikah)
+        assertEquals(BedikahOnOnah.REMINDER_ONLY, onahs.last { "beinonis31" in it.kinds() }.bedikah)
+    }
+
+    @Test
+    fun day30sBedikahMayBeBestOnDay31() {
+        // Day 30 is 1 February. She stays apart from its end until a bedikah, sooner than day 31 or on it (Am Mordechai
+        // 24, p. 123).
+        val h = History()
+        h.sighting("2027-01-03T10:00")
+        h.hefsek("2027-01-07T15:00")
+        h.mikvah("2027-01-14T21:00")
+        val settings =
+            customVestos {
+                it.copy(
+                    onahBeinonisDays = BeinonisDays.DAY_30,
+                    beinonisBedikahDays = BeinonisBedikahDays.DAY_30_BEST_ON_31,
+                    reminderBedikahUntil = ReminderBedikahUntil.NOT_ASKED,
+                )
+            }
+        val day31 = LocalDate(2027, 2, 2)
+        val onah = h.timeline(settings, LocalDate(2027, 2, 1), day31).onah("day of 2027-02-01")!!
+        val morning = chassidishClock.boundaries(day31, brooklyn).sunrise
+        assertEquals(BestBedikah(day31, morning), onah.bedikahBest)
+
+        fun lines(now: String) = h.todayView(now, settings).lines
+        assertTrue(StatusLine.BedikahBestOn(day31) in lines("2027-02-01T20:00"))
+        assertTrue(StatusLine.BedikahNeeded in lines("2027-02-02T12:00"))
+        val asked = h.snapshot(h.at("2027-02-01T20:00"), settings).occasions(days = 2)
+        assertEquals(morning, asked.filterIsInstance<Occasion.BedikahAfterOnah>().single().at)
+        // One the evening before is enough.
+        assertEquals(SeparatedBy.ONAH, h.status("2027-02-01T20:00", settings).separatedBy)
+        h.bedikah("2027-02-01T21:30")
+        assertNull(h.status("2027-02-01T22:00", settings).separatedBy)
+    }
+
+    @Test
+    fun aBedikahThatAnotherVestAsksForTooIsAskedForAsTheOnahEnds() {
+        // The date, 24 Shevat, is day 30 too, and its reminder comes as the onah ends.
+        val settings =
+            customVestos {
+                it.copy(
+                    onahBeinonisDays = BeinonisDays.DAY_30,
+                    beinonisBedikahDays = BeinonisBedikahDays.DAY_30_BEST_ON_31,
+                )
+            }
+        val onah = one().timeline("2027-02-01", "2027-02-01", settings).onah("day of 2027-02-01")!!
+        assertEquals(listOf("beinonis30", "hachodesh"), onah.kinds().filterNot { it == "or-zarua" }.sorted())
+        assertNull(onah.bedikahBest)
     }
 
     @Test

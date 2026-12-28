@@ -3,7 +3,7 @@
 These rules add to the root AGENTS.md, which applies here too.
 
 Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048, 0083,
-0116, 0143.
+0116, 0143, 0145.
 `SettingsTest`, `PresetTableTest` and `GoldenFixtureTest` check part of this. To change a rule, use the
 `rule-change` skill.
 

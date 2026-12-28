@@ -392,6 +392,12 @@ enum class BedikahOnOnah(
     REQUIRED(null),
 }
 
+/** The day whose day onah a bedikah is best made in: on [date], [from] its start. */
+data class BestBedikah(
+    val date: LocalDate,
+    val from: Instant,
+)
+
 /** An onah on which a period is expected. Several vestos on one onah are one [VesesOnah] with several reasons. */
 @EngineOnly
 data class VesesOnah(
@@ -418,6 +424,8 @@ data class VesesOnah(
      * when it is asked for until recorded, or when none is called for.
      */
     val bedikahAwaitedUntil: Instant? = null,
+    /** When the bedikah after it is best made, by [BeinonisBedikahDays.bestTheNextDay]; null for as it ends. */
+    val bedikahBest: BestBedikah? = null,
 ) {
     /**
      * Until when the onah keeps her separated: its end, or with a required bedikah the later of its end and the
@@ -425,6 +433,9 @@ data class VesesOnah(
      */
     val heldUntil: Instant?
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
+
+    /** From when she is reminded of the bedikah after it: its end, or [bedikahBest]. */
+    val bedikahAskedFrom: Instant get() = bedikahBest?.from ?: end
 
     /** It calls for a bedikah after it, and none is recorded. */
     val bedikahMissing: Boolean get() = bedikah != null && bedikahAt == null

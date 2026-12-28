@@ -62,6 +62,7 @@ enum class PresetId(
     GENERAL_ASHKENAZI("general-ashkenazi", MinhagGroup.ASHKENAZI),
     CHASSIDISH("chassidish", MinhagGroup.ASHKENAZI),
     CHABAD("chabad", MinhagGroup.ASHKENAZI),
+    MORDECHAI_WILLIG("mordechai-willig", MinhagGroup.ASHKENAZI, GENERAL_ASHKENAZI),
     SHULCHAN_ARUCH("shulchan-aruch", MinhagGroup.SEPHARDI),
     OVADIA_YOSEF("ovadia-yosef", MinhagGroup.SEPHARDI, SHULCHAN_ARUCH),
     MORDECHAI_ELIYAHU("mordechai-eliyahu", MinhagGroup.SEPHARDI, SHULCHAN_ARUCH),
@@ -137,6 +138,8 @@ object Presets {
                 ),
             vestos =
                 VestosRules(
+                    first(),
+                    first(),
                     first(),
                     first(),
                     first(),
@@ -256,6 +259,18 @@ enum class KavuaUprooting {
 
     /** Nothing more: the onah passing is enough. */
     BY_ITSELF,
+}
+
+/**
+ * What becomes of a vest kavua once [FixedRules.uprootingMisses] periods in a row came on other days with no other
+ * vest kavua set.
+ */
+enum class KavuaAfterChanges {
+    /** One period on it brings it back (SA 189:15), and sooner periods do not uproot it (BB 8:25). */
+    COMES_BACK,
+
+    /** It is gone, also when they all came sooner, as if it had never been set (Am Mordechai 24, pp. 126-128). */
+    GONE,
 }
 
 /** Day 31 when it is her onah beinonis without day 30 before it (the options with day 31 alone). */
@@ -497,6 +512,9 @@ enum class ReminderBedikahUntil(
 
     /** A day after the onah. */
     A_DAY(null),
+
+    /** None is asked for: a vest that is not kavua needs no bedikah (Am Mordechai 24, pp. 122-123). */
+    NOT_ASKED(null),
 }
 
 /** Whether the onah before onah beinonis is kept too: the day of day 29 when the night of day 30 is kept. */
@@ -522,6 +540,9 @@ enum class LongCycles(
     /** After three periods in a row that began on day 31 or later, until three in a row begin by day 30. */
     AFTER_THREE_PAST_30(cycles = IN_A_ROW, daysAway = null),
 
+    /** So too after three in a row that began by day 29, until three in a row begin later. */
+    AFTER_THREE_PAST_30_OR_BY_29(cycles = IN_A_ROW, daysAway = null),
+
     /** When her last three periods all began two or more days away from day 30, on the same side. */
     TWO_DAYS_AWAY(cycles = IN_A_ROW, daysAway = DAYS_FROM_DAY_30),
 
@@ -539,12 +560,17 @@ private const val DAYS_FROM_DAY_30 = 2
 enum class BeinonisBedikahDays(
     /** What a second day of it asks for; null for nothing. */
     val onSecondDay: BedikahOnOnah?,
+    /** Day 30's is asked for only from the next day's day onah on, though one made sooner is enough. */
+    val bestTheNextDay: Boolean = false,
 ) {
     DAYS_30_AND_31(BedikahOnOnah.REQUIRED),
 
     /** Day 30's is needed; day 31's is asked for, and she is permitted without it (SSH 184:9:8). */
     DAY_30_AND_ASK_ON_31(BedikahOnOnah.REMINDER_ONLY),
     DAY_30(null),
+
+    /** One, best by day on day 31, or sooner to be permitted sooner (Am Mordechai 24, p. 123). */
+    DAY_30_BEST_ON_31(null, bestTheNextDay = true),
 }
 
 /** When the bedikah on a day of onah beinonis is done. */
@@ -766,6 +792,9 @@ data class VestosRules(
     val kavuaPastShortMonth: KavuaPastShortMonth,
     val kavuaWithin24Months: KavuaWithin24Months,
     val findingsSetAVest: FindingsSetAVest,
+    /** A yom hachodesh that falls before the earliest day she has ever seen on. */
+    val beforeEarliestDay: Kept,
+    val kavuaAfterChanges: KavuaAfterChanges,
 )
 
 /** Where an onah's separation begins and ends. */

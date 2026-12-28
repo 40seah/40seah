@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.KavuaActivation
+import app.fortyseah.engine.rules.KavuaAfterChanges
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaKind
@@ -160,7 +161,7 @@ internal class KavuaFinder(
 
     /**
      * A miss counts once the kavua's onah passes with no period; a period on it restores a fixed interval or date
-     * after one time unless another kavua came between (Code of Jewish Family Purity, pp. 74-75, 81).
+     * after one time (Code of Jewish Family Purity, pp. 74-75, 81) unless another kavua or, by the setting, changes came.
      */
     private fun follow(
         k: SetKavua,
@@ -170,6 +171,7 @@ internal class KavuaFinder(
         val p = k.pattern
         val start = kavuaSources.indexOfFirst { it.slot == k.setSlot }
         var misses = 0
+        var changes = 0
 
         fun comesBack(at: OnahSlot): Boolean = p.kind.simple && replacedAt.none { it <= at }
 
@@ -182,6 +184,7 @@ internal class KavuaFinder(
             if (!checked(onah)) {
                 k.passedUnchecked(onah)
                 misses = 0
+                changes = 0
                 return false
             }
             val from = onah.plusOnahs(1)
@@ -192,9 +195,18 @@ internal class KavuaFinder(
             return true
         }
 
+        /** Counts a period [at] another day than its own; whether, by the setting, enough of them ended it there. */
+        fun change(at: OnahSlot): Boolean {
+            changes++
+            if (ves.kavuaAfterChanges == KavuaAfterChanges.COMES_BACK || changes < fixed.uprootingMisses) return false
+            if (k.uprootedAt == null) k.setAside(at)
+            return true
+        }
+
         fun hit(at: OnahSlot) {
             k.hit(at)
             misses = 0
+            changes = 0
         }
         when {
             p.kind.byInterval -> {
@@ -220,11 +232,15 @@ internal class KavuaFinder(
                         }
 
                         // A period before the kavua's onah, even on its day, never reached it (p. 82).
-                        s.slot < due -> {}
+                        s.slot < due -> {
+                            if (change(s.slot)) return
+                        }
 
                         // Missed when its onah passed.
                         else -> {
-                            if (miss(due)) continue
+                            val aside = miss(due)
+                            if (due !in k.unchecked && change(s.slot)) return
+                            if (aside) continue
                         }
                     }
                     if (expected > 0) k.expect(s.slot, expected)
@@ -251,6 +267,9 @@ internal class KavuaFinder(
                     val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
                     val on = kavuaSources.any { it.slot == slot }
+                    // A period between two of its dates is one off it, unless the first passed with no bedikah.
+                    val off = kavuaSources.lastOrNull { it.slot > prev && it.slot < slot }
+                    if (off != null && prev !in k.unchecked && !k.waitsAt(off.slot) && change(off.slot)) return
                     when {
                         k.uprootedAt != null -> {
                             // Nothing after the last entry can bring it back.

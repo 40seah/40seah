@@ -50,8 +50,8 @@ class FixedRulesTest {
             PregnancyStops.entries.map { it.from?.invoke(lastMikvah) },
         )
         assertEquals(listOf(24, null, 24, 24), AfterBirth.entries.map { it.months })
-        assertEquals(listOf(null, 3, 3, 3, 3), LongCycles.entries.map { it.cycles })
-        assertEquals(listOf(null, null, null, 2, 2), LongCycles.entries.map { it.daysAway })
+        assertEquals(listOf(null, 3, 3, 3, 3, 3), LongCycles.entries.map { it.cycles })
+        assertEquals(listOf(null, null, null, null, 2, 2), LongCycles.entries.map { it.daysAway })
         assertEquals(listOf(null, 3, null), HaflagahKept.entries.map { it.shorter })
         assertEquals(listOf(null, null, null, 3, 3), BedikahBlood.entries.map { it.leadPeriods })
         assertEquals(listOf(null, null, null, 2, 2), BedikahBlood.entries.map { it.leadOnahs })

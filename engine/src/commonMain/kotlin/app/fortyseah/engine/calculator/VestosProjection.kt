@@ -17,6 +17,7 @@ import app.fortyseah.engine.rules.VestSpan
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.rules.YomHachodeshAfterNewFlow
 import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.dayNumbered
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
@@ -212,6 +213,7 @@ internal class VestosProjection(
             // vest kavua; not while long cycles keep the haflagah alone (DT p. 76).
             fun keepHachodesh(slot: OnahSlot) =
                 ownVest(slot) && onKavua.none { it > s.slot && it < slot } &&
+                    (ves.beforeEarliestDay == Kept.KEPT || !isBeforeEarliestDay(slot)) &&
                     (ves.yomHachodeshAfterNewFlow == YomHachodeshAfterNewFlow.KEPT_ONCE || keep(slot))
             if (!longCycles.haflagahOnly) {
                 for (o in s.origins) {
@@ -310,6 +312,18 @@ internal class VestosProjection(
         return leads
     }
 
+    /**
+     * Whether [slot] comes sooner after the period before it than any she had until then, once she has a run of
+     * intervals as long as a vest takes to set, with no pause in it (Am Mordechai 24, pp. 128-129). A haflagah never does.
+     */
+    private fun isBeforeEarliestDay(slot: OnahSlot): Boolean {
+        val seen = record.sources.filter { it.slot < slot }
+        val last = seen.lastOrNull { !it.keptOnce } ?: return false
+        val intervals = seen.indices.filterNot { seen[it].keptOnce }.map(seen::daysAt)
+        if (intervals.size < fixed.kavuaTimes || null in intervals.takeLast(fixed.kavuaTimes)) return false
+        return last.slot.dayDate.dayNumberOn(slot.dayDate) < intervals.filterNotNull().min()
+    }
+
     /** Whether [reason] has an Or Zarua onah, [carriedOver] for one carried on; onah beinonis's setting places its. */
     private fun hasOrZarua(
         reason: Reason,
@@ -354,41 +368,55 @@ internal class VestosProjection(
     /** Whether onah beinonis is set aside for long cycles, from the intervals in days so far. */
     private inner class LongCycleTracker {
         private val recent = ArrayDeque<Int>()
-        var exempt = false
-            private set
+
+        /** The sides of day 30, by the setting: enough in a row on one of them set onah beinonis aside. */
+        private val sides: List<(Int) -> Boolean> =
+            with(ves.onahBeinonisLongCycles) {
+                val first = fixed.beinonisDay
+                when (this) {
+                    LongCycles.ALWAYS_KEPT -> {
+                        emptyList()
+                    }
+
+                    LongCycles.AFTER_THREE_LONG -> {
+                        listOf { it > fixed.beinonisSecondDay }
+                    }
+
+                    // YT 189:1, from day 31; when it ends is not stated, so as the option above (ADR 0044).
+                    LongCycles.AFTER_THREE_PAST_30 -> {
+                        listOf { it > first }
+                    }
+
+                    LongCycles.AFTER_THREE_PAST_30_OR_BY_29 -> {
+                        listOf({ it > first }, { it < first })
+                    }
+
+                    LongCycles.TWO_DAYS_AWAY, LongCycles.THREE_AWAY_HAFLAGAH_ONLY -> {
+                        val away = checkNotNull(daysAway)
+                        listOf({ it <= first - away }, { it >= first + away })
+                    }
+                }
+            }
+
+        /** The side her periods are on, if one sets it aside. */
+        private var side: ((Int) -> Boolean)? = null
+
+        val exempt: Boolean get() = side != null
 
         /** Yom hachodesh is set aside with onah beinonis, leaving the haflagah alone. */
         val haflagahOnly: Boolean get() = exempt && ves.onahBeinonisLongCycles == LongCycles.THREE_AWAY_HAFLAGAH_ONLY
 
         fun add(days: Int?) {
-            val inARow = ves.onahBeinonisLongCycles.cycles
+            val inARow = ves.onahBeinonisLongCycles.cycles ?: return
             if (days == null) recent.clear() else recent.addLast(days)
-            if (inARow != null && recent.size > inARow) recent.removeFirst()
-            val full = recent.size == inARow
-            val first = fixed.beinonisDay
-
-            // Exempt after enough in a row past [day], until as many come back by it.
-            fun afterRunPast(day: Int) = full && if (exempt) recent.any { it > day } else recent.all { it > day }
-            exempt =
-                when (ves.onahBeinonisLongCycles) {
-                    LongCycles.ALWAYS_KEPT -> {
-                        false
-                    }
-
-                    LongCycles.AFTER_THREE_LONG -> {
-                        afterRunPast(fixed.beinonisSecondDay)
-                    }
-
-                    // YT 189:1, from day 31; when it ends is not stated, so as the option above (ADR 0044).
-                    LongCycles.AFTER_THREE_PAST_30 -> {
-                        afterRunPast(first)
-                    }
-
-                    // Far enough from day 30, all on one side.
-                    LongCycles.TWO_DAYS_AWAY, LongCycles.THREE_AWAY_HAFLAGAH_ONLY -> {
-                        val away = ves.onahBeinonisLongCycles.daysAway
-                        full && away != null && (recent.all { it <= first - away } || recent.all { it >= first + away })
-                    }
+            if (recent.size > inARow) recent.removeFirst()
+            // Set aside until as many come off that side; where days from day 30 decide, only while all are on it.
+            val lasts = ves.onahBeinonisLongCycles.daysAway == null
+            side =
+                if (recent.size < inARow) {
+                    null
+                } else {
+                    sides.firstOrNull { recent.all(it) } ?: side?.takeIf { lasts && recent.any(it) }
                 }
         }
     }

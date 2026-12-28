@@ -225,6 +225,7 @@ class ScreenshotTest : ScreenshotTests() {
             shailahPending,
             StatusLine.PredictionsPaused,
             StatusLine.BedikahNeeded,
+            StatusLine.BedikahBestOn(thursday),
             StatusLine.KavuaSuggested,
             StatusLine.BedikahMissing(MissingBedikah(1, asked = true, thursday)),
             StatusLine.Cautioned(Caution.MIKVAH_EARLY),
@@ -359,6 +360,13 @@ class ScreenshotTest : ScreenshotTests() {
                 @Composable { TodayShot(today(states.getValue(name)), onChangeLocation = {}) }
             },
         )
+
+    /** The longest line that names no city. */
+    @Test
+    fun theBedikahBestMadeADayLaterIsWholeInEveryWindow() {
+        val view = states.getValue("2-onah").copy(lines = listOf(StatusLine.BedikahBestOn(thursday)))
+        wholeInEveryWindow("today-line", mapOf("bedikah-best-on" to { TodayShot(today(view)) }))
+    }
 
     /** The longest lines, chips and rows that name a city, in the shortest upright window and the narrowest. */
     @Test

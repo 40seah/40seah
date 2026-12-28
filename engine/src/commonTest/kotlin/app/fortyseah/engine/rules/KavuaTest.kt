@@ -499,4 +499,67 @@ class KavuaTest {
         val t = h.timeline("${first.plusHebrewMonths(3)}", "${first.plusHebrewMonths(3)}")
         assertEquals(listOf(KavuaKind.YOM_HACHODESH), t.kavuahs.map { it.pattern.kind })
     }
+
+    /** Three periods in a row on other days end a vest kavua for good (Am Mordechai 24, pp. 126-128). */
+    private val gone = customVestos { it.copy(kavuaAfterChanges = KavuaAfterChanges.GONE) }.uprootedByPasses()
+
+    @Test
+    fun threeSoonerPeriodsEndAVestKavuaOnlyByTheSetting() {
+        // After the kavua of 20, periods 15, 17 and 16 days on: each before its day.
+        val h = every20Days().apply { sightings("10:00", "2027-03-15", "2027-03-31") }
+        val next = "day of 2027-04-19"
+        assertTrue("kavua-haflagah20" in h.timeline("2027-04-01", "2027-04-30", gone).kinds(next), "two changes so far")
+        h.sighting("2027-04-15T10:00")
+        val comesBack = h.timeline("2027-04-16", "2027-05-31", Presets.of(PresetId.CHASSIDISH).uprootedByPasses())
+        assertEquals(listOf("kavua-haflagah20"), comesBack.kinds("day of 2027-05-04"))
+        val t = h.timeline("2027-04-16", "2027-05-31", gone)
+        assertTrue(t.kinds("day of 2027-05-04").none { it.startsWith("kavua") })
+        assertTrue("beinonis30" in t.kinds("day of 2027-05-14"), "with no vest kavua, onah beinonis is kept")
+        // From the third of them on, not from its day passing.
+        assertTrue(t.kavuahs.single().uprootedBy(h.at("2027-04-15T10:00")))
+    }
+
+    @Test
+    fun aVestKavuaThatIsGoneDoesNotComeBackAfterOnePeriodOnIt() {
+        // Three periods later than its day (30, 30 and 32 days), then one 20 days on.
+        val h = every20Days()
+        h.sightings("10:00", "2027-03-30", "2027-04-28", "2027-05-29", "2027-06-17")
+        val t = h.timeline("2027-06-18", "2027-07-31", gone)
+        assertEquals(listOf("haflagah20"), t.kinds("day of 2027-07-06").filterNot { it == "or-zarua" })
+        assertNotNull(t.kavuahs.single().uprootedFrom)
+        // A pass with no bedikah, where one is needed, is no change: whether she saw then is in doubt.
+        val needsBedikah = gone.copy(vestos = gone.vestos.copy(kavuaUprooting = KavuaUprooting.NEEDS_BEDIKAH))
+        assertTrue(
+            "kavua-haflagah20" in h.timeline("2027-06-18", "2027-07-31", needsBedikah).kinds("day of 2027-07-06"),
+        )
+    }
+
+    @Test
+    fun onePeriodOnAVestKavuaStartsTheCountOfChangesAgain() {
+        // Two sooner periods, one on its day, and two sooner again.
+        val h = every20Days()
+        h.sightings("10:00", "2027-03-15", "2027-03-31", "2027-04-19", "2027-05-03", "2027-05-19")
+        assertTrue("kavua-haflagah20" in h.timeline("2027-05-20", "2027-06-30", gone).kinds("day of 2027-06-07"))
+    }
+
+    @Test
+    fun aVestKavuaOfADateIsGoneAfterThreePeriodsOnOtherDates() {
+        // Periods on 13 Elul, 14 Tishrei and 13 Cheshvan, each still flowing on the 15th.
+        val sooner = onThe15th().apply { sightings("10:00", "2027-09-15", "2027-10-15", "2027-11-13") }
+        val kavua = "kavua-hachodesh15"
+        val to15Kislev = { settings: HalachicSettings -> sooner.timeline("2027-11-14", "2027-12-31", settings) }
+        assertTrue(kavua in to15Kislev(Presets.of(PresetId.CHASSIDISH)).kinds("day of 2027-12-15"))
+        assertTrue(kavua !in to15Kislev(gone).kinds("day of 2027-12-15"))
+        // Periods after it, on 20 Elul, 22 Tishrei and 19 Cheshvan, and then one on 15 Kislev.
+        val later = onThe15th()
+        later.sightings("10:00", "2027-09-22", "2027-10-23", "2027-11-19", "2027-12-15")
+        assertTrue(kavua !in later.timeline("2028-01-01", "2028-01-31", gone).kinds("day of 2028-01-14"))
+    }
+
+    @Test
+    fun aVestKavuaThatOnlyPassedStillComesBackAfterOnePeriodOnIt() {
+        // No period at all on 15 Elul, 15 Tishrei and 15 Cheshvan, then one on 15 Kislev.
+        val h = onThe15th().apply { sighting("2027-12-15T10:00") }
+        assertTrue("kavua-hachodesh15" in h.timeline("2028-01-01", "2028-01-31", gone).kinds("day of 2028-01-14"))
+    }
 }

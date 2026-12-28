@@ -1367,7 +1367,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/BeinonisCount.kt` _(selected)_
 
-- `BeinonisCount`: the `days` of onah beinonis after a sighting, and whether one `isDay31` or its `isSecondDay`.
+- `BeinonisCount`: the `days` of onah beinonis after a sighting, and whether one `isDay30`, `isDay31` or its
+  `isSecondDay`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
 

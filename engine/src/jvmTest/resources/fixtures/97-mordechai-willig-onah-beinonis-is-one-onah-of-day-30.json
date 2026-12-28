@@ -1,0 +1,17 @@
+{
+  "name": "R. Mordechai Willig: after a night onset, onah beinonis is the night of day 30 alone",
+  "notes": "Synthetic. A sighting by night, the night of 5 Shevat 5787. Day 30 is kept by its night only, with no onah before it and no day 31, and the date by the night of 5 Adar I, with no Or Zarua onah (Am Mordechai 24, pp. 120 and 123). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-willig" },
+  "range": ["2027-02-01", "2027-02-28"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-12T22:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-02-10": ["beinonis30"],
+      "night of 2027-02-11": ["hachodesh"]
+    },
+    "onahsComplete": true
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "R. Mordechai Willig: a shorter cycle uproots the longer interval, and a date that fell in its flow is not carried",
+  "notes": "Synthetic. Intervals of 32 and then 25 days: the 32 is not kept after the third flow (Am Mordechai 24, pp. 127 to 128). The date of the second flow, 26 of the month, fell on 5 March while the third flow went on, and is not carried to 26 Adar II, 4 April (p. 128). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-willig" },
+  "range": ["2027-03-10", "2027-04-15"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-02-03T10:00" },
+    { "type": "sighting", "at": "2027-02-27T10:00" },
+    { "type": "hefsek", "at": "2027-03-07T16:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-03-23": ["haflagah25"],
+      "day of 2027-03-28": ["beinonis30"],
+      "day of 2027-03-29": ["hachodesh"]
+    },
+    "onahsComplete": true
+  }
+}

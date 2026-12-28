@@ -158,6 +158,7 @@
     <string name="preset_general_ashkenazi">אשכנזיש (אלגעמיין)</string>
     <string name="preset_chassidish">חסידיש</string>
     <string name="preset_chabad">חב״ד</string>
+    <string name="preset_mordechai_willig">ר׳ מרדכי וויליג</string>
     <string name="preset_shulchan_aruch">ספרדיש (אלגעמיין)</string>
     <string name="preset_ovadia_yosef">ר׳ עובדיה יוסף</string>
     <string name="preset_mordechai_eliyahu">ר׳ מרדכי אליהו</string>
@@ -298,6 +299,12 @@
     <string name="option_needs_bedikah_short">נאר מיט א בדיקה</string>
     <string name="option_by_itself">עס איז גענוג אז די עונה גייט פארביי</string>
     <string name="option_by_itself_short">די עונה גייט פארביי</string>
+    <string name="rule_vestos_kavua_after_changes">א וסת קבוע נאך דריי ראיות נאכאנאנד אויף אנדערע טעג</string>
+    <string name="rule_vestos_kavua_after_changes_short">נאך דריי אנדערע ראיות</string>
+    <string name="option_comes_back">איין ראיה אין זיין צייט ברענגט אים צוריק; פריערדיגע ראיות רייסן אים נישט אפ</string>
+    <string name="option_comes_back_short">קומט צוריק</string>
+    <string name="option_gone">אינגאנצן אפגערייסן, אויך אויב אלע זענען געווען פריער</string>
+    <string name="option_gone_short">אינגאנצן אפגערייסן</string>
     <string name="rule_vestos_weekday_vest">וויפיל מאל שטעלן א וסת אויף א טאג אין דער וואך</string>
     <string name="rule_vestos_weekday_vest_short">וסת אויף א טאג אין דער וואך</string>
     <string name="option_three_periods">דריי מאל, נאר לחומרא ביז א פערטע</string>
@@ -342,9 +349,10 @@
     <string name="rule_vestos_reminder_bedikah_until">א דערמאנונג פאר א בדיקה נאך אן עונה: ביז ווען</string>
     <string name="rule_vestos_reminder_bedikah_until_short">בדיקה דערמאנונג</string>
     <string name="option_second_onah_or_a_day">דאס שפעטערע פון א טאג און דער סוף פון דער צווייטער עונה דערנאך</string>
-    <string name="option_second_onah_or_a_day_short">ביזן סוף פון דער צווייטער עונה</string>
+    <string name="option_second_onah_or_a_day_short">ביז די צווייטע עונה</string>
     <string name="option_a_day">א טאג נאך דער עונה</string>
     <string name="option_a_day_short">א טאג</string>
+    <string name="option_not_asked">אן א דערמאנונג</string>
     <string name="status_ask_rav">א שאלה פארן רב</string>
     <string name="settings_rav">שאלות פארן רב</string>
     <string name="rav_open">צו פרעגן</string>
@@ -410,6 +418,8 @@
     <string name="option_day_30_and_ask_on_31">טאג ל׳, און א דערמאנונג טאג ל״א</string>
     <string name="option_day_30_and_ask_on_31_short">ל׳, דערמאנונג ל״א</string>
     <string name="option_day_30">טאג ל׳</string>
+    <string name="option_day_30_best_on_31">טאג ל׳, און בעסער בודק זיין טאג ל״א</string>
+    <string name="option_day_30_best_on_31_short">ל׳, בעסער ל״א</string>
     <string name="option_day_31">טאג ל״א</string>
     <string name="option_day_31_and_30_after_short_month">טאג ל״א, און טאג ל׳ נאך א חודש חסר</string>
     <string name="option_day_31_and_30_after_short_month_short">טאג ל״א, ל׳ נאך א חודש חסר</string>
@@ -473,6 +483,8 @@
     <string name="option_uprooted_short">נעקר</string>
     <string name="rule_vestos_yom_hachodesh_carried">א יום החודש וואס איז געפאלן בעת א שפעטערער ראיה, א חודש שפעטער</string>
     <string name="rule_vestos_yom_hachodesh_carried_short">בעת א שפעטערער ראיה</string>
+    <string name="rule_vestos_before_earliest_day">א יום החודש וואס קומט פריער ווי אלע מחזורים ביז יעצט, נאך דריי מחזורים</string>
+    <string name="rule_vestos_before_earliest_day_short">פריער ווי אלע מחזורים</string>
     <string name="rule_vestos_in_pregnancy">די וסתות הערן אויף ביי הריון</string>
     <string name="rule_vestos_in_pregnancy_short">וסתות הערן אויף</string>
     <string name="option_at_three_months">פון דריי חדשים</string>
@@ -535,6 +547,8 @@
     <string name="option_days_60_and_90_short">טעג ל׳, ס׳ און צ׳</string>
     <string name="option_after_three_past_30">נישט נאך דריי מחזורים פון טאג ל״א און ווייטער</string>
     <string name="option_after_three_past_30_short">ביז דריי פון ל״א ווייטער</string>
+    <string name="option_after_three_past_30_or_by_29">נישט נאך דריי מחזורים פון טאג ל״א און ווייטער, אדער דריי ביז טאג כ״ט</string>
+    <string name="option_after_three_past_30_or_by_29_short">דריי פון ל״א אדער ביז כ״ט</string>
     <string name="option_three_away_haflagah_only">נאך דריי מחזורים צוויי טעג אדער מער ווייט פון טאג ל׳, נאר די הפלגה</string>
     <string name="option_three_away_haflagah_only_short">נאך דריי, נאר די הפלגה</string>
     <string name="option_once_near_end">איין מאל, נאנט צום סוף פון דער עונה</string>
@@ -719,6 +733,7 @@
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): די [ראיה](sighting) %1$s, נאכאמאל געהאלטן ווייל דער דאטום איז געפאלן בעת א שפעטערער ראיה</string>
     <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s</string>
     <string name="status_bedikah_needed">מ׳דארף א בדיקה נאך דער עונה</string>
+    <string name="status_bedikah_best_on">מ׳דארף א בדיקה נאך דער עונה: בעסער בייטאג, %1$s, אדער פריער כדי צו זיין מותר פריער</string>
     <string name="status_kavua_suggested">א סדר קען זיין א וסת קבוע · זעהט אין סעטינגס</string>
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">יעדע %1$s טעג</string>

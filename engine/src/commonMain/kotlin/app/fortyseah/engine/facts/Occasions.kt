@@ -142,8 +142,10 @@ internal fun occasions(
             }
     }
     ahead.onahsAwaitingBedikah
-        .filter { it.end > from.atStartOfDayIn(place.timeZone) }
-        .forEach { out += Occasion.BedikahAfterOnah(it.end, it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE) }
+        .filter { it.bedikahAskedFrom > from.atStartOfDayIn(place.timeZone) }
+        .forEach {
+            out += Occasion.BedikahAfterOnah(it.bedikahAskedFrom, it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE)
+        }
     clock.restWindows(from, last, place).forEach { window ->
         out +=
             Occasion.Rest(

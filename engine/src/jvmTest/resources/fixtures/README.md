@@ -32,8 +32,8 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
 
 - Each file has a line in `../rules-number.txt`; `RulesNumberTest` fails with the line to write (engine/AGENTS.md).
 - `settings` is optional; without it the Chassidish preset applies. `"preset"` names any preset
-  (`general-ashkenazi`, `chabad`, `shulchan-aruch`, `ovadia-yosef`, `mordechai-eliyahu`). Keys are those of
-  `SettingsCodec`, and any value other than the preset's needs `"preset": "custom"`.
+  (`general-ashkenazi`, `chabad`, `mordechai-willig`, `shulchan-aruch`, `ovadia-yosef`, `mordechai-eliyahu`). Keys are
+  those of `SettingsCodec`, and any value other than the preset's needs `"preset": "custom"`.
 - Entry times are local clock times at `place`. Types: `sighting`, `hefsek`, `mikvah`, `bedikah`,
   `missed_bedikah` (a day of the seven she says she did not check on), `pregnancy`, `birth`, `miscarriage`,
   `stopped_nursing`, `shailah` (with `outcome` `pending`, `continue` or `niddah`, and `"aboutBedikah": true` for a
