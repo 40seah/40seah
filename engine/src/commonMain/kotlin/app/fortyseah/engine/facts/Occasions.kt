@@ -16,6 +16,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.RestWindow
+import app.fortyseah.zmanim.rounded
 import app.fortyseah.zmanim.roundedEarlier
 import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
@@ -35,8 +36,8 @@ sealed interface RestState {
 }
 
 /**
- * Something a reminder can be about: the moment it is about, [at], and when it is over, [ends]. A time the reminder
- * names is to the minute, on its strict side (ADR 0126).
+ * Something a reminder can be about: the moment it is about, [at], and when it is over, [ends]. [at] is to the minute,
+ * on its strict side (ADR 0126), but for [Rest]'s; [ends] is exact.
  */
 sealed interface Occasion {
     val at: Instant
@@ -129,7 +130,7 @@ internal fun occasions(
     if (!status.vestosPaused) {
         ahead.onahsWhilePermitted
             .filter { it.end > now }
-            .forEach { out += Occasion.OnahStart(it.slot.onah, it.start.roundedEarlier(), it.end) }
+            .forEach { out += Occasion.OnahStart(it.slot.onah, it.told.start, it.end) }
     }
     timeline.cycles.forEach { cycle ->
         cycle.sevenDays
@@ -149,7 +150,10 @@ internal fun occasions(
     }
     ahead.onahsAwaitingBedikah
         .filter { it.end > from.atStartOfDayIn(place.timeZone) }
-        .forEach { out += Occasion.BedikahAfterOnah(it.end, it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE) }
+        .forEach {
+            out +=
+                Occasion.BedikahAfterOnah(it.told.endExclusive, it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE)
+        }
     clock.restWindows(from, last, place).forEach { window ->
         out +=
             Occasion.Rest(
@@ -180,7 +184,7 @@ internal fun restState(
             .joinTouching({ it.start }, { it.endExclusive }) { span, end -> span.start..<end }
     if (spans.isEmpty()) return RestState.AllPermitted
     if (spans.singleOrNull() == window.span) return RestState.AllSeparated
-    return RestState.SeparatedPart(spans.map { it.start.roundedEarlier()..<it.endExclusive.roundedLater() })
+    return RestState.SeparatedPart(spans.map { it.rounded() })
 }
 
 /**

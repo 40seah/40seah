@@ -100,7 +100,7 @@ internal fun entryLines(
         typeName(type),
         when {
             nights != null -> nightText(day, nights) ?: "${stringResource(Res.string.entry_night_of)} $date"
-            type.hasTime && !type.isOfADay -> stringResource(DesignRes.string.two_parts, date, time)
+            type.hasTime -> stringResource(DesignRes.string.two_parts, date, time)
             else -> date
         },
         if (type == EntryType.SHAILAH && entry.shailahOutcome != ShailahOutcome.PENDING) {

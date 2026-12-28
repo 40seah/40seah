@@ -9,6 +9,7 @@ import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.dayOfNightAfter
 import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.rounded
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration
@@ -385,6 +386,9 @@ data class VesesOnah(
      */
     val heldUntil: Instant?
         get() = if (bedikah == BedikahOnOnah.REQUIRED) bedikahAt?.let { maxOf(it, end) } else end
+
+    /** Its start and end as the app says them, to the minute (ADR 0126). */
+    val told: OpenEndRange<Instant> get() = (start..<end).rounded()
 
     /** It calls for a bedikah after it, and none is recorded. */
     val bedikahMissing: Boolean get() = bedikah != null && bedikahAt == null

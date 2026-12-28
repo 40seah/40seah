@@ -78,5 +78,8 @@ class TestSetting(
 /** The setting a place is kept in. */
 val homePlace = TestSetting("home-place")
 
+/** Every luach time with all its shitos on. */
+val everyShita: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { it.shitos }
+
 /** Every luach time's starting shitos: what a phone shows before any is chosen. */
 val startingShitos: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { STARTING_SHITOS[it].orEmpty() }

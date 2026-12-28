@@ -11,19 +11,30 @@ fun Instant.roundedEarlier(): Instant =
 /** The first whole minute from this moment on: the strict side of a time that begins or permits something (ADR 0126). */
 fun Instant.roundedLater(): Instant = upFrom(roundedEarlier(), 1.minutes)
 
+/** A span as it is told: what starts goes to the minute before, and what is permitted after it to the minute after. */
+fun OpenEndRange<Instant>.rounded(): OpenEndRange<Instant> = start.roundedEarlier()..<endExclusive.roundedLater()
+
 /** [whole], this moment without what is over a whole [unit], or the next one when something was. */
 fun Instant.upFrom(
     whole: Instant,
     unit: Duration,
 ): Instant = if (whole < this) whole + unit else whole
 
-/** The times the calendar counts by, each with the side it is [rounded] to for the screen; the others are [LuachZman]s. */
+/**
+ * The times every list of a day shows, each with where a day has it and the side it is [rounded] to. Which of them can
+ * be set is [CalendarTime]'s list; the luach's times are [LuachZman]s.
+ */
 enum class Zman(
+    private val exact: (DayZmanim) -> Instant?,
     val rounded: (Instant) -> Instant,
 ) {
-    SUNRISE(Instant::roundedLater),
-    CANDLE_LIGHTING(Instant::roundedEarlier),
-    SUNSET(Instant::roundedEarlier),
-    NIGHTFALL(Instant::roundedLater),
-    HAVDALAH(Instant::roundedLater),
+    SUNRISE(DayZmanim::sunrise, Instant::roundedLater),
+    CANDLE_LIGHTING(DayZmanim::candleLighting, Instant::roundedEarlier),
+    SUNSET(DayZmanim::sunset, Instant::roundedEarlier),
+    NIGHTFALL(DayZmanim::nightfall, Instant::roundedLater),
+    HAVDALAH(DayZmanim::havdalah, Instant::roundedLater),
+    ;
+
+    /** This time on [day], to the minute; null where the sun gives none. */
+    fun on(day: DayZmanim): Instant? = exact(day)?.let(rounded)
 }

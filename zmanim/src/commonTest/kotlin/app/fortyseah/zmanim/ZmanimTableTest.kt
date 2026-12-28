@@ -76,7 +76,12 @@ class ZmanimTableTest {
                 LuachZman.LATEST_EATING_CHAMETZ to chametz,
                 LuachZman.LATEST_BURNING_CHAMETZ to chametz,
                 LuachZman.MIDDAY to listOf(null),
-                LuachZman.MINCHA_GEDOLAH to listOf(Measure.Gra, Measure.AfterMidday(30.0), Measure.LaterOfTwo),
+                LuachZman.MINCHA_GEDOLAH to
+                    listOf(
+                        Measure.Gra,
+                        Measure.AfterMidday(30.0),
+                        Measure.LaterOf(Measure.AfterMidday(30.0), Measure.Gra),
+                    ),
                 LuachZman.MINCHA_KETANAH to listOf(Measure.Gra, hours[0]),
                 LuachZman.PLAG_HAMINCHA to listOf(Measure.Gra, hours[0]),
                 LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS to listOf(Measure.Minutes(58.5), null),

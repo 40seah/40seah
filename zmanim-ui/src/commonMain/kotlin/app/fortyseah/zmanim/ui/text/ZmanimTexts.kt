@@ -1,6 +1,7 @@
 package app.fortyseah.zmanim.ui.text
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.named
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
@@ -10,8 +11,9 @@ import app.fortyseah.zmanim.ui.res.allStringResources
 import app.fortyseah.zmanim.ui.res.shita_after_midday
 import app.fortyseah.zmanim.ui.res.shita_after_molad
 import app.fortyseah.zmanim.ui.res.shita_gra
-import app.fortyseah.zmanim.ui.res.shita_later_of_two
+import app.fortyseah.zmanim.ui.res.shita_later_of
 import app.fortyseah.zmanim.ui.res.shita_magen_avraham
+import app.fortyseah.zmanim.ui.res.shita_only_stricter
 import app.fortyseah.zmanim.ui.res.shita_seasonal_minutes
 import app.fortyseah.zmanim.ui.res.twilight_degrees_value
 import app.fortyseah.zmanim.ui.res.twilight_minutes_value
@@ -60,8 +62,8 @@ fun measureText(measure: Measure): String =
             stringResource(Res.string.shita_magen_avraham, measureText(measure.dawn))
         }
 
-        Measure.LaterOfTwo -> {
-            stringResource(Res.string.shita_later_of_two)
+        is Measure.LaterOf -> {
+            stringResource(Res.string.shita_later_of, measureText(measure.first), measureText(measure.second))
         }
     }
 
@@ -69,6 +71,11 @@ fun measureText(measure: Measure): String =
 @Composable
 fun shitaText(shita: Shita): String =
     shita.measure?.let { measureText(it) } ?: stringResource(Res.allStringResources.named("shita.${shita.key}"))
+
+/** The library's warning on [shita], wherever its time is shown or chosen; null when it gives none. */
+@Composable
+internal fun onlyStricterText(shita: Shita): String? =
+    if (shita.onlyStricter) stringResource(Res.string.shita_only_stricter) else null
 
 /** The quiet line under a row of the Zmanim page: "72 minutes after sunset", "At sea level". */
 @Composable
@@ -91,6 +98,6 @@ fun howText(how: How): String =
         }
 
         is How.ByShita -> {
-            shitaText(how.shita)
+            dateLineText(listOfNotNull(shitaText(how.shita), onlyStricterText(how.shita)))
         }
     }

@@ -19,20 +19,26 @@ time printed to the nearest minute can be lenient by half a minute.
   `KosherJavaOracleTest` compares each shita with KosherJava.
 - **A shita's label comes from the library's own description of it** (`Shita.measure`). It has none for Rabbeinu Tam's
   two stars and for halfway between the moldos, whose labels are texts of ours by the shita's key.
+- **The luach's times are only shown.** Turning one on changes nothing the calendar counts. So where nightfall is not 72
+  minutes, Rabbeinu Tam's bein hashmashos on the page can differ from the one the calendar works out from its nightfall;
+  its label says which one it is.
 - **A time that comes on some days only is left out on the others:** the times of chametz are listed on Erev Pesach,
   and those of Kiddush Levana on the day they fall. A daily time the sun does not reach still has its row.
-- **Plag Hamincha by the Magen Avraham's day says "Only to be stricter"** beside its switch, since the library gives it
-  only for that: it can come after sunset.
+- **Two times say "Only to be stricter",** beside their switch and on the page, since the library warns against them
+  otherwise: Plag Hamincha by the Magen Avraham's day, which can come after sunset, and 30 minutes after midday for
+  Greater Mincha, which in summer comes before the Gra's.
 - **Each app has a starting list of its own,** handed to `StoredSettings`. 40seah's is what it was, dawn at 16.1° and
-  midday (`STARTING_SHITOS`), and every new time is off until turned on.
+  midday (`STARTING_SHITOS`, held by `SettingsRepositoryTest`), and every new time is off until turned on.
 - **A time is shown to the whole minute on its strict side,** by the owner's decision of 27 December 2026. What ends
   something, such as the latest Shema or sunset, goes to the minute before; what begins or permits something, such as
-  nightfall or misheyakir, to the minute after. A time exactly on the minute stays. The side is part of each time's
+  nightfall, misheyakir or Rabbeinu Tam's bein hashmashos, to the minute after. A time exactly on the minute stays. The side is part of each time's
   definition in `:zmanim` (`Zman`, `LuachZman`), and `Rounding.kt` alone rounds.
 - **The engine rounds what it tells, never what it works with.** Its facts name a deadline and the start of an onah at
   the earlier minute, and nightfall, mikvah night and the end of an onah at the later one. So one sunset can read 4:37
   as a hefsek's deadline and 4:38 as the end of an onah. Days, onahs and deadlines are worked out and compared to the
   second, as before.
+- **A hefsek or mikvah is listed without a time,** on its day's card and among the deleted entries: its moment only
+  stands for the day or the night, and a mikvah saved at nightfall would read a minute before it.
 - **Misheyakir's Hebrew name is ours,** "משיכיר", as the library's has its brackets misplaced. Rabbeinu Tam's bein
   hashmashos keeps the name ADR 0066 gave it.
 
@@ -42,5 +48,6 @@ time printed to the nearest minute can be lenient by half a minute.
   they fall exactly on the minute. Dawn, midday, sunset, candle lighting, a hefsek's deadline and the start of an onah
   read as they did. `RoundingTest` and `RoundedMinutesTest` list them.
 - A reminder set some time before one of these goes by the minute it names, so by less than a minute earlier or later.
-- No entry counts for another day and no answer of the engine changes, so `Engine.RULES_NUMBER` stays.
+- No entry counts for another day, and no day, onah or deadline moves, so `Engine.RULES_NUMBER` stays. Until both phones
+  that share a calendar have this version, they can name a minute apart, which is not worth asking for an update.
 - What was stored in the zmanim table is read as before.

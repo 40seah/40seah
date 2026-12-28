@@ -208,9 +208,8 @@ class HalachicClock(
     ): RestTime? {
         val begins = lightsCandlesBeforeSunsetOn(date, place)
         if (!begins && restDayEndingOn(date, place) == null) return null
-        val day = zmanim.day(date, place)
-        val (zman, at) = if (begins) Zman.CANDLE_LIGHTING to day.candleLighting else Zman.HAVDALAH to day.havdalah
-        return at?.let { RestTime(zman.rounded(it).toLocalDateTime(place.timeZone).time, begins) }
+        val at = (if (begins) Zman.CANDLE_LIGHTING else Zman.HAVDALAH).on(zmanim.day(date, place)) ?: return null
+        return RestTime(at.toLocalDateTime(place.timeZone).time, begins)
     }
 
     /** [date], or the last weekday before it when its daytime is Shabbos or Yom Tov at [place]. */

@@ -5,8 +5,6 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.civilDays
-import app.fortyseah.zmanim.roundedEarlier
-import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
@@ -138,8 +136,8 @@ internal fun onahsOn(
         }.map {
             OnahDetail(
                 it.slot.onah,
-                it.start.roundedEarlier(),
-                it.end.roundedLater(),
+                it.told.start,
+                it.told.endExclusive,
                 whyLines(it, entryDate),
                 it.isApproximate,
                 it.startsSoonerHere,

@@ -338,12 +338,7 @@ internal fun todayView(
                     val onah = status.onah
                     if (onah != null) {
                         lines += StatusLine.OnahNow(onah.slot.onah)
-                        lines +=
-                            StatusLine.OnahTimes(
-                                onah.start.roundedEarlier(),
-                                onah.end.roundedLater(),
-                                mainReason(onah),
-                            )
+                        lines += StatusLine.OnahTimes(onah.told.start, onah.told.endExclusive, mainReason(onah))
                     } else {
                         lines += StatusLine.BedikahNeeded
                     }
@@ -365,7 +360,7 @@ internal fun todayView(
                     val days = today.daysUntil(onahDate)
                     ring = Ring.Countdown(fractionRemaining(from, next.start, now))
                     if (days <= 0) {
-                        lines += StatusLine.NextOnahToday(next.slot.onah, next.start.roundedEarlier(), onahDate)
+                        lines += StatusLine.NextOnahToday(next.slot.onah, next.told.start, onahDate)
                     } else {
                         permittedDays = days
                         lines += StatusLine.NextOnah(next.slot.onah, onahDate)

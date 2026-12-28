@@ -124,9 +124,9 @@ private fun zmanimRows(
     val night = if (havdalah && ownEnd == null) Zman.HAVDALAH else Zman.NIGHTFALL
     return buildList {
         addAll(keyRows(times.sunrise, times.sunset, times.nightfall, night, rules))
-        ownEnd?.let { add(zmanRow(Zman.HAVDALAH, times.havdalah, How.AfterSunset(it.measure))) }
+        ownEnd?.let { add(ZmanRow(Zman.HAVDALAH.title, Zman.HAVDALAH.on(times), How.AfterSunset(it.measure))) }
         val lit = How.BeforeSunset(rules.candleLightingMinutes)
-        if (candles) add(zmanRow(Zman.CANDLE_LIGHTING, times.candleLighting, lit))
+        if (candles) add(ZmanRow(Zman.CANDLE_LIGHTING.title, Zman.CANDLE_LIGHTING.on(times), lit))
         luach.forEach { time ->
             add(ZmanRow(time.zman.title, time.at, How.ByShita(time.shita).takeIf { time.zman.only == null }))
         }

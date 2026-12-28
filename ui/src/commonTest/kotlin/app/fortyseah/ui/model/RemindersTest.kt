@@ -288,7 +288,7 @@ class RemindersTest {
     fun aBedikahIsDueAsTheOnahEnds() {
         val list = schedule(cycle, Instant.parse("2026-12-24T15:00:00Z")).ahead
         val after = list.filter { it.text == ReminderText.Bedikah(BedikahSlot.AfterOnah) }
-        assertEquals(onahWithBedikah.end, after.first().at)
+        assertEquals(onahWithBedikah.told.endExclusive, after.first().at)
     }
 
     @Test

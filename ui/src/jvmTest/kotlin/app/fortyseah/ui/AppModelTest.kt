@@ -289,7 +289,7 @@ class AppModelTest {
         // Moved to Friday, Nov 27: half an hour before candle lighting.
         model.entry.pickDate(LocalDate(2026, 11, 27))
         val friday = assertNotNull(model.entry.draft).at
-        assertTrue(friday < model.calendar.sunset(LocalDate(2026, 11, 27), brooklyn) - 30.minutes - 15.minutes)
+        assertTrue(friday < sunset(LocalDate(2026, 11, 27), brooklyn) - 30.minutes - 15.minutes)
         // A sighting changed to a hefsek takes the time too; a hefsek changed to a mikvah takes that night's.
         model.entry.cancel()
         model.entry.pressOn(LocalDate(2026, 11, 24), Action.SIGHTING)
@@ -402,7 +402,7 @@ class AppModelTest {
         model.entry.press(Action.HEFSEK)
         val at = assertNotNull(model.entry.draft).at
         assertEquals(sighting.at + 1.minutes, at)
-        assertTrue(at < model.calendar.sunset(LocalDate(2026, 11, 29), brooklyn))
+        assertTrue(at < sunset(LocalDate(2026, 11, 29), brooklyn))
     }
 
     @Test
@@ -423,7 +423,7 @@ class AppModelTest {
         model.entry.pressOn(day, Action.HEFSEK)
         model.entry.pickPlace(jerusalem)
         assertEquals(model.calendar.usualTime(EntryType.HEFSEK, day, jerusalem), model.entry.draft?.at)
-        assertTrue(assertNotNull(model.entry.draft).at < model.calendar.sunset(day, jerusalem))
+        assertTrue(assertNotNull(model.entry.draft).at < sunset(day, jerusalem))
     }
 
     @Test
@@ -444,7 +444,7 @@ class AppModelTest {
         assertEquals(LocalDate(2026, 11, 27), model.calendar.entryDay(EntryType.HEFSEK, late.at, brooklyn))
         model.entry.openEntry(late.id)
         model.entry.pickDate(LocalDate(2026, 11, 26))
-        assertTrue(assertNotNull(model.entry.draft).at < model.calendar.sunset(LocalDate(2026, 11, 26), brooklyn))
+        assertTrue(assertNotNull(model.entry.draft).at < sunset(LocalDate(2026, 11, 26), brooklyn))
     }
 
     @Test

@@ -20,7 +20,6 @@ import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.title
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarTime
-import app.fortyseah.zmanim.DayZmanim
 import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
@@ -33,7 +32,6 @@ import app.fortyseah.zmanim.ui.model.TwilightValue
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
-import app.fortyseah.zmanim.ui.res.shita_only_stricter
 import app.fortyseah.zmanim.ui.res.twilight_degrees
 import app.fortyseah.zmanim.ui.res.twilight_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_calendar_uses
@@ -49,6 +47,7 @@ import app.fortyseah.zmanim.ui.res.zmanim_this_friday
 import app.fortyseah.zmanim.ui.res.zmanim_tonight
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.minutesText
+import app.fortyseah.zmanim.ui.text.onlyStricterText
 import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.validOrNull
 import kotlinx.datetime.DayOfWeek
@@ -83,7 +82,7 @@ fun ZmanimSettingsPage(
             } else {
                 ListRow(
                     stringResource(zman.title),
-                    value = if (on.isEmpty()) onOff(false) else on.map { shitaText(it) }.joinToString(" · "),
+                    value = dateLineText(on.map { shitaText(it) }.ifEmpty { listOf(onOff(false)) }),
                     onClick = { onOpen(ZmanimTable.key(zman)) },
                 )
             }
@@ -135,7 +134,7 @@ fun ZmanimCard(
     when (CalendarTime.of(key)) {
         CalendarTime.NIGHTFALL -> {
             NightfallEditor(rules, onRules)
-            TimeItGives(place, today, rules, Res.string.zmanim_tonight, Zman.NIGHTFALL) { it.nightfall }
+            TimeItGives(place, today, rules, Res.string.zmanim_tonight, Zman.NIGHTFALL)
         }
 
         CalendarTime.CANDLE_LIGHTING -> {
@@ -149,7 +148,7 @@ fun ZmanimCard(
                 onUp = { onRules(rules.copy(candleLightingMinutes = minutes + 1)) },
             )
             val friday = today?.let { it.plusDays((DayOfWeek.FRIDAY.isoDayNumber - it.dayOfWeek.isoDayNumber).mod(7)) }
-            TimeItGives(place, friday, rules, Res.string.zmanim_this_friday, Zman.CANDLE_LIGHTING) { it.candleLighting }
+            TimeItGives(place, friday, rules, Res.string.zmanim_this_friday, Zman.CANDLE_LIGHTING)
         }
 
         null -> {
@@ -187,7 +186,7 @@ private fun NightfallEditor(
     if (refused) Note(stringResource(Res.string.zmanim_out_of_range))
 }
 
-/** The [time] [rules] give [zman] on [date] at [place], as "[text]: 5:14 PM"; nothing without a place. */
+/** The time [rules] give [zman] on [date] at [place], as "[text]: 5:14 PM"; nothing without a place. */
 @Composable
 private fun TimeItGives(
     place: Place?,
@@ -195,11 +194,10 @@ private fun TimeItGives(
     rules: TimeRules,
     text: StringResource,
     zman: Zman,
-    time: (DayZmanim) -> Instant?,
 ) {
     if (place == null || date == null) return
-    val at = remember(rules, place, date) { time(KosherZmanim(rules).day(date, place)) } ?: return
-    Note(stringResource(text, timeText(zman.rounded(at), place.timeZone)))
+    val at = remember(rules, place, date) { zman.on(KosherZmanim(rules).day(date, place)) } ?: return
+    Note(stringResource(text, timeText(at, place.timeZone)))
 }
 
 /** A switch for each shita of [zman], each with its time today at [place]; any number can be on. */
@@ -228,8 +226,8 @@ private fun ShitaSwitches(
                 note =
                     listOfNotNull(
                         place?.let { p -> times[shita]?.let { timeText(it, p.timeZone) } },
-                        if (shita.onlyStricter) stringResource(Res.string.shita_only_stricter) else null,
-                    ).takeIf { it.isNotEmpty() }?.let { dateLineText(it) },
+                        onlyStricterText(shita),
+                    ).ifEmpty { null }?.let { dateLineText(it) },
             )
         }
     }

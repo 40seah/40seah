@@ -2,6 +2,7 @@ package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
 import app.fortyseah.testing.chabadClock
+import app.fortyseah.testing.everyShita
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
@@ -31,8 +32,6 @@ class KosherJavaOracleTest {
     private val seaLevel = KosherZmanim(rules)
     private val clocks = Dawn.entries.associateWith { HalachicClock(rules.copy(dawn = it)) }
     private val seventyTwo = HalachicClock()
-
-    private val everyShita = LuachZman.entries.associateWith { it.shitos }
 
     /** KosherJava's time for each shita in the catalog, by its zman's key and its own. */
     private val kosherJava: Map<String, (ComprehensiveZmanimCalendar) -> JavaInstant?> =

@@ -4,6 +4,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.chabadClock
+import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.KosherZmanim
@@ -55,8 +56,7 @@ class ZmanimListTest {
 
     @Test
     fun luachTimesTakeTheirPlaceByTheClock() {
-        val every = LuachZman.entries.associateWith { it.shitos }
-        val rows = list(LocalDate(2026, 12, 9), every)
+        val rows = list(LocalDate(2026, 12, 9), everyShita)
         assertEquals(rows.sortedBy { it.at }, rows)
         val dawn = rows.filter { it.title == LuachZman.DAWN.title }
         assertEquals(
@@ -124,25 +124,19 @@ class ZmanimListTest {
 
     @Test
     fun theTimesOfSomeDaysOnlyAreListedOnThoseAlone() {
-        val chametz =
-            listOf(
-                LuachZman.LATEST_EATING_CHAMETZ,
-                LuachZman.LATEST_BURNING_CHAMETZ,
-            ).associateWith { it.shitos }
-        val moon = listOf(LuachZman.EARLIEST_KIDDUSH_LEVANA).associateWith { it.shitos.take(1) }
-
-        fun listed(
-            from: LocalDate,
-            luach: Map<LuachZman, List<Shita>>,
-        ) = List(30) { from.plusDays(it) }.filter { date ->
-            titles(date, luach).any {
-                it in
-                    luach.keys.map(LuachZman::title)
+        fun listed(zman: LuachZman) =
+            List(30) { LocalDate(2027, 4, 9).plusDays(it) }.filter { date ->
+                zman.title in titles(date, mapOf(zman to zman.shitos.take(1)))
             }
-        }
-        // Erev Pesach 5787, and seven days after the molad of Iyar.
-        assertEquals(listOf(LocalDate(2027, 4, 21)), listed(LocalDate(2027, 4, 1), chametz))
-        assertEquals(1, listed(LocalDate(2027, 4, 22), moon).size)
+        // Erev Pesach 5787, then seven days after the molad of Nissan and halfway from it to the next.
+        val dates =
+            mapOf(
+                LuachZman.LATEST_EATING_CHAMETZ to LocalDate(2027, 4, 21),
+                LuachZman.LATEST_BURNING_CHAMETZ to LocalDate(2027, 4, 21),
+                LuachZman.EARLIEST_KIDDUSH_LEVANA to LocalDate(2027, 4, 13),
+                LuachZman.LATEST_KIDDUSH_LEVANA to LocalDate(2027, 4, 21),
+            )
+        assertEquals(dates.mapValues { listOf(it.value) }, dates.mapValues { listed(it.key) })
     }
 
     @Test

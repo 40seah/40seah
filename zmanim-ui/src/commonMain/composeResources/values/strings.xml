@@ -64,7 +64,7 @@
     <string name="zmanim_tonight">Tonight: %1$s</string>
     <string name="zmanim_this_friday">This Friday: %1$s</string>
     <string name="zmanim_out_of_range">That value is out of range.</string>
-    <string name="zmanim_choose_shitos">Turn on each time your luach prints. Each shows its time today.</string>
+    <string name="zmanim_choose_shitos">Turn on each time your luach prints. Under each is its time today, if it has one.</string>
     <string name="zmanim_reset_list">Reset the list</string>
     <string name="zmanim_reset_list_title">Reset the list?</string>
     <string name="zmanim_reset_list_text">The Zmanim page shows its starting times again. Nightfall and candle lighting stay as they are.</string>
@@ -75,10 +75,10 @@
     <string name="zman_latest_shacharis_about">The end of the fourth hour of the day, for Shacharis.</string>
     <string name="zman_latest_eating_chametz_about">The end of the fourth hour of the day. Shown on Erev Pesach only.</string>
     <string name="zman_latest_burning_chametz_about">The end of the fifth hour of the day. Shown on Erev Pesach only.</string>
-    <string name="zman_mincha_gedolah_about">The first time for Mincha, half an hour after midday.</string>
+    <string name="zman_mincha_gedolah_about">The first time for Mincha, half an hour after halachic midday.</string>
     <string name="zman_mincha_ketanah_about">Two and a half hours before the end of the day.</string>
     <string name="zman_plag_hamincha_about">An hour and a quarter before the end of the day.</string>
-    <string name="zman_rabbeinu_tam_bein_hashmashos_about">When twilight begins for Rabbeinu Tam, well after sunset.</string>
+    <string name="zman_rabbeinu_tam_bein_hashmashos_about">When bein hashmashos begins by Rabbeinu Tam, well after sunset.</string>
     <string name="zman_earliest_kiddush_levana_about">Seven or three days after the molad. Shown only on the day it falls.</string>
     <string name="zman_latest_kiddush_levana_about">About the middle of the month. Shown only on the day it falls.</string>
 
@@ -86,8 +86,8 @@
     <string name="shita_gra">Gra</string>
     <string name="shita_magen_avraham">Magen Avraham, %1$s</string>
     <string name="shita_seasonal_minutes">%1$s seasonal minutes</string>
-    <string name="shita_after_midday">%1$s after midday</string>
-    <string name="shita_later_of_two">The later of the two</string>
+    <string name="shita_after_midday">%1$s after halachic midday</string>
+    <string name="shita_later_of">The later of %1$s and %2$s</string>
     <string name="shita_two_stars">When two stars come out</string>
     <string name="shita_after_molad">%1$s days after the molad</string>
     <string name="shita_between_moldos">Halfway to the next molad</string>

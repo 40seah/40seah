@@ -7,9 +7,9 @@ import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.chabadClock
+import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.startingClock
 import app.fortyseah.zmanim.HalachicClock
-import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.zmanimDay
 import kotlinx.datetime.LocalDate
@@ -33,8 +33,6 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         val tap: DpOffset? = null,
         val clock: HalachicClock = startingClock,
     )
-
-    private val everyShita = LuachZman.entries.associateWith { it.shitos }
 
     /** The page on [day] by [clock], with every time by every shita when [full]; nothing happens on a tap. */
     @Composable

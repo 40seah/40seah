@@ -53,7 +53,8 @@ class RoundedMinutesTest {
         val onah = onahs.onah("day of 2026-12-28")!!
         val before = cycle.run { snapshot(at("2026-12-27T12:00")) }
         val toCome = onahs.onahs.first { it.start > before.now }
-        val (starts, ends) = cycle.run { snapshot(at("2026-12-28T12:00")) }.todaysTimes()
+        val during = cycle.run { snapshot(at("2026-12-28T12:00")) }
+        val (starts, ends) = during.todaysTimes()
         val onCard = before.day(LocalDate(2026, 12, 28)).onahs.first { it.onah == Onah.DAY }
         return mapOf(
             "hefsek by, Today" to (hefsekBy to hefsek.todaysTimes().single()),
@@ -64,6 +65,7 @@ class RoundedMinutesTest {
             "onah ends, Today" to (onah.end to ends),
             "onah starts, day card" to (onah.start to onCard.start),
             "onah ends, day card" to (onah.end to onCard.end),
+            "bedikah after the onah, reminder" to (onah.end to during.next<Occasion.BedikahAfterOnah>().at),
             "onah to come, reminder" to (toCome.start to before.next<Occasion.OnahStart>().at),
             "mikvah night, Today" to (night to due.todaysTimes().single()),
             "mikvah entered, Today" to (night to entered.todaysTimes().single()),
@@ -83,6 +85,7 @@ class RoundedMinutesTest {
             setOf(
                 "onah ends, Today",
                 "onah ends, day card",
+                "bedikah after the onah, reminder",
                 "mikvah night, Today",
                 "mikvah entered, Today",
                 "mikvah night, reminder",

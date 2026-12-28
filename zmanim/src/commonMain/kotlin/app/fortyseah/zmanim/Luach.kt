@@ -12,7 +12,7 @@ import io.github.kdroidfilter.kosherkotlin.Zman as LibraryZman
 /** One way of working out a luach time, stored by [key]; KosherKotlin gives its time and how it is measured. */
 class Shita internal constructor(
     val key: String,
-    /** The library says to go by it only to be stricter, as it comes out very late. */
+    /** The library says to go by it only to be stricter. */
     val onlyStricter: Boolean = false,
     internal val time: (ComprehensiveZmanimCalendar) -> LibraryZman.DateBased,
 ) {
@@ -24,8 +24,8 @@ class Shita internal constructor(
 internal val FIRST_DAWN = Shita("16.1-degrees") { it.alos16Point1Degrees }
 
 /**
- * The luach times: the times shown, which the calendar does not count by, in the order of the day, each with the side
- * it is rounded to and its shitos. The only list (ADR 0042); the calendar's own times are in [TimeRules].
+ * The luach times, in the order of the day, each with the side it is rounded to and its shitos: only shown, so choosing
+ * one changes nothing a calendar counts. The only list (ADR 0042); the times every list shows are [Zman]s.
  */
 enum class LuachZman(
     val key: String,
@@ -87,7 +87,7 @@ enum class LuachZman(
         "mincha-gedolah",
         Instant::roundedLater,
         Shita("gra") { it.minchaGedolaGRA },
-        Shita("30-minutes") { it.minchaGedola30Minutes },
+        Shita("30-minutes", onlyStricter = true) { it.minchaGedola30Minutes },
         Shita("later-of-two") { it.minchaGedolaGRAGreaterThan30 },
     ),
     MINCHA_KETANAH(
@@ -167,8 +167,11 @@ sealed interface Measure {
         val dawn: Measure,
     ) : Measure
 
-    /** The later of the other two. */
-    data object LaterOfTwo : Measure
+    /** Whichever of [first] and [second] comes later that day. */
+    data class LaterOf(
+        val first: Measure,
+        val second: Measure,
+    ) : Measure
 }
 
 /** A luach time on one day by one shita. */
@@ -187,21 +190,38 @@ private fun LibraryZman.DateBased.measure(): Measure? = definition.calculationMe
 private fun ZmanCalculationMethod.measure(): Measure? =
     when (this) {
         // Read as it is written: a Float widened to a Double is no longer 7.65.
-        is ZmanCalculationMethod.Degrees -> Measure.Degrees("$degrees".toDouble())
+        is ZmanCalculationMethod.Degrees -> {
+            Measure.Degrees("$degrees".toDouble())
+        }
 
-        is ZmanCalculationMethod.FixedDuration -> Measure.Minutes(duration.minutes)
+        is ZmanCalculationMethod.FixedDuration -> {
+            Measure.Minutes(duration.minutes)
+        }
 
-        is ZmanCalculationMethod.ZmaniyosDuration -> Measure.SeasonalMinutes(duration.minutes)
+        is ZmanCalculationMethod.ZmaniyosDuration -> {
+            Measure.SeasonalMinutes(duration.minutes)
+        }
 
-        is ZmanCalculationMethod.Relationship -> relationship.measure()
+        is ZmanCalculationMethod.Relationship -> {
+            relationship.measure()
+        }
 
-        is ZmanCalculationMethod.LaterOf -> Measure.LaterOfTwo
+        is ZmanCalculationMethod.LaterOf -> {
+            val (first, second) = listOf(zman1, zman2).map { it.calculationMethod.measure() }
+            if (first == null || second == null) null else Measure.LaterOf(first, second)
+        }
 
-        ZmanCalculationMethod.DayDefinition.SUNRISE_TO_SUNSET -> Measure.Gra
+        ZmanCalculationMethod.DayDefinition.SUNRISE_TO_SUNSET -> {
+            Measure.Gra
+        }
 
-        is ZmanCalculationMethod.DayDefinition -> dayStart.calculationMethod.measure()?.let(Measure::MagenAvraham)
+        is ZmanCalculationMethod.DayDefinition -> {
+            dayStart.calculationMethod.measure()?.let(Measure::MagenAvraham)
+        }
 
-        else -> null
+        else -> {
+            null
+        }
     }
 
 /** A time a fixed amount before or after another, such as 72 minutes before sunrise, is measured by that amount. */

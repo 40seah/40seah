@@ -1,8 +1,8 @@
 package app.fortyseah.zmanim
 
 /**
- * A time the calendar counts by: one row of the zmanim table (ADR 0042), shared so it backs up and, later, reaches
- * the other phone. The only list: the table, the settings page and the minhag's pop-ups all come from it.
+ * A time the calendar counts by that can be set: one row of the zmanim table (ADR 0042), shared so it backs up and,
+ * later, reaches the other phone. The only list: the table, the settings page and the minhag's pop-ups all come from it.
  */
 enum class CalendarTime(
     val key: String,

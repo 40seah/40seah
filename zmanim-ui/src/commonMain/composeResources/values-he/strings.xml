@@ -59,7 +59,7 @@
     <string name="zmanim_tonight">הלילה: %1$s</string>
     <string name="zmanim_this_friday">ביום שישי הקרוב: %1$s</string>
     <string name="zmanim_out_of_range">הערך הזה מחוץ לטווח.</string>
-    <string name="zmanim_choose_shitos">יש להפעיל כל זמן שמופיע בלוח שלך. ליד כל אחד מופיע הזמן שלו היום.</string>
+    <string name="zmanim_choose_shitos">יש להפעיל כל זמן שמופיע בלוח שלך. ליד כל אחד מופיע הזמן שלו היום, אם יש.</string>
     <string name="zmanim_reset_list">איפוס הרשימה</string>
     <string name="zmanim_reset_list_title">לאפס את הרשימה?</string>
     <string name="zmanim_reset_list_text">מסך הזמנים יציג שוב את זמני ברירת המחדל. צאת הכוכבים והדלקת הנרות לא ישתנו.</string>
@@ -82,7 +82,7 @@
     <string name="shita_magen_avraham">מגן אברהם, %1$s</string>
     <string name="shita_seasonal_minutes">%1$s דקות זמניות</string>
     <string name="shita_after_midday">%1$s אחרי חצות</string>
-    <string name="shita_later_of_two">המאוחר מבין השניים</string>
+    <string name="shita_later_of">המאוחר מבין %1$s ו%2$s</string>
     <string name="shita_two_stars">צאת שני כוכבים</string>
     <string name="shita_after_molad">%1$s ימים אחרי המולד</string>
     <string name="shita_between_moldos">באמצע הזמן עד המולד הבא</string>

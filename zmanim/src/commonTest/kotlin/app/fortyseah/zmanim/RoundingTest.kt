@@ -10,7 +10,7 @@ import kotlin.time.Instant
 class RoundingTest {
     private val minute = Instant.parse("2026-12-06T21:29:00Z")
 
-    /** A name with what one second before [minute], the minute itself and one second after it are rounded to. */
+    /** What one second before [minute], the minute itself and one second after it are rounded to. */
     private fun cases(rounded: (Instant) -> Instant) = listOf(-1, 0, 1).map { rounded(minute + it.seconds) - minute }
 
     private val earlier = listOf(-1, 0, 0).map { it.minutes }
