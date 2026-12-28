@@ -88,6 +88,9 @@ internal class SeparationWalk(
     /** The cycle still open. */
     var cycle: Cycle? = null
         private set
+
+    /** Where the flow in progress is counted from: the start of [cycle], or a hefsek that did not count after all. */
+    private var flowFrom: OnahSlot? = null
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
 
@@ -203,8 +206,8 @@ internal class SeparationWalk(
             }
 
             PeriodKind.NIDDAH -> {
-                // Days after the period began, that day not counted.
-                val days = cycle!!.startSlot.dayDate.daysUntil(item.slot.dayDate)
+                // Days after the flow began, that day not counted.
+                val days = flowFrom!!.dayDate.daysUntil(item.slot.dayDate)
                 if (days >= fixed.missingEntriesDays) {
                     flags += Flag(FlagKind.MISSING_ENTRIES, e.at, e.id)
                     startCycle(item, isRestart = false, setsVestos = setsVestos)
@@ -235,16 +238,24 @@ internal class SeparationWalk(
 
     /**
      * A flow after a stain, or after a sighting that sets no vest, sets its own: the day the bleeding begins counts
-     * (Code of Jewish Family Purity, p. 66). After a birth, or once a flow began, it is part of that and sets none.
+     * (Code of Jewish Family Purity, p. 66). After a birth, or once this flow began, it is part of that and sets none.
      */
     private fun flowBegins(
         item: EntryMoment,
         setsVestos: Boolean,
     ) {
         val current = cycle!!
-        if (current.startType == EntryType.BIRTH || current.startType == EntryType.MISCARRIAGE) return
-        if (record.sources.any { it.slot >= current.startSlot && !it.keptOnce }) return
-        record.addSource(item, setsVestos, cycles.size)
+        val from = flowFrom!!
+        // Weeks later it is another flow, as with a sighting then, though blood on a bedikah begins no period.
+        val another = from.dayDate.daysUntil(item.slot.dayDate) >= fixed.missingEntriesDays
+        val ofBirth = current.startType == EntryType.BIRTH || current.startType == EntryType.MISCARRIAGE
+        if (ofBirth && from == current.startSlot && !another) return
+        val began =
+            record.sources.any {
+                val same = it.slot.dayDate.daysUntil(item.slot.dayDate) < fixed.missingEntriesDays
+                !it.keptOnce && if (another) same else it.slot >= from
+            }
+        if (!began) record.addSource(item, setsVestos, cycles.size)
     }
 
     private fun startCycle(
@@ -271,6 +282,7 @@ internal class SeparationWalk(
                 earliestHefsekDeadline = earliestDeadline(earliest, e.at, timesPlace(e.at, e.place)),
             )
         state = PeriodKind.NIDDAH
+        flowFrom = item.slot
         begin(PeriodKind.NIDDAH, e.at, Reason.FromEntry(e.id, e.type))
         record.addSource(item, setsVestos, cycles.size)
     }
@@ -283,9 +295,12 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.HEFSEK_NOT_EXPECTED, e.at, e.id)
             return
         }
+        val tooEarly = day < current.earliestHefsekDate
         // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).
-        if (notClean.values.any { it.day == item.day.date && it.at >= e.at }) {
+        // The bleeding had stopped, so blood from then on is another flow.
+        if (!tooEarly && notClean.values.any { it.day == item.day.date && it.at >= e.at }) {
             flags += Flag(FlagKind.HEFSEK_NOT_CLEAN, e.at, e.id)
+            flowFrom = item.slot
             return
         }
         if (item.moment.onah == Onah.NIGHT) {
@@ -295,7 +310,7 @@ internal class SeparationWalk(
             // The day onah ends at sunset, so this is between candle lighting and sunset.
             flags += Flag(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING, e.at, e.id)
         }
-        if (day < current.earliestHefsekDate) {
+        if (tooEarly) {
             flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
             return
         }
