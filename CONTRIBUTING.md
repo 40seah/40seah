@@ -73,7 +73,7 @@ so the bar for privacy and correctness is high.
 | Check | Before a push (`quick`) | CI, every push | CI, merges to `develop` and `main` |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
-| JVM tests (places, zmanim, store, engine, data, design, calendar-ui, zmanim-ui, diagnostics, shell, ui, city list tool) | yes | yes | yes |
+| JVM tests (places, zmanim, store, engine, data, design, calendar-ui, zmanim-ui, diagnostics, shell, ui, luach-ui, city list tool) | yes | yes | yes |
 | Two phones syncing over the relay itself (`RealRelayTest`) | by hand ([docker/README.md](docker/README.md#the-relay)) | yes | yes |
 | KosherJava comparison | sample | sample, full when zmanim code changes | the same |
 | Database migration check | yes | yes | yes |
@@ -85,8 +85,9 @@ so the bar for privacy and correctness is high.
 | Signed release, tag and GitHub release, then the release recorded in `develop` | | | merges to `main` only |
 | iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code or CI changes | when code that reaches the iPhone changes |
 
-The Linux checks run as three jobs side by side, each only when a file it reads changed: JVM (`quick` and the
-desktop app), Android (lint, the license check and the app builds) and iOS code (compiled on Linux). Changes only
+The Linux checks run as four jobs side by side, each only when a file it reads changed: JVM (`quick` and the
+desktop app), one for each Android app (lint, the license check and its builds) and iOS code (compiled on Linux). A
+change to one app's own modules does not build the other (ADR 0133). Changes only
 to docs, Markdown and the `docker/` developer tools start no run, except `docs/HELPERS.md` and `docs/presets/`,
 which tests read; the app is built from `docs/presets/presets.md`, so it builds Android too. Each job keeps two
 caches: downloads (Gradle, libraries, Kotlin/Native), and build outputs
@@ -121,8 +122,8 @@ Keep the code DRY: one piece of knowledge lives in one place.
 - **The second copy is the signal.** When you are about to write the same few lines a second time, move them into
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
 - **Put the helper where both callers can reach it,** at the lowest module that makes sense
-  (docs/rules/shared-modules.md has the order), and give it a name that says what it is for. What a zmanim app would
-  share goes in the shared modules, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
+  (docs/rules/shared-modules.md has the order), and give it a name that says what it is for. What the zmanim app
+  shares goes in the shared modules, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
 - **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay

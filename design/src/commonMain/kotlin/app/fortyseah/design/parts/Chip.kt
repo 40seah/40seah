@@ -97,11 +97,20 @@ fun ChipsBlock(
                 modifier = Modifier.padding(top = Space.Small, bottom = Space.Tight).semantics { heading() },
             )
         }
-        FlowRow(
-            Modifier.fillMaxWidth().then(if (choices) Modifier.selectableGroup() else Modifier),
-            horizontalArrangement =
-                Arrangement.spacedBy(Space.Small, if (centered) Alignment.CenterHorizontally else Alignment.Start),
-            verticalArrangement = Arrangement.spacedBy(Space.Small),
-        ) { chips() }
+        ChipsFlow(Modifier.fillMaxWidth(), choices, centered, chips)
     }
 }
+
+/** The chips of a [ChipsBlock] alone, going on to another line where they need it. */
+@Composable
+fun ChipsFlow(
+    modifier: Modifier = Modifier,
+    choices: Boolean = true,
+    centered: Boolean = false,
+    chips: @Composable () -> Unit,
+) = FlowRow(
+    modifier.then(if (choices) Modifier.selectableGroup() else Modifier),
+    horizontalArrangement =
+        Arrangement.spacedBy(Space.Small, if (centered) Alignment.CenterHorizontally else Alignment.Start),
+    verticalArrangement = Arrangement.spacedBy(Space.Small),
+) { chips() }

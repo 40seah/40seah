@@ -159,9 +159,8 @@ subprojects {
             }
         }
 
-        // CI debug builds are named for their pull request and run (0.1.0+pr71.57), or their run and commit
-        // (0.1.0+57.3c749bb) before a PR exists; set lazily, so a new run keeps CI's configuration cache. Release
-        // names stay plain.
+        // CI's debug builds are named for their pull request and run (0.1.0+pr71.57), or before one exists for their
+        // run and commit (0.1.0+57.3c749bb); set lazily, so a new run keeps CI's configuration cache.
         configure<com.android.build.api.variant.ApplicationAndroidComponentsExtension> {
             onVariants(selector().withBuildType("debug")) { variant ->
                 val run = providers.environmentVariable("GITHUB_RUN_NUMBER")

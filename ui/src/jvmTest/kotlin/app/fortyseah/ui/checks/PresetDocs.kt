@@ -1,4 +1,4 @@
-package app.fortyseah.ui
+package app.fortyseah.ui.checks
 
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.PresetTable

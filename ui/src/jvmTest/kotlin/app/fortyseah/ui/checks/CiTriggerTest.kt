@@ -1,4 +1,4 @@
-package app.fortyseah.ui
+package app.fortyseah.ui.checks
 
 import java.nio.file.FileSystems
 import java.nio.file.Path
@@ -28,7 +28,8 @@ class CiTriggerTest {
             ci.single { it.trim().startsWith("$name=") }.substringAfter('=').trim('\'', '"')
         }
         val skipJvm = Regex(script("skip_jvm").replace("\$not_built", script("not_built")))
-        val testedDocs = Regex(script("tested_docs") + "|" + script("app_docs"))
+        val testedDocs =
+            Regex(listOf("tested_docs", "app_docs", "zmanim_app_docs").joinToString("|", transform = script))
         // The files the tests read, as Gradle's input tree finds them: no build output, no hidden folder.
         val files =
             SourceScan

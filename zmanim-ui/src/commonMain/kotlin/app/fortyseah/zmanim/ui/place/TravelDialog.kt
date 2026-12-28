@@ -58,9 +58,8 @@ fun TravelDialog(
 }
 
 /**
- * Checks whether she traveled, for the window above, again whenever any of [since] changes. With location on, the phone
- * gets time to find her first. A place it reports does not end the wait: it may be old. One reported later is checked as
- * it comes.
+ * Checks whether she traveled, again whenever any of [since] changes and as places come in. With location on, the
+ * phone gets time to find her first, and a place it reports does not end the wait: it may be old.
  */
 @Composable
 fun CheckTravel(

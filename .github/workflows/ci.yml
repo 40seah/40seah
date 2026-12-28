@@ -1,7 +1,7 @@
 name: CI
 
-# The repository is public, so runner minutes are free and only waiting time counts: the Linux build runs as three
-# jobs side by side (JVM, Android, iOS code), each only when a file it reads changed. One macOS job runs the
+# The repository is public, so runner minutes are free and only waiting time counts: the Linux build runs as four jobs
+# side by side (JVM, one for each Android app, iOS code), each only when a file it reads changed. One macOS job runs the
 # simulator tests and builds the app: on merges to develop and main when code that reaches the iPhone changed, on a
 # pull request only when iOS-specific code or CI changed (once, when opened or marked ready), and always by hand.
 on:
@@ -23,6 +23,7 @@ on:
       - "docs/HELPERS.md"
       - "docs/presets/**"
       - "CHANGELOG*.md"
+      - "zmanimApp/CHANGELOG*.md"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     paths: *built
@@ -82,21 +83,25 @@ jobs:
           # The files the trigger's paths list above leaves out, and the docs that tests read.
           not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/(places|retry-macos)\.yml)$'
           tested_docs='^docs/(HELPERS\.md|presets/)'
-          # The changelogs, which the app shows (What's new), and the presets' table, which the engine is built from: the
-          # JVM tests read them, and the app holds them, so Android builds again too.
+          # The changelogs, which each app shows (What's new), and the presets' table, which 40seah's engine is built from:
+          # the JVM tests read them, and the app holds them, so its Android job builds again too.
           app_docs='^CHANGELOG[^/]*\.md$|^docs/presets/presets\.md$'
+          zmanim_app_docs='^zmanimApp/CHANGELOG[^/]*\.md$'
           # Per job, the files that cannot change its result, so a path these lists do not know runs every job. JVM
           # tests also read androidApp/ and iosApp/project.yml (CiTriggerTest checks); only iPhone code is spared.
           skip_jvm="^iosApp/iosApp/|$not_built"
-          skip_android="^(iosApp|desktopApp|tools|testkit|screenkit|relay)/|/src/(commonTest|jvm[A-Za-z]*|ios[A-Za-z0-9]*|apple[A-Za-z]*|native[A-Za-z]*)/|$not_built"
-          skip_ios="^(androidApp|desktopApp|tools|relay)/|/src/(jvm|java|android)[A-Za-z]*/|$not_built"
+          skip_both="^(iosApp|desktopApp|tools|testkit|screenkit|relay)/|/src/(commonTest|jvm[A-Za-z]*|ios[A-Za-z0-9]*|apple[A-Za-z]*|native[A-Za-z]*)/|$not_built"
+          # Each app's own modules, which the other is built without.
+          skip_android="^(zmanimApp|luach-ui)/|$skip_both"
+          skip_zmanim="^(androidApp|ui|data|engine)/|$skip_both"
+          skip_ios="^(androidApp|zmanimApp|desktopApp|tools|relay)/|/src/(jvm|java|android)[A-Za-z]*/|$not_built"
           # Pull requests run macOS only for iOS-specific code: the iPhone app, the iOS source sets, and CI itself.
           ios_pr_paths='^iosApp/|/src/ios[A-Za-z0-9]*/|^\.github/(workflows/ci\.yml|actions/)'
           # Everything that can move a zman or a Hebrew date runs the full KosherJava comparison; it is deterministic,
           # so no other run needs it.
           zmanim_paths='^zmanim/(src/(commonMain|jvmTest)/|build\.gradle\.kts$)|^places/src/commonMain/.*/Place\.kt$|^gradle/libs\.versions\.toml$'
           # The relay's tests run in its container. No phone holds it, but the JVM job tests the phones' sync against it
-          # (RealRelayTest), so only skip_android and skip_ios leave relay/ out.
+          # (RealRelayTest), so only skip_both and skip_ios leave relay/ out.
           relay_paths='^relay/|^\.github/workflows/ci\.yml$'
           touches() { grep -qE "$1" <<< "$changed"; }
           outside() { grep -qvE "$1" <<< "$changed"; }
@@ -117,9 +122,10 @@ jobs:
             fi
           fi
           platforms=()
-          if outside "$skip_jvm" || touches "$tested_docs|$app_docs"; then platforms+=('"jvm"'); fi
+          if outside "$skip_jvm" || touches "$tested_docs|$app_docs|$zmanim_app_docs"; then platforms+=('"jvm"'); fi
           # A release is built by the Android job.
           if outside "$skip_android" || touches "$app_docs" || [ "$publish" = true ]; then platforms+=('"android"'); fi
+          if outside "$skip_zmanim" || touches "$zmanim_app_docs"; then platforms+=('"zmanim"'); fi
           # Also beside macOS on merges: it costs no waiting time, and it keeps develop's cache warm for new branches.
           if outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
           linux="[$(IFS=,; echo "${platforms[*]}")]"
@@ -162,7 +168,7 @@ jobs:
           FORTYSEAH_ORACLE: ${{ needs.changes.outputs.oracle }}
           RELEASE: ${{ github.event_name != 'push' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' }}
           PUBLISH: ${{ needs.changes.outputs.publish }}
-          # Names the debug build (androidApp/build.gradle.kts).
+          # Names the debug build (build.gradle.kts).
           FORTYSEAH_PR: ${{ needs.changes.outputs.pr }}
         run: |
           case "$PLATFORM" in
@@ -171,6 +177,9 @@ jobs:
               tasks=(:androidApp:check :androidApp:assembleDebug)
               if [ "$RELEASE" = "true" ]; then tasks+=(:androidApp:assembleRelease); fi
               if [ "$PUBLISH" = "true" ]; then tasks+=(:androidApp:bundleRelease); fi ;;
+            zmanim)
+              tasks=(:zmanimApp:check :zmanimApp:assembleDebug)
+              if [ "$RELEASE" = "true" ]; then tasks+=(:zmanimApp:assembleRelease); fi ;;
             ios) tasks=(compileKotlinIosSimulatorArm64 compileTestKotlinIosSimulatorArm64) ;;
           esac
           ./gradlew "${tasks[@]}" --continue
@@ -178,11 +187,11 @@ jobs:
         if: always() && matrix.platform == 'jvm'
         run: python3 .github/scripts/slowest-tests.py
       - name: Upload debug APK
-        if: matrix.platform == 'android'
+        if: matrix.platform == 'android' || matrix.platform == 'zmanim'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: 40seah-debug-${{ github.run_number }}
-          path: androidApp/build/outputs/apk/debug/*.apk
+          name: ${{ matrix.platform == 'zmanim' && 'zmanim' || '40seah' }}-debug-${{ github.run_number }}
+          path: ${{ matrix.platform == 'zmanim' && 'zmanimApp' || 'androidApp' }}/build/outputs/apk/debug/*.apk
           retention-days: 14
       - name: Upload the unsigned release for the release job
         if: matrix.platform == 'android' && needs.changes.outputs.publish == 'true'

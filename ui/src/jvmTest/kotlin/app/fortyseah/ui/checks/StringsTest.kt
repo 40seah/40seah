@@ -1,4 +1,4 @@
-package app.fortyseah.ui
+package app.fortyseah.ui.checks
 
 import app.fortyseah.design.parts.markedTerms
 import app.fortyseah.design.parts.plainTerms
@@ -98,9 +98,12 @@ class StringsTest {
         }
     }
 
-    /** All of [language]'s text and its changelog, which What's new shows too (ADR 0073). */
-    private fun shown(language: String): String =
-        text(language) + SourceScan.file(changelog(language.substringAfter("values-", ENGLISH_CODE))).readText()
+    /** All of [language]'s text and each app's changelog in it, which What's new shows too (ADR 0073). */
+    private fun shown(language: String): String {
+        val changelog = changelog(language.substringAfter("values-", ENGLISH_CODE))
+        return text(language) +
+            listOf(changelog, "zmanimApp/$changelog").joinToString("") { SourceScan.file(it).readText() }
+    }
 
     @Test
     fun noTextKeepsAWordAdr0066Replaced() {

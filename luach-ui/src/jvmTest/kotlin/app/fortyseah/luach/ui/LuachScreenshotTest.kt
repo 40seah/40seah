@@ -23,7 +23,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
-import app.fortyseah.testing.TestPlaces.longyearbyen
+import app.fortyseah.testing.TestPlaces.nearThePole
 import app.fortyseah.testing.TestPlaces.tromso
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -98,7 +98,7 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                 "late-shkiah" to ("2027-06-21T08:00" to fairbanks),
                 "never-sets" to ("2027-06-21T08:00" to tromso),
                 "never-rises" to ("2026-12-21T08:00" to tromso),
-                "always-dark" to ("2026-12-21T08:00" to longyearbyen),
+                "always-dark" to ("2026-12-21T08:00" to nearThePole),
             )
         wholeInEveryWindow(
             "tab",

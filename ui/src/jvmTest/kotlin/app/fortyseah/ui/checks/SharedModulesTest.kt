@@ -1,10 +1,10 @@
-package app.fortyseah.ui
+package app.fortyseah.ui.checks
 
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** The modules a zmanim app will share with 40seah stay free of niddah rules and text (ADR 0039). */
+/** The modules the zmanim app is built from stay free of niddah rules and text (ADR 0039). */
 class SharedModulesTest {
     private val shared =
         listOf(
@@ -17,6 +17,8 @@ class SharedModulesTest {
             "diagnostics",
             "shell",
             "screenkit",
+            // The zmanim app's own screens.
+            "luach-ui",
         ).map(SourceScan::file)
 
     /**
@@ -48,7 +50,7 @@ class SharedModulesTest {
     @Test
     fun sharedModulesHoldNoNiddahRuleOrText() {
         val found =
-            shared.flatMap { module ->
+            (shared + SourceScan.file("zmanimApp")).flatMap { module ->
                 assertTrue(module.isDirectory, "a shared module is gone: $module")
                 // Tests too: a zmanim app carries the shared modules' tests with their code.
                 File(module, "src")

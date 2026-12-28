@@ -1,4 +1,4 @@
-package app.fortyseah.ui
+package app.fortyseah.ui.checks
 
 import app.fortyseah.design.model.Palette
 import kotlin.test.Test

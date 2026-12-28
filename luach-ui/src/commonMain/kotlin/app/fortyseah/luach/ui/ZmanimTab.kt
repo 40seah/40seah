@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -19,6 +18,7 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.calendar.ui.res.day_next
 import app.fortyseah.calendar.ui.res.day_previous
 import app.fortyseah.design.parts.Chip
+import app.fortyseah.design.parts.ChipsFlow
 import app.fortyseah.design.parts.FoldedRows
 import app.fortyseah.design.parts.GoToDate
 import app.fortyseah.design.parts.HomePager
@@ -60,10 +60,10 @@ import app.fortyseah.zmanim.ui.model.timeLeft
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.place.placeName
 import app.fortyseah.zmanim.ui.res.change_location
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Instant
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -127,11 +127,7 @@ private fun DaySwitch(pager: HomePagerState) =
             { pager.go(pager.shown - 1) },
             filled = true,
         )
-        // Under each other where larger letters leave no room beside each other.
-        FlowRow(
-            Modifier.weight(1f).selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(Space.Small, Alignment.CenterHorizontally),
-        ) {
+        ChipsFlow(Modifier.weight(1f), centered = true) {
             listOf(DesignRes.string.tab_today, Res.string.zmanim_tomorrow).forEachIndexed { offset, name ->
                 Chip(stringResource(name), { pager.go(offset) }, selected = pager.shown == offset)
             }

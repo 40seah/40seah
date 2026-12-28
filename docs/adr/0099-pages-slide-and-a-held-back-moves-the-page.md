@@ -1,7 +1,8 @@
 # 0099. Pages slide, and a held Back moves the page
 
 - Status: Accepted,
-  amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md)
+  amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md),
+  amended by [0132](0132-the-zmanim-app.md)
 - Date: 2026-12-25
 - Amends: [0065](0065-navigation-on-navigation-3-one-back-stack-in-appmodel.md)
 

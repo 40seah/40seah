@@ -1,4 +1,4 @@
-package app.fortyseah.ui
+package app.fortyseah.ui.checks
 
 import org.w3c.dom.Element
 import org.w3c.dom.NodeList
@@ -10,7 +10,7 @@ import kotlin.test.assertTrue
 
 /** A turn, a fold, a resize or a keyboard keeps every app's activity, so nothing open or typed is lost (ADR 0059). */
 class ConfigChangesTest {
-    /** Each app module's manifest: 40seah's now, the zmanim app's once it is added. */
+    /** Each app module's manifest. */
     private val manifests =
         SourceScan.root
             .listFiles()

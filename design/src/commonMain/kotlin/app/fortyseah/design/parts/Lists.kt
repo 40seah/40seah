@@ -173,9 +173,8 @@ private class RowsPolicy(
 }
 
 /**
- * [value] sits at the end when it and the title each fit on one line, else under the title. A chevron shows only
- * when [onClick] [opens] something. A [mark] under the value picks the row out of its list, on a tint of its own. A
- * switch or radio row uses [RowFrame], so the whole row is the control.
+ * [value] sits at the end when it and the title each fit on one line, else under the title, with a [mark] under it to
+ * pick the row out of its list. A chevron shows when [onClick] [opens] something. A switch or radio row uses [RowFrame].
  */
 @Composable
 fun ListRow(

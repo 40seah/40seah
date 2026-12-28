@@ -92,9 +92,8 @@ data class ZmanimDay(
 )
 
 /**
- * [date]'s page at [place] by [clock]'s rules, with the days' Shabbos and Yom Tov, and the luach's times by [shitos];
- * none when the page shows only the calendar's times. With the day's [sun], far north and south go by it (ADR 0127), and
- * a time the day does not have is null.
+ * [date]'s page at [place] by [clock]'s rules, with the luach's times by [shitos], if the page shows any. With the
+ * day's [sun], far north and south go by it (ADR 0127), and a time the day does not have is null.
  */
 fun zmanimDay(
     date: LocalDate,

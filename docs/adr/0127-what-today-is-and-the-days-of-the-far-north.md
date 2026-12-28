@@ -1,6 +1,7 @@
 # 0127. What today is, and the days of the far north
 
-- Status: Accepted
+- Status: Accepted,
+  amended by [0132](0132-the-zmanim-app.md)
 - Date: 2026-12-27
 - Amends: [0121](0121-kosherkotlin-first.md), [0126](0126-every-zman-and-its-strict-minute.md)
 

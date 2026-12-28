@@ -18,7 +18,7 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
 - A heading marked _(selected)_ lists only the shared helpers of a larger file. Each name must still be declared in
   that file.
 - Every file in a `parts`, `theme` or `text` folder of a module with screens (`design`, `calendar-ui`, `zmanim-ui`,
-  `diagnostics`, `shell`, `ui`) must have a full heading here.
+  `diagnostics`, `shell`, `ui`, `luach-ui`) must have a full heading here.
 
 The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
 text in them (ADR 0039, `SharedModulesTest`). Each one's packages begin with its name (ADR 0107). Put a new
@@ -86,7 +86,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `LineIcon`: every icon in the app, drawn on one 24-unit grid with one stroke. This includes the tab icons
   (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `OPEN` (a bedikah not yet checked off), `QUESTION`, `WARNING`,
-  `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and `CLOSE`, and the holidays' pictures. Add an icon here, never a
+  `FORWARD`/`BACK`/`PREVIOUS` (mirrored in Hebrew and Yiddish) and `CLOSE`, and the holidays' pictures. Add an icon here, never a
   `Canvas` of your own.
 - `LineIconView`: shows a `LineIcon` in a tint, at `Sizes.Icon` unless a size is given.
 
@@ -124,9 +124,11 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `SectionTitle`: a section's heading on its own.
 - `RowsCard`: the rounded card of rows with hairlines between them, without a heading.
 - `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value, and a
-  chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
+  chevron when it opens something. `strong` puts the value in full ink, such as the next time to come, and a
+  `mark` under it tints the row, as the zmanim app's next zman.
 - `FoldingRow`: a row folded at first, with a word at its end such as "Why"; a tap opens more text in place under
   the row, read aloud as expandable, such as an onah's reasons on the day card. With no more text, a plain row.
+- `FoldedRows`: rows folded under a row of their own in the same card, with a word at its end such as "Show".
 - `DetailText`: a row's detail, small muted text with its terms underlined, for such a line outside a row too, such
   as the day card's status line.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
@@ -276,6 +278,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title with
   a row's gap above it.
   With `choices` they are one set of choices for screen readers; `centered` puts them in the middle.
+- `ChipsFlow`: those chips without the inset and the title, for a place between other pieces of a row.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Notes.kt`
 
@@ -311,7 +314,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
-  rows.
+  rows. `ChoiceRow` takes an `end` of its own after the radio button, such as to remove the option.
 - `SwitchCard`: a switch alone in a card, with what belongs to it shown while it is on.
 - `ToggleRow`: a row with a switch.
 - `CheckGrid`: rows of check boxes under named columns, such as the bedikos of each day by time.
@@ -540,6 +543,13 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `ravQuestionTitle`: the title of a question for her rav, its rule's or `rav_question_<key>`.
 - `presetTitle`, `presetName`: a preset's name (`preset_<key>`, so a new preset needs only its strings), as a resource
   and as shown.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/LuachTexts.kt`
+
+- `ENGLISH_ZMAN_NAMES`, `ownZmanNames`: the zmanim app's own English names of the zmanim, and those of a language, given
+  over its screens as `LocalZmanNames` (ADR 0132).
+- `sunLine`, `noTimeText`: what the zmanim app says of a far northern day, and of a time such a day does not have.
+- `timeLeftText`: how long is left until a time, "3 h 5 min".
 
 ## Shared definitions
 
@@ -851,6 +861,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
+- `hasPassed`, `timeLeft`: whether a row's time is over at a moment, and how long is left until it.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/phone/PhoneDisplay.kt`
 
@@ -887,6 +898,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
   - `MARK`, `MARK_BACKGROUND`: the app icon's ring and tile, the same on both pages, as in androidApp's launcher
     icon.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/theme/LuachPalette.kt`
+
+- `luachPalette`: the zmanim app's colors, light and dark, where 40seah's are `Palette.of`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/StatusColors.kt` _(selected)_
 
@@ -1004,7 +1019,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimScreen.kt` _(selected)_
 
-- `ZmanRows`: a list of named times, the next one in full ink.
+- `ZmanRows`, `ZmanLine`: a list of named times, the next one in full ink, and one row of it, for an app that puts
+  something else in it: another value, a mark or a note.
+- `DayHeading`: a day's date over its times, with the way back to today.
+- `DAYS_EACH_WAY`: how far the pages of days go.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimSettings.kt` _(selected)_
 
@@ -1059,6 +1077,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/TravelDialog.kt`
 
 - `TravelDialog`: the window for a `Travel`, with the `caution` its app draws in it.
+- `CheckTravel`: when to ask: after the phone had time to find her, and as places come in.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/BundledPlaces.kt`
 
@@ -1129,6 +1148,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `SunDay`, `SunKind`: what the sun does on a day at a place, and the times to go by where it does not set, rise or go
   down far enough (ADR 0127), from `HalachicClock.sunDay`. 40seah still counts by `boundaries`.
+- `gives`: whether such a day has a given time at all.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/HebrewDate.kt`
 
@@ -1428,6 +1448,7 @@ keep the exact moment.
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
+- `places`, `putPlaces`: a list of places kept for a setting, such as the cities he saved.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone, over the starting list its app gives.
 - `all`: every setting kept, for a problem report: this phone's own, and the shared ones too unless it is told not to.
 
@@ -1609,10 +1630,13 @@ and what it may do, never an app's model.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PageMotion.kt`
 
-- `pageMotion`: how a page of a back stack comes and goes, given to each `NavEntry` as its metadata: sliding, with the
-  finger on a held Back, or at once when the phone asks for less motion. The app's pages and the first run's steps use
-  it.
-- `TAPPED_AT_ONCE`: added to it for a tab's page, so a tapped tab shows at once.
+- `PageStack`: an app's back stack, or its first run's steps, drawn with Navigation 3. A page slides, with the finger on
+  a held Back, or comes at once when the phone asks for less motion or the page is a tab's. Never use `NavDisplay`
+  yourself.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/AppTheme.kt`
+
+- `AppTheme`: what an app draws its screens in: its palette, and the phone's motion and clock settings.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/BackStack.kt`
 
@@ -1861,6 +1885,14 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
   ratio, for colors in the palette and pixels read from a drawn screen alike.
 - `assertReads`: every color the shared pieces draw reads well in an app's palette. Each app's palettes are checked so.
 
+### `screenkit/src/jvmMain/kotlin/app/fortyseah/screenkit/AppScene.kt`
+
+- `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws
+  frames, reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or
+  twice as a double tap, or an icon by its name, types in a field, says if a button is off, reads the texts and the
+  icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
+  recreation.
+
 ### `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
 
 - `duskGlossary`: a synthetic glossary of one term, dusk, whose page marks itself and a term it does not know, for
@@ -1959,17 +1991,22 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `withPastPeriod`: a model with one past period saved on a date, as the Past periods card saves it, and confirmed.
 - `pressBack`: draws the app and presses the phone's Back once, telling whether the app left it to the phone; a step
   can run while the gesture is held.
-- `drawingApp`, `AppScene`: the app kept on screen, a phone's unless given a window, while a test works it: draws
-  frames, reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or
-  twice as a double tap, or an icon by its name, types in a field, says if a button is off, reads the texts and the
-  icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
-  recreation.
+- `drawingApp`: `:screenkit`'s, of 40seah for a model.
 - `TodayShot`, `EntryShot`: Today, and the entry screen on a model's open entry or another draft, which do nothing
   when tapped.
 - `waiting`: the one entry saved and waiting to be confirmed.
 - `sampleModel`: the sample history, or another, in Brooklyn, on a phone whose clock reads a given time.
 
-### `ui/src/jvmTest/kotlin/app/fortyseah/ui/SourceScan.kt`
+### `luach-ui/src/jvmTest/kotlin/app/fortyseah/luach/ui/TestPhone.kt`
+
+- `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run.
+- `onScreen`: that app on screen while a test works it.
+
+### `ui/src/jvmTest/kotlin/app/fortyseah/ui/checks/SourceScan.kt`
+
+Tests that read the project's files go in this package: they are a test run of their own, `:ui:jvmChecksTest`, so that
+a change to one app does not draw the other's screens again (ADR 0133).
+
 
 - `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
   that check how code is written and what the app declares, such as `DesignRulesTest`, `UnusedImportsTest`,

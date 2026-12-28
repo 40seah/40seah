@@ -1,4 +1,4 @@
-package app.fortyseah.ui
+package app.fortyseah.ui.checks
 
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -9,7 +9,7 @@ class LanguageFoldersTest {
     fun everyOfferedLanguageIsDeclaredToAndroid() {
         val offered =
             Regex("""android:name="([^"]+)"""")
-                .findAll(SourceScan.file("androidApp/src/main/res/xml/locales_config.xml").readText())
+                .findAll(SourceScan.file("shell/src/androidMain/res/xml/locales_config.xml").readText())
                 .map { it.groupValues[1] }
                 .filter { it != "en" }
                 .toList()

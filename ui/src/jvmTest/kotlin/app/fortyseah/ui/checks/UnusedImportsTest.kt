@@ -1,4 +1,4 @@
-package app.fortyseah.ui
+package app.fortyseah.ui.checks
 
 import kotlin.test.Test
 import kotlin.test.assertTrue
