@@ -134,8 +134,6 @@
     <!-- The sheet of a tapped zman -->
     <string name="zman_yours">Yours</string>
     <string name="zman_all_shitos">All shitos: %1$s more</string>
-    <string name="show">Show</string>
-    <string name="hide">Hide</string>
     <string name="zman_passed_shitos">%1$s passed</string>
     <string name="zman_earlier_shitos">Earlier shitos</string>
     <string name="zman_later_than_before">%1$s later than the day before</string>

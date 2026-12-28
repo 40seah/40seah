@@ -160,12 +160,32 @@ class ObservancesTest {
         assertEquals(ChanukahCandles(ChanukahEvening.AFTER_SHABBOS, null), shabbos)
     }
 
+    private fun HalachicClock.kiddushLevana(
+        month: LocalDate,
+        place: Place,
+        earliest: Shita,
+        latest: Shita,
+    ) = kiddushLevanaIn(month, place, earliest, latest, dawn)
+
+    @Test
+    fun kiddushLevanaEndsAtHisOwnDawnWhenItsTimeIsByDay() {
+        // Half of Shevat 5787 has passed on Friday 22 January 2027 at 10:56 AM.
+        val friday = LocalDate(2027, 1, 22)
+        for (his in LuachZman.DAWN.library.all) {
+            val dawn = checkNotNull(clock.dawnOn(friday, brooklyn, his))
+            val until = clock.kiddushLevanaIn(friday, brooklyn, sevenDays, betweenMoldos, his).until
+            assertEquals(dawn, until, his.key)
+            val chosen = mapOf(LuachZman.DAWN to listOf(his), LuachZman.LATEST_KIDDUSH_LEVANA to listOf(betweenMoldos))
+            assertEquals(until, bySun(friday, brooklyn, chosen).last().third, his.key)
+        }
+    }
+
     @Test
     fun kiddushLevanaIsOneTimeForTheWholeMonth() {
         // Teves 5787.
         val month = hebrewMonthDays(LocalDate(2026, 12, 20))
-        val usual = month.map { clock.kiddushLevanaIn(it, brooklyn, sevenDays, betweenMoldos) }.distinct().single()
-        val widest = clock.kiddushLevanaIn(month.first(), brooklyn, threeDays, fifteenDays)
+        val usual = month.map { clock.kiddushLevana(it, brooklyn, sevenDays, betweenMoldos) }.distinct().single()
+        val widest = clock.kiddushLevana(month.first(), brooklyn, threeDays, fifteenDays)
         assertTrue(widest.from!! < usual.from!!)
         assertTrue(usual.from!! < usual.until!!)
         assertTrue(usual.until!! < widest.until!!)
@@ -175,11 +195,11 @@ class ObservancesTest {
     fun kiddushLevanaCanBeginOnTheFirstNightFarToTheWest() {
         // The molad of Teves 5788 is 28 December 2027, 8:43 AM in Yerushalayim, 10:23 PM a day before in Los Angeles.
         val losAngeles = TestPlaces.losAngeles
-        val (from) = clock.kiddushLevanaIn(LocalDate(2028, 1, 5), losAngeles, threeDays, betweenMoldos)
+        val (from) = clock.kiddushLevana(LocalDate(2028, 1, 5), losAngeles, threeDays, betweenMoldos)
         assertEquals(losAngeles.at("2027-12-30T22:24"), from)
         // In Pago Pago it is 7:23 PM, six minutes before nightfall.
         val pagoPago = TestPlaces.pagoPago
-        val (nightfall) = clock.kiddushLevanaIn(LocalDate(2028, 1, 5), pagoPago, threeDays, betweenMoldos)
+        val (nightfall) = clock.kiddushLevana(LocalDate(2028, 1, 5), pagoPago, threeDays, betweenMoldos)
         assertEquals(Zman.NIGHTFALL.on(clock.sunDay(LocalDate(2027, 12, 30), pagoPago).times), nightfall)
     }
 
@@ -187,7 +207,7 @@ class ObservancesTest {
     fun kiddushLevanaByDayWaitsForTheNightOfTheFarNorth() {
         // Tammuz 5786: seven days after the molad is 6:26 AM on 22 June, when the sun does not set.
         val tromso = TestPlaces.tromso
-        val (from) = clock.kiddushLevanaIn(LocalDate(2026, 6, 22), tromso, sevenDays, betweenMoldos)
+        val (from) = clock.kiddushLevana(LocalDate(2026, 6, 22), tromso, sevenDays, betweenMoldos)
         assertEquals(tromso.at("2026-06-23T00:47"), from)
     }
 
@@ -196,12 +216,12 @@ class ObservancesTest {
         // Seven days after the molad is 12:19 AM in Fairbanks on 4 July 2033, before the sun sets for the night.
         val fairbanks = TestPlaces.fairbanks
         val july = LocalDate(2033, 7, 4)
-        val (from) = clock.kiddushLevanaIn(july, fairbanks, sevenDays, betweenMoldos)
+        val (from) = clock.kiddushLevana(july, fairbanks, sevenDays, betweenMoldos)
         assertEquals(Zman.NIGHTFALL.on(clock.sunDay(july.eveningBefore(), fairbanks).times), from)
         assertTrue(from!! > fairbanks.at("2033-07-04T00:30"))
         // Half the month ends in Oslo at 12:47 AM on 30 June 2026, before nightfall, so with the night before.
         val oslo = TestPlaces.oslo
-        val until = clock.kiddushLevanaIn(LocalDate(2026, 6, 30), oslo, sevenDays, betweenMoldos).until!!
+        val until = clock.kiddushLevana(LocalDate(2026, 6, 30), oslo, sevenDays, betweenMoldos).until!!
         assertTrue(until < oslo.at("2026-06-29T04:00"), "$until")
     }
 
@@ -209,17 +229,17 @@ class ObservancesTest {
     fun kiddushLevanaGoesToTheMomentOfNightfallWhereNoDawnComesAfterIt() {
         val tromso = TestPlaces.tromso
         // Fifteen days after the molad of Sivan 5786 the sun does not set.
-        val sivan = clock.kiddushLevanaIn(LocalDate(2026, 5, 20), tromso, sevenDays, fifteenDays)
+        val sivan = clock.kiddushLevana(LocalDate(2026, 5, 20), tromso, sevenDays, fifteenDays)
         assertEquals(tromso.at("2026-05-31T00:41"), sivan.until)
         // On 17 May 2032 dawn by minutes comes before nightfall, and seven days after the molad between them.
-        val short = clock.kiddushLevanaIn(LocalDate(2032, 5, 17), tromso, sevenDays, fifteenDays)
+        val short = clock.kiddushLevana(LocalDate(2032, 5, 17), tromso, sevenDays, fifteenDays)
         assertEquals(tromso.at("2032-05-17T00:41"), short.from)
         // An end by day on 18 July 2027 goes back to nightfall, as dawn by minutes was before it.
         val naryanMar = TestPlaces.naryanMar
-        val tammuz5787 = clock.kiddushLevanaIn(LocalDate(2027, 7, 18), naryanMar, sevenDays, betweenMoldos)
+        val tammuz5787 = clock.kiddushLevana(LocalDate(2027, 7, 18), naryanMar, sevenDays, betweenMoldos)
         assertEquals(naryanMar.at("2027-07-17T23:34"), tammuz5787.until)
         // Naryan-Mar's solar midnight is before 12 AM, so a time between them waits for the next.
-        val tammuz5805 = clock.kiddushLevanaIn(LocalDate(2045, 6, 20), naryanMar, sevenDays, fifteenDays)
+        val tammuz5805 = clock.kiddushLevana(LocalDate(2045, 6, 20), naryanMar, sevenDays, fifteenDays)
         assertEquals(naryanMar.at("2045-06-22T23:31"), tammuz5805.from)
     }
 
@@ -228,19 +248,19 @@ class ObservancesTest {
         // Three days after the molad of Teves 5787 is 12 December 2026 at 9:50 AM, when Longyearbyen is dark all day.
         val teves = LocalDate(2026, 12, 20)
         val longyearbyen = TestPlaces.longyearbyen
-        val (dark) = clock.kiddushLevanaIn(teves, longyearbyen, threeDays, betweenMoldos)
+        val (dark) = clock.kiddushLevana(teves, longyearbyen, threeDays, betweenMoldos)
         assertEquals(longyearbyen.at("2026-12-12T09:51"), dark)
         // Nor does it move on the first such day, 23 November 2039, though the day before has a nightfall.
-        val (first) = clock.kiddushLevanaIn(LocalDate(2039, 11, 23), longyearbyen, sevenDays, betweenMoldos)
+        val (first) = clock.kiddushLevana(LocalDate(2039, 11, 23), longyearbyen, sevenDays, betweenMoldos)
         assertEquals(longyearbyen.at("2039-11-23T07:20"), first)
         // By minutes Tromsø has no nightfall then, but 1:01 AM on 23 December 2025 is before dawn.
         val tromso = TestPlaces.tromso
-        val (night) = startingClock.kiddushLevanaIn(LocalDate(2025, 12, 25), tromso, threeDays, betweenMoldos)
+        val (night) = startingClock.kiddushLevana(LocalDate(2025, 12, 25), tromso, threeDays, betweenMoldos)
         assertEquals(tromso.at("2025-12-23T01:02"), night)
         // Nor in the evening, once the sun is 16.1 degrees down.
-        val (evening) = startingClock.kiddushLevanaIn(LocalDate(2027, 1, 10), tromso, threeDays, betweenMoldos)
+        val (evening) = startingClock.kiddushLevana(LocalDate(2027, 1, 10), tromso, threeDays, betweenMoldos)
         assertEquals(tromso.at("2027-01-10T22:35"), evening)
-        val until = startingClock.kiddushLevanaIn(LocalDate(2026, 1, 3), tromso, threeDays, betweenMoldos).until
+        val until = startingClock.kiddushLevana(LocalDate(2026, 1, 3), tromso, threeDays, betweenMoldos).until
         assertEquals(tromso.at("2026-01-03T19:23"), until)
     }
 
@@ -248,14 +268,14 @@ class ObservancesTest {
     fun kiddushLevanaByDayWithoutANightfallHasNoBeginningAndEndsAtDawn() {
         // On 12 December 2026 Tromsø has dawn by degrees, but no nightfall by minutes.
         val tromso = TestPlaces.tromso
-        val (from) = startingClock.kiddushLevanaIn(LocalDate(2026, 12, 20), tromso, threeDays, betweenMoldos)
+        val (from) = startingClock.kiddushLevana(LocalDate(2026, 12, 20), tromso, threeDays, betweenMoldos)
         assertNull(from)
         // Nor on 19 December 2028 at 4:11 PM, as the sun is past 8.5 degrees down but not yet 16.1.
-        val (dusk) = startingClock.kiddushLevanaIn(LocalDate(2028, 12, 20), tromso, threeDays, betweenMoldos)
+        val (dusk) = startingClock.kiddushLevana(LocalDate(2028, 12, 20), tromso, threeDays, betweenMoldos)
         assertNull(dusk)
         // Half of Kislev 5792 has passed on Shabbos 29 November 2031 at 1:00 PM.
         val day = LocalDate(2031, 11, 29)
-        val until = startingClock.kiddushLevanaIn(day, tromso, threeDays, betweenMoldos).until
+        val until = startingClock.kiddushLevana(day, tromso, threeDays, betweenMoldos).until
         assertEquals(
             startingClock
                 .sunDay(day, tromso)
@@ -263,25 +283,6 @@ class ObservancesTest {
                 ?.roundedEarlier(),
             until,
         )
-    }
-
-    @Test
-    fun kiddushLevanaIsTheLuachsWhereNightfallComesBeforeTwelve() {
-        val ends =
-            mapOf(
-                LuachZman.EARLIEST_KIDDUSH_LEVANA to listOf(threeDays),
-                LuachZman.LATEST_KIDDUSH_LEVANA to listOf(fifteenDays),
-            )
-        for (place in listOf(brooklyn, TestPlaces.london)) {
-            var month = LocalDate(2026, 1, 1)
-            repeat(24) {
-                val days = hebrewMonthDays(month)
-                val listed = days.flatMap { clock.luach(it, place, ends) }.map { it.at }
-                val (from, until) = clock.kiddushLevanaIn(month, place, threeDays, fifteenDays)
-                assertEquals(listed, listOf(from, until), "$place $days")
-                month = days.endInclusive.plusDays(1)
-            }
-        }
     }
 
     @Test
@@ -295,34 +296,34 @@ class ObservancesTest {
             TestPlaces.melbourne,
             TestPlaces.london,
         )) {
-            var month = LocalDate(2026, 1, 1)
-            repeat(if (thorough) 1200 else 120) {
-                val days = hebrewMonthDays(month)
+            for (days in hebrewMonths(if (thorough) 1200 else 120)) {
                 for ((earliest, latest) in shitos) {
-                    val span = clock.kiddushLevanaIn(month, place, earliest, latest)
+                    val span = clock.kiddushLevana(days.start, place, earliest, latest)
                     val length = span.until!! - span.from!!
                     if (length !in 5.days..13.days) failures += "$place $days ${earliest.key}: $span"
                 }
-                month = days.endInclusive.plusDays(1)
             }
         }
         assertEquals(emptyList(), failures)
     }
 
-    /** The luach's times on [date] by what the sun does, but for their seconds. */
+    /** Each by its shita, but for the seconds of its time. */
+    private fun List<LuachTime>.told() = map { Triple(it.zman, it.shita, it.at) }
+
+    /** The luach's times on [date] by what the sun does. */
     private fun bySun(
         date: LocalDate,
         place: Place,
         shitos: Map<LuachZman, List<Shita>> = everyShita,
-    ) = clock.luachBySun(clock.sunDay(date, place), place, shitos).map { Triple(it.zman, it.shita, it.at) }
+    ) = clock.luachBySun(clock.sunDay(date, place), place, shitos).told()
 
     @Test
     fun theLuachIsTheSameByTheSunWhereItRisesSetsAndGoesDownFarEnough() {
         for (place in listOf(brooklyn, TestPlaces.jerusalem, TestPlaces.melbourne)) {
             // With the Erev Pesach of 5785, which was Shabbos.
             for (date in LocalDate(2025, 3, 1)..LocalDate(2025, 3, 1).plusDays(if (thorough) 800 else 60)) {
-                val luach = clock.luach(date, place, everyShita).map { Triple(it.zman, it.shita, it.at) }
-                assertEquals(luach, bySun(date, place), "$place $date")
+                val shitos = everyShita.filterValues { shitos -> shitos.none { it.isOfTheMoon } }
+                assertEquals(clock.luach(date, place, shitos).told(), bySun(date, place, shitos), "$place $date")
             }
         }
     }
@@ -336,7 +337,7 @@ class ObservancesTest {
         assertEquals(tromso.at("2026-06-23T00:47"), bySun(LocalDate(2026, 6, 23), tromso, begins).single().third)
         for (month in listOf(LocalDate(2026, 6, 20), LocalDate(2026, 12, 20))) {
             val listed = hebrewMonthDays(month).flatMap { bySun(it, tromso, begins) }.map { it.third }
-            val from = clock.kiddushLevanaIn(month, tromso, sevenDays, betweenMoldos).from
+            val from = clock.kiddushLevana(month, tromso, sevenDays, betweenMoldos).from
             assertEquals(listOfNotNull(from), listed)
         }
         // Three days after the molad can be on the evening before the month's first day.

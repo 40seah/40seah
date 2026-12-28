@@ -101,10 +101,11 @@ internal class TileLook(
     val lifts: Boolean,
 )
 
-/** One of his tiles, as it stands at [place] by the [clock]. */
+/** One of his tiles, as it stands at [place] by the [clock]. If it [isAlone], no other he has is of the same icon. */
 @Composable
 internal fun TodaysTile(
     tile: TodayTile,
+    isAlone: Boolean,
     look: TileLook,
     place: Place,
     clock: () -> Instant,
@@ -120,7 +121,9 @@ internal fun TodaysTile(
             else -> TileTone.PLAIN
         }
     val isWide = isWide(tile)
-    val isShort = !isWide && (look.size == TileSize.SMALL || look.shows == TileShows.WORD)
+    // A wide tile has room for its name, and little else says what it is.
+    val isNamed = isWide || look.shows != TileShows.ICON || !isAlone
+    val isShort = !isWide && isNamed && (look.size == TileSize.SMALL || look.shows != TileShows.FULL_NAME)
     val name = tileName(tile.zman?.zman ?: tile.placed.tile, isShort)
     val marks =
         listOfNotNull(
@@ -133,9 +136,8 @@ internal fun TodaysTile(
         TileMarks(tile.placed.tile.icon, marks.map { (icon, words) -> icon to stringResource(words) }),
         tone,
         look.size,
-        // A wide tile has room for its name, and little else says what it is.
-        isNamed = isWide || look.shows != TileShows.ICON,
-        isWide = isWide,
+        isNamed,
+        isWide,
         picture = (fact as? DayBar)?.let { { DayWindows(it, place) } },
         modifier,
     )

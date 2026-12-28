@@ -33,22 +33,12 @@ class Shita internal constructor(
     val key: String,
     /** What the library warns of in it, if anything. */
     val warning: ShitaWarning? = null,
-    /** The same time moved to the night when it falls by day, from the day's dawn and nightfall: the moon's times. */
-    private val atNight: ((ComprehensiveZmanimCalendar, Instant, Instant) -> Instant?)? = null,
+    /** Kiddush Levana's, which comes once in a month, and only at night ([HalachicClock.kiddushLevanaIn]). */
+    internal val isOfTheMoon: Boolean = false,
     internal val time: (ComprehensiveZmanimCalendar) -> LibraryZman.DateBased,
 ) {
     /** How it is measured, for its label; null where the library does not say, such as midday. */
     val measure: Measure? by lazy { time(ComprehensiveZmanimCalendar()).definition.measure() }
-
-    /** Kiddush Levana's, which comes once in a month. */
-    internal val isOfTheMoon: Boolean get() = atNight != null
-
-    /** When it is on [calendar]'s day, which goes from [dawn] to [nightfall]; null where it is not. */
-    internal fun on(
-        calendar: ComprehensiveZmanimCalendar,
-        dawn: Instant,
-        nightfall: Instant,
-    ): Instant? = if (atNight == null) time(calendar).momentOfOccurrence else atNight(calendar, dawn, nightfall)
 }
 
 /** The luach's first dawn, which [Dawn.DEGREES_16_1] reads too. */
@@ -151,10 +141,10 @@ enum class LuachZman(
     EARLIEST_KIDDUSH_LEVANA(
         "earliest-kiddush-levana",
         Instant::roundedLater,
-        Shita("7-days", atNight = ComprehensiveZmanimCalendar::getTchilasZmanKidushLevana7Days) {
+        Shita("7-days", isOfTheMoon = true) {
             it.tchilasZmanKidushLevana7Days
         },
-        Shita("3-days", atNight = ComprehensiveZmanimCalendar::getTchilasZmanKidushLevana3Days) {
+        Shita("3-days", isOfTheMoon = true) {
             it.tchilasZmanKidushLevana3Days
         },
         isOccasional = true,
@@ -162,10 +152,10 @@ enum class LuachZman(
     LATEST_KIDDUSH_LEVANA(
         "latest-kiddush-levana",
         Instant::roundedEarlier,
-        Shita("between-moldos", atNight = ComprehensiveZmanimCalendar::getSofZmanKidushLevanaBetweenMoldos) {
+        Shita("between-moldos", isOfTheMoon = true) {
             it.sofZmanKidushLevanaBetweenMoldos
         },
-        Shita("15-days", atNight = ComprehensiveZmanimCalendar::getSofZmanKidushLevana15Days) {
+        Shita("15-days", isOfTheMoon = true) {
             it.sofZmanKidushLevana15Days
         },
         isOccasional = true,

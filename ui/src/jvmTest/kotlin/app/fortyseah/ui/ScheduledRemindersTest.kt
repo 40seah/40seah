@@ -135,7 +135,7 @@ class ScheduledRemindersTest {
             val status = ReminderText.RestStatus(false, RestState.SeparatedPart(listOf(span)), hefsekDue = false)
             val reminder = Reminder(ReminderKind.REST_STATUS, span.start, status, span.endExclusive)
             val text = reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
-            assertEquals("Apart from Friday 4:12 PM to Shabbos 7:15 AM - Brooklyn", text.text)
+            assertEquals("Apart from Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn", text.text)
         }
 
     @Test
@@ -242,6 +242,6 @@ class ScheduledRemindersTest {
 
     private companion object {
         /** A clock time in English. */
-        val TIME = Regex("\\d{1,2}:\\d{2} [AP]M")
+        val TIME = Regex("\\d{1,2}:\\d{2}\\u00A0[AP]M")
     }
 }

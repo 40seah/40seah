@@ -78,7 +78,7 @@ class ZmanimPresetTest {
         val groups = ZmanimPreset.ALL.associate { it.authority to it.group }
         assertEquals(
             mapOf(
-                Authority.GRA to null,
+                Authority.GRA to MinhagGroup.ASHKENAZI,
                 Authority.BAAL_HATANYA to MinhagGroup.ASHKENAZI,
                 Authority.ATERET_TORAH to MinhagGroup.SEPHARDI,
             ),

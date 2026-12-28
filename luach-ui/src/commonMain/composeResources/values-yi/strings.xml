@@ -14,6 +14,7 @@
 
     <!-- The cards of Today’s banner: what is over the name, then the lines under it -->
     <string name="card_next">קומענדיג</string>
+    <string name="card_over">שוין אדורך לויט אייער שיטה</string>
     <string name="card_from">פון %1$s</string>
     <string name="card_from_date">פון %1$s</string>
     <string name="card_until">ביז %1$s</string>

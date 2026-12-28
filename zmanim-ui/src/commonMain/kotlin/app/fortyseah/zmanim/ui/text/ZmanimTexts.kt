@@ -137,7 +137,7 @@ fun warningText(warning: ShitaWarning?): String? =
 
 /** What this luach time is, in a sentence or two, and on which days it is when it is not on all (`zman_dawn_about`). */
 @Composable
-fun aboutText(zman: LuachZman): String = stringResource(Res.allStringResources.named(ZmanimTable.key(zman) + ".about"))
+fun aboutText(zman: LuachZman): String = zmanName(Res.allStringResources.named(ZmanimTable.key(zman) + ".about"))
 
 /** The quiet line under a row of the Zmanim page: "72 minutes after sunset", "At sea level". */
 @Composable

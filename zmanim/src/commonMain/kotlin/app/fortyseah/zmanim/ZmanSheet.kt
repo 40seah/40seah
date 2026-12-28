@@ -58,6 +58,6 @@ fun HalachicClock.zmanSheet(
         earlier,
         passed,
         later,
-        listed(times.allOf(zman) - common.toSet()),
+        listed(zman.allShitos - common.toSet()),
     )
 }

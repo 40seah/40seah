@@ -12,6 +12,8 @@
     <string name="remove">Remove</string>
     <string name="add">Add</string>
     <string name="skip">Skip</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
     <string name="step_of">%1$s of %2$s</string>
     <string name="increase">Increase</string>
     <string name="decrease">Decrease</string>
@@ -22,8 +24,9 @@
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
     <string name="hebrew_numerals">false</string>
-    <string name="am">%1$s AM</string>
-    <string name="pm">%1$s PM</string>
+    <string name="am">%1$s\u00A0AM</string>
+    <string name="pm">%1$s\u00A0PM</string>
+    <string name="value_passed">Passed</string>
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_day_month">%1$s %2$s</string>

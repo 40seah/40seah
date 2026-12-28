@@ -121,13 +121,13 @@ class HalachicClock(
 
     /**
      * The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. One that comes
-     * on some days only is left out on the others.
+     * on some days only is left out on the others, and Kiddush Levana is [luachBySun]'s alone.
      */
     fun luach(
         date: LocalDate,
         place: Place,
         chosen: Map<LuachZman, List<Shita>>,
-    ): List<LuachTime> = KosherZmanim(rules).luach(boundaries(date, place), place, chosen)
+    ): List<LuachTime> = KosherZmanim(rules).luach(date, place, chosen)
 
     /** What the sun does on [date] at [place], and the times to go by there (ADR 0127). */
     fun sunDay(

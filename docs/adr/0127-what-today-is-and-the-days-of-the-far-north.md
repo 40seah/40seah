@@ -22,18 +22,19 @@ poskim. 40seah's clock fills in times of its own on such days (ADR 0010).
 - **The library has no time for when a fast begins and ends or when Chanukah candles are lit,** so `Observances.kt`
   says which of its times each goes by. A fast is from dawn (Orach Chaim 564:1) to nightfall (562:1), and Tisha B'Av
   from sunset (553:2). The Omer is counted from nightfall (489:2) and all night (489:1), to dawn. Where the sun stays
-  above the chosen dawn it is the clock's own, by minutes before sunrise.
+  above the chosen dawn it is the clock's own: 16.1° or the minutes before sunrise, whichever is earlier, and by the
+  minutes alone where the sun does not reach that either.
 - **Chanukah candles are lit at nightfall,** by the owner's decision of 27 December 2026, or 20 minutes after sunset
   or at sunset for who chooses so (`ChanukahLighting`; Yisroel Vehazmanim vol. 1, siman 55, pp. 642-649 and 659). On
   Friday they are lit at candle lighting, before the Shabbos candles (Orach Chaim 679:1), and after Shabbos never
   before it ends.
 - **Kiddush Levana has one time for the month,** by the two shitos chosen (ADR 0126). Far west of Yerushalayim three
   days after the molad can fall on the month's first night, a civil day before its first. Only a time that falls by day
-  moves: a beginning to nightfall, and an end back to dawn, or to the nightfall before it where dawn comes first, by
-  the days below. KosherKotlin moves it by one civil date's dawn and nightfall, which misses a nightfall after 12 AM.
-  Where the sun does not rise and nightfall is in minutes, it is night for this once the sun is 16.1° down, as at the
-  first dawn, by the owner's decision of 27 December 2026. That only tells whether a time moves, and is never itself
-  the beginning.
+  moves: a beginning to nightfall, and an end back to dawn by the shita he goes by, or to the nightfall before it where
+  dawn comes first, by the days below. KosherKotlin moves it by one civil date's dawn and nightfall, which misses a
+  nightfall after 12 AM. Where the sun does not rise and nightfall is in minutes, it is night for this once the sun is
+  16.1° down, as at the first dawn, by the owner's decision of 27 December 2026. That only tells whether a time moves,
+  and is never itself the beginning.
 - **One function says what the sun does on a day,** `HalachicClock.sunDay`, by the day at the place:
 
   | `SunKind` | The day goes by |
@@ -54,5 +55,5 @@ poskim. 40seah's clock fills in times of its own on such days (ADR 0010).
 ## Consequences
 
 - Nothing in 40seah changes: its days still go by `HalachicClock.boundaries`. Its own far north is for later.
-- The luach's list moves Kiddush Levana as KosherKotlin does, since 40seah shows that list too.
+- The list of a day has Kiddush Levana by these same rules (`luachBySun`). 40seah does not show it (ADR 0144).
 - The facts have no screen yet. The cards that show them, and which one leads, come with the zmanim app's Today page.

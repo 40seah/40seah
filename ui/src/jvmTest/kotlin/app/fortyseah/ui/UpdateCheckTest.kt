@@ -225,8 +225,7 @@ class UpdateCheckTest : ScreenshotTests() {
                 title(1) in texts() && check !in texts(),
                 "Today shows behind the page, not the list: ${texts()}",
             )
-            pressBack()
-            render()
+            goBack()
             assertTrue(check in texts() && fix in texts(), "${texts()}")
             tap(leave)
             assertFalse(check in texts() || title(1) in texts(), "${texts()}")

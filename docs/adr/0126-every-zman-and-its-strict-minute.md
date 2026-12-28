@@ -1,6 +1,7 @@
 # 0126. Every zman with its shitos, each to the minute on its strict side
 
 - Status: Accepted, amended by [0127](0127-what-today-is-and-the-days-of-the-far-north.md),
+  amended by [0135](0135-whose-shitos-he-goes-by.md),
   amended by [0139](0139-the-zmanim-apps-today.md),
   amended by [0144](0144-one-set-of-groups-and-one-baal-hatanya-for-both-apps.md)
 - Date: 2026-12-27

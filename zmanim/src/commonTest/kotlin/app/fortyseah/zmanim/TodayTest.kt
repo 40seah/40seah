@@ -33,7 +33,7 @@ class TodayTest {
             StartingToday.TILES,
             seen = emptySet(),
         )
-    private val tanya = ZmanimPreset.of(Authority.BAAL_HATANYA.key)
+    private val tanya = ZmanimPreset.BAAL_HATANYA
 
     private fun today(
         at: String,
@@ -228,6 +228,16 @@ class TodayTest {
     }
 
     @Test
+    fun aFastNamesNoDawnThatTheSunDoesNotReach() {
+        // The night before 17 Tammuz 5786 the sun goes down 15.5 degrees in London, so 72 minutes stand in for 16.1.
+        val fast = today("2026-07-01T23:30", place = TestPlaces.london).card<Fast>()
+        assertNotNull(fast.at)
+        assertFalse(fast.hasBegun)
+        assertNull(fast.dawn)
+        assertEquals(gra.shitos[LuachZman.DAWN], today("2027-03-21T21:00").card<Fast>().dawn)
+    }
+
+    @Test
     fun onAFridayFastCandlesLeadUntilTheyAreLitAndThenTheFastsEnd() {
         // 10 Teves 5784, Friday 22 December 2023.
         val afternoon = today("2023-12-22T13:00")
@@ -279,6 +289,12 @@ class TodayTest {
         assertEquals(listOf(NextZman::class, Candles::class, Chanukah::class, ShabbosMevorchim::class), friday.kinds())
         assertIs<Candles>(friday.leads)
         assertEquals(1, assertIs<Chanukah>(today("2027-12-24T16:20").leads).night)
+        // From shkiah he cannot light any more, and on Motzei Shabbos the next night's lead again.
+        for (night in listOf("2027-12-24T16:40", "2027-12-24T20:00")) {
+            assertIs<NextZman>(today(night).leads)
+            assertEquals(1, today(night).card<Chanukah>().night)
+        }
+        assertEquals(2, assertIs<Chanukah>(today("2027-12-25T20:00").leads).night)
         // The eighth day has no night to light after it.
         assertFalse(Chanukah::class in today("2028-01-01T13:00").kinds())
     }
@@ -488,7 +504,7 @@ class TodayTest {
         // Clocks go forward on 14 March 2027, and shkiah with them.
         assertEquals(61.minutes, today("2027-03-14T12:00").tileOf(Zman.SUNSET)?.change)
         val pinned =
-            today("2027-01-15T20:00", his.copy(tiles = listOf(PlacedTile(LuachZman.MIDNIGHT, isPinned = true))))
+            today("2027-01-15T20:00", tile(LuachZman.MIDNIGHT))
         assertTrue(checkNotNull(pinned.tileOf(LuachZman.MIDNIGHT)?.change).absoluteValue <= 1.minutes)
     }
 

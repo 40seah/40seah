@@ -1,9 +1,7 @@
 package app.fortyseah.luach.ui
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.fortyseah.calendar.ui.model.CalendarView
 import app.fortyseah.calendar.ui.model.MonthGrid
@@ -290,7 +288,3 @@ class LuachModel(
         )
     }
 }
-
-/** A one-time hint's "shown" call, which turns [shown] on, or null once it has been shown. */
-@Composable
-internal fun LuachModel.rememberHint(shown: LuachSetting): (() -> Unit)? = remember(revision) { hint(shown) }

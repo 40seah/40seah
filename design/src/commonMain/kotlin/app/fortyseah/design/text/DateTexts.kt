@@ -67,19 +67,14 @@ fun timeText(
     time: LocalTime,
     marked: Boolean = true,
 ): String {
-    val clock = clockText(time, LocalUses24HourClock.current)
-    return if (marked) time.markedText(clock) else clock
+    val uses24 = LocalUses24HourClock.current
+    val clock = clockText(time, uses24)
+    return if (marked && !uses24) stringResource(time.amOrPm, clock) else clock
 }
 
-/** This time written as [clock], with AM or PM where the phone's clock has them. */
+/** [time] with its seconds, for one whose name says if it is in the morning: "7:20:13". */
 @Composable
-private fun LocalTime.markedText(clock: String): String =
-    if (LocalUses24HourClock.current) clock else stringResource(amOrPm, clock)
-
-/** [time] with its seconds: "7:20:13 AM". */
-@Composable
-fun exactTimeText(time: LocalTime): String =
-    time.markedText("${timeText(time, marked = false)}:${twoDigits(time.second)}")
+fun exactTimeText(time: LocalTime): String = "${timeText(time, marked = false)}:${twoDigits(time.second)}"
 
 /** A stretch of time to the second: "5:32:10". */
 fun countdownText(left: Duration): String =

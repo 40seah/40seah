@@ -26,6 +26,7 @@ import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.res.tzeis_shabbos
+import app.fortyseah.luach.ui.res.undo
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.text.OwnZmanNames
@@ -49,7 +50,6 @@ import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.MinhagGroup
-import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
@@ -157,20 +157,18 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             )
             assertTrue(down("16.1°")!! < down("26°")!!, "no row moves under his finger")
 
-            pressBack()
-            render()
+            goBack()
             assertTrue("Gra, 1 changed" in texts(), "${texts()}")
             assertTrue("26° · Only l’chumra · Changed" in texts(), "${texts()}")
             tap("Alos hashachar")
             assertTrue(down("26°")!! < down("16.1°")!!, "his is first once he comes back")
-            pressBack()
-            render()
+            goBack()
             tap(string(Res.string.preset_undo))
             assertTrue("Alos hashachar · 26°" in texts(), "what goes back is told first: ${texts()}")
             tap(string(DesignRes.string.cancel))
             assertTrue("Gra, 1 changed" in texts())
             tap(string(Res.string.preset_undo))
-            tap(string(ShellRes.string.settings_replace))
+            tap(string(Res.string.undo))
             assertFalse("Gra, 1 changed" in texts())
             assertFalse(string(Res.string.preset_undo) in texts())
         }
@@ -204,12 +202,12 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
-    fun thePresetsAreUnderTheirGroupsAndTheGraOverThem() {
+    fun thePresetsAreUnderTheirGroups() {
         val model = app.openAt().apply { selectTab(LuachTab.SETTINGS) }
         onScreen(model) {
             tap("Gra")
             val headings = MinhagGroup.entries.map { string(it.title) }
-            val list = listOf("Gra", headings[0], "Ba’al HaTanya", headings[1], "Ateret Torah")
+            val list = listOf(headings[0], "Gra", "Ba’al HaTanya", headings[1], "Ateret Torah")
             assertEquals(list, texts().filter { it in list }.distinct(), "${texts()}")
             tap("Ateret Torah")
         }
@@ -227,8 +225,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             tap(string(Res.string.help_chanukah))
             assertTrue(string(Res.string.help_chanukah_shitos) in texts())
             repeat(3) {
-                pressBack()
-                render()
+                goBack()
             }
             tap(string(ShellRes.string.section_help))
             tap(string(Res.string.help_rounding))
@@ -274,9 +271,9 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     fun anotherDayKeepsItsClockTimesWhileTodaySaysHowLongIsLeft() =
         onScreen(app.openAt().onZmanim()) {
             tapOption(Res.string.zmanim_time_left)
-            assertFalse("2:41 PM" in texts(), "mincha ketanah, both days: ${texts()}")
+            assertFalse("2:41\u00A0PM" in texts(), "mincha ketanah, both days: ${texts()}")
             swipeToNextPage()
-            assertTrue("2:41 PM" in texts(), "${texts()}")
+            assertTrue("2:41\u00A0PM" in texts(), "${texts()}")
             assertTrue(string(DesignRes.string.go_to_date) in icons(), "still pulled down")
             assertFalse(string(Res.string.zmanim_time_left) in icons(), "it would do nothing here")
         }
@@ -499,7 +496,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         // By 72 minutes tzeis has a time, and only the end of Shabbos is not reached.
         for ((now, said) in listOf("2027-06-21T10:00" to false, "2027-06-19T10:00" to true)) {
             val model = TestApp(now).openAt(helsinki)
-            model.shitos.choose(model.shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("72-minutes"))
+            model.goBy("72-minutes")
             onScreen(model) {
                 assertFalse(line("Tzeis hakochavim") in texts(), "$now ${texts()}")
                 assertEquals(said, line("Havdalah") in texts(), "$now ${texts()}")
@@ -540,7 +537,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     @Test
     fun theLibrarysWarningIsAlsoOnTheDaysListAndInSettings() {
         val model = app.openAt().onZmanim()
-        model.shitos.choose(model.shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("120-minutes"))
+        model.goBy("120-minutes")
         onScreen(model) { assertTrue("120 minutes after shkiah · Only l’chumra" in texts(), "${texts()}") }
         model.pages.push(LuachPage.Card.ZMANIM)
         onScreen(model) { assertTrue("120 minutes · Only l’chumra · Changed" in texts(), "${texts()}") }

@@ -1,7 +1,9 @@
 package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
+import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.chabadClock
+import app.fortyseah.testing.degreesClock
 import app.fortyseah.testing.startingClock
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.HebrewDateFormatter
@@ -24,8 +26,6 @@ import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
 import java.time.Instant as JavaInstant
 
-private typealias KosherJavaByNight = (ComprehensiveZmanimCalendar, JavaInstant, JavaInstant) -> JavaInstant?
-
 /**
  * Checks KosherKotlin against KosherJava 3.1.0, the release it ports (ADR 0105), to the second. The full
  * run goes with `FORTYSEAH_ORACLE=full`, set by CI when zmanim code changes; others compare a sample.
@@ -43,6 +43,10 @@ class KosherJavaOracleTest {
     @Suppress("DEPRECATION") // How KosherJava marks a time to be used only lechumra.
     private val kosherJava: Map<String, (ComprehensiveZmanimCalendar) -> JavaInstant?> =
         mapOf(
+            "earliest-kiddush-levana 7-days" to { it.tchilasZmanKidushLevana7Days },
+            "earliest-kiddush-levana 3-days" to { it.tchilasZmanKidushLevana3Days },
+            "latest-kiddush-levana between-moldos" to { it.sofZmanKidushLevanaBetweenMoldos },
+            "latest-kiddush-levana 15-days" to { it.sofZmanKidushLevana15Days },
             "dawn 16.1-degrees" to { it.alos16Point1Degrees },
             "dawn 72-minutes" to { it.alos72Minutes },
             "dawn 90-minutes" to { it.alos90Minutes },
@@ -204,23 +208,38 @@ class KosherJavaOracleTest {
 
     private fun tzeisKey(shita: Shita) = "tzeis ${shita.key}"
 
-    /** KosherJava's times of Kiddush Levana, which it moves to the night by a day's dawn and nightfall. */
-    private val kosherJavaByNight: Map<String, KosherJavaByNight> =
-        mapOf(
-            "earliest-kiddush-levana 7-days" to { c, dawn, tzais -> c.getTchilasZmanKidushLevana7Days(dawn, tzais) },
-            "earliest-kiddush-levana 3-days" to { c, dawn, tzais -> c.getTchilasZmanKidushLevana3Days(dawn, tzais) },
-            "latest-kiddush-levana between-moldos" to
-                { c, dawn, tzais -> c.getSofZmanKidushLevanaBetweenMoldos(dawn, tzais) },
-            "latest-kiddush-levana 15-days" to { c, dawn, tzais -> c.getSofZmanKidushLevana15Days(dawn, tzais) },
-        )
-
     @Test
     fun everyShitaHasAKosherJavaTime() {
         assertEquals(
             everyLuachShita.flatMap { (zman, shitos) -> shitos.map { "${zman.key} ${it.key}" } }.toSet() +
                 TZEIS_SHITOS.all.map(::tzeisKey),
-            kosherJava.keys + kosherJavaByNight.keys + onlyInKosherKotlin,
+            kosherJava.keys + onlyInKosherKotlin,
         )
+    }
+
+    /** Nightfall there is always before 12 AM, after which KosherJava misses the end of the day. */
+    @Test
+    fun kiddushLevanaIsMovedToTheNightAsKosherJavaMovesIt() {
+        val (threeDays, fifteenDays) =
+            listOf(LuachZman.EARLIEST_KIDDUSH_LEVANA, LuachZman.LATEST_KIDDUSH_LEVANA).map { it.shitos.last() }
+        for (place in listOf(TestPlaces.brooklyn, TestPlaces.london)) {
+            for (month in hebrewMonths(24)) {
+                val theirs =
+                    month.flatMap { date ->
+                        val day = degreesClock.boundaries(date, place)
+                        val (dawn, tzais) = listOf(day.dawn, day.nightfall).map { it.toJavaInstant() }
+                        calendarAt(place, date).run {
+                            listOf(
+                                getTchilasZmanKidushLevana3Days(dawn, tzais)?.toKotlinInstant()?.roundedLater(),
+                                getSofZmanKidushLevana15Days(dawn, tzais)?.toKotlinInstant()?.roundedEarlier(),
+                            )
+                        }
+                    }
+                val (from, until) =
+                    degreesClock.kiddushLevanaIn(month.start, place, threeDays, fifteenDays, FIRST_DAWN)
+                assertEquals(listOf(from, until), theirs.filterNotNull(), "$place $month")
+            }
+        }
     }
 
     @Test
@@ -348,17 +367,13 @@ class KosherJavaOracleTest {
         val theirs = calendarAt(place, date)
         // Rabbeinu Tam's bein hashmashos at the app's own 72-minute nightfall, where KosherJava has one.
         val rabbeinuTam = theirs.bainHashmashosRT58Point5Minutes
-        val clock = clocks.getValue(rules.dawn)
         val listed =
-            clock.luach(date, place, everyLuachShita).associate { "${it.zman.key} ${it.shita.key}" to it.exact } +
+            everyLuachShita
+                .flatMap { (zman, shitos) ->
+                    shitos.map { "${zman.key} ${it.key}" to seaLevel.momentOf(it, date, place) }
+                }.toMap() +
                 TZEIS_SHITOS.all.associate { tzeisKey(it) to seaLevel.momentOf(it, date, place) }
-        val day = clock.boundaries(date, place)
-        val byNight =
-            kosherJavaByNight.mapValues { (_, their) ->
-                their(theirs, day.dawn.toJavaInstant(), day.nightfall.toJavaInstant())
-            }
-        val kosherJavaTimes = kosherJava.mapValues { (_, their) -> their(theirs) } + byNight
-        val luach = kosherJavaTimes.map { (name, at) -> Triple(name, listed[name], at) }
+        val luach = kosherJava.map { (name, their) -> Triple(name, listed[name], their(theirs)) }
         // The clock's dawns: where the sun never gets so low, the earlier of 16.1° and the minutes. Only on days
         // with a sunrise: without one the clock guesses it.
         val dawns =

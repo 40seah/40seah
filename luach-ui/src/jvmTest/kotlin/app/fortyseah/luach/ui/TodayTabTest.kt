@@ -7,7 +7,9 @@ import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.luach.ui.model.pinned
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.card_next
+import app.fortyseah.luach.ui.res.card_over
 import app.fortyseah.luach.ui.res.kiddush_levana
+import app.fortyseah.luach.ui.res.kiddush_levana_last
 import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.luach.ui.res.settings_home
 import app.fortyseah.luach.ui.res.shabbos_ends
@@ -32,10 +34,14 @@ import app.fortyseah.luach.ui.res.today_share
 import app.fortyseah.luach.ui.res.today_stay_on
 import app.fortyseah.luach.ui.res.undo
 import app.fortyseah.luach.ui.res.zman_may_lead
+import app.fortyseah.luach.ui.res.zman_short_bein_hashmashos
+import app.fortyseah.luach.ui.res.zman_short_nightfall
+import app.fortyseah.luach.ui.res.zman_short_plag
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.advance
+import app.fortyseah.screenkit.keepsScreenOn
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -48,12 +54,11 @@ import app.fortyseah.zmanim.SunriseToTheSecond
 import app.fortyseah.zmanim.Tile
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
-import app.fortyseah.zmanim.ZmanimTable
-import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.ui.res.sun_never_sets
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -97,8 +102,9 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     private fun AppScene.inOrder(vararg names: String) =
         names.sortedBy { down(it)!! * WIDER_THAN_A_PAGE + across(it)!! }
 
-    /** The zman on the banner. */
-    private fun AppScene.leads() = texts().let { it[it.indexOf(string(Res.string.card_next)) + 1] }
+    /** The zman on the banner, under the words that say how it stands. */
+    private fun AppScene.leads(under: StringResource = Res.string.card_next) =
+        texts().let { it[it.indexOf(string(under)) + 1] }
 
     private fun pinned(): List<Tile> =
         model.todays.tiles
@@ -110,8 +116,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         onToday {
             tapFirst("Chatzos")
             assertEquals(LuachZman.MIDDAY, assertNotNull(model.openZman).first)
-            pressBack()
-            render()
+            goBack()
             assertEquals(null, model.openZman)
             tap("Plag")
             assertEquals(LuachZman.PLAG_HAMINCHA, assertNotNull(model.openZman).first)
@@ -135,8 +140,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertEquals("Chatzos", leads())
             tap("Chatzos")
             tap(string(Res.string.zman_may_lead))
-            pressBack()
-            render()
+            goBack()
             assertEquals("Shkiah", leads())
         }
 
@@ -228,8 +232,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         onToday {
             val before = model.todays.tiles
             tap("Plag")
-            pressBack()
-            render()
+            goBack()
             assertEquals(before, model.todays.tiles)
         }
 
@@ -286,20 +289,54 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     fun aZmanThatIsOverByHisShitaAloneSaysByWhichItIsStillOpen() {
         val model = TestApp("2026-12-29T09:20").openAt().apply { goesByMagenAvraham() }
         onToday(model) {
-            assertEquals("Sof zman Krias Shema", leads())
-            assertTrue("Until 9:36 AM · Ba’al HaTanya" in texts(), "${texts()}")
+            assertEquals("Sof zman Krias Shema", leads(under = Res.string.card_over))
+            assertFalse(string(Res.string.card_next) in texts(), "it is over by his shita: ${texts()}")
+            assertTrue("Until 9:36\u00A0AM · Ba’al HaTanya" in texts(), "${texts()}")
             assertTrue(string(Res.string.tile_over) in icons(), "${icons()}")
         }
         model.selectTab(LuachTab.ZMANIM)
         onScreen(model) {
-            assertTrue("Until 9:36 AM · Ba’al HaTanya" in texts(), "not folded with what has passed: ${texts()}")
+            assertTrue("Until 9:36\u00A0AM · Ba’al HaTanya" in texts(), "not folded with what has passed: ${texts()}")
+        }
+    }
+
+    @Test
+    fun theLastNightOfKiddushLevanaSaysThatItsTimeIsTheEnd() =
+        onToday(TestApp("2027-01-21T18:40").openAt()) {
+            assertEquals("Kiddush Levana ends", leads(under = Res.string.kiddush_levana_last), "${texts()}")
+        }
+
+    @Test
+    fun anErevYomTovBeforeShabbosNamesTheDayItEnds() {
+        fun ends(now: String): String {
+            var said = ""
+            onToday(TestApp(now).openAt()) { said = texts().first { it.startsWith("Shabbos ends") } }
+            return said
+        }
+        val thursday = ends("2027-06-10T19:00")
+        assertTrue(thursday.startsWith("Shabbos ends: Shabbos "), thursday)
+        val friday = ends("2027-06-04T19:00")
+        assertTrue(Regex("Shabbos ends: \\d.*") matches friday, friday)
+    }
+
+    @Test
+    fun byIconsAloneATileIsNamedWhereItsIconIsAnothersToo() {
+        model.todays.shows = TileShows.ICON
+        val alike = listOf(Zman.NIGHTFALL, LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS)
+        model.goBy("58.5-minutes", LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS)
+        model.todays.put((alike + LuachZman.PLAG_HAMINCHA + Widget.NEXT_ZMAN).map(::PlacedTile))
+        onToday {
+            assertTrue(string(Res.string.zman_short_nightfall) in texts(), "${texts()}")
+            assertTrue(string(Res.string.zman_short_bein_hashmashos) in texts(), "${texts()}")
+            assertEquals(2, texts().count { it == "Chatzos" }, "on the banner, and on the next zman's own tile")
+            assertFalse(string(Res.string.zman_short_plag) in texts(), "${texts()}")
         }
     }
 
     @Test
     fun hisOwnShitaThatIsOnlyLechumraSaysSoOnItsSheet() {
         val dawn = LuachZman.DAWN
-        model.shitos.choose(model.shitos.choice(ZmanimTable.key(dawn)), dawn.library.of("26-degrees"))
+        model.goBy("26-degrees", dawn)
         model.openZman = dawn to brooklyn.dateOf(model.now())
         onToday { assertTrue(texts().any { it.startsWith("Only l’chumra · passed ") }, "${texts()}") }
     }
@@ -334,7 +371,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     fun atNightTheHeadingIsTheNightsAndWhileShabbosIsOnItSaysWhenItEnds() {
         onToday(TestApp("2026-12-28T21:00").openAt()) { assertTrue("Monday night" in texts(), "${texts()}") }
         onToday(TestApp(EARLY_TZEIS).openAt(by = Authority.BAAL_HATANYA)) {
-            assertTrue(string(Res.string.shabbos_ends, "5:26 PM") in texts(), "${texts()}")
+            assertTrue(string(Res.string.shabbos_ends, "5:26\u00A0PM") in texts(), "${texts()}")
         }
     }
 
@@ -360,12 +397,14 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             val options = string(Res.string.today_options)
             tapInPullDown(options, staysOn)
             assertTrue(isOn(staysOn))
+            assertTrue(keepsScreenOn())
             model.selectTab(LuachTab.ZMANIM)
             render()
             model.selectTab(LuachTab.TODAY)
             render()
             if (staysOn !in icons()) tapIcon(options)
             assertFalse(isOn(staysOn))
+            assertFalse(keepsScreenOn())
         }
 
     @Test
@@ -405,8 +444,8 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             tapInPullDown(string(Res.string.today_options), string(Res.string.today_share))
             val lines = assertNotNull(app.phone.shared).lines()
             assertEquals("Monday, Dec 28 · 18 Teves · Brooklyn, NY", lines.first())
-            assertTrue("Shkiah: 4:36 PM · At sea level" in lines, "$lines")
-            assertTrue(lines.any { it.startsWith("Sof zman Krias Shema: 9:38 AM · ") }, "$lines")
+            assertTrue("Shkiah: 4:36\u00A0PM · At sea level" in lines, "$lines")
+            assertTrue(lines.any { it.startsWith("Sof zman Krias Shema: 9:38\u00A0AM · ") }, "$lines")
         }
     }
 
@@ -434,8 +473,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             tap(string(Res.string.tile_size_list))
             tap(string(Res.string.tile_shows_icon))
             assertTrue(isChosen(string(Res.string.tile_size_list)))
-            pressBack()
-            render()
+            goBack()
             assertEquals(TileSize.LIST to TileShows.ICON, model.todays.size to model.todays.shows)
             tap(string(DiagnosticsRes.string.settings_advanced))
             tap(string(Res.string.tiles_fade))

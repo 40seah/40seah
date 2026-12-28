@@ -81,7 +81,7 @@ class FoldingRowTest {
     @Test
     fun foldedRowsOpenUnderTheirOwnRowInTheSameCard() =
         whileComposed(
-            content = { Section(null) { FoldedRows("Two have passed", "Show", "Hide") { ListRow("Dawn") } } },
+            content = { Section(null) { FoldedRows("Two have passed") { ListRow("Dawn") } } },
         ) { scene ->
             assertTrue("Dawn" !in scene.texts(), "folded: ${scene.texts()}")
             scene.performOnly(SemanticsActions.Expand)

@@ -6,8 +6,8 @@ package app.fortyseah.zmanim
  */
 class ZmanimPreset(
     val authority: Authority,
-    /** Where it is listed, which says nothing of its shitos; null at the top, under no heading (ADR 0144). */
-    val group: MinhagGroup? = null,
+    /** Where it is listed, which says nothing of its shitos (ADR 0144). */
+    val group: MinhagGroup,
     tzeis: String? = null,
     shitos: Map<LuachZman, String> = emptyMap(),
 ) {
@@ -50,6 +50,7 @@ class ZmanimPreset(
         val GRA: ZmanimPreset =
             ZmanimPreset(
                 Authority.GRA,
+                MinhagGroup.ASHKENAZI,
                 tzeis = "8.5-degrees",
                 shitos =
                     (BY_HOURS + CHAMETZ).associateWith { "gra" } +
@@ -89,9 +90,20 @@ class ZmanimPreset(
     }
 }
 
-/** The shitos of this zman to show first: the usual ones, and whatever a preset goes by. */
-val LuachZman.common: List<Shita>
-    get() = (library.common + ZmanimPreset.ALL.mapNotNull { it.shitos[this] }).distinct()
+/** The shitos of this zman to show first, where it has a choice: the usual ones, and whatever a preset goes by. */
+val DayZman.common: List<Shita>
+    get() =
+        when (this) {
+            is LuachZman -> library.common + ZmanimPreset.ALL.mapNotNull { it.shitos[this] }
+            Zman.NIGHTFALL -> TZEIS_SHITOS.common + ZmanimPreset.ALL.map { it.tzeis }
+            else -> emptyList()
+        }.distinct()
 
-/** Tzeis's, as [LuachZman.common]. */
-val COMMON_TZEIS: List<Shita> by lazy { (TZEIS_SHITOS.common + ZmanimPreset.ALL.map { it.tzeis }).distinct() }
+/** Every shita of this zman, where it has a choice. */
+val DayZman.allShitos: List<Shita>
+    get() =
+        when (this) {
+            is LuachZman -> library.all
+            Zman.NIGHTFALL -> TZEIS_SHITOS.all
+            else -> emptyList()
+        }

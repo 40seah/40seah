@@ -9,6 +9,7 @@ import app.fortyseah.design.parts.BottomSheet
 import app.fortyseah.design.parts.Section
 import app.fortyseah.luach.ui.text.sunLine
 import app.fortyseah.places.Place
+import app.fortyseah.shell.rememberHint
 import app.fortyseah.zmanim.plusDays
 import kotlin.time.Instant
 
@@ -30,7 +31,7 @@ internal fun CalendarTab(
         modifier = modifier,
         view = remember(model.revision) { model.calendarView() },
         onView = model::changeCalendarView,
-        onStripHinted = model.rememberHint(LuachSetting.CALENDAR_STRIP_HINTED),
+        onStripHinted = model.rememberHint { model.hint(LuachSetting.CALENDAR_STRIP_HINTED) },
     )
     val date = model.luachDay ?: return
     val day = remember(date, place, model.revision) { model.zmanim(date, place) }

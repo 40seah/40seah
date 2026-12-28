@@ -13,7 +13,6 @@ import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.Tile
-import kotlinx.serialization.json.JsonPrimitive
 
 /** What names a tile. Phones store the [key]. */
 enum class TileShows(
@@ -81,26 +80,14 @@ class TodayKeeper(
         if (coming !in seen) settings.putKeys(LuachSetting.SEEN_CARDS, (seen + coming).toList().takeLast(SEEN_KEPT))
     }
 
-    var size: TileSize
-        get() = settings.choice(LuachSetting.TILE_SIZE, TileSize.entries) { it.key } ?: TileSize.LARGE
-        set(value) = settings.put(LuachSetting.TILE_SIZE, JsonPrimitive(value.key))
+    var size: TileSize by settings.choice(LuachSetting.TILE_SIZE, TileSize.entries, TileSize.LARGE) { it.key }
 
-    var shows: TileShows
-        get() = settings.choice(LuachSetting.TILE_SHOWS, TileShows.entries) { it.key } ?: TileShows.WORD
-        set(value) = settings.put(LuachSetting.TILE_SHOWS, JsonPrimitive(value.key))
+    var shows: TileShows by settings.choice(LuachSetting.TILE_SHOWS, TileShows.entries, TileShows.WORD) { it.key }
 
     /** What has passed is faded, what is next is lifted, and the tiles move as the day passes: all on at first. */
-    var fades: Boolean
-        get() = settings.isOn(LuachSetting.TILES_FADE, atFirst = true)
-        set(value) = settings.put(LuachSetting.TILES_FADE, JsonPrimitive(value))
-
-    var lifts: Boolean
-        get() = settings.isOn(LuachSetting.TILES_LIFT, atFirst = true)
-        set(value) = settings.put(LuachSetting.TILES_LIFT, JsonPrimitive(value))
-
-    var rearranges: Boolean
-        get() = settings.isOn(LuachSetting.TILES_REARRANGE, atFirst = true)
-        set(value) = settings.put(LuachSetting.TILES_REARRANGE, JsonPrimitive(value))
+    var fades: Boolean by settings.switch(LuachSetting.TILES_FADE, atFirst = true)
+    var lifts: Boolean by settings.switch(LuachSetting.TILES_LIFT, atFirst = true)
+    var rearranges: Boolean by settings.switch(LuachSetting.TILES_REARRANGE, atFirst = true)
 
     private companion object {
         const val SEEN_KEPT = 40

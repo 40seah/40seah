@@ -1,13 +1,10 @@
 package app.fortyseah.zmanim.ui
 
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import app.fortyseah.design.parts.BottomSheet
 import app.fortyseah.design.parts.FoldedRows
 import app.fortyseah.design.parts.IconToggle
@@ -19,11 +16,7 @@ import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.zmanName
-import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
-import app.fortyseah.design.theme.LocalPalette
-import app.fortyseah.design.theme.Sizes
-import app.fortyseah.design.theme.color
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.ShitaTime
@@ -33,8 +26,6 @@ import app.fortyseah.zmanim.ZmanState
 import app.fortyseah.zmanim.ui.model.howOf
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.Res
-import app.fortyseah.zmanim.ui.res.hide
-import app.fortyseah.zmanim.ui.res.show
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zman_earlier_shitos
 import app.fortyseah.zmanim.ui.res.zman_earlier_than_before
@@ -109,13 +100,16 @@ private fun Shitos(
         }
     }
     sheet.later.forEachIndexed { i, time -> Row(time, isNext = i == 0 && sheet.canStillMakeIt) }
-    if (sheet.others.isNotEmpty()) {
-        FoldedRows(
-            stringResource(Res.string.zman_all_shitos, sheet.others.size.toString()),
-            stringResource(Res.string.show),
-            stringResource(Res.string.hide),
-        ) { sheet.others.forEach { Row(it) } }
-    }
+    OtherShitos(sheet.others.size) { sheet.others.forEach { Row(it) } }
+}
+
+/** The [rows] of a zman's shitos that are not the usual ones, folded under how [many] there are; none for none. */
+@Composable
+fun OtherShitos(
+    many: Int,
+    rows: @Composable () -> Unit,
+) {
+    if (many > 0) FoldedRows(stringResource(Res.string.zman_all_shitos, "$many"), rows)
 }
 
 /** The user's own, framed, with the arrow that opens the [ZmanSheet.earlier] ones. */
@@ -139,7 +133,6 @@ private fun OwnRow(
         }
     ListRow(
         label,
-        Modifier.border(Sizes.Outline, color(LocalPalette.current.accent), RoundedCornerShape(Corner.Card)),
         detail =
             dateLineOrNull(
                 listOfNotNull(
@@ -151,6 +144,7 @@ private fun OwnRow(
         value = timeOrDash(mine.at, place.timeZone),
         strong = true,
         isBold = true,
+        isFramed = true,
         mark = stringResource(Res.string.zman_yours).takeIf { shita != null && how != null },
         isOver = mine.at != null && mine.state != ZmanState.AHEAD,
     ) {

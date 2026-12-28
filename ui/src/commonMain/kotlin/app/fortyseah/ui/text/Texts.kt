@@ -12,6 +12,7 @@ import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.dayMonthText
+import app.fortyseah.design.text.nightDateText
 import app.fortyseah.design.text.nightText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
@@ -36,7 +37,6 @@ import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.entry_last_night
-import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
@@ -215,7 +215,7 @@ fun entryDateText(
 ): String =
     when {
         entry.type.hasTime -> dateTimeText(entry.at, entry.place.timeZone)
-        entry.type == EntryType.MIKVAH -> "${stringResource(Res.string.entry_night_of)} ${shortDateText(day)}"
+        entry.type == EntryType.MIKVAH -> nightDateText(day)
         else -> shortDateText(day)
     }
 

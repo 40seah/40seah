@@ -139,13 +139,14 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `RowsCard`: the rounded card of rows with hairlines between them, without a heading.
 - `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value, and a
   chevron when it opens something. `strong` puts the value in full ink, such as the next time to come, a `mark` under it
-  tints the row, as the zmanim app's next zman, `isOver` strikes it through, and `end` stands last.
+  tints the row, as the zmanim app's next zman, `isOver` strikes it through and has a screen reader say that it passed,
+  `isFramed` puts a line round it, and `end` stands last.
 - `SkippedRows`: a wavy line in place of rows left out of a list, which a tap folds open.
 - `FoldingRow`: a row folded at first, with a word at its end such as "Why"; a tap opens more text in place under
   the row, read aloud as expandable, such as an onah's reasons on the day card. With no more text, a plain row.
-- `FoldedRows`: rows folded under a row of their own in the same card, with a word at its end such as "Show".
-- `folds`: has a screen reader hear a piece as expandable, or to collapse while it is open, such as `FoldingRow` and the
-  handle of a `PullDown`.
+- `FoldedRows`: rows folded under a row of their own in the same card, with "Show" or "Hide" at its end.
+- `Fold`, `folds`: has a screen reader hear a piece as expandable, or to collapse while it is open, such as `FoldingRow`
+  and the handle of a `PullDown`.
 - `DetailText`: a row's detail, small muted text with its terms underlined, for such a line outside a row too, such
   as the day card's status line.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
@@ -482,7 +483,7 @@ beside its own.
   - `LocalUses24HourClock`: whether the phone shows the 24 hour clock, as its own setting says, whatever the app's
     language. `App` provides it.
   - `clockText`, `amOrPm`: the one place a clock time is built, and the text that marks it "AM" or "PM".
-  - `exactTimeText`: a time to the second, "7:18:04 AM".
+  - `exactTimeText`: a time to the second, "7:18:04".
   - `largeTimeText`: a time in very large text, its "AM" or "PM" small beside it.
   - `countdownText`: a stretch of time to the second, "5:32:10".
   - `weekdayTimeText`: "Shabbos, 3:10 AM".
@@ -543,7 +544,7 @@ beside its own.
 - `authorityText`: whose shitos they are, by the name each has in the shitos' texts (`shita_gra`).
 - `warningText`: what the library warns of in a shita, "Only to be stricter".
 - `MinhagGroup.title`: the heading over a `MinhagGroup`'s minhagim, "Ashkenazi".
-- `aboutText`: what a luach time is, and on which days it comes (`zman_dawn_about`).
+- `aboutText`: what a luach time is, and on which days it comes (`zman_dawn_about`), in the app's own words.
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
 - `timeNote`: what is said beside a time: why it has none, or the date of one that is not on the day's own.
 - `noTimeText`: why a time does not come where the sun does not rise, set or go down far enough.
@@ -572,7 +573,7 @@ beside its own.
   "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
 - `kavuaText`: a kavua pattern in words.
 - `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM"; its day alone for a type with no time of its own, and
-  "Night of Thu, Dec 17" for a mikvah.
+  "Thursday night, Dec 17" for a mikvah.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
   unless it is passed as `current` too.
@@ -648,7 +649,6 @@ These are for a notification's wording, outside any screen, and for Today's noti
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ZmanimPages.kt` _(selected)_
 
 - `presetText`: a preset's name with how many of its zmanim he changed, "Gra, 2 changed".
-- `PresetChoices`: the presets to pick from, in Settings and the first run, under their groups' headings.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/HelpPages.kt` _(selected)_
 
@@ -720,8 +720,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Remember.kt`
 
-- `rememberFlag`, `rememberHint`: a `Flag`, read again in a screen when settings change, and a one-time hint's "shown"
-  call, null once shown.
+- `rememberFlag`: a `Flag`, read again in a screen when settings change.
 - `rememberHalachic`, `rememberNotificationPrefs`, `rememberShitos`, `rememberPlace`: the halachic settings, the
   notification settings, the luach list and the place times are worked out for, read again in a screen when settings
   (or, for the place, the location) change.
@@ -1174,6 +1173,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `ZmanSheetPage`: the sheet of one zman: its time by the user's shita and by the others, and how it moved since the day
   before. What an app adds at its foot is passed in.
+- `OtherShitos`: a zman's shitos that are not the usual ones, folded under how many there are.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimSettings.kt` _(selected)_
 
@@ -1302,6 +1302,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `ChanukahLighting`: the times the candles can be lit by on a weekday.
 - `CHAZON_ISH_MINUTES`: how long after sunset one of them is.
 - `ChanukahCandles`, `ChanukahEvening`: one night's candles: when, and whether Shabbos or his choice sets the time.
+- `dawnOf`: the shita dawn goes by in the user's own shitos, the luach's first while it is off.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/SunDay.kt`
 
@@ -1352,7 +1353,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `ZmanimPreset`: whose shitos the zmanim app goes by, a list that says only what differs from the Gra's, and the
   `MinhagGroup` it is listed in (ADRs 0135 and 0144). `ALL` has them in their order, `of` reads a stored one, and
   `BAAL_HATANYA` is what 40seah's Chabad preset reads too.
-- `common`, `COMMON_TZEIS`: the shitos of a zman worth listing first: the library's common ones and every preset's.
+- `common`, `allShitos`: the shitos of a zman worth listing first, the library's common ones and every preset's, and
+  every one there is.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Tile.kt`
 
@@ -1660,10 +1662,11 @@ keep the exact moment.
 
 - `Setting`, `PhoneSetting`, `SettingScope`: a setting's key and whether it may leave the phone. Never pass a key as
   text.
-- `choice`: which of some choices is kept for a setting, by its key.
+- `choice`, `switch`: a setting as a property, `var size by settings.choice(...)`: one of some choices, by its key, or a
+  switch, each as it is at first until it is set.
 - `isOn`: whether a switch is on, off until it is turned on, or on where it is so `atFirst`.
 - `keys`, `putKeys`: a list of keys kept for a setting, such as his tiles.
-- `hint`: a one-time hint's "shown" call, null once shown. In a screen, each app's `rememberHint` reads it.
+- `hint`: a one-time hint's "shown" call, null once shown. In a screen, `rememberHint` reads it.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
 - `time`, `putTime`: a moment kept for a setting, to the millisecond.
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
@@ -1875,6 +1878,7 @@ multiplatform module has (root `build.gradle.kts`).
   and `returnToApp` and `leaveApp`, which the phone calls.
 - `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
   In 40seah, use `AppModel`'s own, which reads again once the phone finds her too.
+- `rememberHint`: a one-time hint's "shown" call in a screen, null once shown, read again when settings change.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/Now.kt`
 
@@ -2134,11 +2138,12 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `screenkit/src/jvmMain/kotlin/app/fortyseah/screenkit/AppScene.kt`
 
 - `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws frames,
-  reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or twice as
-  a double tap, or an icon by its name, holds a piece and drags it onto another, puts two fingers down, does what a
-  screen reader calls by name, turns to a pager's next page, types in a field, says if a button is off, a switch on or a
-  choice is the one chosen, reads the texts and the icons' names on screen, scrolls the page on top and reads its
-  scroll, and saves its state to draw it again as after a recreation.
+  reads its pixels and where a text stands, presses Back and lets it settle (`goBack`), holds it part way or lets it go,
+  taps a text once, or twice as a double tap, or an icon by its name, holds a piece and drags it onto another, puts two
+  fingers down, does what a screen reader calls by name, turns to a pager's next page, types in a field, says if a
+  button is off, a switch on, a choice the one chosen or the phone's screen kept on, reads the texts and the icons'
+  names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
+  recreation.
 
 ### `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
 
@@ -2197,6 +2202,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `nodeShowing`, `nodesThatCan`, `perform`, `performOnly`, `SemanticsAction`: on a scene kept on screen, the first node
   showing a text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node,
   or on the only one that can.
+- `keepsScreenOn`: whether the phone's screen stays on while a node shows; on `AppScene` too.
 - `heard`: every text and description a screen reader finds on a scene kept on screen, without what a picture hides.
 - `boundsOf`, `middleOf`: where a screen draws a node, and its middle, such as a button's text, to pass as `tap` to
   `themed`.
@@ -2260,8 +2266,10 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 - `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run.
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
+- `goBy`: has it go by one shita of a zman, by its key.
 - `onScreen`: that app on screen while a test works it.
 - `named`: draws a page with the app's own names of the zmanim, as every one of its screens has.
+- `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, on a `WHOLE_PAGE` if asked.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/checks/SourceScan.kt`
 

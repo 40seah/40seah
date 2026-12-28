@@ -20,11 +20,12 @@ the mikvah, and the owner does not want them there.
 
 - **A group is where a preset is listed, in both apps.** `ZmanimPreset.group` is a `MinhagGroup`, and `PresetChoices`
   draws `GroupedChoices` as 40seah's Minhag card does. The group that was itself a preset (`within`) is gone: none was
-  ever made, and what a preset does not name is the Gra's. Ba'al HaTanya is under Ashkenazi and Ateret Torah under
-  Sephardi. The Gra, whom the others start from, is over both with no heading.
+  ever made, and what a preset does not name is the Gra's. Every preset has a group, by the owner's decision: the Gra,
+  whom the others start from, and Ba'al HaTanya are under Ashkenazi, and Ateret Torah under Sephardi.
 - **The Baal HaTanya's times are written once,** in `ZmanimPreset.BAAL_HATANYA`: alos at 16.9°, tzeis at 6° and the end
-  of Shabbos at 8.5°. 40seah's Chabad preset (`Presets`) and its dawn (`Dawn.DEGREES_16_9`) read them there. 40seah has a
-  nightfall as degrees or minutes, which is what she can type and what is stored, so it takes the measure of the shita.
+  of Shabbos at 8.5°. 40seah's Chabad preset (`Presets`) and its dawn (`Dawn.DEGREES_16_9`) read them there. 40seah has
+  a nightfall as degrees or minutes, which is what she can type and what is stored, so it takes the measure of the
+  shita.
 - **40seah counts by its own presets.** The zmanim app's presets say when a zman is, and 40seah's what is kept. General
   Ashkenazi and the presets under General Sephardi keep their own nightfall, dawn and candle lighting, and are not in
   the zmanim app, which has no source for their other zmanim.

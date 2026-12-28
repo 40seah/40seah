@@ -17,6 +17,44 @@ fun HalachicClock.zmanFacts(
     shitos: Map<LuachZman, List<Shita>>,
 ): (DayZman, LocalDate) -> ZmanFact = ZmanTimes(this, place, now, shitos)::fact
 
+/**
+ * When [zman] is on the [sun]'s day at [place] by each of [by], to the minute; null where it does not come. Kiddush
+ * Levana's are of the month whose time by the user's own [chosen] is that day, and by others can be on another date.
+ */
+fun HalachicClock.timesOf(
+    zman: DayZman,
+    sun: SunDay,
+    place: Place,
+    by: List<Shita>,
+    chosen: Map<LuachZman, List<Shita>>,
+): Map<Shita, Instant?> {
+    val date = sun.times.date
+    if (zman !is LuachZman) return by.associateWith { tzeisBySun(it, date, place) }
+    if (by.any { it.isOfTheMoon }) {
+        val month =
+            chosen[zman]?.firstOrNull()?.let { monthOfKiddushLevana(zman, it, date, place, dawnOf(chosen)) }
+        return by.associateWith { shita -> month?.let { kiddushLevanaAt(zman, shita, it, place, dawnOf(chosen)) } }
+    }
+    val times = luachBySun(sun, place, mapOf(zman to by)).associate { it.shita to it.at }
+    return by.associateWith(times::get)
+}
+
+/** Whether [date] at [place] has this [zman], whatever the sun does: candle lighting and havdalah are of some days. */
+fun HalachicClock.has(
+    zman: Zman,
+    date: LocalDate,
+    place: Place,
+): Boolean =
+    when (zman) {
+        Zman.CANDLE_LIGHTING -> lightsCandlesBeforeSunsetOn(date, place)
+        Zman.HAVDALAH -> restDayEndingOn(date, place) != null
+        else -> true
+    }
+
+/** The first of these to be over, by when each is; null when none is still open. */
+fun <T> Iterable<T>.firstToEnd(until: (T) -> Instant?): T? =
+    mapNotNull { one -> until(one)?.let { one to it } }.minByOrNull { (_, at) -> at }?.first
+
 /** The zmanim at [place] by [clock] and the user's [shitos], as they stand at [now]: one for each look at the time. */
 internal class ZmanTimes(
     val clock: HalachicClock,
@@ -46,34 +84,14 @@ internal class ZmanTimes(
     /** The shitos of [zman] to show first, the user's own among them. */
     fun commonOf(zman: DayZman): List<Shita> {
         val own = shitaOf(zman) ?: return emptyList()
-        return ((if (zman is LuachZman) zman.common else COMMON_TZEIS) + own).distinct()
+        return (zman.common + own).distinct()
     }
 
-    /** Every shita of [zman], for one that has a choice. */
-    fun allOf(zman: DayZman): List<Shita> =
-        when (zman) {
-            is LuachZman -> zman.library.all
-            Zman.NIGHTFALL -> TZEIS_SHITOS.all
-            else -> emptyList()
-        }
-
-    /**
-     * When [zman] is on [date] by each of [by], to the minute; null where it does not come. Kiddush Levana's are of the
-     * month whose time by the user's own shita is on [date], and by another can be on another date.
-     */
     fun timesOf(
         zman: DayZman,
         date: LocalDate,
         by: List<Shita>,
-    ): Map<Shita, Instant?> {
-        if (zman !is LuachZman) return by.associateWith { tzeisBySun(it, date, place) }
-        if (by.any { it.isOfTheMoon }) {
-            val month = shitaOf(zman)?.let { clock.monthOfKiddushLevana(zman, it, date, place) }
-            return by.associateWith { shita -> month?.let { clock.kiddushLevanaAt(zman, shita, it, place) } }
-        }
-        val times = clock.luachBySun(sun(date), place, mapOf(zman to by)).associate { it.shita to it.at }
-        return by.associateWith(times::get)
-    }
+    ): Map<Shita, Instant?> = clock.timesOf(zman, sun(date), place, by, shitos)
 
     /** When [zman] is on [date] by the user's own shita, to the minute; null where it does not come. */
     fun timeOf(
@@ -82,17 +100,7 @@ internal class ZmanTimes(
     ): Instant? =
         when (zman) {
             is LuachZman -> timesOf(zman, date, listOfNotNull(shitaOf(zman))).values.firstOrNull()
-            is Zman -> sun(date).takeIf { it.gives(zman) && comes(zman, date) }?.let { zman.on(it.times) }
-        }
-
-    private fun comes(
-        zman: Zman,
-        date: LocalDate,
-    ): Boolean =
-        when (zman) {
-            Zman.CANDLE_LIGHTING -> clock.lightsCandlesBeforeSunsetOn(date, place)
-            Zman.HAVDALAH -> clock.restDayEndingOn(date, place) != null
-            else -> true
+            is Zman -> sun(date).takeIf { it.gives(zman) && clock.has(zman, date, place) }?.let { zman.on(it.times) }
         }
 
     /** The common shita that closes first of those by which [zman] of [date] is still open; null where none is. */
@@ -100,7 +108,7 @@ internal class ZmanTimes(
         zman: DayZman,
         date: LocalDate,
     ): OpenShita? =
-        timesOf(zman, date, (zman as? LuachZman)?.takeIf { it.isDeadline }?.common.orEmpty())
+        timesOf(zman, date, if (zman is LuachZman && zman.isDeadline) zman.common else emptyList())
             .mapNotNull { (shita, at) -> at?.takeIf { it > now }?.let { OpenShita(shita, it) } }
             .minByOrNull { it.until }
 

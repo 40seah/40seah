@@ -49,3 +49,7 @@ fun <T> AppState.rememberFromPhone(
     val focused = LocalWindowInfo.current.isWindowFocused
     return remember(revision, found, inFront, focused) { read() }
 }
+
+/** The "shown" call of a one-time hint that [read] gives, which is null once it has been shown. */
+@Composable
+fun AppState.rememberHint(read: () -> (() -> Unit)?): (() -> Unit)? = remember(revision) { read() }

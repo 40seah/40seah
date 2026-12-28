@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -558,6 +559,9 @@ fun SemanticsNode.performNamed(name: String) {
 fun SemanticsNode.perform(action: SemanticsAction) {
     val _ = assertNotNull(config[action].action).invoke()
 }
+
+/** Whether the phone's screen stays on while this node shows. */
+fun SemanticsNode.keepsScreenOn(): Boolean = layoutInfo.getModifierInfo().any { it.modifier == Modifier.keepScreenOn() }
 
 /** Does [action] on the one node of this scene that can, as a screen reader would. */
 fun ImageComposeScene.performOnly(action: SemanticsAction) = nodesThatCan(action).single().perform(action)

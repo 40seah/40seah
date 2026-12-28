@@ -56,7 +56,6 @@ import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.delete_title
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_location
-import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.location_off_note
 import app.fortyseah.ui.res.place_search
 import app.fortyseah.ui.res.saved_edit
@@ -402,8 +401,7 @@ class ConfirmationTest : ScreenshotTests() {
         model.pages.selectTab(Tab.Settings)
         model.bedikos.checkOff(BedikahSlot.OfDay(1))
         drawingApp(model) {
-            pressBack()
-            render()
+            goBack()
             assertTrue(title in texts())
         }
         assertEquals(1, model.saves.confirming.size)
@@ -1103,8 +1101,7 @@ class ConfirmationTest : ScreenshotTests() {
             tap(string(Res.string.somewhere_else_now))
             assertTrue(string(ZmanimRes.string.where_title) in texts())
             assertFalse(title in texts())
-            pressBack()
-            render()
+            goBack()
             assertTrue(title in texts())
         }
         assertEquals(listOf(entry), model.saves.confirming)
@@ -1245,10 +1242,10 @@ class ConfirmationTest : ScreenshotTests() {
 
     @Test
     fun aMikvahShowsItsNight() {
-        val texts = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-11T02:00:00Z"))
-        val night = string(Res.string.entry_night_of)
-        val date = composed { keep -> keep(shortDateText(LocalDate(2026, 12, 10))) }
-        assertTrue("$night $date" in texts, "$texts")
+        val thursday = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-11T02:00:00Z"))
+        assertTrue("Thursday night, Dec 10" in thursday, "$thursday")
+        val shabbos = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-13T02:00:00Z"))
+        assertTrue("Motzei Shabbos, Dec 12" in shabbos, "$shabbos")
     }
 
     @Test

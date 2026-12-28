@@ -38,7 +38,3 @@ fun AppModel.rememberPlace(): Place? = remember(revision, locations.location) { 
 /** What [read] asks the phone, asked again on the way back from its prompt or its settings, or once it finds her. */
 @Composable
 fun <T> AppModel.rememberFromPhone(read: () -> T): T = rememberFromPhone(locations.location, read)
-
-/** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
-@Composable
-fun AppModel.rememberHint(flag: Flag): (() -> Unit)? = remember(revision) { hint(flag) }

@@ -22,7 +22,7 @@ val RestTime.title: StringResource
 /** An app's own words for some of the zmanim, by the shared text each stands in for: none unless the app has any. */
 val LocalZmanNames = staticCompositionLocalOf<Map<StringResource, String>> { emptyMap() }
 
-/** The name of the zman [title] is the shared text of, as the app calls it in the language on screen. */
+/** The shared text [title] of a zman, its name or what it is, in the app's own words for the language on screen. */
 @Composable
 fun zmanName(title: StringResource): String = LocalZmanNames.current[title] ?: stringResource(title)
 

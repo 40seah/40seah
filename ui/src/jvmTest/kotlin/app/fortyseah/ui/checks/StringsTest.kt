@@ -141,7 +141,7 @@ class StringsTest {
 
     @Test
     fun aYiddishTimeStandsBeforeItsAmOrPm() {
-        val held = Regex("""\\u2066%1\${'$'}s [AP]M\\u2069""")
+        val held = Regex("""\\u2066%1\${'$'}s\\u00A0[AP]M\\u2069""")
         listOf("am", "pm").forEach { assertTrue(held.matches(texts(YIDDISH).getValue(it)), "$it is not held in order") }
     }
 

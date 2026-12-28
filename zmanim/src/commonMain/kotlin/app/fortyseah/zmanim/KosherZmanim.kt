@@ -105,17 +105,17 @@ class KosherZmanim(
         return Dawn.DEGREES_16_1.at(calendar) to true
     }
 
-    /** [HalachicClock.luach], which gives the [day] with its missing times filled in. */
+    /** [HalachicClock.luach]. */
     internal fun luach(
-        day: DayBoundaries,
+        date: LocalDate,
         place: Place,
         chosen: Map<LuachZman, List<Shita>>,
     ): List<LuachTime> {
-        val calendar = calendarFor(day.date, place)
+        val calendar = calendarFor(date, place)
         return LuachZman.entries
             .flatMap { zman ->
-                chosen[zman].orEmpty().map { shita ->
-                    LuachTime(zman, shita, shita.on(calendar, day.dawn, day.nightfall))
+                chosen[zman].orEmpty().filterNot { it.isOfTheMoon }.map { shita ->
+                    LuachTime(zman, shita, shita.time(calendar).momentOfOccurrence)
                 }
             }.filterNot { it.zman.isOccasional && it.exact == null }
     }

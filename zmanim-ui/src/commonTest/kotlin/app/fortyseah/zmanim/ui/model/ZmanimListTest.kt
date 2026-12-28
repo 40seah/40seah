@@ -140,7 +140,9 @@ class ZmanimListTest {
     fun theTimesOfSomeDaysOnlyAreListedOnThoseAlone() {
         fun listed(zman: LuachZman) =
             List(30) { LocalDate(2027, 4, 9).plusDays(it) }.filter { date ->
-                zman.title in titles(date, mapOf(zman to zman.shitos.take(1)))
+                val sun = clock.sunDay(date, brooklyn)
+                val rows = zmanimDay(date, brooklyn, clock, mapOf(zman to zman.shitos.take(1)), sun).rows
+                rows.any { it.title == zman.title }
             }
         // Erev Pesach 5787, then seven days after the molad of Nissan and halfway from it to the next.
         val dates =

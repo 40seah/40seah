@@ -191,7 +191,7 @@ data class Fast(
     val hasBegun: Boolean,
     /** Until it begins, or once it has, until it ends; null where the sun gives its end no time. */
     val left: Duration?,
-    /** The dawn it begins at; null for Tisha B'Av, which begins at shkiah. */
+    /** The dawn it begins at; null for Tisha B'Av, which begins at shkiah, and where the sun does not go so low. */
     val dawn: Shita?,
 ) : Matter {
     /** When it begins, or once it has, when it ends; null where the sun gives its end no time. */

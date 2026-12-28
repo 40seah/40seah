@@ -26,6 +26,7 @@ import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.shell.AppTheme
 import app.fortyseah.shell.PageStack
 import app.fortyseah.shell.WhatsNewSheet
+import app.fortyseah.shell.rememberHint
 import app.fortyseah.shell.rememberNow
 import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.calendar.TintKey
@@ -77,7 +78,7 @@ fun App(
     AppTheme(model.platform, model.inFront, dark) {
         Explained(
             Term.glossary,
-            model.rememberHint(Flag.TERMS_HINTED) ?: {},
+            model.rememberHint { model.hint(Flag.TERMS_HINTED) } ?: {},
         ) { Screens(model, model.platform) }
     }
 }
@@ -337,7 +338,7 @@ private fun TabPage(
                 modifier = modifier,
                 view = view,
                 onView = model.settings::changeCalendarView,
-                onStripHinted = model.rememberHint(Flag.CALENDAR_STRIP_HINTED),
+                onStripHinted = model.rememberHint { model.hint(Flag.CALENDAR_STRIP_HINTED) },
                 legend = { TintKey() },
                 behind = rememberTints(),
             )
@@ -378,7 +379,7 @@ private fun TabPage(
                 onOtherCity = { model.pages.open(CardKind.ZMANIM_CITY) },
                 onSettings = { model.pages.open(CardKind.ZMANIM) },
                 modifier = modifier,
-                onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),
+                onStripHinted = model.rememberHint { model.hint(Flag.ZMANIM_STRIP_HINTED) },
             )
         }
 

@@ -142,20 +142,13 @@ class LuachModelTest {
 
     private val tzeis = CalendarTime.NIGHTFALL.key
     private val alos = ZmanimTable.key(LuachZman.DAWN)
-    private val tanya = ZmanimPreset.of("baal-hatanya")
+    private val tanya = ZmanimPreset.BAAL_HATANYA
 
     /** What [zman] is by on the Zmanim tab on a plain Monday. */
     private fun LuachModel.howOf(zman: StringResource): How? =
         zmanim(LocalDate(2026, 12, 28), brooklyn).rows.singleOrNull { it.title == zman }?.how
 
     private fun tzeisBy(key: String) = How.AfterSunset(TwilightRule.ByShita(checkNotNull(TZEIS_SHITOS.of(key))))
-
-    private fun LuachModel.choose(
-        key: String,
-        shita: String?,
-    ) = shitos.choice(key).let { choice ->
-        shitos.choose(choice, (choice.common + choice.others).find { it.key == shita })
-    }
 
     @Test
     fun aPresetSetsEveryZmanUntilHeChangesOne() {
@@ -166,14 +159,14 @@ class LuachModelTest {
         assertEquals(tzeisBy("6-degrees"), model.howOf(Zman.NIGHTFALL.title))
         assertEquals(How.ByShita(tanya.shitos.getValue(LuachZman.DAWN)), model.howOf(LuachZman.DAWN.title))
 
-        model.choose(tzeis, "72-minutes")
-        model.choose(alos, "90-minutes")
+        model.goBy("72-minutes")
+        model.goBy("90-minutes", LuachZman.DAWN)
         val again = app.open()
         assertEquals(tanya, again.shitos.preset, "a preset he changed keeps its name")
         assertEquals(listOf(alos, tzeis), again.shitos.changed())
         assertEquals(tzeisBy("72-minutes"), again.howOf(Zman.NIGHTFALL.title))
 
-        again.choose(alos, "16.9-degrees")
+        again.goBy("16.9-degrees", LuachZman.DAWN)
         assertEquals(listOf(tzeis), again.shitos.changed(), "what the preset has is no change")
         again.shitos.pick(tanya)
         assertEquals(emptyList(), app.open().shitos.changed())
@@ -187,7 +180,7 @@ class LuachModelTest {
             model.shitos.settings
                 .all()
                 .keys
-        model.choose(tzeis, "72-minutes")
+        model.goBy("72-minutes")
         model.shitos.saveRules(model.shitos.rules.copy(candleLightingMinutes = 40))
         assertEquals(listOf(tzeis, CalendarTime.CANDLE_LIGHTING.key), model.shitos.changed())
         model.shitos.pick(tanya)
@@ -212,9 +205,9 @@ class LuachModelTest {
             }
         assertEquals(listOf(misheyakir, ZmanimTable.key(LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS)), off)
         assertNull(model.howOf(LuachZman.MISHEYAKIR.title))
-        model.choose(misheyakir, "11-degrees")
+        model.goBy("11-degrees", LuachZman.MISHEYAKIR)
         assertNotNull(model.howOf(LuachZman.MISHEYAKIR.title))
-        model.choose(misheyakir, null)
+        model.goBy(null, LuachZman.MISHEYAKIR)
         assertEquals(emptyList(), model.shitos.changed())
     }
 

@@ -1,15 +1,10 @@
 package app.fortyseah.zmanim
 
-import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.degreesClock
-import app.fortyseah.testing.startingClock
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class ZmanimTableTest {
     @Test
@@ -105,22 +100,6 @@ class ZmanimTableTest {
                     .size,
                 zman.key,
             )
-        }
-    }
-
-    @Test
-    fun kiddushLevanaBeginsAtNightfallAndEndsAtDawnWhenItsTimeIsByDay() {
-        val ends = listOf(LuachZman.EARLIEST_KIDDUSH_LEVANA, LuachZman.LATEST_KIDDUSH_LEVANA)
-        // In June the sun gives London no dawn, and the calendar's own stands in for it.
-        for (place in listOf(brooklyn, london)) {
-            val times =
-                List(90) { LocalDate(2027, 4, 15).plusDays(it) }.flatMap { date ->
-                    val day = startingClock.boundaries(date, place)
-                    startingClock.luach(date, place, ends.associateWith { it.shitos }).map { it to day }
-                }
-            assertTrue(times.none { (time, day) -> time.exact!! > day.dawn && time.exact < day.nightfall }, "$times")
-            assertTrue(times.any { (time, day) -> time.zman == ends[0] && time.exact == day.nightfall })
-            assertTrue(times.any { (time, day) -> time.zman == ends[1] && time.exact == day.dawn })
         }
     }
 }

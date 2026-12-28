@@ -20,13 +20,14 @@ December 2026: a banner of one height with a row of cards, and under it tiles th
 - **Shabbos and Yom Tov are over at their own end,** which his havdalah can put after his nightfall. Until then the page
   is not called Motzei Shabbos: its heading says when Shabbos or Yom Tov ends (`Today.stillOn`).
 - **Which card leads.** The first of these that there is: the soonest deadline of the day, which is a time of chametz,
-  the end of a fast, the beginning of Tishah B'Av or candle lighting; any other fast; tonight's count of the Omer,
-  or the Chanukah candles from an hour before they are lit; the last night of Kiddush Levana; and the next zman, of
-  those that may take the banner (`StartingToday.MAY_LEAD`, which he can change on a zman's sheet). The other cards
-  stand behind it.
+  the end of a fast, the beginning of Tishah B'Av or candle lighting; any other fast; tonight's count of the Omer, or
+  the Chanukah candles from an hour before they are lit, all night, but on Friday only until shkiah; the last night of
+  Kiddush Levana; and the next zman, of those that may take the banner (`StartingToday.MAY_LEAD`, which he can change on
+  a zman's sheet). The other cards stand behind it.
 - **Over by his shita alone.** A deadline that passed by his shita, and not by a common one, is shown with a caution and
   with the shita that closes first of those by which he can still make it, and until when (`ZmanFact.openBy`), until
-  none is left. A time that begins something has no such state.
+  none is left. A time that begins something has no such state. The banner strikes its time through, as the list does,
+  and says over it that it is over by his shita.
 - **Next** is one question: what closes first, by his shita or by the common ones still open (`ZmanFact.openUntil`). The
   banner asks it of the zmanim that may take it, and the Zmanim tab of all of them. A tile is lifted only while another
   matter leads the banner, and then it is the first of his tiles still ahead.
@@ -61,4 +62,6 @@ December 2026: a banner of one height with a row of cards, and under it tiles th
 - A new card is a `Matter` and its card; a new tile is an entry of `Widget`. Both are worked out in `:zmanim` first.
 - Netz to the second is the one time that is not rounded (ADR 0126), for who davens by it. It is by the sea's level, as
   every netz of the app is, until the height of his town can be chosen.
+- A fast says dawn's shita only where the sun reaches it. Elsewhere its dawn is the clock's own (ADR 0127).
+- By icons alone, a tile still has its name where another of his has the same icon, and the next zman always has.
 - Alerts, the home screen widget and the compass come later, and the bell and the compass's tile with them.

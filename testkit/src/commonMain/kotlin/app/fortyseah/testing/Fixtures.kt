@@ -104,7 +104,7 @@ val homePlace = TestSetting("home-place")
 /** Every luach time with all its shitos on. */
 val everyShita: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { it.shitos }
 
-/** The luach times 40seah's Zmanim page can have, with all their shitos on. */
+/** 40seah's [OFFERED_SHITOS], for the tests of shared modules, which cannot see its `app.fortyseah.data`. */
 val offeredShitos: Map<LuachZman, List<Shita>> = OFFERED_SHITOS
 
 /** Every luach time's starting shitos: what a phone shows before any is chosen. */

@@ -20,6 +20,7 @@ import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.has
 import app.fortyseah.zmanim.luachBySun
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.roundedEarlier
@@ -142,30 +143,28 @@ fun zmanimDay(
         }
     val rows =
         zmanimRows(
-            KosherZmanim(clock.rules).day(date, place),
+            sun?.times ?: KosherZmanim(clock.rules).day(date, place),
             sun,
             clock.rules,
             luach,
-            candles = clock.lightsCandlesBeforeSunsetOn(date, place),
-            havdalah = clock.restDayEndingOn(date, place) != null,
+            candles = clock.has(Zman.CANDLE_LIGHTING, date, place),
+            havdalah = clock.has(Zman.HAVDALAH, date, place),
         )
     return ZmanimDay(date, today.hebrewDate, today, (own + rows).byTheClock(), place, sun?.kind)
 }
 
 /**
- * The calendar's times by [rules], as [measured] or by the [sun], and each [luach] time. Candle lighting is listed only
+ * The calendar's [times] by [rules], as measured or by the [sun], and each [luach] time. Candle lighting is listed only
  * when candles are lit before sunset.
  */
 private fun zmanimRows(
-    measured: DayZmanim,
+    times: DayZmanim,
     sun: SunDay?,
     rules: TimeRules,
     luach: List<LuachTime>,
     candles: Boolean,
     havdalah: Boolean,
 ): List<ZmanRow> {
-    val times = sun?.times ?: measured
-
     fun Instant?.givenFor(zman: Zman) = takeIf { sun == null || sun.gives(zman) }
 
     // A time that stands in place of one the sun does not reach is not found by its measure.

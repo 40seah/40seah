@@ -4,15 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.parts.CardPage
-import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
-import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FONT_SCALES
-import app.fortyseah.screenkit.SETTLING_FRAMES
-import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
@@ -26,9 +22,7 @@ import app.fortyseah.testing.TestPlaces.nearThePole
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
-import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.ZmanimTable
-import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.ui.res.shita_ateret_torah
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zmanim_options
@@ -37,7 +31,7 @@ import kotlin.test.Test
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The app's screens in every language and both themes, and its pages whole in every window. */
-class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
+class LuachScreenshotTest : LuachScreenshots() {
     /** The app on [page], going by [place], with Jerusalem saved too. */
     private fun model(
         page: LuachPage = LuachPage.Home(LuachTab.ZMANIM),
@@ -65,12 +59,12 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
             // The first night of Chanukah is a Friday's: before the Shabbos candles, after Shabbos, and a weekday.
             for (day in 4..6) {
                 val evening = model(now = "2026-12-0${day}T15:00")
-                app("chanukah-$day-$suffix", rtl, evening, height = WHOLE_CARD)
+                app("chanukah-$day-$suffix", rtl, evening, height = WHOLE_PAGE)
             }
-            app("card-zmanim-changed-$suffix", rtl, changed(), height = WHOLE_CARD)
+            app("card-zmanim-changed-$suffix", rtl, changed(), height = WHOLE_PAGE)
             app("place-of-the-phone-$suffix", rtl, model(LuachPage.Card.PLACE, followsPhone = true))
             val day = model(LuachPage.Home(LuachTab.LUACH)).apply { luachDay = LocalDate(2027, 4, 21) }
-            app("day-card-$suffix", rtl, day, height = WHOLE_CARD)
+            app("day-card-$suffix", rtl, day, height = WHOLE_PAGE)
             SetupStep.entries.forEach { step ->
                 val asked = TestApp().open().apply { if (step != SetupStep.LANGUAGE) steps.push(step) }
                 app("setup-${step.name.lowercase()}-$suffix", rtl, asked)
@@ -81,9 +75,8 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
     /** Settings, Zmanim, with a tzeis and a misheyakir of his own that the library warns of. */
     private fun changed() =
         model(LuachPage.Card.ZMANIM).apply {
-            val misheyakir = LuachZman.MISHEYAKIR
-            shitos.choose(shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("50-minutes"))
-            shitos.choose(shitos.choice(ZmanimTable.key(misheyakir)), misheyakir.library.of("66-seasonal-minutes"))
+            goBy("50-minutes")
+            goBy("66-seasonal-minutes", LuachZman.MISHEYAKIR)
         }
 
     /** The first run, once it knows his place. */
@@ -92,16 +85,6 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
             pickPlace(brooklyn)
             steps.push(SetupStep.PLACE)
         }
-
-    /** The app for [model], light and dark, as it is once whatever opens in it has come up. */
-    private fun app(
-        name: String,
-        rtl: Boolean,
-        model: LuachModel,
-        height: Int = TestWindow.PHONE.height,
-    ) = lightAndDark(name, rtl, height = height, frames = SETTLING_FRAMES) {
-        LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
-    }
 
     /** What a tap opens on the Zmanim tab, and the first run's answer, whole at the usual text size and the largest. */
     @Test
@@ -179,9 +162,4 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
         now: String,
         place: Place,
     ) = named(model(now = now, place = place)) { ZmanimTab(it, place, it.now(), Modifier) }
-
-    private companion object {
-        /** Tall enough, in dp, for the card of a day with every zman. */
-        const val WHOLE_CARD = 1400
-    }
 }

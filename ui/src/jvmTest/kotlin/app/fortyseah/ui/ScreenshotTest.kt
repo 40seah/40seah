@@ -23,6 +23,7 @@ import app.fortyseah.engine.facts.BedikahFact
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.OnahReason
+import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
@@ -63,14 +64,17 @@ import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
+import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Offer
+import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.model.ReminderText
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
-import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
@@ -79,6 +83,7 @@ import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.status_for_rav
 import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.text.onahTimes
+import app.fortyseah.ui.text.reminderText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.ui.today.BedikahWeekScreen
@@ -87,6 +92,7 @@ import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -99,6 +105,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
@@ -347,9 +354,48 @@ class ScreenshotTest : ScreenshotTests() {
         val store = freshStore()
         val afternoon = Instant.parse("2026-12-06T19:00:00Z")
         store.entries.delete(store.entries.add(EntryType.MIKVAH, afternoon, brooklyn).id)
+        store.entries.delete(store.entries.add(EntryType.MIKVAH, morning, brooklyn).id)
         val texts = textsDrawn { Column { RecentlyDeleted(AppModel(store, NoPlatform)) } }
-        val night = composed { keep -> keep(shortDateText(LocalDate(2026, 12, 5))) }
-        assertTrue("${string(Res.string.entry_night_of)} $night · ${brooklyn.label}" in texts, "$texts")
+        assertTrue("Motzei Shabbos, Dec 5 · ${brooklyn.label}" in texts, "$texts")
+    }
+
+    /** AM and PM as people say them, and never apart from their time. */
+    @Test
+    fun yiddishSaysAmAndPmOnScreenAndInAReminder() =
+        inLanguage("yi") { _, _ ->
+            val store = freshStore()
+            store.entries.delete(store.entries.add(EntryType.SIGHTING, morning, brooklyn).id)
+            val gone = textsDrawn { Column { RecentlyDeleted(AppModel(store, NoPlatform)) } }
+            assertTrue(gone.any { "9:05\u00A0AM" in it }, "$gone")
+            val night = morning + 12.hours
+            val apart =
+                ReminderText.RestStatus(
+                    false,
+                    RestState.SeparatedPart(listOf(morning..<night)),
+                    hefsekDue = false,
+                )
+            val reminder = Reminder(ReminderKind.REST_STATUS, morning, apart, night)
+            val said =
+                runBlocking { reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "ברוקלין").text }
+            assertTrue("9:05\u00A0AM" in said && "9:05\u00A0PM" in said, said)
+        }
+
+    @Test
+    fun aHefsekAndAMikvahShowNoTime() {
+        val deleted = freshStore()
+        val entries =
+            listOf(EntryType.HEFSEK, EntryType.MIKVAH).map { type ->
+                deleted.entries.delete(deleted.entries.add(type, morning, brooklyn).id)
+                saved.add(type, morning, brooklyn)
+            }
+        inEveryLanguage { tag, _ ->
+            val time = composed { keep -> keep(timeText(morning, brooklyn.timeZone)) }
+            val card = textsDrawn { DayCardContent(mikvahDay().copy(entries = entries), {}, {}, {}) }
+            val gone = textsDrawn { Column { RecentlyDeleted(AppModel(deleted, NoPlatform)) } }
+            assertEquals(2, card.count { it == brooklyn.label }, "each names its city alone in $tag: $card")
+            assertEquals(2, gone.count { it.endsWith(" · ${brooklyn.label}") }, "in $tag: $gone")
+            assertTrue((card + gone).none { time in it }, "in $tag: $card $gone")
+        }
     }
 
     /** Thursday Dec 10 on the calendar, the mikvah night of the sample separation, looked at four days before. */

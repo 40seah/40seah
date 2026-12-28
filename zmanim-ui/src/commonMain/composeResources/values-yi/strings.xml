@@ -128,8 +128,6 @@
     <!-- The sheet of a tapped zman -->
     <string name="zman_yours">אייער שיטה</string>
     <string name="zman_all_shitos">אלע שיטות: נאך %1$s</string>
-    <string name="show">ווייזן</string>
-    <string name="hide">באהאלטן</string>
     <string name="zman_passed_shitos">%1$s שוין אדורך</string>
     <string name="zman_earlier_shitos">פריערדיגע שיטות</string>
     <string name="zman_later_than_before">%1$s שפעטער ווי דעם פריערדיגן טאג</string>

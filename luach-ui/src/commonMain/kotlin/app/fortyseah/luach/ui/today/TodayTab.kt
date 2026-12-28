@@ -43,6 +43,7 @@ import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.parts.scrollsFor
 import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
+import app.fortyseah.design.res.show
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
@@ -59,7 +60,6 @@ import app.fortyseah.luach.ui.LuachPage
 import app.fortyseah.luach.ui.LuachSetting
 import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.model.arranged
-import app.fortyseah.luach.ui.rememberHint
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.tab_luach
@@ -83,6 +83,7 @@ import app.fortyseah.luach.ui.text.shareText
 import app.fortyseah.luach.ui.text.sunLine
 import app.fortyseah.luach.ui.text.tileName
 import app.fortyseah.places.Place
+import app.fortyseah.shell.rememberHint
 import app.fortyseah.zmanim.CardLevel
 import app.fortyseah.zmanim.KiddushLevana
 import app.fortyseah.zmanim.NextZman
@@ -92,9 +93,9 @@ import app.fortyseah.zmanim.Tile
 import app.fortyseah.zmanim.TileFact
 import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayTile
+import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ui.place.placeName
-import app.fortyseah.zmanim.ui.res.show
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
@@ -102,7 +103,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
-import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /**
  * The Today tab at [place]: the date over the banner, and his tiles under it, which he holds to move, pin or remove.
@@ -136,7 +136,7 @@ internal fun TodayTab(
         },
         if (staysOn) modifier.keepScreenOn() else modifier,
         // One hint at a time: a new card's comes first.
-        model.rememberHint(LuachSetting.TODAY_STRIP_HINTED).takeIf {
+        model.rememberHint { model.hint(LuachSetting.TODAY_STRIP_HINTED) }.takeIf {
             today.cards.none { it.level == CardLevel.ANNOUNCED }
         },
     ) { handle, _ ->
@@ -146,7 +146,7 @@ internal fun TodayTab(
                 DateLine(today, place) { model.pages.push(LuachPage.Card.PLACE) }
                 if (today.sun != SunKind.ORDINARY) {
                     val day = remember(today.day, place, model.revision) { model.zmanim(today.day.date, place) }
-                    sunLine(day)?.let { Note(it) }
+                    sunLine(day)?.let { Note(it, Modifier.padding(bottom = Space.Medium)) }
                 }
                 TodayBanner(today, place, model.shitos.chanukah, opened, model.todays::saw) { matter ->
                     (matter as? TileFact)?.let { model.opens(it) }
@@ -173,7 +173,7 @@ internal fun TodayTab(
 private fun LuachModel.opens(fact: TileFact): Pair<String, () -> Unit>? =
     when (fact) {
         is ZmanFact -> {
-            val words = if (fact.hasChoice) Res.string.today_shitos else ZmanimRes.string.show
+            val words = if (fact.hasChoice) Res.string.today_shitos else DesignRes.string.show
             stringResource(words) to { openZman = fact.zman to fact.date }
         }
 
@@ -294,6 +294,7 @@ private fun Tiles(
         snapshotFlow { drag.held == null && !page.isScrollInProgress }.first { it }
         settled = true
     }
+    val icons = today.tiles.groupingBy { it.placed.tile.icon }.eachCount()
     val look = remember(model.revision) { TileLook(todays.size, todays.shows, todays.fades, todays.lifts) }
     val arranged =
         remember(today, settled, model.revision) { today.tiles.arranged(todays.tiles, todays.rearranges, settled) }
@@ -310,6 +311,8 @@ private fun Tiles(
         val drops = moves + (DesignRes.string.remove to Drop.Remove)
         TodaysTile(
             shown,
+            // The next zman is another each time, so its icon alone says nothing.
+            isAlone = tile != Widget.NEXT_ZMAN && icons[tile.icon] == 1,
             look,
             place,
             model::now,

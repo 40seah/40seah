@@ -15,6 +15,8 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
 import kotlin.time.Instant
 
 /** Where a setting may go. */
@@ -41,6 +43,23 @@ interface Setting {
 /** A setting this phone keeps for itself. Each app, and each shared module that keeps any, lists its own in one place. */
 interface PhoneSetting : Setting {
     override val scope: SettingScope get() = SettingScope.DEVICE
+}
+
+/** A setting as a property, which reads and writes the stored one each time. */
+private class SettingProperty<T>(
+    private val read: () -> T,
+    private val write: (T) -> Unit,
+) : ReadWriteProperty<Any?, T> {
+    override fun getValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+    ): T = read()
+
+    override fun setValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+        value: T,
+    ) = write(value)
 }
 
 /** Which shitos of [zman] the Zmanim page shows. */
@@ -75,12 +94,23 @@ open class StoredSettings(
     /** The text stored for [setting], or null when there is none or it holds something else. */
     fun text(setting: Setting): String? = get(setting).textOrNull()
 
-    /** The one of [choices] whose [key] is stored for [setting]; null when there is none. */
+    /** The one of [choices] whose [key] is stored for [setting], as a property; [atFirst] until one is. */
     fun <T> choice(
         setting: Setting,
         choices: Iterable<T>,
+        atFirst: T,
         key: (T) -> String,
-    ): T? = text(setting)?.let { stored -> choices.firstOrNull { key(it) == stored } }
+    ): ReadWriteProperty<Any?, T> =
+        SettingProperty({ text(setting).let { stored -> choices.firstOrNull { key(it) == stored } } ?: atFirst }) {
+            put(setting, JsonPrimitive(key(it)))
+        }
+
+    /** The switch [setting] as a property; [atFirst] until it is turned. */
+    fun switch(
+        setting: Setting,
+        atFirst: Boolean,
+    ): ReadWriteProperty<Any?, Boolean> =
+        SettingProperty({ isOn(setting, atFirst) }) { put(setting, JsonPrimitive(it)) }
 
     /** Whether the switch [setting] is on; [atFirst] until it is turned. */
     fun isOn(

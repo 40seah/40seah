@@ -21,8 +21,10 @@ import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.text.openText
 import app.fortyseah.luach.ui.text.sunLine
 import app.fortyseah.places.Place
+import app.fortyseah.shell.rememberHint
 import app.fortyseah.zmanim.OpenShita
 import app.fortyseah.zmanim.ZmanState
+import app.fortyseah.zmanim.firstToEnd
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.DayPages
 import app.fortyseah.zmanim.ui.GoToDay
@@ -32,15 +34,12 @@ import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.rowsNow
 import app.fortyseah.zmanim.ui.model.timeLeft
 import app.fortyseah.zmanim.ui.rememberDayPager
-import app.fortyseah.zmanim.ui.res.hide
-import app.fortyseah.zmanim.ui.res.show
 import app.fortyseah.zmanim.ui.text.awayText
 import app.fortyseah.zmanim.ui.text.durationText
 import app.fortyseah.zmanim.ui.text.leftText
 import app.fortyseah.zmanim.ui.text.timeNote
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
-import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The Zmanim tab: a page a day of all its times at [place], today's by the clock or by the time left until each. */
 @Composable
@@ -70,7 +69,7 @@ internal fun ZmanimTab(
             IconAction(LineIcon.PIN, stringResource(Res.string.settings_place), open, filled = true)
         },
         modifier,
-        model.rememberHint(LuachSetting.ZMANIM_STRIP_HINTED),
+        model.rememberHint { model.hint(LuachSetting.ZMANIM_STRIP_HINTED) },
     ) { day ->
         sunLine(day)?.let { Note(it) }
         Section(null) {
@@ -115,13 +114,11 @@ private fun TodaysRows(
 
     fun opens(row: ZmanRow) = model.opens(row, dayOf(row))
     if (passed.isNotEmpty()) {
-        FoldedRows(
-            stringResource(Res.string.zmanim_passed, passed.size.toString()),
-            stringResource(ZmanimRes.string.show),
-            stringResource(ZmanimRes.string.hide),
-        ) { passed.forEach { DayRow(today, it, onClick = opens(it)) } }
+        FoldedRows(stringResource(Res.string.zmanim_passed, passed.size.toString())) {
+            passed.forEach { DayRow(today, it, onClick = opens(it)) }
+        }
     }
-    val next = ahead.filter { it.at != null }.minByOrNull { checkNotNull(openUntil(it)) }
+    val next = ahead.firstToEnd(::openUntil)
     ahead.forEach { row ->
         val zman = factOf(row)
         val left = row.timeLeft(now)

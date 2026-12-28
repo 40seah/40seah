@@ -2,6 +2,7 @@ package app.fortyseah.design.parts
 
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,6 +54,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -60,6 +62,10 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.center
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.hide
+import app.fortyseah.design.res.show
+import app.fortyseah.design.res.value_passed
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
@@ -70,6 +76,7 @@ import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.WholeWords
 import app.fortyseah.design.theme.color
+import org.jetbrains.compose.resources.stringResource
 
 // The one list style (design canvas, "Settings · less flat", option B): every list is built from these.
 
@@ -185,8 +192,8 @@ private class RowsPolicy(
 }
 
 /**
- * [value] sits at the end if it and the title each fit on one line, else under the title. A [mark] under it, or a title
- * that [isBold], picks the row out; [isOver] strikes the value through. A chevron shows when [onClick] [opens] a page.
+ * [value] sits at the end if it and the title each fit on one line, else under the title. A [mark], [isBold] or
+ * [isFramed] picks the row out, and [isOver] strikes the value through. A chevron shows when [onClick] [opens] a page.
  */
 @Composable
 fun ListRow(
@@ -201,12 +208,26 @@ fun ListRow(
     mark: String? = null,
     isOver: Boolean = false,
     isBold: Boolean = false,
+    isFramed: Boolean = false,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
     val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong, mark, isOver) } }
     val tint = if (mark == null) Modifier else Modifier.background(color(p.picture))
-    RowFrame(title, tint.then(modifier).press(onClick), icon, detail, trailing = valueText, isBold = isBold) {
+    val frame =
+        if (isFramed) {
+            Modifier.border(Sizes.Outline, color(p.accent), RoundedCornerShape(Corner.Card))
+        } else {
+            Modifier
+        }
+    RowFrame(
+        title,
+        tint.then(frame).then(modifier).press(onClick),
+        icon,
+        detail,
+        trailing = valueText,
+        isBold = isBold,
+    ) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
         end()
     }
@@ -265,8 +286,10 @@ private fun RowValue(
             },
             horizontalAlignment = side,
         ) {
+            val passed = stringResource(Res.string.value_passed)
             Text(
                 text,
+                if (isOver) Modifier.semantics { stateDescription = passed } else Modifier,
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (strong) FontWeight.SemiBold else null,
                 color = color(if (strong) p.text else p.textMuted),
@@ -291,42 +314,48 @@ fun FoldingRow(
     more: String,
 ) {
     if (more.isEmpty()) return RowFrame(title, detail = detail)
-    var open by rememberSaveable { mutableStateOf(false) }
-    val turn = { open = !open }
-    Column(Modifier.folds(open, turn).press(turn, label = label, showcased = false)) {
+    val fold = rememberFold()
+    Column(Modifier.folds(fold).press(fold.turn, label = label, showcased = false)) {
         // At the end, never under the title, and [more] under the whole row, so [label] keeps its place.
         RowFrame(title, detail = detail) {
-            Box(Modifier.showcased(label, onTap = turn)) { RowValue(label, strong = true) }
+            Box(Modifier.showcased(label, onTap = fold.turn)) { RowValue(label, strong = true) }
         }
-        if (open) DetailText(more, Modifier.pageSides().padding(bottom = Space.Medium))
+        if (fold.isOpen) DetailText(more, Modifier.pageSides().padding(bottom = Space.Medium))
     }
 }
 
-/** Has a screen reader hear this as expandable, or to collapse while [open]; either is a [turn]. */
-internal fun Modifier.folds(
-    open: Boolean,
-    turn: () -> Unit,
-): Modifier {
+/** What opens in place and folds again by a [turn]. */
+internal class Fold(
+    val isOpen: Boolean,
+    val turn: () -> Unit,
+)
+
+/** Folded at first, and as it was left after a turn of the phone. */
+@Composable
+private fun rememberFold(): Fold {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    return Fold(isOpen) { isOpen = !isOpen }
+}
+
+/** Has a screen reader hear this as expandable, or to collapse while the [fold] is open. */
+internal fun Modifier.folds(fold: Fold): Modifier {
     val act = {
-        turn()
+        fold.turn()
         true
     }
-    return semantics { if (open) collapse(action = act) else expand(action = act) }
+    return semantics { if (fold.isOpen) collapse(action = act) else expand(action = act) }
 }
 
-/** [rows] folded at first under a row of their own in the same card, which says [show] or [hide] at its end. */
+/** [rows] folded at first under a row of their own in the same card, which says "Show" or "Hide" at its end. */
 @Composable
 fun FoldedRows(
     title: String,
-    show: String,
-    hide: String,
     rows: @Composable () -> Unit,
 ) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    val turn = { open = !open }
-    val label = if (open) hide else show
-    RowFrame(title, Modifier.folds(open, turn).press(turn, label = label)) { RowValue(label, strong = true) }
-    if (open) rows()
+    val fold = rememberFold()
+    val label = stringResource(if (fold.isOpen) Res.string.hide else Res.string.show)
+    RowFrame(title, Modifier.folds(fold).press(fold.turn, label = label)) { RowValue(label, strong = true) }
+    if (fold.isOpen) rows()
 }
 
 /** [rows] folded at first behind a wavy line, for what a list skips; a tap on the [title] in its middle opens them. */
@@ -335,15 +364,14 @@ fun SkippedRows(
     title: String,
     rows: @Composable () -> Unit,
 ) {
-    var open by rememberSaveable { mutableStateOf(false) }
-    val turn = { open = !open }
+    val fold = rememberFold()
     val p = LocalPalette.current
     val line = color(p.textDisabled)
     Box(
         Modifier
             .fillMaxWidth()
-            .folds(open, turn)
-            .press(turn)
+            .folds(fold)
+            .press(fold.turn)
             .heightIn(min = Sizes.Touch)
             // Material's only wavy line is a progress bar, which a screen reader would announce as progress.
             .drawBehind { drawPath(waves(size.width, size.height / 2), line, style = Stroke(Sizes.Outline.toPx())) },
@@ -356,7 +384,7 @@ fun SkippedRows(
             color = color(p.textMuted),
         )
     }
-    if (open) rows()
+    if (fold.isOpen) rows()
 }
 
 /** A wavy line [width] long at the height [y]. */

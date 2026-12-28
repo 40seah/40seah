@@ -31,7 +31,7 @@ private class TodayCalculator(
 
     /** The day before, the day it is and the next: what is on now or comes next is of one of them. */
     private val days = listOf(evening, date, date.dayOfNightAfter())
-    private val alos: Shita = times.shitaOf(LuachZman.DAWN) ?: FIRST_DAWN
+    private val alos: Shita = dawnOf(choices.shitos)
     private val isNight: Boolean = morningOf(date)?.let { now < it } == true
     private val day: CalendarDay = clock.calendarDay(date, place)
     private val next: ZmanFact = nextZman()
@@ -93,8 +93,7 @@ private class TodayCalculator(
     private fun soonest(zmanim: List<DayZman>): ZmanFact? =
         days
             .flatMap { day -> zmanim.map { times.fact(it, day) } }
-            .filter { it.openUntil != null }
-            .minByOrNull { checkNotNull(it.openUntil) }
+            .firstToEnd { it.openUntil }
 
     // The banner's cards.
 
@@ -127,9 +126,9 @@ private class TodayCalculator(
 
     /** The first rule that holds decides: today's soonest deadline, any other fast, tonight's count, the last night. */
     private fun leaderOf(matters: List<Matter>): Matter =
-        matters.filter { deadlineOf(it) != null }.minByOrNull { checkNotNull(deadlineOf(it)) }
+        matters.firstToEnd(::deadlineOf)
             ?: matters.firstOrNull { it is Fast }
-            ?: matters.firstOrNull { (it is OmerCount && isNight) || (it is Chanukah && it.isNear()) }
+            ?: matters.firstOrNull { (it is OmerCount && isNight) || (it is Chanukah && it.leads()) }
             ?: matters.firstOrNull { it is KiddushLevana && it.isLast && it.left != null }
             ?: matters.first()
 
@@ -141,7 +140,7 @@ private class TodayCalculator(
             }
 
             is Fast -> {
-                matter.at.takeIf { matter.hasBegun || matter.dawn == null }
+                matter.at.takeIf { matter.hasBegun || matter.day.isTishaBav }
             }
 
             is Candles -> {
@@ -153,8 +152,13 @@ private class TodayCalculator(
             }
         }
 
-    /** From an hour before the candles are lit. */
-    private fun Chanukah.isNear() = candles.at?.let { now >= it - CHANUKAH_LEADS_BEFORE } == true
+    /** From an hour before the candles are lit, on Friday until shkiah. */
+    private fun Chanukah.leads(): Boolean {
+        val isShabbos = candles.evening == ChanukahEvening.BEFORE_SHABBOS && (isNight || isOver(Zman.SUNSET))
+        return !isShabbos && candles.at?.let { now >= it - CHANUKAH_LEADS_BEFORE } == true
+    }
+
+    private fun isOver(zman: Zman) = times.timeOf(zman, date)?.let { now >= it } == true
 
     /** On Erev Pesach by day, until candles are lit, or shkiah where they are lit later. */
     private fun chametz(): Chametz? {
@@ -189,7 +193,14 @@ private class TodayCalculator(
             stretch = if (from == null || until == null || !hasBegun) null else stretch(from, until),
             hasBegun = hasBegun,
             left = (if (hasBegun) until else from)?.let(times::away),
-            dawn = alos.takeUnless { day.isTishaBav },
+            dawn =
+                alos.takeUnless {
+                    day.isTishaBav || times.timesOf(
+                        LuachZman.DAWN,
+                        day.date,
+                        listOf(it),
+                    )[it] == null
+                },
         )
     }
 
@@ -241,7 +252,7 @@ private class TodayCalculator(
     private fun kiddushLevana(date: LocalDate): KiddushLevana? {
         val earliest = times.shitaOf(LuachZman.EARLIEST_KIDDUSH_LEVANA) ?: return null
         val latest = times.shitaOf(LuachZman.LATEST_KIDDUSH_LEVANA) ?: return null
-        val span = clock.kiddushLevanaIn(date, place, earliest, latest)
+        val span = clock.kiddushLevanaIn(date, place, earliest, latest, alos)
         val (from, until) = span
         if (from == null || until == null || from >= until) return null
         val nights = (dayOf(from)..dayOf(until)).toList()

@@ -101,6 +101,12 @@ class AppScene internal constructor(
         return leftToThePhone
     }
 
+    /** Presses the phone's Back, and lets what it closes settle. */
+    fun goBack() {
+        pressBack()
+        render()
+    }
+
     /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
     fun tap(text: String) {
         time = scene.tapOn(scene.topmost(text)!!, time)
@@ -206,6 +212,9 @@ class AppScene internal constructor(
     /** Whether the switch that a screen reader calls [name] is on. */
     fun isOn(name: String): Boolean =
         scene.nodeNamed(name).config[SemanticsProperties.ToggleableState] == ToggleableState.On
+
+    /** Whether the phone's screen stays on for anything drawn now. */
+    fun keepsScreenOn(): Boolean = scene.placedNodes().any { it.keepsScreenOn() }
 
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()

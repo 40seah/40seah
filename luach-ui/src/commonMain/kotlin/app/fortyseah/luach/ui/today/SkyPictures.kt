@@ -3,17 +3,16 @@ package app.fortyseah.luach.ui.today
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -53,11 +52,12 @@ internal fun BannerPicture(
 ) {
     val isRtl = layoutIsRtl()
     // Seen only: the card's words say what is drawn.
-    Box(modifier.fillMaxWidth().height(Sizes.BannerPicture).clearAndSetSemantics {}) {
-        Canvas(Modifier.fillMaxSize()) { draw(isRtl) }
-        if (ends != null && !isNaming) {
-            Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth(), Arrangement.SpaceBetween) {
-                listOf(ends.first, ends.second).forEach { OneLine(it, MaterialTheme.typography.labelSmall, ink) }
+    Column(modifier.fillMaxWidth().height(Sizes.BannerPicture).clearAndSetSemantics {}) {
+        Canvas(Modifier.fillMaxWidth().weight(1f)) { draw(isRtl) }
+        if (ends != null) {
+            // Its room is kept, so that the picture does not grow under a name.
+            Row(Modifier.fillMaxWidth().alpha(if (isNaming) 0f else 1f), Arrangement.SpaceBetween) {
+                ends.toList().forEach { OneLine(it, MaterialTheme.typography.labelSmall, ink) }
             }
         }
     }

@@ -12,16 +12,12 @@ import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
-import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_pin
-import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.luach.ui.today.TodayBanner
 import app.fortyseah.luach.ui.today.TodayTab
 import app.fortyseah.screenkit.FONT_SCALES
-import app.fortyseah.screenkit.SETTLING_FRAMES
-import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.finger
@@ -32,7 +28,6 @@ import app.fortyseah.screenkit.performNamed
 import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.texts
 import app.fortyseah.testing.EARLY_TZEIS
@@ -47,7 +42,6 @@ import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
-import app.fortyseah.zmanim.ui.res.show
 import app.fortyseah.zmanim.ui.res.zman_earlier_shitos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -60,7 +54,7 @@ import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Today on the design's sample days, and each kind of card the banner has. */
-class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
+class TodayScreenshotTest : LuachScreenshots() {
     @Test
     fun todayDrawsOnEverySampleDay() =
         inEveryLanguage { suffix, rtl ->
@@ -167,8 +161,11 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
                 whole("sheet-one-way", sheet(Zman.SUNRISE)) { risen(it, it.settle(0)) }
                 whole("sheet-opened", sheet(LuachZman.LATEST_SHACHARIS)) {
                     val risen = risen(it, it.settle(0))
-                    val earlier = it.nodeNamed(string(ZmanimRes.string.zman_earlier_shitos))
-                    it.tapText(string(ZmanimRes.string.show), it.settle(it.tapOn(earlier, risen)))
+                    it.nodeNamed(string(ZmanimRes.string.zman_earlier_shitos)).perform(SemanticsActions.OnClick)
+                    val opened = it.settle(risen)
+                    // On the smallest phone the other fold is under what shows of the sheet.
+                    it.nodesThatCan(SemanticsActions.Expand).last().perform(SemanticsActions.Expand)
+                    it.settle(opened)
                 }
             }
         }
@@ -216,9 +213,7 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
         name: String,
         rtl: Boolean,
         model: LuachModel,
-    ) = lightAndDark(name, rtl, height = WHOLE_PAGE, frames = SETTLING_FRAMES) {
-        LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
-    }
+    ) = app(name, rtl, model, WHOLE_PAGE)
 
     private fun model(now: String = DAYS.getValue("caution")) = TestApp(now).openAt().apply { goesByMagenAvraham() }
 
@@ -246,8 +241,5 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
                 PlacedTile(LuachZman.MINCHA_GEDOLAH, isPinned = true),
             ) + StartingToday.TILES +
                 (Widget.entries - Widget.DAY_BAR + Zman.CANDLE_LIGHTING + LuachZman.MISHEYAKIR).map(::PlacedTile)
-
-        /** Tall enough, in dp, for all the tiles. */
-        const val WHOLE_PAGE = 1400
     }
 }

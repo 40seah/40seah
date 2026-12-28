@@ -102,8 +102,7 @@ class SavedPagesTest {
             tap(notYet)
             tap(saved)
             assertEquals(Page.Entry, model.pages.stack.last())
-            pressBack()
-            render()
+            goBack()
             assertTrue(unsaved in texts(), "the period added is still there: ${texts()}")
             tap(save)
         }

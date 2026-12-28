@@ -18,6 +18,7 @@
 
     <!-- The cards of Today’s banner: what is over the name, then the lines under it -->
     <string name="card_next">Next</string>
+    <string name="card_over">Over by your shita</string>
     <string name="card_from">From %1$s</string>
     <string name="card_from_date">From %1$s</string>
     <string name="card_until">Until %1$s</string>

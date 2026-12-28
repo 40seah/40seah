@@ -42,6 +42,7 @@ import app.fortyseah.luach.ui.model.how
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.card_from
 import app.fortyseah.luach.ui.res.card_next
+import app.fortyseah.luach.ui.res.card_over
 import app.fortyseah.luach.ui.res.chametz
 import app.fortyseah.luach.ui.res.chanukah
 import app.fortyseah.luach.ui.res.chanukah_candles
@@ -108,6 +109,7 @@ import app.fortyseah.zmanim.ui.text.leftText
 import app.fortyseah.zmanim.ui.text.noTimeText
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -192,7 +194,11 @@ private class Card(
         val zman = next.zman
         val isOver = zman.state == ZmanState.CAUTION
         val words = color(if (isOver) sky.caution else sky.ink)
-        Head(stringResource(Res.string.card_next), zmanName(zman.zman.title), words)
+        Head(
+            stringResource(if (isOver) Res.string.card_over else Res.string.card_next),
+            zmanName(zman.zman.title),
+            words,
+        )
         // Only a zman with a time is ever next.
         TimeLine(checkNotNull(zman.at), chipOf(zman), words, isOver)
         val shita = zman.shita?.takeIf { zman.hasChoice }
@@ -205,15 +211,18 @@ private class Card(
 
     /** How long until [zman], or since. */
     @Composable
-    private fun chipOf(zman: ZmanFact): String? {
-        val away = zman.away ?: return null
-        val isAhead = zman.state == ZmanState.AHEAD
-        return if (isAhead) leftText(away, isShort = true) else agoText(away, isShort = true)
-    }
+    private fun chipOf(zman: ZmanFact): String? = chipOf(zman.away, zman.state != ZmanState.AHEAD)
+
+    /** How long until a time that is so far [away], or since it once it [isPast]. */
+    @Composable
+    private fun chipOf(
+        away: Duration?,
+        isPast: Boolean = false,
+    ): String? = away?.let { if (isPast) agoText(it, isShort = true) else leftText(it, isShort = true) }
 
     @Composable
     private fun ChametzWords(chametz: Chametz) {
-        holidayText(today.day)?.let { Eyebrow(it) }
+        holidayText(today.day)?.let { Line(it) }
         chametz.deadlines.forEach { (zman, stretch) ->
             val warns = zman.state == ZmanState.CAUTION
             val words = color(if (warns) sky.caution else sky.ink)
@@ -221,12 +230,11 @@ private class Card(
                 OneLine(zmanName(zman.zman.title), MaterialTheme.typography.titleSmall, words)
                 Figure(
                     AnnotatedString(timeText(checkNotNull(zman.at), tz)),
-                    MaterialTheme.typography.headlineMedium.copy(
-                        textDecoration = TextDecoration.LineThrough.takeIf { zman.state == ZmanState.PASSED },
-                    ),
+                    MaterialTheme.typography.headlineMedium,
                     chipOf(zman),
                     words,
                     warns,
+                    isOver = zman.state != ZmanState.AHEAD,
                 )
                 zman.openBy?.let { Line(openText(it, tz), words) } ?: PassedBar(stretch.passed, ink)
             }
@@ -237,8 +245,7 @@ private class Card(
     private fun FastWords(fast: Fast) {
         val names = holidayText(fast.day).orEmpty()
         Head(names, stringResource(if (fast.hasBegun) Res.string.fast_ends else Res.string.fast_begins))
-        fast.at?.let { TimeLine(it, fast.left?.let { left -> leftText(left, isShort = true) }) }
-            ?: Line(noTimeText(today.sun))
+        fast.at?.let { TimeLine(it, chipOf(fast.left)) } ?: Line(noTimeText(today.sun))
         val (from, until) = fast.span
         if (fast.hasBegun) {
             from?.let { Line(stringResource(Res.string.card_from, timeText(it, tz))) }
@@ -260,7 +267,9 @@ private class Card(
         Head(evening, zmanName(candles.zman.zman.title))
         TimeLine(checkNotNull(candles.zman.at), chipOf(candles.zman))
         val (day, at) = candles.ends
-        at?.let { Line(restEndText(day, if (day.isShabbos) timeText(it, tz) else weekdayTimeText(it, tz))) }
+        // Of a Shabbos that begins tonight, its end needs no day.
+        val isTomorrow = candles.isForShabbos && day.isShabbos
+        at?.let { Line(restEndText(day, if (isTomorrow) timeText(it, tz) else weekdayTimeText(it, tz))) }
     }
 
     @Composable
@@ -268,10 +277,7 @@ private class Card(
         val name = stringResource(Res.string.chanukah_candles)
         Head(stringResource(Res.string.chanukah_night, night.night.toString()), name)
         val at = night.candles.at ?: return
-        TimeLine(
-            at,
-            night.away?.let { if (night.isTimeToLight) agoText(it, isShort = true) else leftText(it, isShort = true) },
-        )
+        TimeLine(at, chipOf(night.away, night.isTimeToLight))
         Line(howText(night.candles.how(chanukah)))
     }
 
@@ -286,13 +292,12 @@ private class Card(
 
     @Composable
     private fun KiddushLevanaWords(month: KiddushLevana) {
-        val name = stringResource(Res.string.kiddush_levana)
         if (month.isLast) {
-            Head(stringResource(Res.string.kiddush_levana_last), name)
-            month.span.until?.let { TimeLine(it, month.left?.let { left -> leftText(left, isShort = true) }) }
+            Head(stringResource(Res.string.kiddush_levana_last), zmanName(LuachZman.LATEST_KIDDUSH_LEVANA.title))
+            month.span.until?.let { TimeLine(it, chipOf(month.left)) }
             return
         }
-        Head(stringResource(Res.string.kiddush_levana_month), name)
+        Head(stringResource(Res.string.kiddush_levana_month), stringResource(Res.string.kiddush_levana))
         nightsLeftText(month)?.let { Figure(AnnotatedString(it), MaterialTheme.typography.headlineMedium, chip = null) }
         fromText(month, tz)?.let { Line(it) }
         untilText(month, tz)?.let { Line(it) }
@@ -377,18 +382,12 @@ private class Card(
         dayMonthText(days.first().first) to dayMonthText(days.last().first)
 
     @Composable
-    private fun Eyebrow(
-        text: String,
-        ink: Color = this.ink,
-    ) = OneLine(text, MaterialTheme.typography.labelMedium, ink)
-
-    @Composable
     private fun Head(
         eyebrow: String,
         title: String,
         ink: Color = this.ink,
     ) {
-        Eyebrow(eyebrow, ink)
+        Line(eyebrow, ink)
         OneLine(title, MaterialTheme.typography.headlineSmall, ink)
     }
 
@@ -404,9 +403,12 @@ private class Card(
         chip: String?,
         ink: Color = this.ink,
         warns: Boolean = false,
-    ) = Figure(largeTimeText(at, tz), BannerNumerals, chip, ink, warns)
+    ) = Figure(largeTimeText(at, tz), BannerNumerals, chip, ink, warns, isOver = warns)
 
-    /** The one thing to read on a card, and the time left beside it, or under it where the two do not fit. */
+    /**
+     * The one thing to read on a card, struck through if it [isOver], and the time left beside it, or under it where the
+     * two do not fit.
+     */
     @Composable
     private fun Figure(
         text: AnnotatedString,
@@ -414,8 +416,10 @@ private class Card(
         chip: String?,
         ink: Color = this.ink,
         warns: Boolean = false,
+        isOver: Boolean = false,
     ) {
-        val figure = @Composable { modifier: Modifier -> OneLine(text, style, ink, modifier) }
+        val struck = style.copy(textDecoration = TextDecoration.LineThrough.takeIf { isOver })
+        val figure = @Composable { modifier: Modifier -> OneLine(text, struck, ink, modifier) }
         if (chip == null) return figure(Modifier)
         val apart = Modifier.padding(bottom = Space.Tight)
         BesideOrUnder(apart, trailing = { TimeChip(chip, warns) }) { figure(OnOneLine) }

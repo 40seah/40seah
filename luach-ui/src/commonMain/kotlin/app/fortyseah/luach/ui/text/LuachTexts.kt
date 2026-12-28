@@ -32,6 +32,11 @@ import app.fortyseah.zmanim.ui.res.shita_3_hours_before_midday
 import app.fortyseah.zmanim.ui.res.shita_after_midday
 import app.fortyseah.zmanim.ui.res.shita_only_stricter
 import app.fortyseah.zmanim.ui.res.shita_seasonal_minutes
+import app.fortyseah.zmanim.ui.res.zman_dawn_about
+import app.fortyseah.zmanim.ui.res.zman_earliest_kiddush_levana_about
+import app.fortyseah.zmanim.ui.res.zman_latest_kiddush_levana_about
+import app.fortyseah.zmanim.ui.res.zman_mincha_gedolah_about
+import app.fortyseah.zmanim.ui.res.zman_rabbeinu_tam_bein_hashmashos_about
 import app.fortyseah.zmanim.ui.res.zmanim_before_sunset
 import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
 import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
@@ -73,7 +78,7 @@ internal val ZMAN_NAMES: Map<StringResource, ZmanName> =
         LuachZman.LATEST_KIDDUSH_LEVANA.title to ZmanName("Kiddush Levana ends"),
     )
 
-/** How a zman is found, in the same English. */
+/** What a zman is and how it is found, in the same English. */
 private val ENGLISH_DETAILS: Map<StringResource, String> =
     mapOf(
         ZmanimRes.string.zmanim_before_sunset to "%1\$s before shkiah",
@@ -86,6 +91,14 @@ private val ENGLISH_DETAILS: Map<StringResource, String> =
         ZmanimRes.string.shita_3_hours_before_midday to "3 hours before chatzos",
         ZmanimRes.string.shita_2_hours_before_midday to "2 hours before chatzos",
         ZmanimRes.string.shita_13_5_minutes_before_7_083_degrees to "13.5 minutes before tzeis at 7.083°",
+        ZmanimRes.string.zman_dawn_about to "When the first light shows in the east, before netz.",
+        ZmanimRes.string.zman_mincha_gedolah_about to "The first time for Mincha, half an hour after chatzos.",
+        ZmanimRes.string.zman_rabbeinu_tam_bein_hashmashos_about to
+            "When bein hashmashos begins by Rabbeinu Tam, well after shkiah.",
+        ZmanimRes.string.zman_earliest_kiddush_levana_about to
+            "Seven or three days after the molad, or at tzeis when that is by day. Shown only on the day it falls.",
+        ZmanimRes.string.zman_latest_kiddush_levana_about to
+            "About the middle of the month, or at alos when that is by day. Shown only on the day it falls.",
     )
 
 /** Degrees alone, as the other rows have them: this app's names already say which of the two twilights it is. */

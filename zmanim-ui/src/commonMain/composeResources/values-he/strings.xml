@@ -129,8 +129,6 @@
     <!-- The sheet of a tapped zman -->
     <string name="zman_yours">הבחירה שלכם</string>
     <string name="zman_all_shitos">כל השיטות: עוד %1$s</string>
-    <string name="show">הצגה</string>
-    <string name="hide">הסתרה</string>
     <string name="zman_passed_shitos">%1$s עברו</string>
     <string name="zman_earlier_shitos">שיטות מוקדמות יותר</string>
     <string name="zman_later_than_before">%1$s מאוחר יותר מהיום הקודם</string>

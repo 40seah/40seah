@@ -9,6 +9,8 @@
     <string name="remove">אראפנעמען</string>
     <string name="add">צולייגן</string>
     <string name="skip">איבערשפרינגען</string>
+    <string name="show">ווייזן</string>
+    <string name="hide">באהאלטן</string>
     <string name="step_of">%1$s פון %2$s</string>
     <string name="increase">מער</string>
     <string name="decrease">ווייניגער</string>
@@ -20,8 +22,9 @@
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
     <string name="hebrew_numerals">true</string>
     <!-- Held left to right, or the letters would stand before the time. -->
-    <string name="am">\u2066%1$s AM\u2069</string>
-    <string name="pm">\u2066%1$s PM\u2069</string>
+    <string name="am">\u2066%1$s\u00A0AM\u2069</string>
+    <string name="pm">\u2066%1$s\u00A0PM\u2069</string>
+    <string name="value_passed">שוין אדורך</string>
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_day_month">%2$s %1$s</string>

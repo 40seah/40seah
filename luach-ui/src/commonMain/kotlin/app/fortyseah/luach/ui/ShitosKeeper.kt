@@ -12,8 +12,10 @@ import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.timesOf
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Instant
@@ -63,15 +65,15 @@ class ShitosKeeper(
     /** The choice of the zman with this zmanim table [key], as it stands. */
     internal fun choice(key: String): ZmanChoice =
         if (key == CalendarTime.NIGHTFALL.key) {
-            ZmanChoice.ofTzeis(rules)
+            ZmanChoice(Zman.NIGHTFALL, (rules.nightfall as TwilightRule.ByShita).shita, canBeOff = false)
         } else {
             val zman = ZmanimTable.zmanOf(key)
-            ZmanChoice.of(zman, shitos.getValue(zman).firstOrNull(), canBeOff = zman !in preset.shitos)
+            ZmanChoice(zman, shitos.getValue(zman).firstOrNull(), canBeOff = zman !in preset.shitos)
         }
 
     /** Whether the zman with this [key] is on and comes every day. */
     internal fun isDaily(key: String): Boolean =
-        key != CalendarTime.CANDLE_LIGHTING.key && choice(key).run { isDaily && chosen != null }
+        key != CalendarTime.CANDLE_LIGHTING.key && choice(key).run { !zman.isOccasional && chosen != null }
 
     /**
      * When the zman with this [key] is on [date] at [place] by his shita; null for one that is off, or that the sun gives
@@ -85,22 +87,27 @@ class ShitosKeeper(
         // Not every day has candle lighting.
         if (key == CalendarTime.CANDLE_LIGHTING.key) return null
         val choice = choice(key)
-        return choice.times(listOfNotNull(choice.chosen), date, place, clock).values.firstOrNull()
+        return times(choice, listOfNotNull(choice.chosen), date, place).values.firstOrNull()
     }
+
+    /** When the zman of [choice] is on [date] at [place] by each of [by]; null for one it does not come by. */
+    internal fun times(
+        choice: ZmanChoice,
+        by: List<Shita>,
+        date: LocalDate,
+        place: Place,
+    ): Map<Shita, Instant?> = clock.timesOf(choice.zman, clock.sunDay(date, place), place, by, shitos)
 
     /** Goes by [shita] in the zman of [choice]; null turns it off. */
     internal fun choose(
         choice: ZmanChoice,
         shita: Shita?,
     ) = when (val zman = choice.zman) {
-        null -> saveRules(rules.copy(nightfall = TwilightRule.ByShita(checkNotNull(shita))))
-        else -> settings.saveShitos(zman, listOfNotNull(shita))
+        is Zman -> saveRules(rules.copy(nightfall = TwilightRule.ByShita(checkNotNull(shita))))
+        is LuachZman -> settings.saveShitos(zman, listOfNotNull(shita))
     }
 
     /** When he lights Chanukah candles on a weekday. */
-    var chanukah: ChanukahLighting
-        get() =
-            settings.choice(LuachSetting.CHANUKAH_LIGHTING, ChanukahLighting.entries) { it.key }
-                ?: ChanukahLighting.NIGHTFALL
-        set(value) = settings.put(LuachSetting.CHANUKAH_LIGHTING, JsonPrimitive(value.key))
+    var chanukah: ChanukahLighting by
+        settings.choice(LuachSetting.CHANUKAH_LIGHTING, ChanukahLighting.entries, ChanukahLighting.NIGHTFALL) { it.key }
 }

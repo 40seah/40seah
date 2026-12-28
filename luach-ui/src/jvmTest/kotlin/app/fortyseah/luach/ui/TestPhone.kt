@@ -2,20 +2,27 @@ package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
 import app.fortyseah.design.theme.FortySeahTheme
+import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
 import app.fortyseah.testing.freshStore
 import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
-import app.fortyseah.zmanim.library
+import app.fortyseah.zmanim.allShitos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
@@ -62,9 +69,16 @@ internal class TestApp(
 
 /** Goes by the Magen Avraham for Shema and for eating chametz, which are over while the Gra's are still open. */
 internal fun LuachModel.goesByMagenAvraham() =
-    listOf(LuachZman.LATEST_SHEMA, LuachZman.LATEST_EATING_CHAMETZ).forEach {
-        shitos.choose(shitos.choice(ZmanimTable.key(it)), it.library.of("mga-72-minutes"))
-    }
+    listOf(LuachZman.LATEST_SHEMA, LuachZman.LATEST_EATING_CHAMETZ).forEach { goBy("mga-72-minutes", it) }
+
+/** Goes by the [shita] of this key in [zman]; null turns it off. */
+internal fun LuachModel.goBy(
+    shita: String?,
+    zman: DayZman = Zman.NIGHTFALL,
+) {
+    val key = if (zman is LuachZman) ZmanimTable.key(zman) else CalendarTime.NIGHTFALL.key
+    shitos.choose(shitos.choice(key), shita?.let { of -> zman.allShitos.first { it.key == of } })
+}
 
 /** The app for [model] on screen while [act] works it, its delays on [waits]. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -77,6 +91,24 @@ internal fun <T> onScreen(
         render()
         act()
     }
+
+/** Tests that draw this app. */
+abstract class LuachScreenshots : ScreenshotTests(::luachPalette) {
+    /** The app for [model], light and dark, as it is once whatever opens in it has come up. */
+    internal fun app(
+        name: String,
+        rtl: Boolean,
+        model: LuachModel,
+        height: Int = TestWindow.PHONE.height,
+    ) = lightAndDark(name, rtl, height = height, frames = SETTLING_FRAMES) {
+        LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
+    }
+
+    protected companion object {
+        /** Tall enough, in dp, for all the tiles, and for the card of a day with every zman. */
+        const val WHOLE_PAGE = 1400
+    }
+}
 
 /** [page] of [model] in this app's colors and with its names of the zmanim, as [LuachApp] draws it. */
 internal fun named(

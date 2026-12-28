@@ -302,8 +302,6 @@ fun <T : Any> askFirst(
     confirm: String,
     lines: @Composable (T) -> List<String>,
     cancel: String? = null,
-    /** For lines that can be many: they scroll between the title and the buttons. */
-    scrolls: Boolean = false,
     onConfirm: (T) -> Unit,
 ): (T) -> Unit {
     var pending by remember { mutableStateOf<T?>(null) }
@@ -313,10 +311,7 @@ fun <T : Any> askFirst(
             onConfirm(value)
         }, { pending = null }, cancel) {
             // A term shows as its plain words: its explanation would open under the dialog.
-            Column(
-                if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier,
-                verticalArrangement = Arrangement.spacedBy(Space.Small),
-            ) {
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.Small)) {
                 lines(value).forEach { Text(plainTerms(it)) }
             }
         }
