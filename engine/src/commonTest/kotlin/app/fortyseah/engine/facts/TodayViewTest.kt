@@ -178,6 +178,9 @@ class TodayViewTest {
         // Nor does one entered too early the day before hide it.
         history.hefsek("2026-12-02T15:00")
         assertEquals(evening, history.todayView("2026-12-03T21:30").lines)
+        // A mikvah with no hefsek that counts is for her rav, and comes before it.
+        val mikvah = sampleSeparation().apply { bloodOnBedikah("2026-12-03T21:00").also { mikvah("2026-12-10T21:00") } }
+        assertTrue(StatusLine.Cautioned(Caution.MIKVAH_EARLY) in mikvah.todayView("2026-12-10T21:30").lines)
         val friday = history.todayView("2026-12-04T10:00").lines
         assertEquals(why, friday.first())
         assertIs<StatusLine.HefsekBy>(friday.last())

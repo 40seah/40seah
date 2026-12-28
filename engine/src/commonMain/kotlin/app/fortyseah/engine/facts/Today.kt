@@ -33,7 +33,7 @@ enum class Action(
 }
 
 /**
- * An engine flag Today names: why another hefsek is needed, then most needing a rav, with its flags; [together] when
+ * An engine flag of the period in progress that Today names, the most pressing first, with its flags; [together] when
  * it needs them all; [onMikvahNight] when about that night itself, or [onlyWhenFlaggedTonight] at its flag's time.
  */
 enum class Caution(
@@ -42,8 +42,8 @@ enum class Caution(
     val onMikvahNight: Boolean = false,
     val onlyWhenFlaggedTonight: Boolean = false,
 ) {
-    HEFSEK_NOT_CLEAN(FlagKind.HEFSEK_NOT_CLEAN),
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
+    HEFSEK_NOT_CLEAN(FlagKind.HEFSEK_NOT_CLEAN),
     SEVEN_DAYS_END_SOONER_HERE(
         FlagKind.SEVEN_DAYS_END_SOONER_HERE,
         onMikvahNight = true,

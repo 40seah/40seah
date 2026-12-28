@@ -1258,8 +1258,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, or open
   once she entered the mikvah, which keeps her separated until it is answered.
 - `day`, `StatusLine.Dated`: the day a status line names, for opening it in the calendar, carried on the line.
-- `Caution`, `of`, `aboutTonight`: the engine flag Today names in its second line, the one most needing a rav first,
-  and the first about mikvah night at a given night.
+- `Caution`, `of`, `aboutTonight`: the engine flag Today names, the most pressing first, and the first about mikvah
+  night at a given night.
 - `DayName`: what people call the day: the calendar's weekday, or Shabbos, Yom Tov and the night after them.
 - `restEndedBefore`: the last stretch of Shabbos and Yom Tov to end, today or yesterday, on a `HalachicClock`: the day's
   name and what she is asked after it go by it.

@@ -524,11 +524,11 @@ class Snapshot internal constructor(
                 entries.find { it.id == shailahId && it.type == EntryType.SHAILAH },
             ) { "No shailah $shailahId" }
         val answered = entries.map { if (it.id == shailahId) it.copy(outcome = outcome) else it }
-        val timeline = run(near, answered)
-        val status = Engine.status(timeline, settings, place, now, clock)
+        val answeredTimeline = run(near, answered)
+        val answeredStatus = Engine.status(answeredTimeline, settings, place, now, clock)
         return AnswerPreview(
-            todayView(status, now, entered(status)),
-            isSighting = reaching(shailah.at, timeline, answered).cycles.any { it.startEntryId == shailahId },
+            todayView(answeredStatus, now, entered(answeredStatus)),
+            isSighting = reaching(shailah.at, answeredTimeline, answered).cycles.any { it.startEntryId == shailahId },
         )
     }
 

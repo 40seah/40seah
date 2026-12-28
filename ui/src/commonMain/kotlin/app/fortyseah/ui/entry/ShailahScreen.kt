@@ -62,9 +62,9 @@ internal fun answerEffect(
         }
 
         ShailahOutcome.NIDDAH -> {
-            val preview = remember(key) { preview() }
+            val answered = remember(key) { preview() }
             val counts =
-                if (preview?.isSighting == false) {
+                if (answered?.isSighting == false) {
                     stringResource(Res.string.answer_effect_niddah_already)
                 } else {
                     val sighting = stringResource(Res.string.answer_effect_niddah, timeText(at, place.timeZone))
@@ -72,7 +72,7 @@ internal fun answerEffect(
                 }
             // Other shailahs still open are not this answer's doing.
             listOf(counts) +
-                preview
+                answered
                     ?.today
                     ?.lines
                     .orEmpty()
