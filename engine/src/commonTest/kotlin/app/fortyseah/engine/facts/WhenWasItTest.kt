@@ -1,0 +1,98 @@
+package app.fortyseah.engine.facts
+
+import app.fortyseah.engine.facts.WhenWasIt.Days
+import app.fortyseah.engine.facts.WhenWasIt.Known
+import app.fortyseah.engine.facts.WhenWasIt.NowOrEarlier
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.EntryType.BEDIKAH
+import app.fortyseah.engine.rules.EntryType.BIRTH
+import app.fortyseah.engine.rules.EntryType.HEFSEK
+import app.fortyseah.engine.rules.EntryType.MIKVAH
+import app.fortyseah.engine.rules.EntryType.MISCARRIAGE
+import app.fortyseah.engine.rules.EntryType.SHAILAH
+import app.fortyseah.engine.rules.EntryType.SIGHTING
+import app.fortyseah.places.Place
+import app.fortyseah.testing.History
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.sampleCycle
+import app.fortyseah.testing.sampleSeparation
+import kotlinx.datetime.LocalDate
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class WhenWasItTest {
+    private fun History.ask(
+        type: EntryType,
+        now: String,
+    ) = snapshot(at(now)).whenWasIt(type)
+
+    private fun dates(
+        year: Int,
+        month: Int,
+        days: IntRange,
+    ) = days.map { LocalDate(year, month, it) }
+
+    private fun december(days: IntRange) = dates(2026, 12, days)
+
+    private fun april(days: IntRange) = dates(2027, 4, days)
+
+    @Test
+    fun aHefsekAfterShabbosIsOfFridayOrShabbos() {
+        // Synthetic: the earliest day for a hefsek is Friday Dec 4.
+        val history = History().apply { sighting("2026-11-30T10:00") }
+        assertEquals(Days(december(4..5)), history.ask(HEFSEK, "2026-12-05T19:00"))
+        assertEquals(Days(december(4..6), today = LocalDate(2026, 12, 6)), history.ask(HEFSEK, "2026-12-06T09:00"))
+        assertEquals(Known, history.ask(HEFSEK, "2026-12-06T13:00"))
+        assertEquals(Known, history.ask(HEFSEK, "2026-12-04T14:00"), "before Shabbos")
+    }
+
+    @Test
+    fun aDayTooEarlyForAHefsekIsLeftOut() {
+        // Synthetic: the earliest day for a hefsek is Shabbos Dec 5, so there is only one day to mean.
+        val history = History().apply { sighting("2026-12-01T10:00") }
+        assertEquals(Known, history.ask(HEFSEK, "2026-12-05T19:00"))
+    }
+
+    @Test
+    fun aHefsekThatIsNotDueIsNotAskedAbout() {
+        assertEquals(Known, sampleSeparation().ask(HEFSEK, "2026-12-05T19:00"))
+    }
+
+    @Test
+    fun yomTovAndShabbosInARowAreOneStretchByHerCity() {
+        // Pesach 5787: Thursday and Friday, April 22 and 23, then Shabbos. In Eretz Yisrael only Thursday is Yom Tov.
+        fun history(place: Place) = History(place).apply { sighting("2027-04-14T10:00") }
+        assertEquals(Days(april(21..24)), history(brooklyn).ask(HEFSEK, "2027-04-24T22:00"))
+        assertEquals(
+            Days(april(21..25), today = LocalDate(2027, 4, 25)),
+            history(brooklyn).ask(HEFSEK, "2027-04-25T09:00"),
+        )
+        assertEquals(Days(april(23..24)), history(jerusalem).ask(HEFSEK, "2027-04-24T22:00"))
+    }
+
+    @Test
+    fun aMikvahIsAskedAboutByItsNights() {
+        // Synthetic: mikvah night is Friday Dec 11, and on Motzei Shabbos it can be of Friday or Shabbos.
+        val due = History().apply { sighting("2026-11-30T10:00"); hefsek("2026-12-04T15:00") }
+        assertEquals(Days(december(11..12)), due.ask(MIKVAH, "2026-12-12T19:00"))
+        assertEquals(Known, due.ask(MIKVAH, "2026-12-11T19:00"), "one night")
+    }
+
+    @Test
+    fun aMikvahIsAskedAboutByEveryNightOfAThreeDayStretch() {
+        // Synthetic: mikvah night is the evening Pesach begins, April 21.
+        val due = History().apply { sighting("2027-04-08T10:00"); hefsek("2027-04-14T15:00") }
+        assertEquals(Days(april(21..24)), due.ask(MIKVAH, "2027-04-24T22:00"))
+    }
+
+    @Test
+    fun whatHasATimeIsNowOrEarlierAfterShabbos() {
+        val asked = listOf(SIGHTING, SHAILAH, BEDIKAH, BIRTH, MISCARRIAGE)
+        for (type in EntryType.entries - HEFSEK - MIKVAH) {
+            val expected = if (type in asked) NowOrEarlier else Known
+            assertEquals(expected, sampleCycle().ask(type, "2026-12-12T19:00"), "$type")
+            assertEquals(Known, sampleCycle().ask(type, "2026-12-15T19:00"), "$type on a Tuesday")
+        }
+    }
+}

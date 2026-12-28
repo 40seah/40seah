@@ -1211,6 +1211,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
     nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
+  - `whenWasIt`: whether a new entry of a type needs asking when it was, and the days, or now or earlier, to ask from:
+    what a screen shows in place of working out the stretch of Shabbos and Yom Tov itself.
   - `entryDays`: the day, and for a sighting or mikvah the onah, each entry of the last three periods counts for, to
     compare after an update (ADR 0124).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
@@ -1218,6 +1220,11 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
   `MOMENT`: where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, at noon
   until she chooses a time, or just before a limit; and a moment past an entry.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/WhenWasIt.kt`
+
+- `WhenWasIt`: what `Snapshot.whenWasIt` says to ask about a new entry: nothing, one of some days, now or earlier, or
+  the time of a day.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Today.kt` _(selected)_
 

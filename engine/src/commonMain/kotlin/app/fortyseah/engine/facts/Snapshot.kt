@@ -280,12 +280,41 @@ class Snapshot internal constructor(
                 listOf(meantDate(EntryType.MIKVAH, now, place))
             } else {
                 val from = restJustOver?.eve ?: begun
-                generateSequence(from) { it.plusDays(1) }.takeWhile { it <= tonight }.filter { it >= first }.toList()
+                (maxOf(from, first)..tonight).toList()
             }
         val ahead = nightfall(tonight).takeIf { first != null && tonight in offered && now < it }
         val over = status.cycle?.takeIf { c -> offered.isEmpty() && c.sevenDaysEnd?.let { now >= it } == true }
         val postponed = first?.let { over?.sevenDays?.last()?.rangeUntil(it) }
         MikvahNights(tonight, offered, ahead, postponed, held = status.cycle?.mikvahHeld == true)
+    }
+
+    /** Whether a new entry of [type] needs asking when it was, and what the answers are. */
+    fun whenWasIt(type: EntryType): WhenWasIt =
+        when (type) {
+            EntryType.HEFSEK -> hefsekDays()
+            EntryType.MIKVAH -> daysOrKnown(mikvahNights.offered)
+            EntryType.SIGHTING,
+            EntryType.SHAILAH,
+            EntryType.BEDIKAH,
+            EntryType.BIRTH,
+            EntryType.MISCARRIAGE,
+            -> if (restJustOver != null) WhenWasIt.NowOrEarlier else WhenWasIt.Known
+            EntryType.PREGNANCY, EntryType.STOPPED_NURSING, EntryType.MISSED_BEDIKAH -> WhenWasIt.Known
+        }
+
+    private fun daysOrKnown(
+        dates: List<LocalDate>,
+        today: LocalDate? = null,
+    ) = if (dates.size > 1) WhenWasIt.Days(dates, today) else WhenWasIt.Known
+
+    /** The days a hefsek that is due can be of, from the eve of the stretch just over until the day she means. */
+    private fun hefsekDays(): WhenWasIt {
+        val rest = restJustOver
+        val due = status.next as? NextEntry.Hefsek
+        if (rest == null || due == null) return WhenWasIt.Known
+        val dates = (maxOf(rest.eve, due.earliestDate)..meantDate(EntryType.HEFSEK, now, place)).toList()
+        val today = dates.lastOrNull()?.takeIf { it > rest.days.last().date }
+        return daysOrKnown(dates, today)
     }
 
     /**
