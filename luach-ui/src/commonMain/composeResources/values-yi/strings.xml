@@ -7,7 +7,7 @@
     <!-- Today -->
     <string name="today_options">אפציעס פונעם בלאט</string>
     <string name="today_share">שעירן די זמנים פון טאג</string>
-    <string name="today_stay_on">האלטן די סקרין אן</string>
+    <string name="today_stay_on">האלטן די סקרין אנגעצינדן</string>
     <string name="today_shitos">ווייזן די שיטות</string>
     <string name="today_your_zmanim">אייערע זמנים</string>
     <string name="zman_may_lead">עס מעג שטיין אויבן ווען עס איז דער קומענדיגער</string>
@@ -20,12 +20,12 @@
     <string name="chametz">חמץ</string>
     <string name="fast">תענית</string>
     <string name="fast_begins">דער תענית הייבט זיך אן</string>
-    <string name="fast_ends">דער תענית גייט אויס</string>
-    <string name="fast_ends_at">גייט אויס %1$s</string>
+    <string name="fast_ends">דער תענית ענדיגט זיך</string>
+    <string name="fast_ends_at">ענדיגט זיך %1$s</string>
     <string name="erev_shabbos">ערב שבת</string>
     <string name="erev_yom_tov">ערב יום טוב</string>
-    <string name="shabbos_ends">שבת גייט אויס: %1$s</string>
-    <string name="yom_tov_ends">יום טוב גייט אויס: %1$s</string>
+    <string name="shabbos_ends">שבת ענדיגט זיך: %1$s</string>
+    <string name="yom_tov_ends">יום טוב ענדיגט זיך: %1$s</string>
     <string name="chanukah">חנוכה</string>
     <string name="chanukah_night">נאכט %1$s פון 8</string>
     <string name="omer">עומר</string>
@@ -44,7 +44,7 @@
     <string name="mevorchim_shabbos">שבת מברכים</string>
     <string name="rosh_chodesh">ראש חודש %1$s</string>
     <string name="molad_at">%1$s, %2$s און %3$s חלקים</string>
-    <string name="molad_announced">דער מולד, לויט די ירושלימער צייט, ווי מען רופט אים אויס</string>
+    <string name="molad_announced">דער מולד, לויט די ירושלימער צייט, ווי מען רופט עס אויס</string>
     <plurals name="omer_weeks">
         <item quantity="one">1 וואך</item>
         <item quantity="other">%1$s וואכן</item>
@@ -86,7 +86,7 @@
     <string name="tile_add_title">צולייגן צו אייער בלאט</string>
     <string name="tile_add_note">וואס איר לייגט צו קומט אויבן, און בלייבט וואו איר שטעלט עס.</string>
     <string name="tile_add_none">אלעס איז שוין אויף אייער בלאט.</string>
-    <string name="tile_add_off">אפגעלאשן. קלייבט א שיטה עס אנצוצינדן.</string>
+    <string name="tile_add_off">אויסגעלאשן. קלויבט א שיטה עס אנצוצינדן.</string>
     <string name="tiles_learning">לערנען</string>
     <string name="tile_pin">האלטן אויבן</string>
     <string name="tile_follow">לויטן טאג</string>
@@ -95,15 +95,15 @@
     <string name="tile_pinned">עס בלייבט אויבן</string>
     <string name="tile_follows">עס גייט צוריק לויטן טאג</string>
     <string name="tile_stays">עס בלייבט וואו איר האט עס געשטעלט</string>
-    <string name="tile_hold">האלט צו א קעסטל עס צו רוקן, האלטן אויבן אדער אראפנעמען.</string>
-    <string name="tile_over">שוין פארביי לויט אייער שיטה, נאכנישט לויט א שפעטערדיגער</string>
+    <string name="tile_hold">האלט אן א קעסטל עס צו רוקן, האלטן אויבן אדער אראפנעמען.</string>
+    <string name="tile_over">שוין אדורך לויט אייער שיטה, נאכנישט לויט א שפעטערדיגער</string>
     <string name="tile_coming_day">פון א קומענדיגן טאג</string>
     <string name="tile_removed">%1$s אראפגענומען</string>
     <string name="tile_added">%1$s צוגעלייגט אויבן</string>
     <string name="undo">צוריקנעמען</string>
 
     <!-- Settings: the home page, and Advanced -->
-    <string name="settings_home">היים בלאט</string>
+    <string name="settings_home">היים</string>
     <string name="tile_size">ווי גרויס די קעסטלעך זענען</string>
     <string name="tile_size_large">גרויס</string>
     <string name="tile_size_small">קליין</string>
@@ -112,14 +112,14 @@
     <string name="tile_shows_word">א בילדל מיט א קורץ ווארט</string>
     <string name="tile_shows_name">די פולע נעמען</string>
     <string name="tile_shows_icon">נאר בילדלעך</string>
-    <string name="tiles_fade">מאכן בלאסער וואס איז שוין פארביי</string>
+    <string name="tiles_fade">מאכן בלאסער וואס איז שוין אדורך</string>
     <string name="tiles_lift">ארויסהייבן דעם קומענדיגן</string>
     <string name="tiles_rearrange">איבערשטעלן דורכאויס דעם טאג</string>
-    <string name="tiles_rearrange_note">וואס איז שוין פארביי גייט אראפ אונטן.</string>
+    <string name="tiles_rearrange_note">וואס איז שוין אדורך גייט אראפ אונטן.</string>
 
     <!-- The Zmanim tab -->
     <string name="zmanim_time_left">וויפיל צייט בלייבט</string>
-    <string name="zmanim_passed">שוין פארביי היינט: %1$s</string>
+    <string name="zmanim_passed">שוין אדורך היינט: %1$s</string>
 
     <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
     <string name="sun_never_dark">%1$s: דעם טאג גייט די זון נישט אראפ גענוג טיף, דערפאר איז די צייט א מינוט נאך חצות הלילה.</string>
@@ -132,18 +132,18 @@
     <string name="places_remove">אראפנעמען פון די געסעיווטע ערטער?</string>
 
     <!-- Whose shitos he goes by, and the page of each zman -->
-    <string name="zmanim_lead">קלייבט לויט וועמענס שיטות איר פירט זיך. דאס שטעלט אלע זמנים, און דערנאך קענט איר טוישן יעדן איינעם.</string>
+    <string name="zmanim_lead">קלויבט לויט וועמענס שיטות איר פירט זיך. דאס שטעלט אלע זמנים, און דערנאך קענט איר טוישן יעדן איינעם.</string>
     <string name="preset_question">לויט וועמענס שיטות פירט איר זיך מיט די זמנים?</string>
     <string name="preset_changed">%1$s, %2$s געטוישט</string>
     <string name="preset_undo">צוריקנעמען וואס איר האט געטוישט</string>
     <string name="zman_changed">געטוישט</string>
     <string name="preset_replace_title">אויסטוישן וואס איר האט געטוישט?</string>
     <string name="preset_replace_text">וואס איר האט געטוישט וועט ווערן לויט די שיטה פון %1$s:</string>
-    <string name="tzeis_shabbos">שבת און יום טוב גייען אויס לויט %1$s, אדער ביי אייער צאת הכוכבים אויב דאס איז שפעטער.</string>
+    <string name="tzeis_shabbos">שבת און יום טוב ענדיגן זיך לויט %1$s, אדער ביי אייער צאת הכוכבים אויב דאס איז שפעטער.</string>
 
     <!-- Chanukah candles -->
     <string name="chanukah_candles">חנוכה ליכט</string>
-    <string name="chanukah_lead">ווען מען צינדט אינדערוואכן. ערב שבת איז עס פאר די שבת ליכט, און מוצאי שבת קיינמאל נישט איידער שבת גייט אויס.</string>
+    <string name="chanukah_lead">ווען מען צינדט אינדערוואכן. ערב שבת איז עס פאר די שבת ליכט, און מוצאי שבת קיינמאל נישט איידער שבת ענדיגט זיך.</string>
     <string name="chanukah_nightfall">ביי צאת הכוכבים</string>
     <string name="chanukah_sunset">ביי שקיעה</string>
     <string name="chanukah_before_shabbos">פאר די שבת ליכט</string>
@@ -155,20 +155,20 @@
     <string name="help_rounding_why">א זמן קומט זעלטן אויס פונקט אויפן מינוט. שקיעה קען זיין 4:37 מיט 35 סעקונדעס. א לוח וואס רונדעט צום נאנטסטן מינוט דרוקט 4:38, און דאס איז שוין נאך שקיעה. די עפ רונדעט אלעמאל לחומרא, דערפאר ווייזט עס 4:37.</string>
     <string name="help_rounding_sides_title">אויף וועלכער זייט רונדעט זיך יעדער זמן?</string>
     <string name="help_rounding_sides">פריער, ווען עס איז די לעצטע צייט פאר עפעס: עלות השחר, סוף זמן קריאת שמע, סוף זמן תפילה, סוף זמן אכילת חמץ, סוף זמן ביעור חמץ, חצות היום, ליכט צינדן, שקיעה, חצות הלילה און סוף זמן קידוש לבנה.\n\nשפעטער, ווען עפעס הייבט זיך אן אדער מען מעג שוין: משיכיר, נץ החמה, מנחה גדולה, מנחה קטנה, פלג המנחה, רבינו תם׳ס בין השמשות, צאת הכוכבים, הבדלה, אנהייב זמן קידוש לבנה, און חנוכה ליכט אינדערוואכן.</string>
-    <string name="help_rounding_passed_title">וואס אויב איך ווארט אז א זמן זאל פארביי גיין?</string>
-    <string name="help_rounding_passed">געוויסע זמנים זענען א סוף פאר איין זאך און אן אנהייב פאר אן אנדערע. די עפ ווייזט איין מינוט, לויט וואס מען דארף מערסטנס. אויב א זמן איז גערונדעט פריער און איר ווארט אז עס זאל פארביי גיין, ווארט ביז דעם נעקסטן מינוט: ווען די עפ ווייזט שקיעה 4:37, איז עס פארביי 4:38.</string>
+    <string name="help_rounding_passed_title">וואס אויב איך ווארט אז א זמן זאל אדורכגיין?</string>
+    <string name="help_rounding_passed">געוויסע זמנים זענען א סוף פאר איין זאך און אן אנהייב פאר אן אנדערע. די עפ ווייזט איין מינוט, לויט וואס מען דארף מערסטנס. אויב א זמן איז גערונדעט פריער און איר ווארט אז עס זאל אדורכגיין, ווארט ביז דעם נעקסטן מינוט: ווען די עפ ווייזט שקיעה 4:37, איז עס אדורך 4:38.</string>
     <string name="help_rounding_last_minute_title">קען איך זיך פארלאזן אויף א זמן ביזן לעצטן מינוט?</string>
     <string name="help_rounding_last_minute">בעסער נישט. דאס רונדן דעקט נאר די סעקונדעס. דער ספר ישראל והזמנים שרייבט מען זאל נישט מצמצם זיין אין א זמן וואו עס איז נוגע א דין דאורייתא, און מוצאי שבת זאל מען ווארטן עטליכע מינוט נאך די געדרוקטע 72. פרעגט אייער רב וויפיל צו לאזן.</string>
     <string name="help_rounding_sources">אלעס פון ישראל והזמנים, פון הרב ישראל דוד הארפענעס:\n\nחלק ב, פרק ז, סימן ב, אות י, עמ׳ 919: די געדרוקטע לוחות רונדן צו גאנצע מינוט, און אזוי קען שקיעה שטיין צו שפעט און צאת הכוכבים צו פרי, בערך א האלבע מינוט.\n\nחלק ב, פרק ז, סימן ב, עמ׳ 919-920, און חלק א, סימן ז, פרק ג, עמ׳ 64: נישט מצמצם זיין אין א זמן.\n\nחלק א, סימן לד, פרק ב, עמ׳ 468: מוצאי שבת.\n\nדער ספר ווייזט אן אויפן פראבלעם אבער געבט נישט קיין כלל אויף וועלכער זייט צו רונדן. אז מען רונדעט אלעמאל לחומרא איז וואס די עפ האט אויסגעקליבן.</string>
     <string name="help_chanukah">ווען מען צינדט חנוכה ליכט</string>
     <string name="help_chanukah_app_title">וואס ווייזט די עפ?</string>
-    <string name="help_chanukah_app">צאת הכוכבים, לויט די שיטה וואס איר האט אויסגעקליבן דערפאר, חוץ אויב איר קלייבט אן אנדערע צייט אין סעטינגס, אונטער זמנים. עס ווערט גערונדעט שפעטער, און ווער עס קלייבט שקיעה זעט דערפאר דעם מינוט נאך די שקיעה אויף די רשימה.</string>
+    <string name="help_chanukah_app">צאת הכוכבים, לויט די שיטה וואס איר האט אויסגעקליבן דערפאר, חוץ אויב איר קלויבט אן אנדערע צייט אין סעטינגס, אונטער זמנים. עס ווערט גערונדעט שפעטער, און ווער עס קלויבט שקיעה זעט דערפאר דעם מינוט נאך די שקיעה אויף די רשימה.</string>
     <string name="help_chanukah_shitos_title">ווער האלט וואס?</string>
     <string name="help_chanukah_shitos">ביי צאת הכוכבים: רבינו תם, טור, שולחן ערוך, ב״ח, ט״ז, מגן אברהם, חיי אדם, קיצור שולחן ערוך און נאך. דער ספר ישראל והזמנים איז מסיק אז דעמאלט זאל מען צינדן, ווייל אזוי האלטן רוב פוסקים.\n\n20 מינוט נאך שקיעה: אזוי האט זיך געפירט דער חזון איש.\n\nביי שקיעה: אזוי האט זיך געפירט דער גר״א אין מעשה רב, פשטות לשון הרמב״ם, און די פרושים אין ירושלים.\n\nפרעגט אייער רב לויט וועמען זיך צו פירן.</string>
     <string name="help_chanukah_tzeis_title">וועלכער צאת הכוכבים?</string>
     <string name="help_chanukah_tzeis">דער ספר געפינט אן ארט זיך צו פארלאזן אויפן פריערדיגן צאת הכוכבים, בערך 45 מינוט נאך שקיעה אין ניו יארק ווינטער, און שרייבט אז ווער עס ווארט מוצאי שבת אויף רבינו תם׳ס צאת הכוכבים, קען דערויף ווארטן ביי חנוכה ליכט אויך.</string>
     <string name="help_chanukah_shabbos_title">און ערב שבת און מוצאי שבת?</string>
-    <string name="help_chanukah_shabbos">ערב שבת גייען די חנוכה ליכט פריער, ווי דער ספר ברענגט פונעם לבוש. ער שרייבט אז מען צינדט ביידע בערך א פערטל שעה פאר שקיעה, און ווארנט זייער שטארק מען זאל נישט צינדן נאך שקיעה. די עפ ווייזט אייער צייט פון ליכט צינדן.\n\nמוצאי שבת ווייזט די עפ קיינמאל נישט קיין צייט איידער שבת גייט אויס.</string>
+    <string name="help_chanukah_shabbos">ערב שבת גייען די חנוכה ליכט פריער, ווי דער ספר ברענגט פונעם לבוש. ער שרייבט אז מען צינדט ביידע בערך א פערטל שעה פאר שקיעה, און ווארנט זייער שטארק מען זאל נישט צינדן נאך שקיעה. די עפ ווייזט אייער צייט פון ליכט צינדן.\n\nמוצאי שבת ווייזט די עפ קיינמאל נישט קיין צייט איידער שבת ענדיגט זיך.</string>
     <string name="help_chanukah_sources">אלעס פון ישראל והזמנים, פון הרב ישראל דוד הארפענעס, וואס ברענגט די נעמען פון אויבן:\n\nחלק א, סימן נה, פרק א, עמ׳ 642-649: די שיטות, און וועלכער צאת הכוכבים.\n\nחלק א, סימן נה, פרק ז, עמ׳ 659: ערב שבת.\n\nחלק א, סימן כה, פרק ג, עמ׳ 381: דער לבוש.</string>
 
     <!-- What Report a problem says of this app: how its email ends, what an AI gets, and its prompt -->

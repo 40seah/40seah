@@ -115,8 +115,8 @@
     <string name="time_days_short">%1$s\u00A0ט׳</string>
     <string name="time_left_in">אין %1$s</string>
     <string name="time_ago">שוין %1$s</string>
-    <string name="time_passed_ago">פארביי שוין %1$s</string>
-    <string name="time_passed_now">פונקט פארביי</string>
+    <string name="time_passed_ago">אדורך שוין %1$s</string>
+    <string name="time_passed_now">פונקט אדורך</string>
     <string name="sun_stays_high">די זון גייט נישט אראפ גענוג טיף</string>
     <string name="sun_no_time">די זון גייט נישט אראפ גענוג טיף, אדער דער טאג איז צו קורץ</string>
     <string name="sun_never_sets">דעם טאג גייט די זון נישט אונטער</string>
@@ -128,8 +128,8 @@
     <string name="zman_all_shitos">אלע שיטות: נאך %1$s</string>
     <string name="show">ווייזן</string>
     <string name="hide">באהאלטן</string>
-    <string name="zman_passed_shitos">%1$s שוין פארביי</string>
+    <string name="zman_passed_shitos">%1$s שוין אדורך</string>
     <string name="zman_earlier_shitos">פריערדיגע שיטות</string>
-    <string name="zman_later_than_before">%1$s שפעטער ווי דעם טאג פאר דעם</string>
-    <string name="zman_earlier_than_before">%1$s פריער ווי דעם טאג פאר דעם</string>
+    <string name="zman_later_than_before">%1$s שפעטער ווי דעם פריערדיגן טאג</string>
+    <string name="zman_earlier_than_before">%1$s פריער ווי דעם פריערדיגן טאג</string>
 </resources>
