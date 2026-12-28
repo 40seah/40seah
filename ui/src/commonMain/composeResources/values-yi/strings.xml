@@ -112,7 +112,6 @@
     </plurals>
     <string name="entry_answer">תשובה</string>
     <string name="entry_note">הערה</string>
-    <string name="entry_note_add">צולייגן</string>
 
     <string name="entry_choose_time">אויסקלייבן</string>
     <string name="hint_needs_time">קלייבט אויס די צייט צו סעיוון</string>
@@ -601,7 +600,6 @@
     <string name="entry_day">טאג</string>
     <string name="entry_night_of">נאכט פון</string>
     <string name="entry_today">היינט</string>
-    <string name="entry_tonight">היינט ביינאכט</string>
     <string name="entry_last_night">נעכטן ביינאכט</string>
     <string name="entry_edit_title">טוישן די רעקארד</string>
     <string name="entry_save">סעיוו</string>
@@ -727,7 +725,6 @@
     <string name="entry_mikvah_shailah_open">א שאלה איז נאך אפן · ליל טבילה בלייבט נאר אויב עס איז כשר</string>
     <string name="settings_bedikos">בדיקות</string>
     <string name="bedikos_explain">צייכנט אפ די בדיקות אויף היינט, און זעהט ווען עס פעלט איינע.</string>
-    <string name="bedikos_day">טאג %1$s</string>
     <string name="bedikos_required">מען מוז בודק זיין טאג 1 און טאג 7</string>
     <string name="bedikos_required_note">אויב איר נעמט עס אראפ, וועט די עפ נישט דערמאנען די בדיקה און נישט פרעגן וועגן איר.</string>
     <string name="bedikos_keep">לאזן אנגעצייכנט</string>

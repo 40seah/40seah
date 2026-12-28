@@ -1,10 +1,8 @@
 package app.fortyseah.luach.ui.today
 
 import androidx.compose.foundation.gestures.ScrollableState
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import app.fortyseah.design.parts.BesideOrUnder
 import app.fortyseah.design.parts.Chip
 import app.fortyseah.design.parts.Drop
 import app.fortyseah.design.parts.DropTargets
@@ -42,11 +42,13 @@ import app.fortyseah.design.parts.rememberMessages
 import app.fortyseah.design.parts.rememberTileDrag
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.parts.scrollsFor
+import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.nightText
+import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.weekdayDateText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
@@ -62,7 +64,6 @@ import app.fortyseah.luach.ui.rememberHint
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.tab_luach
-import app.fortyseah.luach.ui.res.tile_add
 import app.fortyseah.luach.ui.res.tile_added
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_follows
@@ -78,6 +79,7 @@ import app.fortyseah.luach.ui.res.today_shitos
 import app.fortyseah.luach.ui.res.today_stay_on
 import app.fortyseah.luach.ui.res.today_your_zmanim
 import app.fortyseah.luach.ui.res.undo
+import app.fortyseah.luach.ui.text.restEndText
 import app.fortyseah.luach.ui.text.shareText
 import app.fortyseah.luach.ui.text.sunLine
 import app.fortyseah.luach.ui.text.tileName
@@ -90,8 +92,10 @@ import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.Tile
 import app.fortyseah.zmanim.TileFact
 import app.fortyseah.zmanim.Today
+import app.fortyseah.zmanim.TodayTile
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ui.place.placeName
+import app.fortyseah.zmanim.ui.res.show
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import org.jetbrains.compose.resources.StringResource
@@ -99,6 +103,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /**
  * The Today tab at [place]: the date over the banner, and his tiles under it, which he holds to move, pin or remove. Its
@@ -118,7 +123,8 @@ internal fun TodayTab(
     var adding by rememberSaveable { mutableStateOf(false) }
     var staysOn by rememberSaveable { mutableStateOf(false) }
     val messages = rememberMessages()
-    val arrange = arranging(model, messages)
+    val onPage = remember { mutableStateOf(emptyList<TodayTile>()) }
+    val arrange = arranging(model, messages) { onPage.value.map { it.placed.tile } }
     val drag = rememberTileDrag { key, on -> Tile.of(key)?.let { arrange(it, on) } }
     val page = rememberScrollState()
     PullDown(
@@ -145,11 +151,13 @@ internal fun TodayTab(
                     (matter as? TileFact)?.let { model.opens(it) }
                 }
                 TilesTitle { adding = true }
-                Tiles(model, today, place, drag, page, arrange)
+                Tiles(model, today, place, onPage, drag, page, arrange)
             }
+            val isPinned = drag.held?.let(Tile::of)?.let(model.todays::isPinned) == true
             DropTargets(
                 drag,
-                pin = pinText(drag.held?.let(Tile::of)?.let(model.todays::isPinned) == true),
+                isPinned,
+                pin = pinText(isPinned),
                 remove = stringResource(DesignRes.string.remove),
                 Modifier.align(Alignment.BottomCenter),
             )
@@ -164,7 +172,15 @@ internal fun TodayTab(
 private fun LuachModel.opens(fact: TileFact): Pair<String, () -> Unit>? =
     when (fact) {
         is ZmanFact -> {
-            stringResource(Res.string.today_shitos) to { openZman = fact.zman to fact.date }
+            val words =
+                if (fact.hasChoice) {
+                    stringResource(
+                        Res.string.today_shitos,
+                    )
+                } else {
+                    stringResource(ZmanimRes.string.show)
+                }
+            words to { openZman = fact.zman to fact.date }
         }
 
         is NextZman -> {
@@ -190,11 +206,12 @@ private class Arranged(
     val before: List<PlacedTile>,
 )
 
-/** Puts a tile where he drops it, which adds one he does not have, and says so with an Undo. */
+/** Puts a tile where he drops it on the [page], which adds one he does not have, and says so with an Undo. */
 @Composable
 private fun arranging(
     model: LuachModel,
     messages: Messages,
+    page: () -> List<Tile>,
 ): (Tile, Drop) -> Unit {
     val todays = model.todays
     var last by remember { mutableStateOf<Arranged?>(null) }
@@ -213,7 +230,7 @@ private fun arranging(
                 before.none { it.tile == tile } -> Res.string.tile_added
                 else -> Res.string.tile_pinned
             }
-        todays.drop(tile, on)
+        todays.drop(tile, on, page())
         last = Arranged(said, tile, before)
     }
 }
@@ -223,14 +240,15 @@ private fun arranging(
 private fun pinText(isPinned: Boolean): String =
     stringResource(if (isPinned) Res.string.tile_follow else Res.string.tile_pin)
 
-/** The day it is, over its Hebrew date and [place]; from nightfall it says the night. */
+/** The day it is, over its Hebrew date and [place]; at night it says the night, or when what is not over yet ends. */
 @Composable
 private fun DateLine(
     today: Today,
     place: Place,
     onPlace: () -> Unit,
 ) = PageHeading(
-    if (today.isNight) nightText(today.evening) else weekdayDateText(today.day.date),
+    today.stillOn?.let { restEndText(it.day, timeText(checkNotNull(it.at), place.timeZone)) }
+        ?: if (today.isNight) nightText(today.evening) else weekdayDateText(today.day.date),
     dateLineText(listOfNotNull(hebrewDateText(today.day.hebrewDate), holidayText(today.day), placeName(place))),
     Modifier.padding(bottom = Space.Medium),
 ) { IconAction(LineIcon.PIN, stringResource(Res.string.settings_place), onPlace, filled = true) }
@@ -248,26 +266,25 @@ private fun ShareAction(
 
 @Composable
 private fun TilesTitle(onAdd: () -> Unit) =
-    Row(
+    BesideOrUnder(
         Modifier.fillMaxWidth().padding(vertical = Space.Medium),
-        Arrangement.SpaceBetween,
-        Alignment.CenterVertically,
+        trailing = { Chip(stringResource(DesignRes.string.add), onAdd, icon = LineIcon.ADD) },
     ) {
         Text(
             stringResource(Res.string.today_your_zmanim),
-            Modifier.weight(1f).semantics { heading() },
+            Modifier.semantics { heading() },
             color = color(LocalPalette.current.text),
             style = MaterialTheme.typography.titleMedium,
         )
-        Chip(stringResource(Res.string.tile_add), onAdd, icon = LineIcon.ADD)
     }
 
-/** His tiles in the order they stand in. A few moments after the app opens, what has passed glides to the foot. */
+/** His tiles in the order they stand in, which [onPage] keeps. A few moments after the app opens, what has passed glides to the foot. */
 @Composable
 private fun Tiles(
     model: LuachModel,
     today: Today,
     place: Place,
+    onPage: MutableState<List<TodayTile>>,
     drag: TileDrag,
     page: ScrollableState,
     arrange: (Tile, Drop) -> Unit,
@@ -277,15 +294,15 @@ private fun Tiles(
     var settled by remember(model.returnedAt) { mutableStateOf(still) }
     LaunchedEffect(model.returnedAt) {
         delay(SETTLES_AFTER)
-        // Nothing moves under his finger.
         snapshotFlow { drag.held == null && !page.isScrollInProgress }.first { it }
         settled = true
     }
     val look = remember(model.revision) { TileLook(todays.size, todays.shows, todays.fades, todays.lifts) }
     val arranged =
-        remember(today, settled, model.revision) { today.tiles.arranged(todays.rearranges, settled) }
-    var tiles by remember { mutableStateOf(arranged) }
-    if (drag.held == null) tiles = arranged
+        remember(today, settled, model.revision) { today.tiles.arranged(todays.tiles, todays.rearranges, settled) }
+    var tiles by onPage
+    // Nothing moves under his finger.
+    if (tiles.isEmpty() || (drag.held == null && !page.isScrollInProgress)) tiles = arranged
     TileGrid(tiles, { it.placed.tile.key }, look.size, ::isWide) { shown, modifier ->
         val tile = shown.placed.tile
         val at = tiles.indexOf(shown)

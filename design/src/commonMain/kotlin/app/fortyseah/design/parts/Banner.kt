@@ -68,7 +68,7 @@ class BannerPage(
     /** It was not shown yet, so the hint names it. */
     val isNew: Boolean,
     /** What a tap opens, by its name; null where it opens nothing. */
-    val onTap: Pair<String, () -> Unit>? = null,
+    val onTap: Pair<String, () -> Unit>?,
 )
 
 /**

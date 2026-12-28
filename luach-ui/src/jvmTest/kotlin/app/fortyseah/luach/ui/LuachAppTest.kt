@@ -59,9 +59,9 @@ import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.sun_no_time
 import app.fortyseah.zmanim.ui.res.tab_zmanim
-import app.fortyseah.zmanim.ui.res.time_left_hours
+import app.fortyseah.zmanim.ui.res.time_hours
 import app.fortyseah.zmanim.ui.res.time_left_in
-import app.fortyseah.zmanim.ui.res.time_left_minutes
+import app.fortyseah.zmanim.ui.res.time_minutes
 import app.fortyseah.zmanim.ui.res.travel_title
 import app.fortyseah.zmanim.ui.res.travel_update
 import app.fortyseah.zmanim.ui.res.where_title
@@ -71,6 +71,7 @@ import app.fortyseah.zmanim.ui.res.zman_yours
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -250,16 +251,28 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             assertTrue("Netz hachamah" in texts())
         }
 
+    /** Last night's chatzos after 12 AM, and tomorrow's first once today's are over. */
+    @Test
+    fun aRowOpensTheSheetOfItsOwnDay() {
+        val night = TestApp("2027-06-10T00:30").openAt().onZmanim()
+        onScreen(night) { tapFirst("Chatzos halaylah") }
+        assertEquals(LuachZman.MIDNIGHT to LocalDate(2027, 6, 9), night.openZman)
+        val late = TestApp("2026-12-28T23:59").openAt().onZmanim()
+        onScreen(late) { tap("Alos hashachar") }
+        assertEquals(LuachZman.DAWN to LocalDate(2026, 12, 29), late.openZman)
+    }
+
     @Test
     fun theNextZmanSaysHowLongIsLeft() =
         onScreen(app.openAt().onZmanim()) {
-            val left = string(ZmanimRes.string.time_left_minutes, "37")
+            val hours = string(ZmanimRes.string.time_hours, "5")
+            val left = string(ZmanimRes.string.time_minutes, "37")
             assertEquals(1, texts().count { it == string(ZmanimRes.string.time_left_in, left) }, "${texts()}")
-            assertFalse(string(ZmanimRes.string.time_left_hours, "5", "15") in texts())
+            assertFalse(texts().any { it.startsWith(hours) }, "the others have their clock times")
 
             tapOption(Res.string.zmanim_time_left)
             assertTrue(left in texts(), "${texts()}")
-            assertTrue(texts().any { it.startsWith("5 h") }, "every time is the time left: ${texts()}")
+            assertTrue(texts().any { it.startsWith(hours) }, "every time is the time left: ${texts()}")
         }
 
     @Test

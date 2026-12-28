@@ -1,24 +1,29 @@
 package app.fortyseah.luach.ui
 
 import app.fortyseah.design.parts.TileSize
+import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
 import app.fortyseah.diagnostics.res.settings_advanced
+import app.fortyseah.luach.ui.model.pinned
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.card_next
 import app.fortyseah.luach.ui.res.kiddush_levana
 import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.luach.ui.res.settings_home
-import app.fortyseah.luach.ui.res.tile_add
+import app.fortyseah.luach.ui.res.shabbos_ends
 import app.fortyseah.luach.ui.res.tile_add_off
 import app.fortyseah.luach.ui.res.tile_add_title
 import app.fortyseah.luach.ui.res.tile_added
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_move_down
+import app.fortyseah.luach.ui.res.tile_over
 import app.fortyseah.luach.ui.res.tile_pin
 import app.fortyseah.luach.ui.res.tile_pinned
 import app.fortyseah.luach.ui.res.tile_removed
 import app.fortyseah.luach.ui.res.tile_shows_icon
+import app.fortyseah.luach.ui.res.tile_shows_name
 import app.fortyseah.luach.ui.res.tile_size_list
+import app.fortyseah.luach.ui.res.tile_size_small
 import app.fortyseah.luach.ui.res.tile_stays
 import app.fortyseah.luach.ui.res.tiles_fade
 import app.fortyseah.luach.ui.res.today_options
@@ -30,10 +35,15 @@ import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.string
+import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.Tile
 import app.fortyseah.zmanim.Zman
+import app.fortyseah.zmanim.ZmanimPreset
+import app.fortyseah.zmanim.ui.res.sun_never_sets
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
@@ -43,9 +53,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Today on screen, worked by a finger and by a screen reader. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -54,7 +66,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     private val model = TestApp().openAt()
     private val waits = UnconfinedTestDispatcher()
 
-    private val plagPinned = StartingToday.TILES.map { it.copy(isPinned = it.tile == LuachZman.PLAG_HAMINCHA) }
+    private val plagPinned = StartingToday.TILES.pinned(LuachZman.PLAG_HAMINCHA)
 
     private fun onToday(
         model: LuachModel = this.model,
@@ -155,6 +167,33 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         }
     }
 
+    /** Of the tiles that follow the day too: it stays there while the others move on. */
+    @Test
+    fun aTileKeepsThePlaceItIsDroppedOn() =
+        onToday {
+            after(seconds = 3.0)
+            hold("Shema", "Tzeis")
+            assertEquals(listOf<Tile>(LuachZman.LATEST_SHEMA), pinned())
+            val order = listOf("Plag", "Shkiah", "Shema", "Tzeis")
+            assertEquals(order, inOrder(*order.sorted().toTypedArray()))
+        }
+
+    /** They rise at the foot of the page, where his finger may be already. */
+    @Test
+    fun aTileHeldAndLetGoWhereItIsIsNotRemoved() {
+        model.todays.size = TileSize.LIST
+        onToday {
+            // The pull-down's hint moves the page, and what has passed goes to its foot.
+            repeat(2) { after(seconds = 3.0) }
+            val before = model.todays.tiles
+            val names = listOf("Tefillah", "Plag", "Shkiah", "Tzeis", "Shema", "Netz").filter { it in texts() }
+            names.forEach {
+                hold(it, it)
+                assertEquals(before, model.todays.tiles, it)
+            }
+        }
+    }
+
     @Test
     fun aShortTouchMovesNothing() =
         onToday {
@@ -191,19 +230,97 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     @Test
     fun whatHeAddsIsAtTheTopAndAZmanThatIsOffOpensItsShitosFirst() =
         onToday {
-            tap(string(Res.string.tile_add))
+            tap(string(DesignRes.string.add))
             assertTrue(string(Res.string.tile_add_title) in texts())
             assertFalse("Shkiah" in texts().takeLastWhile { it != string(Res.string.tile_add_title) }, "he has it")
             tap("Alos hashachar")
             assertEquals(listOf<Tile>(LuachZman.DAWN), pinned())
             assertTrue(string(Res.string.tile_added, "Alos hashachar") in texts(), "${texts()}")
 
-            tap(string(Res.string.tile_add))
+            tap(string(DesignRes.string.add))
             assertTrue(string(Res.string.tile_add_off) in texts(), "${texts()}")
             tap("Misheyakir")
             assertEquals(LuachPage.OfZman("zman.misheyakir"), model.pages.pages.last())
             assertEquals(listOf<Tile>(LuachZman.DAWN), pinned(), "not before he has picked one")
         }
+
+    @Test
+    fun aTileOfAZmanThatIsOffIsOfferedToTurnItOn() {
+        model.todays.put(StartingToday.TILES + PlacedTile(LuachZman.MISHEYAKIR))
+        onToday {
+            tap(string(DesignRes.string.add))
+            assertTrue("Misheyakir" in texts(), "${texts()}")
+        }
+    }
+
+    @Test
+    fun aZmanThatIsOverByHisShitaAloneSaysByWhichItIsStillOpen() {
+        val model = TestApp("2026-12-29T09:20").openAt().apply { goesByMagenAvraham() }
+        onToday(model) {
+            assertEquals("Sof zman Krias Shema", leads())
+            assertTrue("Until 9:36 AM · Ba’al HaTanya" in texts(), "${texts()}")
+            assertTrue(string(Res.string.tile_over) in icons(), "${icons()}")
+        }
+        model.selectTab(LuachTab.ZMANIM)
+        onScreen(model) {
+            assertTrue("Until 9:36 AM · Ba’al HaTanya" in texts(), "not folded with what has passed: ${texts()}")
+        }
+    }
+
+    @Test
+    fun atNightTheHeadingIsTheNightsAndWhileShabbosIsOnItSaysWhenItEnds() {
+        onToday(TestApp("2026-12-28T21:00").openAt()) { assertTrue("Monday night" in texts(), "${texts()}") }
+        val early =
+            TestApp(
+                "2027-01-02T17:15",
+            ).openAt().apply { shitos.pick(ZmanimPreset.of(Authority.BAAL_HATANYA.key)) }
+        onToday(early) { assertTrue(string(Res.string.shabbos_ends, "5:26 PM") in texts(), "${texts()}") }
+    }
+
+    /** The banner has the next zman of the moment he comes back, not of when he left. */
+    @Test
+    fun whenHeComesBackTheBannerIsOfThatMoment() {
+        val app = TestApp()
+        val model = app.openAt()
+        onToday(model) {
+            assertEquals("Chatzos", leads())
+            model.leaveApp()
+            app.clock.advance(100.minutes)
+            model.returnToApp()
+            render()
+            assertEquals("Shkiah", leads())
+        }
+    }
+
+    @Test
+    fun thePullDownIsHintedOnlyWhileNoCardIsNew() {
+        fun hintsAt(time: String): Boolean {
+            val model = TestApp(time).openAt()
+            onToday(model) { repeat(3) { after(seconds = 2.0) } }
+            return model.hint(LuachSetting.TODAY_STRIP_HINTED) == null
+        }
+        assertTrue(hintsAt("2026-12-28T11:20"))
+        assertFalse(hintsAt("2027-05-16T21:40"))
+    }
+
+    @Test
+    fun aSmallTileIsNotOfferedAFullName() =
+        onScreen(model.apply { selectTab(LuachTab.SETTINGS) }) {
+            tap(string(Res.string.settings_home))
+            assertTrue(string(Res.string.tile_shows_name) in texts())
+            tap(string(Res.string.tile_size_small))
+            assertFalse(string(Res.string.tile_shows_name) in texts())
+        }
+
+    @Test
+    fun whereTheSunDoesNotSetWhatHeSharesSaysWhyATimeIsMissing() {
+        val app = TestApp("2026-06-21T13:00")
+        onToday(app.openAt(tromso)) {
+            tapInPullDown(string(Res.string.today_options), string(Res.string.today_share))
+            val shared = assertNotNull(app.phone.shared)
+            assertTrue("Shkiah: ${string(ZmanimRes.string.sun_never_sets)}" in shared, shared)
+        }
+    }
 
     @Test
     fun heSharesTheDaysTimes() {

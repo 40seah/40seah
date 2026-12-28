@@ -113,12 +113,14 @@
     <string name="tab_zmanim">Zmanim</string>
 
     <!-- How long until a time, or since, and why a day has none -->
-    <string name="time_left_minutes">%1$s min</string>
-    <string name="time_left_hours">%1$s h %2$s min</string>
-    <string name="time_left_days">%1$s d %2$s h</string>
-    <string name="time_left_hours_short">%1$sh %2$sm</string>
-    <string name="time_left_days_short">%1$sd %2$sh</string>
+    <string name="time_minutes">%1$s\u00A0min</string>
+    <string name="time_hours">%1$s\u00A0h</string>
+    <string name="time_days">%1$s\u00A0d</string>
+    <string name="time_minutes_short">%1$sm</string>
+    <string name="time_hours_short">%1$sh</string>
+    <string name="time_days_short">%1$sd</string>
     <string name="time_left_in">in %1$s</string>
+    <string name="time_ago">%1$s ago</string>
     <string name="time_passed_ago">passed %1$s ago</string>
     <string name="time_passed_now">passed just now</string>
     <string name="sun_stays_high">The sun does not go down far enough</string>
@@ -134,6 +136,6 @@
     <string name="hide">Hide</string>
     <string name="zman_passed_shitos">%1$s passed</string>
     <string name="zman_earlier_shitos">Earlier shitos</string>
-    <string name="zman_later_than_yesterday">%1$s later than yesterday</string>
-    <string name="zman_earlier_than_yesterday">%1$s earlier than yesterday</string>
+    <string name="zman_later_than_before">%1$s later than the day before</string>
+    <string name="zman_earlier_than_before">%1$s earlier than the day before</string>
 </resources>

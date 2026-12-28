@@ -107,12 +107,14 @@
     <string name="tab_zmanim">זמנים</string>
 
     <!-- How long until a time, or since, and why a day has none -->
-    <string name="time_left_minutes">%1$s מינוט</string>
-    <string name="time_left_hours">%1$s שעה %2$s מינוט</string>
-    <string name="time_left_days">%1$s טעג %2$s שעה</string>
-    <string name="time_left_hours_short">%1$s ש׳ %2$s מ׳</string>
-    <string name="time_left_days_short">%1$s ט׳ %2$s ש׳</string>
+    <string name="time_minutes">%1$s\u00A0מינוט</string>
+    <string name="time_hours">%1$s\u00A0שעה</string>
+    <string name="time_days">%1$s\u00A0טעג</string>
+    <string name="time_minutes_short">%1$s\u00A0מ׳</string>
+    <string name="time_hours_short">%1$s\u00A0ש׳</string>
+    <string name="time_days_short">%1$s\u00A0ט׳</string>
     <string name="time_left_in">אין %1$s</string>
+    <string name="time_ago">שוין %1$s</string>
     <string name="time_passed_ago">פארביי שוין %1$s</string>
     <string name="time_passed_now">פונקט פארביי</string>
     <string name="sun_stays_high">די זון גייט נישט אראפ גענוג טיף</string>
@@ -128,6 +130,6 @@
     <string name="hide">באהאלטן</string>
     <string name="zman_passed_shitos">%1$s שוין פארביי</string>
     <string name="zman_earlier_shitos">פריערדיגע שיטות</string>
-    <string name="zman_later_than_yesterday">%1$s שפעטער ווי נעכטן</string>
-    <string name="zman_earlier_than_yesterday">%1$s פריער ווי נעכטן</string>
+    <string name="zman_later_than_before">%1$s שפעטער ווי דעם טאג פאר דעם</string>
+    <string name="zman_earlier_than_before">%1$s פריער ווי דעם טאג פאר דעם</string>
 </resources>

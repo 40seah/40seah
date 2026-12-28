@@ -27,7 +27,7 @@ fun Instant.upFrom(
 enum class Zman(
     override val key: String,
     private val exact: (DayZmanim) -> Instant?,
-    override val rounded: (Instant) -> Instant,
+    val rounded: (Instant) -> Instant,
 ) : DayZman {
     SUNRISE("sunrise", DayZmanim::sunrise, Instant::roundedLater),
     CANDLE_LIGHTING("candle-lighting", DayZmanim::candleLighting, Instant::roundedEarlier),
@@ -35,6 +35,8 @@ enum class Zman(
     NIGHTFALL("nightfall", DayZmanim::nightfall, Instant::roundedLater),
     HAVDALAH("havdalah", DayZmanim::havdalah, Instant::roundedLater),
     ;
+
+    override val isOccasional: Boolean get() = this == CANDLE_LIGHTING || this == HAVDALAH
 
     /** This time on [day], to the minute; null where the sun gives none. */
     fun on(day: DayZmanim): Instant? = exact(day)?.let(rounded)

@@ -10,10 +10,10 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.parts.scrollingPage
+import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.tile_add
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_pin
 import app.fortyseah.luach.ui.theme.luachPalette
@@ -25,22 +25,26 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.finger
+import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.perform
 import app.fortyseah.screenkit.performNamed
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.CardLevel
+import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Matter
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
-import app.fortyseah.zmanim.ZmanimTable
-import app.fortyseah.zmanim.library
+import app.fortyseah.zmanim.ui.res.show
+import app.fortyseah.zmanim.ui.res.zman_earlier_shitos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
@@ -48,6 +52,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Duration.Companion.seconds
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Today on the design's sample days, and each kind of card the banner has. */
 class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
@@ -55,6 +60,7 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
     fun todayDrawsOnEverySampleDay() =
         inEveryLanguage { suffix, rtl ->
             DAYS.forEach { (name, now) -> page("today-$name-$suffix", rtl, model(now)) }
+            page("today-far-north-$suffix", rtl, TestApp("2026-06-21T07:00").openAt(tromso))
         }
 
     @Test
@@ -83,12 +89,12 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
                 },
         )
 
-    /** What comes up over the page: a new card's name, a held tile's two places, Undo, and the two sheets. */
+    /** What comes up over the page: a new card's name, a held tile's two places, Undo, and the sheets. */
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
-    fun whatComesUpOverThePageIsWholeAtEveryTextSize() =
+    fun whatComesUpOverThePageIsWholeAtEveryTextSizeAndOnTheSmallestPhone() =
         inEveryLanguage { suffix, rtl ->
-            FONT_SCALES.forEach { fontScale ->
+            (FONT_SCALES.map { TestWindow.PHONE to it } + (TestWindow.TINY to 1f)).forEach { (window, fontScale) ->
                 val waits = UnconfinedTestDispatcher()
 
                 fun whole(
@@ -96,13 +102,13 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
                     model: LuachModel = model(),
                     open: (ImageComposeScene) -> Long,
                 ) = drawnWhole(
-                    "today-$name-x${fontScale.toInt()}-$suffix",
-                    TestWindow.PHONE,
+                    "today-$name-${window.name.lowercase()}-x${fontScale.toInt()}-$suffix",
+                    window,
                     rtl,
                     fontScale,
                     waits = waits,
                     open = open,
-                ) { LuachApp(model, dark = false) }
+                ) { LuachApp(model, dark = window == TestWindow.TINY) }
 
                 whole("hint", model(DAYS.getValue("omer"))) {
                     val opened = it.settle(0)
@@ -134,13 +140,22 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
                     scene: ImageComposeScene,
                     time: Long,
                 ): Long {
-                    // Only a sheet's handle can also send it away.
-                    scene.nodesThatCan(SemanticsActions.Dismiss).single().perform(SemanticsActions.Expand)
+                    // Only a sheet's handle can also send it away. A short sheet is whole as it is.
+                    val handle = scene.nodesThatCan(SemanticsActions.Dismiss).single()
+                    if (SemanticsActions.Expand in handle.config) handle.perform(SemanticsActions.Expand)
                     return scene.settle(time)
                 }
-                whole("add") { risen(it, it.tapText(string(Res.string.tile_add), it.settle(0))) }
-                val sheet = model().apply { openZman = LuachZman.LATEST_SHEMA to brooklyn.dateOf(now()) }
-                whole("sheet", sheet) { risen(it, it.settle(0)) }
+                whole("add") { risen(it, it.tapText(string(DesignRes.string.add), it.settle(0))) }
+
+                fun sheet(zman: DayZman) = model().apply { openZman = zman to brooklyn.dateOf(now()) }
+                whole("sheet-caution", sheet(LuachZman.LATEST_SHEMA)) { risen(it, it.settle(0)) }
+                whole("sheet-ahead", sheet(LuachZman.PLAG_HAMINCHA)) { risen(it, it.settle(0)) }
+                whole("sheet-one-way", sheet(Zman.SUNRISE)) { risen(it, it.settle(0)) }
+                whole("sheet-opened", sheet(LuachZman.LATEST_SHACHARIS)) {
+                    val risen = risen(it, it.settle(0))
+                    val earlier = it.nodeNamed(string(ZmanimRes.string.zman_earlier_shitos))
+                    it.tapText(string(ZmanimRes.string.show), it.settle(it.tapOn(earlier, risen)))
+                }
             }
         }
 
@@ -163,7 +178,7 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
         val cards =
             DAYS.flatMap { (name, now) ->
                 val model = model(now)
-                val today = model.today(model.now(), brooklyn)
+                val today = model.today(model.now(), brooklyn, seen = emptySet())
                 today.cards.map { shown ->
                     kinds += shown.matter.javaClass
                     val alone =
@@ -191,12 +206,7 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
         LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
     }
 
-    /** By the Magen Avraham for Shema, which is over while the Gra's is still open. */
-    private fun model(now: String = DAYS.getValue("caution")) =
-        TestApp(now).openAt().apply {
-            val shema = LuachZman.LATEST_SHEMA
-            shitos.choose(shitos.choice(ZmanimTable.key(shema)), shema.library.of("mga-72-minutes"))
-        }
+    private fun model(now: String = DAYS.getValue("caution")) = TestApp(now).openAt().apply { goesByMagenAvraham() }
 
     private companion object {
         val DAYS =
@@ -204,13 +214,14 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
                 "next-zman" to "2026-12-29T08:10",
                 "caution" to "2026-12-29T09:20",
                 "chametz" to "2027-04-21T09:20",
+                "chametz-caution" to "2027-04-21T10:35",
                 "fast-comes" to "2027-03-21T21:15",
                 "fast-is-on" to "2027-03-22T11:00",
                 "candles" to "2027-01-01T13:09",
                 "yom-tov" to "2027-06-10T13:00",
                 "chanukah" to "2026-12-07T18:30",
                 "omer" to "2027-05-16T21:40",
-                "kiddush-levana" to "2027-05-16T21:40",
+                "kiddush-levana" to "2027-01-21T18:40",
                 "vesein-tal-umatar" to "2027-12-05T14:10",
             )
 

@@ -11,6 +11,9 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
 import app.fortyseah.testing.freshStore
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.library
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
@@ -51,6 +54,12 @@ internal class TestApp(
             endSetup()
         }
 }
+
+/** Goes by the Magen Avraham for Shema and for eating chametz, which are over while the Gra's are still open. */
+internal fun LuachModel.goesByMagenAvraham() =
+    listOf(LuachZman.LATEST_SHEMA, LuachZman.LATEST_EATING_CHAMETZ).forEach {
+        shitos.choose(shitos.choice(ZmanimTable.key(it)), it.library.of("mga-72-minutes"))
+    }
 
 /** The app for [model] on screen while [act] works it, its delays on [waits]. */
 @OptIn(ExperimentalCoroutinesApi::class)

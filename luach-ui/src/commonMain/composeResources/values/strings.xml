@@ -10,7 +10,7 @@
 
     <!-- Today -->
     <string name="today_options">Today’s options</string>
-    <string name="today_share">Share today’s zmanim</string>
+    <string name="today_share">Share the day’s zmanim</string>
     <string name="today_stay_on">Keep the screen on</string>
     <string name="today_shitos">Show the shitos</string>
     <string name="today_your_zmanim">Your zmanim</string>
@@ -18,10 +18,9 @@
 
     <!-- The cards of Today’s banner: what is over the name, then the lines under it -->
     <string name="card_next">Next</string>
-    <string name="card_ago">%1$s ago</string>
     <string name="card_from">From %1$s</string>
+    <string name="card_from_date">From %1$s</string>
     <string name="card_until">Until %1$s</string>
-    <string name="card_tonight">Tonight</string>
     <string name="chametz">Chametz</string>
     <string name="fast">Fast</string>
     <string name="fast_begins">The fast begins</string>
@@ -35,7 +34,6 @@
     <string name="chanukah_night">Night %1$s of 8</string>
     <string name="omer">Omer</string>
     <string name="omer_count">Sefiras HaOmer</string>
-    <string name="omer_day">Day %1$s</string>
     <string name="this_and_that">%1$s and %2$s</string>
     <string name="omer_begins">Begins %1$s</string>
     <string name="kiddush_levana">Kiddush Levana</string>
@@ -58,6 +56,10 @@
     <plurals name="omer_days">
         <item quantity="one">1 day</item>
         <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="omer_and_days">
+        <item quantity="one">and 1 day</item>
+        <item quantity="other">and %1$s days</item>
     </plurals>
     <plurals name="kiddush_levana_nights">
         <item quantity="one">1 night left</item>
@@ -85,7 +87,6 @@
     <string name="zman_short_plag">Plag</string>
     <string name="zman_short_bein_hashmashos">Bein hashmashos</string>
     <string name="zman_short_nightfall">Tzeis</string>
-    <string name="tile_add">Add</string>
     <string name="tile_add_title">Add to your page</string>
     <string name="tile_add_note">What you add lands at the top, and stays where you put it.</string>
     <string name="tile_add_none">Everything is on your page.</string>
@@ -98,6 +99,9 @@
     <string name="tile_pinned">Pinned to the top</string>
     <string name="tile_follows">It follows the day again</string>
     <string name="tile_stays">It stays where you put it</string>
+    <string name="tile_hold">Hold a tile to move it, pin it to the top or remove it.</string>
+    <string name="tile_over">Over by your shita, still open by a later one</string>
+    <string name="tile_coming_day">Of a coming day</string>
     <string name="tile_removed">%1$s removed</string>
     <string name="tile_added">%1$s added at the top</string>
     <string name="undo">Undo</string>

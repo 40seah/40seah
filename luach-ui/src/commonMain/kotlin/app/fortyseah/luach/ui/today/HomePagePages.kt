@@ -3,6 +3,7 @@ package app.fortyseah.luach.ui.today
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import app.fortyseah.design.parts.Choices
+import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.parts.ToggleRow
@@ -10,6 +11,7 @@ import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.TileShows
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.settings_home
+import app.fortyseah.luach.ui.res.tile_hold
 import app.fortyseah.luach.ui.res.tile_shows
 import app.fortyseah.luach.ui.res.tile_shows_icon
 import app.fortyseah.luach.ui.res.tile_shows_name
@@ -40,9 +42,11 @@ internal fun HomePageChoices(model: LuachModel) {
     val todays = model.todays
     val (size, shows) = remember(model.revision) { todays.size to todays.shows }
     Choices(TileSize.entries, size, { tileSizeName(it) }, stringResource(Res.string.tile_size)) { todays.size = it }
+    // A small tile has no room for a full name.
+    val ways = TileShows.entries.filter { size != TileSize.SMALL || it != TileShows.FULL_NAME }
     Choices(
-        TileShows.entries,
-        shows,
+        ways,
+        shows.takeIf { it in ways } ?: TileShows.WORD,
         {
             stringResource(
                 when (it) {
@@ -54,6 +58,7 @@ internal fun HomePageChoices(model: LuachModel) {
         },
         stringResource(Res.string.tile_shows),
     ) { todays.shows = it }
+    Note(stringResource(Res.string.tile_hold))
 }
 
 /** Settings, Advanced: how his tiles follow the day. */

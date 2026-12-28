@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions.OnClick
 import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.design.parts.plainTerms
+import app.fortyseah.design.res.tonight
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.facts.Action
@@ -30,7 +31,6 @@ import app.fortyseah.ui.res.entry_last_night
 import app.fortyseah.ui.res.entry_mikvah_postponed
 import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_save
-import app.fortyseah.ui.res.entry_tonight
 import app.fortyseah.ui.res.entry_tonight_counts_from
 import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_submit
@@ -47,6 +47,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** The entry screen as the mikvah button opens it, by the time of day. Synthetic: mikvah night is Thursday Dec 10. */
 class MikvahEntryScreenshotTest : ScreenshotTests() {
@@ -102,7 +103,7 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
     fun beforeNightfallItSaysTonightAndWaitsForSubmit() =
         assertSays(
             beforeNightfall,
-            named(Res.string.entry_tonight, thursday),
+            named(DesignRes.string.tonight, thursday),
             fromNightfall(Res.string.entry_counts_from, thursday),
             string(Res.string.hint_submit),
             string(Res.string.submit),
@@ -117,7 +118,7 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
             string(Res.string.hint_which_night),
             string(Res.string.entry_last_night),
             date(thursday),
-            string(Res.string.entry_tonight),
+            string(DesignRes.string.tonight),
             date(friday),
         )
 
@@ -150,7 +151,7 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
     fun theSavedWindowSaysWhichNightAndFromWhenItCounts() {
         val tonight = beforeNightfall.apply { entry.submit() }
         assertDraws(
-            named(Res.string.entry_tonight, thursday),
+            named(DesignRes.string.tonight, thursday),
             fromNightfall(Res.string.entry_counts_from, thursday),
         ) { Saved(tonight) }
         val lastNight = aDayLater.apply { entry.saveNight(thursday) }
@@ -192,7 +193,7 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
     fun atNightItSaysTonightAndCountsDown() =
         assertSays(
             atNight,
-            named(Res.string.entry_tonight, thursday),
+            named(DesignRes.string.tonight, thursday),
             string(Res.string.hint_counting),
             string(Res.string.submit_seconds, "10"),
         )

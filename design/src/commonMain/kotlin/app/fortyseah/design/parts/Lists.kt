@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.IntrinsicMeasurable
@@ -48,6 +49,7 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -63,6 +65,7 @@ import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.WholeWords
@@ -183,7 +186,7 @@ private class RowsPolicy(
 
 /**
  * [value] sits at the end if it and the title each fit on one line, else under the title. A [mark] under it picks the
- * row out; [isOver] strikes it through. A chevron shows when [onClick] [opens] something. A switch row uses [RowFrame].
+ * row out, as [boldTitle] does; [isOver] strikes the value through. A chevron shows when [onClick] [opens] something. A switch row uses [RowFrame].
  */
 @Composable
 fun ListRow(
@@ -197,14 +200,40 @@ fun ListRow(
     strong: Boolean = false,
     mark: String? = null,
     isOver: Boolean = false,
+    boldTitle: Boolean = false,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
     val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong, mark, isOver) } }
     val tint = if (mark == null) Modifier else Modifier.background(color(p.picture))
-    RowFrame(title, tint.then(modifier).press(onClick), icon, detail, trailing = valueText) {
+    RowFrame(title, tint.then(modifier).press(onClick), icon, detail, trailing = valueText, isBold = boldTitle) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
         end()
+    }
+}
+
+/** A few words that stand out on a [ground] of their own, and are no button; [isLarge] beside a large text. An [icon] has words of its own. */
+@Composable
+fun Pill(
+    text: String,
+    ground: Color,
+    ink: Color,
+    icon: Pair<LineIcon, String>? = null,
+    isLarge: Boolean = false,
+) {
+    val type = MaterialTheme.typography
+    Row(
+        Modifier
+            .background(ground, CircleShape)
+            .padding(horizontal = if (isLarge) Space.Medium else Space.Small)
+            .then(if (isLarge) Modifier.padding(vertical = Space.Tight) else Modifier),
+        Arrangement.spacedBy(Space.Tight),
+        Alignment.CenterVertically,
+    ) {
+        icon?.let { (sign, words) ->
+            LineIconView(sign, ink, Modifier.semantics { contentDescription = words }, Sizes.InlineIcon)
+        }
+        OneLine(text, if (isLarge) type.labelMedium else type.labelSmall, ink)
     }
 }
 
@@ -241,12 +270,7 @@ private fun RowValue(
                 textDecoration = if (isOver) TextDecoration.LineThrough else null,
             )
             if (mark != null) {
-                Text(
-                    mark,
-                    Modifier.background(color(p.accent), CircleShape).padding(horizontal = Space.Small),
-                    color = color(p.onAccent),
-                    style = MaterialTheme.typography.labelSmall,
-                )
+                Pill(mark, color(p.accent), color(p.onAccent))
             }
         }
     }
@@ -375,9 +399,11 @@ fun RowFrame(
     enabled: Boolean = true,
     start: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    isBold: Boolean = false,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
+    val style = MaterialTheme.typography.bodyLarge
     val ink = color(if (enabled) p.text else p.textDisabled)
     LineWithEnd(
         modifier.heightIn(min = Sizes.Row).rowSpace(),
@@ -386,7 +412,13 @@ fun RowFrame(
         end = end,
     ) {
         Column {
-            WholeWords(title, MaterialTheme.typography.bodyLarge, ink, OnOneLine, TextAlign.Start)
+            WholeWords(
+                title,
+                if (isBold) style.copy(fontWeight = FontWeight.SemiBold) else style,
+                ink,
+                OnOneLine,
+                TextAlign.Start,
+            )
             if (detail != null) DetailText(detail, enabled = enabled)
         }
     }

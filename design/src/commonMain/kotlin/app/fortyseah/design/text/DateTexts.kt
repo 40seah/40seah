@@ -23,6 +23,7 @@ import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.res.weekday_time
 import app.fortyseah.design.res.weekdays
 import app.fortyseah.design.res.weekdays_short
+import app.fortyseah.design.theme.SmallMark
 import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.hebrewNumeral
 import app.fortyseah.zmanim.monthName
@@ -40,6 +41,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration
 import kotlin.time.Instant
 
 /** English's code: the app's language when the phone's is none of its own, and the one its text is first written in. */
@@ -65,33 +67,46 @@ fun timeText(
     time: LocalTime,
     marked: Boolean = true,
 ): String {
-    val is24Hour = LocalUses24HourClock.current
-    val clock = clockText(time, is24Hour)
-    return if (is24Hour || !marked) clock else stringResource(time.amOrPm, clock)
+    val clock = clockText(time, LocalUses24HourClock.current)
+    return if (marked) time.markedText(clock) else clock
 }
+
+/** This time written as [clock], with AM or PM where the phone's clock has them. */
+@Composable
+private fun LocalTime.markedText(clock: String): String =
+    if (LocalUses24HourClock.current) clock else stringResource(amOrPm, clock)
 
 /** [time] with its seconds: "7:20:13 AM". */
 @Composable
-fun exactTimeText(time: LocalTime): String {
-    val clock = "${timeText(time, marked = false)}:${time.second.toString().padStart(2, '0')}"
-    return if (LocalUses24HourClock.current) clock else stringResource(time.amOrPm, clock)
-}
+fun exactTimeText(time: LocalTime): String =
+    time.markedText("${timeText(time, marked = false)}:${twoDigits(time.second)}")
 
-/** The clock time of [instant] in [tz] as a large number, what marks it [small] beside it. */
+/** A stretch of time to the second: "5:32:10". */
+fun countdownText(left: Duration): String =
+    left.toComponents { hours, minutes, seconds, _ -> "$hours:${twoDigits(minutes)}:${twoDigits(seconds)}" }
+
+private fun twoDigits(number: Int): String = number.toString().padStart(2, '0')
+
+/** The clock time of [instant] in [tz] as a large number, with what marks it small beside it. */
 @Composable
 fun largeTimeText(
     instant: Instant,
     tz: TimeZone,
-    small: SpanStyle,
 ): AnnotatedString {
     val time = instant.toLocalDateTime(tz).time
     val whole = timeText(time)
-    val start = whole.indexOf(timeText(time, marked = false))
-    val end = start + timeText(time, marked = false).length
+    val number = timeText(time, marked = false)
+    val start = whole.indexOf(number)
     return buildAnnotatedString {
         append(whole)
-        addStyle(small, 0, start)
-        addStyle(small, end, whole.length)
+        listOf(0 to start, start + number.length to whole.length)
+            .filter { (from, to) ->
+                from < to
+            }.forEach { (from, to) ->
+                // Compose shrinks twice, on iOS and desktop, what is the first style at its place.
+                addStyle(SpanStyle(), from, to)
+                addStyle(SmallMark, from, to)
+            }
     }
 }
 
@@ -163,6 +178,11 @@ fun nightText(evening: LocalDate): String =
     } else {
         stringResource(Res.string.night_of, weekdayText(evening.dayOfWeek))
     }
+
+/** The night that begins on the [evening] of a civil date, with it: "Thursday night, Apr 22". */
+@Composable
+fun nightDateText(evening: LocalDate): String =
+    stringResource(Res.string.two_parts, nightText(evening), dayMonthText(evening))
 
 /** A civil date in a sentence, with no day of the week: "Dec 17". */
 @Composable

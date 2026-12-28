@@ -14,7 +14,7 @@ data class ToldSpan(
 
 /** When Chanukah candles are lit on a weekday (Yisroel Vehazmanim vol. 1, siman 55, pp. 642-649). */
 enum class ChanukahLighting(
-    /** What it is stored by; it never changes, or what he chose is lost. */
+    /** What it is stored by; it never changes, or what was chosen is lost. */
     val key: String,
     private val exact: (DayZmanim) -> Instant?,
 ) {
@@ -75,7 +75,7 @@ enum class ChanukahEvening {
     /** They are never lit before Shabbos ends. */
     AFTER_SHABBOS,
 
-    /** By his [ChanukahLighting] alone. */
+    /** By the user's [ChanukahLighting] alone. */
     WEEKDAY,
 }
 
@@ -125,8 +125,8 @@ fun HalachicClock.kiddushLevanaIn(
         kiddushLevanaAt(LuachZman.LATEST_KIDDUSH_LEVANA, latest, date, place),
     )
 
-/** The one end of [kiddushLevanaIn] that [zman] is, by [shita]. */
-private fun HalachicClock.kiddushLevanaAt(
+/** The one end of [kiddushLevanaIn] that [zman] is, by [shita], in the Hebrew month of [date]. */
+internal fun HalachicClock.kiddushLevanaAt(
     zman: LuachZman,
     shita: Shita,
     date: LocalDate,
@@ -141,6 +141,20 @@ private fun HalachicClock.kiddushLevanaAt(
 }
 
 /**
+ * A day of the Hebrew month whose [kiddushLevanaAt] is on the civil [date], which the next month's beginning can be as
+ * the evening before it; null when neither month's is.
+ */
+internal fun HalachicClock.monthOfKiddushLevana(
+    zman: LuachZman,
+    shita: Shita,
+    date: LocalDate,
+    place: Place,
+): LocalDate? =
+    listOf(date, date.dayOfNightAfter()).firstOrNull { month ->
+        kiddushLevanaAt(zman, shita, month, place)?.let(place::dateOf) == date
+    }
+
+/**
  * [HalachicClock.luach] by what the [sun] does that day (ADR 0127), with no time made up: Kiddush Levana is on the date
  * [kiddushLevanaIn] has it, and the times of Erev Pesach are listed on it also where they do not come.
  */
@@ -150,19 +164,16 @@ fun HalachicClock.luachBySun(
     chosen: Map<LuachZman, List<Shita>>,
 ): List<LuachTime> {
     val date = sun.times.date
-    val listed = LuachZman.entries.filter { !it.occasional || calendarDay(date, place).isErevPesach }.toSet()
-    // The next month's can begin on the evening before it.
-    val months = listOf(date, date.dayOfNightAfter())
+    val listed = LuachZman.entries.filter { !it.isOccasional || calendarDay(date, place).isErevPesach }.toSet()
 
     fun timeOf(
         zman: LuachZman,
         shita: Shita,
     ): LuachTime? =
         if (shita.isOfTheMoon) {
-            months
-                .firstNotNullOfOrNull { month ->
-                    kiddushLevanaAt(zman, shita, month, place)?.takeIf { place.dateOf(it) == date }
-                }?.let { LuachTime(zman, shita, it) }
+            monthOfKiddushLevana(zman, shita, date, place)?.let {
+                LuachTime(zman, shita, kiddushLevanaAt(zman, shita, it, place))
+            }
         } else if (zman in listed) {
             LuachTime(zman, shita, KosherZmanim(rules).momentOf(shita, date, place).takeIf { sun.gives(zman) })
         } else {

@@ -30,10 +30,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import app.fortyseah.design.model.Palette
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
+import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.SHARED_ROW_FONT_SCALE
 import app.fortyseah.design.theme.Sizes
@@ -55,13 +57,35 @@ enum class TileSize(
     val shape: Shape get() = RoundedCornerShape(if (this == LARGE) Corner.Tile else Corner.Card)
 }
 
+/** How a tile stands out among the others. */
+enum class TileTone {
+    PLAIN,
+
+    /** The one to look at. */
+    LIFTED,
+
+    /** Over: smaller too. */
+    FADED,
+
+    /** Something to act on. */
+    CAUTION,
+}
+
 /** The ground of a tile, its outline and its text. */
-class TileColors(
+private class TileColors(
     val ground: Int,
     val line: Int,
     val ink: Int,
-    val quietInk: Int = ink,
+    val quietInk: Int,
 )
+
+private fun Palette.tile(tone: TileTone): TileColors =
+    when (tone) {
+        TileTone.PLAIN -> TileColors(surface, surfaceMuted, text, textMuted)
+        TileTone.LIFTED -> TileColors(surface, accent, text, textMuted)
+        TileTone.FADED -> TileColors(background, border, textMuted, textMuted)
+        TileTone.CAUTION -> TileColors(caution, cautionLine, onCaution, onCaution)
+    }
 
 /** What a [Tile] says. */
 class TileText(
@@ -72,30 +96,29 @@ class TileText(
     val note: String? = null,
 )
 
-/** A tile's marks: what it is of, a warning, that it is of a coming day, and that it stays where he put it. */
+/** A tile's marks: what it is of, and what it is besides, each of [others] with what a screen reader says for it. */
 class TileMarks(
-    val icon: LineIcon?,
-    val warns: Boolean = false,
-    val isOfAnotherDay: Boolean = false,
-    val isPinned: Boolean = false,
+    val icon: LineIcon,
+    val others: List<Pair<LineIcon, String>>,
 )
 
 /**
- * One fact on a card of its own, of [size] or the page's width; [isSmaller] once it is over. Where it is not [isNamed] its
- * icon alone says what it is of. A [picture] goes under it.
+ * One fact on a card of its own, of [size] or, where it [isWide], the page's width. Where it is not [isNamed] its icon
+ * alone says what it is of. A [picture] goes under it.
  */
 @Composable
 fun Tile(
     text: TileText,
     marks: TileMarks,
-    colors: TileColors,
+    tone: TileTone,
     size: TileSize,
+    isNamed: Boolean,
+    isWide: Boolean,
+    picture: (@Composable () -> Unit)?,
     modifier: Modifier = Modifier,
-    isNamed: Boolean = true,
-    isSmaller: Boolean = false,
-    isWide: Boolean = false,
-    picture: (@Composable () -> Unit)? = null,
 ) {
+    val colors = LocalPalette.current.tile(tone)
+    val isSmaller = tone == TileTone.FADED
     val type = MaterialTheme.typography
     val frame =
         modifier
@@ -115,7 +138,7 @@ fun Tile(
                     Arrangement.spacedBy(Space.Small),
                     Alignment.CenterVertically,
                 ) {
-                    marks.icon?.let { TileIcon(it, colors, alone) }
+                    TileIcon(marks.icon, colors, alone)
                     Column(Modifier.weight(1f)) {
                         if (isNamed) {
                             WholeWords(text.name, type.labelLarge, color(colors.ink), textAlign = TextAlign.Start)
@@ -147,7 +170,7 @@ fun Tile(
             ) {
                 // Where room is short the icon goes first, never the word.
                 val hasRoom = large || !isNamed || text.name.length <= SHORT_WORD
-                marks.icon?.takeIf { hasRoom }?.let { TileIcon(it, colors, alone) }
+                if (hasRoom) TileIcon(marks.icon, colors, alone)
                 Box(Modifier.weight(1f)) {
                     if (isNamed) {
                         WholeWords(text.name, type.labelMedium, color(colors.quietInk), textAlign = TextAlign.Start)
@@ -168,16 +191,17 @@ fun Tile(
     }
 }
 
-/** A small icon; one that stands [alone] for a name is larger, and says it to a screen reader. */
+/** A small icon, [said] to a screen reader if it is; one that stands [alone] for a name is larger, and says it. */
 @Composable
 private fun TileIcon(
     icon: LineIcon,
     colors: TileColors,
     alone: String? = null,
+    said: String? = alone,
 ) = LineIconView(
     icon,
     color(colors.quietInk),
-    if (alone == null) Modifier else Modifier.semantics { contentDescription = alone },
+    if (said == null) Modifier else Modifier.semantics { contentDescription = said },
     if (alone == null) Sizes.InlineIcon else Sizes.Icon,
 )
 
@@ -193,11 +217,7 @@ private fun Note(
 private fun Marks(
     marks: TileMarks,
     colors: TileColors,
-) {
-    if (marks.isOfAnotherDay) TileIcon(LineIcon.COMING_DAY, colors)
-    if (marks.isPinned) TileIcon(LineIcon.TACK, colors)
-    if (marks.warns) TileIcon(LineIcon.WARNING, colors)
-}
+) = marks.others.forEach { (icon, said) -> TileIcon(icon, colors, said = said) }
 
 /**
  * [tiles] side by side, as many as [size] has where they fit, each named by [keyOf] and glided to its place when the order

@@ -22,7 +22,12 @@ enum class SunKind {
 data class SunDay(
     val kind: SunKind,
     val times: DayZmanim,
+    /** The [times] the sun does not reach that day, with another in their place if any: chatzos halaylah for tzeis. */
+    private val unreached: Set<Zman> = emptySet(),
 ) {
+    /** Whether the time of [zman] is found by its measure, and not another's in its place. */
+    fun reaches(zman: Zman): Boolean = zman !in unreached
+
     /** Whether a list of the day has a time for [zman]: where the sun never sets, only for Shabbos's own two. */
     fun gives(zman: Zman): Boolean = kind != SunKind.NEVER_SETS || zman == Zman.CANDLE_LIGHTING || zman == Zman.HAVDALAH
 

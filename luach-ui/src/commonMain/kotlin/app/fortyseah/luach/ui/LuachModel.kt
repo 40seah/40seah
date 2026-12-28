@@ -29,6 +29,7 @@ import app.fortyseah.store.Store
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayChoices
+import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanSheet
 import app.fortyseah.zmanim.today
 import app.fortyseah.zmanim.ui.model.ZmanimDay
@@ -37,6 +38,7 @@ import app.fortyseah.zmanim.ui.place.LocationKeeper
 import app.fortyseah.zmanim.ui.place.LocationRules
 import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.res.tab_zmanim
+import app.fortyseah.zmanim.zmanFacts
 import app.fortyseah.zmanim.zmanSheet
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
@@ -249,13 +251,19 @@ class LuachModel(
     fun today(
         now: Instant,
         place: Place,
-        seen: Set<String> = todays.seen,
+        seen: Set<String>,
     ): Today =
         shitos.clock.today(
             now,
             place,
             TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen),
         )
+
+    /** Where any zman of a civil date stands at [now] in [place]. */
+    fun zmanFacts(
+        place: Place,
+        now: Instant,
+    ): (DayZman, LocalDate) -> ZmanFact = shitos.clock.zmanFacts(place, now, shitos.shitos)
 
     /** The sheet of [zman] on [date] at [place], as it stands at [now]. */
     fun zmanSheet(

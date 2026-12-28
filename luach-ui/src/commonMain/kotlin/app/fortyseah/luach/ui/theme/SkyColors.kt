@@ -1,6 +1,5 @@
 package app.fortyseah.luach.ui.theme
 
-import app.fortyseah.design.parts.TileColors
 import app.fortyseah.zmanim.Sky
 
 /** The banner's colors at one part of the day, the same on a light phone and a dark one. */
@@ -18,7 +17,6 @@ internal class SkyColors(
 private const val PAPER = 0xFFFFFF
 private const val NIGHT_INK = 0x0D1B2E
 private const val DAY_CAUTION = 0x4A1B00
-private const val NIGHT_CAUTION = 0xFFD9A8
 
 private fun light(
     top: Int,
@@ -28,7 +26,7 @@ private fun light(
 private fun dark(
     top: Int,
     foot: Int,
-) = SkyColors(top, foot, PAPER, NIGHT_CAUTION)
+) = SkyColors(top, foot, PAPER, luachPalette(dark = true).onCaution)
 
 internal val SKY: Map<Sky, SkyColors> =
     mapOf(
@@ -52,7 +50,3 @@ internal object SkyLight {
 /** The chip of a zman that is over by his shita alone, on any sky. */
 internal const val CAUTION_CHIP = 0xB45309
 internal const val ON_CAUTION_CHIP = 0xFFFFFF
-
-/** Such a zman's tile. */
-internal fun cautionTile(dark: Boolean): TileColors =
-    if (dark) TileColors(0x3A2508, 0x7A5524, 0xFFD9A8) else TileColors(0xFFF1DC, 0xF2C58C, 0x7A2E00)

@@ -16,10 +16,9 @@ class ZmanSheetTest {
     private val gra = ZmanimPreset.GRA
     private val clock = HalachicClock(gra.rules)
     private val day = LocalDate(2026, 12, 29)
-    private val shitos = gra.shitos.mapValues { (_, shita) -> listOf(shita) }
+    private val shitos = gra.chosen
 
-    private fun by(key: String) =
-        shitos + (LuachZman.LATEST_SHEMA to listOf(checkNotNull(LuachZman.LATEST_SHEMA.library.of(key))))
+    private fun by(key: String) = shitos + shitosBy(key, LuachZman.LATEST_SHEMA)
 
     private fun sheet(
         zman: DayZman,
@@ -94,6 +93,28 @@ class ZmanSheetTest {
             )
         assertFalse(sheet.mine.shita in sheet.others.map { it.shita })
         assertEquals(LuachZman.LATEST_SHEMA.common.toSet(), (sheet.earlier + sheet.later).map { it.shita }.toSet())
+    }
+
+    @Test
+    fun theShitosOfKiddushLevanaAreOfOneMonthEachOnItsOwnNight() {
+        val began = LocalDate(2027, 1, 14)
+        val zman = LuachZman.EARLIEST_KIDDUSH_LEVANA
+        val sheet = clock.zmanSheet(zman, began, brooklyn, brooklyn.at("2027-01-14T12:00"), shitos)
+        assertEquals("7-days" to began, sheet.mine.run { shita?.key to at?.let(brooklyn::dateOf) })
+        val three = (sheet.earlier + sheet.others).single { it.shita.key == "3-days" }
+        assertEquals(LocalDate(2027, 1, 10), three.at?.let(brooklyn::dateOf))
+        assertTrue(three.hasPassed)
+    }
+
+    @Test
+    fun aTimeTheSunDoesNotReachIsNotToldAsHisShitas() {
+        val june = LocalDate(2026, 6, 21)
+        val helsinki = TestPlaces.helsinki
+
+        fun mine(zman: DayZman) = clock.zmanSheet(zman, june, helsinki, helsinki.at("2026-06-21T12:00"), shitos).mine
+        assertFalse(mine(Zman.NIGHTFALL).isReached)
+        assertTrue(mine(Zman.SUNSET).isReached)
+        assertTrue(sheet(Zman.NIGHTFALL, "2026-12-29T09:00").mine.isReached)
     }
 
     @Test

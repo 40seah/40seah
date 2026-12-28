@@ -15,9 +15,9 @@ import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.RowsCard
 import app.fortyseah.design.parts.SkippedRows
+import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.shortDateText
-import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
@@ -35,29 +35,31 @@ import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.hide
 import app.fortyseah.zmanim.ui.res.show
-import app.fortyseah.zmanim.ui.res.time_left_in
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zman_earlier_shitos
-import app.fortyseah.zmanim.ui.res.zman_earlier_than_yesterday
-import app.fortyseah.zmanim.ui.res.zman_later_than_yesterday
-import app.fortyseah.zmanim.ui.res.zman_none
+import app.fortyseah.zmanim.ui.res.zman_earlier_than_before
+import app.fortyseah.zmanim.ui.res.zman_later_than_before
 import app.fortyseah.zmanim.ui.res.zman_passed_shitos
 import app.fortyseah.zmanim.ui.res.zman_yours
 import app.fortyseah.zmanim.ui.text.aboutText
 import app.fortyseah.zmanim.ui.text.awayText
+import app.fortyseah.zmanim.ui.text.durationText
 import app.fortyseah.zmanim.ui.text.howText
+import app.fortyseah.zmanim.ui.text.leftText
+import app.fortyseah.zmanim.ui.text.noTimeText
+import app.fortyseah.zmanim.ui.text.otherDateText
 import app.fortyseah.zmanim.ui.text.shitaText
-import app.fortyseah.zmanim.ui.text.timeLeftText
 import app.fortyseah.zmanim.ui.text.timeNote
+import app.fortyseah.zmanim.ui.text.timeOrDash
 import app.fortyseah.zmanim.ui.text.warningText
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.absoluteValue
 import kotlin.time.Duration
-import kotlin.time.Instant
 
 /**
- * A tapped zman: what it is, and its shitos on the day of [sheet] at [place], built around his own (ADR 0139). [options]
- * are what else the app lets him set about it.
+ * A tapped zman: what it is, and its shitos on the day of [sheet] at [place], built around the user's own (ADR 0139).
+ * [options] are what else the app has to set about it.
  */
 @Composable
 fun ZmanSheetPage(
@@ -65,7 +67,7 @@ fun ZmanSheetPage(
     place: Place,
     rules: TimeRules,
     onClose: () -> Unit,
-    options: @Composable () -> Unit = {},
+    options: @Composable () -> Unit,
 ) = BottomSheet(onClose, zmanName(sheet.mine.zman.title)) {
     val zman = sheet.mine.zman
     Note(dateLineText(listOfNotNull(shortDateText(sheet.mine.date), sheet.mine.change?.let { changeText(it) })))
@@ -74,18 +76,18 @@ fun ZmanSheetPage(
     options()
 }
 
-/** "2 min later than yesterday"; null for a time that did not move. */
+/** "2 min later than the day before"; null for a time that did not move. */
 @Composable
 private fun changeText(change: Duration): String? {
-    val by = timeLeftText(change.absoluteValue)
+    val by = durationText(change.absoluteValue)
     return when {
-        change.isPositive() -> stringResource(Res.string.zman_later_than_yesterday, by)
-        change.isNegative() -> stringResource(Res.string.zman_earlier_than_yesterday, by)
+        change.isPositive() -> stringResource(Res.string.zman_later_than_before, by)
+        change.isNegative() -> stringResource(Res.string.zman_earlier_than_before, by)
         else -> null
     }
 }
 
-/** His shita, under those before it once he opens them, then the ones after it, and the rest folded. */
+/** The user's shita, under those before it once they are opened, then the ones after it, and the rest folded. */
 @Composable
 private fun Shitos(
     sheet: ZmanSheet,
@@ -93,26 +95,32 @@ private fun Shitos(
     rules: TimeRules,
 ) {
     var earlier by rememberSaveable { mutableStateOf(false) }
-    if (earlier) sheet.earlier.forEach { ShitaRow(it, place) }
-    HisRow(sheet, place, rules, earlier) { earlier = it }
+
+    @Composable
+    fun Row(
+        time: ShitaTime,
+        isNext: Boolean = false,
+    ) = ShitaRow(time, sheet.mine.date, place, isNext)
+    if (earlier) sheet.earlier.forEach { Row(it) }
+    OwnRow(sheet, place, rules, earlier) { earlier = it }
     if (sheet.passed.isNotEmpty()) {
         SkippedRows(stringResource(Res.string.zman_passed_shitos, sheet.passed.size.toString())) {
-            sheet.passed.forEach { ShitaRow(it, place) }
+            sheet.passed.forEach { Row(it) }
         }
     }
-    sheet.later.forEachIndexed { i, time -> ShitaRow(time, place, isNext = i == 0 && sheet.canStillMakeIt) }
+    sheet.later.forEachIndexed { i, time -> Row(time, isNext = i == 0 && sheet.canStillMakeIt) }
     if (sheet.others.isNotEmpty()) {
         FoldedRows(
             stringResource(Res.string.zman_all_shitos, sheet.others.size.toString()),
             stringResource(Res.string.show),
             stringResource(Res.string.hide),
-        ) { sheet.others.forEach { ShitaRow(it, place) } }
+        ) { sheet.others.forEach { Row(it) } }
     }
 }
 
-/** His own, framed, with the arrow that opens the [ZmanSheet.earlier] ones. */
+/** The user's own, framed, with the arrow that opens the [ZmanSheet.earlier] ones. */
 @Composable
-private fun HisRow(
+private fun OwnRow(
     sheet: ZmanSheet,
     place: Place,
     rules: TimeRules,
@@ -121,7 +129,7 @@ private fun HisRow(
 ) {
     val mine = sheet.mine
     val shita = mine.shita
-    val how = howOf(mine.zman, shita, rules)
+    val how = if (mine.isReached) howOf(mine.zman, shita, rules) else null
     // One of several is named as they are; a zman with a single way says how it is found.
     val label =
         when {
@@ -132,9 +140,17 @@ private fun HisRow(
     ListRow(
         label,
         Modifier.border(Sizes.Outline, color(LocalPalette.current.accent), RoundedCornerShape(Corner.Card)),
-        detail = awayText(mine) ?: timeNote(mine.at, mine.date, place, mine.sun),
-        value = valueText(mine.at, place),
+        detail =
+            dateLineOrNull(
+                listOfNotNull(
+                    warningText(shita?.warning).takeIf { how != null },
+                    awayText(mine),
+                    if (mine.isReached) timeNote(mine.at, mine.date, place, mine.sun) else noTimeText(mine.sun),
+                ),
+            ),
+        value = timeOrDash(mine.at, place.timeZone),
         strong = true,
+        boldTitle = true,
         mark = stringResource(Res.string.zman_yours).takeIf { shita != null && how != null },
         isOver = mine.at != null && mine.state != ZmanState.AHEAD,
     ) {
@@ -147,19 +163,14 @@ private fun HisRow(
 @Composable
 private fun ShitaRow(
     time: ShitaTime,
+    date: LocalDate,
     place: Place,
-    isNext: Boolean = false,
+    isNext: Boolean,
 ) = ListRow(
     shitaText(time.shita),
-    detail = warningText(time.shita.warning),
-    value = valueText(time.at, place),
+    detail = dateLineOrNull(listOfNotNull(warningText(time.shita.warning), otherDateText(time.at, date, place))),
+    value = timeOrDash(time.at, place.timeZone),
     strong = isNext,
-    mark = if (isNext) time.away?.let { stringResource(Res.string.time_left_in, timeLeftText(it)) } else null,
+    mark = if (isNext) time.away?.let { leftText(it) } else null,
     isOver = time.hasPassed,
 )
-
-@Composable
-private fun valueText(
-    at: Instant?,
-    place: Place,
-): String = at?.let { timeText(it, place.timeZone) } ?: stringResource(Res.string.zman_none)

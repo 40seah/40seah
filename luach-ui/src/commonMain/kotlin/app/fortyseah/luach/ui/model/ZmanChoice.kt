@@ -30,7 +30,7 @@ internal class ZmanChoice private constructor(
     val common: List<Shita>,
 ) {
     /** Whether it comes every day, and so has to say why on a day it does not. */
-    val isDaily: Boolean = zman?.occasional != true
+    val isDaily: Boolean = zman?.isOccasional != true
 
     /** The rest of what the library has. */
     val others: List<Shita> = library.all - common.toSet()
@@ -57,7 +57,7 @@ internal class ZmanChoice private constructor(
 
         /** The keys of the luach times that have more than one shita. */
         private fun luach(occasional: Boolean) =
-            LuachZman.entries.filter { it.occasional == occasional && it.library.all.size > 1 }.map(ZmanimTable::key)
+            LuachZman.entries.filter { it.isOccasional == occasional && it.library.all.size > 1 }.map(ZmanimTable::key)
 
         fun of(
             zman: LuachZman,

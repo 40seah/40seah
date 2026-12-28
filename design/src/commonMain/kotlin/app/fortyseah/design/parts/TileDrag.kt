@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -45,6 +46,7 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
 import app.fortyseah.design.theme.CapFontScale
@@ -69,10 +71,12 @@ sealed interface Drop {
     data object Remove : Drop
 }
 
-/** The tile he holds, if any, and what is under his finger. Compose has no grid whose items are dragged (ADR 0139). */
+/** The tile held, if any, and what is under the finger. Compose has no grid whose items are dragged (ADR 0139). */
 @Stable
 class TileDrag internal constructor(
     private val feel: HapticFeedback,
+    /** How far the finger goes, in pixels, before the page scrolls and the pin and the bin count: they rise under it. */
+    private val reach: Float,
     private val onDrop: (String, Drop) -> Unit,
 ) {
     private val places = mutableMapOf<Drop, LayoutCoordinates>()
@@ -88,13 +92,21 @@ class TileDrag internal constructor(
     private var finger by mutableStateOf(Offset.Zero)
     private var grip = Offset.Zero
 
+    private var liftedAt = Offset.Zero
+    private var hasMoved by mutableStateOf(false)
+
+    /** Raised as the page scrolls under a finger that rests. */
+    private var frames by mutableIntStateOf(0)
+
     /** What the tile held would be dropped on. */
     val over: Drop? by derivedStateOf {
         val at = finger
+        frames
         held?.let { key ->
-            // The places to drop on lie over the page, so they come first.
             places.entries
                 .filter { (drop, place) -> drop != Drop.On(key) && place.isAttached && at in place.boundsInRoot() }
+                .filter { (drop, _) -> hasMoved || drop is Drop.On }
+                // The places to drop on lie over the page, so they come first.
                 .minByOrNull { it.key is Drop.On }
                 ?.key
         }
@@ -119,6 +131,8 @@ class TileDrag internal constructor(
         at: Offset,
     ) {
         grip = at
+        drawn[key]?.let { liftedAt = it.localToRoot(at) }
+        hasMoved = false
         moveTo(key, at)
         held = key
         feel.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -130,6 +144,11 @@ class TileDrag internal constructor(
         at: Offset,
     ) {
         drawn[key]?.let { finger = it.localToRoot(at) }
+        if ((finger - liftedAt).getDistance() > reach) hasMoved = true
+    }
+
+    internal fun scrolled() {
+        frames++
     }
 
     /** How far the tile held is from its place on the page. */
@@ -154,7 +173,7 @@ class TileDrag internal constructor(
         edge: Float,
     ): Float =
         when {
-            over is Drop.Pin || over is Drop.Remove -> 0f
+            !hasMoved || over is Drop.Pin || over is Drop.Remove -> 0f
             finger.y < page.top + edge -> -(page.top + edge - finger.y).coerceAtMost(edge) / edge
             finger.y > page.bottom - edge -> (finger.y - page.bottom + edge).coerceAtMost(edge) / edge
             else -> 0f
@@ -165,10 +184,14 @@ class TileDrag internal constructor(
 fun rememberTileDrag(onDrop: (key: String, on: Drop) -> Unit): TileDrag {
     val feel = LocalHapticFeedback.current
     val latest by rememberUpdatedState(onDrop)
-    return remember(feel) { TileDrag(feel) { key, on -> latest(key, on) } }
+    val reach = with(LocalDensity.current) { Sizes.DropTarget.toPx() / 2 }
+    return remember(feel, reach) { TileDrag(feel, reach) { key, on -> latest(key, on) } }
 }
 
-/** Lets the tile [key] of this [shape] be held and dragged by [drag], and tapped where [onTap] has a name and an act. */
+/**
+ * Lets the tile [key] of this [shape] be held and dragged by [drag], and tapped where [onTap] has a name and an act. A
+ * screen reader hears it as one.
+ */
 fun Modifier.heldBy(
     drag: TileDrag,
     key: String,
@@ -188,7 +211,9 @@ fun Modifier.heldBy(
                 scaleY = LIFTED
             }
         }.onPlaced { drag.drawn(key, it) }
-        .press(onTap?.second, label = onTap?.first)
+        // A hold is no tap, and does not stay pressed.
+        .press(onTap?.second, label = onTap?.first, enabled = drag.held != key)
+        .semantics(mergeDescendants = true) {}
         // Inside the tap, so that a hold takes the finger from it.
         .pointerInput(drag, key) {
             detectDragGesturesAfterLongPress(
@@ -212,6 +237,7 @@ fun Modifier.scrollsFor(
         LaunchedEffect(drag.held) {
             while (drag.held != null) {
                 withFrameNanos {}
+                drag.scrolled()
                 val pull = drag.pull(bounds, edge)
                 if (pull != 0f) page.scrollBy(pull * edge * PULL_A_FRAME)
             }
@@ -219,10 +245,14 @@ fun Modifier.scrollsFor(
         onGloballyPositioned { bounds = it.boundsInRoot() }
     }
 
-/** The two places that rise at the foot of the page while a tile is held: one keeps it at the top, one removes it. */
+/**
+ * The two places that rise at the foot of the page while a tile is held: one that pins it, or lets one that [isPinned] go, and
+ * one that removes it.
+ */
 @Composable
 fun DropTargets(
     drag: TileDrag,
+    isPinned: Boolean,
     pin: String,
     remove: String,
     modifier: Modifier = Modifier,
@@ -239,7 +269,7 @@ fun DropTargets(
             Modifier.fillMaxWidth().padding(bottom = Space.Large),
             Arrangement.spacedBy(Space.End, Alignment.CenterHorizontally),
         ) {
-            DropTarget(drag, Drop.Pin, LineIcon.TACK, pin)
+            DropTarget(drag, Drop.Pin, if (isPinned) LineIcon.CLOCK else LineIcon.TACK, pin)
             DropTarget(drag, Drop.Remove, LineIcon.TRASH, remove)
         }
     }

@@ -7,31 +7,33 @@ import kotlinx.datetime.LocalTime
 import kotlin.time.Duration
 import kotlin.time.Instant
 
-/** What he chose that Today goes by, beside the clock's own rules. */
+/** What the user chose that Today goes by, beside the clock's own rules. */
 data class TodayChoices(
     /** The shitos each luach time is by; none where it is off. */
     val shitos: Map<LuachZman, List<Shita>>,
-    val chanukah: ChanukahLighting = ChanukahLighting.NIGHTFALL,
+    val chanukah: ChanukahLighting,
     /** The zmanim that may take the banner when they are next. */
-    val mayLead: Set<DayZman> = StartingToday.MAY_LEAD,
-    val tiles: List<PlacedTile> = StartingToday.TILES,
-    /** The [BannerCard.coming] of each card he was shown. */
-    val seen: Set<String> = emptySet(),
+    val mayLead: Set<DayZman>,
+    val tiles: List<PlacedTile>,
+    /** The [BannerCard.coming] of each card the user was shown. */
+    val seen: Set<String>,
 )
 
 /** Everything the zmanim app's Today shows at one moment: [HalachicClock.today]'s answer (ADR 0139). */
 data class Today(
     /** The day it is, which turns at nightfall, or at chatzos halaylah where no nightfall comes. */
     val day: CalendarDay,
-    /** From nightfall until his alos. */
+    /** From nightfall until alos. */
     val isNight: Boolean,
+    /** Shabbos or Yom Tov, on a night that comes in before it ends, as the user's tzeis can; else null. */
+    val stillOn: RestEnd?,
     val sun: SunKind,
     val sky: Sky,
     /** The day or the night on the banner's arc; null where the sun does not rise or set. */
     val arc: Arc?,
     /** In their fixed order, the next zman first. */
     val cards: List<BannerCard>,
-    /** His tiles in the order he has them, without one whose zman is off or that only repeats the banner. */
+    /** The user's tiles in their order, without one whose zman is off or that only repeats the banner. */
     val tiles: List<TodayTile>,
 ) {
     /** The civil evening this day's night began on. */
@@ -73,7 +75,7 @@ data class Stretch(
 data class Arc(
     val isNight: Boolean,
     val stretch: Stretch,
-    /** His tiles' zmanim that are on it. */
+    /** The zmanim of the user's tiles that are on it. */
     val dots: List<ArcDot>,
     /** The moon's place in its month now, for the night's arc: 0 is the molad, a half is full. */
     val moon: Float,
@@ -87,12 +89,12 @@ data class ArcDot(
     val isNext: Boolean,
 )
 
-/** How much a card asks of him. */
+/** How much a card asks of the user. */
 enum class CardLevel {
     /** The banner opens on it. */
     LEADS,
 
-    /** Its name is shown beside the dots, as he has not seen it since it came. */
+    /** Its name is shown beside the dots, as it was not seen since it came. */
     ANNOUNCED,
 
     QUIET,
@@ -101,7 +103,7 @@ enum class CardLevel {
 /** A card of the banner. */
 data class BannerCard(
     val matter: Matter,
-    /** Names this coming of it, such as this month's Kiddush Levana, to remember that he saw it. */
+    /** Names this coming of it, such as this month's Kiddush Levana, to remember that it was seen. */
     val coming: String,
     val level: CardLevel,
 )
@@ -109,19 +111,34 @@ data class BannerCard(
 /** What a card tells. */
 sealed interface Matter
 
-/** What a tile tells. */
-sealed interface TileFact
+/** The end of Shabbos or Yom Tov: of which [day], and when; null where the sun gives none. */
+data class RestEnd(
+    val day: CalendarDay,
+    val at: Instant?,
+)
 
-/** Where a zman stands by his own shita. */
+/** What a tile tells. */
+sealed interface TileFact {
+    /** It is a time of a coming civil day. */
+    val isOfAnotherDay: Boolean get() = false
+}
+
+/** Where a zman stands by the user's own shita. */
 enum class ZmanState {
     AHEAD,
 
-    /** It is over by his shita, and a later one among the common shitos is still open. */
+    /** It is over by that shita, and a later one among the common shitos is still open. */
     CAUTION,
     PASSED,
 }
 
-/** A zman of one day by his shita. */
+/** A last time that is still open by [shita], [until] then. */
+data class OpenShita(
+    val shita: Shita,
+    val until: Instant,
+)
+
+/** A zman of one day by the user's shita. */
 data class ZmanFact(
     val zman: DayZman,
     /** The civil date whose zman it is. */
@@ -130,22 +147,34 @@ data class ZmanFact(
     val shita: Shita?,
     /** To the minute; null where the sun gives none that day. */
     val at: Instant?,
+    /** The sun reaches it; or chatzos halaylah, which no shita of the zman gives, stands in its place. */
+    val isReached: Boolean,
     val state: ZmanState,
+    /** Where it is [ZmanState.CAUTION], the first of the common shitos that are still open. */
+    val openBy: OpenShita?,
     /** How long until it, or since it, by the minutes of the clock; null without a time. */
     val away: Duration?,
-    /** It is a time of a coming civil day, but for chatzos halaylah, which is tonight's. */
-    val isOfAnotherDay: Boolean,
+    /** But not for chatzos halaylah, which is tonight's. */
+    override val isOfAnotherDay: Boolean,
     /** How much later by the clock than the day before, less than nothing when earlier; null when it is not daily. */
     val change: Duration?,
     /** What the sun does that day, which says why there is no time. */
     val sun: SunKind,
-) : TileFact
+) : TileFact {
+    /** It is by one of several shitos. */
+    val hasChoice: Boolean get() = shita != null && (zman as? LuachZman)?.only == null
 
-/** The zman he is to look at now: the soonest that may take the banner. */
+    /** Until when it can still be made; null once it is over, or without a time. */
+    val openUntil: Instant? get() = if (state == ZmanState.AHEAD) at else openBy?.until
+}
+
+/** The zman to look at now: the soonest that may take the banner. */
 data class NextZman(
     val zman: ZmanFact,
 ) : Matter,
-    TileFact
+    TileFact {
+    override val isOfAnotherDay: Boolean get() = zman.isOfAnotherDay
+}
 
 /** The last times for chametz on Erev Pesach, each with how much of the day until it has passed. */
 data class Chametz(
@@ -156,8 +185,9 @@ data class Chametz(
 data class Fast(
     val day: CalendarDay,
     val span: ToldSpan,
-    /** It has begun: how much has passed, null where the sun gives one of its ends no time. */
+    /** It has begun: how much has passed, null where the sun gives its beginning no time. */
     val stretch: Stretch?,
+    /** It has begun, or the sun gives no time for when it does. */
     val hasBegun: Boolean,
     /** Until it begins, or once it has, until it ends. */
     val left: Duration,
@@ -170,9 +200,10 @@ data class Fast(
 /** Candles for Shabbos or Yom Tov, lit before shkiah. */
 data class Candles(
     val zman: ZmanFact,
-    /** The day of Shabbos or Yom Tov after which weekday comes again, and when that is. */
-    val ends: CalendarDay,
-    val endsAt: Instant?,
+    /** They are for Shabbos; else for Yom Tov. */
+    val isForShabbos: Boolean,
+    /** When weekday comes again. */
+    val ends: RestEnd,
 ) : Matter
 
 /** The candles of the next night of Chanukah, or of tonight. */
@@ -198,7 +229,7 @@ data class OmerToCome(
     val evening: LocalDate,
 ) : TileFact
 
-/** A month's Kiddush Levana by his shitos. */
+/** A month's Kiddush Levana by the user's shitos. */
 data class KiddushLevana(
     val span: ToldSpan,
     /** The civil evenings of its nights, each with the moon's place in its month that night. */
@@ -250,7 +281,7 @@ data class DayBar(
     val windows: List<DayWindow>,
     /** From the first window to the end of the last, with [Stretch.passed] at nothing before it and 1 after it. */
     val stretch: Stretch,
-    val isOfAnotherDay: Boolean,
+    override val isOfAnotherDay: Boolean,
 ) : TileFact
 
 /** What a [DayWindow] is for. */
@@ -268,10 +299,10 @@ data class DayWindow(
 /** Netz to the second, for who davens by it: the one time that is not rounded. */
 data class SunriseToTheSecond(
     val at: Instant,
-    val isOfAnotherDay: Boolean,
+    override val isOfAnotherDay: Boolean,
 ) : TileFact
 
-/** The parsha of the Shabbos that comes. */
+/** The parsha of the Shabbos it is, or of the one to come. */
 data class ComingParsha(
     val parsha: JewishCalendar.Parsha,
 ) : TileFact
@@ -296,6 +327,9 @@ data class NoTime(
 data class TodayTile(
     val placed: PlacedTile,
     val fact: TileFact,
-    /** It is the next zman, while another card leads the banner. */
+    /** It is the first zman to come of all the tiles, while the banner opens on another matter. */
     val isNext: Boolean,
-)
+) {
+    /** The zman it shows, if it is of one. */
+    val zman: ZmanFact? get() = (fact as? NextZman)?.zman ?: fact as? ZmanFact
+}

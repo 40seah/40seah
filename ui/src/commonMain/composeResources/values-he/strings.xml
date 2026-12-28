@@ -115,7 +115,6 @@
     </plurals>
     <string name="entry_answer">תשובה</string>
     <string name="entry_note">הערה</string>
-    <string name="entry_note_add">הוספה</string>
 
     <string name="entry_choose_time">בחירה</string>
     <string name="hint_needs_time">יש לבחור שעה כדי לשמור</string>
@@ -605,7 +604,6 @@
     <string name="entry_day">יום</string>
     <string name="entry_night_of">ליל</string>
     <string name="entry_today">היום</string>
-    <string name="entry_tonight">הלילה</string>
     <string name="entry_last_night">אתמול בלילה</string>
     <string name="entry_edit_title">עריכת רישום</string>
     <string name="entry_save">שמירה</string>
@@ -731,7 +729,6 @@
     <string name="entry_mikvah_shailah_open">שאלה עדיין פתוחה · ליל הטבילה תקף רק אם התשובה היא שמותר</string>
     <string name="settings_bedikos">בדיקות</string>
     <string name="bedikos_explain">סימון הבדיקות במסך היום, והערה כשחסרה אחת.</string>
-    <string name="bedikos_day">יום %1$s</string>
     <string name="bedikos_required">חובה לבדוק ביום 1 וביום 7</string>
     <string name="bedikos_required_note">בלי הסימון, האפליקציה לא תזכיר את הבדיקה ולא תשאל עליה.</string>
     <string name="bedikos_keep">להשאיר מסומן</string>

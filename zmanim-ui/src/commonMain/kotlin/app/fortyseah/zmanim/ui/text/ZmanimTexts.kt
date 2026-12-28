@@ -37,24 +37,30 @@ import app.fortyseah.zmanim.ui.res.sun_never_rises
 import app.fortyseah.zmanim.ui.res.sun_never_sets
 import app.fortyseah.zmanim.ui.res.sun_no_time
 import app.fortyseah.zmanim.ui.res.sun_stays_high
-import app.fortyseah.zmanim.ui.res.time_left_days
-import app.fortyseah.zmanim.ui.res.time_left_days_short
-import app.fortyseah.zmanim.ui.res.time_left_hours
-import app.fortyseah.zmanim.ui.res.time_left_hours_short
+import app.fortyseah.zmanim.ui.res.time_ago
+import app.fortyseah.zmanim.ui.res.time_days
+import app.fortyseah.zmanim.ui.res.time_days_short
+import app.fortyseah.zmanim.ui.res.time_hours
+import app.fortyseah.zmanim.ui.res.time_hours_short
 import app.fortyseah.zmanim.ui.res.time_left_in
-import app.fortyseah.zmanim.ui.res.time_left_minutes
+import app.fortyseah.zmanim.ui.res.time_minutes
+import app.fortyseah.zmanim.ui.res.time_minutes_short
 import app.fortyseah.zmanim.ui.res.time_passed_ago
 import app.fortyseah.zmanim.ui.res.time_passed_now
 import app.fortyseah.zmanim.ui.res.twilight_degrees_value
 import app.fortyseah.zmanim.ui.res.twilight_minutes_value
+import app.fortyseah.zmanim.ui.res.zman_none
 import app.fortyseah.zmanim.ui.res.zmanim_before_sunset
 import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
 import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_sea_level
 import app.fortyseah.zmanim.warning
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -191,42 +197,75 @@ fun timeNote(
     date: LocalDate,
     place: Place,
     sun: SunKind?,
-): String? = if (at == null) noTimeText(sun) else place.dateOf(at).takeIf { it != date }?.let { shortDateText(it) }
+): String? = if (at == null) noTimeText(sun) else otherDateText(at, date, place)
 
-/** How long is left, in its two largest units: "52 min", "3 h 5 min", "2 d 4 h", or where it [isShort] "3h 5m". */
+/** The date a time [at] is on, where that is not [date]; null without a time. */
 @Composable
-fun timeLeftText(
-    left: Duration,
+fun otherDateText(
+    at: Instant?,
+    date: LocalDate,
+    place: Place,
+): String? = at?.let(place::dateOf)?.takeIf { it != date }?.let { shortDateText(it) }
+
+/** The clock time of [at] in [tz], or a dash where there is none. */
+@Composable
+fun timeOrDash(
+    at: Instant?,
+    tz: TimeZone,
+): String = at?.let { timeText(it, tz) } ?: stringResource(Res.string.zman_none)
+
+/** A length of time in its two largest units: "52 min", "3 h 5 min", "2 d", or where it [isShort] "3h 5m". */
+@Composable
+fun durationText(
+    time: Duration,
     isShort: Boolean = false,
 ): String =
-    left.toComponents { days, hours, minutes, _, _ ->
-        when {
-            days > 0 -> {
-                val text = if (isShort) Res.string.time_left_days_short else Res.string.time_left_days
-                stringResource(text, days.toString(), hours.toString())
-            }
-
-            hours > 0 -> {
-                val text = if (isShort) Res.string.time_left_hours_short else Res.string.time_left_hours
-                stringResource(text, hours.toString(), minutes.toString())
-            }
-
-            else -> {
-                stringResource(Res.string.time_left_minutes, minutes.toString())
-            }
-        }
+    time.toComponents { days, hours, minutes, _, _ ->
+        val short = isShort && time >= 1.hours
+        listOf(
+            days to if (short) Res.string.time_days_short else Res.string.time_days,
+            hours.toLong() to if (short) Res.string.time_hours_short else Res.string.time_hours,
+            minutes.toLong() to if (short) Res.string.time_minutes_short else Res.string.time_minutes,
+        ).dropWhile { (number, unit) -> number == 0L && unit != Res.string.time_minutes }
+            .take(2)
+            .filterIndexed { i, (number, _) -> i == 0 || number > 0 }
+            .map { (number, unit) -> stringResource(unit, number.toString()) }
+            .joinToString(" ")
     }
 
-/** "in 26 min", or once it has come "passed 26 min ago"; null without a time, or where that is not said. */
+/** "in 26 min". */
+@Composable
+fun leftText(
+    left: Duration,
+    isShort: Boolean = false,
+): String = stringResource(Res.string.time_left_in, durationText(left, isShort))
+
+/** "26 min ago". */
+@Composable
+fun agoText(
+    since: Duration,
+    isShort: Boolean = false,
+): String = goneText(Res.string.time_ago, since, isShort)
+
+@Composable
+private fun goneText(
+    text: StringResource,
+    since: Duration,
+    isShort: Boolean,
+) = if (since <
+    1.minutes
+) {
+    stringResource(Res.string.time_passed_now)
+} else {
+    stringResource(text, durationText(since, isShort))
+}
+
+/** How far a [zman] is: "in 26 min", or once it has come "passed 26 min ago"; null without a time. */
 @Composable
 fun awayText(
     zman: ZmanFact,
     isShort: Boolean = false,
 ): String? =
     zman.away?.let {
-        when {
-            zman.state == ZmanState.AHEAD -> stringResource(Res.string.time_left_in, timeLeftText(it, isShort))
-            it < 1.minutes -> stringResource(Res.string.time_passed_now)
-            else -> stringResource(Res.string.time_passed_ago, timeLeftText(it, isShort))
-        }
+        if (zman.state == ZmanState.AHEAD) leftText(it, isShort) else goneText(Res.string.time_passed_ago, it, isShort)
     }

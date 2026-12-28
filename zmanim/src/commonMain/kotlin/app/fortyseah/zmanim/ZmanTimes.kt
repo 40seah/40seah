@@ -10,15 +10,14 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 
-/** Whether this zman comes on some days only. */
-val DayZman.isOccasional: Boolean
-    get() =
-        when (this) {
-            is Zman -> this == Zman.CANDLE_LIGHTING || this == Zman.HAVDALAH
-            is LuachZman -> occasional
-        }
+/** Where any zman of a civil date stands at [now] in [place], by this clock and the user's [shitos]. */
+fun HalachicClock.zmanFacts(
+    place: Place,
+    now: Instant,
+    shitos: Map<LuachZman, List<Shita>>,
+): (DayZman, LocalDate) -> ZmanFact = ZmanTimes(this, place, now, shitos)::fact
 
-/** The zmanim at [place] by [clock] and his [shitos], as they stand at [now]. One is made for each look at the time. */
+/** The zmanim at [place] by [clock] and the user's [shitos], as they stand at [now]. One is made for each look at the time. */
 internal class ZmanTimes(
     val clock: HalachicClock,
     val place: Place,
@@ -30,13 +29,13 @@ internal class ZmanTimes(
     /** The minute the clock shows, which time left and time gone are counted from. */
     private val minute = now.roundedEarlier()
 
-    val civilDate: LocalDate = place.dateOf(now)
+    private val civilDate: LocalDate = place.dateOf(now)
 
     fun sun(date: LocalDate): SunDay = suns.getOrPut(date) { clock.sunDay(date, place) }
 
     fun isOn(zman: DayZman): Boolean = zman is Zman || shitaOf(zman) != null
 
-    /** His shita of [zman]; null where it is off, or has one way to work it out. */
+    /** The user's shita of [zman]; null where it is off, or has one way to work it out. */
     fun shitaOf(zman: DayZman): Shita? =
         when (zman) {
             is LuachZman -> shitos[zman]?.firstOrNull()
@@ -44,10 +43,10 @@ internal class ZmanTimes(
             else -> null
         }
 
-    /** The shitos of [zman] to show first, his own among them. */
+    /** The shitos of [zman] to show first, the user's own among them. */
     fun commonOf(zman: DayZman): List<Shita> {
-        val his = shitaOf(zman) ?: return emptyList()
-        return ((if (zman is LuachZman) zman.common else COMMON_TZEIS) + his).distinct()
+        val own = shitaOf(zman) ?: return emptyList()
+        return ((if (zman is LuachZman) zman.common else COMMON_TZEIS) + own).distinct()
     }
 
     /** Every shita of [zman], for one that has a choice. */
@@ -58,20 +57,25 @@ internal class ZmanTimes(
             else -> emptyList()
         }
 
-    /** When [zman] is on [date] by each of [by], to the minute; null where it does not come. */
+    /**
+     * When [zman] is on [date] by each of [by], to the minute; null where it does not come. Kiddush Levana's are of the
+     * month whose time by the user's own shita is on [date], and by another can be on another date.
+     */
     fun timesOf(
         zman: DayZman,
         date: LocalDate,
         by: List<Shita>,
-    ): Map<Shita, Instant?> =
-        if (zman is LuachZman) {
-            val times = clock.luachBySun(sun(date), place, mapOf(zman to by)).associate { it.shita to it.at }
-            by.associateWith(times::get)
-        } else {
-            by.associateWith { tzeisBySun(it, date, place) }
+    ): Map<Shita, Instant?> {
+        if (zman !is LuachZman) return by.associateWith { tzeisBySun(it, date, place) }
+        if (by.any { it.isOfTheMoon }) {
+            val month = shitaOf(zman)?.let { clock.monthOfKiddushLevana(zman, it, date, place) }
+            return by.associateWith { shita -> month?.let { clock.kiddushLevanaAt(zman, shita, it, place) } }
         }
+        val times = clock.luachBySun(sun(date), place, mapOf(zman to by)).associate { it.shita to it.at }
+        return by.associateWith(times::get)
+    }
 
-    /** When [zman] is on [date] by his own shita, to the minute; null where it does not come. */
+    /** When [zman] is on [date] by the user's own shita, to the minute; null where it does not come. */
     fun timeOf(
         zman: DayZman,
         date: LocalDate,
@@ -91,42 +95,43 @@ internal class ZmanTimes(
             else -> true
         }
 
-    /** Until when [zman] of [date] can still be made by his shita, or else by a common one; null once none is left. */
-    fun openUntil(
+    /** The common shita that closes first of those by which [zman] of [date] is still open; null where none is. */
+    private fun openBy(
         zman: DayZman,
         date: LocalDate,
-    ): Instant? {
-        val his = timeOf(zman, date) ?: return null
-        if (his > now || zman !is LuachZman || !zman.isDeadline) return his.takeIf { it > now }
-        return timesOf(zman, date, zman.common)
-            .values
-            .filterNotNull()
-            .filter { it > now }
-            .minOrNull()
-    }
+    ): OpenShita? =
+        timesOf(zman, date, (zman as? LuachZman)?.takeIf { it.isDeadline }?.common.orEmpty())
+            .mapNotNull { (shita, at) -> at?.takeIf { it > now }?.let { OpenShita(shita, it) } }
+            .minByOrNull { it.until }
 
     fun fact(
         zman: DayZman,
         date: LocalDate,
     ): ZmanFact {
         val at = timeOf(zman, date)
+        val openBy = if (at == null || at > now) null else openBy(zman, date)
         return ZmanFact(
             zman = zman,
             date = date,
             shita = shitaOf(zman),
             at = at,
+            isReached = zman !is Zman || sun(date).reaches(zman),
             state =
                 when {
                     at == null || at > now -> ZmanState.AHEAD
-                    openUntil(zman, date) != null -> ZmanState.CAUTION
+                    openBy != null -> ZmanState.CAUTION
                     else -> ZmanState.PASSED
                 },
+            openBy = openBy,
             away = at?.let(::away),
-            isOfAnotherDay = zman != LuachZman.MIDNIGHT && at != null && place.dateOf(at) > civilDate,
+            isOfAnotherDay = zman != LuachZman.MIDNIGHT && at != null && isOfAnotherDay(at),
             change = at?.let { timeOf(zman, date.eveningBefore())?.takeUnless { zman.isOccasional }?.laterBy(it) },
             sun = sun(date).kind,
         )
     }
+
+    /** Whether [at] is on a coming civil day. */
+    fun isOfAnotherDay(at: Instant): Boolean = place.dateOf(at) > civilDate
 
     /** How long [at] is from now, before or after, by the minutes of the clock. */
     fun away(at: Instant): Duration = (at - minute).absoluteValue

@@ -60,11 +60,10 @@ internal val FIRST_DAWN = Shita("16.1-degrees") { it.alos16Point1Degrees }
  */
 enum class LuachZman(
     override val key: String,
-    override val rounded: (Instant) -> Instant,
+    val rounded: (Instant) -> Instant,
     vararg shitos: Shita,
-    /** It comes on some days only, and is not listed on the others. */
-    val occasional: Boolean = false,
-    /** The last time for something that a day has: who missed it by his shita may still make it by a later one. */
+    override val isOccasional: Boolean = false,
+    /** The last time for something that a day has: a user who missed it by one shita may still make it by a later one. */
     val isDeadline: Boolean = false,
 ) : DayZman {
     DAWN(
@@ -107,7 +106,7 @@ enum class LuachZman(
         Shita("mga-72-minutes") { it.sofZmanAchilasChametzMGA72Minutes },
         Shita("mga-16.1-degrees") { it.sofZmanAchilasChametzMGA16Point1Degrees },
         Shita("gra") { it.sofZmanAchilasChametzGRA },
-        occasional = true,
+        isOccasional = true,
         isDeadline = true,
     ),
     LATEST_BURNING_CHAMETZ(
@@ -116,7 +115,7 @@ enum class LuachZman(
         Shita("mga-72-minutes") { it.sofZmanBiurChametzMGA72Minutes },
         Shita("mga-16.1-degrees") { it.sofZmanBiurChametzMGA16Point1Degrees },
         Shita("gra") { it.sofZmanBiurChametzGRA },
-        occasional = true,
+        isOccasional = true,
         isDeadline = true,
     ),
     MIDDAY("midday", Instant::roundedEarlier, Shita("chatzos") { it.chatzosHayom }),
@@ -158,7 +157,7 @@ enum class LuachZman(
         Shita("3-days", atNight = ComprehensiveZmanimCalendar::getTchilasZmanKidushLevana3Days) {
             it.tchilasZmanKidushLevana3Days
         },
-        occasional = true,
+        isOccasional = true,
     ),
     LATEST_KIDDUSH_LEVANA(
         "latest-kiddush-levana",
@@ -169,7 +168,7 @@ enum class LuachZman(
         Shita("15-days", atNight = ComprehensiveZmanimCalendar::getSofZmanKidushLevana15Days) {
             it.sofZmanKidushLevana15Days
         },
-        occasional = true,
+        isOccasional = true,
     ),
     ;
 

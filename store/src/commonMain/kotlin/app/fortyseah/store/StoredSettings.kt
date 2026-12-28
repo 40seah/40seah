@@ -75,6 +75,13 @@ open class StoredSettings(
     /** The text stored for [setting], or null when there is none or it holds something else. */
     fun text(setting: Setting): String? = get(setting).textOrNull()
 
+    /** The one of [choices] whose [key] is stored for [setting]; null when there is none. */
+    fun <T> choice(
+        setting: Setting,
+        choices: Iterable<T>,
+        key: (T) -> String,
+    ): T? = text(setting)?.let { stored -> choices.firstOrNull { key(it) == stored } }
+
     /** Whether the switch [setting] is on; [atFirst] until it is turned. */
     fun isOn(
         setting: Setting,

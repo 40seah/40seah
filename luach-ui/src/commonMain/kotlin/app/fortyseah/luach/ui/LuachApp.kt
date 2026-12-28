@@ -52,7 +52,8 @@ fun LuachApp(
 
 @Composable
 private fun Screens(model: LuachModel) {
-    val now = rememberNow(model.inFront, model.revision, model::now)
+    // As he comes back, not as it was when he left.
+    val now = maxOf(rememberNow(model.inFront, model.revision, model::now), model.returnedAt)
     CheckTravel(model.locations, model.returnedAt, model.inFront, model.settingUp)
     // The tabs keep their saved state while "Where are you?" is drawn instead.
     val pages = rememberSaveableStateHolder()

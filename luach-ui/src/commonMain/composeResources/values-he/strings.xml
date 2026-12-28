@@ -14,10 +14,9 @@
 
     <!-- The cards of Today’s banner: what is over the name, then the lines under it -->
     <string name="card_next">הבא בתור</string>
-    <string name="card_ago">לפני %1$s</string>
     <string name="card_from">מ־%1$s</string>
+    <string name="card_from_date">מ%1$s</string>
     <string name="card_until">עד %1$s</string>
-    <string name="card_tonight">הלילה</string>
     <string name="chametz">חמץ</string>
     <string name="fast">צום</string>
     <string name="fast_begins">הצום מתחיל</string>
@@ -31,7 +30,6 @@
     <string name="chanukah_night">לילה %1$s מתוך 8</string>
     <string name="omer">עומר</string>
     <string name="omer_count">ספירת העומר</string>
-    <string name="omer_day">יום %1$s</string>
     <string name="this_and_that">%1$s ו%2$s</string>
     <string name="omer_begins">מתחיל: %1$s</string>
     <string name="kiddush_levana">קידוש לבנה</string>
@@ -57,6 +55,11 @@
         <item quantity="two">יומיים</item>
         <item quantity="other">%1$s ימים</item>
     </plurals>
+    <plurals name="omer_and_days">
+        <item quantity="one">ויום אחד</item>
+        <item quantity="two">ויומיים</item>
+        <item quantity="other">ו־%1$s ימים</item>
+    </plurals>
     <plurals name="kiddush_levana_nights">
         <item quantity="one">נותר לילה אחד</item>
         <item quantity="two">נותרו שני לילות</item>
@@ -65,7 +68,7 @@
 
     <!-- Today’s tiles, and the sheet that adds one -->
     <string name="tile_next_zman">הזמן הבא</string>
-    <string name="tile_day_bar">היום</string>
+    <string name="tile_day_bar">מהלך היום</string>
     <string name="tile_sunrise_second">הנץ עד השנייה</string>
     <string name="tile_parsha">פרשה</string>
     <string name="tile_molad">מולד</string>
@@ -84,7 +87,6 @@
     <string name="zman_short_plag">פלג</string>
     <string name="zman_short_bein_hashmashos">בין השמשות</string>
     <string name="zman_short_nightfall">צאת</string>
-    <string name="tile_add">הוספה</string>
     <string name="tile_add_title">הוספה לדף שלכם</string>
     <string name="tile_add_note">מה שתוסיפו יופיע למעלה, ויישאר במקום שבו תשימו אותו.</string>
     <string name="tile_add_none">הכול כבר בדף שלכם.</string>
@@ -97,6 +99,9 @@
     <string name="tile_pinned">הוצמד למעלה</string>
     <string name="tile_follows">הוא שוב לפי היום</string>
     <string name="tile_stays">הוא יישאר במקום ששמתם אותו</string>
+    <string name="tile_hold">לחיצה ארוכה על משבצת מזיזה אותה, מצמידה אותה למעלה או מסירה אותה.</string>
+    <string name="tile_over">עבר לפי השיטה שלכם, ועדיין אפשר לפי שיטה מאוחרת יותר</string>
+    <string name="tile_coming_day">של יום אחר</string>
     <string name="tile_removed">%1$s הוסר</string>
     <string name="tile_added">%1$s נוסף למעלה</string>
     <string name="undo">ביטול הפעולה</string>

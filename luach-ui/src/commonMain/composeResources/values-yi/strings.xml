@@ -6,7 +6,7 @@
 
     <!-- Today -->
     <string name="today_options">אפציעס פונעם בלאט</string>
-    <string name="today_share">שעירן די זמנים פון היינט</string>
+    <string name="today_share">שעירן די זמנים פון טאג</string>
     <string name="today_stay_on">האלטן די סקרין אן</string>
     <string name="today_shitos">ווייזן די שיטות</string>
     <string name="today_your_zmanim">אייערע זמנים</string>
@@ -14,10 +14,9 @@
 
     <!-- The cards of Today’s banner: what is over the name, then the lines under it -->
     <string name="card_next">קומענדיג</string>
-    <string name="card_ago">שוין %1$s</string>
     <string name="card_from">פון %1$s</string>
+    <string name="card_from_date">פון %1$s</string>
     <string name="card_until">ביז %1$s</string>
-    <string name="card_tonight">היינט ביינאכט</string>
     <string name="chametz">חמץ</string>
     <string name="fast">תענית</string>
     <string name="fast_begins">דער תענית הייבט זיך אן</string>
@@ -31,7 +30,6 @@
     <string name="chanukah_night">נאכט %1$s פון 8</string>
     <string name="omer">עומר</string>
     <string name="omer_count">ספירת העומר</string>
-    <string name="omer_day">טאג %1$s</string>
     <string name="this_and_that">%1$s און %2$s</string>
     <string name="omer_begins">הייבט זיך אן: %1$s</string>
     <string name="kiddush_levana">קידוש לבנה</string>
@@ -54,6 +52,10 @@
     <plurals name="omer_days">
         <item quantity="one">1 טאג</item>
         <item quantity="other">%1$s טעג</item>
+    </plurals>
+    <plurals name="omer_and_days">
+        <item quantity="one">און 1 טאג</item>
+        <item quantity="other">און %1$s טעג</item>
     </plurals>
     <plurals name="kiddush_levana_nights">
         <item quantity="one">נאך 1 נאכט</item>
@@ -81,7 +83,6 @@
     <string name="zman_short_plag">פלג</string>
     <string name="zman_short_bein_hashmashos">בין השמשות</string>
     <string name="zman_short_nightfall">צאת</string>
-    <string name="tile_add">צולייגן</string>
     <string name="tile_add_title">צולייגן צו אייער בלאט</string>
     <string name="tile_add_note">וואס איר לייגט צו קומט אויבן, און בלייבט וואו איר שטעלט עס.</string>
     <string name="tile_add_none">אלעס איז שוין אויף אייער בלאט.</string>
@@ -94,6 +95,9 @@
     <string name="tile_pinned">עס בלייבט אויבן</string>
     <string name="tile_follows">עס גייט צוריק לויטן טאג</string>
     <string name="tile_stays">עס בלייבט וואו איר האט עס געשטעלט</string>
+    <string name="tile_hold">האלט צו א קעסטל עס צו רוקן, האלטן אויבן אדער אראפנעמען.</string>
+    <string name="tile_over">שוין פארביי לויט אייער שיטה, נאכנישט לויט א שפעטערדיגער</string>
+    <string name="tile_coming_day">פון א קומענדיגן טאג</string>
     <string name="tile_removed">%1$s אראפגענומען</string>
     <string name="tile_added">%1$s צוגעלייגט אויבן</string>
     <string name="undo">צוריקנעמען</string>

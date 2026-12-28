@@ -81,6 +81,15 @@ class KosherZmanim(
                 havdalah = havdalah,
                 candleLighting = sunset?.let(rules::candleLighting),
             ),
+            unreached =
+                buildSet {
+                    if (neverSets) addAll(listOf(Zman.SUNSET, Zman.CANDLE_LIGHTING))
+                    if (kind !=
+                        SunKind.NEVER_RISES
+                    ) {
+                        addAll(listOf(Zman.NIGHTFALL, Zman.HAVDALAH).filter { it.on(times) == null })
+                    }
+                },
         )
     }
 
@@ -110,7 +119,7 @@ class KosherZmanim(
                 chosen[zman].orEmpty().map { shita ->
                     LuachTime(zman, shita, shita.on(calendar, day.dawn, day.nightfall))
                 }
-            }.filterNot { it.zman.occasional && it.exact == null }
+            }.filterNot { it.zman.isOccasional && it.exact == null }
     }
 
     /** The moment of [shita] on [date], by day too where it is a time of the moon; null on a day it does not come. */

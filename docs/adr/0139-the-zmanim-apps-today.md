@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-28
-- Amends: [0132](0132-the-zmanim-app.md)
+- Amends: [0126](0126-every-zman-and-its-strict-minute.md), [0132](0132-the-zmanim-app.md)
 
 ## Context
 
@@ -15,19 +15,29 @@ December 2026: a banner of one height with a row of cards, and under it tiles th
   `Today`: the day it is, the part of the day the sky is at, the cards and which one leads, and each tile's fact. A
   sheet is `HalachicClock.zmanSheet`. The page draws them and works out nothing.
 - **The day turns at nightfall,** or at chatzos halaylah where there is none. From then on the tiles are the coming
-  day's, each with a mark, and the word "tomorrow" is not used.
+  day's, and until 12 AM each has a mark for that, but chatzos halaylah, which is tonight's. The word "tomorrow" is not
+  used.
+- **Shabbos and Yom Tov are over at their own end,** which his havdalah can put after his nightfall. Until then the page
+  is not called Motzei Shabbos: its heading says when Shabbos or Yom Tov ends (`Today.stillOn`).
 - **Which card leads.** The first of these that there is: the soonest deadline of the day, which is a time of chametz,
-  the end of a fast or candle lighting; a fast to come; tonight's count of the Omer, or the Chanukah candles from an
-  hour before they are lit; the last night of Kiddush Levana; and the next zman, of those that may take the banner
+  the end of a fast, the beginning of Tishah B'Av or candle lighting; another fast to come; tonight's count of the Omer,
+  or the Chanukah candles from an hour before they are lit; the last night of Kiddush Levana; and the next zman, of those
+  that may take the banner
   (`StartingToday.MAY_LEAD`, which he can change on a zman's sheet). The other cards stand behind it.
 - **Over by his shita alone.** A deadline that passed by his shita, and not by a common one, is shown with a caution and
-  the shita by which he can still make it, until none is left. A time that begins something has no such state.
+  with the shita that closes first of those by which he can still make it, and until when (`ZmanFact.openBy`), until none
+  is left. A time that begins something has no such state.
+- **Next** is one question: what closes first, by his shita or by the common ones still open (`ZmanFact.openUntil`). The
+  banner asks it of the zmanim that may take it, and the Zmanim tab of all of them. A tile is lifted only while another
+  matter leads the banner, and then it is the first of his tiles still ahead.
 - **A new card is named once.** The cards slide a little and the name of a new one stands beside the dots. What was
-  shown is kept by the day it came (`TodayKeeper.seen`), so it is named again the next time it comes.
-- **Tiles.** Large, small or a list. Each follows the day or stays where he put it. What passed moves to the foot a few
-  seconds after the app opens and never under his finger. The zman on the banner is not a tile too, unless he pinned it.
+  shown is kept by what names its coming, a year, a month or a day (`BannerCard.coming`, `TodayKeeper.seen`), so it is
+  named again the next time it comes.
+- **Tiles.** Large, small or a list. Each follows the day, in the order of the clock, or stays in the place on the page he
+  put it, whatever the others do around it (`arranged`). What passed moves to the foot a few seconds after the app opens,
+  and nothing moves while he holds a tile or scrolls. The zman on the banner is not a tile too, unless he pinned it.
 - **He arranges them on the page itself.** A tile held is dropped on another, on a pin or on a bin, and Undo puts it
-  back. A screen reader has each of these by name.
+  back. The pin and the bin count once his finger has moved, as they rise under it at the page's foot. A screen reader has each of these by name.
 - **The banner, the tiles and the drag are shared pieces** in `:design` (`Banner`, `TileGrid`, `TileDrag`), with nothing
   of zmanim in them. The grid is Compose's own `Grid` and what glides is its `animateBounds`. Compose has no list whose
   items are dragged, and a library for it was not taken: its lists drop between items, where here a tile is dropped on
@@ -43,8 +53,9 @@ December 2026: a banner of one height with a row of cards, and under it tiles th
 
 ## Consequences
 
-- Nothing changes in 40seah. What it had of the weekday texts, "Night of" and "Motzei Shabbos" moved to `:design`.
+- Nothing changes in 40seah. What it had of the weekday texts, "Tuesday night" and "Motzei Shabbos" among them, "Tonight", "Add" and "Day 5" moved to `:design`.
 - The app opens on Today. His tiles, their look and the cards he was shown are kept on this phone alone.
 - A new card is a `Matter` and its card; a new tile is an entry of `Widget`. Both are worked out in `:zmanim` first.
-- Netz to the second is by the sea's level, as every netz of the app is, until the height of his town can be chosen.
+- Netz to the second is the one time that is not rounded (ADR 0126), for who davens by it. It is by the sea's level, as every
+  netz of the app is, until the height of his town can be chosen.
 - Alerts, the home screen widget and the compass come later, and the bell and the compass's tile with them.

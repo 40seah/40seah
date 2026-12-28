@@ -7,6 +7,7 @@ import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.motzei_shabbos
 import app.fortyseah.design.res.night_of
+import app.fortyseah.design.res.tonight
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.dateTimeText
@@ -35,7 +36,6 @@ import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.entry_last_night
 import app.fortyseah.ui.res.entry_night_of
-import app.fortyseah.ui.res.entry_tonight
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
@@ -555,7 +555,7 @@ fun nightName(
     nights: MikvahNights,
 ): String? =
     when (night) {
-        nights.tonight -> stringResource(Res.string.entry_tonight)
+        nights.tonight -> stringResource(DesignRes.string.tonight)
         nights.lastNight -> stringResource(Res.string.entry_last_night)
         else -> null
     }

@@ -2,7 +2,6 @@ package app.fortyseah.luach.ui.model
 
 import app.fortyseah.luach.ui.TestApp
 import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.zmanim.LuachZman.LATEST_SHEMA
 import app.fortyseah.zmanim.LuachZman.MIDDAY
 import app.fortyseah.zmanim.LuachZman.PLAG_HAMINCHA
 import app.fortyseah.zmanim.PlacedTile
@@ -16,66 +15,82 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class TileOrderTest {
-    private val his = tiles(SUNRISE, MIDDAY, SUNSET, pinned = listOf(PARSHA, NIGHTFALL, LATEST_SHEMA))
+    private val page = listOf<Tile>(PARSHA, SUNRISE, NIGHTFALL, SUNSET)
 
     private fun tiles(
-        vararg following: Tile,
-        pinned: List<Tile> = emptyList(),
-    ) = pinned.map { PlacedTile(it, isPinned = true) } + following.map(::PlacedTile)
+        vararg order: Tile,
+        pinned: Set<Tile> = setOf(PARSHA, NIGHTFALL),
+    ) = order.map { PlacedTile(it, isPinned = it in pinned) }
+
+    private val his = tiles(PARSHA, SUNRISE, NIGHTFALL, SUNSET)
 
     @Test
     fun onePinnedGoesToTheTopWhetherHeHadItOrNot() {
-        assertEquals(
-            tiles(SUNRISE, SUNSET, pinned = listOf(MIDDAY, PARSHA, NIGHTFALL, LATEST_SHEMA)),
-            his.pinned(MIDDAY),
-        )
-        assertEquals(listOf(PLAG_HAMINCHA) + his.map { it.tile }, his.pinned(PLAG_HAMINCHA).map { it.tile })
+        val pinned = setOf<Tile>(PARSHA, NIGHTFALL)
+        assertEquals(tiles(SUNSET, PARSHA, SUNRISE, NIGHTFALL, pinned = pinned + SUNSET), his.pinned(SUNSET))
+        assertEquals(tiles(MIDDAY, *page.toTypedArray(), pinned = pinned + MIDDAY), his.pinned(MIDDAY))
     }
 
     @Test
-    fun oneThatFollowsTheDayAgainLeavesTheOthersPinned() =
-        assertEquals(
-            tiles(SUNRISE, MIDDAY, SUNSET, NIGHTFALL, pinned = listOf(PARSHA, LATEST_SHEMA)),
-            his.following(NIGHTFALL),
-        )
+    fun oneThatFollowsTheDayAgainLeavesTheOthersWhereTheyAre() =
+        assertEquals(tiles(PARSHA, SUNRISE, NIGHTFALL, SUNSET, pinned = setOf(NIGHTFALL)), his.following(PARSHA))
 
     @Test
-    fun oneDroppedOnAPinnedTileTakesItsPlaceFromAboveAndFromBelow() {
-        val (first, second, third) = listOf(PARSHA, NIGHTFALL, LATEST_SHEMA)
-        val following = arrayOf<Tile>(SUNRISE, MIDDAY, SUNSET)
-        assertEquals(tiles(*following, pinned = listOf(second, first, third)), his.placedOn(first, second))
-        assertEquals(tiles(*following, pinned = listOf(first, third, second)), his.placedOn(third, second))
+    fun oneDroppedOnAnotherTakesItsPlaceFromAboveAndFromBelowAndStays() {
+        val all = setOf<Tile>(PARSHA, NIGHTFALL, SUNSET)
+        assertEquals(tiles(SUNRISE, NIGHTFALL, PARSHA, SUNSET), his.placedOn(PARSHA, NIGHTFALL))
+        assertEquals(tiles(PARSHA, SUNSET, SUNRISE, NIGHTFALL, pinned = all), his.placedOn(SUNSET, SUNRISE))
         assertEquals(
-            tiles(SUNRISE, MIDDAY, pinned = listOf(first, SUNSET, second, third)),
-            his.placedOn(SUNSET, second),
+            tiles(PARSHA, MIDDAY, SUNRISE, NIGHTFALL, SUNSET, pinned = setOf(PARSHA, MIDDAY, NIGHTFALL)),
+            his.placedOn(MIDDAY, SUNRISE),
         )
     }
 
     @Test
-    fun oneDroppedOnATileThatFollowsTheDayStaysAfterThePinned() =
+    fun whatIsNotOnThePageGoesAfterWhatIs() =
         assertEquals(
-            tiles(SUNRISE, MIDDAY, pinned = listOf(PARSHA, NIGHTFALL, LATEST_SHEMA, SUNSET)),
-            his.placedOn(SUNSET, SUNRISE),
+            tiles(SUNSET, NIGHTFALL, SUNRISE, PARSHA),
+            his.inOrderOf(listOf(SUNSET, NIGHTFALL, SUNRISE)),
         )
 
     private fun arranged(
+        kept: List<PlacedTile>,
         settled: Boolean,
         rearranged: Boolean = true,
     ) = with(TestApp().openAt()) {
-        todays.put(StartingToday.TILES.pinned(SUNSET) + PlacedTile(PARSHA))
-        today(now(), brooklyn)
+        todays.put(kept)
+        today(now(), brooklyn, todays.seen)
             .tiles
-            .arranged(rearranged, settled)
+            .arranged(kept, rearranged, settled)
             .map { it.placed.tile.key }
     }
 
     /** At 11:20 netz, shema and tefillah are over, and chatzos is on the banner instead. */
     @Test
     fun whatHasPassedIsAtTheFootTheLatestFirstAndAtFirstTheLatestIsOnTop() {
+        val kept = StartingToday.TILES.pinned(SUNSET) + PlacedTile(PARSHA)
         val ahead = listOf("plag-hamincha", "nightfall", "midnight", "parsha")
         val passed = listOf("latest-shacharis", "latest-shema", "sunrise")
-        assertEquals(listOf("sunset") + ahead + passed, arranged(settled = true))
-        assertEquals(listOf("sunset") + passed.take(1) + ahead + passed.drop(1), arranged(settled = false))
-        assertEquals(listOf("sunset") + passed.reversed() + ahead, arranged(settled = true, rearranged = false))
+        assertEquals(listOf("sunset") + ahead + passed, arranged(kept, settled = true))
+        assertEquals(listOf("sunset") + passed.take(1) + ahead + passed.drop(1), arranged(kept, settled = false))
+        assertEquals(
+            listOf("sunset") + passed.reversed() + ahead,
+            arranged(kept, settled = true, rearranged = false),
+        )
+    }
+
+    @Test
+    fun aPinnedTileKeepsItsPlaceWhateverTheDayDoesAroundIt() {
+        val pinned = setOf<Tile>(SUNRISE, PARSHA)
+        val kept = tiles(NIGHTFALL, SUNRISE, SUNSET, PARSHA, PLAG_HAMINCHA, pinned = pinned)
+        assertEquals(
+            listOf("plag-hamincha", "sunrise", "sunset", "parsha", "nightfall"),
+            arranged(kept, settled = true),
+        )
+        // One that is off the page leaves no gap, and does not move another.
+        assertEquals(
+            listOf("plag-hamincha", "sunrise", "sunset", "parsha"),
+            arranged(tiles(MIDDAY, SUNRISE, SUNSET, PARSHA, PLAG_HAMINCHA, pinned = pinned), settled = true),
+        )
     }
 }

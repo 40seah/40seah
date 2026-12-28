@@ -108,12 +108,14 @@
     <string name="tab_zmanim">זמנים</string>
 
     <!-- How long until a time, or since, and why a day has none -->
-    <string name="time_left_minutes">%1$s דק׳</string>
-    <string name="time_left_hours">%1$s שע׳ %2$s דק׳</string>
-    <string name="time_left_days">%1$s ימ׳ %2$s שע׳</string>
-    <string name="time_left_hours_short">%1$s ש׳ %2$s ד׳</string>
-    <string name="time_left_days_short">%1$s י׳ %2$s ש׳</string>
+    <string name="time_minutes">%1$s\u00A0דק׳</string>
+    <string name="time_hours">%1$s\u00A0שע׳</string>
+    <string name="time_days">%1$s\u00A0ימ׳</string>
+    <string name="time_minutes_short">%1$s\u00A0ד׳</string>
+    <string name="time_hours_short">%1$s\u00A0ש׳</string>
+    <string name="time_days_short">%1$s\u00A0י׳</string>
     <string name="time_left_in">בעוד %1$s</string>
+    <string name="time_ago">לפני %1$s</string>
     <string name="time_passed_ago">עבר לפני %1$s</string>
     <string name="time_passed_now">עבר עכשיו</string>
     <string name="sun_stays_high">השמש אינה יורדת מספיק</string>
@@ -129,6 +131,6 @@
     <string name="hide">הסתרה</string>
     <string name="zman_passed_shitos">%1$s עברו</string>
     <string name="zman_earlier_shitos">שיטות מוקדמות יותר</string>
-    <string name="zman_later_than_yesterday">%1$s מאוחר יותר מאתמול</string>
-    <string name="zman_earlier_than_yesterday">%1$s מוקדם יותר מאתמול</string>
+    <string name="zman_later_than_before">%1$s מאוחר יותר מהיום הקודם</string>
+    <string name="zman_earlier_than_before">%1$s מוקדם יותר מהיום הקודם</string>
 </resources>

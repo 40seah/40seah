@@ -1,10 +1,8 @@
 package app.fortyseah.zmanim
 
-import kotlin.time.Instant
-
 /** What a tile of the zmanim app's Today can show: a [DayZman] or a [Widget]. Phones store its [key]. */
 sealed interface Tile {
-    /** It never changes, or his tile is lost. */
+    /** It never changes, or the user's tile is lost. */
     val key: String
 
     companion object {
@@ -15,28 +13,29 @@ sealed interface Tile {
 
 /** A zman of a day: one that every list shows ([Zman]), or a luach's ([LuachZman]). */
 sealed interface DayZman : Tile {
-    /** To the minute, on its strict side. */
-    val rounded: (Instant) -> Instant
+    /** It comes on some days only, and is not listed on the others. */
+    val isOccasional: Boolean
 }
 
 /** The tiles that are not one zman. */
 enum class Widget(
     override val key: String,
+    val group: TileGroup,
 ) : Tile {
-    NEXT_ZMAN("next-zman"),
-    DAY_BAR("day-bar"),
-    SUNRISE_TO_THE_SECOND("sunrise-to-the-second"),
-    PARSHA("parsha"),
-    MOLAD("molad"),
-    KIDDUSH_LEVANA("kiddush-levana"),
-    OMER("omer"),
-    DAF_YOMI_BAVLI("daf-yomi-bavli"),
-    DAF_YOMI_YERUSHALMI("daf-yomi-yerushalmi"),
+    NEXT_ZMAN("next-zman", TileGroup.ZMANIM),
+    DAY_BAR("day-bar", TileGroup.ZMANIM),
+    SUNRISE_TO_THE_SECOND("sunrise-to-the-second", TileGroup.ZMANIM),
+    PARSHA("parsha", TileGroup.CALENDAR),
+    MOLAD("molad", TileGroup.CALENDAR),
+    KIDDUSH_LEVANA("kiddush-levana", TileGroup.CALENDAR),
+    OMER("omer", TileGroup.CALENDAR),
+    DAF_YOMI_BAVLI("daf-yomi-bavli", TileGroup.LEARNING),
+    DAF_YOMI_YERUSHALMI("daf-yomi-yerushalmi", TileGroup.LEARNING),
 }
 
-/** Every tile he can have, in the groups and the order they are offered in. A new one is one entry here. */
+/** Every tile there is, in the groups and the order they are offered in: some of the [zmanim], then the [Widget]s. */
 enum class TileGroup(
-    vararg tiles: Tile,
+    private vararg val zmanim: DayZman,
 ) {
     ZMANIM(
         LuachZman.DAWN,
@@ -54,29 +53,26 @@ enum class TileGroup(
         Zman.NIGHTFALL,
         Zman.HAVDALAH,
         LuachZman.MIDNIGHT,
-        Widget.NEXT_ZMAN,
-        Widget.DAY_BAR,
-        Widget.SUNRISE_TO_THE_SECOND,
     ),
-    CALENDAR(Widget.PARSHA, Widget.MOLAD, Widget.KIDDUSH_LEVANA, Widget.OMER),
-    LEARNING(Widget.DAF_YOMI_BAVLI, Widget.DAF_YOMI_YERUSHALMI),
+    CALENDAR,
+    LEARNING,
     ;
 
-    val tiles: List<Tile> = tiles.toList()
+    val tiles: List<Tile> get() = zmanim.toList() + Widget.entries.filter { it.group == this }
 
     companion object {
         /** The zmanim that can be a tile, and so may take the banner too. */
-        val DAY_ZMANIM: List<DayZman> = ZMANIM.tiles.filterIsInstance<DayZman>()
+        val DAY_ZMANIM: List<DayZman> = ZMANIM.zmanim.toList()
     }
 }
 
-/** A tile on his page: it follows the day, or stays where he put it once it [isPinned]. */
+/** A tile on the user's page: it follows the day, or once it [isPinned] keeps its place in the list. */
 data class PlacedTile(
     val tile: Tile,
     val isPinned: Boolean = false,
 )
 
-/** What Today shows and goes by where he chose nothing (the owner, 27 December 2026). */
+/** What Today shows and goes by where the user chose nothing (the owner, 27 December 2026). */
 object StartingToday {
     val TILES: List<PlacedTile> =
         listOf(

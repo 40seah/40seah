@@ -18,6 +18,9 @@ class ZmanimPreset(
     val shitos: Map<LuachZman, Shita> =
         under?.shitos.orEmpty() + shitos.mapValues { (zman, key) -> checkNotNull(zman.library.of(key)) { key } }
 
+    /** The [shitos] as a person's own choices are given: some for each time that is on. */
+    val chosen: Map<LuachZman, List<Shita>> get() = shitos.mapValues { (_, shita) -> listOf(shita) }
+
     val tzeis: Shita = tzeis?.let { checkNotNull(TZEIS_SHITOS.of(it)) { it } } ?: checkNotNull(under).tzeis
 
     /** Tzeis by this preset, [END_OF_SHABBOS], and the usual candle lighting. */

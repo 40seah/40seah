@@ -24,7 +24,15 @@ class TodayTest {
     private val brooklyn = TestPlaces.brooklyn
     private val gra = ZmanimPreset.GRA
     private val clock = HalachicClock(gra.rules)
-    private val his = TodayChoices(gra.shitos.mapValues { (_, shita) -> listOf(shita) })
+    private val his =
+        TodayChoices(
+            gra.chosen,
+            ChanukahLighting.NIGHTFALL,
+            StartingToday.MAY_LEAD,
+            StartingToday.TILES,
+            seen = emptySet(),
+        )
+    private val tanya = ZmanimPreset.ALL.single { it.authority == Authority.BAAL_HATANYA }
 
     private fun today(
         at: String,
@@ -43,9 +51,9 @@ class TodayTest {
     private fun tile(tile: Tile) = his.copy(tiles = listOf(PlacedTile(tile, isPinned = true)))
 
     private fun byShita(
-        zman: LuachZman,
         key: String,
-    ) = his.copy(shitos = his.shitos + (zman to listOf(checkNotNull(zman.library.of(key)))))
+        vararg zmanim: LuachZman,
+    ) = his.copy(shitos = his.shitos + shitosBy(key, *zmanim))
 
     private fun Today.tileOf(zman: DayZman) =
         tiles.map { it.fact }.filterIsInstance<ZmanFact>().firstOrNull {
@@ -81,8 +89,9 @@ class TodayTest {
         assertEquals(listOf(NextZman::class, Candles::class, ShabbosMevorchim::class), today.kinds())
         val candles = assertIs<Candles>(today.leads)
         assertEquals(brooklyn.at("2027-01-01T16:21"), candles.zman.at)
-        assertEquals(LocalDate(2027, 1, 2), candles.ends.date)
-        assertEquals(brooklyn.at("2027-01-02T17:26"), candles.endsAt)
+        assertTrue(candles.isForShabbos)
+        assertEquals(LocalDate(2027, 1, 2), candles.ends.day.date)
+        assertEquals(brooklyn.at("2027-01-02T17:26"), candles.ends.at)
     }
 
     @Test
@@ -102,6 +111,65 @@ class TodayTest {
         assertIs<Chametz>(clock.today(burning - 1.minutes, brooklyn, his).leads)
         val lit = checkNotNull(morning.card<Candles>().zman.at)
         assertEquals(listOf<KClass<out Matter>>(NextZman::class), clock.today(lit, brooklyn, his).kinds())
+    }
+
+    @Test
+    fun aTimeOfChametzThatIsOverByHisShitaAloneLeadsUntilNoneIsOpen() {
+        val both = arrayOf(LuachZman.LATEST_EATING_CHAMETZ, LuachZman.LATEST_BURNING_CHAMETZ)
+        val his = byShita("mga-72-minutes", *both)
+        val (eating, burning) = assertIs<Chametz>(today("2027-04-21T09:20", his).leads).deadlines.map { it.first }
+        val (_, burningByGra) = assertIs<Chametz>(today("2027-04-21T09:20").leads).deadlines.map { it.first }
+        val between = assertIs<Chametz>(clock.today(checkNotNull(burning.at), brooklyn, his).leads)
+        val (_, over) = between.deadlines.map { it.first }
+        assertEquals(ZmanState.CAUTION, over.state)
+        assertTrue(checkNotNull(over.openUntil) > checkNotNull(burning.at))
+        assertTrue(checkNotNull(eating.at) < checkNotNull(burning.at))
+        val last = checkNotNull(burningByGra.at)
+        assertEquals(
+            "gra",
+            clock
+                .today(last - 1.minutes, brooklyn, his)
+                .card<Chametz>()
+                .deadlines
+                .last()
+                .first.openBy
+                ?.shita
+                ?.key,
+        )
+        assertIs<Chametz>(clock.today(last - 1.minutes, brooklyn, his).leads)
+        assertIs<Candles>(clock.today(last, brooklyn, his).leads)
+    }
+
+    @Test
+    fun shabbosIsNotOverAtAnEarlyTzeisButAtItsOwnEnd() {
+        val early = HalachicClock(tanya.rules)
+
+        fun at(
+            time: String,
+            clock: HalachicClock = early,
+        ) = clock.today(brooklyn.at(time), brooklyn, his)
+        val still = at("2027-01-02T17:15")
+        assertTrue(still.isNight)
+        assertEquals(
+            LocalDate(2027, 1, 2) to brooklyn.at("2027-01-02T17:26"),
+            still.stillOn?.run { day.date to this.at },
+        )
+        assertNull(at("2027-01-02T17:26").stillOn)
+        assertNull(at("2027-01-02T16:45").stillOn, "it is still day")
+        assertNull(at("2027-01-02T17:26", clock).stillOn, "tzeis is not before it")
+        // Shabbos before Yom Tov ends too, and so does Yom Tov itself.
+        assertEquals(LocalDate(2025, 4, 12), at("2025-04-12T20:05").stillOn?.day?.date)
+        assertEquals(LocalDate(2025, 4, 14), at("2025-04-14T20:08").stillOn?.day?.date)
+        assertNull(at("2025-04-13T20:08").stillOn, "one day of Yom Tov goes into the next")
+    }
+
+    @Test
+    fun aFastWhoseBeginningHasNoTimeHasACardWithItsEnd() {
+        // 17 Tammuz 5786, where the sun does not set.
+        val fast = assertIs<Fast>(today("2026-07-02T13:00", place = TestPlaces.tromso).leads)
+        assertNull(fast.span.from)
+        assertNull(fast.stretch)
+        assertEquals(TestPlaces.tromso.at("2026-07-03T00:49"), fast.at)
     }
 
     @Test
@@ -298,18 +366,21 @@ class TodayTest {
         val friday = today("2045-03-31T09:00")
         assertFalse(Chametz::class in friday.kinds())
         // Shabbos goes into Yom Tov, which ends after two days.
-        assertEquals(LocalDate(2045, 4, 3), assertIs<Candles>(friday.leads).ends.date)
+        assertEquals(LocalDate(2045, 4, 3), assertIs<Candles>(friday.leads).ends.day.date)
+        assertFalse(assertIs<Candles>(today("2027-06-10T13:00").leads).isForShabbos)
     }
 
     // The next zman.
 
     @Test
     fun aZmanThatIsOverByHisShitaIsStillNextWhileALaterOneIsOpen() {
-        val magenAvraham = byShita(LuachZman.LATEST_SHEMA, "mga-72-minutes")
+        val magenAvraham = byShita("mga-72-minutes", LuachZman.LATEST_SHEMA)
         val at = checkNotNull(today("2026-12-29T08:10", magenAvraham).card<NextZman>().zman.at)
         val over = clock.today(at + 5.minutes, brooklyn, magenAvraham).card<NextZman>().zman
         assertEquals(LuachZman.LATEST_SHEMA, over.zman)
         assertEquals(ZmanState.CAUTION, over.state)
+        // The first that closes after his.
+        assertEquals("mga-72-seasonal-minutes", over.openBy?.shita?.key)
         assertEquals(5.minutes, over.away)
         // The Gra's is the last of the common ones, and then the next is tefillah's.
         val gra = checkNotNull(today("2026-12-29T08:10").card<NextZman>().zman.at)
@@ -325,19 +396,7 @@ class TodayTest {
     @Test
     fun theSoonerOfTwoOpenLastTimesIsNext() {
         // By the Magen Avraham's 16.1 degrees tefillah is over while Krias Shema by the Gra is still open.
-        val choices =
-            his.copy(
-                shitos =
-                    his.shitos +
-                        byShita(LuachZman.LATEST_SHEMA, "mga-16.1-degrees").shitos.filterKeys {
-                            it ==
-                                LuachZman.LATEST_SHEMA
-                        } +
-                        byShita(LuachZman.LATEST_SHACHARIS, "mga-16.1-degrees").shitos.filterKeys {
-                            it ==
-                                LuachZman.LATEST_SHACHARIS
-                        },
-            )
+        val choices = byShita("mga-16.1-degrees", LuachZman.LATEST_SHEMA, LuachZman.LATEST_SHACHARIS)
         val day = LocalDate(2026, 12, 29)
         val shemaByGra =
             checkNotNull(
@@ -380,9 +439,22 @@ class TodayTest {
         val pinned = his.copy(tiles = StartingToday.TILES.map { it.copy(isPinned = it.tile == LuachZman.LATEST_SHEMA) })
         assertNotNull(today(at, pinned).tileOf(LuachZman.LATEST_SHEMA))
         // Where another card leads it is a tile, and the next one is marked.
-        val friday = today("2027-01-01T13:09")
-        assertEquals(StartingToday.TILES.size, friday.tiles.size)
-        assertEquals(LuachZman.PLAG_HAMINCHA, (friday.tiles.single { it.isNext }.fact as ZmanFact).zman)
+        val friday = "2027-01-01T13:09"
+        assertEquals(StartingToday.TILES.size, today(friday).tiles.size)
+        val plagPinned =
+            his.copy(
+                tiles =
+                    StartingToday.TILES.map {
+                        it.copy(
+                            isPinned =
+                                it.tile == LuachZman.PLAG_HAMINCHA,
+                        )
+                    },
+            )
+        for (choices in listOf(his, plagPinned)) {
+            val soonest = today(friday, choices).tiles.single { it.isNext }
+            assertEquals(LuachZman.PLAG_HAMINCHA, soonest.zman?.zman, "it is the first to come, pinned or not")
+        }
         assertTrue(today(at).tiles.none { it.isNext })
     }
 
@@ -418,10 +490,24 @@ class TodayTest {
         assertEquals(LocalDate(2027, 1, 1), monday.date)
         assertNull(monday.change)
         // An early tzeis turns the day before Shabbos is out, and its havdalah is still to come.
-        val early = ZmanimPreset.ALL.single { it.authority == Authority.BAAL_HATANYA }
-        val motzei = HalachicClock(early.rules).today(brooklyn.at("2027-01-02T17:15"), brooklyn, tile(Zman.HAVDALAH))
+        val motzei = HalachicClock(tanya.rules).today(brooklyn.at("2027-01-02T17:15"), brooklyn, tile(Zman.HAVDALAH))
         assertTrue(motzei.isNight)
         assertEquals(LocalDate(2027, 1, 2), motzei.fact<ZmanFact>().date)
+        // After Motzei Shabbos the next one is nine days on, where a Yom Tov of two days follows Shabbos.
+        assertEquals(LocalDate(2025, 4, 14), today("2025-04-06T12:00", tile(Zman.HAVDALAH)).fact<ZmanFact>().date)
+    }
+
+    @Test
+    fun theNextZmanIsATileOfItsOwnWhereHeHasItAlsoWhileItLeads() {
+        val follows = his.copy(tiles = listOf(PlacedTile(Widget.NEXT_ZMAN)))
+        assertEquals(
+            LuachZman.LATEST_SHEMA,
+            today("2026-12-29T08:10", follows)
+                .tiles
+                .single()
+                .zman
+                ?.zman,
+        )
     }
 
     @Test
@@ -438,6 +524,14 @@ class TodayTest {
         assertEquals(
             day.dafYomiBavli(false),
             today(at, tile(Widget.DAF_YOMI_BAVLI)).fact<DafYomi>().day.dafYomiBavli(false),
+        )
+        // On Shabbos, from its night on, it is that Shabbos's own.
+        for (shabbos in listOf("2027-01-01T20:00", "2027-01-02T12:00")) {
+            assertEquals("Shemos", parshaName(today(shabbos, tile(Widget.PARSHA)).fact<ComingParsha>().parsha, false))
+        }
+        assertEquals(
+            "Vaera",
+            parshaName(today("2027-01-02T20:00", tile(Widget.PARSHA)).fact<ComingParsha>().parsha, false),
         )
         assertEquals(LocalDate(2027, 1, 7), today(at, tile(Widget.MOLAD)).fact<ComingMolad>().molad.date)
         assertEquals(LuachZman.LATEST_SHEMA, today(at, tile(Widget.NEXT_ZMAN)).fact<NextZman>().zman.zman)
@@ -472,7 +566,7 @@ class TodayTest {
         assertTrue(evening.isOfAnotherDay)
         assertEquals(0f, evening.stretch.passed)
         // Krias Shema is from misheyakir where that is on.
-        val on = byShita(LuachZman.MISHEYAKIR, "11-degrees").copy(tiles = tile(Widget.DAY_BAR).tiles)
+        val on = byShita("11-degrees", LuachZman.MISHEYAKIR).copy(tiles = tile(Widget.DAY_BAR).tiles)
         val withMisheyakir = today("2026-12-29T08:10", on).fact<DayBar>()
         assertTrue(withMisheyakir.windows.first().start < bar.windows.first().start)
     }

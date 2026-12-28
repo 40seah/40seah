@@ -24,21 +24,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.parts.Tile
-import app.fortyseah.design.parts.TileColors
 import app.fortyseah.design.parts.TileMarks
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.parts.TileText
+import app.fortyseah.design.parts.TileTone
+import app.fortyseah.design.res.day_number
 import app.fortyseah.design.res.span_two
+import app.fortyseah.design.text.countdownText
 import app.fortyseah.design.text.dafYomiBavliText
 import app.fortyseah.design.text.dafYomiYerushalmiText
-import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.exactTimeText
 import app.fortyseah.design.text.hebrewMonthName
+import app.fortyseah.design.text.nightDateText
 import app.fortyseah.design.text.parshaText
-import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.weekdayText
-import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
@@ -48,19 +48,18 @@ import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.layoutIsRtl
 import app.fortyseah.luach.ui.TileShows
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.card_from
-import app.fortyseah.luach.ui.res.card_until
-import app.fortyseah.luach.ui.res.kiddush_levana_nights
 import app.fortyseah.luach.ui.res.omer_begins
-import app.fortyseah.luach.ui.res.omer_day
+import app.fortyseah.luach.ui.res.tile_coming_day
 import app.fortyseah.luach.ui.res.tile_molad_of
+import app.fortyseah.luach.ui.res.tile_over
+import app.fortyseah.luach.ui.res.tile_stays
+import app.fortyseah.luach.ui.text.fromText
 import app.fortyseah.luach.ui.text.moladText
+import app.fortyseah.luach.ui.text.nightsLeftText
 import app.fortyseah.luach.ui.text.omerText
-import app.fortyseah.luach.ui.text.shortZmanName
 import app.fortyseah.luach.ui.text.tefillahName
 import app.fortyseah.luach.ui.text.tileName
-import app.fortyseah.luach.ui.theme.SkyLight
-import app.fortyseah.luach.ui.theme.cautionTile
+import app.fortyseah.luach.ui.text.untilText
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.ComingMolad
 import app.fortyseah.zmanim.ComingParsha
@@ -80,18 +79,13 @@ import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanState
-import app.fortyseah.zmanim.isOccasional
-import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.time_left_in
-import app.fortyseah.zmanim.ui.res.zman_none
 import app.fortyseah.zmanim.ui.text.awayText
 import app.fortyseah.zmanim.ui.text.noTimeText
-import app.fortyseah.zmanim.ui.text.timeNote
+import app.fortyseah.zmanim.ui.text.timeOrDash
 import kotlinx.coroutines.delay
 import kotlinx.datetime.toLocalDateTime
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -117,54 +111,39 @@ internal fun TodaysTile(
     modifier: Modifier,
 ) {
     val fact = tile.fact
-    val state = (fact as? ZmanFact)?.state
-    val hasPassed = look.fades && state == ZmanState.PASSED
-    val p = LocalPalette.current
-    val colors =
+    val warns = tile.zman?.state == ZmanState.CAUTION
+    val tone =
         when {
-            state == ZmanState.CAUTION -> cautionTile(dark = !p.tintedShadows)
-            hasPassed -> TileColors(p.background, p.border, p.textMuted)
-            look.lifts && tile.isNext -> TileColors(p.surface, p.accent, p.text, p.textMuted)
-            else -> TileColors(p.surface, p.surfaceMuted, p.text, p.textMuted)
+            warns -> TileTone.CAUTION
+            look.fades && tile.zman?.state == ZmanState.PASSED -> TileTone.FADED
+            look.lifts && tile.isNext -> TileTone.LIFTED
+            else -> TileTone.PLAIN
         }
-    val icon = tile.placed.tile.icon
     val isWide = isWide(tile)
-    val name = nameOf(tile, short = !isWide && (look.size == TileSize.SMALL || look.shows == TileShows.WORD))
+    val isShort = !isWide && (look.size == TileSize.SMALL || look.shows == TileShows.WORD)
+    val name = tileName(tile.zman?.zman ?: tile.placed.tile, isShort)
+    val marks =
+        listOfNotNull(
+            (LineIcon.COMING_DAY to Res.string.tile_coming_day).takeIf { fact.isOfAnotherDay },
+            (LineIcon.TACK to Res.string.tile_stays).takeIf { tile.placed.isPinned },
+            (LineIcon.WARNING to Res.string.tile_over).takeIf { warns },
+        )
     Tile(
         textOf(tile.placed.tile, fact, name, place, isShort = look.size != TileSize.LARGE, clock),
-        TileMarks(icon, state == ZmanState.CAUTION, isOfAnotherDay(fact), tile.placed.isPinned),
-        colors,
+        TileMarks(tile.placed.tile.icon, marks.map { (icon, words) -> icon to stringResource(words) }),
+        tone,
         look.size,
-        modifier,
         // A wide tile has room for its name, and little else says what it is.
         isNamed = isWide || look.shows != TileShows.ICON,
-        isSmaller = hasPassed,
         isWide = isWide,
         picture = (fact as? DayBar)?.let { { DayWindows(it, place) } },
+        modifier,
     )
-}
-
-@Composable
-private fun nameOf(
-    tile: TodayTile,
-    short: Boolean,
-): String {
-    val next = (tile.fact as? NextZman)?.zman?.zman ?: return tileName(tile.placed.tile, short)
-    return if (short) shortZmanName(next.title) else zmanName(next.title)
 }
 
 internal fun isWide(tile: TodayTile): Boolean =
     tile.placed.tile is Widget && tile.placed.tile != Widget.NEXT_ZMAN &&
         tile.placed.tile != Widget.SUNRISE_TO_THE_SECOND
-
-private fun isOfAnotherDay(fact: TileFact) =
-    when (fact) {
-        is ZmanFact -> fact.isOfAnotherDay
-        is NextZman -> fact.zman.isOfAnotherDay
-        is DayBar -> fact.isOfAnotherDay
-        is SunriseToTheSecond -> fact.isOfAnotherDay
-        else -> false
-    }
 
 @Composable
 private fun textOf(
@@ -176,7 +155,6 @@ private fun textOf(
     clock: () -> Instant,
 ): TileText {
     val tz = place.timeZone
-    val none = stringResource(ZmanimRes.string.zman_none)
     return when (fact) {
         is ZmanFact -> {
             zmanText(fact, name, place, isShort)
@@ -187,23 +165,17 @@ private fun textOf(
         }
 
         is OmerCount -> {
-            val day = stringResource(Res.string.omer_day, fact.count.day.toString())
+            val day = stringResource(DesignRes.string.day_number, fact.count.day.toString())
             TileText(name, day, omerText(fact.count))
         }
 
         is OmerToCome -> {
-            TileText(name, note = stringResource(Res.string.omer_begins, shortDateText(fact.evening)))
+            TileText(name, note = stringResource(Res.string.omer_begins, nightDateText(fact.evening)))
         }
 
         is KiddushLevana -> {
-            val (from, until) = fact.span
-            val nights = fact.nightsLeft
-            if (fact.tonight != null && nights != null) {
-                val left = pluralStringResource(Res.plurals.kiddush_levana_nights, nights, nights.toString())
-                TileText(name, left, until?.let { stringResource(Res.string.card_until, dateTimeText(it, tz)) })
-            } else {
-                TileText(name, note = from?.let { stringResource(Res.string.card_from, dateTimeText(it, tz)) })
-            }
+            val left = nightsLeftText(fact)
+            TileText(name, left, if (left != null) untilText(fact, tz) else fromText(fact, tz))
         }
 
         is DayBar -> {
@@ -216,7 +188,7 @@ private fun textOf(
                 name,
                 exactTimeText(fact.at.toLocalDateTime(tz).time),
                 left?.let {
-                    stringResource(ZmanimRes.string.time_left_in, countdown(it))
+                    stringResource(ZmanimRes.string.time_left_in, countdownText(it))
                 },
             )
         }
@@ -234,11 +206,14 @@ private fun textOf(
 
         is DafYomi -> {
             val isBavli = tile == Widget.DAF_YOMI_BAVLI
-            TileText(name, (if (isBavli) dafYomiBavliText(fact.day) else dafYomiYerushalmiText(fact.day)) ?: none)
+            TileText(
+                name,
+                (if (isBavli) dafYomiBavliText(fact.day) else dafYomiYerushalmiText(fact.day)) ?: timeOrDash(null, tz),
+            )
         }
 
         is NoTime -> {
-            TileText(name, none, noTimeText(fact.sun))
+            TileText(name, timeOrDash(null, tz), noTimeText(fact.sun))
         }
     }
 }
@@ -250,14 +225,13 @@ private fun zmanText(
     place: Place,
     isShort: Boolean,
 ): TileText {
-    val at = zman.at
     val note =
         when {
-            at == null -> timeNote(null, zman.date, place, zman.sun)
+            zman.at == null -> noTimeText(zman.sun)
             zman.zman.isOccasional && zman.away?.let { it >= 1.days } == true -> weekdayText(zman.date.dayOfWeek)
             else -> awayText(zman, isShort)
         }
-    return TileText(name, at?.let { timeText(it, place.timeZone) } ?: stringResource(ZmanimRes.string.zman_none), note)
+    return TileText(name, timeOrDash(zman.at, place.timeZone), note)
 }
 
 /** How long until [at], read each second; null once it has come. */
@@ -266,18 +240,12 @@ private fun secondsUntil(
     at: Instant,
     clock: () -> Instant,
 ) = produceState((at - clock()).takeIf { it.isPositive() }, at) {
-    while (value != null) {
-        delay(1.seconds)
+    // Not only as it starts: the next day's netz takes the place of today's.
+    do {
         value = (at - clock()).takeIf { it.isPositive() }
-    }
+        delay(1.seconds)
+    } while (value != null)
 }
-
-/** "5:32:10". */
-private fun countdown(left: Duration): String =
-    left.toComponents { hours, minutes, seconds, _ ->
-        listOf(hours.toString(), minutes.toString().padStart(2, '0'), seconds.toString().padStart(2, '0'))
-            .joinToString(":")
-    }
 
 /** The times of the day's tefillos on one line, with a mark for now, and each named under it. */
 @Composable
@@ -287,7 +255,7 @@ private fun DayWindows(
 ) {
     val p = LocalPalette.current
     val isRtl = layoutIsRtl()
-    val inks = day.windows.map { it.tefillah to color(inkOf(it.tefillah)) }.toMap()
+    val inks = day.windows.associate { it.tefillah to color(inkOf(it.tefillah)) }
     Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
         Box(
             Modifier
@@ -296,7 +264,7 @@ private fun DayWindows(
                 .drawBehind {
                     // Krias Shema last, over the tefillah it is a part of.
                     day.windows.sortedByDescending { it.until - it.from }.forEach {
-                        drawWindow(it.from, it.until, checkNotNull(inks[it.tefillah]), isRtl)
+                        drawWindow(it.from, it.until, inks.getValue(it.tefillah), isRtl)
                     }
                     val now = if (isRtl) 1 - day.stretch.passed else day.stretch.passed
                     if (day.stretch.passed in NOW_SHOWS) drawNow(size.width * now, color(p.text))
@@ -307,7 +275,7 @@ private fun DayWindows(
                 horizontalArrangement = Arrangement.spacedBy(Space.Small),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(Modifier.size(Sizes.Dot).clip(CircleShape).background(checkNotNull(inks[it.tefillah])))
+                Box(Modifier.size(Sizes.Dot).clip(CircleShape).background(inks.getValue(it.tefillah)))
                 val name = MaterialTheme.typography.labelMedium
                 WholeWords(tefillahName(it.tefillah), name, color(p.text), Modifier.weight(1f), TextAlign.Start)
                 val from = timeText(it.start, place.timeZone)
@@ -324,7 +292,7 @@ private fun inkOf(tefillah: DayTefillah): Int =
     when (tefillah) {
         DayTefillah.SHEMA -> LocalPalette.current.accent
         DayTefillah.SHACHARIS -> LocalPalette.current.textDisabled
-        DayTefillah.MINCHA -> SkyLight.SUN
+        DayTefillah.MINCHA -> LocalPalette.current.warning
     }
 
 private fun DrawScope.drawWindow(

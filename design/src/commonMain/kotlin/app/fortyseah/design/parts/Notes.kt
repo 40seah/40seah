@@ -10,6 +10,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
@@ -103,28 +104,34 @@ class Messages internal constructor(
     /** Says [text] in place of whatever stands there, for a few seconds, with [undo]: its name and what it does. */
     fun say(
         text: String,
-        undo: Pair<String, () -> Unit>? = null,
+        undo: Pair<String, () -> Unit>,
     ) {
         scope.launch {
             host.currentSnackbarData?.dismiss()
-            val answer = host.showSnackbar(text, undo?.first, duration = SnackbarDuration.Short)
-            if (answer == SnackbarResult.ActionPerformed) undo?.second?.invoke()
+            val answer = host.showSnackbar(text, undo.first, duration = SnackbarDuration.Short)
+            if (answer == SnackbarResult.ActionPerformed) undo.second()
         }
     }
 
     @Composable
     fun Bar(modifier: Modifier = Modifier) {
         val p = LocalPalette.current
-        SnackbarHost(host, modifier) {
+        // In large text the two do not fit side by side.
+        val isUnder = LocalDensity.current.fontScale > SHARED_ROW_FONT_SCALE
+        SnackbarHost(host, modifier) { message ->
             Snackbar(
-                it,
-                // In large text the two do not fit side by side.
-                actionOnNewLine = LocalDensity.current.fontScale > SHARED_ROW_FONT_SCALE,
+                action = {
+                    TextButton(message::performAction) {
+                        Text(message.visuals.actionLabel.orEmpty(), color = color(p.background))
+                    }
+                },
+                actionOnNewLine = isUnder,
                 shape = RoundedCornerShape(Corner.Card),
                 containerColor = color(p.text),
                 contentColor = color(p.background),
-                actionColor = color(p.background),
-            )
+            ) {
+                Text(message.visuals.message, if (isUnder) Modifier.padding(top = Space.Medium) else Modifier)
+            }
         }
     }
 }

@@ -3,6 +3,7 @@ package app.fortyseah.luach.ui
 import app.fortyseah.design.parts.Drop
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.luach.ui.model.following
+import app.fortyseah.luach.ui.model.inOrderOf
 import app.fortyseah.luach.ui.model.pinned
 import app.fortyseah.luach.ui.model.placedOn
 import app.fortyseah.luach.ui.model.without
@@ -12,7 +13,6 @@ import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.Tile
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 
 /** What names a tile. Phones store the [key]. */
@@ -37,24 +37,29 @@ class TodayKeeper(
     }
 
     fun put(tiles: List<PlacedTile>) =
-        settings.putAll(
-            listOf(
-                LuachSetting.TILES to tiles,
-                LuachSetting.PINNED_TILES to tiles.filter { it.isPinned },
-            ).map { (setting, some) -> setting to JsonArray(some.map { JsonPrimitive(it.tile.key) }) },
-        )
+        store.transaction {
+            settings.putKeys(LuachSetting.TILES, tiles.map { it.tile.key })
+            settings.putKeys(LuachSetting.PINNED_TILES, tiles.filter { it.isPinned }.map { it.tile.key })
+        }
 
-    /** Puts [tile] where he dropped it: one dropped on the pin that is pinned already follows the day again. */
+    /**
+     * Puts [tile] where he dropped it on his [page], whose order is kept with it: one dropped on the pin that is pinned
+     * already follows the day again.
+     */
     fun drop(
         tile: Tile,
         on: Drop,
-    ) = put(
-        when (on) {
-            is Drop.On -> Tile.of(on.key)?.let { tiles.placedOn(tile, it) } ?: tiles
-            Drop.Pin -> if (isPinned(tile)) tiles.following(tile) else tiles.pinned(tile)
-            Drop.Remove -> tiles.without(tile)
-        },
-    )
+        page: List<Tile>,
+    ) {
+        val stood = tiles.inOrderOf(page)
+        put(
+            when (on) {
+                is Drop.On -> Tile.of(on.key)?.let { stood.placedOn(tile, it) } ?: stood
+                Drop.Pin -> if (isPinned(tile)) stood.following(tile) else stood.pinned(tile)
+                Drop.Remove -> stood.without(tile)
+            },
+        )
+    }
 
     fun isPinned(tile: Tile): Boolean = tiles.any { it.tile == tile && it.isPinned }
 
@@ -77,15 +82,11 @@ class TodayKeeper(
     }
 
     var size: TileSize
-        get() =
-            settings.text(LuachSetting.TILE_SIZE).let { key -> TileSize.entries.firstOrNull { it.key == key } }
-                ?: TileSize.LARGE
+        get() = settings.choice(LuachSetting.TILE_SIZE, TileSize.entries) { it.key } ?: TileSize.LARGE
         set(value) = settings.put(LuachSetting.TILE_SIZE, JsonPrimitive(value.key))
 
     var shows: TileShows
-        get() =
-            settings.text(LuachSetting.TILE_SHOWS).let { key -> TileShows.entries.firstOrNull { it.key == key } }
-                ?: TileShows.WORD
+        get() = settings.choice(LuachSetting.TILE_SHOWS, TileShows.entries) { it.key } ?: TileShows.WORD
         set(value) = settings.put(LuachSetting.TILE_SHOWS, JsonPrimitive(value.key))
 
     /** What has passed is faded, what is next is lifted, and the tiles move as the day passes: all on at first. */

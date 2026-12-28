@@ -3,7 +3,6 @@ package app.fortyseah.luach.ui
 import app.fortyseah.luach.ui.theme.CAUTION_CHIP
 import app.fortyseah.luach.ui.theme.ON_CAUTION_CHIP
 import app.fortyseah.luach.ui.theme.SKY
-import app.fortyseah.luach.ui.theme.cautionTile
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.assertContrast
 import app.fortyseah.screenkit.assertReads
@@ -21,10 +20,6 @@ class LuachPaletteTest {
             // The next zman's row, whose time and pill are text on the tint.
             assertContrast("$name accent on the next zman", palette.accentText, palette.picture, 4.5)
             assertContrast("$name muted text on the next zman", palette.textMuted, palette.picture, 4.5)
-            // A zman that has passed, which is not told apart by its color alone.
-            assertContrast("$name muted text on the page", palette.textMuted, palette.background, 4.5)
-            val caution = cautionTile(dark)
-            assertContrast("$name a tile's caution", caution.ink, caution.ground, 4.5)
         }
 
     @Test

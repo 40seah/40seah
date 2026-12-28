@@ -43,6 +43,7 @@ fun assertReads(
     assertContrast("$theme text on the accent", p.onAccent, p.accent, 4.5)
     // The triangle in a dialog, on the surface dialogs are drawn on (WCAG 1.4.11).
     assertContrast("$theme warning on surface", p.warning, p.surface, 3.0)
+    assertContrast("$theme text on a caution", p.onCaution, p.caution, 4.5)
     // What a step's picture is drawn in, and the bar's parts done against those to come.
     assertContrast("$theme picture", p.onPicture, p.picture, 3.0)
     // The bar's outline, all that shows its empty parts on the page.

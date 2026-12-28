@@ -18,23 +18,25 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
+import app.fortyseah.luach.ui.text.openText
 import app.fortyseah.luach.ui.text.sunLine
 import app.fortyseah.places.Place
+import app.fortyseah.zmanim.OpenShita
+import app.fortyseah.zmanim.ZmanState
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.DayPages
 import app.fortyseah.zmanim.ui.GoToDay
 import app.fortyseah.zmanim.ui.ZmanLine
 import app.fortyseah.zmanim.ui.model.ZmanRow
 import app.fortyseah.zmanim.ui.model.ZmanimDay
-import app.fortyseah.zmanim.ui.model.hasPassed
-import app.fortyseah.zmanim.ui.model.nextZman
 import app.fortyseah.zmanim.ui.model.rowsNow
 import app.fortyseah.zmanim.ui.model.timeLeft
 import app.fortyseah.zmanim.ui.rememberDayPager
 import app.fortyseah.zmanim.ui.res.hide
 import app.fortyseah.zmanim.ui.res.show
-import app.fortyseah.zmanim.ui.res.time_left_in
-import app.fortyseah.zmanim.ui.text.timeLeftText
+import app.fortyseah.zmanim.ui.text.awayText
+import app.fortyseah.zmanim.ui.text.durationText
+import app.fortyseah.zmanim.ui.text.leftText
 import app.fortyseah.zmanim.ui.text.timeNote
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -100,10 +102,18 @@ private fun TodaysRows(
 ) {
     val (yesterday, tomorrow) =
         remember(today) { listOf(-1, 1).map { model.zmanim(today.date.plusDays(it), today.place) } }
-    val (passed, ahead) = rowsNow(now, yesterday, today, tomorrow).partition { it.hasPassed(now) }
+    val facts = remember(today, now) { model.zmanFacts(today.place, now) }
 
     // A row of last night's or of tomorrow's is of its own day.
-    fun opens(row: ZmanRow) = model.opens(row, listOf(today, yesterday, tomorrow).first { row in it.rows })
+    fun dayOf(row: ZmanRow) = listOf(today, yesterday, tomorrow).first { row in it.rows }
+
+    fun factOf(row: ZmanRow) = row.zman?.let { facts(it, dayOf(row).date) }
+
+    // A last time that is over by his shita alone has not passed yet, as on Today.
+    fun openUntil(row: ZmanRow) = factOf(row)?.openUntil ?: row.at?.takeIf { it > now }
+    val (ahead, passed) = rowsNow(now, yesterday, today, tomorrow).partition { it.at == null || openUntil(it) != null }
+
+    fun opens(row: ZmanRow) = model.opens(row, dayOf(row))
     if (passed.isNotEmpty()) {
         FoldedRows(
             stringResource(Res.string.zmanim_passed, passed.size.toString()),
@@ -111,20 +121,33 @@ private fun TodaysRows(
             stringResource(ZmanimRes.string.hide),
         ) { passed.forEach { DayRow(today, it, onClick = opens(it)) } }
     }
-    val next = nextZman(ahead, now)
+    val next = ahead.filter { it.at != null }.minByOrNull { checkNotNull(openUntil(it)) }
     ahead.forEach { row ->
-        val left = row.timeLeft(now)?.let { timeLeftText(it) }
+        val zman = factOf(row)
+        val left = row.timeLeft(now)
         val mark =
             when {
+                zman?.state == ZmanState.CAUTION -> awayText(zman)
                 left == null || row != next -> null
                 timeLeft -> row.at?.let { timeText(it, today.place.timeZone) }
-                else -> stringResource(ZmanimRes.string.time_left_in, left)
+                else -> leftText(left)
             }
-        DayRow(today, row, strong = row == next, value = left.takeIf { timeLeft }, mark = mark, onClick = opens(row))
+        DayRow(
+            today,
+            row,
+            strong = row == next,
+            value = if (timeLeft) left?.let { durationText(it) } else null,
+            mark = mark,
+            open = zman?.openBy,
+            onClick = opens(row),
+        )
     }
 }
 
-/** One [row] of [day], which says why where it has no time, and names the date of a time that is not on the day's own. */
+/**
+ * One [row] of [day], which says why where it has no time, and names the date of a time that is not on the day's own. One
+ * that is over by his shita alone says by which it is still [open].
+ */
 @Composable
 internal fun DayRow(
     day: ZmanimDay,
@@ -132,5 +155,15 @@ internal fun DayRow(
     strong: Boolean = false,
     value: String? = null,
     mark: String? = null,
+    open: OpenShita? = null,
     onClick: (() -> Unit)? = null,
-) = ZmanLine(row, day.place.timeZone, strong, value, mark, timeNote(row.at, day.date, day.place, day.sun), onClick)
+) = ZmanLine(
+    row,
+    day.place.timeZone,
+    strong,
+    value,
+    mark,
+    note = open?.let { openText(it, day.place.timeZone) } ?: timeNote(row.at, day.date, day.place, day.sun),
+    isOver = open != null,
+    onClick,
+)

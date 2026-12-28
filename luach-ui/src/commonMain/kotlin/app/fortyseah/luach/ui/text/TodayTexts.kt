@@ -1,7 +1,6 @@
 package app.fortyseah.luach.ui.text
 
 import androidx.compose.runtime.Composable
-import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.hebrewDateText
@@ -11,15 +10,19 @@ import app.fortyseah.design.text.weekdayDateText
 import app.fortyseah.design.text.weekdayText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.card_from_date
+import app.fortyseah.luach.ui.res.card_until
 import app.fortyseah.luach.ui.res.day_mincha
 import app.fortyseah.luach.ui.res.day_shacharis
 import app.fortyseah.luach.ui.res.day_shema
 import app.fortyseah.luach.ui.res.kiddush_levana
+import app.fortyseah.luach.ui.res.kiddush_levana_nights
 import app.fortyseah.luach.ui.res.molad_at
+import app.fortyseah.luach.ui.res.omer_and_days
 import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.luach.ui.res.omer_days
 import app.fortyseah.luach.ui.res.omer_weeks
-import app.fortyseah.luach.ui.res.this_and_that
+import app.fortyseah.luach.ui.res.shabbos_ends
 import app.fortyseah.luach.ui.res.tile_daf_bavli
 import app.fortyseah.luach.ui.res.tile_daf_yerushalmi
 import app.fortyseah.luach.ui.res.tile_day_bar
@@ -27,16 +30,23 @@ import app.fortyseah.luach.ui.res.tile_molad
 import app.fortyseah.luach.ui.res.tile_next_zman
 import app.fortyseah.luach.ui.res.tile_parsha
 import app.fortyseah.luach.ui.res.tile_sunrise_second
+import app.fortyseah.luach.ui.res.yom_tov_ends
+import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayTefillah
 import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.KiddushLevana
 import app.fortyseah.zmanim.Molad
 import app.fortyseah.zmanim.Omer
+import app.fortyseah.zmanim.OpenShita
 import app.fortyseah.zmanim.Tile
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.place.placeName
 import app.fortyseah.zmanim.ui.text.howText
+import app.fortyseah.zmanim.ui.text.noTimeText
+import app.fortyseah.zmanim.ui.text.shitaText
+import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -44,13 +54,45 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun omerText(count: Omer): String {
     val weeks = pluralStringResource(Res.plurals.omer_weeks, count.weeks, count.weeks.toString())
-    val days = pluralStringResource(Res.plurals.omer_days, count.days, count.days.toString())
     return when {
-        count.weeks == 0 -> days
+        count.weeks == 0 -> pluralStringResource(Res.plurals.omer_days, count.days, count.days.toString())
         count.days == 0 -> weeks
-        else -> stringResource(Res.string.this_and_that, weeks, days)
+        else -> "$weeks ${pluralStringResource(Res.plurals.omer_and_days, count.days, count.days.toString())}"
     }
 }
+
+/** When Shabbos or Yom Tov, whichever [day] is, is over: "Shabbos ends: 8:42 PM". */
+@Composable
+internal fun restEndText(
+    day: CalendarDay,
+    at: String,
+): String = stringResource(if (day.isShabbos) Res.string.shabbos_ends else Res.string.yom_tov_ends, at)
+
+/** What a time that is over by his shita alone is still open by: "Until 9:36 AM · Ba'al HaTanya". */
+@Composable
+internal fun openText(
+    open: OpenShita,
+    tz: TimeZone,
+): String = dateLineText(stringResource(Res.string.card_until, timeText(open.until, tz)), shitaText(open.shita))
+
+/** "From Thursday, May 13, 9:12 PM": when the time of [month] begins; null without one. */
+@Composable
+internal fun fromText(
+    month: KiddushLevana,
+    tz: TimeZone,
+): String? = month.span.from?.let { stringResource(Res.string.card_from_date, dateTimeText(it, tz)) }
+
+/** "Until Friday, May 21, 1:32 AM": when it ends; null without one. */
+@Composable
+internal fun untilText(
+    month: KiddushLevana,
+    tz: TimeZone,
+): String? = month.span.until?.let { stringResource(Res.string.card_until, dateTimeText(it, tz)) }
+
+/** "3 nights left"; null before the first and after the last. */
+@Composable
+internal fun nightsLeftText(month: KiddushLevana): String? =
+    month.nightsLeft?.let { pluralStringResource(Res.plurals.kiddush_levana_nights, it, it.toString()) }
 
 /** A molad as it is announced: "Thursday night, 11:55 PM and 5 chalakim". */
 @Composable
@@ -91,21 +133,28 @@ internal fun tefillahName(tefillah: DayTefillah): String =
         },
     )
 
-/** The times of [day] as a text to send: its date and place, then a line for each with how it is found. */
+/**
+ * The times of [day] as a text to send: its date and place, what the sun does where that is out of the ordinary, then a
+ * line for each with how it is found, or with why it has no time.
+ */
 @Composable
 internal fun shareText(day: ZmanimDay): String {
     val head = listOf(weekdayDateText(day.date), hebrewDateText(day.hebrewDate), placeName(day.place))
     val lines =
-        day.rows.mapNotNull { row ->
-            val at = row.at ?: return@mapNotNull null
-            // A time after 12 AM names its own date.
+        day.rows.map { row ->
+            val at = row.at
             val time =
-                if (day.place.dateOf(at) == day.date) {
-                    timeText(at, day.place.timeZone)
-                } else {
-                    dateTimeText(at, day.place.timeZone)
+                when {
+                    at == null -> noTimeText(day.sun)
+
+                    day.place.dateOf(at) == day.date -> timeText(at, day.place.timeZone)
+
+                    // A time after 12 AM names its own date.
+                    else -> dateTimeText(at, day.place.timeZone)
                 }
-            dateLineOrNull(listOfNotNull("${zmanName(row.title)}: $time", row.how?.let { howText(it) }))
+            dateLineText(
+                listOfNotNull("${zmanName(row.title)}: $time", row.how?.takeIf { at != null }?.let { howText(it) }),
+            )
         }
-    return (listOf(dateLineText(head)) + lines).joinToString("\n")
+    return (listOfNotNull(dateLineText(head), sunLine(day)) + lines).joinToString("\n")
 }
