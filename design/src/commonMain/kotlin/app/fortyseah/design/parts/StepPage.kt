@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.graphics.shapes.RoundedPolygon
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.skip
 import app.fortyseah.design.res.step_of
 import app.fortyseah.design.theme.CapFontScale
@@ -43,6 +44,7 @@ import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.WholeWords
 import app.fortyseah.design.theme.color
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -68,6 +70,47 @@ fun StepPage(
         StepTitle(title, line, centered)
         content()
     }
+}
+
+/**
+ * A [StepPage] that asks one thing: [button] at its foot, on once [enabled], goes on by [onNext], as Skip does if
+ * [onSkip]. [instead] is another way on, over the button. No tap counts until a double tap that led here is over.
+ */
+@Composable
+fun QuestionPage(
+    title: String,
+    line: String?,
+    picture: (@Composable () -> Unit)?,
+    progress: Progress?,
+    onBack: (() -> Unit)?,
+    onNext: () -> Unit,
+    button: StringResource? = Res.string.setup_continue,
+    enabled: Boolean = true,
+    onSkip: (() -> Unit)? = null,
+    centered: Boolean = false,
+    instead: Pair<StringResource, () -> Unit>? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val pastDoubleTap = rememberPastDoubleTap()
+    StepPage(
+        title,
+        line,
+        onBack?.let(pastDoubleTap),
+        bottom =
+            button?.let { onward ->
+                {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        instead?.let { (label, tap) -> QuietButton(stringResource(label), pastDoubleTap(tap)) }
+                        MainButton(stringResource(onward), pastDoubleTap(onNext), enabled = enabled)
+                    }
+                }
+            },
+        picture = picture,
+        progress = progress,
+        onSkip = onSkip?.let(pastDoubleTap),
+        centered = centered,
+        content = content,
+    )
 }
 
 /** The top of a step's page: Back, the bar and Skip, each where there is one. */

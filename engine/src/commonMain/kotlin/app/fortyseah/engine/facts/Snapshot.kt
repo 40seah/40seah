@@ -44,6 +44,7 @@ import app.fortyseah.zmanim.dayOfNightAfter
 import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedLater
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -106,7 +107,7 @@ data class MikvahNights(
      * began, but no night of a fast. None while mikvah night is ahead; with none due, [Snapshot.meantDate]'s.
      */
     val offered: List<LocalDate>,
-    /** Nightfall tonight, while a mikvah is due tonight and nightfall is still ahead: it counts from then. */
+    /** Nightfall tonight to the minute, while a mikvah is due tonight and it is still ahead: it counts from then. */
     val countsFrom: Instant?,
     /** From day 7's night until a mikvah night postponed to a later date: once they began, a mikvah of them counts. */
     val postponed: OpenEndRange<LocalDate>?,
@@ -211,7 +212,7 @@ class Snapshot internal constructor(
         val due = status.next as? NextEntry.Mikvah ?: return null
         return current.waiting
             ?.takeIf { settings.fixed.reaches(due.night, it.at) }
-            ?.let { StatusLine.MikvahEntered(it.at, entryDate(it.type, it.at, it.place)) }
+            ?.let { StatusLine.MikvahEntered(it.at.roundedLater(), entryDate(it.type, it.at, it.place)) }
     }
 
     /** [dayInProgress] as a day of the seven days, while a bedikah made now can be one of its own; null otherwise. */
@@ -320,7 +321,7 @@ class Snapshot internal constructor(
         val ahead = nightfall(tonight).takeIf { first != null && tonight in offered && now < it }
         val over = status.cycle?.takeIf { c -> offered.isEmpty() && c.sevenDaysEnd?.let { now >= it } == true }
         val postponed = first?.let { over?.sevenDays?.last()?.rangeUntil(it) }
-        MikvahNights(tonight, offered, ahead, postponed, held = status.cycle?.mikvahHeld == true)
+        MikvahNights(tonight, offered, ahead?.roundedLater(), postponed, held = status.cycle?.mikvahHeld == true)
     }
 
     /** Whether a new entry of [type], or a shailah [aboutBedikah], needs asking when it was, and what the answers are. */

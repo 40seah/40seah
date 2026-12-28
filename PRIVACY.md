@@ -1,10 +1,31 @@
 # Privacy policy
 
-Last updated: December 27, 2026
+Last updated: December 28, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so what it does can be checked against the code in this
 repository.
+
+The project's other app, Zmanim & Jewish Calendar for Android (`app.fortyseah.zmanim`), has its whole policy in the
+next section. Everything after that is about 40seah, except Changes and Contact, which are for both.
+
+## Zmanim & Jewish Calendar
+
+- The app cannot send anything: it does not have Android's permission to use the internet. It has no accounts, no ads
+  and no analytics.
+- It keeps your place, the cities you saved, your settings, how you arranged the Today page and which of its cards you
+  were shown on your phone, in storage that other apps cannot read, and leaves them out of the phone's backup and of
+  what is copied to a new phone. Uninstalling the app or clearing its storage deletes them.
+- Share, on the Today page, hands the day's zmanim as text, with the name of your place, to the app you pick in your
+  phone's own share sheet. Nothing is shared until you do.
+- It offers to use your approximate (city-level) location, to give the zmanim of where you are. The phone asks for your
+  permission only after you tap "Allow location", and you never have to allow it: you can pick a city from the list
+  inside the app. The app reads the location only while it is open, and names it from that list.
+- Report a problem, under Settings, About, opens your own email app with an email to help@40seah.org. It holds what you
+  wrote, the app's version and language, and the phone's model and system. You see all of it, and nothing is sent until
+  you send it. Your address is used only to answer you and is deleted with the report, once the cause of the problem is
+  found. The page also has a prompt you can copy into an AI app of your choice; what you paste there goes to the company
+  behind it.
 
 ## In short
 

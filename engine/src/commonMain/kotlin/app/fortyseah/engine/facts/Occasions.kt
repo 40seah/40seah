@@ -18,6 +18,9 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.RestWindow
+import app.fortyseah.zmanim.rounded
+import app.fortyseah.zmanim.roundedEarlier
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Instant
@@ -34,7 +37,10 @@ sealed interface RestState {
     ) : RestState
 }
 
-/** Something a reminder can be about: the moment it is about, [at], and when it is over, [ends]. */
+/**
+ * Something a reminder can be about: the moment it is about, [at], and when it is over, [ends]. [at] is to the minute,
+ * on its strict side (ADR 0126), but for [Rest]'s; [ends] is exact.
+ */
 sealed interface Occasion {
     val at: Instant
     val ends: Instant
@@ -42,9 +48,8 @@ sealed interface Occasion {
     /** A hefsek is due by [at]: sunset, or candle lighting before Shabbos or Yom Tov. */
     data class Hefsek(
         override val at: Instant,
-    ) : Occasion {
-        override val ends: Instant get() = at
-    }
+        override val ends: Instant,
+    ) : Occasion
 
     /** Mikvah night begins at [at], nightfall, and lasts until dawn. */
     data class Mikvah(
@@ -67,11 +72,10 @@ sealed interface Occasion {
         val date: LocalDate,
         val day: Int,
         override val at: Instant,
+        override val ends: Instant,
         val from: Instant,
         val times: List<BedikahTime>,
-    ) : Occasion {
-        override val ends: Instant get() = at
-    }
+    ) : Occasion
 
     /**
      * The bedikah after an onah, asked for from [at] until [ends]: as the onah ends, or from the start of the day
@@ -120,15 +124,17 @@ internal fun occasions(
             .deadlines(clock, place)
             .takeWhile { (date, _) ->
                 date <= last
-            }.forEach { out += Occasion.Hefsek(it.second) }
+            }.forEach { (_, deadline) -> out += Occasion.Hefsek(deadline.roundedEarlier(), deadline) }
     }
     // Not while a shailah waits: mikvah night holds only if the answer is OK.
     val held = status.cycle?.mikvahHeld == true
-    if (next is NextEntry.Mikvah && !held && ahead === timeline) out += Occasion.Mikvah(next.night, next.until)
+    if (next is NextEntry.Mikvah && !held && ahead === timeline) {
+        out += Occasion.Mikvah(next.night.roundedLater(), next.until)
+    }
     if (!status.vestosPaused) {
         ahead.onahsWhilePermitted
             .filter { it.end > now }
-            .forEach { out += Occasion.OnahStart(it.slot.onah, it.start, it.end) }
+            .forEach { out += Occasion.OnahStart(it.slot.onah, it.told.start, it.end) }
     }
     timeline.cycles.forEach { cycle ->
         cycle.sevenDays
@@ -136,11 +142,13 @@ internal fun occasions(
             .filter { it in from..last && timeline.sevenDaysOn(it) == cycle }
             .forEach {
                 val times = cycle.keptOn(it, settings.bedikos).ifEmpty { return@forEach }
+                val deadline = clock.bedikahDeadline(it, place)
                 out +=
                     Occasion.BedikahDay(
                         it,
                         cycle.bedikahDayNumber(it),
-                        clock.bedikahDeadline(it, place),
+                        deadline.roundedEarlier(),
+                        deadline,
                         clock.bedikahStart(it, place, settings.separation.bedikahFrom),
                         times,
                     )
@@ -161,7 +169,8 @@ internal fun occasions(
                 mikvahNight =
                     timeline.cycles
                         .firstOrNull { it.mikvahNightAhead && it.preparation?.date == window.eve }
-                        ?.run { if (preparation?.after == true) window.end else mikvahNight },
+                        ?.run { if (preparation?.after == true) window.end else mikvahNight }
+                        ?.roundedLater(),
             )
     }
     return out
@@ -170,9 +179,9 @@ internal fun occasions(
 /** The bedikah after this onah; the day it is best on in one of [rests], asked for before it, or else after it. */
 private fun VesesOnah.bedikahAfter(rests: List<RestWindow>): Occasion.BedikahAfterOnah {
     val until = bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE
-    val best = bedikahBest ?: return Occasion.BedikahAfterOnah(end, until)
-    if (rests.none { best.from in it }) return Occasion.BedikahAfterOnah(best.from, until, best.date)
-    return Occasion.BedikahAfterOnah(rests.firstOrNull { end in it }?.end ?: end, until)
+    val best = bedikahBest ?: return Occasion.BedikahAfterOnah(told.endExclusive, until)
+    if (rests.none { best.from in it }) return Occasion.BedikahAfterOnah(best.from.roundedLater(), until, best.date)
+    return Occasion.BedikahAfterOnah((rests.firstOrNull { end in it }?.end ?: end).roundedLater(), until)
 }
 
 /** Separated (any period but permitted, an onah, or a shailah) for none, all or part of [window]. */
@@ -186,7 +195,8 @@ internal fun restState(
             .filterNot { it.isEmpty() }
             .joinTouching({ it.start }, { it.endExclusive }) { span, end -> span.start..<end }
     if (spans.isEmpty()) return RestState.AllPermitted
-    return if (spans.singleOrNull() == window.span) RestState.AllSeparated else RestState.SeparatedPart(spans)
+    if (spans.singleOrNull() == window.span) return RestState.AllSeparated
+    return RestState.SeparatedPart(spans.map { it.rounded() })
 }
 
 /**

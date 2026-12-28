@@ -26,6 +26,12 @@ data class WhatsNew(
     }
 }
 
+/** What there is to tell of once the app is at [running], when [seen] was last told of; null when nothing is new. */
+fun updateSince(
+    seen: String?,
+    running: String,
+): WhatsNew? = WhatsNew(running, seen).takeIf { running.isNotEmpty() && running != seen }
+
 /**
  * Every release in a changelog, newest first: each `## <version>` heading and the `- ` items under it, up to the next.
  * The changelogs are the app's own files, plain enough that no Markdown library is needed for two kinds of line.

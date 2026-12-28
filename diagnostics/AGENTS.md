@@ -1,4 +1,4 @@
-# diagnostics: Report a problem and debug mode, shared with a zmanim app
+# diagnostics: Report a problem and debug mode, for both apps
 
 These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 

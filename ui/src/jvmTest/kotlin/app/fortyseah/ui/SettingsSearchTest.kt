@@ -7,6 +7,7 @@ import app.fortyseah.design.res.clear
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
@@ -140,8 +141,7 @@ class SettingsSearchTest : ScreenshotTests() {
             assertTrue(lock in texts() && sharing !in texts(), "only what was found: ${texts()}")
             tap(lock)
             assertEquals(Page.Setting(CardKind.APP_LOCK), model.pages.stack.last())
-            pressBack()
-            render()
+            goBack()
             assertTrue(lock in texts() && sharing !in texts(), "found still: ${texts()}")
             tapIcon(string(DesignRes.string.clear))
             assertTrue(lock in texts() && sharing in texts(), "all of Settings: ${texts()}")

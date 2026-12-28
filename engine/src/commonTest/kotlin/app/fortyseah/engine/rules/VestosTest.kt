@@ -2,6 +2,7 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.at
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.kinds
@@ -12,11 +13,9 @@ import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.slots
 import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.uprootedByPasses
-import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -155,7 +154,7 @@ class VestosTest {
         // Checked in Jerusalem during each onah; the timeline is worked out in Brooklyn (ADR 0082).
         val h = haflagahOf28ThenThreeMisses()
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach {
-            val at = LocalDateTime.parse("${it}T08:00").instantIn(TestPlaces.jerusalem.timeZone)
+            val at = TestPlaces.jerusalem.at("${it}T08:00")
             h.add(EntryType.BEDIKAH, at, where = TestPlaces.jerusalem)
         }
         val t =

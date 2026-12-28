@@ -195,7 +195,7 @@ private fun PullDownHandle(
     Modifier
         .fillMaxWidth()
         .height(Sizes.HandleArea)
-        .folds(open, onClick)
+        .folds(Fold(open, onClick))
         .press(onClick, description = description),
     contentAlignment = Alignment.Center,
 ) {

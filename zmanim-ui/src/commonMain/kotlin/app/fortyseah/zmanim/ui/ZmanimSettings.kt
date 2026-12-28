@@ -13,24 +13,24 @@ import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.Stepper
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
-import app.fortyseah.design.text.named
+import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.title
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarTime
-import app.fortyseah.zmanim.DayZmanim
+import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.TwilightValue
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.Res
-import app.fortyseah.zmanim.ui.res.allStringResources
 import app.fortyseah.zmanim.ui.res.twilight_degrees
 import app.fortyseah.zmanim.ui.res.twilight_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_calendar_uses
@@ -44,8 +44,10 @@ import app.fortyseah.zmanim.ui.res.zmanim_reset_list_title
 import app.fortyseah.zmanim.ui.res.zmanim_sea_level_note
 import app.fortyseah.zmanim.ui.res.zmanim_this_friday
 import app.fortyseah.zmanim.ui.res.zmanim_tonight
+import app.fortyseah.zmanim.ui.text.aboutText
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.minutesText
+import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.validOrNull
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -56,11 +58,12 @@ import kotlin.time.Instant
 
 /**
  * The Zmanim settings page (ADR 0042): the times the calendar counts by, then the luach times. [onOpen] opens a
- * row's card by its zmanim table key; the app that hosts the page saves each change.
+ * row's card by its zmanim table key; the app that hosts the page says which are [offered] and saves each change.
  */
 @Composable
 fun ZmanimSettingsPage(
     rules: TimeRules,
+    offered: Map<LuachZman, List<Shita>>,
     shitos: Map<LuachZman, List<Shita>>,
     onOpen: (String) -> Unit,
     onShitos: (LuachZman, List<Shita>) -> Unit,
@@ -69,9 +72,9 @@ fun ZmanimSettingsPage(
     Section(stringResource(Res.string.zmanim_calendar_uses)) { CalendarTimeRows(rules, onOpen) }
     Note(stringResource(Res.string.zmanim_sea_level_note))
     Section(stringResource(Res.string.zmanim_on_page)) {
-        LuachZman.entries.forEach { zman ->
+        offered.forEach { (zman, choices) ->
             val on = shitos[zman].orEmpty()
-            val only = zman.only
+            val only = choices.singleOrNull()
             if (only != null) {
                 ToggleRow(stringResource(zman.title), on.isNotEmpty(), { checked ->
                     onShitos(zman, if (checked) listOf(only) else emptyList())
@@ -79,7 +82,7 @@ fun ZmanimSettingsPage(
             } else {
                 ListRow(
                     stringResource(zman.title),
-                    value = if (on.isEmpty()) onOff(false) else on.map { shitaText(it) }.joinToString(" · "),
+                    value = dateLineOrNull(on.map { shitaText(it) }) ?: onOff(false),
                     onClick = { onOpen(ZmanimTable.key(zman)) },
                 )
             }
@@ -114,12 +117,13 @@ fun zmanimCardTitle(key: String): StringResource = CalendarTime.of(key)?.title ?
 
 /**
  * The card of the row with zmanim table [key]: a calendar time's editor, with the time it gives at [place] and the
- * host's [note] on what follows, or a switch for each shita of a luach time, with its time today. Any other key throws.
+ * host's [note] on what follows, or a switch for each [offered] shita of a luach time. Any other key throws.
  */
 @Composable
 fun ZmanimCard(
     key: String,
     rules: TimeRules,
+    offered: Map<LuachZman, List<Shita>>,
     shitos: Map<LuachZman, List<Shita>>,
     place: Place?,
     now: Instant,
@@ -131,7 +135,7 @@ fun ZmanimCard(
     when (CalendarTime.of(key)) {
         CalendarTime.NIGHTFALL -> {
             NightfallEditor(rules, onRules)
-            TimeItGives(place, today, rules, Res.string.zmanim_tonight) { it.nightfall }
+            TimeItGives(place, today, rules, Res.string.zmanim_tonight, Zman.NIGHTFALL)
         }
 
         CalendarTime.CANDLE_LIGHTING -> {
@@ -145,11 +149,19 @@ fun ZmanimCard(
                 onUp = { onRules(rules.copy(candleLightingMinutes = minutes + 1)) },
             )
             val friday = today?.let { it.plusDays((DayOfWeek.FRIDAY.isoDayNumber - it.dayOfWeek.isoDayNumber).mod(7)) }
-            TimeItGives(place, friday, rules, Res.string.zmanim_this_friday) { it.candleLighting }
+            TimeItGives(place, friday, rules, Res.string.zmanim_this_friday, Zman.CANDLE_LIGHTING)
         }
 
         null -> {
-            ShitaSwitches(ZmanimTable.zmanOf(key), shitos, place, today, onShitos)
+            val zman = ZmanimTable.zmanOf(key)
+            ShitaSwitches(
+                zman,
+                rules,
+                offered.getValue(zman),
+                shitos[zman].orEmpty(),
+                place,
+                today,
+            ) { onShitos(zman, it) }
         }
     }
     note?.let { Note(it) }
@@ -183,49 +195,46 @@ private fun NightfallEditor(
     if (refused) Note(stringResource(Res.string.zmanim_out_of_range))
 }
 
-/** The time [rules] give on [date] at [place], as "[text]: 5:14 PM"; nothing without a place. */
+/** The time [rules] give [zman] on [date] at [place], as "[text]: 5:14 PM"; nothing without a place. */
 @Composable
 private fun TimeItGives(
     place: Place?,
     date: LocalDate?,
     rules: TimeRules,
     text: StringResource,
-    time: (DayZmanim) -> Instant?,
+    zman: Zman,
 ) {
     if (place == null || date == null) return
-    val at = remember(rules, place, date) { time(KosherZmanim(rules).day(date, place)) } ?: return
+    val at = remember(rules, place, date) { zman.on(KosherZmanim(rules).day(date, place)) } ?: return
     Note(stringResource(text, timeText(at, place.timeZone)))
 }
 
-/** A switch for each shita of [zman], each with its time today at [place]; any number can be on. */
+/** A switch for each of [zman]'s [offered] shitos, turned if [on], each with its time today at [place]; any number can be on. */
 @Composable
 private fun ShitaSwitches(
     zman: LuachZman,
-    shitos: Map<LuachZman, List<Shita>>,
+    rules: TimeRules,
+    offered: List<Shita>,
+    on: List<Shita>,
     place: Place?,
     today: LocalDate?,
-    onShitos: (LuachZman, List<Shita>) -> Unit,
+    onShitos: (List<Shita>) -> Unit,
 ) {
-    Note(stringResource(Res.allStringResources.named(ZmanimTable.key(zman) + ".about")))
+    Note(aboutText(zman))
     Note(stringResource(Res.string.zmanim_choose_shitos))
-    val on = shitos[zman].orEmpty()
     val times =
-        remember(zman, place, today) {
+        remember(zman, rules, place, today) {
             if (place == null || today == null) return@remember emptyMap()
-            KosherZmanim().luach(today, place, mapOf(zman to zman.shitos)).associate { it.shita to it.at }
+            HalachicClock(rules).luach(today, place, mapOf(zman to offered)).associate { it.shita to it.at }
         }
     Section(null) {
-        zman.shitos.forEach { shita ->
+        offered.forEach { shita ->
             ToggleRow(
                 shitaText(shita),
                 shita in on,
-                { checked -> onShitos(zman, zman.shitos.filter { if (it == shita) checked else it in on }) },
+                { checked -> onShitos(offered.filter { if (it == shita) checked else it in on }) },
                 note = place?.let { p -> times[shita]?.let { timeText(it, p.timeZone) } },
             )
         }
     }
 }
-
-/** A shita's label, how it is measured: "16.1°" or "72 minutes". */
-@Composable
-private fun shitaText(shita: Shita): String = shita.measure?.let { measureText(it) }.orEmpty()

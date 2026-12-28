@@ -4,10 +4,6 @@
   values-yi, both right to left; the build adds a copy under Android's old codes, values-iw and values-ji.
 -->
 <resources>
-    <!-- Tabs -->
-    <string name="tab_calendar">Calendar</string>
-    <string name="tab_zmanim">Zmanim</string>
-
     <!-- Entry types -->
     <string name="type_sighting">Sighting</string>
     <string name="type_hefsek">Hefsek</string>
@@ -50,7 +46,6 @@
     <string name="status_next_onah_tonight">[Onah](onah) tonight · from %1$s</string>
     <string name="status_next_onah_today">[Onah](onah) today · from %1$s</string>
     <string name="status_next_onah">Next [onah](onah) · %1$s</string>
-    <string name="onah_when_night">%1$s night</string>
     <string name="onah_when_day">%1$s daytime</string>
     <string name="status_shailah_pending">Shailah from %1$s waiting for an answer</string>
     <string name="status_predictions_paused">[Vestos paused](vestos_paused) · ask your [rav](rav)</string>
@@ -129,7 +124,6 @@
     </plurals>
     <string name="entry_answer">Answer</string>
     <string name="entry_note">Note</string>
-    <string name="entry_note_add">Add</string>
 
     <!-- Entry from a past day -->
     <string name="entry_choose_time">Choose</string>
@@ -162,7 +156,6 @@
     <string name="calendar_key_onah">Onah</string>
 
     <!-- Settings -->
-    <string name="settings_language">Language</string>
     <string name="settings_minhag">Minhag</string>
     <string name="settings_custom">Custom</string>
     <string name="preset_general_ashkenazi">General Ashkenazi</string>
@@ -234,7 +227,6 @@
     <string name="past_add">Add a date</string>
     <string name="past_day">Day</string>
     <string name="past_night">Night, after nightfall</string>
-    <string name="past_remove">Remove</string>
     <string name="past_mikvah_question">Mikvah since %1$s?</string>
     <string name="past_already">Already saved</string>
     <string name="past_went">Went</string>
@@ -253,15 +245,11 @@
     <string name="welcome_start">Get started</string>
     <string name="welcome_other_phone">Get the calendar from another phone</string>
     <string name="sharing_ended">Sharing was stopped on the other phone.</string>
-    <string name="setup_continue">Continue</string>
     <string name="setup_later">Later</string>
     <string name="setup_done">Done</string>
-    <string name="setup_later_in_settings">You can change this later in Settings.</string>
 
     <!-- Where are you? -->
-    <string name="where_title">Where are you?</string>
     <string name="where_title_then">Where were you?</string>
-    <string name="change_location">Change location</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>
@@ -590,9 +578,7 @@
     <string name="notify_separated_yomtov">Apart all Yom Tov</string>
     <string name="notify_separated_part">Apart from %1$s to %2$s</string>
     <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
-    <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">Yom Tov</string>
-    <string name="motzei_shabbos">Motzei Shabbos</string>
     <string name="motzei_yom_tov">Motzei Yom Tov</string>
     <string name="settings_notifications">Notifications</string>
     <string name="notifications_next">Next</string>
@@ -659,7 +645,6 @@
     <string name="entry_day">Day</string>
     <string name="entry_night_of">Night of</string>
     <string name="entry_today">Today</string>
-    <string name="entry_tonight">Tonight</string>
     <string name="entry_last_night">Last night</string>
     <string name="entry_edit_title">Edit entry</string>
     <string name="entry_save">Save</string>
@@ -737,7 +722,6 @@
     <string name="deleted_none">Nothing deleted.</string>
     <string name="deleted_restore">Restore</string>
     <string name="deleted_explain">Deleted entries stay here and count for nothing until you restore them.</string>
-    <string name="settings_calendar">Calendar</string>
 
     <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">[Yom hachodesh](yom_hachodesh): the [sighting](sighting) on %1$s, kept again because its date fell during a later flow</string>
@@ -788,7 +772,6 @@
     <string name="entry_mikvah_shailah_open">A shailah is still open · mikvah night holds only if it is OK</string>
     <string name="settings_bedikos">Bedikos</string>
     <string name="bedikos_explain">Check off your bedikos on Today, and see when one is missing.</string>
-    <string name="bedikos_day">Day %1$s</string>
     <string name="bedikos_required">Bedikos are required on day 1 and day 7</string>
     <string name="bedikos_required_note">If you leave it out, the app does not remind you of it or ask about it.</string>
     <string name="bedikos_keep">Keep it ticked</string>
@@ -798,8 +781,6 @@
     <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7</string>
     <string name="status_for_rav">%1$s · ask your rav</string>
     <string name="bedikah_after_sunset">%1$s · after sunset</string>
-    <string name="section_help">Help</string>
-    <string name="settings_sources">Sources</string>
     <string name="source_label">Source</string>
     <string name="source_missing_30th">A period on the 30th, before a 29-day month</string>
     <string name="source_missing_30th_ruling">When she sees on the 30th of a month and the next month has only 29 days, she keeps that month's 29th and the 1st after it, which are days 30 and 31 anyway, and, for yom hachodesh, the 30th of the next month that has one. She keeps all three even if she sees again in the middle of the month. For example, after 30 Nissan: 29 Iyar, 1 Sivan and 30 Sivan. This is how Chassidish is set; Custom can keep fewer.</string>
@@ -841,7 +822,6 @@
     <string name="minhag_times_title">Replace your times?</string>
     <string name="minhag_times_text">This minhag has its own times. Choosing it replaces these, and yours do not come back:</string>
     <string name="minhag_times_line">%1$s: %2$s instead of %3$s</string>
-    <string name="minhag_times_confirm">Replace</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">A woman’s state from the start of her period until she immerses in the [mikvah](mikvah). All that time husband and wife stay apart and keep the harchakos, the rules of distance. On the calendar, crimson marks the days through the first day a [hefsek](hefsek) can be done, and a crimson outline marks the days after that, until it is done. Through the [seven clean days](seven_clean_days) she is still niddah.</string>
     <string name="term_sighting">Seeing blood that starts a period. From that moment she is [niddah](niddah), and the app counts the days and the [vestos](vestos) from it, so enter it with the time it was seen.</string>

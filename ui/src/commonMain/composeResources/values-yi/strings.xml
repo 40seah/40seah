@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Yiddish, in the common unpointed spelling. Needs a review by a native speaker before release. -->
 <resources>
-    <string name="tab_calendar">קאלענדאר</string>
-    <string name="tab_zmanim">זמנים</string>
-
     <string name="type_sighting">ראיה</string>
     <string name="type_hefsek">הפסק טהרה</string>
     <string name="type_mikvah">טבילה</string>
@@ -44,7 +41,6 @@
     <string name="status_next_onah_tonight">[עונה](onah) היינט ביינאכט · פון %1$s</string>
     <string name="status_next_onah_today">[עונה](onah) היינט · פון %1$s</string>
     <string name="status_next_onah">קומענדיגע [עונה](onah) · %1$s</string>
-    <string name="onah_when_night">%1$s ביינאכט</string>
     <string name="onah_when_day">%1$s בייטאג</string>
     <string name="status_shailah_pending">שאלה פון %1$s ווארט אויף א תשובה</string>
     <string name="status_predictions_paused">[וסתות אפגעשטעלט](vestos_paused) · פרעגט א [רב](rav)</string>
@@ -121,7 +117,6 @@
     </plurals>
     <string name="entry_answer">תשובה</string>
     <string name="entry_note">הערה</string>
-    <string name="entry_note_add">צולייגן</string>
 
     <string name="entry_choose_time">אויסקלויבן</string>
     <string name="hint_needs_time">קלויבט אויס די צייט צו סעיוון</string>
@@ -152,7 +147,6 @@
     <string name="calendar_key_onah">עונה</string>
 
     <!-- Settings -->
-    <string name="settings_language">שפראך</string>
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">אייגענע</string>
     <string name="preset_general_ashkenazi">אשכנזיש (אלגעמיין)</string>
@@ -225,7 +219,6 @@
     <string name="past_add">צולייגן א דאטום</string>
     <string name="past_day">טאג</string>
     <string name="past_night">נאכט, נאך צאת הכוכבים</string>
-    <string name="past_remove">אראפנעמען</string>
     <string name="past_mikvah_question">מקוה זינט %1$s?</string>
     <string name="past_already">שוין געסעיווט</string>
     <string name="past_went">געווען</string>
@@ -244,15 +237,11 @@
     <string name="welcome_start">אנהייבן</string>
     <string name="welcome_other_phone">באקומען דעם קאלענדאר פון אן אנדערן פאון</string>
     <string name="sharing_ended">אויפן צווייטן פאון האט מען אויפגעהערט צו שעירן.</string>
-    <string name="setup_continue">ווייטער</string>
     <string name="setup_later">שפעטער</string>
     <string name="setup_done">פארטיג</string>
-    <string name="setup_later_in_settings">איר קענט דאס טוישן שפעטער אין סעטינגס.</string>
 
     <!-- Where are you? -->
-    <string name="where_title">וואו זענט איר?</string>
     <string name="where_title_then">וואו זענט איר געווען?</string>
-    <string name="change_location">טוישן דעם ארט</string>
 
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה מוצאי שבת אדער יום טוב</string>
@@ -581,9 +570,7 @@
     <string name="notify_separated_yomtov">אפגעשיידט גאנץ יום טוב</string>
     <string name="notify_separated_part">אפגעשיידט פון %1$s ביז %2$s</string>
     <string name="notify_hefsek_before_candles">הפסק טהרה פאר ליכט צינדן</string>
-    <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">יום טוב</string>
-    <string name="motzei_shabbos">מוצאי שבת</string>
     <string name="motzei_yom_tov">מוצאי יום טוב</string>
     <string name="settings_notifications">מעלדונגען</string>
     <string name="notifications_next">קומענדיגע</string>
@@ -650,7 +637,6 @@
     <string name="entry_day">טאג</string>
     <string name="entry_night_of">נאכט פון</string>
     <string name="entry_today">היינט</string>
-    <string name="entry_tonight">היינט ביינאכט</string>
     <string name="entry_last_night">נעכטן ביינאכט</string>
     <string name="entry_edit_title">טוישן די רעקארד</string>
     <string name="entry_save">סעיוו</string>
@@ -728,7 +714,6 @@
     <string name="deleted_none">גארנישט אויסגעמעקט.</string>
     <string name="deleted_restore">שטעלט צוריק</string>
     <string name="deleted_explain">אויסגעמעקטע רעקארדס בלייבן דא און ציילן נישט ביז איר שטעלט זיי צוריק.</string>
-    <string name="settings_calendar">קאלענדאר</string>
 
     <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): די [ראיה](sighting) %1$s, נאכאמאל געהאלטן ווייל דער דאטום איז געפאלן בעת א שפעטערער ראיה</string>
@@ -779,7 +764,6 @@
     <string name="entry_mikvah_shailah_open">א שאלה איז נאך אפן · ליל טבילה בלייבט נאר אויב עס איז כשר</string>
     <string name="settings_bedikos">בדיקות</string>
     <string name="bedikos_explain">צייכנט אפ די בדיקות אויף היינט, און זעהט ווען עס פעלט איינע.</string>
-    <string name="bedikos_day">טאג %1$s</string>
     <string name="bedikos_required">מען מוז בודק זיין טאג 1 און טאג 7</string>
     <string name="bedikos_required_note">אויב איר נעמט עס אראפ, וועט די עפ נישט דערמאנען די בדיקה און נישט פרעגן וועגן איר.</string>
     <string name="bedikos_keep">לאזן אנגעצייכנט</string>
@@ -789,8 +773,6 @@
     <string name="status_bedikah_missing">קיין בדיקה נישט פארשריבן אויף טאג %1$s פון 7</string>
     <string name="status_for_rav">%1$s · פרעגט א רב</string>
     <string name="bedikah_after_sunset">%1$s · נאך שקיעה</string>
-    <string name="section_help">הילף</string>
-    <string name="settings_sources">מקורות</string>
     <string name="source_label">מקור</string>
     <string name="source_missing_30th">געזעהן אום ל׳, און דער חודש דערנאך איז חסר</string>
     <string name="source_missing_30th_ruling">ווען זי זעהט אום ל׳ פונעם חודש, און דער קומענדיגער חודש האט נאר 29 טעג, היט זי אפ יענעם חודש'ס כ״ט און דעם א׳ דערנאך (וואס זענען סיי ווי טאג 30 און 31), און פאר יום החודש דעם ל׳ פונעם נעקסטן חודש וואס האט א ל׳. זי היט אפ אלע דריי אפילו ווען זי זעהט נאכאמאל אינמיטן חודש. למשל, נאך ל׳ ניסן: כ״ט אייר, א׳ סיון און ל׳ סיון. אזוי איז חסידיש אויפגעשטעלט; ביי אייגענע קען מען אפהיטן ווייניגער.</string>
@@ -831,7 +813,6 @@
     <string name="minhag_times_title">אויסטוישן אייערע זמנים?</string>
     <string name="minhag_times_text">דער מנהג האט זיינע אייגענע זמנים. ווען איר קלויבט אים, ווערן די דא געטוישט, און אייערע קומען נישט צוריק:</string>
     <string name="minhag_times_line">%1$s: %2$s אנשטאט %3$s</string>
-    <string name="minhag_times_confirm">אויסטוישן</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">דער מצב פון א פרוי פון אנהייב וסת ביז זי טובלט זיך אין [מקוה](mikvah). די גאנצע צייט זענען מאן און ווייב אפגעשיידט און היטן די הרחקות. אינעם קאלענדאר צייכנט דער רויטער קאליר די טעג ביזן סוף פון ערשטן טאג וואס מען קען מאכן א [הפסק טהרה](hefsek), און א רויטע ליניע די טעג נאכדעם, ביז מען מאכט עס. אויך אין [די זיבן ריינע טעג](seven_clean_days) איז זי נאך א נדה.</string>
     <string name="term_sighting">ווען זי זעהט בלוט וואס הייבט אן א וסת. פון דעמאלט אן איז זי א [נדה](niddah), און די עפ ציילט דערפון די טעג און די [וסתות](vestos), דערפאר פארשרייבט מען עס מיט דער צייט ווען זי האט געזעהן.</string>

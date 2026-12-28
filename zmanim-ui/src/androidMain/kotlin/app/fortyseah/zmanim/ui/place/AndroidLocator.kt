@@ -30,7 +30,7 @@ class AndroidLocator(
             Manifest.permission.ACCESS_COARSE_LOCATION,
             wasAsked = { locations.askedPhone },
             onAsking = { locations.askedPhone = true },
-            onAllowed = ::refresh,
+            onAllowed = ::onReturn,
             settings = { activity.startActivity(activity.appPage()) },
         )
 

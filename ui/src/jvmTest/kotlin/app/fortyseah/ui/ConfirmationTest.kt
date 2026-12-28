@@ -45,6 +45,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.mikvahNightStart
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.testing.sunset
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PastPeriod
@@ -55,7 +56,6 @@ import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.delete_title
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_location
-import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.location_off_note
 import app.fortyseah.ui.res.place_search
 import app.fortyseah.ui.res.saved_edit
@@ -63,7 +63,6 @@ import app.fortyseah.ui.res.saved_title
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.somewhere_else_now
 import app.fortyseah.ui.res.somewhere_else_then
-import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.res.where_title_then
 import app.fortyseah.ui.settings.EntryPlacePage
 import app.fortyseah.ui.text.checkOffReminder
@@ -75,6 +74,7 @@ import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.place.placeLabel
 import app.fortyseah.zmanim.ui.res.location_allow
+import app.fortyseah.zmanim.ui.res.where_title
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
@@ -391,7 +391,7 @@ class ConfirmationTest : ScreenshotTests() {
         model.bedikos.checkOff(BedikahSlot.OfDay(1))
         store.settings.remove(LocationSource.CHOSEN.setting)
         drawingApp(reopened()) {
-            assertTrue(string(Res.string.where_title) in texts())
+            assertTrue(string(ZmanimRes.string.where_title) in texts())
             assertFalse(title in texts())
         }
     }
@@ -401,8 +401,7 @@ class ConfirmationTest : ScreenshotTests() {
         model.pages.selectTab(Tab.Settings)
         model.bedikos.checkOff(BedikahSlot.OfDay(1))
         drawingApp(model) {
-            pressBack()
-            render()
+            goBack()
             assertTrue(title in texts())
         }
         assertEquals(1, model.saves.confirming.size)
@@ -596,7 +595,7 @@ class ConfirmationTest : ScreenshotTests() {
         model.saves.correctPlace(jerusalem)
         val hefsek = model.waiting
         assertEquals(day, model.calendar.entryDay(EntryType.HEFSEK, hefsek.at, jerusalem))
-        assertTrue(hefsek.at < model.calendar.sunset(day, jerusalem))
+        assertTrue(hefsek.at < sunset(day, jerusalem))
     }
 
     /** One day as the engine has it: the sightings filed on it, its onahs and why, and where she stood. */
@@ -940,13 +939,13 @@ class ConfirmationTest : ScreenshotTests() {
         model.bedikos.checkOff(BedikahTime.BEFORE_SUNSET.slot, day)
         val old = model.waiting
         assertTrue(
-            old.at > model.calendar.sunset(day, brooklyn),
+            old.at > sunset(day, brooklyn),
             "its moment, and its clock time, are after sunset there",
         )
         model.saves.correctPlace(brooklyn)
         val moved = model.waiting
         assertEquals(day, moved.date)
-        assertTrue(moved.at < model.calendar.sunset(day, brooklyn))
+        assertTrue(moved.at < sunset(day, brooklyn))
         val filed = model.bedikos.bedikahDays().single { it.date == day }
         assertEquals(listOf(moved.id), filed.ticks.mapNotNull { it.entry?.id })
     }
@@ -973,7 +972,7 @@ class ConfirmationTest : ScreenshotTests() {
         assertEquals(EntryType.MISSED_BEDIKAH, moved.type)
         assertEquals(day, moved.date)
         assertTrue(moved.at < missed.at, "midday comes sooner there")
-        assertTrue(moved.at < model.calendar.sunset(day, jerusalem))
+        assertTrue(moved.at < sunset(day, jerusalem))
     }
 
     @Test
@@ -1100,10 +1099,9 @@ class ConfirmationTest : ScreenshotTests() {
         val entry = savedNow()
         drawingApp(model) {
             tap(string(Res.string.somewhere_else_now))
-            assertTrue(string(Res.string.where_title) in texts())
+            assertTrue(string(ZmanimRes.string.where_title) in texts())
             assertFalse(title in texts())
-            pressBack()
-            render()
+            goBack()
             assertTrue(title in texts())
         }
         assertEquals(listOf(entry), model.saves.confirming)
@@ -1173,7 +1171,7 @@ class ConfirmationTest : ScreenshotTests() {
                 assertFalse(asked in texts())
             }
         model.entry.press(Action.SIGHTING)
-        pickMiami(string(Res.string.where_title))
+        pickMiami(string(ZmanimRes.string.where_title))
         assertEquals(miami, model.entry.draft?.place)
         assertEquals(true, model.entry.draft?.placeChosen)
         model.entry.cancel()
@@ -1244,10 +1242,10 @@ class ConfirmationTest : ScreenshotTests() {
 
     @Test
     fun aMikvahShowsItsNight() {
-        val texts = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-11T02:00:00Z"))
-        val night = string(Res.string.entry_night_of)
-        val date = composed { keep -> keep(shortDateText(LocalDate(2026, 12, 10))) }
-        assertTrue("$night $date" in texts, "$texts")
+        val thursday = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-11T02:00:00Z"))
+        assertTrue("Thursday night, Dec 10" in thursday, "$thursday")
+        val shabbos = shownFor(EntryType.MIKVAH, Instant.parse("2026-12-13T02:00:00Z"))
+        assertTrue("Motzei Shabbos, Dec 12" in shabbos, "$shabbos")
     }
 
     @Test

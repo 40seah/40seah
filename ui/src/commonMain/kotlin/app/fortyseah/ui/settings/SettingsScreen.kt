@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.fortyseah.calendar.ui.CalendarChoices
 import app.fortyseah.calendar.ui.calendarName
+import app.fortyseah.data.OFFERED_SHITOS
 import app.fortyseah.design.parts.ActionRow
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.Choices
@@ -18,11 +19,16 @@ import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.SectionTitle
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
+import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.title
 import app.fortyseah.diagnostics.AdvancedSection
+import app.fortyseah.diagnostics.FullReport
 import app.fortyseah.diagnostics.ReportPage
+import app.fortyseah.diagnostics.ReportTexts
+import app.fortyseah.diagnostics.ReportedApp
+import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.engine.rules.BesideKavua
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
@@ -34,12 +40,13 @@ import app.fortyseah.places.PlaceLookup
 import app.fortyseah.shell.LanguageChoices
 import app.fortyseah.shell.SettingsPage
 import app.fortyseah.shell.languageName
+import app.fortyseah.shell.res.section_help
+import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
-import app.fortyseah.ui.REPOSITORY
-import app.fortyseah.ui.extras.AboutChoices
+import app.fortyseah.ui.extras.AboutCard
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.ReminderKind
@@ -83,16 +90,17 @@ import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
 import app.fortyseah.ui.res.minhag_rule_searched
-import app.fortyseah.ui.res.minhag_times_confirm
 import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.past_count
-import app.fortyseah.ui.res.report_prompt
+import app.fortyseah.ui.res.report_ai_end
+import app.fortyseah.ui.res.report_mail_end
+import app.fortyseah.ui.res.report_prompt_app
+import app.fortyseah.ui.res.report_prompt_end
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
-import app.fortyseah.ui.res.section_help
 import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
@@ -111,6 +119,7 @@ import app.fortyseah.zmanim.ui.ZmanimSettingsPage
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.title
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** The Settings tab: one row per setting, each opening its own card. */
 @Composable
@@ -171,7 +180,7 @@ fun SettingsScreen(
             if (model.offers(CardKind.EXPORT)) Opens(CardKind.EXPORT)
             if (model.offers(CardKind.DELETED)) Opens(CardKind.DELETED)
         }
-        Section(stringResource(Res.string.section_help)) {
+        Section(stringResource(ShellRes.string.section_help)) {
             Opens(CardKind.HOW_TO)
             if (model.offers(CardKind.TOUR)) Opens(CardKind.TOUR)
             Opens(CardKind.SOURCES)
@@ -249,6 +258,7 @@ fun SettingCard(
             CardKind.ZMANIM -> {
                 ZmanimSettingsPage(
                     model.rememberHalachic().time,
+                    OFFERED_SHITOS,
                     model.rememberShitos(),
                     onOpen = { model.pages.open(Card.Zman(it)) },
                     onShitos = model.settings::setShitos,
@@ -360,16 +370,14 @@ fun SettingCard(
             }
 
             CardKind.ABOUT -> {
-                AboutChoices(platform) { model.pages.open(CardKind.REPORT) }
+                AboutCard(platform) { model.pages.open(CardKind.REPORT) }
             }
 
             CardKind.REPORT -> {
                 ReportPage(
                     model.records.reportedApp,
-                    stringResource(Res.string.report_prompt, REPOSITORY),
-                    platform.canPickFiles,
-                    model.records::report,
-                    platform::saveFile,
+                    reportTexts(model.records.reportedApp),
+                    FullReport(model.records::report, platform::saveFile).takeIf { platform.canPickFiles },
                 )
             }
 
@@ -384,6 +392,20 @@ fun SettingCard(
         }
     }
 }
+
+/** What Report a problem says of 40seah. */
+@Composable
+private fun reportTexts(app: ReportedApp) =
+    ReportTexts(
+        stringResource(Res.string.report_mail_end),
+        stringResource(Res.string.report_ai_end),
+        reportPrompt(
+            app,
+            stringResource(Res.string.report_prompt_app),
+            tag = "v0.1.3",
+            stringResource(Res.string.report_prompt_end),
+        ),
+    )
 
 @Composable
 private fun AppModel.lookupName(lookup: PlaceLookup): String =
@@ -431,7 +453,7 @@ fun MinhagChoices(
     val replace =
         askFirst<PresetId>(
             stringResource(Res.string.minhag_times_title),
-            stringResource(Res.string.minhag_times_confirm),
+            stringResource(ShellRes.string.settings_replace),
             { preset ->
                 listOf(stringResource(Res.string.minhag_times_text)) +
                     timeChanges(settings.time, Presets.of(preset).time)
@@ -567,6 +589,7 @@ private fun ZmanCard(
     ZmanimCard(
         key,
         settings.time,
+        OFFERED_SHITOS,
         model.rememberShitos(),
         model.locations.place,
         model.now(),
@@ -635,7 +658,7 @@ private fun KavuaChoices(model: AppModel) {
         // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop; one kept lechumra
         // until the rav answers has neither, as it cancels nothing and is kept whatever she decides.
         Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
-            ListRow(kavuaText(pattern), detail = labels.joinToString(" · ").ifEmpty { null })
+            ListRow(kavuaText(pattern), detail = dateLineOrNull(labels))
             if (!pattern.lechumra) {
                 if (!uprooted) {
                     ToggleRow(

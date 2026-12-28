@@ -2,7 +2,8 @@
 
 - Status: Accepted, amended by [0059](0059-the-app-keeps-its-screen-through-turns-folds-and-resizes.md),
   [0092](0092-a-macos-job-that-never-got-a-runner-is-started-again.md),
-  [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md)
+  [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md),
+  amended by [0133](0133-ci-builds-two-apps-each-by-its-own-files.md)
 - Date: 2026-12-11
 
 ## Context

@@ -3,6 +3,7 @@ package app.fortyseah.ui.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import app.fortyseah.calendar.ui.res.calendar_other_dates
+import app.fortyseah.data.OFFERED_SHITOS
 import app.fortyseah.design.text.title
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
@@ -17,7 +18,6 @@ import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.import_title
 import app.fortyseah.zmanim.CalendarTime
-import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
@@ -31,8 +31,8 @@ internal fun AppModel.searchableSettings(): List<SearchableSetting<Card>> {
             SearchableSetting(it.title, it.card, it.card, listOf(it.leadTitle))
         } +
         CalendarTime.entries.map { SearchableSetting(it.title, Card.Zman(it.key)) } +
-        LuachZman.entries.map { zman ->
-            val card = if (zman.only == null) Card.Zman(ZmanimTable.key(zman)) else CardKind.ZMANIM
+        OFFERED_SHITOS.map { (zman, shitos) ->
+            val card = if (shitos.size > 1) Card.Zman(ZmanimTable.key(zman)) else CardKind.ZMANIM
             SearchableSetting(zman.title, card, CardKind.ZMANIM)
         } +
         SettingsCodec.rules.map { rule ->

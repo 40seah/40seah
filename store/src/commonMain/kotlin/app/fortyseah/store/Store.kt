@@ -96,7 +96,6 @@ open class Store(
      * What [read] gives, kept until a transaction is saved. Inside one it is read each time: it has what was just
      * written, and what may yet be undone is not kept.
      */
-    @StoreParts
     fun <T> kept(read: () -> T): ReadOnlyProperty<Any?, T> = Kept(read)
 
     @OptIn(ExperimentalAtomicApi::class)

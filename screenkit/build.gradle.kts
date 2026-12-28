@@ -14,6 +14,8 @@ kotlin {
             // Skia's native library for this machine, so the tests can draw off screen.
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.core)
+            // Presses and holds the phone's Back in an app on screen.
+            implementation(libs.navigationevent.compose)
         }
     }
 }

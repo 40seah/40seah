@@ -1,4 +1,4 @@
-# store: the phone's database, shared with a zmanim app
+# store: the phone's database, for both apps
 
 These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 

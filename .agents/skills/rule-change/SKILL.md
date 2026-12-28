@@ -1,11 +1,14 @@
 ---
 name: rule-change
-description: "Add, change or remove a halachic rule or setting in 40seah's engine, or a preset's value. Use for any change to HalachicSettings, Presets, SettingsCodec.rules, the calculator's fixed rules or docs/presets/. Give it the rule, the value and its source; it stops without a source."
+description: "Add, change or remove a halachic rule or setting in 40seah's engine, or a preset's value. Use for any change to HalachicSettings, Presets, SettingsCodec.rules, the calculator's fixed rules, TimeRules or Dawn in zmanim, or docs/presets/. Give it the rule, the value and its source; it stops without a source."
 ---
 
 # Changing a halachic rule
 
-Read `engine/AGENTS.md` and ADR 0041 first.
+This is for what 40seah counts by, in `engine` and in `zmanim` (its nightfall, its dawns, the onahs and bein
+hashmashos). For the shitos of a zman that is shown, or the zmanim app's presets, follow `zmanim/AGENTS.md` instead.
+
+Read `docs/rules/40seah.md`, `engine/AGENTS.md` and ADR 0041 first.
 
 ## 0. Stop unless you have a source
 

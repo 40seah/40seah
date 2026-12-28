@@ -1,11 +1,13 @@
 package app.fortyseah.ui
 
 import app.fortyseah.data.slot
+import app.fortyseah.design.res.day_number
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
@@ -14,7 +16,6 @@ import app.fortyseah.testing.History
 import app.fortyseah.testing.days147
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.bedikos_day
 import app.fortyseah.ui.res.bedikos_keep
 import app.fortyseah.ui.res.bedikos_leave_out
 import app.fortyseah.ui.res.bedikos_required
@@ -53,7 +54,7 @@ class BedikosCardTest {
         time: BedikahTime,
     ) {
         val slot = composed { keep -> keep(slotName(time.slot)) }
-        tapIcon(string(DesignRes.string.two_parts, string(Res.string.bedikos_day, "$day"), slot))
+        tapIcon(string(DesignRes.string.two_parts, string(DesignRes.string.day_number, "$day"), slot))
     }
 
     @Test

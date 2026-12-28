@@ -6,13 +6,16 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.design.parts.BottomSheet
 import app.fortyseah.design.parts.Explained
+import app.fortyseah.design.parts.FoldedRows
 import app.fortyseah.design.parts.FoldingRow
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Section
 import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.firstWord
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesThatCan
-import app.fortyseah.screenkit.perform
+import app.fortyseah.screenkit.performOnly
 import app.fortyseah.screenkit.pressBack
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.tapAt
@@ -31,7 +34,7 @@ class FoldingRowTest {
 
     /** Opens the row as a screen reader would at [time], then taps the term its text starts with; hands back the time. */
     private fun ImageComposeScene.openAndTapTheTerm(time: Long): Long {
-        nodesThatCan(SemanticsActions.Expand).single().perform(SemanticsActions.Expand)
+        performOnly(SemanticsActions.Expand)
         val shown = settle(time)
         return settle(tapAt(nodeShowing("Dusk comes first").boundsInRoot.firstWord(), shown))
     }
@@ -73,5 +76,18 @@ class FoldingRowTest {
         whileComposed(content = { FoldingRow("Night", "6 PM to 6 AM", "Why", "") }) { scene ->
             assertTrue("Why" !in scene.texts(), "no word to tap: ${scene.texts()}")
             assertTrue(scene.nodesThatCan(SemanticsActions.Expand).isEmpty(), "nothing to expand")
+        }
+
+    @Test
+    fun foldedRowsOpenUnderTheirOwnRowInTheSameCard() =
+        whileComposed(
+            content = { Section(null) { FoldedRows("Two have passed") { ListRow("Dawn") } } },
+        ) { scene ->
+            assertTrue("Dawn" !in scene.texts(), "folded: ${scene.texts()}")
+            scene.performOnly(SemanticsActions.Expand)
+            val time = scene.settle(0)
+            assertEquals(listOf("Two have passed", "Hide", "Dawn"), scene.texts())
+            scene.tapText("Two have passed", time)
+            assertTrue("Dawn" !in scene.texts(), "folded again: ${scene.texts()}")
         }
 }

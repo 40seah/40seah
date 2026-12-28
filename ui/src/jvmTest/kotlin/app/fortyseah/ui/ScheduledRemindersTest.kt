@@ -8,6 +8,7 @@ import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
+import app.fortyseah.testing.at
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
@@ -30,10 +31,8 @@ import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.text.reminderText
 import app.fortyseah.ui.text.scheduledReminders
-import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -136,7 +135,7 @@ class ScheduledRemindersTest {
             val status = ReminderText.RestStatus(false, RestState.SeparatedPart(listOf(span)), hefsekDue = false)
             val reminder = Reminder(ReminderKind.REST_STATUS, span.start, status, span.endExclusive)
             val text = reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
-            assertEquals("Apart from Friday 4:12 PM to Shabbos 7:15 AM - Brooklyn", text.text)
+            assertEquals("Apart from Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn", text.text)
         }
 
     @Test
@@ -210,8 +209,8 @@ class ScheduledRemindersTest {
             at: String,
             ends: String = "2027-02-01T12:00",
         ): Boolean {
-            clock.time = LocalDateTime.parse(at).instantIn(brooklyn.timeZone)
-            return model.reminders.mayRemind(LocalDateTime.parse(ends).instantIn(brooklyn.timeZone))
+            clock.time = brooklyn.at(at)
+            return model.reminders.mayRemind(brooklyn.at(ends))
         }
         assertTrue(mayRemind("2027-01-07T12:00"))
         assertFalse(mayRemind("2027-01-07T12:00", ends = "2027-01-07T12:00"), "what it is about is over")
@@ -243,6 +242,6 @@ class ScheduledRemindersTest {
 
     private companion object {
         /** A clock time in English. */
-        val TIME = Regex("\\d{1,2}:\\d{2} [AP]M")
+        val TIME = Regex("\\d{1,2}:\\d{2}\\u00A0[AP]M")
     }
 }

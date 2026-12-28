@@ -20,6 +20,7 @@ import app.fortyseah.testing.vestSlots
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -573,7 +574,7 @@ class OnahRulesTest {
         assertTrue(StatusLine.BedikahNeeded in lines("2027-02-02T12:00"))
         val asked = h.snapshot(h.at("2027-02-01T20:00"), settings).occasions(days = 2)
         val bedikah = asked.filterIsInstance<Occasion.BedikahAfterOnah>().single()
-        assertEquals(morning to day31, bedikah.at to bedikah.bestOn)
+        assertEquals(morning.roundedLater() to day31, bedikah.at to bedikah.bestOn)
         h.bedikah("2027-02-01T21:30")
         assertNull(h.status("2027-02-01T22:00", settings).separatedBy)
     }

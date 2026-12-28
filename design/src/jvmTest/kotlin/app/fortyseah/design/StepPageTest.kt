@@ -19,6 +19,7 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.boundsOf
 import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
@@ -102,11 +103,7 @@ class StepPageTest : ScreenshotTests() {
 
     @Test
     fun theTitleIsAHeadingSaidAsThePageComes() {
-        val headings =
-            nodesDrawn(content = { Step() }) { node ->
-                if (SemanticsProperties.Heading in node.config) textsOf(node) else emptyList()
-            }
-        assertEquals(listOf("Title"), headings)
+        assertEquals(listOf("Title"), headingsDrawn { Step() })
         val panes =
             nodesDrawn(content = { Step() }) { listOfNotNull(it.config.getOrNull(SemanticsProperties.PaneTitle)) }
         assertEquals(listOf("Title"), panes)

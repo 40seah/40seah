@@ -5,7 +5,9 @@ import androidx.compose.ui.semantics.SemanticsActions.OnClick
 import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.motzei_shabbos
 import app.fortyseah.design.res.ok
+import app.fortyseah.design.res.tonight
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.dayMonthText
 import app.fortyseah.design.text.shortDateText
@@ -14,6 +16,7 @@ import app.fortyseah.design.text.weekdayText
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.WhenWasIt
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
@@ -37,6 +40,7 @@ import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_choose_time
@@ -52,20 +56,19 @@ import app.fortyseah.ui.res.entry_sunset_today
 import app.fortyseah.ui.res.entry_time
 import app.fortyseah.ui.res.entry_time_note
 import app.fortyseah.ui.res.entry_today
-import app.fortyseah.ui.res.entry_tonight
 import app.fortyseah.ui.res.entry_tonight_counts_from
 import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_needs_time
 import app.fortyseah.ui.res.hint_submit
 import app.fortyseah.ui.res.hint_when_was_it
 import app.fortyseah.ui.res.hint_which_night
-import app.fortyseah.ui.res.motzei_shabbos
 import app.fortyseah.ui.res.status_mikvah_entered
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.res.type_mikvah
 import app.fortyseah.ui.text.onahOf
 import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
@@ -156,10 +159,11 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     private fun fromNightfall(
         line: StringResource,
         night: LocalDate,
-    ): String {
-        val time = composed { keep -> keep(timeText(nightfall(night), brooklyn.timeZone)) }
-        return string(line, time, brooklyn.label!!)
-    }
+    ): String = string(line, nightfallText(night), brooklyn.label!!)
+
+    /** Nightfall of [night] as the app says it. */
+    private fun nightfallText(night: LocalDate) =
+        composed { keep -> keep(timeText(nightfall(night).roundedLater(), brooklyn.timeZone)) }
 
     private fun weekday(day: LocalDate) = composed { keep -> keep(weekdayText(day.dayOfWeek)) }
 
@@ -181,7 +185,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     fun beforeNightfallItSaysTonightAndWaitsForSubmit() =
         assertSays(
             beforeNightfall,
-            named(Res.string.entry_tonight, thursday),
+            named(DesignRes.string.tonight, thursday),
             fromNightfall(Res.string.entry_counts_from, thursday),
             string(Res.string.hint_submit),
             string(Res.string.submit),
@@ -196,7 +200,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
             string(Res.string.hint_which_night),
             string(Res.string.entry_last_night),
             date(thursday),
-            string(Res.string.entry_tonight),
+            string(DesignRes.string.tonight),
             date(friday),
         )
 
@@ -241,7 +245,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
             dayMonth(friday),
             string(Res.string.entry_last_night),
             date(shabbos),
-            string(Res.string.entry_tonight),
+            string(DesignRes.string.tonight),
             date(sunday),
         )
 
@@ -249,7 +253,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     fun theNightAfterShabbosIsMotzeiShabbos() =
         assertSays(
             afterSukkos,
-            string(Res.string.motzei_shabbos),
+            string(DesignRes.string.motzei_shabbos),
             dayMonth(LocalDate(2027, 10, 16)),
             string(Res.string.entry_last_night),
         )
@@ -428,7 +432,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     fun theSavedWindowSaysWhichNightAndFromWhenItCounts() {
         val tonight = beforeNightfall.apply { entry.submit() }
         assertDraws(
-            named(Res.string.entry_tonight, thursday),
+            named(DesignRes.string.tonight, thursday),
             fromNightfall(Res.string.entry_counts_from, thursday),
         ) { Saved(tonight) }
         val lastNight = aDayLater.apply { entry.saveOn(thursday) }
@@ -451,21 +455,26 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     @Test
     fun todaySaysTheMikvahIsEntered() {
         val model = beforeNightfall.apply { entry.submit() }
-        val entered =
-            string(
-                Res.string.status_mikvah_entered,
-                composed { keep ->
-                    keep(timeText(nightfall(thursday), brooklyn.timeZone))
-                },
-            )
+        val entered = string(Res.string.status_mikvah_entered, nightfallText(thursday))
         assertDraws(plainTerms(entered)) { TodayShot(assertNotNull(model.calendar.today())) }
+    }
+
+    /** Its moment only stands for the night: cut to its minute, it would read as before the nightfall under it. */
+    @Test
+    fun theDaysCardGivesTheMikvahNoTime() {
+        val model = beforeNightfall.apply { entry.submit() }
+        val day = assertNotNull(model.calendar.day(thursday, now = Instant.parse("2026-12-10T19:00:00Z")))
+        val before = composed { keep -> keep(timeText(nightfall(thursday), brooklyn.timeZone)) }
+        val texts = textsDrawn { DayCardContent(day, {}, {}, {}) }
+        assertEquals(emptyList(), texts.filter { before in it })
+        assertEquals(1, texts.count { nightfallText(thursday) in it }, "$texts")
     }
 
     @Test
     fun atNightItSaysTonightAndCountsDown() =
         assertSays(
             atNight,
-            named(Res.string.entry_tonight, thursday),
+            named(DesignRes.string.tonight, thursday),
             string(Res.string.hint_counting),
             string(Res.string.submit_seconds, "10"),
         )

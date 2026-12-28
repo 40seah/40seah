@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.contentDescription
@@ -17,12 +16,15 @@ import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
+import app.fortyseah.design.res.setup_continue
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.keepsScreenOn
 import app.fortyseah.screenkit.middleOf
 import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodeShowing
@@ -41,7 +43,6 @@ import app.fortyseah.testing.inANewerFormat
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.how_to_sharing_1_detail
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.sharing_agree
 import app.fortyseah.ui.res.sharing_agreement
 import app.fortyseah.ui.res.sharing_code
@@ -200,8 +201,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             nodesDrawn(content = {
                 SettingCard(CardKind.SHARE_CODE, hisModel, hisPlatform)
             }, frames = SETTLING_FRAMES) { node ->
-                val named = string(Res.string.sharing_code) in descriptionsOf(node)
-                node.layoutInfo.getModifierInfo().filter { named && it.modifier == Modifier.keepScreenOn() }
+                listOf(node).filter { string(Res.string.sharing_code) in descriptionsOf(it) && it.keepsScreenOn() }
             }
         assertEquals(1, stays.size)
     }
@@ -244,8 +244,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             assertFalse(isOff(cancel) || working in texts())
             tapOn(Res.string.sharing_agree)
             assertTrue(isOff(cancel) && working in texts(), "${texts()}")
-            pressBack()
-            render()
+            goBack()
             assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last(), "Back still leaves")
             held.complete(Unit)
         }
@@ -396,8 +395,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         onPage(herModel, CardKind.SHARE_AGREE) {
             tapOn(Res.string.sharing_agree)
             assertTrue(isOff(string(Res.string.sharing_agree)))
-            pressBack()
-            render()
+            goBack()
             held.complete(Unit)
             render()
             assertFalse(herModel.shares.on)
@@ -643,8 +641,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             // He leaves while his phone reads her answer.
             val held = relay.holdRequests(Call.PAIRING)
             pass(3.seconds)
-            pressBack()
-            render()
+            goBack()
             relay.before = {}
             held.complete(Unit)
             pass(9.seconds)
@@ -665,8 +662,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             assertEquals(Page.Setting(CardKind.SHARING), hisModel.pages.stack.last())
             tapOn(Res.string.sharing_show, Res.string.sharing_save_copy)
             assertEquals(Page.Setting(CardKind.EXPORT), hisModel.pages.stack.last())
-            pressBack()
-            render()
+            goBack()
             assertFalse(showsCode())
             assertEquals(emptyList(), relay.calls)
             tapOn(Res.string.sharing_show_code)
@@ -786,14 +782,14 @@ class PairingScreenshotTest : ScreenshotTests() {
             SetupStep.LANGUAGE to Progress(1, 3),
             newApp.setup.current!! to newApp.setup.progress(newApp.setup.current!!),
         )
-        tapOn(Res.string.setup_continue)
+        tapOn(DesignRes.string.setup_continue)
         newApp.locations.chooseDefaultPlace(brooklyn)
         render()
         assertEquals(
             SetupStep.WHERE to Progress(2, 3),
             newApp.setup.current!! to newApp.setup.progress(newApp.setup.current!!),
         )
-        tapOn(Res.string.setup_continue)
+        tapOn(DesignRes.string.setup_continue)
         assertEquals(
             SetupStep.CODE to Progress(3, 3),
             newApp.setup.current!! to newApp.setup.progress(newApp.setup.current!!),
@@ -831,12 +827,12 @@ class PairingScreenshotTest : ScreenshotTests() {
             assertEquals(SetupStep.WELCOME, newApp.setup.current)
             sheScans(code)
             pass(9.seconds)
-            tapOn(Res.string.welcome_start, Res.string.setup_continue)
+            tapOn(Res.string.welcome_start, DesignRes.string.setup_continue)
             assertEquals(
                 SetupStep.MINHAG to Progress(2, 4),
                 newApp.setup.current!! to newApp.setup.progress(newApp.setup.current!!),
             )
-            tapOn(Res.string.setup_continue, Res.string.setup_continue)
+            tapOn(DesignRes.string.setup_continue, DesignRes.string.setup_continue)
             assertEquals(SetupStep.REMINDERS, newApp.setup.current)
         }
         newApp.nextStep()
@@ -860,8 +856,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             assertEquals(SetupStep.WELCOME, hisModel.setup.current)
             assertTrue(ended in texts(), "${texts()}")
             tapOn(Res.string.welcome_start)
-            pressBack()
-            render()
+            goBack()
             assertEquals(SetupStep.WELCOME, hisModel.setup.current)
             assertFalse(ended in texts())
         }

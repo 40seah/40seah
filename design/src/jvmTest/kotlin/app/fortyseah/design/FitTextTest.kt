@@ -5,12 +5,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import app.fortyseah.design.text.largeTimeText
 import app.fortyseah.design.theme.Fit
 import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.breaksInsideAWord
@@ -19,13 +22,33 @@ import app.fortyseah.design.theme.sizesDownFrom
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodesDrawn
+import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 /** Text that must fit its space steps down through the theme's own sizes, and never breaks inside a word. */
 class FitTextTest {
+    /** On iOS and desktop Compose would shrink it twice, were it the first style at its place. */
+    @Test
+    fun theMarkOfALargeTimeIsTheSameShareOfAnySize() =
+        composed(400, 200) { keep ->
+            val measurer = rememberTextMeasurer()
+            val time = largeTimeText(Instant.parse("2026-12-29T14:02:00Z"), TimeZone.UTC)
+            keep(
+                listOf(54.sp, 28.sp).map { size ->
+                    val style = TextStyle(fontSize = size)
+                    val (marked, plain) =
+                        listOf(time, AnnotatedString(time.text)).map {
+                            measurer.measure(it, style).getBoundingBox(time.text.lastIndex).width
+                        }
+                    marked / plain
+                },
+            )
+        }.forEach { assertEquals(0.42f, it, 0.03f) }
+
     /** Lays [text] out at each size [width] px wide, with the theme's sizes from [max] down, and hands back [check]. */
     private fun <T> measuring(
         text: String,

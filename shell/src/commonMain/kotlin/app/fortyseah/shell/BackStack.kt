@@ -10,6 +10,9 @@ class BackStack<P : Any>(
 
     val pages: List<P> get() = opened
 
+    /** The page of type [T] on top of the others of it, such as the tab under whatever is open over it. */
+    inline fun <reified T : P> last(): T = pages.filterIsInstance<T>().last()
+
     /** Opens [page] on top; one already open is gone back to instead. */
     fun push(page: P) {
         val open = opened.indexOf(page)

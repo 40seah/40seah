@@ -1,16 +1,6 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
-import androidx.compose.runtime.saveable.SaveableStateRegistry
-import androidx.compose.ui.ImageComposeScene
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.navigationevent.DirectNavigationEventInput
-import androidx.navigationevent.NavigationEvent
-import androidx.navigationevent.NavigationEventDispatcher
-import androidx.navigationevent.NavigationEventDispatcherOwner
-import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.ShailahKind
@@ -21,23 +11,10 @@ import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
-import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.TestWindow
-import app.fortyseah.screenkit.descriptionsOf
-import app.fortyseah.screenkit.doubleTapOn
-import app.fortyseah.screenkit.nodeNamed
-import app.fortyseah.screenkit.pageScroll
-import app.fortyseah.screenkit.placedNodes
-import app.fortyseah.screenkit.scrollPageBy
-import app.fortyseah.screenkit.scrollToFoot
-import app.fortyseah.screenkit.settle
-import app.fortyseah.screenkit.swipeToNextPage
-import app.fortyseah.screenkit.tapOn
-import app.fortyseah.screenkit.texts
-import app.fortyseah.screenkit.topmost
+import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.screenkit.type
-import app.fortyseah.screenkit.usePixels
-import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.store.openDriver
 import app.fortyseah.testing.History
 import app.fortyseah.testing.SharingTestPhone
@@ -60,7 +37,6 @@ import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
 import kotlin.test.assertTrue
 import kotlin.time.Duration
@@ -157,12 +133,7 @@ fun <T> drawingApp(
     waits: CoroutineContext = UnconfinedTestDispatcher(),
     window: TestWindow = TestWindow.PHONE,
     act: AppScene.() -> T,
-): T {
-    val app = AppScene(restored)
-    return whileComposed(window.width, window.height, waits = waits, content = { app.Content(model) }) {
-        app.on(it).act()
-    }
-}
+): T = drawingApp(restored, waits, window, content = { App(model) }, act = act)
 
 /** [drawingApp] once it has settled, its delays standing still but for [waits]. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -171,125 +142,6 @@ fun <T> drawnStill(
     waits: TestDispatcher = UnconfinedTestDispatcher(),
     act: AppScene.() -> T,
 ): T = drawingApp(model, waits = waits) { render().let { act() } }
-
-/** The app on screen in [drawingApp]: what a test does to it, and reads from it. */
-class AppScene internal constructor(
-    restored: Map<String, List<Any?>>?,
-) {
-    private val registry = SaveableStateRegistry(restored) { true }
-    private var leftToThePhone = false
-    private val back = DirectNavigationEventInput()
-    private val phone =
-        object : NavigationEventDispatcherOwner {
-            override val navigationEventDispatcher =
-                NavigationEventDispatcher(onBackCompletedFallback = { leftToThePhone = true }).apply { addInput(back) }
-        }
-    private lateinit var scene: ImageComposeScene
-    private var time = 0L
-
-    @Composable
-    internal fun Content(model: AppModel) =
-        CompositionLocalProvider(
-            LocalNavigationEventDispatcherOwner provides phone,
-            LocalSaveableStateRegistry provides registry,
-        ) { App(model) }
-
-    internal fun on(scene: ImageComposeScene) = apply { this.scene = scene }
-
-    /** Draws [frames], by default until what the last step set going has settled, the clock running on. */
-    fun render(frames: Int = SETTLING_FRAMES) {
-        time = scene.settle(time, frames)
-    }
-
-    /** Holds the phone's Back, the finger [progress] of the way across from [edge], and lets what it moves settle. */
-    fun holdBack(
-        progress: Float = 0f,
-        edge: Int = NavigationEvent.EDGE_LEFT,
-    ) {
-        // A finger always starts at the edge: Compose moves the page wrongly when the first event is already part way.
-        back.backStarted(NavigationEvent(swipeEdge = edge))
-        render()
-        if (progress > 0f) {
-            back.backProgressed(NavigationEvent(swipeEdge = edge, progress = progress))
-            render()
-        }
-    }
-
-    /** Lets a held Back go early, before it counts, and what it moved settle. */
-    fun letBackGo() {
-        back.backCancelled()
-        render()
-    }
-
-    /** Presses the phone's Back once, running [whileHeld] while the gesture is held: true when it was the phone's. */
-    fun pressBack(whileHeld: () -> Unit = {}): Boolean {
-        holdBack()
-        whileHeld()
-        back.backCompleted()
-        return leftToThePhone
-    }
-
-    /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
-    fun tap(text: String) {
-        time = scene.tapOn(scene.topmost(text)!!, time)
-        render()
-    }
-
-    /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
-    fun doubleTap(text: String) {
-        time = scene.doubleTapOn(scene.topmost(text)!!, time)
-        render()
-    }
-
-    /** What [read] makes of the app's pixels as it is drawn now. */
-    fun <T> pixels(read: (Bitmap) -> T): T = scene.render(time).usePixels(read)
-
-    /** Taps the icon that a screen reader calls [name], and lets what it opens settle. */
-    fun tapIcon(name: String) {
-        time = scene.tapOn(scene.nodeNamed(name), time)
-        render()
-    }
-
-    /** Whether the button that says [text] is drawn as one that cannot be tapped. */
-    fun isOff(text: String): Boolean =
-        generateSequence(scene.topmost(text)) { it.parent }
-            .any { SemanticsProperties.Disabled in it.config }
-
-    /** [ImageComposeScene.texts] of the app as it is drawn now. */
-    fun texts(): List<String> = scene.texts()
-
-    /** How far across the window [text] stands, in px, a page still sliding counted where it is; null when not drawn. */
-    fun across(text: String): Float? = scene.topmost(text)?.positionInRoot?.x
-
-    /** What a screen reader calls each icon drawn now. */
-    fun icons(): List<String> = scene.placedNodes().flatMap(::descriptionsOf)
-
-    /** Types [text] into the one field on screen. */
-    fun type(text: String) = scene.type(0, text)
-
-    /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
-    fun scrollPageBy(px: Float) {
-        scene.scrollPageBy(px)
-        render()
-    }
-
-    /** Scrolls the page on top to its foot, and lets it settle. */
-    fun scrollToFoot() {
-        scene.scrollToFoot()
-        render()
-    }
-
-    /** Swipes to the next page of the pager on screen, and lets it settle. */
-    fun swipeToNextPage() {
-        time = scene.swipeToNextPage(time)
-    }
-
-    /** How far the page on top is scrolled down, in px. */
-    fun pageScroll(): Float = scene.pageScroll()
-
-    /** The app's saved state, as the phone keeps it when the activity is recreated. */
-    fun save(): Map<String, List<Any?>> = registry.performSave()
-}
 
 /** [this] model with one past period saved and confirmed, by day on [date], with the mikvah after it. */
 fun AppModel.withPastPeriod(date: LocalDate) =

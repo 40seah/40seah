@@ -4,6 +4,7 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.pager.HorizontalPager
@@ -98,6 +99,17 @@ fun PagerHeading(
     subtitle: String,
     toToday: (() -> Unit)?,
     modifier: Modifier = Modifier,
+) = PageHeading(title, subtitle, modifier) {
+    if (toToday != null) Chip(stringResource(Res.string.tab_today), toToday, filled = true)
+}
+
+/** A page's [title] over a muted [subtitle], each a [OneLine], with what is at the [end] of their row. */
+@Composable
+fun PageHeading(
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    end: @Composable RowScope.() -> Unit,
 ) {
     val p = LocalPalette.current
     Row(
@@ -109,6 +121,6 @@ fun PagerHeading(
             OneLine(title, MaterialTheme.typography.headlineMedium, color(p.text))
             OneLine(subtitle, MaterialTheme.typography.bodyMedium, color(p.textMuted))
         }
-        if (toToday != null) Chip(stringResource(Res.string.tab_today), toToday, filled = true)
+        end()
     }
 }

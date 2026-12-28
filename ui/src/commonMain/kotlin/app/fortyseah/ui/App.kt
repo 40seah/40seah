@@ -1,25 +1,17 @@
 package app.fortyseah.ui
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
-import androidx.navigation3.runtime.NavEntry
-import androidx.navigation3.ui.NavDisplay
 import app.fortyseah.calendar.ui.CalendarScreen
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.design.parts.CardPage
@@ -29,13 +21,12 @@ import app.fortyseah.design.parts.TabFrame
 import app.fortyseah.design.parts.TermPage
 import app.fortyseah.design.res.ok
 import app.fortyseah.design.text.LocalUses24HourClock
-import app.fortyseah.design.theme.FortySeahTheme
-import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.MissingBedikah
-import app.fortyseah.shell.TAPPED_AT_ONCE
+import app.fortyseah.shell.AppTheme
+import app.fortyseah.shell.PageStack
 import app.fortyseah.shell.WhatsNewSheet
-import app.fortyseah.shell.pageMotion
+import app.fortyseah.shell.rememberHint
 import app.fortyseah.shell.rememberNow
 import app.fortyseah.ui.calendar.DayCard
 import app.fortyseah.ui.calendar.TintKey
@@ -67,12 +58,11 @@ import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.ui.today.TravelCaution
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.ZmanimScreen
+import app.fortyseah.zmanim.ui.place.CheckTravel
 import app.fortyseah.zmanim.ui.place.TravelDialog
-import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
@@ -85,18 +75,11 @@ fun App(
     model: AppModel,
     dark: Boolean? = null,
 ) {
-    // The phone's clock setting can change while another app is in front, so it is read again on the way back.
-    val uses24HourClock = remember(model.inFront) { model.platform.uses24HourClock }
-    CompositionLocalProvider(
-        LocalReduceMotion provides model.platform.reduceMotion,
-        LocalUses24HourClock provides uses24HourClock,
-    ) {
-        FortySeahTheme(dark ?: isSystemInDarkTheme()) {
-            Explained(
-                Term.glossary,
-                model.rememberHint(Flag.TERMS_HINTED) ?: {},
-            ) { Screens(model, model.platform) }
-        }
+    AppTheme(model.platform, model.inFront, dark) {
+        Explained(
+            Term.glossary,
+            model.rememberHint { model.hint(Flag.TERMS_HINTED) } ?: {},
+        ) { Screens(model, model.platform) }
     }
 }
 
@@ -109,12 +92,7 @@ private fun Screens(
     // button would still ask for the entry just saved.
     val now = rememberNow(model.inFront, model.revision, model::now)
 
-    // With location on, the phone gets time to find her first. A place it reports does not end the wait: it may
-    // be old. One reported later is checked as it comes.
-    LaunchedEffect(model.returnedAt, model.inFront, model.locked, model.setup.current == null) {
-        if (platform.locationAllowed) delay(FIND_TIME)
-        snapshotFlow { model.locations.location }.collect { model.locations.checkTravel() }
-    }
+    CheckTravel(model.locations, model.returnedAt, model.inFront, model.locked, model.setup.current == null)
 
     var zmanimDay by rememberSaveable { mutableStateOf<Long?>(null) }
 
@@ -127,11 +105,12 @@ private fun Screens(
 
         model.setup.current != null -> {
             // The steps shown are a back stack of their own; what Back does on the first is that step's own.
-            val motion = pageMotion(platform.pagesSlide)
             pages.SaveableStateProvider(SETUP) {
-                NavDisplay(model.setup.stack, onBack = { model.setup.stepBack()?.invoke() }) { step ->
-                    NavEntry(step, metadata = motion) { FirstRun(step, model, platform, now) }
-                }
+                PageStack(
+                    model.setup.stack,
+                    onBack = { model.setup.stepBack()?.invoke() },
+                    pagesSlide = platform.pagesSlide,
+                ) { step -> FirstRun(step, model, platform, now) }
             }
         }
 
@@ -179,15 +158,14 @@ internal fun AppPages(
     onZmanimDay: (Long) -> Unit = {},
     over: @Composable (Page) -> Unit = {},
 ) {
-    val motion = pageMotion(platform.pagesSlide)
-    // Read as state: NavDisplay keeps a page's entry while the page stays, and with it whatever the entry was given.
-    val content by rememberUpdatedState<@Composable (Page) -> Unit> { page ->
+    PageStack(
+        model.pages.stack,
+        onBack = model.pages::back,
+        pagesSlide = platform.pagesSlide,
+        isTab = { it is Page.Home },
+    ) { page ->
         TermPage { PageContent(page, model, platform, now, modifier, zmanimDay, onZmanimDay) }
         over(page)
-    }
-    // Clipped, so on a wide window a page sliding away does not cross the rail.
-    NavDisplay(model.pages.stack, Modifier.fillMaxSize().clipToBounds(), onBack = model.pages::back) { page ->
-        NavEntry(page, metadata = if (page is Page.Home) motion + TAPPED_AT_ONCE else motion) { content(page) }
     }
 }
 
@@ -360,7 +338,7 @@ private fun TabPage(
                 modifier = modifier,
                 view = view,
                 onView = model.settings::changeCalendarView,
-                onStripHinted = model.rememberHint(Flag.CALENDAR_STRIP_HINTED),
+                onStripHinted = model.rememberHint { model.hint(Flag.CALENDAR_STRIP_HINTED) },
                 legend = { TintKey() },
                 behind = rememberTints(),
             )
@@ -401,7 +379,7 @@ private fun TabPage(
                 onOtherCity = { model.pages.open(CardKind.ZMANIM_CITY) },
                 onSettings = { model.pages.open(CardKind.ZMANIM) },
                 modifier = modifier,
-                onStripHinted = model.rememberHint(Flag.ZMANIM_STRIP_HINTED),
+                onStripHinted = model.rememberHint { model.hint(Flag.ZMANIM_STRIP_HINTED) },
             )
         }
 
@@ -482,9 +460,6 @@ internal fun lineAction(
     } else {
         askedAbout(line)?.let { Res.string.entry_answer to { ask(it) } }
     }
-
-/** How long the phone gets to find her place before she is asked about another time zone. */
-private val FIND_TIME = 10.seconds
 
 /** The keys the saved state of the pages, and of setup, is kept under while another screen is drawn instead. */
 private const val PAGES = "pages"

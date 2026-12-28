@@ -15,6 +15,8 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.encodeToJsonElement
+import kotlin.properties.ReadWriteProperty
+import kotlin.reflect.KProperty
 import kotlin.time.Instant
 
 /** Where a setting may go. */
@@ -43,6 +45,23 @@ interface PhoneSetting : Setting {
     override val scope: SettingScope get() = SettingScope.DEVICE
 }
 
+/** A setting as a property, which reads and writes the stored one each time. */
+private class SettingProperty<T>(
+    private val read: () -> T,
+    private val write: (T) -> Unit,
+) : ReadWriteProperty<Any?, T> {
+    override fun getValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+    ): T = read()
+
+    override fun setValue(
+        thisRef: Any?,
+        property: KProperty<*>,
+        value: T,
+    ) = write(value)
+}
+
 /** Which shitos of [zman] the Zmanim page shows. */
 private class LuachRow(
     zman: LuachZman,
@@ -56,6 +75,8 @@ private class LuachRow(
  */
 open class StoredSettings(
     private val store: Store,
+    /** The shitos on for each luach time until others are chosen: each app has its own, and one not named is off. */
+    private val starting: () -> Map<LuachZman, List<Shita>>,
 ) {
     private val queries get() = store.db.settingsQueries
 
@@ -73,8 +94,42 @@ open class StoredSettings(
     /** The text stored for [setting], or null when there is none or it holds something else. */
     fun text(setting: Setting): String? = get(setting).textOrNull()
 
-    /** Whether the switch [setting] is on: off until it is turned on. */
-    fun isOn(setting: Setting): Boolean = (get(setting) as? JsonPrimitive)?.booleanOrNull ?: false
+    /** The one of [choices] whose [key] is stored for [setting], as a property; [atFirst] until one is. */
+    fun <T> choice(
+        setting: Setting,
+        choices: Iterable<T>,
+        atFirst: T,
+        key: (T) -> String,
+    ): ReadWriteProperty<Any?, T> =
+        SettingProperty({ text(setting).let { stored -> choices.firstOrNull { key(it) == stored } } ?: atFirst }) {
+            put(setting, JsonPrimitive(key(it)))
+        }
+
+    /** The switch [setting] as a property; [atFirst] until it is turned. */
+    fun switch(
+        setting: Setting,
+        atFirst: Boolean,
+    ): ReadWriteProperty<Any?, Boolean> =
+        SettingProperty({ isOn(setting, atFirst) }) { put(setting, JsonPrimitive(it)) }
+
+    /** Whether the switch [setting] is on; [atFirst] until it is turned. */
+    fun isOn(
+        setting: Setting,
+        atFirst: Boolean = false,
+    ): Boolean = (get(setting) as? JsonPrimitive)?.booleanOrNull ?: atFirst
+
+    /** The keys stored for [setting], in their order; null when there are none stored or it holds something else. */
+    fun keys(setting: Setting): List<String>? = (get(setting) as? JsonArray)?.mapNotNull { it.textOrNull() }
+
+    fun putKeys(
+        setting: Setting,
+        keys: Iterable<String>,
+    ) = put(setting, keysOf(keys))
+
+    private fun keysOf(keys: Iterable<String>) = JsonArray(keys.map(::JsonPrimitive))
+
+    /** What to call once a one-time hint has been shown, which turns [shown] on; null when it was already. */
+    fun hint(shown: Setting): (() -> Unit)? = if (isOn(shown)) null else ({ put(shown, JsonPrimitive(true)) })
 
     /** The moment [putTime] stored for [setting], or null when there is none or it holds something else. */
     fun time(setting: Setting): Instant? = get(setting)?.readAs(Instant::fromEpochMilliseconds)
@@ -159,25 +214,48 @@ open class StoredSettings(
         value: JsonElement?,
     ) = if (value == null) remove(setting) else put(setting, value)
 
+    /**
+     * Saves each of [rows] under the setting its key names, or removes the row where it has none, in one transaction: a
+     * whole table, such as the zmanim's.
+     */
+    fun saveRows(
+        rows: Map<String, String?>,
+        setting: (String) -> Setting,
+    ) = store.transaction {
+        rows.forEach { (key, value) -> putOrRemove(setting(key), value?.let(::JsonPrimitive)) }
+    }
+
     /** The shitos on for each luach time on the Zmanim page; a row that is not a list is the starting list. */
     fun shitos(): Map<LuachZman, List<Shita>> =
         LuachZman.entries.associateWith { zman ->
-            val keys = (get(LuachRow(zman)) as? JsonArray)?.mapNotNull { it.textOrNull() }
-            ZmanimTable.shitos(zman, keys)
+            keys(LuachRow(zman))?.let { ZmanimTable.shitos(zman, it) } ?: starting(zman)
         }
+
+    private fun starting(zman: LuachZman): List<Shita> = starting()[zman].orEmpty()
 
     fun saveShitos(
         zman: LuachZman,
         shitos: List<Shita>,
-    ) = putOrRemove(LuachRow(zman), ZmanimTable.row(zman, shitos)?.let { JsonArray(it.map(::JsonPrimitive)) })
+    ) = putOrRemove(
+        LuachRow(zman),
+        shitos.takeIf { it != starting(zman) }?.let { on -> keysOf(on.map { it.key }) },
+    )
 
     fun resetShitos() {
         store.transaction { LuachZman.entries.forEach { remove(LuachRow(it)) } }
     }
 
     /** The place stored for [setting]; null when there is none or it is not a place this version can read. */
-    fun place(setting: Setting): Place? =
-        get(setting)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.label) }
+    fun place(setting: Setting): Place? = get(setting)?.readAs(StoredPlace::toPlace)
+
+    /** The places kept for [setting], in order, without any that this version cannot read. */
+    fun places(setting: Setting): List<Place> =
+        (get(setting) as? JsonArray).orEmpty().mapNotNull { it.readAs(StoredPlace::toPlace) }
+
+    fun putPlaces(
+        setting: Setting,
+        places: List<Place>,
+    ) = put(setting, recordJson.encodeToJsonElement(places.map(::StoredPlace)))
 
     /** Keeps [place] for [setting], removing [replacing] in the same transaction. */
     fun putPlace(
@@ -185,9 +263,8 @@ open class StoredSettings(
         place: Place,
         replacing: Setting? = null,
     ) {
-        val stored = StoredPlace(place.latitude, place.longitude, place.tzId, place.label)
         store.transaction {
-            put(setting, recordJson.encodeToJsonElement(stored))
+            put(setting, recordJson.encodeToJsonElement(StoredPlace(place)))
             replacing?.let(::remove)
         }
     }
@@ -244,7 +321,11 @@ private class StoredPlace(
     val lng: Double,
     val tz: String,
     val label: String? = null,
-)
+) {
+    constructor(place: Place) : this(place.latitude, place.longitude, place.tzId, place.label)
+
+    fun toPlace() = Place(lat, lng, tz, label)
+}
 
 /** This value read as a [T] and built into an [R]; null when it is not one this version can read. */
 @StoreParts

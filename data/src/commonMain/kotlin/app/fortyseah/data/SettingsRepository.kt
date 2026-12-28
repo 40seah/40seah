@@ -14,6 +14,8 @@ import app.fortyseah.store.SettingScope
 import app.fortyseah.store.StoredSettings
 import app.fortyseah.store.readAs
 import app.fortyseah.store.recordJson
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.ZmanimTable
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -27,10 +29,17 @@ internal class CalendarSetting(
     override val scope get() = SettingScope.SHARED
 }
 
+/** The luach times 40seah's Zmanim page can have, each with its shitos; the zmanim app has them all (ADR 0144). */
+val OFFERED_SHITOS: Map<LuachZman, List<Shita>> =
+    listOf(LuachZman.DAWN, LuachZman.MIDDAY).associateWith { it.shitos.take(2) }
+
+/** Those on until she chooses: dawn at 16.1° and midday. */
+val STARTING_SHITOS: Map<LuachZman, List<Shita>> = OFFERED_SHITOS.mapValues { (_, shitos) -> shitos.take(1) }
+
 /** 40seah's settings: this phone's own as [StoredSettings] keeps them, and her minhag, which is shared. */
 class SettingsRepository internal constructor(
     private val store: LocalStore,
-) : StoredSettings(store) {
+) : StoredSettings(store, { STARTING_SHITOS }) {
     /** Her minhag alone: a named preset as it is, or Custom with the rules she edited and the zmanim table's times. */
     fun minhagRules(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
@@ -92,11 +101,7 @@ class SettingsRepository internal constructor(
     fun saveHalachic(settings: HalachicSettings) {
         // Her rav's answers as stored and as read, whatever [settings] carry, so no rule he set is written as Custom's.
         val rows = SettingsCodec.rows(settings.copy(ravAnswers = SettingsCodec.fitting(ravAnswers())))
-        store.transaction {
-            (rows + ZmanimTable.rows(settings.time, Presets.of(settings.base).time)).forEach { (key, value) ->
-                putOrRemove(CalendarSetting(key), value?.let(::JsonPrimitive))
-            }
-        }
+        saveRows(rows + ZmanimTable.rows(settings.time, Presets.of(settings.base).time), ::CalendarSetting)
     }
 
     /** A new phone's preset, until she picks one, this one too, or her calendar comes with its own (ADR 0143). */

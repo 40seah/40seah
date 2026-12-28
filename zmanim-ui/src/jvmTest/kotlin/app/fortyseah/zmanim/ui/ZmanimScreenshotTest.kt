@@ -1,7 +1,6 @@
 package app.fortyseah.zmanim.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.fortyseah.design.theme.Sizes
@@ -17,55 +16,26 @@ import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.whileInWindow
-import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.startingClock
-import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.plusDays
-import app.fortyseah.zmanim.ui.model.zmanimDay
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.time.Instant
 
 /** The zmanim page as every app built on it shows it, by the starting rules and luach times. */
 class ZmanimScreenshotTest : ScreenshotTests() {
-    private val now = Instant.parse("2026-12-11T17:00:00Z")
-    private val today = LocalDate(2026, 12, 11)
-
     private data class Shot(
         val name: String,
-        val day: Int,
+        val day: LocalDate,
         val full: Boolean,
         val dark: Boolean = false,
         val fontScale: Float = 1f,
         val pulledDown: Boolean = false,
         val window: TestWindow = TestWindow.PHONE,
         val clock: HalachicClock = startingClock,
-    )
-
-    /** The page on [day] by [clock], with all times when [full]; nothing happens on a tap. */
-    @Composable
-    private fun Page(
-        day: LocalDate,
-        full: Boolean,
-        clock: HalachicClock = startingClock,
-        modifier: Modifier = Modifier,
-    ) = ZmanimScreen(
-        brooklyn,
-        day,
-        0,
-        { zmanimDay(it, brooklyn, clock, if (full) startingShitos else emptyMap()) },
-        now,
-        full,
-        false,
-        {},
-        {},
-        {},
-        {},
-        modifier,
     )
 
     /**
@@ -76,13 +46,34 @@ class ZmanimScreenshotTest : ScreenshotTests() {
     fun thePageDrawsInEveryLanguageAndTheme() =
         inEveryLanguage { suffix, rtl ->
             listOf(
-                Shot("zmanim", 0, full = false),
-                Shot("zmanim-havdalah", 1, full = false, clock = chabadClock),
-                Shot("zmanim-full", 3, full = true, dark = true),
-                Shot("zmanim-strip-large-text", 0, full = true, fontScale = LARGEST_FONT, pulledDown = true),
-                Shot("zmanim-strip-large-text-dark", 0, true, dark = true, LARGEST_FONT, pulledDown = true),
-                Shot("zmanim-side-large-text-dark", 1, true, dark = true, LARGEST_FONT, window = SMALL_SIDE),
-                Shot("zmanim-side-strip-large-text", 1, true, dark = false, LARGEST_FONT, true, TINY_SIDE),
+                Shot("zmanim", friday, full = false),
+                Shot("zmanim-havdalah", friday.plusDays(1), full = false, clock = chabadClock),
+                Shot("zmanim-full", friday.plusDays(3), full = true, dark = true),
+                Shot("zmanim-strip-large-text", friday, full = true, fontScale = LARGEST_FONT, pulledDown = true),
+                Shot(
+                    "zmanim-strip-large-text-dark",
+                    friday,
+                    full = true,
+                    dark = true,
+                    fontScale = LARGEST_FONT,
+                    pulledDown = true,
+                ),
+                Shot(
+                    "zmanim-side-large-text-dark",
+                    friday.plusDays(1),
+                    full = true,
+                    dark = true,
+                    fontScale = LARGEST_FONT,
+                    window = SMALL_SIDE,
+                ),
+                Shot(
+                    "zmanim-side-strip-large-text",
+                    friday.plusDays(1),
+                    full = true,
+                    fontScale = LARGEST_FONT,
+                    pulledDown = true,
+                    window = TINY_SIDE,
+                ),
             ).forEach { shot ->
                 val handle = DpOffset(shot.window.width.dp / 2, shot.window.insets.statusBar + Sizes.HandleArea / 2)
                 themed(
@@ -93,7 +84,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                     fontScale = shot.fontScale,
                     tap = handle.takeIf { shot.pulledDown },
                 ) {
-                    SampleFrame { Page(today.plusDays(shot.day), shot.full, shot.clock, it) }
+                    SampleFrame { Page(shot.day, shot.full, shot.clock, it) }
                 }
             }
         }
@@ -104,7 +95,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
      */
     @Test
     fun thePageIsWholeOrAScrollAwayInEveryWindowAndOpensOnATime() {
-        val page = @Composable { SampleFrame { Page(today.plusDays(1), full = true, chabadClock, it) } }
+        val page = @Composable { SampleFrame { Page(friday.plusDays(1), full = true, chabadClock, it) } }
         inEveryWindow("zmanim", mapOf("full" to page)) { name, window, fontScale, rtl, content ->
             drawnWhole(name, window, rtl, fontScale, check = { scene ->
                 val times = scene.placedNodes().filter { node -> textsOf(node).any(CLOCK_TIME::containsMatchIn) }
@@ -117,7 +108,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
     @Test
     fun onlyAShortWindowKeepsTheHeadingsSmall() =
         TestWindow.entries.forEach { window ->
-            whileInWindow(window, fontScale = LARGEST_FONT, content = { Page(today, full = true) }) { scene ->
+            whileInWindow(window, fontScale = LARGEST_FONT, content = { Page(friday, full = true) }) { scene ->
                 val most = if (window in listOf(SMALL_SIDE, TINY_SIDE)) 1.2f else LARGEST_FONT
                 listOf("Brooklyn, NY", "Fri, Dec 11").forEach { heading ->
                     val layout = layoutsOf(scene.nodeShowing(heading)).single()
