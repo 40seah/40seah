@@ -113,6 +113,20 @@ open class StoredSettings(
         }
     }
 
+    /** Saves [value] for the shared [setting] if it never had one, as older than any change, so any other replaces it. */
+    protected fun putStart(
+        setting: Setting,
+        value: JsonElement,
+    ) {
+        store.write(shared = true) { version, _ ->
+            if (currentVersion(setting.key) != null) return@write
+            save(SettingRecord(setting.key, value, setting.scope.key, Hlc.ZERO.encode(), version.deviceId))
+        }
+    }
+
+    /** Whether [setting] still has the value [putStart] gave it. */
+    protected fun isAtStart(setting: Setting): Boolean = currentVersion(setting.key)?.hlc == Hlc.ZERO
+
     /** Saves every one of [values] in one transaction, as one tap may change several. */
     fun putAll(values: Iterable<Pair<Setting, JsonElement>>) {
         store.transaction { values.forEach { (setting, value) -> put(setting, value) } }

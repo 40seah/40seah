@@ -2,6 +2,7 @@ package app.fortyseah.data
 
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.store.ChangeRecord
@@ -94,6 +95,37 @@ class ReplayTest {
         assertFailsWith<SyncFormatMismatchException> {
             RecordsFile.apply(target, RecordsFile.write(source.changeLog.all(), Store.SYNC_FORMAT_VERSION + 1))
         }
+    }
+
+    @Test
+    fun aCalendarThatComesToANewPhoneKeepsItsOwnPreset() {
+        // An earlier version stored no preset for a phone that never picked one, and counted it as Chassidish.
+        val sources =
+            listOf(null, PresetId.CHASSIDISH, PresetId.CHABAD, PresetId.GENERAL_ASHKENAZI).associateWith { picked ->
+                freshStore(clock).apply {
+                    entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:00Z"), brooklyn)
+                    picked?.let { settings.saveHalachic(Presets.of(it)) }
+                }
+            }
+        // The new phone's clock is ahead, so only the start's own time lets the older pick win.
+        val later = TestClock(Instant.parse("2027-01-01T00:00:00Z"))
+        sources.forEach { (picked, source) ->
+            val target = freshStore(later).apply { settings.startOnNewPhonesPreset() }
+            RecordsFile.apply(target, RecordsFile.write(source))
+            assertEquals(picked ?: PresetId.CHASSIDISH, target.settings.halachic().preset)
+            // From there on to a third phone, as it was.
+            val third = freshStore(later).apply { settings.startOnNewPhonesPreset() }
+            RecordsFile.apply(third, RecordsFile.write(target))
+            assertEquals(target.settings.halachic(), third.settings.halachic(), "$picked")
+        }
+    }
+
+    @Test
+    fun aCalendarWithNoPresetLeavesTheOneShePickedHere() {
+        val source = freshStore(clock).apply { settings.saveBedikahPlan(days147()) }
+        val target = freshStore().apply { settings.saveHalachic(Presets.of(PresetId.GENERAL_ASHKENAZI)) }
+        RecordsFile.apply(target, RecordsFile.write(source))
+        assertEquals(PresetId.GENERAL_ASHKENAZI, target.settings.halachic().preset)
     }
 
     @Test

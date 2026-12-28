@@ -2,9 +2,12 @@ package app.fortyseah.zmanim.ui.text
 
 import androidx.compose.runtime.Composable
 import app.fortyseah.zmanim.Measure
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.ui.model.How
 import app.fortyseah.zmanim.ui.model.TwilightValue
 import app.fortyseah.zmanim.ui.res.Res
+import app.fortyseah.zmanim.ui.res.minhag_group_ashkenazi
+import app.fortyseah.zmanim.ui.res.minhag_group_sephardi
 import app.fortyseah.zmanim.ui.res.twilight_degrees_value
 import app.fortyseah.zmanim.ui.res.twilight_minutes_value
 import app.fortyseah.zmanim.ui.res.zmanim_before_sunset
@@ -16,6 +19,16 @@ import org.jetbrains.compose.resources.stringResource
 /** "18 minutes". */
 @Composable
 fun minutesText(minutes: Int): String = stringResource(Res.string.twilight_minutes_value, "$minutes")
+
+/** The heading over a group's minhagim: "Ashkenazi". */
+@Composable
+fun minhagGroupName(group: MinhagGroup): String =
+    stringResource(
+        when (group) {
+            MinhagGroup.ASHKENAZI -> Res.string.minhag_group_ashkenazi
+            MinhagGroup.SEPHARDI -> Res.string.minhag_group_sephardi
+        },
+    )
 
 /** How a time is measured, as a setting's value: "16.1°" or "72 minutes". */
 @Composable

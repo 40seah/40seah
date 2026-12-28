@@ -317,6 +317,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   Back goes back one page.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
+- `GroupedChoices`: `Choices` under a heading for each group, such as the minhagim; an option of no group has none.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
   rows.
 - `SwitchCard`: a switch alone in a card, with what belongs to it shown while it is on.
@@ -470,6 +471,7 @@ beside its own.
 
 - `minutesText`: "18 minutes".
 - `measureText`: how a time is measured, as a setting's value: "16.1°" or "72 minutes".
+- `minhagGroupName`: the heading over a `MinhagGroup`'s minhagim, "Ashkenazi".
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
@@ -1302,7 +1304,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
-- `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
+- `PresetId`: the presets, each in its `MinhagGroup` with the general one first, and what a new phone starts on
+  (`NEW_PHONE`) or settings with none stored mean (`UNSTORED`), which are not the same (ADR 0143).
 - `Presets.of`, `Presets.custom`: a preset's settings, their rules read from `Presets.table`; never build one by hand.
 - `BedikahPlan`, `START`, `of`, `on`, `keeping`, `keepsNone`, `leavesOutARequiredDay`, `BedikahTime`, `BedikahTime.of`:
   the bedikos of the seven days she is reminded of, none until she asks (ADRs 0088 and 0103), read as
@@ -1442,6 +1445,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `CalendarSetting`: a setting of the calendar, which is shared.
 - `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times, `halachic` read once until the
   next write; `minhagRules` leaves out her own answers, for a calendar that is not hers.
+- `startOnNewPhonesPreset`: a new phone's preset, stored so that a pick made anywhere replaces it (ADR 0143).
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).

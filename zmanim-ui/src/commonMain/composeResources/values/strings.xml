@@ -59,4 +59,6 @@
     <string name="zmanim_reset_confirm">Reset</string>
     <string name="zman_dawn_about">When the first light shows in the east, before sunrise.</string>
     <string name="zmanim_calendar_uses">The calendar uses</string>
+    <string name="minhag_group_ashkenazi">Ashkenazi</string>
+    <string name="minhag_group_sephardi">Sephardi</string>
 </resources>

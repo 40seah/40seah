@@ -2,7 +2,7 @@
 
 # Shulchan Aruch preset (root): the rules chosen, and who holds what
 
-The Shulchan Aruch preset follows the Mechaber, R. Yosef Karo, Shulchan Aruch Yoreh Deah, cited by siman:seif, with the
+The Shulchan Aruch preset, "General Sephardi" in the app (ADR 0143), follows the Mechaber, R. Yosef Karo, Shulchan Aruch Yoreh Deah, cited by siman:seif, with the
 Beis Yosef where the Shulchan Aruch is silent and he is not. It is a root preset: it names every rule. The Sephardi
 presets of R. Ovadia Yosef and R. Mordechai Eliyahu take its values, except where they override them. For each rule:
 the value chosen, who holds it, and who holds otherwise, with the key of its Custom setting. Where the Shulchan Aruch

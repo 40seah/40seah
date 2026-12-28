@@ -1,5 +1,6 @@
 package app.fortyseah.data
 
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.store.ChangeRecord
 import app.fortyseah.store.Hlc
 import app.fortyseah.store.Store
@@ -35,14 +36,20 @@ object RecordsFile {
             doc.records.map { ChangeRecord(it.table, it.rowId, Hlc.parse(it.hlc), it.deviceId, it.contents) }
     }
 
-    /** Replays a document into [store]: newer rows win, so restoring twice or onto a used phone is safe. */
+    /**
+     * Replays a document into [store]: newer rows win, so restoring twice or onto a used phone is safe. A calendar
+     * with no preset stored is counted here as it was there, while she picked none here.
+     */
     fun apply(
         store: LocalStore,
         text: String,
     ) {
         store.checkCanEdit()
         val (format, records) = read(text)
-        store.replay(records, format)
+        store.transaction {
+            store.replay(records, format)
+            if (records.none { it.rowId == SettingsCodec.PRESET }) store.settings.cameWithoutPreset()
+        }
     }
 
     @Serializable

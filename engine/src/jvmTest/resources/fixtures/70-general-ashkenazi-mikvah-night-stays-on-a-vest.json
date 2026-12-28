@@ -1,0 +1,37 @@
+{
+  "name": "General Ashkenazi: mikvah night stays in a vest's onah, and they stay apart that night",
+  "notes": "Synthetic. A flow that does not count for vestos puts mikvah night on the date of the flow of 27 January, which is the night of day 31 from it too. She immerses that night (Shiurei Shevet Halevi 197:2), and it does not move as it would for Chassidish. The values were not checked by a rav.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-01-28", "2027-02-28"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T22:00" },
+    { "type": "hefsek", "at": "2027-01-08T16:00" },
+    { "type": "mikvah", "at": "2027-01-15T20:00" },
+    { "type": "sighting", "at": "2027-01-27T22:00" },
+    { "type": "hefsek", "at": "2027-02-01T16:00" },
+    { "type": "mikvah", "at": "2027-02-08T20:30" },
+    { "type": "sighting", "at": "2027-02-15T10:00", "countsForVestos": false },
+    { "type": "hefsek", "at": "2027-02-19T16:00" }
+  ],
+  "expect": {
+    "cycles": [
+      { "earliestHefsek": "2027-02-01" },
+      { "earliestHefsek": "2027-02-19" }
+    ],
+    "onahs": {
+      "day of 2027-02-01": ["or-zarua"],
+      "night of 2027-02-01": ["hachodesh"],
+      "day of 2027-02-20": ["or-zarua"],
+      "night of 2027-02-20": ["haflagah25"],
+      "day of 2027-02-25": ["or-zarua"],
+      "night of 2027-02-25": ["beinonis30"],
+      "day of 2027-02-26": ["beinonis30", "or-zarua"],
+      "night of 2027-02-26": ["beinonis31", "hachodesh"],
+      "day of 2027-02-27": ["beinonis31"]
+    },
+    "onahsComplete": true,
+    "flags": ["vest-on-mikvah-night"],
+    "mikvahNight": "2027-02-26"
+  }
+}

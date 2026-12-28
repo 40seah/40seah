@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.zmanim.DayBoundaries
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import kotlin.time.Duration.Companion.hours
@@ -13,7 +14,7 @@ import kotlin.time.Instant
 data class HalachicSettings(
     val preset: PresetId,
     /** The named preset Custom was started from, shown on its page; a named preset is its own base. */
-    val base: PresetId = if (preset == PresetId.CUSTOM) PresetId.DEFAULT else preset,
+    val base: PresetId = if (preset == PresetId.CUSTOM) PresetId.UNSTORED else preset,
     val time: TimeRules,
     val separation: SeparationRules,
     val vestos: VestosRules,
@@ -45,36 +46,34 @@ data class HalachicSettings(
 }
 
 /**
- * The presets the user can choose. More (Belz) are added as columns of [PresetTable] with their tests; each
- * new one is listed as a preset and as a base for Custom while its [offered] flag is on, with no other change.
+ * The presets the user can choose, in the order they are listed under their [group]s. More (Belz) are added as columns
+ * of [PresetTable] with their tests; each new one is listed as a preset and as a base for Custom with no other change.
  */
 enum class PresetId(
     val key: String,
+    /** The group it is listed under, its general preset first; null for Custom, which is in none. */
+    val group: MinhagGroup?,
     /** The root preset whose cells a child takes where it has none of its own (ADR 0041); null for a root. */
     val root: PresetId? = null,
-    /** Whether the Minhag card and Custom's "Start from" list it; a hidden one still works on a phone that has it. */
-    val offered: Boolean = true,
 ) {
-    CHASSIDISH("chassidish"),
-    CHABAD("chabad"),
-    SHULCHAN_ARUCH("shulchan-aruch", offered = false),
-    OVADIA_YOSEF("ovadia-yosef", SHULCHAN_ARUCH),
-    MORDECHAI_ELIYAHU("mordechai-eliyahu", SHULCHAN_ARUCH, offered = false),
-    CUSTOM("custom"),
+    GENERAL_ASHKENAZI("general-ashkenazi", MinhagGroup.ASHKENAZI),
+    CHASSIDISH("chassidish", MinhagGroup.ASHKENAZI),
+    CHABAD("chabad", MinhagGroup.ASHKENAZI),
+    SHULCHAN_ARUCH("shulchan-aruch", MinhagGroup.SEPHARDI),
+    OVADIA_YOSEF("ovadia-yosef", MinhagGroup.SEPHARDI, SHULCHAN_ARUCH),
+    MORDECHAI_ELIYAHU("mordechai-eliyahu", MinhagGroup.SEPHARDI, SHULCHAN_ARUCH),
+    CUSTOM("custom", group = null),
     ;
 
     companion object {
-        /** The preset of a new phone, and the base of a stored Custom that has none. */
-        val DEFAULT = CHASSIDISH
+        /** The preset a new phone starts on, kept there as if picked (ADR 0143). */
+        val NEW_PHONE = GENERAL_ASHKENAZI
 
-        /** The named presets, which Custom can start from; its page offers [choices] of them. */
+        /** What stored settings with no preset, or a Custom with no base, mean: the only preset such phones had. */
+        val UNSTORED = CHASSIDISH
+
+        /** The named presets, which Custom can start from. */
         val bases: List<PresetId> get() = entries - CUSTOM
-
-        /** The presets of [among] that are offered, and [current] even if hidden, so a phone on it sees it marked. */
-        fun choices(
-            among: List<PresetId>,
-            current: PresetId,
-        ): List<PresetId> = among.filter { it.offered || it == current }
 
         /** The preset Chassidish replaced (ADR 0028). Phones, backups and exports may still hold its key. */
         private const val STANDARD_ASHKENAZI = "standard-ashkenazi"
@@ -110,7 +109,7 @@ object Presets {
         )
 
     /** Custom starts as a copy of the named preset [base] with every value open. */
-    fun custom(base: PresetId = PresetId.DEFAULT): HalachicSettings =
+    fun custom(base: PresetId = PresetId.UNSTORED): HalachicSettings =
         of(base).copy(preset = PresetId.CUSTOM, base = base)
 
     /** The fixed values of a named preset; Custom has none of its own and starts from its base. */
@@ -119,7 +118,7 @@ object Presets {
     /** A start that [named] sets every rule on: a root has a cell for every rule, so no value here is ever kept. */
     private val unset =
         HalachicSettings(
-            preset = PresetId.DEFAULT,
+            preset = PresetId.UNSTORED,
             time = TimeRules(dawn = first()),
             separation =
                 SeparationRules(

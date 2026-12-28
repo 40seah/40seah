@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.KavuaDecision
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
@@ -98,6 +99,14 @@ class SettingsRepository internal constructor(
         }
     }
 
+    /** A new phone's preset, until she picks one or her calendar comes from elsewhere with its own (ADR 0143). */
+    fun startOnNewPhonesPreset() = putStart(preset, JsonPrimitive(PresetId.NEW_PHONE.key))
+
+    /** A calendar came with no preset stored: it was counted as [PresetId.UNSTORED], and stays so. */
+    internal fun cameWithoutPreset() {
+        if (isAtStart(preset)) remove(preset)
+    }
+
     /** The user's answers to suggested kavua patterns, one shared row each, so they back up and sync. */
     fun kavuaDecisions(): List<KavuaDecision> =
         under(KAVUA_PREFIX).mapNotNull { (key, value) ->
@@ -128,6 +137,7 @@ class SettingsRepository internal constructor(
         /** The bedikos she is reminded of: each day's number to its times' numbers. */
         const val BEDIKOS = "bedikos"
         private val bedikos = CalendarSetting(BEDIKOS)
+        private val preset = CalendarSetting(SettingsCodec.PRESET)
     }
 }
 

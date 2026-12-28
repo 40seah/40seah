@@ -287,7 +287,7 @@ fun thirtiethBeforeAShortMonth(from: LocalDate): LocalDate {
 
 /** Custom settings: [base], Chassidish unless given, with the vestos rules changed by [change]. */
 fun customVestos(
-    base: PresetId = PresetId.DEFAULT,
+    base: PresetId = PresetId.UNSTORED,
     change: (VestosRules) -> VestosRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
 
@@ -297,7 +297,7 @@ fun HalachicSettings.uprootedByPasses(): HalachicSettings =
 
 /** Custom settings: [base], Chassidish unless given, with the separation rules changed by [change]. */
 fun customSeparation(
-    base: PresetId = PresetId.DEFAULT,
+    base: PresetId = PresetId.UNSTORED,
     change: (SeparationRules) -> SeparationRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(separation = change(it.separation)) }
 

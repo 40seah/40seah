@@ -34,8 +34,17 @@ class SettingsRepositoryTest {
     private val preset = CalendarSetting(SettingsCodec.PRESET)
 
     @Test
-    fun startsAtChassidish() {
+    fun aPhoneWithNoPresetStoredStaysOnChassidish() {
         assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
+    }
+
+    @Test
+    fun aNewPhoneStartsOnGeneralAshkenaziUntilShePicks() {
+        settings.startOnNewPhonesPreset()
+        assertEquals(Presets.of(PresetId.GENERAL_ASHKENAZI), settings.halachic())
+        settings.saveHalachic(Presets.of(PresetId.CHABAD))
+        settings.startOnNewPhonesPreset()
+        assertEquals(Presets.of(PresetId.CHABAD), settings.halachic())
     }
 
     @Test

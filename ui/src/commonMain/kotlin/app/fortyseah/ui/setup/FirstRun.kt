@@ -109,7 +109,7 @@ fun FirstRun(
         }
 
         SetupStep.MINHAG -> {
-            // Skip and Continue both keep what is marked, Chassidish until she picks another.
+            // Skip and Continue both keep what is marked, General Ashkenazi until she picks another.
             Question(
                 step,
                 model,

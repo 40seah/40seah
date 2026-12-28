@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.zmanim.Dawn
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import kotlin.test.Test
@@ -157,17 +158,16 @@ class SettingsTest {
     }
 
     @Test
-    fun aHiddenPresetIsAChoiceOnlyWhileInUse() {
-        assertTrue(PresetId.CUSTOM in PresetId.choices(PresetId.entries, PresetId.CUSTOM))
-        PresetId.bases.filterNot { it.offered }.forEach { hidden ->
-            assertFalse(hidden in PresetId.choices(PresetId.entries, PresetId.CUSTOM), hidden.key)
-            assertTrue(hidden in PresetId.choices(PresetId.bases, hidden), hidden.key)
-        }
-    }
-
-    @Test
-    fun chabadIsOffered() {
-        assertTrue(PresetId.CHABAD in PresetId.choices(PresetId.entries, PresetId.DEFAULT))
+    fun aGroupOpensWithItsGeneralPresetAndAChildIsInItsRootsGroup() {
+        val general = PresetId.bases.distinctBy { it.group }.map { it.group to it }
+        val expected =
+            listOf(
+                MinhagGroup.ASHKENAZI to PresetId.GENERAL_ASHKENAZI,
+                MinhagGroup.SEPHARDI to PresetId.SHULCHAN_ARUCH,
+            )
+        assertEquals<List<Any>>(expected, general)
+        PresetId.bases.forEach { preset -> preset.root?.let { assertEquals(it.group, preset.group, preset.key) } }
+        assertNull(PresetId.CUSTOM.group)
     }
 
     @Test
@@ -190,7 +190,7 @@ class SettingsTest {
         // The base is only shown, so an older app still reads a newer phone's Custom; Custom is never its own base.
         listOf("nusach-x", "custom").forEach { key ->
             val decoded = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to key))
-            assertEquals(Presets.custom(PresetId.DEFAULT), decoded, key)
+            assertEquals(Presets.custom(PresetId.UNSTORED), decoded, key)
         }
     }
 

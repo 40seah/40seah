@@ -201,6 +201,17 @@ fun <T> Choices(
     options.forEach { ChoiceRow(label(it), selected = it == selected, onClick = { onPick(it) }, note = note(it)) }
 }
 
+/** The [Choices] of each [group] under its heading, in the order the groups come up; those of none have no heading. */
+@Composable
+fun <T> GroupedChoices(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    group: @Composable (T) -> String?,
+    note: @Composable (T) -> String? = { null },
+    onPick: (T) -> Unit,
+) = options.groupBy { group(it) }.forEach { (title, inside) -> Choices(inside, selected, label, title, note, onPick) }
+
 /** A switch alone in a card of its own and, while it is on, what belongs to it ([more]) under it. */
 @Composable
 fun SwitchCard(

@@ -163,11 +163,12 @@
     <string name="settings_language">Language</string>
     <string name="settings_minhag">Minhag</string>
     <string name="settings_custom">Custom</string>
+    <string name="preset_general_ashkenazi">General Ashkenazi</string>
     <string name="preset_chassidish">Chassidish</string>
     <string name="preset_chabad">Chabad</string>
-    <string name="preset_shulchan_aruch">Shulchan Aruch</string>
-    <string name="preset_ovadia_yosef">Sephardi (R. Ovadia Yosef)</string>
-    <string name="preset_mordechai_eliyahu">Sephardi (R. Mordechai Eliyahu)</string>
+    <string name="preset_shulchan_aruch">General Sephardi</string>
+    <string name="preset_ovadia_yosef">R. Ovadia Yosef</string>
+    <string name="preset_mordechai_eliyahu">R. Mordechai Eliyahu</string>
     <string name="preset_custom">Custom: your own values</string>
     <string name="testing_notice_title">Testing version</string>
     <string name="testing_notice_body">The minhag settings have not yet been reviewed by a rav. Ask your rav before relying on them.</string>

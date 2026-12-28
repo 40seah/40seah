@@ -153,11 +153,12 @@
     <string name="settings_language">שפראך</string>
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">אייגענע</string>
+    <string name="preset_general_ashkenazi">אשכנזיש (אלגעמיין)</string>
     <string name="preset_chassidish">חסידיש</string>
     <string name="preset_chabad">חב״ד</string>
-    <string name="preset_shulchan_aruch">שולחן ערוך</string>
-    <string name="preset_ovadia_yosef">ספרדיש (ר׳ עובדיה יוסף)</string>
-    <string name="preset_mordechai_eliyahu">ספרדיש (ר׳ מרדכי אליהו)</string>
+    <string name="preset_shulchan_aruch">ספרדיש (אלגעמיין)</string>
+    <string name="preset_ovadia_yosef">ר׳ עובדיה יוסף</string>
+    <string name="preset_mordechai_eliyahu">ר׳ מרדכי אליהו</string>
     <string name="preset_custom">אייגענע: אייערע סעטינגס</string>
     <string name="testing_notice_title">טעסט ווערסיע</string>
     <string name="testing_notice_body">די מנהג־סעטינגס זענען נאכנישט איבערגעקוקט געווארן דורך א רב. פרעגט אייער רב איידער איר פארלאזט זיך אויף זיי.</string>

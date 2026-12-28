@@ -49,8 +49,7 @@ internal fun AppModel.searchableSettings(): List<SearchableSetting<Card>> {
 /** The row to [kind]'s card, found by `search_<kind>` too where there is one. */
 private fun AppModel.cardSetting(kind: CardKind): SearchableSetting<Card> {
     val title = locations.location?.rowTitle.takeIf { kind == CardKind.WHERE } ?: kind.title
-    val presets =
-        if (kind == CardKind.MINHAG) PresetId.choices(PresetId.entries, settings.halachic().preset) else emptyList()
+    val presets = if (kind == CardKind.MINHAG) PresetId.entries else emptyList()
     val more = listOfNotNull(textNamedOrNull("search_${kind.name.lowercase()}"))
     return SearchableSetting(title, kind, words = more + presets.map(::presetTitle))
 }

@@ -1,3 +1,4 @@
+preset/general-ashkenazi 7 41466bb69fa65c982224596497f2faeef2ee1a38307d1b95725b9d539ae7af14
 preset/chassidish 2 202015ae4dab5105f0d3684dab572b28a2f1540dc673931eb1d6aa9ef7b3447a
 preset/chabad 6 9cfa4ace189c27c6746cf4bd102e26369d1d212672f1ffba1130fbf1a8b3edac
 preset/shulchan-aruch 2 18611814890a25bdca6a72b181659d54fb45058c0df6f7bb1e0a9bc79adaf110
@@ -66,3 +67,4 @@ fixture/59-before-a-sunset-after-midnight-it-is-still-the-day 5 741d60bbac9ccc22
 fixture/60-chabad-counts-a-bedikah-from-its-own-dawn 6 c79bd1bb4ff96f6b137958117c614783777f5bad83cf22969d43ccfc9fec18e1
 fixture/61-a-late-hefsek-is-awaited-from-day-5 7 d69efe99bbeb413805ac0e8eb2a3635e9472d0c279b4da14285f97e93bff4838
 fixture/62-a-late-hefsek-is-awaited-from-day-4 7 cbf26792b4a7f4ba40f108b4ed0bf0a197c2c5348b7a37a1b0d9a8e0acbc4347
+fixture/70-general-ashkenazi-mikvah-night-stays-on-a-vest 7 76c80bfdc2c75841bb79e5fb0afef65c22497d51364a2740f6d8ce2bb8d15694

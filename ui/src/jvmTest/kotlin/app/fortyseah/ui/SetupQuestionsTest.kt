@@ -297,12 +297,21 @@ class SetupQuestionsTest {
     }
 
     @Test
-    fun skippingTheMinhagKeepsChassidish() =
+    fun skippingTheMinhagKeepsGeneralAshkenazi() =
         onMinhag { model ->
             tap(string(DesignRes.string.skip))
-            assertEquals(PresetId.CHASSIDISH, model.settings.halachic().preset)
+            assertEquals(PresetId.GENERAL_ASHKENAZI, model.settings.halachic().preset)
             assertEquals(SetupStep.WHERE, model.setup.current)
         }
+
+    @Test
+    fun anUpdatedPhoneThatNeverPickedAMinhagStaysOnChassidish() {
+        fromBefore()
+        assertEquals(PresetId.CHASSIDISH, opened().settings.halachic().preset)
+        // Set up from a backup: it has entries, and was never asked anything here.
+        val restored = freshStore(clock).apply { add(sampleSighting()) }
+        assertEquals(PresetId.CHASSIDISH, AppModel(restored, clock = clock).settings.halachic().preset)
+    }
 
     @Test
     fun skipLeavesTheMinhagSheMarked() =
@@ -330,7 +339,7 @@ class SetupQuestionsTest {
     @Test
     fun noMinhagAsksToReplaceTimesOnANewPhone() =
         onMinhag { model ->
-            PresetId.bases.filter { it.offered }.forEach { preset ->
+            PresetId.bases.forEach { preset ->
                 tap(string(presetTitle(preset)))
                 assertEquals(preset, model.settings.halachic().preset)
                 assertFalse(string(Res.string.minhag_times_title) in texts(), "$preset")
@@ -342,7 +351,7 @@ class SetupQuestionsTest {
         onMinhag { model ->
             val pages = model.pages.stack.toList()
             tap(string(presetTitle(PresetId.CUSTOM)))
-            assertEquals(Presets.custom(PresetId.CHASSIDISH), model.settings.halachic())
+            assertEquals(Presets.custom(PresetId.GENERAL_ASHKENAZI), model.settings.halachic())
             assertEquals(pages, model.pages.stack.toList())
             assertFalse(string(Res.string.settings_custom) in texts(), "its rules are set in Settings")
             tap(string(Res.string.setup_continue))
