@@ -129,6 +129,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
 - `FoldingRow`: a row folded at first, with a word at its end such as "Why"; a tap opens more text in place under
   the row, read aloud as expandable, such as an onah's reasons on the day card. With no more text, a plain row.
+- `folds`: has a screen reader hear a piece as expandable, or to collapse while it is open, such as `FoldingRow` and the
+  handle of a `PullDown`.
 - `DetailText`: a row's detail, small muted text with its terms underlined, for such a line outside a row too, such
   as the day card's status line.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.

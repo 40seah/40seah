@@ -46,8 +46,8 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * A page that pulls down to uncover a [strip] of quick settings, which a screen reader calls [options]. [content] places
- * its handle, and gets how many pixels it is down, to read in layout. Given [onHinted], it dips once, then calls it.
+ * A page that pulls down to uncover a [strip] of quick settings. [content] places the handle, named [options] aloud, and
+ * gets how many pixels it is down, to read in layout. Given [onHinted], it dips once to show the strip, then calls it.
  */
 @Composable
 fun PullDown(
