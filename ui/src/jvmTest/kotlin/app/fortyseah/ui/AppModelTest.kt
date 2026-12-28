@@ -926,7 +926,7 @@ class AppModelTest {
         assertAsks(NowOrEarlier)
         model.entry.pickType(EntryType.SHAILAH)
         assertEquals(Known, model.entry.draft?.asked)
-        model.entry.pickKind(ShailahKind.STAIN)
+        model.entry.pickKind(ShailahKind.SPOTTING)
         assertAsks(NowOrEarlier)
     }
 
@@ -939,7 +939,7 @@ class AppModelTest {
         model.entry.pickKind(ShailahKind.BEDIKAH)
         assertAsks(TimeOf(ended))
         // About a stain, or a sighting, it is of the press again.
-        model.entry.pickKind(ShailahKind.STAIN)
+        model.entry.pickKind(ShailahKind.SPOTTING)
         assertEquals(Known to now, model.entry.draft?.run { asked to at })
         model.entry.pickKind(ShailahKind.BEDIKAH)
         model.entry.pickType(EntryType.SIGHTING)
@@ -955,7 +955,7 @@ class AppModelTest {
     fun aSavedShailahIsNotAskedAboutOnceItIsOfABedikah() {
         store.add(sampleSeparation())
         now = LocalDate(2026, 12, 8).at(21)
-        model.entry.openEntry(store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.STAIN).id)
+        model.entry.openEntry(store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.SPOTTING).id)
         model.entry.pickKind(ShailahKind.BEDIKAH)
         assertEquals(Known to now, model.entry.draft?.run { asked to at })
     }
@@ -1482,7 +1482,7 @@ class AppModelTest {
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-05T15:00:00Z"),
                 brooklyn,
-                kind = ShailahKind.STAIN,
+                kind = ShailahKind.SPOTTING,
             )
         now = Instant.parse("2026-12-05T16:00:00Z")
         assertEquals(

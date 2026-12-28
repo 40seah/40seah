@@ -52,7 +52,8 @@ class History(
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
         aboutBedikah: Boolean = false,
-    ): Entry = add(type, at(localDateTime), outcome, countsForVestos, aboutBedikah)
+        aboutSpotting: Boolean = false,
+    ): Entry = add(type, at(localDateTime), outcome, countsForVestos, aboutBedikah, aboutSpotting)
 
     /** An entry at [at], recorded [where] she was: by default this history's place. */
     fun add(
@@ -61,6 +62,7 @@ class History(
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
         aboutBedikah: Boolean = false,
+        aboutSpotting: Boolean = false,
         where: Place = place,
     ): Entry {
         val entry =
@@ -72,6 +74,7 @@ class History(
                 outcome = outcome,
                 countsForVestos = countsForVestos,
                 aboutBedikah = aboutBedikah,
+                aboutSpotting = aboutSpotting,
             )
         entries += entry
         return entry
@@ -109,6 +112,12 @@ class History(
 
     /** Blood found on a bedikah: a shailah about it, answered niddah. */
     fun bloodOnBedikah(t: String) = add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)
+
+    /** A spot or a stain: a shailah about it, waiting for its answer unless given one. */
+    fun spotting(
+        t: String,
+        outcome: ShailahOutcome = ShailahOutcome.PENDING,
+    ) = add(EntryType.SHAILAH, t, outcome, aboutSpotting = true)
 
     fun mikvah(t: String) = add(EntryType.MIKVAH, t)
 
@@ -173,7 +182,7 @@ class History(
 /** Saves [history] in this store as she would enter it: the type, time, place and outcome of each entry. */
 fun LocalStore.add(history: History) =
     history.entries.forEach {
-        require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
+        require(it.countsForVestos && !it.aboutBedikah && !it.aboutSpotting) { "add() saves only the type, time, place and outcome" }
         entries.add(it.type, it.at, it.place, outcome = it.outcome)
     }
 

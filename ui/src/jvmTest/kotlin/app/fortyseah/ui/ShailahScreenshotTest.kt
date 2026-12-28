@@ -77,7 +77,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-06T15:20:00Z"),
                 brooklyn,
-                kind = ShailahKind.STAIN,
+                kind = ShailahKind.SPOTTING,
             )
         }
 
@@ -284,7 +284,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
             brooklyn,
             AutoSave(10.seconds).pause(),
             ownTime = now,
-            kind = ShailahKind.STAIN,
+            kind = ShailahKind.SPOTTING,
             outcome = ShailahOutcome.NIDDAH,
             note = "After the second bedikah",
         )

@@ -48,7 +48,7 @@ import app.fortyseah.ui.res.onah_when_night
 import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
-import app.fortyseah.ui.res.shailah_kind_stain
+import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_before_sunset
 import app.fortyseah.ui.res.slot_morning
@@ -144,12 +144,12 @@ fun typeNameResource(type: EntryType): StringResource =
         EntryType.MISSED_BEDIKAH -> Res.string.type_missed_bedikah
     }
 
-/** What a shailah is about: "Stain". */
+/** What a shailah is about: "Spotting". */
 @Composable
 fun kindName(kind: ShailahKind): String =
     stringResource(
         when (kind) {
-            ShailahKind.STAIN -> Res.string.shailah_kind_stain
+            ShailahKind.SPOTTING -> Res.string.shailah_kind_spotting
             ShailahKind.BEDIKAH -> Res.string.shailah_kind_bedikah
             ShailahKind.OTHER -> Res.string.shailah_kind_other
         },

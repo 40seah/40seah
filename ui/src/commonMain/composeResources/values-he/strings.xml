@@ -110,7 +110,7 @@
     <string name="answer_effect_niddah">נחשבת כראייה ב־%1$s</string>
     <string name="answer_waiting">ממתינה לתשובת הרב</string>
     <string name="answer_confirm">אישור</string>
-    <string name="shailah_kind_stain">כתם</string>
+    <string name="shailah_kind_spotting">כתם</string>
     <string name="shailah_kind_bedikah">בדיקה</string>
     <string name="shailah_kind_other">אחר</string>
     <string name="shailos_title">שאלות פתוחות</string>
@@ -810,8 +810,8 @@
     <string name="term_bedikah">בדיקה פנימית בעד, בד לבן ורך, לראות שאין דם. ב[שבעה נקיים](seven_clean_days) בודקים פעמיים ביום, בבוקר ולפני השקיעה, או כפי שהרב אומר. בודקים גם אחרי חלק מ[העונות](onah), לפני שחוזרים להיות יחד. גם [הפסק הטהרה](hefsek) הוא בדיקה.</string>
     <string name="term_mikvah">בריכת מים שנעשתה לפי ההלכה, שבה טובלים אחרי [שבעה נקיים](seven_clean_days). אחרי הטבילה בני הזוג מותרים זה לזה.</string>
     <string name="term_mikvah_night">הלילה שאחרי היום השביעי הנקי, מ[צאת הכוכבים](nightfall), שבו הולכים ל[מקווה](mikvah). כשחלים בו [עונה](onah), שבת, יום טוב או תשעה באב, האפליקציה אומרת מה לעשות: לדחות, להכין מוקדם, או לשאול [רב](rav).</string>
-    <string name="term_shailah">שאלה ל[רב](rav), למשל על [כתם](stain) או על עד בדיקה. האפליקציה משאירה אותה פתוחה עד שרושמים את התשובה: טהור, והכול כאילו לא נשאלה השאלה; או נדה, וימי ה[נדה](niddah) נספרים ממנה.</string>
-    <string name="term_stain">כתם צבע שנמצא על בגד, על סדין או על הגוף, ולא בבדיקה. האם היא [נדה](niddah) בגללו תלוי בגודל, בצבע ובמקום, ולכן רושמים אותו כ[שאלה](shailah). כתם אינו קובע וסת.</string>
+    <string name="term_shailah">שאלה ל[רב](rav), למשל על [כתם](spotting) או על עד בדיקה. האפליקציה משאירה אותה פתוחה עד שרושמים את התשובה: טהור, והכול כאילו לא נשאלה השאלה; או נדה, וימי ה[נדה](niddah) נספרים ממנה.</string>
+    <string name="term_spotting">כתם צבע שנמצא על בגד, על סדין או על הגוף, ולא בבדיקה. האם היא [נדה](niddah) בגללו תלוי בגודל, בצבע ובמקום, ולכן רושמים אותו כ[שאלה](shailah). לפני [הפסק הטהרה](hefsek) הוא רק נרשם, ואינו משנה דבר. כתם אינו קובע וסת.</string>
     <string name="term_rav">רב הפוסק בהלכות אלה. כשהפוסקים חלוקים, או שהתשובה תלויה בפרטים, האפליקציה כותבת “יש לשאול רב” ואינה מכריעה.</string>
     <string name="term_onah">חצי יממה, הלילה או היום, שבו הווסת הבאה עשויה להגיע, לפי [הווסתות](vestos) הקודמות. בעונה אין משמשים, ומה עוד שומרים תלוי ב[מנהג](minhag). אחרי חלק מהעונות צריך [בדיקה](bedikah) לפני שחוזרים להיות יחד.</string>
     <string name="term_vestos">וסת: הזמן שבו הווסת צפויה, לפי הווסתות הקודמות. כל סוג נותן [עונה](onah) שחוששים לה: [עונה בינונית](onah_beinonis), [הפלגה](haflagah), [יום החודש](yom_hachodesh), ו[וסת קבוע](vest_kavua) כשנקבע דפוס.</string>

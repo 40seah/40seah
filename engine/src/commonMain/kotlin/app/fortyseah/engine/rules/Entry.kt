@@ -71,6 +71,8 @@ data class Entry(
     val countsForKavua: Boolean = true,
     /** Only read for [EntryType.SHAILAH]: about a bedikah. Answered OK it is that bedikah; niddah, [BedikahBlood]. */
     val aboutBedikah: Boolean = false,
+    /** Only read for [EntryType.SHAILAH]: about a spot or a stain. One from before a hefsek asks nothing. */
+    val aboutSpotting: Boolean = false,
     /** A hefsek or mikvah the app expects, for the days ahead: it shows nothing she has done or that time has passed. */
     val estimated: Boolean = false,
 )

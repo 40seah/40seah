@@ -1712,7 +1712,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
 - `History`: builds entries one line each, in local time at a place, or at an instant recorded at another place;
-  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah;
+  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah, `spotting` one about a spot;
   `timeline` works it out where she is now; `todayView` is what Today shows at a local time; `snapshot` is the
   engine's snapshot at an instant, where she is then.
 - `add`: saves a `History` in a store.

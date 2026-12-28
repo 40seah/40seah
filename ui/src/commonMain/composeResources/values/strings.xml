@@ -116,7 +116,7 @@
     <string name="answer_effect_niddah">Counts as a sighting at %1$s</string>
     <string name="answer_waiting">Waiting for the rav’s answer</string>
     <string name="answer_confirm">Confirm</string>
-    <string name="shailah_kind_stain">Stain</string>
+    <string name="shailah_kind_spotting">Spotting</string>
     <string name="shailah_kind_bedikah">Bedikah</string>
     <string name="shailah_kind_other">Other</string>
     <string name="shailos_title">Open shailos</string>
@@ -816,8 +816,8 @@
     <string name="term_bedikah">An internal check with a soft white cloth, to see that there is no blood. In the [seven clean days](seven_clean_days) it is done twice a day, in the morning and before sunset, or as her rav says. It is also done after some [onahs](onah), before husband and wife are together again. The [hefsek](hefsek) is a bedikah too.</string>
     <string name="term_mikvah">A pool of water made by the laws of the Torah, where she immerses after the [seven clean days](seven_clean_days). After the immersion husband and wife are permitted again.</string>
     <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbos, Yom Tov or Tishah B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
-    <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and it is as if you had not asked, or Niddah, and the [niddah](niddah) days are counted from it.</string>
-    <string name="term_stain">A spot of color found on clothing, a sheet or the body, not on a bedikah cloth. Whether it makes her [niddah](niddah) depends on its size, color and place, so it is recorded as a [shailah](shailah). A stain never sets a vest.</string>
+    <string name="term_shailah">A question for a [rav](rav), such as about [spotting](spotting) or a bedikah cloth. The app keeps it open until you record the answer: OK, and it is as if you had not asked, or Niddah, and the [niddah](niddah) days are counted from it.</string>
+    <string name="term_spotting">A spot or a stain found on clothing, a sheet or the body, not on a bedikah cloth. Whether it makes her [niddah](niddah) depends on its size, color and place, so it is recorded as a [shailah](shailah). Before the [hefsek](hefsek) it is only kept, and changes nothing. Spotting never sets a vest.</string>
     <string name="term_rav">A rabbi who rules on these laws. Where poskim differ, or the answer depends on details, the app says “ask your rav” and does not decide.</string>
     <string name="term_onah">A half-day, the night or the day, when her next period may come, worked out from her past periods (the [vestos](vestos)). During an onah husband and wife do not have relations; what else they keep follows your [minhag](minhag). After some onahs a [bedikah](bedikah) is needed before they are together again.</string>
     <string name="term_vestos">A vest (plural vestos) is a time a period is expected, worked out from earlier periods. Each kind gives an [onah](onah) to keep: [onah beinonis](onah_beinonis), [haflagah](haflagah), [yom hachodesh](yom_hachodesh), and a [vest kavua](vest_kavua) once a pattern is set.</string>

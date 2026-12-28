@@ -10,7 +10,7 @@ Source: ADRs 0039, 0107, 0110, 0112 and 0115, CONTRIBUTING.md "Shared helpers be
   (an app's frame: how its pages move, its back stack, its clock, What's new, Settings' frame with its search, the
   language card and the app's version) and the test-only `screenkit` (drawing support for screen tests) are shared
   with a zmanim app to come. They hold no niddah rule and no niddah text, in code, names, comments or strings: not
-  niddah, hefsek, mikvah, bedikah, shailah, vest, kavua, sighting, stain, tevilah or their plurals, and not inside a
+  niddah, hefsek, mikvah, bedikah, shailah, vest, kavua, sighting, stain, spotting, tevilah or their plurals, and not inside a
   name such as `hefsekDeadline`. "Onah" is the one word allowed.
 - A rule or a piece built on 40seah's types stays in `engine`, `data` or `ui`. If a shared piece needs one, pass
   it in from `ui`; never import it.
