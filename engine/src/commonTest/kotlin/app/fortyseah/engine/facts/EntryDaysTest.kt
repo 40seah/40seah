@@ -1,6 +1,7 @@
 package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.testing.History
@@ -35,7 +36,7 @@ class EntryDaysTest {
     fun aSightingCountsForItsOnahAHefsekForItsDayAndAMikvahForItsNight() {
         val history = sampleCycle()
         assertEquals(
-            listOf(day("2026-11-29", Onah.DAY), day("2026-12-03"), day("2026-12-10")),
+            listOf(day("2026-11-29", Onah.DAY), day("2026-12-03"), day("2026-12-10", Onah.NIGHT)),
             history.entries.map { history.dayOf(it) },
         )
     }
@@ -94,13 +95,16 @@ class EntryDaysTest {
     }
 
     @Test
-    fun whatCountsForNoDayIsLeftOut() {
+    fun aBedikahOutsideTheSevenDaysCountsForNone() {
         val history = sampleCycle()
-        // After an onah, by night: it is of no day of the seven, so being after sunset is no fault.
-        val afterAnOnah = history.bedikah("2026-12-29T20:00")
+        assertNull(history.dayOf(history.bedikah("2026-12-29T10:00")))
+    }
+
+    @Test
+    fun whatNoRuleGivesADayIsLeftOut() {
+        val history = sampleCycle()
         val stain = history.shailah("2026-12-30T10:00", ShailahOutcome.CONTINUE)
-        val days = history.days()
-        assertFalse(afterAnOnah.id in days || stain.id in days, "$days")
+        assertFalse(stain.id in history.days())
     }
 
     @Test
@@ -109,7 +113,7 @@ class EntryDaysTest {
         val history = sampleSeparation().mikvahAhead(night)
         val mikvah = history.entries.last()
         assertFalse(mikvah.id in history.days("2026-12-10T15:00"))
-        assertEquals(EntryDay(night), history.snapshot(nightfall(night) + 1.minutes).entryDays[mikvah.id])
+        assertEquals(EntryDay(night, Onah.NIGHT), history.snapshot(nightfall(night) + 1.minutes).entryDays[mikvah.id])
     }
 
     @Test

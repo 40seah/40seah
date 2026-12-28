@@ -302,13 +302,7 @@ fun statusText(
         }
 
         is StatusLine.NextOnah -> {
-            val weekday = weekdayText(line.date.dayOfWeek)
-            val whenText =
-                stringResource(
-                    if (line.onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day,
-                    weekday,
-                )
-            stringResource(Res.string.status_next_onah, whenText)
+            stringResource(Res.string.status_next_onah, onahWhen(weekdayText(line.date.dayOfWeek), line.onah))
         }
 
         is StatusLine.ShailahPending -> {
@@ -539,6 +533,13 @@ fun nightName(
         nights.lastNight -> stringResource(Res.string.entry_last_night)
         else -> null
     }
+
+/** An onah of a [day] already in words: "Wednesday night", "Sun, Nov 29 daytime". */
+@Composable
+fun onahWhen(
+    day: String,
+    onah: Onah,
+): String = stringResource(if (onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day, day)
 
 /** A mikvah's [night] by its [nightName] with its date; null for a night with no name. */
 @Composable

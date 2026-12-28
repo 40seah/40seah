@@ -3,15 +3,14 @@ package app.fortyseah.ui
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.facts.EntryDay
-import app.fortyseah.ui.model.ChangedDay
+import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.ui.model.KeptDays
 import app.fortyseah.ui.model.KeptDaysCodec
 import app.fortyseah.ui.model.PhoneValue
-import app.fortyseah.zmanim.validOrNull
+import app.fortyseah.ui.model.read
 import kotlin.time.Instant
 
-/** An [entry] that an update counts for another day than it [was], or [now] no longer counts; null is not counted. */
+/** An [entry] that an update counts for another day than it [was]; null, also of [now], where it does not count. */
 data class ChangedEntry(
     val entry: StoredEntry,
     val was: EntryDay?,
@@ -25,53 +24,45 @@ class UpdateCheckModel internal constructor(
     private val store: LocalStore,
     private val calendar: CalendarModel,
 ) {
-    private val kept: KeptDays?
-        get() = validOrNull { store.settings[PhoneValue.ENTRY_DAYS]?.let(KeptDaysCodec::decode) }
+    private val kept: KeptDays? get() = store.settings.read(PhoneValue.ENTRY_DAYS, KeptDaysCodec::decode)
+
+    private val KeptDays.fromAnotherVersion: Boolean get() = rulesNumber != Engine.RULES_NUMBER
 
     private fun keep(days: KeptDays) = store.settings.put(PhoneValue.ENTRY_DAYS, KeptDaysCodec.encode(days))
 
-    /** At the start: compares at once if the app now answers otherwise than when the days were kept. */
+    /** At the start: the first after an update compares at once. */
     @ModelWorkings
     internal fun afterUpdate() {
-        if (kept?.let { it.rulesNumber != Engine.RULES_NUMBER } == true) keepDays()
+        if (kept?.fromAnotherVersion == true) keepDays()
     }
 
-    /** Keeps the days for the next update to compare with; those the last update changed join the ones that wait. */
+    /** Keeps the days for the next update to compare; those the last one changed wait with the day they had before it. */
     @ModelWorkings
     internal fun keepDays() {
         if (core.viewing) return
-        val now = core.now()
-        val days = calendar.snapshot(now)?.entryDays ?: return
+        val days = calendar.snapshot()?.entryDays ?: return
         val before = kept
-        val changed =
-            before
-                ?.takeIf { it.rulesNumber != Engine.RULES_NUMBER }
-                ?.days
-                .orEmpty()
-                .filter { (id, was) -> days[id] != was }
-                .mapValues { ChangedDay(it.value, now) }
-        // One that waits already keeps the day it had before the first of the updates.
-        keep(KeptDays(Engine.RULES_NUMBER, days, changed + before.untouched()))
+        // One that waits already keeps the day from before the first of two updates.
+        val was = before?.run { if (fromAnotherVersion) this.days + changed else changed }.orEmpty()
+        keep(KeptDays(Engine.RULES_NUMBER, days, was.unlike(days)))
     }
 
-    /** The changed entries that stand as they were when the change was found. */
-    private fun KeptDays?.untouched(): Map<String, ChangedDay> =
-        this?.changed.orEmpty().filter { (id, change) ->
-            core.standing(id)?.let { it.updatedAt < change.found } == true
-        }
+    /** Those that [now] has with another day. */
+    private fun Map<String, EntryDay?>.unlike(now: Map<String, EntryDay?>): Map<String, EntryDay?> =
+        filter { (id, was) -> id in now && now[id] != was }
 
     /** The entries that wait for her at [now], oldest first. */
     fun waiting(now: Instant): List<ChangedEntry> {
-        val changed = kept.untouched().ifEmpty { return emptyList() }
+        val changed = kept?.changed.orEmpty().ifEmpty { return emptyList() }
         val days = calendar.snapshot(now)?.entryDays.orEmpty()
         return changed
-            .filter { (id, change) -> id in days && days[id] != change.was }
-            .map { (id, change) -> ChangedEntry(checkNotNull(core.standing(id)), change.was, days[id]) }
+            .unlike(days)
+            .map { (id, was) -> ChangedEntry(checkNotNull(core.standing(id)), was, days[id]) }
             .sortedBy { it.entry.at }
     }
 
-    /** She leaves the entry [id] as it is: it waits no longer. */
-    fun leave(id: String) {
+    /** She saved the entry [id] or leaves it as it is: it waits no longer. */
+    fun sawTo(id: String) {
         kept?.let { keep(it.copy(changed = it.changed - id)) }
     }
 

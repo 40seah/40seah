@@ -2,6 +2,7 @@ package app.fortyseah.engine.calculator
 
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.Flag
@@ -72,6 +73,10 @@ internal class SeparationWalk(
     val pendingShailahs: List<Entry>
         field = mutableListOf()
 
+    /** See [app.fortyseah.engine.rules.Timeline.entryDays]. */
+    val entryDays: Map<String, EntryDay?>
+        field = mutableMapOf()
+
     private var state = PeriodKind.PERMITTED
 
     /** The cycle still open. */
@@ -112,10 +117,12 @@ internal class SeparationWalk(
             }
 
             EntryType.HEFSEK -> {
+                entryDays[e.id] = null
                 hefsek(item)
             }
 
             EntryType.MIKVAH -> {
+                entryDays[e.id] = null
                 mikvah(item)
             }
 
@@ -161,6 +168,7 @@ internal class SeparationWalk(
         setsVestos: Boolean,
     ) {
         val e = item.entry
+        entryDays[e.id] = EntryDay(item.slot.startDate, item.slot.onah)
         val inDoubt = e.type == EntryType.SIGHTING && sep.dayInDoubt(item.moment)
         if (inDoubt) flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
         // Only where the options part: a first sighting before Rabbeinu Tam's bein hashmashos (BB 14:3 to 4).
@@ -260,6 +268,7 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
             return
         }
+        entryDays[e.id] = EntryDay(day)
         // Another hefsek after the first: she counts anew from it (Code of Jewish Family Purity, p. 33).
         if (state != PeriodKind.NIDDAH) flags += Flag(FlagKind.HEFSEK_AGAIN, e.at, e.id)
         // A missed day 1 starts the count a day later; a missed last day adds one (BB 16:1 to 2), or
@@ -448,6 +457,7 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
         }
         if (!counts) return
+        entryDays[e.id] = EntryDay(item.moment.entryDate(EntryType.MIKVAH), Onah.NIGHT)
         current.hefsekId?.let { mikvahsAt[it] = e.place }
         if (current.pendingShailahIds.isNotEmpty()) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null

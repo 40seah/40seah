@@ -1,6 +1,9 @@
 package app.fortyseah.ui.model
 
 import app.fortyseah.store.PhoneSetting
+import app.fortyseah.store.StoredSettings
+import app.fortyseah.zmanim.validOrNull
+import kotlinx.serialization.json.JsonElement
 
 // What 40seah keeps on this phone for itself: a switch in Flag, anything else in PhoneValue. The shared modules keep
 // PlaceSetting, CalendarViewSetting and, in StoredSettings, the Zmanim page's shitos. A released key never changes.
@@ -59,6 +62,12 @@ enum class PhoneValue(
     /** The entry screen's countdown in whole seconds, 0 for off ([AutoSave]). */
     AUTO_SAVE_SECONDS("auto-save-seconds"),
 
-    /** The day each entry counted for when the app was last left, for an update to compare ([KeptDaysCodec]). */
+    /** What each entry counts for by this version, for the next to compare, and the changed ones ([KeptDaysCodec]). */
     ENTRY_DAYS("entry-days"),
 }
+
+/** What [decode] makes of the row of [value]; null when there is none or it is not one this version can read. */
+internal fun <T> StoredSettings.read(
+    value: PhoneValue,
+    decode: (JsonElement) -> T,
+): T? = validOrNull { get(value)?.let(decode) }

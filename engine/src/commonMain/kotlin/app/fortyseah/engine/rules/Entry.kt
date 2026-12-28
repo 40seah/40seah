@@ -1,9 +1,10 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.places.Place
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-/** What the user recorded. Only entries are stored; everything else is calculated from them. */
+/** What the user recorded. Everything else is calculated from the entries, and never stored but as ADR 0124 says. */
 enum class EntryType {
     SIGHTING,
     HEFSEK,
@@ -70,6 +71,12 @@ data class Entry(
     /** A hefsek or mikvah the app expects, for the days ahead: it shows nothing she has done or that time has passed. */
     val estimated: Boolean = false,
 )
+
+/** The civil date at [place] of the first of these, or [today] when there is none. */
+internal fun List<Entry>.firstDate(
+    place: Place,
+    today: LocalDate,
+): LocalDate = minOfOrNull { it.at }?.let(place::dateOf) ?: today
 
 /** A bedikah, or a shailah about one that the rav answered OK: either one checks a bedikah off. */
 val Entry.isBedikah: Boolean

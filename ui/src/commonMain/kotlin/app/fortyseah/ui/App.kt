@@ -364,8 +364,7 @@ private fun TabPage(
                 legend = { TintKey() },
                 behind = rememberTints(),
             )
-            // Its window is over the whole app, so it is not drawn until the entry opened from it is closed.
-            val shown = model.pages.calendarDay.takeIf { model.pages.stack.last() == Page.Home(tab) }
+            val shown = model.pages.calendarDay.takeIf { model.pages.nothingOver(tab) }
             if (shown != null) {
                 val state =
                     remember(shown, model.revision, now, model.locations.location) { model.calendar.day(shown, now) }
@@ -433,7 +432,10 @@ private fun <T : Any> lastOf(value: T?): T? {
     return last.value
 }
 
-/** The one card at the top of Today, if any: a shailah that keeps her apart, then what an update changed, then an offer. */
+/**
+ * The one card at the top of Today, if any: a shailah that keeps her apart, before what an update changed, before an
+ * offer.
+ */
 @Composable
 private fun TodayCard(
     model: AppModel,
@@ -457,9 +459,9 @@ private fun TodayCard(
     } else if (changed.isNotEmpty()) {
         ChangedEntriesCard(
             changed,
-            onTop = model.pages.stack.last() == Page.Home(Tab.Today),
+            showsList = model.pages.nothingOver(Tab.Today),
             onFix = model.entry::openEntry,
-            onLeave = model.updateCheck::leave,
+            onLeave = model.updateCheck::sawTo,
         )
     } else if (offer != null) {
         OfferCard(offer, { model.take(offer) }, { model.dismiss(offer) })

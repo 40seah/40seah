@@ -470,6 +470,7 @@ beside its own.
 - `answerName`: a shailah's answer as a choice.
 - `answerState`: a shailah's state on a line of its own, such as under it on the day card.
 - `onahName`: "Night onah" or "Day onah".
+- `onahWhen`: a day already in words with its onah, "Wednesday night".
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
@@ -641,6 +642,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/PagesModel.kt` _(selected)_
 
 - `PagesModel`, `stack`, `open`, `back`: the app's back stack and everything that opens or closes a page on it.
+- `nothingOver`: whether a tab has no page open over it, when it may show a sheet of its own.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/RecordsModel.kt` _(selected)_
 
@@ -661,7 +663,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/UpdateCheckModel.kt`
 
 - `UpdateCheckModel`, `ChangedEntry`: the entries an update counts for another day (ADR 0124). `waiting` lists those she
-  has not seen to and `leave` takes one off; `keepDays` keeps today's days for the next update to compare with.
+  has not seen to and `sawTo` takes one off; `keepDays` keeps today's days for the next update to compare with.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/RemindersModel.kt` _(selected)_
 
@@ -739,6 +741,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Flag`, `PhoneValue`: what 40seah keeps on this phone for itself, on/off or more. A new one is one entry, and its key
   in `PhoneSettingsTest`.
+- `read`: a `PhoneValue`'s row through its codec, or null when there is none or this version cannot read it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Offer.kt`
 
@@ -767,7 +770,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/KeptDays.kt`
 
-- `KeptDays`, `ChangedDay`: the day each entry counted for by one version's answers, and the changed ones that wait.
+- `KeptDays`: the day each entry counts for by one version's answers, and the changed ones that wait.
 - `KeptDaysCodec`, `encode`, `decode`: their stored row.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
@@ -914,7 +917,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `AnswerCard`: a card that asks something, a title and a text over buttons that wrap.
 - `TopCard`: the one card at the top of Today, an `AnswerCard`; `App` picks which shows.
-- `TopCardAnswer`: a button that answers it, beside the plain one that puts it off.
+- `CardAnswer`: a button that answers either, beside the plain one that puts it off.
 - `OfferCard`: an `Offer` on it, to take or leave.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/OldShailahCard.kt`
@@ -1139,6 +1142,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Timeline.kt` _(selected)_
 
+- `EntryDay`: what an entry counts for, its date and its onah if it has one.
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
 - `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
@@ -1185,10 +1189,6 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `EntriesNow`: the entries as they stand at a moment, for the snapshot alone: those that count, and a mikvah entered
   ahead that waits for its nightfall, where she is that evening (ADR 0120).
 
-### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/EntryDays.kt`
-
-- `EntryDay`, `entryDays`: what an entry counts for, its date and for a sighting its onah; behind `Snapshot.entryDays`.
-
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Snapshot.kt` _(selected)_
 
 - `Snapshot`: the engine's one answer about the entries at a place and moment (`Engine.snapshot`). Every screen,
@@ -1210,7 +1210,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
     nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
-  - `entryDays`: the day each entry of the last three periods counts for, to compare after an update (ADR 0124).
+  - `entryDays`: the day, and for a sighting or mikvah the onah, each entry of the last three periods counts for, to
+    compare after an update (ADR 0124).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
   - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
@@ -1253,8 +1254,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `computeTimeline`, `status`: pass one `clock` to several runs, so they share one zmanim cache. `status` from a
   timeline already worked out answers for another moment without a second run.
-- `RULES_NUMBER`: the version of the app's answers, for telling whether two phones may differ; engine/AGENTS.md says
-  when it goes up.
+- `RULES_NUMBER`: the version of the app's answers, for telling whether two phones may differ and whether an update may
+  count an entry for another day; engine/AGENTS.md says when it goes up.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/RavQuestion.kt` _(selected)_
 
@@ -1870,6 +1871,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `lockAfterAway`: locks the app as she would, by leaving it long enough.
 - `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
+- `startedLater`: the app as it starts on a phone in use a minute after the last save, as after an update.
 - `appOn`: the app on a `SharingTestPhone`, past its first run unless told not, whose syncs and waits run in virtual
   time.
 - `shares`, `line`: the app's `Sharing`, and what the Sharing page says first.

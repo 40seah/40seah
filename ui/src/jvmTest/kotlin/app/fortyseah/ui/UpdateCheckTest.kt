@@ -1,13 +1,15 @@
 package app.fortyseah.ui
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.parts.wholePage
+import app.fortyseah.design.theme.Space
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.facts.EntryDay
+import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.string
@@ -38,7 +40,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** What an update shows of her entries that now count for another day (ADR 0124); synthetic. */
@@ -54,11 +55,7 @@ class UpdateCheckTest : ScreenshotTests() {
             .single { it.type == type }
             .id
 
-    /** The app as it starts, on a phone in use, a minute later. */
-    private fun started(phone: Platform = NoPlatform): AppModel {
-        clock.advance(1.minutes)
-        return AppModel(store, phone, clock).pastFirstRun()
-    }
+    private fun started() = startedLater(store, clock)
 
     private val kept get() = store.settings[PhoneValue.ENTRY_DAYS]?.let(KeptDaysCodec::decode)
 
@@ -66,12 +63,11 @@ class UpdateCheckTest : ScreenshotTests() {
     private fun updated(
         vararg counted: Pair<String, EntryDay?>,
         rulesNumber: Int = Engine.RULES_NUMBER - 1,
-        phone: Platform = NoPlatform,
     ): AppModel {
         started().leaveApp()
         val before = assertNotNull(kept).let { it.copy(rulesNumber = rulesNumber, days = it.days + counted) }
         store.settings.put(PhoneValue.ENTRY_DAYS, KeptDaysCodec.encode(before))
-        return started(phone)
+        return started()
     }
 
     private fun day(
@@ -123,12 +119,12 @@ class UpdateCheckTest : ScreenshotTests() {
 
     @Test
     fun leavingOneAsItIsKeepsTheOthersWaiting() {
-        updated(hefsek to day(2), sighting to null).updateCheck.leave(sighting)
+        updated(hefsek to day(2), sighting to null).updateCheck.sawTo(sighting)
         val again = started()
         assertEquals(listOf(hefsekChanged), again.shown)
         again.leaveApp()
         assertEquals(listOf(hefsekChanged), started().shown)
-        again.updateCheck.leave(hefsek)
+        again.updateCheck.sawTo(hefsek)
         assertEquals(emptyList(), started().shown)
     }
 
@@ -153,6 +149,29 @@ class UpdateCheckTest : ScreenshotTests() {
     }
 
     @Test
+    fun anEntrySavedAsItIsWaitsNoLonger() {
+        val model = updated(hefsek to day(2))
+        model.entry.openEntry(hefsek)
+        model.entry.submit()
+        assertEquals(emptyList(), model.shown)
+    }
+
+    @Test
+    fun aMikvahThatIsNowBeforeNightfallCountsOnceSheSavesIt() {
+        val mikvah = idOf(EntryType.MIKVAH)
+        val night = day(10, Onah.NIGHT)
+        // 5:30 PM, eleven minutes before nightfall.
+        store.entries.edit(mikvah, at = Instant.parse("2026-12-10T22:30:00Z"))
+        val model = updated(mikvah to night)
+        assertEquals(listOf(Triple(mikvah, night, null)), model.shown)
+        model.entry.openEntry(mikvah)
+        model.entry.submit()
+        assertEquals(emptyList(), model.shown)
+        model.leaveApp()
+        assertEquals(night, assertNotNull(kept).days[mikvah])
+    }
+
+    @Test
     fun aSecondUpdateKeepsTheDayFromBeforeTheFirst() {
         updated(hefsek to day(2))
         assertEquals(listOf(hefsekChanged), updated(hefsek to day(4)).shown)
@@ -162,7 +181,7 @@ class UpdateCheckTest : ScreenshotTests() {
     fun anEntryThatCountsAgainAsItDidWaitsNoLonger() {
         updated(hefsek to day(2))
         val row = assertNotNull(kept)
-        val before = row.copy(changed = row.changed.mapValues { it.value.copy(was = day(3)) })
+        val before = row.copy(changed = row.changed.mapValues { day(3) })
         store.settings.put(PhoneValue.ENTRY_DAYS, KeptDaysCodec.encode(before))
         assertEquals(emptyList(), started().shown)
     }
@@ -216,7 +235,7 @@ class UpdateCheckTest : ScreenshotTests() {
             tap("Check them")
             assertTrue(texts().containsAll(listOf(check, "Didn’t count before\nNow Sun, Nov 29 daytime")), "${texts()}")
             assertTrue("Was Wed, Dec 2\nNow Thu, Dec 3" in texts(), "${texts()}")
-            model.updateCheck.leave(sighting)
+            model.updateCheck.sawTo(sighting)
             render()
             assertTrue(check in texts() && title(1) in texts(), "${texts()}")
             tap(fix)
@@ -238,9 +257,10 @@ class UpdateCheckTest : ScreenshotTests() {
     @Test
     fun anOldShailahComesBeforeTheCardAndAnOfferAfterIt() {
         store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
-        val phone = ReminderPhone()
-        val model = updated(hefsek to day(2), phone = phone)
+        updated(hefsek to day(2))
         store.settings.putTime(PhoneValue.OLD_SHAILAHS, clock.now())
+        val phone = ReminderPhone()
+        val model = startedLater(store, clock, phone)
         model.setup.sawWhatsNew()
         model.returnToApp()
         phone.notificationsAllowed = false
@@ -250,7 +270,7 @@ class UpdateCheckTest : ScreenshotTests() {
             assertEquals(cards.take(1), cards.filter { it in texts() })
             tap(string(Res.string.old_shailah_waiting))
             assertEquals(cards.slice(1..1), cards.filter { it in texts() })
-            model.updateCheck.leave(hefsek)
+            model.updateCheck.sawTo(hefsek)
             render()
             assertEquals(cards.takeLast(1), cards.filter { it in texts() })
         }
@@ -262,10 +282,12 @@ class UpdateCheckTest : ScreenshotTests() {
         val state = assertNotNull(model.calendar.today())
         val changed = model.updateCheck.waiting(model.now())
         val gone = changed.last().copy(was = day(2), now = null)
-        val card = @Composable { TodayShot(state, card = { ChangedEntriesCard(changed, onTop = true, {}, {}) }) }
+        val card = @Composable { TodayShot(state, card = { ChangedEntriesCard(changed, showsList = true, {}, {}) }) }
         val list =
             @Composable {
-                Column(Modifier.wholePage().scrollingPage()) { ChangedEntryList(changed + gone, {}, {}) }
+                Column(Modifier.wholePage().scrollingPage(), Arrangement.spacedBy(Space.Medium)) {
+                    ChangedEntryList(changed + gone, {}, {})
+                }
             }
         inEveryLanguage { tag, rtl ->
             lightAndDark("today-changed-entries-$tag", rtl, content = card)

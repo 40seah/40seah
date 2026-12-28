@@ -12,9 +12,9 @@ import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.TimeChoice
 import app.fortyseah.ui.model.ToConfirmCodec
 import app.fortyseah.ui.model.Waiting
+import app.fortyseah.ui.model.read
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.ui.place.LocationKeeper
-import app.fortyseah.zmanim.validOrNull
 import kotlin.time.Instant
 
 /**
@@ -74,7 +74,8 @@ class SavesModel internal constructor(
     /** The saves not yet confirmed, oldest first; entries gone or deleted left out. */
     private val toConfirm: List<Waiting>
         get() =
-            validOrNull { store.settings[PhoneValue.TO_CONFIRM]?.let { ToConfirmCodec.decode(it, core::standing) } }
+            store.settings
+                .read(PhoneValue.TO_CONFIRM) { ToConfirmCodec.decode(it, core::standing) }
                 .orEmpty()
                 .filter { it.entries.isNotEmpty() }
 

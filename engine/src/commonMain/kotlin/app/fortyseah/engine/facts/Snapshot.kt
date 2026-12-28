@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.Kavua
@@ -24,6 +25,7 @@ import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.entryDate
+import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
@@ -234,10 +236,25 @@ class Snapshot internal constructor(
         where: Place,
     ): LocalDate = clock.meantDate(type, at, where)
 
-    /** What each entry of the last three periods counts for ([Timeline.entryDays]), to compare after an update. */
+    /**
+     * What each entry of the last [PERIODS_BACK] periods counts for, by id, to compare after an update (ADR 0124): null
+     * where it does not count, as a bedikah outside the seven days.
+     */
     val entryDays: Map<String, EntryDay?> by lazy {
-        val first = entries.minOfOrNull { place.dateOf(it.at) } ?: date
-        run(first..date, entries).entryDays(entries, clock)
+        val whole = run(entries.firstDate(place, date)..date, entries)
+        // A sighting in the seven days or before the mikvah begins a cycle, but not another period.
+        val from =
+            whole.cycles
+                .filterNot { it.isRestart }
+                .takeLast(PERIODS_BACK)
+                .firstOrNull()
+                ?.start
+        val recent = entries.filter { from != null && it.at >= from }.map { it.id }.toSet()
+        val bedikos =
+            whole.bedikahDates.mapValues { (_, bedikah) ->
+                EntryDay(bedikah.date).takeIf { bedikah.counts && whole.sevenDaysOn(bedikah.date) != null }
+            }
+        (whole.entryDays + bedikos).filterKeys { it in recent }
     }
 
     /** The nights a mikvah entered now can be of. */
@@ -541,6 +558,9 @@ class Snapshot internal constructor(
 
         /** The intervals between periods a day card lists, newest first. */
         const val DAY_CARD_INTERVALS = 3
+
+        /** How far back an update's changes are shown to her. */
+        const val PERIODS_BACK = 3
     }
 }
 

@@ -67,9 +67,10 @@ class AppModel(
     val saves: SavesModel =
         SavesModel(this, store, settings, calendar, locations) { saved, to -> entry.timeIn(saved, to) }
     val shailahs = ShailahsModel(this, store, calendar, saves, pages)
-    val entry: EntryModel = EntryModel(this, store, settings, calendar, saves, shailahs, pages) { returnedAt }
-    val bedikos = BedikosModel(this, store, calendar, saves, entry)
     val updateCheck = UpdateCheckModel(this, store, calendar)
+    val entry: EntryModel =
+        EntryModel(this, store, settings, calendar, saves, shailahs, updateCheck, pages) { returnedAt }
+    val bedikos = BedikosModel(this, store, calendar, saves, entry)
     val sync = SyncModel(this, sharing, sharingScope, onSynced)
     val setup = SetupModel(this, store, settings, calendar, sharing, ::offers) { locked }
     val records = RecordsModel(this, store, calendar, saves, sharing, sync)

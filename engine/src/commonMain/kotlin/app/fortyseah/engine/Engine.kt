@@ -18,6 +18,7 @@ import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.dayOf
+import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.periodAt
@@ -75,12 +76,18 @@ object Engine {
         now: Instant,
     ): String {
         val today = place.dateOf(now)
-        val first = entries.minOfOrNull { it.at }?.let(place::dateOf) ?: today
         // A clock of its own, as the app's is not shared across threads; both runs use it, so zmanim are worked out once.
         val clock = HalachicClock(settings.time)
         val current = EntriesNow(entries, settings, place, now, clock)
         val timeline =
-            computeTimeline(current.counted, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), clock)
+            computeTimeline(
+                current.counted,
+                settings,
+                place,
+                entries.firstDate(place, today),
+                today.plusDays(REPORT_AHEAD_DAYS),
+                clock,
+            )
         val status = status(current.counted, settings, place, now, clock)
         // Every list in Timeline, so a new one is added here too.
         val items =
@@ -94,6 +101,7 @@ object Engine {
                 "Pending shailah" to timeline.pendingShailahs,
                 "Vest start" to timeline.vestStarts,
                 "Bedikah" to timeline.bedikahDates.entries,
+                "Entry day" to timeline.entryDays.entries,
             ).flatMap { (name, list) -> list.map { "$name: $it" } }
         val apart =
             listOf(
