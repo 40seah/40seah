@@ -108,9 +108,6 @@ interface Platform :
     PhoneScanner,
     PhoneLock,
     PhoneApp {
-    /** The app came to the front, before the model catches up: the phone refreshes what it supplies. */
-    fun onReturn() {}
-
     /** The app left the screen, after an entry counting down was saved: the phone sets its reminders again. */
     fun onLeave() {}
 

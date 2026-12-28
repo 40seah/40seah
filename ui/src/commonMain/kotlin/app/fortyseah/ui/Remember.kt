@@ -2,10 +2,10 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.platform.LocalWindowInfo
 import app.fortyseah.calendar.ui.model.CalendarView
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.places.Place
+import app.fortyseah.shell.rememberFromPhone
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.zmanim.LuachZman
@@ -37,10 +37,7 @@ fun AppModel.rememberPlace(): Place? = remember(revision, locations.location) { 
 
 /** What [read] asks the phone, asked again on the way back from its prompt or its settings, or once it finds her. */
 @Composable
-fun <T> AppModel.rememberFromPhone(read: () -> T): T {
-    val focused = LocalWindowInfo.current.isWindowFocused
-    return remember(revision, locations.location, inFront, focused) { read() }
-}
+fun <T> AppModel.rememberFromPhone(read: () -> T): T = rememberFromPhone(locations.location, read)
 
 /** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
 @Composable

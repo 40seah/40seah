@@ -1,7 +1,6 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.fortyseah.calendar.ui.model.CalendarView
@@ -17,6 +16,7 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
 import app.fortyseah.places.Place
+import app.fortyseah.shell.AppState
 import app.fortyseah.shell.BackStack
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.release
@@ -36,7 +36,6 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
-import kotlin.time.Instant
 import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
@@ -86,39 +85,25 @@ enum class LuachSetting(
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
 class LuachModel(
     private val store: Store,
-    private val clock: Clock = Clock.System,
-) {
+    clock: Clock = Clock.System,
+) : AppState(clock) {
     private val settings = StoredSettings(store, STARTING_SHITOS)
 
     /** The activity sets it, and restores [NoPhone] when destroyed. */
     var phone: LuachPhone = NoPhone
 
-    /** Raised each time the store saves anything, so that screens read again. */
-    var revision: Int by mutableIntStateOf(0)
-        private set
-
     init {
-        store.onSaved = { revision++ }
+        store.onSaved = ::changed
     }
 
-    fun now(): Instant = clock.now()
-
-    /** The app is on screen: when nothing shows, nothing needs to keep time. */
-    var inFront: Boolean by mutableStateOf(true)
-        private set
-
-    /** When the app last came to the front, or else started. */
-    var returnedAt: Instant by mutableStateOf(now())
-        private set
-
-    fun returnToApp() {
+    override fun returnToApp() {
         locations.onReturn()
         returnedAt = now()
         phone.onReturn()
         inFront = true
     }
 
-    fun leaveApp() {
+    override fun leaveApp() {
         inFront = false
     }
 
@@ -140,14 +125,15 @@ class LuachModel(
     /** The cities he picked, to switch between in one tap. */
     fun savedPlaces(): List<Place> = settings.places(LuachSetting.SAVED_PLACES)
 
-    /** Goes by [place] from now on. A city is saved too; where the phone is needs no saving. */
+    /** Goes by the city [place] from now on, and saves it. */
     fun pickPlace(place: Place) {
         locations.chooseDefaultPlace(place)
         val saved = savedPlaces()
-        if (locations.location?.source == LocationSource.CHOSEN && place !in saved) {
-            settings.putPlaces(LuachSetting.SAVED_PLACES, saved + place)
-        }
+        if (place !in saved) settings.putPlaces(LuachSetting.SAVED_PLACES, saved + place)
     }
+
+    /** Goes by wherever the phone is from now on, [place] at the moment. It needs no saving. */
+    fun followPhone(place: Place) = locations.chooseDefaultPlace(place, LocationSource.PHONE)
 
     fun removePlace(place: Place) = settings.putPlaces(LuachSetting.SAVED_PLACES, savedPlaces() - place)
 
@@ -156,11 +142,7 @@ class LuachModel(
 
     /** The tab under whatever is open over it. */
     val tab: LuachTab
-        get() =
-            pages.pages
-                .filterIsInstance<LuachPage.Home>()
-                .last()
-                .tab
+        get() = pages.last<LuachPage.Home>().tab
 
     fun selectTab(tab: LuachTab) = pages.backToRoot(LuachPage.Home(tab))
 
@@ -227,7 +209,8 @@ class LuachModel(
             days,
             today,
             calendarDay = { halachicClock.calendarDay(it, place) },
-            restTime = { halachicClock.restTimeOn(it, place) },
+            // By what the sun does, as the day's own card.
+            restTime = { halachicClock.restTimeOn(it, place, halachicClock.sunDay(it, place).times) },
             own = {},
         )
 }

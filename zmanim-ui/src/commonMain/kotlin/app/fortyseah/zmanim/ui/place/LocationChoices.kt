@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import app.fortyseah.design.parts.ChoiceRow
 import app.fortyseah.design.parts.FoundRows
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
@@ -53,7 +54,8 @@ data class Location(
 
 /**
  * A place to pick, the same page in every app: with the kept one when [needed] or [showsAnotherCity]. [allowed] is
- * whether the phone's location may be read; its place is picked once it arrives, unless [takesPhonesPlace] is off.
+ * whether the phone's location may be read; its place is picked once it arrives, by [onPickCurrent], unless
+ * [takesPhonesPlace] is off.
  */
 @Composable
 fun LocationChoices(
@@ -62,6 +64,7 @@ fun LocationChoices(
     needed: Boolean,
     recent: List<Place>,
     onPick: (Place) -> Unit,
+    onPickCurrent: (Place) -> Unit = onPick,
     takesPhonesPlace: Boolean = true,
     showsAnotherCity: Boolean = false,
 ) {
@@ -88,7 +91,10 @@ fun LocationChoices(
                 foundAtTap = locations.timesFound
                 locations.phone.requestLocation()
             },
-            onPick = pick,
+            onPick = {
+                focus.clearFocus()
+                onPickCurrent(it)
+            },
         )
     if (locations.phone.locationOff(allowed)) {
         Note(stringResource(Res.string.location_recommended))
@@ -99,7 +105,7 @@ fun LocationChoices(
         )
     }
     if (kept != null) PlaceRows(kept.source.title, listOf(kept.place), pick)
-    PlaceSearch(locations::search, pick, current, useCurrent.takeIf { allowed })
+    PlaceSearch(locations::search, pick, current, locations.followsPhone, useCurrent.takeIf { allowed })
     val others = recent - setOfNotNull(kept?.place)
     if (others.isNotEmpty()) PlaceRows(Res.string.location_recent, others, pick)
 }
@@ -137,12 +143,16 @@ private fun pickOnceFound(
     }
 }
 
-/** Searches as the user types, through [search]; [onUseCurrent] adds a row above it that names [currentPlace]. */
+/**
+ * Searches as the user types, through [search]; [onUseCurrent] adds a row above it that names [currentPlace], marked
+ * where the times [follow] it, unless an app never says so.
+ */
 @Composable
 private fun PlaceSearch(
     search: suspend (String) -> List<PlaceMatch>,
     onPick: (Place) -> Unit,
     currentPlace: Place?,
+    follow: Boolean?,
     onUseCurrent: (() -> Unit)?,
 ) {
     var query by remember { mutableStateOf("") }
@@ -159,12 +169,13 @@ private fun PlaceSearch(
     Column(Modifier.fillMaxWidth()) {
         if (onUseCurrent != null) {
             Section(null) {
-                ListRow(
-                    stringResource(Res.string.place_use_current),
-                    detail = currentPlace?.let { placeName(it) },
-                    opens = false,
-                    onClick = onUseCurrent,
-                )
+                val name = stringResource(Res.string.place_use_current)
+                val at = currentPlace?.let { placeName(it) }
+                if (follow == null) {
+                    ListRow(name, detail = at, opens = false, onClick = onUseCurrent)
+                } else {
+                    ChoiceRow(name, selected = follow, onUseCurrent, note = at)
+                }
             }
         }
         SearchField(query, stringResource(Res.string.place_search_hint)) { query = it }

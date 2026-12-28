@@ -124,20 +124,28 @@ class LocationKeeper(
 
     private fun offPhonesClock(place: Place) = phone.timeZone?.let { onAnotherClock(it, place, clock.now()) } == true
 
+    /** Whether the times go by wherever the phone is; null in an app that always goes there once the phone finds her. */
+    val followsPhone: Boolean?
+        get() = if (rules.keepsPicked) location?.source == LocationSource.PHONE else null
+
     /**
-     * She picked [place]: it replaces whatever was kept. The phone's own place stays the phone's while it finds it. It
-     * answers the travel window's question. She is told only of a new caution.
+     * She picked [place], a city or where the phone is, by its [source]: it replaces whatever was kept. The phone's own
+     * place stays the phone's while it finds it, unless the app keeps the city she picked. It answers the travel window's
+     * question. She is told only of a new caution.
      */
-    fun chooseDefaultPlace(place: Place) {
+    fun chooseDefaultPlace(
+        place: Place,
+        source: LocationSource = LocationSource.CHOSEN,
+    ) {
         val told = travel
         val from = this.place
         leaving(from)
         store.transaction {
-            if (phone.locationAllowed && location == Location(place, LocationSource.PHONE)) {
+            val stays = source == LocationSource.PHONE || !rules.keepsPicked
+            if (stays && phone.locationAllowed && location == Location(place, LocationSource.PHONE)) {
                 off = false
             } else {
-                val follows = rules.keepsPicked && phone.locationAllowed && place == lastFound
-                keep(Location(place, if (follows) LocationSource.PHONE else LocationSource.CHOSEN))
+                keep(Location(place, source))
             }
             if (told is Travel.Ask && place != from) rules.arrivedLate(place)
             if (offPhonesClock(place)) rememberZone()

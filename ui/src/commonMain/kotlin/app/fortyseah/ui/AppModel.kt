@@ -138,14 +138,6 @@ class AppModel(
 
     private var leftAt: Instant? = null
 
-    /** When the app last came to the front, or else started. */
-    var returnedAt: Instant by mutableStateOf(clock.now())
-        private set
-
-    /** The app is on screen: false between [leaveApp] and [returnToApp], when nothing needs to keep time. */
-    var inFront: Boolean by mutableStateOf(true)
-        private set
-
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
         private set
@@ -234,7 +226,7 @@ class AppModel(
         }
 
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
-    fun returnToApp() {
+    override fun returnToApp() {
         reminders.keepOpened()
         locations.onReturn()
         returnedAt = clock.now()
@@ -251,7 +243,7 @@ class AppModel(
     }
 
     /** The app went to the background or the phone locked: an entry still counting down saves at once. */
-    fun leaveApp() {
+    override fun leaveApp() {
         inFront = false
         leftAt = clock.now()
         reminders.keepOpened()

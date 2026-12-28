@@ -95,9 +95,21 @@ class LocationKeeperTest {
         locations.chooseDefaultPlace(london)
         locations.foundPlace(boston)
         assertEquals(Location(london, LocationSource.CHOSEN), locations.location)
+        // Also the very city the phone is in.
         locations.chooseDefaultPlace(boston)
-        assertEquals(Location(boston, LocationSource.PHONE), locations.location)
+        assertEquals(Location(boston, LocationSource.CHOSEN), locations.location)
+        assertEquals(false, locations.followsPhone)
+        locations.foundPlace(boston)
+        locations.foundPlace(london)
+        assertEquals(boston, locations.place)
+
+        locations.chooseDefaultPlace(london, LocationSource.PHONE)
+        assertEquals(true, locations.followsPhone)
         locations.foundPlace(brooklyn)
-        assertEquals(brooklyn, locations.place)
+        assertEquals(Location(brooklyn, LocationSource.PHONE), locations.location)
+        // The city he is in, picked while the times follow the phone, stays when he leaves it.
+        locations.chooseDefaultPlace(brooklyn)
+        locations.foundPlace(london)
+        assertEquals(Location(brooklyn, LocationSource.CHOSEN), locations.location)
     }
 }

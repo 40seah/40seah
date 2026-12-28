@@ -10,10 +10,7 @@ interface LuachPhone :
     PhoneLocator,
     PhoneDisplay,
     PhoneLanguage,
-    PhoneApp {
-    /** The app came to the front: the phone refreshes what it supplies. */
-    fun onReturn() {}
-}
+    PhoneApp
 
 /** Stands in where the phone supplies nothing: every member keeps its default. */
 object NoPhone : LuachPhone

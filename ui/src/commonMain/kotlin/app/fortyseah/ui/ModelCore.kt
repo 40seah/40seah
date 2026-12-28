@@ -1,12 +1,12 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.places.Place
+import app.fortyseah.shell.AppState
 import app.fortyseah.ui.model.Flag
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.time.Clock
@@ -19,7 +19,7 @@ import kotlin.time.Instant
 internal annotation class ModelWorkings
 
 /**
- * What every part of the model works through: the [store], the phone, the clock, and the change every screen follows.
+ * What every part of the model works through: the [store], the phone, and what every app's model keeps ([AppState]).
  * All calls come from the main thread, so the writes never meet.
  */
 @OptIn(ModelWorkings::class)
@@ -27,8 +27,8 @@ sealed class ModelCore(
     protected val store: LocalStore,
     /** What the phone supplies: the activity sets it, and restores [NoPlatform] when destroyed. */
     var platform: Platform,
-    protected val clock: Clock,
-) {
+    clock: Clock,
+) : AppState(clock) {
     /** Whether this phone shows another phone's calendar. */
     val viewing: Boolean get() = store.viewing
 
@@ -53,19 +53,13 @@ sealed class ModelCore(
         return canEdit
     }
 
-    /** Raised each time the store saves anything, and by [readAgain], so that screens read again. */
-    var revision: Int by mutableIntStateOf(0)
-        private set
-
     init {
         store.onSaved = ::readAgain
     }
 
     /** Something screens show, but the store does not hold, has changed. */
     @ModelWorkings
-    internal fun readAgain() {
-        revision++
-    }
+    internal fun readAgain() = changed()
 
     val hasEntries: Boolean get() = store.entries.active().isNotEmpty()
 
@@ -75,8 +69,6 @@ sealed class ModelCore(
         flag: Flag,
         on: Boolean,
     ) = store.settings.put(flag, JsonPrimitive(on))
-
-    fun now(): Instant = clock.now()
 
     @ModelWorkings
     internal fun isToday(

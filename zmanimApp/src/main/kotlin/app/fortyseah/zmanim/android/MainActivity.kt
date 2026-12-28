@@ -1,39 +1,20 @@
 package app.fortyseah.zmanim.android
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.compose.runtime.Composable
 import app.fortyseah.luach.ui.LuachApp
-import app.fortyseah.luach.ui.LuachModel
 import app.fortyseah.luach.ui.NoPhone
+import app.fortyseah.shell.AppActivity
+import kotlinx.coroutines.CoroutineScope
 
-class MainActivity : ComponentActivity() {
-    private lateinit var model: LuachModel
-    private lateinit var phone: AndroidPhone
+class MainActivity : AppActivity<AndroidPhone>() {
+    override val model get() = (application as ZmanimApplication).model
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
-        super.onCreate(savedInstanceState)
-        model = (application as ZmanimApplication).model
-        phone = AndroidPhone(this, model)
-        model.phone = phone
-        setContent { LuachApp(model) }
-    }
+    override fun givePhone(scope: CoroutineScope) = AndroidPhone(this, model, scope).also { model.phone = it }
 
-    override fun onStart() {
-        super.onStart()
-        model.returnToApp()
-    }
-
-    override fun onStop() {
-        model.leaveApp()
-        super.onStop()
-    }
-
-    override fun onDestroy() {
+    override fun takeBack(phone: AndroidPhone) {
         if (model.phone === phone) model.phone = NoPhone
-        phone.close()
-        super.onDestroy()
     }
+
+    @Composable
+    override fun Screens() = LuachApp(model)
 }

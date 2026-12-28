@@ -30,29 +30,21 @@ import app.fortyseah.zmanim.ui.place.AndroidLocator
 import app.fortyseah.zmanim.ui.place.PhoneLocator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import java.io.File
 
 /** What the Android phone supplies to the shared screens, while [activity] is open. */
-class AndroidPlatform private constructor(
+class AndroidPlatform(
     private val activity: ComponentActivity,
     private val model: AppModel,
-    private val scope: CoroutineScope,
-    private val locator: AndroidLocator = AndroidLocator(activity, model.locations, scope),
+    scope: CoroutineScope,
 ) : Platform,
-    PhoneLocator by locator,
+    PhoneLocator by AndroidLocator(activity, model.locations, scope),
     PhoneDisplay by AndroidDisplay(activity),
     PhoneLanguage by AndroidLanguage(activity),
     PhoneFiles by AndroidFiles(activity, scope),
     PhoneLock by AndroidLock(activity),
     PhoneApp by AndroidApp(activity) {
-    constructor(
-        activity: ComponentActivity,
-        model: AppModel,
-    ) : this(activity, model, CoroutineScope(SupervisorJob() + Dispatchers.Main))
-
     private val app get() = activity.application as FortySeahApplication
 
     init {
@@ -139,12 +131,8 @@ class AndroidPlatform private constructor(
     override fun openBackupSettings() =
         openFirst(Intent("com.android.settings.BACKUP_SETTINGS"), Intent(Settings.ACTION_SETTINGS))
 
-    override fun onReturn() = locator.refresh()
-
     // Entries or settings may have changed: the reminders follow.
     override fun onLeave() {
         app.planAhead()
     }
-
-    fun close() = scope.cancel()
 }

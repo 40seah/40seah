@@ -51,7 +51,7 @@ internal class IosPlatform private constructor(
 
     /** Updates the place if location was already allowed, and whether notifications are. */
     override fun onReturn() {
-        locator.refresh()
+        locator.onReturn()
         IosReminders.refreshAllowed()
     }
 
