@@ -262,6 +262,15 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
+    fun anotherDayKeepsItsClockTimesWhileTodaySaysHowLongIsLeft() =
+        onScreen(app.openAt()) {
+            tapOption(Res.string.zmanim_time_left)
+            assertFalse("2:41 PM" in texts(), "mincha ketanah, both days: ${texts()}")
+            nextPage()
+            assertTrue("2:41 PM" in texts(), "${texts()}")
+        }
+
+    @Test
     fun tomorrowsZmanimAreASwipeAwayAndNoneHasPassed() =
         onScreen(app.openAt()) {
             val today = string(DesignRes.string.tab_today)

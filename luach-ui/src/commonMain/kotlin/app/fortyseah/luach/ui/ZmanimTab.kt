@@ -39,7 +39,7 @@ import app.fortyseah.zmanim.ui.rememberDayPager
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
-/** The Zmanim tab: a page a day of all its times at [place], by the clock or by the time left until each. */
+/** The Zmanim tab: a page a day of all its times at [place], today's by the clock or by the time left until each. */
 @Composable
 internal fun ZmanimTab(
     model: LuachModel,
@@ -67,11 +67,16 @@ internal fun ZmanimTab(
         model.rememberHint(LuachSetting.ZMANIM_STRIP_HINTED),
     ) { day ->
         sunLine(day)?.let { Note(it) }
-        Section(null) { if (day.date == today) TodaysRows(model, day, now, timeLeft) else DayRows(day, now, timeLeft) }
+        Section(null) {
+            if (day.date == today) TodaysRows(model, day, now, timeLeft) else day.rows.forEach { DayRow(day, it) }
+        }
     }
 }
 
-/** The rows of [today]'s page at [now]: those that passed are folded into one, and the next is marked. */
+/**
+ * The rows of [today]'s page at [now], by the clock or by the [timeLeft] until each: those that passed are folded into
+ * one, and the next says both.
+ */
 @Composable
 private fun TodaysRows(
     model: LuachModel,
@@ -89,26 +94,17 @@ private fun TodaysRows(
             stringResource(Res.string.hide),
         ) { passed.forEach { DayRow(today, it) } }
     }
-    DayRows(today, now, timeLeft, ahead, nextZman(ahead, now))
-}
-
-/** [rows] of [day] by the clock or by the [timeLeft] until each; the [next] says both. */
-@Composable
-private fun DayRows(
-    day: ZmanimDay,
-    now: Instant,
-    timeLeft: Boolean,
-    rows: List<ZmanRow> = day.rows,
-    next: ZmanRow? = null,
-) = rows.forEach { row ->
-    val left = row.timeLeft(now)?.let { timeLeftText(it) }
-    val mark =
-        when {
-            left == null || row != next -> null
-            timeLeft -> row.at?.let { timeText(it, day.place.timeZone) }
-            else -> stringResource(Res.string.time_left_in, left)
-        }
-    DayRow(day, row, strong = row == next, value = left.takeIf { timeLeft }, mark = mark)
+    val next = nextZman(ahead, now)
+    ahead.forEach { row ->
+        val left = row.timeLeft(now)?.let { timeLeftText(it) }
+        val mark =
+            when {
+                left == null || row != next -> null
+                timeLeft -> row.at?.let { timeText(it, today.place.timeZone) }
+                else -> stringResource(Res.string.time_left_in, left)
+            }
+        DayRow(today, row, strong = row == next, value = left.takeIf { timeLeft }, mark = mark)
+    }
 }
 
 /** One [row] of [day], which says why where it has no time, and names the date of a time that is not on the day's own. */
