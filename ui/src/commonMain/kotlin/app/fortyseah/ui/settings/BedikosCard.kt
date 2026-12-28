@@ -89,19 +89,17 @@ private fun BedikahNotifications(
     val allowed = model.rememberNotificationsAllowed(platform)
     ReminderSwitch(ReminderKind.BEDIKAH, prefs, model.settings::setNotificationPrefs) {
         if (!allowed) PermissionRow(Res.string.notif_allow, done = false, platform::requestNotifications)
-        MorningBedikahTime(prefs, model.settings::setNotificationPrefs)
+        MorningBedikahTime(slotName(BedikahTime.MORNING.slot), prefs, model.settings::setNotificationPrefs)
     }
 }
 
-/** The clock time of the morning bedikah's reminder. */
+/** The clock time of the morning bedikah's reminder, under [name]. */
 @Composable
 internal fun MorningBedikahTime(
+    name: String,
     prefs: NotificationPrefs,
     set: (NotificationPrefs) -> Unit,
-) {
-    val name = slotName(BedikahTime.MORNING.slot)
-    ChipsBlock(name, choices = false) { TimeChip(name, prefs.bedikahTime) { set(prefs.copy(bedikahTime = it)) } }
-}
+) = ChipsBlock(name, choices = false) { TimeChip(name, prefs.bedikahTime) { set(prefs.copy(bedikahTime = it)) } }
 
 /** The time of the bedikah [name]; tapping it opens a time picker. */
 @Composable

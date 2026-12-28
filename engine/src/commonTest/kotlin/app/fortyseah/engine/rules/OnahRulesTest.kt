@@ -525,6 +525,12 @@ class OnahRulesTest {
         h.hefsek("2027-04-04T13:00")
         h.sighting("2027-04-24T10:00")
         assertTrue(h.keepsTheDateOf("2027-04-24"))
+        // Days 27, 28 and 31. The seven clean days end as Yom Kippur begins, which puts mikvah night off, and she sees
+        // that day: its date comes on day 31.
+        val putOff = History().apply { sightings("10:00", "2027-07-05", "2027-07-31", "2027-08-27", "2027-09-26") }
+        putOff.hefsek("2027-10-03T13:00")
+        putOff.sighting("2027-10-11T10:00")
+        assertTrue(putOff.keepsTheDateOf("2027-10-11"))
     }
 
     @Test

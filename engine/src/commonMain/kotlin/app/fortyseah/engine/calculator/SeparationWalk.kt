@@ -95,7 +95,7 @@ internal class SeparationWalk(
 
     /**
      * Where the period in progress began: blood before its seven clean days are over is of the same period (ADR 0145),
-     * and after them of a new one, whether or not a mikvah is entered.
+     * and after them of a new one, though mikvah night was put off or no mikvah is entered.
      */
     private var periodFrom: OnahSlot? = null
     private var pendingBeforeMikvah: Instant? = null
@@ -287,7 +287,7 @@ internal class SeparationWalk(
         isRestart: Boolean,
     ) {
         val e = item.entry
-        if (!isRestart || state == PeriodKind.BEFORE_MIKVAH) periodFrom = item.slot
+        if (!isRestart || e.at >= checkNotNull(cycle?.sevenDaysEnd)) periodFrom = item.slot
         cycle?.let { cycles += it }
         val firstDay = firstDayOf(item, isRestart)
         val earliest = earliestHefsek(firstDay, isRestart)
