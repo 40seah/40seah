@@ -2082,12 +2082,10 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 - `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws frames,
   reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or twice as
   a double tap, or an icon by its name, holds a piece and drags it onto another, puts two fingers down, does what a
-  screen reader calls by name, turns to a pager's next page, types in a field, says if a button is off, a switch on or a choice is
-  the one chosen, reads the texts and the icons' names on screen, scrolls the page on top and reads its
-  scroll, and saves its state to draw it again as after a recreation.
-
-### `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
-
+  screen reader calls by name, turns to a pager's next page, types in a field, says if a button is off, a switch on or a
+  choice is the one chosen, reads the texts and the icons' names on screen, scrolls the page on top and reads its
+  scroll, and saves its state to draw it again as after a recreation.  ###
+  `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
 - `duskGlossary`: a synthetic glossary of one term, dusk, whose page marks itself and a term it does not know, for
   the design module's tests of underlined terms.
 

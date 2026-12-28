@@ -690,14 +690,8 @@ class TodayTest {
                 val next = today.card<NextZman>().zman
                 assertTrue(next.state == ZmanState.CAUTION || checkNotNull(next.at) > now, at)
                 today.arc?.let {
-                    assertTrue(
-                        (
-                            it.dots.map { dot ->
-                                dot.place
-                            } + it.stretch.passed
-                        ).all { place -> place in 0f..1f },
-                        at,
-                    )
+                    val places = it.dots.map { dot -> dot.place } + it.stretch.passed
+                    assertTrue(places.all { place -> place in 0f..1f }, at)
                 }
             }
         }
