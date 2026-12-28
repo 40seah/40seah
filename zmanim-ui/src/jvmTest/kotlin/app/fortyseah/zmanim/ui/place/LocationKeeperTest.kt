@@ -87,4 +87,17 @@ class LocationKeeperTest {
         assertEquals(PlaceLookup.PHONE, app.keeper().placeLookup)
         assertTrue(app.keeper().askedPhone)
     }
+
+    @Test
+    fun aPlacePickedStaysWhereTheAppKeepsItUntilThePhonesOwnIsPicked() {
+        rules.keepsPicked = true
+        locations.foundPlace(brooklyn)
+        locations.chooseDefaultPlace(london)
+        locations.foundPlace(boston)
+        assertEquals(Location(london, LocationSource.CHOSEN), locations.location)
+        locations.chooseDefaultPlace(boston)
+        assertEquals(Location(boston, LocationSource.PHONE), locations.location)
+        locations.foundPlace(brooklyn)
+        assertEquals(brooklyn, locations.place)
+    }
 }

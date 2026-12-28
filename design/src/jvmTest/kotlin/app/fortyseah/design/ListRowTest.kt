@@ -5,19 +5,27 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.theme.breaksInsideAWord
+import app.fortyseah.design.theme.color
+import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.layoutsOf
+import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.usePixels
+import app.fortyseah.screenkit.whileComposed
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /** A row's value sits beside its title when both fit on one line, and under it otherwise, so no word breaks. */
@@ -88,4 +96,24 @@ class ListRowTest {
         val both = size(800, "The phone's language", natural = true).width
         assertTrue(titleOnly in 1 until both && both < 800, "$titleOnly, then $both, in 800")
     }
+
+    @Test
+    fun aMarkIsUnderTheValueAndOnlyItsRowIsTinted() =
+        whileComposed(
+            content = {
+                Column {
+                    ListRow("Sunset", value = "4:29 PM", strong = true, mark = "in 52 min")
+                    ListRow("Nightfall", value = "5:13 PM")
+                }
+            },
+        ) { scene ->
+            val bounds = { text: String -> scene.nodeShowing(text).boundsInRoot }
+            assertTrue(bounds("in 52 min").top >= bounds("4:29 PM").bottom)
+            val tint = color(Palette.of(dark = false).picture)
+            scene.render(FRAME_NANOS).usePixels { pixels ->
+                val edge = { text: String -> Color(pixels.getColor(1, bounds(text).center.y.toInt())) }
+                assertEquals(tint, edge("Sunset"))
+                assertNotEquals(tint, edge("Nightfall"))
+            }
+        }
 }

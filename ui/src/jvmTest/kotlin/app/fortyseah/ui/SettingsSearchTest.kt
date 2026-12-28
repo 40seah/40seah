@@ -7,6 +7,7 @@ import app.fortyseah.design.res.clear
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string

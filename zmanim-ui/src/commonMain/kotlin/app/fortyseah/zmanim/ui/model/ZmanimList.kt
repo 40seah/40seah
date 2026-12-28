@@ -14,10 +14,14 @@ import app.fortyseah.zmanim.LuachTime
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
+import app.fortyseah.zmanim.SunDay
+import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.measure
+import app.fortyseah.zmanim.roundedEarlier
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
 import app.fortyseah.zmanim.ui.res.zman_sunrise
@@ -25,6 +29,7 @@ import app.fortyseah.zmanim.ui.res.zman_sunset
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
+import kotlin.time.Duration
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
@@ -82,52 +87,78 @@ data class ZmanimDay(
     val calendarDay: CalendarDay,
     val rows: List<ZmanRow>,
     val place: Place,
+    /** What the sun does that day, where the page goes by it. */
+    val sun: SunKind? = null,
 )
 
 /**
  * [date]'s page at [place] by [clock]'s rules, with the days' Shabbos and Yom Tov, and the luach's times by [shitos];
- * none when the page shows only the calendar's times.
+ * none when the page shows only the calendar's times. With the day's [sun], far north and south go by it (ADR 0127), and
+ * a time the day does not have is null.
  */
 fun zmanimDay(
     date: LocalDate,
     place: Place,
     clock: HalachicClock,
     shitos: Map<LuachZman, List<Shita>>,
+    sun: SunDay? = null,
 ): ZmanimDay {
     val today = clock.calendarDay(date, place)
     val luach = if (shitos.isEmpty()) emptyList() else clock.luach(date, place, shitos)
     val rows =
         zmanimRows(
             KosherZmanim(clock.rules).day(date, place),
+            sun,
             clock.rules,
             luach,
             candles = clock.lightsCandlesBeforeSunsetOn(date, place),
             havdalah = clock.restDayEndingOn(date, place) != null,
         )
-    return ZmanimDay(date, today.hebrewDate, today, rows, place)
+    return ZmanimDay(date, today.hebrewDate, today, rows, place, sun?.kind)
 }
 
 /**
- * The calendar's times by [rules] and each [luach] time, in the order of the clock; a time the sun does not reach
- * that day comes last. Candle lighting is listed only when candles are lit before sunset.
+ * The calendar's times by [rules], as [measured] or by the [sun], and each [luach] time, in the order of the clock; one
+ * the sun does not reach that day comes last. Candle lighting is listed only when candles are lit before sunset.
  */
 private fun zmanimRows(
-    times: DayZmanim,
+    measured: DayZmanim,
+    sun: SunDay?,
     rules: TimeRules,
     luach: List<LuachTime>,
     candles: Boolean,
     havdalah: Boolean,
 ): List<ZmanRow> {
+    val times = sun?.times ?: measured
+
+    fun Instant?.givenFor(zman: Zman) = takeIf { sun == null || sun.gives(zman) }
+
+    // Midnight in place of a time the sun does not reach is not found by its measure.
+    fun measure(
+        rule: TwilightRule,
+        reached: Instant?,
+    ) = How.AfterSunset(rule.measure).takeIf { sun == null || reached != null || sun.kind == SunKind.NEVER_RISES }
+
     // One row for both where they are the same time; where the sun reaches neither, each keeps its own.
     val ownEnd = rules.havdalah?.takeIf { havdalah && (times.havdalah == null || times.havdalah != times.nightfall) }
     val night = if (havdalah && ownEnd == null) Zman.HAVDALAH else Zman.NIGHTFALL
     return buildList {
-        addAll(keyRows(times.sunrise, times.sunset, times.nightfall, night, rules))
-        ownEnd?.let { add(zmanRow(Zman.HAVDALAH, times.havdalah, How.AfterSunset(it.measure))) }
+        addAll(
+            keyRows(
+                times.sunrise,
+                times.sunset.givenFor(Zman.SUNSET),
+                times.nightfall.givenFor(night),
+                night,
+                measure(rules.nightfall, measured.nightfall),
+                How.SeaLevel,
+            ),
+        )
+        ownEnd?.let { add(zmanRow(Zman.HAVDALAH, times.havdalah, measure(it, measured.havdalah))) }
         val lit = How.BeforeSunset(rules.candleLightingMinutes)
         if (candles) add(zmanRow(Zman.CANDLE_LIGHTING, times.candleLighting, lit))
         luach.forEach { time ->
-            add(ZmanRow(time.zman.title, time.at, How.ByShita(time.shita).takeIf { time.zman.only == null }))
+            val at = time.at.takeIf { sun == null || sun.gives(time.zman) }
+            add(ZmanRow(time.zman.title, at, How.ByShita(time.shita).takeIf { time.zman.only == null }))
         }
     }.sortedWith(compareBy(nullsLast()) { it.at })
 }
@@ -135,24 +166,29 @@ private fun zmanimRows(
 /** Sunrise, sunset and nightfall, the times on a day's card. */
 fun DayBoundaries.keyRows(): List<ZmanRow> = keyRows(sunrise, sunset, nightfall)
 
-/** The times every list shows; nightfall is named [night], and each says how it is found when [rules] are given. */
+/** The times every list shows; nightfall is named [night], and each says how it is found when that is given. */
 private fun keyRows(
     sunrise: Instant?,
     sunset: Instant?,
     nightfall: Instant?,
     night: Zman = Zman.NIGHTFALL,
-    rules: TimeRules? = null,
-): List<ZmanRow> {
-    val seaLevel = How.SeaLevel.takeIf { rules != null }
-    return listOf(
-        zmanRow(Zman.SUNRISE, sunrise, seaLevel),
-        zmanRow(Zman.SUNSET, sunset, seaLevel),
-        zmanRow(night, nightfall, rules?.let { How.AfterSunset(it.nightfall.measure) }),
+    nightfallHow: How? = null,
+    sunHow: How? = null,
+): List<ZmanRow> =
+    listOf(
+        zmanRow(Zman.SUNRISE, sunrise, sunHow),
+        zmanRow(Zman.SUNSET, sunset, sunHow),
+        zmanRow(night, nightfall, nightfallHow),
     )
-}
 
 /** The first row still to come at [now], for the gentle highlight; null when the day is over. */
 fun nextZman(
     rows: List<ZmanRow>,
     now: Instant,
 ): ZmanRow? = rows.firstOrNull { it.at != null && it.at > now }
+
+/** Whether this row's time has come by [now]; one the day does not have never does. */
+fun ZmanRow.hasPassed(now: Instant): Boolean = at != null && at <= now
+
+/** How long this row's time is from [now], by the minutes of the clock; null once it has come. */
+fun ZmanRow.timeLeft(now: Instant): Duration? = at?.minus(now.roundedEarlier())?.takeIf { it.isPositive() }

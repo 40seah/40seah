@@ -111,6 +111,8 @@ class AppModel(
         /** Not of another phone's calendar, which does not move with this one, nor as she first says where she is. */
         override val tellsOfMoves: Boolean get() = !viewing && setup.asked() > 0
 
+        override val keepsPicked: Boolean get() = false
+
         /** Whether the seven days end sooner than where the hefsek was made at [to], and not at [from]. */
         override fun cautions(
             from: Place,

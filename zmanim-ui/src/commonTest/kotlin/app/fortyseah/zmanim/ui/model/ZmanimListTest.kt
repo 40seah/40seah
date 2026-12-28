@@ -1,8 +1,12 @@
 package app.fortyseah.zmanim.ui.model
 
+import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
+import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.longyearbyen
+import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.startingShitos
@@ -11,6 +15,7 @@ import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
+import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.Zman
@@ -24,7 +29,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 class ZmanimListTest {
     private val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
@@ -159,5 +167,76 @@ class ZmanimListTest {
         val rows = list(date)
         assertEquals(Zman.SUNSET.title, nextZman(rows, times.sunrise!! + 1.hours)?.title)
         assertNull(nextZman(rows, times.nightfall!! + 1.hours))
+    }
+
+    private val withChatzosHalaylah = startingShitos + (LuachZman.MIDNIGHT to LuachZman.MIDNIGHT.shitos)
+
+    /** [date]'s rows in [place] by what the sun does there. */
+    private fun bySun(
+        date: LocalDate,
+        place: Place,
+    ) = zmanimDay(date, place, clock, withChatzosHalaylah, clock.sunDay(date, place))
+
+    private fun ZmanimDay.titlesWithTimes() = rows.filter { it.at != null }.map { it.title }
+
+    @Test
+    fun whereItIsNeverDarkNightfallIsAtMidnightAndNotByItsMeasure() {
+        val day = bySun(LocalDate(2026, 6, 23), helsinki)
+        assertEquals(SunKind.NEVER_DARK, day.sun)
+        val nightfall = day.rows.single { it.title == Zman.NIGHTFALL.title }
+        val midnight = day.rows.single { it.title == LuachZman.MIDNIGHT.title }
+        assertTrue(checkNotNull(nightfall.at) - checkNotNull(midnight.at) in Duration.ZERO..1.minutes)
+        assertNull(nightfall.how)
+    }
+
+    @Test
+    fun whereTheSunDoesNotSetOnlyTheChatzosAndShabbossTimesAreGiven() {
+        val chatzos = listOf(LuachZman.MIDDAY.title, LuachZman.MIDNIGHT.title)
+        val weekday = bySun(LocalDate(2026, 6, 23), tromso)
+        assertEquals(SunKind.NEVER_SETS, weekday.sun)
+        assertEquals(chatzos, weekday.titlesWithTimes())
+        assertTrue(Zman.SUNSET.title in weekday.rows.map { it.title }, "a row without a time stays")
+        val friday = bySun(LocalDate(2026, 6, 19), tromso).titlesWithTimes()
+        assertEquals((chatzos + Zman.CANDLE_LIGHTING.title).toSet(), friday.toSet())
+        val shabbos = bySun(LocalDate(2026, 6, 20), tromso).titlesWithTimes()
+        assertEquals((chatzos + Zman.HAVDALAH.title).toSet(), shabbos.toSet())
+    }
+
+    @Test
+    fun whereTheSunDoesNotRiseTheTimesByDegreesAreGivenAndInTheDarkOnlyTheChatzos() {
+        val polar = bySun(LocalDate(2026, 12, 21), tromso)
+        assertEquals(SunKind.NEVER_RISES, polar.sun)
+        val chatzos = listOf(LuachZman.MIDDAY.title, LuachZman.MIDNIGHT.title)
+        val light = chatzos + listOf(LuachZman.DAWN.title, Zman.NIGHTFALL.title)
+        assertEquals(light.toSet(), polar.titlesWithTimes().toSet())
+        val nightfall = polar.rows.single { it.title == Zman.NIGHTFALL.title }
+        assertEquals(How.AfterSunset(Measure.Degrees(8.5)), nightfall.how)
+        val dark = bySun(LocalDate(2026, 12, 21), longyearbyen)
+        assertEquals(SunKind.ALWAYS_DARK, dark.sun)
+        assertEquals(chatzos, dark.titlesWithTimes())
+    }
+
+    @Test
+    fun anOrdinaryDayIsTheSameByTheSun() {
+        val date = LocalDate(2026, 12, 11)
+        assertEquals(
+            zmanimDay(date, brooklyn, clock, withChatzosHalaylah).copy(sun = SunKind.ORDINARY),
+            bySun(date, brooklyn),
+        )
+    }
+
+    @Test
+    fun theTimeLeftIsByTheMinutesOfTheClockUntilTheTimeComes() {
+        val sunset = list(LocalDate(2026, 12, 9)).single { it.title == Zman.SUNSET.title }
+        val at = checkNotNull(sunset.at)
+        // At 4:27:59 a 4:29 is two minutes off, as the phone's clock says 4:27.
+        assertEquals(2.minutes, sunset.timeLeft(at - 61.seconds))
+        assertEquals(1.minutes, sunset.timeLeft(at - 1.seconds))
+        assertFalse(sunset.hasPassed(at - 1.seconds))
+        assertNull(sunset.timeLeft(at))
+        assertTrue(sunset.hasPassed(at))
+        val none = sunset.copy(at = null)
+        assertNull(none.timeLeft(at))
+        assertFalse(none.hasPassed(at))
     }
 }

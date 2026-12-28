@@ -18,6 +18,7 @@ import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.setup_continue
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests

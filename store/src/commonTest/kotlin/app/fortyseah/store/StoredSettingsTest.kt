@@ -2,11 +2,13 @@ package app.fortyseah.store
 
 import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestSetting
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.homePlace
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.LuachZman
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -122,5 +124,16 @@ class StoredSettingsTest {
         put(""""Brooklyn"""")
         assertNull(settings.place(homePlace))
         assertNull(settings.place(TestSetting("never-set")))
+    }
+
+    @Test
+    fun aListOfPlacesKeepsItsOrderAndLeavesOutOneItCannotRead() {
+        val saved = TestSetting("places")
+        assertEquals(emptyList(), settings.places(saved))
+        settings.putPlaces(saved, listOf(london, brooklyn))
+        assertEquals(listOf(london, brooklyn), settings.places(saved))
+        val rows = settings[saved] as JsonArray
+        settings.put(saved, JsonArray(listOf(JsonPrimitive("Synthetic")) + rows))
+        assertEquals(listOf(london, brooklyn), settings.places(saved))
     }
 }

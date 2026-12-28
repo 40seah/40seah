@@ -17,6 +17,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.places.Place
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.nodeNamed

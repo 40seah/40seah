@@ -9,6 +9,7 @@ import app.fortyseah.design.res.ok
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.places.Place
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests

@@ -95,18 +95,7 @@ fun ZmanimScreen(
             val date = today.plusDays(offset)
             val zmanim = remember(date, revision, place, full) { day(date) }
             Column(Modifier.scrollingPage()) {
-                val title = shortDateText(date)
-                PagerHeading(
-                    if (date.year ==
-                        today.year
-                    ) {
-                        title
-                    } else {
-                        stringResource(Res.string.date_year, title, date.year.toString())
-                    },
-                    dateLineText(listOfNotNull(hebrewDateText(zmanim.hebrewDate), restDayName(zmanim.calendarDay))),
-                    pager.toToday(offset),
-                )
+                DayHeading(zmanim, today, pager.toToday(offset))
                 // Times, the next one to come in full ink
                 Section(null) {
                     ZmanRows(zmanim.rows, place.timeZone, nextZman(zmanim.rows, now).takeIf { offset == 0 })
@@ -116,23 +105,55 @@ fun ZmanimScreen(
     }
 }
 
-/**
- * A list of times, each named, with how it is found under it; [next] stands out. A dash where the sun does not reach
- * that position.
- */
+/** The heading of a page of [day]'s times: its date, with the year if it is not [today]'s, over its Hebrew date. */
+@Composable
+fun DayHeading(
+    day: ZmanimDay,
+    today: LocalDate,
+    toToday: (() -> Unit)?,
+) {
+    val date = shortDateText(day.date)
+    PagerHeading(
+        if (day.date.year == today.year) {
+            date
+        } else {
+            stringResource(Res.string.date_year, date, day.date.year.toString())
+        },
+        dateLineText(listOfNotNull(hebrewDateText(day.hebrewDate), restDayName(day.calendarDay))),
+        toToday,
+    )
+}
+
+/** How many days a page of times reaches each way: at least ten years, as far as the calendar does. */
+const val DAYS_EACH_WAY = 10 * 366
+
+/** A list of times, each a [ZmanLine]; [next] stands out. */
 @Composable
 fun ZmanRows(
     rows: List<ZmanRow>,
     tz: TimeZone,
     next: ZmanRow? = null,
-) = rows.forEach { row ->
-    ListRow(
-        zmanName(row.title),
-        detail = row.how?.let { howText(it) },
-        value = row.at?.let { timeText(it, tz) } ?: stringResource(Res.string.zman_none),
-        strong = row == next,
-    )
-}
+) = rows.forEach { ZmanLine(it, tz, strong = it == next) }
+
+/**
+ * One time, named, with how it is found under it, or a [note] in place of that; [strong] in full ink. [value] stands in
+ * for the time, a dash where the day has none, and a [mark] picks the row out.
+ */
+@Composable
+fun ZmanLine(
+    row: ZmanRow,
+    tz: TimeZone,
+    strong: Boolean,
+    value: String? = null,
+    mark: String? = null,
+    note: String? = null,
+) = ListRow(
+    zmanName(row.title),
+    detail = note ?: row.how?.let { howText(it) },
+    value = value ?: row.at?.let { timeText(it, tz) } ?: stringResource(Res.string.zman_none),
+    strong = strong,
+    mark = mark,
+)
 
 /** "Shabbos", "Pesach" or null on a weekday. */
 @Composable
@@ -142,6 +163,3 @@ private fun restDayName(day: CalendarDay): String? =
         day.isShabbos -> stringResource(Res.string.shabbos)
         else -> null
     }
-
-/** At least ten years each way, as far as the calendar reaches. */
-private const val DAYS_EACH_WAY = 10 * 366

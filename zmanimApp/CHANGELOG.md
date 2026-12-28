@@ -1,0 +1,11 @@
+# Changelog
+
+What changed in each release of Zmanim & Jewish Calendar, newest first. The app shows each section's `- ` items in its
+language, one line per item, so every section is here and under the same heading in Hebrew in
+[CHANGELOG.he.md](CHANGELOG.he.md) and in Yiddish in [CHANGELOG.yi.md](CHANGELOG.yi.md).
+
+## 0.1.1
+
+- The first version: the day's zmanim for your place, with the next one marked and the time left until each.
+- Luach shows the month, with the zmanim of any day you tap.
+- Save the cities you go between, and switch in one tap.

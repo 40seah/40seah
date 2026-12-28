@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_luach">לוח</string>
+    <string name="tab_siddur">סידור</string>
+    <string name="siddur_soon">בקרוב</string>
+
+    <!-- The Zmanim tab -->
+    <string name="zmanim_tomorrow">מחר</string>
+    <string name="zmanim_time_left">הזמן שנותר</string>
+    <string name="time_left_minutes">%1$s דק׳</string>
+    <string name="time_left_hours">%1$s שע׳ %2$s דק׳</string>
+    <string name="time_left_days">%1$s ימ׳ %2$s שע׳</string>
+    <string name="time_left_in">בעוד %1$s</string>
+    <string name="zmanim_passed">עברו היום: %1$s</string>
+    <string name="passed_show">הצגה</string>
+    <string name="passed_hide">הסתרה</string>
+
+    <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
+    <string name="sun_stays_high">השמש אינה יורדת מספיק</string>
+    <string name="sun_never_dark">ביום זה השמש אינה יורדת מספיק לצאת הכוכבים, ולכן זמנו בחצות הלילה.</string>
+    <string name="sun_never_sets">השמש אינה שוקעת ביום זה</string>
+    <string name="sun_never_rises">השמש אינה זורחת ביום זה</string>
+    <string name="sun_always_dark">ביום זה חשוך כל היום</string>
+    <string name="sun_ask_rav">%1$s. שאלו רב לפי אילו זמנים לנהוג.</string>
+
+    <!-- The place -->
+    <string name="settings_place">מיקום</string>
+    <string name="places_saved">מקומות שמורים</string>
+    <string name="place_remove">הסרת %1$s</string>
+
+    <!-- What Report a problem says of this app to an AI -->
+    <string name="luach_report_app">אפליקציה חינמית בקוד פתוח לזמנים וללוח העברי</string>
+    <string name="luach_report_end">אל תגידו לי מה ההלכה. על זה שואלים את הרב.</string>
+</resources>

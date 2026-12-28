@@ -4,6 +4,7 @@ import app.fortyseah.data.slot
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.EVERY_BEDIKAH

@@ -1,8 +1,6 @@
 package app.fortyseah.shell
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.navigation3.runtime.NavEntry
-import androidx.navigation3.ui.NavDisplay
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.screenkit.MIDWAY_FRAMES
@@ -28,8 +26,7 @@ class PageMotionTest {
             rtl = rtl,
             content = {
                 CompositionLocalProvider(LocalReduceMotion provides lessMotion) {
-                    val motion = pageMotion(pagesSlide)
-                    NavDisplay(stack.pages, onBack = {}) { NavEntry(it, metadata = motion) { _ -> ListRow(it) } }
+                    PageStack(stack.pages, onBack = {}, pagesSlide = pagesSlide) { ListRow(it) }
                 }
             },
         ) { scene ->
