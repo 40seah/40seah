@@ -1,6 +1,7 @@
 package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
+import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.at
 import app.fortyseah.testing.thorough
@@ -150,7 +151,7 @@ class TodayTest {
             time: String,
             clock: HalachicClock = early,
         ) = clock.today(brooklyn.at(time), brooklyn, his)
-        val still = at("2027-01-02T17:15")
+        val still = at(EARLY_TZEIS)
         assertTrue(still.isNight)
         assertEquals(
             LocalDate(2027, 1, 2) to brooklyn.at("2027-01-02T17:26"),
@@ -497,7 +498,7 @@ class TodayTest {
         assertEquals(LocalDate(2027, 1, 1), monday.date)
         assertNull(monday.change)
         // An early tzeis turns the day before Shabbos is out, and its havdalah is still to come.
-        val motzei = HalachicClock(tanya.rules).today(brooklyn.at("2027-01-02T17:15"), brooklyn, tile(Zman.HAVDALAH))
+        val motzei = HalachicClock(tanya.rules).today(brooklyn.at(EARLY_TZEIS), brooklyn, tile(Zman.HAVDALAH))
         assertTrue(motzei.isNight)
         assertEquals(LocalDate(2027, 1, 2), motzei.fact<ZmanFact>().date)
         // After Motzei Shabbos the next one is nine days on, where a Yom Tov of two days follows Shabbos.
@@ -541,7 +542,7 @@ class TodayTest {
             parshaName(today("2027-01-02T20:00", tile(Widget.PARSHA)).fact<ComingParsha>().parsha, false),
         )
         // Also after an early tzeis, until Shabbos is out.
-        val still = HalachicClock(tanya.rules).today(brooklyn.at("2027-01-02T17:15"), brooklyn, tile(Widget.PARSHA))
+        val still = HalachicClock(tanya.rules).today(brooklyn.at(EARLY_TZEIS), brooklyn, tile(Widget.PARSHA))
         assertEquals("Shemos", parshaName(still.fact<ComingParsha>().parsha, inHebrew = false))
         assertEquals(LocalDate(2027, 1, 7), today(at, tile(Widget.MOLAD)).fact<ComingMolad>().molad.date)
         assertEquals(LuachZman.LATEST_SHEMA, today(at, tile(Widget.NEXT_ZMAN)).fact<NextZman>().zman.zman)
@@ -689,7 +690,14 @@ class TodayTest {
                 val next = today.card<NextZman>().zman
                 assertTrue(next.state == ZmanState.CAUTION || checkNotNull(next.at) > now, at)
                 today.arc?.let {
-                    assertTrue((it.dots.map { dot -> dot.place } + it.stretch.passed).all { at -> at in 0f..1f }, at)
+                    assertTrue(
+                        (
+                            it.dots.map { dot ->
+                                dot.place
+                            } + it.stretch.passed
+                        ).all { place -> place in 0f..1f },
+                        at,
+                    )
                 }
             }
         }

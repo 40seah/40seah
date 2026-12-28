@@ -96,6 +96,9 @@ class TileDrag internal constructor(
     private var finger by mutableStateOf(Offset.Zero)
     private var grip = Offset.Zero
 
+    /** How many fingers are on the page. */
+    internal var fingers = 0
+
     private var liftedAt = Offset.Zero
     private var hasMoved by mutableStateOf(false)
 
@@ -130,12 +133,12 @@ class TileDrag internal constructor(
         drawn[key] = at
     }
 
-    /** A second finger moves nothing: one tile is held at a time. */
+    /** Only by the one finger on the page: another that rests on it could still open something. */
     internal fun lift(
         key: String,
         at: Offset,
     ) {
-        if (held != null) return
+        if (held != null || fingers > 1) return
         held = key
         grip = at
         drawn[key]?.let { liftedAt = it.localToRoot(at) }
@@ -234,8 +237,8 @@ fun Modifier.heldBy(
         }
 
 /**
- * Scrolls [page] while a tile is held at the top or the foot of what shows of it. Another finger taps nothing on the
- * page meanwhile.
+ * Makes [page] the one whose tiles are held: it scrolls while one is at the top or the foot of what shows of it, and
+ * no other finger does anything on it meanwhile.
  */
 fun Modifier.scrollsFor(
     drag: TileDrag,
@@ -256,6 +259,7 @@ fun Modifier.scrollsFor(
             awaitPointerEventScope {
                 while (true) {
                     val changes = awaitPointerEvent(PointerEventPass.Initial).changes
+                    drag.fingers = changes.count { it.pressed }
                     if (drag.held != null) changes.filter { it.changedToDown() }.forEach { it.consume() }
                 }
             }

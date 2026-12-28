@@ -101,3 +101,6 @@ val everyShita: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { 
 
 /** Every luach time's starting shitos: what a phone shows before any is chosen. */
 val startingShitos: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { STARTING_SHITOS[it].orEmpty() }
+
+/** On a Shabbos in Brooklyn after the Baal HaTanya's tzeis, before Shabbos is out. */
+const val EARLY_TZEIS = "2027-01-02T17:15"

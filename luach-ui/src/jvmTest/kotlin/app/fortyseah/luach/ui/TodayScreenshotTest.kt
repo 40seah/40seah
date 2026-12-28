@@ -35,6 +35,7 @@ import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.texts
+import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.Authority

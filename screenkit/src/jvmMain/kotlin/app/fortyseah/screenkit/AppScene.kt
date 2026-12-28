@@ -130,14 +130,15 @@ class AppScene internal constructor(
         render()
     }
 
-    /** Holds [text] until [held] has let the clock of delays pass, and taps [other] with a second finger meanwhile. */
+    /** A finger goes down on [first] and, after [between], another on [second]; then the later and the earlier lift. */
     @OptIn(InternalComposeUiApi::class, ExperimentalComposeUiApi::class)
-    fun tapWhileHeld(
-        text: String,
-        other: String,
-        held: () -> Unit,
+    fun withTwoFingers(
+        first: String,
+        second: String,
+        between: () -> Unit = {},
+        both: () -> Unit = {},
     ) {
-        val at = listOf(text, other).map { scene.topmost(it)!!.boundsInRoot.center }
+        val at = listOf(first, second).map { scene.topmost(it)!!.boundsInRoot.center }
 
         fun fingers(
             does: PointerEventType,
@@ -151,9 +152,11 @@ class AppScene internal constructor(
             render()
         }
         fingers(PointerEventType.Press, true, false)
-        held()
+        between()
         render()
         fingers(PointerEventType.Press, true, true)
+        both()
+        render()
         fingers(PointerEventType.Release, true, false)
         fingers(PointerEventType.Release, false, false)
     }

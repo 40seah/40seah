@@ -60,9 +60,6 @@ internal class TestApp(
     }
 }
 
-/** On a Shabbos in Brooklyn after the Baal HaTanya's tzeis, before Shabbos is out. */
-internal const val EARLY_TZEIS = "2027-01-02T17:15"
-
 /** Goes by the Magen Avraham for Shema and for eating chametz, which are over while the Gra's are still open. */
 internal fun LuachModel.goesByMagenAvraham() =
     listOf(LuachZman.LATEST_SHEMA, LuachZman.LATEST_EATING_CHAMETZ).forEach {

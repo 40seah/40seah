@@ -31,4 +31,11 @@ class TileDragTest {
         drag.drop("first")
         assertNull(drag.held)
     }
+
+    @Test
+    fun nothingIsHeldWhileAnotherFingerRestsOnThePage() {
+        drag.fingers = 2
+        drag.lift("first", Offset.Zero)
+        assertNull(drag.held)
+    }
 }

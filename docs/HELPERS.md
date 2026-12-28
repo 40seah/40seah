@@ -325,7 +325,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `TileDrag`, `rememberTileDrag`: the tile held and what is under the finger; `onDrop` gets the `Drop`.
 - `Drop`: where it is let go: on another tile, on the pin or on the bin.
 - `Modifier.heldBy`: lets a tile be held and dragged.
-- `Modifier.scrollsFor`: scrolls the page while a tile is held at its edge.
+- `Modifier.scrollsFor`: scrolls the page while a tile is held at its edge, and lets no other finger touch it.
 - `DropTargets`: the two places that rise while a tile is held: the pin, a clock for one that is pinned, and the bin.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Fields.kt`
@@ -1946,6 +1946,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `TestSetting`, `homePlace`: a made-up setting, the phone's own unless told otherwise, and the one a place is kept in.
 - `everyShita`: every luach time with all its shitos on.
 - `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
+- `EARLY_TZEIS`: a moment on Shabbos after the Baal HaTanya's tzeis, before Shabbos is out.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`
 
@@ -2080,7 +2081,7 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws frames,
   reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or twice as
-  a double tap, or an icon by its name, holds a piece and drags it onto another, does what a
+  a double tap, or an icon by its name, holds a piece and drags it onto another, puts two fingers down, does what a
   screen reader calls by name, turns to a pager's next page, types in a field, says if a button is off or a choice is
   the one chosen, reads the texts and the icons' names on screen, scrolls the page on top and reads its
   scroll, and saves its state to draw it again as after a recreation.
@@ -2197,7 +2198,6 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `luach-ui/src/jvmTest/kotlin/app/fortyseah/luach/ui/TestPhone.kt`
 
 - `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run.
-- `EARLY_TZEIS`: a moment on Shabbos after the Baal HaTanya's tzeis, before Shabbos is out.
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `onScreen`: that app on screen while a test works it.
 - `named`: draws a page with the app's own names of the zmanim, as every one of its screens has.

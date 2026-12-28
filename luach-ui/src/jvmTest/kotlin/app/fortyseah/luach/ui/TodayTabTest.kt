@@ -36,6 +36,7 @@ import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.string
+import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.Authority
@@ -61,6 +62,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -205,10 +207,17 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         onToday {
             // One on another tile, one on the banner and one on the chip that adds.
             for (other in listOf("Tzeis", string(Res.string.card_next), string(DesignRes.string.add))) {
-                tapWhileHeld("Plag", other) { waits.advance(HELD) }
+                withTwoFingers("Plag", other, between = { waits.advance(HELD) })
                 assertNull(model.openZman, other)
                 assertFalse(string(Res.string.tile_add_title) in texts(), other)
             }
+            // And with a finger already on the page no tile is lifted.
+            withTwoFingers("Chatzos", "Plag") {
+                after(HELD.toDouble(DurationUnit.SECONDS))
+                assertFalse(string(Res.string.tile_pin) in texts())
+            }
+            model.openZman = null
+            render()
             tap("Tzeis")
             assertEquals(Zman.NIGHTFALL, assertNotNull(model.openZman).first, "and once he let go it opens again")
         }
