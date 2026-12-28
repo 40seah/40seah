@@ -16,15 +16,19 @@ it is. The list of shitos both apps read had the common ones alone, 2 to 4 for a
 - **A preset is a list, not code.** `ZmanimPreset` names a shita for each zman, by its key. It says only what differs
   from the group it is `within`, or from the Gra's, which has the library's plain times where he has none: alos at 16.1°
   and tzeis at 8.5°. Ba'al HaTanya has the times the library labels with his name, with alos at 16.9° and tzeis at 6°,
-  and Ateret Torah those with its name, with tzeis 40 minutes after shkiah. The library has no alos and no times of
-  chametz by Ateret Torah, and he is told the shita he goes by on each row. Candle lighting is 18 minutes in all three.
+  and Ateret Torah those with its name, tzeis too. The library has no alos and no times of chametz by Ateret Torah, and
+  he is told the shita he goes by on each row. Candle lighting is 18 minutes in all three.
   A group is a preset too, to pick on its own. None is there yet: the owner asked for groups now, so that a tradition's
   presets can be added later, and `ZmanimPresetTest` holds one made up beside the lists.
+- **Ateret Torah's tzeis is 40 minutes after shkiah, and 25 in Israel,** as the library's notes say he holds and the
+  owner decided. The library starts at 40 everywhere, so `KosherZmanim` gives it the 25 for a place in Israel. It moves
+  each of his times that go by the hours of the day: without it his sof zman Krias Shema there was almost 4 minutes
+  too late. As the minutes change with the place, his tzeis is called by his name and not by its measure.
 - **Shabbos and Yom Tov end at 8.5°, or at tzeis if it is later,** in every preset and by every tzeis he picks
   (`ZmanimPreset.END_OF_SHABBOS`). It is the end the Baal HaTanya's own calendar gives them (ADR 0122). The library says
-  that Ateret Torah's 40 minutes are for working out the other zmanim and that his calendars print no tzeis, and it
-  warns against ending Shabbos by the earliest of the others. The page of tzeis says when they end. On a weekday the 40
-  minutes are his preset's tzeis, as the owner chose.
+  that Ateret Torah's minutes are for working out the other zmanim and that his calendars print no tzeis, and it
+  warns against ending Shabbos by the earliest of the others. The page of tzeis says when they end. On a weekday they
+  are his preset's tzeis, as the owner chose.
 - **Misheyakir and the bein hashmashos of Rabbeinu Tam start off,** as the library marks no shita of theirs as the usual
   one. Only a zman his preset starts without can be turned off.
 - **Every shita the library has can be picked,** of every zman there is a choice in. Chatzos is not one: the owner's

@@ -1,10 +1,13 @@
 package app.fortyseah.zmanim
 
+import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.minutes
 
 class ZmanimPresetTest {
     private fun preset(authority: Authority) = ZmanimPreset.ALL.single { it.authority == authority }
@@ -40,10 +43,20 @@ class ZmanimPresetTest {
         // The library has no alos and no chametz times of Ateret Torah's.
         val ateret = "ateret-torah"
         assertEquals(
-            listOf("16.1-degrees", null, ateret, ateret, gra, gra, ateret, ateret, ateret, "shita:40-minutes", "18"),
+            listOf("16.1-degrees", null, ateret, ateret, gra, gra, ateret, ateret, ateret, "shita:ateret-torah", "18"),
             table(preset(Authority.ATERET_TORAH)),
         )
         assertEquals(ZmanimPreset.GRA, ZmanimPreset.ALL.first())
+    }
+
+    @Test
+    fun ateretTorahsTzeisIsFortyMinutesAfterShkiahAndTwentyFiveInIsrael() {
+        val clock = HalachicClock(preset(Authority.ATERET_TORAH).rules)
+
+        fun minutesAt(place: Place) =
+            with(clock.sunDay(LocalDate(2026, 12, 28), place).times) { nightfall!! - sunset!! }
+        assertEquals(40.minutes, minutesAt(brooklyn))
+        assertEquals(25.minutes, minutesAt(jerusalem))
     }
 
     /** Shabbos ends by the Baal HaTanya's 8.5 degrees also where tzeis is earlier, and after a later tzeis. */

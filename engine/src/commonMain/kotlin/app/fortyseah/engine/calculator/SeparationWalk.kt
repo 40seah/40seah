@@ -325,7 +325,7 @@ internal class SeparationWalk(
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
         // A visitor, her hefsek in Israel and mikvah night abroad or the other way, near Yom Tov that is kept on one
         // side only.
-        val visitor = clock.inIsrael(e.place) != clock.inIsrael(timesAt)
+        val visitor = e.place.inIsrael != timesAt.inIsrael
         if (visitor && listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)) {
             flags += Flag.ask(RavQuestion.YOM_TOV_FOR_A_VISITOR, e.at, e.id)
         }

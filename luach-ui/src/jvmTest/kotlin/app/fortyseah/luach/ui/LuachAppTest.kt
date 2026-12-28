@@ -189,6 +189,16 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
+    fun ateretTorahsTzeisIsToldByHisNameAndNotByMinutesThatChangeWithThePlace() {
+        val model = app.openAt()
+        model.shitos.pick(ZmanimPreset.of("ateret-torah"))
+        onScreen(model) {
+            assertTrue("Ateret Torah" in texts(), "${texts()}")
+            assertFalse(texts().any { it.startsWith("Ateret Torah after") }, "${texts()}")
+        }
+    }
+
+    @Test
     fun aGroupOfPresetsHasAHeadingAndItsOwnPresetsUnderIt() {
         val group = ZmanimPreset(Authority.OHR_HACHAIM, tzeis = "72-minutes")
         val inside = ZmanimPreset(Authority.AHAVAT_SHALOM, group)

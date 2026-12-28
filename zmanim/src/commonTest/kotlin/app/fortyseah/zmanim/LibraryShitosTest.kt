@@ -134,7 +134,7 @@ class LibraryShitosTest {
         assertEquals(Measure.By(Authority.OHR_HACHAIM), measure(mincha, "ohr-hachaim"))
         assertEquals(Measure.Degrees(16.9), measure(LuachZman.DAWN.library, "16.9-degrees"))
         assertEquals(Measure.Degrees(6.0), measure(TZEIS_SHITOS, "6-degrees"))
-        assertEquals(Measure.Minutes(40.0), measure(TZEIS_SHITOS, "40-minutes"))
+        assertEquals(Measure.By(Authority.ATERET_TORAH), measure(TZEIS_SHITOS, "ateret-torah"))
         // Those the library's own words do not tell have a text by their key.
         val unsaid =
             (LuachZman.entries.map { it.library } + TZEIS_SHITOS)
@@ -164,6 +164,7 @@ class LibraryShitosTest {
                 is Measure.Degrees -> "${measure.degrees.plain()}-degrees"
                 is Measure.Minutes -> "${measure.minutes.plain()}-minutes"
                 is Measure.SeasonalMinutes -> "${measure.minutes.plain()}-seasonal-minutes"
+                is Measure.By -> measure.authority.key
                 else -> "$measure"
             }
         listOf(LuachZman.DAWN.library, LuachZman.MISHEYAKIR.library, TZEIS_SHITOS).forEach { list ->

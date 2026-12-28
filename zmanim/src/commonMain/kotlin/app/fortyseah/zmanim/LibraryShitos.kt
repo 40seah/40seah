@@ -60,7 +60,7 @@ private val OTHER_TZEIS =
         Shita("6.45-degrees") { it.tzaisGeonim6Point45Degrees },
         Shita("7.083-degrees") { it.tzaisGeonim7Point083Degrees },
         Shita("7.67-degrees") { it.tzaisGeonim7Point67Degrees },
-        Shita("40-minutes") { it.tzaisAteretTorah },
+        Shita("ateret-torah") { it.tzaisAteretTorah },
         Shita("9.3-degrees") { it.tzaisGeonim9Point3Degrees },
         Shita("9.75-degrees") { it.tzaisGeonim9Point75Degrees },
         Shita("60-minutes") { it.tzais60Minutes },

@@ -133,7 +133,9 @@ fun howText(how: How): String =
             val measure = how.rule.measure
             val degrees = measure is Measure.Degrees
             val rule = if (degrees) Res.string.zmanim_rule_degrees else Res.string.zmanim_rule_minutes
-            dateLineText(listOfNotNull(zmanText(rule, measureText(measure)), warningText(how.rule.warning)))
+            // A name is not a measure "after sunset".
+            val said = if (measure is Measure.By) measureText(measure) else zmanText(rule, measureText(measure))
+            dateLineText(listOfNotNull(said, warningText(how.rule.warning)))
         }
 
         is How.BeforeSunset -> {

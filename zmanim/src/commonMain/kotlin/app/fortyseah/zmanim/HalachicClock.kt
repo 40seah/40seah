@@ -65,9 +65,6 @@ class HalachicClock(
     /** KosherKotlin with the same [rules], cached. */
     private val zmanim: Zmanim = CachedZmanim(KosherZmanim(rules))
 
-    /** Whether [place] keeps one-day Yom Tov: when its time zone is Israel's. */
-    fun inIsrael(place: Place): Boolean = place.tzId in Place.ISRAEL_TIME_ZONE_IDS
-
     /** The times of [date] at [place], with fallbacks filled in. */
     fun boundaries(
         date: LocalDate,
@@ -189,7 +186,7 @@ class HalachicClock(
     fun calendarDay(
         date: LocalDate,
         place: Place,
-    ): CalendarDay = zmanim.calendarDay(date, inIsrael(place))
+    ): CalendarDay = zmanim.calendarDay(date, place.inIsrael)
 
     /** Whether [date] is Yom Tov in Israel or abroad, but not in both. */
     fun yomTovOnOneSideOnly(date: LocalDate): Boolean =
@@ -252,12 +249,11 @@ class HalachicClock(
         place: Place,
     ): List<RestWindow> {
         require(from <= to) { "from must not be after to" }
-        val inIsrael = inIsrael(place)
         // Widen by the longest run (three days) so a window that starts or ends outside the range is whole.
         val windows = mutableListOf<RestWindow>()
         var run = mutableListOf<CalendarDay>()
         for (date in from.plusDays(-MAX_REST_RUN)..to.plusDays(MAX_REST_RUN)) {
-            val day = zmanim.calendarDay(date, inIsrael)
+            val day = zmanim.calendarDay(date, place.inIsrael)
             if (day.isRestDay) {
                 run += day
             } else if (run.isNotEmpty()) {

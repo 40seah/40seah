@@ -90,7 +90,7 @@ class KosherJavaOracleTest {
             "tzeis 6.45-degrees" to { it.tzaisGeonim6Point45Degrees },
             "tzeis 7.083-degrees" to { it.tzaisGeonim7Point083Degrees },
             "tzeis 7.67-degrees" to { it.tzaisGeonim7Point67Degrees },
-            "tzeis 40-minutes" to { it.tzaisAteretTorah },
+            "tzeis ateret-torah" to { it.tzaisAteretTorah },
             "tzeis 9.3-degrees" to { it.tzaisGeonim9Point3Degrees },
             "tzeis 9.75-degrees" to { it.tzaisGeonim9Point75Degrees },
             "tzeis 60-minutes" to { it.tzais60Minutes },
@@ -402,6 +402,9 @@ class KosherJavaOracleTest {
         date: LocalDate,
     ): ComprehensiveZmanimCalendar {
         val location = GeoLocation(place.label, place.latitude, place.longitude, 0.0, ZoneId.of(place.tzId))
-        return ComprehensiveZmanimCalendar(location).apply { localDate = date.toJavaLocalDate() }
+        return ComprehensiveZmanimCalendar(location).apply {
+            localDate = date.toJavaLocalDate()
+            if (place.inIsrael) ateretTorahSunsetOffset = 25.0
+        }
     }
 }

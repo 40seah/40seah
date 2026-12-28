@@ -152,7 +152,7 @@ class KosherZmanim(
             }
         }
 
-    /** The library's calendar of [date] at [place], at sea level. */
+    /** The library's calendar of [date] at [place], at sea level, with Ateret Torah's minutes there. */
     internal fun calendarFor(
         date: LocalDate,
         place: Place,
@@ -160,8 +160,11 @@ class KosherZmanim(
         ComprehensiveZmanimCalendar(
             GeoLocation(place.label.orEmpty(), place.latitude, place.longitude, 0.0, place.timeZone),
             date,
-        )
+        ).apply { if (place.inIsrael) ateretTorahSunsetOffset = ATERET_TORAH_MINUTES_IN_ISRAEL }
 }
+
+/** The library's own are 40 minutes everywhere; its notes give these for Israel (ADR 0135). */
+private const val ATERET_TORAH_MINUTES_IN_ISRAEL = 25.0
 
 /**
  * [number] in Hebrew letters, as Hebrew dates are written: 1 is א׳, 15 is ט״ו, 16 is ט״ז, and the year 5787 is

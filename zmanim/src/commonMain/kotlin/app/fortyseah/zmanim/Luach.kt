@@ -243,8 +243,9 @@ private fun ZmanDefinition.measure(): Measure? {
     // The later of two times is told by both, where the second is known by the same name.
     val byBoth =
         method is ZmanCalculationMethod.LaterOf && method.zman2.supportingAuthorities == supportingAuthorities
-    val measure =
-        if (authority == null || type in MEASURED_ALONE || byBoth) method.measure() else Measure.By(authority)
+    // Ateret Torah's tzeis goes by its name too: it is not the same minutes in Israel.
+    val byName = authority == Authority.ATERET_TORAH || (type !in MEASURED_ALONE && !byBoth)
+    val measure = if (authority != null && byName) Measure.By(authority) else method.measure()
     return if (fixed) measure?.let(Measure::ByFixedMidday) else measure
 }
 

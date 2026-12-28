@@ -74,7 +74,7 @@ class ZmanimPreset(
                 ),
                 ZmanimPreset(
                     Authority.ATERET_TORAH,
-                    tzeis = "40-minutes",
+                    tzeis = "ateret-torah",
                     shitos = BY_HOURS.associateWith { "ateret-torah" },
                 ),
             )
