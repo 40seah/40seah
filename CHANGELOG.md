@@ -6,6 +6,27 @@ under the same heading in Hebrew in [CHANGELOG.he.md](CHANGELOG.he.md) and in Yi
 [CHANGELOG.yi.md](CHANGELOG.yi.md). After an update, the app shows the section's `- ` items in its language. Write
 each item on one line, since GitHub shows every line break in release notes and the app reads one line per item.
 
+## 0.1.5
+
+- The minhagim are in two groups now, Ashkenazi and Sephardi. New to choose: General Ashkenazi, R. Mordechai Willig, General Sephardi and R. Mordechai Eliyahu.
+- The update does not change your minhag. Only a new phone starts on General Ashkenazi.
+- The minhagim have not been reviewed by a rav yet. Check all your settings with your rav.
+- The Chabad minhag goes by the Baal HaTanya's times, so mikvah night and the end of Shabbos come earlier than before.
+- While a shailah has no answer the app shows Apart, also after the mikvah. Tap its line on Today to enter what the rav said.
+- Spotting can be entered while you wait for a hefsek. It is only recorded, and changes nothing.
+- A mikvah can be entered earlier that day, and counts from nightfall.
+- After Shabbos and Yom Tov the app asks when it was, so a hefsek or a mikvah is saved for the right day.
+- The calendar shows holidays with small pictures. Pull it down and tap the candles to see when Shabbos and Yom Tov begin and end.
+- The days you wait for a hefsek have only an outline on the calendar, and no longer look like more niddah days. A small ring marks a bedikah that was not clean.
+- Some past days showed Apart by mistake after a mikvah on the night of an onah. They show Permitted now.
+- Times are rounded to the careful side, so nightfall and havdalah can read a minute later than before.
+- A saved mikvah names its night as people say it, like "Thursday night".
+- Settings has a search box at the top.
+- On the calendar, tap its icon again to go back to today.
+- A file restored on a phone with no entries brings its minhag and settings too.
+- The app has a new icon, and reminders on Android have it too.
+- The English texts say Shabbos, and times in Yiddish say AM and PM.
+
 ## 0.1.4
 
 - Bedikah reminders are now off unless you turn them on. Check yours in Settings, under Bedikos.
