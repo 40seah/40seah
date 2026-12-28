@@ -29,7 +29,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
     )
 
     /**
-     * Today's page, Shabbos by Chabad's times, Erev Pesach with every time there is (and the Today chip), and the
+     * Today's page, Shabbos by Chabad's times, Erev Pesach with every shita and the times of chametz, and the
      * pull-down open at the largest text with All times on and Another city off, in both themes and every language.
      */
     @Test
@@ -62,13 +62,13 @@ class ZmanimScreenshotTest : ScreenshotTests() {
             }
         }
 
-    /** Every shita on a Shabbos by Chabad's times, the longest page: whole, or a scroll away, in every window. */
+    /** Every shita, on a Shabbos whose Havdalah has a row of its own: whole, or a scroll away, in every window. */
     @Test
     fun thePageIsWholeOrAScrollAwayInEveryWindow() =
         wholeInEveryWindow("zmanim", mapOf("full" to { Page(friday.plusDays(1), full = true, chabadClock) }))
 
     private companion object {
         /** Tall enough, in dp, for the page with every shita to be drawn to its end. */
-        const val WHOLE_PAGE = 2400
+        const val WHOLE_PAGE = 2600
     }
 }

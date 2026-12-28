@@ -17,7 +17,7 @@ class Shita internal constructor(
     /** The library says to go by it only to be stricter. */
     val onlyStricter: Boolean = false,
     /** The same time moved to the night when it falls by day, from the day's dawn and nightfall: the moon's times. */
-    private val atNight: ((ComprehensiveZmanimCalendar, Instant?, Instant?) -> Instant?)? = null,
+    private val atNight: ((ComprehensiveZmanimCalendar, Instant, Instant) -> Instant?)? = null,
     internal val time: (ComprehensiveZmanimCalendar) -> LibraryZman.DateBased,
 ) {
     /** How it is measured, for its label; null where the library does not say, such as midday. */

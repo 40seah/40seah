@@ -172,8 +172,8 @@ class KosherJavaOracleTest {
             kosherJavaByNight.mapValues { (_, their) ->
                 their(theirs, day.dawn.toJavaInstant(), day.nightfall.toJavaInstant())
             }
-        val expected = kosherJava.mapValues { (_, their) -> their(theirs) } + byNight
-        val luach = expected.map { (name, at) -> Triple(name, listed[name], at) }
+        val kosherJavaTimes = kosherJava.mapValues { (_, their) -> their(theirs) } + byNight
+        val luach = kosherJavaTimes.map { (name, at) -> Triple(name, listed[name], at) }
         // The clock's dawns: where the sun never gets so low, the earlier of 16.1° and the minutes. Only on days
         // with a sunrise: without one the clock guesses it.
         val dawns =
