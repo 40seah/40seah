@@ -23,7 +23,7 @@ writes tentatively and then concludes, the owner decided the same day to go by t
 - **A child of General Ashkenazi.** `PresetId.MORDECHAI_WILLIG` (`mordechai-willig`) is the first child in the Ashkenazi
   group, listed after Chabad. It bears his name and not the university's, whose poskim do not all rule as he does.
 - **Its own cells are the rules he speaks of,** each with its source, in the table of rulings, where what is inferred is
-  marked. A few more say that a rule of the root is moot in it. Twelve differ from the root:
+  marked. A few more say that a rule of the root is moot in it. Thirteen differ from the root:
 
   | Setting | Value | His words |
   |---|---|---|
@@ -31,13 +31,14 @@ writes tentatively and then concludes, the owner decided the same day to go by t
   | `vestos.onah-beinonis-length` | `SIGHTING_ONAH`, inferred | p. קכג |
   | `vestos.onah-before-beinonis` | `NEVER` | p. קכ |
   | `vestos.beinonis-bedikah-days` | `DAY_30_BEST_ON_31`, new | p. קכג |
-  | `vestos.long-cycles` | `AFTER_THREE_PAST_30_OR_BY_29`, new; its end inferred | pp. קכד and קכט to קל |
+  | `vestos.long-cycles` | `AFTER_THREE_PAST_30_OR_BY_29`, new; how it is held partly inferred | pp. קכד and קכט to קל |
   | `vestos.reminder-bedikah-until` | `NOT_ASKED`, new | pp. קכב to קכג |
   | `vestos.or-zarua-vestos` | `NONE` | p. קכ |
   | `vestos.longer-interval` | `UPROOTED` | pp. קכז to קכח |
   | `vestos.yom-hachodesh-carried` | `NOT_KEPT` | p. קכח |
-  | `vestos.outside-her-cycles` | `NOT_KEPT`, new; its beginning and end partly inferred | pp. קכח to קל |
-  | `vestos.kavua-after-changes` | `GONE`, new | pp. קכו to קכח |
+  | `vestos.outside-her-cycles` | `NOT_KEPT`, new; how it is held partly inferred | pp. קכח to קל |
+  | `vestos.kavua-after-changes` | `GONE`, new | pp. קכו to קכט |
+  | `vestos.beside-kavua` | `STRAY_KEPT`, inferred | p. קכט |
   | `vestos.bedikah-blood` | `NO_VEST` | p. קטו |
 
 - **Two rules are new,** open to Custom too. Every other preset has the value the app worked by before:
@@ -47,9 +48,9 @@ writes tentatively and then concludes, the owner decided the same day to go by t
     kept again: he writes "אם לא ראתה אף פעם אחת" (p. קכח).
   - `vestos.kavua-after-changes`: whether a vest kavua is gone for good after three periods in a row not on it, sooner
     ones too, or an interval or a date comes back with one period on it. The three need no bedikah: "כל ששינתה ג"פ נעקר
-    וסת קבוע" (p. קכט), and the Ramban he follows asks for one only of a woman who stopped seeing (p. קכו). A sirug
-    changes when one of its own dates is missed, not by the periods between them. One that only passed, with no period at
-    all, comes back either way.
+    וסת קבוע" (p. קכט), and the Ramban he follows asks for one only of a woman who stopped seeing (p. קכו). Of a
+    sirug, the periods between its dates, as many as there were when it was set, are no changes. One that only passed,
+    with no period at all, comes back either way.
 - **Three rules have a new option:**
   - `BeinonisBedikahDays.DAY_30_BEST_ON_31`: she stays separated after day 30's onah until a bedikah, and one made at
     any time since that onah began is enough, but Today says it is best on day 31 (`StatusLine.BedikahBestOn`) and the
@@ -65,12 +66,13 @@ writes tentatively and then concludes, the owner decided the same day to go by t
   - A cycle goes from where one period began to where the next did. Bleeding again after a hefsek counts neither for her
     cycles nor against them, and in a period that is not on a vest kavua it is no second change. He says that a vest goes
     by the beginning of the full period and not by stains (p. קטו).
-  - A pause ends nothing, as it does not end a vest kavua. For a vest kavua of an interval, the first period after one is
-    neither on it nor off it.
+  - A pause ends nothing, as it does not end a vest kavua. As for one, only cycles with no pause between them set it. For
+    a vest kavua of an interval, the first period after one is neither on it nor off it.
   - While vestos are stopped, as in a pregnancy or the months after a birth, nothing is set and what was set waits: such
-    a sighting is a chance one (p. קכא).
+    a sighting is a chance one (p. קכא). Afterwards it holds again, as a vest kavua does (SA 189:34).
 
-`MordechaiWilligPresetTest`, `PresetTableTest`, `KavuaTest`, `OnahRulesTest` and golden fixtures 97 to 104 hold these.
+`MordechaiWilligPresetTest`, `PresetTableTest`, `KavuaTest`, `OnahRulesTest` and golden fixtures 97 to 104 and 106 hold
+these.
 
 ## Consequences
 

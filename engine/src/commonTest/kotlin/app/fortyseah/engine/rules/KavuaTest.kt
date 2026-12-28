@@ -632,39 +632,111 @@ class KavuaTest {
     }
 
     @Test
-    fun aSirugIsGoneAfterThreeOfItsDatesNotTheMonthsBetween() {
-        // Set on the 10th of three months, one between each; then its dates missed, and a period in every month.
+    fun periodsWhileAVestKavuaOfADateWaitsAfterABirthAreNoChanges() {
+        val settings = goneNeedsBedikah.vestos.copy(afterBirth = AfterBirth.KAVUA_WITHIN_24_MONTHS)
+        val h = onThe15th().apply { add(EntryType.BIRTH, "2027-09-01T10:00") }
+        h.sightings("10:00", "2027-12-20", "2028-01-17", "2028-02-20")
+        assertFalse(h.isSetAsideBy("2028-02-20T10:00", goneNeedsBedikah.copy(vestos = settings)))
+    }
+
+    /** Whether the vest kavua of [kind] is set aside by the entries on [day]. */
+    private fun History.isSetAsideOn(
+        day: LocalDate,
+        kind: KavuaKind,
+        settings: HalachicSettings = goneNeedsBedikah,
+    ): Boolean =
+        timeline("$day", "$day", settings)
+            .kavuahs
+            .single { it.pattern.kind == kind && !it.pattern.lechumra }
+            .uprootedBy(at("${day}T10:00"))
+
+    @Test
+    fun everyKindOfVestKavuaIsGoneAfterThreeSoonerPeriods() {
+        fun check(
+            kind: KavuaKind,
+            set: List<LocalDate>,
+        ) {
+            val h = History().apply { sightings("10:00", *set.map { "$it" }.toTypedArray()) }
+            h.decide(h.timeline("${set.last()}", "${set.last()}", confirmAll).suggestion(kind), KavuaChoice.ACCEPTED)
+            val sooner = listOf(15, 32, 48).map { set.last().plusDays(it) }
+            h.sightings("10:00", "${sooner[0]}", "${sooner[1]}")
+            assertFalse(h.isSetAsideOn(sooner[1], kind), "$kind after two")
+            h.sighting("${sooner[2]}T10:00")
+            assertTrue(h.isSetAsideOn(sooner[2], kind), "$kind after three")
+        }
+
+        fun dates(vararg days: String) = days.map(LocalDate::parse)
+        check(KavuaKind.DILUG_HAFLAGAH, dates("2027-01-03", "2027-01-28", "2027-02-23", "2027-03-22"))
+        check(KavuaKind.DAY_OF_WEEK, dates("2027-01-03", "2027-01-31", "2027-02-28", "2027-03-28"))
+        val fifth = hebrewDay(5, LocalDate(2027, 1, 1))
+        check(KavuaKind.DILUG_YOM_HACHODESH, (0..2).map { fifth.plusHebrewMonths(it).plusDays(it) })
+        check(KavuaKind.SIRUG, (0..2).map { fifth.plusHebrewMonths(it * 2) })
+    }
+
+    @Test
+    fun aPassWithNoBedikahIsNotAskedOfOnceTheVestKavuaIsGone() {
+        // Two sooner periods, 19 April with no bedikah, and one later.
+        val h = every20Days().apply { sightings("10:00", "2027-03-15", "2027-03-31", "2027-04-25") }
+
+        fun asked(changes: KavuaAfterChanges) =
+            RavQuestion.UPROOTING_WITHOUT_BEDIKAH in
+                h
+                    .timeline(
+                        "2027-04-01",
+                        "2027-04-30",
+                        goneNeedsBedikah.copy(vestos = goneNeedsBedikah.vestos.copy(kavuaAfterChanges = changes)),
+                    ).ravQuestions()
+        assertTrue(asked(KavuaAfterChanges.COMES_BACK))
+        assertFalse(asked(KavuaAfterChanges.GONE))
+    }
+
+    @Test
+    fun thePeriodsBetweenASirugsDatesAreNoChanges() {
         val nisan = hebrewDay(10, LocalDate(2027, 4, 1))
 
-        fun dates(vararg months: Pair<Int, Int>) =
-            months.map { (month, later) -> "${nisan.plusHebrewMonths(month).plusDays(later)}" }.toTypedArray()
+        fun date(
+            month: Int,
+            later: Int = 0,
+        ) = nisan.plusHebrewMonths(month).plusDays(later)
 
+        fun History.on(vararg days: LocalDate) = sightings("10:00", *days.map { "$it" }.toTypedArray())
+
+        // Set on the 10th of every second month, with a period in each month between.
         fun sirug() =
             History().apply {
-                sightings("10:00", *dates(0 to 0, 2 to 0, 4 to 0))
-                decide(timeline("$nisan", dates(5 to 0).single()).suggestion(KavuaKind.SIRUG), KavuaChoice.ACCEPTED)
+                on(date(0), date(1, 2), date(2), date(3, 3), date(4))
+                decide(timeline("$nisan", "${date(5)}").suggestion(KavuaKind.SIRUG), KavuaChoice.ACCEPTED)
             }
 
-        fun History.isGoneBy(
-            day: String,
-            settings: HalachicSettings = goneNeedsBedikah,
-        ) = timeline(day, day, settings)
-            .kavuahs
-            .single { it.pattern.kind == KavuaKind.SIRUG }
-            .uprootedBy(at("${day}T10:00"))
-        val h = sirug()
-        h.sightings("10:00", *dates(5 to 2, 6 to 3, 7 to 2, 8 to 3, 9 to 2))
-        assertFalse(h.isGoneBy(dates(9 to 2).single()), "two of its dates so far")
-        val third = dates(10 to 3).single()
-        h.sightings("10:00", third)
-        assertTrue(h.isGoneBy(third))
-        val comesBack = goneNeedsBedikah.vestos.copy(kavuaAfterChanges = KavuaAfterChanges.COMES_BACK)
-        assertFalse(h.isGoneBy(third, goneNeedsBedikah.copy(vestos = comesBack)))
+        fun History.isGoneOn(day: LocalDate) = isSetAsideOn(day, KavuaKind.SIRUG)
+        // Three due on its dates came off them, one of them sooner; the period that bled again is still one.
+        val h = sirug().apply { on(date(5, 2), date(6, 3), date(7, 2)) }
+        h.hefsek("${date(7, 6)}T13:00")
+        h.on(date(7, 12), date(8, -2), date(9, 2))
+        assertFalse(h.isGoneOn(date(9, 2)), "two so far")
+        h.on(date(10, 3))
+        assertTrue(h.isGoneOn(date(10, 3)))
+        // One on its date, and two that came off it since.
+        val seen =
+            sirug().apply {
+                on(
+                    date(5, 2),
+                    date(6),
+                    date(7, 2),
+                    date(8, 3),
+                    date(9, 2),
+                    date(10, 3),
+                    date(11, 2),
+                )
+            }
+        assertFalse(seen.isGoneOn(date(11, 2)))
         // One of its dates in a pregnancy, and two since.
-        val paused = sirug()
-        paused.add(EntryType.PREGNANCY, "${dates(5 to 2).single()}T10:00")
-        paused.add(EntryType.MISCARRIAGE, "${dates(6 to 5).single()}T10:00")
-        paused.sightings("10:00", *dates(7 to 2, 9 to 2, 11 to 2))
-        assertFalse(paused.isGoneBy(dates(11 to 2).single()))
+        val paused = sirug().apply { on(date(5, 2)) }
+        paused.add(EntryType.PREGNANCY, "${date(5, 20)}T10:00")
+        paused.add(EntryType.MISCARRIAGE, "${date(6, 5)}T10:00")
+        paused.on(date(7, 2), date(8, 2), date(9, 2), date(10, 2), date(11, 2))
+        assertFalse(paused.isGoneOn(date(11, 2)))
+        paused.on(date(12, 2))
+        assertTrue(paused.isGoneOn(date(12, 2)))
     }
 }

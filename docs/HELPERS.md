@@ -1628,8 +1628,8 @@ keep the exact moment.
 
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
-- `onsetOf`, `onsetBefore`, `cycleAt`: where a period, or the one before, began, which may have bled again since, and the
-  days from it.
+- `beginsPeriodAt`, `onsetOf`, `onsetBefore`, `cycleAt`: whether a source began its period or only bled again in it, where
+  that period or the one before began, and the days from it. `cycleForKavuaAt`: the cycles that count three in a row.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
 

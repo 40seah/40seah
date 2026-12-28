@@ -131,7 +131,8 @@ internal class KavuaFinder(
                         if (pattern.fromFindings) record.kavuaAfterFindings else kavuaSources,
                     )
                     pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
-                    for (onah in k.unchecked) {
+                    // Once changes ended it, no pass is left to ask of.
+                    for (onah in k.unchecked.takeUnless { k.isGone }.orEmpty()) {
                         flags +=
                             Flag.ask(RavQuestion.UPROOTING_WITHOUT_BEDIKAH, windows.of(onah).end)
                     }
@@ -172,8 +173,11 @@ internal class KavuaFinder(
         val start = kavuaSources.indexOfFirst { it.slot == k.setSlot }
         var misses = 0
         var changes = 0
-        // The period counted last, on it or not.
-        var counted = kavuaSources[start].flow.period
+        // The sources that began a period: one that bled again is one change at most.
+        val periods = kavuaSources.filterIndexed { j, _ -> kavuaSources.beginsPeriodAt(j) }
+        // Of a sirug, how many periods came between two of the dates that set it, and how many since the last one due.
+        val between = if (p.kind == KavuaKind.SIRUG) p.periodsBetween(kavuaSources, periods) else 0
+        var sinceDue = 0
 
         fun comesBack(at: OnahSlot): Boolean = p.kind.simple && replacedAt.none { it <= at }
 
@@ -197,14 +201,14 @@ internal class KavuaFinder(
         }
 
         /**
-         * Counts the period [s] is in, once, as one not on it; whether, by the setting, enough of them ended it there.
-         * They need no bedikah, which is for a pass with no period (Am Mordechai 24, pp. 126 and 129).
+         * Counts the period begun at [s] as one off it, unless only [between] two on it; whether, by the setting, enough
+         * ended it. They need no bedikah, which is for a pass with no period (Am Mordechai 24, pp. 126 and 129).
          */
         fun change(s: Source): Boolean {
-            if (ves.kavuaAfterChanges == KavuaAfterChanges.COMES_BACK || s.flow.period == counted) return false
-            counted = s.flow.period
+            if (ves.kavuaAfterChanges == KavuaAfterChanges.COMES_BACK || ++sinceDue <= between) return false
+            sinceDue = 0
             if (++changes < fixed.uprootingMisses) return false
-            if (k.uprootedAt == null) k.setAside(s.slot)
+            k.endForGood(s.slot)
             return true
         }
 
@@ -212,7 +216,7 @@ internal class KavuaFinder(
             k.hit(s.slot)
             misses = 0
             changes = 0
-            counted = s.flow.period
+            sinceDue = 0
         }
         when {
             p.kind.byInterval -> {
@@ -226,11 +230,11 @@ internal class KavuaFinder(
                     val previous = kavuaSources.previousOf(j)
                     val due = previous?.let { k.after(it, expected) }
                     val on = s.slot == due
-                    // Counted from where the period before it began, it is on it, though that one bled again since.
-                    val onIt = kavuaSources.onsetBefore(j)?.let { s.slot == k.after(it, expected) }
+                    // By its whole cycle, though the period before it bled again since. With none, as the first after
+                    // a pause, it is neither on it nor off it.
+                    val onset = kavuaSources.takeIf { it.cycleAt(j) != null }?.onsetBefore(j)
+                    val onIt = onset?.let { s.slot == k.after(it, expected) }
                     if (onIt == true) changes = 0
-                    // The first after a pause has no interval, so it is neither on it nor off it.
-                    if (onIt != false) counted = s.flow.period
                     when {
                         k.uprootedAt != null -> {
                             when {
@@ -283,16 +287,7 @@ internal class KavuaFinder(
                     val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
                     val on = kavuaSources.firstOrNull { it.slot == slot }
-                    // Each period between two of its dates is one not on it; of a sirug, which has some between, only
-                    // the first after a date that came with none.
-                    val between = kavuaSources.filter { it.slot > prev && it.slot < slot && !k.waitsAt(it.slot) }
-                    val off =
-                        when {
-                            p.kind != KavuaKind.SIRUG -> between
-                            prev in k.hits || k.datesPausedAt(prev) -> emptyList()
-                            else -> between.take(1)
-                        }
-                    for (s in off) if (change(s)) return
+                    for (s in periods) if (s.slot > prev && s.slot < slot && !k.waitsAt(s.slot) && change(s)) return
                     when {
                         k.uprootedAt != null -> {
                             // Nothing after the last entry can bring it back.
@@ -309,7 +304,9 @@ internal class KavuaFinder(
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
                         // period that came early, when such a date is carried (p. 91).
-                        k.datesPausedAt(slot) -> {}
+                        k.datesPausedAt(slot) -> {
+                            sinceDue = 0
+                        }
 
                         flows.duringLaterFlow(slot, after = k.setSlot) -> {}
 
@@ -326,6 +323,16 @@ internal class KavuaFinder(
             }
         }
     }
+
+    /** The most of [periods] that came between two of the ones of [sources] that set it. */
+    private fun KavuaPattern.periodsBetween(
+        sources: List<Source>,
+        periods: List<Source>,
+    ): Int =
+        sources
+            .filter { it.id in sightingIds }
+            .zipWithNext { a, b -> periods.count { it.slot > a.slot && it.slot < b.slot } }
+            .max()
 
     /**
      * Whether [onah] passing counts toward uprooting: by the setting, only with a bedikah in it; a later one is for the

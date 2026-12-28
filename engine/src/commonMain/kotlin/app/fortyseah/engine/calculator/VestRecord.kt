@@ -126,6 +126,13 @@ internal fun List<Source>.cycleAt(j: Int): Int? =
         ?.dayDate
         ?.dayNumberOn(this[j].slot.dayDate)
 
+/** The [cycleAt] the [j]th source as a vest kavua counts it: null too where either period does not count for one. */
+internal fun List<Source>.cycleForKavuaAt(j: Int): Int? =
+    cycleAt(j)?.takeIf { this[j].countsForKavua && checkNotNull(onsetBefore(j)).countsForKavua }
+
+/** Whether the [j]th source began its period, and did not only bleed again in it. */
+internal fun List<Source>.beginsPeriodAt(j: Int): Boolean = subList(0, j).none { it.flow.period == this[j].flow.period }
+
 /**
  * What the entries give the vestos: the periods and findings that set them, and where a pregnancy or a birth stops
  * them. The walk over the entries writes it, and what works out the vestos reads it.

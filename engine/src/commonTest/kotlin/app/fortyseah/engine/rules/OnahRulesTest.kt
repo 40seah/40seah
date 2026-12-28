@@ -439,6 +439,57 @@ class OnahRulesTest {
     }
 
     @Test
+    fun aCycleFromASightingWhileVestosAreStoppedIsNotCounted() {
+        // The months after the birth end on 13 December 2026: of the intervals of 36, 37 and 36 days, the first is from
+        // a sighting in them.
+        val h = History().apply { add(EntryType.BIRTH, "2025-01-03T10:00") }
+        h.sightings("10:00", "2026-11-20", "2026-12-25", "2027-01-30", "2027-03-06")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-03-06"))
+        h.sighting("2027-04-10T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-04-10"))
+    }
+
+    @Test
+    fun cyclesBeforeAPauseAreNotCountedWithThoseAfterIt() {
+        // As for a vest kavua: intervals of 36 and 36 days, a miscarriage, and two more of 36.
+        val h = one().apply { sightings("10:00", "2027-02-07", "2027-03-14") }
+        h.add(EntryType.MISCARRIAGE, "2027-04-01T10:00")
+        h.sightings("10:00", "2027-05-10", "2027-06-14", "2027-07-19")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-19"))
+        h.sighting("2027-08-23T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-08-23"))
+    }
+
+    @Test
+    fun whatHerCyclesSetEndsAfterThreeOffItThoughAPauseCameBetween() {
+        // Past day 31, then two of 28 days, a miscarriage, and one more: day 30 is kept again.
+        val h = pastDay31().apply { sightings("10:00", "2027-05-15", "2027-06-11") }
+        assertFalse("beinonis30" in h.keptAfter("2027-06-11"))
+        h.add(EntryType.MISCARRIAGE, "2027-06-20T10:00")
+        h.sighting("2027-08-01T10:00")
+        assertFalse("beinonis30" in h.keptAfter("2027-08-01"))
+        h.sighting("2027-08-28T10:00")
+        assertTrue("beinonis30" in h.keptAfter("2027-08-28"))
+    }
+
+    @Test
+    fun oneCycleOnItsSideStartsTheCountOffItAgain() {
+        // Past day 31, then two of 28 days, one of 36, and one of 28.
+        val h = pastDay31().apply { sightings("10:00", "2027-05-15", "2027-06-11", "2027-07-16", "2027-08-12") }
+        assertFalse("beinonis30" in h.keptAfter("2027-08-12"))
+    }
+
+    @Test
+    fun aPeriodThatSetsNoVestKavuaCountsForNoCycle() {
+        // Intervals of 36, 37 and 35 days, the second or the last period marked as setting none.
+        for (i in listOf(1, 3)) {
+            val h = pastDay31()
+            h.entries[i] = h.entries[i].copy(countsForKavua = false)
+            assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-04-18"), "$i")
+        }
+    }
+
+    @Test
     fun whatHerCyclesSetWaitsInTheMonthsAfterABirth() {
         // As a vest kavua does; nor do the cycles in them set any (Am Mordechai 24, p. 121).
         val h = pastDay31()

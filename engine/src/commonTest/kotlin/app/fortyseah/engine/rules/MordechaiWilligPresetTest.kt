@@ -25,6 +25,7 @@ class MordechaiWilligPresetTest {
                 "vestos.yom-hachodesh-carried" to "not-kept",
                 "vestos.outside-her-cycles" to "not-kept",
                 "vestos.kavua-after-changes" to "gone",
+                "vestos.beside-kavua" to "stray-kept",
             ),
             willig.rulesUnlike(root),
         )

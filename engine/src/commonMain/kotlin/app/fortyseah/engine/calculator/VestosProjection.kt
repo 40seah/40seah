@@ -313,14 +313,21 @@ internal class VestosProjection(
     }
 
     /**
-     * Whether [slot] is sooner or later after her last period began than she has ever seen, once she has had as many
-     * [cycleAt] as set a vest (Am Mordechai 24, pp. 128-130), none of them while vestos are stopped (p. 121).
+     * Whether [slot] is sooner or later after her last period began than she has ever seen, once as many cycles as set
+     * a vest kavua came with no pause between them (Am Mordechai 24, pp. 128-130).
      */
     private fun isOutsideHerCycles(slot: OnahSlot): Boolean {
         val seen = record.sources.filter { it.slot < slot }
         val last = seen.lastOrNull { !it.keptOnce } ?: return false
-        val setting = seen.indices.count { i -> seen[i].run { !keptOnce && !whileStopped } && seen.cycleAt(i) != null }
-        if (last.whileStopped || setting < fixed.kavuaTimes) return false
+        val setting =
+            seen.indices
+                .filter {
+                    seen.cycleForKavuaAt(
+                        it,
+                    ) != null
+                }.groupingBy { seen[it].segment }
+                .eachCount()
+        if (last.whileStopped || setting.values.none { it >= fixed.kavuaTimes }) return false
         val had = seen.indices.mapNotNull(seen::cycleAt)
         val day =
             seen
@@ -404,11 +411,15 @@ internal class VestosProjection(
                 }
             }
 
-        /** The side her periods are on, if one sets it aside. */
+        /** The side her periods are on, if one sets it aside, and how many in a row since came off it. */
         private var side: ((Int) -> Boolean)? = null
+        private var off = 0
 
         /** Held as a vest kavua, it waits, as one does, while vestos are stopped. */
         private var waits = false
+
+        /** The segment of the last source added. */
+        private var segment = 0
 
         val exempt: Boolean get() = side != null && !waits
 
@@ -416,25 +427,29 @@ internal class VestosProjection(
         val haflagahOnly: Boolean get() = exempt && ves.onahBeinonisLongCycles == LongCycles.THREE_AWAY_HAFLAGAH_ONLY
 
         /**
-         * Adds the [i]th source by its interval: with none, the count starts again. Held as a vest kavua, by its whole
-         * cycle: with none, or while vestos are stopped, it counts neither for nor against.
+         * Adds the [i]th source by its interval: with none, all starts again. Held as a vest kavua, by its whole cycle:
+         * with none it counts neither for nor against, and a pause starts again only the count that sets a side.
          */
         fun add(i: Int) {
             val inARow = ves.onahBeinonisLongCycles.cycles ?: return
             val asAVestKavua = ves.onahBeinonisLongCycles.asAVestKavua
-            waits = asAVestKavua && record.sources[i].whileStopped
-            if (waits) return
-            val days = if (asAVestKavua) record.sources.cycleAt(i) ?: return else record.sources.daysAt(i)
-            if (days == null) recent.clear() else recent.addLast(days)
+            val s = record.sources[i]
+            waits = asAVestKavua && s.whileStopped
+            if (s.segment != segment) recent.clear()
+            segment = s.segment
+            val days = if (asAVestKavua) record.sources.cycleForKavuaAt(i) else record.sources.daysAt(i)
+            if (days == null) {
+                if (!asAVestKavua) side = null
+                return
+            }
+            recent.addLast(days)
             if (recent.size > inARow) recent.removeFirst()
-            // Set aside until as many come off that side; where days from day 30 decide, only while all are on it.
-            val lasts = ves.onahBeinonisLongCycles.daysAway == null
-            side =
-                if (recent.size < inARow) {
-                    null
-                } else {
-                    sides.firstOrNull { recent.all(it) } ?: side?.takeIf { lasts && recent.any(it) }
-                }
+            off = if (side?.invoke(days) == true) 0 else off + 1
+            // Set aside until as many come off that side; where days from day 30 decide, until one does.
+            val until = if (ves.onahBeinonisLongCycles.daysAway == null) inARow else 1
+            val set = sides.firstOrNull { recent.size == inARow && recent.all(it) }
+            if (set != null) off = 0
+            side = set ?: side?.takeIf { off < until }
         }
     }
 
