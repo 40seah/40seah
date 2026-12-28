@@ -150,7 +150,7 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
             named(Res.string.entry_tonight, thursday),
             fromNightfall(Res.string.entry_counts_from, thursday),
         ) { Saved(tonight) }
-        val lastNight = aDayLater.apply { entry.saveNight(thursday) }
+        val lastNight = aDayLater.apply { entry.saveOn(thursday) }
         assertDraws(named(Res.string.entry_last_night, thursday)) { Saved(lastNight) }
     }
 

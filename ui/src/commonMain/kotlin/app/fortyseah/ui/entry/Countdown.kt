@@ -24,6 +24,7 @@ import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.engine.facts.MikvahNights
+import app.fortyseah.engine.facts.WhenWasIt
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.places.Place
 import app.fortyseah.ui.EntryDraft
@@ -86,15 +87,15 @@ internal fun CountdownArea(
     // A Back gesture held over the page pauses it, so it cannot save what letting go of Back cancels.
     val back = LocalNavigationEventDispatcherOwner.current?.navigationEventDispatcher
     LaunchedEffect(back, actions) { back?.transitionState?.collect { if (it is InProgress) actions.pause() } }
-    val asks = draft.nights.isNotEmpty()
+    val asked = (draft.asked as? WhenWasIt.Days)?.takeIf { nights != null }
     Column(
-        Modifier.inView(asks),
+        Modifier.inView(asked != null),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(Space.Medium),
     ) {
         val hint =
             when {
-                asks -> stringResource(Res.string.hint_which_night)
+                asked != null -> stringResource(Res.string.hint_which_night)
                 !draft.timeChosen -> stringResource(Res.string.hint_needs_time)
                 draft.editing != null || autoSave.total == null -> null
                 autoSave.running -> stringResource(Res.string.hint_counting)
@@ -104,18 +105,18 @@ internal fun CountdownArea(
         if (hint != null) Hint(hint, align = TextAlign.Center)
         val colors = p.fillColors(draft.type)
         val save = stringResource(if (draft.editing != null) Res.string.entry_save else Res.string.submit)
-        if (nights != null && asks) {
+        if (nights != null && asked != null) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(Space.Medium),
                 verticalArrangement = Arrangement.spacedBy(Space.Medium),
             ) {
-                draft.nights.forEach { night ->
+                asked.dates.forEach { night ->
                     val date = shortDateText(night)
                     val name = nightName(night, nights)
                     Box(Modifier.weight(1f).widthIn(min = Sizes.HalfButton)) {
                         MainButton(
                             name ?: date,
-                            { actions.saveNight(night) },
+                            { actions.saveOn(night) },
                             fill = color(colors.fill),
                             onFill = color(colors.onFill),
                             detail = date.takeIf { name != null },

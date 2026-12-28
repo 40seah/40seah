@@ -149,6 +149,8 @@ class ShowingTest {
                                 checkNotNull(calendar.day(NOT_RECORDED)).action,
                             ).also { entry(this) }
                     },
+                "saveOn" to { press().also { this.entry.saveOn(NOT_RECORDED) } },
+                "saveNow" to { press().also { this.entry.saveNow() } },
                 "tapBedikah" to
                     {
                         bedikos

@@ -18,7 +18,6 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.rules.bedikahDate
 import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.dayCounts
@@ -97,8 +96,8 @@ data class MikvahNights(
     /** The date whose evening begins what she calls tonight: the night in progress until dawn, by day the one ahead. */
     val tonight: LocalDate,
     /**
-     * The nights she can mean: once a mikvah is due, tonight, by day last night too, and until midday after Shabbos or
-     * Yom Tov each since it began. None while mikvah night is ahead; with none due, the one [Snapshot.meantDate] gives.
+     * The nights she can mean: once a mikvah is due, tonight, and by day last night too; after Shabbos or Yom Tov, until
+     * midday, every night since it began. None while mikvah night is ahead; with none due, [Snapshot.meantDate]'s.
      */
     val offered: List<LocalDate>,
     /** Nightfall tonight, while a mikvah is due tonight and nightfall is still ahead: it counts from then. */
@@ -224,12 +223,6 @@ class Snapshot internal constructor(
 
     /** Whether the bedikah entry [entryId] counts for its day: not too early or too late for it. */
     fun bedikahCounts(entryId: String): Boolean = timeline.bedikahDates[entryId]?.counts == true
-
-    /** The day a bedikah at [at] in [where] is for, and whether it came too late or too early for it. */
-    fun bedikahDate(
-        at: Instant,
-        where: Place,
-    ): BedikahDate = clock.bedikahDate(at, where, settings.separation.bedikahFrom)
 
     /** The civil date an entry of [type] at [at] in [where] is for ([HalachicClock.entryDate]). */
     fun entryDate(

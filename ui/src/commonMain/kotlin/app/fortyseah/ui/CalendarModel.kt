@@ -16,6 +16,7 @@ import app.fortyseah.engine.facts.SevenDay
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.facts.WhenWasIt
 import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
@@ -286,6 +287,12 @@ class CalendarModel internal constructor(
         place: Place,
         changing: StoredEntry?,
     ): MikvahNights = snapshotOf(place, entries = entriesBut(changing)).mikvahNights
+
+    /** What to ask about when an entry of [type] made now at [place] was ([Snapshot.whenWasIt]). */
+    fun whenWasIt(
+        type: EntryType,
+        place: Place,
+    ): WhenWasIt = snapshotOf(place).whenWasIt(type)
 
     /** The stored entries without [changing], the one being changed. */
     @ModelWorkings

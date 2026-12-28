@@ -32,6 +32,7 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
 import app.fortyseah.engine.facts.MikvahNights
 import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.facts.WhenWasIt
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
@@ -99,8 +100,11 @@ interface EntryActions {
     /** A new time of day for the entry; its day stays. */
     fun pickClock(time: LocalTime)
 
-    /** Saves a new mikvah as of [night], one of those the screen offers. */
-    fun saveNight(night: LocalDate)
+    /** Saves a new hefsek or mikvah as of [date], one of the days or nights the screen asks about. */
+    fun saveOn(date: LocalDate)
+
+    /** Saves a new entry at the time of its press, when the screen asks whether it was now. */
+    fun saveNow()
 
     fun pickPlace(to: Place)
 
@@ -214,7 +218,7 @@ fun EntryScreen(
             // on that day and a time is one tap. A hefsek or mikvah has no time row: it is of the day, or night.
             val dayValue =
                 when {
-                    draft.nights.isNotEmpty() -> stringResource(Res.string.entry_choose_time)
+                    draft.asked is WhenWasIt.Days -> stringResource(Res.string.entry_choose_time)
                     nights != null -> nightText(day, nights) ?: shortDateText(day)
                     day == now.toLocalDateTime(tz).date -> stringResource(Res.string.entry_today)
                     else -> shortDateText(day)
@@ -284,7 +288,7 @@ fun EntryScreen(
                     val (line, at) =
                         when {
                             countsFrom == null -> Res.string.entry_sunset_today to sunsetAt
-                            draft.nights.isEmpty() -> Res.string.entry_counts_from to countsFrom
+                            draft.asked == WhenWasIt.Known -> Res.string.entry_counts_from to countsFrom
                             else -> Res.string.entry_tonight_counts_from to countsFrom
                         }
                     add(stringResource(line, timeText(at, tz), place))

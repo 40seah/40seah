@@ -96,8 +96,8 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The one window that confirms every saved entry, and what waits for it (synthetic history). */
 class ConfirmationTest : ScreenshotTests() {
-    // Day 3 of the seven days, 10 AM in Brooklyn.
-    private val now = Instant.parse("2026-12-06T15:00:00Z")
+    // Day 3 of the seven days, 1 PM in Brooklyn: past midday, so no entry is asked about as after Shabbos.
+    private val now = Instant.parse("2026-12-06T18:00:00Z")
     private val clock = TestClock(now)
     private val store =
         freshStore(clock).also {

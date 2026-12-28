@@ -598,6 +598,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   first is the entry part's and the tests', so it is `internal` and not fenced.
 - `mikvahNights`: the nights a mikvah entered now can be of at a place (`Snapshot.mikvahNights`), without the entry
   being changed (`entriesBut`).
+- `whenWasIt`: what to ask about when an entry of a type made now at a place was (`Snapshot.whenWasIt`).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
   hefsek or mikvah is.
 
@@ -615,7 +616,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryModel`: the entry on the entry screen, from the press that opens it to its save. It holds the draft, edits,
   ticks and saves it, and keeps its page on the back stack exactly while it is open.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
-- `nights`, `saveNight`: the nights to ask her which of them a new mikvah was, and her answer, which saves it.
+- `asked`: what to ask her about when a new entry was (`WhenWasIt`); while it asks, nothing saves the draft. `saveOn`
+  and `saveNow` are her answers that save it, of one of the days or at the press; `pickDate` and `pickClock` answer too.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
 - `isForNow`, `editConfirming`: whether a draft is of today, so its city is where she is, and Edit on the window that
   confirms a save, which opens its entry instead.
@@ -1207,7 +1209,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `dayInProgress`: the day whose card and ring are today's, not always the calendar's `date` (ADR 0123).
   - `bedikahDay`, `bedikahOver`: the day Today's bedikos are of, the one that ended until the next day's bedikah may
     begin; and whether a day's sunset is past, when one checked off is saved at its usual time that day.
-  - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
+  - `entryDate`, `meantDate`, `usualTime`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
   - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
