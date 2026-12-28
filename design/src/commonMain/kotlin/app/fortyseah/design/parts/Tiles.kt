@@ -220,8 +220,8 @@ private fun Marks(
 ) = marks.others.forEach { (icon, said) -> TileIcon(icon, colors, said = said) }
 
 /**
- * [tiles] side by side, as many as [size] has where they fit, each named by [keyOf] and glided to its place when the order
- * changes; one that [isWide] takes a line. [tile] draws each with the modifier it is given.
+ * [tiles] side by side, as many as [size] has where they fit, each named by [keyOf] and glided to its place when the
+ * order changes; one that [isWide] takes a line. [tile] draws each with the modifier it is given.
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable

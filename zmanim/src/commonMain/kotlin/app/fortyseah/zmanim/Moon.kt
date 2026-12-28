@@ -14,5 +14,7 @@ internal fun moonAt(instant: Instant): Float {
     return ((instant - from) / (until - from)).toFloat()
 }
 
-/** From the month before a day's: the molad of the coming month can be in this one, and its own month ends at the next. */
+/**
+ * From the month before a day's: the molad of the coming month can be in this one, and its own month ends at the next.
+ */
 private const val MOLADS_AHEAD = 3

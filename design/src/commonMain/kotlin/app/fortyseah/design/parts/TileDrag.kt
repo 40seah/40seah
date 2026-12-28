@@ -75,7 +75,9 @@ sealed interface Drop {
 @Stable
 class TileDrag internal constructor(
     private val feel: HapticFeedback,
-    /** How far the finger goes, in pixels, before the page scrolls and the pin and the bin count: they rise under it. */
+    /**
+     * How far the finger goes, in pixels, before the page scrolls and the pin and the bin, which rise under it, count.
+     */
     private val reach: Float,
     private val onDrop: (String, Drop) -> Unit,
 ) {
@@ -126,15 +128,17 @@ class TileDrag internal constructor(
         drawn[key] = at
     }
 
+    /** A second finger moves nothing: one tile is held at a time. */
     internal fun lift(
         key: String,
         at: Offset,
     ) {
+        if (held != null) return
+        held = key
         grip = at
         drawn[key]?.let { liftedAt = it.localToRoot(at) }
         hasMoved = false
         moveTo(key, at)
-        held = key
         feel.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
@@ -143,6 +147,7 @@ class TileDrag internal constructor(
         key: String,
         at: Offset,
     ) {
+        if (key != held) return
         drawn[key]?.let { finger = it.localToRoot(at) }
         if ((finger - liftedAt).getDistance() > reach) hasMoved = true
     }
@@ -156,15 +161,15 @@ class TileDrag internal constructor(
         held?.let { places[Drop.On(it)] }?.takeIf { it.isAttached }?.let { finger - it.positionInRoot() - grip }
             ?: Offset.Zero
 
-    internal fun drop() {
-        val key = held ?: return
+    internal fun drop(key: String) {
+        if (key != held) return
         val on = over
         held = null
         if (on != null) onDrop(key, on)
     }
 
-    internal fun letGo() {
-        held = null
+    internal fun letGo(key: String) {
+        if (key == held) held = null
     }
 
     /** How far the page scrolls for a finger at the edge of [page]: less than nothing at its top. */
@@ -211,15 +216,15 @@ fun Modifier.heldBy(
                 scaleY = LIFTED
             }
         }.onPlaced { drag.drawn(key, it) }
-        // A hold is no tap, and does not stay pressed.
-        .press(onTap?.second, label = onTap?.first, enabled = drag.held != key)
+        // A hold is no tap and does not stay pressed, and no other finger taps meanwhile.
+        .press(onTap?.second, label = onTap?.first, enabled = drag.held == null)
         .semantics(mergeDescendants = true) {}
         // Inside the tap, so that a hold takes the finger from it.
         .pointerInput(drag, key) {
             detectDragGesturesAfterLongPress(
                 onDragStart = { drag.lift(key, it) },
-                onDragEnd = drag::drop,
-                onDragCancel = drag::letGo,
+                onDragEnd = { drag.drop(key) },
+                onDragCancel = { drag.letGo(key) },
             ) { change, _ ->
                 change.consume()
                 drag.moveTo(key, change.position)
@@ -246,8 +251,8 @@ fun Modifier.scrollsFor(
     }
 
 /**
- * The two places that rise at the foot of the page while a tile is held: one that pins it, or lets one that [isPinned] go, and
- * one that removes it.
+ * The two places that rise at the foot of the page while a tile is held: one that pins it, or lets one that [isPinned]
+ * go, and one that removes it.
  */
 @Composable
 fun DropTargets(

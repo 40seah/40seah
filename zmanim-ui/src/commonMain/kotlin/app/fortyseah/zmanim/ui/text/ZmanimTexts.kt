@@ -190,7 +190,7 @@ fun noTimeText(sun: SunKind?): String =
         },
     )
 
-/** What is said beside a time [at] of [date]: why it has none, by what the [sun] does, or which date it is on if another. */
+/** What is said beside a time [at] of [date]: why it has none, by what the [sun] does, or its own date if another. */
 @Composable
 fun timeNote(
     at: Instant?,
@@ -252,12 +252,9 @@ private fun goneText(
     text: StringResource,
     since: Duration,
     isShort: Boolean,
-) = if (since <
-    1.minutes
-) {
-    stringResource(Res.string.time_passed_now)
-} else {
-    stringResource(text, durationText(since, isShort))
+): String {
+    if (since < 1.minutes) return stringResource(Res.string.time_passed_now)
+    return stringResource(text, durationText(since, isShort))
 }
 
 /** How far a [zman] is: "in 26 min", or once it has come "passed 26 min ago"; null without a time. */

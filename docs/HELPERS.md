@@ -143,8 +143,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `DetailText`: a row's detail, small muted text with its terms underlined, for such a line outside a row too, such
   as the day card's status line.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
-- `Pill`: a few words that stand out on a ground of their own and are no button, such as a row's mark or the time left on
-  the banner.
+- `Pill`: a few words that stand out on a ground of their own and are no button, such as a row's mark or the time left
+  on the banner.
 - `BesideOrUnder`: a leading part with a trailing part at the far end beside it when both fit, on a line under it
   otherwise: a row's title and value (`RowFrame`), or Today's date line. Text in the leading part wraps to make room,
   such as a row's detail, unless it is `OnOneLine`, as its title is.
@@ -618,7 +618,8 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `omerText`: "3 weeks and 4 days".
 - `restEndText`: when Shabbos or Yom Tov is over, "Shabbos ends: 8:42 PM".
 - `openText`: what a time over by his shita alone is still open by, "Until 9:36 AM · Ba'al HaTanya".
-- `fromText`, `untilText`, `nightsLeftText`: when a month's Kiddush Levana begins and ends, and how many nights are left.
+- `fromText`, `untilText`, `nightsLeftText`: when a month's Kiddush Levana begins and ends, and how many nights are
+  left.
 - `moladText`: a molad as it is announced, "Thursday night, 11:55 PM and 5 chalakim".
 - `shareText`: a day's times as a text to send.
 
@@ -1272,8 +1273,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `HalachicClock.luachBySun`: the luach times of a day by what the sun does, as the zmanim app shows them.
 - `HalachicClock.fastOn`, `omerCountedOn`, `chanukahLitOn`, `kiddushLevanaIn`: from when until when a fast is kept, the
   Omer is counted and Kiddush Levana is said, and when Chanukah candles are lit, by the shitos given.
-- `HalachicClock.monthOfKiddushLevana`, `kiddushLevanaAt`: the Hebrew month whose Kiddush Levana begins or ends on a day by
-  one shita, and when that is by another, which can be on another day.
+- `HalachicClock.monthOfKiddushLevana`, `kiddushLevanaAt`: the Hebrew month whose Kiddush Levana begins or ends on a day
+  by one shita, and when that is by another, which can be on another day.
 - `HalachicClock.dawnOn`: dawn on a day by the shita given, when a fast begins.
 - `tzeisBySun`: tzeis on a day by any one of `TZEIS_SHITOS`, as `luachBySun` has the luach times.
 - `ToldSpan`: such a span, each end to the minute on its strict side.
@@ -1333,9 +1334,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Tile.kt`
 
-- `Tile`, `DayZman`, `Widget`: what can stand on Today: a zman, a `Zman` or a `LuachZman`, or something of the day's. A new
-  widget is one entry, its fact in `HalachicClock.today` and its name in `tileName`. `isOccasional` is a zman that comes on
-  some days only.
+- `Tile`, `DayZman`, `Widget`: what can stand on Today: a zman, a `Zman` or a `LuachZman`, or something of the day's. A
+  new widget is one entry, its fact in `HalachicClock.today` and its name in `tileName`. `isOccasional` is a zman that
+  comes on some days only.
 - `TileGroup`: the groups they are added from.
 - `PlacedTile`: a tile the user has, pinned or following the day.
 - `StartingToday`: how Today is until the user changes it.

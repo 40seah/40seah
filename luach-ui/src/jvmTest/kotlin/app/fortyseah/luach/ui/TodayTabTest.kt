@@ -14,6 +14,7 @@ import app.fortyseah.luach.ui.res.shabbos_ends
 import app.fortyseah.luach.ui.res.tile_add_off
 import app.fortyseah.luach.ui.res.tile_add_title
 import app.fortyseah.luach.ui.res.tile_added
+import app.fortyseah.luach.ui.res.tile_coming_day
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_move_down
 import app.fortyseah.luach.ui.res.tile_over
@@ -35,14 +36,19 @@ import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.string
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
+import app.fortyseah.zmanim.SunriseToTheSecond
 import app.fortyseah.zmanim.Tile
+import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
+import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.ui.res.sun_never_sets
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -268,12 +274,44 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
+    fun hisOwnShitaThatIsOnlyLechumraSaysSoOnItsSheet() {
+        val dawn = LuachZman.DAWN
+        model.shitos.choose(model.shitos.choice(ZmanimTable.key(dawn)), dawn.library.of("26-degrees"))
+        model.openZman = dawn to brooklyn.dateOf(model.now())
+        onToday { assertTrue(texts().any { it.startsWith("Only l’chumra · passed ") }, "${texts()}") }
+    }
+
+    /** What the marks on a tile say to who does not see them. */
+    @Test
+    fun aScreenReaderHearsThatATileStaysAndThatItIsOfAComingDay() {
+        val model = TestApp("2026-12-28T21:00").openAt().apply { todays.put(plagPinned) }
+        onToday(model) {
+            assertTrue(
+                icons().containsAll(listOf(Res.string.tile_stays, Res.string.tile_coming_day).map { string(it) }),
+            )
+        }
+    }
+
+    @Test
+    fun theCountdownToNetzGoesOnToTheNextOne() {
+        val app = TestApp("2026-12-29T07:00")
+        val model = app.openAt().apply { todays.put(listOf(PlacedTile(Widget.SUNRISE_TO_THE_SECOND))) }
+        val today = model.today(model.now(), brooklyn, seen = emptySet())
+        val netz = (today.tiles.single().fact as SunriseToTheSecond).at
+        app.clock.time = netz - 5.seconds
+        onToday(model) {
+            assertTrue("in 0:00:05" in texts(), "${texts()}")
+            app.clock.advance(65.seconds)
+            after(seconds = 65.0)
+            assertTrue(texts().any { it.startsWith("in 23:59:") }, "${texts()}")
+        }
+    }
+
+    @Test
     fun atNightTheHeadingIsTheNightsAndWhileShabbosIsOnItSaysWhenItEnds() {
         onToday(TestApp("2026-12-28T21:00").openAt()) { assertTrue("Monday night" in texts(), "${texts()}") }
         val early =
-            TestApp(
-                "2027-01-02T17:15",
-            ).openAt().apply { shitos.pick(ZmanimPreset.of(Authority.BAAL_HATANYA.key)) }
+            TestApp("2027-01-02T17:15").openAt().apply { shitos.pick(ZmanimPreset.of(Authority.BAAL_HATANYA.key)) }
         onToday(early) { assertTrue(string(Res.string.shabbos_ends, "5:26 PM") in texts(), "${texts()}") }
     }
 

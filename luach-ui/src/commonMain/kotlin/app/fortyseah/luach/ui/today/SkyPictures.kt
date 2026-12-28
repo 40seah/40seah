@@ -190,7 +190,9 @@ private fun DrawScope.drawMoon(
     drawCircle(color(SkyLight.MOON), radius, at, alpha * MOON_EDGE, Stroke(radius / 9))
 }
 
-/** The nights of Kiddush Levana, each with its [moons]' moon: [tonight]'s large, those past bright, those to come dim. */
+/**
+ * The nights of Kiddush Levana, each with its [moons]' moon: [tonight]'s large, those past bright, those to come dim.
+ */
 internal fun DrawScope.drawNights(
     moons: List<Float>,
     tonight: Int?,

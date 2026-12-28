@@ -97,16 +97,14 @@ fun largeTimeText(
     val whole = timeText(time)
     val number = timeText(time, marked = false)
     val start = whole.indexOf(number)
+    val marks = listOf(0 to start, start + number.length to whole.length).filter { (from, to) -> from < to }
     return buildAnnotatedString {
         append(whole)
-        listOf(0 to start, start + number.length to whole.length)
-            .filter { (from, to) ->
-                from < to
-            }.forEach { (from, to) ->
-                // Compose shrinks twice, on iOS and desktop, what is the first style at its place.
-                addStyle(SpanStyle(), from, to)
-                addStyle(SmallMark, from, to)
-            }
+        marks.forEach { (from, to) ->
+            // Compose shrinks twice, on iOS and desktop, what is the first style at its place.
+            addStyle(SpanStyle(), from, to)
+            addStyle(SmallMark, from, to)
+        }
     }
 }
 

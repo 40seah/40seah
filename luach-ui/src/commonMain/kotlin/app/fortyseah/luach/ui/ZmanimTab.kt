@@ -145,8 +145,8 @@ private fun TodaysRows(
 }
 
 /**
- * One [row] of [day], which says why where it has no time, and names the date of a time that is not on the day's own. One
- * that is over by his shita alone says by which it is still [open].
+ * One [row] of [day], which says why where it has no time, and names the date of a time that is not on the day's own.
+ * One that is over by his shita alone says by which it is still [open].
  */
 @Composable
 internal fun DayRow(

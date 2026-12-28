@@ -183,8 +183,8 @@ fun ZmanRows(
 ) = rows.forEach { ZmanLine(it, tz, strong = it == next) }
 
 /**
- * One time, named, with how it is found under it, or a [note]; [strong] in full ink, struck through if it [isOver]. A [value]
- * stands in for the time, and a [mark] picks the row out. [onClick] opens the zman's sheet.
+ * One time, named, with how it is found under it, or a [note]; [strong] in full ink, struck through if it [isOver]. A
+ * [value] stands in for the time, and a [mark] picks the row out. [onClick] opens the zman's sheet.
  */
 @Composable
 fun ZmanLine(

@@ -113,8 +113,8 @@ import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /**
- * The banner of [today]: its cards on the sky of the hour. Each time the app is [opened] it opens on the one that leads.
- * [onShown] hears what names each card he was shown, and [opens] says what a tap on a card's matter opens.
+ * The banner of [today]: its cards on the sky of the hour. Each time the app is [opened] it opens on the one that
+ * leads. [onShown] hears what names each card he was shown, and [opens] says what a tap on a card's matter opens.
  */
 @Composable
 internal fun TodayBanner(
@@ -205,16 +205,11 @@ private class Card(
 
     /** How long until [zman], or since. */
     @Composable
-    private fun chipOf(zman: ZmanFact) =
-        zman.away?.let {
-            if (zman.state ==
-                ZmanState.AHEAD
-            ) {
-                leftText(it, isShort = true)
-            } else {
-                agoText(it, isShort = true)
-            }
-        }
+    private fun chipOf(zman: ZmanFact): String? {
+        val away = zman.away ?: return null
+        val isAhead = zman.state == ZmanState.AHEAD
+        return if (isAhead) leftText(away, isShort = true) else agoText(away, isShort = true)
+    }
 
     @Composable
     private fun ChametzWords(chametz: Chametz) {
@@ -242,7 +237,8 @@ private class Card(
     private fun FastWords(fast: Fast) {
         val names = holidayText(fast.day).orEmpty()
         Head(names, stringResource(if (fast.hasBegun) Res.string.fast_ends else Res.string.fast_begins))
-        TimeLine(fast.at, leftText(fast.left, isShort = true))
+        fast.at?.let { TimeLine(it, fast.left?.let { left -> leftText(left, isShort = true) }) }
+            ?: Line(noTimeText(today.sun))
         val (from, until) = fast.span
         if (fast.hasBegun) {
             from?.let { Line(stringResource(Res.string.card_from, timeText(it, tz))) }
@@ -421,7 +417,8 @@ private class Card(
     ) {
         val figure = @Composable { modifier: Modifier -> OneLine(text, style, ink, modifier) }
         if (chip == null) return figure(Modifier)
-        BesideOrUnder(trailing = { TimeChip(chip, warns) }) { figure(OnOneLine) }
+        val apart = Modifier.padding(bottom = Space.Tight)
+        BesideOrUnder(apart, trailing = { TimeChip(chip, warns) }) { figure(OnOneLine) }
     }
 
     @Composable

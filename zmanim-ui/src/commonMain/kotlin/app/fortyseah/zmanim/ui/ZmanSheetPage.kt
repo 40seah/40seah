@@ -150,7 +150,7 @@ private fun OwnRow(
             ),
         value = timeOrDash(mine.at, place.timeZone),
         strong = true,
-        boldTitle = true,
+        isBold = true,
         mark = stringResource(Res.string.zman_yours).takeIf { shita != null && how != null },
         isOver = mine.at != null && mine.state != ZmanState.AHEAD,
     ) {

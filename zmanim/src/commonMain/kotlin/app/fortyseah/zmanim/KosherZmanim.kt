@@ -84,9 +84,7 @@ class KosherZmanim(
             unreached =
                 buildSet {
                     if (neverSets) addAll(listOf(Zman.SUNSET, Zman.CANDLE_LIGHTING))
-                    if (kind !=
-                        SunKind.NEVER_RISES
-                    ) {
+                    if (kind != SunKind.NEVER_RISES) {
                         addAll(listOf(Zman.NIGHTFALL, Zman.HAVDALAH).filter { it.on(times) == null })
                     }
                 },

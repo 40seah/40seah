@@ -17,7 +17,7 @@ fun HalachicClock.zmanFacts(
     shitos: Map<LuachZman, List<Shita>>,
 ): (DayZman, LocalDate) -> ZmanFact = ZmanTimes(this, place, now, shitos)::fact
 
-/** The zmanim at [place] by [clock] and the user's [shitos], as they stand at [now]. One is made for each look at the time. */
+/** The zmanim at [place] by [clock] and the user's [shitos], as they stand at [now]: one for each look at the time. */
 internal class ZmanTimes(
     val clock: HalachicClock,
     val place: Place,

@@ -101,7 +101,7 @@
     <string name="tile_stays">הוא יישאר במקום ששמתם אותו</string>
     <string name="tile_hold">לחיצה ארוכה על משבצת מזיזה אותה, מצמידה אותה למעלה או מסירה אותה.</string>
     <string name="tile_over">עבר לפי השיטה שלכם, ועדיין אפשר לפי שיטה מאוחרת יותר</string>
-    <string name="tile_coming_day">של יום אחר</string>
+    <string name="tile_coming_day">של אחד הימים הבאים</string>
     <string name="tile_removed">%1$s הוסר</string>
     <string name="tile_added">%1$s נוסף למעלה</string>
     <string name="undo">ביטול הפעולה</string>

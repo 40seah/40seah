@@ -19,6 +19,7 @@ import app.fortyseah.luach.ui.res.tile_pin
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.luach.ui.today.TodayBanner
 import app.fortyseah.luach.ui.today.TodayTab
+import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
@@ -29,12 +30,15 @@ import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.perform
 import app.fortyseah.screenkit.performNamed
+import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
+import app.fortyseah.screenkit.texts
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CardLevel
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.LuachZman
@@ -43,6 +47,7 @@ import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
+import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ui.res.show
 import app.fortyseah.zmanim.ui.res.zman_earlier_shitos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,6 +55,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -61,6 +67,9 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
         inEveryLanguage { suffix, rtl ->
             DAYS.forEach { (name, now) -> page("today-$name-$suffix", rtl, model(now)) }
             page("today-far-north-$suffix", rtl, TestApp("2026-06-21T07:00").openAt(tromso))
+            page("today-fast-without-end-$suffix", rtl, by(Authority.ATERET_TORAH, "2026-12-20T07:00", tromso))
+            page("today-shabbos-is-on-$suffix", rtl, by(Authority.BAAL_HATANYA, "2027-01-02T17:15"))
+            page("today-zmanim-caution-$suffix", rtl, model().apply { selectTab(LuachTab.ZMANIM) })
         }
 
     @Test
@@ -119,13 +128,15 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
                 val pinned = model().apply { todays.put(EVERYTHING.take(2)) }
                 whole("held", pinned) {
                     val opened = it.settle(0)
-                    val tile =
-                        it.nodesThatCan(SemanticsActions.OnClick).last { node ->
-                            node.offers(Res.string.tile_follow)
-                        }
-                    it.finger(PointerEventType.Press, tile.boundsInRoot.center, opened)
+
+                    fun tile() =
+                        it.nodesThatCan(SemanticsActions.OnClick).last { node -> node.offers(Res.string.tile_follow) }
+                    // On the smallest phone it is under what shows of the page.
+                    it.scrollPageBy(tile().positionInRoot.y - window.height / 2)
+                    val still = it.settle(opened)
+                    it.finger(PointerEventType.Press, tile().boundsInRoot.center, still)
                     waits.advance(1.seconds)
-                    it.settle(opened)
+                    it.settle(still).also { _ -> assertTrue(string(Res.string.tile_follow) in it.texts()) }
                 }
                 whole("removed") {
                     val opened = it.settle(0)
@@ -205,6 +216,12 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
     ) = lightAndDark(name, rtl, height = WHOLE_PAGE, frames = SETTLING_FRAMES) {
         LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
     }
+
+    private fun by(
+        authority: Authority,
+        now: String,
+        place: Place = brooklyn,
+    ) = TestApp(now).openAt(place).apply { shitos.pick(ZmanimPreset.of(authority.key)) }
 
     private fun model(now: String = DAYS.getValue("caution")) = TestApp(now).openAt().apply { goesByMagenAvraham() }
 

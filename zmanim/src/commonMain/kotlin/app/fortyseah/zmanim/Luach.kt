@@ -63,7 +63,7 @@ enum class LuachZman(
     val rounded: (Instant) -> Instant,
     vararg shitos: Shita,
     override val isOccasional: Boolean = false,
-    /** The last time for something that a day has: a user who missed it by one shita may still make it by a later one. */
+    /** The last time for something that a day has: missed by one shita, it may still be made by a later one. */
     val isDeadline: Boolean = false,
 ) : DayZman {
     DAWN(

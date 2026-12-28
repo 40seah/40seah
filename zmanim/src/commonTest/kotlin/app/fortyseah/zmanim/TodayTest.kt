@@ -50,6 +50,9 @@ class TodayTest {
 
     private fun tile(tile: Tile) = his.copy(tiles = listOf(PlacedTile(tile, isPinned = true)))
 
+    private fun withPinned(tile: Tile) =
+        his.copy(tiles = StartingToday.TILES.map { it.copy(isPinned = it.tile == tile) })
+
     private fun byShita(
         key: String,
         vararg zmanim: LuachZman,
@@ -57,8 +60,7 @@ class TodayTest {
 
     private fun Today.tileOf(zman: DayZman) =
         tiles.map { it.fact }.filterIsInstance<ZmanFact>().firstOrNull {
-            it.zman ==
-                zman
+            it.zman == zman
         }
 
     // The spec's own moments.
@@ -170,6 +172,22 @@ class TodayTest {
         assertNull(fast.span.from)
         assertNull(fast.stretch)
         assertEquals(TestPlaces.tromso.at("2026-07-03T00:49"), fast.at)
+    }
+
+    @Test
+    fun aFastWhoseEndHasNoTimeKeepsItsCardOnceItBegan() {
+        // 10 Teves 5787, where the sun does not rise. This tzeis is by minutes, and has no time there.
+        val ateretTorah = HalachicClock(ZmanimPreset.ALL.single { it.authority == Authority.ATERET_TORAH }.rules)
+
+        fun fastAt(now: Instant) = ateretTorah.today(now, TestPlaces.tromso, his).card<Fast>()
+        val begins = assertNotNull(fastAt(TestPlaces.tromso.at("2026-12-20T01:00")).at)
+        val begun = fastAt(begins)
+        assertTrue(begun.hasBegun)
+        assertEquals(begins, begun.span.from)
+        assertNull(begun.at)
+        assertNull(begun.left)
+        assertNull(begun.stretch)
+        assertTrue(fastAt(TestPlaces.tromso.at("2026-12-20T13:00")).hasBegun)
     }
 
     @Test
@@ -436,22 +454,11 @@ class TodayTest {
         val at = "2026-12-29T08:10"
         assertNull(today(at).tileOf(LuachZman.LATEST_SHEMA))
         assertEquals(StartingToday.TILES.size - 1, today(at).tiles.size)
-        val pinned = his.copy(tiles = StartingToday.TILES.map { it.copy(isPinned = it.tile == LuachZman.LATEST_SHEMA) })
-        assertNotNull(today(at, pinned).tileOf(LuachZman.LATEST_SHEMA))
+        assertNotNull(today(at, withPinned(LuachZman.LATEST_SHEMA)).tileOf(LuachZman.LATEST_SHEMA))
         // Where another card leads it is a tile, and the next one is marked.
         val friday = "2027-01-01T13:09"
         assertEquals(StartingToday.TILES.size, today(friday).tiles.size)
-        val plagPinned =
-            his.copy(
-                tiles =
-                    StartingToday.TILES.map {
-                        it.copy(
-                            isPinned =
-                                it.tile == LuachZman.PLAG_HAMINCHA,
-                        )
-                    },
-            )
-        for (choices in listOf(his, plagPinned)) {
+        for (choices in listOf(his, withPinned(LuachZman.PLAG_HAMINCHA))) {
             val soonest = today(friday, choices).tiles.single { it.isNext }
             assertEquals(LuachZman.PLAG_HAMINCHA, soonest.zman?.zman, "it is the first to come, pinned or not")
         }
@@ -533,6 +540,9 @@ class TodayTest {
             "Vaera",
             parshaName(today("2027-01-02T20:00", tile(Widget.PARSHA)).fact<ComingParsha>().parsha, false),
         )
+        // Also after an early tzeis, until Shabbos is out.
+        val still = HalachicClock(tanya.rules).today(brooklyn.at("2027-01-02T17:15"), brooklyn, tile(Widget.PARSHA))
+        assertEquals("Shemos", parshaName(still.fact<ComingParsha>().parsha, inHebrew = false))
         assertEquals(LocalDate(2027, 1, 7), today(at, tile(Widget.MOLAD)).fact<ComingMolad>().molad.date)
         assertEquals(LuachZman.LATEST_SHEMA, today(at, tile(Widget.NEXT_ZMAN)).fact<NextZman>().zman.zman)
         // 19 Teves: this month's Kiddush Levana is over, and the coming month's shows.

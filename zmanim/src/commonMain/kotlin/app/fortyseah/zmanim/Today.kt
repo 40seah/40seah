@@ -189,12 +189,13 @@ data class Fast(
     val stretch: Stretch?,
     /** It has begun, or the sun gives no time for when it does. */
     val hasBegun: Boolean,
-    /** Until it begins, or once it has, until it ends. */
-    val left: Duration,
+    /** Until it begins, or once it has, until it ends; null where the sun gives its end no time. */
+    val left: Duration?,
     /** The dawn it begins at; null for Tisha B'Av, which begins at shkiah. */
     val dawn: Shita?,
 ) : Matter {
-    val at: Instant get() = checkNotNull(if (hasBegun) span.until else span.from)
+    /** When it begins, or once it has, when it ends; null where the sun gives its end no time. */
+    val at: Instant? get() = if (hasBegun) span.until else span.from
 }
 
 /** Candles for Shabbos or Yom Tov, lit before shkiah. */

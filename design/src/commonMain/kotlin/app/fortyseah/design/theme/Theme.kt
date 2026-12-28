@@ -94,8 +94,8 @@ internal const val SHARED_ROW_FONT_SCALE = 1.3f
 private val family = FontFamily.Default
 
 /**
- * The one text larger than the theme's: the time on a banner. Not a style of the theme, whose larger ones Material's own
- * time picker takes.
+ * The one text larger than the theme's: the time on a banner. Not a style of the theme, whose larger ones Material's
+ * own time picker takes.
  */
 val BannerNumerals: TextStyle by lazy { style(54, FontWeight.SemiBold, 60) }
 

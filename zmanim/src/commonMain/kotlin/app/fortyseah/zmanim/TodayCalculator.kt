@@ -179,13 +179,13 @@ private class TodayCalculator(
                 ?: return null
         val (from, until) = span
         val hasBegun = from == null || now >= from
-        val at = (if (hasBegun) until else from) ?: return null
+        if (from == null && until == null) return null
         return Fast(
             day = day,
             span = span,
             stretch = if (from == null || until == null || !hasBegun) null else stretch(from, until),
             hasBegun = hasBegun,
-            left = times.away(at),
+            left = (if (hasBegun) until else from)?.let(times::away),
             dawn = alos.takeUnless { day.isTishaBav },
         )
     }
@@ -422,7 +422,8 @@ private class TodayCalculator(
             }
 
             Widget.PARSHA -> {
-                ComingParsha(day.parsha ?: day.comingParsha)
+                // While Shabbos is on it is that Shabbos's, though tzeis was before.
+                (stillOn()?.day ?: day).run { ComingParsha(parsha ?: comingParsha) }
             }
 
             Widget.MOLAD -> {
@@ -477,8 +478,8 @@ private class TodayCalculator(
             ?.let { SunriseToTheSecond(it, isOfAnotherDay = times.isOfAnotherDay(it)) }
 
     /**
-     * Krias Shema from the user's misheyakir, or netz without one (Orach Chaim 58:1), the morning's tefillah from netz (89:1), and
-     * mincha from mincha gedolah to shkiah (233:1): of today, or once shkiah has passed, of the next day.
+     * Krias Shema from the user's misheyakir, or netz without one (Orach Chaim 58:1), the morning's tefillah from netz
+     * (89:1), and mincha from mincha gedolah to shkiah (233:1): of today, or once shkiah has passed, of the next day.
      */
     private fun dayBar(): DayBar? {
         val day = if (times.timeOf(Zman.SUNSET, date)?.let { now >= it } == true) date.dayOfNightAfter() else date

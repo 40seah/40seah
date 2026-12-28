@@ -185,8 +185,8 @@ private class RowsPolicy(
 }
 
 /**
- * [value] sits at the end if it and the title each fit on one line, else under the title. A [mark] under it picks the
- * row out, as [boldTitle] does; [isOver] strikes the value through. A chevron shows when [onClick] [opens] something. A switch row uses [RowFrame].
+ * [value] sits at the end if it and the title each fit on one line, else under the title. A [mark] under it, or a title
+ * that [isBold], picks the row out; [isOver] strikes the value through. A chevron shows when [onClick] [opens] a page.
  */
 @Composable
 fun ListRow(
@@ -200,19 +200,22 @@ fun ListRow(
     strong: Boolean = false,
     mark: String? = null,
     isOver: Boolean = false,
-    boldTitle: Boolean = false,
+    isBold: Boolean = false,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
     val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong, mark, isOver) } }
     val tint = if (mark == null) Modifier else Modifier.background(color(p.picture))
-    RowFrame(title, tint.then(modifier).press(onClick), icon, detail, trailing = valueText, isBold = boldTitle) {
+    RowFrame(title, tint.then(modifier).press(onClick), icon, detail, trailing = valueText, isBold = isBold) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
         end()
     }
 }
 
-/** A few words that stand out on a [ground] of their own, and are no button; [isLarge] beside a large text. An [icon] has words of its own. */
+/**
+ * A few words that stand out on a [ground] of their own, and are no button; [isLarge] beside a large text. An [icon]
+ * has words of its own.
+ */
 @Composable
 fun Pill(
     text: String,
@@ -525,7 +528,9 @@ fun Modifier.pageSides(): Modifier = padding(horizontal = Space.Large)
 /** A row's width and padding, shared by [RowFrame] and a row of headings such as [CheckGrid]'s. */
 internal fun Modifier.rowSpace(): Modifier = fillMaxWidth().pageSides().padding(vertical = Space.Small)
 
-/** A full-width page that scrolls by [state], with [pagePadding]; a short one still takes [minHeight], margins and all. */
+/**
+ * A full-width page that scrolls by [state], with [pagePadding]; a short one still takes [minHeight], margins and all.
+ */
 @Composable
 fun Modifier.scrollingPage(
     minHeight: Dp = Dp.Unspecified,

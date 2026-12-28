@@ -106,8 +106,8 @@ import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /**
- * The Today tab at [place]: the date over the banner, and his tiles under it, which he holds to move, pin or remove. Its
- * pull-down shares the day's times and keeps the screen on.
+ * The Today tab at [place]: the date over the banner, and his tiles under it, which he holds to move, pin or remove.
+ * Its pull-down shares the day's times and keeps the screen on.
  */
 @Composable
 internal fun TodayTab(
@@ -172,15 +172,8 @@ internal fun TodayTab(
 private fun LuachModel.opens(fact: TileFact): Pair<String, () -> Unit>? =
     when (fact) {
         is ZmanFact -> {
-            val words =
-                if (fact.hasChoice) {
-                    stringResource(
-                        Res.string.today_shitos,
-                    )
-                } else {
-                    stringResource(ZmanimRes.string.show)
-                }
-            words to { openZman = fact.zman to fact.date }
+            val words = if (fact.hasChoice) Res.string.today_shitos else ZmanimRes.string.show
+            stringResource(words) to { openZman = fact.zman to fact.date }
         }
 
         is NextZman -> {
@@ -278,7 +271,10 @@ private fun TilesTitle(onAdd: () -> Unit) =
         )
     }
 
-/** His tiles in the order they stand in, which [onPage] keeps. A few moments after the app opens, what has passed glides to the foot. */
+/**
+ * His tiles in the order they stand in, which [onPage] keeps. A few moments after the app opens, what has passed glides
+ * to the foot.
+ */
 @Composable
 private fun Tiles(
     model: LuachModel,

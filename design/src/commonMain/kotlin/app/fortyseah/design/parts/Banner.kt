@@ -72,8 +72,8 @@ class BannerPage(
 )
 
 /**
- * Cards of one height on one [ground], one showing. Each time it is [opened] it shows [opensOn], then slides a little to
- * name what is new. [onShown] gets each card seen or named. A [card] is told if a name shows now at its foot.
+ * Cards of one height on one [ground], one showing. Each time it is [opened] it shows [opensOn], then slides a little
+ * to name what is new. [onShown] gets each card seen or named. A [card] is told if a name shows now at its foot.
  */
 @Composable
 fun Banner(
