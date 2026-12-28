@@ -1,22 +1,22 @@
 package app.fortyseah.ui
 
+import app.fortyseah.calendar.ui.res.settings_calendar
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.shell.SettingTarget
+import app.fortyseah.shell.res.settings_about
+import app.fortyseah.shell.res.settings_language
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.settings_about
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_backup
 import app.fortyseah.ui.res.settings_bedikos
-import app.fortyseah.ui.res.settings_calendar
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_discreet
 import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_how_to
 import app.fortyseah.ui.res.settings_kavua
-import app.fortyseah.ui.res.settings_language
 import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.settings_past_periods
@@ -31,15 +31,17 @@ import app.fortyseah.ui.res.sharing_server
 import app.fortyseah.ui.res.sharing_share
 import app.fortyseah.ui.res.sharing_show
 import app.fortyseah.ui.res.sharing_title
-import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.shortRuleTitle
+import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import app.fortyseah.zmanim.ui.res.zmanim_settings
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.StringResource
+import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.diagnostics.res.Res as DiagnosticsRes
+import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** A card opened over Settings (or as a first-run step): a [CardKind], or one that names what it shows. */
@@ -90,20 +92,20 @@ enum class CardKind(
     override val icon: LineIcon? = null,
     override val under: CardKind? = null,
 ) : Card {
-    LANGUAGE(Res.string.settings_language, LineIcon.GLOBE),
+    LANGUAGE(ShellRes.string.settings_language, LineIcon.GLOBE),
     MINHAG(Res.string.settings_minhag, LineIcon.BOOK),
 
     /** Custom's own page: the preset it starts from, then every rule, each opening its own card. */
     CUSTOM(Res.string.settings_custom, under = MINHAG),
 
     /** "Where are you?", on the first run and whenever no location is known too. */
-    WHERE(Res.string.where_title, LineIcon.PIN),
+    WHERE(ZmanimRes.string.where_title, LineIcon.PIN),
 
     /** Where one entry was made; for an earlier day its page asks "Where were you?". */
-    ENTRY_PLACE(Res.string.where_title),
+    ENTRY_PLACE(ZmanimRes.string.where_title),
     PLACE_LOOKUP(Res.string.settings_place_lookup, LineIcon.PIN),
     PAST_PERIODS(Res.string.settings_past_periods, LineIcon.HISTORY),
-    CALENDAR(Res.string.settings_calendar, LineIcon.CALENDAR),
+    CALENDAR(CalendarRes.string.settings_calendar, LineIcon.CALENDAR),
     AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
     KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
@@ -146,7 +148,7 @@ enum class CardKind(
 
     /** Help: every term the app explains, each opening its explanation. */
     TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),
-    ABOUT(Res.string.settings_about, LineIcon.INFO),
+    ABOUT(ShellRes.string.settings_about, LineIcon.INFO),
 
     /** Report a problem (ADR 0095). */
     REPORT(DiagnosticsRes.string.report_problem, under = ABOUT),

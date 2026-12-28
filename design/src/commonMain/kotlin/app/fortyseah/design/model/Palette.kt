@@ -1,6 +1,6 @@
 package app.fortyseah.design.model
 
-/** The colors every screen is built from, light and dark. An app's own colors go beside them, as 40seah's do. */
+/** The colors every screen is built from: 40seah's, light and dark, unless an app's theme has its own ([of]). */
 data class Palette(
     val background: Int,
     val surface: Int,
@@ -32,6 +32,7 @@ data class Palette(
     fun shadowUnder(fill: Int): Int = if (tintedShadows) fill else BLACK
 
     companion object {
+        /** 40seah's. */
         fun of(dark: Boolean): Palette = if (dark) DARK else LIGHT
 
         /**

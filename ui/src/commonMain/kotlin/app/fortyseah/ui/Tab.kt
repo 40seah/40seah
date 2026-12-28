@@ -6,10 +6,11 @@ import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.shell.res.tab_settings
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.tab_calendar
-import app.fortyseah.ui.res.tab_zmanim
+import app.fortyseah.zmanim.ui.res.tab_zmanim
 import org.jetbrains.compose.resources.StringResource
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The four tabs of the app's frame, in order. The spec allows no other top-level navigation. */
 enum class Tab(
@@ -18,6 +19,6 @@ enum class Tab(
 ) : FrameTab {
     Today(DesignRes.string.tab_today, LineIcon.TODAY),
     Calendar(Res.string.tab_calendar, LineIcon.CALENDAR),
-    Zmanim(Res.string.tab_zmanim, LineIcon.CLOCK),
+    Zmanim(ZmanimRes.string.tab_zmanim, LineIcon.CLOCK),
     Settings(ShellRes.string.tab_settings, LineIcon.SETTINGS),
 }

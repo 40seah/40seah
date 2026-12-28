@@ -25,6 +25,7 @@ import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
+import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarDay
@@ -126,7 +127,7 @@ fun ZmanRows(
     next: ZmanRow? = null,
 ) = rows.forEach { row ->
     ListRow(
-        stringResource(row.title),
+        zmanName(row.title),
         detail = row.how?.let { howText(it) },
         value = row.at?.let { timeText(it, tz) } ?: stringResource(Res.string.zman_none),
         strong = row == next,

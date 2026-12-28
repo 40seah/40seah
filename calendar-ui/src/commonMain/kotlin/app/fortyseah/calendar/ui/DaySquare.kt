@@ -49,6 +49,7 @@ import app.fortyseah.design.text.parshaText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.title
+import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
@@ -63,7 +64,6 @@ import app.fortyseah.zmanim.RestTime
 import app.fortyseah.zmanim.hebrewNumeral
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import org.jetbrains.compose.resources.stringResource
 
 /** What an app draws behind a day of the calendar, over its whole square, knowing where the week starts and ends. */
 typealias DayDrawing<T> = DrawScope.(cell: DayCell<T>, weekStart: Boolean, weekEnd: Boolean) -> Unit
@@ -301,7 +301,7 @@ private fun dayDescription(
     val holiday = if (cell.holiday != null && holidays != HolidayLevel.OFF) holidayText(cell.day) else null
     val time =
         cell.restTime?.takeIf { holidays == HolidayLevel.TIMES }?.let {
-            dateLineText(stringResource(it.title), timeText(it.at))
+            dateLineText(zmanName(it.title), timeText(it.at))
         }
     return dateLineText(listOfNotNull(date, holiday, time))
 }

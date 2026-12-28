@@ -42,11 +42,9 @@ import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.saved_title
 import app.fortyseah.ui.res.status_caution_seven_days_end_sooner_here
 import app.fortyseah.ui.res.type_sighting
-import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.text.statusText
@@ -58,6 +56,7 @@ import app.fortyseah.zmanim.ui.place.PlaceSetting
 import app.fortyseah.zmanim.ui.place.Travel
 import app.fortyseah.zmanim.ui.place.TravelDialog
 import app.fortyseah.zmanim.ui.place.placeLabel
+import app.fortyseah.zmanim.ui.res.change_location
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.location_default
 import app.fortyseah.zmanim.ui.res.location_last_known
@@ -71,6 +70,7 @@ import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.travel_still
 import app.fortyseah.zmanim.ui.res.travel_title
 import app.fortyseah.zmanim.ui.res.travel_update
+import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -182,7 +182,7 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun aPhoneWithNoPlaceOpensOnWhereAreYou() {
         drawingApp(restoredPhone()) {
-            assertTrue(string(Res.string.where_title) in texts())
+            assertTrue(string(ZmanimRes.string.where_title) in texts())
             assertFalse(string(Res.string.type_sighting) in texts(), "Today's button is not drawn")
             assertTrue(pressBack(), "Back is the phone's, not a way into the app")
         }
@@ -196,7 +196,7 @@ class LocationTest : ScreenshotTests() {
             platform.locationAllowed = true
             model.locations.foundPlace(jerusalem)
             render()
-            assertFalse(string(Res.string.where_title) in texts())
+            assertFalse(string(ZmanimRes.string.where_title) in texts())
         }
         assertEquals(Location(jerusalem, LocationSource.PHONE), model.locations.location)
     }
@@ -367,7 +367,7 @@ class LocationTest : ScreenshotTests() {
         drawingApp(model) {
             assertTrue(string(ZmanimRes.string.location_last_known) in texts())
             tap(checkNotNull(brooklyn.label))
-            assertFalse(string(Res.string.where_title) in texts())
+            assertFalse(string(ZmanimRes.string.where_title) in texts())
         }
         assertEquals(Location(brooklyn, LocationSource.CHOSEN), model.locations.location)
     }
@@ -384,7 +384,7 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun todayNamesTheCityOnlyToChangeItOnAnyDayWithLocationOff() {
         val model = model().pastFirstRun()
-        val change = "${string(Res.string.change_location)} · ${brooklyn.label}"
+        val change = "${string(ZmanimRes.string.change_location)} · ${brooklyn.label}"
 
         /** On this day it shows with location off alone, under the lines, and opens the question. */
         fun shows(day: String) {
@@ -402,7 +402,7 @@ class LocationTest : ScreenshotTests() {
                 assertTrue(texts().containsAll(lines), "$day: ${texts()}")
                 assertEquals(1, texts().count { "Brooklyn" in it }, "$day: ${texts()}")
                 tap(change)
-                assertTrue(string(Res.string.where_title) in texts())
+                assertTrue(string(ZmanimRes.string.where_title) in texts())
             }
             model.pages.back()
         }
@@ -640,7 +640,7 @@ class LocationTest : ScreenshotTests() {
         drawingApp(model) {
             render()
             tap(string(ZmanimRes.string.travel_update))
-            assertTrue(string(Res.string.where_title) in texts())
+            assertTrue(string(ZmanimRes.string.where_title) in texts())
             assertFalse(title in texts())
             tap(string(ZmanimRes.string.location_allow))
             platform.locationAllowed = true
@@ -666,7 +666,7 @@ class LocationTest : ScreenshotTests() {
             assertEquals(ask, model.locations.travel, "the place found before the trip is not taken")
             model.locations.foundPlace(london)
             render()
-            assertFalse(string(Res.string.where_title) in texts())
+            assertFalse(string(ZmanimRes.string.where_title) in texts())
         }
         assertEquals(Travel.Moved(london, cautioned = false), model.locations.travel)
     }
@@ -677,7 +677,7 @@ class LocationTest : ScreenshotTests() {
         row: String,
     ) {
         model.pages.open(CardKind.WHERE)
-        val title = string(Res.string.where_title)
+        val title = string(ZmanimRes.string.where_title)
         val saved =
             drawingApp(model) {
                 tap(row)
@@ -721,9 +721,9 @@ class LocationTest : ScreenshotTests() {
             model.locations.foundPlace(brooklyn)
             render()
             tap(string(ZmanimRes.string.place_use_current))
-            assertTrue(string(Res.string.where_title) in texts())
+            assertTrue(string(ZmanimRes.string.where_title) in texts())
             then(model)
-            assertFalse(string(Res.string.where_title) in texts())
+            assertFalse(string(ZmanimRes.string.where_title) in texts())
         }
         return model
     }
@@ -834,7 +834,7 @@ class LocationTest : ScreenshotTests() {
             tap(string(ZmanimRes.string.place_use_current))
             model.locations.foundPlace(london)
             render()
-            assertFalse(string(Res.string.where_title) in texts())
+            assertFalse(string(ZmanimRes.string.where_title) in texts())
         }
         assertEquals(london, model.calendar.place())
     }

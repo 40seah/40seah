@@ -70,7 +70,7 @@ For fully rounded ends, as on chips and one-line buttons, use Compose's own `Cir
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/Theme.kt`
 
-- `FortySeahTheme`: the app's theme, light or dark.
+- `FortySeahTheme`: the app's theme, light or dark, in the colors of its `palette`: 40seah's, or those another app passes.
 - `LocalPalette`: the palette in use.
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
@@ -325,6 +325,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   comes.
 - `StepHeader`, `StepTitle`: a step's top row and its heading with the line under it, for `StepPage` and `StepPager`'s
   pages.
+- `QuestionPage`: a `StepPage` of an app's first run that asks one thing: Continue at its foot, and the line that it can
+  be changed later in Settings. 40seah's `Question` is one, for its own steps.
 - `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
 - `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
 
@@ -456,6 +458,14 @@ beside its own.
 
 - `CalendarTime.title`: a time the calendar counts by, named by its zmanim table row (`zman_nightfall`).
 - `RestTime.title`: "Candle lighting" or "Havdalah", for when Shabbos or Yom Tov begins or ends.
+- `zmanName`: a zman's name as the app shows it. Any piece that writes a zman's title asks for it here.
+- `LocalZmanNames`: an app's own names for some of the zmanim, given over its screens; 40seah gives none.
+
+### `design/src/commonMain/kotlin/app/fortyseah/design/text/Project.kt`
+
+- `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
+- `HELP_ADDRESS`: where a person writes to the project.
+- `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/text/ZmanimTexts.kt`
 
@@ -549,8 +559,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `locations`: 40seah's `LocationKeeper`. `ownPlaceNeeded` says that her place has to be asked for once setup is over,
   and `placeNeeded` that no screen can be drawn before it is.
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
-- `REPOSITORY`: the project's code on GitHub, which every link to it starts from.
-- `repositoryFile`: a link to one file in the repository, as `main` has it (the changelogs, the privacy policy).
 - `changelogs`: 40seah's changelogs for What's new, from the app's files, with the repository's for the whole list.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ModelCore.kt` _(selected)_
@@ -1014,6 +1022,11 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   title and the `setting` of each.
 - `placeName`: a place's name, or "Current location" while it has none.
 - `placeLabel`: the same, but a place with no name shows its coordinates unless it is the one passed as `current`.
+
+### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/PlaceQuestion.kt`
+
+- `PlaceQuestion`: the first run's "Where are you?", around the app's `LocationChoices`.
+- `PlaceAnswer`: the place found, with some of its times to check it by, and a way to change it.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/LocationKeeper.kt`
 
@@ -1620,6 +1633,7 @@ and what it may do, never an app's model.
 
 - `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
   shows (ADR 0073).
+- `updateSince`: the `WhatsNew` to show after an update, or null when nothing is new since the version last shown.
 - `ReleaseNotes`, `releases`: a changelog's sections, newest first, each a version and its one-line items;
   `beta`: a release whose micro number, the third, is not 0, which What's new marks as a beta.
 - `changelog`: a language's changelog file, as the repository and the app's files name it.
@@ -1644,6 +1658,16 @@ and what it may do, never an app's model.
   finds among an app's (ADR 0108).
 - `LanguageChoices`, `languageName`: the language card, which the first run's Language step shows too, and a
   language's name in itself, the language row's value.
+- `LanguageQuestion`: the first run's Language step.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/About.kt`
+
+- `AboutChoices`: Settings' About card: the version, What's new, the source, the privacy policy, the license and the
+  app's own way to report a problem, with room for more. 40seah's `AboutCard` puts the pool under it.
+
+### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidApp.kt`
+
+- `AndroidApp`: `PhoneApp` on Android, which an app's own phone delegates to.
 
 ## Bug reports
 
@@ -1671,6 +1695,8 @@ tester saves and sends (ADR 0049), shared by every app on this base. It holds no
 - `AdvancedSection`: Settings' last section, the Debug mode switch.
 - `ReportPage`: Report a problem: the person's own words, emailed; the app's prompt to copy into an AI app; the public
   issues; and in debug mode the full report, saved as a file.
+- `FullReport`: that report and how it is saved, from an app that has debug mode.
+- `reportPrompt`: the prompt an app's report page copies into an AI app, from what the app is and what only it adds.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
 
@@ -1829,10 +1855,11 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
   an app choose its language.
 - `everyReminderOn`, `everyReminderOff`: her notification settings with every kind turned on, or off.
 
-### `ui/src/commonTest/kotlin/app/fortyseah/ui/model/Contrast.kt`
+### `screenkit/src/jvmMain/kotlin/app/fortyseah/screenkit/Contrast.kt`
 
 - `luminance`, `assertContrast`: a color's WCAG relative luminance, and a check that two colors reach a contrast
   ratio, for colors in the palette and pixels read from a drawn screen alike.
+- `assertReads`: every color the shared pieces draw reads well in an app's palette. Each app's palettes are checked so.
 
 ### `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
 
@@ -1845,7 +1872,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 `jvmTest` depends on `:screenkit`.
 
 - `ScreenshotTests`, `themed`, `lightAndDark`, `inLanguage`: drawing off screen in a `TestWindow`, in the theme,
-  light and dark (either after a `tap` or some `frames`), in a language. Each test starts in English. Images go to
+  light and dark (either after a `tap` or some `frames`), in a language, in 40seah's `palette` or the one passed. Each test starts in English. Images go to
   the module's `build/screenshots`, and a test that checks pixels passes `read`; none gets an image it must close.
 - `pixels`: what a scene draws on, which `whileComposed` and the drawings close with it, as Compose does not.
 - `usePixels`: what a test reads from the pixels of a frame of a scene kept on screen; closes it after.

@@ -1,5 +1,7 @@
 package app.fortyseah.design.text
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.allStringResources
 import app.fortyseah.design.res.zman_candle_lighting
@@ -7,6 +9,7 @@ import app.fortyseah.design.res.zman_havdalah
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.RestTime
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** A calendar time's name, named by its zmanim table row (`zman_nightfall`). */
 val CalendarTime.title: StringResource
@@ -15,3 +18,10 @@ val CalendarTime.title: StringResource
 /** The name of the time Shabbos or Yom Tov begins or ends. */
 val RestTime.title: StringResource
     get() = if (begins) Res.string.zman_candle_lighting else Res.string.zman_havdalah
+
+/** An app's own names for some of the zmanim, by the shared text each stands in for: none unless the app has any. */
+val LocalZmanNames = staticCompositionLocalOf<Map<StringResource, String>> { emptyMap() }
+
+/** The name of the zman [title] is the shared text of, as the app calls it in the language on screen. */
+@Composable
+fun zmanName(title: StringResource): String = LocalZmanNames.current[title] ?: stringResource(title)

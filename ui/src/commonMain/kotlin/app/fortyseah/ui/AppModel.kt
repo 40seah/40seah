@@ -7,6 +7,7 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingPhone
 import app.fortyseah.data.sync.sharingPhone
+import app.fortyseah.design.text.repositoryFile
 import app.fortyseah.places.Place
 import app.fortyseah.shell.Changelogs
 import app.fortyseah.ui.model.Flag
@@ -25,12 +26,6 @@ import kotlin.time.Instant
 
 /** The app's name, never translated: on Welcome, in file names and reports, and as the export file's extension. */
 const val APP_NAME = "40seah"
-
-/** The project's code on GitHub, which every link to it starts from. */
-const val REPOSITORY = "https://github.com/40seah/40seah"
-
-/** [path] in the repository, as `main` has it. */
-fun repositoryFile(path: String) = "$REPOSITORY/blob/main/$path"
 
 /** The app's changelogs: the build puts them among its files (ui/build.gradle.kts), and the repository has them all. */
 internal val changelogs = Changelogs({ Res.readBytes("files/$it").decodeToString() }, ::repositoryFile)

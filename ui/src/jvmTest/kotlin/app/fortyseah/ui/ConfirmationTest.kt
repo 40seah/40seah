@@ -62,7 +62,6 @@ import app.fortyseah.ui.res.saved_edit
 import app.fortyseah.ui.res.saved_title
 import app.fortyseah.ui.res.somewhere_else_now
 import app.fortyseah.ui.res.somewhere_else_then
-import app.fortyseah.ui.res.where_title
 import app.fortyseah.ui.res.where_title_then
 import app.fortyseah.ui.settings.EntryPlacePage
 import app.fortyseah.ui.text.checkOffReminder
@@ -74,6 +73,7 @@ import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.place.placeLabel
 import app.fortyseah.zmanim.ui.res.location_allow
+import app.fortyseah.zmanim.ui.res.where_title
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
@@ -389,7 +389,7 @@ class ConfirmationTest : ScreenshotTests() {
         model.bedikos.checkOff(BedikahSlot.OfDay(1))
         store.settings.remove(LocationSource.CHOSEN.setting)
         drawingApp(reopened()) {
-            assertTrue(string(Res.string.where_title) in texts())
+            assertTrue(string(ZmanimRes.string.where_title) in texts())
             assertFalse(title in texts())
         }
     }
@@ -1105,7 +1105,7 @@ class ConfirmationTest : ScreenshotTests() {
         val entry = savedNow()
         drawingApp(model) {
             tap(string(Res.string.somewhere_else_now))
-            assertTrue(string(Res.string.where_title) in texts())
+            assertTrue(string(ZmanimRes.string.where_title) in texts())
             assertFalse(title in texts())
             pressBack()
             render()
@@ -1178,7 +1178,7 @@ class ConfirmationTest : ScreenshotTests() {
                 assertFalse(asked in texts())
             }
         model.entry.press(Action.SIGHTING)
-        pickMiami(string(Res.string.where_title))
+        pickMiami(string(ZmanimRes.string.where_title))
         assertEquals(miami, model.entry.draft?.place)
         assertEquals(true, model.entry.draft?.placeChosen)
         model.entry.cancel()

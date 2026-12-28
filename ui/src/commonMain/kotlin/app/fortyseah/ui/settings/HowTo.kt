@@ -3,6 +3,7 @@ package app.fortyseah.ui.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
+import app.fortyseah.calendar.ui.res.settings_calendar
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.NumberTile
@@ -19,16 +20,16 @@ import app.fortyseah.ui.res.how_to_tap_button
 import app.fortyseah.ui.res.how_to_tap_day
 import app.fortyseah.ui.res.how_to_your_phone
 import app.fortyseah.ui.res.offer_past_add
-import app.fortyseah.ui.res.settings_calendar
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.calendar.ui.res.Res as CalendarRes
 
 /** The headings of Help, How to, in order. */
 enum class HowToGroup(
     val title: StringResource,
 ) {
     EVERY_DAY(Res.string.how_to_every_day),
-    CALENDAR(Res.string.settings_calendar),
+    CALENDAR(CalendarRes.string.settings_calendar),
     SETTING_UP(Res.string.how_to_setting_up),
     YOUR_PHONE(Res.string.how_to_your_phone),
 }

@@ -9,6 +9,7 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
+import app.fortyseah.shell.res.about_privacy
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
@@ -18,7 +19,6 @@ import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.about_privacy
 import app.fortyseah.ui.res.minhag_times_confirm
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.settings.Source
@@ -39,6 +39,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import app.fortyseah.shell.res.Res as ShellRes
 
 class SettingsModelJvmTest {
     private val now = Instant.parse("2026-12-09T17:00:00Z")
@@ -326,7 +327,7 @@ class SettingsModelJvmTest {
     fun aboutLinksToThePrivacyPolicy() {
         val model = model().pastFirstRun()
         model.pages.open(CardKind.ABOUT)
-        drawingApp(model) { assertTrue(string(Res.string.about_privacy) in texts()) }
+        drawingApp(model) { assertTrue(string(ShellRes.string.about_privacy) in texts()) }
     }
 
     @Test

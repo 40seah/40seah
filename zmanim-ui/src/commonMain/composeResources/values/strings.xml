@@ -94,4 +94,9 @@
     <string name="shita_only_stricter">Only to be stricter</string>
 
     <string name="zmanim_calendar_uses">The calendar uses</string>
+
+    <!-- Asking for a place -->
+    <string name="where_title">Where are you?</string>
+    <string name="change_location">Change location</string>
+    <string name="tab_zmanim">Zmanim</string>
 </resources>

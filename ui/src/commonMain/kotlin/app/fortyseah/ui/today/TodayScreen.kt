@@ -67,7 +67,6 @@ import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
-import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_ask_rav
@@ -82,11 +81,13 @@ import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.typeName
+import app.fortyseah.zmanim.ui.res.change_location
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The Today tab: the status, the round button that records an entry, and what comes next. */
 @Composable
@@ -233,7 +234,7 @@ private fun StatusLines(
         )
     }
     if (onChangeLocation != null) {
-        val change = stringResource(Res.string.change_location)
+        val change = stringResource(ZmanimRes.string.change_location)
         LinkLine(textInPlace(change, state.place, current = state.place), onChangeLocation)
     }
     if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)

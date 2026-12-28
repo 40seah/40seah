@@ -208,10 +208,12 @@ private fun scene(
 
 /**
  * Images go to the module's build/screenshots (Gradle runs a module's tests in its folder), which CI uploads. Each
- * test starts in English; Hebrew is drawn on the 24 hour clock, as phones in Israel show it.
+ * test starts in English; Hebrew is drawn on the 24 hour clock, as phones in Israel show it. [palette] is the app's.
  */
 @OptIn(ExperimentalComposeUiApi::class)
-abstract class ScreenshotTests {
+abstract class ScreenshotTests(
+    private val palette: (dark: Boolean) -> Palette = Palette::of,
+) {
     private val out = File("build/screenshots").also { it.mkdirs() }
     private val savedLocale = Locale.getDefault()
 
@@ -239,7 +241,7 @@ abstract class ScreenshotTests {
         content: @Composable () -> Unit,
     ) {
         val density = Density(SCALE.toFloat(), fontScale)
-        val page = @Composable { FortySeahTheme(dark) { content() } }
+        val page = @Composable { FortySeahTheme(dark, palette) { content() } }
         // Megabytes outside the Java heap, so it is closed here, never handed to the test.
         onScene(width * SCALE, height * SCALE, density, rtl, window.insets, content = page) { scene ->
             tap?.let { scene.tapAndSettle(it, density) } ?: scene.runOn(frames, scene.render())
@@ -295,7 +297,7 @@ abstract class ScreenshotTests {
             height = height,
             tap = tap,
             frames = frames,
-            read = read?.let { { bitmap -> it(Palette.of(dark), bitmap) } },
+            read = read?.let { { bitmap -> it(palette(dark), bitmap) } },
             content = content,
         )
     }

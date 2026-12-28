@@ -21,7 +21,10 @@ import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.title
 import app.fortyseah.diagnostics.AdvancedSection
+import app.fortyseah.diagnostics.FullReport
 import app.fortyseah.diagnostics.ReportPage
+import app.fortyseah.diagnostics.ReportedApp
+import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
@@ -36,8 +39,7 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
-import app.fortyseah.ui.REPOSITORY
-import app.fortyseah.ui.extras.AboutChoices
+import app.fortyseah.ui.extras.AboutCard
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.ReminderKind
@@ -86,7 +88,8 @@ import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.past_count
-import app.fortyseah.ui.res.report_prompt
+import app.fortyseah.ui.res.report_prompt_app
+import app.fortyseah.ui.res.report_prompt_end
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
 import app.fortyseah.ui.res.section_help
@@ -356,16 +359,14 @@ fun SettingCard(
             }
 
             CardKind.ABOUT -> {
-                AboutChoices(platform) { model.pages.open(CardKind.REPORT) }
+                AboutCard(platform) { model.pages.open(CardKind.REPORT) }
             }
 
             CardKind.REPORT -> {
                 ReportPage(
                     model.records.reportedApp,
-                    stringResource(Res.string.report_prompt, REPOSITORY),
-                    platform.canPickFiles,
-                    model.records::report,
-                    platform::saveFile,
+                    fortySeahPrompt(model.records.reportedApp),
+                    FullReport(model.records::report, platform::saveFile).takeIf { platform.canPickFiles },
                 )
             }
 
@@ -380,6 +381,16 @@ fun SettingCard(
         }
     }
 }
+
+/** What an AI app is told of 40seah to help write a report. */
+@Composable
+internal fun fortySeahPrompt(app: ReportedApp): String =
+    reportPrompt(
+        app,
+        stringResource(Res.string.report_prompt_app),
+        tag = "v0.1.3",
+        stringResource(Res.string.report_prompt_end),
+    )
 
 @Composable
 private fun AppModel.lookupName(lookup: PlaceLookup): String =

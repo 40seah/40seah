@@ -6,6 +6,7 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.design.res.ok
+import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.value_off
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
@@ -46,7 +47,6 @@ import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.ToConfirmCodec
 import app.fortyseah.ui.model.Waiting
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.missing_bedikah_checked
@@ -57,7 +57,6 @@ import app.fortyseah.ui.res.preset_custom
 import app.fortyseah.ui.res.refused_text
 import app.fortyseah.ui.res.refused_title
 import app.fortyseah.ui.res.saved_edit
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.type_shailah
@@ -74,6 +73,7 @@ import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.place.PlaceSetting
+import app.fortyseah.zmanim.ui.res.change_location
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
@@ -91,6 +91,7 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** A phone that shows another's calendar: the same screens, which refuse a change. Synthetic histories throughout. */
 class ShowingTest {
@@ -304,7 +305,7 @@ class ShowingTest {
         // What only hers reads, by page. The backup's row says when it last ran.
         val onlyHers =
             mapOf(
-                "today" to listOf("${string(Res.string.change_location)} · ${brooklyn.label}"),
+                "today" to listOf("${string(ZmanimRes.string.change_location)} · ${brooklyn.label}"),
                 "settings" to listOf(backup, string(DesignRes.string.value_off), export, deleted),
                 CardKind.NOTIFICATIONS.name to
                     listOf(string(ReminderKind.HEFSEK.title), string(Res.string.notif_onah_note)),
@@ -699,7 +700,17 @@ class ShowingTest {
             render()
             (TourPage.entries - TourPage.RECORD).forEach { page ->
                 assertTrue(string(page.title) in texts(), "$page: ${texts()}")
-                tap(string(if (page == TourPage.entries.last()) Res.string.setup_done else Res.string.setup_continue))
+                tap(
+                    string(
+                        if (page ==
+                            TourPage.entries.last()
+                        ) {
+                            Res.string.setup_done
+                        } else {
+                            DesignRes.string.setup_continue
+                        },
+                    ),
+                )
             }
             assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages.stack, "Done closes it")
         }

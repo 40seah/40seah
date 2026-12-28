@@ -1,5 +1,7 @@
 package app.fortyseah.diagnostics
 
+import app.fortyseah.design.text.HELP_ADDRESS
+import app.fortyseah.design.text.REPOSITORY
 import app.fortyseah.zmanim.utcDate
 import kotlin.time.Clock
 import kotlin.time.Instant
@@ -8,8 +10,8 @@ import kotlin.time.Instant
 data class ReportedApp(
     val name: String,
     val version: String,
-    val address: String,
-    val issues: String,
+    val address: String = HELP_ADDRESS,
+    val issues: String = "$REPOSITORY/issues",
 ) {
     /** The app, the phone and the [language] shown, in English whatever the app's language. */
     fun facts(language: String): String = "App: $name $version\nPhone: ${phoneLine()}\nLanguage: $language"

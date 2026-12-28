@@ -23,4 +23,7 @@
     <string name="calendar_holidays">חגים</string>
     <string name="calendar_holidays_pictures">ציורים</string>
     <string name="calendar_holidays_times">ציורים וזמנים</string>
+
+    <!-- Its card in Settings -->
+    <string name="settings_calendar">לוח שנה</string>
 </resources>

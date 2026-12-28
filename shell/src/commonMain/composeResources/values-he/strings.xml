@@ -12,4 +12,12 @@
     <string name="lang_yi">ייִדיש</string>
     <string name="settings_search">חיפוש בהגדרות</string>
     <string name="settings_search_none">לא נמצאו הגדרות</string>
+
+    <!-- Settings that every app has, and About -->
+    <string name="settings_language">שפה</string>
+    <string name="settings_about">אודות</string>
+    <string name="about_version">גרסה</string>
+    <string name="about_source">קוד המקור ב־GitHub</string>
+    <string name="about_privacy">מדיניות פרטיות</string>
+    <string name="about_license">חינמי וקוד פתוח ברישיון GPL-3.0. שמות המקומות מ־GeoNames (geonames.org), ברישיון CC BY 4.0.</string>
 </resources>

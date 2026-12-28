@@ -17,6 +17,8 @@ import app.fortyseah.design.phone.PermissionPrompt
 import app.fortyseah.design.phone.PhoneDisplay
 import app.fortyseah.design.phone.PhoneLanguage
 import app.fortyseah.design.phone.appPage
+import app.fortyseah.shell.AndroidApp
+import app.fortyseah.shell.PhoneApp
 import app.fortyseah.store.openDriver
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.PhoneFiles
@@ -44,7 +46,8 @@ class AndroidPlatform private constructor(
     PhoneDisplay by AndroidDisplay(activity),
     PhoneLanguage by AndroidLanguage(activity),
     PhoneFiles by AndroidFiles(activity, scope),
-    PhoneLock by AndroidLock(activity) {
+    PhoneLock by AndroidLock(activity),
+    PhoneApp by AndroidApp(activity) {
     constructor(
         activity: ComponentActivity,
         model: AppModel,
@@ -105,13 +108,6 @@ class AndroidPlatform private constructor(
     override val hasNeverSleepingList: Boolean get() = isSamsung
 
     override fun openNeverSleepingList() = openFirst(neverSleepingList, activity.appPage())
-
-    override val appVersion: String
-        get() =
-            activity.packageManager
-                .getPackageInfo(activity.packageName, 0)
-                .versionName
-                .orEmpty()
 
     // Asked of the cameras themselves, as a phone may declare one that it does not have.
     override val canScan: Boolean

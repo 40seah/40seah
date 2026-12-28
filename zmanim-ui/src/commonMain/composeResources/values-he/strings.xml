@@ -89,4 +89,9 @@
     <string name="shita_only_stricter">לחומרא בלבד</string>
 
     <string name="zmanim_calendar_uses">לוח השנה מחשב לפי</string>
+
+    <!-- Asking for a place -->
+    <string name="where_title">איפה אתם נמצאים?</string>
+    <string name="change_location">שינוי מיקום</string>
+    <string name="tab_zmanim">זמנים</string>
 </resources>

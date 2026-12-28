@@ -22,6 +22,7 @@ import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.linkOpener
 import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.parts.textCopier
+import app.fortyseah.design.text.REPOSITORY
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.res.Res
 import app.fortyseah.diagnostics.res.debug_mode
@@ -37,6 +38,7 @@ import app.fortyseah.diagnostics.res.report_mail
 import app.fortyseah.diagnostics.res.report_mail_failed
 import app.fortyseah.diagnostics.res.report_mail_note
 import app.fortyseah.diagnostics.res.report_preparing
+import app.fortyseah.diagnostics.res.report_prompt
 import app.fortyseah.diagnostics.res.report_prompt_field
 import app.fortyseah.diagnostics.res.report_prompt_problem
 import app.fortyseah.diagnostics.res.report_public
@@ -62,17 +64,33 @@ fun AdvancedSection() {
     }
 }
 
+/** How an app makes its full [report], and saves it as a file by the phone's [saveFile]. */
+class FullReport(
+    val report: suspend () -> Report,
+    val saveFile: SaveFile,
+)
+
+/**
+ * What to tell an AI app that helps write a report about [app], which is [what] it says, with a [tag] of one of its
+ * releases; it reads the code, and [end] is the app's own last word on what to ask and what to leave alone.
+ */
+@Composable
+fun reportPrompt(
+    app: ReportedApp,
+    what: String,
+    tag: String,
+    end: String,
+): String = stringResource(Res.string.report_prompt, REPOSITORY, app.name, what, tag, end)
+
 /**
  * Report a problem with [app]: the person's own words, emailed; a [prompt] to copy into an AI app that helps write
- * them; the public issues; and in debug mode, where the phone [canSave] a file, the full [report].
+ * them; the public issues; and in debug mode the [full] report, where there is one and the phone can save a file.
  */
 @Composable
 fun ReportPage(
     app: ReportedApp,
     prompt: String,
-    canSave: Boolean,
-    report: suspend () -> Report,
-    saveFile: SaveFile,
+    full: FullReport? = null,
 ) {
     var words by rememberSaveable { mutableStateOf("") }
     var mailOpened by remember { mutableStateOf(true) }
@@ -103,7 +121,7 @@ fun ReportPage(
             onClick = { val _ = open(app.issues) },
         )
     }
-    if (DebugLog.on && canSave) FullReport(words, language, report, saveFile)
+    if (DebugLog.on && full != null) FullReportPart(words, language, full)
 }
 
 /** The [prompt] in a field the person adds the problem to, under a row that copies it as it then reads. */
@@ -134,17 +152,16 @@ private fun PromptPart(prompt: String) {
 
 /** What a full report holds, and [words] and it saved as a file where the person picks, for them to send. */
 @Composable
-private fun FullReport(
+private fun FullReportPart(
     words: String,
     language: String,
-    report: suspend () -> Report,
-    saveFile: SaveFile,
+    full: FullReport,
 ) {
     // Null while it is being made.
     val built by produceState<Result<Report>?>(null) {
         value =
             try {
-                Result.success(report())
+                Result.success(full.report())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -159,6 +176,6 @@ private fun FullReport(
     SaveFileButton(
         stringResource(Res.string.report_save),
         { ready.fileName to ready.text(words, language).encodeToByteArray() },
-        saveFile,
+        full.saveFile,
     )
 }

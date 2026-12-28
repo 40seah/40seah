@@ -26,4 +26,7 @@
     <string name="calendar_holidays">Holidays</string>
     <string name="calendar_holidays_pictures">pictures</string>
     <string name="calendar_holidays_times">pictures and times</string>
+
+    <!-- Its card in Settings -->
+    <string name="settings_calendar">Calendar</string>
 </resources>

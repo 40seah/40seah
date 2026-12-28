@@ -37,6 +37,7 @@ import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.assertContrast
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.layoutsOf
@@ -63,7 +64,6 @@ import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.TickState
-import app.fortyseah.ui.model.assertContrast
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton

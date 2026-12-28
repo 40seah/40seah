@@ -10,7 +10,7 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.preset_chabad
-import app.fortyseah.ui.res.where_title
+import app.fortyseah.zmanim.ui.res.where_title
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -19,6 +19,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** A page slides over the one under it and away with the finger, a tapped tab shows at once, and none shows through. */
 class PageMotionTest {
@@ -156,7 +157,7 @@ class PageMotionTest {
                 repeat(2) { model.nextStep() }
                 render()
                 // Where its title stands, as its picture's round edge is smoothed otherwise at another place.
-                val title = string(Res.string.where_title)
+                val title = string(ZmanimRes.string.where_title)
                 val step = assertNotNull(across(title))
                 holdBack(progress = 0.5f)
                 assertEquals(if (moves) step + half else step, assertNotNull(across(title)), 0.5f, "moves: $moves")

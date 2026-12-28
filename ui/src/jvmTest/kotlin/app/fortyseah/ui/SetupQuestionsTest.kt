@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.res.back
+import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.skip
 import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.facts.Action
@@ -46,13 +47,11 @@ import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.change_location
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.preset_chabad
 import app.fortyseah.ui.res.settings_custom
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.times_approximate
@@ -66,6 +65,7 @@ import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.ui.model.keyRows
 import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationSource
+import app.fortyseah.zmanim.ui.res.change_location
 import app.fortyseah.zmanim.ui.res.moved_title
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_search_hint
@@ -197,7 +197,7 @@ class SetupQuestionsTest {
             doubleTap(string(Res.string.tour_show))
             TourPage.entries.dropLast(1).forEach { page ->
                 assertEquals(page, tourPage())
-                doubleTap(string(Res.string.setup_continue))
+                doubleTap(string(DesignRes.string.setup_continue))
             }
             assertEquals(TourPage.entries.last(), tourPage())
             assertEquals(SetupStep.TOUR, model.setup.current)
@@ -212,7 +212,7 @@ class SetupQuestionsTest {
         drawingApp(model) {
             render()
             tap(string(Res.string.tour_show))
-            tap(string(Res.string.setup_continue))
+            tap(string(DesignRes.string.setup_continue))
             val page = tourPage()
             model.lockAfterAway(clock)
             render()
@@ -346,7 +346,7 @@ class SetupQuestionsTest {
             assertEquals(Presets.custom(PresetId.CHASSIDISH), model.settings.halachic())
             assertEquals(pages, model.pages.stack.toList())
             assertFalse(string(Res.string.settings_custom) in texts(), "its rules are set in Settings")
-            tap(string(Res.string.setup_continue))
+            tap(string(DesignRes.string.setup_continue))
             assertEquals(SetupStep.WHERE, model.setup.current)
         }
 
@@ -358,7 +358,7 @@ class SetupQuestionsTest {
         drawingApp(model) {
             render()
             assertEquals(SetupStep.LANGUAGE, model.setup.current)
-            doubleTap(string(Res.string.setup_continue))
+            doubleTap(string(DesignRes.string.setup_continue))
             assertEquals(SetupStep.MINHAG, model.setup.current)
         }
     }
@@ -393,7 +393,14 @@ class SetupQuestionsTest {
                 time = scene.settle(time)
                 assertEquals(had, canGoBack(), "$leaving on its way to $coming")
                 if (had) time = scene.tapOn(scene.nodeNamed(string(DesignRes.string.back)), time)
-                val proceed = if (leaving == SetupStep.WELCOME) Res.string.welcome_start else Res.string.setup_continue
+                val proceed =
+                    if (leaving ==
+                        SetupStep.WELCOME
+                    ) {
+                        Res.string.welcome_start
+                    } else {
+                        DesignRes.string.setup_continue
+                    }
                 scene.settle(scene.tapText(string(proceed), time))
                 assertEquals(coming, model.setup.current, "$leaving tapped on its way out")
             }
@@ -403,7 +410,7 @@ class SetupQuestionsTest {
     @Test
     fun backFromTheCityReturnsToTheMinhag() =
         onMinhag { model ->
-            tap(string(Res.string.setup_continue))
+            tap(string(DesignRes.string.setup_continue))
             assertEquals(SetupStep.WHERE, model.setup.current)
             assertFalse(pressBack())
             assertEquals(SetupStep.MINHAG, model.setup.current)
@@ -454,10 +461,10 @@ class SetupQuestionsTest {
     /** Setup's city page in Brooklyn, once she asked for another city; [act] works the app and closes the search. */
     private fun changingCity(act: AppScene.(AppModel) -> Unit) =
         onMinhag { model ->
-            tap(string(Res.string.setup_continue))
+            tap(string(DesignRes.string.setup_continue))
             model.locations.chooseDefaultPlace(brooklyn)
             render()
-            tap(string(Res.string.change_location))
+            tap(string(ZmanimRes.string.change_location))
             assertTrue(searchHint in texts())
             assertEquals(Progress(2, 3), model.setup.progress(model.setup.current!!))
             act(model)
@@ -471,7 +478,7 @@ class SetupQuestionsTest {
     @Test
     fun backFromTheSearchReturnsToTheCityKept() =
         changingCity { model ->
-            tap(string(Res.string.setup_continue))
+            tap(string(DesignRes.string.setup_continue))
             assertEquals(SetupStep.ANOTHER_CITY, model.setup.current, "Continue waits for a city")
             assertFalse(pressBack())
             assertEquals(brooklyn, model.calendar.place())
@@ -503,9 +510,9 @@ class SetupQuestionsTest {
         whileComposed(content = { FirstRun(SetupStep.WHERE, model, model.platform, now) }) { scene ->
             var time = scene.tapOn(scene.nodeShowing(boston.label!!), scene.settle(0L))
             time = scene.settle(time, frames = 6)
-            time = scene.tapText(string(Res.string.change_location), time)
+            time = scene.tapText(string(ZmanimRes.string.change_location), time)
             assertEquals(SetupStep.WHERE, model.setup.current)
-            scene.tapText(string(Res.string.change_location), scene.settle(time))
+            scene.tapText(string(ZmanimRes.string.change_location), scene.settle(time))
             assertEquals(SetupStep.ANOTHER_CITY, model.setup.current, "a tap of its own opens it")
         }
     }

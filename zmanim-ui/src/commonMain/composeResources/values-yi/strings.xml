@@ -88,4 +88,9 @@
     <string name="shita_only_stricter">נאר לחומרא</string>
 
     <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
+
+    <!-- Asking for a place -->
+    <string name="where_title">וואו זענט איר?</string>
+    <string name="change_location">טוישן דעם ארט</string>
+    <string name="tab_zmanim">זמנים</string>
 </resources>
