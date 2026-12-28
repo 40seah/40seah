@@ -12,6 +12,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Measure
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.ShitaWarning
 import app.fortyseah.zmanim.SunKind
@@ -67,6 +68,9 @@ import kotlin.time.Instant
 /** "18 minutes", "58.5 minutes". */
 @Composable
 fun minutesText(minutes: Number): String = stringResource(Res.string.twilight_minutes_value, amountText(minutes))
+
+/** The heading over a group's minhagim: "Ashkenazi". */
+val MinhagGroup.title: StringResource get() = Res.allStringResources.named("minhag_group_${name.lowercase()}")
 
 /** "72", "58.5" or "7.65". */
 private fun amountText(amount: Number): String = "$amount".removeSuffix(".0")

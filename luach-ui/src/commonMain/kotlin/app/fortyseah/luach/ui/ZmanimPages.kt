@@ -8,6 +8,7 @@ import app.fortyseah.design.parts.ChoiceRow
 import app.fortyseah.design.parts.ChoiceSection
 import app.fortyseah.design.parts.Choices
 import app.fortyseah.design.parts.FoldedRows
+import app.fortyseah.design.parts.GroupedChoices
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.PictureIcon
@@ -55,6 +56,7 @@ import app.fortyseah.zmanim.ui.text.howText
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.ui.text.timeNote
+import app.fortyseah.zmanim.ui.text.title
 import app.fortyseah.zmanim.ui.text.warningText
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import kotlinx.datetime.LocalDate
@@ -74,22 +76,19 @@ internal fun presetText(
     return if (changed == 0) name else stringResource(Res.string.preset_changed, name, "$changed")
 }
 
-/** The [presets] to pick from, the [chosen] one marked; a group has a heading of its own over it and those in it. */
+/** The presets to pick from under their groups' headings, the [chosen] one marked with how many zmanim he [changed]. */
 @Composable
-internal fun PresetChoices(
-    presets: List<ZmanimPreset>,
+private fun PresetChoices(
     chosen: ZmanimPreset,
     changed: Int = 0,
     onPick: (ZmanimPreset) -> Unit,
-) {
-    val label = @Composable { preset: ZmanimPreset -> presetText(preset, if (preset == chosen) changed else 0) }
-    val groups = presets.mapNotNull { it.within }.distinct()
-    Choices(presets.filter { it.within == null && it !in groups }, chosen, label, onPick = onPick)
-    groups.forEach { group ->
-        val inside = listOf(group) + presets.filter { it.within == group }
-        Choices(inside, chosen, label, authorityText(group.authority), onPick = onPick)
-    }
-}
+) = GroupedChoices(
+    ZmanimPreset.ALL,
+    chosen,
+    { presetText(it, if (it == chosen) changed else 0) },
+    group = { preset -> preset.group?.let { stringResource(it.title) } },
+    onPick = onPick,
+)
 
 /** The first run's last question: whose shitos he goes by, the first of them marked. */
 @Composable
@@ -104,8 +103,8 @@ internal fun PresetQuestion(
     progress,
     onBack,
     onNext = model::endSetup,
-    skippable = true,
-) { PresetChoices(ZmanimPreset.ALL, remember(model.revision) { model.shitos.preset }, onPick = model.shitos::pick) }
+    onSkip = model::endSetup,
+) { PresetChoices(remember(model.revision) { model.shitos.preset }, onPick = model.shitos::pick) }
 
 /** Settings, Zmanim: the presets, then every zman with its shita and its time today. */
 @Composable
@@ -119,7 +118,7 @@ internal fun ZmanimPage(
     val preset = remember(model.revision) { shitos.preset }
     val replace = askToReplace(model, changed)
     Note(stringResource(Res.string.zmanim_lead))
-    PresetChoices(ZmanimPreset.ALL, preset, changed.size) { picked ->
+    PresetChoices(preset, changed.size) { picked ->
         when {
             picked == preset -> Unit
             changed.isEmpty() -> shitos.pick(picked)

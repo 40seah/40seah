@@ -8,6 +8,7 @@ import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
+import app.fortyseah.testing.rulesUnlike
 import app.fortyseah.testing.slots
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
@@ -50,12 +51,7 @@ class SephardiPresetsTest {
 
     @Test
     fun theChildrenChangeOnlyTheirOverrides() {
-        val rootRules = SettingsCodec.encode(root) - SettingsCodec.PRESET - SettingsCodec.BASE
-
-        fun overrides(child: HalachicSettings) =
-            (SettingsCodec.encode(child) - SettingsCodec.PRESET - SettingsCodec.BASE)
-                .filter { (key, value) -> rootRules[key] != value }
-                .keys
+        fun overrides(child: HalachicSettings) = child.rulesUnlike(root).keys
         assertEquals(
             setOf(
                 "separation.vest-onah-on-mikvah-night",
@@ -244,13 +240,14 @@ class SephardiPresetsTest {
     fun onDay30OrAHaflagahMikvahNightStaysForROvadiaYosef() {
         // Mikvah night on day 30 from 27 January, 25 February.
         val day30 = mikvahNightAfter("2027-02-15T10:00", "2027-02-18T16:00").timeline("2027-02-15", "2027-02-28", roy)
-        assertEquals(listOf("beinonis30"), day30.kinds("night of 2027-02-25"))
+        // Relations are permitted that night, so the onah is not kept (THK 2:20).
+        assertEquals(emptyList(), day30.kinds("night of 2027-02-25"))
         assertEquals(LocalDate.parse("2027-02-25"), day30.mikvahNightDate())
         assertEquals(emptyList(), day30.flagKinds())
         // Mikvah night on 20 February, the haflagah of 25.
         val onHaflagah = mikvahNightAfter("2027-02-10T10:00", "2027-02-13T16:00")
         val haflagah = onHaflagah.timeline("2027-02-15", "2027-02-28", roy)
-        assertEquals(listOf("haflagah25"), haflagah.kinds("night of 2027-02-20"))
+        assertEquals(emptyList(), haflagah.kinds("night of 2027-02-20"))
         assertEquals(LocalDate.parse("2027-02-20"), haflagah.mikvahNightDate())
         assertEquals(emptyList(), haflagah.flagKinds())
         // The root moves it (SA 184:2, the root's choice).

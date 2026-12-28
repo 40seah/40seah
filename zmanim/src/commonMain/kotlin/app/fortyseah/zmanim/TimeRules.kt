@@ -97,8 +97,16 @@ enum class Dawn(
     /** The earlier dawn, or 90 minutes. */
     DEGREES_19_8(EARLY_DAWN_MINUTES, { it.alos19Point8Degrees.momentOfOccurrence }),
 
-    /** The Baal HaTanya's dawn, or 72 minutes. */
-    DEGREES_16_9(DAWN_MINUTES, { it.alosBaalHatanya.momentOfOccurrence }),
+    /** The dawn of the [ZmanimPreset.BAAL_HATANYA], or 72 minutes. */
+    DEGREES_16_9(
+        DAWN_MINUTES,
+        {
+            ZmanimPreset.BAAL_HATANYA.shitos
+                .getValue(LuachZman.DAWN)
+                .time(it)
+                .momentOfOccurrence
+        },
+    ),
 
     /** The luach's first dawn ([FIRST_DAWN]), or 72 minutes, as `alos72Minutes`. */
     DEGREES_16_1(DAWN_MINUTES, { FIRST_DAWN.time(it).momentOfOccurrence }),

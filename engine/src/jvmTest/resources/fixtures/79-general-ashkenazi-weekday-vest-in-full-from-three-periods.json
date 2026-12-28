@@ -1,0 +1,27 @@
+{
+  "name": "General Ashkenazi: three Sundays four weeks apart set a weekday vest in full",
+  "notes": "Synthetic. Once accepted, it is kept like any other vest kavua (Shiurei Shevet Halevi 189:6:2), and its onah on 28 March is before day 30, so onah beinonis is kept after it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-03-26", "2027-04-01"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" }
+  ],
+  "kavuaDecisions": [{ "key": "weekday:4:0:day:1", "choice": "accepted" }],
+  "expect": {
+    "onahs": {
+      "night of 2027-03-27": ["or-zarua"],
+      "day of 2027-03-28": ["kavua-weekday"],
+      "night of 2027-03-28": ["beinonis30"],
+      "day of 2027-03-29": ["beinonis30"],
+      "night of 2027-03-29": ["beinonis31"],
+      "day of 2027-03-30": ["beinonis31"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["weekday:4:0:day:1"],
+    "kavuaSuggestions": [],
+    "questions": []
+  }
+}

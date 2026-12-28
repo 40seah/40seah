@@ -1,0 +1,21 @@
+{
+  "name": "General Ashkenazi: with day 30 checked and day 31 not, she is permitted",
+  "notes": "Synthetic. Days 30 and 31 are 1 and 2 February 2027. She checks in each onah of day 30 and not on day 31, whose bedikah is only a reminder (Shiurei Shevet Halevi 184:9:8). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-01-30", "2027-02-04"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:00" },
+    { "type": "mikvah", "at": "2027-01-14T20:00" },
+    { "type": "bedikah", "at": "2027-01-31T22:00" },
+    { "type": "bedikah", "at": "2027-02-01T10:00" }
+  ],
+  "expect": {
+    "separatedBy": {
+      "2027-02-01T12:00": "onah",
+      "2027-02-02T12:00": "onah",
+      "2027-02-03T12:00": null
+    }
+  }
+}

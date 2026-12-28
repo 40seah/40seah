@@ -35,7 +35,7 @@ class SettingsRepositoryTest {
     private val preset = CalendarSetting(SettingsCodec.PRESET)
 
     @Test
-    fun startsAtChassidish() {
+    fun aPhoneWithNoPresetStoredStaysOnChassidish() {
         assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
     }
 
@@ -43,6 +43,15 @@ class SettingsRepositoryTest {
     fun theLuachListStartsWithDawnAt16Point1DegreesAndMiddayAlone() {
         val on = settings.shitos().mapValues { (_, shitos) -> shitos.map { it.key } }.filterValues { it.isNotEmpty() }
         assertEquals(mapOf(LuachZman.DAWN to listOf("16.1-degrees"), LuachZman.MIDDAY to listOf("chatzos")), on)
+    }
+
+    @Test
+    fun aNewPhoneStartsOnGeneralAshkenaziUntilShePicks() {
+        settings.startOnNewPhonesPreset()
+        assertEquals(Presets.of(PresetId.GENERAL_ASHKENAZI), settings.halachic())
+        settings.saveHalachic(Presets.of(PresetId.CHABAD))
+        settings.startOnNewPhonesPreset()
+        assertEquals(Presets.of(PresetId.CHABAD), settings.halachic())
     }
 
     @Test

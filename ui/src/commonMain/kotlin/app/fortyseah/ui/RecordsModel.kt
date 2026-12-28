@@ -12,6 +12,7 @@ import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
 import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.AppTime
 import app.fortyseah.ui.model.PastPeriod
@@ -24,7 +25,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
-enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
+enum class ImportResult(
+    val restored: Boolean = false,
+) {
+    DONE(restored = true),
+
+    /** Restored, and the minhag before, after and in the file are not all the same, so she is told which it is now. */
+    DONE_WITH_ANOTHER_MINHAG(restored = true),
+    WRONG_PASSPHRASE,
+    NOT_A_FILE,
+    TOO_NEW,
+}
 
 /**
  * Her records beside the day's entries: past periods added at once, what she deleted, a sealed copy made or
@@ -128,7 +139,7 @@ class RecordsModel internal constructor(
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "$APP_NAME-${core.now().utcDate()}.$APP_NAME"
 
-    /** Restores [file]: its records are replayed, so entries on this phone stay and the newer change wins. */
+    /** Opens [file] with its [passphrase] and restores it, as [RecordsFile.apply] says. */
     suspend fun importFile(
         file: ByteArray,
         passphrase: String,
@@ -144,11 +155,10 @@ class RecordsModel internal constructor(
                     ExportFileException.Reason.WRONG_PASSPHRASE -> ImportResult.WRONG_PASSPHRASE
                 }
             }
+        val before = store.settings.halachic().preset
+        val inFile: PresetId?
         try {
-            store.transaction {
-                RecordsFile.apply(store, text)
-                saves.entriesChanged()
-            }
+            inFile = store.transaction { RecordsFile.apply(store, text).also { saves.entriesChanged() } }
             DebugLog.note("entries imported")
         } catch (e: NewerDataException) {
             return ImportResult.TOO_NEW
@@ -158,7 +168,8 @@ class RecordsModel internal constructor(
             return ImportResult.NOT_A_FILE
         }
         sync.sendSoon()
-        return ImportResult.DONE
+        val now = store.settings.halachic().preset
+        return if (now == before && now == inFile) ImportResult.DONE else ImportResult.DONE_WITH_ANOTHER_MINHAG
     }
 
     /** Deleted entries, most recently deleted first, for the Recently deleted card. */

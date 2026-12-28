@@ -1,0 +1,28 @@
+{
+  "name": "General Ashkenazi: blood on a bedikah with the flow the next morning is the onset",
+  "notes": "Synthetic. As fixture 26: blood on a bedikah on the night of 29 January and the flow next morning. Every vest is counted from the bedikah and none from the flow (Shiurei Shevet Halevi 184:6:4). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-02-10", "2027-03-05"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:00" },
+    { "type": "mikvah", "at": "2027-01-14T20:00" },
+    { "type": "shailah", "at": "2027-01-29T23:00", "aboutBedikah": true, "outcome": "niddah" },
+    { "type": "sighting", "at": "2027-01-30T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-02-25": ["or-zarua"],
+      "night of 2027-02-25": ["haflagah28"],
+      "day of 2027-02-27": ["or-zarua"],
+      "night of 2027-02-27": ["beinonis30"],
+      "day of 2027-02-28": ["beinonis30", "or-zarua"],
+      "night of 2027-02-28": ["beinonis31", "hachodesh"],
+      "day of 2027-03-01": ["beinonis31"],
+      "night of 2027-03-02": ["or-zarua"],
+      "day of 2027-03-03": ["hachodesh-carried"]
+    },
+    "onahsComplete": true
+  }
+}

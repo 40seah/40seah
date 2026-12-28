@@ -10,7 +10,8 @@ Source: ADRs 0003, 0012, 0016, 0107, 0117. `MigrationTest` (in `data`) and `veri
   older version counted each entry for, which no newer one can work out (ADR 0124).
 - Times are Unix epoch milliseconds with an IANA time zone name. Never a fixed offset.
 - Every write runs in one transaction that takes a new clock value, writes the row and, for a shared row, appends its
-  change record. Never write a table outside that path, and never from more than one thread.
+  change record. Never write a table outside that path, and never from more than one thread. A `putStart` row alone is
+  older than any change, `Hlc.ZERO`, so that any other replaces it (ADR 0143).
 - What is kept in memory of the tables is a `kept` property, and what follows a save hangs on `onSaved` (ADR 0117).
   Never count changes or clear a copy by hand. A copy that Compose watches in a module with no `revision`, as
   `LocationKeeper` has, is set in `onceCommitted`.

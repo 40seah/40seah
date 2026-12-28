@@ -1,6 +1,6 @@
 {
   "name": "R. Ovadia Yosef: only the latest date, and mikvah night on day 30 stays",
-  "notes": "Synthetic. After the flow of 27 January, the date of the flow of 3 January is not kept. A flow that does not count for vestos puts mikvah night on day 30 from 27 January; it stays, with no note.",
+  "notes": "Synthetic. After the flow of 27 January, the date of the flow of 3 January is not kept. A flow that does not count for vestos puts mikvah night on day 30 from 27 January; it stays, with no note, and the onah is not kept that night.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "settings": { "preset": "ovadia-yosef" },
   "range": ["2027-01-27", "2027-03-10"],
@@ -21,7 +21,6 @@
     ],
     "onahs": {
       "night of 2027-02-20": ["haflagah25"],
-      "night of 2027-02-25": ["beinonis30"],
       "night of 2027-02-26": ["hachodesh"]
     },
     "onahsComplete": true,

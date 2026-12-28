@@ -106,6 +106,8 @@
     <string name="shita_new_york">Only for around New York</string>
 
     <string name="zmanim_calendar_uses">The calendar uses</string>
+    <string name="minhag_group_ashkenazi">Ashkenazi</string>
+    <string name="minhag_group_sephardi">Sephardi</string>
 
     <!-- Asking for a place -->
     <string name="where_title">Where are you?</string>

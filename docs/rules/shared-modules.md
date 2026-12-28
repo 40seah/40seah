@@ -5,7 +5,7 @@ Both apps are built on these, so a change here reaches both.
 Source: ADRs 0039, 0107, 0110, 0112, 0115 and 0132, CONTRIBUTING.md "Shared helpers before boilerplate".
 `SharedModulesTest` and `StringsTest` check part of this.
 
-- `places` (a place, the city list and its search), `zmanim` (times, Hebrew dates), `store` (the database, the change
+- `places` (a place, the city list and its search), `zmanim` (times, Hebrew dates, the minhag groups), `store` (the database, the change
   log and the settings), `design` (the theme, the shared pieces, date and time text, the phone's display settings and
   language), `calendar-ui` (the month calendar, with what an app adds to a day passed in), `zmanim-ui` (the zmanim page,
   and the user's place: finding, keeping and picking it), `diagnostics` (Report a problem and debug mode), `shell` (an

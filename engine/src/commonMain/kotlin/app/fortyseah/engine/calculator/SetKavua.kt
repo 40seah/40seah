@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
 /** A pattern the engine keeps: accepted by the user, or set by itself. */
@@ -49,6 +50,18 @@ internal class SetKavua(
      */
     fun cancelsAt(slot: OnahSlot): Boolean = cancelsOnahBeinonis && inEffectAt(slot) && !inDoubtAt(slot)
 
+    /**
+     * Whether, by `STRAY_AND_BEINONIS_KEPT`, onah beinonis is kept beside it after the flow [s]: one off it, or one
+     * after which its next onah is before [day30], so that onah beinonis comes only once it passed.
+     */
+    fun leavesBeinonisAfter(
+        s: Source,
+        day30: LocalDate,
+    ): Boolean {
+        val next = nextInterval[s.slot]?.let { after(s, it) } ?: repeats.firstOrNull { it > s.slot }
+        return s.slot !in hits || (next != null && next.dayDate < day30)
+    }
+
     /** Whether a pass with no bedikah, and no period on it since, leaves it in doubt on [slot]. */
     private fun inDoubtAt(slot: OnahSlot): Boolean =
         unchecked.any { pass -> pass < slot && hits.none { it > pass && it <= slot } }
@@ -82,7 +95,7 @@ internal class SetKavua(
         aside += Stretch(from)
     }
 
-    /** Kept only lechumra, it gives way from [from] to the same vest kavua in full. */
+    /** It gives way from [from] to another vest kavua of the same days: the same in full, or a fixed interval. */
     private var gaveWay = false
 
     fun giveWay(from: OnahSlot) {

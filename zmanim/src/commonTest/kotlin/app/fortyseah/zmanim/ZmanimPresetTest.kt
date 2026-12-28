@@ -6,7 +6,6 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.minutes
 
 class ZmanimPresetTest {
@@ -75,20 +74,15 @@ class ZmanimPresetTest {
     }
 
     @Test
-    fun aPresetInAGroupSaysOnlyWhatDiffersFromIt() {
-        val group = ZmanimPreset(Authority.OHR_HACHAIM, tzeis = "72-minutes", shitos = mapOf(SHEMA to "mga-72-minutes"))
-        val inside =
-            ZmanimPreset(Authority.AHAVAT_SHALOM, group, shitos = mapOf(LuachZman.DAWN to "90-minutes"))
-        assertEquals("90-minutes", inside.shitos[LuachZman.DAWN]?.key)
-        assertEquals("mga-72-minutes", inside.shitos[SHEMA]?.key)
-        assertEquals(group.rules, inside.rules)
-        // What neither names is the Gra's, whose own list stays as it is.
-        assertEquals("gra", inside.shitos[LuachZman.PLAG_HAMINCHA]?.key)
-        assertEquals("gra", ZmanimPreset.GRA.shitos[SHEMA]?.key)
-        assertNull(inside.shitos[LuachZman.MISHEYAKIR])
-    }
-
-    private companion object {
-        val SHEMA = LuachZman.LATEST_SHEMA
+    fun aGroupSaysOnlyWhereAPresetIsListed() {
+        val groups = ZmanimPreset.ALL.associate { it.authority to it.group }
+        assertEquals(
+            mapOf(
+                Authority.GRA to null,
+                Authority.BAAL_HATANYA to MinhagGroup.ASHKENAZI,
+                Authority.ATERET_TORAH to MinhagGroup.SEPHARDI,
+            ),
+            groups,
+        )
     }
 }

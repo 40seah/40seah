@@ -58,6 +58,11 @@ class SettingsModel internal constructor(
         store.settings.saveHalachic(chosen)
     }
 
+    /** Setup's Continue: the preset marked is her pick, also where it is the one a new phone starts on (ADR 0143). */
+    fun pickMarkedPreset() {
+        if (core.mayEdit()) store.settings.pickMarkedPreset()
+    }
+
     /** Starts Custom again from the rules and times of the named preset [base], after she confirms. */
     fun startCustomFrom(base: PresetId) {
         if (!core.mayEdit()) return

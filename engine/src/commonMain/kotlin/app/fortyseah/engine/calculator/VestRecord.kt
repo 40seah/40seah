@@ -18,6 +18,7 @@ import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.plusHebrewMonths
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
 import kotlin.time.Instant
 
 /** A flow, which the vestos go by. A period can have more than one ([SeparationWalk.bleeding]). */
@@ -58,7 +59,7 @@ internal class Source(
     val whileStopped: Boolean,
     /** Which of [VestRecord.flows] it began. */
     val flow: Flow,
-    /** Kept once for its date and haflagah, outside every pattern: blood on a bedikah, by [BedikahBlood.KEEP_THAT_ONAH]. */
+    /** Its own vestos are kept once, outside every pattern: blood on a bedikah, by [BedikahBlood]. */
     val keptOnce: Boolean,
     val place: Place,
     /** It sets a vest kavua only lechumra, by the setting for this question. */
@@ -137,7 +138,7 @@ internal class VestRecord(
         field = mutableListOf()
 
     /** Each time a bedikah found blood, with the flow it was in. */
-    val bloodOnBedikah: List<Pair<Flow, OnahSlot>>
+    val bloodOnBedikah: List<Pair<Flow, EntryMoment>>
         field = mutableListOf()
 
     /** Blood found on a bedikah, for the vest kavua it sets by the setting (BB 10:7; TH 1, 8:37). */
@@ -180,17 +181,14 @@ internal class VestRecord(
         }
     }
 
-    /** A pregnancy: vestos stop from it, or by the setting from some months after [lastMikvahDate]. */
+    /** A pregnancy: vestos stop from it, or by the setting from some time after [lastMikvahDate]. */
     fun pregnancy(
         item: EntryMoment,
         lastMikvahDate: LocalDate?,
     ) {
-        // By the setting, from some Hebrew months after the last mikvah, or from the entry if later.
-        val fromMonths =
-            ves.pregnancyStops.months?.let { months ->
-                lastMikvahDate?.let { OnahSlot(it.plusHebrewMonths(months), Onah.NIGHT) }
-            }
-        pause(item, maxOf(item.slot, fromMonths ?: item.slot))
+        // By the setting, from some months or days after the last mikvah, or from the entry if later.
+        val from = ves.pregnancyStops.from?.let { from -> lastMikvahDate?.let { OnahSlot(from(it), Onah.NIGHT) } }
+        pause(item, maxOf(item.slot, from ?: item.slot))
         pregnancies += item.slot
     }
 
@@ -202,7 +200,7 @@ internal class VestRecord(
         nursing?.let { if (item.slot in it) nursing = it.start..<item.slot }
     }
 
-    /** Pauses vestos from [from]: the entry's own onah, or later for a pregnancy counted in months. */
+    /** Pauses vestos from [from]: the entry's own onah, or later for a pregnancy counted in months or days. */
     private fun pause(
         item: EntryMoment,
         from: OnahSlot,
@@ -232,6 +230,31 @@ internal class VestRecord(
     ) {
         val e = onset.entry
         if (!setsVestos || !e.countsForVestos) return
+        // By the setting, blood that bedikos found before the flow, in it.
+        val found =
+            bloodOnBedikah
+                .filter { (flow, item) ->
+                    ves.bedikahBlood.onceFlowFollows && flow == flows.last() && item.entry.countsForVestos
+                }.map { it.second }
+        val blood = found + onset
+        // With no clean day between, blood goes on from the blood before it, whose day alone is kept.
+        val onsets =
+            listOf(blood.first()) +
+                blood.zipWithNext().filter { (a, b) -> a.slot.dayDate.daysUntil(b.slot.dayDate) > 1 }.map { it.second }
+        onsets.dropLast(1).forEach { putSource(it, keptOnce = true) }
+        // Blood on a bedikah is kept once, outside every pattern.
+        putSource(
+            onsets.last(),
+            keptOnce = e.type == EntryType.SHAILAH && ves.bedikahBlood == BedikahBlood.KEEP_THAT_ONAH,
+        )
+    }
+
+    /** Adds the source [onset] is, [keptOnce] outside every pattern or not. */
+    private fun putSource(
+        onset: EntryMoment,
+        keptOnce: Boolean,
+    ) {
+        val e = onset.entry
         val pause = openPause?.takeIf { onset.slot in it }
         val stopped = pause != null && (!awaitingResume || pause.exemptUntil.let { it != null && onset.slot < it })
         if (stopped) {
@@ -249,9 +272,7 @@ internal class VestRecord(
         if (onset.moment.isBeinHashmashos && ves.beinHashmashosSighting == BeinHashmashosSighting.BOTH_ONAHS) {
             origins += if (onset.slot.onah == Onah.NIGHT) onset.slot.plusOnahs(-1) else onset.slot.plusOnahs(1)
         }
-        // A sighting while vestos are stopped counts only as an irregular period (Code of Jewish Family Purity,
-        // p. 75); blood on a bedikah is kept once, outside every pattern.
-        val keptOnce = e.type == EntryType.SHAILAH && ves.bedikahBlood == BedikahBlood.KEEP_THAT_ONAH
+        // A sighting while vestos are stopped counts only as an irregular period (Code of Jewish Family Purity, p. 75).
         val forKavua = !stopped && !keptOnce && e.countsForKavua
         // In the months after a birth, by the setting, it may still set a vest kavua lechumra (BB 22 s.k. יב).
         val lechumraAfterBirth =
@@ -278,7 +299,7 @@ internal class VestRecord(
     /** Blood on a bedikah in the flow in progress: what its onah leads, and by the setting a finding. */
     fun bedikahFoundBlood(item: EntryMoment) {
         val e = item.entry
-        bloodOnBedikah += flows.last() to item.slot
+        bloodOnBedikah += flows.last() to item
         if (ves.bedikahBlood != BedikahBlood.AS_A_SIGHTING && ves.findingsSetAVest != FindingsSetAVest.NO_VEST) {
             findings +=
                 Source(

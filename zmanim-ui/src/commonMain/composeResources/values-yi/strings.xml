@@ -100,6 +100,8 @@
     <string name="shita_new_york">נאר פאר די געגנט פון ניו יארק</string>
 
     <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
+    <string name="minhag_group_ashkenazi">אשכנזיש</string>
+    <string name="minhag_group_sephardi">ספרדיש</string>
 
     <!-- Asking for a place -->
     <string name="where_title">וואו זענט איר?</string>

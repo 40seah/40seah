@@ -20,6 +20,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
@@ -313,9 +314,16 @@ fun thirtiethBeforeAShortMonth(from: LocalDate): LocalDate {
 
 /** Custom settings: [base], Chassidish unless given, with the vestos rules changed by [change]. */
 fun customVestos(
-    base: PresetId = PresetId.DEFAULT,
+    base: PresetId = PresetId.UNSTORED,
     change: (VestosRules) -> VestosRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
+
+/** The rules of these settings that [other]'s have another value for, by key, as they are stored. */
+fun HalachicSettings.rulesUnlike(other: HalachicSettings): Map<String, String> {
+    val theirs = SettingsCodec.encode(other)
+    return (SettingsCodec.encode(this) - SettingsCodec.PRESET - SettingsCodec.BASE)
+        .filter { (key, value) -> theirs[key] != value }
+}
 
 /** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them. */
 fun HalachicSettings.uprootedByPasses(): HalachicSettings =
@@ -323,7 +331,7 @@ fun HalachicSettings.uprootedByPasses(): HalachicSettings =
 
 /** Custom settings: [base], Chassidish unless given, with the separation rules changed by [change]. */
 fun customSeparation(
-    base: PresetId = PresetId.DEFAULT,
+    base: PresetId = PresetId.UNSTORED,
     change: (SeparationRules) -> SeparationRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(separation = change(it.separation)) }
 

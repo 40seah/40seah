@@ -293,11 +293,11 @@ object SettingsCodec {
      * value that does not parse or is out of range throws [IllegalArgumentException].
      */
     fun decode(values: Map<String, String>): HalachicSettings {
-        val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.DEFAULT
+        val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.UNSTORED
         if (preset != PresetId.CUSTOM) return Presets.of(preset)
-        // A base this version does not know falls back to the default, and the rules she did not edit take its
+        // A base this version does not know falls back as if none were stored, and the rules she did not edit take its
         // values. An unknown preset still throws: its rules cannot be guessed.
-        val base = values[BASE]?.let(PresetId::ofOrNull)?.takeIf { it in PresetId.bases } ?: PresetId.DEFAULT
+        val base = values[BASE]?.let(PresetId::ofOrNull)?.takeIf { it in PresetId.bases } ?: PresetId.UNSTORED
         return withValues(Presets.custom(base)) { values[it.key] }
     }
 }

@@ -50,6 +50,7 @@ import app.fortyseah.testing.at
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
@@ -69,6 +70,7 @@ import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
 import app.fortyseah.zmanim.ui.res.zman_yours
 import app.fortyseah.zmanim.ui.res.zmanim_options
+import app.fortyseah.zmanim.ui.text.title
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
@@ -205,20 +207,14 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
-    fun aGroupOfPresetsHasAHeadingAndItsOwnPresetsUnderIt() {
-        val group = ZmanimPreset(Authority.OHR_HACHAIM, tzeis = "72-minutes")
-        val inside = ZmanimPreset(Authority.AHAVAT_SHALOM, group)
-        var picked = group
-        drawingApp(content = {
-            Column { PresetChoices(ZmanimPreset.ALL + group + inside, picked) { picked = it } }
-        }) {
-            render()
-            val name = "Luach HaMaor Ohr HaChaim (Rabbi Ovadia Yosef)"
-            assertEquals(2, texts().count { it == name }, "over its presets, and to pick on its own: ${texts()}")
-            tap("Rabbi Yaakov Moshe Hillel (Yeshivat Chevrat Ahavat Shalom)")
+    fun thePresetsAreUnderTheirGroupsAndTheGraOverThem() =
+        onScreen(app.openAt().onZmanim()) {
+            val headings = MinhagGroup.entries.map { string(it.title) }
+            val list = listOf("Gra", headings[0], "Ba’al HaTanya", headings[1], "Ateret Torah")
+            assertEquals(list, texts().filter { it in list }.distinct(), "${texts()}")
+            tap("Ateret Torah")
+            assertTrue(isChosen("Ateret Torah"))
         }
-        assertEquals(inside, picked)
-    }
 
     @Test
     fun aSettingLinksToItsHelp() =

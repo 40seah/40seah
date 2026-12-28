@@ -848,6 +848,9 @@ fun ImageComposeScene.scrollPageBy(px: Float) {
     val _ = assertNotNull(topPage().config[SemanticsActions.ScrollBy].action).invoke(0f, px)
 }
 
+/** Scrolls the page on top to its foot; draw frames after it to let it settle. */
+fun ImageComposeScene.scrollToFoot() = scrollPageBy(Float.MAX_VALUE)
+
 /** How far the page on top is scrolled down, in px. */
 fun ImageComposeScene.pageScroll(): Float = topPage().config[SemanticsProperties.VerticalScrollAxisRange].value()
 

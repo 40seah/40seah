@@ -18,6 +18,7 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.string
@@ -684,7 +685,9 @@ class ShowingTest {
         hisModel.pages.selectTab(Tab.Settings)
         runBlocking { hisModel.shares.stop() }
         assertTrue(hisModel.canEdit)
-        assertEquals(emptyList(), his.changeLog.current())
+        // Nothing of hers is left, only what a new phone starts on.
+        assertEquals(listOf(SettingsCodec.PRESET), his.changeLog.current().map { it.rowId })
+        assertEquals(Presets.of(PresetId.NEW_PHONE), hisModel.settings.halachic())
         assertEquals(SetupStep.WELCOME, hisModel.setup.current)
         assertEquals(SetupStep.WELCOME, appAgain().setup.current)
         assertEquals(NotificationPrefs(), hisModel.settings.notificationPrefs())

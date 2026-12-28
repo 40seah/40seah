@@ -180,6 +180,30 @@ fun SeparationRules.dayInDoubt(moment: HalachicMoment): Boolean =
         moment.isBeinHashmashos
     }
 
+/**
+ * Whether the seven days from [first] start again when she missed [date], their day 1 or last, by the setting and the
+ * days her [bedikos] count for; if not, a day is added.
+ */
+@EngineOnly
+fun SeparationRules.recountsWithout(
+    date: LocalDate,
+    first: LocalDate,
+    bedikos: Collection<BedikahDate>,
+): Boolean =
+    when (missedBedikahDay) {
+        MissedBedikahDay.ADD_A_DAY -> {
+            false
+        }
+
+        MissedBedikahDay.ADD_A_DAY_IF_CHECKED_BETWEEN -> {
+            date != first && bedikos.countedDays.none { it > first && it < date }
+        }
+
+        MissedBedikahDay.RECOUNT, MissedBedikahDay.ASK_RAV -> {
+            true
+        }
+    }
+
 /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
 @EngineOnly
 fun SeparationRules.tishaBavStays(night: CalendarDay): Boolean =

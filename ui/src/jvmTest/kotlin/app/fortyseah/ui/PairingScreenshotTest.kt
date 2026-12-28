@@ -29,7 +29,7 @@ import app.fortyseah.screenkit.middleOf
 import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
-import app.fortyseah.screenkit.scrollPageBy
+import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapText
@@ -448,7 +448,7 @@ class PairingScreenshotTest : ScreenshotTests() {
                 var time = it.settle(0)
 
                 fun agree() {
-                    it.scrollPageBy(height * 10f)
+                    it.scrollToFoot()
                     time = it.tapText(string(Res.string.sharing_agree), it.settle(time))
                 }
                 camera.sees = { null }

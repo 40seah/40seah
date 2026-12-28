@@ -228,6 +228,12 @@ class AppScene internal constructor(
         render()
     }
 
+    /** Scrolls the page on top to its foot, and lets it settle. */
+    fun scrollToFoot() {
+        scene.scrollToFoot()
+        render()
+    }
+
     /** Swipes to the next page of the pager on screen, and lets it settle. */
     fun swipeToNextPage() {
         time = scene.swipeToNextPage(time)

@@ -1,18 +1,18 @@
 package app.fortyseah.zmanim
 
 /**
- * Whose shitos a person goes by: a shita for each zman (ADR 0135). It names only what differs from the preset it is
- * [within], or from the [GRA]'s, which has KosherKotlin's own times where he has none. Adding one is adding its list.
+ * Whose shitos a person goes by: a shita for each zman (ADR 0135). It names only what differs from the [GRA]'s, which
+ * has KosherKotlin's own times where he has none. Adding one is adding its list.
  */
 class ZmanimPreset(
     val authority: Authority,
-    /** The group it is in, itself a preset; null at the top. */
-    val within: ZmanimPreset? = null,
+    /** Where it is listed, which says nothing of its shitos; null at the top, under no heading (ADR 0144). */
+    val group: MinhagGroup? = null,
     tzeis: String? = null,
     shitos: Map<LuachZman, String> = emptyMap(),
 ) {
     /** What it names is over this; null for the one all the others start from. */
-    private val under: ZmanimPreset? = within ?: if (authority == Authority.GRA) null else GRA
+    private val under: ZmanimPreset? = if (authority == Authority.GRA) null else GRA
 
     /** The shita of each luach time that is on. */
     val shitos: Map<LuachZman, Shita> =
@@ -62,6 +62,15 @@ class ZmanimPreset(
                         ),
             )
 
+        /** Its alos, tzeis and end of Shabbos are 40seah's Chabad preset's too (ADR 0144). */
+        val BAAL_HATANYA: ZmanimPreset =
+            ZmanimPreset(
+                Authority.BAAL_HATANYA,
+                MinhagGroup.ASHKENAZI,
+                tzeis = "6-degrees",
+                shitos = (BY_HOURS + CHAMETZ).associateWith { "baal-hatanya" } + (LuachZman.DAWN to "16.9-degrees"),
+            )
+
         /** The preset stored by [key], or the one all start from when there is none by it. */
         fun of(key: String?): ZmanimPreset = ALL.firstOrNull { it.authority.key == key } ?: GRA
 
@@ -69,14 +78,10 @@ class ZmanimPreset(
         val ALL: List<ZmanimPreset> =
             listOf(
                 GRA,
-                ZmanimPreset(
-                    Authority.BAAL_HATANYA,
-                    tzeis = "6-degrees",
-                    shitos =
-                        (BY_HOURS + CHAMETZ).associateWith { "baal-hatanya" } + (LuachZman.DAWN to "16.9-degrees"),
-                ),
+                BAAL_HATANYA,
                 ZmanimPreset(
                     Authority.ATERET_TORAH,
+                    MinhagGroup.SEPHARDI,
                     tzeis = "ateret-torah",
                     shitos = BY_HOURS.associateWith { "ateret-torah" },
                 ),

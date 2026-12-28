@@ -71,7 +71,11 @@ class AppModelTest {
             // Doubles every timeout, like a user who asked for more time to act.
             override fun accessibilityTimeout(millis: Long): Long = millis * 2
         }
-    private val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
+    private val model =
+        AppModel(store, platform, clock).also {
+            it.locations.chooseDefaultPlace(brooklyn)
+            it.settings.choosePreset(PresetId.CHASSIDISH)
+        }
 
     /** Presses the phone's Back on the app past its first run: true when it was left to the phone. */
     private fun back() = pressBack(model.pastFirstRun())

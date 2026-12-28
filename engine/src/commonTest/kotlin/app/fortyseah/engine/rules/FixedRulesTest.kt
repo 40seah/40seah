@@ -43,13 +43,18 @@ class FixedRulesTest {
         val custom = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom"))
         (PresetId.bases.map(Presets::of) + custom).forEach { assertSame(FixedRules.SHARED, it.fixed, "${it.preset}") }
         // The numbers each option states, a setting's or one the calculator picks, kept on the option.
-        assertEquals(listOf(3, null), PregnancyStops.entries.map { it.months })
+        // 14 Elul 5784, and 14 Kislev or 90 days after it.
+        val lastMikvah = LocalDate(2024, 9, 17)
+        assertEquals(
+            listOf(LocalDate(2024, 12, 15), LocalDate(2024, 12, 16), null),
+            PregnancyStops.entries.map { it.from?.invoke(lastMikvah) },
+        )
         assertEquals(listOf(24, null, 24, 24), AfterBirth.entries.map { it.months })
         assertEquals(listOf(null, 3, 3, 3, 3), LongCycles.entries.map { it.cycles })
         assertEquals(listOf(null, null, null, 2, 2), LongCycles.entries.map { it.daysAway })
         assertEquals(listOf(null, 3, null), HaflagahKept.entries.map { it.shorter })
-        assertEquals(listOf(null, null, 3, 3), BedikahBlood.entries.map { it.leadPeriods })
-        assertEquals(listOf(null, null, 2, 2), BedikahBlood.entries.map { it.leadOnahs })
+        assertEquals(listOf(null, null, null, 3, 3), BedikahBlood.entries.map { it.leadPeriods })
+        assertEquals(listOf(null, null, null, 2, 2), BedikahBlood.entries.map { it.leadOnahs })
         assertEquals(listOf(1, 1, 1, 2), BeinonisBedikah.entries.map { it.count })
         assertEquals(listOf(1.days, null), BedikahOnOnah.entries.map { it.awaitedFor })
         assertEquals(1, ONE_BEDIKAH)

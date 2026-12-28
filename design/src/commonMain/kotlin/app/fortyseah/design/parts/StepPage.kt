@@ -74,7 +74,7 @@ fun StepPage(
 
 /**
  * A [StepPage] that asks one thing: [button] at its foot, on once [enabled], goes on by [onNext], as Skip does if
- * [skippable]. [instead] is another way on, over the button. No tap counts until a double tap that led here is over.
+ * [onSkip]. [instead] is another way on, over the button. No tap counts until a double tap that led here is over.
  */
 @Composable
 fun QuestionPage(
@@ -86,13 +86,12 @@ fun QuestionPage(
     onNext: () -> Unit,
     button: StringResource? = Res.string.setup_continue,
     enabled: Boolean = true,
-    skippable: Boolean = false,
+    onSkip: (() -> Unit)? = null,
     centered: Boolean = false,
     instead: Pair<StringResource, () -> Unit>? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pastDoubleTap = rememberPastDoubleTap()
-    val next = pastDoubleTap(onNext)
     StepPage(
         title,
         line,
@@ -102,13 +101,13 @@ fun QuestionPage(
                 {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         instead?.let { (label, tap) -> QuietButton(stringResource(label), pastDoubleTap(tap)) }
-                        MainButton(stringResource(onward), next, enabled = enabled)
+                        MainButton(stringResource(onward), pastDoubleTap(onNext), enabled = enabled)
                     }
                 }
             },
         picture = picture,
         progress = progress,
-        onSkip = next.takeIf { skippable },
+        onSkip = onSkip?.let(pastDoubleTap),
         centered = centered,
         content = content,
     )

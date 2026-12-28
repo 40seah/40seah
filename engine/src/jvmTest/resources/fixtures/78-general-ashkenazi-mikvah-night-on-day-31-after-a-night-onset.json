@@ -1,0 +1,16 @@
+{
+  "name": "General Ashkenazi: after a sighting by night, the night of day 31 is kept on mikvah night",
+  "notes": "Synthetic. As fixture 77, but the flow began on the night before 3 January: the night of day 31 is no easier than that of day 30, so they stay apart that night (Shiurei Shevet Halevi 189:1:5; 197:2). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-01-25", "2027-02-03"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-02T22:00" },
+    { "type": "hefsek", "at": "2027-01-25T15:00" }
+  ],
+  "expect": {
+    "flags": ["vest-on-mikvah-night"],
+    "mikvahNight": "2027-02-01",
+    "questions": []
+  }
+}

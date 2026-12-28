@@ -98,14 +98,16 @@ fun FirstRun(
         }
 
         SetupStep.MINHAG -> {
-            // Skip and Continue both keep what is marked, Chassidish until she picks another.
+            // Skip and Continue both keep what is marked, but only Continue makes it her pick.
             Question(
                 step,
                 model,
                 stringResource(CardKind.MINHAG.title),
                 stringResource(DesignRes.string.setup_later_in_settings),
-                picture = { PictureIcon(SoftOutline.TWELVE, CardKind.MINHAG.icon!!) },
+                // Without one, both groups show on a phone, so she sees that there is more than the first.
+                picture = null,
                 skippable = true,
+                onContinue = model.settings::pickMarkedPreset,
             ) { MinhagChoices(model) }
         }
 
@@ -205,6 +207,7 @@ private fun Question(
     skippable: Boolean = false,
     centered: Boolean = false,
     instead: StringResource? = null,
+    onContinue: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) = QuestionPage(
     title,
@@ -212,9 +215,12 @@ private fun Question(
     picture,
     model.setup.progress(step),
     model.setup.stepBack(step),
-    onNext = { model.setup.nextStep(step) },
+    onNext = {
+        onContinue()
+        model.setup.nextStep(step)
+    },
     button = button,
-    skippable = skippable,
+    onSkip = if (skippable) ({ model.setup.nextStep(step) }) else null,
     centered = centered,
     instead = instead?.let { it to { model.setup.endSetup(step) } },
     content = content,
