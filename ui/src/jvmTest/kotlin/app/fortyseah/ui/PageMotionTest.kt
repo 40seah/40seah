@@ -144,6 +144,21 @@ class PageMotionTest {
     }
 
     @Test
+    fun aDayLeftForAnotherTabIsThereOnTheWayBack() {
+        val model = tabs()
+        drawingApp(model) {
+            show(model, Tab.Calendar)
+            tap(string(Tab.Calendar.label))
+            show(model, Tab.Zmanim)
+            swipeToNextPage()
+            val left = texts()
+            show(model, Tab.Today)
+            tap(string(Tab.Zmanim.label))
+            assertEquals(left, texts())
+        }
+    }
+
+    @Test
     fun aCardSlidesUnlessThePhonesPagesAlreadyDo() {
         val stock =
             object : Platform {

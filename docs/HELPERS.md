@@ -243,7 +243,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   icons on its side (600 dp wide or more), a rail on a tablet; the screen gets `wholePage` for the
   room left, clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon
   (40seah's `Tab`). Material hides the bar or rail while a page covers the whole window.
-- `LocalTabTappedAgain`: each tap on the tab already on show, which takes a `HomePager` in the page home.
+- `LocalTabTappedAgain`: each tap on the tab whose page is on show, which takes a `HomePager` in it home.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
@@ -267,7 +267,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `HomePager`, `HomePagerState`, `rememberHomePager`: pages counted from a home page (this month, today), swiped
   between, with `go` to move to a page and `shown` for the one on show (the calendar's months, the zmanim's days).
-  `toToday` is the Today chip's action for a page, null on the home page.
+  `toToday` is the Today chip's action for a page, null on the home page. In a `TabFrame`, a tap on the tab already
+  on show goes home too.
 - `PagerHeading`: a page's heading in it: a title, a muted line under it and the Today chip when away from home.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Chip.kt`
@@ -1838,13 +1839,14 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   drawing, instead of sweeping the same pages twice.
 - `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open, on
   its side either way, a small phone on its side, the smallest upright and on its side, half of a split screen upright
-  and on its side, a seven-inch and a ten-inch tablet, and a foldable open.
+  and on its side, a seven-inch and a ten-inch tablet, and a foldable open. `middle` is the
+  point to touch for a tap in one.
 - `inEveryWindow`: a check on each of some pages in every `TestWindow`, at the normal and the largest font size, in
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
   names them. With a `check`, looks at more in each of those drawings.
-- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around an empty page
-  with that test tag, as an app would fill it.
+- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around a page of the test's
+  or an empty one with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for all the app's motion but the celebration; pass it as `frames`
   to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
@@ -1858,6 +1860,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `tapOn`, `doubleTapOn`, `tapAt`: a finger's tap, or two quick ones, at the middle of a node of a scene kept on screen,
   or a tap at a point of it.
 - `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
+- `swipeToNextPage`: a finger's swipe to the next page of a pager in a phone's window, and what it does settled.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
 - `topmost`: the node showing a text on the topmost layer of a scene, such as a page still sliding in.

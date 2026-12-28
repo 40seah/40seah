@@ -1,10 +1,14 @@
 package app.fortyseah.design
 
 import androidx.compose.foundation.gestures.scrollBy
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ImageComposeScene
 import app.fortyseah.design.parts.HomePager
 import app.fortyseah.design.parts.HomePagerState
-import app.fortyseah.design.parts.TabFrame
 import app.fortyseah.design.parts.rememberHomePager
+import app.fortyseah.screenkit.SampleFrame
 import app.fortyseah.screenkit.SampleTab
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.settle
@@ -50,19 +54,33 @@ class HomePagerTest {
         }
     }
 
-    @Test
-    fun onlyATapOnTheTabAlreadyOnShowGoesHome() {
+    /** Pages two from home in a tab frame, whose tabs are on their way out once [act] has set hide. */
+    private fun awayFromHome(act: ImageComposeScene.(pager: HomePagerState, hide: () -> Unit) -> Unit) {
         lateinit var pager: HomePagerState
+        var showTabs by mutableStateOf(true)
         whileComposed(content = {
-            TabFrame(SampleTab.entries, SampleTab.First, {}) { modifier ->
+            SampleFrame(showTabs) { modifier ->
                 pager = rememberHomePager(2, 3)
                 HomePager(pager, modifier) {}
             }
-        }) { scene ->
-            val other = scene.tapText(string(SampleTab.Second.label), scene.settle(0))
+        }) { it.act(pager) { showTabs = false } }
+    }
+
+    @Test
+    fun onlyATapOnTheTabAlreadyOnShowGoesHome() =
+        awayFromHome { pager, _ ->
+            val other = tapText(string(SampleTab.Second.label), settle(0))
             assertEquals(2, pager.shown)
-            val _ = scene.tapText(string(SampleTab.First.label), other)
+            val _ = tapText(string(SampleTab.First.label), other)
             assertEquals(0, pager.shown)
         }
-    }
+
+    @Test
+    fun aTapOnTheTabsAsAPageCoversThemLeavesThePageUnderIt() =
+        awayFromHome { pager, hide ->
+            val shown = settle(0)
+            hide()
+            val _ = tapText(string(SampleTab.First.label), settle(shown, frames = 2))
+            assertEquals(2, pager.shown)
+        }
 }

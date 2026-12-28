@@ -38,6 +38,7 @@ import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.heard
 import app.fortyseah.screenkit.playUntil
 import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.swipeToNextPage
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.touch
 import app.fortyseah.screenkit.usePixels
@@ -152,8 +153,7 @@ class ShowcaseTest : ScreenshotTests() {
         val picture =
             @Composable { Picture { Box(Modifier.fillMaxSize().press({ tapped++ }, label = "All")) } }
         whileComposed(content = picture) { scene ->
-            val middle = TestWindow.PHONE.let { Offset(it.width / 2f, it.height / 2f) }
-            scene.settle(scene.touch(middle, Offset.Zero, 0, FRAME_NANOS))
+            scene.settle(scene.touch(TestWindow.PHONE.middle, Offset.Zero, 0, FRAME_NANOS))
         }
         assertEquals(0, tapped)
     }
@@ -168,8 +168,7 @@ class ShowcaseTest : ScreenshotTests() {
                 StepPager(pager, null, null, {}) { Picture { Text("Page $it") } }
             }
         whileComposed(content = steps) { scene ->
-            val from = TestWindow.PHONE.let { Offset(it.width * 0.8f, it.height / 2f) }
-            scene.settle(scene.touch(from, Offset(-30f, 0f), 8, FRAME_NANOS))
+            scene.swipeToNextPage(FRAME_NANOS)
             assertEquals(1, page)
         }
     }

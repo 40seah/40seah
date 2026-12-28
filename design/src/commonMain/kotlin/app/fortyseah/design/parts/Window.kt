@@ -43,7 +43,7 @@ interface FrameTab {
     val icon: LineIcon
 }
 
-/** Each tap on the tab already on show, for the page in the [TabFrame]; Material's suite has no such callback. */
+/** Each tap in the [TabFrame] on the tab whose page is on show, for that page; Material has no such callback. */
 internal val LocalTabTappedAgain = staticCompositionLocalOf<Flow<Unit>> { emptyFlow() }
 
 /**
@@ -84,7 +84,7 @@ fun <T : FrameTab> TabFrame(
                 NavigationSuiteItem(
                     selected = tab == selected,
                     onClick = {
-                        if (tab == selected) {
+                        if (showTabs && tab == selected) {
                             val _ = tappedAgain.tryEmit(Unit)
                         }
                         onSelect(tab)

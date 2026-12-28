@@ -7,21 +7,23 @@
 
 ## Context
 
-From another month, only the Today chip beside the month's name led back to today, and a tap on the calendar's own tab
-did nothing. In many apps a tap on the tab already on show goes back to where it starts. The owner asked for the same
-on 28 December 2026.
+From another month, the Today chip beside the month's name was the one-tap way back to today, and a tap on the
+calendar's own tab did nothing. In many apps a tap on the tab already on show goes back to where it starts. The owner
+asked for the same on 28 December 2026.
 
 ## Decision
 
 - **A tap on the tab on show takes its pages home:** the calendar to this month, the zmanim page to today. On that page
-  already, or on a tab without such pages, it does nothing.
+  already, or on a tab without such pages, it does nothing, and it leaves how far a day's list is scrolled. While
+  another page is opening over the tab, a tap only closes that page, as before (ADR 0065).
 - **Once, in `:design`.** `TabFrame` tells of each such tap through `LocalTabTappedAgain`, and every `HomePager` in it
   goes home, as its Today chip does. An app with a `TabFrame` around its screens has it with no code of its own.
   Material's navigation suite and its items have no callback for a tab tapped again.
 - **The Today chip stays,** as nothing on the screen shows that the tab does this, and so does the date picker.
+  Android offers a screen reader no tap on a tab already selected, so there the chip is the way back.
 - **Coming from another tab changes nothing:** a page opens as it did.
 
 ## Consequences
 
-The zmanim app gets it on its Luach and Zmanim tabs with the shared modules. `HomePagerTest` checks the shared pieces
-and `PageMotionTest` both tabs in the app.
+A zmanim app on the shared modules gets it wherever it shows a `HomePager` in a `TabFrame`.
+`HomePagerTest` checks the shared pieces and `PageMotionTest` both tabs in the app.
