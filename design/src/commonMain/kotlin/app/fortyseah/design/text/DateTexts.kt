@@ -31,6 +31,7 @@ import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
@@ -57,14 +58,11 @@ val LocalUses24HourClock = staticCompositionLocalOf { false }
 fun timeText(
     time: LocalTime,
     marked: Boolean = true,
-): String =
-    clockText(
-        time,
-        is24Hour = LocalUses24HourClock.current,
-        am = stringResource(Res.string.am),
-        pm = stringResource(Res.string.pm),
-        marked,
-    )
+): String {
+    val is24Hour = LocalUses24HourClock.current
+    val clock = clockText(time, is24Hour)
+    return if (is24Hour || !marked) clock else stringResource(time.amOrPm, clock)
+}
 
 /** The clock time of [instant] in [tz]. */
 @Composable
@@ -73,27 +71,22 @@ fun timeText(
     tz: TimeZone,
 ): String = timeText(instant.toLocalDateTime(tz).time)
 
-/** [time] as "16:29", or as "4:29 PM" with the language's own [am] and [pm], or none. The one place a time is built. */
+/** [time] as "16:29" or "4:29", which [amOrPm] marks. The one place a time is built. */
 fun clockText(
     time: LocalTime,
     is24Hour: Boolean,
-    am: String,
-    pm: String,
-    marked: Boolean = true,
-): String =
-    if (is24Hour) {
-        twentyFourHour.format(time)
-    } else {
-        LocalTime
-            .Format {
-                amPmHour(Padding.NONE)
-                char(':')
-                minute()
-                if (marked) {
-                    char(' ')
-                    amPmMarker(am, pm)
-                }
-            }.format(time)
+): String = (if (is24Hour) twentyFourHour else twelveHour).format(time)
+
+/** The text that marks a time on the 12 hour clock: "4:29 PM". */
+val LocalTime.amOrPm: StringResource get() = if (hour < NOON) Res.string.am else Res.string.pm
+
+private const val NOON = 12
+
+private val twelveHour =
+    LocalTime.Format {
+        amPmHour(Padding.NONE)
+        char(':')
+        minute()
     }
 
 private val twentyFourHour =

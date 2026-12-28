@@ -15,8 +15,9 @@
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
     <string name="hebrew_numerals">true</string>
-    <string name="am">אינדערפרי</string>
-    <string name="pm">נאכמיטאג</string>
+    <!-- Held left to right, or the letters would stand before the time. -->
+    <string name="am">\u2066%1$s AM\u2069</string>
+    <string name="pm">\u2066%1$s PM\u2069</string>
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_day_month">%2$s %1$s</string>

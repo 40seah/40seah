@@ -56,7 +56,8 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | ספליט סקרין | צעטיילט |
 | סי לעוועל | ים־שפיגל |
 | טעסט ווערסיע | פרובירונג |
-| אינדערפרי / נאכמיטאג (AM / PM, a morning slot) | פארמיטאג, פרימארגן |
+| אינדערפרי (a morning slot) | פארמיטאג, פרימארגן |
+| AM, PM (beside a clock time) | אינדערפרי (beside a clock time), נאכמיטאג (beside a clock time) |
 | פארנאכט | אוונט |
 | מער פונקטליך, פונקטליכע | גענוי |
 | געוויזן (an option offered) | אנגעבאטן |

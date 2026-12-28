@@ -422,7 +422,7 @@ beside its own.
     and time zone; without AM or PM where a line has no room for it.
   - `LocalUses24HourClock`: whether the phone shows the 24 hour clock, as its own setting says, whatever the app's
     language. `App` provides it.
-  - `clockText`: the one place a clock time is built.
+  - `clockText`, `amOrPm`: the one place a clock time is built, and the text that marks it "AM" or "PM".
 - Dates:
   - `shortDateText`: "Thu, Dec 17".
   - `dayMonthText`: the same inside a sentence, "Dec 17".

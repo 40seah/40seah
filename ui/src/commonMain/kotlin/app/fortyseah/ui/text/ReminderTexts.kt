@@ -1,9 +1,8 @@
 package app.fortyseah.ui.text
 
 import app.fortyseah.data.BedikahSlot
-import app.fortyseah.design.res.am
-import app.fortyseah.design.res.pm
 import app.fortyseah.design.res.weekdays
+import app.fortyseah.design.text.amOrPm
 import app.fortyseah.design.text.clockText
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.ui.AppModel
@@ -294,13 +293,11 @@ private suspend fun clockTime(
     instant: Instant,
     tz: TimeZone,
     uses24HourClock: Boolean,
-): String =
-    clockText(
-        instant.toLocalDateTime(tz).time,
-        is24Hour = uses24HourClock,
-        am = getString(DesignRes.string.am),
-        pm = getString(DesignRes.string.pm),
-    )
+): String {
+    val time = instant.toLocalDateTime(tz).time
+    val clock = clockText(time, uses24HourClock)
+    return if (uses24HourClock) clock else getString(time.amOrPm, clock)
+}
 
 /** "Friday 4:12 PM". */
 private suspend fun dayAndTime(
