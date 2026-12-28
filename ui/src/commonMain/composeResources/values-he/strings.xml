@@ -201,8 +201,8 @@
         <item quantity="other">%1$d מהרישומים שלך השתנו</item>
     </plurals>
     <plurals name="changed_body">
-        <item quantity="one">אחרי העדכון הזה הרישום הזה נחשב ליום אחר.</item>
-        <item quantity="other">אחרי העדכון הזה הרישומים האלה נחשבים ליום אחר.</item>
+        <item quantity="one">אחרי העדכון הזה האפליקציה מחשבת את הרישום הזה אחרת.</item>
+        <item quantity="other">אחרי העדכון הזה האפליקציה מחשבת את הרישומים האלה אחרת.</item>
     </plurals>
     <plurals name="changed_check">
         <item quantity="one">לעבור עליו</item>

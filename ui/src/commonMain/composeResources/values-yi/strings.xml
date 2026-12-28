@@ -197,8 +197,8 @@
         <item quantity="other">%1$d פון אייערע רעקארדס האבן זיך געטוישט</item>
     </plurals>
     <plurals name="changed_body">
-        <item quantity="one">נאך דעם אפדעיט ציילט די רעקארד פאר אן אנדערן טאג.</item>
-        <item quantity="other">נאך דעם אפדעיט ציילן די רעקארדס פאר אן אנדערן טאג.</item>
+        <item quantity="one">נאך דעם אפדעיט רעכנט די עפ די רעקארד אנדערש.</item>
+        <item quantity="other">נאך דעם אפדעיט רעכנט די עפ די רעקארדס אנדערש.</item>
     </plurals>
     <plurals name="changed_check">
         <item quantity="one">קוקט איבער</item>

@@ -206,8 +206,8 @@
         <item quantity="other">%1$d of your entries changed</item>
     </plurals>
     <plurals name="changed_body">
-        <item quantity="one">After this update, this entry counts for another day.</item>
-        <item quantity="other">After this update, these entries count for another day.</item>
+        <item quantity="one">After this update, the app counts this entry differently.</item>
+        <item quantity="other">After this update, the app counts these entries differently.</item>
     </plurals>
     <plurals name="changed_check">
         <item quantity="one">Check it</item>
