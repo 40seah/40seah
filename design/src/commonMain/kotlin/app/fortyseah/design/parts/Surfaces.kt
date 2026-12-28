@@ -6,14 +6,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.dropShadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -67,16 +69,31 @@ fun DrawScope.drawSoftTint(
     drawPath(outline, Brush.verticalGradient(softTintColors(tint, sheen), bounds.top, bounds.bottom))
 }
 
-/** [drawSoftTint] filling [shape], for a tint that is a piece of its own, such as the calendar key's swatch. */
-@Composable
-fun Modifier.softTint(
+/**
+ * A calendar tint too pale to show by itself, in a [line] that runs inside [band]. A side with no corner, [left] or
+ * [right] zero, runs on into its neighbor, so it has no line: it is drawn past the band and cut off.
+ */
+fun DrawScope.drawOutlinedTint(
+    band: Rect,
+    left: CornerRadius,
+    right: CornerRadius,
     tint: Color,
-    shape: Shape,
-): Modifier {
-    val sheen = LocalPalette.current.sheen
-    return drawWithCache {
-        val outline = Path().apply { addOutline(shape.createOutline(size, layoutDirection, this@drawWithCache)) }
-        onDrawBehind { drawSoftTint(outline, tint, sheen) }
+    line: Color,
+) {
+    val width = Sizes.Outline.toPx()
+    val corner = maxOf(left.x, right.x)
+    // Past where the corner's curve ends, or it would show as a notch where two days of a stretch meet.
+    val past = corner + width
+    val box =
+        Rect(
+            if (left == CornerRadius.Zero) band.left - past else band.left,
+            band.top,
+            if (right == CornerRadius.Zero) band.right + past else band.right,
+            band.bottom,
+        ).deflate(width / 2)
+    clipRect(band.left, band.top, band.right, band.bottom) {
+        drawRoundRect(tint, box.topLeft, box.size, CornerRadius(corner))
+        drawRoundRect(line, box.topLeft, box.size, CornerRadius(corner), Stroke(width))
     }
 }
 

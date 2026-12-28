@@ -162,6 +162,15 @@ sealed interface StatusLine {
         override val date: LocalDate,
     ) : Dated
 
+    /** The first deadline for a hefsek has passed with none entered. */
+    data object AwaitingHefsek : StatusLine
+
+    /** The next day a hefsek can be done, [date], and its [deadline] then. */
+    data class NextHefsek(
+        val deadline: Instant,
+        override val date: LocalDate,
+    ) : Dated
+
     data object HefsekToday : StatusLine
 
     /** The hefsek must be done by [deadline] today: sunset, or candle lighting before Shabbos or Yom Tov. */
@@ -297,13 +306,16 @@ internal fun todayView(
             val day = checkNotNull(status.niddahDay)
             val segments = checkNotNull(cycle).daysBeforeHefsek
             ring = Ring.Segments(Tone.NIDDAH, segments, day.coerceIn(0, segments))
-            val next = status.next as? NextEntry.Hefsek
-            if (next?.deadlineToday != null) {
+            val next = status.next as NextEntry.Hefsek
+            if (next.deadlineToday != null) {
                 lines += StatusLine.HefsekToday
                 lines += StatusLine.HefsekBy(next.deadlineToday, next.nextDate)
+            } else if (status.separatedBy == SeparatedBy.AWAITING_HEFSEK) {
+                lines += StatusLine.AwaitingHefsek
+                lines += StatusLine.NextHefsek(next.nextDeadline, next.nextDate)
             } else {
                 lines += StatusLine.Separated(day)
-                next?.let { lines += StatusLine.EarliestHefsek(it.nextDate) }
+                lines += StatusLine.EarliestHefsek(next.nextDate)
             }
         }
 

@@ -339,17 +339,18 @@ class Snapshot internal constructor(
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
         val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
         val run = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), clock)
+        val ofDay = current.all.filter { dates[it.id] == date }.sortedBy { it.at }
+        // A day gone by without its hefsek was one of the wait: nothing was done on it, nor can be now.
+        val waited =
+            date < dayInProgress && view.standing == StatusLine.HefsekToday &&
+                ofDay.none { it.type == EntryType.HEFSEK }
         return Day(
             date = date,
             calendarDay = calendarDay(date),
-            standing = view.standing,
+            standing = if (waited) StatusLine.AwaitingHefsek else view.standing,
             action = view.action,
             onahs = onahsOn(date, run.onahs, tz) { dates[it] },
-            entryIds =
-                current.all
-                    .filter { dates[it.id] == date }
-                    .sortedBy { it.at }
-                    .map { it.id },
+            entryIds = ofDay.map { it.id },
             zmanim = zmanim,
             counts = run.dayCounts(date, DAY_CARD_INTERVALS),
             // A record of the day: its bedikos stay once the mikvah has ended the seven days.

@@ -10,13 +10,16 @@ import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.testing.MemoryRelay
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
+import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.model.Tint
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.model.tint
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
@@ -129,6 +132,16 @@ class HowToScreenshotTest : ScreenshotTests() {
         assertEquals(Tint.entries.toSet(), cells.flatMap { it.own.shades }.map { it.tint }.toSet())
         assertTrue(cells.any { it.own.pending.isNotEmpty() }, "and the hatch")
         assertTrue(cells.none { it.isToday }, "a circle the key says nothing of")
+    }
+
+    @Test
+    fun theWaitForAHefsekHasItsLineInTheWeeksAndInTheKey() {
+        val drawn = mapOf<String, @Composable () -> Unit>("weeks" to { WeeksPicture() }, "key" to { TintKey() })
+        drawn.forEach { (name, content) ->
+            lightAndDark("awaiting-$name", content = content, read = { palette, image ->
+                assertTrue(image.shows(palette.status.awaitingHefsekOutline), "the line in the $name")
+            })
+        }
     }
 
     @Test

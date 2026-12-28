@@ -407,8 +407,9 @@ data class Cycle(
     val startDate: LocalDate,
     /** Day 1 of the days before the hefsek: [startSlot]'s, or the day before by [SightingAfterSunset]. */
     val firstDay: LocalDate,
-    /** The first civil date a hefsek can be done, and the deadline on that date. */
+    /** The first civil date a hefsek can be done. */
     val earliestHefsekDate: LocalDate,
+    /** The first deadline for one: that date's, or the day after's when the cycle began past it. */
     val earliestHefsekDeadline: Instant,
     val hefsekId: String? = null,
     val hefsekAt: Instant? = null,
@@ -646,14 +647,20 @@ data class Timeline(
 
     /** Every stretch she is separated, in the order of [SeparatedBy]; they may overlap. */
     val separatedSpans: List<SeparatedSpan> by lazy {
-        periods.mapNotNull { p ->
-            val by =
-                when (p.kind) {
-                    PeriodKind.NIDDAH -> SeparatedBy.NIDDAH
-                    PeriodKind.SEVEN_DAYS, PeriodKind.BEFORE_MIKVAH -> SeparatedBy.SEVEN_DAYS
-                    PeriodKind.PERMITTED -> return@mapNotNull null
+        periods.flatMap { p ->
+            when (p.kind) {
+                PeriodKind.NIDDAH -> {
+                    beforeHefsek(p)
                 }
-            SeparatedSpan(by, p.start, p.end)
+
+                PeriodKind.SEVEN_DAYS, PeriodKind.BEFORE_MIKVAH -> {
+                    listOf(SeparatedSpan(SeparatedBy.SEVEN_DAYS, p.start, p.end))
+                }
+
+                PeriodKind.PERMITTED -> {
+                    emptyList()
+                }
+            }
         } +
             onahs.map { onah ->
                 // Open until its bedikah only while she awaits one, permitted; otherwise a period covers the rest.
@@ -661,6 +668,15 @@ data class Timeline(
                 SeparatedSpan(SeparatedBy.ONAH, onah.start, until, onah.end)
             } +
             pendingShailahs.map { SeparatedSpan(SeparatedBy.SHAILAH, it.at, it.until) }
+    }
+
+    /** A niddah [period] up to the first hefsek deadline of its cycle, and from it on, while no hefsek is entered. */
+    private fun beforeHefsek(period: Period): List<SeparatedSpan> {
+        val due = checkNotNull(cycleAt(period.start)).earliestHefsekDeadline
+        return listOfNotNull(
+            SeparatedSpan(SeparatedBy.NIDDAH, period.start, listOfNotNull(due, period.end).min()),
+            SeparatedSpan(SeparatedBy.AWAITING_HEFSEK, due, period.end).takeIf { it.end == null || due < it.end },
+        )
     }
 
     /** The latest shailah asked by [at] that no new cycle had ended the wait of by then. */
@@ -706,6 +722,10 @@ data class PendingShailah(
 @EngineOnly
 fun Timeline.periodAt(at: Instant): Period? = periods.lastOrNull { it.start <= at && (it.end == null || it.end > at) }
 
+/** The latest cycle begun by [at], also once its mikvah ended it; null before the first. */
+@EngineOnly
+fun Timeline.cycleAt(at: Instant): Cycle? = cycles.lastOrNull { it.start <= at }
+
 /** The cycle among [Timeline.cycles] whose [Cycle.bedikahDays] hold [date] and are still kept on it. */
 @EngineOnly
 fun Timeline.sevenDaysOn(date: LocalDate): Cycle? =
@@ -713,7 +733,11 @@ fun Timeline.sevenDaysOn(date: LocalDate): Cycle? =
 
 /** Why she is separated over a [SeparatedSpan]. */
 enum class SeparatedBy {
+    /** From a sighting until a hefsek, or the first deadline for one. */
     NIDDAH,
+
+    /** Niddah still, that deadline past with no hefsek entered. */
+    AWAITING_HEFSEK,
 
     /** The seven days, and after them until the mikvah. */
     SEVEN_DAYS,

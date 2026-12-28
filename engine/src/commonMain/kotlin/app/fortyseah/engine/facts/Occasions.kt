@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
+import app.fortyseah.engine.rules.cycleAt
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.periodAt
@@ -183,6 +184,6 @@ private fun hefsekDueBefore(
     window: RestWindow,
 ): Boolean {
     if (timeline.periodAt(window.start)?.kind != PeriodKind.NIDDAH) return false
-    val cycle = timeline.cycles.lastOrNull { it.start < window.start } ?: return false
+    val cycle = timeline.cycleAt(window.start) ?: return false
     return cycle.earliestHefsekDate <= window.eve
 }
