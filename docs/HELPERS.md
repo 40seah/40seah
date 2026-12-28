@@ -2027,6 +2027,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   thread Compose tidies its scenes on.
 - `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
   `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Without one they stand still.
+- `headingsDrawn`: every text a screen reader takes for a heading.
 - `textsDrawn`: every text a composed screen places, at once or some frames on, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, its placeholders filled if given, to compare with what
   `textsDrawn` found.

@@ -847,3 +847,7 @@ fun textsDrawn(
     frames: Int = 0,
     content: @Composable () -> Unit,
 ): List<String> = nodesDrawn(content = content, frames = frames, read = ::textsOf)
+
+/** Every text of [content] that a screen reader takes for a heading. */
+fun headingsDrawn(content: @Composable () -> Unit): List<String> =
+    nodesDrawn(content = content) { if (SemanticsProperties.Heading in it.config) textsOf(it) else emptyList() }

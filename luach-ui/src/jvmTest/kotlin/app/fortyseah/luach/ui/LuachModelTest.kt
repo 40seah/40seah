@@ -175,12 +175,23 @@ class LuachModelTest {
     @Test
     fun anotherPresetTakesThePlaceOfWhatHeChanged() {
         val model = app.openAt()
+        val before =
+            model.shitos.settings
+                .all()
+                .keys
         model.choose(tzeis, "72-minutes")
         model.shitos.saveRules(model.shitos.rules.copy(candleLightingMinutes = 40))
         assertEquals(listOf(tzeis, CalendarTime.CANDLE_LIGHTING.key), model.shitos.changed())
         model.shitos.pick(tanya)
         assertEquals(emptyList(), model.shitos.changed())
         assertEquals(tanya.rules, model.shitos.rules)
+        assertEquals(
+            before + LuachSetting.PRESET.key,
+            model.shitos.settings
+                .all()
+                .keys,
+            "only the preset is stored",
+        )
     }
 
     @Test
@@ -212,15 +223,19 @@ class LuachModelTest {
         assertEquals(15, dawn.common.size + dawn.others.size)
     }
 
-    /** Erev Pesach, which has the most of them, and a short night. */
+    /** Erev Pesach, which has the most of them, a short night, and one that does not get dark. */
     @Test
     fun theSettingsHaveTheTimesOfTheDaysList() {
-        for ((date, place) in listOf(LocalDate(2027, 4, 21) to brooklyn, LocalDate(2027, 6, 21) to london)) {
-            val model = app.openAt(place).apply { shitos.pick(tanya) }
-            val listed = model.zmanim(date, place).rows.associate { it.title to it.at }
-            val candles = CalendarTime.CANDLE_LIGHTING.key
-            for (key in ZmanChoice.DAILY + ZmanChoice.OCCASIONAL - candles) {
-                assertEquals(listed[zmanimCardTitle(key)], model.shitos.timeOf(key, date, place), "$date $key")
+        val june = LocalDate(2027, 6, 21)
+        for ((date, place) in listOf(LocalDate(2027, 4, 21) to brooklyn, june to london, june to helsinki)) {
+            val model = app.openAt(place)
+            for (preset in ZmanimPreset.ALL) {
+                model.shitos.pick(preset)
+                val listed = model.zmanim(date, place).rows.associate { it.title to it.at }
+                for (key in ZmanChoice.DAILY + ZmanChoice.OCCASIONAL - CalendarTime.CANDLE_LIGHTING.key) {
+                    val shown = model.shitos.timeOf(key, date, place)
+                    assertEquals(listed[zmanimCardTitle(key)], shown, "$date ${preset.authority} $key")
+                }
             }
         }
     }

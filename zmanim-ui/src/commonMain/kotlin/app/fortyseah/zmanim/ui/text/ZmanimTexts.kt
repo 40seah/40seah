@@ -22,6 +22,7 @@ import app.fortyseah.zmanim.ui.res.shita_after_midday
 import app.fortyseah.zmanim.ui.res.shita_after_molad
 import app.fortyseah.zmanim.ui.res.shita_ask_a_rav
 import app.fortyseah.zmanim.ui.res.shita_by_fixed_midday
+import app.fortyseah.zmanim.ui.res.shita_great_need
 import app.fortyseah.zmanim.ui.res.shita_later_of
 import app.fortyseah.zmanim.ui.res.shita_magen_avraham
 import app.fortyseah.zmanim.ui.res.shita_new_york
@@ -101,6 +102,7 @@ fun warningText(warning: ShitaWarning?): String? =
         null -> null
         ShitaWarning.ONLY_STRICTER -> zmanName(Res.string.shita_only_stricter)
         ShitaWarning.ASK_A_RAV -> stringResource(Res.string.shita_ask_a_rav)
+        ShitaWarning.GREAT_NEED -> stringResource(Res.string.shita_great_need)
         ShitaWarning.NEW_YORK -> stringResource(Res.string.shita_new_york)
     }
 

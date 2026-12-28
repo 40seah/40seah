@@ -45,6 +45,7 @@ import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.Shita
+import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.ui.ZmanimCard
@@ -151,7 +152,7 @@ internal fun ZmanimPage(
     HelpRow(model, HelpTopic.ROUNDING)
 }
 
-/** What the zman with zmanim table [key] goes by: its shita, its minutes, or "Off". */
+/** What the zman with zmanim table [key] goes by: its shita with the library's warning, its minutes, or "Off". */
 @Composable
 private fun chosenText(
     shitos: ShitosKeeper,
@@ -160,7 +161,7 @@ private fun chosenText(
     if (key == CalendarTime.CANDLE_LIGHTING.key) {
         howText(How.BeforeSunset(shitos.rules.candleLightingMinutes))
     } else {
-        shitos.choice(key).chosen?.let { shitaText(it) } ?: onOff(false)
+        shitos.choice(key).chosen?.let { howText(How.ByShita(it)) } ?: onOff(false)
     }
 
 /** Asks before a preset takes the place of the zmanim he [changed], and names them. */
@@ -190,8 +191,11 @@ internal fun ZmanPage(
     val shitos = model.shitos
     if (key == CalendarTime.CANDLE_LIGHTING.key) {
         val rules = remember(model.revision) { shitos.rules }
-        val note = howText(How.BeforeSunset(rules.candleLightingMinutes))
-        ZmanimCard(key, rules, emptyMap(), place, now, note, shitos::saveRules, onShitos = { _, _ -> })
+        ZmanimCard(key, rules, emptyMap(), place, now, chosenText(shitos, key), shitos::saveRules, onShitos = {
+            _,
+            _,
+            ->
+        })
         return
     }
     val choice = remember(key, model.revision) { shitos.choice(key) }
@@ -208,8 +212,7 @@ internal fun ZmanPage(
         val said =
             listOfNotNull(
                 if (chosen) stringResource(Res.string.zman_yours) else null,
-                at?.let { timeText(it, place.timeZone) },
-                if (at == null && !choice.isDaily) null else timeNote(at, today, place, sun),
+                if (at == null && !choice.isDaily) null else timeOrWhyNone(at, today, place, sun),
                 warningText(shita.warning),
             )
         ChoiceRow(
@@ -252,6 +255,15 @@ internal fun ZmanPage(
     }
 }
 
+/** The time [at] and what is said beside it, for a row that has no column of times. */
+@Composable
+private fun timeOrWhyNone(
+    at: Instant?,
+    date: LocalDate,
+    place: Place,
+    sun: SunKind?,
+): String? = dateLineOrNull(listOfNotNull(at?.let { timeText(it, place.timeZone) }, timeNote(at, date, place, sun)))
+
 /** When Chanukah candles are lit on a weekday, each choice with its time today. */
 @Composable
 internal fun ChanukahPage(
@@ -266,12 +278,7 @@ internal fun ChanukahPage(
         ChanukahLighting.entries,
         remember(model.revision) { shitos.chanukah },
         { howText(it.how) },
-        note = { lighting ->
-            val at = lighting.on(day.times)
-            dateLineOrNull(
-                listOfNotNull(at?.let { timeText(it, place.timeZone) }, timeNote(at, today, place, day.kind)),
-            )
-        },
+        note = { timeOrWhyNone(it.on(day.times), today, place, day.kind) },
         onPick = { shitos.chanukah = it },
     )
     HelpRow(model, HelpTopic.CHANUKAH)

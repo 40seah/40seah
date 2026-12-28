@@ -40,6 +40,7 @@ import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
+import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.shell.res.section_help
@@ -153,13 +154,13 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             pressBack()
             render()
             assertTrue("Gra, 1 changed" in texts(), "${texts()}")
-            assertTrue("26° · Changed" in texts(), "${texts()}")
+            assertTrue("26° · Only l’chumra · Changed" in texts(), "${texts()}")
             tap("Alos hashachar")
             assertTrue(down("26°")!! < down("16.1°")!!, "his is first once he comes back")
             pressBack()
             render()
             tap(string(Res.string.preset_undo))
-            assertTrue("Alos hashachar · 26°" in texts(), "what goes back is told first: ${texts()}")
+            assertTrue("Alos hashachar · 26° · Only l’chumra" in texts(), "what goes back is told first: ${texts()}")
             tap(string(DesignRes.string.cancel))
             assertTrue("Gra, 1 changed" in texts())
             tap(string(Res.string.preset_undo))
@@ -475,10 +476,19 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
-    fun theLibrarysWarningIsAlsoOnTheDaysList() {
+    fun theLibrarysWarningIsAlsoOnTheDaysListAndInSettings() {
         val model = app.openAt()
         model.shitos.choose(model.shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("120-minutes"))
         onScreen(model) { assertTrue("120 minutes after shkiah · Only l’chumra" in texts(), "${texts()}") }
+        model.pages.push(LuachPage.Card.ZMANIM)
+        onScreen(model) { assertTrue("120 minutes · Only l’chumra · Changed" in texts(), "${texts()}") }
+    }
+
+    @Test
+    fun aScreenReaderCanGoFromOneQuestionOfTheHelpToTheNext() {
+        for (topic in HelpTopic.entries) {
+            assertEquals(topic.answers.map { string(it.first) }, headingsDrawn { HelpPage(topic) })
+        }
     }
 
     /** By the names the list calls them. */

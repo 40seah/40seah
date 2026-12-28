@@ -23,7 +23,8 @@ it is. The list of shitos both apps read had the common ones alone, 2 to 4 for a
 - **Shabbos and Yom Tov end at 8.5°, or at tzeis if it is later,** in every preset and by every tzeis he picks
   (`ZmanimPreset.END_OF_SHABBOS`). It is the end the Baal HaTanya's own calendar gives them (ADR 0122). The library says
   that Ateret Torah's 40 minutes are for working out the other zmanim and that his calendars print no tzeis, and it
-  warns against ending Shabbos by the earliest of the others. The page of tzeis says so.
+  warns against ending Shabbos by the earliest of the others. The page of tzeis says
+  when they end. On a weekday the 40 minutes are his preset's tzeis, as the owner chose.
 - **Misheyakir and the bein hashmashos of Rabbeinu Tam start off,** as the library marks no shita of theirs as the usual
   one. Only a zman his preset starts without can be turned off.
 - **Every shita the library has can be picked,** of every zman there is a choice in. Chatzos is not one: the owner's
@@ -45,7 +46,7 @@ it is. The list of shitos both apps read had the common ones alone, 2 to 4 for a
 - **Each zman's page has his shita first,** then the common ones by the clock, and every other one in a row that opens.
   Common are the usual ones and whatever a preset goes by. Each has its time today or why it has none, and what
   the library warns of (`ShitaWarning`): that it is only to be stricter, that it is not to be relied on without asking a
-  rav, or that it is for around New York. The day's list has the warning too.
+  rav, that it is only for great need, or that it is for around New York. The day's list has the warning too.
 - **Chanukah candles.** He picks tzeis, where the app starts, 20 minutes after shkiah, or shkiah
   (`ChanukahLighting`, ADR 0127), and the evening's time is on the day's list. On Erev Shabbos it is before the
   Shabbos candles and on Motzei Shabbos never before Shabbos ends.

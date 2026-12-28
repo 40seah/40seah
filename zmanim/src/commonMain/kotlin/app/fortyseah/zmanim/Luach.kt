@@ -21,6 +21,9 @@ enum class ShitaWarning {
     /** Very early, and not to be relied on without asking a rav. */
     ASK_A_RAV,
 
+    /** Only when there is no other way (bish'as hadchak). */
+    GREAT_NEED,
+
     /** Not for places farther north or south than New York. */
     NEW_YORK,
 }

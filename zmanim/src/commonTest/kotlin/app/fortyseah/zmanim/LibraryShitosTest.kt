@@ -80,6 +80,8 @@ class LibraryShitosTest {
         val far = listOf("26-degrees", "120-minutes", "120-seasonal-minutes")
         assertEquals(far, marked(LuachZman.DAWN.library))
         assertEquals(far.toSet(), marked(TZEIS_SHITOS).toSet())
+        assertEquals(listOf("mga-120-minutes"), marked(LuachZman.LATEST_SHEMA.library))
+        assertEquals(listOf("mga-120-minutes"), marked(LuachZman.LATEST_SHACHARIS.library))
         // All but those that end near sunset, and the Magen Avraham's by 60 minutes.
         val plag = LuachZman.PLAG_HAMINCHA.library
         val free = plag.all.map { it.key } - marked(plag).toSet()
@@ -99,10 +101,12 @@ class LibraryShitosTest {
     }
 
     @Test
-    fun theTzeisTheLibraryWarnsOfInWordsHaveItsWarning() {
-        val warned = TZEIS_SHITOS.all.groupBy({ it.warning }) { it.key }
+    fun theOthersTheLibraryWarnsOfInWordsHaveItsWarning() {
+        val warned =
+            (LuachZman.entries.map { it.library } + TZEIS_SHITOS).flatMap { it.all }.groupBy({ it.warning }) { it.key }
         val askARav = listOf("13.5-seasonal-minutes", "4.42-degrees", "4.66-degrees", "4.8-degrees")
         assertEquals(askARav, warned[ShitaWarning.ASK_A_RAV])
+        assertEquals(listOf("66-seasonal-minutes"), warned[ShitaWarning.GREAT_NEED])
         assertEquals(listOf("50-minutes"), warned[ShitaWarning.NEW_YORK])
     }
 

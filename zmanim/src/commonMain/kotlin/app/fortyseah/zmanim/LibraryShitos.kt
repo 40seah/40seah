@@ -101,12 +101,12 @@ private val OTHERS: Map<LuachZman, List<Shita>> =
             listOf(
                 Shita("12.85-degrees") { it.misheyakir12Point85Degrees },
                 Shita("9.5-degrees") { it.misheyakir9Point5Degrees },
-                Shita("66-seasonal-minutes") { it.misheyakir66MinutesZmanis },
+                Shita("66-seasonal-minutes", ShitaWarning.GREAT_NEED) { it.misheyakir66MinutesZmanis },
                 Shita("60-seasonal-minutes") { it.misheyakir60MinutesZmanis },
             ),
         LuachZman.LATEST_SHEMA to
             listOf(
-                Shita("mga-120-minutes") { it.sofZmanShmaMGA120Minutes },
+                Shita("mga-120-minutes", ShitaWarning.ONLY_STRICTER) { it.sofZmanShmaMGA120Minutes },
                 Shita("mga-96-minutes") { it.sofZmanShmaMGA96Minutes },
                 Shita("mga-96-seasonal-minutes") { it.sofZmanShmaMGA96MinutesZmanis },
                 Shita("mga-90-minutes") { it.sofZmanShmaMGA90Minutes },
@@ -128,7 +128,7 @@ private val OTHERS: Map<LuachZman, List<Shita>> =
             ),
         LuachZman.LATEST_SHACHARIS to
             listOf(
-                Shita("mga-120-minutes") { it.sofZmanTfilaMGA120Minutes },
+                Shita("mga-120-minutes", ShitaWarning.ONLY_STRICTER) { it.sofZmanTfilaMGA120Minutes },
                 Shita("mga-96-minutes") { it.sofZmanTfilaMGA96Minutes },
                 Shita("mga-96-seasonal-minutes") { it.sofZmanTfilaMGA96MinutesZmanis },
                 Shita("mga-90-minutes") { it.sofZmanTfilaMGA90Minutes },
