@@ -12,6 +12,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.time.Instant
 
@@ -45,6 +46,19 @@ class StoredSettingsTest {
             }
         }
         assertEquals(1, seen.size)
+    }
+
+    @Test
+    fun aRemovedSettingOfThePhoneLeavesNothingInItsRow() {
+        val city = TestSetting("city")
+        settings.put(city, JsonPrimitive("Boston"))
+        settings.remove(city)
+        assertNull(settings[city])
+        val row =
+            store.db.settingsQueries
+                .byKey(city.key)
+                .executeAsOne()
+        assertFalse("Boston" in row.value_)
     }
 
     @Test

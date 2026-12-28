@@ -195,6 +195,26 @@
     <string name="old_shailah_title">מה ענה הרב?</string>
     <string name="old_shailah_body">ל[שאלה](shailah) מ־%1$s עדיין אין תשובה, ולכן האפליקציה מציגה "אסורה".</string>
     <string name="old_shailah_waiting">עדיין ממתינה</string>
+    <plurals name="changed_title">
+        <item quantity="one">אחד הרישומים שלך השתנה</item>
+        <item quantity="two">שניים מהרישומים שלך השתנו</item>
+        <item quantity="other">%1$d מהרישומים שלך השתנו</item>
+    </plurals>
+    <plurals name="changed_body">
+        <item quantity="one">אחרי העדכון הזה האפליקציה מחשבת את הרישום הזה אחרת.</item>
+        <item quantity="other">אחרי העדכון הזה האפליקציה מחשבת את הרישומים האלה אחרת.</item>
+    </plurals>
+    <plurals name="changed_check">
+        <item quantity="one">לעבור עליו</item>
+        <item quantity="other">לעבור עליהם</item>
+    </plurals>
+    <string name="changed_list_title">לעבור על הרישומים</string>
+    <string name="changed_was">לפני כן: %1$s</string>
+    <string name="changed_was_not">לפני כן הרישום לא נחשב</string>
+    <string name="changed_now">עכשיו: %1$s</string>
+    <string name="changed_now_not">עכשיו הרישום לא נחשב</string>
+    <string name="changed_fix">לתקן</string>
+    <string name="changed_leave">להשאיר כך</string>
     <string name="settings_past_periods">וסתות קודמות</string>
     <string name="past_intro">יש להוסיף את תאריכי ההתחלה האחרונים, מהחדש לישן, עד שישה, כדי שההפלגה תחושב מהיום הראשון.</string>
     <string name="past_add">הוספת תאריך</string>
