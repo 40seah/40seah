@@ -38,7 +38,6 @@ import app.fortyseah.design.parts.TileDrag
 import app.fortyseah.design.parts.TileGrid
 import app.fortyseah.design.parts.heldBy
 import app.fortyseah.design.parts.namedActions
-import app.fortyseah.design.parts.press
 import app.fortyseah.design.parts.rememberMessages
 import app.fortyseah.design.parts.rememberTileDrag
 import app.fortyseah.design.parts.scrollingPage
@@ -143,7 +142,7 @@ internal fun TodayTab(
                     sunLine(day)?.let { Note(it) }
                 }
                 TodayBanner(today, place, model.shitos.chanukah, opened, model.todays::saw) { matter ->
-                    (matter as? TileFact)?.let(model::opens)?.let { (name, open) -> stringResource(name) to open }
+                    (matter as? TileFact)?.let { model.opens(it) }
                 }
                 TilesTitle { adding = true }
                 Tiles(model, today, place, drag, page, arrange)
@@ -160,11 +159,12 @@ internal fun TodayTab(
     if (adding) AddTileSheet(model, onClose = { adding = false }) { arrange(it, Drop.Pin) }
 }
 
-/** What a tap on [fact] opens, and its name: a zman's sheet, or the nights of Kiddush Levana on the Luach tab. */
-private fun LuachModel.opens(fact: TileFact): Pair<StringResource, () -> Unit>? =
+/** What a tap on [fact] opens, by its name: a zman's sheet, or the nights of Kiddush Levana on the Luach tab. */
+@Composable
+private fun LuachModel.opens(fact: TileFact): Pair<String, () -> Unit>? =
     when (fact) {
         is ZmanFact -> {
-            Res.string.today_shitos to { openZman = fact.zman to fact.date }
+            stringResource(Res.string.today_shitos) to { openZman = fact.zman to fact.date }
         }
 
         is NextZman -> {
@@ -172,7 +172,7 @@ private fun LuachModel.opens(fact: TileFact): Pair<StringResource, () -> Unit>? 
         }
 
         is KiddushLevana -> {
-            Res.string.tab_luach to {
+            stringResource(Res.string.tab_luach) to {
                 luachDay = fact.nights[fact.tonight ?: 0].first
                 selectTab(LuachTab.LUACH)
             }
@@ -289,7 +289,6 @@ private fun Tiles(
     TileGrid(tiles, { it.placed.tile.key }, look.size, ::isWide) { shown, modifier ->
         val tile = shown.placed.tile
         val at = tiles.indexOf(shown)
-        val opens = model.opens(shown.fact)
         val moves =
             listOf(Res.string.tile_move_up to at - 1, Res.string.tile_move_down to at + 1).mapNotNull { (name, to) ->
                 tiles.getOrNull(to)?.let { name to Drop.On(it.placed.tile.key) }
@@ -301,8 +300,7 @@ private fun Tiles(
             place,
             model::now,
             modifier
-                .press(opens?.second, label = opens?.first?.let { stringResource(it) })
-                .heldBy(drag, tile.key)
+                .heldBy(drag, tile.key, look.size.shape, model.opens(shown.fact))
                 .namedActions(
                     pinText(shown.placed.isPinned) to { arrange(tile, Drop.Pin) },
                     *drops.map { (name, on) -> stringResource(name) to { arrange(tile, on) } }.toTypedArray(),

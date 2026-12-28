@@ -2,15 +2,35 @@ package app.fortyseah.luach.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.parts.scrollingPage
+import app.fortyseah.design.res.remove
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.tile_add
+import app.fortyseah.luach.ui.res.tile_follow
+import app.fortyseah.luach.ui.res.tile_pin
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.luach.ui.today.TodayBanner
 import app.fortyseah.luach.ui.today.TodayTab
+import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.advance
+import app.fortyseah.screenkit.finger
+import app.fortyseah.screenkit.nodesThatCan
+import app.fortyseah.screenkit.perform
+import app.fortyseah.screenkit.performNamed
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapText
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.zmanim.CardLevel
 import app.fortyseah.zmanim.LuachZman
@@ -21,8 +41,13 @@ import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.library
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+import app.fortyseah.design.res.Res as DesignRes
 
 /** Today on the design's sample days, and each kind of card the banner has. */
 class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
@@ -57,6 +82,71 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
                     "$card".lowercase() to named(model()) { CardOf(card, it, brooklyn, it.now()) }
                 },
         )
+
+    /** What comes up over the page: a new card's name, a held tile's two places, Undo, and the two sheets. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun whatComesUpOverThePageIsWholeAtEveryTextSize() =
+        inEveryLanguage { suffix, rtl ->
+            FONT_SCALES.forEach { fontScale ->
+                val waits = UnconfinedTestDispatcher()
+
+                fun whole(
+                    name: String,
+                    model: LuachModel = model(),
+                    open: (ImageComposeScene) -> Long,
+                ) = drawnWhole(
+                    "today-$name-x${fontScale.toInt()}-$suffix",
+                    TestWindow.PHONE,
+                    rtl,
+                    fontScale,
+                    waits = waits,
+                    open = open,
+                ) { LuachApp(model, dark = false) }
+
+                whole("hint", model(DAYS.getValue("omer"))) {
+                    val opened = it.settle(0)
+                    waits.advance(2.seconds)
+                    // The cards slide to both sides and back.
+                    it.settle(it.settle(opened))
+                }
+                val pinned = model().apply { todays.put(EVERYTHING.take(2)) }
+                whole("held", pinned) {
+                    val opened = it.settle(0)
+                    val tile =
+                        it.nodesThatCan(SemanticsActions.OnClick).last { node ->
+                            node.offers(Res.string.tile_follow)
+                        }
+                    it.finger(PointerEventType.Press, tile.boundsInRoot.center, opened)
+                    waits.advance(1.seconds)
+                    it.settle(opened)
+                }
+                whole("removed") {
+                    val opened = it.settle(0)
+                    it
+                        .nodesThatCan(SemanticsActions.OnClick)
+                        .last { node -> node.offers(Res.string.tile_pin) }
+                        .performNamed(string(DesignRes.string.remove))
+                    it.settle(opened)
+                }
+
+                fun risen(
+                    scene: ImageComposeScene,
+                    time: Long,
+                ): Long {
+                    // Only a sheet's handle can also send it away.
+                    scene.nodesThatCan(SemanticsActions.Dismiss).single().perform(SemanticsActions.Expand)
+                    return scene.settle(time)
+                }
+                whole("add") { risen(it, it.tapText(string(Res.string.tile_add), it.settle(0))) }
+                val sheet = model().apply { openZman = LuachZman.LATEST_SHEMA to brooklyn.dateOf(now()) }
+                whole("sheet", sheet) { risen(it, it.settle(0)) }
+            }
+        }
+
+    /** Whether a screen reader can do what is called [name] here. */
+    private fun SemanticsNode.offers(name: StringResource) =
+        config.getOrNull(SemanticsActions.CustomActions).orEmpty().any { it.label == string(name) }
 
     private fun everything(
         size: TileSize,

@@ -16,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.SHARED_ROW_FONT_SCALE
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import kotlinx.coroutines.CoroutineScope
@@ -116,6 +118,8 @@ class Messages internal constructor(
         SnackbarHost(host, modifier) {
             Snackbar(
                 it,
+                // In large text the two do not fit side by side.
+                actionOnNewLine = LocalDensity.current.fontScale > SHARED_ROW_FONT_SCALE,
                 shape = RoundedCornerShape(Corner.Card),
                 containerColor = color(p.text),
                 contentColor = color(p.background),

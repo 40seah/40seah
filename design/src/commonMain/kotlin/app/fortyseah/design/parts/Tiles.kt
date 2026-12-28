@@ -21,8 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -50,6 +50,9 @@ enum class TileSize(
     LARGE("large", 2),
     SMALL("small", 3),
     LIST("list", 1),
+    ;
+
+    val shape: Shape get() = RoundedCornerShape(if (this == LARGE) Corner.Tile else Corner.Card)
 }
 
 /** The ground of a tile, its outline and its text. */
@@ -94,12 +97,10 @@ fun Tile(
     picture: (@Composable () -> Unit)? = null,
 ) {
     val type = MaterialTheme.typography
-    val shape = RoundedCornerShape(if (size == TileSize.LARGE) Corner.Tile else Corner.Card)
     val frame =
         modifier
-            .clip(shape)
-            .background(color(colors.ground))
-            .border(Sizes.Outline, color(colors.line), shape)
+            .background(color(colors.ground), size.shape)
+            .border(Sizes.Outline, color(colors.line), size.shape)
             .padding(horizontal = if (size == TileSize.SMALL) Space.Small else Space.Medium, vertical = Space.Small)
     val alone = text.name.takeUnless { isNamed }
     if (size == TileSize.LIST || isWide) {

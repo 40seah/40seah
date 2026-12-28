@@ -42,7 +42,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import app.fortyseah.design.res.Res as DesignRes
@@ -219,23 +218,19 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
-    fun aNewCardIsNamedOnceAndNotAgainWhenHeComesBack() {
+    fun aNewCardIsNamedOnceAndNotAgainOnceHeKnowsOfIt() {
         val app = TestApp("2027-05-16T21:40")
-        val model = app.openAt()
-        // The name alone, not the title of its card, which the pager may keep beside the one on show.
         val levana = string(Res.string.kiddush_levana)
-        val named = { shown: List<String> -> shown.count { it == levana } }
-        onToday(model) {
-            val before = named(texts())
+        onToday(app.openAt()) {
+            assertFalse(levana in texts(), "${texts()}")
             after(seconds = 1.6)
-            assertEquals(before + 1, named(texts()), "${texts()}")
+            assertTrue(levana in texts(), "${texts()}")
             after(seconds = 4.0)
-            assertEquals(before, named(texts()), "it goes once it was read")
-            app.clock.advance(1.hours)
-            model.returnToApp()
-            render()
+            assertFalse(levana in texts(), "it goes once it was read")
+        }
+        onToday(app.open()) {
             after(seconds = 1.6)
-            assertEquals(before, named(texts()), "he knows of it")
+            assertFalse(levana in texts(), "${texts()}")
         }
     }
 

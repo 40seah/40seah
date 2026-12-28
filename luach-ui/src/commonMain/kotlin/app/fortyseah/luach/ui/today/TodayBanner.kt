@@ -314,14 +314,7 @@ private class Card(
         val name = stringResource(Res.string.rosh_chodesh, hebrewMonthName(month.month))
         Head(stringResource(Res.string.mevorchim_shabbos), name)
         val days = month.roshChodesh.map { weekdayText(it.dayOfWeek) }
-        val on =
-            if (days.size >
-                1
-            ) {
-                stringResource(Res.string.this_and_that, days.first(), days.last())
-            } else {
-                days.first()
-            }
+        val on = days.singleOrNull() ?: stringResource(Res.string.this_and_that, days.first(), days.last())
         Figure(AnnotatedString(on), MaterialTheme.typography.headlineMedium, chip = null)
         Line(moladText(month.molad))
         Line(stringResource(Res.string.molad_announced))

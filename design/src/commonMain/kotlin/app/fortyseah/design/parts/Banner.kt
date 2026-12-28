@@ -240,7 +240,8 @@ private fun HintedName(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (before) Arrow()
-        OneLine(name, MaterialTheme.typography.labelMedium, ink, Modifier.weight(1f, fill = false))
+        // Two of them share a line with the dots, over the card's picture.
+        CapFontScale(1f) { OneLine(name, MaterialTheme.typography.labelMedium, ink, Modifier.weight(1f, fill = false)) }
         if (!before) Arrow()
     }
 }

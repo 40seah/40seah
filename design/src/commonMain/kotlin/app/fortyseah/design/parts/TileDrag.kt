@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -46,12 +47,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.zIndex
+import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
-import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.WholeWords
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.motion
 
@@ -74,6 +76,9 @@ class TileDrag internal constructor(
     private val onDrop: (String, Drop) -> Unit,
 ) {
     private val places = mutableMapOf<Drop, LayoutCoordinates>()
+
+    /** Each tile where it is drawn, which for the one held is under the finger and not in its place. */
+    private val drawn = mutableMapOf<String, LayoutCoordinates>()
 
     /** The key of the tile held. */
     var held: String? by mutableStateOf(null)
@@ -102,6 +107,13 @@ class TileDrag internal constructor(
         places[drop] = at
     }
 
+    internal fun drawn(
+        key: String,
+        at: LayoutCoordinates,
+    ) {
+        drawn[key] = at
+    }
+
     internal fun lift(
         key: String,
         at: Offset,
@@ -112,12 +124,12 @@ class TileDrag internal constructor(
         feel.performHapticFeedback(HapticFeedbackType.LongPress)
     }
 
-    /** The finger is [at] a point of the tile [key], where the page has it. */
+    /** The finger is [at] a point of the tile [key] as it is drawn. */
     internal fun moveTo(
         key: String,
         at: Offset,
     ) {
-        places[Drop.On(key)]?.let { finger = it.positionInRoot() + at }
+        drawn[key]?.let { finger = it.localToRoot(at) }
     }
 
     /** How far the tile held is from its place on the page. */
@@ -156,13 +168,28 @@ fun rememberTileDrag(onDrop: (key: String, on: Drop) -> Unit): TileDrag {
     return remember(feel) { TileDrag(feel) { key, on -> latest(key, on) } }
 }
 
-/** Lets the tile [key] be held and dragged by [drag], in its color while it is over something to drop on. */
+/** Lets the tile [key] of this [shape] be held and dragged by [drag], and tapped where [onTap] has a name and an act. */
 fun Modifier.heldBy(
     drag: TileDrag,
     key: String,
+    shape: Shape,
+    onTap: Pair<String, () -> Unit>?,
 ): Modifier =
     onPlaced { drag.placed(Drop.On(key), it) }
         .zIndex(if (drag.held == key) 1f else 0f)
+        .graphicsLayer {
+            this.shape = shape
+            clip = true
+            if (drag.held == key) {
+                val offset = drag.offset()
+                translationX = offset.x
+                translationY = offset.y
+                scaleX = LIFTED
+                scaleY = LIFTED
+            }
+        }.onPlaced { drag.drawn(key, it) }
+        .press(onTap?.second, label = onTap?.first)
+        // Inside the tap, so that a hold takes the finger from it.
         .pointerInput(drag, key) {
             detectDragGesturesAfterLongPress(
                 onDragStart = { drag.lift(key, it) },
@@ -171,14 +198,6 @@ fun Modifier.heldBy(
             ) { change, _ ->
                 change.consume()
                 drag.moveTo(key, change.position)
-            }
-        }.graphicsLayer {
-            if (drag.held == key) {
-                val offset = drag.offset()
-                translationX = offset.x
-                translationY = offset.y
-                scaleX = LIFTED
-                scaleY = LIFTED
             }
         }
 
@@ -248,7 +267,8 @@ private fun DropTarget(
         Alignment.CenterHorizontally,
     ) {
         LineIconView(icon, ink, size = Sizes.ToolbarIcon)
-        OneLine(label, MaterialTheme.typography.labelSmall, ink)
+        // The circle does not grow with the text.
+        CapFontScale(1f) { WholeWords(label, MaterialTheme.typography.labelSmall, ink) }
     }
 }
 
