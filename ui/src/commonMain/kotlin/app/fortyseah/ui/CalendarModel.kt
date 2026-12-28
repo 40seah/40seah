@@ -85,6 +85,8 @@ data class DayState(
     val preparation: StatusLine.PrepareMikvah? = null,
     /** This is mikvah night and a shailah, of its cycle or older, is still open: it holds only if the answer is OK. */
     val mikvahHeld: Boolean = false,
+    /** Those of [entries] that are shailahs still waiting for an answer. */
+    val openShailahs: Set<String> = emptySet(),
 )
 
 /** This moment in whole milliseconds, rounded up: the store drops the rest, putting one at nightfall just before it. */
@@ -251,6 +253,7 @@ class CalendarModel internal constructor(
             bedikos = day.sevenDay?.let { dayTicks(it, stored.values.toList()) }.orEmpty(),
             preparation = day.preparation,
             mikvahHeld = day.mikvahHeld,
+            openShailahs = day.entryIds.intersect(snapshot.openShailahs),
         )
     }
 

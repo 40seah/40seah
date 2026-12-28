@@ -2,9 +2,11 @@ package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.chassidishClock
@@ -112,6 +114,35 @@ class TintsTest {
         assertTrue(dayTints(LocalDate(2026, 12, 15), timeline, tz, now).pending.isNotEmpty())
         assertTrue(dayTints(LocalDate(2026, 12, 16), timeline, tz, now).pending.single().endInclusive < 1f, "up to now")
         assertTrue(dayTints(LocalDate(2026, 12, 17), timeline, tz, now).pending.isEmpty())
+    }
+
+    @Test
+    fun theRingIsOnTheDayWhoseCardListsTheBedikah() {
+        // At 1 AM on Friday, a try of Thursday for the hefsek, but an entry of Friday.
+        val history = sampleSighting().apply { bloodOnBedikah("2026-12-04T01:00") }
+        val snapshot = history.snapshot(history.at("2026-12-04T09:00"))
+        for (day in 3..5) {
+            val date = LocalDate(2026, 12, day)
+            assertEquals(snapshot.day(date).entryIds.any(), snapshot.tints(date).bedikahNotClean, "$date")
+        }
+    }
+
+    /** Synthetic: a cycle with its hefsek on the second day for it, and a question on most kinds of days. */
+    @Test
+    fun aBedikahAnsweredNiddahHasARing() {
+        val history =
+            sampleSeparation("2026-12-05T15:00").apply {
+                bloodOnBedikah("2026-12-04T15:00")
+                add(EntryType.SHAILAH, "2026-12-07T09:00", ShailahOutcome.CONTINUE, aboutBedikah = true)
+                bloodOnBedikah("2026-12-08T09:00")
+                spotting("2026-12-09T09:00", ShailahOutcome.NIDDAH)
+                add(EntryType.SHAILAH, "2026-12-10T09:00", aboutBedikah = true)
+                hefsek("2026-12-13T15:00")
+                mikvah("2026-12-20T20:00")
+                bloodOnBedikah("2026-12-28T09:00")
+            }
+        val snapshot = history.snapshot(history.at("2027-01-02T12:00"))
+        assertEquals(listOf(4, 8, 28), (1..31).filter { snapshot.tints(LocalDate(2026, 12, it)).bedikahNotClean })
     }
 
     @Test

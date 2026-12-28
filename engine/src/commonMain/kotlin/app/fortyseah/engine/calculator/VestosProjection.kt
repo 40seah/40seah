@@ -91,7 +91,7 @@ internal class VestosProjection(
                     .subList(i + 1, record.sources.size)
                     .firstOrNull {
                         !s.keptOnce ||
-                            it.cycle != s.cycle
+                            it.flow != s.flow
                     }?.slot
 
             fun keep(slot: OnahSlot) = until == null || slot <= until
@@ -285,7 +285,7 @@ internal class VestosProjection(
             if (s.keptOnce) continue
             val gap =
                 record.bloodOnBedikah
-                    .lastOrNull { (cycle, slot) -> cycle == s.cycle && slot < s.slot }
+                    .lastOrNull { (flow, slot) -> flow == s.flow && slot < s.slot }
                     // How many onahs before the flow's own onah: 1 for the one just before it.
                     ?.let { (s.slot.index - it.second.index).toInt() }
                     ?.takeIf { it <= onahs }

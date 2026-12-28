@@ -61,6 +61,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.tour.TourPage
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.ui.place.Location
@@ -340,6 +341,7 @@ class SetupQuestionsTest {
     fun noMinhagAsksToReplaceTimesOnANewPhone() =
         onMinhag { model ->
             PresetId.bases.forEach { preset ->
+                if (preset.group == MinhagGroup.SEPHARDI) scrollPageBy(2000f)
                 tap(string(presetTitle(preset)))
                 assertEquals(preset, model.settings.halachic().preset)
                 assertFalse(string(Res.string.minhag_times_title) in texts(), "$preset")
@@ -350,6 +352,7 @@ class SetupQuestionsTest {
     fun customIsPickedInSetupAndSetupGoesOn() =
         onMinhag { model ->
             val pages = model.pages.stack.toList()
+            scrollPageBy(2000f)
             tap(string(presetTitle(PresetId.CUSTOM)))
             assertEquals(Presets.custom(PresetId.GENERAL_ASHKENAZI), model.settings.halachic())
             assertEquals(pages, model.pages.stack.toList())

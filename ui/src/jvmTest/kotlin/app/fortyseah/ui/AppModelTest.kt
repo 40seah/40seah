@@ -36,6 +36,7 @@ import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.zmanim.plusDays
@@ -69,7 +70,11 @@ class AppModelTest {
             // Doubles every timeout, like a user who asked for more time to act.
             override fun accessibilityTimeout(millis: Long): Long = millis * 2
         }
-    private val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
+    private val model =
+        AppModel(store, platform, clock).also {
+            it.locations.chooseDefaultPlace(brooklyn)
+            it.settings.choosePreset(PresetId.CHASSIDISH)
+        }
 
     /** Presses the phone's Back on the app past its first run: true when it was left to the phone. */
     private fun back() = pressBack(model.pastFirstRun())
@@ -926,7 +931,7 @@ class AppModelTest {
         assertAsks(NowOrEarlier)
         model.entry.pickType(EntryType.SHAILAH)
         assertEquals(Known, model.entry.draft?.asked)
-        model.entry.pickKind(ShailahKind.STAIN)
+        model.entry.pickKind(ShailahKind.SPOTTING)
         assertAsks(NowOrEarlier)
     }
 
@@ -938,8 +943,8 @@ class AppModelTest {
         assertEquals(Known, model.entry.draft?.asked)
         model.entry.pickKind(ShailahKind.BEDIKAH)
         assertAsks(TimeOf(ended))
-        // About a stain, or a sighting, it is of the press again.
-        model.entry.pickKind(ShailahKind.STAIN)
+        // About a spot, or a sighting, it is of the press again.
+        model.entry.pickKind(ShailahKind.SPOTTING)
         assertEquals(Known to now, model.entry.draft?.run { asked to at })
         model.entry.pickKind(ShailahKind.BEDIKAH)
         model.entry.pickType(EntryType.SIGHTING)
@@ -955,7 +960,7 @@ class AppModelTest {
     fun aSavedShailahIsNotAskedAboutOnceItIsOfABedikah() {
         store.add(sampleSeparation())
         now = LocalDate(2026, 12, 8).at(21)
-        model.entry.openEntry(store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.STAIN).id)
+        model.entry.openEntry(store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.SPOTTING).id)
         model.entry.pickKind(ShailahKind.BEDIKAH)
         assertEquals(Known to now, model.entry.draft?.run { asked to at })
     }
@@ -1482,7 +1487,7 @@ class AppModelTest {
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-05T15:00:00Z"),
                 brooklyn,
-                kind = ShailahKind.STAIN,
+                kind = ShailahKind.SPOTTING,
             )
         now = Instant.parse("2026-12-05T16:00:00Z")
         assertEquals(
@@ -1594,7 +1599,7 @@ class AppModelTest {
         model.entry.pickType(EntryType.SHAILAH)
         model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, outcome = ShailahOutcome.CONTINUE) }
         val preview = model.shailahs.previewDraft(assertNotNull(model.entry.draft))
-        assertFalse(StatusLine.BedikahNeeded in preview.lines)
+        assertFalse(StatusLine.BedikahNeeded in preview.today.lines)
     }
 
     @Test
@@ -1606,7 +1611,12 @@ class AppModelTest {
         model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, note = "  day 2  ", outcome = ShailahOutcome.NIDDAH) }
         val draft = assertNotNull(model.entry.draft)
         // Niddah would start the count again: a hefsek comes next.
-        assertEquals(Action.HEFSEK, model.shailahs.previewDraft(draft).action)
+        assertEquals(
+            Action.HEFSEK,
+            model.shailahs
+                .previewDraft(draft)
+                .today.action,
+        )
         model.entry.submit()
         val saved = store.entries.active().single { it.type == EntryType.SHAILAH }
         assertEquals(ShailahKind.BEDIKAH, saved.shailahKind)
@@ -1626,22 +1636,124 @@ class AppModelTest {
         assertEquals(1, model.shailahs.openShailahs().size)
     }
 
-    @Test
-    fun shailahIsNotOfferedBeforeTheHefsek() {
-        store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
-        now = Instant.parse("2026-11-30T15:00:00Z")
-        assertEquals(
-            Action.HEFSEK,
-            model.calendar
-                .today(now)
-                ?.view
-                ?.action,
-        )
+    /** On Thursday Dec 3, the first day for a hefsek, she opens the button and picks Shailah in its place. */
+    private fun asksBeforeTheHefsek(): EntryDraft {
+        store.add(sampleSighting())
+        now = Instant.parse("2026-12-03T15:00:00Z")
         model.entry.press(Action.HEFSEK)
-        assertFalse(EntryType.SHAILAH in assertNotNull(model.entry.draft).types)
-        model.entry.cancel()
-        model.entry.press(Action.SIGHTING)
         assertTrue(EntryType.SHAILAH in assertNotNull(model.entry.draft).types)
+        model.entry.pickType(EntryType.SHAILAH)
+        return assertNotNull(model.entry.draft)
+    }
+
+    /** What the open entry can be about, what it is about now, and its answer. */
+    private fun about() = assertNotNull(model.entry.draft).run { Triple(kinds, kind, outcome) }
+
+    private val onlySpotting = Triple(EntryChoices.beforeHefsek, ShailahKind.SPOTTING, ShailahOutcome.PENDING)
+
+    @Test
+    fun beforeAHefsekAShailahCanOnlyBeSpotting() {
+        val spot = asksBeforeTheHefsek()
+        assertEquals(onlySpotting, about())
+        assertFalse(spot.aboutBedikah)
+        model.entry.cancel()
+
+        // In the seven days it can be about anything, and she says what.
+        store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        model.entry.press(Action.MIKVAH)
+        model.entry.pickType(EntryType.SHAILAH)
+        assertEquals(Triple(ShailahKind.entries, null, ShailahOutcome.PENDING), about())
+    }
+
+    @Test
+    fun whatAShailahCanBeAboutGoesByItsOwnDayAndTime() {
+        // From the wait to a day before her period, when she was permitted: there a spot waits for an answer.
+        asksBeforeTheHefsek()
+        model.entry.pickDate(LocalDate(2026, 11, 25))
+        assertEquals(Triple(ShailahKind.entries, null, ShailahOutcome.PENDING), about(), "she says what")
+        model.entry.pickDate(LocalDate(2026, 12, 2))
+        assertEquals(onlySpotting, about())
+        model.entry.cancel()
+
+        // The card of the hefsek's day: before it only a spot, that evening anything, and it can be answered.
+        store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-04T15:00:00Z")
+        model.entry.pressOn(LocalDate(2026, 12, 3), Action.HEFSEK)
+        model.entry.pickType(EntryType.SHAILAH)
+        model.entry.pickClock(LocalTime(21, 0))
+        assertEquals(Triple(ShailahKind.entries, null, ShailahOutcome.PENDING), about())
+        model.entry.pickKind(ShailahKind.BEDIKAH)
+        model.entry.pickOutcome(ShailahOutcome.NIDDAH)
+        val picked = Triple(ShailahKind.entries, ShailahKind.BEDIKAH, ShailahOutcome.NIDDAH)
+        assertEquals(picked, about())
+        // The wrong hour and back, by way of another of the wait: what she picked is there again.
+        for (hour in listOf(13, 14)) {
+            model.entry.pickClock(LocalTime(hour, 0))
+            assertEquals(onlySpotting, about())
+        }
+        model.entry.pickClock(LocalTime(21, 0))
+        assertEquals(picked, about())
+        // Spotting she taps herself is picked too, and her answer stays as on any change of kind.
+        model.entry.pickClock(LocalTime(13, 0))
+        model.entry.pickKind(ShailahKind.SPOTTING)
+        model.entry.pickClock(LocalTime(21, 0))
+        assertEquals(picked.copy(second = ShailahKind.SPOTTING), about())
+    }
+
+    @Test
+    fun aKeptSpotMovedIntoTheSevenDaysCanBeAnswered() {
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        val at = Instant.parse("2026-12-02T15:00:00Z")
+        val spot = store.entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.SPOTTING)
+        model.entry.openEntry(spot.id)
+        assertEquals(onlySpotting, about())
+        model.entry.pickDate(LocalDate(2026, 12, 5))
+        assertEquals(Triple(ShailahKind.entries, ShailahKind.SPOTTING, ShailahOutcome.PENDING), about())
+    }
+
+    @Test
+    fun aKeptSpotOpenedMonthsLaterIsStillOnlyKept() {
+        store.add(sampleSeparation())
+        val at = Instant.parse("2026-12-02T15:00:00Z")
+        val spot = store.entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.SPOTTING)
+        now = Instant.parse("2027-03-10T15:00:00Z")
+        model.entry.openEntry(spot.id)
+        assertEquals(onlySpotting, about())
+    }
+
+    @Test
+    fun aSpotBeforeAHefsekIsNotAnOpenShailah() {
+        val day = LocalDate(2026, 12, 3)
+        asksBeforeTheHefsek()
+        val before = todayLines()
+        model.entry.submit()
+        val spot = store.entries.active().single { it.type == EntryType.SHAILAH }
+        now += 1.minutes
+        assertTrue(model.shailahs.openShailahs().isEmpty())
+        assertEquals(before, todayLines())
+        val card = assertNotNull(model.calendar.day(day, now))
+        assertEquals(listOf(spot.id), card.entries.map { it.id })
+        assertTrue(card.openShailahs.isEmpty())
+        // Opened again it is as it was made: only a spot, with nothing to answer.
+        model.entry.openEntry(spot.id)
+        assertEquals(onlySpotting, about())
+        model.entry.cancel()
+
+        // A question of any other kind, or of none, waits there.
+        val others = listOf(ShailahKind.BEDIKAH, ShailahKind.OTHER, null)
+        val open = others.map { store.entries.add(EntryType.SHAILAH, spot.at, brooklyn, kind = it).id }.toSet()
+        assertEquals(
+            open,
+            model.shailahs
+                .openShailahs()
+                .map { it.id }
+                .toSet(),
+        )
+        assertEquals(open, assertNotNull(model.calendar.day(day, now)).openShailahs)
+        model.entry.openEntry(open.first())
+        assertEquals(ShailahKind.entries, about().first)
     }
 
     @Test

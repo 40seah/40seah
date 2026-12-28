@@ -69,6 +69,7 @@ import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
+import app.fortyseah.ui.res.motzei_shabbos
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
@@ -177,6 +178,23 @@ class ScreenshotTest : ScreenshotTests() {
     private val thursday = LocalDate(2026, 12, 17)
     private val longOnah = StatusLine.OnahTimes(night, night + (14 * 3600).seconds, OnahReason.BEDIKAH_ONAH)
     private val prepare = StatusLine.PrepareMikvah(MikvahPreparation(thursday, yomTov = false, after = true))
+
+    /** The night after Shabbos has its own name, and its day and the night before it are Shabbos's and Friday's. */
+    @Test
+    fun theNextOnahOnTheNightAfterShabbosIsMotzeiShabbos() =
+        inEveryLanguage { tag, _ ->
+            val shabbos = LocalDate(2026, 12, 26)
+
+            fun next(
+                onah: Onah,
+                date: LocalDate,
+            ) = composed { keep -> keep(plainTerms(statusText(StatusLine.NextOnah(onah, date), brooklyn.timeZone))) }
+            val motzei = string(Res.string.motzei_shabbos)
+            assertTrue(next(Onah.NIGHT, shabbos).endsWith(" · $motzei"), "${next(Onah.NIGHT, shabbos)} in $tag")
+            listOf(next(Onah.DAY, shabbos), next(Onah.NIGHT, shabbos.plusDays(-1))).forEach {
+                assertFalse(motzei in it, "$it in $tag")
+            }
+        }
 
     /** Every line that says a time, a day or a night. */
     private val linesWithACity =

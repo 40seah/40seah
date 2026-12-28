@@ -121,6 +121,17 @@ class ReplayTest {
     }
 
     @Test
+    fun aNewPhonesCalendarKeepsWhatItStartedOnAndGivesWayToAPick() {
+        val source = freshStore(clock).apply { settings.startOnNewPhonesPreset() }
+        val unset = freshStore()
+        RecordsFile.apply(unset, RecordsFile.write(source))
+        assertEquals(PresetId.NEW_PHONE, unset.settings.halachic().preset)
+        val picked = freshStore().apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) }
+        RecordsFile.apply(picked, RecordsFile.write(source))
+        assertEquals(PresetId.CHABAD, picked.settings.halachic().preset)
+    }
+
+    @Test
     fun aCalendarWithNoPresetLeavesTheOneShePickedHere() {
         val source = freshStore(clock).apply { settings.saveBedikahPlan(days147()) }
         val target = freshStore().apply { settings.saveHalachic(Presets.of(PresetId.GENERAL_ASHKENAZI)) }

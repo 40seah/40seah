@@ -105,6 +105,9 @@ data class DayRoom(
     val top: Float,
     val bottom: Float,
 ) {
+    /** How far down a holiday's line is: through the middle of its picture, where there is room for one. */
+    val line: Float = (if (pictures) Space.Tight + Sizes.InlineIcon / 2 else Space.Tight).value
+
     fun shownPicture(mark: HolidayMark): LineIcon? = mark.picture.takeIf { pictures && mark.first }
 
     fun showsLine(mark: HolidayMark): Boolean = holidays && shownPicture(mark) == null

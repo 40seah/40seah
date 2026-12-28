@@ -365,7 +365,7 @@ class SettingsModelJvmTest {
         val nightfall = TwilightRule.DegreesBelowHorizon(8.5)
         model.settings.setCalendarTimes(TimeRules(nightfall))
         val settings = model.settings.halachic()
-        val custom = Presets.custom(PresetId.CHASSIDISH)
+        val custom = Presets.custom(PresetId.NEW_PHONE)
         assertEquals(custom.copy(time = custom.time.copy(nightfall = nightfall)), settings)
         // Custom's rules she never edited keep following the base, so no rule row is stored for them.
         SettingsCodec.rules.forEach { assertNull(store.settings.all()[it.key], it.key) }
@@ -416,9 +416,9 @@ class SettingsModelJvmTest {
         assertTrue(model.settings.setRule("separation.mikvah-night-after-rest-day", "next-night"))
         model.settings.choosePreset(PresetId.CHABAD)
         model.settings.choosePreset(PresetId.CUSTOM)
-        // Her Custom is based on Chassidish, so it never takes on Chabad's nightfall unasked.
-        assertEquals(PresetId.CHASSIDISH, model.settings.halachic().base)
-        assertEquals(Presets.of(PresetId.CHASSIDISH).time, model.settings.halachic().time)
+        // Her Custom is based on General Ashkenazi, so it never takes on Chabad's nightfall unasked.
+        assertEquals(PresetId.NEW_PHONE, model.settings.halachic().base)
+        assertEquals(Presets.of(PresetId.NEW_PHONE).time, model.settings.halachic().time)
         // Tapped again, Custom keeps a time she set in it.
         model.settings.setCalendarTimes(
             model.settings
@@ -464,7 +464,7 @@ class SettingsModelJvmTest {
         val model = model()
         model.settings.setShitos(LuachZman.MIDDAY, emptyList())
         model.settings.setShitos(LuachZman.DAWN, LuachZman.DAWN.shitos)
-        assertEquals(Presets.of(PresetId.CHASSIDISH), model.settings.halachic())
+        assertEquals(Presets.of(PresetId.NEW_PHONE), model.settings.halachic())
         assertEquals(emptyList(), model.settings.shitos().getValue(LuachZman.MIDDAY))
         model.settings.resetShitos()
         assertEquals(startingShitos, model.settings.shitos())

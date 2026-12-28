@@ -3,18 +3,22 @@ package app.fortyseah.engine.calculator
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.FailedTry
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.PendingShailah
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
+import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestStart
+import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.rules.leavesToRav
+import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.settled
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.places.Place
@@ -74,10 +78,15 @@ internal class TimelineCalculator(
             entries
                 .asSequence()
                 .filter { !it.deleted && it.type != EntryType.BEDIKAH && it.type != EntryType.MISSED_BEDIKAH }
-                .sortedWith(compareBy<Entry>({ it.at }, { it.id }))
+                // A shailah at the moment of another entry is after it: a bedikah then cancels a hefsek (ADR 0129).
+                .sortedWith(compareBy<Entry>({ it.at }, { it.type == EntryType.SHAILAH }, { it.id }))
                 .map { EntryMoment(it, clock.classify(it.at, it.place)) }
                 .toList()
 
+        val notClean =
+            items
+                .filter { it.entry.asksAboutBedikah(ShailahOutcome.NIDDAH) }
+                .associate { it.entry.id to FailedTry(it.entry.at, it.moment.meantDate(EntryType.HEFSEK)) }
         val walk =
             SeparationWalk(
                 sep,
@@ -92,6 +101,7 @@ internal class TimelineCalculator(
                 record,
                 onMikvahNight,
                 bedikos,
+                notClean,
             )
         for (item in items) walk.process(item)
         // An entry made elsewhere: once more, the open cycle on this place's times and each closed one on its mikvah's.
@@ -104,7 +114,7 @@ internal class TimelineCalculator(
         val cycles = walk.close()
 
         val (rangeStart, rangeEnd) = from.civilDays(place.timeZone, to)
-        val flows = Flows(ves, cycles)
+        val flows = Flows(ves, record.flows)
         val patterns = KavuaPatterns(ves, fixed, clock, flags, flows, months)
         val kavuahs =
             KavuaFinder(

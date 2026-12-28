@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.text.dayMonthText
-import app.fortyseah.engine.facts.TodayView
+import app.fortyseah.engine.facts.AnswerPreview
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.ui.entry.askAnswer
@@ -21,7 +21,7 @@ import org.jetbrains.compose.resources.stringResource
 fun OldShailahCard(
     old: StoredEntry,
     asked: LocalDate,
-    preview: (String, ShailahOutcome) -> TodayView?,
+    preview: (String, ShailahOutcome) -> AnswerPreview?,
     onAnswer: (String, ShailahOutcome) -> Unit,
     onStillWaiting: () -> Unit,
     /** Where [preview] works out its times. */

@@ -36,7 +36,7 @@ while no phone in use changes with the update.
 
 ## Consequences
 
-- No preset's values changed, so `Engine.RULES_NUMBER` stays.
+- No preset's values changed, so `Engine.RULES_NUMBER` does not go up for this.
 - An older version of the app that is sent a calendar under General Ashkenazi asks to be updated, as for any preset it
   does not know.
 - The rulings' short sources under Help are Chassidish's, so under General Ashkenazi, as under every other preset, they

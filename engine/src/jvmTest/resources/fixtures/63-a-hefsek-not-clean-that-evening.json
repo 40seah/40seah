@@ -1,0 +1,22 @@
+{
+  "name": "A bedikah not clean on the evening of a hefsek cancels it",
+  "notes": "Synthetic. A sighting on Sunday 29 November 2026 and a hefsek on Thursday 3 December. A bedikah that evening at 9 PM was not clean: it is of Thursday, so that hefsek does not count, and the hefsek of Friday begins the seven days (ADR 0129).",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2026-11-29", "2026-12-12"],
+  "entries": [
+    { "type": "sighting", "at": "2026-11-29T10:00" },
+    { "type": "hefsek", "at": "2026-12-03T15:00" },
+    { "type": "shailah", "at": "2026-12-03T21:00", "aboutBedikah": true, "outcome": "niddah" },
+    { "type": "hefsek", "at": "2026-12-04T15:00" }
+  ],
+  "expect": {
+    "cycles": [{ "earliestHefsek": "2026-12-03", "day1": "2026-12-05", "day7": "2026-12-11", "restart": false }],
+    "flags": ["hefsek_not_clean"],
+    "pendingShailahs": [],
+    "separatedBy": {
+      "2026-12-03T16:00": "niddah",
+      "2026-12-04T10:00": "awaiting_hefsek",
+      "2026-12-04T15:30": "seven_days"
+    }
+  }
+}

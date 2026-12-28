@@ -28,6 +28,7 @@ import app.fortyseah.ui.res.saved_title
 import app.fortyseah.ui.res.somewhere_else_now
 import app.fortyseah.ui.res.somewhere_else_then
 import app.fortyseah.ui.text.answerName
+import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.nightText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.zmanim.ui.place.placeLabel
@@ -103,6 +104,7 @@ internal fun entryLines(
             type.hasTime && !type.isOfADay -> stringResource(DesignRes.string.two_parts, date, time)
             else -> date
         },
+        entry.shailahKind?.let { kindName(it) },
         if (type == EntryType.SHAILAH && entry.shailahOutcome != ShailahOutcome.PENDING) {
             answerName(entry.shailahOutcome)
         } else {

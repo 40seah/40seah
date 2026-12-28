@@ -12,6 +12,7 @@ import app.fortyseah.testing.lateSunsetSeparation
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
 import app.fortyseah.testing.startingClock
 import app.fortyseah.zmanim.Dawn
 import app.fortyseah.zmanim.HalachicClock
@@ -975,5 +976,172 @@ class SeparationTest {
         val status = h.status("2027-03-08T20:00")
         assertEquals(BedikahOnOnah.REQUIRED, status.bedikahNeeded?.bedikah)
         assertEquals(LocalDate(2027, 3, 6), status.bedikahNeeded?.slot?.dayDate)
+    }
+
+    /** What the hefsek to come is at [now]: its next date, and its deadline while that is today. */
+    private fun History.nextHefsek(
+        now: String,
+        settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
+    ) = assertIs<NextEntry.Hefsek>(status(now, settings).next, now).let { it.nextDate to it.deadlineToday }
+
+    @Test
+    fun aBedikahNotCleanMovesTheHefsekToTomorrow() {
+        // The first day for a hefsek is Thursday Dec 3. A try at 9 PM, or at 1 AM, is still of Thursday.
+        val friday = LocalDate(2026, 12, 4)
+        for (failed in listOf("2026-12-03T15:00", "2026-12-03T21:00", "2026-12-04T01:00")) {
+            val history = sampleSighting().apply { bloodOnBedikah(failed) }
+            assertEquals(friday, history.nextHefsek("2026-12-04T01:30").first, failed)
+        }
+        val history = sampleSighting().apply { bloodOnBedikah("2026-12-03T15:00") }
+        assertEquals(LocalDate(2026, 12, 3), history.nextHefsek("2026-12-03T14:30").first, "before the try")
+        for (now in listOf("2026-12-03T15:30", "2026-12-03T21:00")) {
+            assertEquals(friday to null, history.nextHefsek(now), now)
+        }
+        // From 12 AM Friday is today, as on every day of the wait.
+        val candles = startingClock.boundaries(friday, brooklyn).candleLighting
+        assertEquals(friday to candles, history.nextHefsek("2026-12-04T00:30"))
+        assertEquals(
+            listOf(FailedTry(history.at("2026-12-03T15:00"), LocalDate(2026, 12, 3))),
+            history
+                .timeline("2026-12-01", "2026-12-10")
+                .cycles
+                .single()
+                .failedTries,
+        )
+    }
+
+    @Test
+    fun aBedikahNotCleanAfterTheHefsekTheSameDayCancelsIt() {
+        val whole = sampleSeparation().timeline("2026-11-29", "2027-02-28")
+        assertEquals(
+            LocalDate(2026, 12, 4),
+            whole.cycles
+                .single()
+                .sevenDays
+                .first(),
+        )
+        // Also one of the very minute of the hefsek.
+        for (failed in listOf("2026-12-03T15:00", "2026-12-03T16:00", "2026-12-03T21:00", "2026-12-04T01:00")) {
+            val history = sampleSeparation().apply { bloodOnBedikah(failed) }
+            val status = history.status("2026-12-04T09:00")
+            assertEquals(PeriodKind.NIDDAH, status.kind, failed)
+            assertEquals(LocalDate(2026, 12, 4), history.nextHefsek("2026-12-04T09:00").first, failed)
+            val t = history.timeline("2026-11-29", "2027-02-28")
+            assertNull(t.cycles.single().hefsekId, failed)
+            assertNull(t.entryDays.getValue("hefsek-2"), failed)
+            assertEquals(listOf(FlagKind.HEFSEK_NOT_CLEAN), t.flagKinds(), failed)
+            assertEquals(whole.vestStarts, t.vestStarts, failed)
+            assertEquals(whole.onahs, t.onahs, failed)
+        }
+    }
+
+    @Test
+    fun aHefsekBeforeTheEarliestDayIsOnlyTooEarly() {
+        val history = sampleSeparation("2026-12-02T15:00").apply { bloodOnBedikah("2026-12-02T21:00") }
+        assertEquals(listOf(FlagKind.HEFSEK_TOO_EARLY), history.timeline("2026-11-29", "2026-12-20").flagKinds())
+    }
+
+    @Test
+    fun aHefsekAfterSunsetIsOfTheSameDayAsABedikahOfThatMinute() {
+        val late = "2026-12-03T17:00"
+        val orders =
+            listOf<History.() -> Unit>(
+                { hefsek(late).also { bloodOnBedikah(late) } },
+                // By the ids the bedikah is first.
+                { hefsek(late).also { entries += bloodOnBedikah(late).also(entries::remove).copy(id = "a") } },
+            )
+        for (enter in orders) {
+            val t =
+                sampleSighting().apply(enter).timeline("2026-11-29", "2026-12-20", Presets.of(PresetId.CHABAD))
+            assertNull(t.cycles.single().hefsekId)
+            assertEquals(listOf(FlagKind.HEFSEK_NOT_CLEAN), t.flagKinds())
+            // The bleeding had stopped, so the bedikah sets a vest of its own.
+            assertEquals(2, t.vestStarts.size)
+        }
+    }
+
+    @Test
+    fun aSightingBetweenAHefsekAndTheBedikahThatCancelsItIsOfTheSameWait() {
+        // Weeks into the wait, as after a birth: no entry is missing, and the next hefsek is the next day.
+        val history =
+            History().apply {
+                add(EntryType.BIRTH, "2027-01-03T10:00")
+                hefsek("2027-01-19T15:00")
+                sighting("2027-01-19T20:00")
+                bloodOnBedikah("2027-01-19T21:00")
+            }
+        val t = history.timeline("2027-01-01", "2027-02-20")
+        assertEquals(
+            LocalDate(2027, 1, 19),
+            t.cycles
+                .single()
+                .failedTries
+                .single()
+                .day,
+        )
+        assertFalse(FlagKind.MISSING_ENTRIES in t.flagKinds())
+        history.hefsek("2027-01-20T15:00")
+        val next = history.timeline("2027-01-01", "2027-02-20").cycles.single()
+        assertEquals(LocalDate(2027, 1, 20), next.hefsekDate)
+    }
+
+    @Test
+    fun aBedikahNotCleanTheNextMorningBeginsAgain() {
+        // In the clean days it begins the count again, and a hefsek that same afternoon counts.
+        val history =
+            sampleSeparation().apply {
+                bloodOnBedikah("2026-12-04T10:00")
+                hefsek("2026-12-04T15:00")
+            }
+        val cycles = history.timeline("2026-11-29", "2026-12-20").cycles
+        assertEquals(listOf(false, true), cycles.map { it.isRestart })
+        assertEquals(listOf("hefsek-2", "hefsek-4"), cycles.map { it.hefsekId })
+        assertEquals(LocalDate(2026, 12, 5), cycles.last().sevenDays.first())
+        assertTrue(cycles.all { it.failedTries.isEmpty() })
+    }
+
+    @Test
+    fun aSecondHefsekCancelledInTheCleanDaysMayBeMadeAgainThatDay() {
+        val history =
+            sampleSeparation().apply {
+                hefsek("2026-12-06T14:00")
+                bloodOnBedikah("2026-12-06T15:00")
+            }
+        val begunAgain = history.timeline("2026-11-29", "2026-12-20")
+        assertTrue(FlagKind.HEFSEK_NOT_CLEAN in begunAgain.flagKinds())
+        assertEquals(LocalDate(2026, 12, 6), begunAgain.cycles.last().earliestHefsekDate)
+        history.hefsek("2026-12-06T16:00")
+        val last = history.timeline("2026-11-29", "2026-12-20").cycles.last()
+        assertEquals(LocalDate(2026, 12, 7), last.sevenDays.first())
+    }
+
+    @Test
+    fun aHefsekAfterABedikahNotCleanThatDayCounts() {
+        val history =
+            sampleSighting().apply {
+                bloodOnBedikah("2026-12-03T14:00")
+                hefsek("2026-12-03T15:00")
+            }
+        val cycle = history.timeline("2026-11-29", "2026-12-20").cycles.single()
+        assertEquals(LocalDate(2026, 12, 4), cycle.sevenDays.first())
+        assertEquals(PeriodKind.SEVEN_DAYS, history.status("2026-12-03T15:30").kind)
+    }
+
+    @Test
+    fun aBedikahNotCleanMovesOrCancelsTheHefsekInEveryPreset() {
+        for (id in PresetId.bases) {
+            val rules = Presets.of(id)
+            val first =
+                sampleSighting()
+                    .timeline("2026-11-29", "2026-12-01", rules)
+                    .cycles
+                    .single()
+                    .earliestHefsekDate
+            val next = first.plusDays(1)
+            val tried = sampleSighting().apply { bloodOnBedikah("${first}T15:00") }
+            assertEquals(next to null, tried.nextHefsek("${first}T15:30", rules), "$id")
+            val cancelled = sampleSeparation("${first}T14:00").apply { bloodOnBedikah("${first}T15:00") }
+            assertEquals(next to null, cancelled.nextHefsek("${first}T15:30", rules), "$id")
+        }
     }
 }

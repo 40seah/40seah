@@ -86,6 +86,7 @@ data class StoredEntry(
             countsForVestos = countsForVestos,
             countsForKavua = countsForKavua,
             aboutBedikah = shailahKind == ShailahKind.BEDIKAH,
+            aboutSpotting = shailahKind == ShailahKind.SPOTTING,
         )
 
     internal fun toRecord(): EntryRecord =
@@ -137,17 +138,13 @@ data class StoredEntry(
 /** Stored names never change meaning once released. */
 val EntryType.key: String get() = name.lowercase()
 
-/**
- * What a shailah is about, chosen on the entry screen. Only a label for the user: the engine treats every shailah
- * alike. Stored names never change meaning once released.
- */
-enum class ShailahKind {
-    STAIN,
-    BEDIKAH,
-    OTHER,
-    ;
-
-    val key: String get() = name.lowercase()
+/** What a shailah is about, chosen on the entry screen. Stored names never change meaning once released. */
+enum class ShailahKind(
+    val key: String,
+) {
+    SPOTTING("stain"),
+    BEDIKAH("bedikah"),
+    OTHER("other"),
 }
 
 /** Saved with the entry, so a check-off filled in later lands in its place. Stored names never change meaning. */

@@ -21,6 +21,8 @@ data class Shade(
 data class DayTints(
     val shades: List<Shade>,
     val pending: List<ClosedFloatingPointRange<Float>>,
+    /** A bedikah of this day was answered niddah: a little ring, on any kind of day. */
+    val bedikahNotClean: Boolean = false,
 )
 
 /** [date]'s tints from [timeline]; with [now], the days ahead from [projection], which has the next steps on time. */

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpOffset
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.ok
@@ -59,6 +60,7 @@ import app.fortyseah.ui.res.location_off_note
 import app.fortyseah.ui.res.place_search
 import app.fortyseah.ui.res.saved_edit
 import app.fortyseah.ui.res.saved_title
+import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.somewhere_else_now
 import app.fortyseah.ui.res.somewhere_else_then
 import app.fortyseah.ui.res.where_title
@@ -113,7 +115,8 @@ class ConfirmationTest : ScreenshotTests() {
     private val title by lazy { string(Res.string.saved_title) }
     private val confirm by lazy { string(DesignRes.string.ok) }
 
-    private fun openShailah() = store.entries.add(EntryType.SHAILAH, now - 2.hours, brooklyn)
+    private fun openShailah() =
+        store.entries.add(EntryType.SHAILAH, now - 2.hours, brooklyn, kind = ShailahKind.BEDIKAH)
 
     /** What [save] added or changed waits, all of it, until it is confirmed. */
     private fun waitsAfter(
@@ -1261,7 +1264,9 @@ class ConfirmationTest : ScreenshotTests() {
                 lightAndDark("saved-$name-$suffix", rtl, frames = SETTLING_FRAMES) { Saved(entries) }
             }
             lightAndDark("where-then-$suffix", rtl) { EntryPlacePage(model, onBack = {}) }
-            assertTrue(string(Res.string.answer_ok) in textsDrawn { Saved(listOf(answered)) }, "the answer in $suffix")
+            val said = listOf(string(Res.string.shailah_kind_bedikah), string(Res.string.answer_ok))
+            val drawn = textsDrawn { Saved(listOf(answered)) }
+            assertTrue(drawn.containsAll(said), "what it is about and the answer in $suffix: $drawn")
             themed("saved-large-text-$suffix", rtl, fontScale = LARGEST_FONT, frames = SETTLING_FRAMES) {
                 Saved(listOf(answered))
             }

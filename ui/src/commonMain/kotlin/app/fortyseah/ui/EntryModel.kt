@@ -58,14 +58,18 @@ data class EntryDraft(
     val dayPicked: Pair<EntryType, LocalDate>? = null,
     /** For a shailah: what it is about, and the answer when it is already known ("Ask rav" is pending). */
     val kind: ShailahKind? = null,
+    /** What a shailah of its moment can be about: before a hefsek only spotting, which is kept and asks nothing. */
+    val kinds: List<ShailahKind> = ShailahKind.entries,
     val outcome: ShailahOutcome = ShailahOutcome.PENDING,
+    /** Her own [kind] and [outcome], while its moment allows only spotting, to come back with another moment. */
+    val picked: Pair<ShailahKind?, ShailahOutcome>? = null,
     /** For a bedikah, or a shailah about one: which of the day's it is, or the one after an onah. */
     val slot: BedikahSlot? = null,
     /** The week page opened it for today's bedikah: while it is about one, there is nothing to ask in any city. */
     val forTodaysBedikah: Boolean = false,
     /**
-     * Types not offered unless the entry already is one: Shailah in the niddah days before a hefsek, when a question
-     * changes nothing; Stopped nursing except after a birth whose 24 months it can still change.
+     * Types not offered unless the entry already is one: Stopped nursing except after a birth whose 24 months it can
+     * still change.
      */
     val hidden: Set<EntryType> = emptySet(),
     /** She picked [place] herself: one the phone finds later does not replace it. */
@@ -114,8 +118,33 @@ class EntryModel internal constructor(
         internal set(value) {
             if (held == null && value != null) pages.opened.push(Page.Entry)
             if (held != null && value == null) pages.opened.close(Page.Entry)
-            held = value
+            held = value?.withKinds(held)
         }
+
+    /**
+     * This entry with what a shailah of its moment can be about, worked out anew once that is another than [before]'s.
+     * One saved about something else, or answered, keeps what it says.
+     */
+    private fun EntryDraft.withKinds(before: EntryDraft?): EntryDraft {
+        if (type != EntryType.SHAILAH || (before?.type == type && before.at == at && before.place == place)) return this
+        val saved = editing?.takeIf { it.type == type }
+        val mayBeSpotting =
+            saved == null ||
+                (saved.shailahKind == ShailahKind.SPOTTING && saved.shailahOutcome == ShailahOutcome.PENDING)
+        val spottingOnly =
+            mayBeSpotting && calendar.snapshotOf(place, entries = calendar.entriesBut(editing)).awaitedHefsekAt(at)
+        val own = picked ?: (kind to outcome)
+        return if (spottingOnly) {
+            copy(
+                kinds = EntryChoices.beforeHefsek,
+                kind = ShailahKind.SPOTTING,
+                outcome = ShailahOutcome.PENDING,
+                picked = own,
+            )
+        } else {
+            copy(kinds = ShailahKind.entries, kind = own.first, outcome = own.second, picked = null)
+        }
+    }
 
     /** Changes the draft; any change but the countdown's own ticks pauses it. */
     internal fun edit(change: (EntryDraft) -> EntryDraft) {
@@ -378,9 +407,7 @@ class EntryModel internal constructor(
                 place,
                 AutoSave(if (date == null) settings.autoSaveDuration() else null),
                 ownTime = at ?: now.takeIf { date == null },
-                hidden =
-                    hiddenTypes { calendar.snapshotOf(place, now).today } +
-                        setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
+                hidden = hiddenTypes { calendar.snapshotOf(place, now).today },
                 kind = kind,
                 slot = slot,
                 forTodaysBedikah = kind == ShailahKind.BEDIKAH && date == null,
@@ -407,7 +434,7 @@ class EntryModel internal constructor(
 
     override fun pickKind(kind: ShailahKind) =
         edit { d ->
-            val picked = d.copy(kind = kind)
+            val picked = d.copy(kind = kind, picked = d.picked?.copy(first = kind))
             // One about a bedikah may be asked about where another is not.
             if (isOfItsPress(picked, d.type)) picked.asPressed(d.type) else picked
         }

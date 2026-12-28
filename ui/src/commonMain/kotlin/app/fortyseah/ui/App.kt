@@ -272,7 +272,7 @@ private fun PageContent(
         Page.ShailahList -> {
             val here = model.rememberPlace() ?: return
             ShailahListScreen(
-                shailahs = remember(model.revision) { model.shailahs.openShailahs() },
+                shailahs = remember(model.revision, now, here) { model.shailahs.openShailahs(now) },
                 preview = model.shailahs::previewAnswer,
                 onOpen = model.entry::openEntry,
                 onAnswer = model.shailahs::answerNow,
@@ -321,7 +321,7 @@ private fun TabPage(
                 onLine = { line -> lineAction(line, model.entry::openEntry) { missing = it } },
                 onAskRav = { model.pages.open(CardKind.RAV) },
                 modifier = modifier,
-                openShailahs = remember(model.revision) { model.shailahs.openShailahs().size },
+                openShailahs = remember(model.revision, state) { model.shailahs.openShailahs(now).size },
                 onOpenShailahs = model.pages::openShailahList,
                 onTick = { model.bedikos.tapBedikah(it) },
                 onWeek = model.pages::openBedikahWeek,
