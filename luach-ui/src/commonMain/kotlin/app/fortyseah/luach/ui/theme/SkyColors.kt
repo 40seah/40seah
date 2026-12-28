@@ -33,11 +33,11 @@ private fun dark(
 internal val SKY: Map<Sky, SkyColors> =
     mapOf(
         Sky.NIGHT to dark(0x0B1436, 0x1C2E6B),
-        Sky.DAWN to dark(0x27356F, 0x6B5B95),
+        Sky.DAWN to dark(0x27356F, 0x645490),
         Sky.SUNRISE to light(0x7FA8E6, 0xF6C9A8),
         Sky.DAY to light(0x8FC2F3, 0xDFEEFC),
         Sky.SUNSET to light(0x7C9BDD, 0xF4B77E),
-        Sky.DUSK to dark(0x3A4A8C, 0xA3573F),
+        Sky.DUSK to dark(0x3A4A8C, 0x924A36),
     )
 
 /** What is in the sky, and a flame: they shine alike by day and by night. */

@@ -1,6 +1,6 @@
 # The zmanim app's own rules
 
-Source: ADRs 0126, 0127, 0132, 0133 and 0135, PRIVACY.md "Zmanim & Jewish Calendar". `SharedModulesTest`,
+Source: ADRs 0126, 0127, 0132, 0133, 0135 and 0139, PRIVACY.md "Zmanim & Jewish Calendar". `SharedModulesTest`,
 `PermissionsTest`, `LuachPaletteTest` and `ZmanNamesTest` check part of this.
 
 Zmanim & Jewish Calendar, "Zmanim" under its icon, shows the zmanim of a day and the Hebrew calendar. Its user is "he" in
@@ -19,6 +19,8 @@ code comments, documents and texts.
   shita and the minute it is told to are all worked out in `zmanim`. A screen puts the answers in order and gives them
   words.
 - Whose shitos he goes by is `ShitosKeeper`'s to say (ADR 0135). Every list of times takes its `clock` and `shitos`.
+- Everything on Today, the cards of its banner, which one leads and each tile's fact, is in what `HalachicClock.today`
+  gives, and a zman's sheet in `zmanSheet` (ADR 0139). A new card or tile starts there, with its case in `TodayTest`.
 - No time is made up. A time the day does not have says why, and where the sun does not set or rise the page sends him
   to a rav (ADRs 0127 and 0132).
 - The app tells and does not rule: Help gives its sources, and a shita the library warns of is shown with that warning
@@ -26,10 +28,12 @@ code comments, documents and texts.
 
 ## Words and look
 
-- A zman's English name is this app's own, "Sof zman Krias Shema", written once in `ENGLISH_ZMAN_NAMES`
-  (`LuachTexts.kt`), with its words for how each is found. Every screen asks `zmanName`, and `zmanText` for how one is
-  found (ADR 0132).
-- Its colors are `luachPalette`, never 40seah's. A new one has to pass `LuachPaletteTest`.
+- A zman's English name is this app's own, "Sof zman Krias Shema", written once in `ZMAN_NAMES` (`LuachTexts.kt`) with
+  the short one a tile has. Every screen asks `zmanName`, a tile `tileName`, and `zmanText` says how one is found
+  (ADRs 0132 and 0139).
+- Its colors are `luachPalette` and, on the banner, `SkyColors`, never 40seah's. A new one has to pass
+  `LuachPaletteTest`.
+- What he does to a tile with his finger, a screen reader can do by name.
 - Nothing has to be discreet. Its label, its icon and what shows on a locked phone may say what it is for.
 
 ## Privacy

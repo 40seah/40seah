@@ -22,7 +22,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import app.fortyseah.design.parts.Chip
@@ -85,7 +84,6 @@ import app.fortyseah.luach.ui.text.sunLine
 import app.fortyseah.luach.ui.text.tileName
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CardLevel
-import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.KiddushLevana
 import app.fortyseah.zmanim.NextZman
 import app.fortyseah.zmanim.PlacedTile
@@ -93,12 +91,10 @@ import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.Tile
 import app.fortyseah.zmanim.TileFact
 import app.fortyseah.zmanim.Today
-import app.fortyseah.zmanim.TodayTile
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ui.place.placeName
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds

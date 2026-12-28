@@ -435,18 +435,24 @@ fun ImageComposeScene.touch(
 ): Long {
     var at = from
     var now = time
-    val finger = { event: PointerEventType ->
-        sendPointerEvent(event, at, type = PointerType.Touch, timeMillis = now.nanoseconds.inWholeMilliseconds)
-    }
-    finger(PointerEventType.Press)
+    finger(PointerEventType.Press, at, now)
     repeat(frames) {
         at += step
         now += FRAME_NANOS
-        finger(PointerEventType.Move)
+        finger(PointerEventType.Move, at, now)
         render(now).close()
     }
-    finger(PointerEventType.Release)
+    finger(PointerEventType.Release, at, now)
     return now
+}
+
+/** What a finger does [at] a point in px at [time] on this scene's clock. */
+internal fun ImageComposeScene.finger(
+    does: PointerEventType,
+    at: Offset,
+    time: Long,
+) {
+    val _ = sendPointerEvent(does, at, type = PointerType.Touch, timeMillis = time.nanoseconds.inWholeMilliseconds)
 }
 
 /** A finger's tap at the middle of [node] at [time]; hands back the time after it. */
@@ -507,6 +513,15 @@ fun ImageComposeScene.nodeNamed(description: String): SemanticsNode =
 /** The nodes of this scene a screen reader can act on with [action], such as `SemanticsActions.Expand`. */
 fun ImageComposeScene.nodesThatCan(action: SemanticsAction): List<SemanticsNode> =
     placedNodes().filter { action in it.config }
+
+/** Does the action a screen reader calls [name], of this node or of the nearest one around it that has it. */
+fun SemanticsNode.performNamed(name: String) {
+    val _ =
+        generateSequence(this) { it.parent }
+            .firstNotNullOf { node ->
+                node.config.getOrNull(SemanticsActions.CustomActions)?.firstOrNull { it.label == name }
+            }.action()
+}
 
 /** Does [action] on this node, as a screen reader would. */
 fun SemanticsNode.perform(action: SemanticsAction) {

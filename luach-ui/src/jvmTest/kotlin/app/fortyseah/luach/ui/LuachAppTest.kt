@@ -25,6 +25,7 @@ import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.sun_never_dark
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
+import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.res.tzeis_shabbos
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
@@ -88,7 +89,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     private val app = TestApp()
 
     @Test
-    fun theFirstRunAsksTheLanguageThePlaceAndThePresetAndOpensTheZmanim() {
+    fun theFirstRunAsksTheLanguageThePlaceAndThePresetAndOpensToday() {
         val model = app.open()
         onScreen(model) {
             tap(string(DesignRes.string.setup_continue))
@@ -100,8 +101,8 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             assertTrue(isChosen("Gra"))
             tap("Ba’al HaTanya")
             tap(string(DesignRes.string.setup_continue))
-            assertTrue(brooklyn.label!! in texts())
-            assertOnZmanim()
+            assertTrue(texts().any { brooklyn.label!! in it }, "${texts()}")
+            assertOnToday()
         }
         assertFalse(app.open().settingUp)
         assertEquals(
@@ -118,7 +119,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             repeat(2) { tap(string(DesignRes.string.setup_continue)) }
             tap(string(DesignRes.string.skip))
-            assertOnZmanim()
+            assertOnToday()
         }
         assertEquals(
             "gra",
@@ -195,7 +196,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun ateretTorahsTzeisIsToldByHisNameAndNotByMinutesThatChangeWithThePlace() {
-        val model = app.openAt()
+        val model = app.openAt().onZmanim()
         model.shitos.pick(ZmanimPreset.of("ateret-torah"))
         onScreen(model) {
             assertTrue("Ateret Torah" in texts(), "${texts()}")
@@ -240,7 +241,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun whatPassedTodayIsOneLineThatOpens() =
-        onScreen(app.openAt()) {
+        onScreen(app.openAt().onZmanim()) {
             // At 11:20 alos, netz, shema and tefillah are over: 5:46, 7:19, 9:38 and 10:25.
             val passed = string(Res.string.zmanim_passed, "4")
             assertTrue(passed in texts(), "${texts()}")
@@ -251,7 +252,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun theNextZmanSaysHowLongIsLeft() =
-        onScreen(app.openAt()) {
+        onScreen(app.openAt().onZmanim()) {
             val left = string(ZmanimRes.string.time_left_minutes, "37")
             assertEquals(1, texts().count { it == string(ZmanimRes.string.time_left_in, left) }, "${texts()}")
             assertFalse(string(ZmanimRes.string.time_left_hours, "5", "15") in texts())
@@ -263,7 +264,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun anotherDayKeepsItsClockTimesWhileTodaySaysHowLongIsLeft() =
-        onScreen(app.openAt()) {
+        onScreen(app.openAt().onZmanim()) {
             tapOption(Res.string.zmanim_time_left)
             assertFalse("2:41 PM" in texts(), "mincha ketanah, both days: ${texts()}")
             nextPage()
@@ -274,13 +275,13 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun tomorrowsZmanimAreASwipeAwayAndNoneHasPassed() =
-        onScreen(app.openAt()) {
+        onScreen(app.openAt().onZmanim()) {
             val today = string(DesignRes.string.tab_today)
-            assertFalse(today in texts(), "the way back is only for another day")
+            assertEquals(1, texts().count { it == today }, "the tab's name: the way back is only for another day")
             nextPage()
             assertOnShow("Tue, Dec 29")
             assertTrue("Alos hashachar" in texts())
-            tap(today)
+            tapFirst(today)
             assertOnShow("Mon, Dec 28")
         }
 
@@ -331,7 +332,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             assertTrue(string(ZmanimRes.string.where_title) in texts())
             tap(brooklyn.label!!)
-            assertOnZmanim()
+            assertOnToday()
         }
         assertEquals(brooklyn, model.locations.place)
     }
@@ -389,7 +390,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun leftOnTomorrowItOpensTheNextMorningOnToday() {
-        val model = app.openAt()
+        val model = app.openAt().onZmanim()
         onScreen(model) {
             nextPage()
             assertOnShow("Tue, Dec 29")
@@ -404,7 +405,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun theIconsAreOutOfTheWayUntilThePageIsPulledDown() =
-        onScreen(app.openAt()) {
+        onScreen(app.openAt().onZmanim()) {
             val timeLeft = string(Res.string.zmanim_time_left)
             assertFalse(timeLeft in icons())
             tapIcon(string(ZmanimRes.string.zmanim_options))
@@ -414,7 +415,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun theZmanimTabShowsOnceThatItsIconsPullDown() {
-        val model = app.openAt()
+        val model = app.openAt().onZmanim()
         val waits = UnconfinedTestDispatcher()
         val timeLeft = string(Res.string.zmanim_time_left)
         onScreen(model, waits) {
@@ -432,14 +433,16 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun aDatePickedInThePullDownShowsItsZmanim() =
-        onScreen(app.openAt()) {
+        onScreen(app.openAt().onZmanim()) {
             tapOption(DesignRes.string.go_to_date)
             tap("Thursday, December 31, 2026")
             tap(string(DesignRes.string.ok))
             assertOnShow("Thu, Dec 31")
         }
 
-    private fun AppScene.assertOnZmanim() = assertTrue(string(ZmanimRes.string.zmanim_options) in icons())
+    private fun AppScene.assertOnToday() = assertTrue(string(Res.string.today_options) in icons())
+
+    private fun LuachModel.onZmanim() = apply { selectTab(LuachTab.ZMANIM) }
 
     private fun AppScene.tapOption(name: StringResource) =
         tapInPullDown(string(ZmanimRes.string.zmanim_options), string(name))
@@ -449,7 +452,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun aTimeThatIsNotOnTheDaysOwnDateSaysWhichItIsOn() {
-        onScreen(TestApp("2027-06-21T10:00").openAt(fairbanks)) {
+        onScreen(TestApp("2027-06-21T10:00").openAt(fairbanks).onZmanim()) {
             val dated = texts().count { it == "Tue, Jun 22" }
             assertEquals(3, dated, "shkiah, chatzos halaylah and tzeis: ${texts()}")
         }
@@ -528,7 +531,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun theLibrarysWarningIsAlsoOnTheDaysListAndInSettings() {
-        val model = app.openAt()
+        val model = app.openAt().onZmanim()
         model.shitos.choose(model.shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("120-minutes"))
         onScreen(model) { assertTrue("120 minutes after shkiah · Only l’chumra" in texts(), "${texts()}") }
         model.pages.push(LuachPage.Card.ZMANIM)

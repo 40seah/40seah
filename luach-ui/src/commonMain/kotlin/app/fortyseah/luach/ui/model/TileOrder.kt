@@ -35,9 +35,8 @@ internal fun List<PlacedTile>.placedOn(
 }
 
 /**
- * The tiles as they stand on the page: the pinned ones where he put them, then the day's by the clock, and what is no
- * zman. If he has it [rearranged], what has passed is at the foot, the latest first, which until it is [settled] is at the
- * top of the day.
+ * The tiles as they stand on the page: the pinned where he put them, then the day's by the clock, then what is no zman.
+ * If [rearranged], what has passed is at the foot, the latest first; until it is [settled], at the top of the day.
  */
 internal fun List<TodayTile>.arranged(
     rearranged: Boolean,

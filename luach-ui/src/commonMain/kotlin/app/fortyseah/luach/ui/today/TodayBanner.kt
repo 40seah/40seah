@@ -336,9 +336,7 @@ private class Card(
     ) {
         when (matter) {
             // Its two bars are its picture.
-            is Chametz -> {
-                Unit
-            }
+            is Chametz -> {}
 
             is KiddushLevana -> {
                 BannerPicture(dates(matter.nights), ink, isNaming) {

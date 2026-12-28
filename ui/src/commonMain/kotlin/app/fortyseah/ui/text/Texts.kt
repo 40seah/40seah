@@ -12,7 +12,6 @@ import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.dayMonthText
 import app.fortyseah.design.text.shortDateText
-import app.fortyseah.design.text.shortWeekdayText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.weekdayText
 import app.fortyseah.design.text.weekdayTimeText

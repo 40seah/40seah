@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -97,6 +98,38 @@ class AppScene internal constructor(
     /** Taps the middle of [text] with a finger, on the topmost layer that shows it, and lets what it opens settle. */
     fun tap(text: String) {
         time = scene.tapOn(scene.topmost(text)!!, time)
+        render()
+    }
+
+    /** Taps the page's own [text], where a layer over it, such as the bar of tabs, says the same. */
+    fun tapFirst(text: String) {
+        time = scene.tapText(text, time)
+    }
+
+    /** Holds [text] until [held] has let the clock of delays pass, then drags it onto [target] and lets go. */
+    fun drag(
+        text: String,
+        target: String,
+        held: () -> Unit,
+    ) {
+        val from = scene.topmost(text)!!.boundsInRoot.center
+        scene.finger(PointerEventType.Press, from, time)
+        held()
+        render()
+        // Only a held piece brings up what it can be dropped on.
+        val to = scene.topmost(target)!!.boundsInRoot.center
+        scene.finger(PointerEventType.Move, to, time)
+        render()
+        scene.finger(PointerEventType.Release, to, time)
+        render()
+    }
+
+    /** Does what a screen reader calls [action] to the piece that says [text]. */
+    fun act(
+        text: String,
+        action: String,
+    ) {
+        scene.topmost(text)!!.performNamed(action)
         render()
     }
 

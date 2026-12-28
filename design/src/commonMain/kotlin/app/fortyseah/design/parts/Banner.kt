@@ -72,9 +72,8 @@ class BannerPage(
 )
 
 /**
- * A row of cards at the top of a page, one showing, all on one [ground] and of one height. Each time it is [opened] it
- * shows [opensOn], and after a moment slides a little and names what is new. [onShown] gets the key of each card seen or
- * named. A [card] is told whether a name shows now, which takes the middle of its foot with the dots.
+ * Cards of one height on one [ground], one showing. Each time it is [opened] it shows [opensOn], then slides a little to
+ * name what is new. [onShown] gets each card seen or named. A [card] is told if a name shows now at its foot.
  */
 @Composable
 fun Banner(

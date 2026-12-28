@@ -182,9 +182,8 @@ private class RowsPolicy(
 }
 
 /**
- * [value] sits at the end when it and the title each fit on one line, else under the title, with a [mark] under it to
- * pick the row out of its list, struck through once it [isOver]. A chevron shows when [onClick] [opens] something, before
- * any [end]. A switch or radio row uses [RowFrame].
+ * [value] sits at the end if it and the title each fit on one line, else under the title. A [mark] under it picks the
+ * row out; [isOver] strikes it through. A chevron shows when [onClick] [opens] something. A switch row uses [RowFrame].
  */
 @Composable
 fun ListRow(

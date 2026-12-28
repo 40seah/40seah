@@ -6,7 +6,6 @@ import androidx.compose.ui.platform.LocalLocale
 import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.text.LocalZmanNames
 import app.fortyseah.design.text.appLanguageOf
-import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.sun_ask_rav
@@ -20,7 +19,6 @@ import app.fortyseah.luach.ui.res.zman_short_plag
 import app.fortyseah.luach.ui.res.zman_short_shacharis
 import app.fortyseah.luach.ui.res.zman_short_shema
 import app.fortyseah.luach.ui.res.zman_short_sunrise
-import app.fortyseah.places.Place
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.Zman
@@ -34,23 +32,12 @@ import app.fortyseah.zmanim.ui.res.shita_3_hours_before_midday
 import app.fortyseah.zmanim.ui.res.shita_after_midday
 import app.fortyseah.zmanim.ui.res.shita_only_stricter
 import app.fortyseah.zmanim.ui.res.shita_seasonal_minutes
-import app.fortyseah.zmanim.ui.res.sun_always_dark
-import app.fortyseah.zmanim.ui.res.sun_never_rises
-import app.fortyseah.zmanim.ui.res.sun_never_sets
-import app.fortyseah.zmanim.ui.res.sun_no_time
-import app.fortyseah.zmanim.ui.res.sun_stays_high
-import app.fortyseah.zmanim.ui.res.time_left_days
-import app.fortyseah.zmanim.ui.res.time_left_hours
-import app.fortyseah.zmanim.ui.res.time_left_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_before_sunset
 import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
 import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
 import app.fortyseah.zmanim.ui.text.noTimeText
-import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration
-import kotlin.time.Instant
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** What this app calls a zman. */

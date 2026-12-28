@@ -34,8 +34,6 @@ import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
-import app.fortyseah.design.theme.LocalPalette
-import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.SHARED_ROW_FONT_SCALE
 import app.fortyseah.design.theme.Sizes
