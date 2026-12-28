@@ -1,5 +1,14 @@
 # Instructions for coding agents
 
+This repository holds two apps, built on the same shared modules. Each app's own rules are in one file, which the
+AGENTS.md of its modules links; what is here, and in the other files of `docs/rules/`, holds for both.
+
+| | Modules | Its own rules |
+|---|---|---|
+| 40seah, the calendar for the laws of family purity | `engine`, `data`, `ui`, `androidApp`, `iosApp`, `desktopApp`, `relay`, and `docs/presets` | `docs/rules/40seah.md` |
+| The zmanim app, Zmanim & Jewish Calendar | `luach-ui`, `zmanimApp` | `docs/rules/zmanim-app.md` |
+| Both | `places`, `zmanim`, `store`, `design`, `calendar-ui`, `zmanim-ui`, `diagnostics`, `shell`, and for tests `testkit` and `screenkit` | `docs/rules/shared-modules.md` |
+
 > **Hard rule: no boilerplate, always DRY.** No pull request merges with a repeated block, a pasted-and-edited
 > copy, a hand-built version of a shared piece, a wrapper that adds nothing, or an unused import. Every review
 > finding of this kind is fixed in the same pull request, never kept "on purpose" or left for later. Look for a
@@ -18,16 +27,16 @@
 > numbers to names. A question to the owner says which of the choices it has. Ours stays only where it has none, or
 > where a decision record chose another answer (such as ADR 0105), with a comment beside it saying why (ADR 0121).
 
-> **CRITICAL: one source of truth for every calculation.** The engine is the only place that works out a halachic
-> fact or a time: which day or onah a moment belongs to, a day's number in a count, a deadline, when she is
-> separated, which cycle's seven days hold a date, what comes next. Each question has exactly one function there,
-> and every other answer is derived from it. Today, the calendar, day cards, the entry screen, reminders and
-> notifications read only `Engine.snapshot` (ADR 0074) and format its facts. Outside the engine, never opt in to
-> `EngineOnly`, compare a civil date with a halachic one, or combine periods, onahs or cycles to decide something.
-> When the snapshot lacks a fact, add it in the engine and move every caller onto it in the same change. The compiler
-> refuses the engine's `@EngineOnly` raw parts (the timeline, the status, the rule functions) outside the modules
-> `fortyseah.calculators` lists, `SingleSourceTest` checks more, and reviewers reject any change that works out a
-> fact a second time.
+> **CRITICAL: one source of truth for every calculation.** Each app has one calculator, the only place that works out
+> a halachic fact or a time: `engine` for 40seah, built on `zmanim`, and `zmanim` itself for the zmanim app. Each question
+> has exactly one function there, and every other answer is derived from it. Screens, reminders, notifications and widgets
+> only read its answers and format them, and never work one out again, not even to the same result. When the calculator
+> lacks a fact, add it there and move every caller onto it in the same change. The compiler refuses the calculators' raw
+> parts (`@EngineOnly`) outside the modules `fortyseah.calculators` lists, `SingleSourceTest` checks more, and reviewers
+> reject any change that works out a fact a second time.
+
+> **Hard rule: a change for one app leaves the other as it was,** in what it shows, says, works out and stores, unless
+> the pull request says at its top what changes there. A shared module reaches both apps, so look at both.
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. The points agents most often miss:
 
@@ -63,18 +72,13 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   every finding.
 - A commit's subject is under 100 characters, and nothing names an AI tool as author.
 - All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
-- Use common parlance for halachic terms (ADR 0066). Nothing visible on a locked phone may say what the app is for.
-- In English text, write "vest" (plural "vestos") and "vest kavua" for וסת, never "veses" or "veset", and "Shabbos" (and "Motzei Shabbos") for שבת, never "Shabbat" (ADR 0121). Resource keys and code names keep their current spelling.
+- Use common parlance for halachic terms (ADR 0066), and in English text write "Shabbos", never "Shabbat" (ADR 0121).
 - Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
 
 ## Halachic rules
 
-- A rule where anyone holds otherwise is a setting, valued in every preset, with its sources, in the one table of
-  rulings, `docs/presets/presets.md` (ADR 0083); only what nobody disputes is fixed in code (ADR 0041), or what the
-  owner fixed until it becomes a setting, marked so in its row (ADR 0082). The other
-  files there are written from it. Do not change a Chassidish value without saying so in the pull request, with its
-  source; `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` fails if you do.
-- A rule change needs a source and test cases. Fixtures are synthetic and say so; never commit a real history.
+- A change to a halachic rule, to a shita or to what an app starts with needs a source and test cases. 40seah's rules
+  are changed as `docs/rules/40seah.md` says, a zman and its shitos as `zmanim/AGENTS.md` does.
 - Other apps (for example Luach) may be read for behaviour, but their code is never copied: every contribution must
   be ours to license under the contributor agreement.
 
@@ -94,7 +98,7 @@ The project's skills are in `.agents/skills/`, in the Agent Skills format; `.cla
 folder. Use them:
 
 - `find-helper` before writing a helper, a piece of a screen, a formatter or a fixture.
-- `rule-change` for any change to a halachic rule, setting or preset.
+- `rule-change` for any change to a halachic rule, setting or preset of 40seah.
 - `new-adr` for a decision record.
 - `see-the-app` to look at a visible change in the app.
 - `review-pr` before a pull request is ready. It runs the reviewers: `review-calculations`, `review-bugs`, `review-ux`,

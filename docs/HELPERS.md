@@ -1,11 +1,11 @@
 # Shared helpers
 
-**Read this before you write any code.** It lists every shared helper in the project: the design pieces screens are
+**Read this before you write any code.** It lists every shared helper of both apps: the design pieces screens are
 built from, the text formatters, the model's shared definitions, and the test fixtures. Before you write a row, a
 button, a dialog, a formatter, a conversion, a `when` over an enum or a test fixture, find the helper here that
 already does it and use it. If none fits, look for a near one to extend before you write a new one.
 
-These are the project's hard rules (see [CONTRIBUTING.md](../CONTRIBUTING.md)): no boilerplate, always DRY,
+These are the project's hard rules (see [AGENTS.md](../AGENTS.md)): no boilerplate, always DRY,
 built-ins first and KosherKotlin first. This list holds only what the Kotlin standard library, Compose and Material,
 the platform and the app's libraries do not already do; check those before adding a helper here.
 
@@ -22,7 +22,8 @@ updates this file in the same pull request. `HelpersDocTest` checks it:
 
 The shared modules (docs/rules/shared-modules.md) hold what 40seah and the zmanim app both use, with no niddah rule or
 text in them (ADR 0039, `SharedModulesTest`). Each one's packages begin with its name (ADR 0107). Put a new
-helper in the lowest module that can hold it.
+helper in the lowest module that can hold it. A helper in `engine`, `data` or `ui` is 40seah's alone, and one in
+`luach-ui` the zmanim app's.
 
 ## Design pieces
 

@@ -11,9 +11,9 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 - Fully rounded ends use Compose's `CircleShape`. Never `RoundedCornerShape(<number>)`.
 - Text sizes come only from `MaterialTheme.typography`. Never set a font size. Nothing is under 12 sp.
 - Never put an opacity or alpha on text. Muted text is `textMuted`, an off control is `textDisabled`.
-- Colors come only from `LocalPalette` (and `.status` for 40seah's fills, ring and tints). Never write a
-  `Color(0x...)` in a screen. A new color goes in `Palette` or `StatusColors`, where `ContrastTest` reads it, and in the
-  zmanim app's `luachPalette`, where `LuachPaletteTest` does.
+- Colors come only from `LocalPalette`. Never write a `Color(0x...)` in a screen. A new color goes in `Palette`, with a
+  value for each app: 40seah's, which `ContrastTest` reads, and the zmanim app's in `luachPalette`, which
+  `LuachPaletteTest` does.
 - Right to left: ask `layoutIsRtl`, never `LocalLayoutDirection`. Mirrored icons and swipes come from the shared
   pieces (`LineIcon.FORWARD`/`BACK`, `Modifier.swipeToMove`).
 
@@ -26,10 +26,10 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 - Outside `parts/` and `theme/`, never import a Material 3 piece other than `MaterialTheme` and `Text`, nor
   `clickable`, `combinedClickable`, `selection.*`, `pointerInput`, `detectTapGestures`, `shadow`,
   `dropShadow` or `innerShadow`.
-- A page that is a task to finish or cancel, the entry screen, is a `SheetPage`, with Close. A place one goes into,
-  such as a setting card or a list, is a `CardPage`, with Back (ADR 0070). One of a few pages gone through in order,
-  as in setup, is a `StepPage` (ADR 0100); pages also swiped between, as in the tour, are a `StepPager` (ADR 0101). A
-  step that asks first uses `askFirst`.
+- A page that is a task to finish or cancel, such as 40seah's entry screen, is a `SheetPage`, with Close. A place one
+  goes into, such as a setting card or a list, is a `CardPage`, with Back (ADR 0070). One of a few pages gone through in
+  order, as in setup, is a `StepPage` (ADR 0100); pages also swiped between, as in the tour, are a `StepPager` (ADR
+  0101). A step that asks first uses `askFirst`.
 - Icons are `LineIcon`s shown with `LineIconView`. Never a `Canvas` or an image file for an icon.
 - Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand. The one exception is the calendar's
   weeks, whose text `WeekLines` sizes, never under its normal size (ADR 0113).
@@ -43,9 +43,9 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 ## Logic
 
 - Screen logic is plain Kotlin in `model/` with no Compose import, so it is tested without drawing (ADR 0014).
-- Every write to the store goes through a part of `AppModel`, or in the zmanim app through `LuachModel`, or for the
-  user's place through its `LocationKeeper`, on the main thread. A new job of the model is a part of its own (ADR 0114,
-  docs/HELPERS.md), which takes the parts it needs.
+- Every write to the store goes through the app's model or a part of it, or for the user's place through its
+  `LocationKeeper`, on the main thread. A new job of the model is a part of its own (ADR 0114, docs/HELPERS.md), which
+  takes the parts it needs.
 - What a screen reads from the store it reads in a `remember(model.revision)`, which the store raises as it saves (ADR
   0117). Never raise it for a write.
 - A `when` over an enum that other screens also switch on is a sign the data belongs on the enum. Look in

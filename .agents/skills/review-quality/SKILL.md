@@ -25,4 +25,7 @@ you may expect:
 - Commits and the pull request's description, if there is one, keep AGENTS.md's "Workflow", and the description is
   true. Nothing public says what `docs/rules/privacy.md` keeps private.
 
+- Nothing of one app got into the other, or into a shared module, in code, names, comments, texts or colors
+  (`docs/rules/shared-modules.md`); what both apps need is in a shared module, once.
+
 Whether it works is others' work.

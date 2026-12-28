@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 
 /**
- * Only the engine works out a fact (AGENTS.md), only the store and `:data` reach its raw parts (ADR 0107), and only
+ * Only an app's calculator works out a fact (AGENTS.md), only the store and `:data` reach its raw parts (ADR 0107), and only
  * the model's parts what it works by (ADR 0114).
  */
 class SingleSourceTest {
@@ -30,9 +30,9 @@ class SingleSourceTest {
         )
 
     @Test
-    fun nothingOutsideTheEngineWorksOutAHalachicFact() {
+    fun nothingOutsideTheCalculatorsWorksOutAHalachicFact() {
         val found = outside(calculators, deciding)
-        assertTrue(found.isEmpty(), "Ask the engine for these instead (AGENTS.md):\n" + found.joinToString("\n"))
+        assertTrue(found.isEmpty(), "Ask the app's calculator instead (AGENTS.md):\n" + found.joinToString("\n"))
     }
 
     /** `:testkit` too, which never ships, to write rows as another version might. */

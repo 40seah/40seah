@@ -20,7 +20,8 @@ Follow `docs/adr/AGENTS.md`. Steps:
 
    ## Context
 
-   <What was true before, and what made a decision necessary. Who asked, if the owner did.>
+   <Which app it is for, when it is not for both. What was true before, and what made a decision necessary. Who asked,
+   if the owner did.>
 
    ## Decision
 
@@ -36,5 +37,6 @@ Follow `docs/adr/AGENTS.md`. Steps:
 4. For each ADR this one amends or supersedes, add to its `Status` line ", amended by [NNNN](NNNN-....md)" or
    "superseded by". Change nothing else in it.
 5. A halachic decision cites its sources by sefer and siman, seif or page, and says who decided and when.
-6. If a rule in AGENTS.md, CONTRIBUTING.md, docs/HELPERS.md, an AGENTS.md or a file in `docs/rules/` no longer holds, change it in
-   the same change.
+6. If a rule in CONTRIBUTING.md, docs/HELPERS.md, an AGENTS.md or a file in `docs/rules/` no longer holds, change it
+   in the same change. A new rule goes in one place only: the module's AGENTS.md, the app's file in `docs/rules/`
+   (`40seah.md` or `zmanim-app.md`), or for both apps a shared one.

@@ -1,6 +1,6 @@
-# androidApp: the Android shell
+# androidApp: 40seah's Android shell
 
-These rules add to the root AGENTS.md, which applies here too.
+These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 
-This module stays a thin wrapper that shows the `ui` screens. Logic goes in the shared modules. Never change
-`versionName` or `versionCode` except in a release change the owner asked for (ADR 0050).
+- @../docs/rules/40seah.md
+- @../docs/rules/app-shells.md

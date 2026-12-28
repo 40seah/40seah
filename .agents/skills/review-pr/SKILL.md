@@ -17,14 +17,14 @@ agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
   docs that say what the code no longer does; blocks written twice.
 - When something visible changed, `docker/dev.sh screenshots` draws the pictures anew into each module's
   `build/screenshots/` (`quick` may skip tests that have not changed, and leaves none), and the `see-the-app` skill
-  makes the ones it does not draw. They must be of the code as it is now.
+  makes the ones it does not draw. They must be of the code as it is now, and of both apps when a shared module changed.
 
 ## 2. Run the reviewers side by side
 
 | Reviewer | Run it when the change touches |
 |---|---|
 | `review-calculations` | `engine/`, `zmanim/` or `docs/presets/` |
-| `review-bugs` | anything but Markdown, the changelogs and `docs/presets/` apart: the app is built from them |
+| `review-bugs` | anything but Markdown, the changelogs and `docs/presets/` apart: the apps are built from them |
 | `review-ux` | anything a user sees, hears or reads: a screen, a text, a notification, a drawing piece, a changelog |
 | `review-quality` | anything |
 

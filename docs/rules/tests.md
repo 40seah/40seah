@@ -2,9 +2,8 @@
 
 Source: CONTRIBUTING.md "Before you start", docs/HELPERS.md "Test fixtures", ADR 0024.
 
-- Places, clocks, stores and histories come from `:testkit` (`TestPlaces`, `TestClock`, `freshStore`,
-  `History`, `sampleCycle` and the rest). Never build your own Brooklyn, clock or in-memory store. A fixture two
-  tests need goes in `:testkit` and in docs/HELPERS.md.
+- Places, clocks and stores come from `:testkit` (`TestPlaces`, `TestClock`, `freshStore` and the rest). Never build
+  your own Brooklyn, clock or in-memory store. A fixture two tests need goes in `:testkit` and in docs/HELPERS.md.
 - No test depends on timing. Time comes from a fixed clock. The one exception is a speed test.
 - A speed test times with `fastestCpuTime` and a budget through `scaledBudget`. Never wall-clock time, never a
   fixed number of runs.
@@ -24,6 +23,6 @@ Source: CONTRIBUTING.md "Before you start", docs/HELPERS.md "Test fixtures", ADR
 - See a new test fail before you trust it: run it without the fix or feature, or with the code it checks broken on
   purpose, and say in the pull request which you did.
 - Fixtures are synthetic and say so. Never commit a real history.
-- A test name says what holds, as a sentence: `aShailahAnsweredNiddahSetsNoVestos`, not `testShailah2`.
+- A test name says what holds, as a sentence: `aSharedModulesPackagesBeginWithItsName`, not `testPackages2`.
 - Never weaken, skip or delete a check test (`DesignRulesTest`, `StringsTest`, `HelpersDocTest` and the like) to
   make a change pass. Never raise a count or add an exemption without saying why in the pull request.

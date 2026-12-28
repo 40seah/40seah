@@ -5,7 +5,10 @@ description: "Add, change or remove a halachic rule or setting in 40seah's engin
 
 # Changing a halachic rule
 
-Read `engine/AGENTS.md` and ADR 0041 first.
+This is for 40seah's rules. For a zman's shitos, or what the zmanim app's presets say, follow `zmanim/AGENTS.md`
+instead.
+
+Read `docs/rules/40seah.md`, `engine/AGENTS.md` and ADR 0041 first.
 
 ## 0. Stop unless you have a source
 

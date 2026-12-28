@@ -1,4 +1,4 @@
-# design: the design system and the phone's display and language, shared with the zmanim app
+# design: the design system and the phone's display and language, for both apps
 
 These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 
