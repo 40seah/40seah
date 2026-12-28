@@ -11,7 +11,7 @@ file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`.
   קענסל, מאוד. Never coin or revive a Yiddish word for it.
 - Unpointed spelling: no פּ, אָ, ײַ or ִ. The one exception is the language's own name, ייִדיש, in the language
   picker.
-- Speak to her as איר, with the plural command: קלייבט, שטעלט, דריקט, סעיווט. Never the singular קלייב or שטעל.
+- Speak to her as איר, with the plural command: קלויבט, שטעלט, דריקט, סעיווט. Never the singular קלויב or שטעל.
 - Genders: דער דאטום (plural דאטומס), די רעקארד, דער נומער, דער פייל, די עפ (plural עפס), דער פאון (plural פאונס).
 - When a word you need is not below and you are not sure people say it, write the spoken word, list it in the pull
   request for the owner to check, and add the owner's choice to the table in the same change.
@@ -50,6 +50,7 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | אדוואנסט | פארגעשריטן |
 | קענסל | אנולירן |
 | איבערשפרינגען | איבערהיפּן |
+| קלויבט, אויסקלויבן, אויסגעקליבן | קלייב, אויסקלייב |
 | טוישן (a record), געטוישט | רעדאקטירן, געביטן |
 | דאטא | דאטן |
 | קאנעקשן | פארבינדונג |
