@@ -87,6 +87,7 @@ jobs:
           app_docs='^CHANGELOG[^/]*\.md$|^docs/presets/presets\.md$'
           # Per job, the files that cannot change its result, so a path these lists do not know runs every job. JVM
           # tests also read androidApp/ and iosApp/project.yml (CiTriggerTest checks); only iPhone code is spared.
+          # The iPhone app draws the launcher icon's layers too, which the JVM job's LauncherIconTest is enough for.
           skip_jvm="^iosApp/iosApp/|$not_built"
           skip_android="^(iosApp|desktopApp|tools|testkit|screenkit|relay)/|/src/(commonTest|jvm[A-Za-z]*|ios[A-Za-z0-9]*|apple[A-Za-z]*|native[A-Za-z]*)/|$not_built"
           skip_ios="^(androidApp|desktopApp|tools|relay)/|/src/(jvm|java|android)[A-Za-z]*/|$not_built"

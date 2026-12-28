@@ -528,7 +528,7 @@ class ScreenshotTest : ScreenshotTests() {
                     // Just above and below the label, from a third of the face left of center to a third right of it.
                     for (x in -3..3) {
                         for (y in listOf(-1, 1)) {
-                            val lit = bitmap.at(FACE * x / 10, FACE * y / 10)
+                            val lit = bitmap.fromCenter(FACE * x / 10, FACE * y / 10)
                             val where = "$name label at ($x, $y) on #${p.background.toString(16)}"
                             assertContrast(where, p.status.onQuietSighting, lit, 4.5)
                         }
@@ -594,18 +594,15 @@ class ScreenshotTest : ScreenshotTests() {
         diameter: Float = FULL,
     ): Int {
         val a = Math.toRadians(deg - 90)
-        return at(radius * cos(a).toFloat(), radius * sin(a).toFloat(), diameter)
+        return fromCenter(radius * cos(a).toFloat(), radius * sin(a).toFloat(), diameter)
     }
 
     /** The pixel [dx] right of and [dy] below the center of a button [diameter] wide. */
-    private fun Bitmap.at(
+    private fun Bitmap.fromCenter(
         dx: Dp,
         dy: Dp,
         diameter: Float = FULL,
-    ): Int {
-        val c = diameter / 2f * SCALE
-        return getColor((c + dx.value * SCALE).toInt(), (c + dy.value * SCALE).toInt())
-    }
+    ): Int = at((diameter / 2).dp + dx, (diameter / 2).dp + dy)
 
     /** Whether every channel of [argb] is within [TOLERANCE] of [expected]'s. */
     private fun close(
