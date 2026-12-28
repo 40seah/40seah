@@ -1,6 +1,6 @@
 # 0021. The month as a calendar sheet, with quick settings behind it
 
-- Status: Accepted, amended by [0060](0060-a-heading-too-wide-at-the-smallest-size-wraps.md), [0064](0064-pages-scroll-where-the-room-is-short.md), [0109](0109-holidays-on-the-calendar-from-kosherkotlin.md), [0113](0113-the-calendar-never-scrolls-and-its-times-always-show.md)
+- Status: Accepted, amended by [0060](0060-a-heading-too-wide-at-the-smallest-size-wraps.md), [0064](0064-pages-scroll-where-the-room-is-short.md), [0109](0109-holidays-on-the-calendar-from-kosherkotlin.md), [0113](0113-the-calendar-never-scrolls-and-its-times-always-show.md), [0142](0142-the-pull-down-is-seen-and-heard-and-a-short-page-opens-on-a-time.md)
 - Date: 2026-12-13
 
 ## Context
