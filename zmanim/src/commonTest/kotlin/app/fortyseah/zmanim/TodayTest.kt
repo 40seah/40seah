@@ -32,7 +32,7 @@ class TodayTest {
             StartingToday.TILES,
             seen = emptySet(),
         )
-    private val tanya = ZmanimPreset.ALL.single { it.authority == Authority.BAAL_HATANYA }
+    private val tanya = ZmanimPreset.of(Authority.BAAL_HATANYA.key)
 
     private fun today(
         at: String,
@@ -177,7 +177,7 @@ class TodayTest {
     @Test
     fun aFastWhoseEndHasNoTimeKeepsItsCardOnceItBegan() {
         // 10 Teves 5787, where the sun does not rise. This tzeis is by minutes, and has no time there.
-        val ateretTorah = HalachicClock(ZmanimPreset.ALL.single { it.authority == Authority.ATERET_TORAH }.rules)
+        val ateretTorah = HalachicClock(ZmanimPreset.of(Authority.ATERET_TORAH.key).rules)
 
         fun fastAt(now: Instant) = ateretTorah.today(now, TestPlaces.tromso, his).card<Fast>()
         val begins = assertNotNull(fastAt(TestPlaces.tromso.at("2026-12-20T01:00")).at)
@@ -633,15 +633,8 @@ class TodayTest {
     @Test
     fun whereNoNightfallComesTheDayTurnsAtChatzosHalaylah() {
         val june = LocalDate(2026, 6, 21)
-        val chatzos =
-            checkNotNull(
-                clock
-                    .luachBySun(clock.sunDay(june, TestPlaces.tromso), TestPlaces.tromso, his.shitos)
-                    .last {
-                        it.zman ==
-                            LuachZman.MIDNIGHT
-                    }.at,
-            )
+        val times = clock.luachBySun(clock.sunDay(june, TestPlaces.tromso), TestPlaces.tromso, his.shitos)
+        val chatzos = checkNotNull(times.last { it.zman == LuachZman.MIDNIGHT }.at)
         val before = clock.today(chatzos - 1.minutes, TestPlaces.tromso, his)
         assertEquals(june, before.day.date)
         assertEquals(SunKind.NEVER_SETS, before.sun)
@@ -696,13 +689,7 @@ class TodayTest {
                 val next = today.card<NextZman>().zman
                 assertTrue(next.state == ZmanState.CAUTION || checkNotNull(next.at) > now, at)
                 today.arc?.let {
-                    assertTrue(
-                        it.stretch.passed in 0f..1f &&
-                            it.dots.all { dot ->
-                                dot.place in 0f..1f
-                            },
-                        at,
-                    )
+                    assertTrue((it.dots.map { dot -> dot.place } + it.stretch.passed).all { at -> at in 0f..1f }, at)
                 }
             }
         }

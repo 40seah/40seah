@@ -197,8 +197,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun ateretTorahsTzeisIsToldByHisNameAndNotByMinutesThatChangeWithThePlace() {
-        val model = app.openAt().onZmanim()
-        model.shitos.pick(ZmanimPreset.of("ateret-torah"))
+        val model = app.openAt(by = Authority.ATERET_TORAH).onZmanim()
         onScreen(model) {
             assertTrue("Ateret Torah" in texts(), "${texts()}")
             assertFalse(texts().any { it.startsWith("Ateret Torah after") }, "${texts()}")

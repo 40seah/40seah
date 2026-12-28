@@ -19,7 +19,6 @@ import app.fortyseah.luach.ui.res.tile_pin
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.luach.ui.today.TodayBanner
 import app.fortyseah.luach.ui.today.TodayTab
-import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
@@ -47,7 +46,6 @@ import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
-import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ui.res.show
 import app.fortyseah.zmanim.ui.res.zman_earlier_shitos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -67,8 +65,12 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
         inEveryLanguage { suffix, rtl ->
             DAYS.forEach { (name, now) -> page("today-$name-$suffix", rtl, model(now)) }
             page("today-far-north-$suffix", rtl, TestApp("2026-06-21T07:00").openAt(tromso))
-            page("today-fast-without-end-$suffix", rtl, by(Authority.ATERET_TORAH, "2026-12-20T07:00", tromso))
-            page("today-shabbos-is-on-$suffix", rtl, by(Authority.BAAL_HATANYA, "2027-01-02T17:15"))
+            page(
+                "today-fast-without-end-$suffix",
+                rtl,
+                TestApp("2026-12-20T07:00").openAt(tromso, Authority.ATERET_TORAH),
+            )
+            page("today-shabbos-is-on-$suffix", rtl, TestApp(EARLY_TZEIS).openAt(by = Authority.BAAL_HATANYA))
             page("today-zmanim-caution-$suffix", rtl, model().apply { selectTab(LuachTab.ZMANIM) })
         }
 
@@ -216,12 +218,6 @@ class TodayScreenshotTest : ScreenshotTests(::luachPalette) {
     ) = lightAndDark(name, rtl, height = WHOLE_PAGE, frames = SETTLING_FRAMES) {
         LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
     }
-
-    private fun by(
-        authority: Authority,
-        now: String,
-        place: Place = brooklyn,
-    ) = TestApp(now).openAt(place).apply { shitos.pick(ZmanimPreset.of(authority.key)) }
 
     private fun model(now: String = DAYS.getValue("caution")) = TestApp(now).openAt().apply { goesByMagenAvraham() }
 

@@ -11,7 +11,9 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
 import app.fortyseah.testing.freshStore
+import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.library
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -47,13 +49,19 @@ internal class TestApp(
 
     fun open() = LuachModel(store, clock).also { it.phone = phone }
 
-    /** The app past its first run, going by [place]. */
-    fun openAt(place: Place = brooklyn) =
-        open().apply {
-            pickPlace(place)
-            endSetup()
-        }
+    /** The app past its first run, going by [place] and, if given, [by] an authority's preset. */
+    fun openAt(
+        place: Place = brooklyn,
+        by: Authority? = null,
+    ) = open().apply {
+        pickPlace(place)
+        by?.let { shitos.pick(ZmanimPreset.of(it.key)) }
+        endSetup()
+    }
 }
+
+/** On a Shabbos in Brooklyn after the Baal HaTanya's tzeis, before Shabbos is out. */
+internal const val EARLY_TZEIS = "2027-01-02T17:15"
 
 /** Goes by the Magen Avraham for Shema and for eating chametz, which are over while the Gra's are still open. */
 internal fun LuachModel.goesByMagenAvraham() =

@@ -125,7 +125,7 @@ private class TodayCalculator(
         }
     }
 
-    /** The first rule that holds decides: today's soonest deadline, a fast to come, tonight's count, the last night. */
+    /** The first rule that holds decides: today's soonest deadline, any other fast, tonight's count, the last night. */
     private fun leaderOf(matters: List<Matter>): Matter =
         matters.filter { deadlineOf(it) != null }.minByOrNull { checkNotNull(deadlineOf(it)) }
             ?: matters.firstOrNull { it is Fast }
@@ -169,7 +169,10 @@ private class TodayCalculator(
         return Chametz(deadlines).takeIf { deadlines.isNotEmpty() }
     }
 
-    /** From nightfall before a fast until it ends, and all of the day before Tisha B'Av, which begins at shkiah. */
+    /**
+     * From nightfall before a fast until it ends, or without an end until the day does, and all of the day before Tisha
+     * B'Av, which begins at shkiah.
+     */
     private fun fast(): Fast? {
         val (day, span) =
             fastOf(date)

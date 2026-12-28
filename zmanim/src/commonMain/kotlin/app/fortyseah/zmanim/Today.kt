@@ -185,7 +185,7 @@ data class Chametz(
 data class Fast(
     val day: CalendarDay,
     val span: ToldSpan,
-    /** It has begun: how much has passed, null where the sun gives its beginning no time. */
+    /** It has begun: how much has passed, null where the sun gives its beginning or its end no time. */
     val stretch: Stretch?,
     /** It has begun, or the sun gives no time for when it does. */
     val hasBegun: Boolean,

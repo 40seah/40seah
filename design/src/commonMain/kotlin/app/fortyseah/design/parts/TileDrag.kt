@@ -38,6 +38,8 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
@@ -216,8 +218,8 @@ fun Modifier.heldBy(
                 scaleY = LIFTED
             }
         }.onPlaced { drag.drawn(key, it) }
-        // A hold is no tap and does not stay pressed, and no other finger taps meanwhile.
-        .press(onTap?.second, label = onTap?.first, enabled = drag.held == null)
+        // A hold is no tap, and does not stay pressed.
+        .press(onTap?.second, label = onTap?.first, enabled = drag.held != key)
         .semantics(mergeDescendants = true) {}
         // Inside the tap, so that a hold takes the finger from it.
         .pointerInput(drag, key) {
@@ -231,7 +233,10 @@ fun Modifier.heldBy(
             }
         }
 
-/** Scrolls [page] while a tile is held at the top or the foot of what shows of it. */
+/**
+ * Scrolls [page] while a tile is held at the top or the foot of what shows of it. Another finger taps nothing on the
+ * page meanwhile.
+ */
 fun Modifier.scrollsFor(
     drag: TileDrag,
     page: ScrollState,
@@ -247,7 +252,14 @@ fun Modifier.scrollsFor(
                 if (pull != 0f) page.scrollBy(pull * edge * PULL_A_FRAME)
             }
         }
-        onGloballyPositioned { bounds = it.boundsInRoot() }
+        onGloballyPositioned { bounds = it.boundsInRoot() }.pointerInput(drag) {
+            awaitPointerEventScope {
+                while (true) {
+                    val changes = awaitPointerEvent(PointerEventPass.Initial).changes
+                    if (drag.held != null) changes.filter { it.changedToDown() }.forEach { it.consume() }
+                }
+            }
+        }
     }
 
 /**

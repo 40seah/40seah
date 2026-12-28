@@ -46,7 +46,6 @@ import app.fortyseah.zmanim.SunriseToTheSecond
 import app.fortyseah.zmanim.Tile
 import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
-import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.ui.res.sun_never_sets
@@ -57,6 +56,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
@@ -201,6 +201,19 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
+    fun whileHeHoldsATileAnotherFingerOpensNothing() =
+        onToday {
+            // One on another tile, one on the banner and one on the chip that adds.
+            for (other in listOf("Tzeis", string(Res.string.card_next), string(DesignRes.string.add))) {
+                tapWhileHeld("Plag", other) { waits.advance(HELD) }
+                assertNull(model.openZman, other)
+                assertFalse(string(Res.string.tile_add_title) in texts(), other)
+            }
+            tap("Tzeis")
+            assertEquals(Zman.NIGHTFALL, assertNotNull(model.openZman).first, "and once he let go it opens again")
+        }
+
+    @Test
     fun aShortTouchMovesNothing() =
         onToday {
             val before = model.todays.tiles
@@ -310,9 +323,9 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     @Test
     fun atNightTheHeadingIsTheNightsAndWhileShabbosIsOnItSaysWhenItEnds() {
         onToday(TestApp("2026-12-28T21:00").openAt()) { assertTrue("Monday night" in texts(), "${texts()}") }
-        val early =
-            TestApp("2027-01-02T17:15").openAt().apply { shitos.pick(ZmanimPreset.of(Authority.BAAL_HATANYA.key)) }
-        onToday(early) { assertTrue(string(Res.string.shabbos_ends, "5:26 PM") in texts(), "${texts()}") }
+        onToday(TestApp(EARLY_TZEIS).openAt(by = Authority.BAAL_HATANYA)) {
+            assertTrue(string(Res.string.shabbos_ends, "5:26 PM") in texts(), "${texts()}")
+        }
     }
 
     /** The banner has the next zman of the moment he comes back, not of when he left. */

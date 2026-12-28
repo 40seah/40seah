@@ -258,7 +258,7 @@ abstract class ScreenshotTests(
 
     /**
      * [content] in [window] or, [asPage], its page's room, at [fontScale] and one pixel per dp, after what [open] does,
-     * its delays on [waits], saved as [name]; fails on what is shown in part or a word broken in two, then runs [check].
+     * its delays on [waits], saved as [name]; fails on what is cut off or a word broken in two, then runs [check].
      */
     protected fun drawnWhole(
         name: String,

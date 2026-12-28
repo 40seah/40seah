@@ -20,7 +20,7 @@ December 2026: a banner of one height with a row of cards, and under it tiles th
 - **Shabbos and Yom Tov are over at their own end,** which his havdalah can put after his nightfall. Until then the page
   is not called Motzei Shabbos: its heading says when Shabbos or Yom Tov ends (`Today.stillOn`).
 - **Which card leads.** The first of these that there is: the soonest deadline of the day, which is a time of chametz,
-  the end of a fast, the beginning of Tishah B'Av or candle lighting; another fast to come; tonight's count of the Omer,
+  the end of a fast, the beginning of Tishah B'Av or candle lighting; any other fast; tonight's count of the Omer,
   or the Chanukah candles from an hour before they are lit; the last night of Kiddush Levana; and the next zman, of
   those that may take the banner (`StartingToday.MAY_LEAD`, which he can change on a zman's sheet). The other cards
   stand behind it.

@@ -4,8 +4,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.scene.ComposeScenePointer
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -18,6 +23,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration.Companion.nanoseconds
 
 /**
  * A whole app, [content], kept on screen in [window] while [act] works it, its saved state [restored] from an earlier
@@ -122,6 +128,34 @@ class AppScene internal constructor(
         render()
         scene.finger(PointerEventType.Release, to, time)
         render()
+    }
+
+    /** Holds [text] until [held] has let the clock of delays pass, and taps [other] with a second finger meanwhile. */
+    @OptIn(InternalComposeUiApi::class, ExperimentalComposeUiApi::class)
+    fun tapWhileHeld(
+        text: String,
+        other: String,
+        held: () -> Unit,
+    ) {
+        val at = listOf(text, other).map { scene.topmost(it)!!.boundsInRoot.center }
+
+        fun fingers(
+            does: PointerEventType,
+            vararg down: Boolean,
+        ) {
+            val pointers =
+                at.zip(down.toList()).mapIndexed { i, (place, isDown) ->
+                    ComposeScenePointer(PointerId(i.toLong()), place, isDown, PointerType.Touch)
+                }
+            scene.sendPointerEvent(does, pointers, timeMillis = time.nanoseconds.inWholeMilliseconds)
+            render()
+        }
+        fingers(PointerEventType.Press, true, false)
+        held()
+        render()
+        fingers(PointerEventType.Press, true, true)
+        fingers(PointerEventType.Release, true, false)
+        fingers(PointerEventType.Release, false, false)
     }
 
     /** Does what a screen reader calls [action] to the piece that says [text]. */
