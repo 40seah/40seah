@@ -65,8 +65,6 @@ import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.MinhagGroup
-import app.fortyseah.zmanim.TimeRules
-import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.ui.model.keyRows
 import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationSource

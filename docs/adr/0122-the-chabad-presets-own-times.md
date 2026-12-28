@@ -1,6 +1,6 @@
 # 0122. The Chabad preset has the Baal HaTanya's times
 
-- Status: Accepted
+- Status: Accepted, amended by [0144](0144-one-set-of-groups-and-one-baal-hatanya-for-both-apps.md)
 - Date: 2026-12-27
 - Amends: [0031](0031-booklet-rules-fixed-in-code.md) (Shabbos may end after nightfall),
   [0042](0042-the-zmanim-table.md) (Custom's times start from its base's),

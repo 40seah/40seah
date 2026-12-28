@@ -1,6 +1,6 @@
 # 0143. The minhagim are in groups, and a new phone starts on General Ashkenazi
 
-- Status: Accepted
+- Status: Accepted, amended by [0144](0144-one-set-of-groups-and-one-baal-hatanya-for-both-apps.md)
 - Date: 2026-12-28
 - Amends: [0012](0012-storage-and-change-log.md) (a row older than any change),
   [0016](0016-backup-export-and-app-lock.md) (what a restore onto a phone with no entries does),

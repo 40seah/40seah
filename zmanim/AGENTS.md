@@ -14,8 +14,9 @@ What 40seah counts by is here too: `TimeRules` with its nightfall and `Dawn`, an
 skill say, and raise `Engine.RULES_NUMBER` (`engine/AGENTS.md`).
 
 The shitos of a zman that is shown are KosherKotlin's own, each under a key that never changes, since phones store it
-(ADRs 0042, 0135). `LuachZman.shitos` are the common ones, all that 40seah offers. `LuachZman.library` and
-`TZEIS_SHITOS` have the rest too, with what the library warns of. The zmanim app's presets are lists in `ZmanimPreset`.
+(ADRs 0042, 0135). `LuachZman.shitos` are the common ones, of which 40seah offers a few (`OFFERED_SHITOS`, ADR 0144).
+`LuachZman.library` and `TZEIS_SHITOS` have the rest too, with what the library warns of. The zmanim app's presets are
+lists in `ZmanimPreset`, and 40seah's Chabad preset takes its times from the Baal HaTanya's there.
 A new one is an entry of `ALL`, with its `Authority` where there is none yet and its name in three languages. Another
 shita in a preset, or another time that an app starts with, needs its source and says in the pull request who will see
 other times. `LibraryShitosTest`, `ZmanimPresetTest` and `KosherJavaOracleTest` check part of this.

@@ -1,6 +1,5 @@
 package app.fortyseah.luach.ui
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.go_to_date
@@ -34,7 +33,6 @@ import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.advance
-import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
@@ -53,7 +51,6 @@ import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.Zman
-import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.location_allow
@@ -207,14 +204,17 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
-    fun thePresetsAreUnderTheirGroupsAndTheGraOverThem() =
-        onScreen(app.openAt().onZmanim()) {
+    fun thePresetsAreUnderTheirGroupsAndTheGraOverThem() {
+        val model = app.openAt().apply { selectTab(LuachTab.SETTINGS) }
+        onScreen(model) {
+            tap("Gra")
             val headings = MinhagGroup.entries.map { string(it.title) }
             val list = listOf("Gra", headings[0], "Ba’al HaTanya", headings[1], "Ateret Torah")
             assertEquals(list, texts().filter { it in list }.distinct(), "${texts()}")
             tap("Ateret Torah")
-            assertTrue(isChosen("Ateret Torah"))
         }
+        assertEquals(Authority.ATERET_TORAH, model.shitos.preset.authority)
+    }
 
     @Test
     fun aSettingLinksToItsHelp() =

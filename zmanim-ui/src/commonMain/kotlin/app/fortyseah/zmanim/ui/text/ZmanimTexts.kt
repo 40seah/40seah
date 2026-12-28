@@ -1,7 +1,6 @@
 package app.fortyseah.zmanim.ui.text
 
 import androidx.compose.runtime.Composable
-import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.shortDateText

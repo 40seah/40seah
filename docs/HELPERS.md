@@ -380,7 +380,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `StepHeader`, `StepTitle`: a step's top row and its heading with the line under it, for `StepPage` and `StepPager`'s
   pages.
 - `QuestionPage`: a `StepPage` of an app's first run that asks one thing, with Continue at its foot unless given another
-  button. 40seah's `Question` is one, for its own steps.
+  button, and Skip if told what it does. 40seah's `Question` is one, for its own steps.
 - `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
 - `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
 
@@ -541,7 +541,6 @@ beside its own.
 - `shitaText`: a shita's label: its measure, or a text by its key where the library gives none ("When two stars come
   out").
 - `authorityText`: whose shitos they are, by the name each has in the shitos' texts (`shita_gra`).
-- `shitaNote`: what stands under a shita to choose: its time, and the library's warning on it.
 - `warningText`: what the library warns of in a shita, "Only to be stricter".
 - `MinhagGroup.title`: the heading over a `MinhagGroup`'s minhagim, "Ashkenazi".
 - `aboutText`: what a luach time is, and on which days it comes (`zman_dawn_about`).
@@ -649,7 +648,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ZmanimPages.kt` _(selected)_
 
 - `presetText`: a preset's name with how many of its zmanim he changed, "Gra, 2 changed".
-- `PresetChoices`: the presets to pick from, in Settings and the first run, a group under a heading of its own.
+- `PresetChoices`: the presets to pick from, in Settings and the first run, under their groups' headings.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/HelpPages.kt` _(selected)_
 
@@ -1180,7 +1179,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves each change and adds its own notes.
 
-- `ZmanimSettingsPage`: the calendar's times, then a row or switch for each luach time.
+- `ZmanimSettingsPage`: the calendar's times, then a row or switch for each luach time the app offers.
 - `ZmanimCard`, `zmanimCardTitle`: the card a row opens, by its zmanim table key, and its title.
 - `CalendarTimeRows`: a row for each of the calendar's times with its value; the Custom page uses it too.
 
@@ -1334,8 +1333,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `only`: the shita of a time that has one alone, a switch among the settings and not a card.
 - `LuachZman`, `Shita`, `shitos`, `measure`: the luach times, which are only shown, each
   with the side it is rounded to, its common shitos from KosherKotlin and how each is measured. A new time or shita is one
-  entry here and its strings. Which are on to start is each app's own list (`STARTING_SHITOS` in 40seah, a
-  `ZmanimPreset` in the zmanim app).
+  entry here and its strings. Which an app has, and which are on to start, is its own list (`OFFERED_SHITOS` and
+  `STARTING_SHITOS` in 40seah, a `ZmanimPreset` in the zmanim app).
 - `ShitaWarning`: what the library warns of in a shita, or in a twilight by one (`TwilightRule.warning`).
 - `Measure`: degrees, minutes, whose day it goes by and the rest, for a shita's label.
 - `FIRST_DAWN`: the luach's first dawn, 16.1°, which `Dawn.DEGREES_16_1` reads too.
@@ -1350,8 +1349,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`
 
-- `ZmanimPreset`: whose shitos the zmanim app goes by, a list that says only what differs from the one it is within
-  (ADR 0135). `ALL` has them in their order, `of` reads a stored one.
+- `ZmanimPreset`: whose shitos the zmanim app goes by, a list that says only what differs from the Gra's, and the
+  `MinhagGroup` it is listed in (ADRs 0135 and 0144). `ALL` has them in their order, `of` reads a stored one, and
+  `BAAL_HATANYA` is what 40seah's Chabad preset reads too.
 - `common`, `COMMON_TZEIS`: the shitos of a zman worth listing first: the library's common ones and every preset's.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Tile.kt`
@@ -1702,7 +1702,7 @@ keep the exact moment.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
-- `STARTING_SHITOS`: the luach times on 40seah's Zmanim page until she chooses.
+- `OFFERED_SHITOS`, `STARTING_SHITOS`: the luach times 40seah's Zmanim page can have, and those on until she chooses.
 - `CalendarSetting`: a setting of the calendar, which is shared.
 - `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times, `halachic` read once until the
   next write; `minhagRules` leaves out her own answers, for a calendar that is not hers.
@@ -1994,6 +1994,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `noteOnAnswer`: gives a stored shailah a note on its answer, as one was saved before ADR 0069.
 - `TestSetting`, `homePlace`: a made-up setting, the phone's own unless told otherwise, and the one a place is kept in.
 - `everyShita`: every luach time with all its shitos on.
+- `offeredShitos`: those 40seah's Zmanim page can have, all on.
 - `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
 - `EARLY_TZEIS`: a moment on Shabbos after the Baal HaTanya's tzeis, before Shabbos is out.
 
