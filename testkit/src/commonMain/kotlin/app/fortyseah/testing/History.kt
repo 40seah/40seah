@@ -31,6 +31,7 @@ import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -185,6 +186,13 @@ fun sampleSeparation(
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
 
+/** Synthetic: a mikvah due on [night], after a sighting eleven days before it and a hefsek seven. */
+fun mikvahDue(night: LocalDate) =
+    History().apply {
+        sighting("${night.plusDays(-11)}T10:00")
+        hefsek("${night.plusDays(-7)}T15:00")
+    }
+
 /** Synthetic: both bedikos on every day of the seven, lechatchilah (SA YD 196:4). */
 val EVERY_BEDIKAH = BedikahPlan(BedikahPlan.DAYS.associateWith { BedikahTime.entries.toSet() })
 
@@ -216,6 +224,26 @@ fun lateSunsetSeparation() =
 
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
+
+/** [hour]:[minute] on this date at [place]. */
+fun LocalDate.at(
+    hour: Int,
+    minute: Int = 0,
+    place: Place = TestPlaces.brooklyn,
+): Instant = atTime(hour, minute).instantIn(place.timeZone)
+
+/** When the one mikvah night of the two weeks from [now] begins, by this store's entries with [settings] at [place]. */
+fun LocalStore.mikvahNightStart(
+    settings: HalachicSettings,
+    place: Place,
+    now: Instant,
+): Instant =
+    Engine
+        .snapshot(entries.forEngine(), settings, place, now)
+        .occasions(days = 14)
+        .filterIsInstance<Occasion.Mikvah>()
+        .single()
+        .at
 
 /** A clock by the starting rules, for a test that works a time or a date out itself. */
 val startingClock = HalachicClock()

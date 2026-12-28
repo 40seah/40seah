@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
+import app.fortyseah.engine.rules.TishaBavPutOff
 import app.fortyseah.places.Place
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
@@ -18,7 +19,9 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.chassidishClock
+import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.lateSunsetSeparation
+import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.restEnd
@@ -163,15 +166,18 @@ class SnapshotTest {
         // Synthetic: day 1 is Friday Dec 4 and day 7 Thursday Dec 10; the sun rises at about 7:10 AM.
         val history = sampleSeparation()
 
-        fun day(at: String) =
-            history
-                .snapshot(history.at(at), REMINDED)
-                .today.sevenDay
-                ?.day
+        fun sevenDay(at: String) = history.snapshot(history.at(at), REMINDED).today.sevenDay
+
+        fun day(at: String) = sevenDay(at)?.day
         assertEquals(listOf(5, 5, 6), listOf("08T21:00", "09T06:00", "09T08:00").map { day("2026-12-$it") })
         assertNull(day("2026-12-04T00:30"), "before day 1's")
         assertEquals(7, day("2026-12-11T00:30"))
         assertNull(day("2026-12-11T08:00"))
+        // What she enters now is of its date until midnight.
+        assertEquals(
+            listOf(true, false, true),
+            listOf("08T21:00", "09T00:30", "09T08:00").map { sevenDay("2026-12-$it")?.isToday },
+        )
     }
 
     @Test
@@ -190,7 +196,7 @@ class SnapshotTest {
         val snapshot = history.snapshot(history.at("2026-12-09T00:30"), REMINDED)
         assertNull(snapshot.today.sevenDay)
         assertTrue(snapshot.sevenDaysSoFar.isEmpty())
-        assertEquals(WhenWasIt.Known, snapshot.whenWasIt(EntryType.BEDIKAH))
+        assertEquals(WhenWasIt.Known, snapshot.whenWasIt(EntryType.BEDIKAH, aboutBedikah = false))
     }
 
     @Test
@@ -351,16 +357,44 @@ class SnapshotTest {
     @Test
     fun afterShabbosAMikvahCanBeOfAnyNightSinceItBegan() {
         // Synthetic: mikvah night is Friday Dec 11.
-        val due =
-            History().apply {
-                sighting("2026-11-30T10:00")
-                hefsek("2026-12-04T15:00")
-            }
+        val due = sampleSeparation("2026-12-04T15:00")
         val (friday, shabbos, sunday) = (11..13).map { LocalDate(2026, 12, it) }
         assertNights(due, "2026-12-12T19:00", listOf(friday, shabbos), shabbos, ahead = false)
         assertNights(due, "2026-12-13T09:00", listOf(friday, shabbos, sunday), sunday, ahead = true)
         // From midday on Sunday, as on any day after mikvah night.
         assertNights(due, "2026-12-13T14:00", listOf(shabbos, sunday), sunday, ahead = true)
+    }
+
+    @Test
+    fun aMikvahIsNeverOfAYomKippurNight() {
+        // Yom Kippur 5787 is on a Monday: after it, Sunday's night cannot be meant; before it, only last night can.
+        val monday = LocalDate(2026, 9, 21)
+        val onAWeekday = mikvahDue(LocalDate(2026, 9, 17))
+        assertNights(onAWeekday, "2026-09-21T20:30", listOf(monday), monday, ahead = false)
+        assertNights(onAWeekday, "2026-09-20T14:00", listOf(monday.plusDays(-2)), monday.plusDays(-1), ahead = false)
+        // Yom Kippur 5789 is on Shabbos.
+        val shabbos = LocalDate(2028, 9, 30)
+        assertNights(mikvahDue(LocalDate(2028, 9, 27)), "2028-09-30T20:30", listOf(shabbos), shabbos, ahead = false)
+    }
+
+    @Test
+    fun aMikvahIsOfATishaBavNightOnlyWhereHerRavKeepsIt() {
+        // Tisha B'Av 5786 is on a Thursday. On its night itself she can only mean the night before.
+        val thursday = LocalDate(2026, 7, 23)
+        val due = mikvahDue(LocalDate(2026, 7, 20))
+        assertNights(due, "2026-07-23T14:00", listOf(thursday), thursday, ahead = true)
+        assertNights(due, "2026-07-22T22:00", listOf(thursday.plusDays(-2)), thursday.plusDays(-1), ahead = false)
+        // Tisha B'Av 5789 is put off from Shabbos to Sunday, July 22, by the setting.
+        val putOff = mikvahDue(LocalDate(2029, 7, 19))
+        val (friday, shabbos, sunday) = (20..22).map { LocalDate(2029, 7, it) }
+        for ((rule, nights) in listOf(
+            TishaBavPutOff.MOVES to listOf(friday, sunday),
+            TishaBavPutOff.ASK_RAV to listOf(friday, shabbos, sunday),
+        )) {
+            val settings = customSeparation { it.copy(tishaBavPutOff = rule) }
+            val offered = putOff.snapshot(putOff.at("2029-07-22T10:00"), settings).mikvahNights.offered
+            assertEquals(nights, offered, "$rule")
+        }
     }
 
     @Test

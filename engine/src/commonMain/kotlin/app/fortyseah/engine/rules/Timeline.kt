@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.places.Place
+import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.EngineOnly
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.HalachicMoment
@@ -172,6 +173,16 @@ fun SeparationRules.dayInDoubt(moment: HalachicMoment): Boolean =
     } else {
         moment.isBeinHashmashos
     }
+
+/** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
+@EngineOnly
+fun SeparationRules.tishaBavStays(night: CalendarDay): Boolean =
+    night.isTishaBavPutOff && tishaBavPutOff == TishaBavPutOff.ASK_RAV
+
+/** The [night] of a fast, Yom Kippur or a Tisha B'Av that does not stay, is no mikvah night (CJFP p. 49). */
+@EngineOnly
+fun SeparationRules.fastsOn(night: CalendarDay): Boolean =
+    night.isYomKippur || (night.isTishaBav && !tishaBavStays(night))
 
 /**
  * The Hebrew day [moment] counts as in the days before the hefsek of a cycle begun by [type]: after a first

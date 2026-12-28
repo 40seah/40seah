@@ -61,14 +61,7 @@ class BedikosModel internal constructor(
     fun bedikahDays(now: Instant = core.now()): List<BedikahDay> {
         val snapshot = calendar.snapshot(now) ?: return emptyList()
         val stored = store.entries.active()
-        return snapshot.sevenDaysSoFar.map {
-            BedikahDay(
-                it.date,
-                it.day,
-                calendar.dayTicks(it, stored),
-                it.date == snapshot.bedikahDay,
-            )
-        }
+        return snapshot.sevenDaysSoFar.map { BedikahDay(it.date, it.day, calendar.dayTicks(it, stored), it.isToday) }
     }
 
     /**
@@ -94,7 +87,7 @@ class BedikosModel internal constructor(
         date: LocalDate? = null,
     ) = checkOff(slot, date, chosen = null)
 
-    /** As [checkOff], at the time [chosen] gives, or else as [bedikahTime] has it. */
+    /** As [checkOff], at the time [chosen] gives, or else as [usualOf] has it, or now. */
     private fun checkOff(
         slot: BedikahSlot,
         date: LocalDate?,
@@ -117,31 +110,24 @@ class BedikosModel internal constructor(
         saves.saved { Waiting(store.entries.add(EntryType.BEDIKAH, at, snapshot.place, slot = slot), time) }
     }
 
-    /** A new shailah about the day's first open bedikah. It counts down, or once the day is over waits for Save. */
+    /**
+     * A new shailah about the day's first open bedikah. It counts down, or once the day is over waits for Save, at that
+     * bedikah's usual time.
+     */
     fun askAboutBedikah(day: BedikahDay) {
         if (!core.mayEdit()) return
         val snapshot = calendar.snapshot() ?: return
         val slot = day.ticks.firstOrNull { it.state == TickState.OPEN }?.slot
-        val base =
-            if (snapshot.bedikahOver(day.date)) {
-                entry.newDraft(
-                    EntryType.SHAILAH,
-                    snapshot.place,
-                    day.date,
-                    slot?.let { bedikahTime(it, day.date, snapshot) },
-                )
-            } else {
-                entry.newDraft(EntryType.SHAILAH, snapshot.place, at = snapshot.now)
-            }
-        entry.draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
+        entry.draft =
+            entry.newDraft(
+                EntryType.SHAILAH,
+                snapshot.place,
+                day.date.takeIf(snapshot::bedikahOver),
+                slot?.let { usualOf(it, day.date, snapshot) }?.let { saves.timeOf(it, snapshot, slot) },
+                ShailahKind.BEDIKAH,
+                slot,
+            )
     }
-
-    /** When bedikah [slot] of [day] is saved: its usual time as [usualOf] has it, else now. */
-    private fun bedikahTime(
-        slot: BedikahSlot,
-        day: LocalDate,
-        snapshot: Snapshot,
-    ): Instant = usualOf(slot, day, snapshot)?.let { saves.timeOf(it, snapshot, slot) } ?: snapshot.now
 
     /** The choice of bedikah [slot]'s usual time on [day] once it is over; null for one done now, or after an onah. */
     private fun usualOf(

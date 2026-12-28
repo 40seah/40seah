@@ -19,17 +19,17 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.SightingAfterSunset
-import app.fortyseah.engine.rules.TishaBavPutOff
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.rules.dayInDoubt
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.enteredAhead
 import app.fortyseah.engine.rules.entryDate
+import app.fortyseah.engine.rules.fastsOn
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.slot
+import app.fortyseah.engine.rules.tishaBavStays
 import app.fortyseah.places.Place
-import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.HalachicMoment
@@ -319,7 +319,7 @@ internal class SeparationWalk(
         val night = clock.boundaries(evening, timesAt)
         val mikvahNight = night.nightfall
         val nightDay = clock.calendarDayOfNightAfter(evening, timesAt)
-        if (tishaBavStays(nightDay)) {
+        if (sep.tishaBavStays(nightDay)) {
             flags += Flag(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, mikvahNight, e.id)
         }
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
@@ -378,12 +378,13 @@ internal class SeparationWalk(
                 clock.restDayEndingOn(evening, place) != null && !next.isRestDay && !next.isTishaBav
         val ontoYomTov = !inItsTime && night.isYomTov && sep.movedOntoYomTov == MovedOntoYomTov.MOVES
         val blocking = blockedNights?.get(OnahSlot.nightAfter(evening))
+        val fast = sep.fastsOn(night)
         return when {
-            night.isTishaBav && night.isTishaBavPutOff && !tishaBavStays(night) -> {
+            fast && night.isTishaBavPutOff -> {
                 FlagKind.MIKVAH_NIGHT_MOVED to listOf(RavQuestion.TISHA_BAV_PUT_OFF)
             }
 
-            night.isYomKippur || (night.isTishaBav && !tishaBavStays(night)) || afterRestDay -> {
+            fast || afterRestDay -> {
                 FlagKind.MIKVAH_NIGHT_MOVED to emptyList()
             }
 
@@ -408,10 +409,6 @@ internal class SeparationWalk(
         val from = cycle.sevenDaysEnd ?: return
         flags.removeAll { it.entryId == cycle.hefsekId && (it.question != null || it.at >= from) }
     }
-
-    /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
-    private fun tishaBavStays(night: CalendarDay): Boolean =
-        night.isTishaBavPutOff && sep.tishaBavPutOff == TishaBavPutOff.ASK_RAV
 
     /**
      * Tevilah on Shabbos or Yom Tov night stays in its time (YD 197:2); before the night after one she prepares in

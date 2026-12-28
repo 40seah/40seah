@@ -31,6 +31,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
+import app.fortyseah.testing.at
 import app.fortyseah.testing.fileThatSets
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.nightfall
@@ -71,12 +72,10 @@ import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
-import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.place.PlaceSetting
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.atTime
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.StringResource
@@ -499,7 +498,7 @@ class ShowingTest {
     fun aMikvahSheEnteredAheadDoesNotMoveHisPhoneBackToTheCityShePressedItIn() {
         // Entered in Brooklyn at 2 PM for its nightfall, before she went to Miami, where she recorded a bedikah at 5 PM.
         val night = LocalDate(2027, 1, 7)
-        clock.time = night.atTime(14, 0).instantIn(brooklyn.timeZone)
+        clock.time = night.at(14)
         hers.entries.add(EntryType.MIKVAH, nightfall(night), brooklyn)
         clock.advance(3.hours)
         hers.entries.add(EntryType.BEDIKAH, clock.now(), miami)
@@ -513,7 +512,7 @@ class ShowingTest {
     fun aMikvahSheEntersAheadTellsHisPhoneHerCityAtOnce() {
         // Her last entry before it was in Brooklyn; she enters it in Miami at 2 PM, or moves it there from Brooklyn.
         val night = LocalDate(2027, 1, 7)
-        clock.time = night.atTime(9, 0).instantIn(brooklyn.timeZone)
+        clock.time = night.at(9)
         val mikvah = hers.entries.add(EntryType.MIKVAH, nightfall(night), brooklyn)
         clock.advance(1.hours)
         hers.entries.add(EntryType.BEDIKAH, clock.now(), brooklyn)

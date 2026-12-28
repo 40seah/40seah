@@ -16,8 +16,10 @@ import app.fortyseah.places.Place
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,7 +28,8 @@ class WhenWasItTest {
     private fun History.ask(
         type: EntryType,
         now: String,
-    ) = snapshot(at(now)).whenWasIt(type)
+        aboutBedikah: Boolean = false,
+    ) = snapshot(at(now)).whenWasIt(type, aboutBedikah)
 
     private fun day(december: Int) = LocalDate(2026, 12, december)
 
@@ -36,8 +39,7 @@ class WhenWasItTest {
 
     @Test
     fun aHefsekAfterShabbosIsOfFridayOrShabbos() {
-        // Synthetic: the earliest day for a hefsek is Friday Dec 4.
-        val history = History().apply { sighting("2026-11-30T10:00") }
+        val history = sampleSighting()
         assertEquals(Days(december(4..5)), history.ask(HEFSEK, "2026-12-05T19:00"))
         assertEquals(Days(december(4..6)), history.ask(HEFSEK, "2026-12-06T09:00"))
         assertEquals(Known, history.ask(HEFSEK, "2026-12-06T13:00"))
@@ -49,6 +51,15 @@ class WhenWasItTest {
         // Synthetic: the earliest day for a hefsek is Shabbos Dec 5, so there is only one day to mean.
         val history = History().apply { sighting("2026-12-01T10:00") }
         assertEquals(Known, history.ask(HEFSEK, "2026-12-05T19:00"))
+    }
+
+    @Test
+    fun aHefsekIsOfNoDayWhoseTimeWasOverBeforeTheSighting() {
+        // Synthetic: a sighting in the seven days, on Friday between candle lighting and sunset, may have its hefsek at
+        // once, but Friday's time for one ended at candle lighting.
+        val history = sampleSeparation().apply { sightingAfterSunset(day(4), -5) }
+        assertEquals(Known, history.ask(HEFSEK, "2026-12-05T19:00"))
+        assertEquals(Days(december(5..6)), history.ask(HEFSEK, "2026-12-06T09:00"))
     }
 
     @Test
@@ -66,26 +77,11 @@ class WhenWasItTest {
     }
 
     @Test
-    fun aMikvahIsAskedAboutByItsNights() {
-        // Synthetic: mikvah night is Friday Dec 11, and on Motzei Shabbos it can be of Friday or Shabbos.
-        val due =
-            History().apply {
-                sighting("2026-11-30T10:00")
-                hefsek("2026-12-04T15:00")
-            }
-        assertEquals(Days(december(11..12)), due.ask(MIKVAH, "2026-12-12T19:00"))
-        assertEquals(Known, due.ask(MIKVAH, "2026-12-11T19:00"), "one night")
-    }
-
-    @Test
     fun aMikvahIsAskedAboutByEveryNightOfAThreeDayStretch() {
         // Synthetic: mikvah night is the evening Pesach begins, April 21.
-        val due =
-            History().apply {
-                sighting("2027-04-08T10:00")
-                hefsek("2027-04-14T15:00")
-            }
+        val due = mikvahDue(LocalDate(2027, 4, 21))
         assertEquals(Days(april(21..24)), due.ask(MIKVAH, "2027-04-24T22:00"))
+        assertEquals(Known, due.ask(MIKVAH, "2027-04-21T22:00"), "one night")
     }
 
     @Test
@@ -100,6 +96,16 @@ class WhenWasItTest {
         assertEquals(TimeOf(day(5)), history.ask(BEDIKAH, "2026-12-05T19:00"), "also after Shabbos")
         assertEquals(Known, history.ask(BEDIKAH, "2026-12-03T21:00"), "the evening of the hefsek")
         assertEquals(Known, sampleCycle().ask(BEDIKAH, "2026-12-10T21:00"), "after the mikvah")
+    }
+
+    @Test
+    fun aShailahAboutABedikahIsAskedAboutAsTheBedikah() {
+        // Synthetic: day 3 is Sunday Dec 6 and day 5 Tuesday Dec 8.
+        val history = sampleSeparation()
+        assertEquals(TimeOf(day(8)), history.ask(SHAILAH, "2026-12-08T21:00", aboutBedikah = true))
+        assertEquals(TimeOf(day(8)), history.ask(SHAILAH, "2026-12-09T00:30", aboutBedikah = true))
+        assertEquals(Known, history.ask(SHAILAH, "2026-12-08T21:00"), "about something else")
+        assertEquals(NowOrEarlier, history.ask(SHAILAH, "2026-12-06T09:00", aboutBedikah = true), "after Shabbos")
     }
 
     @Test

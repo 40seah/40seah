@@ -15,6 +15,7 @@ import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.RestWindow
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -520,6 +521,15 @@ sealed interface DayName {
     data object MotzeiYomTov : DayName
 }
 
+/** The latest stretch of Shabbos and Yom Tov to end before [now], where it ended today or the day before. */
+internal fun HalachicClock.restEndedBefore(
+    now: Instant,
+    place: Place,
+): RestWindow? {
+    val date = place.dateOf(now)
+    return restWindows(date.plusDays(-1), date, place).lastOrNull { it.end <= now }
+}
+
 /** What people call the day at [now] at [place]: a weekday changes at midnight, as people speak (owner, 2026-12-20). */
 internal fun dayName(
     now: Instant,
@@ -527,13 +537,12 @@ internal fun dayName(
     clock: HalachicClock,
 ): DayName {
     val date = place.dateOf(now)
-    val windows = clock.restWindows(date.plusDays(-1), date, place)
-    windows.firstOrNull { now in it }?.let { w ->
+    clock.restWindows(date, date, place).firstOrNull { now in it }?.let { w ->
         val day = clock.classify(now, place).dayDate
         val rest = w.days.firstOrNull { it.date == day } ?: w.days.first()
         return if (rest.isShabbos) DayName.Shabbos else DayName.YomTov
     }
-    val ended = windows.lastOrNull { it.end <= now && it.days.last().date == date }
+    val ended = clock.restEndedBefore(now, place)?.takeIf { it.last == date }
     return when {
         ended == null -> DayName.Weekday(date.dayOfWeek)
         ended.days.last().isShabbos -> DayName.MotzeiShabbos

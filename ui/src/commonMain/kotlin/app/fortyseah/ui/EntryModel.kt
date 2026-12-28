@@ -61,6 +61,8 @@ data class EntryDraft(
     val outcome: ShailahOutcome = ShailahOutcome.PENDING,
     /** For a bedikah, or a shailah about one: which of the day's it is, or the one after an onah. */
     val slot: BedikahSlot? = null,
+    /** The week page opened it for today's bedikah: while it is about one, there is nothing to ask in any city. */
+    val forTodaysBedikah: Boolean = false,
     /**
      * Types not offered unless the entry already is one: Shailah in the niddah days before a hefsek, when a question
      * changes nothing; Stopped nursing except after a birth whose 24 months it can still change.
@@ -68,7 +70,7 @@ data class EntryDraft(
     val hidden: Set<EntryType> = emptySet(),
     /** She picked [place] herself: one the phone finds later does not replace it. */
     val placeChosen: Boolean = false,
-    /** When the screen opened: a city that arrives late is not that of an entry opened before she left the app. */
+    /** When the screen opened, which is the press: what it asks about, and what a city that arrives late goes by. */
     val openedAt: Instant = at,
 ) {
     /** The type chips: the main ones, and the rest once More… is open; an answer saved as an entry, its own. */
@@ -282,8 +284,14 @@ class EntryModel internal constructor(
      */
     private fun EntryDraft.asPressed(type: EntryType): EntryDraft {
         val then = calendar.snapshotOf(place, openedAt)
+        val about = copy(type = type).aboutBedikah
         // The time of the press is asked about; one she set is her answer.
-        val asked = then.whenWasIt(type).takeIf { it is WhenWasIt.Days || ownTime == openedAt } ?: WhenWasIt.Known
+        val asked =
+            then
+                .whenWasIt(type, about)
+                .takeUnless { forTodaysBedikah && about }
+                ?.takeIf { it is WhenWasIt.Days || ownTime == openedAt }
+                ?: WhenWasIt.Known
         val nights = if (type == EntryType.MIKVAH) then.mikvahNights else null
         val made =
             when {
@@ -350,8 +358,8 @@ class EntryModel internal constructor(
     }
 
     /**
-     * An entry at [place]. From a press (no [date]) it is made now and counts down to save, unless only she saves it
-     * ([asPressed]). On an earlier [date] it waits for Submit, at [at] if known.
+     * An entry at [place], with the week page's [kind] and [slot]. From a press (no [date]) it is made now ([asPressed]).
+     * On a [date] already over it waits for Submit, at [at] if known.
      */
     @ModelWorkings
     internal fun newDraft(
@@ -359,6 +367,8 @@ class EntryModel internal constructor(
         place: Place,
         date: LocalDate? = null,
         at: Instant? = null,
+        kind: ShailahKind? = null,
+        slot: BedikahSlot? = null,
     ): EntryDraft {
         val now = core.now()
         val draft =
@@ -371,6 +381,9 @@ class EntryModel internal constructor(
                 hidden =
                     hiddenTypes { calendar.snapshotOf(place, now).today } +
                         setOfNotNull(EntryType.SHAILAH.takeIf { type == EntryType.HEFSEK }),
+                kind = kind,
+                slot = slot,
+                forTodaysBedikah = kind == ShailahKind.BEDIKAH && date == null,
                 openedAt = now,
             )
         return when {
@@ -392,7 +405,12 @@ class EntryModel internal constructor(
         forKavua: Boolean,
     ) = edit { it.copy(countsForVestos = forVestos, countsForKavua = forKavua) }
 
-    override fun pickKind(kind: ShailahKind) = edit { it.copy(kind = kind) }
+    override fun pickKind(kind: ShailahKind) =
+        edit { d ->
+            val picked = d.copy(kind = kind)
+            // One about a bedikah may be asked about where another is not.
+            if (isOfItsPress(picked, d.type)) picked.asPressed(d.type) else picked
+        }
 
     override fun pickSlot(slot: BedikahSlot) = edit { it.copy(slot = slot) }
 

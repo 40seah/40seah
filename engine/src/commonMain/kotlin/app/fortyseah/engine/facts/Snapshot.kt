@@ -18,12 +18,14 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.bedikahDate
 import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.entryDate
+import app.fortyseah.engine.rules.fastsOn
 import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
@@ -63,6 +65,8 @@ data class SevenDay(
     val day: Int,
     val bedikos: List<BedikahFact>,
     val times: List<BedikahTime>,
+    /** A bedikah entered now is still of [date]: false from midnight, though its bedikos stay until the next may begin. */
+    val isToday: Boolean,
 )
 
 /** The [count] bedikos an onah calls for after it, from the entries since [since]. */
@@ -96,8 +100,8 @@ data class MikvahNights(
     /** The date whose evening begins what she calls tonight: the night in progress until dawn, by day the one ahead. */
     val tonight: LocalDate,
     /**
-     * The nights she can mean: once a mikvah is due, tonight, and by day last night too; after Shabbos or Yom Tov, until
-     * midday, every night since it began. None while mikvah night is ahead; with none due, [Snapshot.meantDate]'s.
+     * Once a mikvah is due: tonight, by day last night, and until midday after Shabbos or Yom Tov every night since it
+     * began, but no night of a fast. None while mikvah night is ahead; with none due, [Snapshot.meantDate]'s.
      */
     val offered: List<LocalDate>,
     /** Nightfall tonight, while a mikvah is due tonight and nightfall is still ahead: it counts from then. */
@@ -155,9 +159,14 @@ class Snapshot internal constructor(
     /** The day in progress ([HalachicClock.dayInProgress]): today's card is its. */
     val dayInProgress: LocalDate by lazy { clock.dayInProgress(now, place) }
 
+    /** A bedikah made now, for the day in progress. */
+    private val bedikahNow: BedikahDate by lazy {
+        clock.bedikahDate(now, place, settings.separation.bedikahFrom)
+    }
+
     /** The day a bedikah checked off now is of: the one in progress, or the day before until its bedikah may begin. */
     val bedikahDay: LocalDate by lazy {
-        dayInProgress.takeIf { now >= bedikahStart(it) } ?: dayInProgress.plusDays(-1)
+        bedikahNow.run { if (tooEarly == null) date else date.plusDays(-1) }
     }
 
     private val current = EntriesNow(saved, settings, place, now, clock)
@@ -221,7 +230,8 @@ class Snapshot internal constructor(
     fun bedikahDeadline(date: LocalDate): Instant = clock.bedikahDeadline(date, place)
 
     /** Whether it is too late now for a bedikah of [date]: its sunset is past. */
-    fun bedikahOver(date: LocalDate): Boolean = now >= bedikahDeadline(date)
+    fun bedikahOver(date: LocalDate): Boolean =
+        date < bedikahNow.date || (date == bedikahNow.date && bedikahNow.afterSunset)
 
     /** The day the bedikah entry [entryId] is for; null for an entry that is no bedikah. */
     fun bedikahDayOf(entryId: String): LocalDate? = timeline.bedikahDates[entryId]?.date
@@ -266,14 +276,7 @@ class Snapshot internal constructor(
 
     /** The stretch of Shabbos and Yom Tov that ended before now, until midday of the day after it. */
     private val restJustOver: RestWindow? by lazy {
-        clock.restWindows(date.plusDays(-1), date, place).firstOrNull {
-            val after =
-                it.days
-                    .last()
-                    .date
-                    .plusDays(1)
-            it.end <= now && now < clock.boundaries(after, place).midday
-        }
+        clock.restEndedBefore(now, place)?.takeIf { now < clock.boundaries(it.last.plusDays(1), place).midday }
     }
 
     /** The nights a mikvah entered now can be of. */
@@ -289,8 +292,14 @@ class Snapshot internal constructor(
             if (first == null) {
                 listOf(meantDate(EntryType.MIKVAH, now, place))
             } else {
+                // Newest first, without the night of a fast, which is no mikvah night.
+                val nights =
+                    generateSequence(tonight) { it.eveningBefore() }
+                        .takeWhile { it >= first }
+                        .filterNot { settings.separation.fastsOn(clock.calendarDayOfNightAfter(it, place)) }
                 val from = restJustOver?.eve ?: begun
-                (maxOf(from, first)..tonight).toList()
+                val meant = nights.takeWhile { it >= from }.toList()
+                meant.ifEmpty { nights.take(1).toList() }.reversed()
             }
         val ahead = nightfall(tonight).takeIf { first != null && tonight in offered && now < it }
         val over = status.cycle?.takeIf { c -> offered.isEmpty() && c.sevenDaysEnd?.let { now >= it } == true }
@@ -298,8 +307,11 @@ class Snapshot internal constructor(
         MikvahNights(tonight, offered, ahead, postponed, held = status.cycle?.mikvahHeld == true)
     }
 
-    /** Whether a new entry of [type] needs asking when it was, and what the answers are. */
-    fun whenWasIt(type: EntryType): WhenWasIt =
+    /** Whether a new entry of [type], or a shailah [aboutBedikah], needs asking when it was, and what the answers are. */
+    fun whenWasIt(
+        type: EntryType,
+        aboutBedikah: Boolean,
+    ): WhenWasIt =
         when (type) {
             EntryType.HEFSEK -> hefsekDays()
 
@@ -307,8 +319,9 @@ class Snapshot internal constructor(
 
             EntryType.BEDIKAH -> timeOfBedikah()
 
+            EntryType.SHAILAH -> if (aboutBedikah) timeOfBedikah() else nowOrKnown()
+
             EntryType.SIGHTING,
-            EntryType.SHAILAH,
             EntryType.BIRTH,
             EntryType.MISCARRIAGE,
             -> nowOrKnown()
@@ -329,7 +342,11 @@ class Snapshot internal constructor(
         val rest = restJustOver
         val due = status.next as? NextEntry.Hefsek
         if (rest == null || due == null) return WhenWasIt.Known
-        return daysOrKnown((maxOf(rest.eve, due.earliestDate)..meantDate(EntryType.HEFSEK, now, place)).toList())
+        // A day's time for one can be over before the sighting itself.
+        val days =
+            (maxOf(rest.eve, due.earliestDate)..meantDate(EntryType.HEFSEK, now, place))
+                .dropWhile { clock.hefsekDeadline(it, place) < due.earliestDeadline }
+        return daysOrKnown(days)
     }
 
     /**
@@ -536,7 +553,13 @@ class Snapshot internal constructor(
             timeline.bedikahDates.filterValues { it.date == date }.map { (id, d) ->
                 BedikahFact(id, d)
             }
-        return SevenDay(date, cycle.bedikahDayNumber(date), bedikos, cycle.keptOn(date, settings.bedikos))
+        return SevenDay(
+            date,
+            cycle.bedikahDayNumber(date),
+            bedikos,
+            cycle.keptOn(date, settings.bedikos),
+            isToday = date == entryDate(EntryType.BEDIKAH, now, place),
+        )
     }
 
     /**

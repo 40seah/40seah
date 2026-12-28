@@ -27,12 +27,12 @@ data class BedikahTick(
     val fact: BedikahFact? = null,
 )
 
-/** One day of the seven days on the week page: its [number], 1 to 7, and its bedikos. */
+/** One day of the seven days, on the week page and over Today's bedikos: its [number], 1 to 7, and its bedikos. */
 data class BedikahDay(
     val date: LocalDate,
     val number: Int,
     val ticks: List<BedikahTick>,
-    /** Today's bedikos are its ([Snapshot.bedikahDay]). */
+    /** As the engine's `SevenDay` has it: once it is not, the day is named by its date. */
     val isToday: Boolean,
 )
 
