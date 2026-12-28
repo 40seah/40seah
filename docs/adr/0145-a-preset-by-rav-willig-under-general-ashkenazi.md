@@ -47,7 +47,8 @@ writes tentatively and then concludes, the owner decided the same day to go by t
   - `vestos.kavua-after-changes`: whether a vest kavua of an interval or a date, the two he speaks of, is gone for good
     after three periods in a row not on it, sooner ones too, or comes back with one period on it. A period with more than
     one flow, or with several unclean bedikos, counts once. A pass with no bedikah, where one is needed, is no change,
-    and starts the count again. One that only passed, with no period at all, comes back either way.
+    and starts the count again. So does a period on its day by the count from where the period before began, though that
+    one bled again since. One that only passed, with no period at all, comes back either way.
 - **Three rules have a new option:**
   - `BeinonisBedikahDays.DAY_30_BEST_ON_31`: she stays separated after day 30's onah until a bedikah, and one made at
     any time since that onah began is enough, but Today says it is best on day 31 (`StatusLine.BedikahBestOn`) and the
@@ -63,9 +64,11 @@ writes tentatively and then concludes, the owner decided the same day to go by t
 
 ## Consequences
 
-- No other preset answers differently: every earlier golden fixture has the result it had. `Engine.RULES_NUMBER` is 10,
-  since each preset has two more rules. A later change to General Ashkenazi reaches this preset wherever it has no cell
+- The new rules and options change no other preset's answer: every earlier golden fixture has the result it had.
+  `Engine.RULES_NUMBER` is 10, since each preset has two more rules. A later change to General Ashkenazi reaches this preset wherever it has no cell
   of its own.
+- One fault of every preset is fixed with it: an onah she went to the mikvah in calls for no bedikah after it (ADR 0074),
+  but once a bedikah was entered, the calendar held her apart from that onah until it (golden fixture 105).
 - An older version of the app that is sent a calendar under this preset asks to be updated.
 - Three of his rulings need something new for her to enter, and are not built: separating while stains come before the
   flow and a sighting without a הרגשה, which sets no vest that is not kavua (both p. קטו), and a vest haguf (pp. קכט to
