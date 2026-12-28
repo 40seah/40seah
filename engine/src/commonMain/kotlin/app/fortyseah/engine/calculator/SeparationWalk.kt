@@ -89,8 +89,8 @@ internal class SeparationWalk(
     var cycle: Cycle? = null
         private set
 
-    /** Where the flow in progress is counted from: the start of [cycle], or a hefsek that did not count after all. */
-    private var flowFrom: OnahSlot? = null
+    /** The start of the wait for a hefsek: that of [cycle], or the first blood after a hefsek that did not count. */
+    private var waitFrom: OnahSlot? = null
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
 
@@ -154,10 +154,8 @@ internal class SeparationWalk(
             if (e.outcome == ShailahOutcome.PENDING && e.aboutSpotting) return
             if (e.outcome == ShailahOutcome.NIDDAH) {
                 entryDays[e.id] = item.day
-                if (e.aboutBedikah) {
-                    flowBegins(item, ves.bedikahBlood.setsVestos)
-                    record.bedikahFoundBlood(item, cycles.size)
-                }
+                bleeding(item, setsVestos = e.aboutBedikah && ves.bedikahBlood.setsVestos)
+                if (e.aboutBedikah) record.bedikahFoundBlood(item)
                 // No hefsek of that day any more: the next is the day after (Engine.status).
                 notClean[e.id]?.let { failed -> cycle = cycle!!.let { it.copy(failedTries = it.failedTries + failed) } }
                 return
@@ -182,7 +180,7 @@ internal class SeparationWalk(
                 // Niddah, but no vest: a shailah is a stain, not the start of a flow (Bneh Beisecha, p. 91, par. 7).
                 // Blood on a bedikah may be the onset, or keep its onah, by the setting (SA 190:54; THK 2:8).
                 sighting(item, setsVestos = e.aboutBedikah && ves.bedikahBlood.setsVestos)
-                if (e.aboutBedikah) record.bedikahFoundBlood(item, cycles.size)
+                if (e.aboutBedikah) record.bedikahFoundBlood(item)
             }
         }
     }
@@ -202,17 +200,13 @@ internal class SeparationWalk(
         }
         when (state) {
             PeriodKind.PERMITTED -> {
-                startCycle(item, isRestart = false, setsVestos = setsVestos)
+                startCycle(item, isRestart = false)
             }
 
             PeriodKind.NIDDAH -> {
-                // Days after the flow began, that day not counted.
-                val days = flowFrom!!.dayDate.daysUntil(item.slot.dayDate)
-                if (days >= fixed.missingEntriesDays) {
+                if (isWeeksAfter(waitFrom!!, item)) {
                     flags += Flag(FlagKind.MISSING_ENTRIES, e.at, e.id)
-                    startCycle(item, isRestart = false, setsVestos = setsVestos)
-                } else {
-                    flowBegins(item, setsVestos)
+                    startCycle(item, isRestart = false)
                 }
             }
 
@@ -225,50 +219,67 @@ internal class SeparationWalk(
                 ) {
                     // Weeks after mikvah night, most likely a mikvah not entered: a period of its own, with its days.
                     flags += Flag(FlagKind.MISSING_ENTRIES, e.at, e.id)
-                    startCycle(item, isRestart = false, setsVestos = setsVestos)
+                    startCycle(item, isRestart = false)
                 } else {
                     cycle = current.copy(endedBySighting = true)
                     dropMikvahNightQuestions(current)
-                    // The day the bleeding begins always counts for vestos (Code of Jewish Family Purity, p. 66).
-                    startCycle(item, isRestart = true, setsVestos = setsVestos)
+                    startCycle(item, isRestart = true)
                 }
             }
         }
+        bleeding(item, setsVestos)
     }
 
     /**
-     * A flow after a stain, or after a sighting that sets no vest, sets its own: the day the bleeding begins counts
-     * (Code of Jewish Family Purity, p. 66). After a birth, or once this flow began, it is part of that and sets none.
+     * Blood of the flow in progress, or of another: after a hefsek, also one that did not count after all, or weeks
+     * after it began. A flow sets one vest, the day its bleeding begins, also when it began with a stain (CJFP p. 66).
      */
-    private fun flowBegins(
+    private fun bleeding(
         item: EntryMoment,
         setsVestos: Boolean,
     ) {
-        val current = cycle!!
-        val from = flowFrom!!
-        // Weeks later it is another flow, as with a sighting then, though blood on a bedikah begins no period.
-        val another = from.dayDate.daysUntil(item.slot.dayDate) >= fixed.missingEntriesDays
-        val ofBirth = current.startType == EntryType.BIRTH || current.startType == EntryType.MISCARRIAGE
-        if (ofBirth && from == current.startSlot && !another) return
-        val began =
-            record.sources.any {
-                val same = it.slot.dayDate.daysUntil(item.slot.dayDate) < fixed.missingEntriesDays
-                !it.keptOnce && if (another) same else it.slot >= from
-            }
-        if (!began) record.addSource(item, setsVestos, cycles.size)
+        val flow = record.flows.lastOrNull()
+        val stopped = flow?.hefsek != null
+        if (flow == null || stopped || isWeeksAfter(flow.start, item)) {
+            if (stopped) waitFrom = item.slot
+            val beganPeriod = cycle!!.takeIf { it.startEntryId == item.entry.id }
+            record.flows +=
+                Flow(
+                    item.slot,
+                    ofBirth = item.entry.type == EntryType.BIRTH || item.entry.type == EntryType.MISCARRIAGE,
+                    earliestHefsek = beganPeriod?.earliestHefsekDate ?: earliestHefsek(item, isRestart = stopped),
+                )
+        } else if (flow.ofBirth || record.sources.any { it.slot >= flow.start && !it.keptOnce }) {
+            return
+        }
+        record.addSource(item, setsVestos)
+    }
+
+    /** Whether [item] is so long after [from], that day not counted, that entries between them seem to be missing. */
+    private fun isWeeksAfter(
+        from: OnahSlot,
+        item: EntryMoment,
+    ): Boolean = from.dayDate.daysUntil(item.slot.dayDate) >= fixed.missingEntriesDays
+
+    /**
+     * The hefsek on its earliest day by the setting, after a stain too; after a sighting in the seven days or before
+     * the mikvah, the same day (Code of Jewish Family Purity, pp. 25 and 33 to 34).
+     */
+    private fun earliestHefsek(
+        item: EntryMoment,
+        isRestart: Boolean,
+    ): LocalDate {
+        val firstDay = sep.dayOf(item.moment, item.entry.type, isRestart)
+        return if (isRestart) firstDay else firstDay.dayNumbered(sep.hefsekEarliestDay.day)
     }
 
     private fun startCycle(
         item: EntryMoment,
         isRestart: Boolean,
-        setsVestos: Boolean,
     ) {
         val e = item.entry
         cycle?.let { cycles += it }
-        val firstDay = sep.dayOf(item.moment, e.type, isRestart)
-        // The hefsek on its earliest day by the setting, after a stain too; after a sighting in the seven days or
-        // before the mikvah, the same day (Code of Jewish Family Purity, pp. 25 and 33 to 34).
-        val earliest = if (isRestart) firstDay else firstDay.dayNumbered(sep.hefsekEarliestDay.day)
+        val earliest = earliestHefsek(item, isRestart)
         cycle =
             Cycle(
                 startEntryId = e.id,
@@ -277,14 +288,13 @@ internal class SeparationWalk(
                 startDate = clock.dayInProgress(e.at, e.place),
                 startSlot = item.slot,
                 isRestart = isRestart,
-                firstDay = firstDay,
+                firstDay = sep.dayOf(item.moment, e.type, isRestart),
                 earliestHefsekDate = earliest,
                 earliestHefsekDeadline = earliestDeadline(earliest, e.at, timesPlace(e.at, e.place)),
             )
         state = PeriodKind.NIDDAH
-        flowFrom = item.slot
+        waitFrom = item.slot
         begin(PeriodKind.NIDDAH, e.at, Reason.FromEntry(e.id, e.type))
-        record.addSource(item, setsVestos, cycles.size)
     }
 
     private fun hefsek(item: EntryMoment) {
@@ -297,10 +307,10 @@ internal class SeparationWalk(
         }
         val tooEarly = day < current.earliestHefsekDate
         // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).
-        // The bleeding had stopped, so blood from then on is another flow.
+        // The bleeding had stopped by then all the same.
+        if (!tooEarly) record.flows.last().hefsek = day
         if (!tooEarly && notClean.values.any { it.day == item.day.date && it.at >= e.at }) {
             flags += Flag(FlagKind.HEFSEK_NOT_CLEAN, e.at, e.id)
-            flowFrom = item.slot
             return
         }
         if (item.moment.onah == Onah.NIGHT) {

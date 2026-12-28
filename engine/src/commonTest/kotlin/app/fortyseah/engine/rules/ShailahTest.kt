@@ -255,39 +255,4 @@ class ShailahTest {
             }
         }
     }
-
-    /** Synthetic: after a sighting, blood on a bedikah that cancels a hefsek, or 20 days into the wait. */
-    @Test
-    fun bloodOnABedikahOfAnotherFlowSetsAVestByThePreset() {
-        for (id in PresetId.bases) {
-            fun vestDays(and: History.() -> Unit) =
-                sevenDays(and).timeline("2027-01-01", "2027-02-28", Presets.of(id)).vestStarts.map { it.slot.dayDate }
-            val sighting = LocalDate(2027, 1, 3)
-            val cancels = LocalDate(2027, 1, 8)
-            assertEquals(
-                listOf(sighting) + listOf(cancels).filter { id.bedikahSetsVestos },
-                vestDays { bloodOnBedikah("2027-01-07T21:00").also { bloodOnBedikah("2027-01-08T10:00") } },
-                "$id, the hefsek's evening",
-            )
-            // A sighting after that hefsek sets one in every preset, unless the bedikah did.
-            assertEquals(
-                listOf(sighting, if (id.bedikahSetsVestos) cancels else LocalDate(2027, 1, 10)),
-                vestDays { bloodOnBedikah("2027-01-07T21:00").also { sighting("2027-01-10T10:00") } },
-                "$id, a sighting after it",
-            )
-            val late =
-                History().apply {
-                    sighting("2027-01-03T10:00")
-                    bloodOnBedikah("2027-01-23T10:00")
-                    bloodOnBedikah("2027-01-24T10:00")
-                }
-            val t = late.timeline("2027-01-01", "2027-02-28", Presets.of(id))
-            assertEquals(1, t.cycles.size, "$id")
-            assertEquals(
-                listOf(sighting) + listOf(LocalDate(2027, 1, 23)).filter { id.bedikahSetsVestos },
-                t.vestStarts.map { it.slot.dayDate },
-                "$id, weeks later",
-            )
-        }
-    }
 }

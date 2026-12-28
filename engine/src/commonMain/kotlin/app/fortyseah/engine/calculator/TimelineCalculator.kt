@@ -112,7 +112,7 @@ internal class TimelineCalculator(
         val cycles = walk.close()
 
         val (rangeStart, rangeEnd) = from.civilDays(place.timeZone, to)
-        val flows = Flows(ves, cycles)
+        val flows = Flows(ves, record.flows)
         val patterns = KavuaPatterns(ves, fixed, clock, flags, flows, months)
         val kavuahs =
             KavuaFinder(

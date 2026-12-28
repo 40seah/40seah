@@ -1036,6 +1036,12 @@ class SeparationTest {
     }
 
     @Test
+    fun aHefsekBeforeTheEarliestDayIsOnlyTooEarly() {
+        val history = sampleSeparation("2026-12-02T15:00").apply { bloodOnBedikah("2026-12-02T21:00") }
+        assertEquals(listOf(FlagKind.HEFSEK_TOO_EARLY), history.timeline("2026-11-29", "2026-12-20").flagKinds())
+    }
+
+    @Test
     fun aHefsekAfterSunsetIsOfTheSameDayAsABedikahOfThatMinute() {
         val late = "2026-12-03T17:00"
         val orders =
