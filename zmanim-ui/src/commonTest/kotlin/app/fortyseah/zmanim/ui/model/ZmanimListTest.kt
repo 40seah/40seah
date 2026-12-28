@@ -7,6 +7,7 @@ import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.longyearbyen
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.testing.at
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.startingShitos
@@ -214,6 +215,47 @@ class ZmanimListTest {
         val dark = bySun(LocalDate(2026, 12, 21), longyearbyen)
         assertEquals(SunKind.ALWAYS_DARK, dark.sun)
         assertEquals(chatzos, dark.titlesWithTimes())
+    }
+
+    @Test
+    fun candlesAreNotSaidToBeBeforeASunsetThatDoesNotCome() {
+        fun how(day: ZmanimDay) = day.rows.single { it.title == Zman.CANDLE_LIGHTING.title }.how
+        assertNull(how(bySun(LocalDate(2026, 6, 19), tromso)))
+        assertEquals(How.BeforeSunset(40), how(bySun(LocalDate(2026, 6, 19), helsinki)))
+    }
+
+    /** What today's page has at [now] in Brooklyn. */
+    private fun rowsAt(now: String): List<ZmanRow> {
+        val at = brooklyn.at(now)
+        val today = brooklyn.dateOf(at)
+        return rowsNow(
+            at,
+            bySun(today.plusDays(-1), brooklyn),
+            bySun(today, brooklyn),
+            bySun(today.plusDays(1), brooklyn),
+        )
+    }
+
+    @Test
+    fun afterTwelveTheNightsLastTimeIsStillNext() {
+        // On 22 April 2027 chatzos halaylah of the night before is 12:54 AM.
+        val chatzos = nextZman(rowsAt("2027-04-22T00:10"), brooklyn.at("2027-04-22T00:10"))
+        assertEquals(LuachZman.MIDNIGHT.title, chatzos?.title)
+        assertEquals(brooklyn.at("2027-04-22T00:54"), chatzos?.at)
+        assertEquals(2, rowsAt("2027-04-22T00:10").count { it.title == LuachZman.MIDNIGHT.title })
+        val later = rowsAt("2027-04-22T00:54")
+        assertEquals(bySun(LocalDate(2027, 4, 22), brooklyn).rows, later)
+        assertEquals(LuachZman.DAWN.title, nextZman(later, brooklyn.at("2027-04-22T00:54"))?.title)
+    }
+
+    @Test
+    fun onceTodaysTimesAreOverTomorrowsFirstIsNext() {
+        // On 28 December 2026 chatzos halaylah is 11:57 PM.
+        val rows = rowsAt("2026-12-28T23:58")
+        assertEquals(LuachZman.DAWN.title, rows.last().title)
+        assertEquals(LocalDate(2026, 12, 29), rows.last().at?.let(brooklyn::dateOf))
+        assertEquals(rows.last(), nextZman(rows, brooklyn.at("2026-12-28T23:58")))
+        assertEquals(bySun(LocalDate(2026, 12, 28), brooklyn).rows, rowsAt("2026-12-28T23:50"))
     }
 
     @Test

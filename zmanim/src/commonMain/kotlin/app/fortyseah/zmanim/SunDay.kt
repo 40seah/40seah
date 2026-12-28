@@ -27,6 +27,6 @@ data class SunDay(
     fun gives(zman: Zman): Boolean = kind != SunKind.NEVER_SETS || zman == Zman.CANDLE_LIGHTING || zman == Zman.HAVDALAH
 
     /** The same of the luach's times: in a day that stays dark, only for chatzos and chatzos halaylah. */
-    fun gives(zman: LuachZman): Boolean =
+    internal fun gives(zman: LuachZman): Boolean =
         kind != SunKind.ALWAYS_DARK || zman == LuachZman.MIDDAY || zman == LuachZman.MIDNIGHT
 }

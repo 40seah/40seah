@@ -20,6 +20,7 @@ import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.luachBySun
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.roundedEarlier
 import app.fortyseah.zmanim.ui.res.Res
@@ -103,7 +104,12 @@ fun zmanimDay(
     sun: SunDay? = null,
 ): ZmanimDay {
     val today = clock.calendarDay(date, place)
-    val luach = if (shitos.isEmpty()) emptyList() else clock.luach(date, place, shitos)
+    val luach =
+        when {
+            shitos.isEmpty() -> emptyList()
+            sun == null -> clock.luach(date, place, shitos)
+            else -> clock.luachBySun(sun, place, shitos)
+        }
     val rows =
         zmanimRows(
             KosherZmanim(clock.rules).day(date, place),
@@ -153,13 +159,29 @@ private fun zmanimRows(
             ),
         )
         ownEnd?.let { add(zmanRow(Zman.HAVDALAH, times.havdalah, measure(it, measured.havdalah))) }
-        val lit = How.BeforeSunset(rules.candleLightingMinutes)
+        // Not of a sunset that the row above says does not come.
+        val lit = How.BeforeSunset(rules.candleLightingMinutes).takeIf { sun?.kind != SunKind.NEVER_SETS }
         if (candles) add(zmanRow(Zman.CANDLE_LIGHTING, times.candleLighting, lit))
         luach.forEach { time ->
-            val at = time.at.takeIf { sun == null || sun.gives(time.zman) }
-            add(ZmanRow(time.zman.title, at, How.ByShita(time.shita).takeIf { time.zman.only == null }))
+            add(ZmanRow(time.zman.title, time.at, How.ByShita(time.shita).takeIf { time.zman.only == null }))
         }
-    }.sortedWith(compareBy(nullsLast()) { it.at })
+    }.byTheClock()
+}
+
+private fun List<ZmanRow>.byTheClock() = sortedWith(compareBy(nullsLast()) { it.at })
+
+/**
+ * The rows of today's page, [today]'s, at [now]. A night's last times can come after 12 AM: until they do, those of the
+ * [yesterday] page are here too. Once none of today's is left, the first of [tomorrow]'s is, so one is always next.
+ */
+fun rowsNow(
+    now: Instant,
+    yesterday: ZmanimDay,
+    today: ZmanimDay,
+    tomorrow: ZmanimDay,
+): List<ZmanRow> {
+    val rows = (yesterday.rows.filter { it.isAhead(now) } + today.rows).byTheClock()
+    return if (rows.any { it.isAhead(now) }) rows else rows + tomorrow.rows.take(1)
 }
 
 /** Sunrise, sunset and nightfall, the times on a day's card. */
@@ -184,7 +206,9 @@ private fun keyRows(
 fun nextZman(
     rows: List<ZmanRow>,
     now: Instant,
-): ZmanRow? = rows.firstOrNull { it.at != null && it.at > now }
+): ZmanRow? = rows.firstOrNull { it.isAhead(now) }
+
+private fun ZmanRow.isAhead(now: Instant): Boolean = at != null && at > now
 
 /** Whether this row's time has come by [now]; one the day does not have never does. */
 fun ZmanRow.hasPassed(now: Instant): Boolean = at != null && at <= now
