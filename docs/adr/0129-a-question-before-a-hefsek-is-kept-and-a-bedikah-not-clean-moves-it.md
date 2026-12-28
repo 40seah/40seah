@@ -33,7 +33,7 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
 - **After a hefsek on the same day it cancels that hefsek.** She waits for one again, from the next day. Nothing is
   deleted: both entries stay on the day, and with the bedikah deleted the hefsek counts again. One saved at the same
   moment as the hefsek cancels it too, the cautious side. A hefsek made later that day than the bedikah counts. Today
-  says why another is needed (`FlagKind.HEFSEK_NOT_CLEAN`), with the day of the next.
+  says why another is needed (`Caution.HEFSEK_NOT_CLEAN`), before any other caution, with the day of the next.
 - **From the next morning on it is as before:** a bedikah answered niddah in the clean days begins them again.
 - **An answer is shown for what it does.** Before Niddah is saved the app said "Counts as a sighting". Where it is none
   (`AnswerPreview.isSighting`) it says that no new niddah days begin, and what comes next. `Snapshot.preview` works it

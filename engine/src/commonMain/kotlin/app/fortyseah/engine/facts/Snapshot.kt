@@ -669,14 +669,14 @@ class Snapshot internal constructor(
         with: List<Entry>,
     ): Timeline = Engine.computeTimeline(with, settings, place, days.start, days.endInclusive, clock)
 
-    /** [around], the timeline around now [with] these entries, or one back to [at]: a shailah can be of any age. */
+    /** [nearby], the timeline around now [with] these entries, or one back to [at]: a shailah can be of any age. */
     private fun reaching(
         at: Instant,
-        around: Timeline,
+        nearby: Timeline,
         with: List<Entry>,
     ): Timeline {
         val from = place.dateOf(at)
-        return if (from >= near.start) around else run(from..near.endInclusive, with)
+        return if (from >= near.start) nearby else run(from..near.endInclusive, with)
     }
 
     private fun around(date: LocalDate): ClosedRange<LocalDate> {

@@ -1690,11 +1690,11 @@ class AppModelTest {
         }
         model.entry.pickClock(LocalTime(21, 0))
         assertEquals(picked, about())
-        // Spotting she taps herself is picked too.
+        // Spotting she taps herself is picked too, and her answer stays as on any change of kind.
         model.entry.pickClock(LocalTime(13, 0))
         model.entry.pickKind(ShailahKind.SPOTTING)
         model.entry.pickClock(LocalTime(21, 0))
-        assertEquals(ShailahKind.SPOTTING, about().second)
+        assertEquals(picked.copy(second = ShailahKind.SPOTTING), about())
     }
 
     @Test

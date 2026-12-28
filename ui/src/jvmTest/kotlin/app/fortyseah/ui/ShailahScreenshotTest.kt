@@ -280,6 +280,13 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val after = sampleModel(at, history = sampleSeparation().apply { bloodOnBedikah("2026-12-03T21:00") })
         val today = assertNotNull(after.calendar.today())
         val day = assertNotNull(after.calendar.day(LocalDate(2026, 12, 3)))
+        // Before that day's sunset, with the first day of the next in place of its time.
+        val afternoon =
+            sampleModel(
+                Instant.parse("2026-12-03T20:30:00Z"),
+                history = sampleSeparation().apply { bloodOnBedikah("2026-12-03T15:15") },
+            )
+        val sooner = assertNotNull(afternoon.calendar.today())
         val draft = newShailah.copy(at = at, openedAt = at, kind = ShailahKind.BEDIKAH, outcome = ShailahOutcome.NIDDAH)
         inEveryLanguage { tag, rtl ->
             val why = plainTerms(string(Res.string.status_caution_hefsek_not_clean))
@@ -291,6 +298,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
             val shown = @Composable { TodayShot(today) }
             assertTrue(why in textsDrawn(content = shown), "on Today in $tag")
             lightAndDark("hefsek-cancelled-today-$tag", rtl, content = shown)
+            lightAndDark("hefsek-cancelled-afternoon-$tag", rtl) { TodayShot(sooner) }
             drawnWhole(
                 "hefsek-cancelled-large-$tag",
                 TestWindow.TINY,
