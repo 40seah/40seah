@@ -1690,12 +1690,12 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`, `miami`: each a city of `TestPlaces`.
 - `losAngeles`: another, far to the west.
 - `fairbanks`: far north, its June sunset after 12 AM.
+- `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
 - `longyearbyen`: farther north, more than 8.5° dark all day in December.
 - `oslo`: its June nightfall is after 12 AM.
 - `kemi`: its sun stays up for a single day in some years.
 - `nearThePole`: where no one lives, more than 16.1° dark all day in December.
 - `pagoPago`: farthest west of Yerushalayim, where the month's first night can be its first time of Kiddush Levana.
-- `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
 - `at`: the moment a place's clocks show a local date and time written as text.
 - `TestClock`: a clock the test moves by hand. `beforeRead` can stop the app at a look at the time.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.

@@ -120,6 +120,12 @@ class KosherZmanim(
         place: Place,
     ): Instant? = shita.time(calendarFor(date, place)).momentOfOccurrence
 
+    /** When the evening's sun is as far down as at the first dawn, 16.1°; null where it does not go so far. */
+    internal fun dusk(
+        date: LocalDate,
+        place: Place,
+    ): Instant? = calendarFor(date, place).tzais16Point1Degrees.momentOfOccurrence
+
     override fun hebrewDate(date: LocalDate): HebrewLocalDate = date.hebrewDate()
 
     override fun calendarDay(
