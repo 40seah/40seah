@@ -4,8 +4,9 @@
     <string name="pool_count">%1$s פון 40 סאה</string>
     <string name="pool_full">40 סאה, דער שיעור וואסער פון א מקוה: בערך 330 ביז 575 ליטער רעגן־וואסער, לויט די געווענליכע שיעורים.</string>
     <string name="celebration">קיום מצוות עונה! 🎉</string>
-    <!-- What she copies from Report a problem into an AI app of hers, under her own words. -->
-    <!-- What 40seah is, and the end of its part of the report's prompt -->
+    <!-- What Report a problem says of 40seah: what its email leaves out, what to leave out for an AI, and its prompt -->
+    <string name="report_mail_end">גארנישט פון אייער קאלענדאר גייט אריין, און גארנישט גייט ארויס ביז איר שיקט עס.</string>
+    <string name="report_ai_end">אלעס גייט צו דער קאמפאני פון יענעם AI, דערפאר שרייבט נישט קיין נעמען און קיין אמת׳ע דאטומס.</string>
     <string name="report_prompt_app">אן אומזיסטע עפ מיט אן אפענעם קאד פאר א מקוה קאלענדאר</string>
-    <string name="report_prompt_end">פרעגט נישט קיין נעמען און קיין אמת׳ע דאטומס; אויב די דאטומס זענען נוגע, ציילט די טעג, אזוי ווי “טאג 12”. זאגט מיר נישט וואס די הלכה איז אדער צי איך בין מותר. דאס פרעג איך מיין רב.</string>
+    <string name="report_prompt_end">רעדט צו מיר אין דער שפראך וואס איך שרייב. פרעגט נישט קיין נעמען און קיין אמת׳ע דאטומס; אויב די דאטומס זענען נוגע, ציילט די טעג, אזוי ווי “טאג 12”. זאגט מיר נישט וואס די הלכה איז אדער צי איך בין מותר. דאס פרעג איך מיין רב.</string>
 </resources>

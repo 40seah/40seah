@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Yiddish, in the common unpointed spelling. Needs a review by a native speaker before release. -->
 <resources>
-    <string name="tab_calendar">קאלענדאר</string>
 
     <string name="type_sighting">ראיה</string>
     <string name="type_hefsek">הפסק טהרה</string>
@@ -216,7 +215,6 @@
     <string name="past_add">צולייגן א דאטום</string>
     <string name="past_day">טאג</string>
     <string name="past_night">נאכט, נאך צאת הכוכבים</string>
-    <string name="past_remove">אראפנעמען</string>
     <string name="past_mikvah_question">מקוה זינט %1$s?</string>
     <string name="past_already">שוין געסעיווט</string>
     <string name="past_went">געווען</string>

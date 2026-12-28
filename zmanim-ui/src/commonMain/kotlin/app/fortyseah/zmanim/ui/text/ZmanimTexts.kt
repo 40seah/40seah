@@ -3,6 +3,7 @@ package app.fortyseah.zmanim.ui.text
 import androidx.compose.runtime.Composable
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.named
+import app.fortyseah.design.text.zmanText
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.ui.model.How
@@ -47,7 +48,7 @@ fun measureText(measure: Measure): String =
         }
 
         is Measure.AfterMidday -> {
-            stringResource(Res.string.shita_after_midday, minutesText(measure.minutes))
+            zmanText(Res.string.shita_after_midday, minutesText(measure.minutes))
         }
 
         is Measure.AfterMolad -> {
@@ -87,14 +88,14 @@ fun howText(how: How): String =
 
         is How.AfterSunset -> {
             val degrees = how.measure is Measure.Degrees
-            stringResource(
+            zmanText(
                 if (degrees) Res.string.zmanim_rule_degrees else Res.string.zmanim_rule_minutes,
                 measureText(how.measure),
             )
         }
 
         is How.BeforeSunset -> {
-            stringResource(Res.string.zmanim_before_sunset, minutesText(how.minutes))
+            zmanText(Res.string.zmanim_before_sunset, minutesText(how.minutes))
         }
 
         is How.ByShita -> {

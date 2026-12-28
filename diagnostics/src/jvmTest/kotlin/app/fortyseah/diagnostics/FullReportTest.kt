@@ -12,7 +12,10 @@ import kotlin.test.assertEquals
 class FullReportTest : ScreenshotTests() {
     private fun offered(canSave: Boolean = true) =
         string(Res.string.report_full) in
-            textsDrawn { ReportPage(sampleApp, "", FullReport({ sampleReport() }, { _, _, _ -> }).takeIf { canSave }) }
+            textsDrawn {
+                val full = FullReport({ sampleReport() }, { _, _, _ -> }).takeIf { canSave }
+                ReportPage(sampleApp, ReportTexts("", "", ""), full)
+            }
 
     @Test
     fun theFullReportShowsOnlyInDebugModeWhereAFileCanBeSaved() {

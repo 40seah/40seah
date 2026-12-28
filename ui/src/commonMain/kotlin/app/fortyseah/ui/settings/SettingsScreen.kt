@@ -23,6 +23,7 @@ import app.fortyseah.design.text.title
 import app.fortyseah.diagnostics.AdvancedSection
 import app.fortyseah.diagnostics.FullReport
 import app.fortyseah.diagnostics.ReportPage
+import app.fortyseah.diagnostics.ReportTexts
 import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.engine.rules.HalachicSettings
@@ -88,6 +89,8 @@ import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.past_count
+import app.fortyseah.ui.res.report_ai_end
+import app.fortyseah.ui.res.report_mail_end
 import app.fortyseah.ui.res.report_prompt_app
 import app.fortyseah.ui.res.report_prompt_end
 import app.fortyseah.ui.res.section_general
@@ -365,7 +368,7 @@ fun SettingCard(
             CardKind.REPORT -> {
                 ReportPage(
                     model.records.reportedApp,
-                    fortySeahPrompt(model.records.reportedApp),
+                    reportTexts(model.records.reportedApp),
                     FullReport(model.records::report, platform::saveFile).takeIf { platform.canPickFiles },
                 )
             }
@@ -382,14 +385,18 @@ fun SettingCard(
     }
 }
 
-/** What an AI app is told of 40seah to help write a report. */
+/** What Report a problem says of 40seah. */
 @Composable
-internal fun fortySeahPrompt(app: ReportedApp): String =
-    reportPrompt(
-        app,
-        stringResource(Res.string.report_prompt_app),
-        tag = "v0.1.3",
-        stringResource(Res.string.report_prompt_end),
+private fun reportTexts(app: ReportedApp) =
+    ReportTexts(
+        stringResource(Res.string.report_mail_end),
+        stringResource(Res.string.report_ai_end),
+        reportPrompt(
+            app,
+            stringResource(Res.string.report_prompt_app),
+            tag = "v0.1.3",
+            stringResource(Res.string.report_prompt_end),
+        ),
     )
 
 @Composable

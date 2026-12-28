@@ -6,23 +6,20 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import app.fortyseah.design.parts.PictureIcon
 import app.fortyseah.design.parts.SoftOutline
 import app.fortyseah.design.parts.TabFrame
-import app.fortyseah.design.text.LocalZmanNames
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.siddur_soon
-import app.fortyseah.luach.ui.text.ownZmanNames
+import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.shell.AppTheme
 import app.fortyseah.shell.PageStack
@@ -39,7 +36,7 @@ fun LuachApp(
     model: LuachModel,
     dark: Boolean? = null,
 ) = AppTheme(model.phone, model.inFront, dark, ::luachPalette) {
-    CompositionLocalProvider(LocalZmanNames provides ownZmanNames(LocalLocale.current.language)) { Screens(model) }
+    OwnZmanNames { Screens(model) }
 }
 
 @Composable

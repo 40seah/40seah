@@ -1,27 +1,24 @@
 package app.fortyseah.diagnostics
 
 import app.fortyseah.design.text.HELP_ADDRESS
-import app.fortyseah.design.text.REPOSITORY
 import app.fortyseah.zmanim.utcDate
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** The app a problem report is about, by [name] and [version]; reports go to [address], or publicly to [issues]. */
+/** The app a problem report is about, by [name] and [version]. */
 data class ReportedApp(
     val name: String,
     val version: String,
-    val address: String = HELP_ADDRESS,
-    val issues: String = "$REPOSITORY/issues",
 ) {
     /** The app, the phone and the [language] shown, in English whatever the app's language. */
     fun facts(language: String): String = "App: $name $version\nPhone: ${phoneLine()}\nLanguage: $language"
 
-    /** A link that opens an email to [address] holding [words] and the [facts], and nothing else. */
+    /** A link that opens an email to us holding [words] and the [facts], and nothing else. */
     fun mail(
         words: String,
         language: String,
     ): String =
-        "mailto:$address?subject=${percent("Problem report, $name $version")}" +
+        "mailto:$HELP_ADDRESS?subject=${percent("Problem report, $name $version")}" +
             "&body=${percent("${words.trim()}\n\n${facts(language)}".replace("\n", "\r\n"))}"
 }
 

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The About card and two hidden extras. Kept apart from strings.xml so they rarely touch it. -->
+<!-- The About card, two hidden extras and what a problem report says of 40seah. Kept apart from strings.xml so they rarely touch it. -->
 <resources>
     <string name="pool_count">%1$s of 40 seah</string>
     <string name="pool_full">40 seah, the water a mikvah holds: roughly 330 to 575 liters of rain, by the common shiurim.</string>
     <string name="celebration">Kiyum mitzvas onah! 🎉</string>
-    <!-- What she copies from Report a problem into an AI app of hers, under her own words. -->
-    <!-- What 40seah is, and the end of its part of the report's prompt -->
+    <!-- What Report a problem says of 40seah: what its email leaves out, what to leave out for an AI, and its prompt -->
+    <string name="report_mail_end">Nothing from your calendar is added, and nothing is sent until you send it.</string>
+    <string name="report_ai_end">All of it goes to that AI’s company, so leave out names and real dates.</string>
     <string name="report_prompt_app">a free, open source mikvah calendar app</string>
-    <string name="report_prompt_end">Do not ask for names or real dates; if dates matter, count days instead, such as “day 12”. Do not tell me what the halacha is or whether I am permitted. I ask my rav about that.</string>
+    <string name="report_prompt_end">Talk to me in the language I write in. Do not ask for names or real dates; if dates matter, count days instead, such as “day 12”. Do not tell me what the halacha is or whether I am permitted. I ask my rav about that.</string>
 </resources>

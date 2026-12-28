@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.asAwtTransferable
+import app.fortyseah.design.text.HELP_ADDRESS
 import app.fortyseah.design.text.REPOSITORY
 import app.fortyseah.diagnostics.res.report_copied
 import app.fortyseah.diagnostics.res.report_copy
@@ -104,7 +105,7 @@ class ReportPageTest : ScreenshotTests() {
     @Test
     fun aPhoneWithNoEmailAppSaysSoWithTheAddress() {
         canOpen = false
-        val failed = string(DiagnosticsRes.string.report_mail_failed, model.records.reportedApp.address)
+        val failed = string(DiagnosticsRes.string.report_mail_failed, HELP_ADDRESS)
         onCard(CardKind.REPORT) {
             assertTrue(failed !in it.texts())
             val _ = it.tapText(string(DiagnosticsRes.string.report_mail), it.settle(0L))

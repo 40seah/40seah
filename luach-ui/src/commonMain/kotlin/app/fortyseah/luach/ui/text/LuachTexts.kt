@@ -1,7 +1,10 @@
 package app.fortyseah.luach.ui.text
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalLocale
 import app.fortyseah.design.text.ENGLISH
+import app.fortyseah.design.text.LocalZmanNames
 import app.fortyseah.design.text.appLanguageOf
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.sun_always_dark
@@ -17,9 +20,14 @@ import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.res.shita_after_midday
+import app.fortyseah.zmanim.ui.res.zmanim_before_sunset
+import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
+import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /**
  * What this app calls each zman in English, as luchos do; the one place these names are written. In Hebrew and Yiddish
@@ -48,9 +56,24 @@ internal val ENGLISH_ZMAN_NAMES: Map<StringResource, String> =
         LuachZman.LATEST_KIDDUSH_LEVANA.title to "Kiddush Levana ends",
     )
 
-/** The names to give the zmanim in the app's [language]. */
-internal fun ownZmanNames(language: String): Map<StringResource, String> =
-    if (appLanguageOf(language) == ENGLISH) ENGLISH_ZMAN_NAMES else emptyMap()
+/** How a zman is found, in the same English. */
+private val ENGLISH_DETAILS: Map<StringResource, String> =
+    mapOf(
+        ZmanimRes.string.zmanim_before_sunset to "%1\$s before shkiah",
+        ZmanimRes.string.zmanim_rule_minutes to "%1\$s after shkiah",
+        ZmanimRes.string.shita_after_midday to "%1\$s after chatzos",
+    )
+
+/** Degrees alone, as the other rows have them: this app's names already say which of the two twilights it is. */
+private val PLAIN_DEGREES = mapOf(ZmanimRes.string.zmanim_rule_degrees to "%1\$s")
+
+/** Draws [content] with this app's words for the zmanim in the language on screen. */
+@Composable
+internal fun OwnZmanNames(content: @Composable () -> Unit) {
+    val english = appLanguageOf(LocalLocale.current.language) == ENGLISH
+    val words = PLAIN_DEGREES + if (english) ENGLISH_ZMAN_NAMES + ENGLISH_DETAILS else emptyMap()
+    CompositionLocalProvider(LocalZmanNames provides words, content)
+}
 
 /** The quiet line over the times of a day on which the sun does something of its own; null on an ordinary day. */
 @Composable

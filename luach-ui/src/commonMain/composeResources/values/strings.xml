@@ -21,7 +21,7 @@
 
     <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
     <string name="sun_stays_high">The sun does not go down far enough</string>
-    <string name="sun_never_dark">The sun does not go down far enough for tzeis on this day, so its time is chatzos halaylah.</string>
+    <string name="sun_never_dark">The sun does not go down far enough for tzeis on this day, so its time is the minute after chatzos halaylah.</string>
     <string name="sun_never_sets">The sun does not set on this day</string>
     <string name="sun_never_rises">The sun does not rise on this day</string>
     <string name="sun_always_dark">It is dark all of this day</string>
@@ -31,8 +31,11 @@
     <string name="settings_place">Place</string>
     <string name="places_saved">Saved places</string>
     <string name="place_remove">Remove %1$s</string>
+    <string name="places_remove">Remove from saved places?</string>
 
-    <!-- What Report a problem says of this app to an AI -->
-    <string name="luach_report_app">a free, open source app for zmanim and the Jewish calendar</string>
-    <string name="luach_report_end">Do not tell me what the halacha is. I ask my rav about that.</string>
+    <!-- What Report a problem says of this app: how its email ends, what an AI gets, and its prompt -->
+    <string name="luach_report_mail_end">Nothing else is added, and nothing is sent until you send it.</string>
+    <string name="luach_report_ai_end">All of it goes to that AI’s company.</string>
+    <string name="luach_report_prompt_app">a free, open source app for zmanim and the Jewish calendar</string>
+    <string name="luach_report_prompt_end">Talk to me in the language I write in. If I did not say, ask me which date, city and zman it is about. Do not tell me what the halacha is. I ask my rav about that.</string>
 </resources>

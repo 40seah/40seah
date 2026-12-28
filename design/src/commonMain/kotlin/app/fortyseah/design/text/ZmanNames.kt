@@ -19,9 +19,16 @@ val CalendarTime.title: StringResource
 val RestTime.title: StringResource
     get() = if (begins) Res.string.zman_candle_lighting else Res.string.zman_havdalah
 
-/** An app's own names for some of the zmanim, by the shared text each stands in for: none unless the app has any. */
+/** An app's own words for some of the zmanim, by the shared text each stands in for: none unless the app has any. */
 val LocalZmanNames = staticCompositionLocalOf<Map<StringResource, String>> { emptyMap() }
 
 /** The name of the zman [title] is the shared text of, as the app calls it in the language on screen. */
 @Composable
 fun zmanName(title: StringResource): String = LocalZmanNames.current[title] ?: stringResource(title)
+
+/** The shared [text] of how a zman is found with its [value], such as "%1$s after sunset", in the app's own words. */
+@Composable
+fun zmanText(
+    text: StringResource,
+    value: String,
+): String = LocalZmanNames.current[text]?.replace("%1\$s", value) ?: stringResource(text, value)

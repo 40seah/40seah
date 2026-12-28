@@ -25,5 +25,5 @@
     <string name="calendar_holidays_times">בילדלעך און צייטן</string>
 
     <!-- Its card in Settings -->
-    <string name="settings_calendar">קאלענדאר</string>
+    <string name="tab_calendar">קאלענדאר</string>
 </resources>

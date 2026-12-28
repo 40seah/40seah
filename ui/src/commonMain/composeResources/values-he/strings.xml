@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hebrew. Needs a review by a native speaker before release. -->
 <resources>
-    <string name="tab_calendar">לוח שנה</string>
 
     <string name="type_sighting">ראייה</string>
     <string name="type_hefsek">הפסק טהרה</string>
@@ -220,7 +219,6 @@
     <string name="past_add">הוספת תאריך</string>
     <string name="past_day">יום</string>
     <string name="past_night">לילה, אחרי צאת הכוכבים</string>
-    <string name="past_remove">הסרה</string>
     <string name="past_mikvah_question">הייתה טבילה מאז %1$s?</string>
     <string name="past_already">כבר נשמרו</string>
     <string name="past_went">כן</string>

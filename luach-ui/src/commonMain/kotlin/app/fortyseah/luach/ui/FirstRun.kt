@@ -10,8 +10,8 @@ import app.fortyseah.zmanim.ui.place.PlaceAnswer
 import app.fortyseah.zmanim.ui.place.PlaceQuestion
 import kotlin.time.Instant
 
-/** The times that show him his place is right. */
-private val shownAtFirst = listOf(Zman.SUNRISE, Zman.SUNSET, Zman.NIGHTFALL).map { it.title }
+/** The times that show him his place is right: the calendar's own, but for candle lighting, which not every day has. */
+private val shownAtFirst = (Zman.entries - Zman.CANDLE_LIGHTING).map { it.title }
 
 /** The first run's [step]: the language, where the phone lets it be chosen, and the place. */
 @Composable
@@ -38,10 +38,7 @@ internal fun FirstRun(
         }
     } else {
         PlaceQuestion(progress, back) {
-            PlaceChoices(model) {
-                model.pickPlace(it)
-                model.steps.closeOnTop(SetupStep.ANOTHER_CITY)
-            }
+            PlaceChoices(model) { model.steps.closeOnTop(SetupStep.ANOTHER_CITY) }
         }
     }
 }

@@ -3,7 +3,7 @@ package app.fortyseah.ui.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
-import app.fortyseah.calendar.ui.res.settings_calendar
+import app.fortyseah.calendar.ui.res.tab_calendar
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.NumberTile
@@ -29,7 +29,7 @@ enum class HowToGroup(
     val title: StringResource,
 ) {
     EVERY_DAY(Res.string.how_to_every_day),
-    CALENDAR(CalendarRes.string.settings_calendar),
+    CALENDAR(CalendarRes.string.tab_calendar),
     SETTING_UP(Res.string.how_to_setting_up),
     YOUR_PHONE(Res.string.how_to_your_phone),
 }

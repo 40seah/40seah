@@ -28,5 +28,5 @@
     <string name="calendar_holidays_times">pictures and times</string>
 
     <!-- Its card in Settings -->
-    <string name="settings_calendar">Calendar</string>
+    <string name="tab_calendar">Calendar</string>
 </resources>

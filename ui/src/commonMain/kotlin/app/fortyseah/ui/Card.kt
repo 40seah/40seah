@@ -1,6 +1,6 @@
 package app.fortyseah.ui
 
-import app.fortyseah.calendar.ui.res.settings_calendar
+import app.fortyseah.calendar.ui.res.tab_calendar
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.shell.SettingTarget
@@ -34,9 +34,9 @@ import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.shortRuleTitle
+import app.fortyseah.zmanim.ui.res.tab_zmanim
 import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
-import app.fortyseah.zmanim.ui.res.zmanim_settings
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.StringResource
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
@@ -105,7 +105,7 @@ enum class CardKind(
     ENTRY_PLACE(ZmanimRes.string.where_title),
     PLACE_LOOKUP(Res.string.settings_place_lookup, LineIcon.PIN),
     PAST_PERIODS(Res.string.settings_past_periods, LineIcon.HISTORY),
-    CALENDAR(CalendarRes.string.settings_calendar, LineIcon.CALENDAR),
+    CALENDAR(CalendarRes.string.tab_calendar, LineIcon.CALENDAR),
     AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
     KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
@@ -114,7 +114,7 @@ enum class CardKind(
     RAV(Res.string.settings_rav, LineIcon.QUESTION),
 
     /** The Zmanim settings page (ADR 0042): its rows open [Card.Zman] cards. */
-    ZMANIM(ZmanimRes.string.zmanim_settings, LineIcon.CLOCK),
+    ZMANIM(ZmanimRes.string.tab_zmanim, LineIcon.CLOCK),
 
     NOTIFICATIONS(Res.string.settings_notifications, LineIcon.BELL),
     SHABBOS(Res.string.settings_shabbos, LineIcon.SUNSET),

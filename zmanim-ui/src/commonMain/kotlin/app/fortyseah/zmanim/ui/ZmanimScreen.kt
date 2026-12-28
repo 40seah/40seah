@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.parts.GoToDate
 import app.fortyseah.design.parts.HomePager
+import app.fortyseah.design.parts.HomePagerState
 import app.fortyseah.design.parts.IconAction
 import app.fortyseah.design.parts.IconToggle
 import app.fortyseah.design.parts.ListRow
@@ -71,19 +72,13 @@ fun ZmanimScreen(
 ) {
     val today = place.dateOf(now)
     // Another city can be a day ahead: the pages follow its today, keeping the day on show.
-    val pager =
-        key(place.timeZone) { rememberHomePager(remember { shownDay?.let(today::daysUntil) ?: 0 }, DAYS_EACH_WAY) }
+    val pager = rememberDayPager(place.timeZone) { shownDay?.let(today::daysUntil) ?: 0 }
     PullDown(
         strip = {
             Spacer(Modifier.weight(1f))
             IconToggle(LineIcon.GLOBE, stringResource(Res.string.zmanim_other_city), otherCity) { onOtherCity() }
             IconToggle(LineIcon.CLOCK, stringResource(Res.string.zmanim_all), full) { onToggleFull() }
-            val shown = { today.plusDays(pager.shown) }
-            GoToDate(
-                shown,
-                { shown().let { it..it } },
-                { today.plusDays(-DAYS_EACH_WAY)..today.plusDays(DAYS_EACH_WAY) },
-            ) { pager.go(today.daysUntil(it)) }
+            GoToDay(pager, today)
             IconAction(LineIcon.SETTINGS, stringResource(Res.string.zmanim_settings_open), onSettings, filled = true)
         },
         modifier,
@@ -124,8 +119,29 @@ fun DayHeading(
     )
 }
 
+/** The pages of days counted from today, [start] days from it, made anew when [of] changes. */
+@Composable
+fun rememberDayPager(
+    of: Any,
+    start: () -> Int = { 0 },
+): HomePagerState = key(of) { rememberHomePager(remember { start() }, DAYS_EACH_WAY) }
+
+/** The date picker's icon, which moves [pager]'s pages of days to the date picked. */
+@Composable
+fun GoToDay(
+    pager: HomePagerState,
+    today: LocalDate,
+) {
+    val shown = { today.plusDays(pager.shown) }
+    GoToDate(
+        shown,
+        { shown().let { it..it } },
+        { today.plusDays(-DAYS_EACH_WAY)..today.plusDays(DAYS_EACH_WAY) },
+    ) { pager.go(today.daysUntil(it)) }
+}
+
 /** How many days a page of times reaches each way: at least ten years, as far as the calendar does. */
-const val DAYS_EACH_WAY = 10 * 366
+private const val DAYS_EACH_WAY = 10 * 366
 
 /** A list of times, each a [ZmanLine]; [next] stands out. */
 @Composable

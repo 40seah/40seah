@@ -10,8 +10,8 @@ import app.fortyseah.calendar.ui.model.spanGrid
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.FrameTab
 import app.fortyseah.design.theme.LineIcon
-import app.fortyseah.luach.ui.model.STARTING_RULES
-import app.fortyseah.luach.ui.model.STARTING_SHITOS
+import app.fortyseah.luach.ui.model.LUACH_RULES
+import app.fortyseah.luach.ui.model.LUACH_SHITOS
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
@@ -73,7 +73,7 @@ enum class SetupStep {
 }
 
 /** What this app keeps on the phone of its own. A released key never changes, or what he chose is lost. */
-enum class LuachSetting(
+internal enum class LuachSetting(
     override val key: String,
 ) : PhoneSetting {
     SETUP_DONE("setup-done"),
@@ -87,7 +87,7 @@ class LuachModel(
     private val store: Store,
     clock: Clock = Clock.System,
 ) : AppState(clock) {
-    private val settings = StoredSettings(store, STARTING_SHITOS)
+    private val settings = StoredSettings(store, LUACH_SHITOS)
 
     /** The activity sets it, and restores [NoPhone] when destroyed. */
     var phone: LuachPhone = NoPhone
@@ -191,7 +191,7 @@ class LuachModel(
         settings.calendarView = change(settings.calendarView)
     }
 
-    private val halachicClock = HalachicClock(STARTING_RULES)
+    private val halachicClock = HalachicClock(LUACH_RULES)
 
     /** The times of [date] at [place], by what the sun does there that day. */
     fun zmanim(

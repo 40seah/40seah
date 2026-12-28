@@ -21,7 +21,7 @@ class ReportTest {
     fun anEmailHoldsTheWordsAndTheFactsAndNothingFromTheCalendar() {
         val mail = sampleApp.mail("  50% & שבת?\n", "he")
         val (to, query) = mail.split("?")
-        assertEquals("mailto:help@example.org", to)
+        assertEquals("mailto:help@40seah.org", to)
         val (subject, body) = query.split("&").map { it.substringAfter("=").hexToByteArray(PERCENT).decodeToString() }
         assertEquals("Problem report, app 1.2.3", subject)
         assertEquals("50% & שבת?\r\n\r\n" + sampleApp.facts("he").replace("\n", "\r\n"), body)

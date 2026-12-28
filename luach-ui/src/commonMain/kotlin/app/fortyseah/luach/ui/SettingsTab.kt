@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.fortyseah.calendar.ui.CalendarChoices
 import app.fortyseah.calendar.ui.calendarName
-import app.fortyseah.calendar.ui.res.settings_calendar
+import app.fortyseah.calendar.ui.res.tab_calendar
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.PageTitle
@@ -15,12 +15,15 @@ import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.text.repositoryFile
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.ReportPage
+import app.fortyseah.diagnostics.ReportTexts
 import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.luach_report_app
-import app.fortyseah.luach.ui.res.luach_report_end
+import app.fortyseah.luach.ui.res.luach_report_ai_end
+import app.fortyseah.luach.ui.res.luach_report_mail_end
+import app.fortyseah.luach.ui.res.luach_report_prompt_app
+import app.fortyseah.luach.ui.res.luach_report_prompt_end
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.shell.AboutChoices
 import app.fortyseah.shell.Changelogs
@@ -62,7 +65,7 @@ internal fun SettingsTab(
     Section(null) {
         val place = model.locations.place?.let { placeName(it) }
         Opens(LuachPage.Card.PLACE, Res.string.settings_place, LineIcon.PIN, place)
-        Opens(LuachPage.Card.CALENDAR, CalendarRes.string.settings_calendar, LineIcon.CALENDAR, calendarName(hebrew))
+        Opens(LuachPage.Card.CALENDAR, CalendarRes.string.tab_calendar, LineIcon.CALENDAR, calendarName(hebrew))
         if (model.phone.canChooseLanguage) {
             val language = languageName(model.phone.language)
             Opens(LuachPage.Card.LANGUAGE, ShellRes.string.settings_language, LineIcon.GLOBE, language)
@@ -92,7 +95,7 @@ internal fun CardOf(
         }
 
         LuachPage.Card.CALENDAR -> {
-            Page(CalendarRes.string.settings_calendar) {
+            Page(CalendarRes.string.tab_calendar) {
                 CalendarChoices(remember(model.revision) { model.calendarView() }, model::changeCalendarView)
             }
         }
@@ -121,11 +124,15 @@ internal fun CardOf(
                 val app = ReportedApp(APP_NAME, model.phone.appVersion)
                 ReportPage(
                     app,
-                    reportPrompt(
-                        app,
-                        stringResource(Res.string.luach_report_app),
-                        tag = "zmanim-v0.1.1",
-                        stringResource(Res.string.luach_report_end),
+                    ReportTexts(
+                        stringResource(Res.string.luach_report_mail_end),
+                        stringResource(Res.string.luach_report_ai_end),
+                        reportPrompt(
+                            app,
+                            stringResource(Res.string.luach_report_prompt_app),
+                            tag = "zmanim-v0.1.1",
+                            stringResource(Res.string.luach_report_prompt_end),
+                        ),
                     ),
                 )
             }

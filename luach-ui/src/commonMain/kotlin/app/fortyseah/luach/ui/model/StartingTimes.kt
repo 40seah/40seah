@@ -5,11 +5,11 @@ import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 
-/** Tzeis at 8.5 degrees, and candles 18 minutes before shkiah: the Gra's times, which this app starts with. */
-val STARTING_RULES = TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5), candleLightingMinutes = 18)
+/** KosherKotlin's own tzeis, 8.5 degrees, and the usual candle lighting. */
+internal val LUACH_RULES = TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5))
 
 /** The shita each zman starts with, the Gra's where he has one; a zman not named here is off. */
-val STARTING_SHITOS: Map<LuachZman, List<Shita>> =
+internal val LUACH_SHITOS: Map<LuachZman, List<Shita>> =
     mapOf(
         LuachZman.DAWN to "16.1-degrees",
         LuachZman.LATEST_SHEMA to "gra",
