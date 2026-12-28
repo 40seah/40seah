@@ -36,6 +36,7 @@ import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.RestTime
+import app.fortyseah.zmanim.RestWindow
 import app.fortyseah.zmanim.dayOfNightAfter
 import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.instantIn
@@ -97,7 +98,8 @@ data class MikvahNights(
     val tonight: LocalDate,
     /**
      * The nights she can mean: once a mikvah is due, tonight, and last night too in the daytime of a day after mikvah
-     * night. None while mikvah night is on a later date; with no mikvah due, the night [Snapshot.meantDate] gives.
+     * night; after Shabbos or Yom Tov, until midday of the next day, every night since it began. None while mikvah
+     * night is on a later date; with no mikvah due, the night [Snapshot.meantDate] gives.
      */
     val offered: List<LocalDate>,
     /** Nightfall tonight, while a mikvah is due tonight and nightfall is still ahead: it counts from then. */
@@ -257,6 +259,13 @@ class Snapshot internal constructor(
         (whole.entryDays + bedikos).filterKeys { it in recent }
     }
 
+    /** The stretch of Shabbos and Yom Tov that ended before now, until midday of the day after it. */
+    private val restJustOver: RestWindow? by lazy {
+        clock.restWindows(date.plusDays(-1), date, place).firstOrNull {
+            it.end <= now && now < clock.boundaries(it.days.last().date.plusDays(1), place).midday
+        }
+    }
+
     /** The nights a mikvah entered now can be of. */
     val mikvahNights: MikvahNights by lazy {
         // Far north in summer, nightfall can come after midnight.
@@ -270,7 +279,8 @@ class Snapshot internal constructor(
             if (first == null) {
                 listOf(meantDate(EntryType.MIKVAH, now, place))
             } else {
-                setOf(begun, tonight).filter { it >= first }
+                val from = restJustOver?.eve ?: begun
+                generateSequence(from) { it.plusDays(1) }.takeWhile { it <= tonight }.filter { it >= first }.toList()
             }
         val ahead = nightfall(tonight).takeIf { first != null && tonight in offered && now < it }
         val over = status.cycle?.takeIf { c -> offered.isEmpty() && c.sevenDaysEnd?.let { now >= it } == true }
