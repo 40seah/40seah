@@ -109,7 +109,7 @@ fun FirstRun(
         }
 
         SetupStep.MINHAG -> {
-            // Skip and Continue both keep what is marked, General Ashkenazi until she picks another.
+            // Skip and Continue both keep what is marked, but only Continue makes it her pick.
             Question(
                 step,
                 model,
@@ -118,6 +118,7 @@ fun FirstRun(
                 // Without one, both groups show on a phone, so she sees that there is more than the first.
                 picture = null,
                 skippable = true,
+                onContinue = model.settings::pickMarkedPreset,
             ) { MinhagChoices(model) }
         }
 
@@ -243,10 +244,10 @@ private fun Question(
     skippable: Boolean = false,
     centered: Boolean = false,
     instead: StringResource? = null,
+    onContinue: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pastDoubleTap = rememberPastDoubleTap()
-    val next = pastDoubleTap { model.setup.nextStep(step) }
     StepPage(
         title,
         line,
@@ -256,13 +257,18 @@ private fun Question(
                 {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         instead?.let { QuietButton(stringResource(it), pastDoubleTap { model.setup.endSetup(step) }) }
-                        MainButton(stringResource(onward), next, enabled = enabled)
+                        val onClick =
+                            pastDoubleTap {
+                                onContinue()
+                                model.setup.nextStep(step)
+                            }
+                        MainButton(stringResource(onward), onClick, enabled = enabled)
                     }
                 }
             },
         picture = picture,
         progress = model.setup.progress(step),
-        onSkip = next.takeIf { skippable },
+        onSkip = if (skippable) pastDoubleTap { model.setup.nextStep(step) } else null,
         centered = centered,
         content = content,
     )

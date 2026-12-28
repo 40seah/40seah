@@ -17,7 +17,9 @@ import app.fortyseah.design.parts.SaveFileButton
 import app.fortyseah.design.parts.SecretField
 import app.fortyseah.design.parts.SectionTitle
 import app.fortyseah.design.res.file_working
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.ImportResult
 import app.fortyseah.ui.PhoneFiles
 import app.fortyseah.ui.model.NewPassphrase
@@ -118,7 +120,12 @@ private fun RestoreFromFile(
         }, enabled = passphrase.text.isNotEmpty() && !working, afterFields = true)
     }
     if (working) Note(stringResource(DesignRes.string.file_working))
-    result?.let { Note(stringResource(importText(it), presetName(model.rememberHalachic().preset))) }
+    result?.let {
+        val preset = model.rememberHalachic().preset
+        // Custom's name in the list says what it is too, which does not fit in a sentence.
+        val name = if (preset == PresetId.CUSTOM) stringResource(CardKind.CUSTOM.title) else presetName(preset)
+        Note(stringResource(importText(it), name))
+    }
 }
 
 private fun importText(result: ImportResult): StringResource =

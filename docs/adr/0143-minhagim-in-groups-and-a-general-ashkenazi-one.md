@@ -32,14 +32,15 @@ while no phone in use changes with the update.
 - **A new phone's preset is stored.** Settings with no preset, or a Custom with no base, go on meaning Chassidish
   (`PresetId.UNSTORED`), as every phone, backup and export from before means by them. So a new phone stores
   `PresetId.NEW_PHONE` as its first run begins, as a shared row older than any change (`Hlc.ZERO`): her own pick, or
-  one that comes with a file, replaces it, and picking the one already marked is a pick too. A phone that was set up,
-  or has entries, is never given it.
+  one that comes with a file, replaces it, and picking the one already marked, or going on in setup with Continue, is a
+  pick too; Skip is not. A phone that was set up, or has entries, is never given it.
 - **A restored file** (`RecordsFile.apply`). One with no preset comes from a phone that counted as Chassidish: replayed
   onto a phone where she picked none, it takes the new phone's preset away, so her calendar is counted as it was. The
   other way, a file from a new phone where she picked none does not change a phone with entries and no preset, which
   stays Chassidish. When a restore does change the minhag, the page says which one it is now.
 
-`SettingsTest`, `GeneralAshkenaziPresetTest`, `ReplayTest`, `SetupQuestionsTest` and golden fixture 70 hold these.
+`SettingsTest`, `GeneralAshkenaziPresetTest`, `ReplayTest`, `SetupQuestionsTest`, `LockAndExportTest` and golden fixtures 70
+to 73 hold these.
 
 ## Consequences
 

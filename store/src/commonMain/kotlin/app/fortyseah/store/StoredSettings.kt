@@ -103,8 +103,8 @@ open class StoredSettings(
             .associate { it.key to recordJson.parseToJsonElement(it.value_) }
 
     /**
-     * Saves [value] for [setting]. Writing the value already stored changes nothing and logs nothing, unless it is there
-     * only as [putStart] gave it: then it becomes a change of now.
+     * Saves [value] for [setting]. Writing the value already stored changes nothing and logs nothing, unless it is
+     * there only as [putStart] gave it: then it becomes a change of now.
      */
     fun put(
         setting: Setting,

@@ -209,8 +209,8 @@ private fun <T> ChoiceRows(
 ) = options.forEach { ChoiceRow(label(it), selected = it == selected, onClick = { onPick(it) }, note = note(it)) }
 
 /**
- * The [ChoiceRow]s of each [group] in a [Section] under its heading, in the order the groups come up; those of none have
- * no heading. Screen readers announce them all as one group.
+ * The [ChoiceRow]s of each [group] in a [Section] under its heading, in the order the groups come up; those of none
+ * have no heading. Screen readers announce them all as one group.
  */
 @Composable
 fun <T> GroupedChoices(

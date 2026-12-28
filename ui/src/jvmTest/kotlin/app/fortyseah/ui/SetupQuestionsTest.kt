@@ -39,6 +39,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.restoreFrom
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
@@ -306,6 +307,28 @@ class SetupQuestionsTest {
             assertEquals(SetupStep.WHERE, model.setup.current)
         }
 
+    /** Restores a backup in which she had picked Chabad, the day before. */
+    private fun restoreAnOlderPick() =
+        store.restoreFrom(
+            freshStore(TestClock(now - 1.days)).apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) },
+        )
+
+    @Test
+    fun goingOnWithTheMinhagMarkedMakesItHerPick() =
+        onMinhag { model ->
+            tap(string(Res.string.setup_continue))
+            restoreAnOlderPick()
+            assertEquals(PresetId.NEW_PHONE, model.settings.halachic().preset)
+        }
+
+    @Test
+    fun skippingTheMinhagLeavesItToAnOlderPick() =
+        onMinhag { model ->
+            tap(string(DesignRes.string.skip))
+            restoreAnOlderPick()
+            assertEquals(PresetId.CHABAD, model.settings.halachic().preset)
+        }
+
     @Test
     fun anUpdatedPhoneThatNeverPickedAMinhagStaysOnChassidish() {
         fromBefore()
@@ -348,6 +371,11 @@ class SetupQuestionsTest {
             listOf(groups[0]) + ashkenazi.map { string(presetTitle(it)) } +
                 groups[1] + sephardi.map { string(presetTitle(it)) } + string(presetTitle(PresetId.CUSTOM))
         assertEquals(expected, drawn)
+        val choices =
+            nodesDrawn(content = { SettingCard(CardKind.MINHAG, opened(), phone) }) {
+                listOfNotNull(it.config.getOrNull(SemanticsProperties.SelectableGroup))
+            }
+        assertEquals(1, choices.size, "one choice to a screen reader")
     }
 
     @Test

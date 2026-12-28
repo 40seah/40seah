@@ -1422,8 +1422,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null.
-- `putStart`, `isAtStart`: a shared setting's first value, older than any change so any other replaces it, and whether it
-  still has it.
+- `putStart`, `isAtStart`: a shared setting's first value, older than any change so any other replaces it, and whether
+  it still has it.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `all`: every setting kept, for a problem report: this phone's own, and the shared ones too unless it is told not to.

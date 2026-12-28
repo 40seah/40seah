@@ -281,9 +281,9 @@
     <string name="rule_separation_vest_onah_on_mikvah_night">דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, אויף ליל טבילה</string>
     <string name="rule_separation_vest_onah_on_mikvah_night_short">וסת ליל טבילה</string>
     <string name="option_moves">ליל טבילה ווערט אפגעשטופט צו א שפעטערע נאכט</string>
-    <string name="option_moves_short">א שפעטערע נאכט</string>
+    <string name="option_moves_short">שפעטער</string>
     <string name="rule_separation_moved_onto_yom_tov">א ליל טבילה וואס איז אפגעשטופט געווארן אויף א יום טוב נאכט</string>
-    <string name="rule_separation_moved_onto_yom_tov_short">פאלט אויף יום טוב</string>
+    <string name="rule_separation_moved_onto_yom_tov_short">אפגעשטופט אויף יום טוב</string>
     <string name="option_stays">ליל טבילה בלייבט</string>
     <string name="option_stays_short">בלייבט</string>
     <string name="rule_vestos_day_31_alone">טאג ל״א ווען ער איז דער איינציגער טאג פון דער עונה בינונית</string>
