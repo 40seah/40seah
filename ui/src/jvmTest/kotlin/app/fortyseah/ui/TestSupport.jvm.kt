@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
@@ -33,6 +34,7 @@ import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.topmost
+import app.fortyseah.screenkit.touch
 import app.fortyseah.screenkit.type
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whileComposed
@@ -268,6 +270,13 @@ class AppScene internal constructor(
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {
         scene.scrollPageBy(px)
+        render()
+    }
+
+    /** Swipes to the next page of a pager in the middle of a phone's window, and lets it settle. */
+    fun swipeToNextPage() {
+        val middle = with(TestWindow.PHONE) { Offset(width / 2f, height / 2f) }
+        time = scene.touch(middle, Offset(-30f, 0f), 8, time)
         render()
     }
 

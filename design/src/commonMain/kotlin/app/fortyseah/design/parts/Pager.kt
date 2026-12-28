@@ -80,6 +80,9 @@ fun HomePager(
 ) {
     val shown by rememberUpdatedState(onShown)
     LaunchedEffect(state) { snapshotFlow { state.pager.settledPage }.collect { shown(state.offsetOf(it)) } }
+    // A tap on the frame's tab already on show goes home, as the Today chip does (ADR 0141).
+    val tappedAgain = LocalTabTappedAgain.current
+    LaunchedEffect(state, tappedAgain) { tappedAgain.collect { state.go(0) } }
     HorizontalPager(state.pager, modifier, verticalAlignment = Alignment.Top) {
         page(state.offsetOf(it))
     }

@@ -18,7 +18,10 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue.Visible
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LineIcon
@@ -28,6 +31,9 @@ import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.SHARED_ROW_FONT_SCALE
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.color
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -36,6 +42,9 @@ interface FrameTab {
     val label: StringResource
     val icon: LineIcon
 }
+
+/** Each tap on the tab already on show, for the page in the [TabFrame]; Material's suite has no such callback. */
+internal val LocalTabTappedAgain = staticCompositionLocalOf<Flow<Unit>> { emptyFlow() }
 
 /**
  * [tabs], unless [showTabs] is off, around [content]: Material's bar along a phone's foot or its side, a rail on a
@@ -52,6 +61,7 @@ fun <T : FrameTab> TabFrame(
     val p = LocalPalette.current
     val shown = if (showTabs) Visible else Hidden
     val state = rememberNavigationSuiteScaffoldState(shown)
+    val tappedAgain = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
     val lessMotion = LocalReduceMotion.current
     LaunchedEffect(shown) {
         if (lessMotion) {
@@ -73,7 +83,12 @@ fun <T : FrameTab> TabFrame(
             tabs.forEach { tab ->
                 NavigationSuiteItem(
                     selected = tab == selected,
-                    onClick = { onSelect(tab) },
+                    onClick = {
+                        if (tab == selected) {
+                            val _ = tappedAgain.tryEmit(Unit)
+                        }
+                        onSelect(tab)
+                    },
                     icon = { LineIconView(tab.icon, LocalContentColor.current, size = Sizes.ToolbarIcon) },
                     // A tab has a quarter of a phone's width, so its name grows only so far: past it, a word breaks.
                     label = {
@@ -90,6 +105,6 @@ fun <T : FrameTab> TabFrame(
             ),
         state = state,
     ) {
-        content(Modifier.wholePage())
+        CompositionLocalProvider(LocalTabTappedAgain provides tappedAgain) { content(Modifier.wholePage()) }
     }
 }

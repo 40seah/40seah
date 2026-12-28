@@ -243,6 +243,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   icons on its side (600 dp wide or more), a rail on a tablet; the screen gets `wholePage` for the
   room left, clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon
   (40seah's `Tab`). Material hides the bar or rail while a page covers the whole window.
+- `LocalTabTappedAgain`: each tap on the tab already on show, which takes a `HomePager` in the page home.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
@@ -1915,8 +1916,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `drawingApp`, `AppScene`: the app kept on screen, a phone's unless given a window, while a test works it: draws
   frames, reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or
   twice as a double tap, or an icon by its name, types in a field, says if a button is off, reads the texts and the
-  icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
-  recreation.
+  icons' names on screen, scrolls the page on top and reads its scroll, swipes to a pager's next page, and saves its
+  state to draw it again as after a recreation.
 - `TodayShot`, `EntryShot`: Today, and the entry screen on a model's open entry or another draft, which do nothing
   when tapped.
 - `waiting`: the one entry saved and waiting to be confirmed.
