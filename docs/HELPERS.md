@@ -593,6 +593,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `CalendarModel`: the calendar this phone holds as the engine answers about it. Today, a day's card, a month and the
   rest are read from it.
+- `DayState`, `bedikosAhead`: what a day's card shows, and whether its bedikah may not begin yet, so that none of its
+  bedikos can be checked off.
 - `snapshot`, `snapshotOf`: the engine's answer for the calendar's place, kept while nothing it depends on changes, and
   one for another place or other entries. Every part asks the engine through these, never with a run of its own.
 - `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
@@ -657,7 +659,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/BedikosModel.kt` _(selected)_
 
 - `BedikosModel`, `checkOff`: the seven days' bedikos: the week so far, a tick checked off (the reminder's Done button
-  too), and her answer about a day with none.
+  too), saved as of now or, once that day's sunset is past, at its usual time, and her answer about a day with none.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ShailahsModel.kt` _(selected)_
 

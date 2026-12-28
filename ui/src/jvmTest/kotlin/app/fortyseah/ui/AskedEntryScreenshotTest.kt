@@ -44,6 +44,7 @@ import app.fortyseah.ui.res.entry_now
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.entry_sunset_today
 import app.fortyseah.ui.res.entry_time
+import app.fortyseah.ui.res.entry_time_note
 import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.entry_tonight
 import app.fortyseah.ui.res.entry_tonight_counts_from
@@ -57,6 +58,7 @@ import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.text.onahWhen
 import app.fortyseah.zmanim.Onah
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -264,6 +266,18 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
             val draft = assertNotNull(model.entry.draft)
             assertTrue(draft.timeChosen)
             assertEquals(friday, brooklyn.dateOf(draft.at))
+        }
+    }
+
+    @Test
+    fun onlyTheTimeOfThePressIsCalledSo() {
+        val note = string(Res.string.entry_time_note)
+        val saysSo = { model: AppModel -> textsDrawn { EntryShot(model) }.any { note in it } }
+        val aWeekday = sampleModel(Instant.parse("2026-12-15T15:00:00Z")).apply { entry.press(Action.SIGHTING) }
+        assertTrue(saysSo(aWeekday))
+        for (model in listOf(aWeekday, nowOrEarlier, bedikahAtNight)) {
+            model.entry.pickClock(LocalTime(8, 0))
+            assertFalse(saysSo(model))
         }
     }
 

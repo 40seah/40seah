@@ -234,7 +234,7 @@
     <string name="settings_auto_save">שמירה אוטומטית</string>
     <string name="auto_save_off">כבוי</string>
     <string name="auto_save_seconds">%1$s שניות</string>
-    <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה לאחור, חוץ מטבילה שנרשמת לפני צאת הכוכבים.</string>
+    <string name="auto_save_explain">רישום חדש נשמר מעצמו בסוף הספירה לאחור, חוץ מטבילה שנרשמת לפני צאת הכוכבים, או כשהאפליקציה שואלת מתי זה היה.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -891,7 +891,7 @@
     <string name="how_to_earlier_day_2">בדקו את הסוג ובחרו את השעה</string>
     <string name="how_to_earlier_day_2_detail">ל[הפסק טהרה](hefsek) ול[טבילה](mikvah) לא צריך שעה.</string>
     <string name="how_to_earlier_day_3">הקישו על "שמירה"</string>
-    <string name="how_to_earlier_day_note">לווסתות מלפני שהתחלתם להשתמש באפליקציה יש "וסתות קודמות".</string>
+    <string name="how_to_earlier_day_note">מיד אחרי שבת או יום טוב אפשר להקיש על הכפתור העגול במסך היום: האפליקציה שואלת מתי זה היה. לווסתות מלפני שהתחלתם להשתמש באפליקציה יש "וסתות קודמות".</string>
 
     <string name="how_to_fix_entry">תיקון או מחיקה של רישום</string>
     <string name="how_to_fix_entry_1">תחת "רישומים", הקישו על הרישום</string>
@@ -903,7 +903,7 @@
     <string name="how_to_bedikos_1">בהגדרות, פתחו את "בדיקות" והפעילו את "תזכורות"</string>
     <string name="how_to_bedikos_1_detail">יום 1 ויום 7 כבר מסומנים. סמנו גם את האחרות שאתם עושים. זה נחוץ רק פעם אחת.</string>
     <string name="how_to_bedikos_2">בשבעה נקיים, הקישו על הבדיקה במסך היום</string>
-    <string name="how_to_bedikos_2_detail">היא נשמרת כבדיקה שנעשתה באותו רגע.</string>
+    <string name="how_to_bedikos_2_detail">היא נשמרת כבדיקה שנעשתה באותו רגע. אחרי השקיעה היא נשמרת בשעה הרגילה שלה באותו יום.</string>
     <string name="how_to_bedikos_3">ליום קודם, הקישו על "השבוע" שמתחתן</string>
     <string name="how_to_bedikos_3_detail">שם אפשר גם לרשום ספק בבדיקה: הקישו על "שאלה" שלידה.</string>
 

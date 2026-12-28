@@ -239,7 +239,7 @@
     <string name="settings_auto_save">Entry auto-save</string>
     <string name="auto_save_off">Off</string>
     <string name="auto_save_seconds">%1$s seconds</string>
-    <string name="auto_save_explain">A new entry saves by itself after this countdown, except a mikvah entered before nightfall.</string>
+    <string name="auto_save_explain">A new entry saves by itself after this countdown, except a mikvah entered before nightfall, or while the app asks when it was.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -898,7 +898,7 @@
     <string name="how_to_earlier_day_2">Check the type and choose the time</string>
     <string name="how_to_earlier_day_2_detail">A [hefsek](hefsek) and a [mikvah](mikvah) need no time.</string>
     <string name="how_to_earlier_day_3">Tap Submit</string>
-    <string name="how_to_earlier_day_note">For periods from before you had the app, use Past periods.</string>
+    <string name="how_to_earlier_day_note">Right after Shabbos or Yom Tov, you can tap the round button on Today: the app asks when it was. For periods from before you had the app, use Past periods.</string>
 
     <string name="how_to_fix_entry">Fix or delete an entry</string>
     <string name="how_to_fix_entry_1">Under Entries, tap the entry</string>
@@ -910,7 +910,7 @@
     <string name="how_to_bedikos_1">In Settings, open Bedikos and turn on Reminders</string>
     <string name="how_to_bedikos_1_detail">Day 1 and day 7 are ticked for you. Tick any others you do. This is needed only once.</string>
     <string name="how_to_bedikos_2">In the seven clean days, tap the bedikah on Today</string>
-    <string name="how_to_bedikos_2_detail">It is saved as done at that moment.</string>
+    <string name="how_to_bedikos_2_detail">It is saved as done at that moment or, after sunset, at its usual time that day.</string>
     <string name="how_to_bedikos_3">For an earlier day, tap This week under them</string>
     <string name="how_to_bedikos_3_detail">There you can also ask about one that is not clear: tap Shailah beside it.</string>
 

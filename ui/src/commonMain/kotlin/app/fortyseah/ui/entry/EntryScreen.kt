@@ -299,6 +299,7 @@ fun EntryScreen(
                 addAll(effect)
                 if (effect.isEmpty() &&
                     draft.timeChosen &&
+                    draft.at == draft.openedAt &&
                     draft.autoSave.total != null &&
                     !draft.type.isOfADay
                 ) {
