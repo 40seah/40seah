@@ -153,7 +153,8 @@ object ReminderScheduler {
             withAppIcon(context)
                 .setContentTitle(words.title)
                 .apply { if (words.body.isNotEmpty()) setContentText(words.body) }
-                .setStyle(Notification.BigTextStyle().bigText(words.text))
+                // Opened, the whole text without the title, which would repeat it and which Android may cut short.
+                .setStyle(Notification.BigTextStyle().setBigContentTitle("").bigText(words.text))
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setPublicVersion(publicVersion)
                 .setCategory(Notification.CATEGORY_REMINDER)
