@@ -7,6 +7,7 @@ import app.fortyseah.design.text.named
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayBoundaries
+import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.DayZmanim
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.KosherZmanim
@@ -48,6 +49,14 @@ val Zman.title: StringResource
 val LuachZman.title: StringResource
     get() = Res.allStringResources.named(ZmanimTable.key(this))
 
+/** The name of either. */
+val DayZman.title: StringResource
+    get() =
+        when (this) {
+            is Zman -> title
+            is LuachZman -> title
+        }
+
 /** How a row's time is found, for the quiet line under it. */
 sealed interface How {
     /** Sunrise and sunset, at sea level as printed calendars give them. */
@@ -71,11 +80,27 @@ sealed interface How {
     ) : How
 }
 
+/** How [zman] is found, by [rules] or by the [shita] it is given by; null where its name says it. */
+fun howOf(
+    zman: DayZman,
+    shita: Shita?,
+    rules: TimeRules,
+): How? =
+    when (zman) {
+        Zman.SUNRISE, Zman.SUNSET -> How.SeaLevel
+        Zman.CANDLE_LIGHTING -> How.BeforeSunset(rules.candleLightingMinutes)
+        Zman.NIGHTFALL -> How.AfterSunset(rules.nightfall)
+        Zman.HAVDALAH -> How.AfterSunset(rules.havdalahRule)
+        is LuachZman -> shita?.takeIf { zman.only == null }?.let(How::ByShita)
+    }
+
 /** One row of the Zmanim tab: a time to the minute, or null where the sun does not reach that position that day. */
 data class ZmanRow(
     val title: StringResource,
     val at: Instant?,
     val how: How? = null,
+    /** Null for a row that is no zman of the table's. */
+    val zman: DayZman? = null,
 )
 
 /** The row of [zman], which is [at] a moment, on its strict side. */
@@ -83,7 +108,7 @@ private fun zmanRow(
     zman: Zman,
     at: Instant?,
     how: How?,
-) = ZmanRow(zman.title, at?.let(zman.rounded), how)
+) = ZmanRow(zman.title, at?.let(zman.rounded), how, zman)
 
 /** One day of the Zmanim tab, as the page shows it. */
 data class ZmanimDay(
@@ -143,11 +168,8 @@ private fun zmanimRows(
 
     fun Instant?.givenFor(zman: Zman) = takeIf { sun == null || sun.gives(zman) }
 
-    // Midnight in place of a time the sun does not reach is not found by its measure.
-    fun measure(
-        rule: TwilightRule,
-        reached: Instant?,
-    ) = How.AfterSunset(rule).takeIf { sun == null || reached != null || sun.kind == SunKind.NEVER_RISES }
+    // A time that stands in place of one the sun does not reach is not found by its measure.
+    fun measure(zman: Zman) = howOf(zman, null, rules).takeIf { sun == null || sun.reaches(zman) }
 
     // One row for both where they are the same time; where the sun reaches neither, each keeps its own.
     val ownEnd = rules.havdalah?.takeIf { havdalah && (times.havdalah == null || times.havdalah != times.nightfall) }
@@ -159,16 +181,14 @@ private fun zmanimRows(
                 times.sunset.givenFor(Zman.SUNSET),
                 times.nightfall.givenFor(night),
                 night,
-                measure(rules.nightfall, measured.nightfall),
+                measure(Zman.NIGHTFALL),
                 How.SeaLevel,
             ),
         )
-        ownEnd?.let { add(zmanRow(Zman.HAVDALAH, times.havdalah, measure(it, measured.havdalah))) }
-        // Not of a sunset that the row above says does not come.
-        val lit = How.BeforeSunset(rules.candleLightingMinutes).takeIf { sun?.kind != SunKind.NEVER_SETS }
-        if (candles) add(zmanRow(Zman.CANDLE_LIGHTING, times.candleLighting, lit))
+        if (ownEnd != null) add(zmanRow(Zman.HAVDALAH, times.havdalah, measure(Zman.HAVDALAH)))
+        if (candles) add(zmanRow(Zman.CANDLE_LIGHTING, times.candleLighting, measure(Zman.CANDLE_LIGHTING)))
         luach.forEach { time ->
-            add(ZmanRow(time.zman.title, time.at, How.ByShita(time.shita).takeIf { time.zman.only == null }))
+            add(ZmanRow(time.zman.title, time.at, howOf(time.zman, time.shita, rules), time.zman))
         }
     }
 }
@@ -215,9 +235,6 @@ fun nextZman(
 ): ZmanRow? = rows.firstOrNull { it.isAhead(now) }
 
 private fun ZmanRow.isAhead(now: Instant): Boolean = at != null && at > now
-
-/** Whether this row's time has come by [now]; one the day does not have never does. */
-fun ZmanRow.hasPassed(now: Instant): Boolean = at != null && at <= now
 
 /** How long this row's time is from [now], by the minutes of the clock; null once it has come. */
 fun ZmanRow.timeLeft(now: Instant): Duration? = at?.minus(now.roundedEarlier())?.takeIf { it.isPositive() }

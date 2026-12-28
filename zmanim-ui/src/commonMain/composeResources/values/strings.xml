@@ -111,4 +111,31 @@
     <string name="where_title">Where are you?</string>
     <string name="change_location">Change location</string>
     <string name="tab_zmanim">Zmanim</string>
+
+    <!-- How long until a time, or since, and why a day has none -->
+    <string name="time_minutes">%1$s\u00A0min</string>
+    <string name="time_hours">%1$s\u00A0h</string>
+    <string name="time_days">%1$s\u00A0d</string>
+    <string name="time_minutes_short">%1$sm</string>
+    <string name="time_hours_short">%1$sh</string>
+    <string name="time_days_short">%1$sd</string>
+    <string name="time_left_in">in %1$s</string>
+    <string name="time_ago">%1$s ago</string>
+    <string name="time_passed_ago">passed %1$s ago</string>
+    <string name="time_passed_now">passed just now</string>
+    <string name="sun_stays_high">The sun does not go down far enough</string>
+    <string name="sun_no_time">The sun does not go down far enough, or the day is too short</string>
+    <string name="sun_never_sets">The sun does not set on this day</string>
+    <string name="sun_never_rises">The sun does not rise on this day</string>
+    <string name="sun_always_dark">It is dark all of this day</string>
+
+    <!-- The sheet of a tapped zman -->
+    <string name="zman_yours">Yours</string>
+    <string name="zman_all_shitos">All shitos: %1$s more</string>
+    <string name="show">Show</string>
+    <string name="hide">Hide</string>
+    <string name="zman_passed_shitos">%1$s passed</string>
+    <string name="zman_earlier_shitos">Earlier shitos</string>
+    <string name="zman_later_than_before">%1$s later than the day before</string>
+    <string name="zman_earlier_than_before">%1$s earlier than the day before</string>
 </resources>

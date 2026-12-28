@@ -4,13 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.parts.CardPage
-import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.zman_all_shitos
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
-import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FONT_SCALES
@@ -33,6 +30,7 @@ import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.ui.res.shita_ateret_torah
+import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -141,7 +139,7 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                         .choice(plag)
                         .others.size
                 whole("all-shitos", model(), page = { CardPage("", {}) { ZmanPage(it, plag, brooklyn, it.now()) } }) {
-                    it.tapText(string(Res.string.zman_all_shitos, "$others"), it.settle(0))
+                    it.tapText(string(ZmanimRes.string.zman_all_shitos, "$others"), it.settle(0))
                 }
             }
         }
@@ -181,12 +179,6 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
         now: String,
         place: Place,
     ) = named(model(now = now, place = place)) { ZmanimTab(it, place, it.now(), Modifier) }
-
-    /** [page] of [model] with this app's names of the zmanim, as [LuachApp] draws it. */
-    private fun named(
-        model: LuachModel,
-        page: @Composable (LuachModel) -> Unit,
-    ): @Composable () -> Unit = { FortySeahTheme(dark = false, ::luachPalette) { OwnZmanNames { page(model) } } }
 
     private companion object {
         /** Tall enough, in dp, for the card of a day with every zman. */

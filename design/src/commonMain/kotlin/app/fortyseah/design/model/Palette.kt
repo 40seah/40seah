@@ -18,6 +18,10 @@ data class Palette(
     val accentText: Int,
     /** The triangle beside the title of a window she has to act on. */
     val warning: Int,
+    /** The ground of a card with something to act on, its outline and its text. */
+    val caution: Int,
+    val cautionLine: Int,
+    val onCaution: Int,
     /** A step's picture and the parts of its bar still to come, and what is drawn on it and the parts done. */
     val picture: Int,
     val onPicture: Int,
@@ -55,6 +59,9 @@ data class Palette(
                 onAccent = 0xFFFFFF,
                 accentText = 0x2F6FB3,
                 warning = 0x9A5B00,
+                caution = 0xFFF1DC,
+                cautionLine = 0xF2C58C,
+                onCaution = 0x7A2E00,
                 picture = 0xE5E2EC,
                 onPicture = MARK,
                 problem = 0xC62828,
@@ -75,6 +82,9 @@ data class Palette(
                 onAccent = 0xFFFFFF,
                 accentText = 0x6AA3E4,
                 warning = 0xF2B84B,
+                caution = 0x3A2508,
+                cautionLine = 0x7A5524,
+                onCaution = 0xFFD9A8,
                 picture = 0x2F2C3A,
                 onPicture = 0xA9A4C2,
                 problem = 0xFF6B60,

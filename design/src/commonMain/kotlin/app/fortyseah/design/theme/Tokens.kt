@@ -49,6 +49,12 @@ object Corner {
 
     /** The app icon's tile on Welcome, rounded about as a phone rounds the icon; a tile of another size scales it. */
     val AppMark = 22.dp
+
+    /** A large tile; smaller ones have [Card]. */
+    val Tile = 20.dp
+
+    /** A page's banner. */
+    val Banner = 28.dp
 }
 
 /** Fixed sizes of the shared pieces. */
@@ -163,6 +169,36 @@ object Sizes {
 
     /** A calendar key's swatch. */
     val Swatch = DpSize(18.dp, 12.dp)
+
+    /** A banner's one height at normal text, whatever its card, and that of the picture at its foot. */
+    val Banner = 268.dp
+    val BannerPicture = 96.dp
+
+    /** The dots at a banner's foot, one a card, the one of the card on show long. */
+    val PageDot = DpSize(6.dp, 6.dp)
+    val PageDotOnShow = DpSize(18.dp, 6.dp)
+
+    /** How far a banner slides to hint that a card is on that side. */
+    val Nudge = 18.dp
+
+    /** The least height of a tile, two and three across. */
+    val Tile = 96.dp
+    val SmallTile = 80.dp
+
+    /** The least width of each at normal text: with less room fewer stand side by side. */
+    val TileWidth = 136.dp
+    val SmallTileWidth = 88.dp
+
+    /** The narrowest window whose list of tiles has room for a note between a name and a time. */
+    val RoomForNote = 360.dp
+
+    /** The round place a held tile is dropped on, and the finger's room at an edge that scrolls the page. */
+    val DropTarget = 92.dp
+    val ScrollEdge = 64.dp
+
+    /** A bar of how much has passed, and how far a wavy line rises and how long each wave is. */
+    val PassedBar = 8.dp
+    val Wave = DpSize(20.dp, 6.dp)
 
     /** How soft the app's shadow is. */
     val ShadowBlur = 24.dp

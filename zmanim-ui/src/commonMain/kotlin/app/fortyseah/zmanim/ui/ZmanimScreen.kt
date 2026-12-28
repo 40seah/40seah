@@ -25,7 +25,6 @@ import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.shortDateText
-import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.places.Place
@@ -38,12 +37,12 @@ import app.fortyseah.zmanim.ui.place.placeName
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.date_year
 import app.fortyseah.zmanim.ui.res.shabbos
-import app.fortyseah.zmanim.ui.res.zman_none
 import app.fortyseah.zmanim.ui.res.zmanim_all
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
 import app.fortyseah.zmanim.ui.res.zmanim_settings_open
 import app.fortyseah.zmanim.ui.text.howText
+import app.fortyseah.zmanim.ui.text.timeOrDash
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.daysUntil
@@ -184,8 +183,8 @@ fun ZmanRows(
 ) = rows.forEach { ZmanLine(it, tz, strong = it == next) }
 
 /**
- * One time, named, with how it is found under it, or a [note] in place of that; [strong] in full ink. [value] stands in
- * for the time, a dash where the day has none, and a [mark] picks the row out.
+ * One time, named, with how it is found under it, or a [note]; [strong] in full ink, struck through if it [isOver]. A
+ * [value] stands in for the time, and a [mark] picks the row out. [onClick] opens the zman's sheet.
  */
 @Composable
 fun ZmanLine(
@@ -195,12 +194,17 @@ fun ZmanLine(
     value: String? = null,
     mark: String? = null,
     note: String? = null,
+    isOver: Boolean = false,
+    onClick: (() -> Unit)? = null,
 ) = ListRow(
     zmanName(row.title),
     detail = note ?: row.how?.let { howText(it) },
-    value = value ?: row.at?.let { timeText(it, tz) } ?: stringResource(Res.string.zman_none),
+    value = value ?: timeOrDash(row.at, tz),
+    onClick = onClick,
+    opens = false,
     strong = strong,
     mark = mark,
+    isOver = isOver,
 )
 
 /** "Shabbos", "Pesach" or null on a weekday. */

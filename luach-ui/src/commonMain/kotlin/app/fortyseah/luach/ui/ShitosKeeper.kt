@@ -28,7 +28,7 @@ class ShitosKeeper(
     private val store: Store,
 ) {
     /** The app's settings: a luach time that has none stored goes by his preset. */
-    internal val settings = StoredSettings(store) { preset.shitos.mapValues { (_, shita) -> listOf(shita) } }
+    internal val settings = StoredSettings(store) { preset.chosen }
 
     val preset: ZmanimPreset by store.kept { ZmanimPreset.of(settings.text(LuachSetting.PRESET)) }
 
@@ -100,8 +100,7 @@ class ShitosKeeper(
     /** When he lights Chanukah candles on a weekday. */
     var chanukah: ChanukahLighting
         get() =
-            settings.text(LuachSetting.CHANUKAH_LIGHTING).let { key ->
-                ChanukahLighting.entries.firstOrNull { it.key == key } ?: ChanukahLighting.NIGHTFALL
-            }
+            settings.choice(LuachSetting.CHANUKAH_LIGHTING, ChanukahLighting.entries) { it.key }
+                ?: ChanukahLighting.NIGHTFALL
         set(value) = settings.put(LuachSetting.CHANUKAH_LIGHTING, JsonPrimitive(value.key))
 }

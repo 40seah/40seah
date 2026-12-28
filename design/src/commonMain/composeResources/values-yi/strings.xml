@@ -7,11 +7,14 @@
     <string name="back">צוריק</string>
     <string name="clear">אויסמעקן</string>
     <string name="remove">אראפנעמען</string>
+    <string name="add">צולייגן</string>
     <string name="skip">איבערשפרינגען</string>
     <string name="step_of">%1$s פון %2$s</string>
     <string name="increase">מער</string>
     <string name="decrease">ווייניגער</string>
     <string name="tab_today">היינט</string>
+    <string name="tonight">היינט ביינאכט</string>
+    <string name="day_number">טאג %1$s</string>
     <string name="go_to_date">גיין צו א דאטום</string>
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
@@ -72,6 +75,9 @@
     <string name="month_year">%1$s %2$s</string>
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
+    <string name="weekday_time">%1$s %2$s</string>
+    <string name="night_of">%1$s ביינאכט</string>
+    <string name="motzei_shabbos">מוצאי שבת</string>
 
     <!-- The times the calendar counts by, and when Shabbos or Yom Tov ends -->
     <string name="zman_nightfall">צאת הכוכבים</string>

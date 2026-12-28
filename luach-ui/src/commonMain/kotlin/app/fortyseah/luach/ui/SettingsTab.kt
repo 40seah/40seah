@@ -19,13 +19,18 @@ import app.fortyseah.diagnostics.ReportTexts
 import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.diagnostics.res.report_problem
+import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.luach_report_ai_end
 import app.fortyseah.luach.ui.res.luach_report_mail_end
 import app.fortyseah.luach.ui.res.luach_report_prompt_app
 import app.fortyseah.luach.ui.res.luach_report_prompt_end
+import app.fortyseah.luach.ui.res.settings_home
 import app.fortyseah.luach.ui.res.settings_place
+import app.fortyseah.luach.ui.today.HomePageChoices
+import app.fortyseah.luach.ui.today.TileSwitches
+import app.fortyseah.luach.ui.today.tileSizeName
 import app.fortyseah.places.Place
 import app.fortyseah.shell.AboutChoices
 import app.fortyseah.shell.Changelogs
@@ -78,6 +83,8 @@ internal fun SettingsTab(
             presetText(shitos.first, shitos.second),
         )
         Opens(LuachPage.Card.PLACE, Res.string.settings_place, LineIcon.PIN, place)
+        val size = tileSizeName(remember(model.revision) { model.todays.size })
+        Opens(LuachPage.Card.HOME_PAGE, Res.string.settings_home, LineIcon.TODAY, size)
         Opens(LuachPage.Card.CALENDAR, CalendarRes.string.tab_calendar, LineIcon.CALENDAR, calendarName(hebrew))
         if (model.phone.canChooseLanguage) {
             val language = languageName(model.phone.language)
@@ -87,6 +94,7 @@ internal fun SettingsTab(
     Section(null) {
         Opens(LuachPage.Card.HELP, ShellRes.string.section_help, LineIcon.QUESTION, value = null)
         Opens(LuachPage.Card.ABOUT, ShellRes.string.settings_about, LineIcon.INFO, model.phone.appVersion)
+        Opens(LuachPage.Card.ADVANCED, DiagnosticsRes.string.settings_advanced, LineIcon.SETTINGS, value = null)
     }
 }
 
@@ -127,6 +135,14 @@ internal fun CardOf(
 
         LuachPage.Card.PLACE -> {
             PlacePage(model) { model.pages.closeOnTop(card) }
+        }
+
+        LuachPage.Card.HOME_PAGE -> {
+            Page(Res.string.settings_home) { HomePageChoices(model) }
+        }
+
+        LuachPage.Card.ADVANCED -> {
+            Page(DiagnosticsRes.string.settings_advanced) { TileSwitches(model) }
         }
 
         LuachPage.Card.CALENDAR -> {

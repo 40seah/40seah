@@ -4,10 +4,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.scene.ComposeScenePointer
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
@@ -17,6 +24,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
+import kotlin.time.Duration.Companion.nanoseconds
 
 /**
  * A whole app, [content], kept on screen in [window] while [act] works it, its saved state [restored] from an earlier
@@ -100,6 +108,69 @@ class AppScene internal constructor(
         render()
     }
 
+    /** Taps the page's own [text], where a layer over it, such as the bar of tabs, says the same. */
+    fun tapFirst(text: String) {
+        time = scene.tapText(text, time)
+    }
+
+    /** Holds [text] until [held] has let the clock of delays pass, then drags it onto [target] and lets go. */
+    fun drag(
+        text: String,
+        target: String,
+        held: () -> Unit,
+    ) {
+        val from = scene.topmost(text)!!.boundsInRoot.center
+        scene.finger(PointerEventType.Press, from, time)
+        held()
+        render()
+        // Only a held piece brings up what it can be dropped on.
+        val to = scene.topmost(target)!!.boundsInRoot.center
+        scene.finger(PointerEventType.Move, to, time)
+        render()
+        scene.finger(PointerEventType.Release, to, time)
+        render()
+    }
+
+    /** A finger goes down on [first] and, after [between], another on [second]; then the later and the earlier lift. */
+    @OptIn(InternalComposeUiApi::class, ExperimentalComposeUiApi::class)
+    fun withTwoFingers(
+        first: String,
+        second: String,
+        between: () -> Unit = {},
+        both: () -> Unit = {},
+    ) {
+        val at = listOf(first, second).map { scene.topmost(it)!!.boundsInRoot.center }
+
+        fun fingers(
+            does: PointerEventType,
+            vararg down: Boolean,
+        ) {
+            val pointers =
+                at.zip(down.toList()).mapIndexed { i, (place, isDown) ->
+                    ComposeScenePointer(PointerId(i.toLong()), place, isDown, PointerType.Touch)
+                }
+            scene.sendPointerEvent(does, pointers, timeMillis = time.nanoseconds.inWholeMilliseconds)
+            render()
+        }
+        fingers(PointerEventType.Press, true, false)
+        between()
+        render()
+        fingers(PointerEventType.Press, true, true)
+        both()
+        render()
+        fingers(PointerEventType.Release, true, false)
+        fingers(PointerEventType.Release, false, false)
+    }
+
+    /** Does what a screen reader calls [action] to the piece that says [text]. */
+    fun act(
+        text: String,
+        action: String,
+    ) {
+        scene.topmost(text)!!.performNamed(action)
+        render()
+    }
+
     /** Taps the middle of [text] twice in a tenth of a second, whatever the first tap opened there. */
     fun doubleTap(text: String) {
         time = scene.doubleTapOn(scene.topmost(text)!!, time)
@@ -138,6 +209,10 @@ class AppScene internal constructor(
     fun isChosen(text: String): Boolean =
         generateSequence(scene.topmost(text)) { it.parent }
             .any { it.config.getOrNull(SemanticsProperties.Selected) == true }
+
+    /** Whether the switch that a screen reader calls [name] is on. */
+    fun isOn(name: String): Boolean =
+        scene.nodeNamed(name).config[SemanticsProperties.ToggleableState] == ToggleableState.On
 
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()

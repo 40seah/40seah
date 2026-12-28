@@ -276,11 +276,8 @@ class ZmanimListTest {
         // At 4:27:59 a 4:29 is two minutes off, as the phone's clock says 4:27.
         assertEquals(2.minutes, sunset.timeLeft(at - 61.seconds))
         assertEquals(1.minutes, sunset.timeLeft(at - 1.seconds))
-        assertFalse(sunset.hasPassed(at - 1.seconds))
         assertNull(sunset.timeLeft(at))
-        assertTrue(sunset.hasPassed(at))
         val none = sunset.copy(at = null)
         assertNull(none.timeLeft(at))
-        assertFalse(none.hasPassed(at))
     }
 }

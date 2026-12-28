@@ -8,6 +8,7 @@ import app.fortyseah.luach.ui.res.chanukah_nightfall
 import app.fortyseah.luach.ui.res.chanukah_sunset
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CHAZON_ISH_MINUTES
+import app.fortyseah.zmanim.ChanukahCandles
 import app.fortyseah.zmanim.ChanukahEvening
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.HalachicClock
@@ -26,6 +27,14 @@ internal val ChanukahLighting.how: How
             ChanukahLighting.SUNSET -> How.InWords(Res.string.chanukah_sunset)
         }
 
+/** How the time of these candles is found, by [lighting] or as Shabbos has it. */
+internal fun ChanukahCandles.how(lighting: ChanukahLighting): How =
+    when (evening) {
+        ChanukahEvening.BEFORE_SHABBOS -> How.InWords(Res.string.chanukah_before_shabbos)
+        ChanukahEvening.AFTER_SHABBOS -> How.InWords(Res.string.chanukah_after_shabbos)
+        ChanukahEvening.WEEKDAY -> lighting.how
+    }
+
 /** The row of the candles lit on the evening of [date], by [lighting] or as Shabbos has it; null on other days. */
 internal fun chanukahRow(
     clock: HalachicClock,
@@ -34,11 +43,5 @@ internal fun chanukahRow(
     lighting: ChanukahLighting,
 ): ZmanRow? {
     val candles = clock.chanukahLitOn(date, place, lighting) ?: return null
-    val how =
-        when (candles.evening) {
-            ChanukahEvening.BEFORE_SHABBOS -> How.InWords(Res.string.chanukah_before_shabbos)
-            ChanukahEvening.AFTER_SHABBOS -> How.InWords(Res.string.chanukah_after_shabbos)
-            ChanukahEvening.WEEKDAY -> lighting.how
-        }
-    return ZmanRow(Res.string.chanukah_candles, candles.at, how)
+    return ZmanRow(Res.string.chanukah_candles, candles.at, candles.how(lighting))
 }

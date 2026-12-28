@@ -18,6 +18,9 @@ class ZmanimPreset(
     val shitos: Map<LuachZman, Shita> =
         under?.shitos.orEmpty() + shitos.mapValues { (zman, key) -> checkNotNull(zman.library.of(key)) { key } }
 
+    /** The [shitos] as a person's own choices are given: some for each time that is on. */
+    val chosen: Map<LuachZman, List<Shita>> get() = shitos.mapValues { (_, shita) -> listOf(shita) }
+
     val tzeis: Shita = tzeis?.let { checkNotNull(TZEIS_SHITOS.of(it)) { it } } ?: checkNotNull(under).tzeis
 
     /** Tzeis by this preset, [END_OF_SHABBOS], and the usual candle lighting. */
@@ -80,3 +83,10 @@ class ZmanimPreset(
             )
     }
 }
+
+/** The shitos of this zman to show first: the usual ones, and whatever a preset goes by. */
+val LuachZman.common: List<Shita>
+    get() = (library.common + ZmanimPreset.ALL.mapNotNull { it.shitos[this] }).distinct()
+
+/** Tzeis's, as [LuachZman.common]. */
+val COMMON_TZEIS: List<Shita> by lazy { (TZEIS_SHITOS.common + ZmanimPreset.ALL.map { it.tzeis }).distinct() }

@@ -83,6 +83,8 @@ data class CalendarDay(
     /** The day's place in the Omer, counted the night before, else null. */
     val omer: Omer? get() = jewish.dayOfOmer.takeIf { it > 0 }?.let(::Omer)
 
+    val isRoshChodesh: Boolean get() = jewish.isRoshChodesh
+
     val isShabbosMevorchim: Boolean get() = jewish.isShabbosMevorchim
 
     /**
@@ -96,6 +98,9 @@ data class CalendarDay(
 
     /** The Torah reading, on a Shabbos with one (not a Yom Tov), else null. */
     val parsha: JewishCalendar.Parsha? get() = jewish.parshah.takeIf { it != JewishCalendar.Parsha.NONE }
+
+    /** The parsha of the Shabbos to come, or of the first after it that has one. */
+    val comingParsha: JewishCalendar.Parsha get() = jewish.upcomingParshah
 
     /** The day's holiday or fast and its Rosh Chodesh, by KosherKotlin's names, in English or [inHebrew]. */
     fun names(inHebrew: Boolean): List<String> {

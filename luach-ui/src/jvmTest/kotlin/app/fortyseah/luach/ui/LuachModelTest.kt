@@ -1,6 +1,7 @@
 package app.fortyseah.luach.ui
 
 import app.fortyseah.design.model.Progress
+import app.fortyseah.design.parts.TileSize
 import app.fortyseah.luach.ui.model.ZmanChoice
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.chanukah_after_shabbos
@@ -16,8 +17,11 @@ import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.PlacedTile
+import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
@@ -44,7 +48,9 @@ class LuachModelTest {
     fun theReleasedKeysStayAsTheyAre() =
         assertEquals(
             listOf("setup-done", "whats-new-seen", "saved-places", "calendar-strip-hinted", "zmanim-strip-hinted") +
-                listOf("zmanim-preset", "chanukah-lighting"),
+                listOf("today-strip-hinted", "zmanim-preset", "chanukah-lighting", "today-tiles") +
+                listOf("today-tiles-pinned", "today-tile-size", "today-tile-shows", "today-tiles-fade") +
+                listOf("today-tiles-lift", "today-tiles-rearrange", "today-may-lead", "today-seen-cards"),
             LuachSetting.entries.map { it.key },
         )
 
@@ -53,6 +59,8 @@ class LuachModelTest {
     fun theReleasedPresetsAndChoicesKeepTheirKeys() {
         assertEquals(listOf("gra", "baal-hatanya", "ateret-torah"), ZmanimPreset.ALL.map { it.authority.key })
         assertEquals(listOf("nightfall", "20-minutes", "sunset"), ChanukahLighting.entries.map { it.key })
+        assertEquals(listOf("large", "small", "list"), TileSize.entries.map { it.key })
+        assertEquals(listOf("word", "full-name", "icon"), TileShows.entries.map { it.key })
     }
 
     @Test
@@ -286,6 +294,27 @@ class LuachModelTest {
             rows.single { it.title == Res.string.chanukah_candles }.how,
         )
         assertEquals(emptyList(), lit(LocalDate(2026, 12, 12)))
+    }
+
+    @Test
+    fun hisTilesAndTheirLookAreAsHeLeftThemOnceTheAppIsOpenedAgain() {
+        val his = listOf(PlacedTile(Widget.PARSHA, isPinned = true), PlacedTile(Zman.SUNSET))
+        with(app.openAt().todays) {
+            assertEquals(StartingToday.TILES, tiles)
+            put(his)
+            size = TileSize.SMALL
+            shows = TileShows.ICON
+            fades = false
+            lifts = false
+            rearranges = false
+            letLead(Zman.SUNSET, may = false)
+        }
+        with(app.open().todays) {
+            assertEquals(his, tiles)
+            assertEquals(TileSize.SMALL to TileShows.ICON, size to shows)
+            assertEquals(listOf(false, false, false), listOf(fades, lifts, rearranges))
+            assertEquals(StartingToday.MAY_LEAD - Zman.SUNSET, mayLead)
+        }
     }
 
     @Test

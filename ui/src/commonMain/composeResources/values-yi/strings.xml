@@ -41,7 +41,6 @@
     <string name="status_next_onah_tonight">[עונה](onah) היינט ביינאכט · פון %1$s</string>
     <string name="status_next_onah_today">[עונה](onah) היינט · פון %1$s</string>
     <string name="status_next_onah">קומענדיגע [עונה](onah) · %1$s</string>
-    <string name="onah_when_night">%1$s ביינאכט</string>
     <string name="onah_when_day">%1$s בייטאג</string>
     <string name="status_shailah_pending">שאלה פון %1$s ווארט אויף א תשובה</string>
     <string name="status_predictions_paused">[וסתות אפגעשטעלט](vestos_paused) · פרעגט א [רב](rav)</string>
@@ -113,7 +112,6 @@
     </plurals>
     <string name="entry_answer">תשובה</string>
     <string name="entry_note">הערה</string>
-    <string name="entry_note_add">צולייגן</string>
 
     <string name="entry_choose_time">אויסקלייבן</string>
     <string name="hint_needs_time">קלייבט אויס די צייט צו סעיוון</string>
@@ -536,9 +534,7 @@
     <string name="notify_separated_yomtov">אפגעשיידט גאנץ יום טוב</string>
     <string name="notify_separated_part">אפגעשיידט פון %1$s ביז %2$s</string>
     <string name="notify_hefsek_before_candles">הפסק טהרה פאר ליכט צינדן</string>
-    <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">יום טוב</string>
-    <string name="motzei_shabbos">מוצאי שבת</string>
     <string name="motzei_yom_tov">מוצאי יום טוב</string>
     <string name="settings_notifications">מעלדונגען</string>
     <string name="notifications_next">קומענדיגע</string>
@@ -604,7 +600,6 @@
     <string name="entry_day">טאג</string>
     <string name="entry_night_of">נאכט פון</string>
     <string name="entry_today">היינט</string>
-    <string name="entry_tonight">היינט ביינאכט</string>
     <string name="entry_last_night">נעכטן ביינאכט</string>
     <string name="entry_edit_title">טוישן די רעקארד</string>
     <string name="entry_save">סעיוו</string>
@@ -730,7 +725,6 @@
     <string name="entry_mikvah_shailah_open">א שאלה איז נאך אפן · ליל טבילה בלייבט נאר אויב עס איז כשר</string>
     <string name="settings_bedikos">בדיקות</string>
     <string name="bedikos_explain">צייכנט אפ די בדיקות אויף היינט, און זעהט ווען עס פעלט איינע.</string>
-    <string name="bedikos_day">טאג %1$s</string>
     <string name="bedikos_required">מען מוז בודק זיין טאג 1 און טאג 7</string>
     <string name="bedikos_required_note">אויב איר נעמט עס אראפ, וועט די עפ נישט דערמאנען די בדיקה און נישט פרעגן וועגן איר.</string>
     <string name="bedikos_keep">לאזן אנגעצייכנט</string>

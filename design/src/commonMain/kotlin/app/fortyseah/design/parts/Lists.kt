@@ -1,5 +1,6 @@
 package app.fortyseah.design.parts
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,6 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
@@ -45,12 +49,15 @@ import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.center
 import app.fortyseah.design.theme.CapFontScale
@@ -58,6 +65,7 @@ import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.WholeWords
@@ -177,8 +185,8 @@ private class RowsPolicy(
 }
 
 /**
- * [value] sits at the end when it and the title each fit on one line, else under the title, with a [mark] under it to
- * pick the row out of its list. A chevron shows when [onClick] [opens] something. A switch or radio row uses [RowFrame].
+ * [value] sits at the end if it and the title each fit on one line, else under the title. A [mark] under it, or a title
+ * that [isBold], picks the row out; [isOver] strikes the value through. A chevron shows when [onClick] [opens] a page.
  */
 @Composable
 fun ListRow(
@@ -191,21 +199,54 @@ fun ListRow(
     opens: Boolean = true,
     strong: Boolean = false,
     mark: String? = null,
+    isOver: Boolean = false,
+    isBold: Boolean = false,
+    end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
-    val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong, mark) } }
+    val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong, mark, isOver) } }
     val tint = if (mark == null) Modifier else Modifier.background(color(p.picture))
-    RowFrame(title, tint.then(modifier).press(onClick), icon, detail, trailing = valueText) {
+    RowFrame(title, tint.then(modifier).press(onClick), icon, detail, trailing = valueText, isBold = isBold) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
+        end()
     }
 }
 
-/** A row's value, muted or [strong], over its [mark] if it has one. */
+/**
+ * A few words that stand out on a [ground] of their own, and are no button; [isLarge] beside a large text. An [icon]
+ * has words of its own.
+ */
+@Composable
+fun Pill(
+    text: String,
+    ground: Color,
+    ink: Color,
+    icon: Pair<LineIcon, String>? = null,
+    isLarge: Boolean = false,
+) {
+    val type = MaterialTheme.typography
+    Row(
+        Modifier
+            .background(ground, CircleShape)
+            .padding(horizontal = if (isLarge) Space.Medium else Space.Small)
+            .then(if (isLarge) Modifier.padding(vertical = Space.Tight) else Modifier),
+        Arrangement.spacedBy(Space.Tight),
+        Alignment.CenterVertically,
+    ) {
+        icon?.let { (sign, words) ->
+            LineIconView(sign, ink, Modifier.semantics { contentDescription = words }, Sizes.InlineIcon)
+        }
+        OneLine(text, if (isLarge) type.labelMedium else type.labelSmall, ink)
+    }
+}
+
+/** A row's value, muted or [strong], struck through once it [isOver], over its [mark] if it has one. */
 @Composable
 private fun RowValue(
     text: String,
     strong: Boolean,
     mark: String? = null,
+    isOver: Boolean = false,
 ) {
     val p = LocalPalette.current
     var onTheLeft by remember { mutableStateOf(false) }
@@ -229,14 +270,10 @@ private fun RowValue(
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = if (strong) FontWeight.SemiBold else null,
                 color = color(if (strong) p.text else p.textMuted),
+                textDecoration = if (isOver) TextDecoration.LineThrough else null,
             )
             if (mark != null) {
-                Text(
-                    mark,
-                    Modifier.background(color(p.accent), CircleShape).padding(horizontal = Space.Small),
-                    color = color(p.onAccent),
-                    style = MaterialTheme.typography.labelSmall,
-                )
+                Pill(mark, color(p.accent), color(p.onAccent))
             }
         }
     }
@@ -292,6 +329,48 @@ fun FoldedRows(
     if (open) rows()
 }
 
+/** [rows] folded at first behind a wavy line, for what a list skips; a tap on the [title] in its middle opens them. */
+@Composable
+fun SkippedRows(
+    title: String,
+    rows: @Composable () -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val turn = { open = !open }
+    val p = LocalPalette.current
+    val line = color(p.textDisabled)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .folds(open, turn)
+            .press(turn)
+            .heightIn(min = Sizes.Touch)
+            // Material's only wavy line is a progress bar, which a screen reader would announce as progress.
+            .drawBehind { drawPath(waves(size.width, size.height / 2), line, style = Stroke(Sizes.Outline.toPx())) },
+        Alignment.Center,
+    ) {
+        Text(
+            title,
+            Modifier.background(color(p.surface)).padding(horizontal = Space.Medium),
+            style = MaterialTheme.typography.labelMedium,
+            color = color(p.textMuted),
+        )
+    }
+    if (open) rows()
+}
+
+/** A wavy line [width] long at the height [y]. */
+private fun Density.waves(
+    width: Float,
+    y: Float,
+) = Path().apply {
+    val half = Sizes.Wave.width.toPx() / 2
+    // A curve rises half as high as the point that pulls it.
+    val pull = Sizes.Wave.height.toPx()
+    moveTo(0f, y)
+    repeat((width / half).toInt() + 1) { relativeQuadraticTo(half / 2, if (it % 2 == 0) -pull else pull, half, 0f) }
+}
+
 /** A row's detail: small muted text, its terms underlined, in the disabled ink when not [enabled]. */
 @Composable
 fun DetailText(
@@ -323,9 +402,11 @@ fun RowFrame(
     enabled: Boolean = true,
     start: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    isBold: Boolean = false,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
+    val style = MaterialTheme.typography.bodyLarge
     val ink = color(if (enabled) p.text else p.textDisabled)
     LineWithEnd(
         modifier.heightIn(min = Sizes.Row).rowSpace(),
@@ -334,7 +415,13 @@ fun RowFrame(
         end = end,
     ) {
         Column {
-            WholeWords(title, MaterialTheme.typography.bodyLarge, ink, OnOneLine, TextAlign.Start)
+            WholeWords(
+                title,
+                if (isBold) style.copy(fontWeight = FontWeight.SemiBold) else style,
+                ink,
+                OnOneLine,
+                TextAlign.Start,
+            )
             if (detail != null) DetailText(detail, enabled = enabled)
         }
     }
@@ -441,7 +528,11 @@ fun Modifier.pageSides(): Modifier = padding(horizontal = Space.Large)
 /** A row's width and padding, shared by [RowFrame] and a row of headings such as [CheckGrid]'s. */
 internal fun Modifier.rowSpace(): Modifier = fillMaxWidth().pageSides().padding(vertical = Space.Small)
 
-/** A full-width page that scrolls, with [pagePadding]; a short page still takes [minHeight], margins and all. */
+/**
+ * A full-width page that scrolls by [state], with [pagePadding]; a short one still takes [minHeight], margins and all.
+ */
 @Composable
-fun Modifier.scrollingPage(minHeight: Dp = Dp.Unspecified): Modifier =
-    fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min = minHeight).pagePadding()
+fun Modifier.scrollingPage(
+    minHeight: Dp = Dp.Unspecified,
+    state: ScrollState = rememberScrollState(),
+): Modifier = fillMaxWidth().verticalScroll(state).heightIn(min = minHeight).pagePadding()

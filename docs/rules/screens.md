@@ -13,7 +13,7 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 - Never put an opacity or alpha on text. Muted text is `textMuted`, an off control is `textDisabled`.
 - Colors come only from `LocalPalette`. Never write a `Color(0x...)` in a screen. A new color goes in `Palette`, with a
   value for each app: 40seah's, which `ContrastTest` reads, and the zmanim app's in `luachPalette`, which
-  `LuachPaletteTest` does.
+  `LuachPaletteTest` does. The one exception is the sky of the zmanim app's banner, whose colors are in `SkyColors`.
 - Right to left: ask `layoutIsRtl`, never `LocalLayoutDirection`. Mirrored icons and swipes come from the shared
   pieces (`LineIcon.FORWARD`/`BACK`, `Modifier.swipeToMove`).
 

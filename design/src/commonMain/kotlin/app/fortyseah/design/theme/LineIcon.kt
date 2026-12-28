@@ -22,7 +22,7 @@ enum class LineIcon(
     val mirrored: Boolean = false,
 ) {
     GLOBE(circle(12f, 12f, 9f) + "M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"),
-    CALENDAR("M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4"),
+    CALENDAR(CALENDAR_LEAF),
     TIMER(circle(12f, 13f, 8f) + "M12 9v4l2 2M9 2h6"),
     BOOK("M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"),
     GLOSSARY("M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"),
@@ -46,6 +46,7 @@ enum class LineIcon(
     TRASH("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),
     INFO(circle(12f, 12f, 9f) + "M12 11v6M12 7.5v0.01"),
     FORWARD("M9 5l7 7-7 7", mirrored = true),
+    UP("M6 15l6-6 6 6"),
     BACK("M19 12H5M11 6l-6 6 6 6", mirrored = true),
     CLOSE("M6 6l12 12M18 6L6 18"),
     SEARCH(circle(10.5f, 10.5f, 6.5f) + "M15.5 15.5L21 21"),
@@ -89,6 +90,32 @@ enum class LineIcon(
             "M18.5 14l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z",
     ),
 
+    /** The parts of a day, on the tiles of its zmanim: [SUNSET] and [STARS] are its end. */
+    DAWN("M3 18h18M9 18a3 3 0 0 1 6 0M6 5v4M4 7h4M17 6v0.01M12 11v1"),
+    EYE("M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z" + circle(12f, 12f, 2.5f)),
+    SUNRISE("M3 18h18M7 18a5 5 0 0 1 10 0M12 3v6M9.5 5.5L12 3l2.5 2.5"),
+    SCROLL(
+        "M7 4h10a2 2 0 0 1 2 2v10M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2H9v2a2 2 0 0 1-2 2M9 9h6M9 12h6",
+    ),
+    NOON(
+        circle(12f, 12f, 4f) +
+            "M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8",
+    ),
+
+    /** The sun on its way down, lower in each. */
+    AFTERNOON("M3 19a9 9 0 0 1 10.6-8.9M20.4 15.6a9 9 0 0 1 .6 3.4" + circle(17f, 12.2f, 2.5f)),
+    LATE_AFTERNOON("M3 19a9 9 0 0 1 14.6-7M20.9 17.6v1.4" + circle(19.4f, 14.4f, 2.5f)),
+    EVENING("M3 19a9 9 0 0 1 16.5-5" + circle(20.4f, 17f, 2.5f)),
+    MOON("M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"),
+
+    /** Beside the time of a day that comes after today. */
+    COMING_DAY(CALENDAR_LEAF + "M9 15.5h6M12.5 13l2.5 2.5-2.5 2.5", mirrored = true),
+
+    /** Something kept in its place, where [PIN] is a place on the map. */
+    TACK("M9 4h6l-1 6 3 3H7l3-3-1-6zM12 13v7"),
+    ADD("M12 5v14M5 12h14"),
+    LIGHT("M9 18h6M10 21h4M9 16c0-1 0-1.6-.6-2.1a6 6 0 1 1 7.2 0c-.6.5-.6 1.1-.6 2.1z"),
+
     /** The tabs. */
     TODAY(circle(12f, 12f, 8f) + circle(12f, 12f, 2.5f)),
     CLOCK(circle(12f, 12f, 8.5f) + "M12 7v5l3 2"),
@@ -129,3 +156,7 @@ private fun circle(
     cy: Float,
     r: Float,
 ): String = "M${cx - r} ${cy}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0"
+
+/** A leaf of a calendar. */
+private const val CALENDAR_LEAF =
+    "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM3 10h18M8 3v4M16 3v4"

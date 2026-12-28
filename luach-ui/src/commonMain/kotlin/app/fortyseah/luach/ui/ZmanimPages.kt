@@ -27,19 +27,14 @@ import app.fortyseah.luach.ui.model.how
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.chanukah_lead
-import app.fortyseah.luach.ui.res.hide
 import app.fortyseah.luach.ui.res.preset_changed
 import app.fortyseah.luach.ui.res.preset_question
 import app.fortyseah.luach.ui.res.preset_replace_text
 import app.fortyseah.luach.ui.res.preset_replace_title
 import app.fortyseah.luach.ui.res.preset_undo
-import app.fortyseah.luach.ui.res.show
 import app.fortyseah.luach.ui.res.tzeis_shabbos
-import app.fortyseah.luach.ui.res.zman_all_shitos
 import app.fortyseah.luach.ui.res.zman_changed
-import app.fortyseah.luach.ui.res.zman_yours
 import app.fortyseah.luach.ui.res.zmanim_lead
-import app.fortyseah.luach.ui.text.timeNote
 import app.fortyseah.places.Place
 import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.zmanim.CalendarTime
@@ -50,11 +45,16 @@ import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.model.How
+import app.fortyseah.zmanim.ui.res.hide
+import app.fortyseah.zmanim.ui.res.show
+import app.fortyseah.zmanim.ui.res.zman_all_shitos
+import app.fortyseah.zmanim.ui.res.zman_yours
 import app.fortyseah.zmanim.ui.text.aboutText
 import app.fortyseah.zmanim.ui.text.authorityText
 import app.fortyseah.zmanim.ui.text.howText
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.shitaText
+import app.fortyseah.zmanim.ui.text.timeNote
 import app.fortyseah.zmanim.ui.text.warningText
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import kotlinx.datetime.LocalDate
@@ -62,6 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** "Gra", or "Gra, 2 changed" once he changed some of its zmanim. */
 @Composable
@@ -211,7 +212,7 @@ internal fun ZmanPage(
         val at = times[shita]
         val said =
             listOfNotNull(
-                if (chosen) stringResource(Res.string.zman_yours) else null,
+                if (chosen) stringResource(ZmanimRes.string.zman_yours) else null,
                 if (at == null && !choice.isDaily) null else timeOrWhyNone(at, today, place, sun),
                 warningText(shita.warning),
             )
@@ -247,9 +248,9 @@ internal fun ZmanPage(
         val more = (choice.others - his.toSet()).size
         if (more > 0) {
             FoldedRows(
-                stringResource(Res.string.zman_all_shitos, "$more"),
-                stringResource(Res.string.show),
-                stringResource(Res.string.hide),
+                stringResource(ZmanimRes.string.zman_all_shitos, "$more"),
+                stringResource(ZmanimRes.string.show),
+                stringResource(ZmanimRes.string.hide),
             ) { Rows(choice.others) }
         }
     }

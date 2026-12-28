@@ -11,8 +11,10 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.parts.PictureIcon
+import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.SoftOutline
 import app.fortyseah.design.parts.TabFrame
+import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
@@ -20,16 +22,22 @@ import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.siddur_soon
+import app.fortyseah.luach.ui.res.zman_may_lead
 import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
+import app.fortyseah.luach.ui.today.TodayTab
 import app.fortyseah.places.Place
 import app.fortyseah.shell.AppTheme
 import app.fortyseah.shell.PageStack
 import app.fortyseah.shell.WhatsNewSheet
 import app.fortyseah.shell.rememberNow
+import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.TileGroup
+import app.fortyseah.zmanim.ui.ZmanSheetPage
 import app.fortyseah.zmanim.ui.place.CheckTravel
 import app.fortyseah.zmanim.ui.place.TravelDialog
 import app.fortyseah.zmanim.ui.zmanimCardTitle
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -44,7 +52,8 @@ fun LuachApp(
 
 @Composable
 private fun Screens(model: LuachModel) {
-    val now = rememberNow(model.inFront, model.revision, model::now)
+    // As he comes back, not as it was when he left.
+    val now = maxOf(rememberNow(model.inFront, model.revision, model::now), model.returnedAt)
     CheckTravel(model.locations, model.returnedAt, model.inFront, model.settingUp)
     // The tabs keep their saved state while "Where are you?" is drawn instead.
     val pages = rememberSaveableStateHolder()
@@ -99,6 +108,7 @@ private fun Pages(
             }
         }
     }
+    model.openZman?.let { (zman, date) -> SheetOf(zman, date, model, place, now) }
     val travel = model.locations.travel
     if (travel != null && open != LuachPage.Card.PLACE) {
         TravelDialog(
@@ -114,6 +124,26 @@ private fun Pages(
     }
 }
 
+/** The sheet of [zman] on [date], and whether it may take Today's banner. */
+@Composable
+private fun SheetOf(
+    zman: DayZman,
+    date: LocalDate,
+    model: LuachModel,
+    place: Place,
+    now: Instant,
+) {
+    val sheet = remember(zman, date, model.revision, place, now) { model.zmanSheet(zman, date, place, now) }
+    ZmanSheetPage(sheet, place, model.shitos.rules, { model.openZman = null }) {
+        if (zman in TileGroup.DAY_ZMANIM) {
+            val may = remember(zman, model.revision) { zman in model.todays.mayLead }
+            Section(null) {
+                ToggleRow(stringResource(Res.string.zman_may_lead), may, { model.todays.letLead(zman, it) })
+            }
+        }
+    }
+}
+
 @Composable
 private fun TabPage(
     tab: LuachTab,
@@ -122,6 +152,7 @@ private fun TabPage(
     now: Instant,
     modifier: Modifier,
 ) = when (tab) {
+    LuachTab.TODAY -> TodayTab(model, place, now, modifier)
     LuachTab.ZMANIM -> ZmanimTab(model, place, now, modifier)
     LuachTab.LUACH -> CalendarTab(model, place, now, modifier)
     LuachTab.SIDDUR -> SiddurTab(modifier)

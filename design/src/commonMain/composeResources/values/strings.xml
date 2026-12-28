@@ -10,11 +10,14 @@
     <string name="back">Back</string>
     <string name="clear">Clear</string>
     <string name="remove">Remove</string>
+    <string name="add">Add</string>
     <string name="skip">Skip</string>
     <string name="step_of">%1$s of %2$s</string>
     <string name="increase">Increase</string>
     <string name="decrease">Decrease</string>
     <string name="tab_today">Today</string>
+    <string name="tonight">Tonight</string>
+    <string name="day_number">Day %1$s</string>
     <string name="go_to_date">Go to date</string>
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
@@ -74,6 +77,9 @@
     <string name="month_year">%1$s %2$s</string>
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
+    <string name="weekday_time">%1$s %2$s</string>
+    <string name="night_of">%1$s night</string>
+    <string name="motzei_shabbos">Motzei Shabbos</string>
 
     <!-- The times the calendar counts by, and when Shabbos or Yom Tov ends -->
     <!-- KosherKotlin's names (ZmanType), but for Havdalah, which it has none for (ADR 0121) -->

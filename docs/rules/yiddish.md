@@ -11,7 +11,7 @@ file, either app's `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`. Both apps go b
   קענסל, מאוד. Never coin or revive a Yiddish word for it.
 - Unpointed spelling: no פּ, אָ, ײַ or ִ. The one exception is the language's own name, ייִדיש, in the language
   picker.
-- Speak to the user as איר, with the plural command: קלייבט, שטעלט, דריקט, סעיווט. Never the singular קלייב or שטעל.
+- Speak to the user as איר, with the plural command: שטעלט, דריקט, סעיווט. Never the singular שטעל or דריק.
 - Genders: דער דאטום (plural דאטומס), די רעקארד, דער נומער, דער פייל, די עפ (plural עפס), דער פאון (plural פאונס).
 - When a word you need is not below and you are not sure people say it, write the spoken word, list it in the pull
   request for the owner to check, and add the owner's choice to the table in the same change.
@@ -86,3 +86,10 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | סעקונדעס | |
 | אינדערוואכן (on a weekday) | |
 | געגנט (the area around a city) | |
+| אויסגעלאשן (off) | אפגעלאשן |
+| אנגעצינדן (a screen kept on) | |
+| היים (the home page) | היים בלאט |
+| האלט אן (press and hold) | האלט צו (press and hold) |
+| דער פריערדיגער טאג | דער טאג פאר דעם, דעם טאג פאר דעם |
+| ענדיגט זיך (Shabbos, Yom Tov, a fast) | גייט אויס, גייען אויס |
+| אדורך, אדורכגיין (a time that has passed) | פארביי (a time that has passed) |

@@ -1,6 +1,7 @@
 package app.fortyseah.zmanim.android
 
 import androidx.activity.ComponentActivity
+import androidx.core.app.ShareCompat
 import app.fortyseah.design.phone.AndroidDisplay
 import app.fortyseah.design.phone.AndroidLanguage
 import app.fortyseah.design.phone.PhoneDisplay
@@ -22,4 +23,12 @@ class AndroidPhone(
     PhoneLocator by AndroidLocator(activity, model.locations, scope),
     PhoneDisplay by AndroidDisplay(activity),
     PhoneLanguage by AndroidLanguage(activity),
-    PhoneApp by AndroidApp(activity)
+    PhoneApp by AndroidApp(activity) {
+    override val share: (String) -> Unit = { text ->
+        ShareCompat
+            .IntentBuilder(activity)
+            .setType("text/plain")
+            .setText(text)
+            .startChooser()
+    }
+}

@@ -46,7 +46,6 @@
     <string name="status_next_onah_tonight">[Onah](onah) tonight · from %1$s</string>
     <string name="status_next_onah_today">[Onah](onah) today · from %1$s</string>
     <string name="status_next_onah">Next [onah](onah) · %1$s</string>
-    <string name="onah_when_night">%1$s night</string>
     <string name="onah_when_day">%1$s daytime</string>
     <string name="status_shailah_pending">Shailah from %1$s waiting for an answer</string>
     <string name="status_predictions_paused">[Vestos paused](vestos_paused) · ask your [rav](rav)</string>
@@ -120,7 +119,6 @@
     </plurals>
     <string name="entry_answer">Answer</string>
     <string name="entry_note">Note</string>
-    <string name="entry_note_add">Add</string>
 
     <!-- Entry from a past day -->
     <string name="entry_choose_time">Choose</string>
@@ -544,9 +542,7 @@
     <string name="notify_separated_yomtov">Apart all Yom Tov</string>
     <string name="notify_separated_part">Apart from %1$s to %2$s</string>
     <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
-    <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">Yom Tov</string>
-    <string name="motzei_shabbos">Motzei Shabbos</string>
     <string name="motzei_yom_tov">Motzei Yom Tov</string>
     <string name="settings_notifications">Notifications</string>
     <string name="notifications_next">Next</string>
@@ -612,7 +608,6 @@
     <string name="entry_day">Day</string>
     <string name="entry_night_of">Night of</string>
     <string name="entry_today">Today</string>
-    <string name="entry_tonight">Tonight</string>
     <string name="entry_last_night">Last night</string>
     <string name="entry_edit_title">Edit entry</string>
     <string name="entry_save">Save</string>
@@ -738,7 +733,6 @@
     <string name="entry_mikvah_shailah_open">A shailah is still open · mikvah night holds only if it is OK</string>
     <string name="settings_bedikos">Bedikos</string>
     <string name="bedikos_explain">Check off your bedikos on Today, and see when one is missing.</string>
-    <string name="bedikos_day">Day %1$s</string>
     <string name="bedikos_required">Bedikos are required on day 1 and day 7</string>
     <string name="bedikos_required_note">If you leave it out, the app does not remind you of it or ask about it.</string>
     <string name="bedikos_keep">Keep it ticked</string>

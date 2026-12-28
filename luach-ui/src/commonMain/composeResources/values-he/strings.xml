@@ -4,23 +4,129 @@
     <string name="tab_siddur">סידור</string>
     <string name="siddur_soon">בקרוב</string>
 
+    <!-- Today -->
+    <string name="today_options">אפשרויות הדף</string>
+    <string name="today_share">שיתוף זמני היום</string>
+    <string name="today_stay_on">השארת המסך דולק</string>
+    <string name="today_shitos">הצגת השיטות</string>
+    <string name="today_your_zmanim">הזמנים שלכם</string>
+    <string name="zman_may_lead">יכול להופיע בראש הדף כשהוא הבא בתור</string>
+
+    <!-- The cards of Today’s banner: what is over the name, then the lines under it -->
+    <string name="card_next">הבא בתור</string>
+    <string name="card_from">מ־%1$s</string>
+    <string name="card_from_date">מ%1$s</string>
+    <string name="card_until">עד %1$s</string>
+    <string name="chametz">חמץ</string>
+    <string name="fast">צום</string>
+    <string name="fast_begins">הצום מתחיל</string>
+    <string name="fast_ends">הצום נגמר</string>
+    <string name="fast_ends_at">נגמר ב־%1$s</string>
+    <string name="erev_shabbos">ערב שבת</string>
+    <string name="erev_yom_tov">ערב יום טוב</string>
+    <string name="shabbos_ends">צאת השבת: %1$s</string>
+    <string name="yom_tov_ends">צאת יום טוב: %1$s</string>
+    <string name="chanukah">חנוכה</string>
+    <string name="chanukah_night">לילה %1$s מתוך 8</string>
+    <string name="omer">עומר</string>
+    <string name="omer_count">ספירת העומר</string>
+    <string name="this_and_that">%1$s ו%2$s</string>
+    <string name="omer_begins">מתחיל: %1$s</string>
+    <string name="kiddush_levana">קידוש לבנה</string>
+    <string name="kiddush_levana_month">החודש</string>
+    <string name="kiddush_levana_last">הלילה הוא הלילה האחרון</string>
+    <string name="vesein_tal_umatar">ותן טל ומטר</string>
+    <string name="vesein_tal_umatar_in">בשמונה עשרה</string>
+    <string name="vesein_tal_umatar_tonight">ממעריב הלילה</string>
+    <string name="vesein_tal_umatar_since">ממעריב, %1$s</string>
+    <string name="vesein_tal_umatar_until">עד מנחה של ערב פסח</string>
+    <string name="mevorchim">מברכים</string>
+    <string name="mevorchim_shabbos">שבת מברכים</string>
+    <string name="rosh_chodesh">ראש חודש %1$s</string>
+    <string name="molad_at">%1$s, %2$s ו־%3$s חלקים</string>
+    <string name="molad_announced">המולד, לפי שעון ירושלים, כפי שמכריזים</string>
+    <plurals name="omer_weeks">
+        <item quantity="one">שבוע אחד</item>
+        <item quantity="two">שבועיים</item>
+        <item quantity="other">%1$s שבועות</item>
+    </plurals>
+    <plurals name="omer_days">
+        <item quantity="one">יום אחד</item>
+        <item quantity="two">יומיים</item>
+        <item quantity="other">%1$s ימים</item>
+    </plurals>
+    <plurals name="omer_and_days">
+        <item quantity="one">ויום אחד</item>
+        <item quantity="two">ויומיים</item>
+        <item quantity="other">ו־%1$s ימים</item>
+    </plurals>
+    <plurals name="kiddush_levana_nights">
+        <item quantity="one">נותר לילה אחד</item>
+        <item quantity="two">נותרו שני לילות</item>
+        <item quantity="other">נותרו %1$s לילות</item>
+    </plurals>
+
+    <!-- Today’s tiles, and the sheet that adds one -->
+    <string name="tile_next_zman">הזמן הבא</string>
+    <string name="tile_day_bar">מהלך היום</string>
+    <string name="tile_sunrise_second">הנץ עד השנייה</string>
+    <string name="tile_parsha">פרשה</string>
+    <string name="tile_molad">מולד</string>
+    <string name="tile_molad_of">מולד %1$s</string>
+    <string name="tile_daf_bavli">דף היומי</string>
+    <string name="tile_daf_yerushalmi">דף היומי ירושלמי</string>
+    <string name="day_shema">קריאת שמע</string>
+    <string name="day_shacharis">שחרית</string>
+    <string name="day_mincha">מנחה</string>
+    <string name="zman_short_dawn">עלות</string>
+    <string name="zman_short_sunrise">הנץ</string>
+    <string name="zman_short_shema">שמע</string>
+    <string name="zman_short_shacharis">תפילה</string>
+    <string name="zman_short_mincha_gedolah">מ׳ גדולה</string>
+    <string name="zman_short_mincha_ketanah">מ׳ קטנה</string>
+    <string name="zman_short_plag">פלג</string>
+    <string name="zman_short_bein_hashmashos">בין השמשות</string>
+    <string name="zman_short_nightfall">צאת</string>
+    <string name="tile_add_title">הוספה לדף שלכם</string>
+    <string name="tile_add_note">מה שתוסיפו יופיע למעלה, ויישאר במקום שבו תשימו אותו.</string>
+    <string name="tile_add_none">הכול כבר בדף שלכם.</string>
+    <string name="tile_add_off">כבוי. בחרו שיטה כדי להפעיל.</string>
+    <string name="tiles_learning">לימוד</string>
+    <string name="tile_pin">הצמדה למעלה</string>
+    <string name="tile_follow">לפי היום</string>
+    <string name="tile_move_up">העברה למעלה</string>
+    <string name="tile_move_down">העברה למטה</string>
+    <string name="tile_pinned">הוצמד למעלה</string>
+    <string name="tile_follows">הוא שוב לפי היום</string>
+    <string name="tile_stays">הוא יישאר במקום ששמתם אותו</string>
+    <string name="tile_hold">לחיצה ארוכה על משבצת מזיזה אותה, מצמידה אותה למעלה או מסירה אותה.</string>
+    <string name="tile_over">עבר לפי השיטה שלכם, ועדיין אפשר לפי שיטה מאוחרת יותר</string>
+    <string name="tile_coming_day">של אחד הימים הבאים</string>
+    <string name="tile_removed">%1$s הוסר</string>
+    <string name="tile_added">%1$s נוסף למעלה</string>
+    <string name="undo">ביטול הפעולה</string>
+
+    <!-- Settings: the home page, and Advanced -->
+    <string name="settings_home">דף הבית</string>
+    <string name="tile_size">גודל המשבצות</string>
+    <string name="tile_size_large">גדולות</string>
+    <string name="tile_size_small">קטנות</string>
+    <string name="tile_size_list">רשימה</string>
+    <string name="tile_shows">מה מוצג במשבצת</string>
+    <string name="tile_shows_word">סמל ומילה קצרה</string>
+    <string name="tile_shows_name">שמות מלאים</string>
+    <string name="tile_shows_icon">סמלים בלבד</string>
+    <string name="tiles_fade">להחליש את מה שעבר</string>
+    <string name="tiles_lift">להבליט את הבא בתור</string>
+    <string name="tiles_rearrange">לסדר מחדש במשך היום</string>
+    <string name="tiles_rearrange_note">מה שעבר יורד לתחתית.</string>
+
     <!-- The Zmanim tab -->
     <string name="zmanim_time_left">הזמן שנותר</string>
-    <string name="time_left_minutes">%1$s דק׳</string>
-    <string name="time_left_hours">%1$s שע׳ %2$s דק׳</string>
-    <string name="time_left_days">%1$s ימ׳ %2$s שע׳</string>
-    <string name="time_left_in">בעוד %1$s</string>
     <string name="zmanim_passed">עברו היום: %1$s</string>
-    <string name="show">הצגה</string>
-    <string name="hide">הסתרה</string>
 
     <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
-    <string name="sun_stays_high">השמש אינה יורדת מספיק</string>
-    <string name="sun_no_time">השמש אינה יורדת מספיק, או שהיום קצר מדי</string>
     <string name="sun_never_dark">%1$s: ביום זה השמש אינה יורדת מספיק, ולכן הזמן הוא דקה אחרי חצות הלילה.</string>
-    <string name="sun_never_sets">השמש אינה שוקעת ביום זה</string>
-    <string name="sun_never_rises">השמש אינה זורחת ביום זה</string>
-    <string name="sun_always_dark">ביום זה חשוך כל היום</string>
     <string name="sun_ask_rav">%1$s. שאלו רב לפי אילו זמנים לנהוג.</string>
 
     <!-- The place -->
@@ -37,8 +143,6 @@
     <string name="zman_changed">שונה</string>
     <string name="preset_replace_title">להחליף את השינויים?</string>
     <string name="preset_replace_text">מה ששיניתם יוחלף, ויהיה לפי שיטת %1$s:</string>
-    <string name="zman_yours">הבחירה שלכם</string>
-    <string name="zman_all_shitos">כל השיטות: עוד %1$s</string>
     <string name="tzeis_shabbos">שבת ויום טוב יוצאים לפי %1$s, או בצאת הכוכבים שבחרתם אם הוא מאוחר יותר.</string>
 
     <!-- Chanukah candles -->

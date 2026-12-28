@@ -75,8 +75,28 @@ open class StoredSettings(
     /** The text stored for [setting], or null when there is none or it holds something else. */
     fun text(setting: Setting): String? = get(setting).textOrNull()
 
-    /** Whether the switch [setting] is on: off until it is turned on. */
-    fun isOn(setting: Setting): Boolean = (get(setting) as? JsonPrimitive)?.booleanOrNull ?: false
+    /** The one of [choices] whose [key] is stored for [setting]; null when there is none. */
+    fun <T> choice(
+        setting: Setting,
+        choices: Iterable<T>,
+        key: (T) -> String,
+    ): T? = text(setting)?.let { stored -> choices.firstOrNull { key(it) == stored } }
+
+    /** Whether the switch [setting] is on; [atFirst] until it is turned. */
+    fun isOn(
+        setting: Setting,
+        atFirst: Boolean = false,
+    ): Boolean = (get(setting) as? JsonPrimitive)?.booleanOrNull ?: atFirst
+
+    /** The keys stored for [setting], in their order; null when there are none stored or it holds something else. */
+    fun keys(setting: Setting): List<String>? = (get(setting) as? JsonArray)?.mapNotNull { it.textOrNull() }
+
+    fun putKeys(
+        setting: Setting,
+        keys: Iterable<String>,
+    ) = put(setting, keysOf(keys))
+
+    private fun keysOf(keys: Iterable<String>) = JsonArray(keys.map(::JsonPrimitive))
 
     /** What to call once a one-time hint has been shown, which turns [shown] on; null when it was already. */
     fun hint(shown: Setting): (() -> Unit)? = if (isOn(shown)) null else ({ put(shown, JsonPrimitive(true)) })
@@ -155,8 +175,7 @@ open class StoredSettings(
     /** The shitos on for each luach time on the Zmanim page; a row that is not a list is the starting list. */
     fun shitos(): Map<LuachZman, List<Shita>> =
         LuachZman.entries.associateWith { zman ->
-            val keys = (get(LuachRow(zman)) as? JsonArray)?.mapNotNull { it.textOrNull() }
-            keys?.let { ZmanimTable.shitos(zman, it) } ?: starting(zman)
+            keys(LuachRow(zman))?.let { ZmanimTable.shitos(zman, it) } ?: starting(zman)
         }
 
     private fun starting(zman: LuachZman): List<Shita> = starting()[zman].orEmpty()
@@ -166,7 +185,7 @@ open class StoredSettings(
         shitos: List<Shita>,
     ) = putOrRemove(
         LuachRow(zman),
-        shitos.takeIf { it != starting(zman) }?.let { on -> JsonArray(on.map { JsonPrimitive(it.key) }) },
+        shitos.takeIf { it != starting(zman) }?.let { on -> keysOf(on.map { it.key }) },
     )
 
     fun resetShitos() {
