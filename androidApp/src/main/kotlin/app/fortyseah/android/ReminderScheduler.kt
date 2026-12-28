@@ -9,7 +9,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.core.content.edit
 import androidx.core.os.bundleOf
@@ -165,7 +164,6 @@ object ReminderScheduler {
         manager.notify(id, notification)
     }
 
-    /** A notification with the app icon's letters on its violet. */
     private fun withAppIcon(context: Context) =
         Notification
             .Builder(context, CHANNEL)
@@ -178,8 +176,7 @@ object ReminderScheduler {
         alarm: Intent,
     ): Notification.Action {
         val done = broadcast(context, alarm.getIntExtra(EXTRA_ID, 0), Intent(alarm).setAction(ACTION_DONE))
-        val icon = Icon.createWithResource(context, R.drawable.ic_stat_reminder)
-        return Notification.Action.Builder(icon, reminderDoneLabel(), done).build()
+        return Notification.Action.Builder(null, reminderDoneLabel(), done).build()
     }
 
     private fun receiver(

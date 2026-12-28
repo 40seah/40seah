@@ -15,11 +15,14 @@ her nothing of whose reminder it was. An iPhone puts the app icon on a reminder 
 
 - **A reminder has the letters מ׳** (`ic_stat_reminder.xml`), also on a locked phone. They say no more than the app icon
   does, and the words there stay as ADR 0015 has them.
-- **Only the letters, not the disc.** Android draws a notification's icon in one color and puts it on a disc itself.
-  `ReminderScheduler.withAppIcon` gives it the app icon's violet for that disc.
-- **The letters are the launcher's.** `LauncherIconTest` checks that the file has the same outlines.
+  With "Hide notification details" on, too, the icon tells whoever knows it which app the reminder is from.
+- **Only the letters, not the disc,** since Android draws a notification's icon in one color. It gets the app icon's
+  violet: from Android 12 on the phone puts the letters on a disc of it, and before that it draws them in it.
+- **The letters and the violet are the launcher's.** `LauncherIconTest` checks both.
 
 ## Consequences
 
-- A change to the letters is made in three files: the launcher's foreground, its one-color icon and this one.
-- A phone that shows notification icons its own way may use another color.
+- A change to the letters is made in three files: the launcher's foreground, its one-color icon and
+  `ic_stat_reminder.xml`.
+- The violet is in two: the foreground and `values/colors.xml`.
+- The phone makes the violet lighter in dark mode, and a maker's own Android may use another color.

@@ -21,7 +21,7 @@ class LauncherIconTest : ScreenshotTests() {
         }) { AppIcon(side.dp, RectangleShape) }
     }
 
-    /** A vector cannot take a path from another file, or cut one out of another, so three files hold the letters. */
+    /** Compose draws the foreground too and reads no resource named in it, so the other files repeat its outlines. */
     @Test
     fun theOneColorAndNotificationIconsHaveTheSameLetters() {
         val (_, disc, _, mem, geresh) = paths("ic_launcher_foreground")
@@ -29,10 +29,23 @@ class LauncherIconTest : ScreenshotTests() {
         assertEquals(listOf(mem, geresh), paths("ic_stat_reminder"))
     }
 
+    @Test
+    fun aNotificationHasTheVioletOfTheDisc() {
+        val disc = inResource("drawable/ic_launcher_foreground", """endColor="([^"]+)"""")
+        assertEquals(disc, inResource("values/colors", """name="notification">([^<]+)<"""))
+    }
+
     /** The paths Android's [icon] draws, in order, without their line breaks. */
     private fun paths(icon: String): List<String> =
-        Regex("""pathData="([^"]+)"""")
-            .findAll(SourceScan.file("androidApp/src/main/res/drawable/$icon.xml").readText())
-            .map { it.groupValues[1].replace(Regex("""\n\s*"""), "") }
+        inResource("drawable/$icon", """pathData="([^"]+)"""").map { it.replace(Regex("""\n\s*"""), "") }
+
+    /** What the group of [pattern] finds in Android's resource [file], in order. */
+    private fun inResource(
+        file: String,
+        pattern: String,
+    ): List<String> =
+        Regex(pattern)
+            .findAll(SourceScan.file("androidApp/src/main/res/$file.xml").readText())
+            .map { it.groupValues[1] }
             .toList()
 }
