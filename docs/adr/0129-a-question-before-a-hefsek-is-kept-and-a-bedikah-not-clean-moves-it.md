@@ -22,8 +22,11 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
 - **A spot from before a hefsek is only kept.** Unanswered, it raises nothing, holds no mikvah and is not in the list of
   open shailahs (`Entry.aboutSpotting`, `SeparationWalk.shailah`). A spot in the clean days waits for the rav as
   before, and so does an unanswered shailah about anything else, or about nothing named, from before a hefsek.
-- **An answer of niddah before a hefsek begins no period and sets no vest,** whatever it is about and however late it is,
-  since she is niddah already.
+- **An answer of niddah before a hefsek begins no period,** whatever it is about and however late it is, since she is
+  niddah already.
+- **It sets a vest only for blood on a bedikah, where the preset says so** (`vestos.bedikah-blood`), as anywhere else:
+  when the period began with a stain, so that no flow has set one yet (`SeparationWalk.flowBegins`). It can be the
+  bedikah that cancels a hefsek too. After a sighting it is of the same flow, and after a birth of the birth's.
 - **A bedikah that was not clean moves the hefsek to the next day.** It belongs to the day a hefsek entered at that
   moment would (`FailedTry`, `Cycle.failedTries`), so one entered at 9 PM is of the day that ended. `Engine.status`
   gives the next day, and the reminders, the hefsek note before Shabbos and Today follow it.
@@ -51,7 +54,8 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
 
 - **The days before the hefsek go on counting.** They run from the day she became niddah, also after a stain (Shulchan
   Aruch and Rema YD 196:11), and blood seen later does not begin them again (Bneh Beisecha 14:4, p. 177).
-- **A stain sets no vest,** even three times (Shulchan Aruch YD 190:54).
+- **A stain sets no vest,** even three times (Shulchan Aruch YD 190:54). Blood on a bedikah counts as a sighting there,
+  and for Chabad in Kitzur Dinei Taharah 8:17.
 - **Until she checks she is presumed to be still seeing,** also when it seemed to stop (Taharah Kehalachah 24, vol. 2,
   p. 622), so for Chabad too a spot before the hefsek does not move the haflagah.
 - **Some keep a second date** for blood seen after a clean night and day (Chut Shani 184, p. 48), also for a drop on a
@@ -62,12 +66,12 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
 ## Consequences
 
 - An old unanswered spot from before a hefsek stops holding up a mikvah, and leaves the list of open shailahs.
-- An old shailah answered niddah before a hefsek no longer begins a period or sets a vest, so past days and the onahs
-  after them can change for those who have one.
+- An old shailah answered niddah before a hefsek no longer begins a period, so past days and the onahs after them can
+  change for those who have one.
 - No other calendar changes. The answers for 500 made-up calendars, in every preset but Custom, were compared before and
   after: only those with such an entry differ.
 - `ShailahTest`, `SeparationTest`, `TintsTest`, `AppModelTest`, `ShowingTest` and `ShailahScreenshotTest` hold this, and
-  the fixture `63-a-hefsek-not-clean-that-evening`.
+  the fixtures `63` to `67`.
 - The update does not name these entries as counting for another day (ADR 0124): they are still of their own day.
 - When she forgot to enter a hefsek or a mikvah, the app still takes her to be waiting. An answer of niddah weeks later
   no longer raises the note that entries may be missing; a sighting does, as before.

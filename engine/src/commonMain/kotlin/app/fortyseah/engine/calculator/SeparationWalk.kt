@@ -146,11 +146,15 @@ internal class SeparationWalk(
     private fun shailah(item: EntryMoment) {
         val e = item.entry
         if (state == PeriodKind.NIDDAH) {
-            // While she waits for a hefsek a spot asks nothing, and an answer of niddah tells her nothing new: she is
-            // niddah already, so it begins no period and sets no vest, however late it is (ADR 0129).
+            // While she waits for a hefsek a spot asks nothing, and an answer of niddah begins no period, however late:
+            // she is niddah already. Blood on a bedikah may still be the first of the flow, by the setting (ADR 0129).
             if (e.outcome == ShailahOutcome.PENDING && e.aboutSpotting) return
             if (e.outcome == ShailahOutcome.NIDDAH) {
                 entryDays[e.id] = item.day
+                if (e.aboutBedikah) {
+                    flowBegins(item, ves.bedikahBlood.setsVestos)
+                    record.bedikahFoundBlood(item, cycles.size)
+                }
                 // No hefsek of that day any more: the next is the day after (Engine.status).
                 notClean[e.id]?.let { failed -> cycle = cycle!!.let { it.copy(failedTries = it.failedTries + failed) } }
                 return
@@ -199,23 +203,14 @@ internal class SeparationWalk(
             }
 
             PeriodKind.NIDDAH -> {
-                val current = cycle!!
                 // Days after the period began, that day not counted.
-                val days = current.startSlot.dayDate.daysUntil(item.slot.dayDate)
-                when {
-                    days >= fixed.missingEntriesDays -> {
-                        flags += Flag(FlagKind.MISSING_ENTRIES, e.at, e.id)
-                        startCycle(item, isRestart = false, setsVestos = setsVestos)
-                    }
-
-                    // A flow after a stain, or after a sighting that sets no vest, sets its own: the day the bleeding
-                    // begins counts (Code of Jewish Family Purity, p. 66). After a birth it is the birth's flow.
-                    current.startType != EntryType.BIRTH && current.startType != EntryType.MISCARRIAGE &&
-                        record.sources.none { it.slot >= current.startSlot && !it.keptOnce } -> {
-                        record.addSource(item, setsVestos, cycles.size)
-                    }
+                val days = cycle!!.startSlot.dayDate.daysUntil(item.slot.dayDate)
+                if (days >= fixed.missingEntriesDays) {
+                    flags += Flag(FlagKind.MISSING_ENTRIES, e.at, e.id)
+                    startCycle(item, isRestart = false, setsVestos = setsVestos)
+                } else {
+                    flowBegins(item, setsVestos)
                 }
-                // Otherwise it is part of the same flow and changes nothing.
             }
 
             PeriodKind.SEVEN_DAYS, PeriodKind.BEFORE_MIKVAH -> {
@@ -236,6 +231,20 @@ internal class SeparationWalk(
                 }
             }
         }
+    }
+
+    /**
+     * A flow after a stain, or after a sighting that sets no vest, sets its own: the day the bleeding begins counts
+     * (Code of Jewish Family Purity, p. 66). After a birth, or once a flow began, it is part of that and sets none.
+     */
+    private fun flowBegins(
+        item: EntryMoment,
+        setsVestos: Boolean,
+    ) {
+        val current = cycle!!
+        if (current.startType == EntryType.BIRTH || current.startType == EntryType.MISCARRIAGE) return
+        if (record.sources.any { it.slot >= current.startSlot && !it.keptOnce }) return
+        record.addSource(item, setsVestos, cycles.size)
     }
 
     private fun startCycle(

@@ -174,6 +174,10 @@ class ShailahTest {
                     { add(EntryType.BIRTH, "2026-11-29T10:00") },
                     { spotting("2026-11-29T10:00", ShailahOutcome.NIDDAH) },
                 )
+            val setsVestos =
+                Presets
+                    .of(id)
+                    .vestos.bedikahBlood.setsVestos
             val answered =
                 listOf<History.() -> Entry>(
                     { bloodOnBedikah(day20) },
@@ -192,13 +196,52 @@ class ShailahTest {
                         with.cycles.single().earliestHefsekDate,
                         "$id",
                     )
-                    // Only the day it is on is added: no period, onah, vest or note.
+                    // Only the day it is on is added: no period or note, and no onah or vest but a bedikah's, by the
+                    // preset, after a spot.
                     assertEquals(EntryDay(LocalDate(2026, 12, 18), Onah.DAY), with.entryDays["shailah-2"], "$id")
                     assertEquals(alone.periods, with.periods, "$id")
+                    assertEquals(alone.flags, with.flags, "$id")
+                    if (setsVestos && begin == begins.last() && answer == answered.first()) continue
                     assertEquals(alone.onahs, with.onahs, "$id")
                     assertEquals(alone.vestStarts, with.vestStarts, "$id")
-                    assertEquals(alone.flags, with.flags, "$id")
                 }
+            }
+        }
+    }
+
+    /** Synthetic: a spot answered niddah, and in the wait after it, or on the hefsek's evening, blood on a bedikah. */
+    @Test
+    fun bloodOnABedikahBeforeAHefsekSetsAVestByThePreset() {
+        for (id in PresetId.bases) {
+            for (hefsek in listOf(null, "2027-01-07T15:00")) {
+                fun timeline(and: History.() -> Unit) =
+                    History()
+                        .apply {
+                            spotting("2027-01-03T10:00", ShailahOutcome.NIDDAH)
+                            hefsek?.let { hefsek(it) }
+                            and()
+                        }.timeline("2027-01-01", "2027-02-28", Presets.of(id))
+                val t = timeline { bloodOnBedikah("2027-01-07T21:00") }
+                val case = "$id, hefsek $hefsek"
+                assertEquals(1, t.cycles.size, case)
+                val vest =
+                    if (Presets
+                            .of(
+                                id,
+                            ).vestos.bedikahBlood.setsVestos
+                    ) {
+                        listOf(LocalDate(2027, 1, 8))
+                    } else {
+                        emptyList()
+                    }
+                assertEquals(vest, t.vestStarts.map { it.slot.dayDate }, case)
+                // A sighting after it is of the same flow once it set the vest, and sets its own where it did not.
+                val then = timeline { bloodOnBedikah("2027-01-07T21:00").also { sighting("2027-01-10T10:00") } }
+                assertEquals(
+                    vest.ifEmpty { listOf(LocalDate(2027, 1, 10)) },
+                    then.vestStarts.map { it.slot.dayDate },
+                    case,
+                )
             }
         }
     }

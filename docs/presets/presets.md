@@ -901,7 +901,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### Fixed in code: A spot, or an answer of niddah, before the hefsek
 
-- `chassidish`: She is niddah already, so a spot is only kept, with no answer to wait for, and an answer of niddah begins no period and sets no vest. A bedikah that was not clean moves the hefsek to the day after, and cancels a hefsek made earlier that day; the same for every preset **(owner's decision of 27 December 2026 until it becomes a setting, ADR 0129)**
+- `chassidish`: She is niddah already, so a spot is only kept, with no answer to wait for, and an answer of niddah begins no period. Blood on a bedikah then sets a vest only as `vestos.bedikah-blood` says, and any other answer sets none. A bedikah that was not clean moves the hefsek to the day after, and cancels a hefsek made earlier that day; the same for every preset **(owner's decision of 27 December 2026 until it becomes a setting, ADR 0129)**
   - Who holds it: Later blood does not begin the days before the hefsek again: BB 14:4, p. 177. They are counted after a stain too: SA and Rema 196:11. A stain sets no vest: SA 190:54. For the hefsek of the day after, no sefer read on it: the cautious side
   - Who holds otherwise: Blood after a clean night and day is a second date to keep: Chut Shani 184, p. 48; Minchas Ish 4:85 to 88, pp. 365 to 369, also for a drop on a bedikah cloth
 - `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0129)**

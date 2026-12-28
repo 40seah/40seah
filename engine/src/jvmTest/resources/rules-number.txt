@@ -70,3 +70,4 @@ fixture/63-a-hefsek-not-clean-that-evening 8 2c7d811acd18f31e53ee4a460251ae142ae
 fixture/64-a-bedikah-not-clean-before-the-hefsek-that-day 8 59088022d856b134c4b49392f58442b4072dbaa1420e084fb8d0a717ea9a52f8
 fixture/65-a-spot-before-the-hefsek-is-only-kept 8 790227a5fe3d564b5357c2705a589fcb45944aad92bc03d7abd8be2b3ff09f56
 fixture/66-niddah-late-in-the-wait-begins-nothing 8 be4bda405f5174c19aa45e298c31867c81adc342562a75c941a1f036bf5132f4
+fixture/67-chabad-blood-on-a-bedikah-that-cancels-a-hefsek 8 b482ade16ed4f3c8b134807098ac76984b5d12aa3072cf2fb18d3deffa2f3cf3
