@@ -8,9 +8,9 @@
 ## Context
 
 The calendar tinted every day from a sighting to the hefsek in one crimson, and in the evening Today went on counting
-them: "Niddah · day 9". When a hefsek is made late, or one that did not work is not entered, that reads as a very long period. She is
-niddah all that time, but most periods have ended by then. The owner raised it on 27 December 2026, and picked the
-drawing below from mockups in light and dark.
+them: "Niddah · day 9". When a hefsek is made late, or one that did not work is not entered, that reads as a very long
+period. She is niddah all that time, but most periods have ended by then. The owner raised it on 27 December 2026, and
+picked the drawing below from mockups in light and dark.
 
 ## Decision
 
