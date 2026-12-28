@@ -272,7 +272,6 @@ fun TextDialog(
 /**
  * Asks before a step that changes much, such as resetting Custom: the call it gives holds a value while [lines] ask
  * about it, and runs [onConfirm] with it only on [confirm], not on [cancel]. A turn of the phone closes it unanswered.
- * With [scrolls], lines that can be many are scrolled between the title and the buttons.
  */
 @Composable
 fun <T : Any> askFirst(
@@ -280,6 +279,7 @@ fun <T : Any> askFirst(
     confirm: String,
     lines: @Composable (T) -> List<String>,
     cancel: String? = null,
+    /** For lines that can be many: they scroll between the title and the buttons. */
     scrolls: Boolean = false,
     onConfirm: (T) -> Unit,
 ): (T) -> Unit {
