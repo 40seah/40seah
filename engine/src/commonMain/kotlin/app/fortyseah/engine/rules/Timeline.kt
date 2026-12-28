@@ -721,7 +721,7 @@ fun Timeline.sevenDaysOn(date: LocalDate): Cycle? =
 
 /** Why she is separated over a [SeparatedSpan]. */
 enum class SeparatedBy {
-    /** From a sighting until the first deadline for a hefsek. */
+    /** From a sighting until a hefsek, or the first deadline for one. */
     NIDDAH,
 
     /** Niddah still, that deadline past with no hefsek entered. */

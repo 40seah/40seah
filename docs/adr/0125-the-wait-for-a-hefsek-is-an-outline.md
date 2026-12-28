@@ -14,9 +14,9 @@ picked the drawing below from mockups in light and dark.
 
 ## Decision
 
-- **The engine splits the stretch.** `SeparatedBy.NIDDAH` runs from the sighting to the first deadline for a hefsek,
-  by her settings (`Cycle.earliestHefsekDeadline`), and `SeparatedBy.AWAITING_HEFSEK` from there until a hefsek is
-  entered. `Timeline.separatedSpans` is the one place that splits it. No date, count or ruling changes: she is niddah in
+- **The engine splits the stretch.** `SeparatedBy.NIDDAH` runs from the sighting to a hefsek or the first deadline for
+  one, by her settings (`Cycle.earliestHefsekDeadline`), and `SeparatedBy.AWAITING_HEFSEK` from that deadline until a
+  hefsek is entered. `Timeline.separatedSpans` is the one place that splits it. No date, count or ruling changes: she is niddah in
   both.
 - **That deadline goes by where the hefsek was made,** and until there is one by where she is. It went by the city of the
   sighting, which after travel would draw a wait before a hefsek made in its time.
