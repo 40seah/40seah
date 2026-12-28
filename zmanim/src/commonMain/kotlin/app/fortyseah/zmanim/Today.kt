@@ -2,8 +2,8 @@ package app.fortyseah.zmanim
 
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.time.Duration
 import kotlin.time.Instant
 
@@ -64,7 +64,10 @@ data class Stretch(
     val from: Instant,
     val until: Instant,
     val passed: Float,
-)
+) {
+    /** How much of it is over [at] a moment, which may be before it or after. */
+    fun placeOf(at: Instant): Float = ((at - from) / (until - from)).toFloat()
+}
 
 /** The day from netz to shkiah, or the night from shkiah to netz. */
 data class Arc(
@@ -218,6 +221,16 @@ data class VeseinTalUmatar(
     val isTonight: Boolean,
 ) : Matter
 
+/** A molad as it is announced, by Yerushalayim's mean time. */
+data class Molad(
+    /** The civil day it is on, or where it [isAtNight] the evening that night began on. */
+    val date: LocalDate,
+    /** From 6 PM to 6 AM, as the molad's day and night are counted. */
+    val isAtNight: Boolean,
+    val time: LocalTime,
+    val chalakim: Int,
+)
+
 /** The month that is announced on Shabbos Mevorchim. */
 data class ShabbosMevorchim(
     val shabbos: LocalDate,
@@ -225,8 +238,7 @@ data class ShabbosMevorchim(
     val month: HebrewLocalDate,
     /** One day, or two. */
     val roshChodesh: List<LocalDate>,
-    /** As [CalendarDay.comingMolad] has it. */
-    val molad: JewishDate,
+    val molad: Molad,
     /** From that Shabbos to Rosh Chodesh, the moon's place in its month by day. */
     val moons: List<Pair<LocalDate, Float>>,
     /** Which of [moons] is the day of the molad, whose night begins at 6 PM as it is announced; null if none is. */
@@ -256,6 +268,7 @@ data class DayWindow(
 /** Netz to the second, for who davens by it: the one time that is not rounded. */
 data class SunriseToTheSecond(
     val at: Instant,
+    val isOfAnotherDay: Boolean,
 ) : TileFact
 
 /** The parsha of the Shabbos that comes. */
@@ -266,7 +279,7 @@ data class ComingParsha(
 /** The molad of the coming month, as [ShabbosMevorchim] has it. */
 data class ComingMolad(
     val month: HebrewLocalDate,
-    val molad: JewishDate,
+    val molad: Molad,
 ) : TileFact
 
 /** The daf of the [day], by its own names. */

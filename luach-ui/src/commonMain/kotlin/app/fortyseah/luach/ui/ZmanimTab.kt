@@ -15,15 +15,10 @@ import app.fortyseah.design.parts.Section
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.hide
 import app.fortyseah.luach.ui.res.settings_place
-import app.fortyseah.luach.ui.res.show
-import app.fortyseah.luach.ui.res.time_left_in
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.text.sunLine
-import app.fortyseah.luach.ui.text.timeLeftText
-import app.fortyseah.luach.ui.text.timeNote
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.DayPages
@@ -36,8 +31,14 @@ import app.fortyseah.zmanim.ui.model.nextZman
 import app.fortyseah.zmanim.ui.model.rowsNow
 import app.fortyseah.zmanim.ui.model.timeLeft
 import app.fortyseah.zmanim.ui.rememberDayPager
+import app.fortyseah.zmanim.ui.res.hide
+import app.fortyseah.zmanim.ui.res.show
+import app.fortyseah.zmanim.ui.res.time_left_in
+import app.fortyseah.zmanim.ui.text.timeLeftText
+import app.fortyseah.zmanim.ui.text.timeNote
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The Zmanim tab: a page a day of all its times at [place], today's by the clock or by the time left until each. */
 @Composable
@@ -71,10 +72,20 @@ internal fun ZmanimTab(
     ) { day ->
         sunLine(day)?.let { Note(it) }
         Section(null) {
-            if (day.date == today) TodaysRows(model, day, now, timeLeft) else day.rows.forEach { DayRow(day, it) }
+            if (day.date == today) {
+                TodaysRows(model, day, now, timeLeft)
+            } else {
+                day.rows.forEach { DayRow(day, it, onClick = model.opens(it, day)) }
+            }
         }
     }
 }
+
+/** Opens the sheet of [row]'s zman on [day]; null for a row that is no zman. */
+private fun LuachModel.opens(
+    row: ZmanRow,
+    day: ZmanimDay,
+): (() -> Unit)? = row.zman?.let { { openZman = it to day.date } }
 
 /**
  * The rows of [today]'s page at [now], by the clock or by the [timeLeft] until each: those that passed are folded into
@@ -90,12 +101,15 @@ private fun TodaysRows(
     val (yesterday, tomorrow) =
         remember(today) { listOf(-1, 1).map { model.zmanim(today.date.plusDays(it), today.place) } }
     val (passed, ahead) = rowsNow(now, yesterday, today, tomorrow).partition { it.hasPassed(now) }
+
+    // A row of last night's or of tomorrow's is of its own day.
+    fun opens(row: ZmanRow) = model.opens(row, listOf(today, yesterday, tomorrow).first { row in it.rows })
     if (passed.isNotEmpty()) {
         FoldedRows(
             stringResource(Res.string.zmanim_passed, passed.size.toString()),
-            stringResource(Res.string.show),
-            stringResource(Res.string.hide),
-        ) { passed.forEach { DayRow(today, it) } }
+            stringResource(ZmanimRes.string.show),
+            stringResource(ZmanimRes.string.hide),
+        ) { passed.forEach { DayRow(today, it, onClick = opens(it)) } }
     }
     val next = nextZman(ahead, now)
     ahead.forEach { row ->
@@ -104,9 +118,9 @@ private fun TodaysRows(
             when {
                 left == null || row != next -> null
                 timeLeft -> row.at?.let { timeText(it, today.place.timeZone) }
-                else -> stringResource(Res.string.time_left_in, left)
+                else -> stringResource(ZmanimRes.string.time_left_in, left)
             }
-        DayRow(today, row, strong = row == next, value = left.takeIf { timeLeft }, mark = mark)
+        DayRow(today, row, strong = row == next, value = left.takeIf { timeLeft }, mark = mark, onClick = opens(row))
     }
 }
 
@@ -118,4 +132,5 @@ internal fun DayRow(
     strong: Boolean = false,
     value: String? = null,
     mark: String? = null,
-) = ZmanLine(row, day.place.timeZone, strong, value, mark, timeNote(row.at, day.date, day.place, day.sun))
+    onClick: (() -> Unit)? = null,
+) = ZmanLine(row, day.place.timeZone, strong, value, mark, timeNote(row.at, day.date, day.place, day.sun), onClick)

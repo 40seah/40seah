@@ -5,6 +5,7 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
@@ -59,14 +60,10 @@ private class TodayCalculator(
     private fun stretch(
         from: Instant,
         until: Instant,
-    ) = Stretch(from, until, wayTo(now, from, until).coerceIn(0f, 1f))
-
-    /** How much of the way from [from] to [until] is [at]. */
-    private fun wayTo(
-        at: Instant,
-        from: Instant,
-        until: Instant,
-    ): Float = ((at - from) / (until - from)).toFloat()
+    ): Stretch {
+        val whole = Stretch(from, until, passed = 0f)
+        return whole.copy(passed = whole.placeOf(now).coerceIn(0f, 1f))
+    }
 
     /** The moon's place in its month in the night of [date], at 12 AM. */
     private fun moonOn(date: LocalDate): Float = moonAt(date.atStartOfDayIn(place.timeZone))
@@ -267,15 +264,25 @@ private class TodayCalculator(
             shabbos = shabbos.date,
             month = first.hebrewDate(),
             roshChodesh = days.filter { clock.calendarDay(it, place).isRoshChodesh },
-            molad = shabbos.comingMolad,
+            molad = shabbos.comingMolad.announced(),
             moons = days.map { it to moonOn(it) },
-            moladDay = days.indexOf(shabbos.comingMolad.day()).takeIf { it >= 0 },
+            moladDay = days.indexOf(shabbos.comingMolad.announced().day()).takeIf { it >= 0 },
         )
     }
 
-    /** The day of a molad as it is announced, whose night is from 6 PM of the evening before. */
-    private fun JewishDate.day(): LocalDate =
-        if (moladHours >= MOLAD_NIGHT_HOUR) gregorianLocalDate.dayOfNightAfter() else gregorianLocalDate
+    /** A molad KosherKotlin has by the civil date and from 12 AM, as it is announced. */
+    private fun JewishDate.announced(): Molad {
+        val afterMidnight = moladHours < MOLAD_DAY_HOUR
+        return Molad(
+            date = if (afterMidnight) gregorianLocalDate.eveningBefore() else gregorianLocalDate,
+            isAtNight = afterMidnight || moladHours >= MOLAD_NIGHT_HOUR,
+            time = LocalTime(moladHours, moladMinutes),
+            chalakim = moladChalakim,
+        )
+    }
+
+    /** The civil date whose daytime is of a molad's day. */
+    private fun Molad.day(): LocalDate = if (isAtNight) date.dayOfNightAfter() else date
 
     // The sky and the arc.
 
@@ -314,14 +321,15 @@ private class TodayCalculator(
         until: Instant,
         days: List<LocalDate>,
     ): Arc {
+        val stretch = stretch(from, until)
         val zmanim = (choices.tiles.map { it.tile }.filterIsInstance<DayZman>() + next.zman).distinct()
         val dots =
             days.flatMap { day -> zmanim.map { it to day } }.mapNotNull { (zman, day) ->
                 times.timeOf(zman, day)?.takeIf { it > from && it < until }?.let {
-                    ArcDot(wayTo(it, from, until), it <= now, zman == next.zman && day == next.date)
+                    ArcDot(stretch.placeOf(it), it <= now, zman == next.zman && day == next.date)
                 }
             }
-        return Arc(isNight, stretch(from, until), dots, moonAt(now))
+        return Arc(isNight, stretch, dots, moonAt(now))
     }
 
     private fun sky(arc: Arc?): Sky {
@@ -406,7 +414,7 @@ private class TodayCalculator(
             Widget.MOLAD -> {
                 ComingMolad(
                     hebrewMonthDays(date).endInclusive.dayOfNightAfter().hebrewDate(),
-                    day.comingMolad,
+                    day.comingMolad.announced(),
                 )
             }
 
@@ -452,7 +460,7 @@ private class TodayCalculator(
         listOf(date, date.dayOfNightAfter())
             .mapNotNull { times.sun(it).times.sunrise }
             .firstOrNull { it > now }
-            ?.let(::SunriseToTheSecond)
+            ?.let { SunriseToTheSecond(it, isOfAnotherDay = place.dateOf(it) > times.civilDate) }
 
     /**
      * Krias Shema from his misheyakir, or netz without one (Orach Chaim 58:1), the morning's tefillah from netz (89:1), and
@@ -472,14 +480,13 @@ private class TodayCalculator(
                 if (from == null || until == null || from >= until) null else Triple(tefillah, from, until)
             }
         if (windows.isEmpty()) return null
-        val from = windows.minOf { it.second }
-        val until = windows.maxOf { it.third }
+        val whole = stretch(windows.minOf { it.second }, windows.maxOf { it.third })
         return DayBar(
             windows.map { (tefillah, start, end) ->
-                DayWindow(tefillah, start, end, wayTo(start, from, until), wayTo(end, from, until))
+                DayWindow(tefillah, start, end, whole.placeOf(start), whole.placeOf(end))
             },
-            stretch(from, until),
-            isOfAnotherDay = place.dateOf(from) > times.civilDate,
+            whole,
+            isOfAnotherDay = place.dateOf(whole.from) > times.civilDate,
         )
     }
 
@@ -495,8 +502,9 @@ private class TodayCalculator(
 
         const val OMER_BEGINS = 16
 
-        /** As a molad is announced, its day begins at 6 PM. */
+        /** As a molad is announced, its night is from 6 PM and its day from 6 AM. */
         const val MOLAD_NIGHT_HOUR = 18
+        const val MOLAD_DAY_HOUR = 6
 
         /** Far enough for the next Shabbos. */
         const val OCCASIONAL_DAYS_AHEAD = 8

@@ -106,4 +106,29 @@
     <string name="where_title">איפה אתם נמצאים?</string>
     <string name="change_location">שינוי מיקום</string>
     <string name="tab_zmanim">זמנים</string>
+
+    <!-- How long until a time, or since, and why a day has none -->
+    <string name="time_left_minutes">%1$s דק׳</string>
+    <string name="time_left_hours">%1$s שע׳ %2$s דק׳</string>
+    <string name="time_left_days">%1$s ימ׳ %2$s שע׳</string>
+    <string name="time_left_hours_short">%1$s ש׳ %2$s ד׳</string>
+    <string name="time_left_days_short">%1$s י׳ %2$s ש׳</string>
+    <string name="time_left_in">בעוד %1$s</string>
+    <string name="time_passed_ago">עבר לפני %1$s</string>
+    <string name="time_passed_now">עבר עכשיו</string>
+    <string name="sun_stays_high">השמש אינה יורדת מספיק</string>
+    <string name="sun_no_time">השמש אינה יורדת מספיק, או שהיום קצר מדי</string>
+    <string name="sun_never_sets">השמש אינה שוקעת ביום זה</string>
+    <string name="sun_never_rises">השמש אינה זורחת ביום זה</string>
+    <string name="sun_always_dark">ביום זה חשוך כל היום</string>
+
+    <!-- The sheet of a tapped zman -->
+    <string name="zman_yours">הבחירה שלכם</string>
+    <string name="zman_all_shitos">כל השיטות: עוד %1$s</string>
+    <string name="show">הצגה</string>
+    <string name="hide">הסתרה</string>
+    <string name="zman_passed_shitos">%1$s עברו</string>
+    <string name="zman_earlier_shitos">שיטות מוקדמות יותר</string>
+    <string name="zman_later_than_yesterday">%1$s מאוחר יותר מאתמול</string>
+    <string name="zman_earlier_than_yesterday">%1$s מוקדם יותר מאתמול</string>
 </resources>

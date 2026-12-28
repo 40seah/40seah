@@ -2,6 +2,9 @@ package app.fortyseah.design.text
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.am
 import app.fortyseah.design.res.date_day_month
@@ -12,9 +15,12 @@ import app.fortyseah.design.res.month_year
 import app.fortyseah.design.res.months_full
 import app.fortyseah.design.res.months_short
 import app.fortyseah.design.res.months_span
+import app.fortyseah.design.res.motzei_shabbos
+import app.fortyseah.design.res.night_of
 import app.fortyseah.design.res.pm
 import app.fortyseah.design.res.span_two
 import app.fortyseah.design.res.two_parts
+import app.fortyseah.design.res.weekday_time
 import app.fortyseah.design.res.weekdays
 import app.fortyseah.design.res.weekdays_short
 import app.fortyseah.zmanim.CalendarDay
@@ -64,6 +70,31 @@ fun timeText(
     return if (is24Hour || !marked) clock else stringResource(time.amOrPm, clock)
 }
 
+/** [time] with its seconds: "7:20:13 AM". */
+@Composable
+fun exactTimeText(time: LocalTime): String {
+    val clock = "${timeText(time, marked = false)}:${time.second.toString().padStart(2, '0')}"
+    return if (LocalUses24HourClock.current) clock else stringResource(time.amOrPm, clock)
+}
+
+/** The clock time of [instant] in [tz] as a large number, what marks it [small] beside it. */
+@Composable
+fun largeTimeText(
+    instant: Instant,
+    tz: TimeZone,
+    small: SpanStyle,
+): AnnotatedString {
+    val time = instant.toLocalDateTime(tz).time
+    val whole = timeText(time)
+    val start = whole.indexOf(timeText(time, marked = false))
+    val end = start + timeText(time, marked = false).length
+    return buildAnnotatedString {
+        append(whole)
+        addStyle(small, 0, start)
+        addStyle(small, end, whole.length)
+    }
+}
+
 /** The clock time of [instant] in [tz]. */
 @Composable
 fun timeText(
@@ -102,10 +133,36 @@ fun weekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.weekdays
 @Composable
 fun shortWeekdayText(day: DayOfWeek): String = stringArrayResource(Res.array.weekdays_short)[day.isoDayNumber - 1]
 
+/** The day of the week and the clock time of [instant] in [tz]: "Fri 8:29 PM". */
+@Composable
+fun weekdayTimeText(
+    instant: Instant,
+    tz: TimeZone,
+): String =
+    stringResource(
+        Res.string.weekday_time,
+        shortWeekdayText(instant.toLocalDateTime(tz).dayOfWeek),
+        timeText(instant, tz),
+    )
+
 /** A short civil date: "Thu, Dec 17". */
 @Composable
 fun shortDateText(date: LocalDate): String =
     stringResource(Res.string.two_parts, shortWeekdayText(date.dayOfWeek), dayMonthText(date))
+
+/** A civil date with its whole weekday: "Thursday, Dec 17". */
+@Composable
+fun weekdayDateText(date: LocalDate): String =
+    stringResource(Res.string.two_parts, weekdayText(date.dayOfWeek), dayMonthText(date))
+
+/** The night that begins on the [evening] of a civil date: "Tuesday night", or "Motzei Shabbos". */
+@Composable
+fun nightText(evening: LocalDate): String =
+    if (evening.dayOfWeek == DayOfWeek.SATURDAY) {
+        stringResource(Res.string.motzei_shabbos)
+    } else {
+        stringResource(Res.string.night_of, weekdayText(evening.dayOfWeek))
+    }
 
 /** A civil date in a sentence, with no day of the week: "Dec 17". */
 @Composable
@@ -211,6 +268,14 @@ private fun writesHebrew(): Boolean = stringResource(Res.string.hebrew_numerals)
 /** A day's holiday or fast and its Rosh Chodesh, by KosherKotlin's names (ADR 0109); null on a day with neither. */
 @Composable
 fun holidayText(day: CalendarDay): String? = dateLineOrNull(day.names(writesHebrew()))
+
+/** The [day]'s daf of the Bavli by KosherKotlin's names; null before Daf Yomi began. */
+@Composable
+fun dafYomiBavliText(day: CalendarDay): String? = day.dafYomiBavli(writesHebrew())
+
+/** The Yerushalmi's; null before it began. */
+@Composable
+fun dafYomiYerushalmiText(day: CalendarDay): String? = day.dafYomiYerushalmi(writesHebrew())
 
 /** A parsha's name, KosherKotlin's own. */
 @Composable

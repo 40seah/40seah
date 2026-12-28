@@ -11,6 +11,7 @@ import app.fortyseah.calendar.ui.model.calendarView
 import app.fortyseah.calendar.ui.model.spanGrid
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.FrameTab
+import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.model.chanukahRow
 import app.fortyseah.luach.ui.res.Res
@@ -25,16 +26,24 @@ import app.fortyseah.shell.res.tab_settings
 import app.fortyseah.shell.updateSince
 import app.fortyseah.store.PhoneSetting
 import app.fortyseah.store.Store
+import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.Today
+import app.fortyseah.zmanim.TodayChoices
+import app.fortyseah.zmanim.ZmanSheet
+import app.fortyseah.zmanim.today
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.zmanimDay
 import app.fortyseah.zmanim.ui.place.LocationKeeper
 import app.fortyseah.zmanim.ui.place.LocationRules
 import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.res.tab_zmanim
+import app.fortyseah.zmanim.zmanSheet
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
+import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
@@ -43,6 +52,7 @@ enum class LuachTab(
     override val label: StringResource,
     override val icon: LineIcon,
 ) : FrameTab {
+    TODAY(DesignRes.string.tab_today, LineIcon.TODAY),
     ZMANIM(ZmanimRes.string.tab_zmanim, LineIcon.CLOCK),
     LUACH(Res.string.tab_luach, LineIcon.CALENDAR),
     SIDDUR(Res.string.tab_siddur, LineIcon.BOOK),
@@ -59,10 +69,12 @@ sealed interface LuachPage {
         ZMANIM,
         PLACE,
         CHANUKAH,
+        HOME_PAGE,
         CALENDAR,
         LANGUAGE,
         HELP,
         ABOUT,
+        ADVANCED,
         REPORT,
     }
 
@@ -93,8 +105,18 @@ internal enum class LuachSetting(
     SAVED_PLACES("saved-places"),
     CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
     ZMANIM_STRIP_HINTED("zmanim-strip-hinted"),
+    TODAY_STRIP_HINTED("today-strip-hinted"),
     PRESET("zmanim-preset"),
     CHANUKAH_LIGHTING("chanukah-lighting"),
+    TILES("today-tiles"),
+    PINNED_TILES("today-tiles-pinned"),
+    TILE_SIZE("today-tile-size"),
+    TILE_SHOWS("today-tile-shows"),
+    TILES_FADE("today-tiles-fade"),
+    TILES_LIFT("today-tiles-lift"),
+    TILES_REARRANGE("today-tiles-rearrange"),
+    MAY_LEAD("today-may-lead"),
+    SEEN_CARDS("today-seen-cards"),
 }
 
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
@@ -105,6 +127,9 @@ class LuachModel(
     val shitos = ShitosKeeper(store)
 
     private val settings = shitos.settings
+
+    /** His tiles, and what else Today goes by. */
+    val todays = TodayKeeper(store, settings)
 
     /** The activity sets it, and restores [NoPhone] when destroyed. */
     var phone: LuachPhone = NoPhone
@@ -154,8 +179,8 @@ class LuachModel(
 
     fun removePlace(place: Place) = settings.putPlaces(LuachSetting.SAVED_PLACES, savedPlaces() - place)
 
-    /** What is open: the Zmanim tab at the root, the page on screen last. */
-    val pages = BackStack<LuachPage>(LuachPage.Home(LuachTab.ZMANIM))
+    /** What is open: Today at the root, the page on screen last. */
+    val pages = BackStack<LuachPage>(LuachPage.Home(LuachTab.TODAY))
 
     /** The tab under whatever is open over it. */
     val tab: LuachTab
@@ -167,6 +192,9 @@ class LuachModel(
 
     /** The day whose card is open on the Luach tab, if any. */
     var luachDay: LocalDate? by mutableStateOf(null)
+
+    /** The zman whose sheet is open, and the civil date it is of. */
+    var openZman: Pair<DayZman, LocalDate>? by mutableStateOf(null)
 
     /** The first run is not over, and its [steps] show in place of the tabs. */
     var settingUp: Boolean by mutableStateOf(!settings.isOn(LuachSetting.SETUP_DONE))
@@ -216,6 +244,26 @@ class LuachModel(
         val candles = chanukahRow(clock, date, place, shitos.chanukah)
         return zmanimDay(date, place, clock, shitos.shitos, clock.sunDay(date, place), listOfNotNull(candles))
     }
+
+    /** Everything Today shows at [now] in [place], to him who was shown the cards in [seen]. */
+    fun today(
+        now: Instant,
+        place: Place,
+        seen: Set<String> = todays.seen,
+    ): Today =
+        shitos.clock.today(
+            now,
+            place,
+            TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen),
+        )
+
+    /** The sheet of [zman] on [date] at [place], as it stands at [now]. */
+    fun zmanSheet(
+        zman: DayZman,
+        date: LocalDate,
+        place: Place,
+        now: Instant,
+    ): ZmanSheet = shitos.clock.zmanSheet(zman, date, place, now, shitos.shitos)
 
     /** The month running over [days] at [place]. */
     fun month(

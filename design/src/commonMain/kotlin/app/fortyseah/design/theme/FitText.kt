@@ -28,6 +28,15 @@ fun OneLine(
     style: TextStyle,
     color: Color,
     modifier: Modifier = Modifier,
+) = OneLine(AnnotatedString(text), style, color, modifier)
+
+/** [OneLine] of a text with styles of its own in it. */
+@Composable
+fun OneLine(
+    text: AnnotatedString,
+    style: TextStyle,
+    color: Color,
+    modifier: Modifier = Modifier,
 ) = Fitted(text, style, color, Fit.ONE_LINE, modifier)
 
 /**
@@ -41,11 +50,11 @@ fun WholeWords(
     color: Color,
     modifier: Modifier = Modifier,
     textAlign: TextAlign = TextAlign.Center,
-) = Fitted(text, style.copy(textAlign = textAlign), color, Fit.WHOLE_WORDS, modifier)
+) = Fitted(AnnotatedString(text), style.copy(textAlign = textAlign), color, Fit.WHOLE_WORDS, modifier)
 
 @Composable
 private fun Fitted(
-    text: String,
+    text: AnnotatedString,
     style: TextStyle,
     color: Color,
     fit: Fit,
@@ -108,6 +117,7 @@ internal fun Typography.sizesDownFrom(max: TextUnit): List<TextUnit> =
         labelMedium,
         labelSmall,
     ).map { it.fontSize }
+        .plus(numeralSizes)
         .filter { it.value <= max.value }
         .distinct()
         .sortedByDescending { it.value }

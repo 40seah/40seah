@@ -1,6 +1,6 @@
 package app.fortyseah.luach.ui
 
-import app.fortyseah.luach.ui.text.ENGLISH_ZMAN_NAMES
+import app.fortyseah.luach.ui.text.ZMAN_NAMES
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
@@ -12,6 +12,6 @@ class ZmanNamesTest {
     fun everyZmanHasAnEnglishNameOfThisAppsOwn() =
         assertEquals(
             (LuachZman.entries.map { it.title } + Zman.entries.map { it.title }).toSet(),
-            ENGLISH_ZMAN_NAMES.keys,
+            ZMAN_NAMES.keys,
         )
 }

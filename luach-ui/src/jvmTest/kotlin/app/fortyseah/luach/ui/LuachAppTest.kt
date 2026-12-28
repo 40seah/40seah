@@ -23,15 +23,9 @@ import app.fortyseah.luach.ui.res.preset_undo
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.sun_never_dark
-import app.fortyseah.luach.ui.res.sun_no_time
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
-import app.fortyseah.luach.ui.res.time_left_hours
-import app.fortyseah.luach.ui.res.time_left_in
-import app.fortyseah.luach.ui.res.time_left_minutes
 import app.fortyseah.luach.ui.res.tzeis_shabbos
-import app.fortyseah.luach.ui.res.zman_all_shitos
-import app.fortyseah.luach.ui.res.zman_yours
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.text.OwnZmanNames
@@ -62,11 +56,17 @@ import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
+import app.fortyseah.zmanim.ui.res.sun_no_time
 import app.fortyseah.zmanim.ui.res.tab_zmanim
+import app.fortyseah.zmanim.ui.res.time_left_hours
+import app.fortyseah.zmanim.ui.res.time_left_in
+import app.fortyseah.zmanim.ui.res.time_left_minutes
 import app.fortyseah.zmanim.ui.res.travel_title
 import app.fortyseah.zmanim.ui.res.travel_update
 import app.fortyseah.zmanim.ui.res.where_title
+import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
+import app.fortyseah.zmanim.ui.res.zman_yours
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -147,11 +147,11 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             assertEquals(shown, shown.sortedBy { down(it) }, "${texts()}")
             assertTrue(isChosen("16.1°"))
             assertFalse("26°" in texts())
-            tap(string(Res.string.zman_all_shitos, "10"))
+            tap(string(ZmanimRes.string.zman_all_shitos, "10"))
             tap("26°")
             assertTrue(isChosen("26°"))
             assertTrue(
-                texts().any { it.startsWith(string(Res.string.zman_yours)) && it.endsWith("Only l’chumra") },
+                texts().any { it.startsWith(string(ZmanimRes.string.zman_yours)) && it.endsWith("Only l’chumra") },
                 "${texts()}",
             )
             assertTrue(down("16.1°")!! < down("26°")!!, "no row moves under his finger")
@@ -252,9 +252,9 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     @Test
     fun theNextZmanSaysHowLongIsLeft() =
         onScreen(app.openAt()) {
-            val left = string(Res.string.time_left_minutes, "37")
-            assertEquals(1, texts().count { it == string(Res.string.time_left_in, left) }, "${texts()}")
-            assertFalse(string(Res.string.time_left_hours, "5", "15") in texts())
+            val left = string(ZmanimRes.string.time_left_minutes, "37")
+            assertEquals(1, texts().count { it == string(ZmanimRes.string.time_left_in, left) }, "${texts()}")
+            assertFalse(string(ZmanimRes.string.time_left_hours, "5", "15") in texts())
 
             tapOption(Res.string.zmanim_time_left)
             assertTrue(left in texts(), "${texts()}")
@@ -507,10 +507,13 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     fun aZmansPageSaysWhyItHasNoTimeToday() {
         onPageOf(ZmanimTable.key(LuachZman.LATEST_EATING_CHAMETZ), app.openAt()) {
             assertTrue(string(ZmanimRes.string.zman_latest_eating_chametz_about) in texts(), "${texts()}")
-            assertFalse(texts().any { string(Res.string.sun_no_time) in it }, "it is only not Erev Pesach: ${texts()}")
+            assertFalse(
+                texts().any { string(ZmanimRes.string.sun_no_time) in it },
+                "it is only not Erev Pesach: ${texts()}",
+            )
         }
         onPageOf(ZmanimTable.key(LuachZman.DAWN), TestApp("2027-06-21T10:00").openAt(london)) {
-            assertTrue(texts().any { string(Res.string.sun_no_time) in it }, "${texts()}")
+            assertTrue(texts().any { string(ZmanimRes.string.sun_no_time) in it }, "${texts()}")
         }
     }
 
@@ -519,7 +522,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onPageOf(CalendarTime.NIGHTFALL.key, app.openAt()) {
             assertTrue(string(Res.string.tzeis_shabbos, "8.5°") in texts(), "${texts()}")
             assertTrue(texts().any { it.endsWith("Only for around New York") }, "${texts()}")
-            tap(string(Res.string.zman_all_shitos, "24"))
+            tap(string(ZmanimRes.string.zman_all_shitos, "24"))
             assertEquals(4, texts().count { it.endsWith("Not without asking a rav") }, "${texts()}")
         }
 

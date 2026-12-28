@@ -42,7 +42,6 @@
     <string name="status_next_onah_tonight">[עונה](onah) הלילה · מ־%1$s</string>
     <string name="status_next_onah_today">[עונה](onah) היום · מ־%1$s</string>
     <string name="status_next_onah">[העונה](onah) הבאה · %1$s</string>
-    <string name="onah_when_night">%1$s בלילה</string>
     <string name="onah_when_day">%1$s ביום</string>
     <string name="status_shailah_pending">שאלה מ־%1$s ממתינה לתשובה</string>
     <string name="status_predictions_paused">[חישוב הווסתות מושהה](vestos_paused) · יש לשאול [רב](rav)</string>
@@ -540,9 +539,7 @@
     <string name="notify_separated_yomtov">אסורה כל החג</string>
     <string name="notify_separated_part">אסורה מ־%1$s עד %2$s</string>
     <string name="notify_hefsek_before_candles">הפסק טהרה לפני הדלקת נרות</string>
-    <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">יום טוב</string>
-    <string name="motzei_shabbos">מוצאי שבת</string>
     <string name="motzei_yom_tov">מוצאי יום טוב</string>
     <string name="settings_notifications">התראות</string>
     <string name="notifications_next">הבאה</string>

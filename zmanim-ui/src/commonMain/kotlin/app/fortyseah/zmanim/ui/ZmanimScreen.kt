@@ -185,7 +185,7 @@ fun ZmanRows(
 
 /**
  * One time, named, with how it is found under it, or a [note] in place of that; [strong] in full ink. [value] stands in
- * for the time, a dash where the day has none, and a [mark] picks the row out.
+ * for the time, a dash where the day has none, and a [mark] picks the row out. [onClick] opens the zman's sheet.
  */
 @Composable
 fun ZmanLine(
@@ -195,10 +195,13 @@ fun ZmanLine(
     value: String? = null,
     mark: String? = null,
     note: String? = null,
+    onClick: (() -> Unit)? = null,
 ) = ListRow(
     zmanName(row.title),
     detail = note ?: row.how?.let { howText(it) },
     value = value ?: row.at?.let { timeText(it, tz) } ?: stringResource(Res.string.zman_none),
+    onClick = onClick,
+    opens = false,
     strong = strong,
     mark = mark,
 )

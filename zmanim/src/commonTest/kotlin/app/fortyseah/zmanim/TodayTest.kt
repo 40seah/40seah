@@ -5,6 +5,7 @@ import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.at
 import app.fortyseah.testing.thorough
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.reflect.KClass
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -239,11 +240,15 @@ class TodayTest {
         val month = today("2027-12-24T13:09").card<ShabbosMevorchim>()
         assertEquals(LocalDate(2027, 12, 25), month.shabbos)
         assertEquals(listOf(LocalDate(2027, 12, 30), LocalDate(2027, 12, 31)), month.roshChodesh)
-        assertEquals(listOf(8, 43, 17), month.molad.run { listOf(moladHours, moladMinutes, moladChalakim) })
+        assertEquals(Molad(LocalDate(2027, 12, 28), isAtNight = false, LocalTime(8, 43), chalakim = 17), month.molad)
         assertEquals(LocalDate(2027, 12, 28), month.moons[checkNotNull(month.moladDay)].first)
         // A molad on Thursday night is of Friday.
         val shevat = today("2027-01-01T13:09").card<ShabbosMevorchim>()
         assertEquals(LocalDate(2027, 1, 8), shevat.moons[checkNotNull(shevat.moladDay)].first)
+        assertEquals(Molad(LocalDate(2027, 1, 7), isAtNight = true, LocalTime(23, 55), chalakim = 5), shevat.molad)
+        // One after 12 AM is of the night that began the evening before.
+        val iyar = today("2027-05-07T13:09", tile(Widget.MOLAD)).fact<ComingMolad>().molad
+        assertEquals(true to LocalDate(2027, 5, 5), iyar.isAtNight to iyar.date)
         assertTrue(ShabbosMevorchim::class in today("2027-01-02T12:00").kinds())
         assertFalse(ShabbosMevorchim::class in today("2027-01-01T19:00").kinds())
     }
@@ -434,7 +439,7 @@ class TodayTest {
             day.dafYomiBavli(false),
             today(at, tile(Widget.DAF_YOMI_BAVLI)).fact<DafYomi>().day.dafYomiBavli(false),
         )
-        assertEquals(LocalDate(2027, 1, 7), today(at, tile(Widget.MOLAD)).fact<ComingMolad>().molad.gregorianLocalDate)
+        assertEquals(LocalDate(2027, 1, 7), today(at, tile(Widget.MOLAD)).fact<ComingMolad>().molad.date)
         assertEquals(LuachZman.LATEST_SHEMA, today(at, tile(Widget.NEXT_ZMAN)).fact<NextZman>().zman.zman)
         // 19 Teves: this month's Kiddush Levana is over, and the coming month's shows.
         val month = today(at, tile(Widget.KIDDUSH_LEVANA)).fact<KiddushLevana>()
@@ -450,9 +455,9 @@ class TodayTest {
     fun netzToTheSecondIsNotRoundedAndGoesOnToTheNextOne() {
         val exact = { date: LocalDate -> checkNotNull(clock.sunDay(date, brooklyn).times.sunrise) }
         val before = today("2026-12-29T06:30", tile(Widget.SUNRISE_TO_THE_SECOND)).fact<SunriseToTheSecond>()
-        assertEquals(exact(LocalDate(2026, 12, 29)), before.at)
+        assertEquals(SunriseToTheSecond(exact(LocalDate(2026, 12, 29)), isOfAnotherDay = false), before)
         val after = today("2026-12-29T08:10", tile(Widget.SUNRISE_TO_THE_SECOND)).fact<SunriseToTheSecond>()
-        assertEquals(exact(LocalDate(2026, 12, 30)), after.at)
+        assertEquals(SunriseToTheSecond(exact(LocalDate(2026, 12, 30)), isOfAnotherDay = true), after)
     }
 
     @Test

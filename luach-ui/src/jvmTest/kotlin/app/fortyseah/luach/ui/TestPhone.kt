@@ -1,5 +1,9 @@
 package app.fortyseah.luach.ui
 
+import androidx.compose.runtime.Composable
+import app.fortyseah.design.theme.FortySeahTheme
+import app.fortyseah.luach.ui.text.OwnZmanNames
+import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.drawingApp
@@ -19,6 +23,10 @@ internal class TestPhone : LuachPhone {
     override val canRequestLocation get() = true
     override var locationAllowed = false
     override var timeZone: TimeZone? = null
+
+    /** What he shared last. */
+    var shared: String? = null
+    override val share = { text: String -> shared = text }
 
     /** What the phone does once asked where he is. */
     var onRequest = {}
@@ -55,3 +63,9 @@ internal fun <T> onScreen(
         render()
         act()
     }
+
+/** [page] of [model] in this app's colors and with its names of the zmanim, as [LuachApp] draws it. */
+internal fun named(
+    model: LuachModel,
+    page: @Composable (LuachModel) -> Unit,
+): @Composable () -> Unit = { FortySeahTheme(dark = false, ::luachPalette) { OwnZmanNames { page(model) } } }

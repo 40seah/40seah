@@ -8,23 +8,121 @@
     <string name="tab_siddur">Siddur</string>
     <string name="siddur_soon">Coming soon</string>
 
+    <!-- Today -->
+    <string name="today_options">Today’s options</string>
+    <string name="today_share">Share today’s zmanim</string>
+    <string name="today_stay_on">Keep the screen on</string>
+    <string name="today_shitos">Show the shitos</string>
+    <string name="today_your_zmanim">Your zmanim</string>
+    <string name="zman_may_lead">It may take the banner when it is next</string>
+
+    <!-- The cards of Today’s banner: what is over the name, then the lines under it -->
+    <string name="card_next">Next</string>
+    <string name="card_ago">%1$s ago</string>
+    <string name="card_from">From %1$s</string>
+    <string name="card_until">Until %1$s</string>
+    <string name="card_tonight">Tonight</string>
+    <string name="chametz">Chametz</string>
+    <string name="fast">Fast</string>
+    <string name="fast_begins">The fast begins</string>
+    <string name="fast_ends">The fast ends</string>
+    <string name="fast_ends_at">Ends at %1$s</string>
+    <string name="erev_shabbos">Erev Shabbos</string>
+    <string name="erev_yom_tov">Erev Yom Tov</string>
+    <string name="shabbos_ends">Shabbos ends: %1$s</string>
+    <string name="yom_tov_ends">Yom Tov ends: %1$s</string>
+    <string name="chanukah">Chanukah</string>
+    <string name="chanukah_night">Night %1$s of 8</string>
+    <string name="omer">Omer</string>
+    <string name="omer_count">Sefiras HaOmer</string>
+    <string name="omer_day">Day %1$s</string>
+    <string name="this_and_that">%1$s and %2$s</string>
+    <string name="omer_begins">Begins %1$s</string>
+    <string name="kiddush_levana">Kiddush Levana</string>
+    <string name="kiddush_levana_month">This month</string>
+    <string name="kiddush_levana_last">Tonight is the last night</string>
+    <string name="vesein_tal_umatar">Vesein Tal Umatar</string>
+    <string name="vesein_tal_umatar_in">In Shemoneh Esrei</string>
+    <string name="vesein_tal_umatar_tonight">From Maariv tonight</string>
+    <string name="vesein_tal_umatar_since">Since Maariv, %1$s</string>
+    <string name="vesein_tal_umatar_until">Until Mincha of Erev Pesach</string>
+    <string name="mevorchim">Mevorchim</string>
+    <string name="mevorchim_shabbos">Shabbos Mevorchim</string>
+    <string name="rosh_chodesh">Rosh Chodesh %1$s</string>
+    <string name="molad_at">%1$s, %2$s and %3$s chalakim</string>
+    <string name="molad_announced">The molad as announced, Yerushalayim’s time</string>
+    <plurals name="omer_weeks">
+        <item quantity="one">1 week</item>
+        <item quantity="other">%1$s weeks</item>
+    </plurals>
+    <plurals name="omer_days">
+        <item quantity="one">1 day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="kiddush_levana_nights">
+        <item quantity="one">1 night left</item>
+        <item quantity="other">%1$s nights left</item>
+    </plurals>
+
+    <!-- Today’s tiles, and the sheet that adds one -->
+    <string name="tile_next_zman">Next zman</string>
+    <string name="tile_day_bar">The day</string>
+    <string name="tile_sunrise_second">Netz to the second</string>
+    <string name="tile_parsha">Parsha</string>
+    <string name="tile_molad">Molad</string>
+    <string name="tile_molad_of">Molad of %1$s</string>
+    <string name="tile_daf_bavli">Daf Yomi</string>
+    <string name="tile_daf_yerushalmi">Daf Yomi Yerushalmi</string>
+    <string name="day_shema">Krias Shema</string>
+    <string name="day_shacharis">Shacharis</string>
+    <string name="day_mincha">Mincha</string>
+    <string name="zman_short_dawn">Alos</string>
+    <string name="zman_short_sunrise">Netz</string>
+    <string name="zman_short_shema">Shema</string>
+    <string name="zman_short_shacharis">Tefillah</string>
+    <string name="zman_short_mincha_gedolah">M. gedolah</string>
+    <string name="zman_short_mincha_ketanah">M. ketanah</string>
+    <string name="zman_short_plag">Plag</string>
+    <string name="zman_short_bein_hashmashos">Bein hashmashos</string>
+    <string name="zman_short_nightfall">Tzeis</string>
+    <string name="tile_add">Add</string>
+    <string name="tile_add_title">Add to your page</string>
+    <string name="tile_add_note">What you add lands at the top, and stays where you put it.</string>
+    <string name="tile_add_none">Everything is on your page.</string>
+    <string name="tile_add_off">Off. Pick a shita to turn it on.</string>
+    <string name="tiles_learning">Learning</string>
+    <string name="tile_pin">Pin to the top</string>
+    <string name="tile_follow">Follow the day</string>
+    <string name="tile_move_up">Move up</string>
+    <string name="tile_move_down">Move down</string>
+    <string name="tile_pinned">Pinned to the top</string>
+    <string name="tile_follows">It follows the day again</string>
+    <string name="tile_stays">It stays where you put it</string>
+    <string name="tile_removed">%1$s removed</string>
+    <string name="tile_added">%1$s added at the top</string>
+    <string name="undo">Undo</string>
+
+    <!-- Settings: the home page, and Advanced -->
+    <string name="settings_home">Home page</string>
+    <string name="tile_size">How large the tiles are</string>
+    <string name="tile_size_large">Large</string>
+    <string name="tile_size_small">Small</string>
+    <string name="tile_size_list">List</string>
+    <string name="tile_shows">What a tile shows</string>
+    <string name="tile_shows_word">An icon and a short word</string>
+    <string name="tile_shows_name">Full names</string>
+    <string name="tile_shows_icon">Icons only</string>
+    <string name="tiles_fade">Fade what has passed</string>
+    <string name="tiles_lift">Lift the next one</string>
+    <string name="tiles_rearrange">Rearrange through the day</string>
+    <string name="tiles_rearrange_note">What has passed moves to the bottom.</string>
+
     <!-- The Zmanim tab -->
     <string name="zmanim_time_left">Time left</string>
-    <string name="time_left_minutes">%1$s min</string>
-    <string name="time_left_hours">%1$s h %2$s min</string>
-    <string name="time_left_days">%1$s d %2$s h</string>
-    <string name="time_left_in">in %1$s</string>
     <string name="zmanim_passed">Passed today: %1$s</string>
-    <string name="show">Show</string>
-    <string name="hide">Hide</string>
 
     <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
-    <string name="sun_stays_high">The sun does not go down far enough</string>
-    <string name="sun_no_time">The sun does not go down far enough, or the day is too short</string>
     <string name="sun_never_dark">%1$s: the sun does not go down far enough on this day, so its time is the minute after chatzos halaylah.</string>
-    <string name="sun_never_sets">The sun does not set on this day</string>
-    <string name="sun_never_rises">The sun does not rise on this day</string>
-    <string name="sun_always_dark">It is dark all of this day</string>
     <string name="sun_ask_rav">%1$s. Ask a rav which times to go by.</string>
 
     <!-- The place -->
@@ -41,8 +139,6 @@
     <string name="zman_changed">Changed</string>
     <string name="preset_replace_title">Replace your changes?</string>
     <string name="preset_replace_text">“%1$s” will take the place of what you changed:</string>
-    <string name="zman_yours">Yours</string>
-    <string name="zman_all_shitos">All shitos: %1$s more</string>
     <string name="tzeis_shabbos">Shabbos and Yom Tov end at %1$s, or at your tzeis if it is later.</string>
 
     <!-- Chanukah candles -->

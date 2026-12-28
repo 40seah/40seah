@@ -46,7 +46,6 @@
     <string name="status_next_onah_tonight">[Onah](onah) tonight · from %1$s</string>
     <string name="status_next_onah_today">[Onah](onah) today · from %1$s</string>
     <string name="status_next_onah">Next [onah](onah) · %1$s</string>
-    <string name="onah_when_night">%1$s night</string>
     <string name="onah_when_day">%1$s daytime</string>
     <string name="status_shailah_pending">Shailah from %1$s waiting for an answer</string>
     <string name="status_predictions_paused">[Vestos paused](vestos_paused) · ask your [rav](rav)</string>
@@ -544,9 +543,7 @@
     <string name="notify_separated_yomtov">Apart all Yom Tov</string>
     <string name="notify_separated_part">Apart from %1$s to %2$s</string>
     <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
-    <string name="weekday_time">%1$s %2$s</string>
     <string name="yomtov">Yom Tov</string>
-    <string name="motzei_shabbos">Motzei Shabbos</string>
     <string name="motzei_yom_tov">Motzei Yom Tov</string>
     <string name="settings_notifications">Notifications</string>
     <string name="notifications_next">Next</string>

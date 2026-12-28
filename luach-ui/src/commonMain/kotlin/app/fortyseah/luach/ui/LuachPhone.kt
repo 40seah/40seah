@@ -10,7 +10,10 @@ interface LuachPhone :
     PhoneLocator,
     PhoneDisplay,
     PhoneLanguage,
-    PhoneApp
+    PhoneApp {
+    /** Opens the phone's own sheet to share a text by; null where it has none. */
+    val share: ((String) -> Unit)? get() = null
+}
 
 /** Stands in where the phone supplies nothing: every member keeps its default. */
 object NoPhone : LuachPhone

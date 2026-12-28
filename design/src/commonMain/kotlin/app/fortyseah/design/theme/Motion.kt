@@ -1,7 +1,6 @@
 package app.fortyseah.design.theme
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.snap
@@ -16,7 +15,7 @@ val LocalReduceMotion = staticCompositionLocalOf { false }
 
 /** [spec], or a jump straight to the end when the phone asks for less motion. */
 @Composable
-fun <T> motion(spec: AnimationSpec<T>): AnimationSpec<T> = if (LocalReduceMotion.current) snap() else spec
+fun <T> motion(spec: FiniteAnimationSpec<T>): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) snap() else spec
 
 /** What a held gesture moves, step for step with the finger; the theme's springs would run ahead of it. */
 fun <T> underFinger(): FiniteAnimationSpec<T> = tween(easing = LinearEasing)
