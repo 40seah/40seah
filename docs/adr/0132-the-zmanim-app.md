@@ -37,9 +37,12 @@ of 40seah's subject in it. This is its first version: the zmanim of a day, the c
 - **A new phone starts with KosherKotlin's own tzeis,** 8.5 degrees, with the usual candle lighting, 18 minutes before
   sunset, and with the Gra's times where he has one (`LUACH_RULES`, `LUACH_SHITOS`). 40seah's own starting times stay as
   they are.
-- **Far north and south it goes by what the sun does** (ADR 0127), by `HalachicClock.luachBySun`. A time the day does
-  not have says so in words, the times of Erev Pesach among them, and the page sends him to a rav. Kiddush Levana is on
-  the date `kiddushLevanaIn` has it. A time that falls after 12 AM names its date. 40seah's page is as it was.
+- **Far north and south it goes by what the sun does** (ADR 0127), by `HalachicClock.luachBySun`. A time the day does not
+  have says so in words, the times of Erev Pesach among them, and the page sends him to a rav. Where the sun does not
+  set, a weekday has no shkiah or tzeis, and only candle lighting and Havdalah have the times ADR 0127 gives that day;
+  in a day that is dark throughout, only chatzos and chatzos halaylah have a time (`SunDay.gives`). Kiddush Levana is on
+  the date `kiddushLevanaIn` has it. 40seah's page is as it was.
+- **A time that falls after 12 AM names its date,** so that nobody takes it for the night before.
 - **One time is always next.** After 12 AM today's page still has what is left of the night before, and once its own
   times are over it has tomorrow's first (`rowsNow`).
 - **Zmanim that passed are folded** under one row on today's page, and the next one says how long is left.
