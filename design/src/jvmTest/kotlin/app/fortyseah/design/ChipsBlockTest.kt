@@ -1,6 +1,7 @@
 package app.fortyseah.design
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.dp
 import app.fortyseah.design.parts.Chip
 import app.fortyseah.design.parts.ChipsBlock
 import app.fortyseah.design.parts.RowsCard
@@ -44,7 +45,7 @@ class ChipsBlockTest : ScreenshotTests() {
         val corners = with(lines.deflate(1f)) { listOf(topLeft, topRight, bottomLeft, bottomRight) }
         themed("chip-many-lines", content = chip, read = { image ->
             val outside =
-                corners.filter { image.getColor((it.x * SCALE).toInt(), (it.y * SCALE).toInt()) ushr 24 < OPAQUE }
+                corners.filter { image.at(it.x.dp, it.y.dp) ushr 24 < OPAQUE }
             assertEquals(emptyList(), outside, "the text's corners outside the chip")
         })
     }

@@ -106,13 +106,13 @@ For each upload:
 App Store screenshots are 1206 × 2622, as the iPhone 18 Pro simulator saves them (Cmd-S), with no alpha channel:
 `magick shot.png -alpha off shot.png`.
 
-The app icon, `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, is Android's placeholder ring drawn
-at 1024 px with no transparency. To draw it again, from the repository root, with ImageMagick
-(`brew install imagemagick`):
+The app icon, `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, is Android's, drawn at 1024 px with no
+transparency (ADR 0134). After a change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw it again, on
+Linux with ImageMagick:
 
 ```sh
-magick -size 1024x1024 xc:'#F7F4F1' -fill none -stroke '#6E6A86' -strokewidth 85.33 \
-  -draw "circle 512,512 768,512" -alpha off -depth 8 -define png:color-type=2 -strip \
+docker/dev.sh gradle :ui:jvmTest --tests "*LauncherIconTest" --rerun
+magick ui/build/screenshots/app-icon.png -alpha off -strip \
   iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 ```
 

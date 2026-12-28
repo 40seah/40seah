@@ -54,6 +54,11 @@ tasks.named<Sync>("aliasLanguageResources") {
         include(changelogs)
         into("files")
     }
+    // AppMark draws the layers of Android's launcher icon, so the app shows the icon the phone does (ADR 0134).
+    from(rootDir.resolve("androidApp/src/main/res/drawable")) {
+        include("ic_launcher_background.xml", "ic_launcher_foreground.xml")
+        into("drawable")
+    }
 }
 
 // The tests that read the project's own files (SourceScan's users) see every module's code, text, the helper list,

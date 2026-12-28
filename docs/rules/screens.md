@@ -29,7 +29,8 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
   such as a setting card or a list, is a `CardPage`, with Back (ADR 0070). One of a few pages gone through in order,
   as in setup, is a `StepPage` (ADR 0100); pages also swiped between, as in the tour, are a `StepPager` (ADR 0101). A
   step that asks first uses `askFirst`.
-- Icons are `LineIcon`s shown with `LineIconView`. Never a `Canvas` or an image file for an icon.
+- Icons are `LineIcon`s shown with `LineIconView`. Never a `Canvas` or an image file for an icon. The app's own
+  icon is `AppMark`, from the launcher's layers (ADR 0134).
 - Text that must fit uses `OneLine` or `WholeWords`. Never shrink text by hand. The one exception is the calendar's
   weeks, whose text `WeekLines` sizes, never under its normal size (ADR 0113).
 - Motion: never import `tween`, `spring` or `keyframes` in a screen. Take the spec from

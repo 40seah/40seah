@@ -56,7 +56,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
         SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD: NO
-        # Android's placeholder ring at 1024 px, opaque as Apple requires; README.md shows how it is drawn.
+        # Android's icon at 1024 px, opaque as Apple requires; README.md shows how it is drawn.
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         # The Kotlin framework that the build phase below compiles.
         FRAMEWORK_SEARCH_PATHS: "$(SRCROOT)/../ui/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"

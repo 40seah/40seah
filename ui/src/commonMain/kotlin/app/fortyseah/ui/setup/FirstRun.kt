@@ -9,7 +9,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import app.fortyseah.design.parts.AppMark
 import app.fortyseah.design.parts.LinkLine
 import app.fortyseah.design.parts.MainButton
 import app.fortyseah.design.parts.Note
@@ -27,6 +26,7 @@ import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
 import app.fortyseah.ui.SetupStep
 import app.fortyseah.ui.calendar.DayTimes
+import app.fortyseah.ui.parts.AppMark
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name

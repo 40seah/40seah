@@ -249,6 +249,12 @@ abstract class ScreenshotTests {
         }
     }
 
+    /** The color of a picture's pixel [x] from its left and [y] from its top. */
+    protected fun Bitmap.at(
+        x: Dp,
+        y: Dp,
+    ): Int = getColor((x.value * SCALE).toInt(), (y.value * SCALE).toInt())
+
     private fun save(
         name: String,
         image: Image,

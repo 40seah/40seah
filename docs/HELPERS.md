@@ -65,7 +65,7 @@ A value or piece that is missing is added here, once.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
-  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke; other sizes follow from them.
+  - `AppMark`: the app icon's tile on Welcome.
 
 For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
 
@@ -244,10 +244,11 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   room left, clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon
   (40seah's `Tab`). Material hides the bar or rail while a page covers the whole window.
 
-### `design/src/commonMain/kotlin/app/fortyseah/design/parts/AppMark.kt`
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
-- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions at any size, as on
-  Welcome and the picture of a locked phone.
+- `AppMark`: the app icon on its raised, rounded tile at any size, as on Welcome and the picture of a locked phone.
+- `AppIcon`: the app icon alone, cut to a shape, from the layers of Android's launcher icon, which the build copies from
+  androidApp.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
@@ -879,8 +880,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
-  - `MARK`, `MARK_BACKGROUND`: the app icon's ring and tile, the same on both pages, as in androidApp's launcher
-    icon.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/StatusColors.kt` _(selected)_
 
@@ -1829,6 +1828,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   the module's `build/screenshots`, and a test that checks pixels passes `read`; none gets an image it must close.
 - `pixels`: what a scene draws on, which `whileComposed` and the drawings close with it, as Compose does not.
 - `usePixels`: what a test reads from the pixels of a frame of a scene kept on screen; closes it after.
+- `at`: the color of one pixel of a drawing, by where it stands in dp.
 - `shows`: whether any pixel of a drawing is exactly a palette color.
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size and one
   pixel per dp, and fails on anything it shows only in part: clipped by anything but a list scrolling up and down,
