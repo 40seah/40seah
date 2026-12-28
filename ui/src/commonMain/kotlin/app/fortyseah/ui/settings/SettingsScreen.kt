@@ -16,6 +16,7 @@ import app.fortyseah.design.parts.RowFrame
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
+import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.title
@@ -615,7 +616,7 @@ private fun KavuaChoices(model: AppModel) {
         // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop; one kept lechumra
         // until the rav answers has neither, as it cancels nothing and is kept whatever she decides.
         Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
-            ListRow(kavuaText(pattern), detail = labels.joinToString(" · ").ifEmpty { null })
+            ListRow(kavuaText(pattern), detail = dateLineOrNull(labels))
             if (!pattern.lechumra) {
                 if (!uprooted) {
                     ToggleRow(

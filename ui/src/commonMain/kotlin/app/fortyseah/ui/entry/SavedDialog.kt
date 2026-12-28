@@ -10,8 +10,6 @@ import app.fortyseah.data.StoredEntry
 import app.fortyseah.design.parts.NoticeDialog
 import app.fortyseah.design.parts.OutlineButton
 import app.fortyseah.design.res.ok
-import app.fortyseah.design.res.two_parts
-import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.Space
 import app.fortyseah.engine.facts.MikvahNights
@@ -20,7 +18,6 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_counts_from
-import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.location_off_note
 import app.fortyseah.ui.res.saved_edit
 import app.fortyseah.ui.res.saved_periods
@@ -28,6 +25,7 @@ import app.fortyseah.ui.res.saved_title
 import app.fortyseah.ui.res.somewhere_else_now
 import app.fortyseah.ui.res.somewhere_else_then
 import app.fortyseah.ui.text.answerName
+import app.fortyseah.ui.text.entryDateText
 import app.fortyseah.ui.text.nightText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.zmanim.ui.place.placeLabel
@@ -92,17 +90,11 @@ internal fun entryLines(
 ): List<String> {
     val type = entry.type
     val day = entryDay(type, entry.at, entry.place)
-    val date = shortDateText(day)
     val nights = if (type == EntryType.MIKVAH) mikvahNights(entry.place, entry) else null
     val city = placeLabel(entry.place)
-    val time = timeText(entry.at, entry.place.timeZone)
     return listOfNotNull(
         typeName(type),
-        when {
-            nights != null -> nightText(day, nights) ?: "${stringResource(Res.string.entry_night_of)} $date"
-            type.hasTime && !type.isOfADay -> stringResource(DesignRes.string.two_parts, date, time)
-            else -> date
-        },
+        nights?.let { nightText(day, it) } ?: entryDateText(entry, day),
         if (type == EntryType.SHAILAH && entry.shailahOutcome != ShailahOutcome.PENDING) {
             answerName(entry.shailahOutcome)
         } else {

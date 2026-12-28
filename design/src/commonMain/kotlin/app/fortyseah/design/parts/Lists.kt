@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -289,7 +291,7 @@ fun RowFrame(
         end = end,
     ) {
         Column {
-            WholeWords(title, MaterialTheme.typography.bodyLarge, ink, textAlign = TextAlign.Start)
+            WholeWords(title, MaterialTheme.typography.bodyLarge, ink, OnOneLine, TextAlign.Start)
             if (detail != null) DetailText(detail, enabled = enabled)
         }
     }
@@ -339,8 +341,8 @@ fun LineWithEnd(
 }
 
 /**
- * [leading], then [trailing] at the far end beside it when both fit and on a line under it otherwise, so no word of
- * [leading] breaks: a row's title and value, or Today's date and what sits across from it.
+ * [leading], then [trailing] at the far end beside it when both fit and on a line under it otherwise: a row's title and
+ * value, or Today's date and what sits across from it. Text in [leading] that is not [OnOneLine] wraps to make room.
  */
 @Composable
 fun BesideOrUnder(
@@ -353,9 +355,12 @@ fun BesideOrUnder(
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
     // The gap after it keeps the trailing part off it when they share a line.
-    Box(Modifier.padding(end = RowGap)) { leading() }
+    Box(Modifier.weight(1f).padding(end = RowGap)) { leading() }
     trailing()
 }
+
+/** Keeps a text in [BesideOrUnder] on one line, if it can be: what sits across from it goes under it sooner. */
+val OnOneLine = Modifier.width(IntrinsicSize.Max)
 
 /** A row's value grows at a third of the rate of the phone's text setting, to at most 1.3 times its normal size. */
 private const val VALUE_GROWTH = 1f / 3

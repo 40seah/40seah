@@ -8,7 +8,7 @@ import app.fortyseah.shell.changelog
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.text.Term
 import app.fortyseah.zmanim.LuachZman
-import app.fortyseah.zmanim.ui.model.Zman
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
 import java.io.File
 import kotlin.test.Test
@@ -134,6 +134,12 @@ class StringsTest {
         assertTrue(words.isNotEmpty(), "docs/rules/yiddish.md has no Never column to read")
         val found = words.filter { Regex("""(?<![\p{L}\p{M}])""" + Regex.escape(it)).containsMatchIn(text) }
         assertTrue(found.isEmpty(), "Yiddish says words docs/rules/yiddish.md forbids (ADR 0089): $found")
+    }
+
+    @Test
+    fun aYiddishTimeStandsBeforeItsAmOrPm() {
+        val held = Regex("""\\u2066%1\${'$'}s [AP]M\\u2069""")
+        listOf("am", "pm").forEach { assertTrue(held.matches(texts(YIDDISH).getValue(it)), "$it is not held in order") }
     }
 
     @Test

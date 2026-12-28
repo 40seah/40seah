@@ -37,6 +37,7 @@ import app.fortyseah.design.parts.IconAction
 import app.fortyseah.design.parts.LineWithEnd
 import app.fortyseah.design.parts.LinkLine
 import app.fortyseah.design.parts.LocalExplainer
+import app.fortyseah.design.parts.OnOneLine
 import app.fortyseah.design.parts.holdOrTap
 import app.fortyseah.design.parts.press
 import app.fortyseah.design.parts.sayChanges
@@ -203,7 +204,7 @@ private fun DateLine(
         dateLineText(dayNameText(state.dayName), hebrewDateText(state.hebrewDate)),
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
-        modifier = Modifier.heightIn(min = Sizes.Touch).wrapContentHeight(),
+        modifier = OnOneLine.heightIn(min = Sizes.Touch).wrapContentHeight(),
     )
 }
 

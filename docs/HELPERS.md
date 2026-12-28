@@ -131,7 +131,9 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   as the day card's status line.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
 - `BesideOrUnder`: a leading part with a trailing part at the far end beside it when both fit, on a line under it
-  otherwise, so no word breaks: a row's title and value (`RowFrame`), or Today's date line.
+  otherwise: a row's title and value (`RowFrame`), or Today's date line. Text in the leading part wraps to make room,
+  such as a row's detail, unless it is `OnOneLine`, as its title is.
+- `OnOneLine`: keeps a text in a `BesideOrUnder` on one line where it can be, so what is across from it goes under it.
 - `LineWithEnd`: an optional start part, a `BesideOrUnder`, and an end part always last on the first line: the frame
   of `RowFrame`, and Today's date line with its bell.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
@@ -420,13 +422,14 @@ beside its own.
     and time zone; without AM or PM where a line has no room for it.
   - `LocalUses24HourClock`: whether the phone shows the 24 hour clock, as its own setting says, whatever the app's
     language. `App` provides it.
-  - `clockText`: the one place a clock time is built.
+  - `clockText`, `amOrPm`: the one place a clock time is built, and the text that marks it "AM" or "PM".
 - Dates:
   - `shortDateText`: "Thu, Dec 17".
   - `dayMonthText`: the same inside a sentence, "Dec 17".
   - `dateTimeText`: "Shabbos, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
   - `dateLineText`: two parts of one line, or a list of them, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
+  - `dateLineOrNull`: the same for a list that may be empty, which gives null.
   - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".
 - Months, in either calendar:
   - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Teves 5787".
@@ -457,8 +460,11 @@ beside its own.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/text/ZmanimTexts.kt`
 
-- `minutesText`: "18 minutes".
-- `measureText`: how a time is measured, as a setting's value: "16.1°" or "72 minutes".
+- `minutesText`: "18 minutes" or "58.5 minutes".
+- `measureText`: how a time is measured, as a setting's value: "16.1°" or "Magen Avraham, 72 minutes".
+- `shitaText`: a shita's label: its measure, or a text by its key where the library gives none ("When two stars come
+  out").
+- `onlyStricterText`: the library's warning on a shita to go by only to be stricter, where it is shown or chosen.
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
@@ -474,6 +480,8 @@ beside its own.
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
 - `kavuaText`: a kavua pattern in words.
+- `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM"; its day alone for a type with no time of its own, and
+  "Night of Thu, Dec 17" for a mikvah.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
   unless it is passed as `current` too.
@@ -594,8 +602,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
   another phone's calendar, the city of its latest entry.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
-  `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's). The
-  first is the entry part's and the tests', so it is `internal` and not fenced.
+  `entryDate` of an entry, wherever its day is named (a mikvah entered the morning after is last night's). The first
+  is the entry part's and the tests', so it is `internal` and not fenced.
 - `mikvahNights`: the nights a mikvah entered now can be of at a place (`Snapshot.mikvahNights`), without the entry
   being changed (`entriesBut`).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
@@ -815,9 +823,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/model/ZmanimList.kt` _(selected)_
 
-- `Zman`, `title`: the times the Zmanim page names; a `LuachZman`'s `title` is named by its zmanim table row
-  (`zman_dawn`).
-- `ZmanRow`, `How`: one row of the Zmanim tab, with how its time is found for the quiet line under it.
+- `title`: the name of a `Zman` or a `LuachZman`; a `LuachZman`'s is named by its zmanim table row (`zman_dawn`).
+- `ZmanRow`, `How`: one row of the Zmanim tab, its time to the minute, with how it is found for the quiet line
+  under it.
 - `ZmanimDay`: one day of the Zmanim tab, as the page shows it.
 - `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
 - `keyRows`: a day card's three times.
@@ -1097,21 +1105,35 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Luach.kt`
 
 - `only`: the shita of a time that has one alone, a switch among the settings and not a card.
-- `LuachZman`, `Shita`, `shitos`, `starting`, `measure`: the luach times, the ones shown that the calendar does not
-  count by, each with its shitos from KosherKotlin and how each is measured. A new time or shita is one entry here
-  and its strings.
-- `Measure`: degrees or minutes, for a shita's label.
+- `LuachZman`, `Shita`, `shitos`, `measure`: the luach times, which are only shown, each
+  with the side it is rounded to, its shitos from KosherKotlin and how each is measured. A new time or shita is one
+  entry here and its strings. Which are on to start is each app's own list (`STARTING_SHITOS` in 40seah).
+- `onlyStricter`: a shita that the library says to go by only to be stricter.
+- `Measure`: degrees, minutes, the Gra's or the Magen Avraham's day and the rest, for a shita's label.
 - `FIRST_DAWN`: the luach's first dawn, 16.1°, which `Dawn.DEGREES_16_1` reads too.
-- `LuachTime`: one luach time on a day; `KosherZmanim.luach` gives them.
+- `LuachTime`: one luach time on a day, to the minute; `HalachicClock.luach` gives them, and leaves out one that does not
+  come that day, such as the last time to eat chametz.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Rounding.kt`
+
+Every time shown is a whole minute on its strict side, worked out here alone (ADR 0126). Calculations and comparisons
+keep the exact moment.
+
+- `Zman`, `on`, `rounded`: the times every list of a day shows, each with its side: `Zman.NIGHTFALL.on(day)`, or
+  `Zman.SUNSET.rounded(sunset)` where there is no `DayZmanim`. `CalendarTime` has those that can be set.
+- `roundedEarlier`: for a time that ends something, a deadline or the start of what is kept.
+- `roundedLater`: for a time that begins or permits something.
+- `rounded`: a span, its start earlier and its end later. An onah has it as `told`.
+- `upFrom`: a moment without what is over a whole unit, or the next unit when something was (`wholeMillisUp`).
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimTable.kt`
 
-- `CalendarTime`, `stored`, `read`, `measure`, `of`: the times the calendar counts by, each a shared row of the
+- `CalendarTime`, `stored`, `read`, `measure`, `of`: the times the calendar counts by that can be set, each a row of the
   table. A new one is one entry here and its strings; its value on screen is `measureText(time.measure(rules))`.
 - `ZmanimTable`: where each time's choice is stored, one row per time under `zman.`, and only when it differs from
   the starting value, for the calendar's times her minhag's.
 - `timeRules`, `rows`: the calendar's times from their rows over her minhag's, and back.
-- `key`, `zmanOf`, `shitos`, `row`: a luach time's row, and the shitos it holds.
+- `key`, `zmanOf`, `shitos`: a luach time's row, and the shitos it holds.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/KosherZmanim.kt` _(selected)_
 
@@ -1226,7 +1248,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `asksAboutBedikah`: a shailah about a bedikah with a given answer; pending, it holds that bedikah's tick and
   counts as asked for the missing-bedikah warning.
 - `isOfADay`: a hefsek or mikvah, of a day or a night, with no time row of its own.
-- `hasTime`: whether an entry's saved time may be shown: not a missed bedikah's, which only stands for its day.
+- `hasTime`: whether an entry's saved time may be shown: not a hefsek's, a mikvah's or a missed bedikah's, which only
+  stands for its day or night.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/Engine.kt` _(selected)_
 
@@ -1355,7 +1378,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
-- `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
+- `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone, over the starting list its app gives.
 - `all`: every setting kept, for a problem report: this phone's own, and the shared ones too unless it is told not to.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/LocalStore.kt` _(selected)_
@@ -1383,6 +1406,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
+- `STARTING_SHITOS`: the luach times on 40seah's Zmanim page until she chooses.
 - `CalendarSetting`: a setting of the calendar, which is shared.
 - `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times, `halachic` read once until the
   next write; `minhagRules` leaves out her own answers, for a calendar that is not hers.
@@ -1636,6 +1660,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   `TestDriver.ios.kt`), for the migration tests.
 - `noteOnAnswer`: gives a stored shailah a note on its answer, as one was saved before ADR 0069.
 - `TestSetting`, `homePlace`: a made-up setting, the phone's own unless told otherwise, and the one a place is kept in.
+- `everyShita`: every luach time with all its shitos on.
 - `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`
@@ -1672,6 +1697,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `lateSunsetSeparation`: a hefsek and seven days in Fairbanks in June, where the sun sets after 12 AM.
 - `postponedSeparation`: a history whose mikvah night Yom Kippur puts off by a day.
 - `restEnd`, `rests`: when a Shabbos or Yom Tov ends, and the ones in a snapshot's next days.
+- `sunset`: sunset to the second, in Brooklyn or at another place.
 - `nightfall`: when a night begins, by the Chassidish preset, in Brooklyn or at another place.
 - `mikvahAhead`: a mikvah entered before its night, as the app saves it, at its nightfall.
 - `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
@@ -1740,6 +1766,10 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `calendar-ui/src/commonTest/kotlin/app/fortyseah/calendar/ui/model/PlainGrid.kt`
 
 - `plainGrid`: a month in Brooklyn of an app that adds nothing to a day.
+
+### `zmanim-ui/src/jvmTest/kotlin/app/fortyseah/zmanim/ui/TestPage.kt`
+
+- `Page`, `friday`, `fridayNoon`: the Zmanim page of any day in Brooklyn, looked at on a Friday at noon.
 
 ### `zmanim-ui/src/jvmTest/kotlin/app/fortyseah/zmanim/ui/place/TestLocations.kt`
 

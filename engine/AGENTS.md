@@ -54,6 +54,9 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
   over a field only its class can change.
 - The flags are one set, kept in the order the steps raise them, and the timeline sorts them by their time. So the
   order of the steps decides which of two notes at the same moment comes first: keep it.
+- A fact tells a time to the minute: a deadline or a start by `roundedEarlier`, what permits by `roundedLater`, an onah
+  by its `told` (ADR 0126). Work out and compare with the exact moment. A new told time gets a line in
+  `RoundedMinutesTest`.
 - Hebrew dates, months and parshiyos are KosherKotlin's own types, used directly (ADR 0032). Never wrap them in
   types of your own.
 

@@ -1,18 +1,20 @@
 package app.fortyseah.zmanim
 
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.chabadClock
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ZmanimTableTest {
     @Test
     fun theStartingTimesAreUnchangedByThisRelease() {
-        // Rabbeinu Tam's 72 minutes and candles 18 minutes before sunset; dawn at 16.1° and chatzos on the page.
+        // Rabbeinu Tam's 72 minutes and candles 18 minutes before sunset.
         // A change here changes every phone that never set them: say so in the pull request, with its source.
         assertEquals(TimeRules(TwilightRule.MinutesAfterSunset(72), 18), ZmanimTable.timeRules(TimeRules()) { null })
-        assertEquals(listOf("16.1-degrees"), LuachZman.DAWN.starting.map { it.key })
-        assertEquals(listOf("chatzos"), LuachZman.MIDDAY.starting.map { it.key })
     }
 
     @Test
@@ -45,14 +47,10 @@ class ZmanimTableTest {
     @Test
     fun aLuachRowHoldsTheShitosThatAreOn() {
         val dawn = LuachZman.DAWN
-        assertEquals(dawn.starting, ZmanimTable.shitos(dawn, null))
-        assertNull(ZmanimTable.row(dawn, dawn.starting))
-        assertEquals(emptyList(), ZmanimTable.row(dawn, emptyList()))
         assertEquals(emptyList(), ZmanimTable.shitos(dawn, emptyList()))
-        val both = ZmanimTable.row(dawn, dawn.shitos)
-        assertEquals(listOf("16.1-degrees", "72-minutes"), both)
         // A shita this version does not know is skipped; the rest keep the luach's order.
-        assertEquals(dawn.shitos, ZmanimTable.shitos(dawn, listOf("72-minutes", "19.8-degrees", "16.1-degrees")))
+        val stored = listOf("72-minutes", "19.8-degrees", "16.1-degrees")
+        assertEquals(dawn.shitos.take(2), ZmanimTable.shitos(dawn, stored))
         assertEquals(dawn, ZmanimTable.zmanOf(ZmanimTable.key(dawn)))
         assertEquals(CalendarTime.NIGHTFALL, CalendarTime.of("zman.nightfall"))
         assertNull(CalendarTime.of(ZmanimTable.key(dawn)))
@@ -63,21 +61,39 @@ class ZmanimTableTest {
     fun eachCalendarTimeSaysHowItIsMeasured() {
         val rules = TimeRules(TwilightRule.DegreesBelowHorizon(8.5), 40)
         assertEquals(Measure.Degrees(8.5), CalendarTime.NIGHTFALL.measure(rules))
-        assertEquals(Measure.Minutes(40), CalendarTime.CANDLE_LIGHTING.measure(rules))
-        assertEquals(Measure.Minutes(72), CalendarTime.NIGHTFALL.measure(TimeRules()))
+        assertEquals(Measure.Minutes(40.0), CalendarTime.CANDLE_LIGHTING.measure(rules))
+        assertEquals(Measure.Minutes(72.0), CalendarTime.NIGHTFALL.measure(TimeRules()))
     }
 
     @Test
     fun eachShitaSaysHowItIsMeasured() {
-        assertEquals(
-            listOf(Measure.Degrees(16.1), Measure.Minutes(72)),
-            LuachZman.DAWN.shitos.map { it.measure },
-        )
-        assertNull(
-            LuachZman.MIDDAY.shitos
-                .single()
-                .measure,
-        )
+        val dawns =
+            listOf(Measure.Degrees(16.1), Measure.Minutes(72.0), Measure.Minutes(90.0), Measure.SeasonalMinutes(72.0))
+        val hours = listOf(dawns[1], dawns[0], dawns[3]).map(Measure::MagenAvraham) + Measure.Gra
+        val chametz = hours - hours[2]
+        val measures =
+            mapOf(
+                LuachZman.DAWN to dawns,
+                LuachZman.MISHEYAKIR to listOf(11.5, 11.0, 10.2, 7.65).map(Measure::Degrees),
+                LuachZman.LATEST_SHEMA to hours,
+                LuachZman.LATEST_SHACHARIS to hours,
+                LuachZman.LATEST_EATING_CHAMETZ to chametz,
+                LuachZman.LATEST_BURNING_CHAMETZ to chametz,
+                LuachZman.MIDDAY to listOf(null),
+                LuachZman.MINCHA_GEDOLAH to
+                    listOf(
+                        Measure.Gra,
+                        Measure.AfterMidday(30.0),
+                        Measure.LaterOf(Measure.AfterMidday(30.0), Measure.Gra),
+                    ),
+                LuachZman.MINCHA_KETANAH to listOf(Measure.Gra, hours[0]),
+                LuachZman.PLAG_HAMINCHA to listOf(Measure.Gra, hours[0]),
+                LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS to listOf(Measure.Minutes(58.5), null),
+                LuachZman.MIDNIGHT to listOf(null),
+                LuachZman.EARLIEST_KIDDUSH_LEVANA to listOf(7, 3).map(Measure::AfterMolad),
+                LuachZman.LATEST_KIDDUSH_LEVANA to listOf(null, Measure.AfterMolad(15)),
+            )
+        assertEquals(measures, LuachZman.entries.associateWith { zman -> zman.shitos.map { it.measure } })
         LuachZman.entries.forEach { zman ->
             assertEquals(
                 zman.shitos.size,
@@ -87,6 +103,23 @@ class ZmanimTableTest {
                     .size,
                 zman.key,
             )
+        }
+    }
+
+    @Test
+    fun kiddushLevanaBeginsAtNightfallAndEndsAtDawnWhenItsTimeIsByDay() {
+        val ends = listOf(LuachZman.EARLIEST_KIDDUSH_LEVANA, LuachZman.LATEST_KIDDUSH_LEVANA)
+        val clock = HalachicClock()
+        // In June the sun gives London no dawn, and the calendar's own stands in for it.
+        for (place in listOf(brooklyn, london)) {
+            val times =
+                List(90) { LocalDate(2027, 4, 15).plusDays(it) }.flatMap { date ->
+                    val day = clock.boundaries(date, place)
+                    clock.luach(date, place, ends.associateWith { it.shitos }).map { it to day }
+                }
+            assertTrue(times.none { (time, day) -> time.exact!! > day.dawn && time.exact < day.nightfall }, "$times")
+            assertTrue(times.any { (time, day) -> time.zman == ends[0] && time.exact == day.nightfall })
+            assertTrue(times.any { (time, day) -> time.zman == ends[1] && time.exact == day.dawn })
         }
     }
 }

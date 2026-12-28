@@ -25,8 +25,10 @@ import app.fortyseah.testing.restEnd
 import app.fortyseah.testing.rests
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.testing.sunset
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -102,8 +104,9 @@ class SnapshotTest {
             .mikvahNight
 
         // The seven days end on Shabbos, December 12, and then on Friday, whose night is in Shabbos itself.
-        assertEquals(chabadClock.restEnd(LocalDate(2026, 12, 12)), named("2026-12-05T14:00"))
-        assertEquals(chabadClock.boundaries(LocalDate(2026, 12, 11), brooklyn).nightfall, named("2026-12-04T14:00"))
+        assertEquals(chabadClock.restEnd(LocalDate(2026, 12, 12)).roundedLater(), named("2026-12-05T14:00"))
+        val friday = chabadClock.boundaries(LocalDate(2026, 12, 11), brooklyn).nightfall
+        assertEquals(friday.roundedLater(), named("2026-12-04T14:00"))
         val thatNight = chabad.separation.copy(mikvahNightAfterRestDay = MikvahNightAfterRestDay.PREPARE_THAT_NIGHT)
         assertNull(named("2026-12-05T14:00", chabad.copy(preset = PresetId.CUSTOM, separation = thatNight)))
     }
@@ -111,7 +114,7 @@ class SnapshotTest {
     @Test
     fun aMikvahCountsFromTheNightfallOfHerMinhag() {
         // Synthetic: 45 minutes after sunset is past 6° and before 72 minutes.
-        val sunset = clock.boundaries(LocalDate(2026, 12, 10), brooklyn).sunset
+        val sunset = sunset(LocalDate(2026, 12, 10))
         val history = sampleSeparation("2026-12-03T14:00").apply { add(EntryType.MIKVAH, sunset + 45.minutes) }
 
         fun permitted(minhag: PresetId) =
@@ -209,7 +212,7 @@ class SnapshotTest {
     @Test
     fun mikvahNightIsTonightUntilItsNightfallAfterMidnight() {
         val evening = LocalDate(2026, 6, 22)
-        val tonight = StatusLine.AfterNightfall(nightfall(evening, fairbanks), evening)
+        val tonight = StatusLine.AfterNightfall(nightfall(evening, fairbanks).roundedLater(), evening)
         // Before sunset, and after it.
         listOf("2026-06-22T12:00", "2026-06-23T00:30", "2026-06-23T01:30").forEach { at ->
             val lines = lateSunsetSeparation().todayView(at).lines
@@ -288,7 +291,7 @@ class SnapshotTest {
     ) {
         val nights = snapshot(history, now).mikvahNights
         assertEquals(offered to tonight, nights.offered to nights.tonight, now)
-        val nightfall = nightfall(tonight)
+        val nightfall = nightfall(tonight).roundedLater()
         assertEquals(nightfall.takeIf { ahead }, nights.countsFrom, now)
     }
 

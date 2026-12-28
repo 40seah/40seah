@@ -38,6 +38,7 @@ import app.fortyseah.zmanim.dayOfNightAfter
 import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedLater
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -98,7 +99,7 @@ data class MikvahNights(
      * night. None while mikvah night is on a later date; with no mikvah due, the night [Snapshot.meantDate] gives.
      */
     val offered: List<LocalDate>,
-    /** Nightfall tonight, while a mikvah is due tonight and nightfall is still ahead: it counts from then. */
+    /** Nightfall tonight to the minute, while a mikvah is due tonight and it is still ahead: it counts from then. */
     val countsFrom: Instant?,
     /** From day 7's night until a mikvah night postponed to a later date: once they began, a mikvah of them counts. */
     val postponed: OpenEndRange<LocalDate>?,
@@ -185,7 +186,7 @@ class Snapshot internal constructor(
         val due = status.next as? NextEntry.Mikvah ?: return null
         return current.waiting
             ?.takeIf { settings.fixed.reaches(due.night, it.at) }
-            ?.let { StatusLine.MikvahEntered(it.at, entryDate(it.type, it.at, it.place)) }
+            ?.let { StatusLine.MikvahEntered(it.at.roundedLater(), entryDate(it.type, it.at, it.place)) }
     }
 
     /** The days of the seven days so far, and any counted as missed, each with its bedikos, for the week page. */
@@ -252,7 +253,7 @@ class Snapshot internal constructor(
         val ahead = nightfall(tonight).takeIf { first != null && tonight in offered && now < it }
         val over = status.cycle?.takeIf { c -> offered.isEmpty() && c.sevenDaysEnd?.let { now >= it } == true }
         val postponed = first?.let { over?.sevenDays?.last()?.rangeUntil(it) }
-        MikvahNights(tonight, offered, ahead, postponed, held = status.cycle?.mikvahHeld == true)
+        MikvahNights(tonight, offered, ahead?.roundedLater(), postponed, held = status.cycle?.mikvahHeld == true)
     }
 
     /**

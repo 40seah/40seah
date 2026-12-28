@@ -38,11 +38,5 @@ data class TwilightValue(
                 is TwilightRule.DegreesBelowHorizon -> TwilightValue(true, rule.degrees)
                 is TwilightRule.MinutesAfterSunset -> TwilightValue(false, rule.minutes.toDouble())
             }
-
-        /** "8.5", "16.1" or "8": a tenth of a degree is as fine as the setting goes. */
-        fun tenths(amount: Double): String {
-            val tenth = amount.roundToTenth()
-            return if (tenth % 1.0 == 0.0) "${tenth.roundToInt()}" else "$tenth"
-        }
     }
 }

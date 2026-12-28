@@ -2,6 +2,7 @@ package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
 import app.fortyseah.testing.chabadClock
+import app.fortyseah.testing.everyShita
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
 import com.kosherjava.zmanim.util.GeoLocation
@@ -16,8 +17,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
 import java.time.Instant as JavaInstant
+
+private typealias KosherJavaByNight = (ComprehensiveZmanimCalendar, JavaInstant, JavaInstant) -> JavaInstant?
 
 /**
  * Checks KosherKotlin against KosherJava 3.1.0, the release it ports (ADR 0105), to the second. The full
@@ -32,19 +36,60 @@ class KosherJavaOracleTest {
     private val clocks = Dawn.entries.associateWith { HalachicClock(rules.copy(dawn = it)) }
     private val seventyTwo = HalachicClock()
 
-    private val everyShita = LuachZman.entries.associateWith { it.shitos }
-
     /** KosherJava's time for each shita in the catalog, by its zman's key and its own. */
     private val kosherJava: Map<String, (ComprehensiveZmanimCalendar) -> JavaInstant?> =
         mapOf(
             "dawn 16.1-degrees" to { it.alos16Point1Degrees },
             "dawn 72-minutes" to { it.alos72Minutes },
+            "dawn 90-minutes" to { it.alos90Minutes },
+            "dawn 72-seasonal-minutes" to { it.alos72Zmanis },
+            "misheyakir 11.5-degrees" to { it.misheyakir11Point5Degrees },
+            "misheyakir 11-degrees" to { it.misheyakir11Degrees },
+            "misheyakir 10.2-degrees" to { it.misheyakir10Point2Degrees },
+            "misheyakir 7.65-degrees" to { it.misheyakir7Point65Degrees },
+            "latest-shema mga-72-minutes" to { it.sofZmanShmaMGA72Minutes },
+            "latest-shema mga-16.1-degrees" to { it.sofZmanShmaMGA16Point1Degrees },
+            "latest-shema mga-72-seasonal-minutes" to { it.sofZmanShmaMGA72MinutesZmanis },
+            "latest-shema gra" to { it.sofZmanShmaGRA },
+            "latest-shacharis mga-72-minutes" to { it.sofZmanTfilaMGA72Minutes },
+            "latest-shacharis mga-16.1-degrees" to { it.sofZmanTfilaMGA16Point1Degrees },
+            "latest-shacharis mga-72-seasonal-minutes" to { it.sofZmanTfilaMGA72MinutesZmanis },
+            "latest-shacharis gra" to { it.sofZmanTfilaGRA },
+            "latest-eating-chametz mga-72-minutes" to { it.sofZmanAchilasChametzMGA72Minutes },
+            "latest-eating-chametz mga-16.1-degrees" to { it.sofZmanAchilasChametzMGA16Point1Degrees },
+            "latest-eating-chametz gra" to { it.sofZmanAchilasChametzGRA },
+            "latest-burning-chametz mga-72-minutes" to { it.sofZmanBiurChametzMGA72Minutes },
+            "latest-burning-chametz mga-16.1-degrees" to { it.sofZmanBiurChametzMGA16Point1Degrees },
+            "latest-burning-chametz gra" to { it.sofZmanBiurChametzGRA },
             "midday chatzos" to { it.chatzosHayom },
+            "mincha-gedolah gra" to { it.minchaGedolaGRA },
+            "mincha-gedolah 30-minutes" to { it.minchaGedola30Minutes },
+            "mincha-gedolah later-of-two" to { it.minchaGedolaGRAGreaterThan30 },
+            "mincha-ketanah gra" to { it.minchaKetanaGRA },
+            "mincha-ketanah mga-72-minutes" to { it.minchaKetana72Minutes },
+            "plag-hamincha gra" to { it.plagHaminchaGRA },
+            "plag-hamincha mga-72-minutes" to { it.plagHamincha72Minutes },
+            "rabbeinu-tam-bein-hashmashos 58.5-minutes" to { it.bainHashmashosRT58Point5Minutes },
+            "rabbeinu-tam-bein-hashmashos two-stars" to { it.bainHashmashosRT2Stars },
+            "midnight chatzos" to { it.chatzosHalayla },
+        )
+
+    /** KosherJava's times of Kiddush Levana, which it moves to the night by a day's dawn and nightfall. */
+    private val kosherJavaByNight: Map<String, KosherJavaByNight> =
+        mapOf(
+            "earliest-kiddush-levana 7-days" to { c, dawn, tzais -> c.getTchilasZmanKidushLevana7Days(dawn, tzais) },
+            "earliest-kiddush-levana 3-days" to { c, dawn, tzais -> c.getTchilasZmanKidushLevana3Days(dawn, tzais) },
+            "latest-kiddush-levana between-moldos" to
+                { c, dawn, tzais -> c.getSofZmanKidushLevanaBetweenMoldos(dawn, tzais) },
+            "latest-kiddush-levana 15-days" to { c, dawn, tzais -> c.getSofZmanKidushLevana15Days(dawn, tzais) },
         )
 
     @Test
     fun everyShitaHasAKosherJavaTime() {
-        assertEquals(LuachZman.entries.flatMap { z -> z.shitos.map { "${z.key} ${it.key}" } }.toSet(), kosherJava.keys)
+        assertEquals(
+            LuachZman.entries.flatMap { z -> z.shitos.map { "${z.key} ${it.key}" } }.toSet(),
+            kosherJava.keys + kosherJavaByNight.keys,
+        )
     }
 
     @Test
@@ -120,11 +165,15 @@ class KosherJavaOracleTest {
         val theirs = calendarAt(place, date)
         // Rabbeinu Tam's bein hashmashos at the app's own 72-minute nightfall, where KosherJava has one.
         val rabbeinuTam = theirs.bainHashmashosRT58Point5Minutes
-        val luach =
-            seaLevel.luach(date, place, everyShita).map {
-                val name = "${it.zman.key} ${it.shita.key}"
-                Triple(name, it.at, kosherJava.getValue(name)(theirs))
+        val clock = clocks.getValue(rules.dawn)
+        val listed = clock.luach(date, place, everyShita).associate { "${it.zman.key} ${it.shita.key}" to it.exact }
+        val day = clock.boundaries(date, place)
+        val byNight =
+            kosherJavaByNight.mapValues { (_, their) ->
+                their(theirs, day.dawn.toJavaInstant(), day.nightfall.toJavaInstant())
             }
+        val kosherJavaTimes = kosherJava.mapValues { (_, their) -> their(theirs) } + byNight
+        val luach = kosherJavaTimes.map { (name, at) -> Triple(name, listed[name], at) }
         // The clock's dawns: where the sun never gets so low, the earlier of 16.1° and the minutes. Only on days
         // with a sunrise: without one the clock guesses it.
         val dawns =

@@ -7,6 +7,18 @@
     <string name="zman_sunrise">הנץ החמה</string>
     <string name="zman_midday">חצות היום</string>
     <string name="zman_sunset">שקיעה</string>
+    <string name="zman_misheyakir">משיכיר</string>
+    <string name="zman_latest_shema">סוף זמן קריאת שמע</string>
+    <string name="zman_latest_shacharis">סוף זמן תפילה</string>
+    <string name="zman_latest_eating_chametz">סוף זמן אכילת חמץ</string>
+    <string name="zman_latest_burning_chametz">סוף זמן ביעור חמץ</string>
+    <string name="zman_mincha_gedolah">מנחה גדולה</string>
+    <string name="zman_mincha_ketanah">מנחה קטנה</string>
+    <string name="zman_plag_hamincha">פלג המנחה</string>
+    <string name="zman_rabbeinu_tam_bein_hashmashos">בין השמשות של רבינו תם</string>
+    <string name="zman_midnight">חצות הלילה</string>
+    <string name="zman_earliest_kiddush_levana">תחילת זמן קידוש לבנה</string>
+    <string name="zman_latest_kiddush_levana">סוף זמן קידוש לבנה</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">כל הזמנים</string>
     <string name="zmanim_other_city">עיר אחרת</string>
@@ -47,11 +59,34 @@
     <string name="zmanim_tonight">הלילה: %1$s</string>
     <string name="zmanim_this_friday">ביום שישי הקרוב: %1$s</string>
     <string name="zmanim_out_of_range">הערך הזה מחוץ לטווח.</string>
-    <string name="zmanim_choose_shitos">יש להפעיל כל זמן שמופיע בלוח שלך. ליד כל אחד מופיע הזמן שלו היום.</string>
+    <string name="zmanim_choose_shitos">יש להפעיל כל זמן שמופיע בלוח שלך. ליד כל אחד מופיע הזמן שלו היום, אם יש.</string>
     <string name="zmanim_reset_list">איפוס הרשימה</string>
     <string name="zmanim_reset_list_title">לאפס את הרשימה?</string>
     <string name="zmanim_reset_list_text">מסך הזמנים יציג שוב את זמני ברירת המחדל. צאת הכוכבים והדלקת הנרות לא ישתנו.</string>
     <string name="zmanim_reset_confirm">איפוס</string>
     <string name="zman_dawn_about">כשהאור הראשון נראה במזרח, לפני הנץ החמה.</string>
+    <string name="zman_misheyakir_about">כשיש די אור להתעטף בטלית ולהניח תפילין.</string>
+    <string name="zman_latest_shema_about">סוף השעה השלישית של היום, לקריאת שמע.</string>
+    <string name="zman_latest_shacharis_about">סוף השעה הרביעית של היום, לתפילת שחרית.</string>
+    <string name="zman_latest_eating_chametz_about">סוף השעה הרביעית של היום. מופיע רק בערב פסח.</string>
+    <string name="zman_latest_burning_chametz_about">סוף השעה החמישית של היום. מופיע רק בערב פסח.</string>
+    <string name="zman_mincha_gedolah_about">הזמן הראשון למנחה, חצי שעה אחרי חצות.</string>
+    <string name="zman_mincha_ketanah_about">שעתיים ומחצה לפני סוף היום.</string>
+    <string name="zman_plag_hamincha_about">שעה ורבע לפני סוף היום.</string>
+    <string name="zman_rabbeinu_tam_bein_hashmashos_about">תחילת בין השמשות לשיטת רבינו תם, זמן רב אחרי השקיעה.</string>
+    <string name="zman_earliest_kiddush_levana_about">שבעה או שלושה ימים אחרי המולד, ואם זה יוצא ביום, בצאת הכוכבים. מופיע רק ביום שבו הוא חל.</string>
+    <string name="zman_latest_kiddush_levana_about">בערך באמצע החודש, ואם זה יוצא ביום, בעלות השחר. מופיע רק ביום שבו הוא חל.</string>
+
+    <!-- How a time is worked out -->
+    <string name="shita_gra">גר״א</string>
+    <string name="shita_magen_avraham">מגן אברהם, %1$s</string>
+    <string name="shita_seasonal_minutes">%1$s דקות זמניות</string>
+    <string name="shita_after_midday">%1$s אחרי חצות</string>
+    <string name="shita_later_of">המאוחר מבין %1$s ו%2$s</string>
+    <string name="shita_two_stars">צאת שני כוכבים</string>
+    <string name="shita_after_molad">%1$s ימים אחרי המולד</string>
+    <string name="shita_between_moldos">באמצע הזמן עד המולד הבא</string>
+    <string name="shita_only_stricter">לחומרא בלבד</string>
+
     <string name="zmanim_calendar_uses">לוח השנה מחשב לפי</string>
 </resources>

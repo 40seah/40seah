@@ -49,18 +49,19 @@ class KosherZmanim(
         return Dawn.DEGREES_16_1.at(calendar) to true
     }
 
-    /** The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. */
-    fun luach(
-        date: LocalDate,
+    /** [HalachicClock.luach], which gives the [day] with its missing times filled in. */
+    internal fun luach(
+        day: DayBoundaries,
         place: Place,
         chosen: Map<LuachZman, List<Shita>>,
     ): List<LuachTime> {
-        val calendar = calendarFor(date, place)
-        return LuachZman.entries.flatMap { zman ->
-            chosen[zman].orEmpty().map { shita ->
-                LuachTime(zman, shita, shita.time(calendar).momentOfOccurrence)
-            }
-        }
+        val calendar = calendarFor(day.date, place)
+        return LuachZman.entries
+            .flatMap { zman ->
+                chosen[zman].orEmpty().map { shita ->
+                    LuachTime(zman, shita, shita.on(calendar, day.dawn, day.nightfall))
+                }
+            }.filterNot { it.zman.occasional && it.exact == null }
     }
 
     override fun hebrewDate(date: LocalDate): HebrewLocalDate = date.hebrewDate()

@@ -55,6 +55,8 @@ private class LuachRow(
  */
 open class StoredSettings(
     private val store: Store,
+    /** The shitos on for each luach time until others are chosen: each app has its own, and one not named is off. */
+    private val starting: Map<LuachZman, List<Shita>>,
 ) {
     private val queries get() = store.db.settingsQueries
 
@@ -135,13 +137,18 @@ open class StoredSettings(
     fun shitos(): Map<LuachZman, List<Shita>> =
         LuachZman.entries.associateWith { zman ->
             val keys = (get(LuachRow(zman)) as? JsonArray)?.mapNotNull { it.textOrNull() }
-            ZmanimTable.shitos(zman, keys)
+            keys?.let { ZmanimTable.shitos(zman, it) } ?: starting(zman)
         }
+
+    private fun starting(zman: LuachZman): List<Shita> = starting[zman].orEmpty()
 
     fun saveShitos(
         zman: LuachZman,
         shitos: List<Shita>,
-    ) = putOrRemove(LuachRow(zman), ZmanimTable.row(zman, shitos)?.let { JsonArray(it.map(::JsonPrimitive)) })
+    ) = putOrRemove(
+        LuachRow(zman),
+        shitos.takeIf { it != starting(zman) }?.let { on -> JsonArray(on.map { JsonPrimitive(it.key) }) },
+    )
 
     fun resetShitos() {
         store.transaction { LuachZman.entries.forEach { remove(LuachRow(it)) } }

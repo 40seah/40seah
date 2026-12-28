@@ -15,6 +15,7 @@ import app.fortyseah.store.recordJson
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
 import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import kotlinx.serialization.json.JsonPrimitive
@@ -36,6 +37,12 @@ class SettingsRepositoryTest {
     @Test
     fun startsAtChassidish() {
         assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
+    }
+
+    @Test
+    fun theLuachListStartsWithDawnAt16Point1DegreesAndMiddayAlone() {
+        val on = settings.shitos().mapValues { (_, shitos) -> shitos.map { it.key } }.filterValues { it.isNotEmpty() }
+        assertEquals(mapOf(LuachZman.DAWN to listOf("16.1-degrees"), LuachZman.MIDDAY to listOf("chatzos")), on)
     }
 
     @Test

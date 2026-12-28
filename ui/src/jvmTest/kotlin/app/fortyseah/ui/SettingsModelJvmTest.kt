@@ -28,7 +28,7 @@ import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
-import app.fortyseah.zmanim.ui.model.Zman
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive

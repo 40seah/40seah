@@ -30,11 +30,12 @@ class ListRowTest {
         width: Int,
         value: String?,
         natural: Boolean = false,
+        detail: String? = null,
         fontScale: Float = LARGEST_FONT,
     ): IntSize =
         composed(width, 1000, Density(1f, fontScale)) { keep ->
             Column(if (natural) Modifier.width(IntrinsicSize.Max) else Modifier) {
-                ListRow("Language", Modifier.onSizeChanged(keep), value = value, onClick = {})
+                ListRow("Language", Modifier.onSizeChanged(keep), value = value, detail = detail, onClick = {})
             }
         }
 
@@ -48,6 +49,26 @@ class ListRowTest {
         val beside = size(800, "The phone's language").height
         val under = size(300, "The phone's language").height
         assertTrue(under > beside, "$under should hold the value on a line under the title, taller than $beside")
+    }
+
+    @Test
+    fun aLongDetailWrapsAndLeavesTheValueBesideTheTitle() {
+        val detail = "The language of the texts, the dates and the reminders, whatever the phone's own is"
+        assertEquals(size(800, null, detail = detail).height, size(800, "English", detail = detail).height)
+    }
+
+    @Test
+    fun aTitleThatFitsAloneIsNotWrappedToMakeRoomForTheValue() {
+        val title =
+            nodesDrawn(
+                content = {
+                    Box(
+                        Modifier.width(320.dp),
+                    ) { ListRow("Earliest time to sanctify the moon", value = "Off") }
+                },
+                read = ::layoutsOf,
+            ).first()
+        assertEquals(1, title.lineCount)
     }
 
     @Test

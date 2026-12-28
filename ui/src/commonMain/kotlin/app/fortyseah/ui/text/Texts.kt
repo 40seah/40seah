@@ -3,9 +3,11 @@ package app.fortyseah.ui.text
 import androidx.compose.runtime.Composable
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.text.dateLineText
+import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.dayMonthText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.shortWeekdayText
@@ -30,6 +32,7 @@ import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.entry_last_night
+import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_tonight
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
@@ -186,6 +189,18 @@ fun textInPlace(
     place: Place,
     current: Place? = null,
 ): String = dateLineText(text, placeLabel(place, current))
+
+/** When an [entry] of [day] is: its date and time, a mikvah's night, or its day alone where it has no time to show. */
+@Composable
+fun entryDateText(
+    entry: StoredEntry,
+    day: LocalDate,
+): String =
+    when {
+        entry.type.hasTime -> dateTimeText(entry.at, entry.place.timeZone)
+        entry.type == EntryType.MIKVAH -> "${stringResource(Res.string.entry_night_of)} ${shortDateText(day)}"
+        else -> shortDateText(day)
+    }
 
 /** Whether [this] line says a time, a day or a night, which depends on the city. */
 private val StatusLine.namesCity: Boolean

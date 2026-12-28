@@ -44,6 +44,7 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.testing.sunset
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PastPeriod
@@ -600,7 +601,7 @@ class ConfirmationTest : ScreenshotTests() {
         model.saves.correctPlace(jerusalem)
         val hefsek = model.waiting
         assertEquals(day, model.calendar.entryDay(EntryType.HEFSEK, hefsek.at, jerusalem))
-        assertTrue(hefsek.at < model.calendar.sunset(day, jerusalem))
+        assertTrue(hefsek.at < sunset(day, jerusalem))
     }
 
     /** One day as the engine has it: the sightings filed on it, its onahs and why, and where she stood. */
@@ -944,13 +945,13 @@ class ConfirmationTest : ScreenshotTests() {
         model.bedikos.checkOff(BedikahTime.BEFORE_SUNSET.slot, day)
         val old = model.waiting
         assertTrue(
-            old.at > model.calendar.sunset(day, brooklyn),
+            old.at > sunset(day, brooklyn),
             "its moment, and its clock time, are after sunset there",
         )
         model.saves.correctPlace(brooklyn)
         val moved = model.waiting
         assertEquals(day, moved.date)
-        assertTrue(moved.at < model.calendar.sunset(day, brooklyn))
+        assertTrue(moved.at < sunset(day, brooklyn))
         val filed = model.bedikos.bedikahDays().single { it.date == day }
         assertEquals(listOf(moved.id), filed.ticks.mapNotNull { it.entry?.id })
     }
@@ -977,7 +978,7 @@ class ConfirmationTest : ScreenshotTests() {
         assertEquals(EntryType.MISSED_BEDIKAH, moved.type)
         assertEquals(day, moved.date)
         assertTrue(moved.at < missed.at, "midday comes sooner there")
-        assertTrue(moved.at < model.calendar.sunset(day, jerusalem))
+        assertTrue(moved.at < sunset(day, jerusalem))
     }
 
     @Test

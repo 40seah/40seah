@@ -21,6 +21,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_choose_time
@@ -37,6 +38,7 @@ import app.fortyseah.ui.res.hint_which_night
 import app.fortyseah.ui.res.status_mikvah_entered
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.submit_seconds
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -76,10 +78,11 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
     private fun fromNightfall(
         line: StringResource,
         night: LocalDate,
-    ): String {
-        val time = composed { keep -> keep(timeText(nightfall(night), brooklyn.timeZone)) }
-        return string(line, time, brooklyn.label!!)
-    }
+    ): String = string(line, nightfallText(night), brooklyn.label!!)
+
+    /** Nightfall of [night] as the app says it. */
+    private fun nightfallText(night: LocalDate) =
+        composed { keep -> keep(timeText(nightfall(night).roundedLater(), brooklyn.timeZone)) }
 
     private fun assertSays(
         model: AppModel,
@@ -170,14 +173,19 @@ class MikvahEntryScreenshotTest : ScreenshotTests() {
     @Test
     fun todaySaysTheMikvahIsEntered() {
         val model = beforeNightfall.apply { entry.submit() }
-        val entered =
-            string(
-                Res.string.status_mikvah_entered,
-                composed { keep ->
-                    keep(timeText(nightfall(thursday), brooklyn.timeZone))
-                },
-            )
+        val entered = string(Res.string.status_mikvah_entered, nightfallText(thursday))
         assertDraws(plainTerms(entered)) { TodayShot(assertNotNull(model.calendar.today())) }
+    }
+
+    /** Its moment only stands for the night: cut to its minute, it would read as before the nightfall under it. */
+    @Test
+    fun theDaysCardGivesTheMikvahNoTime() {
+        val model = beforeNightfall.apply { entry.submit() }
+        val day = assertNotNull(model.calendar.day(thursday, now = Instant.parse("2026-12-10T19:00:00Z")))
+        val before = composed { keep -> keep(timeText(nightfall(thursday), brooklyn.timeZone)) }
+        val texts = textsDrawn { DayCardContent(day, {}, {}, {}) }
+        assertEquals(emptyList(), texts.filter { before in it })
+        assertEquals(1, texts.count { nightfallText(thursday) in it }, "$texts")
     }
 
     @Test

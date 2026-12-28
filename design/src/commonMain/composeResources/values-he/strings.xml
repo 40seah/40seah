@@ -15,8 +15,8 @@
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
     <string name="hebrew_numerals">true</string>
-    <string name="am">לפנה״צ</string>
-    <string name="pm">אחה״צ</string>
+    <string name="am">%1$s לפנה״צ</string>
+    <string name="pm">%1$s אחה״צ</string>
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
     <string name="date_day_month">%2$s ב%1$s</string>

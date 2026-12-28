@@ -64,6 +64,7 @@ import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.ui.model.keyRows
 import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.res.moved_title
@@ -409,13 +410,11 @@ class SetupQuestionsTest {
             assertEquals(SetupStep.MINHAG, model.setup.current)
         }
 
-    /** The sunrise, sunset and nightfall of today in [model]'s place, as the engine has them, by that place's clock. */
+    /** The sunrise, sunset and nightfall of today in [model]'s place, as the day card has them, by that place's clock. */
     private fun timesIn(model: AppModel): List<String> {
         val day = model.calendar.day(model.calendar.today()!!.date)!!
         return textsDrawn {
-            day.zmanim.run { listOf(sunrise, sunset, nightfall) }.forEach {
-                Text(timeText(it, day.place.timeZone))
-            }
+            day.zmanim.keyRows().forEach { Text(timeText(it.at!!, day.place.timeZone)) }
         }
     }
 

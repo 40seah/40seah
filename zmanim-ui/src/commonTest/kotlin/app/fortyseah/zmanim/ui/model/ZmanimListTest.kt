@@ -4,6 +4,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.chabadClock
+import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.KosherZmanim
@@ -12,6 +13,10 @@ import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.Zman
+import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedEarlier
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
@@ -51,12 +56,17 @@ class ZmanimListTest {
 
     @Test
     fun luachTimesTakeTheirPlaceByTheClock() {
-        val every = LuachZman.entries.associateWith { it.shitos }
-        val rows = list(LocalDate(2026, 12, 9), every)
+        val rows = list(LocalDate(2026, 12, 9), everyShita)
         assertEquals(rows.sortedBy { it.at }, rows)
         val dawn = rows.filter { it.title == LuachZman.DAWN.title }
-        assertEquals(listOf(How.ByShita(Measure.Degrees(16.1)), How.ByShita(Measure.Minutes(72))), dawn.map { it.how })
-        assertTrue(rows.any { it.title == LuachZman.MIDDAY.title })
+        assertEquals(
+            LuachZman.DAWN.shitos
+                .map(How::ByShita)
+                .toSet(),
+            dawn.map { it.how }.toSet(),
+        )
+        // With one shita alone there is none to name.
+        assertNull(rows.single { it.title == LuachZman.MIDDAY.title }.how)
         assertEquals(LuachZman.DAWN.title, rows.first().title)
     }
 
@@ -70,6 +80,9 @@ class ZmanimListTest {
         val rows = rows(shabbos, chabadClock)
         assertEquals(titles(Zman.SUNRISE, Zman.SUNSET, Zman.NIGHTFALL, Zman.HAVDALAH), rows.map { it.title })
         assertEquals(How.AfterSunset(Measure.Degrees(8.5)), rows.last().how)
+        val ends = checkNotNull(KosherZmanim(chabadClock.rules).day(shabbos, brooklyn).havdalah)
+        assertTrue(ends < ends.roundedLater(), "$ends has seconds to round")
+        assertEquals(ends.roundedLater(), rows.last().at)
         assertFalse(Zman.HAVDALAH.title in rows(LocalDate(2026, 12, 9), chabadClock).map { it.title })
         // In Fairbanks in June the sun reaches neither, and neither takes the other's measure.
         val neither = zmanimDay(LocalDate(2026, 6, 20), fairbanks, chabadClock, emptyMap()).rows.takeLast(2)
@@ -110,6 +123,33 @@ class ZmanimListTest {
         // On Shabbos 19 May 2029, the eve of Shavuos, candles are lit after nightfall.
         assertTrue(Zman.CANDLE_LIGHTING.title !in titles(LocalDate(2029, 5, 19)))
         assertTrue(Zman.HAVDALAH.title in titles(LocalDate(2027, 4, 24)))
+    }
+
+    @Test
+    fun theTimesOfSomeDaysOnlyAreListedOnThoseAlone() {
+        fun listed(zman: LuachZman) =
+            List(30) { LocalDate(2027, 4, 9).plusDays(it) }.filter { date ->
+                zman.title in titles(date, mapOf(zman to zman.shitos.take(1)))
+            }
+        // Erev Pesach 5787, then seven days after the molad of Nissan and halfway from it to the next.
+        val dates =
+            mapOf(
+                LuachZman.LATEST_EATING_CHAMETZ to LocalDate(2027, 4, 21),
+                LuachZman.LATEST_BURNING_CHAMETZ to LocalDate(2027, 4, 21),
+                LuachZman.EARLIEST_KIDDUSH_LEVANA to LocalDate(2027, 4, 13),
+                LuachZman.LATEST_KIDDUSH_LEVANA to LocalDate(2027, 4, 21),
+            )
+        assertEquals(dates.mapValues { listOf(it.value) }, dates.mapValues { listed(it.key) })
+    }
+
+    @Test
+    fun everyRowIsToTheMinuteOnItsStrictSide() {
+        val date = LocalDate(2026, 12, 9)
+        val times = zmanim.day(date, brooklyn)
+        val exact = listOf(times.sunrise, times.sunset, times.nightfall).map { checkNotNull(it) }
+        val shown = listOf(exact[0].roundedLater(), exact[1].roundedEarlier(), exact[2].roundedLater())
+        assertEquals(shown, list(date).map { it.at })
+        assertEquals(shown, clock.boundaries(date, brooklyn).keyRows().map { it.at })
     }
 
     @Test

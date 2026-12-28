@@ -1,0 +1,40 @@
+package app.fortyseah.zmanim
+
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+
+/** The minute this moment is in: the strict side of a time that ends something (ADR 0126). No built-in gives it. */
+fun Instant.roundedEarlier(): Instant =
+    Instant.fromEpochSeconds(epochSeconds - epochSeconds.mod(1.minutes.inWholeSeconds))
+
+/** The first whole minute from this moment on: the strict side of a time that begins or permits something (ADR 0126). */
+fun Instant.roundedLater(): Instant = upFrom(roundedEarlier(), 1.minutes)
+
+/** A span as it is told: what starts goes to the minute before, and what is permitted after it to the minute after. */
+fun OpenEndRange<Instant>.rounded(): OpenEndRange<Instant> = start.roundedEarlier()..<endExclusive.roundedLater()
+
+/** Rounds up: [cut], this moment cut down to a whole [unit], or one [unit] later when anything was cut off. */
+fun Instant.upFrom(
+    cut: Instant,
+    unit: Duration,
+): Instant = if (cut < this) cut + unit else cut
+
+/**
+ * The times every list of a day shows, each with where a day has it and the side it is [rounded] to. Which of them can
+ * be set is [CalendarTime]'s list; the luach's times are [LuachZman]s.
+ */
+enum class Zman(
+    private val exact: (DayZmanim) -> Instant?,
+    val rounded: (Instant) -> Instant,
+) {
+    SUNRISE(DayZmanim::sunrise, Instant::roundedLater),
+    CANDLE_LIGHTING(DayZmanim::candleLighting, Instant::roundedEarlier),
+    SUNSET(DayZmanim::sunset, Instant::roundedEarlier),
+    NIGHTFALL(DayZmanim::nightfall, Instant::roundedLater),
+    HAVDALAH(DayZmanim::havdalah, Instant::roundedLater),
+    ;
+
+    /** This time on [day], to the minute; null where the sun gives none. */
+    fun on(day: DayZmanim): Instant? = exact(day)?.let(rounded)
+}

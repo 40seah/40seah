@@ -69,6 +69,7 @@ import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
+import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
@@ -312,6 +313,16 @@ class ScreenshotTest : ScreenshotTests() {
         val texts = textsDrawn { Column { RecentlyDeleted(model) } }
         val day = composed { keep -> keep(shortDateText(brooklyn.dateOf(morning))) }
         assertTrue("$day · ${brooklyn.label}" in texts, "$texts")
+    }
+
+    @Test
+    fun aDeletedMikvahEnteredByDayShowsTheNightBeforeAsItsOwn() {
+        val store = freshStore()
+        val afternoon = Instant.parse("2026-12-06T19:00:00Z")
+        store.entries.delete(store.entries.add(EntryType.MIKVAH, afternoon, brooklyn).id)
+        val texts = textsDrawn { Column { RecentlyDeleted(AppModel(store, NoPlatform)) } }
+        val night = composed { keep -> keep(shortDateText(LocalDate(2026, 12, 5))) }
+        assertTrue("${string(Res.string.entry_night_of)} $night · ${brooklyn.label}" in texts, "$texts")
     }
 
     /** Thursday Dec 10 on the calendar, the mikvah night of the sample separation, looked at four days before. */

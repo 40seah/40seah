@@ -44,6 +44,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.add
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
@@ -143,14 +144,17 @@ class TabsScreenshotTest : ScreenshotTests() {
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(CardKind.MINHAG, model, platform) }, "notice on Minhag card")
         ravShots(suffix, rtl)
+        dayEntryShots(suffix, rtl)
         model.settings.choosePreset(PresetId.CUSTOM)
         model.pages.open(CardKind.CUSTOM)
         themed("settings-custom-$suffix", rtl) { SettingCard(CardKind.CUSTOM, model, platform) }
         themed("settings-rule-$suffix", rtl) {
             SettingCard(Card.Rule("separation.mikvah-night-after-rest-day"), model, platform)
         }
-        themed("settings-zmanim-$suffix", rtl) { SettingCard(CardKind.ZMANIM, model, platform) }
-        listOf(CalendarTime.NIGHTFALL.key, ZmanimTable.key(LuachZman.DAWN)).forEach { key ->
+        themed("settings-zmanim-$suffix", rtl, height = WHOLE_LIST) { SettingCard(CardKind.ZMANIM, model, platform) }
+        val moon = listOf(LuachZman.EARLIEST_KIDDUSH_LEVANA, LuachZman.LATEST_KIDDUSH_LEVANA)
+        val luach = (listOf(LuachZman.DAWN, LuachZman.PLAG_HAMINCHA) + moon).map(ZmanimTable::key)
+        (luach + CalendarTime.NIGHTFALL.key).forEach { key ->
             themed(
                 "settings-${key.replace('.', '-')}-$suffix",
                 rtl,
@@ -185,6 +189,22 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
         model.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
         lightAndDark("settings-rav-answered-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
+    }
+
+    /** The cards of a hefsek's day and a mikvah's, which are listed with no time, then every entry deleted. */
+    private fun dayEntryShots(
+        suffix: String,
+        rtl: Boolean,
+    ) {
+        val store = freshStore(clock).also { it.add(sampleCycle()) }
+        val model = AppModel(store, platform, clock).pastFirstRun()
+        mapOf("hefsek" to LocalDate(2026, 12, 3), "mikvah" to LocalDate(2026, 12, 10)).forEach { (name, date) ->
+            onSheet("day-card-$name-$suffix", rtl) {
+                DayCardContent(checkNotNull(model.calendar.day(date)), {}, {}, {})
+            }
+        }
+        store.entries.active().forEach { store.entries.delete(it.id) }
+        lightAndDark("settings-deleted-$suffix", rtl) { SettingCard(CardKind.DELETED, model, platform) }
     }
 
     /** A sheet's content, light and dark, on the sheet's own background, as the app shows it. */
@@ -413,5 +433,8 @@ class TabsScreenshotTest : ScreenshotTests() {
     private companion object {
         /** The longest a title, a button or a row's label is, in letters: a longer text explains. */
         const val LONGEST_LABEL = 40
+
+        /** Tall enough, in dp, for the zmanim settings with every time to be drawn to their end. */
+        const val WHOLE_LIST = 1250
     }
 }

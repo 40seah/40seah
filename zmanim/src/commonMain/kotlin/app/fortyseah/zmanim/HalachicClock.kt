@@ -119,6 +119,16 @@ class HalachicClock(
         )
     }
 
+    /**
+     * The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. One that comes
+     * on some days only is left out on the others.
+     */
+    fun luach(
+        date: LocalDate,
+        place: Place,
+        chosen: Map<LuachZman, List<Shita>>,
+    ): List<LuachTime> = KosherZmanim(rules).luach(boundaries(date, place), place, chosen)
+
     /** Day or night onah, Hebrew date and bein hashmashos for [instant] at [place]. */
     @EngineOnly
     fun classify(
@@ -200,7 +210,7 @@ class HalachicClock(
 
     /**
      * When candles are lit before sunset on [date] at [place], or Shabbos or Yom Tov ends that night; null on other
-     * days, and where the sun gives no such time.
+     * days, and where the sun gives no such time. To the minute, on its strict side.
      */
     fun restTimeOn(
         date: LocalDate,
@@ -208,8 +218,7 @@ class HalachicClock(
     ): RestTime? {
         val begins = lightsCandlesBeforeSunsetOn(date, place)
         if (!begins && restDayEndingOn(date, place) == null) return null
-        val day = zmanim.day(date, place)
-        val at = (if (begins) day.candleLighting else day.havdalah) ?: return null
+        val at = (if (begins) Zman.CANDLE_LIGHTING else Zman.HAVDALAH).on(zmanim.day(date, place)) ?: return null
         return RestTime(at.toLocalDateTime(place.timeZone).time, begins)
     }
 

@@ -85,7 +85,7 @@ class History(
     fun sightingAfterSunset(
         date: LocalDate,
         minutes: Int,
-    ) = add(EntryType.SIGHTING, startingClock.boundaries(date, place).sunset + minutes.minutes)
+    ) = add(EntryType.SIGHTING, sunset(date, place) + minutes.minutes)
 
     /** Sightings at the same local time on each of [dates] ("2027-01-03"). */
     fun sightings(
@@ -234,6 +234,12 @@ fun HalachicClock.restEnd(
 
 /** The Shabbos and Yom Tov occasions of the next [days]. */
 fun Snapshot.rests(days: Int = 7): List<Occasion.Rest> = occasions(days).filterIsInstance<Occasion.Rest>()
+
+/** Sunset on [date] at [place], to the second; the app's screens say it to the minute. */
+fun sunset(
+    date: LocalDate,
+    place: Place = TestPlaces.brooklyn,
+): Instant = startingClock.boundaries(date, place).sunset
 
 /** Nightfall of the evening of [date] at [place], 72 minutes after sunset, by [chassidishClock]. */
 fun nightfall(
