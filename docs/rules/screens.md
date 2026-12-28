@@ -12,7 +12,8 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 - Text sizes come only from `MaterialTheme.typography`. Never set a font size. Nothing is under 12 sp.
 - Never put an opacity or alpha on text. Muted text is `textMuted`, an off control is `textDisabled`.
 - Colors come only from `LocalPalette` (and `.status` for 40seah's fills, ring and tints). Never write a
-  `Color(0x...)` in a screen. A new color goes in `Palette` or `StatusColors`, where `ContrastTest` reads it.
+  `Color(0x...)` in a screen. A new color goes in `Palette` or `StatusColors`, where `ContrastTest` reads it, and in the
+  zmanim app's `luachPalette`, where `LuachPaletteTest` does.
 - Right to left: ask `layoutIsRtl`, never `LocalLayoutDirection`. Mirrored icons and swipes come from the shared
   pieces (`LineIcon.FORWARD`/`BACK`, `Modifier.swipeToMove`).
 
@@ -42,8 +43,9 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 ## Logic
 
 - Screen logic is plain Kotlin in `model/` with no Compose import, so it is tested without drawing (ADR 0014).
-- Every write to the store goes through a part of `AppModel`, or for the user's place its `LocationKeeper`, on the
-  main thread. A new job of the model is a part of its own (ADR 0114, docs/HELPERS.md), which takes the parts it needs.
+- Every write to the store goes through a part of `AppModel`, or in the zmanim app through `LuachModel`, or for the
+  user's place through its `LocationKeeper`, on the main thread. A new job of the model is a part of its own (ADR 0114,
+  docs/HELPERS.md), which takes the parts it needs.
 - What a screen reads from the store it reads in a `remember(model.revision)`, which the store raises as it saves (ADR
   0117). Never raise it for a write.
 - A `when` over an enum that other screens also switch on is a sign the data belongs on the enum. Look in

@@ -53,9 +53,8 @@ data class Location(
 )
 
 /**
- * A place to pick, the same page in every app: with the kept one when [needed] or [showsAnotherCity]. [allowed] is
- * whether the phone's location may be read; its place is picked once it arrives, by [onPickCurrent], unless
- * [takesPhonesPlace] is off.
+ * A place to pick, the same page in every app: with the kept one when [needed] or [showsAnotherCity]. [onPickCurrent]
+ * gets the phone's place, if it is [allowed] to say it, once it arrives, unless [takesPhonesPlace] is off.
  */
 @Composable
 fun LocationChoices(

@@ -376,7 +376,7 @@ case $cmd in
   shell) exec bash "$@" ;;
   gradle) ./gradlew "$@" ;;
   quick) ./gradlew quick "$@" ;;
-  # The four Linux jobs of CI together (.github/workflows/ci.yml): JVM, Android and iOS code.
+  # The four Linux jobs of CI together (.github/workflows/ci.yml): JVM, each Android app and iOS code.
   ci) ./gradlew quick :desktopApp:check :androidApp:check :androidApp:assembleDebug :zmanimApp:check \
     :zmanimApp:assembleDebug compileKotlinIosSimulatorArm64 compileTestKotlinIosSimulatorArm64 --continue "$@" ;;
   screenshots)

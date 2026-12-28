@@ -46,7 +46,8 @@ A value or piece that is missing is added here, once.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
   - `HalfButton`: the least width of a main button beside another, or else they stand one under the other.
-  - `PinnedFootRoom`: the least room for a page to pin a foot that may scroll, such as the entry screen's.
+  - `PinnedFootRoom`, `PinnedHeadRoom`: the least room for a page to pin a foot that may scroll, such as the entry
+    screen's, or a head, such as the place and the days over a day's times.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
     and the tile behind a row's icon.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
@@ -267,7 +268,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Pager.kt`
 
 - `HomePager`, `HomePagerState`, `rememberHomePager`: pages counted from a home page (this month, today), swiped
-  between, with `go` to move to a page and `shown` for the one on show (the calendar's months, the zmanim's days).
+  between, with `go` to move to a page, `step` for an arrow, which counts from where a quick tap before it is going, and
+  `shown` for the one on show (the calendar's months, the zmanim's days).
   `toToday` is the Today chip's action for a page, null on the home page.
 - `PagerHeading`: a page's heading in it: a title, a muted line under it and the Today chip when away from home.
 
@@ -328,8 +330,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   comes.
 - `StepHeader`, `StepTitle`: a step's top row and its heading with the line under it, for `StepPage` and `StepPager`'s
   pages.
-- `QuestionPage`: a `StepPage` of an app's first run that asks one thing: Continue at its foot, and the line that it can
-  be changed later in Settings. 40seah's `Question` is one, for its own steps.
+- `QuestionPage`: a `StepPage` of an app's first run that asks one thing, with Continue at its foot unless given another
+  button. 40seah's `Question` is one, for its own steps.
 - `SoftOutline`: the app's soft shapes, Material's own, by their lobes; the round button's outlines too.
 - `SoftShape`, `PictureIcon`: a step's picture: a `SoftOutline` with something in its middle, such as a large `LineIcon`.
 
@@ -462,7 +464,8 @@ beside its own.
 - `CalendarTime.title`: a time the calendar counts by, named by its zmanim table row (`zman_nightfall`).
 - `RestTime.title`: "Candle lighting" or "Havdalah", for when Shabbos or Yom Tov begins or ends.
 - `zmanName`: a zman's name as the app shows it. Any piece that writes a zman's title asks for it here.
-- `LocalZmanNames`: an app's own names for some of the zmanim, given over its screens; 40seah gives none.
+- `zmanText`: a text of how a zman is found, with its value, in the app's own words where it has any.
+- `LocalZmanNames`: an app's own words for some of the zmanim, given over its screens; 40seah gives none.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/text/Project.kt`
 
@@ -546,8 +549,8 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/LuachTexts.kt`
 
-- `ENGLISH_ZMAN_NAMES`, `ownZmanNames`: the zmanim app's own English names of the zmanim, and those of a language, given
-  over its screens as `LocalZmanNames` (ADR 0132).
+- `ENGLISH_ZMAN_NAMES`: the zmanim app's own English names of the zmanim (ADR 0132).
+- `OwnZmanNames`: draws a screen with the zmanim app's words for the zmanim, as `LocalZmanNames`.
 - `sunLine`, `noTimeText`: what the zmanim app says of a far northern day, and of a time such a day does not have.
 - `timeLeftText`: how long is left until a time, "3 h 5 min".
 
@@ -594,7 +597,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   notification settings, the luach list and the place times are worked out for, read again in a screen when settings
   (or, for the place, the location) change.
 - `rememberCalendarView`: what the calendar shows, read again when it changes.
-- `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
+- `rememberFromPhone`: `shell`'s, also read again once the phone finds her.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Card.kt`
 
@@ -861,6 +864,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
+- `rowsNow`: the rows of today's page, with what is left of the night before after 12 AM, and tomorrow's first once
+  today's are over, so one is always next.
 - `hasPassed`, `timeLeft`: whether a row's time is over at a moment, and how long is left until it.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/phone/PhoneDisplay.kt`
@@ -1022,7 +1027,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ZmanRows`, `ZmanLine`: a list of named times, the next one in full ink, and one row of it, for an app that puts
   something else in it: another value, a mark or a note.
 - `DayHeading`: a day's date over its times, with the way back to today.
-- `DAYS_EACH_WAY`: how far the pages of days go.
+- `rememberDayPager`, `GoToDay`: the pages of days counted from today, and the date picker's icon that moves them.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimSettings.kt` _(selected)_
 
@@ -1049,8 +1054,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/LocationKeeper.kt`
 
 - `LocationKeeper`, `LocationRules`: the one location an app keeps on the phone, and what the app adds to it (ADR 0110).
-  `location` and `place` are what is kept, and `needed` says that she has to be asked. An app calls `onReturn` when it
-  comes to the front.
+  `location` and `place` are what is kept, `followsPhone` whether they go by the phone, and `needed` says that she has
+  to be asked. An app calls `onReturn` when it comes to the front.
 - `foundPlace`, `chooseDefaultPlace`: the phone found her, or she picked a place. `timesFound` counts the phone's
   reports and `lastFound` is the last, even one not taken.
 - `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
@@ -1085,7 +1090,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/FindingLocator.kt`
 
-- `FindingLocator`: what `AndroidLocator` and `IosLocator` do alike: `requestLocation`, the time zone, and `refresh`,
+- `FindingLocator`: what `AndroidLocator` and `IosLocator` do alike: `requestLocation`, the time zone, and `onReturn`,
   which an app calls when it comes to the front. Each adds how it finds her and asks for the permission.
 - `publish`: turns a location fix into a place, the latest fix winning; a fix near the known place reports it again.
 
@@ -1139,6 +1144,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Observances.kt`
 
+- `HalachicClock.luachBySun`: the luach times of a day by what the sun does, as the zmanim app shows them.
 - `HalachicClock.fastOn`, `omerCountedOn`, `chanukahLitOn`, `kiddushLevanaIn`: from when until when a fast is kept, the
   Omer is counted and Kiddush Levana is said, and when Chanukah candles are lit, by the shitos given.
 - `ToldSpan`: such a span, each end to the minute on its strict side.
@@ -1148,7 +1154,6 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `SunDay`, `SunKind`: what the sun does on a day at a place, and the times to go by where it does not set, rise or go
   down far enough (ADR 0127), from `HalachicClock.sunDay`. 40seah still counts by `boundaries`.
-- `gives`: whether such a day has a given time at all.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/HebrewDate.kt`
 
@@ -1641,7 +1646,15 @@ and what it may do, never an app's model.
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/BackStack.kt`
 
 - `BackStack`, `pages`, `push`, `close`, `closeOnTop`, `backToRoot`: what is open in an app, its root always. An app's
-  model keeps one and says what its pages are; 40seah's is in `PagesModel`.
+  model keeps one and says what its pages are; 40seah's is in `PagesModel`. `last` is the top page of one kind, such as
+  the tab under a card.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/AppState.kt`
+
+- `AppState`: what every app's model is built on: `now`, `revision`, which `changed` raises, `inFront`, `returnedAt`,
+  and `returnToApp` and `leaveApp`, which the phone calls.
+- `rememberFromPhone`: something asked of the phone, such as a permission, read again on the way back from its settings.
+  In 40seah, use `AppModel`'s own, which reads again once the phone finds her too.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/Now.kt`
 
@@ -1693,6 +1706,11 @@ and what it may do, never an app's model.
 
 - `AndroidApp`: `PhoneApp` on Android, which an app's own phone delegates to.
 
+### `shell/src/androidMain/kotlin/app/fortyseah/shell/AppActivity.kt`
+
+- `AppActivity`: an app's one activity: draws its screens edge to edge, gives its model the phone while it is open, and
+  tells the model when the app comes to the front and leaves.
+
 ## Bug reports
 
 The `diagnostics` module: the page that reports a problem by email (ADR 0095), debug mode, its log and the full report a
@@ -1720,6 +1738,7 @@ tester saves and sends (ADR 0049), shared by every app on this base. It holds no
 - `ReportPage`: Report a problem: the person's own words, emailed; the app's prompt to copy into an AI app; the public
   issues; and in debug mode the full report, saved as a file.
 - `FullReport`: that report and how it is saved, from an app that has debug mode.
+- `ReportTexts`: what an app says of itself on that page: the ends of its two notes, and its prompt.
 - `reportPrompt`: the prompt an app's report page copies into an AI app, from what the app is and what only it adds.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/ProblemReport.kt`
@@ -1887,11 +1906,11 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 ### `screenkit/src/jvmMain/kotlin/app/fortyseah/screenkit/AppScene.kt`
 
-- `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws
-  frames, reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or
-  twice as a double tap, or an icon by its name, types in a field, says if a button is off, reads the texts and the
-  icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
-  recreation.
+- `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws frames,
+  reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or twice as
+  a double tap, or an icon by its name, once or twice, types in a field, says if a button is off, reads the texts and
+  the icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as
+  after a recreation.
 
 ### `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
 
@@ -2006,7 +2025,6 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 Tests that read the project's files go in this package: they are a test run of their own, `:ui:jvmChecksTest`, so that
 a change to one app does not draw the other's screens again (ADR 0133).
-
 
 - `SourceScan`, `root`, `kotlinFiles`, `code`, `comments`, `Comment`: reads the project's own sources, for the tests
   that check how code is written and what the app declares, such as `DesignRulesTest`, `UnusedImportsTest`,

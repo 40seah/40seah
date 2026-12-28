@@ -1,6 +1,6 @@
 # On-screen text
 
-Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066, 0121 and 0126. `StringsTest` checks
+Source: AGENTS.md, CONTRIBUTING.md "Wording", ADRs 0014, 0015, 0039, 0041, 0066, 0121, 0126 and 0132. `StringsTest` checks
 part of this.
 
 - Every on-screen text is a resource, never a string literal in Kotlin or Swift. Build dates, times and numbers
@@ -24,7 +24,8 @@ part of this.
   `hebrewMonthName`), and our own English sentences spell them so: "Tishah B'Av", never "Tisha", and "Teves", never
   "Tevet" (ADRs 0109 and 0121). A zman's name is a text of ours, since the library has no Yiddish; its English and
   Hebrew are the library's `ZmanType` (`LibraryZmanNamesTest`), but for Havdalah, which it has none for, "Bein
-  hashmashos" (ADR 0066) and משיכיר (ADR 0126). It is written once, and whatever shows it asks for that text.
+  hashmashos" (ADR 0066) and משיכיר (ADR 0126). It is written once, and whatever shows it asks for that text. The zmanim
+  app has English names of its own, in one list in Kotlin, `ENGLISH_ZMAN_NAMES` (ADR 0132).
 - Use common parlance for halachic terms, in the words people use, and the term ADR 0066 settled for each:
   "seven clean days", שבעה נקיים; "Apart" or "Permitted", אסורה or מותרת; "postponed" for a mikvah night or a
   Tishah B'Av put off.

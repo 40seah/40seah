@@ -2,7 +2,6 @@ package app.fortyseah.luach.ui
 
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
-import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn

@@ -5,7 +5,6 @@ import app.fortyseah.design.parts.FrameTab
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.shell.res.tab_settings
-import app.fortyseah.ui.res.Res
 import app.fortyseah.zmanim.ui.res.tab_zmanim
 import org.jetbrains.compose.resources.StringResource
 import app.fortyseah.calendar.ui.res.Res as CalendarRes

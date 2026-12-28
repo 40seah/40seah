@@ -129,9 +129,8 @@ class LocationKeeper(
         get() = if (rules.keepsPicked) location?.source == LocationSource.PHONE else null
 
     /**
-     * She picked [place], a city or where the phone is, by its [source]: it replaces whatever was kept. The phone's own
-     * place stays the phone's while it finds it, unless the app keeps the city she picked. It answers the travel window's
-     * question. She is told only of a new caution.
+     * She picked [place], by its [source], which answers the travel window's question; she is told only of a new caution.
+     * The phone's own place, picked as a city, stays the phone's while it finds it, unless the app keeps what she picks.
      */
     fun chooseDefaultPlace(
         place: Place,
