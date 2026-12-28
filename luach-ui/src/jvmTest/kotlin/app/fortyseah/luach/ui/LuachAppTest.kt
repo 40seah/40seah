@@ -268,6 +268,8 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             assertFalse("2:41 PM" in texts(), "mincha ketanah, both days: ${texts()}")
             nextPage()
             assertTrue("2:41 PM" in texts(), "${texts()}")
+            assertTrue(string(DesignRes.string.go_to_date) in icons(), "still pulled down")
+            assertFalse(string(Res.string.zmanim_time_left) in icons(), "it would do nothing here")
         }
 
     @Test

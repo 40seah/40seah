@@ -58,7 +58,10 @@ internal fun ZmanimTab(
         model.revision,
         { model.zmanim(it, place) },
         strip = {
-            IconToggle(LineIcon.TIMER, stringResource(Res.string.zmanim_time_left), timeLeft) { timeLeft = it }
+            // The time left is today's alone.
+            if (pager.shown == 0) {
+                IconToggle(LineIcon.TIMER, stringResource(Res.string.zmanim_time_left), timeLeft) { timeLeft = it }
+            }
             GoToDay(pager, today)
             val open = { model.pages.push(LuachPage.Card.PLACE) }
             IconAction(LineIcon.PIN, stringResource(Res.string.settings_place), open, filled = true)

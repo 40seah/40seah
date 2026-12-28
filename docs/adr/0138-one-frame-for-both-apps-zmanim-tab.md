@@ -17,8 +17,8 @@ He asked for the icons in a pull-down, as on the calendar, for the two buttons t
   a day under its date. An app passes its own icons and what is on a day's page. 40seah's page is as it was.
 - **The zmanim app's icons are in the pull-down:** the time left, the date picker and the place. It shows itself once, as
   the calendar's does (`ZMANIM_STRIP_HINTED`).
-- **The time left is for today's page.** Another day keeps its clock times, as the icon is out of sight there and "1 d 3 h"
-  tells nobody when chatzos is.
+- **The time left is for today's page,** and its icon shows only there. Another day has its clock times: "1 d 3 h" tells
+  nobody when chatzos is.
 - **Another day is a swipe or the date picker away** (ADR 0038). A Today button shows only on a day other than today.
 
 ## Consequences
