@@ -66,7 +66,7 @@
     <string name="help_rounding_sources">All from ישראל והזמנים, by Rav Yisroel Dovid Harfenes:\n\nVol. 2, ch. 7, siman 2, item 10, p. 919: printed luchos round to whole minutes, so shkiah can be shown late and tzeis early by about half a minute.\n\nVol. 2, ch. 7, siman 2, pp. 919-920, and vol. 1, siman 7, ch. 3, p. 64: not to cut a time exact.\n\nVol. 1, siman 34, ch. 2, p. 468: Motzei Shabbos.\n\nThe sefer points out the problem but gives no rule for which way to round. Rounding every time to the careful side is this app’s choice.</string>
     <string name="help_chanukah">When Chanukah candles are lit</string>
     <string name="help_chanukah_app_title">What does the app show?</string>
-    <string name="help_chanukah_app">Tzeis, by the shita you chose for it. You can change this in Settings, under Zmanim.</string>
+    <string name="help_chanukah_app">Tzeis, by the shita you chose for it, unless you pick another time in Settings, under Zmanim.</string>
     <string name="help_chanukah_shitos_title">Who holds what?</string>
     <string name="help_chanukah_shitos">At tzeis: Rabbeinu Tam, Tur, Shulchan Aruch, Bach, Taz, Magen Avraham, Chayei Adam, Kitzur Shulchan Aruch and others. The sefer concludes that one should light then, because most poskim hold so.\n\n20 minutes after shkiah: the practice of the Chazon Ish.\n\nAt shkiah: the practice of the Gra in Maaseh Rav, the plain words of the Rambam, and the Perushim in Yerushalayim.\n\nAsk your rav which to follow.</string>
     <string name="help_chanukah_tzeis_title">Which tzeis?</string>
