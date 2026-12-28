@@ -11,6 +11,7 @@ import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.sampleCycle
@@ -290,6 +291,16 @@ class TodayViewTest {
         assertIs<StatusLine.Separated>(standing(2))
         listOf(3, 4, 5).forEach { assertEquals(StatusLine.AwaitingHefsek, standing(it), "Dec $it") }
         assertEquals(StatusLine.HefsekToday, standing(6))
+    }
+
+    @Test
+    fun aDayWithAHefsekWasNoWaitWhereverSheIsNowAndWhateverCameAfterIt() {
+        val thursday = LocalDate(2026, 12, 3)
+        val history = sampleSeparation().apply { sighting("2026-12-03T16:00") }
+        assertEquals(StatusLine.HefsekToday, history.snapshot(history.at("2026-12-06T12:00")).day(thursday).standing)
+        // The sample's entries on a phone now in Jerusalem, where the sun had set before the hefsek.
+        val abroad = History(jerusalem).apply { entries += sampleSeparation().entries }
+        assertEquals(StatusLine.HefsekToday, abroad.snapshot(abroad.at("2026-12-06T12:00")).day(thursday).standing)
     }
 
     @Test
