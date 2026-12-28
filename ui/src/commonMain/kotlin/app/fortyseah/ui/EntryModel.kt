@@ -61,6 +61,8 @@ data class EntryDraft(
     /** What a shailah of its moment can be about: before a hefsek only spotting, which is kept and asks nothing. */
     val kinds: List<ShailahKind> = ShailahKind.entries,
     val outcome: ShailahOutcome = ShailahOutcome.PENDING,
+    /** Her own [kind] and [outcome], while its moment allows only spotting, to come back with another moment. */
+    val picked: Pair<ShailahKind?, ShailahOutcome>? = null,
     /** For a bedikah, or a shailah about one: which of the day's it is, or the one after an onah. */
     val slot: BedikahSlot? = null,
     /** The week page opened it for today's bedikah: while it is about one, there is nothing to ask in any city. */
@@ -131,8 +133,17 @@ class EntryModel internal constructor(
                 (saved.shailahKind == ShailahKind.SPOTTING && saved.shailahOutcome == ShailahOutcome.PENDING)
         val spottingOnly =
             mayBeSpotting && calendar.snapshotOf(place, entries = calendar.entriesBut(editing)).awaitedHefsekAt(at)
-        if (!spottingOnly) return copy(kinds = ShailahKind.entries)
-        return copy(kinds = EntryChoices.beforeHefsek, kind = ShailahKind.SPOTTING, outcome = ShailahOutcome.PENDING)
+        val own = picked ?: (kind to outcome)
+        return if (spottingOnly) {
+            copy(
+                kinds = EntryChoices.beforeHefsek,
+                kind = ShailahKind.SPOTTING,
+                outcome = ShailahOutcome.PENDING,
+                picked = own,
+            )
+        } else {
+            copy(kinds = ShailahKind.entries, kind = own.first, outcome = own.second, picked = null)
+        }
     }
 
     /** Changes the draft; any change but the countdown's own ticks pauses it. */

@@ -383,15 +383,16 @@ internal fun todayView(
     }
 
     val standing = lines.firstOrNull()
+    val notClean = StatusLine.Cautioned(Caution.HEFSEK_NOT_CLEAN)
 
     /**
-     * Shows [line] in place of the detail line, or of the first line when the detail is today's deadline or time, or,
-     * under a caution, the next hefsek.
+     * Shows [line] in place of the detail line, or of the first line when the detail is today's deadline or time, or
+     * [line] says why the hefsek the detail names is needed.
      */
     fun second(line: StatusLine) {
         val detail = lines.getOrNull(1)
         if (detail is StatusLine.HefsekBy || detail is StatusLine.AfterNightfall ||
-            detail is StatusLine.MikvahEntered || (line is StatusLine.Cautioned && detail is StatusLine.NextHefsek)
+            detail is StatusLine.MikvahEntered || (line == notClean && detail is StatusLine.NextHefsek)
         ) {
             lines[0] = line
             return

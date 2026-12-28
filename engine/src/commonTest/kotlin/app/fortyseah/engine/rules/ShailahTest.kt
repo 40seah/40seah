@@ -13,6 +13,11 @@ import kotlin.test.assertTrue
 
 /** A shailah during the seven days, and its three states: pending, OK, niddah. */
 class ShailahTest {
+    private val PresetId.bedikahSetsVestos get() =
+        Presets
+            .of(this)
+            .vestos.bedikahBlood.setsVestos
+
     /** Synthetic: a sighting on Sunday 2027-01-03, a hefsek on Thursday, and what [and] adds. */
     private fun sevenDays(and: History.() -> Unit = {}): History =
         History().apply {
@@ -72,6 +77,24 @@ class ShailahTest {
             val preview = h.snapshot(h.at("2027-01-07T22:00")).preview("shailah-3", ShailahOutcome.NIDDAH)
             assertFalse(preview.isSighting, asked)
         }
+    }
+
+    /** Synthetic: three periods, each with its hefsek and mikvah, and shailahs of the first found again in April. */
+    @Test
+    fun anOldShailahIsShownForWhatItsOwnTimeWas() {
+        val h =
+            History().apply {
+                listOf("2027-01-03T10:00", "2027-02-03T10:00", "2027-03-05T10:00").forEach { cycle(it) }
+                spotting("2027-01-05T10:00")
+                shailah("2027-01-10T08:00")
+            }
+        val april = h.snapshot(h.at("2027-04-01T12:00"))
+        val (kept, open) = h.entries.filter { it.type == EntryType.SHAILAH }
+        assertTrue(april.awaitedHefsekAt(kept.at))
+        assertFalse(april.awaitedHefsekAt(open.at))
+        assertEquals(setOf(open.id), april.openShailahs)
+        assertTrue(april.preview(open.id, ShailahOutcome.NIDDAH).isSighting)
+        assertFalse(april.preview(kept.id, ShailahOutcome.NIDDAH).isSighting)
     }
 
     @Test
@@ -174,10 +197,6 @@ class ShailahTest {
                     { add(EntryType.BIRTH, "2026-11-29T10:00") },
                     { spotting("2026-11-29T10:00", ShailahOutcome.NIDDAH) },
                 )
-            val setsVestos =
-                Presets
-                    .of(id)
-                    .vestos.bedikahBlood.setsVestos
             val answered =
                 listOf<History.() -> Entry>(
                     { bloodOnBedikah(day20) },
@@ -201,7 +220,7 @@ class ShailahTest {
                     assertEquals(EntryDay(LocalDate(2026, 12, 18), Onah.DAY), with.entryDays["shailah-2"], "$id")
                     assertEquals(alone.periods, with.periods, "$id")
                     assertEquals(alone.flags, with.flags, "$id")
-                    if (setsVestos && begin == begins.last() && answer == answered.first()) continue
+                    if (id.bedikahSetsVestos && begin == begins.last() && answer == answered.first()) continue
                     assertEquals(alone.onahs, with.onahs, "$id")
                     assertEquals(alone.vestStarts, with.vestStarts, "$id")
                 }
@@ -224,16 +243,7 @@ class ShailahTest {
                 val t = timeline { bloodOnBedikah("2027-01-07T21:00") }
                 val case = "$id, hefsek $hefsek"
                 assertEquals(1, t.cycles.size, case)
-                val vest =
-                    if (Presets
-                            .of(
-                                id,
-                            ).vestos.bedikahBlood.setsVestos
-                    ) {
-                        listOf(LocalDate(2027, 1, 8))
-                    } else {
-                        emptyList()
-                    }
+                val vest = listOf(LocalDate(2027, 1, 8)).filter { id.bedikahSetsVestos }
                 assertEquals(vest, t.vestStarts.map { it.slot.dayDate }, case)
                 // A sighting after it is of the same flow once it set the vest, and sets its own where it did not.
                 val then = timeline { bloodOnBedikah("2027-01-07T21:00").also { sighting("2027-01-10T10:00") } }

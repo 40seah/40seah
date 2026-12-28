@@ -36,12 +36,13 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
   says why another is needed (`FlagKind.HEFSEK_NOT_CLEAN`), with the day of the next.
 - **From the next morning on it is as before:** a bedikah answered niddah in the clean days begins them again.
 - **An answer is shown for what it does.** Before Niddah is saved the app said "Counts as a sighting". Where it is none
-  (`AnswerPreview.isSighting`) it says that no new niddah days begin, and what comes next.
+  (`AnswerPreview.isSighting`) it says that no new niddah days begin, and what comes next. `Snapshot.preview` works it
+  out, by the shailah's own time however old it is, in place of `Engine.previewShailah` of ADR 0011.
 - **The engine says which shailahs are open** (`Snapshot.openShailahs`). The list, the count on Today and the day card
   read it, where each used to look for entries with no answer.
 - **Before a hefsek a shailah can only be Spotting** (`EntryChoices.beforeHefsek`), with no row for an answer. That goes
   by the entry's own day and time (`Snapshot.awaitedHefsekAt`), and follows when she changes them, also in an entry
-  opened again. One saved before about something else keeps what it says.
+  opened again. What she picked comes back when the time does. One saved before about something else keeps what it says.
 - **Stain is called Spotting** in English; the Hebrew and Yiddish words stay כתם and פלעק. It is still saved as `stain`
   (`ShailahKind.SPOTTING`), so old entries, backups and shared calendars read as they did.
 - **A little ring marks a day whose bedikah was not clean** (`DayTints.bedikahNotClean`, `drawNotClean`), on any kind of

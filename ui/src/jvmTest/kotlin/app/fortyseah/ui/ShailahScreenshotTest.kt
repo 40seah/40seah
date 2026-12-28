@@ -286,7 +286,8 @@ class ShailahScreenshotTest : ScreenshotTests() {
             val asked = @Composable { EntryShot(before, draft) }
             val effect = textsDrawn(content = asked).flatMap(String::lines)
             assertTrue(string(Res.string.answer_effect_niddah_already) in effect && why in effect, "$effect")
-            lightAndDark("hefsek-cancelled-answer-$tag", rtl, content = asked)
+            // Tall enough for all that the answer brings.
+            lightAndDark("hefsek-cancelled-answer-$tag", rtl, height = 1200, content = asked)
             val shown = @Composable { TodayShot(today) }
             assertTrue(why in textsDrawn(content = shown), "on Today in $tag")
             lightAndDark("hefsek-cancelled-today-$tag", rtl, content = shown)

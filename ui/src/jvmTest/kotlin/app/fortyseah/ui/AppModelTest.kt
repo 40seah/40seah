@@ -1667,7 +1667,7 @@ class AppModelTest {
         // From the wait to a day before her period, when she was permitted: there a spot waits for an answer.
         asksBeforeTheHefsek()
         model.entry.pickDate(LocalDate(2026, 11, 25))
-        assertEquals(ShailahKind.entries, about().first)
+        assertEquals(Triple(ShailahKind.entries, null, ShailahOutcome.PENDING), about(), "she says what")
         model.entry.pickDate(LocalDate(2026, 12, 2))
         assertEquals(onlySpotting, about())
         model.entry.cancel()
@@ -1678,12 +1678,18 @@ class AppModelTest {
         model.entry.pressOn(LocalDate(2026, 12, 3), Action.HEFSEK)
         model.entry.pickType(EntryType.SHAILAH)
         model.entry.pickClock(LocalTime(21, 0))
-        assertEquals(ShailahKind.entries, about().first)
+        assertEquals(Triple(ShailahKind.entries, null, ShailahOutcome.PENDING), about())
         model.entry.pickKind(ShailahKind.BEDIKAH)
         model.entry.pickOutcome(ShailahOutcome.NIDDAH)
-        assertEquals(Triple(ShailahKind.entries, ShailahKind.BEDIKAH, ShailahOutcome.NIDDAH), about())
-        model.entry.pickClock(LocalTime(13, 0))
-        assertEquals(onlySpotting, about())
+        val picked = Triple(ShailahKind.entries, ShailahKind.BEDIKAH, ShailahOutcome.NIDDAH)
+        assertEquals(picked, about())
+        // The wrong hour and back, by way of another of the wait: what she picked is there again.
+        for (hour in listOf(13, 14)) {
+            model.entry.pickClock(LocalTime(hour, 0))
+            assertEquals(onlySpotting, about())
+        }
+        model.entry.pickClock(LocalTime(21, 0))
+        assertEquals(picked, about())
     }
 
     @Test
@@ -1696,6 +1702,16 @@ class AppModelTest {
         assertEquals(onlySpotting, about())
         model.entry.pickDate(LocalDate(2026, 12, 5))
         assertEquals(Triple(ShailahKind.entries, ShailahKind.SPOTTING, ShailahOutcome.PENDING), about())
+    }
+
+    @Test
+    fun aKeptSpotOpenedMonthsLaterIsStillOnlyKept() {
+        store.add(sampleSeparation())
+        val at = Instant.parse("2026-12-02T15:00:00Z")
+        val spot = store.entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.SPOTTING)
+        now = Instant.parse("2027-03-10T15:00:00Z")
+        model.entry.openEntry(spot.id)
+        assertEquals(onlySpotting, about())
     }
 
     @Test
