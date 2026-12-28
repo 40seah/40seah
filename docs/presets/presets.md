@@ -351,7 +351,7 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
 - `chassidish`: Kept like the vest itself, so mikvah night moves by the vest's setting (`KEPT`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: BB 11:13, p. קטז [136]: where the rav requires separation, "לא תטבול באותו הלילה ... אלא תמתין עד יום המחרת"; Agurah (pos 67, "וכן המנהג להחמיר")
   - Who holds otherwise: Ask a rav, the date kept (`ASK_RAV`): BB 18:6, 11:13 ("תעשה שאלת חכם"); OH 184:4 (a rav may permit). Waived: Megged 184:2 ("שפיר מקילין"). Maharsham 6:37 lenient; Chasam Sofer YD 179 stringent even for a vest that is not kavua (lenient only where there is no other way, "וכדי שלא תתגרש"); in practice "תלוי לפי ראות עיני המורה, ובפרט ברגילה לראות תמיד ביום" (BB 18 n. יז, p. ריט [239])
-- `general-ashkenazi`: Waived, with a bedikah before (`WAIVED_AFTER_BEDIKAH`)
+- `general-ashkenazi`: Waived, with a bedikah before (`WAIVED_AFTER_BEDIKAH`); kept when she immerses on a night that was not planned, as no note told her of the bedikah **(cautious default)**
   - Who holds it: SSH 184:2:2, p. שפ [387] ("ובליל טבילה ... מותרת בעונה זו בלי התרה, אם עדיין אין לה הרגשה של סימני הגוף, ותבדוק קודם תשמיש"); p. כב [29]
   - Who holds otherwise: as Chassidish
 - `chabad`: Waived (`WAIVED`); moot, as Chabad keeps no Or Zarua onah
@@ -363,7 +363,7 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
 - `ovadia-yosef`: Waived (`WAIVED`); moot
   - Who holds it: as above. For those who keep it by custom, his sefarim quote only leniency on mikvah night: the Tiferes Tzvi in TH 1, 2:15 note, p. קטז [166] ("אם חל ליל טבילה אז, יש להקל משום מצות עונה"); the Ein Yedid in YT 184:2 note, p. צד [98] ("וכגון שחל ליל הטבילה בעונת או"ז דאז אין להחמיר"), quoted while rejecting its main ruling, and again in YT 184:23 note, pp. קט-קי [113-114] ("אולם בעונת או"ז מותרת היא בכה"ג")
   - Who holds otherwise: Ask a rav: BB 18:6
-- `mordechai-eliyahu`: Waived, with a bedikah before (`WAIVED_AFTER_BEDIKAH`)
+- `mordechai-eliyahu`: Waived, with a bedikah before (`WAIVED_AFTER_BEDIKAH`); kept when she immerses on a night that was not planned, as `general-ashkenazi` **(cautious default)**
   - Who holds it: DTH Q&A on 6:5 (group ג, onah beinonis), p. 92 [90]: an Ashkenazi woman after a ketem, whose mikvah night is the night of day 30 (the night before the day onah of onah beinonis), may immerse and check before relations, "ת: כן" (citing PT 184:22 and Ben Ish Chai, Shanah Sheniyah, Tzav 6). Asked of the onah before onah beinonis; posthumous edition only. The Kitzur's text as printed in KDH (155:2, p. תקצז [619]): "או שחל טבילתה בלילה שלפני עונת הוסת – לא יחמיר". It names no bedikah. His note ג says nothing on mikvah night; it adds "גם כלה שליל חתנתה הוא סמוך לוסתה תשאל חכם". This is the Kitzur's wording, not his own
   - Who holds otherwise: Ask a rav: BB 18:6. DT p. סב [71] (lifetime), on a mikvah night "סמוך לוסתה": "יש המתירים אותה לבעלה ויש האוסרים, ולכן תשאל האשה שאלת חכם במקרה כזה" (citing PT 184:22 and Ben Ish Chai Tzav 6, as the DTH Q&A does). It does not say whether it means the vest's own onah or the onah before
 

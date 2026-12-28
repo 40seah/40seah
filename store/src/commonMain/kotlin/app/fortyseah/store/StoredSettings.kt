@@ -116,7 +116,7 @@ open class StoredSettings(
         }
     }
 
-    /** Saves [value] for the shared [setting] if it never had one, as older than any change, so any other replaces it. */
+    /** Saves [value] for the shared [setting] if it never had one, older than any change, so any other replaces it. */
     protected fun putStart(
         setting: Setting,
         value: JsonElement,

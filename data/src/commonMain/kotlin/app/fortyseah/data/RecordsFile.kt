@@ -41,8 +41,8 @@ object RecordsFile {
     }
 
     /**
-     * Restores a document into [store], and gives the preset it was counted by, if known. A phone with no entry takes it
-     * whole, in place of what was set there; on any other the newer rows win, so twice is safe (ADR 0143).
+     * Restores a document into [store], and gives the preset it was counted by, if known. A phone with no entry takes
+     * it whole, in place of what was set there; on any other the newer rows win, so twice is safe (ADR 0143).
      */
     fun apply(
         store: LocalStore,

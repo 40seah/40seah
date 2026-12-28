@@ -149,7 +149,7 @@ class BedikosCardTest {
 
     @Test
     fun theMissedBedikahQuestionSaysWhatFollowsForThatDay() {
-        // Synthetic: under General Ashkenazi, day 1 with none only moves mikvah night, and day 7 starts the count again.
+        // Synthetic: under General Ashkenazi, day 1 missed only moves mikvah night, and day 7 starts the count again.
         val general = Presets.of(PresetId.GENERAL_ASHKENAZI).copy(bedikos = EVERY_BEDIKAH)
         val moves = string(Res.string.missing_bedikah_moves)
         val again = string(Res.string.missing_bedikah_recount)

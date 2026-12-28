@@ -139,7 +139,7 @@ class RecordsModel internal constructor(
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "$APP_NAME-${core.now().utcDate()}.$APP_NAME"
 
-    /** Restores [file]: its records are replayed, so entries on this phone stay and the newer change wins. */
+    /** Opens [file] with its [passphrase] and restores it, as [RecordsFile.apply] says. */
     suspend fun importFile(
         file: ByteArray,
         passphrase: String,

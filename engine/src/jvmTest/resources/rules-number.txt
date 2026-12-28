@@ -100,3 +100,4 @@ fixture/92-general-ashkenazi-day-31-is-set-aside-for-the-night-she-immersed 9 a7
 fixture/93-ovadia-yosef-day-30-on-mikvah-night-is-permitted 9 c2bcd6c87aac5d53367fa7db913998e5029c56d21a98139442480dee1880d1a0
 fixture/94-mordechai-eliyahu-an-or-zarua-onah-on-mikvah-night 9 988d882496097e028d05b5e2708f68bcf44ecc43b749cbf29c7882b3e2924b6a
 fixture/95-mordechai-eliyahu-an-or-zarua-onah-on-a-night-not-planned-is-kept 9 bb66a009d2c0116ee9a67e7e40af948c2e0e78da49ad5059759975959563cb05
+fixture/96-general-ashkenazi-after-a-birth-the-weekday-vest-and-the-interval-are-kept 9 1a72aba50080e67ae0af284c0303fabd4fe9466dc958ef728074ef4887fa6aef

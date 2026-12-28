@@ -99,7 +99,7 @@ class SettingsRepository internal constructor(
         }
     }
 
-    /** A new phone's preset, until she picks one, this one too, or her calendar comes from elsewhere with its own (ADR 0143). */
+    /** A new phone's preset, until she picks one, this one too, or her calendar comes with its own (ADR 0143). */
     fun startOnNewPhonesPreset() = putStart(preset, JsonPrimitive(PresetId.NEW_PHONE.key))
 
     /** She went on with the preset a new phone marked: it is her pick from now on. */

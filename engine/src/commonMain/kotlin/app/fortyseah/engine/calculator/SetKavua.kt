@@ -51,8 +51,8 @@ internal class SetKavua(
     fun cancelsAt(slot: OnahSlot): Boolean = cancelsOnahBeinonis && inEffectAt(slot) && !inDoubtAt(slot)
 
     /**
-     * Whether, by `STRAY_AND_BEINONIS_KEPT`, onah beinonis is kept beside it after the flow [s]: one off it, or one after
-     * which its next onah is before [day30], so that onah beinonis comes only once it passed.
+     * Whether, by `STRAY_AND_BEINONIS_KEPT`, onah beinonis is kept beside it after the flow [s]: one off it, or one
+     * after which its next onah is before [day30], so that onah beinonis comes only once it passed.
      */
     fun leavesBeinonisAfter(
         s: Source,

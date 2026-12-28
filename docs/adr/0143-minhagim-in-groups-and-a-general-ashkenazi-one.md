@@ -37,6 +37,9 @@ while no phone in use changes with the update.
   | `separation.missed-bedikah-day` | `ADD_A_DAY_IF_CHECKED_BETWEEN` | A missed day 7 adds a day only with a bedikah on a day between |
   | `separation.day-31-on-mikvah-night` | `KEPT_AFTER_NIGHT_ONSET` | Day 31's night is set aside for mikvah night after a day onset |
 
+  In the months after a birth, when a vest is kept only lechumra, the fixed interval does not put the weekday vest away:
+  both are kept, the stricter side.
+
   The months after a birth stay 24 with a leap month counted, as his summary has them (189:33:5): he brings the
   dispute over a 25th and does not decide it.
 - **An onah set aside for mikvah night is not kept that night.** The app showed her as separated by it even after the
@@ -64,12 +67,13 @@ while no phone in use changes with the update.
 - **The page names the minhag** after a restore that changed it, or whose file was counted by another.
 
 `SettingsTest`, `GeneralAshkenaziPresetTest`, `ReplayTest`, `SetupQuestionsTest`, `LockAndExportTest` and golden fixtures 70
-to 95 hold these.
+to 96 hold these.
 
 ## Consequences
 
 - No other preset's values changed. `Engine.RULES_NUMBER` goes up to 9 for the onah set aside for mikvah night: under
-  a Custom with one, or either preset under General Sephardi, that night is no longer shown as separated.
+  a Custom with one, or either preset under General Sephardi, that night is no longer shown as separated. An onah
+  waived only after a bedikah is still kept on a night that was not planned.
 - An older version of the app that is sent a calendar under General Ashkenazi asks to be updated, as for any preset it
   does not know.
 - The short sources under Help are written for Chassidish's rulings. Under General Ashkenazi, as under every other

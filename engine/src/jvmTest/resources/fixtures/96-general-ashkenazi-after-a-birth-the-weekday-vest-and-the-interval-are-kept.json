@@ -1,0 +1,27 @@
+{
+  "name": "General Ashkenazi: after a birth a fourth Sunday leaves the weekday vest beside the interval",
+  "notes": "Synthetic. As fixture 80, after a birth on 1 December 2026: within 24 months each is kept only lechumra (Shiurei Shevet Halevi 189:33:5), so the interval does not put the weekday vest away, the stricter side. 23 May, a Sunday four weeks after 25 April, is kept with the onah before it, and so is 26 May, the interval from 28 April. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-05-22", "2027-05-26"],
+  "entries": [
+    { "type": "birth", "at": "2026-12-01T10:00" },
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" },
+    { "type": "sighting", "at": "2027-03-28T10:00" },
+    { "type": "sighting", "at": "2027-04-28T10:00" }
+  ],
+  "kavuaDecisions": [{ "key": "weekday:4:0:day:2:lechumra", "choice": "accepted" }],
+  "expect": {
+    "onahs": {
+      "night of 2027-05-22": ["or-zarua"],
+      "day of 2027-05-23": ["kavua-weekday"],
+      "night of 2027-05-25": ["or-zarua"],
+      "day of 2027-05-26": ["kavua-haflagah29"],
+      "night of 2027-05-26": ["beinonis30"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["weekday:4:0:day:2:lechumra", "haflagah:29:0:day:2:lechumra"]
+  }
+}
