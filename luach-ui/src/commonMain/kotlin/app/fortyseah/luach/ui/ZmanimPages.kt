@@ -195,7 +195,7 @@ internal fun ZmanPage(
     if (key == CalendarTime.CANDLE_LIGHTING.key) {
         val rules = remember(model.revision) { shitos.rules }
         val note = chosenText(shitos, key)
-        ZmanimCard(key, rules, emptyMap(), place, now, note, shitos::saveRules, onShitos = { _, _ -> })
+        ZmanimCard(key, rules, emptyMap(), emptyMap(), place, now, note, shitos::saveRules, onShitos = { _, _ -> })
         return
     }
     val choice = remember(key, model.revision) { shitos.choice(key) }

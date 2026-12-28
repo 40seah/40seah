@@ -32,7 +32,6 @@ import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.searchableSettings
 import app.fortyseah.ui.settings.settingsFound
-import app.fortyseah.zmanim.ui.res.tab_zmanim
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
@@ -41,7 +40,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
-import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The search on Settings: what it finds, and where a tap on it leads. */
 class SettingsSearchTest : ScreenshotTests() {
@@ -186,8 +184,6 @@ class SettingsSearchTest : ScreenshotTests() {
                     "Shabbos" to Res.string.settings_shabbos,
                     "Shabbat" to Res.string.settings_shabbos,
                     "PIN" to Res.string.settings_app_lock,
-                    "chatzos" to ZmanimRes.string.tab_zmanim,
-                    "Kiddush Levana" to ZmanimRes.string.tab_zmanim,
                 ),
             "he" to
                 listOf(

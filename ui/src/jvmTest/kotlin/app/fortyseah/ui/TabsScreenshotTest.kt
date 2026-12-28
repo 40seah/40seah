@@ -226,10 +226,8 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-rule-$suffix", rtl) {
             SettingCard(Card.Rule("separation.mikvah-night-after-rest-day"), model, platform)
         }
-        themed("settings-zmanim-$suffix", rtl, height = WHOLE_LIST) { SettingCard(CardKind.ZMANIM, model, platform) }
-        val moon = listOf(LuachZman.EARLIEST_KIDDUSH_LEVANA, LuachZman.LATEST_KIDDUSH_LEVANA)
-        val luach = (listOf(LuachZman.DAWN, LuachZman.PLAG_HAMINCHA) + moon).map(ZmanimTable::key)
-        (luach + CalendarTime.NIGHTFALL.key).forEach { key ->
+        themed("settings-zmanim-$suffix", rtl) { SettingCard(CardKind.ZMANIM, model, platform) }
+        listOf(CalendarTime.NIGHTFALL.key, ZmanimTable.key(LuachZman.DAWN)).forEach { key ->
             themed(
                 "settings-${key.replace('.', '-')}-$suffix",
                 rtl,
@@ -552,8 +550,5 @@ class TabsScreenshotTest : ScreenshotTests() {
     private companion object {
         /** The longest a title, a button or a row's label is, in letters: a longer text explains. */
         const val LONGEST_LABEL = 40
-
-        /** Tall enough, in dp, for the zmanim settings with every time to be drawn to their end. */
-        const val WHOLE_LIST = 1250
     }
 }

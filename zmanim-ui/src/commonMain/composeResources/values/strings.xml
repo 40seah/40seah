@@ -63,7 +63,7 @@
     <string name="zmanim_tonight">Tonight: %1$s</string>
     <string name="zmanim_this_friday">This Friday: %1$s</string>
     <string name="zmanim_out_of_range">That value is out of range.</string>
-    <string name="zmanim_choose_shitos">Turn on each time your luach prints. Under each is its time today, if it has one.</string>
+    <string name="zmanim_choose_shitos">Turn on each time your luach prints. Each shows its time today.</string>
     <string name="zmanim_reset_list">Reset the list</string>
     <string name="zmanim_reset_list_title">Reset the list?</string>
     <string name="zmanim_reset_list_text">The Zmanim page shows its starting times again. Nightfall and candle lighting stay as they are.</string>

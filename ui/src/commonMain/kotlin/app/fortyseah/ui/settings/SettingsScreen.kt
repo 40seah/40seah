@@ -6,6 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import app.fortyseah.calendar.ui.CalendarChoices
 import app.fortyseah.calendar.ui.calendarName
+import app.fortyseah.data.OFFERED_SHITOS
 import app.fortyseah.design.parts.ActionRow
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.Choices
@@ -257,6 +258,7 @@ fun SettingCard(
             CardKind.ZMANIM -> {
                 ZmanimSettingsPage(
                     model.rememberHalachic().time,
+                    OFFERED_SHITOS,
                     model.rememberShitos(),
                     onOpen = { model.pages.open(Card.Zman(it)) },
                     onShitos = model.settings::setShitos,
@@ -587,6 +589,7 @@ private fun ZmanCard(
     ZmanimCard(
         key,
         settings.time,
+        OFFERED_SHITOS,
         model.rememberShitos(),
         model.locations.place,
         model.now(),

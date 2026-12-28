@@ -2,6 +2,7 @@ package app.fortyseah.testing
 
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.OFFERED_SHITOS
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.STARTING_SHITOS
 import app.fortyseah.places.Place
@@ -102,6 +103,9 @@ val homePlace = TestSetting("home-place")
 
 /** Every luach time with all its shitos on. */
 val everyShita: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { it.shitos }
+
+/** The luach times 40seah's Zmanim page can have, with all their shitos on. */
+val offeredShitos: Map<LuachZman, List<Shita>> = OFFERED_SHITOS
 
 /** Every luach time's starting shitos: what a phone shows before any is chosen. */
 val startingShitos: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { STARTING_SHITOS[it].orEmpty() }

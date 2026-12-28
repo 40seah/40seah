@@ -57,7 +57,7 @@
     <string name="zmanim_tonight">היינט ביי נאכט: %1$s</string>
     <string name="zmanim_this_friday">דעם פרייטאג: %1$s</string>
     <string name="zmanim_out_of_range">דער נומער איז אויסער די גרעניצן.</string>
-    <string name="zmanim_choose_shitos">שטעלט אן יעדן זמן וואס שטייט אין אייער לוח. ביי יעדן שטייט זיין זמן פאר היינט, אויב עס איז דא.</string>
+    <string name="zmanim_choose_shitos">שטעלט אן יעדן זמן וואס שטייט אין אייער לוח. ביי יעדן שטייט זיין זמן פאר היינט.</string>
     <string name="zmanim_reset_list">צוריקשטעלן די רשימה</string>
     <string name="zmanim_reset_list_title">צוריקשטעלן די רשימה?</string>
     <string name="zmanim_reset_list_text">דער זמנים בלאט וועט נאכאמאל ווייזן די זמנים פון אנהייב. צאת הכוכבים און ליכט צינדן בלייבן ווי זיי זענען.</string>

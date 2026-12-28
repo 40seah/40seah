@@ -32,7 +32,6 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         val day: LocalDate,
         val full: Boolean,
         val dark: Boolean = false,
-        val height: Int = TestWindow.PHONE.height,
         val fontScale: Float = 1f,
         val pulledDown: Boolean = false,
         val window: TestWindow = TestWindow.PHONE,
@@ -40,8 +39,8 @@ class ZmanimScreenshotTest : ScreenshotTests() {
     )
 
     /**
-     * Today's page, Shabbos by Chabad's times, Erev Pesach with every shita and the times of chametz, and at the largest
-     * text the pull-down open, with All times on and Another city off, and a small phone on its side; in every language.
+     * Today's page, Shabbos by Chabad's times, one three days on (with the Today chip), and at the largest text the
+     * pull-down open, with All times on and Another city off, and a small phone on its side; in every language.
      */
     @Test
     fun thePageDrawsInEveryLanguageAndTheme() =
@@ -49,7 +48,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
             listOf(
                 Shot("zmanim", friday, full = false),
                 Shot("zmanim-havdalah", friday.plusDays(1), full = false, clock = chabadClock),
-                Shot("zmanim-full", LocalDate(2027, 4, 21), full = true, dark = true, height = WHOLE_PAGE),
+                Shot("zmanim-full", friday.plusDays(3), full = true, dark = true),
                 Shot("zmanim-strip-large-text", friday, full = true, fontScale = LARGEST_FONT, pulledDown = true),
                 Shot(
                     "zmanim-strip-large-text-dark",
@@ -64,7 +63,6 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                     friday.plusDays(1),
                     full = true,
                     dark = true,
-                    height = SMALL_SIDE.height,
                     fontScale = LARGEST_FONT,
                     window = SMALL_SIDE,
                 ),
@@ -72,7 +70,6 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                     "zmanim-side-strip-large-text",
                     friday.plusDays(1),
                     full = true,
-                    height = TINY_SIDE.height,
                     fontScale = LARGEST_FONT,
                     pulledDown = true,
                     window = TINY_SIDE,
@@ -84,7 +81,6 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                     rtl,
                     shot.dark,
                     shot.window,
-                    height = shot.height,
                     fontScale = shot.fontScale,
                     tap = handle.takeIf { shot.pulledDown },
                 ) {
@@ -94,14 +90,12 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         }
 
     /**
-     * Every shita, on a Shabbos whose Havdalah has a row of its own: whole, or a scroll away, in every window, with a
-     * time on its first screen. In the whole window, by which the headings are sized, with an app's tabs.
+     * All times on a Shabbos by Chabad's times, the longest page: whole, or a scroll away, in every window, with a time
+     * on its first screen. In the whole window, by which the headings are sized, with an app's tabs.
      */
     @Test
     fun thePageIsWholeOrAScrollAwayInEveryWindowAndOpensOnATime() {
-        // Its evening has the last time of Kiddush Levana too, one of the longest names.
-        val shabbos = LocalDate(2027, 2, 20)
-        val page = @Composable { SampleFrame { Page(shabbos, full = true, chabadClock, it) } }
+        val page = @Composable { SampleFrame { Page(friday.plusDays(1), full = true, chabadClock, it) } }
         inEveryWindow("zmanim", mapOf("full" to page)) { name, window, fontScale, rtl, content ->
             drawnWhole(name, window, rtl, fontScale, check = { scene ->
                 val times = scene.placedNodes().filter { node -> textsOf(node).any(CLOCK_TIME::containsMatchIn) }
@@ -122,9 +116,4 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                 }
             }
         }
-
-    private companion object {
-        /** Tall enough, in dp, for the page with every shita to be drawn to its end. */
-        const val WHOLE_PAGE = 2600
-    }
 }

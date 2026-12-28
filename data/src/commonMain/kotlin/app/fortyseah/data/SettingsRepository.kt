@@ -29,9 +29,12 @@ internal class CalendarSetting(
     override val scope get() = SettingScope.SHARED
 }
 
-/** The luach times on 40seah's Zmanim page until she chooses: dawn at 16.1° and midday. */
-val STARTING_SHITOS: Map<LuachZman, List<Shita>> =
-    listOf(LuachZman.DAWN, LuachZman.MIDDAY).associateWith { it.shitos.take(1) }
+/** The luach times 40seah's Zmanim page can have, each with its shitos; the zmanim app has them all (ADR 0144). */
+val OFFERED_SHITOS: Map<LuachZman, List<Shita>> =
+    listOf(LuachZman.DAWN, LuachZman.MIDDAY).associateWith { it.shitos.take(2) }
+
+/** Those on until she chooses: dawn at 16.1° and midday. */
+val STARTING_SHITOS: Map<LuachZman, List<Shita>> = OFFERED_SHITOS.mapValues { (_, shitos) -> shitos.take(1) }
 
 /** 40seah's settings: this phone's own as [StoredSettings] keeps them, and her minhag, which is shared. */
 class SettingsRepository internal constructor(

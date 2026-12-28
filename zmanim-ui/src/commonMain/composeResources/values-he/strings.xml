@@ -58,7 +58,7 @@
     <string name="zmanim_tonight">הלילה: %1$s</string>
     <string name="zmanim_this_friday">ביום שישי הקרוב: %1$s</string>
     <string name="zmanim_out_of_range">הערך הזה מחוץ לטווח.</string>
-    <string name="zmanim_choose_shitos">יש להפעיל כל זמן שמופיע בלוח שלך. ליד כל אחד מופיע הזמן שלו היום, אם יש.</string>
+    <string name="zmanim_choose_shitos">יש להפעיל כל זמן שמופיע בלוח שלך. ליד כל אחד מופיע הזמן שלו היום.</string>
     <string name="zmanim_reset_list">איפוס הרשימה</string>
     <string name="zmanim_reset_list_title">לאפס את הרשימה?</string>
     <string name="zmanim_reset_list_text">מסך הזמנים יציג שוב את זמני ברירת המחדל. צאת הכוכבים והדלקת הנרות לא ישתנו.</string>

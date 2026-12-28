@@ -46,6 +46,13 @@ class SettingsRepositoryTest {
     }
 
     @Test
+    fun theLuachListOffersTwoDawnsAndMiddayAlone() =
+        assertEquals(
+            mapOf("dawn" to listOf("16.1-degrees", "72-minutes"), "midday" to listOf("chatzos")),
+            OFFERED_SHITOS.entries.associate { (zman, shitos) -> zman.key to shitos.map { it.key } },
+        )
+
+    @Test
     fun aNewPhoneStartsOnGeneralAshkenaziUntilShePicks() {
         settings.startOnNewPhonesPreset()
         assertEquals(Presets.of(PresetId.GENERAL_ASHKENAZI), settings.halachic())

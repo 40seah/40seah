@@ -140,17 +140,6 @@ fun warningText(warning: ShitaWarning?): String? =
 @Composable
 fun aboutText(zman: LuachZman): String = stringResource(Res.allStringResources.named(ZmanimTable.key(zman) + ".about"))
 
-/** What stands under [shita] where it is chosen: the time it gives, [at], if any, and the library's warning. */
-@Composable
-fun shitaNote(
-    shita: Shita,
-    at: Instant?,
-    place: Place?,
-): String? =
-    dateLineOrNull(
-        listOfNotNull(place?.let { p -> at?.let { timeText(it, p.timeZone) } }, warningText(shita.warning)),
-    )
-
 /** The quiet line under a row of the Zmanim page: "72 minutes after sunset", "At sea level". */
 @Composable
 fun howText(how: How): String =

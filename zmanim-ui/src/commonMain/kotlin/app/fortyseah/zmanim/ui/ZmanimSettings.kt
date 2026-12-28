@@ -47,7 +47,6 @@ import app.fortyseah.zmanim.ui.res.zmanim_tonight
 import app.fortyseah.zmanim.ui.text.aboutText
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.minutesText
-import app.fortyseah.zmanim.ui.text.shitaNote
 import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.validOrNull
 import kotlinx.datetime.DayOfWeek
@@ -59,11 +58,12 @@ import kotlin.time.Instant
 
 /**
  * The Zmanim settings page (ADR 0042): the times the calendar counts by, then the luach times. [onOpen] opens a
- * row's card by its zmanim table key; the app that hosts the page saves each change.
+ * row's card by its zmanim table key; the app that hosts the page says which are [offered] and saves each change.
  */
 @Composable
 fun ZmanimSettingsPage(
     rules: TimeRules,
+    offered: Map<LuachZman, List<Shita>>,
     shitos: Map<LuachZman, List<Shita>>,
     onOpen: (String) -> Unit,
     onShitos: (LuachZman, List<Shita>) -> Unit,
@@ -72,9 +72,9 @@ fun ZmanimSettingsPage(
     Section(stringResource(Res.string.zmanim_calendar_uses)) { CalendarTimeRows(rules, onOpen) }
     Note(stringResource(Res.string.zmanim_sea_level_note))
     Section(stringResource(Res.string.zmanim_on_page)) {
-        LuachZman.entries.forEach { zman ->
+        offered.forEach { (zman, choices) ->
             val on = shitos[zman].orEmpty()
-            val only = zman.only
+            val only = choices.singleOrNull()
             if (only != null) {
                 ToggleRow(stringResource(zman.title), on.isNotEmpty(), { checked ->
                     onShitos(zman, if (checked) listOf(only) else emptyList())
@@ -117,12 +117,13 @@ fun zmanimCardTitle(key: String): StringResource = CalendarTime.of(key)?.title ?
 
 /**
  * The card of the row with zmanim table [key]: a calendar time's editor, with the time it gives at [place] and the
- * host's [note] on what follows, or a switch for each shita of a luach time, with its time today. Any other key throws.
+ * host's [note] on what follows, or a switch for each [offered] shita of a luach time. Any other key throws.
  */
 @Composable
 fun ZmanimCard(
     key: String,
     rules: TimeRules,
+    offered: Map<LuachZman, List<Shita>>,
     shitos: Map<LuachZman, List<Shita>>,
     place: Place?,
     now: Instant,
@@ -152,7 +153,15 @@ fun ZmanimCard(
         }
 
         null -> {
-            ShitaSwitches(ZmanimTable.zmanOf(key), rules, shitos, place, today, onShitos)
+            val zman = ZmanimTable.zmanOf(key)
+            ShitaSwitches(
+                zman,
+                rules,
+                offered.getValue(zman),
+                shitos[zman].orEmpty(),
+                place,
+                today,
+            ) { onShitos(zman, it) }
         }
     }
     note?.let { Note(it) }
@@ -200,31 +209,31 @@ private fun TimeItGives(
     Note(stringResource(text, timeText(at, place.timeZone)))
 }
 
-/** A switch for each shita of [zman], each with its time today at [place]; any number can be on. */
+/** A switch for each of [zman]'s [offered] shitos, turned if [on], each with its time today at [place]; any number can be on. */
 @Composable
 private fun ShitaSwitches(
     zman: LuachZman,
     rules: TimeRules,
-    shitos: Map<LuachZman, List<Shita>>,
+    offered: List<Shita>,
+    on: List<Shita>,
     place: Place?,
     today: LocalDate?,
-    onShitos: (LuachZman, List<Shita>) -> Unit,
+    onShitos: (List<Shita>) -> Unit,
 ) {
     Note(aboutText(zman))
     Note(stringResource(Res.string.zmanim_choose_shitos))
-    val on = shitos[zman].orEmpty()
     val times =
         remember(zman, rules, place, today) {
             if (place == null || today == null) return@remember emptyMap()
-            HalachicClock(rules).luach(today, place, mapOf(zman to zman.shitos)).associate { it.shita to it.at }
+            HalachicClock(rules).luach(today, place, mapOf(zman to offered)).associate { it.shita to it.at }
         }
     Section(null) {
-        zman.shitos.forEach { shita ->
+        offered.forEach { shita ->
             ToggleRow(
                 shitaText(shita),
                 shita in on,
-                { checked -> onShitos(zman, zman.shitos.filter { if (it == shita) checked else it in on }) },
-                note = shitaNote(shita, times[shita], place),
+                { checked -> onShitos(offered.filter { if (it == shita) checked else it in on }) },
+                note = place?.let { p -> times[shita]?.let { timeText(it, p.timeZone) } },
             )
         }
     }

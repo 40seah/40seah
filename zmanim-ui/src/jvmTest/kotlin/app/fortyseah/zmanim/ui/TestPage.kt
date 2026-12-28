@@ -3,7 +3,7 @@ package app.fortyseah.zmanim.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.everyShita
+import app.fortyseah.testing.offeredShitos
 import app.fortyseah.testing.startingClock
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.ui.model.zmanimDay
@@ -14,7 +14,7 @@ import kotlin.time.Instant
 internal val fridayNoon = Instant.parse("2026-12-11T17:00:00Z")
 internal val friday = LocalDate(2026, 12, 11)
 
-/** The Zmanim page of [day] in Brooklyn by [clock], with every time by every shita when [full]; no tap does anything. */
+/** The Zmanim page of [day] in Brooklyn by [clock], with every time 40seah has when [full]; no tap does anything. */
 @Composable
 internal fun Page(
     day: LocalDate,
@@ -25,7 +25,7 @@ internal fun Page(
     brooklyn,
     day,
     0,
-    { zmanimDay(it, brooklyn, clock, if (full) everyShita else emptyMap()) },
+    { zmanimDay(it, brooklyn, clock, if (full) offeredShitos else emptyMap()) },
     fridayNoon,
     full,
     false,
