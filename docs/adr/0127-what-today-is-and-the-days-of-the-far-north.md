@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-27
+- Amends: [0121](0121-kosherkotlin-first.md), [0126](0126-every-zman-and-its-strict-minute.md)
 
 ## Context
 
@@ -18,25 +19,31 @@ not go down far enough for nightfall, and there the owner decided on 27 December
 - **The molad is the coming month's** (`comingMolad`). On Shabbos Mevorchim the library's own is still the month that is
   ending, and what is announced is the next.
 - **The library has no time for when a fast begins and ends or when Chanukah candles are lit,** so `Observances.kt` says
-  which of its times each goes by. A fast is from dawn to nightfall, and Tisha B'Av from sunset. The Omer is counted from
-  nightfall to dawn. Where the sun stays above the chosen dawn it is the clock's own, by minutes before sunrise.
+  which of its times each goes by. A fast is from dawn (Orach Chaim 564:1) to nightfall (562:1), and Tisha B'Av from sunset
+  (553:2). The Omer is counted from nightfall (489:2) and all night (489:1), to dawn. Where the sun stays above the chosen
+  dawn it is the clock's own, by minutes before sunrise.
 - **Chanukah candles are lit at nightfall,** by the owner's decision of 27 December 2026, or 20 minutes after sunset or at
   sunset for who chooses so (`ChanukahLighting`; Yisroel Vehazmanim vol. 1, siman 55, pp. 642-649 and 659). On Friday they
-  are lit at candle lighting, before the Shabbos candles, and after Shabbos never before it ends.
-- **Kiddush Levana has one time for the month,** from the luach's list by the two shitos chosen (ADR 0126).
+  are lit at candle lighting, before the Shabbos candles (Orach Chaim 679:1), and after Shabbos never before it ends.
+- **Kiddush Levana has one time for the month,** by the two shitos chosen (ADR 0126). Far west of Yerushalayim three days
+  after the molad can fall on the month's first night, a civil day before its first. A time that falls by day waits for the
+  nightfall below, where the luach's list still goes by the clock's.
 - **One function says what the sun does on a day,** `HalachicClock.sunDay`, by the day at the place:
 
   | `SunKind` | The day goes by |
   |---|---|
   | `ORDINARY` | Its own times |
-  | `NEVER_DARK`: it sets, but does not reach a nightfall in degrees | Its sunset, and the library's solar midnight for nightfall (Yisroel Vehazmanim vol. 1, siman 21, pp. 314-317) |
+  | `NEVER_DARK`: it sets, but does not reach a nightfall or havdalah in degrees | Its sunset, and the library's solar midnight for the one it does not reach (Yisroel Vehazmanim vol. 1, siman 21, pp. 314-317) |
   | `NEVER_SETS` | The Ben Ish Chai's sunset, when the sun is due west (Rav Pealim vol. 2, Sod Yesharim 4), and solar midnight for nightfall (Teshuvos Vehanhagos 1:315 and 5:84): the stricter of both at each end |
   | `NEVER_RISES`, with some light | Nightfall by degrees; no sunset and no candle lighting (Yisroel Vehazmanim vol. 1, p. 315) |
-  | `ALWAYS_DARK`: past nightfall all day | No time, as no accepted opinion was found |
+  | `ALWAYS_DARK`: past nightfall all day | No time, not dawn either, as no accepted opinion was found |
 
 - **A nightfall in minutes stands wherever the sun sets.** Without a sunset to count from it is solar midnight when the sun
   never sets, and has no time when it never rises. It cannot say whether such a day is dark, so the library does: when the
   sun does not reach even 16.1°.
+
+- **No time is made up.** Without a sunrise there is no dawn by minutes, so a fast where the sun never sets has an end and
+  no beginning. On a night so short that dawn by minutes comes before nightfall, the Omer has a beginning and no end.
 
 ## Consequences
 

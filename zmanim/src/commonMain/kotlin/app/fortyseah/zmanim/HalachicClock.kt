@@ -112,7 +112,7 @@ class HalachicClock(
             sunrise,
             sunset,
             nightfall,
-            havdalah = afterSunset(z.havdalah, rules.havdalah ?: rules.nightfall).coerceAtLeast(nightfall),
+            havdalah = afterSunset(z.havdalah, rules.havdalahRule).coerceAtLeast(nightfall),
             candleLighting = rules.candleLighting(sunset),
             isApproximate = approximate,
             dawnIsApproximate = z.dawnIsFallback,

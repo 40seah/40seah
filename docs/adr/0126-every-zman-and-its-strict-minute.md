@@ -1,6 +1,6 @@
 # 0126. Every zman with its shitos, each to the minute on its strict side
 
-- Status: Accepted
+- Status: Accepted, amended by [0127](0127-what-today-is-and-the-days-of-the-far-north.md)
 - Date: 2026-12-27
 - Amends: [0029](0029-hefsek-and-mikvah-are-entries-of-a-day.md), [0042](0042-the-zmanim-table.md),
   [0121](0121-kosherkotlin-first.md)

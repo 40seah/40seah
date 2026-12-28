@@ -28,11 +28,9 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
-import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -42,7 +40,7 @@ class History(
 ) {
     val entries = mutableListOf<Entry>()
 
-    fun at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).instantIn(place.timeZone)
+    fun at(localDateTime: String): Instant = place.at(localDateTime)
 
     /** The user's answers to suggested kavua patterns, passed to every calculation. */
     val kavuaDecisions = mutableListOf<KavuaDecision>()

@@ -39,6 +39,7 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.add
+import app.fortyseah.testing.degreesClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Flag
@@ -62,8 +63,6 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.tour.TourPage
-import app.fortyseah.zmanim.TimeRules
-import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.ui.model.keyRows
 import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationSource
@@ -438,7 +437,7 @@ class SetupQuestionsTest {
     fun theCityPagesNightfallFollowsTheRules() {
         val model = opened(LocationPhone()).apply { locations.chooseDefaultPlace(brooklyn) }
         val before = timesIn(model).last()
-        model.settings.setCalendarTimes(TimeRules(TwilightRule.DegreesBelowHorizon(8.5)))
+        model.settings.setCalendarTimes(degreesClock.rules)
         val after = timesIn(model).last()
         assertNotEquals(before, after)
         val page = cityPage(model)

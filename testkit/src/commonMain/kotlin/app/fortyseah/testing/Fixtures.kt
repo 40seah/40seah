@@ -10,6 +10,8 @@ import app.fortyseah.store.db.FortyseahDatabase
 import app.fortyseah.store.recordJson
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
+import app.fortyseah.zmanim.instantIn
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -37,6 +39,9 @@ object TestPlaces {
     val miami = Place(25.7617, -80.1918, "America/New_York", label = "Miami")
     val losAngeles = Place(34.0522, -118.2437, "America/Los_Angeles", label = "Los Angeles")
 }
+
+/** The moment clocks at this place show [localDateTime], such as "2026-12-10T12:00". */
+fun Place.at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).instantIn(timeZone)
 
 /** A wall clock the test moves by hand. */
 class TestClock(

@@ -36,10 +36,10 @@ class KosherZmanim(
         )
     }
 
-    /** Nightfall and havdalah, never the earlier of them, with each rule's time given by [at]. */
+    /** Nightfall, and havdalah, which is never before it, with each rule's time given by [at]. */
     private fun nights(at: (TwilightRule) -> Instant?): Pair<Instant?, Instant?> {
         val nightfall = at(rules.nightfall)
-        return nightfall to nightfall?.let { at(rules.havdalah ?: rules.nightfall)?.coerceAtLeast(it) }
+        return nightfall to nightfall?.let { at(rules.havdalahRule)?.coerceAtLeast(it) }
     }
 
     /** [HalachicClock.sunDay]. */
@@ -51,9 +51,10 @@ class KosherZmanim(
         val times = day(date, place)
         if (times.havdalah != null) return SunDay(SunKind.ORDINARY, times)
         val midnight = calendar.chatzosHalayla.momentOfOccurrence
-        // Midnight when the sun stays up, midday when it stays far down. On the first day it stays up it still rose.
-        val polarStart = calendar.polarStartOfDayTeshuvosVehanhagos.momentOfOccurrence
-        val neverSets = times.sunset == null && (times.sunrise != null || polarStart == midnight)
+        // A day the sun rose on but did not set may be the summer's first or, by a hair, autumn's last: the next one tells.
+        val neverSets =
+            times.sunset == null &&
+                (calendar.sunStaysUp || calendarFor(date.dayOfNightAfter(), place).sunStaysUp)
         // The library gives the sun due west in the winter too, when it is below the horizon.
         val sunset = if (neverSets) calendar.polarSunsetBenIshChai.momentOfOccurrence else times.sunset
         val (nightfall, havdalah) =
@@ -61,14 +62,23 @@ class KosherZmanim(
         val kind =
             when {
                 neverSets -> SunKind.NEVER_SETS
+
                 sunset != null -> SunKind.NEVER_DARK
+
                 nightfall != null -> SunKind.NEVER_RISES
-                rules.nightfall is TwilightRule.DegreesBelowHorizon || polarStart != null -> SunKind.ALWAYS_DARK
+
+                rules.nightfall is TwilightRule.DegreesBelowHorizon -> SunKind.ALWAYS_DARK
+
+                // Minutes cannot say, so the library does: it has a start of the day where 16.1° is not reached.
+                calendar.polarStartOfDayTeshuvosVehanhagos.momentOfOccurrence != null -> SunKind.ALWAYS_DARK
+
                 else -> SunKind.NEVER_RISES
             }
         return SunDay(
             kind,
             times.copy(
+                dawn = times.dawn.takeIf { kind != SunKind.ALWAYS_DARK },
+                dawnIsFallback = times.dawnIsFallback || kind == SunKind.ALWAYS_DARK,
                 sunset = sunset,
                 nightfall = nightfall,
                 havdalah = havdalah,
@@ -76,6 +86,10 @@ class KosherZmanim(
             ),
         )
     }
+
+    /** The library has the day begin at midnight where the sun stays up, and else at midday or not at all. */
+    private val ComprehensiveZmanimCalendar.sunStaysUp: Boolean
+        get() = polarStartOfDayTeshuvosVehanhagos.momentOfOccurrence == chatzosHalayla.momentOfOccurrence
 
     /**
      * Dawn by [TimeRules.dawn], and whether the sun stays above it: then 16.1°, if it gets there, and the clock takes

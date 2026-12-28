@@ -1109,6 +1109,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `HalachicClock.fastOn`, `omerCountedOn`, `chanukahLitOn`, `kiddushLevanaIn`: from when until when a fast is kept, the
   Omer is counted and Kiddush Levana is said, and when Chanukah candles are lit, by the shitos given.
+- `HalachicClock.luachTime` (internal): one luach time by one shita on a day, its night by `sunDay`.
 - `ToldSpan`: such a span, each end to the minute on its strict side.
 - `ChanukahLighting`: the times the candles can be lit by on a weekday.
 
@@ -1692,6 +1693,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `fairbanks`: far north, its June sunset after 12 AM.
 - `longyearbyen`: farthest north, more than 8.5° dark all day in December.
 - `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
+- `at`: the moment a place's clocks show a local date and time written as text.
 - `TestClock`: a clock the test moves by hand. `beforeRead` can stop the app at a look at the time.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,

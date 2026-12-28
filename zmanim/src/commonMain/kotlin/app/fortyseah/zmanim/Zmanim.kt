@@ -105,7 +105,7 @@ data class CalendarDay(
     fun dafYomiBavli(inHebrew: Boolean): String? =
         validOrNull { jewish.dafYomiBavli?.let(libraryText(inHebrew)::formatDafYomiBavli) }
 
-    /** The Yerushalmi's, which the library calls "No Daf Today" on Yom Kippur and Tisha B'Av; null before it began. */
+    /** The Yerushalmi's, null on a day before it began. On Yom Kippur and Tisha B'Av the library says "No Daf Today". */
     fun dafYomiYerushalmi(inHebrew: Boolean): String? =
         validOrNull { libraryText(inHebrew).formatDafYomiYerushalmi(jewish.dafYomiYerushalmi) }
 

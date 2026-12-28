@@ -2,25 +2,22 @@ package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.at
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.degreesClock
+import app.fortyseah.testing.startingClock
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 
 /** What a day goes by where the sun does not set, rise or go down far enough (ADR 0127). */
 class SunDayTest {
     private val june = LocalDate(2026, 6, 21)
     private val december = LocalDate(2026, 12, 21)
-    private val seventyTwo = HalachicClock()
-
-    private fun Place.at(time: String): Instant = LocalDateTime.parse(time).instantIn(timeZone)
 
     private fun kind(
         date: LocalDate,
@@ -49,7 +46,7 @@ class SunDayTest {
             assertEquals(day.times.nightfall, day.times.havdalah)
         }
         // Minutes give a night wherever the sun sets.
-        assertEquals(SunKind.ORDINARY, kind(june, TestPlaces.helsinki, seventyTwo))
+        assertEquals(SunKind.ORDINARY, kind(june, TestPlaces.helsinki, startingClock))
     }
 
     @Test
@@ -58,12 +55,13 @@ class SunDayTest {
         val times = chabadClock.sunDay(june, TestPlaces.helsinki).times
         assertEquals(chabadClock.boundaries(june, TestPlaces.helsinki).nightfall, times.nightfall)
         assertEquals(midnight(june, TestPlaces.helsinki), times.havdalah)
+        assertEquals(SunKind.NEVER_DARK, kind(june, TestPlaces.helsinki, chabadClock))
     }
 
     @Test
     fun whereTheSunNeverSetsTheDayGoesFromDueWestToMidnight() {
         val tromso = TestPlaces.tromso
-        for (clock in listOf(degreesClock, seventyTwo)) {
+        for (clock in listOf(degreesClock, startingClock)) {
             val (kind, times) = clock.sunDay(june, tromso)
             assertEquals(SunKind.NEVER_SETS, kind)
             assertEquals(tromso.at("2026-06-21T18:09"), times.sunset?.roundedEarlier())
@@ -83,6 +81,17 @@ class SunDayTest {
     }
 
     @Test
+    fun aDayInAutumnWithASunriseButNoSunsetIsNotOneTheSunStaysUpOn() {
+        // Tromsø's sun rises for the last time on 27 November 2046 by so little that the library has no sunset for it.
+        val last = LocalDate(2046, 11, 27)
+        val (kind, times) = degreesClock.sunDay(last, TestPlaces.tromso)
+        assertNotNull(times.sunrise)
+        assertNull(times.sunset)
+        assertEquals(SunKind.NEVER_RISES, kind)
+        assertTrue(times.nightfall!! < TestPlaces.tromso.at("2046-11-27T16:00"))
+    }
+
+    @Test
     fun whereTheSunNeverRisesNightfallIsByDegreesAlone() {
         val tromso = TestPlaces.tromso
         val (kind, times) = degreesClock.sunDay(december, tromso)
@@ -90,18 +99,18 @@ class SunDayTest {
         assertEquals(tromso.at("2026-12-21T14:42"), times.nightfall?.roundedEarlier())
         assertNull(times.sunset)
         assertNull(times.candleLighting)
-        assertNull(seventyTwo.sunDay(december, tromso).times.nightfall)
-        assertEquals(SunKind.NEVER_RISES, kind(december, tromso, seventyTwo))
+        assertNull(startingClock.sunDay(december, tromso).times.nightfall)
+        assertEquals(SunKind.NEVER_RISES, kind(december, tromso, startingClock))
     }
 
     @Test
     fun whereItIsPastNightfallAllDayNoTimeIsGiven() {
         val (kind, times) = degreesClock.sunDay(december, TestPlaces.longyearbyen)
         assertEquals(SunKind.ALWAYS_DARK, kind)
-        assertEquals(List(4) { null }, listOf(times.sunset, times.nightfall, times.havdalah, times.candleLighting))
+        assertEquals(DayZmanim(december, null, true, null, null, null, null, null), times)
         // Without degrees for nightfall it is dark where the sun does not reach even the first dawn, nearer to the pole.
-        assertEquals(SunKind.NEVER_RISES, kind(december, TestPlaces.longyearbyen, seventyTwo))
-        assertEquals(SunKind.ALWAYS_DARK, kind(december, Place(86.0, 15.0, "Europe/Oslo"), seventyTwo))
+        assertEquals(SunKind.NEVER_RISES, kind(december, TestPlaces.longyearbyen, startingClock))
+        assertEquals(SunKind.ALWAYS_DARK, kind(december, Place(86.0, 15.0, "Europe/Oslo"), startingClock))
     }
 
     @Test
@@ -121,5 +130,5 @@ class SunDayTest {
     private fun midnight(
         date: LocalDate,
         place: Place,
-    ) = degreesClock.luach(date, place, mapOf(LuachZman.MIDNIGHT to LuachZman.MIDNIGHT.shitos)).single().exact
+    ) = degreesClock.luachTime(LuachZman.MIDNIGHT, LuachZman.MIDNIGHT.only!!, date, place)?.exact
 }

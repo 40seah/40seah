@@ -3,6 +3,7 @@ package app.fortyseah.zmanim
 import app.fortyseah.places.Place
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.everyShita
+import app.fortyseah.testing.startingClock
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.HebrewDateFormatter
 import com.kosherjava.zmanim.hebrewcalendar.JewishCalendar
@@ -37,7 +38,6 @@ class KosherJavaOracleTest {
     private val rules = chabadClock.rules
     private val seaLevel = KosherZmanim(rules)
     private val clocks = Dawn.entries.associateWith { HalachicClock(rules.copy(dawn = it)) }
-    private val seventyTwo = HalachicClock()
     private val names = HebrewDateFormatter().apply { isHebrewFormat = true }
 
     /** KosherJava's time for each shita in the catalog, by its zman's key and its own. */
@@ -170,13 +170,6 @@ class KosherJavaOracleTest {
         val coming = (theirs.clone() as JewishCalendar).apply { plusMonths(1) }.molad
         val rain = TefilaRules().isVeseinTalUmatarStartingTonight(theirs)
 
-        // Null before Daf Yomi began, as ours is.
-        fun daf(name: JewishCalendar.() -> String) =
-            try {
-                theirs.name()
-            } catch (_: IllegalArgumentException) {
-                null
-            }
         return listOf(
             Triple("fast", ours.isFast, theirs.isTaanis),
             Triple("Chanukah", ours.dayOfChanukah ?: -1, theirs.dayOfChanukah),
@@ -202,11 +195,15 @@ class KosherJavaOracleTest {
                     )
                 },
             ),
-            Triple("Bavli", ours.dafYomiBavli(inHebrew = true), daf { names.formatDafYomiBavli(dafYomiBavli) }),
+            Triple(
+                "Bavli",
+                ours.dafYomiBavli(inHebrew = true),
+                validOrNull { names.formatDafYomiBavli(theirs.dafYomiBavli) },
+            ),
             Triple(
                 "Yerushalmi",
                 ours.dafYomiYerushalmi(inHebrew = true),
-                daf { names.formatDafYomiYerushalmi(dafYomiYerushalmi) },
+                validOrNull { names.formatDafYomiYerushalmi(theirs.dafYomiYerushalmi) },
             ),
         )
     }
@@ -253,7 +250,7 @@ class KosherJavaOracleTest {
                 Triple("end 8.5", ours.havdalah, theirs.tzaisGeonim8Point5Degrees?.takeIf { ours.sunset != null }),
                 Triple(
                     "bein hashmashos RT",
-                    rabbeinuTam?.let { seventyTwo.boundaries(date, place).rabbeinuTamBeinHashmashos },
+                    rabbeinuTam?.let { startingClock.boundaries(date, place).rabbeinuTamBeinHashmashos },
                     rabbeinuTam,
                 ),
             ) + dawns + luach

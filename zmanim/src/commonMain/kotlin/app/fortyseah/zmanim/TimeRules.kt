@@ -119,6 +119,9 @@ data class TimeRules(
         ) { "Candle lighting must be in $CANDLE_LIGHTING_MINUTES minutes before sunset" }
     }
 
+    /** The rule Shabbos and Yom Tov end by: [havdalah], or [nightfall] without one. */
+    internal val havdalahRule: TwilightRule get() = havdalah ?: nightfall
+
     /** Not the library's own, which is never before plag hamincha (ADR 0105). */
     fun candleLighting(sunset: Instant): Instant = sunset - candleLightingMinutes.minutes
 
