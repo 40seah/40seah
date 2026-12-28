@@ -263,7 +263,7 @@ class CalendarModel internal constructor(
         full: Boolean,
     ): ZmanimDay = zmanimDay(date, place, halachicClock(), if (full) settings.shitos() else emptyMap())
 
-    /** The day an entry of [type] at [at] is of as the engine counts it ([entryDate]): the entry screen's Day row. */
+    /** The day an entry of [type] at [at] is of as the engine counts it ([entryDate]), wherever one is named. */
     fun entryDay(
         type: EntryType,
         at: Instant,

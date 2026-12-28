@@ -2,7 +2,8 @@
 
 - Status: Accepted
 - Date: 2026-12-27
-- Amends: [0042](0042-the-zmanim-table.md), [0121](0121-kosherkotlin-first.md)
+- Amends: [0029](0029-hefsek-and-mikvah-are-entries-of-a-day.md), [0042](0042-the-zmanim-table.md),
+  [0121](0121-kosherkotlin-first.md)
 
 ## Context
 

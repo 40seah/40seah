@@ -3,9 +3,11 @@ package app.fortyseah.ui.text
 import androidx.compose.runtime.Composable
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.text.dateLineText
+import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.dayMonthText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.shortWeekdayText
@@ -186,6 +188,18 @@ fun textInPlace(
     place: Place,
     current: Place? = null,
 ): String = dateLineText(text, placeLabel(place, current))
+
+/** When an [entry] is: the day it is of by [entryDay], or its date and time where it has a time of its own. */
+@Composable
+fun entryDateText(
+    entry: StoredEntry,
+    entryDay: (EntryType, Instant, Place) -> LocalDate,
+): String =
+    if (entry.type.hasTime) {
+        dateTimeText(entry.at, entry.place.timeZone)
+    } else {
+        shortDateText(entryDay(entry.type, entry.at, entry.place))
+    }
 
 /** Whether [this] line says a time, a day or a night, which depends on the city. */
 private val StatusLine.namesCity: Boolean

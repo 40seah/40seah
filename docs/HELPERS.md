@@ -477,6 +477,7 @@ beside its own.
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
 - `kavuaText`: a kavua pattern in words.
+- `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM", or its day alone for a type with no time of its own.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
   unless it is passed as `current` too.
@@ -597,8 +598,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
   another phone's calendar, the city of its latest entry.
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
-  `entryDate` of an entry, which the entry screen shows (a mikvah entered the morning after is last night's). The
-  first is the entry part's and the tests', so it is `internal` and not fenced.
+  `entryDate` of an entry, wherever its day is named (a mikvah entered the morning after is last night's). The first
+  is the entry part's and the tests', so it is `internal` and not fenced.
 - `mikvahNights`: the nights a mikvah entered now can be of at a place (`Snapshot.mikvahNights`), without the entry
   being changed (`entriesBut`).
 - `wholeMillisUp`: a moment rounded up to the milliseconds the store keeps, as every time the engine chooses for a
@@ -819,7 +820,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/model/ZmanimList.kt` _(selected)_
 
 - `title`: the name of a `Zman` or a `LuachZman`; a `LuachZman`'s is named by its zmanim table row (`zman_dawn`).
-- `ZmanRow`, `How`: one row of the Zmanim tab, its time to the minute, with how its time is found for the quiet line under it.
+- `ZmanRow`, `How`: one row of the Zmanim tab, its time to the minute, with how it is found for the quiet line
+  under it.
 - `ZmanimDay`: one day of the Zmanim tab, as the page shows it.
 - `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
 - `keyRows`: a day card's three times.
