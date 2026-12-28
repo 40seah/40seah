@@ -1,9 +1,9 @@
 package app.fortyseah.ui.text
 
 import app.fortyseah.data.BedikahSlot
-import app.fortyseah.design.res.am
-import app.fortyseah.design.res.pm
+import app.fortyseah.design.res.weekday_time
 import app.fortyseah.design.res.weekdays
+import app.fortyseah.design.text.amOrPm
 import app.fortyseah.design.text.clockText
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.ui.AppModel
@@ -32,7 +32,6 @@ import app.fortyseah.ui.res.notify_separated_part
 import app.fortyseah.ui.res.notify_separated_shabbos
 import app.fortyseah.ui.res.notify_separated_yomtov
 import app.fortyseah.ui.res.notify_time_in_city
-import app.fortyseah.ui.res.weekday_time
 import app.fortyseah.ui.res.yomtov
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.ui.res.shabbos
@@ -294,13 +293,11 @@ private suspend fun clockTime(
     instant: Instant,
     tz: TimeZone,
     uses24HourClock: Boolean,
-): String =
-    clockText(
-        instant.toLocalDateTime(tz).time,
-        is24Hour = uses24HourClock,
-        am = getString(DesignRes.string.am),
-        pm = getString(DesignRes.string.pm),
-    )
+): String {
+    val time = instant.toLocalDateTime(tz).time
+    val clock = clockText(time, uses24HourClock)
+    return if (uses24HourClock) clock else getString(time.amOrPm, clock)
+}
 
 /** "Friday 4:12 PM". */
 private suspend fun dayAndTime(
@@ -309,5 +306,5 @@ private suspend fun dayAndTime(
     uses24HourClock: Boolean,
 ): String {
     val weekday = getStringArray(DesignRes.array.weekdays)[instant.toLocalDateTime(tz).dayOfWeek.isoDayNumber - 1]
-    return getString(Res.string.weekday_time, weekday, clockTime(instant, tz, uses24HourClock))
+    return getString(DesignRes.string.weekday_time, weekday, clockTime(instant, tz, uses24HourClock))
 }

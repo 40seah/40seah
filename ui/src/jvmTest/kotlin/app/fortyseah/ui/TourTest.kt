@@ -16,6 +16,7 @@ import app.fortyseah.calendar.ui.res.calendar_no_room
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.design.parts.SHOWCASE
 import app.fortyseah.design.parts.plainTerms
+import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.skip
 import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.Sizes
@@ -48,7 +49,6 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.reason_onah_beinonis
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_seven_days_begin
@@ -305,7 +305,7 @@ class TourTest : ScreenshotTests() {
         whileComposed(content = { Tour(counting, {}) }) { scene ->
             var time = scene.playUntil(0L) { scene.offers(Res.string.tour_again) }
             assertEquals(1, opened)
-            time = scene.tapText(string(Res.string.setup_continue), time)
+            time = scene.tapText(string(DesignRes.string.setup_continue), time)
             assertEquals(2, opened)
             scene.pressBack(time)
             assertEquals(3, opened)
@@ -353,13 +353,13 @@ class TourTest : ScreenshotTests() {
             titles.dropLast(1).forEach {
                 assertEquals(it, shown())
                 assertTrue(offers(DesignRes.string.skip))
-                press(Res.string.setup_continue)
+                press(DesignRes.string.setup_continue)
             }
             assertEquals(titles.last(), shown())
             assertFalse(offers(DesignRes.string.skip), "the last page has nothing left to skip")
             time = pressBack(time)
             assertEquals(titles[2], shown())
-            press(Res.string.setup_continue)
+            press(DesignRes.string.setup_continue)
             assertFalse(left())
             press(Res.string.setup_done)
             assertTrue(left())
@@ -404,7 +404,8 @@ class TourTest : ScreenshotTests() {
                         }
                     }
                     time = scene.playUntil(time) { scene.offers(Res.string.tour_again) }
-                    if (page != TourPage.entries.last()) time = scene.tapText(string(Res.string.setup_continue), time)
+                    val last = page == TourPage.entries.last()
+                    if (!last) time = scene.tapText(string(DesignRes.string.setup_continue), time)
                 }
             }
             assertEquals(before, kept())
@@ -467,7 +468,7 @@ class TourTest : ScreenshotTests() {
         ) { name, _, _, scene ->
             val frame = scene.frame().size
             assertTrue(frame.height >= Sizes.ShowcaseFloor.value, "$name has a picture $frame")
-            assertTrue(scene.offers(Res.string.setup_continue) || scene.offers(Res.string.setup_done), name)
+            assertTrue(scene.offers(DesignRes.string.setup_continue) || scene.offers(Res.string.setup_done), name)
             assertTrue(scene.offers(Res.string.tour_pause), "$name has its button")
             assertFalse(string(CalendarRes.string.calendar_no_room) in scene.texts(), "$name has a whole month")
         }

@@ -21,12 +21,16 @@ data class Place(
 
     val timeZone: TimeZone get() = TimeZoneContext.System.get(ON_ISRAELS_CLOCK[tzId] ?: tzId)
 
+    /** Whether it is in Eretz Yisrael, by its time zone: one-day Yom Tov, and Ateret Torah's zmanim there. */
+    val inIsrael: Boolean get() = tzId in ISRAEL_TIME_ZONE_IDS
+
     /** The calendar date [instant] falls on here. */
     fun dateOf(instant: Instant): LocalDate = instant.toLocalDateTime(timeZone).date
 
     companion object {
-        /** Time zone IDs in Eretz Yisrael, for one-day Yom Tov; Asia/Hebron is the West Bank's (ADR 0033). */
-        val ISRAEL_TIME_ZONE_IDS: Set<String> = setOf("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel", "Asia/Hebron")
+        /** Time zone IDs in Eretz Yisrael; Asia/Hebron is the West Bank's (ADR 0033). */
+        private val ISRAEL_TIME_ZONE_IDS: Set<String> =
+            setOf("Asia/Jerusalem", "Asia/Tel_Aviv", "Israel", "Asia/Hebron")
 
         /** GeoNames puts East Jerusalem and towns near it in the West Bank's zone; they keep Israel's (ADR 0033). */
         val ON_ISRAELS_CLOCK: Map<String, String> = mapOf("Asia/Hebron" to "Asia/Jerusalem")

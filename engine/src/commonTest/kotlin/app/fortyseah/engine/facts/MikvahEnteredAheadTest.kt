@@ -14,6 +14,8 @@ import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.rests
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedEarlier
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,7 +70,7 @@ class MikvahEnteredAheadTest {
             assertEquals(due, history.snapshot(history.at(now), REMINDED).mikvahNights, now)
             val today = history.snapshot(history.at(now), REMINDED).today
             assertEquals(history.entries.last().id, today.mikvahEnteredId, now)
-            assertTrue(StatusLine.MikvahEntered(nightfall(night), night) in today.view.lines, now)
+            assertTrue(StatusLine.MikvahEntered(nightfall(night).roundedLater(), night) in today.view.lines, now)
         }
     }
 
@@ -107,7 +109,10 @@ class MikvahEnteredAheadTest {
         assertTrue(ahead(nightfall(friday)).any { it is Occasion.OnahStart })
         assertEquals(ahead(nightfall(friday)), ahead(history.at("2026-12-11T14:00")))
         val shabbos = entered.first { nightfall(friday) in it }
-        assertEquals(RestState.SeparatedPart(listOf(shabbos.at..<nightfall(friday))), shabbos.state)
+        assertEquals(
+            RestState.SeparatedPart(listOf(shabbos.at.roundedEarlier()..<nightfall(friday).roundedLater())),
+            shabbos.state,
+        )
     }
 
     @Test
@@ -194,7 +199,7 @@ class MikvahEnteredAheadTest {
                 .snapshot(history.at("2026-12-11T10:00"))
                 .rests(1)
                 .single { nightfall(friday) in it }
-        assertEquals(nightfall(friday), shabbos.mikvahNight)
+        assertEquals(nightfall(friday).roundedLater(), shabbos.mikvahNight)
     }
 
     @Test

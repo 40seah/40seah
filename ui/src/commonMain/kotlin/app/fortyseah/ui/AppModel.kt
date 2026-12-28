@@ -7,6 +7,7 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingPhone
 import app.fortyseah.data.sync.sharingPhone
+import app.fortyseah.design.text.repositoryFile
 import app.fortyseah.places.Place
 import app.fortyseah.shell.Changelogs
 import app.fortyseah.ui.model.Flag
@@ -25,12 +26,6 @@ import kotlin.time.Instant
 
 /** The app's name, never translated: on Welcome, in file names and reports, and as the export file's extension. */
 const val APP_NAME = "40seah"
-
-/** The project's code on GitHub, which every link to it starts from. */
-const val REPOSITORY = "https://github.com/40seah/40seah"
-
-/** [path] in the repository, as `main` has it. */
-fun repositoryFile(path: String) = "$REPOSITORY/blob/main/$path"
 
 /** The app's changelogs: the build puts them among its files (ui/build.gradle.kts), and the repository has them all. */
 internal val changelogs = Changelogs({ Res.readBytes("files/$it").decodeToString() }, ::repositoryFile)
@@ -116,6 +111,8 @@ class AppModel(
         /** Not of another phone's calendar, which does not move with this one, nor as she first says where she is. */
         override val tellsOfMoves: Boolean get() = !viewing && setup.asked() > 0
 
+        override val keepsPicked: Boolean get() = false
+
         /** Whether the seven days end sooner than where the hefsek was made at [to], and not at [from]. */
         override fun cautions(
             from: Place,
@@ -140,14 +137,6 @@ class AppModel(
         private set
 
     private var leftAt: Instant? = null
-
-    /** When the app last came to the front, or else started. */
-    var returnedAt: Instant by mutableStateOf(clock.now())
-        private set
-
-    /** The app is on screen: false between [leaveApp] and [returnToApp], when nothing needs to keep time. */
-    var inFront: Boolean by mutableStateOf(true)
-        private set
 
     /** Another city chosen on the Zmanim tab; null shows the usual place. */
     var zmanimPlace: Place? by mutableStateOf(null)
@@ -237,7 +226,7 @@ class AppModel(
         }
 
     /** The app came to the front: it locks again after [LOCK_GRACE] away. */
-    fun returnToApp() {
+    override fun returnToApp() {
         reminders.keepOpened()
         locations.onReturn()
         returnedAt = clock.now()
@@ -254,7 +243,7 @@ class AppModel(
     }
 
     /** The app went to the background or the phone locked: an entry still counting down saves at once. */
-    fun leaveApp() {
+    override fun leaveApp() {
         inFront = false
         leftAt = clock.now()
         reminders.keepOpened()

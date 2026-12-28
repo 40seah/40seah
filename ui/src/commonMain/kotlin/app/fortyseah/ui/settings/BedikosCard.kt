@@ -12,6 +12,7 @@ import app.fortyseah.design.parts.ChipsBlock
 import app.fortyseah.design.parts.SwitchCard
 import app.fortyseah.design.parts.TimeDialog
 import app.fortyseah.design.parts.askFirst
+import app.fortyseah.design.res.day_number
 import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
@@ -21,7 +22,6 @@ import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.bedikos_day
 import app.fortyseah.ui.res.bedikos_explain
 import app.fortyseah.ui.res.bedikos_keep
 import app.fortyseah.ui.res.bedikos_leave_out
@@ -32,6 +32,7 @@ import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.text.slotName
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * The Bedikos card (ADR 0103): whether the app reminds her of the bedikos of the seven days at all, which ones, and
@@ -67,7 +68,7 @@ fun BedikosChoices(
     CheckGrid(
         BedikahPlan.DAYS.toList(),
         BedikahTime.entries,
-        { stringResource(Res.string.bedikos_day, it.toString()) },
+        { stringResource(DesignRes.string.day_number, it.toString()) },
         { slotName(it.slot) },
         { day, time -> time in plan.on(day) },
     ) { day, time, on ->

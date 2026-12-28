@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The text of the zmanim app's own screens, in English. Hebrew is in values-he and Yiddish in values-yi, both right to
+  left; the build adds a copy under Android's old codes for them, values-iw and values-ji.
+-->
+<resources>
+    <string name="tab_luach">Luach</string>
+    <string name="tab_siddur">Siddur</string>
+    <string name="siddur_soon">Coming soon</string>
+
+    <!-- Today -->
+    <string name="today_options">Today’s options</string>
+    <string name="today_share">Share the day’s zmanim</string>
+    <string name="today_stay_on">Keep the screen on</string>
+    <string name="today_shitos">Show the shitos</string>
+    <string name="today_your_zmanim">Your zmanim</string>
+    <string name="zman_may_lead">It may take the banner when it is next</string>
+
+    <!-- The cards of Today’s banner: what is over the name, then the lines under it -->
+    <string name="card_next">Next</string>
+    <string name="card_over">Over by your shita</string>
+    <string name="card_from">From %1$s</string>
+    <string name="card_from_date">From %1$s</string>
+    <string name="card_until">Until %1$s</string>
+    <string name="chametz">Chametz</string>
+    <string name="fast">Fast</string>
+    <string name="fast_begins">The fast begins</string>
+    <string name="fast_ends">The fast ends</string>
+    <string name="fast_ends_at">Ends at %1$s</string>
+    <string name="erev_shabbos">Erev Shabbos</string>
+    <string name="erev_yom_tov">Erev Yom Tov</string>
+    <string name="shabbos_ends">Shabbos ends: %1$s</string>
+    <string name="yom_tov_ends">Yom Tov ends: %1$s</string>
+    <string name="chanukah">Chanukah</string>
+    <string name="chanukah_night">Night %1$s of 8</string>
+    <string name="omer">Omer</string>
+    <string name="omer_count">Sefiras HaOmer</string>
+    <string name="this_and_that">%1$s and %2$s</string>
+    <string name="omer_begins">Begins %1$s</string>
+    <string name="kiddush_levana">Kiddush Levana</string>
+    <string name="kiddush_levana_month">This month</string>
+    <string name="kiddush_levana_last">Tonight is the last night</string>
+    <string name="vesein_tal_umatar">Vesein Tal Umatar</string>
+    <string name="vesein_tal_umatar_in">In Shemoneh Esrei</string>
+    <string name="vesein_tal_umatar_tonight">From Maariv tonight</string>
+    <string name="vesein_tal_umatar_since">Since Maariv, %1$s</string>
+    <string name="vesein_tal_umatar_until">Until Mincha of Erev Pesach</string>
+    <string name="mevorchim">Mevorchim</string>
+    <string name="mevorchim_shabbos">Shabbos Mevorchim</string>
+    <string name="rosh_chodesh">Rosh Chodesh %1$s</string>
+    <string name="molad_at">%1$s, %2$s and %3$s chalakim</string>
+    <string name="molad_announced">The molad as announced, Yerushalayim’s time</string>
+    <plurals name="omer_weeks">
+        <item quantity="one">1 week</item>
+        <item quantity="other">%1$s weeks</item>
+    </plurals>
+    <plurals name="omer_days">
+        <item quantity="one">1 day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="omer_and_days">
+        <item quantity="one">and 1 day</item>
+        <item quantity="other">and %1$s days</item>
+    </plurals>
+    <plurals name="kiddush_levana_nights">
+        <item quantity="one">1 night left</item>
+        <item quantity="other">%1$s nights left</item>
+    </plurals>
+
+    <!-- Today’s tiles, and the sheet that adds one -->
+    <string name="tile_next_zman">Next zman</string>
+    <string name="tile_day_bar">The day</string>
+    <string name="tile_sunrise_second">Netz to the second</string>
+    <string name="tile_parsha">Parsha</string>
+    <string name="tile_molad">Molad</string>
+    <string name="tile_molad_of">Molad of %1$s</string>
+    <string name="tile_daf_bavli">Daf Yomi</string>
+    <string name="tile_daf_yerushalmi">Daf Yomi Yerushalmi</string>
+    <string name="day_shema">Krias Shema</string>
+    <string name="day_shacharis">Shacharis</string>
+    <string name="day_mincha">Mincha</string>
+    <string name="zman_short_dawn">Alos</string>
+    <string name="zman_short_sunrise">Netz</string>
+    <string name="zman_short_shema">Shema</string>
+    <string name="zman_short_shacharis">Tefillah</string>
+    <string name="zman_short_mincha_gedolah">M. gedolah</string>
+    <string name="zman_short_mincha_ketanah">M. ketanah</string>
+    <string name="zman_short_plag">Plag</string>
+    <string name="zman_short_bein_hashmashos">Bein hashmashos</string>
+    <string name="zman_short_nightfall">Tzeis</string>
+    <string name="tile_add_title">Add to your page</string>
+    <string name="tile_add_note">What you add lands at the top, and stays where you put it.</string>
+    <string name="tile_add_none">Everything is on your page.</string>
+    <string name="tile_add_off">Off. Pick a shita to turn it on.</string>
+    <string name="tiles_learning">Learning</string>
+    <string name="tile_pin">Pin to the top</string>
+    <string name="tile_follow">Follow the day</string>
+    <string name="tile_move_up">Move up</string>
+    <string name="tile_move_down">Move down</string>
+    <string name="tile_pinned">Pinned to the top</string>
+    <string name="tile_follows">It follows the day again</string>
+    <string name="tile_stays">It stays where you put it</string>
+    <string name="tile_hold">Hold a tile to move it, pin it to the top or remove it.</string>
+    <string name="tile_over">Over by your shita, still open by a later one</string>
+    <string name="tile_coming_day">Of a coming day</string>
+    <string name="tile_removed">%1$s removed</string>
+    <string name="tile_added">%1$s added at the top</string>
+    <string name="undo">Undo</string>
+
+    <!-- Settings: the home page, and Advanced -->
+    <string name="settings_home">Home page</string>
+    <string name="tile_size">How large the tiles are</string>
+    <string name="tile_size_large">Large</string>
+    <string name="tile_size_small">Small</string>
+    <string name="tile_size_list">List</string>
+    <string name="tile_shows">What a tile shows</string>
+    <string name="tile_shows_word">An icon and a short word</string>
+    <string name="tile_shows_name">Full names</string>
+    <string name="tile_shows_icon">Icons only</string>
+    <string name="tiles_fade">Fade what has passed</string>
+    <string name="tiles_lift">Lift the next one</string>
+    <string name="tiles_rearrange">Rearrange through the day</string>
+    <string name="tiles_rearrange_note">What has passed moves to the bottom.</string>
+
+    <!-- The Zmanim tab -->
+    <string name="zmanim_time_left">Time left</string>
+    <string name="zmanim_passed">Passed today: %1$s</string>
+
+    <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
+    <string name="sun_never_dark">%1$s: the sun does not go down far enough on this day, so its time is the minute after chatzos halaylah.</string>
+    <string name="sun_ask_rav">%1$s. Ask a rav which times to go by.</string>
+
+    <!-- The place -->
+    <string name="settings_place">Place</string>
+    <string name="places_saved">Saved places</string>
+    <string name="place_remove">Remove %1$s</string>
+    <string name="places_remove">Remove from saved places?</string>
+
+    <!-- Whose shitos he goes by, and the page of each zman -->
+    <string name="zmanim_lead">Pick whose shitos you go by. It sets every zman, and you can then change any one.</string>
+    <string name="preset_question">Whose shitos do you go by for zmanim?</string>
+    <string name="preset_changed">%1$s, %2$s changed</string>
+    <string name="preset_undo">Undo your changes</string>
+    <string name="zman_changed">Changed</string>
+    <string name="preset_replace_title">Replace your changes?</string>
+    <string name="preset_replace_text">“%1$s” will take the place of what you changed:</string>
+    <string name="tzeis_shabbos">Shabbos and Yom Tov end at %1$s, or at your tzeis if it is later.</string>
+
+    <!-- Chanukah candles -->
+    <string name="chanukah_candles">Chanukah candles</string>
+    <string name="chanukah_lead">When you light on a weekday. On Erev Shabbos it is before the Shabbos candles, and on Motzei Shabbos never before Shabbos ends.</string>
+    <string name="chanukah_nightfall">At tzeis</string>
+    <string name="chanukah_sunset">At shkiah</string>
+    <string name="chanukah_before_shabbos">Before the Shabbos candles</string>
+    <string name="chanukah_after_shabbos">After Shabbos</string>
+
+    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from -->
+    <string name="help_rounding">How zmanim are rounded</string>
+    <string name="help_rounding_why_title">Why is a time here a minute different from my luach?</string>
+    <string name="help_rounding_why">A zman seldom falls exactly on the minute. Shkiah may be at 4:37 and 35 seconds. A luach that rounds to the nearest minute prints 4:38, which is already after shkiah. This app always rounds to the careful side, so it shows 4:37.</string>
+    <string name="help_rounding_sides_title">Which way does each time round?</string>
+    <string name="help_rounding_sides">Earlier, when it is the last time for something: alos hashachar, sof zman Krias Shema, sof zman tefillah, sof zman achilas chametz, sof zman biur chametz, chatzos, hadlakas neiros, shkiah, chatzos halaylah, and when Kiddush Levana ends.\n\nLater, when something begins or becomes permitted: misheyakir, netz hachamah, mincha gedolah, mincha ketanah, plag hamincha, bein hashmashos of Rabbeinu Tam, tzeis hakochavim, havdalah, when Kiddush Levana begins, and Chanukah candles on a weekday.</string>
+    <string name="help_rounding_passed_title">What if I am waiting for a time to pass?</string>
+    <string name="help_rounding_passed">Some times are an end for one thing and a beginning for another. The app shows one minute, for the more common use. If a time is rounded earlier and you are waiting for it to pass, wait until the next minute: when the app shows shkiah at 4:37, it has passed by 4:38.</string>
+    <string name="help_rounding_last_minute_title">Can I rely on a time to the last minute?</string>
+    <string name="help_rounding_last_minute">It is better not to. Rounding covers only the seconds. Yisroel Vehazmanim (ישראל והזמנים) writes not to cut it close where a Torah law depends on it, and to wait some minutes past the printed 72 on Motzei Shabbos. Ask your rav how much to leave.</string>
+    <string name="help_rounding_sources">All from ישראל והזמנים, by Rav Yisroel Dovid Harfenes:\n\nVol. 2, ch. 7, siman 2, item 10, p. 919: printed luchos round to whole minutes, so shkiah can be shown late and tzeis early by about half a minute.\n\nVol. 2, ch. 7, siman 2, pp. 919-920, and vol. 1, siman 7, ch. 3, p. 64: not to cut it close.\n\nVol. 1, siman 34, ch. 2, p. 468: Motzei Shabbos.\n\nThe sefer points out the problem but gives no rule for which way to round. Rounding every time to the careful side is this app’s choice.</string>
+    <string name="help_chanukah">When Chanukah candles are lit</string>
+    <string name="help_chanukah_app_title">What does the app show?</string>
+    <string name="help_chanukah_app">Tzeis, by the shita you chose for it, unless you pick another time in Settings, under Zmanim. It is rounded later, so at shkiah it is the minute after the shkiah on the list.</string>
+    <string name="help_chanukah_shitos_title">Who holds what?</string>
+    <string name="help_chanukah_shitos">At tzeis: Rabbeinu Tam, Tur, Shulchan Aruch, Bach, Taz, Magen Avraham, Chayei Adam, Kitzur Shulchan Aruch and others. Yisroel Vehazmanim concludes that one should light then, because most poskim hold so.\n\n20 minutes after shkiah: the practice of the Chazon Ish.\n\nAt shkiah: the practice of the Gra in Maaseh Rav, the plain words of the Rambam, and the Perushim in Yerushalayim.\n\nAsk your rav which to follow.</string>
+    <string name="help_chanukah_tzeis_title">Which tzeis?</string>
+    <string name="help_chanukah_tzeis">The sefer finds room to rely on the earlier tzeis, about 45 minutes after shkiah in New York in winter, and says that someone who waits for Rabbeinu Tam’s tzeis on Motzei Shabbos may wait for it with Chanukah candles too.</string>
+    <string name="help_chanukah_shabbos_title">And on Erev Shabbos and Motzei Shabbos?</string>
+    <string name="help_chanukah_shabbos">On Erev Shabbos the Chanukah candles come first, as the sefer brings from the Levush. It describes lighting both about a quarter of an hour before shkiah, and warns strongly against going past shkiah. The app shows your time for hadlakas neiros.\n\nOn Motzei Shabbos the app never shows a time before Shabbos ends.</string>
+    <string name="help_chanukah_sources">All from ישראל והזמנים, by Rav Yisroel Dovid Harfenes, who brings the names above:\n\nVol. 1, siman 55, ch. 1, pp. 642-649: the shitos, and which tzeis.\n\nVol. 1, siman 55, ch. 7, p. 659: Erev Shabbos.\n\nVol. 1, siman 25, ch. 3, p. 381: the Levush.</string>
+
+    <!-- What Report a problem says of this app: how its email ends, what an AI gets, and its prompt -->
+    <string name="luach_report_mail_end">Nothing else is added, and nothing is sent until you send it.</string>
+    <string name="luach_report_ai_end">All of it goes to that AI’s company.</string>
+    <string name="luach_report_prompt_app">a free, open source app for zmanim and the Jewish calendar</string>
+    <string name="luach_report_prompt_end">Talk to me in the language I write in. If I did not say, ask me which date, city and zman it is about. Do not tell me what the halacha is. I ask my rav about that.</string>
+</resources>

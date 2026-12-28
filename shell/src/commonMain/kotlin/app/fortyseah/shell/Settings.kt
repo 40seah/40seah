@@ -9,13 +9,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.Choices
 import app.fortyseah.design.parts.FoundRows
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.PageTitle
+import app.fortyseah.design.parts.PictureIcon
+import app.fortyseah.design.parts.QuestionPage
 import app.fortyseah.design.parts.SearchField
+import app.fortyseah.design.parts.SoftOutline
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.phone.PhoneLanguage
+import app.fortyseah.design.res.setup_later_in_settings
 import app.fortyseah.design.text.APP_LANGUAGES
 import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.theme.LineIcon
@@ -24,11 +29,13 @@ import app.fortyseah.shell.res.lang_en
 import app.fortyseah.shell.res.lang_he
 import app.fortyseah.shell.res.lang_yi
 import app.fortyseah.shell.res.language_system
+import app.fortyseah.shell.res.settings_language
 import app.fortyseah.shell.res.settings_search
 import app.fortyseah.shell.res.settings_search_none
 import app.fortyseah.shell.res.tab_settings
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.design.res.Res as DesignRes
 
 /** The card a tap on a setting opens: its [title], and the [icon] on its row of Settings or the card it is [under]. */
 interface SettingTarget {
@@ -118,3 +125,19 @@ fun languageName(tag: String?): String = stringResource(LANGUAGE_NAMES[tag] ?: R
 fun LanguageChoices(platform: PhoneLanguage) {
     Choices(listOf(null) + APP_LANGUAGES, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
 }
+
+/** The first run's question of the language. It has no Skip: one tap on Continue accepts the phone's own. */
+@Composable
+fun LanguageQuestion(
+    platform: PhoneLanguage,
+    progress: Progress?,
+    onBack: (() -> Unit)?,
+    onNext: () -> Unit,
+) = QuestionPage(
+    stringResource(Res.string.settings_language),
+    stringResource(DesignRes.string.setup_later_in_settings),
+    picture = { PictureIcon(SoftOutline.NINE, LineIcon.GLOBE) },
+    progress,
+    onBack,
+    onNext,
+) { LanguageChoices(platform) }

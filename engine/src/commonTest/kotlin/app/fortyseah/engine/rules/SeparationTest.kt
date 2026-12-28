@@ -14,6 +14,7 @@ import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.testing.startingClock
+import app.fortyseah.testing.sunset
 import app.fortyseah.zmanim.Dawn
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.TimeRules
@@ -488,7 +489,7 @@ class SeparationTest {
 
         fun due(at: String) = assertIs<NextEntry.Hefsek>(h.status(at).next).deadlineToday
         assertNull(due("2026-06-14T00:20"), "still 13 June")
-        val sunset = startingClock.boundaries(LocalDate(2026, 6, 14), h.place).sunset
+        val sunset = sunset(LocalDate(2026, 6, 14), h.place)
         assertEquals(sunset, due("2026-06-14T12:00"))
         assertEquals(sunset, due("2026-06-15T00:20"), "still 14 June")
         // Synthetic. In Naryan-Mar the sun rises for 28 May before 12 AM.
@@ -820,7 +821,7 @@ class SeparationTest {
         // Synthetic: seen 10 minutes after sunset on Sunday Jan 3, it counts as Sunday (BB 14:3), and so does now.
         val sunday = LocalDate(2027, 1, 3)
         val h = History().apply { sightingAfterSunset(sunday, 10) }
-        val sunset = startingClock.boundaries(sunday, TestPlaces.brooklyn).sunset
+        val sunset = sunset(sunday)
         val soon = h.status(sunset + 15.minutes)
         assertEquals(1, soon.niddahDay)
         assertEquals(LocalDate(2027, 1, 7), assertIs<NextEntry.Hefsek>(soon.next).earliestDate)
@@ -837,7 +838,7 @@ class SeparationTest {
         // Synthetic: a daytime sighting on Sunday Jan 3; on Tuesday the count moves on at Rabbeinu Tam's bein
         // hashmashos, as the day a sighting then would count as (BB 14:3), not at sunset.
         val h = History().apply { sighting("2027-01-03T10:00") }
-        val sunset = startingClock.boundaries(LocalDate(2027, 1, 5), TestPlaces.brooklyn).sunset
+        val sunset = sunset(LocalDate(2027, 1, 5))
         assertEquals(3, h.status(sunset + 15.minutes).niddahDay)
         assertEquals(4, h.status(sunset + 65.minutes).niddahDay)
     }
@@ -847,7 +848,7 @@ class SeparationTest {
         // Synthetic. BB 14:4: a sighting in the seven days has no five days, so it and Today go by sunset.
         val day3 = LocalDate(2026, 12, 6)
         val h = sampleSeparation().apply { sightingAfterSunset(day3, 10) }
-        val now = h.status(startingClock.boundaries(day3, TestPlaces.brooklyn).sunset + 15.minutes)
+        val now = h.status(sunset(day3) + 15.minutes)
         assertEquals(1, now.niddahDay)
     }
 
@@ -907,7 +908,7 @@ class SeparationTest {
         assertFalse(startingClock.calendarDay(shabbos, brooklyn).isYomTov)
         assertEquals(JewishCalendar.SHAVUOS, startingClock.calendarDay(shabbos.plusDays(1), brooklyn).holiday)
         assertEquals(
-            startingClock.boundaries(shabbos, brooklyn).sunset,
+            sunset(shabbos),
             startingClock.hefsekDeadline(shabbos, brooklyn),
         )
     }

@@ -10,6 +10,18 @@
     <string name="zman_sunrise">Sunrise</string>
     <string name="zman_midday">Halachic midday</string>
     <string name="zman_sunset">Sunset</string>
+    <string name="zman_misheyakir">Misheyakir</string>
+    <string name="zman_latest_shema">Latest Shema</string>
+    <string name="zman_latest_shacharis">Latest Shacharis</string>
+    <string name="zman_latest_eating_chametz">Latest time to eat Chametz</string>
+    <string name="zman_latest_burning_chametz">Latest time to burn Chametz</string>
+    <string name="zman_mincha_gedolah">Greater Mincha</string>
+    <string name="zman_mincha_ketanah">Lesser Mincha</string>
+    <string name="zman_plag_hamincha">Plag Hamincha</string>
+    <string name="zman_rabbeinu_tam_bein_hashmashos">Rabbeinu Tam’s bein hashmashos</string>
+    <string name="zman_midnight">Halachic midnight</string>
+    <string name="zman_earliest_kiddush_levana">Earliest time to sanctify the moon</string>
+    <string name="zman_latest_kiddush_levana">Latest time to sanctify the moon</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">All times</string>
     <string name="zmanim_other_city">Another city</string>
@@ -45,7 +57,6 @@
     <!-- Zmanim settings -->
     <string name="zmanim_before_sunset">%1$s before sunset</string>
     <string name="zmanim_sea_level">At sea level</string>
-    <string name="zmanim_settings">Zmanim</string>
     <string name="zmanim_settings_open">Zmanim settings</string>
     <string name="zmanim_on_page">On the Zmanim page</string>
     <string name="zmanim_sea_level_note">Sunrise and sunset are at sea level, as printed luchos give them.</string>
@@ -58,7 +69,73 @@
     <string name="zmanim_reset_list_text">The Zmanim page shows its starting times again. Nightfall and candle lighting stay as they are.</string>
     <string name="zmanim_reset_confirm">Reset</string>
     <string name="zman_dawn_about">When the first light shows in the east, before sunrise.</string>
+    <string name="zman_misheyakir_about">When it is light enough to put on tallis and tefillin.</string>
+    <string name="zman_latest_shema_about">The end of the third hour of the day, for Krias Shema.</string>
+    <string name="zman_latest_shacharis_about">The end of the fourth hour of the day, for Shacharis.</string>
+    <string name="zman_latest_eating_chametz_about">The end of the fourth hour of the day. Shown on Erev Pesach only.</string>
+    <string name="zman_latest_burning_chametz_about">The end of the fifth hour of the day. Shown on Erev Pesach only.</string>
+    <string name="zman_mincha_gedolah_about">The first time for Mincha, half an hour after halachic midday.</string>
+    <string name="zman_mincha_ketanah_about">Two and a half hours before the end of the day.</string>
+    <string name="zman_plag_hamincha_about">An hour and a quarter before the end of the day.</string>
+    <string name="zman_rabbeinu_tam_bein_hashmashos_about">When bein hashmashos begins by Rabbeinu Tam, well after sunset.</string>
+    <string name="zman_earliest_kiddush_levana_about">Seven or three days after the molad, or at nightfall when that is by day. Shown only on the day it falls.</string>
+    <string name="zman_latest_kiddush_levana_about">About the middle of the month, or at dawn when that is by day. Shown only on the day it falls.</string>
+
+    <!-- How a time is worked out -->
+    <string name="shita_gra">Gra</string>
+    <string name="shita_baal_hatanya">Ba’al HaTanya</string>
+    <string name="shita_ateret_torah">Ateret Torah</string>
+    <string name="shita_ahavat_shalom">Rabbi Yaakov Moshe Hillel (Yeshivat Chevrat Ahavat Shalom)</string>
+    <string name="shita_ohr_hachaim">Luach HaMaor Ohr HaChaim (Rabbi Ovadia Yosef)</string>
+    <string name="shita_by_fixed_midday">%1$s, according to Rabbi Moshe Feinstein</string>
+    <string name="shita_16_1_degrees_to_sunset">From dawn at 16.1° to sunset</string>
+    <string name="shita_16_1_degrees_to_7_083_degrees">From dawn at 16.1° to nightfall at 7.083°</string>
+    <string name="shita_3_hours_before_midday">3 hours before halachic midday</string>
+    <string name="shita_2_hours_before_midday">2 hours before halachic midday</string>
+    <string name="shita_13_5_minutes_before_7_083_degrees">13.5 minutes before nightfall at 7.083°</string>
+    <string name="shita_magen_avraham">Magen Avraham, %1$s</string>
+    <string name="shita_seasonal_minutes">%1$s seasonal minutes</string>
+    <string name="shita_after_midday">%1$s after halachic midday</string>
+    <string name="shita_later_of">The later of %1$s and %2$s</string>
+    <string name="shita_two_stars">When two stars come out</string>
+    <string name="shita_after_molad">%1$s days after the molad</string>
+    <string name="shita_between_moldos">Halfway to the next molad</string>
+    <string name="shita_only_stricter">Only to be stricter</string>
+    <string name="shita_ask_a_rav">Not without asking a rav</string>
+    <string name="shita_great_need">Only in great need</string>
+    <string name="shita_new_york">Only for around New York</string>
+
     <string name="zmanim_calendar_uses">The calendar uses</string>
     <string name="minhag_group_ashkenazi">Ashkenazi</string>
     <string name="minhag_group_sephardi">Sephardi</string>
+
+    <!-- Asking for a place -->
+    <string name="where_title">Where are you?</string>
+    <string name="change_location">Change location</string>
+    <string name="tab_zmanim">Zmanim</string>
+
+    <!-- How long until a time, or since, and why a day has none -->
+    <string name="time_minutes">%1$s\u00A0min</string>
+    <string name="time_hours">%1$s\u00A0h</string>
+    <string name="time_days">%1$s\u00A0d</string>
+    <string name="time_minutes_short">%1$sm</string>
+    <string name="time_hours_short">%1$sh</string>
+    <string name="time_days_short">%1$sd</string>
+    <string name="time_left_in">in %1$s</string>
+    <string name="time_ago">%1$s ago</string>
+    <string name="time_passed_ago">passed %1$s ago</string>
+    <string name="time_passed_now">passed just now</string>
+    <string name="sun_stays_high">The sun does not go down far enough</string>
+    <string name="sun_no_time">The sun does not go down far enough, or the day is too short</string>
+    <string name="sun_never_sets">The sun does not set on this day</string>
+    <string name="sun_never_rises">The sun does not rise on this day</string>
+    <string name="sun_always_dark">It is dark all of this day</string>
+
+    <!-- The sheet of a tapped zman -->
+    <string name="zman_yours">Yours</string>
+    <string name="zman_all_shitos">All shitos: %1$s more</string>
+    <string name="zman_passed_shitos">%1$s passed</string>
+    <string name="zman_earlier_shitos">Earlier shitos</string>
+    <string name="zman_later_than_before">%1$s later than the day before</string>
+    <string name="zman_earlier_than_before">%1$s earlier than the day before</string>
 </resources>

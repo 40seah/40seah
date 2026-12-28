@@ -2,11 +2,13 @@ package app.fortyseah.store
 
 import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestSetting
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.homePlace
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.LuachZman
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -64,11 +66,15 @@ class StoredSettingsTest {
     @Test
     fun theLuachListStaysOnThePhone() {
         val dawn = LuachZman.DAWN
-        assertEquals(dawn.starting, settings.shitos().getValue(dawn))
+        assertEquals(startingShitos[dawn], settings.shitos().getValue(dawn))
         settings.saveShitos(dawn, dawn.shitos)
         settings.saveShitos(LuachZman.MIDDAY, emptyList())
-        assertEquals(mapOf(dawn to dawn.shitos, LuachZman.MIDDAY to emptyList()), settings.shitos())
+        val chosen = mapOf(dawn to dawn.shitos, LuachZman.MIDDAY to emptyList())
+        assertEquals(startingShitos + chosen, settings.shitos())
         assertEquals(0L, store.changeLog.size())
+        // Set back to its start, a time is no longer stored: an app that starts it off reads it as off.
+        settings.saveShitos(dawn, startingShitos.getValue(dawn))
+        assertEquals(emptyList(), StoredSettings(store) { emptyMap() }.shitos().getValue(dawn))
         settings.resetShitos()
         assertEquals(startingShitos, settings.shitos())
     }
@@ -118,5 +124,23 @@ class StoredSettingsTest {
         put(""""Brooklyn"""")
         assertNull(settings.place(homePlace))
         assertNull(settings.place(TestSetting("never-set")))
+    }
+
+    @Test
+    fun aHintIsShownOnce() {
+        val shown = TestSetting("hinted")
+        checkNotNull(settings.hint(shown)).invoke()
+        assertNull(settings.hint(shown))
+    }
+
+    @Test
+    fun aListOfPlacesKeepsItsOrderAndLeavesOutOneItCannotRead() {
+        val saved = TestSetting("places")
+        assertEquals(emptyList(), settings.places(saved))
+        settings.putPlaces(saved, listOf(london, brooklyn))
+        assertEquals(listOf(london, brooklyn), settings.places(saved))
+        val rows = settings[saved] as JsonArray
+        settings.put(saved, JsonArray(listOf(JsonPrimitive("Synthetic")) + rows))
+        assertEquals(listOf(london, brooklyn), settings.places(saved))
     }
 }

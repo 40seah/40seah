@@ -12,11 +12,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import app.fortyseah.design.model.Palette
 
@@ -27,15 +30,16 @@ val LocalPalette = staticCompositionLocalOf { Palette.LIGHT }
 fun color(rgb: Int): Color = Color(0xFF000000.toInt() or rgb)
 
 /**
- * The app's theme: one typeface (the phone's own sans-serif, which covers Latin and Hebrew script alike), the
- * spec's colors in light and dark, Material components colored to match, and Material's springy motion (ADR 0037).
+ * An app's theme: one typeface (the phone's own sans-serif, which covers Latin and Hebrew script alike), its own colors
+ * in light and dark ([palette]), Material components colored to match, and Material's springy motion (ADR 0037).
  */
 @Composable
 fun FortySeahTheme(
     dark: Boolean = isSystemInDarkTheme(),
+    palette: (dark: Boolean) -> Palette = Palette::of,
     content: @Composable () -> Unit,
 ) {
-    val p = Palette.of(dark)
+    val p = palette(dark)
     val scheme =
         (if (dark) darkColorScheme() else lightColorScheme()).copy(
             primary = color(p.accent),
@@ -88,6 +92,18 @@ fun CapFontScale(
 internal const val SHARED_ROW_FONT_SCALE = 1.3f
 
 private val family = FontFamily.Default
+
+/**
+ * The one text larger than the theme's: the time on a banner. Not a style of the theme, whose larger ones Material's
+ * own time picker takes.
+ */
+val BannerNumerals: TextStyle by lazy { style(54, FontWeight.SemiBold, 60) }
+
+/** AM or PM beside a large time, as a share of its size, so that it shrinks with it. */
+val SmallMark = SpanStyle(fontSize = 0.42.em)
+
+/** What it steps down through before the theme's own sizes, where it does not fit. */
+internal val numeralSizes: List<TextUnit> = listOf(54, 48, 42, 36).map { it.sp }
 
 /** Digits of equal width, so times and dates line up in a column and a number does not shift as it changes. */
 private const val EQUAL_WIDTH_DIGITS = "tnum"

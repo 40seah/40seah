@@ -1,9 +1,12 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.zmanim.DayBoundaries
+import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.ZmanimPreset
+import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
 import kotlinx.datetime.LocalDate
@@ -106,10 +109,12 @@ object Presets {
 
     /** Chabad's nightfall and end of Shabbos, fixed here until they become settings, as their row says (ADR 0122). */
     private val BAAL_HATANYA =
-        TimeRules(
-            nightfall = TwilightRule.DegreesBelowHorizon(6.0),
-            havdalah = TwilightRule.DegreesBelowHorizon(8.5),
-        )
+        with(ZmanimPreset.BAAL_HATANYA.rules) {
+            TimeRules(nightfall = nightfall.inDegrees(), havdalah = havdalahRule.inDegrees())
+        }
+
+    /** A shita's twilight as the degrees it is measured by, which is how her settings have and store one. */
+    private fun TwilightRule.inDegrees() = TwilightRule.DegreesBelowHorizon((measure as Measure.Degrees).degrees)
 
     /** Custom starts as a copy of the named preset [base] with every value open. */
     fun custom(base: PresetId = PresetId.UNSTORED): HalachicSettings =

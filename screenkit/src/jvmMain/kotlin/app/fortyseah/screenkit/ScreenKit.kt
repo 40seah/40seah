@@ -12,6 +12,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.layout.findRootCoordinates
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -216,10 +217,12 @@ private fun scene(
 
 /**
  * Images go to the module's build/screenshots (Gradle runs a module's tests in its folder), which CI uploads. Each
- * test starts in English; Hebrew is drawn on the 24 hour clock, as phones in Israel show it.
+ * test starts in English; Hebrew is drawn on the 24 hour clock, as phones in Israel show it. [palette] is the app's.
  */
 @OptIn(ExperimentalComposeUiApi::class)
-abstract class ScreenshotTests {
+abstract class ScreenshotTests(
+    private val palette: (dark: Boolean) -> Palette = Palette::of,
+) {
     private val out = File("build/screenshots").also { it.mkdirs() }
     private val savedLocale = Locale.getDefault()
 
@@ -247,7 +250,7 @@ abstract class ScreenshotTests {
         content: @Composable () -> Unit,
     ) {
         val density = Density(SCALE.toFloat(), fontScale)
-        val page = @Composable { FortySeahTheme(dark) { content() } }
+        val page = @Composable { FortySeahTheme(dark, palette) { content() } }
         // Megabytes outside the Java heap, so it is closed here, never handed to the test.
         onScene(width * SCALE, height * SCALE, density, rtl, window.insets, content = page) { scene ->
             tap?.let { scene.tapAndSettle(it, density) } ?: scene.runOn(frames, scene.render())
@@ -270,7 +273,7 @@ abstract class ScreenshotTests {
 
     /**
      * [content] in [window] or, [asPage], its page's room, at [fontScale] and one pixel per dp, after what [open] does,
-     * such as a tap, saved as [name]; fails on anything shown in part or a word broken in two, then runs [check] on it.
+     * its delays on [waits], saved as [name]; fails on what is cut off or a word broken in two, then runs [check].
      */
     protected fun drawnWhole(
         name: String,
@@ -278,12 +281,13 @@ abstract class ScreenshotTests {
         rtl: Boolean = false,
         fontScale: Float = 1f,
         asPage: Boolean = false,
+        waits: CoroutineContext = UnconfinedTestDispatcher(),
         open: (ImageComposeScene) -> Long = { 0 },
         check: (ImageComposeScene) -> Unit = {},
         content: @Composable () -> Unit,
     ) {
         val (width, _, insets) = scene(window, asPage, fontScale)
-        whileInWindow(window, rtl, fontScale, asPage, content = content) { scene ->
+        whileInWindow(window, rtl, fontScale, asPage, waits = waits, content = content) { scene ->
             scene.render(open(scene)).use { save(name, it) }
             assertEquals(emptyList(), scene.cutOff(insets.clearAcross(width.toFloat())), "cut off in $name")
             check(scene)
@@ -309,7 +313,7 @@ abstract class ScreenshotTests {
             height = height,
             tap = tap,
             frames = frames,
-            read = read?.let { { bitmap -> it(Palette.of(dark), bitmap) } },
+            read = read?.let { { bitmap -> it(palette(dark), bitmap) } },
             content = content,
         )
     }
@@ -459,18 +463,24 @@ fun ImageComposeScene.touch(
 ): Long {
     var at = from
     var now = time
-    val finger = { event: PointerEventType ->
-        sendPointerEvent(event, at, type = PointerType.Touch, timeMillis = now.nanoseconds.inWholeMilliseconds)
-    }
-    finger(PointerEventType.Press)
+    finger(PointerEventType.Press, at, now)
     repeat(frames) {
         at += step
         now += FRAME_NANOS
-        finger(PointerEventType.Move)
+        finger(PointerEventType.Move, at, now)
         render(now).close()
     }
-    finger(PointerEventType.Release)
+    finger(PointerEventType.Release, at, now)
     return now
+}
+
+/** What a finger does [at] a point in px at [time] on this scene's clock. */
+fun ImageComposeScene.finger(
+    does: PointerEventType,
+    at: Offset,
+    time: Long,
+) {
+    val _ = sendPointerEvent(does, at, type = PointerType.Touch, timeMillis = time.nanoseconds.inWholeMilliseconds)
 }
 
 /** A finger's tap at the middle of [node] at [time]; hands back the time after it. */
@@ -536,9 +546,35 @@ fun ImageComposeScene.nodeNamed(description: String): SemanticsNode =
 fun ImageComposeScene.nodesThatCan(action: SemanticsAction): List<SemanticsNode> =
     placedNodes().filter { action in it.config }
 
+/** Does the action a screen reader calls [name], of this node or of the nearest one around it that has it. */
+fun SemanticsNode.performNamed(name: String) {
+    val _ =
+        generateSequence(this) { it.parent }
+            .firstNotNullOf { node ->
+                node.config.getOrNull(SemanticsActions.CustomActions)?.firstOrNull { it.label == name }
+            }.action()
+}
+
 /** Does [action] on this node, as a screen reader would. */
 fun SemanticsNode.perform(action: SemanticsAction) {
     val _ = assertNotNull(config[action].action).invoke()
+}
+
+/** Whether the phone's screen stays on while this node shows. */
+fun SemanticsNode.keepsScreenOn(): Boolean = layoutInfo.getModifierInfo().any { it.modifier == Modifier.keepScreenOn() }
+
+/** Does [action] on the one node of this scene that can, as a screen reader would. */
+fun ImageComposeScene.performOnly(action: SemanticsAction) = nodesThatCan(action).single().perform(action)
+
+/** Taps the icon named [icon] in a page's pull-down, opening it by its [handle] if closed; hands back the time. */
+fun ImageComposeScene.tapInPullDown(
+    handle: String,
+    icon: String,
+    time: Long,
+): Long {
+    val closed = placedNodes().none { icon in descriptionsOf(it) }
+    val open = if (closed) settle(tapOn(nodeNamed(handle), time)) else time
+    return settle(tapOn(nodeNamed(icon), open))
 }
 
 /** A screen reader's action that takes nothing, such as a tap, expand or collapse. */
@@ -667,20 +703,22 @@ fun <T> nodesDrawn(
     asPage: Boolean = false,
     frames: Int = 0,
     read: (SemanticsNode) -> List<T>,
-): List<T> = whileInWindow(window, rtl, fontScale, asPage, frames, content) { it.placedNodes().flatMap(read) }
+): List<T> = whileInWindow(window, rtl, fontScale, asPage, frames, content = content) { it.placedNodes().flatMap(read) }
 
 /** [whileComposed] in [window] or, [asPage], its page's room, one pixel per dp, at [fontScale]. */
+@OptIn(ExperimentalCoroutinesApi::class)
 fun <T> whileInWindow(
     window: TestWindow,
     rtl: Boolean = false,
     fontScale: Float = 1f,
     asPage: Boolean = false,
     frames: Int = 0,
+    waits: CoroutineContext = UnconfinedTestDispatcher(),
     content: @Composable () -> Unit,
     then: (ImageComposeScene) -> T,
 ): T {
     val (width, height, insets) = scene(window, asPage, fontScale)
-    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, content = content, then = then)
+    return whileComposed(width, height, Density(1f, fontScale), rtl, insets, frames, waits, content, then)
 }
 
 /** Every text this scene shows now, such as after a tap. */
@@ -775,7 +813,7 @@ fun whereDrawn(
     first: (SemanticsNode) -> Boolean,
     second: (SemanticsNode) -> Boolean,
 ): Pair<List<Rect>, List<Rect>> =
-    whileInWindow(window, rtl, fontScale, asPage, frames, content) { it.whereDrawn(first, second) }
+    whileInWindow(window, rtl, fontScale, asPage, frames, content = content) { it.whereDrawn(first, second) }
 
 /** [whereDrawn] on a scene already on screen, such as in the `check` of `drawnWhole`. */
 fun ImageComposeScene.whereDrawn(
@@ -883,3 +921,7 @@ fun textsDrawn(
     frames: Int = 0,
     content: @Composable () -> Unit,
 ): List<String> = nodesDrawn(content = content, frames = frames, read = ::textsOf)
+
+/** Every text of [content] that a screen reader takes for a heading. */
+fun headingsDrawn(content: @Composable () -> Unit): List<String> =
+    nodesDrawn(content = content) { if (SemanticsProperties.Heading in it.config) textsOf(it) else emptyList() }

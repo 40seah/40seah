@@ -1,6 +1,8 @@
 # 0121. KosherKotlin first
 
-- Status: Accepted
+- Status: Accepted, amended by [0126](0126-every-zman-and-its-strict-minute.md), amended by [0127](0127-what-today-is-and-the-days-of-the-far-north.md),
+  amended by [0132](0132-the-zmanim-app.md), amended by [0135](0135-whose-shitos-he-goes-by.md),
+  amended by [0137](0137-the-agent-files-are-for-two-apps.md)
 - Date: 2026-12-27
 - Amends: [0010](0010-zmanim-reference-and-defaults.md), [0014](0014-screens-theme-and-languages.md),
   [0025](0025-built-ins-first.md), [0066](0066-common-parlance-for-halachic-terms.md),

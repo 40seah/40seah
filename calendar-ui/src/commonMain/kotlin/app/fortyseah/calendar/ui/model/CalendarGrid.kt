@@ -112,7 +112,7 @@ internal fun monthsBetween(
 private fun adjacentHebrewMonth(
     days: ClosedRange<LocalDate>,
     forward: Boolean,
-): ClosedRange<LocalDate> = hebrewMonthDays(if (forward) days.endInclusive.plusDays(1) else days.start.plusDays(-1))
+): LocalDateRange = hebrewMonthDays(if (forward) days.endInclusive.plusDays(1) else days.start.plusDays(-1))
 
 /** The days to calculate for a month running over [days]: whole weeks, Sunday to Shabbos. */
 private fun gridRange(days: ClosedRange<LocalDate>): LocalDateRange {

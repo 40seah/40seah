@@ -4,8 +4,20 @@
     <!-- Zmanim -->
     <string name="zman_dawn">עלות השחר</string>
     <string name="zman_sunrise">נץ החמה</string>
-    <string name="zman_midday">חצות</string>
+    <string name="zman_midday">חצות היום</string>
     <string name="zman_sunset">שקיעה</string>
+    <string name="zman_misheyakir">משיכיר</string>
+    <string name="zman_latest_shema">סוף זמן קריאת שמע</string>
+    <string name="zman_latest_shacharis">סוף זמן תפילה</string>
+    <string name="zman_latest_eating_chametz">סוף זמן אכילת חמץ</string>
+    <string name="zman_latest_burning_chametz">סוף זמן ביעור חמץ</string>
+    <string name="zman_mincha_gedolah">מנחה גדולה</string>
+    <string name="zman_mincha_ketanah">מנחה קטנה</string>
+    <string name="zman_plag_hamincha">פלג המנחה</string>
+    <string name="zman_rabbeinu_tam_bein_hashmashos">רבינו תם׳ס בין השמשות</string>
+    <string name="zman_midnight">חצות הלילה</string>
+    <string name="zman_earliest_kiddush_levana">אנהייב זמן קידוש לבנה</string>
+    <string name="zman_latest_kiddush_levana">סוף זמן קידוש לבנה</string>
     <string name="zman_none">—</string>
     <string name="zmanim_all">אלע זמנים</string>
     <string name="zmanim_other_city">אן אנדער שטאט</string>
@@ -39,7 +51,6 @@
 
     <string name="zmanim_before_sunset">%1$s פאר שקיעה</string>
     <string name="zmanim_sea_level">אויפן סי לעוועל</string>
-    <string name="zmanim_settings">זמנים</string>
     <string name="zmanim_settings_open">זמנים סעטינגס</string>
     <string name="zmanim_on_page">אויפן זמנים בלאט</string>
     <string name="zmanim_sea_level_note">נץ החמה און שקיעה זענען אויפן סי לעוועל, ווי אין די געדרוקטע לוחות.</string>
@@ -52,7 +63,73 @@
     <string name="zmanim_reset_list_text">דער זמנים בלאט וועט נאכאמאל ווייזן די זמנים פון אנהייב. צאת הכוכבים און ליכט צינדן בלייבן ווי זיי זענען.</string>
     <string name="zmanim_reset_confirm">צוריקשטעלן</string>
     <string name="zman_dawn_about">ווען די ערשטע ליכט ווייזט זיך אין מזרח, פאר נץ החמה.</string>
+    <string name="zman_misheyakir_about">ווען עס איז שוין גענוג ליכטיג אנצוטון טלית און תפילין.</string>
+    <string name="zman_latest_shema_about">דער סוף פון דער דריטער שעה פון טאג, פאר קריאת שמע.</string>
+    <string name="zman_latest_shacharis_about">דער סוף פון דער פערטער שעה פון טאג, פאר שחרית.</string>
+    <string name="zman_latest_eating_chametz_about">דער סוף פון דער פערטער שעה פון טאג. ווייזט זיך נאר ערב פסח.</string>
+    <string name="zman_latest_burning_chametz_about">דער סוף פון דער פינפטער שעה פון טאג. ווייזט זיך נאר ערב פסח.</string>
+    <string name="zman_mincha_gedolah_about">דער ערשטער זמן פאר מנחה, א האלבע שעה נאך חצות.</string>
+    <string name="zman_mincha_ketanah_about">צוויי און א האלב שעה פארן סוף פון טאג.</string>
+    <string name="zman_plag_hamincha_about">א שעה און א פערטל פארן סוף פון טאג.</string>
+    <string name="zman_rabbeinu_tam_bein_hashmashos_about">ווען בין השמשות הייבט זיך אן לויט רבינו תם, א היפשע צייט נאך שקיעה.</string>
+    <string name="zman_earliest_kiddush_levana_about">זיבן אדער דריי טעג נאכן מולד, און אויב דאס איז בייטאג, צאת הכוכבים. ווייזט זיך נאר דעם טאג וואס עס געפאלט.</string>
+    <string name="zman_latest_kiddush_levana_about">ארום אינמיטן חודש, און אויב דאס איז בייטאג, עלות השחר. ווייזט זיך נאר דעם טאג וואס עס געפאלט.</string>
+
+    <!-- How a time is worked out -->
+    <string name="shita_gra">גר״א</string>
+    <string name="shita_baal_hatanya">בעל התניא</string>
+    <string name="shita_ateret_torah">עטרת תורה</string>
+    <string name="shita_ahavat_shalom">הרב יעקב משה הלל (ישיבת חברת אהבת שלום)</string>
+    <string name="shita_ohr_hachaim">לוח המאור אור החיים (הרב עובדיה יוסף)</string>
+    <string name="shita_by_fixed_midday">%1$s, לויט הרב משה פיינשטיין</string>
+    <string name="shita_16_1_degrees_to_sunset">פון עלות השחר ביי 16.1° ביז די שקיעה</string>
+    <string name="shita_16_1_degrees_to_7_083_degrees">פון עלות השחר ביי 16.1° ביז צאת הכוכבים ביי 7.083°</string>
+    <string name="shita_3_hours_before_midday">3 שעה פאר חצות</string>
+    <string name="shita_2_hours_before_midday">2 שעה פאר חצות</string>
+    <string name="shita_13_5_minutes_before_7_083_degrees">13.5 מינוט פאר צאת הכוכבים ביי 7.083°</string>
+    <string name="shita_magen_avraham">מגן אברהם, %1$s</string>
+    <string name="shita_seasonal_minutes">%1$s מינוט זמניות</string>
+    <string name="shita_after_midday">%1$s נאך חצות</string>
+    <string name="shita_later_of">די שפעטערע פון %1$s און %2$s</string>
+    <string name="shita_two_stars">ווען צוויי שטערן קומען ארויס</string>
+    <string name="shita_after_molad">%1$s טעג נאכן מולד</string>
+    <string name="shita_between_moldos">אינמיטן ביזן נעקסטן מולד</string>
+    <string name="shita_only_stricter">נאר לחומרא</string>
+    <string name="shita_ask_a_rav">נישט אן פרעגן א רב</string>
+    <string name="shita_great_need">נאר בשעת הדחק</string>
+    <string name="shita_new_york">נאר פאר די געגנט פון ניו יארק</string>
+
     <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
     <string name="minhag_group_ashkenazi">אשכנזיש</string>
     <string name="minhag_group_sephardi">ספרדיש</string>
+
+    <!-- Asking for a place -->
+    <string name="where_title">וואו זענט איר?</string>
+    <string name="change_location">טוישן דעם ארט</string>
+    <string name="tab_zmanim">זמנים</string>
+
+    <!-- How long until a time, or since, and why a day has none -->
+    <string name="time_minutes">%1$s\u00A0מינוט</string>
+    <string name="time_hours">%1$s\u00A0שעה</string>
+    <string name="time_days">%1$s\u00A0טעג</string>
+    <string name="time_minutes_short">%1$s\u00A0מ׳</string>
+    <string name="time_hours_short">%1$s\u00A0ש׳</string>
+    <string name="time_days_short">%1$s\u00A0ט׳</string>
+    <string name="time_left_in">אין %1$s</string>
+    <string name="time_ago">שוין %1$s</string>
+    <string name="time_passed_ago">אדורך שוין %1$s</string>
+    <string name="time_passed_now">פונקט אדורך</string>
+    <string name="sun_stays_high">די זון גייט נישט אראפ גענוג טיף</string>
+    <string name="sun_no_time">די זון גייט נישט אראפ גענוג טיף, אדער דער טאג איז צו קורץ</string>
+    <string name="sun_never_sets">דעם טאג גייט די זון נישט אונטער</string>
+    <string name="sun_never_rises">דעם טאג גייט די זון נישט אויף</string>
+    <string name="sun_always_dark">דעם טאג איז טונקל א גאנצן טאג</string>
+
+    <!-- The sheet of a tapped zman -->
+    <string name="zman_yours">אייער שיטה</string>
+    <string name="zman_all_shitos">אלע שיטות: נאך %1$s</string>
+    <string name="zman_passed_shitos">%1$s שוין אדורך</string>
+    <string name="zman_earlier_shitos">פריערדיגע שיטות</string>
+    <string name="zman_later_than_before">%1$s שפעטער ווי דעם פריערדיגן טאג</string>
+    <string name="zman_earlier_than_before">%1$s פריער ווי דעם פריערדיגן טאג</string>
 </resources>

@@ -9,11 +9,14 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.asAwtTransferable
+import app.fortyseah.design.text.HELP_ADDRESS
+import app.fortyseah.design.text.REPOSITORY
 import app.fortyseah.diagnostics.res.report_copied
 import app.fortyseah.diagnostics.res.report_copy
 import app.fortyseah.diagnostics.res.report_mail
 import app.fortyseah.diagnostics.res.report_mail_failed
 import app.fortyseah.diagnostics.res.report_problem
+import app.fortyseah.diagnostics.res.report_prompt
 import app.fortyseah.diagnostics.res.report_prompt_problem
 import app.fortyseah.diagnostics.res.report_public
 import app.fortyseah.screenkit.ScreenshotTests
@@ -28,7 +31,8 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.report_prompt
+import app.fortyseah.ui.res.report_prompt_app
+import app.fortyseah.ui.res.report_prompt_end
 import app.fortyseah.ui.settings.SettingCard
 import java.awt.datatransfer.DataFlavor
 import java.util.Locale
@@ -101,7 +105,7 @@ class ReportPageTest : ScreenshotTests() {
     @Test
     fun aPhoneWithNoEmailAppSaysSoWithTheAddress() {
         canOpen = false
-        val failed = string(DiagnosticsRes.string.report_mail_failed, model.records.reportedApp.address)
+        val failed = string(DiagnosticsRes.string.report_mail_failed, HELP_ADDRESS)
         onCard(CardKind.REPORT) {
             assertTrue(failed !in it.texts())
             val _ = it.tapText(string(DiagnosticsRes.string.report_mail), it.settle(0L))
@@ -125,7 +129,10 @@ class ReportPageTest : ScreenshotTests() {
         }
         val text = assertNotNull(copied).asAwtTransferable!!.getTransferData(DataFlavor.stringFlavor) as String
         assertTrue(text.startsWith(problem + "The day was wrong\n"))
-        assertTrue(string(Res.string.report_prompt, REPOSITORY) in text)
+        val what = string(Res.string.report_prompt_app)
+        val end = string(Res.string.report_prompt_end)
+        val prompt = string(DiagnosticsRes.string.report_prompt, REPOSITORY, APP_NAME, what, "v0.1.3", end)
+        assertTrue(prompt in text)
         assertTrue(text.endsWith(model.records.reportedApp.facts(Locale.getDefault().toLanguageTag())))
     }
 }

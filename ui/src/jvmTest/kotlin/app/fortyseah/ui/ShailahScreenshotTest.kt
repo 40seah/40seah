@@ -22,6 +22,7 @@ import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.performNamed
 import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
@@ -135,8 +136,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
         val niddah = string(Res.string.answer_niddah)
         val asked =
             whileComposed(rtl = rtl, content = list) { scene ->
-                val row = scene.placedNodes().first { SemanticsActions.CustomActions in it.config }
-                row.config[SemanticsActions.CustomActions].first { it.label == niddah }.action()
+                scene.placedNodes().first { SemanticsActions.CustomActions in it.config }.performNamed(niddah)
                 scene.settle(0)
                 scene.texts()
             }
@@ -198,9 +198,9 @@ class ShailahScreenshotTest : ScreenshotTests() {
         }
         val asked =
             whileComposed(content = list) { scene ->
-                val row = scene.placedNodes().first { SemanticsActions.CustomActions in it.config }
-                val niddah = string(Res.string.answer_niddah)
-                row.config[SemanticsActions.CustomActions].first { it.label == niddah }.action()
+                scene.placedNodes().first { SemanticsActions.CustomActions in it.config }.performNamed(
+                    string(Res.string.answer_niddah),
+                )
                 scene.settle(0)
                 scene.texts()
             }

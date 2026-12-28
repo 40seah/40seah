@@ -8,6 +8,7 @@ import app.fortyseah.data.sync.Sharing
 import app.fortyseah.design.model.Progress
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.release
+import app.fortyseah.shell.updateSince
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PhoneValue
 import kotlinx.serialization.json.JsonPrimitive
@@ -211,12 +212,9 @@ class SetupModel internal constructor(
         }
 
     /** What Today shows once after an update, past the first run and the lock; null until the next update. */
-    fun whatsNew(): WhatsNew? {
-        val seen = store.settings.text(PhoneValue.WHATS_NEW_SEEN)
-        val running = core.platform.release
-        val shows = running.isNotEmpty() && running != seen && current == null && !locked()
-        return WhatsNew(running, seen).takeIf { shows }
-    }
+    fun whatsNew(): WhatsNew? =
+        updateSince(store.settings.text(PhoneValue.WHATS_NEW_SEEN), core.platform.release)
+            ?.takeIf { current == null && !locked() }
 
     /** What's new was closed, or had nothing to show for this version. */
     fun sawWhatsNew() = store.settings.put(PhoneValue.WHATS_NEW_SEEN, JsonPrimitive(core.platform.release))

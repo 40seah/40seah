@@ -1,41 +1,19 @@
 # Contributing to 40seah
 
-Thank you for helping. 40seah is a free community app, and it handles some of the most private data a couple has,
-so the bar for privacy and correctness is high.
+Thank you for helping. This repository holds two free community apps: 40seah, which handles some of the most private data
+a couple has, and Zmanim & Jewish Calendar, "the zmanim app". The bar for privacy and correctness is high in both.
 
-> **Hard rule: no boilerplate, always DRY.** No pull request merges with a repeated block, a pasted-and-edited
-> copy, a hand-built version of a shared piece, a wrapper that adds nothing, or an unused import. Every review
-> finding of this kind is fixed in the same pull request, never kept "on purpose" or left for later. Look for a
-> shared helper before writing code, and when code you touch could share one with existing code, extract it and
-> move both onto it. **Read [docs/HELPERS.md](docs/HELPERS.md), the list of every shared helper, before writing any
-> code.** `UnusedImportsTest`, `DesignRulesTest` and `HelpersDocTest` check part of this; reviewers check the rest.
-
-> **Hard rule: built-ins first.** Before writing a helper, check whether the Kotlin standard library, kotlinx,
-> Compose and Material, the platform (Android or iOS) or a library the app already uses does the job, and use that.
-> Write our own only when the built-in cannot do what the app needs, and say why in a comment beside it. Reviewers
-> check every change for reinvented wheels.
-
-> **Hard rule: KosherKotlin first.** For the time of a zman, a Hebrew date, or the name of a parsha, a holiday, a
-> fast, a month or a zman, look in KosherKotlin's code, at the version the app uses, before you write, decide or ask
-> the owner anything. Use what it has: never a second calculation, a typed list of its names, or a table from its
-> numbers to names. A question to the owner says which of the choices it has. Ours stays only where it has none, or
-> where a decision record chose another answer (such as ADR 0105), with a comment beside it saying why (ADR 0121).
-
-> **Critical: one source of truth for every calculation.** Only the engine works out a halachic fact or a time
-> (the day or onah of a moment, a count, a deadline, when she is separated, what comes next), each in one function
-> that every other answer is derived from. Screens, reminders and notifications only read and format its answers.
-> A missing answer is added to the engine, never worked out beside it.
+**The hard rules are at the top of [AGENTS.md](AGENTS.md),** for people as for coding agents: which modules are whose, no
+boilerplate and always DRY, built-ins first, KosherKotlin first, one source of truth for every calculation, and a change
+for one app leaves the other as it was. Read them first. Each app's own rules are in
+[docs/rules/40seah.md](docs/rules/40seah.md) and [docs/rules/zmanim-app.md](docs/rules/zmanim-app.md).
 
 ## Before you start
 
 - **Contributor license agreement.** Every contribution needs a signed contributor license agreement (CLA) before
   it can be merged. The CLA text and the bot that collects signatures will be set up before the first outside
   pull request is accepted.
-- **Halachic rules** change only with a source and with test cases. A rule where anyone holds otherwise
-  is a setting, valued in every preset, with its sources, in the table `docs/presets/presets.md` (ADR 0083);
-  only what nobody disputes is fixed in code (ADR 0041), or what the owner fixed until it becomes a setting, marked
-  so in its row (ADR 0082). A change to either needs review by the project's rav, which the
-  owner arranges privately (`docs/rules/privacy.md`).
+- **Halachic rules** change only with a source and with test cases, as [AGENTS.md](AGENTS.md#halachic-rules) says.
 - **Speed tests** measure CPU time with `fastestCpuTime` (in `testkit/src/jvmMain`), never wall-clock time or a
   fixed number of samples: CI runs many Gradle tasks at once, which only ever slows a run down, so the test passes
   as soon as one run fits the budget and fails only when none does. Budgets go through `scaledBudget`, which
@@ -46,8 +24,8 @@ so the bar for privacy and correctness is high.
 
 ## Workflow
 
-1. Branch from `develop` and open your pull request against `develop`. Nothing is pushed or merged to `main`
-   except releases.
+1. Branch from `develop` and open your pull request against `develop`, or against an app's own branch while it has one
+   (AGENTS.md). Nothing is pushed or merged to `main` except releases.
 2. Run Gradle and the app only through `docker/dev.sh`, never on the host (see
    [docker/README.md](docker/README.md)); the iPhone app is the exception and builds on a Mac (README.md). Run
    `docker/dev.sh quick` before each push: ktlint and every test that runs on the JVM (zmanim and place lookup,
@@ -59,7 +37,7 @@ so the bar for privacy and correctness is high.
    of work in one push: every push to a branch starts a run and cancels the one before it (except on `develop`
    and `main`).
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
-5. To release, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal to
+5. To release 40seah, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal to
    `versionName`) and `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, and add the version's section to
    `CHANGELOG.md`, `CHANGELOG.he.md` and `CHANGELOG.yi.md` on `develop` (the app shows it after an update, ADR
    0073). A version whose micro number is not 0 is a beta, and What's new says so (ADR 0090). Then the owner
@@ -67,13 +45,15 @@ so the bar for privacy and correctness is high.
    CI tags the commit `v<versionName>` and publishes a GitHub release with the signed APK, the Play bundle and the
    changelog section as its notes (ADRs 0050 and 0054). It never changes the version; if that tag exists or the
    section is missing, the release job fails and publishes nothing.
+   The zmanim app is not released yet. Its version is in `zmanimApp/build.gradle.kts` and its changelogs are in
+   `zmanimApp/`, and a release of 40seah leaves both alone.
 
 ## What runs where
 
 | Check | Before a push (`quick`) | CI, every push | CI, merges to `develop` and `main` |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
-| JVM tests (places, zmanim, store, engine, data, design, calendar-ui, zmanim-ui, diagnostics, shell, ui, city list tool) | yes | yes | yes |
+| JVM tests (places, zmanim, store, engine, data, design, calendar-ui, zmanim-ui, diagnostics, shell, ui, luach-ui, city list tool) | yes | yes | yes |
 | Two phones syncing over the relay itself (`RealRelayTest`) | by hand ([docker/README.md](docker/README.md#the-relay)) | yes | yes |
 | KosherJava comparison | sample | sample, full when zmanim code changes | the same |
 | Database migration check | yes | yes | yes |
@@ -85,11 +65,12 @@ so the bar for privacy and correctness is high.
 | Signed release, tag and GitHub release, then the release recorded in `develop` | | | merges to `main` only |
 | iOS simulator tests and the iPhone app (macOS) | | when iOS-specific code or CI changes | when code that reaches the iPhone changes |
 
-The Linux checks run as three jobs side by side, each only when a file it reads changed: JVM (`quick` and the
-desktop app), Android (lint, the license check and the app builds) and iOS code (compiled on Linux). Changes only
-to docs, Markdown and the `docker/` developer tools start no run, except `docs/HELPERS.md`, `docs/presets/` and
-`docs/rules/yiddish.md`, which tests read; the app is built from `docs/presets/presets.md`, so it builds Android too.
-Each job keeps two caches: downloads (Gradle, libraries, Kotlin/Native), and build outputs
+The Linux checks run as four jobs side by side, each only when a file it reads changed: JVM (`quick` and the
+desktop app), one for each Android app (lint, the license check and its builds) and iOS code (compiled on Linux). A
+change to one app's own modules does not build the other (ADR 0133). Changes only to docs, Markdown and the `docker/`
+developer tools start no run, except `docs/HELPERS.md`, `docs/presets/` and `docs/rules/yiddish.md`, which tests read;
+the app is built from `docs/presets/presets.md`, so it builds Android too. Each job keeps two caches: downloads
+(Gradle, libraries, Kotlin/Native), and build outputs
 (Gradle's build and configuration caches). A module whose inputs did not change is not compiled, linted or tested
 again (on the iPhone simulator too), so a run costs about what the change touches, and each job saves only the
 build cache entries it used. A release run on `main` uses neither cache, so the release is built from clean. Each
@@ -121,8 +102,8 @@ Keep the code DRY: one piece of knowledge lives in one place.
 - **The second copy is the signal.** When you are about to write the same few lines a second time, move them into
   a helper and call it from both places, in the same pull request. Do not leave the copy for later.
 - **Put the helper where both callers can reach it,** at the lowest module that makes sense
-  (docs/rules/shared-modules.md has the order), and give it a name that says what it is for. What a zmanim app would
-  share goes in the shared modules, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
+  (docs/rules/shared-modules.md has the order), and give it a name that says what it is for. What both apps use goes in
+  the shared modules, which hold no niddah rule or text (ADR 0039; `SharedModulesTest`).
 - **Lists that must stay in step are one list.** If adding a rule, a setting or a type means editing several
   `when` blocks or tables, carry the data on one definition instead.
 - **Not every likeness is duplication.** Two things that look alike but change for different reasons stay
@@ -139,15 +120,15 @@ Every pull request is reviewed against this list before it merges, by someone wh
 kind of fault, side by side, as the `review-pr` skill in `.agents/skills/` says (ADR 0119). A finding on built-ins,
 boilerplate or DRY is fixed in the same pull request.
 
-1. **Correct.** It does what its description says, with tests for what changed. A halachic rule change has a source
-   and test cases.
-2. **One source of truth.** Every halachic fact and time comes from one engine function; nothing outside the engine
-   works it out again, and nothing inside it is computed twice.
+1. **Correct.** It does what its description says, with tests for what changed, and in the other app nothing changes that
+   the description does not name. A halachic rule change has a source and test cases.
+2. **One source of truth.** Every halachic fact and time comes from one function of the app's calculator (`engine` for
+   40seah, `zmanim` for the zmanim app); nothing outside it works it out again, and nothing inside it is computed twice.
 3. **Built-ins first.** Nothing is written by hand that the Kotlin standard library, kotlinx, Compose and Material,
    the platform or a library the app already uses does. Where our own version stays, a comment beside it says why.
    Zmanim, Hebrew dates and their names are KosherKotlin's, but for what ADR 0121 lets stay ours.
-4. **No boilerplate, always DRY,** as above, in the new code and in existing code that could now share a helper with
-   it. docs/HELPERS.md is up to date.
+4. **No boilerplate, always DRY,** as AGENTS.md and "Shared helpers before boilerplate" say, in the new code and in
+   existing code that could now share a helper with it. docs/HELPERS.md is up to date.
 5. **No needless comments.** Every comment says something the code cannot, in at most two lines.
 6. **One design.** Screens use the shared tokens and pieces (above).
 7. **Text, privacy and security.** The rules below hold, and every new line of on-screen text is in English, Hebrew
@@ -167,9 +148,10 @@ boilerplate or DRY is fixed in the same pull request.
 
 ## Wording
 
-- Use common parlance for halachic terms: "seven clean days", שבעה נקיים, די זיבן ריינע טעג (ADR 0066).
+- Use common parlance for halachic terms (ADR 0066).
 - Write Yiddish in the words and spelling of [docs/rules/yiddish.md](docs/rules/yiddish.md).
-- Notifications and anything visible on a locked screen must not reveal what the app is about.
+- What of 40seah may show on a locked phone is under ["Discretion"](docs/rules/40seah.md#discretion) in its own
+  rules.
 
 ## Reporting security problems
 

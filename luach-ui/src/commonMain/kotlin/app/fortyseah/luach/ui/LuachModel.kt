@@ -1,0 +1,290 @@
+package app.fortyseah.luach.ui
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import app.fortyseah.calendar.ui.model.CalendarView
+import app.fortyseah.calendar.ui.model.MonthGrid
+import app.fortyseah.calendar.ui.model.calendarView
+import app.fortyseah.calendar.ui.model.spanGrid
+import app.fortyseah.design.model.Progress
+import app.fortyseah.design.parts.FrameTab
+import app.fortyseah.design.res.tab_today
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.luach.ui.model.chanukahRow
+import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.tab_luach
+import app.fortyseah.luach.ui.res.tab_siddur
+import app.fortyseah.places.Place
+import app.fortyseah.shell.AppState
+import app.fortyseah.shell.BackStack
+import app.fortyseah.shell.WhatsNew
+import app.fortyseah.shell.release
+import app.fortyseah.shell.res.tab_settings
+import app.fortyseah.shell.updateSince
+import app.fortyseah.store.PhoneSetting
+import app.fortyseah.store.Store
+import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.Today
+import app.fortyseah.zmanim.TodayChoices
+import app.fortyseah.zmanim.ZmanFact
+import app.fortyseah.zmanim.ZmanSheet
+import app.fortyseah.zmanim.today
+import app.fortyseah.zmanim.ui.model.ZmanimDay
+import app.fortyseah.zmanim.ui.model.zmanimDay
+import app.fortyseah.zmanim.ui.place.LocationKeeper
+import app.fortyseah.zmanim.ui.place.LocationRules
+import app.fortyseah.zmanim.ui.place.LocationSource
+import app.fortyseah.zmanim.ui.res.tab_zmanim
+import app.fortyseah.zmanim.zmanFacts
+import app.fortyseah.zmanim.zmanSheet
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.json.JsonPrimitive
+import org.jetbrains.compose.resources.StringResource
+import kotlin.time.Clock
+import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
+
+/** The app's tabs, in their order. */
+enum class LuachTab(
+    override val label: StringResource,
+    override val icon: LineIcon,
+) : FrameTab {
+    TODAY(DesignRes.string.tab_today, LineIcon.TODAY),
+    ZMANIM(ZmanimRes.string.tab_zmanim, LineIcon.CLOCK),
+    LUACH(Res.string.tab_luach, LineIcon.CALENDAR),
+    SIDDUR(Res.string.tab_siddur, LineIcon.BOOK),
+    SETTINGS(ShellRes.string.tab_settings, LineIcon.SETTINGS),
+}
+
+/** A page of the app's back stack: a tab, or a [Card] over it. */
+sealed interface LuachPage {
+    data class Home(
+        val tab: LuachTab,
+    ) : LuachPage
+
+    enum class Card : LuachPage {
+        ZMANIM,
+        PLACE,
+        CHANUKAH,
+        HOME_PAGE,
+        CALENDAR,
+        LANGUAGE,
+        HELP,
+        ABOUT,
+        ADVANCED,
+        REPORT,
+    }
+
+    /** The page of the zman whose row in the zmanim table has this [key]. */
+    data class OfZman(
+        val key: String,
+    ) : LuachPage
+
+    data class Help(
+        val topic: HelpTopic,
+    ) : LuachPage
+}
+
+/** The first run's questions, in order; [ANOTHER_CITY] opens over [PLACE] to answer it again. */
+enum class SetupStep {
+    LANGUAGE,
+    PLACE,
+    ANOTHER_CITY,
+    PRESET,
+}
+
+/** What this app keeps on the phone of its own. A released key never changes, or what he chose is lost. */
+internal enum class LuachSetting(
+    override val key: String,
+) : PhoneSetting {
+    SETUP_DONE("setup-done"),
+    WHATS_NEW_SEEN("whats-new-seen"),
+    SAVED_PLACES("saved-places"),
+    CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
+    ZMANIM_STRIP_HINTED("zmanim-strip-hinted"),
+    TODAY_STRIP_HINTED("today-strip-hinted"),
+    PRESET("zmanim-preset"),
+    CHANUKAH_LIGHTING("chanukah-lighting"),
+    TILES("today-tiles"),
+    PINNED_TILES("today-tiles-pinned"),
+    TILE_SIZE("today-tile-size"),
+    TILE_SHOWS("today-tile-shows"),
+    TILES_FADE("today-tiles-fade"),
+    TILES_LIFT("today-tiles-lift"),
+    TILES_REARRANGE("today-tiles-rearrange"),
+    MAY_LEAD("today-may-lead"),
+    SEEN_CARDS("today-seen-cards"),
+}
+
+/** The one object the phone holds behind the app's screens. All calls come from the main thread. */
+class LuachModel(
+    private val store: Store,
+    clock: Clock = Clock.System,
+) : AppState(clock) {
+    val shitos = ShitosKeeper(store)
+
+    private val settings = shitos.settings
+
+    /** His tiles, and what else Today goes by. */
+    val todays = TodayKeeper(store, settings)
+
+    /** The activity sets it, and restores [NoPhone] when destroyed. */
+    var phone: LuachPhone = NoPhone
+
+    init {
+        store.onSaved = ::changed
+    }
+
+    override fun returnToApp() {
+        locations.onReturn()
+        returnedAt = now()
+        phone.onReturn()
+        inFront = true
+    }
+
+    override fun leaveApp() {
+        inFront = false
+    }
+
+    val locations = LocationKeeper(store, settings, clock, PlaceRules()) { phone }
+
+    private inner class PlaceRules : LocationRules {
+        override val mayAsk: Boolean get() = inFront && !settingUp
+        override val tellsOfMoves: Boolean get() = false
+        override val keepsPicked: Boolean get() = true
+
+        override fun cautions(
+            from: Place,
+            to: Place,
+        ) = false
+
+        override fun arrivedLate(place: Place) = Unit
+    }
+
+    /** The cities he picked, to switch between. */
+    fun savedPlaces(): List<Place> = settings.places(LuachSetting.SAVED_PLACES)
+
+    /** Goes by the city [place] from now on, and saves it. */
+    fun pickPlace(place: Place) {
+        locations.chooseDefaultPlace(place)
+        val saved = savedPlaces()
+        if (place !in saved) settings.putPlaces(LuachSetting.SAVED_PLACES, saved + place)
+    }
+
+    /** Goes by wherever the phone is from now on, [place] at the moment. It needs no saving. */
+    fun followPhone(place: Place) = locations.chooseDefaultPlace(place, LocationSource.PHONE)
+
+    fun removePlace(place: Place) = settings.putPlaces(LuachSetting.SAVED_PLACES, savedPlaces() - place)
+
+    /** What is open: Today at the root, the page on screen last. */
+    val pages = BackStack<LuachPage>(LuachPage.Home(LuachTab.TODAY))
+
+    /** The tab under whatever is open over it. */
+    val tab: LuachTab
+        get() = pages.last<LuachPage.Home>().tab
+
+    fun selectTab(tab: LuachTab) = pages.backToRoot(LuachPage.Home(tab))
+
+    fun back() = pages.closeOnTop(pages.pages.last())
+
+    /** The day whose card is open on the Luach tab, if any. */
+    var luachDay: LocalDate? by mutableStateOf(null)
+
+    /** The zman whose sheet is open, and the civil date it is of. */
+    var openZman: Pair<DayZman, LocalDate>? by mutableStateOf(null)
+
+    /** The first run is not over, and its [steps] show in place of the tabs. */
+    var settingUp: Boolean by mutableStateOf(!settings.isOn(LuachSetting.SETUP_DONE))
+        private set
+
+    /** The first run's pages. Made when first shown, once the [phone] can say whether its language can be chosen. */
+    val steps by lazy { BackStack(if (phone.canChooseLanguage) SetupStep.LANGUAGE else SetupStep.PLACE) }
+
+    /** Where [step] is among the questions, for its bar. */
+    fun progress(step: SetupStep): Progress {
+        val asked = SetupStep.entries.filter { it != SetupStep.ANOTHER_CITY && it >= steps.pages.first() }
+        return Progress(asked.count { it <= step }, asked.size)
+    }
+
+    /** The way back from [step]; null on the first. */
+    fun stepBack(step: SetupStep): (() -> Unit)? =
+        if (step == steps.pages.first()) null else ({ steps.closeOnTop(step) })
+
+    fun endSetup() {
+        store.transaction {
+            settings.put(LuachSetting.SETUP_DONE, JsonPrimitive(true))
+            // A new phone has nothing new to see.
+            sawWhatsNew()
+        }
+        settingUp = false
+    }
+
+    /** What to show once after an update; null until the next one. */
+    fun whatsNew(): WhatsNew? = updateSince(settings.text(LuachSetting.WHATS_NEW_SEEN), phone.release)
+
+    fun sawWhatsNew() = settings.put(LuachSetting.WHATS_NEW_SEEN, JsonPrimitive(phone.release))
+
+    internal fun hint(shown: LuachSetting): (() -> Unit)? = settings.hint(shown)
+
+    fun calendarView(): CalendarView = settings.calendarView
+
+    fun changeCalendarView(change: (CalendarView) -> CalendarView) {
+        settings.calendarView = change(settings.calendarView)
+    }
+
+    /** The times of [date] at [place], by what the sun does there that day. */
+    fun zmanim(
+        date: LocalDate,
+        place: Place,
+    ): ZmanimDay {
+        val clock = shitos.clock
+        val candles = chanukahRow(clock, date, place, shitos.chanukah)
+        return zmanimDay(date, place, clock, shitos.shitos, clock.sunDay(date, place), listOfNotNull(candles))
+    }
+
+    /** Everything Today shows at [now] in [place], to him who was shown the cards in [seen]. */
+    fun today(
+        now: Instant,
+        place: Place,
+        seen: Set<String>,
+    ): Today =
+        shitos.clock.today(
+            now,
+            place,
+            TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen),
+        )
+
+    /** Where any zman of a civil date stands at [now] in [place]. */
+    fun zmanFacts(
+        place: Place,
+        now: Instant,
+    ): (DayZman, LocalDate) -> ZmanFact = shitos.clock.zmanFacts(place, now, shitos.shitos)
+
+    /** The sheet of [zman] on [date] at [place], as it stands at [now]. */
+    fun zmanSheet(
+        zman: DayZman,
+        date: LocalDate,
+        place: Place,
+        now: Instant,
+    ): ZmanSheet = shitos.clock.zmanSheet(zman, date, place, now, shitos.shitos)
+
+    /** The month running over [days] at [place]. */
+    fun month(
+        days: ClosedRange<LocalDate>,
+        today: LocalDate,
+        place: Place,
+    ): MonthGrid<Unit> {
+        val clock = shitos.clock
+        return spanGrid(
+            days,
+            today,
+            calendarDay = { clock.calendarDay(it, place) },
+            // By what the sun does, as the day's own card.
+            restTime = { clock.restTimeOn(it, place, clock.sunDay(it, place).times) },
+            own = {},
+        )
+    }
+}

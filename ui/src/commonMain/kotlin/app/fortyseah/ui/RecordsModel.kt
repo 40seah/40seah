@@ -130,7 +130,7 @@ class RecordsModel internal constructor(
 
     /** The app as a problem report names it, and where reports go (ADR 0095). */
     val reportedApp: ReportedApp
-        get() = ReportedApp(APP_NAME, core.platform.appVersion, "help@40seah.org", "$REPOSITORY/issues")
+        get() = ReportedApp(APP_NAME, core.platform.appVersion)
 
     /** A full problem report as of now (ADR 0049), with exact places and times. */
     suspend fun report(): Report =

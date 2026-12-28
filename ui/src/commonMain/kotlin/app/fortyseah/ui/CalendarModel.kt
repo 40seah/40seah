@@ -31,9 +31,11 @@ import app.fortyseah.ui.model.tintedGrid
 import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.zmanimDay
 import app.fortyseah.zmanim.ui.place.LocationKeeper
+import app.fortyseah.zmanim.upFrom
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.milliseconds
@@ -90,10 +92,8 @@ data class DayState(
 )
 
 /** This moment in whole milliseconds, rounded up: the store drops the rest, putting one at nightfall just before it. */
-internal fun Instant.wholeMillisUp(): Instant {
-    val whole = Instant.fromEpochMilliseconds(toEpochMilliseconds())
-    return if (whole < this) whole + 1.milliseconds else whole
-}
+internal fun Instant.wholeMillisUp(): Instant =
+    upFrom(Instant.fromEpochMilliseconds(toEpochMilliseconds()), 1.milliseconds)
 
 /**
  * The calendar this phone holds, as the engine answers about it: where its times are worked out for, and what Today,
@@ -272,7 +272,7 @@ class CalendarModel internal constructor(
         full: Boolean,
     ): ZmanimDay = zmanimDay(date, place, halachicClock(), if (full) settings.shitos() else emptyMap())
 
-    /** The day an entry of [type] at [at] is of as the engine counts it ([entryDate]): the entry screen's Day row. */
+    /** The day an entry of [type] at [at] is of as the engine counts it ([entryDate]), wherever one is named. */
     fun entryDay(
         type: EntryType,
         at: Instant,
@@ -306,9 +306,9 @@ class CalendarModel internal constructor(
         except: String? = null,
     ): Instant? = snapshotOf(place).usualTime(type, date, place, except)?.wholeMillisUp()
 
-    /** Sunset on [date] at [place], for the helper line under the entry form. */
+    /** Sunset on [date] at [place] to the minute, for the helper line under the entry form. */
     fun sunset(
         date: LocalDate,
         place: Place,
-    ): Instant = halachicClock().boundaries(date, place).sunset
+    ): Instant = Zman.SUNSET.rounded(halachicClock().boundaries(date, place).sunset)
 }

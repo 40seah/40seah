@@ -20,8 +20,8 @@ abstract class FindingLocator(
 
     final override fun requestLocation() = if (locationAllowed) find() else ask()
 
-    /** Updates the place if location was already allowed. An app calls it when it comes to the front. */
-    fun refresh() {
+    /** Updates the place if location was already allowed. */
+    override fun onReturn() {
         if (locationAllowed) find()
     }
 

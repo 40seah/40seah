@@ -1,0 +1,78 @@
+package app.fortyseah.luach.ui
+
+import androidx.compose.runtime.Composable
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.TitledNote
+import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.help_chanukah
+import app.fortyseah.luach.ui.res.help_chanukah_app
+import app.fortyseah.luach.ui.res.help_chanukah_app_title
+import app.fortyseah.luach.ui.res.help_chanukah_shabbos
+import app.fortyseah.luach.ui.res.help_chanukah_shabbos_title
+import app.fortyseah.luach.ui.res.help_chanukah_shitos
+import app.fortyseah.luach.ui.res.help_chanukah_shitos_title
+import app.fortyseah.luach.ui.res.help_chanukah_sources
+import app.fortyseah.luach.ui.res.help_chanukah_tzeis
+import app.fortyseah.luach.ui.res.help_chanukah_tzeis_title
+import app.fortyseah.luach.ui.res.help_rounding
+import app.fortyseah.luach.ui.res.help_rounding_last_minute
+import app.fortyseah.luach.ui.res.help_rounding_last_minute_title
+import app.fortyseah.luach.ui.res.help_rounding_passed
+import app.fortyseah.luach.ui.res.help_rounding_passed_title
+import app.fortyseah.luach.ui.res.help_rounding_sides
+import app.fortyseah.luach.ui.res.help_rounding_sides_title
+import app.fortyseah.luach.ui.res.help_rounding_sources
+import app.fortyseah.luach.ui.res.help_rounding_why
+import app.fortyseah.luach.ui.res.help_rounding_why_title
+import app.fortyseah.shell.res.settings_sources
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.shell.res.Res as ShellRes
+
+/** A subject of Help: its questions, each with its answer, the sources last. */
+enum class HelpTopic(
+    internal val title: StringResource,
+    internal vararg val answers: Pair<StringResource, StringResource>,
+) {
+    ROUNDING(
+        Res.string.help_rounding,
+        Res.string.help_rounding_why_title to Res.string.help_rounding_why,
+        Res.string.help_rounding_sides_title to Res.string.help_rounding_sides,
+        Res.string.help_rounding_passed_title to Res.string.help_rounding_passed,
+        Res.string.help_rounding_last_minute_title to Res.string.help_rounding_last_minute,
+        ShellRes.string.settings_sources to Res.string.help_rounding_sources,
+    ),
+    CHANUKAH(
+        Res.string.help_chanukah,
+        Res.string.help_chanukah_app_title to Res.string.help_chanukah_app,
+        Res.string.help_chanukah_shitos_title to Res.string.help_chanukah_shitos,
+        Res.string.help_chanukah_tzeis_title to Res.string.help_chanukah_tzeis,
+        Res.string.help_chanukah_shabbos_title to Res.string.help_chanukah_shabbos,
+        ShellRes.string.settings_sources to Res.string.help_chanukah_sources,
+    ),
+}
+
+/** Settings, Help: a row for each subject. */
+@Composable
+internal fun HelpList(model: LuachModel) = Section(null) { HelpTopic.entries.forEach { HelpLine(model, it) } }
+
+/** A row alone in its card to the help on [topic], under the setting it explains. */
+@Composable
+internal fun HelpRow(
+    model: LuachModel,
+    topic: HelpTopic,
+) = Section(null) { HelpLine(model, topic) }
+
+@Composable
+private fun HelpLine(
+    model: LuachModel,
+    topic: HelpTopic,
+) = ListRow(stringResource(topic.title), onClick = { model.pages.push(LuachPage.Help(topic)) })
+
+/** The page of [topic]. */
+@Composable
+internal fun HelpPage(topic: HelpTopic) =
+    topic.answers.forEach { (question, answer) ->
+        TitledNote(stringResource(question), stringResource(answer), isHeading = true)
+    }

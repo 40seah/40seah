@@ -28,6 +28,7 @@ import app.fortyseah.design.parts.TextDialog
 import app.fortyseah.design.parts.TimeDialog
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.inView
+import app.fortyseah.design.res.add
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalPalette
@@ -58,7 +59,6 @@ import app.fortyseah.ui.res.entry_mikvah_postponed
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_note
-import app.fortyseah.ui.res.entry_note_add
 import app.fortyseah.ui.res.entry_sunset_today
 import app.fortyseah.ui.res.entry_time
 import app.fortyseah.ui.res.entry_time_note
@@ -81,6 +81,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** What the entry screen can do; the model behind it makes every change. */
 interface EntryActions {
@@ -279,7 +280,7 @@ fun EntryScreen(
             }
             ListRow(
                 stringResource(Res.string.entry_note),
-                value = draft.note.trim().ifEmpty { stringResource(Res.string.entry_note_add) },
+                value = draft.note.trim().ifEmpty { stringResource(DesignRes.string.add) },
                 onClick = { open(Picker.NOTE) },
             )
         }

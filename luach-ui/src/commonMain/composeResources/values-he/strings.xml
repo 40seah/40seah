@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_luach">לוח</string>
+    <string name="tab_siddur">סידור</string>
+    <string name="siddur_soon">בקרוב</string>
+
+    <!-- Today -->
+    <string name="today_options">אפשרויות הדף</string>
+    <string name="today_share">שיתוף זמני היום</string>
+    <string name="today_stay_on">השארת המסך דולק</string>
+    <string name="today_shitos">הצגת השיטות</string>
+    <string name="today_your_zmanim">הזמנים שלכם</string>
+    <string name="zman_may_lead">יכול להופיע בראש הדף כשהוא הבא בתור</string>
+
+    <!-- The cards of Today’s banner: what is over the name, then the lines under it -->
+    <string name="card_next">הבא בתור</string>
+    <string name="card_over">עבר לפי השיטה שלכם</string>
+    <string name="card_from">מ־%1$s</string>
+    <string name="card_from_date">מ%1$s</string>
+    <string name="card_until">עד %1$s</string>
+    <string name="chametz">חמץ</string>
+    <string name="fast">צום</string>
+    <string name="fast_begins">הצום מתחיל</string>
+    <string name="fast_ends">הצום נגמר</string>
+    <string name="fast_ends_at">נגמר ב־%1$s</string>
+    <string name="erev_shabbos">ערב שבת</string>
+    <string name="erev_yom_tov">ערב יום טוב</string>
+    <string name="shabbos_ends">צאת השבת: %1$s</string>
+    <string name="yom_tov_ends">צאת יום טוב: %1$s</string>
+    <string name="chanukah">חנוכה</string>
+    <string name="chanukah_night">לילה %1$s מתוך 8</string>
+    <string name="omer">עומר</string>
+    <string name="omer_count">ספירת העומר</string>
+    <string name="this_and_that">%1$s ו%2$s</string>
+    <string name="omer_begins">מתחיל: %1$s</string>
+    <string name="kiddush_levana">קידוש לבנה</string>
+    <string name="kiddush_levana_month">החודש</string>
+    <string name="kiddush_levana_last">הלילה הוא הלילה האחרון</string>
+    <string name="vesein_tal_umatar">ותן טל ומטר</string>
+    <string name="vesein_tal_umatar_in">בשמונה עשרה</string>
+    <string name="vesein_tal_umatar_tonight">ממעריב הלילה</string>
+    <string name="vesein_tal_umatar_since">ממעריב, %1$s</string>
+    <string name="vesein_tal_umatar_until">עד מנחה של ערב פסח</string>
+    <string name="mevorchim">מברכים</string>
+    <string name="mevorchim_shabbos">שבת מברכים</string>
+    <string name="rosh_chodesh">ראש חודש %1$s</string>
+    <string name="molad_at">%1$s, %2$s ו־%3$s חלקים</string>
+    <string name="molad_announced">המולד, לפי שעון ירושלים, כפי שמכריזים</string>
+    <plurals name="omer_weeks">
+        <item quantity="one">שבוע אחד</item>
+        <item quantity="two">שבועיים</item>
+        <item quantity="other">%1$s שבועות</item>
+    </plurals>
+    <plurals name="omer_days">
+        <item quantity="one">יום אחד</item>
+        <item quantity="two">יומיים</item>
+        <item quantity="other">%1$s ימים</item>
+    </plurals>
+    <plurals name="omer_and_days">
+        <item quantity="one">ויום אחד</item>
+        <item quantity="two">ויומיים</item>
+        <item quantity="other">ו־%1$s ימים</item>
+    </plurals>
+    <plurals name="kiddush_levana_nights">
+        <item quantity="one">נותר לילה אחד</item>
+        <item quantity="two">נותרו שני לילות</item>
+        <item quantity="other">נותרו %1$s לילות</item>
+    </plurals>
+
+    <!-- Today’s tiles, and the sheet that adds one -->
+    <string name="tile_next_zman">הזמן הבא</string>
+    <string name="tile_day_bar">מהלך היום</string>
+    <string name="tile_sunrise_second">הנץ עד השנייה</string>
+    <string name="tile_parsha">פרשה</string>
+    <string name="tile_molad">מולד</string>
+    <string name="tile_molad_of">מולד %1$s</string>
+    <string name="tile_daf_bavli">דף היומי</string>
+    <string name="tile_daf_yerushalmi">דף היומי ירושלמי</string>
+    <string name="day_shema">קריאת שמע</string>
+    <string name="day_shacharis">שחרית</string>
+    <string name="day_mincha">מנחה</string>
+    <string name="zman_short_dawn">עלות</string>
+    <string name="zman_short_sunrise">הנץ</string>
+    <string name="zman_short_shema">שמע</string>
+    <string name="zman_short_shacharis">תפילה</string>
+    <string name="zman_short_mincha_gedolah">מ׳ גדולה</string>
+    <string name="zman_short_mincha_ketanah">מ׳ קטנה</string>
+    <string name="zman_short_plag">פלג</string>
+    <string name="zman_short_bein_hashmashos">בין השמשות</string>
+    <string name="zman_short_nightfall">צאת</string>
+    <string name="tile_add_title">הוספה לדף שלכם</string>
+    <string name="tile_add_note">מה שתוסיפו יופיע למעלה, ויישאר במקום שבו תשימו אותו.</string>
+    <string name="tile_add_none">הכול כבר בדף שלכם.</string>
+    <string name="tile_add_off">כבוי. בחרו שיטה כדי להפעיל.</string>
+    <string name="tiles_learning">לימוד</string>
+    <string name="tile_pin">הצמדה למעלה</string>
+    <string name="tile_follow">לפי היום</string>
+    <string name="tile_move_up">העברה למעלה</string>
+    <string name="tile_move_down">העברה למטה</string>
+    <string name="tile_pinned">המקום קבוע למעלה</string>
+    <string name="tile_follows">המקום שוב לפי היום</string>
+    <string name="tile_stays">המקום נשמר כפי שקבעתם</string>
+    <string name="tile_hold">לחיצה ארוכה על משבצת מזיזה אותה, מצמידה אותה למעלה או מסירה אותה.</string>
+    <string name="tile_over">עבר לפי השיטה שלכם, ועדיין אפשר לפי שיטה מאוחרת יותר</string>
+    <string name="tile_coming_day">של אחד הימים הבאים</string>
+    <string name="tile_removed">הוסר מהדף: %1$s</string>
+    <string name="tile_added">נוסף למעלה: %1$s</string>
+    <string name="undo">ביטול הפעולה</string>
+
+    <!-- Settings: the home page, and Advanced -->
+    <string name="settings_home">דף הבית</string>
+    <string name="tile_size">גודל המשבצות</string>
+    <string name="tile_size_large">גדולות</string>
+    <string name="tile_size_small">קטנות</string>
+    <string name="tile_size_list">רשימה</string>
+    <string name="tile_shows">מה מוצג במשבצת</string>
+    <string name="tile_shows_word">סמל ומילה קצרה</string>
+    <string name="tile_shows_name">שמות מלאים</string>
+    <string name="tile_shows_icon">סמלים בלבד</string>
+    <string name="tiles_fade">להחליש את מה שעבר</string>
+    <string name="tiles_lift">להבליט את הבא בתור</string>
+    <string name="tiles_rearrange">לסדר מחדש במשך היום</string>
+    <string name="tiles_rearrange_note">מה שעבר יורד לתחתית.</string>
+
+    <!-- The Zmanim tab -->
+    <string name="zmanim_time_left">הזמן שנותר</string>
+    <string name="zmanim_passed">עברו היום: %1$s</string>
+
+    <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
+    <string name="sun_never_dark">%1$s: ביום זה השמש אינה יורדת מספיק, ולכן הזמן הוא דקה אחרי חצות הלילה.</string>
+    <string name="sun_ask_rav">%1$s. שאלו רב לפי אילו זמנים לנהוג.</string>
+
+    <!-- The place -->
+    <string name="settings_place">מיקום</string>
+    <string name="places_saved">מקומות שמורים</string>
+    <string name="place_remove">הסרת %1$s</string>
+    <string name="places_remove">להסיר מהמקומות השמורים?</string>
+
+    <!-- Whose shitos he goes by, and the page of each zman -->
+    <string name="zmanim_lead">בחרו לפי אילו שיטות אתם נוהגים. הבחירה קובעת את כל הזמנים, ואחר כך אפשר לשנות כל אחד מהם.</string>
+    <string name="preset_question">לפי אילו שיטות אתם נוהגים בזמנים?</string>
+    <string name="preset_changed">%1$s, שינויים: %2$s</string>
+    <string name="preset_undo">ביטול השינויים</string>
+    <string name="zman_changed">שונה</string>
+    <string name="preset_replace_title">להחליף את השינויים?</string>
+    <string name="preset_replace_text">מה ששיניתם יוחלף, ויהיה לפי שיטת %1$s:</string>
+    <string name="tzeis_shabbos">שבת ויום טוב יוצאים לפי %1$s, או בצאת הכוכבים שבחרתם אם הוא מאוחר יותר.</string>
+
+    <!-- Chanukah candles -->
+    <string name="chanukah_candles">נרות חנוכה</string>
+    <string name="chanukah_lead">מתי מדליקים ביום חול. בערב שבת זה לפני נרות שבת, ובמוצאי שבת לעולם לא לפני צאת השבת.</string>
+    <string name="chanukah_nightfall">בצאת הכוכבים</string>
+    <string name="chanukah_sunset">בשקיעה</string>
+    <string name="chanukah_before_shabbos">לפני נרות שבת</string>
+    <string name="chanukah_after_shabbos">אחרי צאת השבת</string>
+
+    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from -->
+    <string name="help_rounding">עיגול הזמנים</string>
+    <string name="help_rounding_why_title">למה זמן כאן שונה בדקה מהלוח שלי?</string>
+    <string name="help_rounding_why">זמן נופל רק לעיתים רחוקות בדיוק על הדקה. השקיעה יכולה להיות ב־4:37 ו־35 שניות. לוח שמעגל לדקה הקרובה מדפיס 4:38, וזה כבר אחרי השקיעה. האפליקציה תמיד מעגלת לחומרא, ולכן היא מראה 4:37.</string>
+    <string name="help_rounding_sides_title">לאיזה צד מתעגל כל זמן?</string>
+    <string name="help_rounding_sides">מוקדם יותר, כשזה סוף הזמן לדבר מסוים: עלות השחר, סוף זמן קריאת שמע, סוף זמן תפילה, סוף זמן אכילת חמץ, סוף זמן ביעור חמץ, חצות היום, הדלקת נרות, שקיעה, חצות הלילה וסוף זמן קידוש לבנה.\n\nמאוחר יותר, כשמשהו מתחיל או נעשה מותר: משיכיר, הנץ החמה, מנחה גדולה, מנחה קטנה, פלג המנחה, בין השמשות של רבינו תם, צאת הכוכבים, הבדלה, תחילת זמן קידוש לבנה, ונרות חנוכה ביום חול.</string>
+    <string name="help_rounding_passed_title">ומה אם אני מחכה שזמן יעבור?</string>
+    <string name="help_rounding_passed">יש זמנים שהם סוף לדבר אחד והתחלה לדבר אחר. האפליקציה מראה דקה אחת, לפי השימוש הנפוץ יותר. אם הזמן מעוגל למוקדם ואתם מחכים שיעבור, חכו לדקה הבאה: כשהאפליקציה מראה שקיעה ב־4:37, ב־4:38 היא כבר עברה.</string>
+    <string name="help_rounding_last_minute_title">אפשר לסמוך על הזמן עד הדקה האחרונה?</string>
+    <string name="help_rounding_last_minute">עדיף שלא. העיגול מכסה רק את השניות. בספר ישראל והזמנים כתוב לא לצמצם בזמן שתלוי בו דין דאורייתא, ולהמתין כמה דקות אחרי ה־72 המודפסות במוצאי שבת. שאלו את הרב כמה להשאיר.</string>
+    <string name="help_rounding_sources">הכול מתוך ישראל והזמנים, מאת הרב ישראל דוד הארפענעס:\n\nחלק ב, פרק ז, סימן ב, אות י, עמ׳ 919: הלוחות המודפסים מעגלים לדקות שלמות, ולכן השקיעה יכולה להופיע מאוחר מדי וצאת הכוכבים מוקדם מדי, בערך בחצי דקה.\n\nחלק ב, פרק ז, סימן ב, עמ׳ 919-920, וחלק א, סימן ז, פרק ג, עמ׳ 64: לא לצמצם בזמן.\n\nחלק א, סימן לד, פרק ב, עמ׳ 468: מוצאי שבת.\n\nהספר מצביע על הבעיה אבל אינו נותן כלל לאיזה צד לעגל. העיגול לחומרא בכל זמן הוא בחירה של האפליקציה.</string>
+    <string name="help_chanukah">מתי מדליקים נרות חנוכה</string>
+    <string name="help_chanukah_app_title">מה מראה האפליקציה?</string>
+    <string name="help_chanukah_app">את צאת הכוכבים, לפי השיטה שבחרתם לו, אלא אם בחרתם זמן אחר בהגדרות, תחת זמנים. הוא מעוגל למאוחר, ולכן מי שבחר בשקיעה רואה את הדקה שאחרי השקיעה שברשימה.</string>
+    <string name="help_chanukah_shitos_title">מי סובר מה?</string>
+    <string name="help_chanukah_shitos">בצאת הכוכבים: רבינו תם, הטור, השולחן ערוך, הב״ח, הט״ז, המגן אברהם, החיי אדם, הקיצור שולחן ערוך ועוד. מסקנת הספר ישראל והזמנים היא שיש להדליק אז, כי כך סוברים רוב הפוסקים.\n\n20 דקות אחרי השקיעה: מנהג החזון איש.\n\nבשקיעה: מנהג הגר״א במעשה רב, פשטות לשון הרמב״ם, והפרושים בירושלים.\n\nשאלו את הרב לפי מי לנהוג.</string>
+    <string name="help_chanukah_tzeis_title">איזה צאת הכוכבים?</string>
+    <string name="help_chanukah_tzeis">הספר מוצא מקום לסמוך על צאת הכוכבים המוקדם, בערך 45 דקות אחרי השקיעה בניו יורק בחורף, וכותב שמי שמחכה במוצאי שבת לצאת הכוכבים של רבינו תם, יכול לחכות לו גם בנרות חנוכה.</string>
+    <string name="help_chanukah_shabbos_title">ובערב שבת ובמוצאי שבת?</string>
+    <string name="help_chanukah_shabbos">בערב שבת נרות חנוכה קודמים, כפי שהספר מביא מהלבוש. הוא מתאר הדלקה של שניהם בערך רבע שעה לפני השקיעה, ומזהיר מאוד שלא לעבור את השקיעה. האפליקציה מראה את זמן הדלקת הנרות שלכם.\n\nבמוצאי שבת האפליקציה לעולם אינה מראה זמן שלפני צאת השבת.</string>
+    <string name="help_chanukah_sources">הכול מתוך ישראל והזמנים, מאת הרב ישראל דוד הארפענעס, שמביא את השמות שלמעלה:\n\nחלק א, סימן נה, פרק א, עמ׳ 642-649: השיטות, ואיזה צאת הכוכבים.\n\nחלק א, סימן נה, פרק ז, עמ׳ 659: ערב שבת.\n\nחלק א, סימן כה, פרק ג, עמ׳ 381: הלבוש.</string>
+
+    <!-- What Report a problem says of this app: how its email ends, what an AI gets, and its prompt -->
+    <string name="luach_report_mail_end">שום דבר אחר לא נוסף, ושום דבר לא נשלח עד הלחיצה על שליחה.</string>
+    <string name="luach_report_ai_end">הכול מגיע לחברה של אותו AI.</string>
+    <string name="luach_report_prompt_app">אפליקציה חינמית בקוד פתוח לזמנים וללוח העברי</string>
+    <string name="luach_report_prompt_end">דברו איתי בשפה שבה אני כותב. אם לא כתבתי, שאלו אותי על איזה תאריך, איזו עיר ואיזה זמן מדובר. אל תגידו לי מה ההלכה. על זה שואלים את הרב.</string>
+</resources>

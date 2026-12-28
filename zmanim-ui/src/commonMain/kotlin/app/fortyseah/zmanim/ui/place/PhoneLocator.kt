@@ -14,6 +14,9 @@ interface PhoneLocator {
     /** Asks for the current location, with the phone's permission prompt if needed. The answer comes later. */
     fun requestLocation() {}
 
+    /** The app came to the front, before its model catches up: the phone refreshes what it supplies. */
+    fun onReturn() {}
+
     /** The time zone the phone's own clock is on now; null where it is not asked about. */
     val timeZone: TimeZone? get() = null
 

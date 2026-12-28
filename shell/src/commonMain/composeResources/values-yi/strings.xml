@@ -12,4 +12,15 @@
     <string name="lang_yi">ייִדיש</string>
     <string name="settings_search">זוכן סעטינגס</string>
     <string name="settings_search_none">קיין סעטינגס נישט געפונען</string>
+
+    <!-- Settings that every app has, and About -->
+    <string name="settings_language">שפראך</string>
+    <string name="settings_replace">אויסטוישן</string>
+    <string name="section_help">הילף</string>
+    <string name="settings_sources">מקורות</string>
+    <string name="settings_about">וועגן</string>
+    <string name="about_version">ווערסיע</string>
+    <string name="about_source">דער פראיעקט’ס קאד אויף GitHub</string>
+    <string name="about_privacy">פרייווסי פאליסי</string>
+    <string name="about_license">פריי און אפענער קאד, אונטער דעם GPL-3.0 לייסענס. די נעמען פון ערטער קומען פון GeoNames (geonames.org), אונטער CC BY 4.0.</string>
 </resources>

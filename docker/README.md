@@ -27,13 +27,13 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `shell` | opens a shell in the container (the default with no command) |
 | `gradle <args>` | runs `./gradlew <args>` in the worktree |
 | `quick` | `./gradlew quick`: ktlint and the JVM tests. Run it before every push |
-| `ci` | what CI's three Linux jobs run together: JVM, Android and iOS code (see `.github/workflows/ci.yml`) |
+| `ci` | what CI's four Linux jobs run together: JVM, each Android app and iOS code (see `.github/workflows/ci.yml`) |
 | `screenshots` | every module's JVM screenshot tests; images land in each module's `build/screenshots/` (for some, `gradle :<module>:jvmTest --tests ...`) |
 | `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
-| `install` | `:androidApp:installDebug`, then starts the app |
+| `install` | builds and installs 40seah's debug app, then starts it |
 | `devicetest` | the test of Android's key store and crypto (`data/src/androidDeviceTest`), which needs a phone, so CI does not run it |
-| `app reset en\|he\|yi` | clears the app's data, sets its language and grants the notification permission |
+| `app reset en\|he\|yi` | clears the app's data, sets its language and grants 40seah the notification permission |
 | `app restart` / `pid` | stops the app and starts it again; prints its process id |
 | `ui ls` | lists what is on screen, with positions and whether each can be tapped |
 | `ui tap <text> [n]` | taps the nth element with that text or description |
@@ -58,6 +58,8 @@ Notes:
 
 - The phone commands (`install`, `devicetest`, `logcat`, `ui`, `phone`, `date`, `shot`, `record`, `app`, `tour` and
   `bench`) only reach this worktree's emulator, and stop with a message when it is not running.
+- `install` and the phone commands work on 40seah. For the zmanim app, set `APP=zmanim` before the command:
+  `APP=zmanim docker/dev.sh install`. `tour` and `bench` are 40seah's alone.
 - `ui tap` and `ui pos` take the text on screen or `@<resource name>` (for example `@tab_calendar`), which is read
   in the app's current language from the repo's string files. One script then works in English, Hebrew and Yiddish.
 - `emulator start` boots Android 35 (Google APIs, x86_64) on a Pixel 7 profile, 1080 x 2400. API 37 crash-loops

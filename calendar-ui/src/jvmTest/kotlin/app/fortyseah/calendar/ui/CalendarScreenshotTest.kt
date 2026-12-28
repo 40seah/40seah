@@ -304,9 +304,10 @@ class CalendarScreenshotTest : ScreenshotTests() {
             val (timed, times) = april(HolidayLevel.TIMES)
             // Pesach begins on Wednesday evening April 21, 18 minutes before sunset in Brooklyn.
             val lit = month(4).weeks.flatten().single { it.date == LocalDate(2027, 4, 21) }
-            val at = composed { it(timeText(assertNotNull(lit.restTime).at)) }
+            val (at, digits) =
+                composed { keep -> keep(listOf(true, false).map { timeText(assertNotNull(lit.restTime).at, it) }) }
             assertTrue(timed.any { "Candle lighting · $at" in it }, "$timed")
-            assertTrue(at.substringBefore(' ') in times - noTimes.toSet(), "$times")
+            assertTrue(digits in times - noTimes.toSet(), "$times")
         }
 
     /** The app says nothing of the time in its revision, and leaves the calendar open over the end of the month. */

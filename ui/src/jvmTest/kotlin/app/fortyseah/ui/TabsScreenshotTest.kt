@@ -19,6 +19,8 @@ import app.fortyseah.calendar.ui.res.calendar_options
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.TabFrame
 import app.fortyseah.design.parts.pagePadding
+import app.fortyseah.design.res.setup_continue
+import app.fortyseah.design.res.setup_later_in_settings
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LocalPalette
@@ -56,6 +58,7 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.at
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
@@ -69,9 +72,7 @@ import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
-import app.fortyseah.ui.res.setup_later_in_settings
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.testing_notice_body
 import app.fortyseah.ui.res.testing_notice_title
@@ -103,6 +104,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
+import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
@@ -217,6 +219,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(CardKind.MINHAG, model, platform) }, "notice on Minhag card")
         ravShots(suffix, rtl)
+        dayEntryShots(suffix, rtl)
         model.settings.choosePreset(PresetId.CUSTOM)
         model.pages.open(CardKind.CUSTOM)
         themed("settings-custom-$suffix", rtl) { SettingCard(CardKind.CUSTOM, model, platform) }
@@ -259,6 +262,22 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
         model.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
         lightAndDark("settings-rav-answered-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
+    }
+
+    /** The cards of a hefsek's day and a mikvah's, which are listed with no time, then every entry deleted. */
+    private fun dayEntryShots(
+        suffix: String,
+        rtl: Boolean,
+    ) {
+        val store = freshStore(clock).also { it.add(sampleCycle()) }
+        val model = AppModel(store, platform, clock).pastFirstRun()
+        mapOf("hefsek" to LocalDate(2026, 12, 3), "mikvah" to LocalDate(2026, 12, 10)).forEach { (name, date) ->
+            onSheet("day-card-$name-$suffix", rtl) {
+                DayCardContent(checkNotNull(model.calendar.day(date)), {}, {}, {})
+            }
+        }
+        store.entries.active().forEach { store.entries.delete(it.id) }
+        lightAndDark("settings-deleted-$suffix", rtl) { SettingCard(CardKind.DELETED, model, platform) }
     }
 
     /** A sheet's content, light and dark, on the sheet's own background, as the app shows it. */
@@ -364,12 +383,12 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun theRemindersPageEndsWithLaterUntilTheyAreAllowed() {
         val later = string(Res.string.setup_later)
-        val proceed = string(Res.string.setup_continue)
+        val proceed = string(DesignRes.string.setup_continue)
         val before = remindersPage(ReminderPhone(false))
         assertTrue(later in before && proceed !in before, "$before")
         val after = remindersPage(ReminderPhone())
         assertTrue(proceed in after && later !in after, "$after")
-        assertTrue(string(Res.string.setup_later_in_settings) in after, "$after")
+        assertTrue(string(DesignRes.string.setup_later_in_settings) in after, "$after")
     }
 
     @Test
@@ -447,9 +466,8 @@ class TabsScreenshotTest : ScreenshotTests() {
                 render()
                 assertEquals(0, timesNamed(), "pictures only, to begin with")
                 assertTrue(string(Tint.NIDDAH.keyName) in texts(), "the key of the tints: ${texts()}")
-                tapIcon(string(CalendarRes.string.calendar_options))
                 val (candles, shown) = CalendarRes.string.calendar_holidays to HolidayLevel.PICTURES.stateName
-                tapIcon("${string(candles)}, ${string(shown)}")
+                tapInPullDown(string(CalendarRes.string.calendar_options), "${string(candles)}, ${string(shown)}")
                 assertTrue(timesNamed() > 0, "${icons()}")
                 model.pages.selectTab(Tab.Settings)
                 model.pages.open(CardKind.CALENDAR)

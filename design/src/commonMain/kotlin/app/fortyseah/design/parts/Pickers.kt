@@ -311,7 +311,7 @@ fun <T : Any> askFirst(
             onConfirm(value)
         }, { pending = null }, cancel) {
             // A term shows as its plain words: its explanation would open under the dialog.
-            Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.Small)) {
                 lines(value).forEach { Text(plainTerms(it)) }
             }
         }

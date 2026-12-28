@@ -68,9 +68,6 @@ class HalachicClock(
     /** KosherKotlin with the same [rules], cached. */
     private val zmanim: Zmanim = CachedZmanim(KosherZmanim(rules))
 
-    /** Whether [place] keeps one-day Yom Tov: when its time zone is Israel's. */
-    fun inIsrael(place: Place): Boolean = place.tzId in Place.ISRAEL_TIME_ZONE_IDS
-
     /** The times of [date] at [place], with fallbacks filled in. */
     fun boundaries(
         date: LocalDate,
@@ -103,7 +100,7 @@ class HalachicClock(
                     sunset + rule.minutes.minutes
                 }
 
-                is TwilightRule.DegreesBelowHorizon -> {
+                is TwilightRule.DegreesBelowHorizon, is TwilightRule.ByShita -> {
                     middleOfNightAfter(sunset, date, place)
                 }
             }
@@ -115,12 +112,28 @@ class HalachicClock(
             sunrise,
             sunset,
             nightfall,
-            havdalah = afterSunset(z.havdalah, rules.havdalah ?: rules.nightfall).coerceAtLeast(nightfall),
+            havdalah = afterSunset(z.havdalah, rules.havdalahRule).coerceAtLeast(nightfall),
             candleLighting = rules.candleLighting(sunset),
             isApproximate = approximate,
             dawnIsApproximate = z.dawnIsFallback,
         )
     }
+
+    /**
+     * The luach times of [date] at [place], one for each of the [chosen] shitos, in the catalog's order. One that comes
+     * on some days only is left out on the others, and Kiddush Levana is [luachBySun]'s alone.
+     */
+    fun luach(
+        date: LocalDate,
+        place: Place,
+        chosen: Map<LuachZman, List<Shita>>,
+    ): List<LuachTime> = KosherZmanim(rules).luach(date, place, chosen)
+
+    /** What the sun does on [date] at [place], and the times to go by there (ADR 0127). */
+    fun sunDay(
+        date: LocalDate,
+        place: Place,
+    ): SunDay = KosherZmanim(rules).sunDay(date, place)
 
     /** Day or night onah, Hebrew date and bein hashmashos for [instant] at [place]. */
     @EngineOnly
@@ -176,7 +189,7 @@ class HalachicClock(
     fun calendarDay(
         date: LocalDate,
         place: Place,
-    ): CalendarDay = zmanim.calendarDay(date, inIsrael(place))
+    ): CalendarDay = zmanim.calendarDay(date, place.inIsrael)
 
     /** Whether [date] is Yom Tov in Israel or abroad, but not in both. */
     fun yomTovOnOneSideOnly(date: LocalDate): Boolean =
@@ -203,16 +216,16 @@ class HalachicClock(
 
     /**
      * When candles are lit before sunset on [date] at [place], or Shabbos or Yom Tov ends that night; null on other
-     * days, and where the sun gives no such time.
+     * days, and where the [times] have no such time. To the minute, on its strict side.
      */
     fun restTimeOn(
         date: LocalDate,
         place: Place,
+        times: DayZmanim = zmanim.day(date, place),
     ): RestTime? {
         val begins = lightsCandlesBeforeSunsetOn(date, place)
         if (!begins && restDayEndingOn(date, place) == null) return null
-        val day = zmanim.day(date, place)
-        val at = (if (begins) day.candleLighting else day.havdalah) ?: return null
+        val at = (if (begins) Zman.CANDLE_LIGHTING else Zman.HAVDALAH).on(times) ?: return null
         return RestTime(at.toLocalDateTime(place.timeZone).time, begins)
     }
 
@@ -239,12 +252,11 @@ class HalachicClock(
         place: Place,
     ): List<RestWindow> {
         require(from <= to) { "from must not be after to" }
-        val inIsrael = inIsrael(place)
         // Widen by the longest run (three days) so a window that starts or ends outside the range is whole.
         val windows = mutableListOf<RestWindow>()
         var run = mutableListOf<CalendarDay>()
         for (date in from.plusDays(-MAX_REST_RUN)..to.plusDays(MAX_REST_RUN)) {
-            val day = zmanim.calendarDay(date, inIsrael)
+            val day = zmanim.calendarDay(date, place.inIsrael)
             if (day.isRestDay) {
                 run += day
             } else if (run.isNotEmpty()) {

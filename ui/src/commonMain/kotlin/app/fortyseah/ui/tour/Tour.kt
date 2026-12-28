@@ -41,6 +41,7 @@ import app.fortyseah.design.parts.rememberPastDoubleTap
 import app.fortyseah.design.parts.rememberShowcase
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.parts.wholePage
+import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalReduceMotion
@@ -52,7 +53,6 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.AppPages
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.record_action
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.tour_again
@@ -76,6 +76,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import app.fortyseah.design.res.Res as DesignRes
 
 /** What the finger looks for on a [TourPage], by the names a screen reader says. */
 internal class TourNames(
@@ -236,7 +237,7 @@ internal fun Tour(
         onSkip = pastDoubleTap(onClose).takeUnless { last },
         bottom = {
             MainButton(
-                stringResource(if (last) Res.string.setup_done else Res.string.setup_continue),
+                stringResource(if (last) Res.string.setup_done else DesignRes.string.setup_continue),
                 pastDoubleTap { if (last) onClose() else go(at + 1) },
             )
         },

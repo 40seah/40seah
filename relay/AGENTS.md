@@ -1,7 +1,8 @@
 # relay: the sync server, which holds sealed calendars it cannot read
 
-These rules add to the root AGENTS.md, which applies here too. Read the file below before you change a file here.
+These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 
+- @../docs/rules/40seah.md
 - @../docs/rules/privacy.md
 
 `src/handler.ts` answers every request, for both hosts: a Cloudflare Worker with R2 (`src/worker.ts`) and a container
@@ -32,6 +33,8 @@ Whatever hosts it keeps these:
 | "No change" is answered without sending the file | Most checks find nothing new |
 | A file goes 30 days after its last write, the pairing box after 1 day, or sooner when the relay is full | Nothing is left behind |
 | A full relay drops the box that was first written longest ago, and takes the new one | New couples can always begin |
+
+`wrangler.toml` is an example with made-up numbers; it never holds our own server's (docs/rules/privacy.md).
 
 Test with `docker compose -f relay/compose.yaml run --rm test`. To try it from the dev containers, see
 [docker/README.md](../docker/README.md).

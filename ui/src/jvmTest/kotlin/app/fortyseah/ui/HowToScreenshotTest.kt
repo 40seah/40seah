@@ -7,6 +7,7 @@ import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.skip
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.nodesDrawn

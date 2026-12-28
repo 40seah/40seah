@@ -254,7 +254,7 @@ object Reminders {
             kind: ReminderKind,
             at: Instant,
             text: ReminderText,
-            ends: Instant = at,
+            ends: Instant,
             exact: Boolean = false,
         ) = Reminder(kind, at - prefs.lead(kind), text, ends, exact)
 
@@ -263,11 +263,11 @@ object Reminders {
                 .flatMap { o ->
                     when (o) {
                         is Occasion.Hefsek -> {
-                            listOf(before(ReminderKind.HEFSEK, o.at, ReminderText.Hefsek(o.at), exact = true))
+                            listOf(before(ReminderKind.HEFSEK, o.at, ReminderText.Hefsek(o.at), o.ends, exact = true))
                         }
 
                         is Occasion.Mikvah -> {
-                            listOf(before(ReminderKind.MIKVAH, o.at, ReminderText.Mikvah(o.at), ends = o.ends))
+                            listOf(before(ReminderKind.MIKVAH, o.at, ReminderText.Mikvah(o.at), o.ends))
                         }
 
                         is Occasion.OnahStart -> {
@@ -282,7 +282,7 @@ object Reminders {
                                     ReminderKind.BEDIKAH,
                                     at,
                                     ReminderText.Bedikah(time.slot, o.day, sunset),
-                                    o.at,
+                                    o.ends,
                                     bedikahDay = o.date,
                                 )
                             }
@@ -301,7 +301,7 @@ object Reminders {
 
                         is Occasion.Rest -> {
                             val text = ReminderText.RestStatus(o.yomTov, o.state, o.hefsekDue, o.mikvahNight)
-                            listOf(before(ReminderKind.REST_STATUS, o.at, text, ends = o.ends)).filter { o.ends > now }
+                            listOf(before(ReminderKind.REST_STATUS, o.at, text, o.ends)).filter { o.ends > now }
                         }
                     }
                 }.filter { prefs.on(it.kind) && (hers || it.bedikahSlot == null) }

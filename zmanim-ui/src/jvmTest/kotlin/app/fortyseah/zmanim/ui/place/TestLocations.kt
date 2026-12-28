@@ -16,6 +16,7 @@ internal class TestLocator : PhoneLocator {
 internal class TestRules : LocationRules {
     override var mayAsk = true
     override var tellsOfMoves = true
+    override var keepsPicked = false
     var cautionsAt: Place? = null
     val late = mutableListOf<Place>()
 

@@ -19,7 +19,7 @@ class PagesModel internal constructor(
     val stack: List<Page> get() = opened.pages
 
     /** The tab under whatever is open over it. */
-    val tab: Tab get() = stack.filterIsInstance<Page.Home>().last().tab
+    val tab: Tab get() = opened.last<Page.Home>().tab
 
     /**
      * Whether nothing is open over [of]. A window of its own, such as a sheet, is over the whole app, so the tab draws

@@ -1,6 +1,7 @@
 package app.fortyseah.ui
 
 import app.fortyseah.design.text.shortDateText
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
@@ -101,8 +102,7 @@ class SavedPagesTest {
             tap(notYet)
             tap(saved)
             assertEquals(Page.Entry, model.pages.stack.last())
-            pressBack()
-            render()
+            goBack()
             assertTrue(unsaved in texts(), "the period added is still there: ${texts()}")
             tap(save)
         }

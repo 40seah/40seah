@@ -23,6 +23,7 @@ import app.fortyseah.design.parts.OutlineButton
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.RowFrame
 import app.fortyseah.design.parts.Section
+import app.fortyseah.design.res.remove
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
@@ -39,13 +40,13 @@ import app.fortyseah.ui.res.past_intro
 import app.fortyseah.ui.res.past_mikvah_question
 import app.fortyseah.ui.res.past_night
 import app.fortyseah.ui.res.past_not_yet
-import app.fortyseah.ui.res.past_remove
 import app.fortyseah.ui.res.past_save
 import app.fortyseah.ui.res.past_went
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.zmanim.Onah
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.design.res.Res as DesignRes
 
 /** Periods not yet saved, as each one's day number and onah, for the card's saved state. */
 private val pastPeriodsSaver =
@@ -104,7 +105,7 @@ fun PastPeriodsCard(
                     Column {
                         RowFrame(shortDateText(period.date), trailing = {
                             QuietButton(
-                                stringResource(Res.string.past_remove),
+                                stringResource(DesignRes.string.remove),
                                 { periods = periods - period },
                                 tint = color(p.textMuted),
                             )

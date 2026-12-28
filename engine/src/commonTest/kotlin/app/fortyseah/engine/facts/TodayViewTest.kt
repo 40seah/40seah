@@ -19,6 +19,7 @@ import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedEarlier
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -307,7 +308,7 @@ class TodayViewTest {
         val lines =
             listOf(
                 StatusLine.AwaitingHefsek,
-                StatusLine.NextHefsek(chassidishClock.hefsekDeadline(friday, brooklyn), friday),
+                StatusLine.NextHefsek(chassidishClock.hefsekDeadline(friday, brooklyn).roundedEarlier(), friday),
             )
         assertEquals(lines, history.todayView("2026-12-03T19:00").lines)
         assertEquals(StatusLine.HefsekToday, history.todayView("2026-12-04T10:00").lines.first())

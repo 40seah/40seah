@@ -70,8 +70,7 @@ class WhatsNewModelTest {
         drawingApp(model) {
             render()
             assertTrue(listOf(string(ShellRes.string.whats_new), "0.1.2", "0.1.1").all { it in texts() })
-            pressBack()
-            render()
+            goBack()
             assertFalse(string(ShellRes.string.whats_new) in texts())
         }
         assertNull(model.setup.whatsNew())
