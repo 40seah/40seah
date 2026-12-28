@@ -66,8 +66,9 @@ writes tentatively and then concludes, the owner decided the same day to go by t
   - A cycle goes from where one period began to where the next did. Bleeding again after a hefsek counts neither for her
     cycles nor against them, and in a period that is not on a vest kavua it is no second change. He says that a vest goes
     by the beginning of the full period and not by stains (p. קטו).
-  - A pause ends nothing, as it does not end a vest kavua. As for one, only cycles with no pause between them set it. For
-    a vest kavua of an interval, the first period after one is neither on it nor off it.
+  - A pause ends nothing, as it does not end a vest kavua. As for one, only cycles with no pause between them set it, and
+    changes on both sides of one join to end it (the table brings the sources, which are not his). For a vest kavua of an
+    interval, the first period after one is neither on it nor off it.
   - While vestos are stopped, as in a pregnancy or the months after a birth, nothing is set and what was set waits: such
     a sighting is a chance one (p. קכא). Afterwards it holds again, as a vest kavua does (SA 189:34).
 
