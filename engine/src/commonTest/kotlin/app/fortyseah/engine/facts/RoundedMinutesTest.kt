@@ -1,6 +1,9 @@
 package app.fortyseah.engine.facts
 
+import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.REMINDED
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.mikvahAhead
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.onah
@@ -27,6 +30,7 @@ class RoundedMinutesTest {
         today.view.lines.flatMap {
             when (it) {
                 is StatusLine.HefsekBy -> listOf(it.deadline)
+                is StatusLine.NextHefsek -> listOf(it.deadline)
                 is StatusLine.AfterNightfall -> listOf(it.at)
                 is StatusLine.MikvahEntered -> listOf(it.at)
                 is StatusLine.OnahTimes -> listOf(it.start, it.end)
@@ -41,6 +45,8 @@ class RoundedMinutesTest {
     private fun told(): Map<String, Pair<Instant, Instant>> {
         val hefsekBy = sunset(LocalDate(2026, 12, 3))
         val hefsek = sampleSighting().run { snapshot(at("2026-12-03T10:00")) }
+        val awaited = sampleSighting().run { snapshot(at("2026-12-03T19:00")) }
+        val nextHefsekBy = chassidishClock.hefsekDeadline(LocalDate(2026, 12, 4), brooklyn)
         val night = nightfall(thursday)
         val due = sampleSeparation().run { snapshot(at("2026-12-10T12:00"), REMINDED) }
         val entered = sampleSeparation().mikvahAhead(thursday).run { snapshot(at("2026-12-10T12:00")) }
@@ -59,6 +65,7 @@ class RoundedMinutesTest {
         return mapOf(
             "hefsek by, Today" to (hefsekBy to hefsek.todaysTimes().single()),
             "hefsek by, reminder" to (hefsekBy to hefsek.next<Occasion.Hefsek>().at),
+            "next hefsek by, Today" to (nextHefsekBy to awaited.todaysTimes().single()),
             "bedikah by, reminder" to due.next<Occasion.BedikahDay>().run { sunset(date) to at },
             "onah to come, Today" to (toCome.start to before.todaysTimes().single()),
             "onah starts, Today" to (onah.start to starts),

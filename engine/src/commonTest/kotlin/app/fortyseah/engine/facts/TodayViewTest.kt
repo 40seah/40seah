@@ -6,15 +6,20 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MissingBedikah
+import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedEarlier
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -264,9 +269,39 @@ class TodayViewTest {
     }
 
     @Test
-    fun afterSunsetTheHefsekIsTomorrow() {
-        val v = sampleSighting().todayView("2026-12-03T19:00")
-        assertEquals(listOf(StatusLine.Separated(6), StatusLine.EarliestHefsek(LocalDate(2026, 12, 4))), v.lines)
+    fun afterTheFirstDaysSunsetTheHefsekIsAwaited() {
+        val history = sampleSighting()
+        // Friday's hefsek is by candle lighting.
+        val friday = LocalDate(2026, 12, 4)
+        val lines =
+            listOf(
+                StatusLine.AwaitingHefsek,
+                StatusLine.NextHefsek(chassidishClock.hefsekDeadline(friday, brooklyn).roundedEarlier(), friday),
+            )
+        assertEquals(lines, history.todayView("2026-12-03T19:00").lines)
+        assertEquals(StatusLine.HefsekToday, history.todayView("2026-12-04T10:00").lines.first())
+    }
+
+    @Test
+    fun aDayGoneByWithoutItsHefsekWasOneOfTheWait() {
+        // The hefsek on Sunday, Dec 6, looked at on the day after.
+        val history = sampleSeparation("2026-12-06T15:00")
+        val snapshot = history.snapshot(history.at("2026-12-07T12:00"))
+
+        fun standing(day: Int) = snapshot.day(LocalDate(2026, 12, day)).standing
+        assertIs<StatusLine.Separated>(standing(2))
+        listOf(3, 4, 5).forEach { assertEquals(StatusLine.AwaitingHefsek, standing(it), "Dec $it") }
+        assertEquals(StatusLine.HefsekToday, standing(6))
+    }
+
+    @Test
+    fun aDayWithAHefsekWasNoWaitWhereverSheIsNowAndWhateverCameAfterIt() {
+        val thursday = LocalDate(2026, 12, 3)
+        val history = sampleSeparation().apply { sighting("2026-12-03T16:00") }
+        assertEquals(StatusLine.HefsekToday, history.snapshot(history.at("2026-12-06T12:00")).day(thursday).standing)
+        // The sample's entries on a phone now in Jerusalem, where the sun had set before the hefsek.
+        val abroad = History(jerusalem).apply { entries += sampleSeparation().entries }
+        assertEquals(StatusLine.HefsekToday, abroad.snapshot(abroad.at("2026-12-06T12:00")).day(thursday).standing)
     }
 
     @Test

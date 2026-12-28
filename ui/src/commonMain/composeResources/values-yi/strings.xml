@@ -26,6 +26,8 @@
     <string name="status_separated">אפגעשיידט</string>
     <string name="status_separated_day">[נדה](niddah) · טאג %1$s</string>
     <string name="status_earliest_hefsek">[הפסק טהרה](hefsek) פון %1$s</string>
+    <string name="status_awaiting_hefsek">ווארט אויפן [הפסק טהרה](hefsek)</string>
+    <string name="status_next_hefsek">%1$s, ביז %2$s</string>
     <string name="status_hefsek_today">[הפסק טהרה](hefsek) היינט</string>
     <string name="status_hefsek_by">ביז %1$s</string>
     <string name="status_seven_days_begin">[די זיבן ריינע טעג](seven_clean_days) הייבן זיך אן ביי שקיעה</string>
@@ -192,6 +194,25 @@
     <string name="old_shailah_title">וואס האט דער רב געזאגט?</string>
     <string name="old_shailah_body">אויף אייער [שאלה](shailah) פון %1$s איז נאכנישט דא קיין תשובה, דערפאר ווייזט די עפ "אפגעשיידט".</string>
     <string name="old_shailah_waiting">מען ווארט נאך</string>
+    <plurals name="changed_title">
+        <item quantity="one">איינע פון אייערע רעקארדס האט זיך געטוישט</item>
+        <item quantity="other">%1$d פון אייערע רעקארדס האבן זיך געטוישט</item>
+    </plurals>
+    <plurals name="changed_body">
+        <item quantity="one">נאך דעם אפדעיט רעכנט די עפ די רעקארד אנדערש.</item>
+        <item quantity="other">נאך דעם אפדעיט רעכנט די עפ די רעקארדס אנדערש.</item>
+    </plurals>
+    <plurals name="changed_check">
+        <item quantity="one">קוקט איבער</item>
+        <item quantity="other">קוקט זיי איבער</item>
+    </plurals>
+    <string name="changed_list_title">קוקט איבער אייערע רעקארדס</string>
+    <string name="changed_was">פריער: %1$s</string>
+    <string name="changed_was_not">פריער האט עס נישט געציילט</string>
+    <string name="changed_now">יעצט: %1$s</string>
+    <string name="changed_now_not">יעצט ציילט עס נישט</string>
+    <string name="changed_fix">פאררעכטן</string>
+    <string name="changed_leave">לאזן אזוי</string>
     <string name="settings_past_periods">פריערדיגע וסתות</string>
     <string name="past_intro">לייגט צו די לעצטע אנהייב דאטומס, די נייסטע ערשט, ביז זעקס, כדי די הפלגה זאל ארבעטן פונעם ערשטן טאג.</string>
     <string name="past_add">צולייגן א דאטום</string>
@@ -773,7 +794,7 @@
     <string name="minhag_times_line">%1$s: %2$s אנשטאט %3$s</string>
     <string name="minhag_times_confirm">אויסטוישן</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
-    <string name="term_niddah">דער מצב פון א פרוי פון אנהייב וסת ביז זי טובלט זיך אין [מקוה](mikvah). די גאנצע צייט זענען מאן און ווייב אפגעשיידט און היטן די הרחקות. אינעם קאלענדאר צייכנט דער רויטער קאליר די טעג ביזן [הפסק טהרה](hefsek); אויך אין [די זיבן ריינע טעג](seven_clean_days) נאכדעם איז זי נאך א נדה.</string>
+    <string name="term_niddah">דער מצב פון א פרוי פון אנהייב וסת ביז זי טובלט זיך אין [מקוה](mikvah). די גאנצע צייט זענען מאן און ווייב אפגעשיידט און היטן די הרחקות. אינעם קאלענדאר צייכנט דער רויטער קאליר די טעג ביזן סוף פון ערשטן טאג וואס מען קען מאכן א [הפסק טהרה](hefsek), און א רויטע ליניע די טעג נאכדעם, ביז מען מאכט עס. אויך אין [די זיבן ריינע טעג](seven_clean_days) איז זי נאך א נדה.</string>
     <string name="term_sighting">ווען זי זעהט בלוט וואס הייבט אן א וסת. פון דעמאלט אן איז זי א [נדה](niddah), און די עפ ציילט דערפון די טעג און די [וסתות](vestos), דערפאר פארשרייבט מען עס מיט דער צייט ווען זי האט געזעהן.</string>
     <string name="term_apart">מאן און ווייב טארן יעצט נישט זיין צוזאמען. ווען זי איז א [נדה](niddah), אויך אין [די זיבן ריינע טעג](seven_clean_days), היט מען אויך די הרחקות. אין אן [עונה](onah) היט מען נאר די דינים פון דער עונה.</string>
     <string name="term_permitted">מאן און ווייב מעגן זיין צוזאמען. די שורה דערונטער ציילט די טעג ביז דער קומענדיגער [עונה](onah).</string>
@@ -896,7 +917,8 @@
     <string name="how_to_calendar">וואס מען זעהט אינעם קאלענדאר</string>
     <string name="how_to_colors">קאלירן</string>
     <string name="how_to_shailah_hatch">א שאלה וואס ווארט אויף א תשובה</string>
-    <string name="how_to_tint_niddah">פון דער [ראיה](sighting) ביזן [הפסק טהרה](hefsek)</string>
+    <string name="how_to_tint_niddah">פון דער [ראיה](sighting) ביזן סוף פון ערשטן טאג וואס מען קען מאכן א [הפסק טהרה](hefsek)</string>
+    <string name="how_to_tint_awaiting_hefsek">נאכן ערשטן טאג וואס מען האט געקענט מאכן א הפסק טהרה, ביז מען מאכט עס</string>
     <string name="how_to_tint_seven_days">פונעם הפסק טהרה ביז די [טבילה](mikvah)</string>
     <string name="how_to_tint_onah">ווען א וסת קען קומען</string>
     <string name="how_to_colors_note">יעדער קאליר הייבט זיך אן און ענדיגט זיך אין זיין צייט, דערפאר פארנעמט אן עונה וואס הייבט זיך אן ביי שקיעה נאר דעם סוף פון קעסטל.</string>

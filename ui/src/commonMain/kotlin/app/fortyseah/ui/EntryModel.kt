@@ -97,6 +97,7 @@ class EntryModel internal constructor(
     private val calendar: CalendarModel,
     private val saves: SavesModel,
     private val shailahs: ShailahsModel,
+    private val updateCheck: UpdateCheckModel,
     private val pages: PagesModel,
     /** When the app last came to the front ([AppModel.returnedAt]). */
     private val returnedAt: () -> Instant,
@@ -374,17 +375,28 @@ class EntryModel internal constructor(
 
     override fun setNote(note: String) = edit { it.copy(note = note) }
 
+    /**
+     * The time the entry [id] is saved with. A mikvah shows none she could correct, so one that does not count, as when
+     * an update made nightfall later, takes its night's time anew.
+     */
+    private fun EntryDraft.timeSaved(id: String): Instant {
+        if (type != EntryType.MIKVAH) return at
+        val days = calendar.snapshotOf(place).entryDays
+        return if (id in days && days[id] == null) timeOn(type, entryDay(this), place) else at
+    }
+
     private fun save() {
         // Left open as submitted, it would be tried again on leaving the app.
         if (!core.mayEdit()) return cancel()
         val d = draft ?: return
         if (d.editing != null) {
             saves.saved {
+                updateCheck.sawTo(d.editing.id)
                 Waiting(
                     store.entries.edit(
                         d.editing.id,
                         type = d.type,
-                        at = d.at,
+                        at = d.timeSaved(d.editing.id),
                         place = d.place,
                         note = d.note,
                         kind = d.kind,

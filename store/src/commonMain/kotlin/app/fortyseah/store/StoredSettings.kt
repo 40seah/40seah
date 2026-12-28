@@ -9,6 +9,7 @@ import app.fortyseah.zmanim.validOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
@@ -119,11 +120,15 @@ open class StoredSettings(
         store.transaction { values.forEach { (setting, value) -> put(setting, value) } }
     }
 
-    /** Removes [setting], so its default applies again. The row stays, flagged, so the removal can sync. */
+    /**
+     * Removes [setting], so its default applies again. The row stays, flagged, so the removal can sync; one of this phone
+     * alone stays empty, as its value may be about a calendar no longer here.
+     */
     fun remove(setting: Setting) {
         store.write(shared = setting.scope == SettingScope.SHARED) { version, _ ->
             val old = row(setting) ?: return@write
-            save(old.toRecord().copy(hlc = version.hlc.encode(), deviceId = version.deviceId, deleted = true))
+            val record = old.toRecord().copy(hlc = version.hlc.encode(), deviceId = version.deviceId, deleted = true)
+            save(if (setting.scope == SettingScope.DEVICE) record.copy(value = JsonNull) else record)
         }
     }
 

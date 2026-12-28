@@ -21,6 +21,12 @@ class PagesModel internal constructor(
     /** The tab under whatever is open over it. */
     val tab: Tab get() = stack.filterIsInstance<Page.Home>().last().tab
 
+    /**
+     * Whether nothing is open over [of]. A window of its own, such as a sheet, is over the whole app, so the tab draws
+     * it only then.
+     */
+    fun nothingOver(of: Tab): Boolean = stack.last() == Page.Home(of)
+
     /** The day whose card is open on the Calendar tab, if any. */
     var calendarDay: LocalDate? by mutableStateOf(null)
 

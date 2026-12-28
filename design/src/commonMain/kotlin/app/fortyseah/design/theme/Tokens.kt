@@ -121,7 +121,7 @@ object Sizes {
     /** A small colored dot, such as the one on an entry type's chip. */
     val Dot = 10.dp
 
-    /** The outline of a chip or card that can be chosen; chosen ones take their color. */
+    /** The outline of a chip or card that can be chosen, chosen ones in their color, and of a pale calendar tint. */
     val Outline = 1.5.dp
 
     /** How far a sideways swipe goes before it moves to the next or previous day. */

@@ -15,18 +15,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import app.fortyseah.calendar.ui.DayDrawing
 import app.fortyseah.design.model.Palette
+import app.fortyseah.design.parts.drawOutlinedTint
 import app.fortyseah.design.parts.drawSoftTint
-import app.fortyseah.design.parts.softTint
+import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
@@ -61,11 +64,7 @@ internal fun rememberTints(): DayDrawing<DayTints> {
                 val a = x(shade.start)
                 val b = x(shade.end)
                 val band = Rect(minOf(a, b), inset, maxOf(a, b), size.height - inset)
-                drawSoftTint(
-                    Path().apply { addRoundRect(RoundRect(band, left, right, right, left)) },
-                    color(shade.tint.rgb(p)),
-                    p.sheen,
-                )
+                drawTint(shade.tint, band, left, right, p)
             }
             pending.forEach { span ->
                 val a = x(span.start)
@@ -73,6 +72,23 @@ internal fun rememberTints(): DayDrawing<DayTints> {
                 clipRect(minOf(a, b), inset, maxOf(a, b), size.height - inset) { drawHatch(p) }
             }
         }
+    }
+}
+
+/** [tint] over [band], in a square and in a key alike: with soft depth, or in its line when it has one. */
+private fun DrawScope.drawTint(
+    tint: Tint,
+    band: Rect,
+    left: CornerRadius,
+    right: CornerRadius,
+    p: Palette,
+) {
+    val fill = color(tint.rgb(p))
+    val outline = tint.outline(p)
+    if (outline == null) {
+        drawSoftTint(Path().apply { addRoundRect(RoundRect(band, left, right, right, left)) }, fill, p.sheen)
+    } else {
+        drawOutlinedTint(band, left, right, fill, color(outline))
     }
 }
 
@@ -91,7 +107,7 @@ internal fun DrawScope.drawHatch(p: Palette) {
     }
 }
 
-/** The key: what each tint means, in one quiet line along the foot of the sheet. */
+/** The key: what each tint means, along the foot of the sheet. */
 @Composable
 internal fun TintKey() {
     val p = LocalPalette.current
@@ -110,7 +126,7 @@ internal fun TintKey() {
             ) {
                 TintSwatch(tint)
                 Text(
-                    stringResource(tint.keyName),
+                    tintName(tint),
                     style = MaterialTheme.typography.labelMedium,
                     color = color(p.textMuted),
                 )
@@ -125,4 +141,15 @@ internal fun Swatch(fill: @Composable Modifier.(Shape) -> Modifier) =
     Box(Modifier.size(Sizes.Swatch).fill(RoundedCornerShape(Corner.Tiny)))
 
 @Composable
-internal fun TintSwatch(tint: Tint) = Swatch { softTint(color(tint.rgb(LocalPalette.current)), it) }
+internal fun TintSwatch(tint: Tint) =
+    Swatch {
+        val p = LocalPalette.current
+        drawBehind {
+            val round = CornerRadius(Corner.Tiny.toPx())
+            drawTint(tint, size.toRect(), round, round, p)
+        }
+    }
+
+/** What [tint] means, for a key: plain, also where Today's line of the same words marks a term. */
+@Composable
+internal fun tintName(tint: Tint): String = plainTerms(stringResource(tint.keyName))
