@@ -77,6 +77,7 @@ tasks.named<Test>("jvmTest") {
             changelogs,
             "docs/HELPERS.md",
             "docs/presets/**",
+            "docs/rules/yiddish.md",
             "*/src/main/AndroidManifest.xml",
             "*/src/main/res/**",
             "*/src/androidMain/res/**",
