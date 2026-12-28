@@ -131,7 +131,9 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   as the day card's status line.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
 - `BesideOrUnder`: a leading part with a trailing part at the far end beside it when both fit, on a line under it
-  otherwise, so no word breaks: a row's title and value (`RowFrame`), or Today's date line.
+  otherwise: a row's title and value (`RowFrame`), or Today's date line. Text in the leading part wraps to make room,
+  such as a row's detail, unless it is `OnOneLine`, as its title is.
+- `OnOneLine`: keeps a text in a `BesideOrUnder` on one line where it can be, so what is across from it goes under it.
 - `LineWithEnd`: an optional start part, a `BesideOrUnder`, and an end part always last on the first line: the frame
   of `RowFrame`, and Today's date line with its bell.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
@@ -427,6 +429,7 @@ beside its own.
   - `dateTimeText`: "Shabbos, Dec 12, 3:10 AM".
   - `weekdayText`, `shortWeekdayText`: "Friday", "Fri".
   - `dateLineText`: two parts of one line, or a list of them, joined: "Friday · 26 Kislev" or "4:29 PM · Brooklyn, NY".
+  - `dateLineOrNull`: the same for a list that may be empty, which gives null.
   - `dayTitleText`: the day card's heading, "Sun, Dec 6 · 26 Kislev".
 - Months, in either calendar:
   - `civilMonthYear`, `hebrewMonthYear`: "December 2026", "Teves 5787".
@@ -477,7 +480,8 @@ beside its own.
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
 - `kavuaText`: a kavua pattern in words.
-- `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM", or its day alone for a type with no time of its own.
+- `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM"; its day alone for a type with no time of its own, and
+  "Night of Thu, Dec 17" for a mikvah.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
   unless it is passed as `current` too.
@@ -1762,6 +1766,10 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 ### `calendar-ui/src/commonTest/kotlin/app/fortyseah/calendar/ui/model/PlainGrid.kt`
 
 - `plainGrid`: a month in Brooklyn of an app that adds nothing to a day.
+
+### `zmanim-ui/src/jvmTest/kotlin/app/fortyseah/zmanim/ui/TestPage.kt`
+
+- `Page`, `friday`, `fridayNoon`: the Zmanim page of any day in Brooklyn, looked at on a Friday at noon.
 
 ### `zmanim-ui/src/jvmTest/kotlin/app/fortyseah/zmanim/ui/place/TestLocations.kt`
 

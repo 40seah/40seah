@@ -1,26 +1,18 @@
 package app.fortyseah.zmanim.ui
 
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.ScreenshotTests
-import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.testing.chabadClock
-import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.startingClock
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.plusDays
-import app.fortyseah.zmanim.ui.model.zmanimDay
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
-import kotlin.time.Instant
 
 /** The zmanim page as every app built on it shows it, by the starting rules and luach times. */
 class ZmanimScreenshotTest : ScreenshotTests() {
-    private val now = Instant.parse("2026-12-11T17:00:00Z")
-    private val today = LocalDate(2026, 12, 11)
-
     /** Where a pull-down's handle sits, near the top of the page, mid-width (360 dp and up). */
     private val handle = DpOffset(180.dp, 20.dp)
 
@@ -29,29 +21,10 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         val day: Int,
         val full: Boolean,
         val dark: Boolean = false,
+        val height: Int = TestWindow.PHONE.height,
         val fontScale: Float = 1f,
         val tap: DpOffset? = null,
         val clock: HalachicClock = startingClock,
-    )
-
-    /** The page on [day] by [clock], with every time by every shita when [full]; nothing happens on a tap. */
-    @Composable
-    private fun Page(
-        day: LocalDate,
-        full: Boolean,
-        clock: HalachicClock = startingClock,
-    ) = ZmanimScreen(
-        brooklyn,
-        day,
-        0,
-        { zmanimDay(it, brooklyn, clock, if (full) everyShita else emptyMap()) },
-        now,
-        full,
-        false,
-        {},
-        {},
-        {},
-        {},
     )
 
     /**
@@ -64,7 +37,7 @@ class ZmanimScreenshotTest : ScreenshotTests() {
             listOf(
                 Shot("zmanim", 0, full = false),
                 Shot("zmanim-havdalah", 1, full = false, clock = chabadClock),
-                Shot("zmanim-full", 3, full = true, dark = true),
+                Shot("zmanim-full", 3, full = true, dark = true, height = WHOLE_PAGE),
                 Shot("zmanim-strip-large-text", 0, full = true, fontScale = LARGEST_FONT, tap = handle),
                 Shot(
                     "zmanim-strip-large-text-dark",
@@ -75,8 +48,15 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                     tap = handle,
                 ),
             ).forEach { shot ->
-                themed("${shot.name}-$suffix", rtl, dark = shot.dark, fontScale = shot.fontScale, tap = shot.tap) {
-                    Page(today.plusDays(shot.day), shot.full, shot.clock)
+                themed(
+                    "${shot.name}-$suffix",
+                    rtl,
+                    dark = shot.dark,
+                    height = shot.height,
+                    fontScale = shot.fontScale,
+                    tap = shot.tap,
+                ) {
+                    Page(friday.plusDays(shot.day), shot.full, shot.clock)
                 }
             }
         }
@@ -84,5 +64,10 @@ class ZmanimScreenshotTest : ScreenshotTests() {
     /** Every shita on a Shabbos by Chabad's times, the longest page: whole, or a scroll away, in every window. */
     @Test
     fun thePageIsWholeOrAScrollAwayInEveryWindow() =
-        wholeInEveryWindow("zmanim", mapOf("full" to { Page(today.plusDays(1), full = true, chabadClock) }))
+        wholeInEveryWindow("zmanim", mapOf("full" to { Page(friday.plusDays(1), full = true, chabadClock) }))
+
+    private companion object {
+        /** Tall enough, in dp, for the page with every shita to be drawn to its end. */
+        const val WHOLE_PAGE = 2000
+    }
 }

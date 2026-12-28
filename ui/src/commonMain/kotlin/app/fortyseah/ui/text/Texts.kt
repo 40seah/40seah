@@ -32,6 +32,7 @@ import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.entry_last_night
+import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_tonight
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
@@ -189,16 +190,16 @@ fun textInPlace(
     current: Place? = null,
 ): String = dateLineText(text, placeLabel(place, current))
 
-/** When an [entry] is: the day it is of by [entryDay], or its date and time where it has a time of its own. */
+/** When an [entry] of [day] is: its date and time, a mikvah's night, or its day alone where it has no time to show. */
 @Composable
 fun entryDateText(
     entry: StoredEntry,
-    entryDay: (EntryType, Instant, Place) -> LocalDate,
+    day: LocalDate,
 ): String =
-    if (entry.type.hasTime) {
-        dateTimeText(entry.at, entry.place.timeZone)
-    } else {
-        shortDateText(entryDay(entry.type, entry.at, entry.place))
+    when {
+        entry.type.hasTime -> dateTimeText(entry.at, entry.place.timeZone)
+        entry.type == EntryType.MIKVAH -> "${stringResource(Res.string.entry_night_of)} ${shortDateText(day)}"
+        else -> shortDateText(day)
     }
 
 /** Whether [this] line says a time, a day or a night, which depends on the city. */

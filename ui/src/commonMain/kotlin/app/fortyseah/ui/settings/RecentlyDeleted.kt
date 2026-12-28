@@ -27,9 +27,10 @@ fun RecentlyDeleted(model: AppModel) {
     }
     Section(null) {
         deleted.forEach { e ->
+            val day = model.calendar.entryDay(e.type, e.at, e.place)
             RowFrame(
                 typeName(e.type),
-                detail = textInPlace(entryDateText(e, model.calendar::entryDay), e.place),
+                detail = textInPlace(entryDateText(e, day), e.place),
                 trailing = { QuietButton(stringResource(Res.string.deleted_restore), { model.records.restore(e.id) }) },
             )
         }

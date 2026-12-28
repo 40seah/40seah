@@ -17,19 +17,16 @@ import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.shita_only_stricter
 import app.fortyseah.zmanim.ui.res.zmanim_this_friday
 import app.fortyseah.zmanim.ui.res.zmanim_tonight
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlin.time.Instant
 
 /** What the cards of the zmanim settings say, against the Zmanim page of the same Friday. */
 class ZmanimCardTest {
-    private val now = Instant.parse("2026-12-11T17:00:00Z")
-    private val page = zmanimDay(LocalDate(2026, 12, 11), brooklyn, startingClock, everyShita)
+    private val rows = zmanimDay(friday, brooklyn, startingClock, everyShita).rows
 
     private fun card(key: String): List<String> =
-        textsDrawn { ZmanimCard(key, startingClock.rules, everyShita, brooklyn, now, null, {}, { _, _ -> }) }
+        textsDrawn { ZmanimCard(key, startingClock.rules, everyShita, brooklyn, fridayNoon, null, {}, { _, _ -> }) }
 
     @Test
     fun aCalendarTimesCardSaysTheMinuteThePageDoes() =
@@ -37,7 +34,7 @@ class ZmanimCardTest {
             Triple(CalendarTime.NIGHTFALL, Zman.NIGHTFALL, Res.string.zmanim_tonight),
             Triple(CalendarTime.CANDLE_LIGHTING, Zman.CANDLE_LIGHTING, Res.string.zmanim_this_friday),
         ).forEach { (time, zman, note) ->
-            val at = page.rows.single { it.title == zman.title }.at!!
+            val at = rows.single { it.title == zman.title }.at!!
             val said = string(note, composed { keep -> keep(timeText(at, brooklyn.timeZone)) })
             assertTrue(said in card(time.key), "$said in ${card(time.key)}")
         }
@@ -50,13 +47,6 @@ class ZmanimCardTest {
         listOf(LuachZman.PLAG_HAMINCHA, LuachZman.MINCHA_GEDOLAH).forEach { zman ->
             assertEquals(1, warnings(card(ZmanimTable.key(zman))), "the card of $zman")
         }
-        assertEquals(
-            2,
-            warnings(
-                textsDrawn {
-                    ZmanimScreen(brooklyn, page.date, 0, { page }, now, true, false, {}, {}, {}, {})
-                },
-            ),
-        )
+        assertEquals(2, warnings(textsDrawn { Page(friday, full = true) }))
     }
 }

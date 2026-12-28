@@ -25,6 +25,8 @@ time printed to the nearest minute can be lenient by half a minute.
   its label says which one it is.
 - **A time that comes on some days only is left out on the others:** the times of chametz are listed on Erev Pesach,
   and those of Kiddush Levana on the day they fall. A daily time the sun does not reach still has its row.
+- **Kiddush Levana begins and ends at night.** A start that falls by day is shown at that day's nightfall and an end at
+  its dawn, by the library's own functions and the calendar's dawn and nightfall.
 - **Two times say "Only to be stricter",** beside their switch and on the page, since the library warns against them
   otherwise: Plag Hamincha by the Magen Avraham's day, which can come after sunset, and 30 minutes after midday for
   Greater Mincha, which in summer comes before the Gra's.
@@ -40,7 +42,8 @@ time printed to the nearest minute can be lenient by half a minute.
   as a hefsek's deadline and 4:38 as the end of an onah. Days, onahs and deadlines are worked out and compared to the
   second, as before.
 - **A hefsek or mikvah is listed without a time,** on its day's card and among the deleted entries: its moment only
-  stands for the day or the night, and a mikvah saved at nightfall would read a minute before it.
+  stands for the day or the night, and a mikvah saved at nightfall would read a minute before it. A mikvah is named by
+  its night, "Night of Thu, Dec 10".
 - **Misheyakir's Hebrew name is ours,** "משיכיר", as the library's has its brackets misplaced. Rabbeinu Tam's bein
   hashmashos keeps the name ADR 0066 gave it.
 

@@ -13,6 +13,7 @@ import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.Stepper
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
+import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
@@ -152,7 +153,7 @@ fun ZmanimCard(
         }
 
         null -> {
-            ShitaSwitches(ZmanimTable.zmanOf(key), shitos, place, today, onShitos)
+            ShitaSwitches(ZmanimTable.zmanOf(key), rules, shitos, place, today, onShitos)
         }
     }
     note?.let { Note(it) }
@@ -204,6 +205,7 @@ private fun TimeItGives(
 @Composable
 private fun ShitaSwitches(
     zman: LuachZman,
+    rules: TimeRules,
     shitos: Map<LuachZman, List<Shita>>,
     place: Place?,
     today: LocalDate?,
@@ -213,9 +215,9 @@ private fun ShitaSwitches(
     Note(stringResource(Res.string.zmanim_choose_shitos))
     val on = shitos[zman].orEmpty()
     val times =
-        remember(zman, place, today) {
+        remember(zman, rules, place, today) {
             if (place == null || today == null) return@remember emptyMap()
-            KosherZmanim().luach(today, place, mapOf(zman to zman.shitos)).associate { it.shita to it.at }
+            KosherZmanim(rules).luach(today, place, mapOf(zman to zman.shitos)).associate { it.shita to it.at }
         }
     Section(null) {
         zman.shitos.forEach { shita ->
@@ -224,10 +226,12 @@ private fun ShitaSwitches(
                 shita in on,
                 { checked -> onShitos(zman, zman.shitos.filter { if (it == shita) checked else it in on }) },
                 note =
-                    listOfNotNull(
-                        place?.let { p -> times[shita]?.let { timeText(it, p.timeZone) } },
-                        onlyStricterText(shita),
-                    ).ifEmpty { null }?.let { dateLineText(it) },
+                    dateLineOrNull(
+                        listOfNotNull(
+                            place?.let { p -> times[shita]?.let { timeText(it, p.timeZone) } },
+                            onlyStricterText(shita),
+                        ),
+                    ),
             )
         }
     }

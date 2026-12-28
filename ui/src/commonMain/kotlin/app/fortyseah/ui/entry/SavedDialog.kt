@@ -18,7 +18,6 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_counts_from
-import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.location_off_note
 import app.fortyseah.ui.res.saved_edit
 import app.fortyseah.ui.res.saved_periods
@@ -91,12 +90,11 @@ internal fun entryLines(
 ): List<String> {
     val type = entry.type
     val day = entryDay(type, entry.at, entry.place)
-    val date = entryDateText(entry, entryDay)
     val nights = if (type == EntryType.MIKVAH) mikvahNights(entry.place, entry) else null
     val city = placeLabel(entry.place)
     return listOfNotNull(
         typeName(type),
-        nights?.let { nightText(day, it) ?: "${stringResource(Res.string.entry_night_of)} $date" } ?: date,
+        nights?.let { nightText(day, it) } ?: entryDateText(entry, day),
         if (type == EntryType.SHAILAH && entry.shailahOutcome != ShailahOutcome.PENDING) {
             answerName(entry.shailahOutcome)
         } else {

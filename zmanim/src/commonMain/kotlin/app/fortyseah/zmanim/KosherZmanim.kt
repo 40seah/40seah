@@ -59,10 +59,11 @@ class KosherZmanim(
         chosen: Map<LuachZman, List<Shita>>,
     ): List<LuachTime> {
         val calendar = calendarFor(date, place)
+        val day = day(date, place)
         return LuachZman.entries
             .flatMap { zman ->
                 chosen[zman].orEmpty().map { shita ->
-                    LuachTime(zman, shita, shita.time(calendar).momentOfOccurrence)
+                    LuachTime(zman, shita, shita.on(calendar, day.dawn, day.nightfall))
                 }
             }.filterNot { it.zman.occasional && it.exact == null }
     }

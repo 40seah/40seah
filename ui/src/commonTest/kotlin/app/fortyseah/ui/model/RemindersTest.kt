@@ -37,6 +37,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class RemindersTest {
@@ -344,6 +345,9 @@ class RemindersTest {
         val deadline = clock.hefsekDeadline(LocalDate(2026, 12, 3), brooklyn)
         val hefsek = ReminderText.Hefsek(deadline.roundedEarlier())
         assertTrue(schedule(sighting, deadline - 30.minutes).earlier.any { it.text == hefsek })
+        // Past the minute it names, but not yet past the sunset itself.
+        assertTrue(deadline.roundedEarlier() < deadline - 1.seconds)
+        assertTrue(schedule(sighting, deadline - 1.seconds).earlier.any { it.text == hefsek })
         assertTrue(schedule(sighting, deadline + 1.minutes).earlier.none { it.text == hefsek })
     }
 
@@ -367,6 +371,8 @@ class RemindersTest {
         val checked = setOf(day to BedikahSlot.OfDay(1))
         assertTrue(schedule(separation, now, checkedOff = checked).earlier.none { it.text == morning })
         val sunset = sunset(day)
+        assertTrue(sunset.roundedEarlier() < sunset - 1.seconds)
+        assertTrue(schedule(separation, sunset - 1.seconds).earlier.any { it.text == morning })
         assertTrue(schedule(separation, sunset + 1.minutes).earlier.none { it.text == morning })
     }
 

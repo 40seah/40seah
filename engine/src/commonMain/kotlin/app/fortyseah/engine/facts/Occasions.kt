@@ -46,9 +46,8 @@ sealed interface Occasion {
     /** A hefsek is due by [at]: sunset, or candle lighting before Shabbos or Yom Tov. */
     data class Hefsek(
         override val at: Instant,
-    ) : Occasion {
-        override val ends: Instant get() = at
-    }
+        override val ends: Instant,
+    ) : Occasion
 
     /** Mikvah night begins at [at], nightfall, and lasts until dawn. */
     data class Mikvah(
@@ -71,11 +70,10 @@ sealed interface Occasion {
         val date: LocalDate,
         val day: Int,
         override val at: Instant,
+        override val ends: Instant,
         val from: Instant,
         val times: List<BedikahTime>,
-    ) : Occasion {
-        override val ends: Instant get() = at
-    }
+    ) : Occasion
 
     /** An onah that calls for a bedikah after it ends at [at]; it is asked for until [ends]. */
     data class BedikahAfterOnah(
@@ -120,7 +118,7 @@ internal fun occasions(
             .deadlines(clock, place)
             .takeWhile { (date, _) ->
                 date <= last
-            }.forEach { out += Occasion.Hefsek(it.second.roundedEarlier()) }
+            }.forEach { (_, deadline) -> out += Occasion.Hefsek(deadline.roundedEarlier(), deadline) }
     }
     // Not while a shailah waits: mikvah night holds only if the answer is OK.
     val held = status.cycle?.mikvahHeld == true
@@ -138,11 +136,13 @@ internal fun occasions(
             .filter { it in from..last && timeline.sevenDaysOn(it) == cycle }
             .forEach {
                 val times = cycle.keptOn(it, settings.bedikos).ifEmpty { return@forEach }
+                val deadline = clock.bedikahDeadline(it, place)
                 out +=
                     Occasion.BedikahDay(
                         it,
                         cycle.bedikahDayNumber(it),
-                        clock.bedikahDeadline(it, place).roundedEarlier(),
+                        deadline.roundedEarlier(),
+                        deadline,
                         clock.bedikahStart(it, place, settings.separation.bedikahFrom),
                         times,
                     )

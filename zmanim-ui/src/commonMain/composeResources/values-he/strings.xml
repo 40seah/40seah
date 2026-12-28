@@ -74,8 +74,8 @@
     <string name="zman_mincha_ketanah_about">שעתיים ומחצה לפני סוף היום.</string>
     <string name="zman_plag_hamincha_about">שעה ורבע לפני סוף היום.</string>
     <string name="zman_rabbeinu_tam_bein_hashmashos_about">תחילת בין השמשות לשיטת רבינו תם, זמן רב אחרי השקיעה.</string>
-    <string name="zman_earliest_kiddush_levana_about">שבעה או שלושה ימים אחרי המולד. מופיע רק ביום שבו הוא חל.</string>
-    <string name="zman_latest_kiddush_levana_about">בערך באמצע החודש. מופיע רק ביום שבו הוא חל.</string>
+    <string name="zman_earliest_kiddush_levana_about">שבעה או שלושה ימים אחרי המולד, ואם זה יוצא ביום, בצאת הכוכבים. מופיע רק ביום שבו הוא חל.</string>
+    <string name="zman_latest_kiddush_levana_about">בערך באמצע החודש, ואם זה יוצא ביום, בעלות השחר. מופיע רק ביום שבו הוא חל.</string>
 
     <!-- How a time is worked out -->
     <string name="shita_gra">גר״א</string>

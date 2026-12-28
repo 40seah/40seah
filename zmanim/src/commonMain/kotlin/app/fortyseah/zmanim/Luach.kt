@@ -1,7 +1,9 @@
 package app.fortyseah.zmanim
 
 import io.github.kdroidfilter.kosherkotlin.ComprehensiveZmanimCalendar
+import io.github.kdroidfilter.kosherkotlin.metadata.ZmanAuthority
 import io.github.kdroidfilter.kosherkotlin.metadata.ZmanCalculationMethod
+import io.github.kdroidfilter.kosherkotlin.metadata.ZmanDefinition
 import io.github.kdroidfilter.kosherkotlin.metadata.ZmanRelationship
 import io.github.kdroidfilter.kosherkotlin.metadata.ZmanType
 import kotlin.time.Duration
@@ -14,10 +16,19 @@ class Shita internal constructor(
     val key: String,
     /** The library says to go by it only to be stricter. */
     val onlyStricter: Boolean = false,
+    /** The same time moved to the night when it falls by day, from the day's dawn and nightfall: the moon's times. */
+    private val atNight: ((ComprehensiveZmanimCalendar, Instant?, Instant?) -> Instant?)? = null,
     internal val time: (ComprehensiveZmanimCalendar) -> LibraryZman.DateBased,
 ) {
     /** How it is measured, for its label; null where the library does not say, such as midday. */
-    val measure: Measure? by lazy { time(ComprehensiveZmanimCalendar()).measure() }
+    val measure: Measure? by lazy { time(ComprehensiveZmanimCalendar()).definition.measure() }
+
+    /** When it is on [calendar]'s day, which goes from [dawn] to [nightfall]; null where it is not. */
+    internal fun on(
+        calendar: ComprehensiveZmanimCalendar,
+        dawn: Instant?,
+        nightfall: Instant?,
+    ): Instant? = if (atNight == null) time(calendar).momentOfOccurrence else atNight(calendar, dawn, nightfall)
 }
 
 /** The luach's first dawn, which [Dawn.DEGREES_16_1] reads too. */
@@ -115,15 +126,23 @@ enum class LuachZman(
     EARLIEST_KIDDUSH_LEVANA(
         "earliest-kiddush-levana",
         Instant::roundedLater,
-        Shita("7-days") { it.tchilasZmanKidushLevana7Days },
-        Shita("3-days") { it.tchilasZmanKidushLevana3Days },
+        Shita("7-days", atNight = ComprehensiveZmanimCalendar::getTchilasZmanKidushLevana7Days) {
+            it.tchilasZmanKidushLevana7Days
+        },
+        Shita("3-days", atNight = ComprehensiveZmanimCalendar::getTchilasZmanKidushLevana3Days) {
+            it.tchilasZmanKidushLevana3Days
+        },
         occasional = true,
     ),
     LATEST_KIDDUSH_LEVANA(
         "latest-kiddush-levana",
         Instant::roundedEarlier,
-        Shita("between-moldos") { it.sofZmanKidushLevanaBetweenMoldos },
-        Shita("15-days") { it.sofZmanKidushLevana15Days },
+        Shita("between-moldos", atNight = ComprehensiveZmanimCalendar::getSofZmanKidushLevanaBetweenMoldos) {
+            it.sofZmanKidushLevanaBetweenMoldos
+        },
+        Shita("15-days", atNight = ComprehensiveZmanimCalendar::getSofZmanKidushLevana15Days) {
+            it.sofZmanKidushLevana15Days
+        },
         occasional = true,
     ),
     ;
@@ -185,7 +204,8 @@ data class LuachTime(
 }
 
 /** How KosherKotlin says this time is measured (it says so without working the time out), in the app's terms. */
-private fun LibraryZman.DateBased.measure(): Measure? = definition.calculationMethod.measure()
+private fun ZmanDefinition.measure(): Measure? =
+    if (ZmanAuthority.GRA in supportingAuthorities) Measure.Gra else calculationMethod.measure()
 
 private fun ZmanCalculationMethod.measure(): Measure? =
     when (this) {
@@ -207,12 +227,8 @@ private fun ZmanCalculationMethod.measure(): Measure? =
         }
 
         is ZmanCalculationMethod.LaterOf -> {
-            val (first, second) = listOf(zman1, zman2).map { it.calculationMethod.measure() }
+            val (first, second) = listOf(zman1, zman2).map { it.measure() }
             if (first == null || second == null) null else Measure.LaterOf(first, second)
-        }
-
-        ZmanCalculationMethod.DayDefinition.SUNRISE_TO_SUNSET -> {
-            Measure.Gra
         }
 
         is ZmanCalculationMethod.DayDefinition -> {
@@ -234,11 +250,6 @@ private fun ZmanRelationship.measure(): Measure? {
 
         by is ZmanCalculationMethod.FixedDuration && relativeToZmanType == ZmanType.MOLAD -> {
             Measure.AfterMolad(by.duration.inWholeDays.toInt())
-        }
-
-        // Hours of the day from sunrise on, as the library has the Gra's burning of chametz, are the Gra's.
-        by is ZmanCalculationMethod.ZmaniyosDuration && by.duration.isPositive() -> {
-            Measure.Gra
         }
 
         else -> {

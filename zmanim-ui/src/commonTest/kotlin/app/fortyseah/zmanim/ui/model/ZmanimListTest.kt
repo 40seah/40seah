@@ -80,6 +80,9 @@ class ZmanimListTest {
         val rows = rows(shabbos, chabadClock)
         assertEquals(titles(Zman.SUNRISE, Zman.SUNSET, Zman.NIGHTFALL, Zman.HAVDALAH), rows.map { it.title })
         assertEquals(How.AfterSunset(Measure.Degrees(8.5)), rows.last().how)
+        val ends = checkNotNull(KosherZmanim(chabadClock.rules).day(shabbos, brooklyn).havdalah)
+        assertTrue(ends < ends.roundedLater(), "$ends has seconds to round")
+        assertEquals(ends.roundedLater(), rows.last().at)
         assertFalse(Zman.HAVDALAH.title in rows(LocalDate(2026, 12, 9), chabadClock).map { it.title })
         // In Fairbanks in June the sun reaches neither, and neither takes the other's measure.
         val neither = zmanimDay(LocalDate(2026, 6, 20), fairbanks, chabadClock, emptyMap()).rows.takeLast(2)

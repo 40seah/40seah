@@ -79,8 +79,8 @@
     <string name="zman_mincha_ketanah_about">Two and a half hours before the end of the day.</string>
     <string name="zman_plag_hamincha_about">An hour and a quarter before the end of the day.</string>
     <string name="zman_rabbeinu_tam_bein_hashmashos_about">When bein hashmashos begins by Rabbeinu Tam, well after sunset.</string>
-    <string name="zman_earliest_kiddush_levana_about">Seven or three days after the molad. Shown only on the day it falls.</string>
-    <string name="zman_latest_kiddush_levana_about">About the middle of the month. Shown only on the day it falls.</string>
+    <string name="zman_earliest_kiddush_levana_about">Seven or three days after the molad, or at nightfall when that is by day. Shown only on the day it falls.</string>
+    <string name="zman_latest_kiddush_levana_about">About the middle of the month, or at dawn when that is by day. Shown only on the day it falls.</string>
 
     <!-- How a time is worked out -->
     <string name="shita_gra">Gra</string>

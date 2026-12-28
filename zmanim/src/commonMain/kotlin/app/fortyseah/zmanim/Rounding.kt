@@ -14,11 +14,11 @@ fun Instant.roundedLater(): Instant = upFrom(roundedEarlier(), 1.minutes)
 /** A span as it is told: what starts goes to the minute before, and what is permitted after it to the minute after. */
 fun OpenEndRange<Instant>.rounded(): OpenEndRange<Instant> = start.roundedEarlier()..<endExclusive.roundedLater()
 
-/** [whole], this moment without what is over a whole [unit], or the next one when something was. */
+/** Rounds up: [cut], this moment cut down to a whole [unit], or one [unit] later when anything was cut off. */
 fun Instant.upFrom(
-    whole: Instant,
+    cut: Instant,
     unit: Duration,
-): Instant = if (whole < this) whole + unit else whole
+): Instant = if (cut < this) cut + unit else cut
 
 /**
  * The times every list of a day shows, each with where a day has it and the side it is [rounded] to. Which of them can

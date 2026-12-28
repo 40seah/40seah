@@ -69,11 +69,18 @@ class KosherJavaOracleTest {
             "rabbeinu-tam-bein-hashmashos 58.5-minutes" to { it.bainHashmashosRT58Point5Minutes },
             "rabbeinu-tam-bein-hashmashos two-stars" to { it.bainHashmashosRT2Stars },
             "midnight chatzos" to { it.chatzosHalayla },
-            "earliest-kiddush-levana 7-days" to { it.tchilasZmanKidushLevana7Days },
-            "earliest-kiddush-levana 3-days" to { it.tchilasZmanKidushLevana3Days },
-            "latest-kiddush-levana between-moldos" to { it.sofZmanKidushLevanaBetweenMoldos },
-            "latest-kiddush-levana 15-days" to { it.sofZmanKidushLevana15Days },
+            "earliest-kiddush-levana 7-days" to atNight(ComprehensiveZmanimCalendar::getTchilasZmanKidushLevana7Days),
+            "earliest-kiddush-levana 3-days" to atNight(ComprehensiveZmanimCalendar::getTchilasZmanKidushLevana3Days),
+            "latest-kiddush-levana between-moldos" to
+                atNight(ComprehensiveZmanimCalendar::getSofZmanKidushLevanaBetweenMoldos),
+            "latest-kiddush-levana 15-days" to atNight(ComprehensiveZmanimCalendar::getSofZmanKidushLevana15Days),
         )
+
+    /** A time of Kiddush Levana as KosherJava moves it to the night, by the dawn and nightfall of [rules]. */
+    private fun atNight(
+        time: (ComprehensiveZmanimCalendar, JavaInstant?, JavaInstant?) -> JavaInstant?,
+    ): (ComprehensiveZmanimCalendar) -> JavaInstant? =
+        { time(it, it.alosBaalHatanya ?: it.alos16Point1Degrees, it.seaLevelSunset?.run { it.tzaisBaalHatanya }) }
 
     @Test
     fun everyShitaHasAKosherJavaTime() {

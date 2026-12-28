@@ -73,8 +73,8 @@
     <string name="zman_mincha_ketanah_about">צוויי און א האלב שעה פארן סוף פון טאג.</string>
     <string name="zman_plag_hamincha_about">א שעה און א פערטל פארן סוף פון טאג.</string>
     <string name="zman_rabbeinu_tam_bein_hashmashos_about">ווען בין השמשות הייבט זיך אן לויט רבינו תם, א היפשע צייט נאך שקיעה.</string>
-    <string name="zman_earliest_kiddush_levana_about">זיבן אדער דריי טעג נאכן מולד. ווייזט זיך נאר דעם טאג וואס עס געפאלט.</string>
-    <string name="zman_latest_kiddush_levana_about">ארום אינמיטן חודש. ווייזט זיך נאר דעם טאג וואס עס געפאלט.</string>
+    <string name="zman_earliest_kiddush_levana_about">זיבן אדער דריי טעג נאכן מולד, און אויב דאס איז בייטאג, צאת הכוכבים. ווייזט זיך נאר דעם טאג וואס עס געפאלט.</string>
+    <string name="zman_latest_kiddush_levana_about">ארום אינמיטן חודש, און אויב דאס איז בייטאג, עלות השחר. ווייזט זיך נאר דעם טאג וואס עס געפאלט.</string>
 
     <!-- How a time is worked out -->
     <string name="shita_gra">גר״א</string>
