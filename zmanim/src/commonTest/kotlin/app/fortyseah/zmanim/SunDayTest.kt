@@ -94,10 +94,9 @@ class SunDayTest {
     @Test
     fun aSingleNightWithoutASunsetIsOneTheSunNeverSetsOn() {
         // In Kemi the sun stays up on 20 June 2028 alone: it sets the evening before and the evening after.
-        val kemi = Place(65.7364, 24.5637, "Europe/Helsinki")
         val dates = LocalDate(2028, 6, 19)..LocalDate(2028, 6, 21)
         val expected = listOf(SunKind.NEVER_DARK, SunKind.NEVER_SETS, SunKind.NEVER_DARK)
-        assertEquals(expected, dates.map { kind(it, kemi) })
+        assertEquals(expected, dates.map { kind(it, TestPlaces.kemi) })
     }
 
     @Test
@@ -122,7 +121,7 @@ class SunDayTest {
         assertEquals(DayZmanim(december, null, true, null, null, null, null, null), times)
         // By minutes it is dark where the sun does not reach even the first dawn, nearer to the pole.
         assertEquals(SunKind.NEVER_RISES, kind(december, TestPlaces.longyearbyen, startingClock))
-        assertEquals(SunKind.ALWAYS_DARK, kind(december, Place(86.0, 15.0, "Europe/Oslo"), startingClock))
+        assertEquals(SunKind.ALWAYS_DARK, kind(december, TestPlaces.nearThePole, startingClock))
     }
 
     @Test

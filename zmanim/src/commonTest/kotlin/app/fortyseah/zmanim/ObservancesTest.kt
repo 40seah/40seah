@@ -4,6 +4,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.at
 import app.fortyseah.testing.degreesClock
+import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.thorough
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -169,6 +170,10 @@ class ObservancesTest {
         val losAngeles = TestPlaces.losAngeles
         val (from) = clock.kiddushLevanaIn(LocalDate(2028, 1, 5), losAngeles, threeDays, betweenMoldos)
         assertEquals(losAngeles.at("2027-12-30T22:24"), from)
+        // In Pago Pago it is 7:23 PM, six minutes before nightfall.
+        val pagoPago = TestPlaces.pagoPago
+        val (nightfall) = clock.kiddushLevanaIn(LocalDate(2028, 1, 5), pagoPago, threeDays, betweenMoldos)
+        assertEquals(Zman.NIGHTFALL.on(clock.sunDay(LocalDate(2027, 12, 30), pagoPago).times), nightfall)
     }
 
     @Test
@@ -188,7 +193,7 @@ class ObservancesTest {
         assertEquals(Zman.NIGHTFALL.on(clock.sunDay(july.eveningBefore(), fairbanks).times), from)
         assertTrue(from!! > fairbanks.at("2033-07-04T00:30"))
         // Half the month ends in Oslo at 12:47 AM on 30 June 2026, before nightfall, so with the night before.
-        val oslo = Place(59.9139, 10.7522, "Europe/Oslo")
+        val oslo = TestPlaces.oslo
         val until = clock.kiddushLevanaIn(LocalDate(2026, 6, 30), oslo, sevenDays, betweenMoldos).until!!
         assertTrue(until < oslo.at("2026-06-29T04:00"), "$until")
     }
@@ -202,6 +207,9 @@ class ObservancesTest {
         // On 17 May 2032 dawn by minutes comes before nightfall, and seven days after the molad between them.
         val short = clock.kiddushLevanaIn(LocalDate(2032, 5, 17), tromso, sevenDays, fifteenDays)
         assertEquals(tromso.at("2032-05-17T00:41"), short.from)
+        // On 18 July 2027 Naryan-Mar's dawn by minutes is before that nightfall too, so the end is at nightfall.
+        val av = clock.kiddushLevanaIn(LocalDate(2027, 7, 18), TestPlaces.naryanMar, sevenDays, betweenMoldos)
+        assertEquals(TestPlaces.naryanMar.at("2027-07-17T23:34"), av.until)
         // Naryan-Mar's solar midnight is before 12 AM, so a time between them waits for the next.
         val naryanMar = TestPlaces.naryanMar
         val tammuz = clock.kiddushLevanaIn(LocalDate(2045, 6, 20), naryanMar, sevenDays, fifteenDays)
@@ -209,10 +217,37 @@ class ObservancesTest {
     }
 
     @Test
-    fun kiddushLevanaHasNoTimeWhereItIsDarkAllDay() {
-        // Three days after the molad of Teves 5787 is 12 December 2026.
-        val (from) = clock.kiddushLevanaIn(LocalDate(2026, 12, 20), TestPlaces.longyearbyen, threeDays, betweenMoldos)
+    fun kiddushLevanaByNightStaysWhereItIsInThePolarWinter() {
+        // Three days after the molad of Teves 5787 is 12 December 2026 at 9:50 AM, when Longyearbyen is dark all day.
+        val teves = LocalDate(2026, 12, 20)
+        val longyearbyen = TestPlaces.longyearbyen
+        val (dark) = clock.kiddushLevanaIn(teves, longyearbyen, threeDays, betweenMoldos)
+        assertEquals(longyearbyen.at("2026-12-12T09:51"), dark)
+        // Nor does it move on the first such day, 23 November 2039, though the day before has a nightfall.
+        val (first) = clock.kiddushLevanaIn(LocalDate(2039, 11, 23), longyearbyen, sevenDays, betweenMoldos)
+        assertEquals(longyearbyen.at("2039-11-23T07:20"), first)
+        // By minutes Tromsø has no nightfall then, but 1:01 AM on 23 December 2025 is before dawn.
+        val tromso = TestPlaces.tromso
+        val (night) = startingClock.kiddushLevanaIn(LocalDate(2025, 12, 25), tromso, threeDays, betweenMoldos)
+        assertEquals(tromso.at("2025-12-23T01:02"), night)
+    }
+
+    @Test
+    fun kiddushLevanaByDayWithoutANightfallHasNoBeginningAndEndsAtDawn() {
+        // On 12 December 2026 Tromsø has dawn by degrees, but no nightfall by minutes.
+        val tromso = TestPlaces.tromso
+        val (from) = startingClock.kiddushLevanaIn(LocalDate(2026, 12, 20), tromso, threeDays, betweenMoldos)
         assertNull(from)
+        // Kislev 5792 ends on Shabbos 29 November 2031 at 1:00 PM.
+        val day = LocalDate(2031, 11, 29)
+        val until = startingClock.kiddushLevanaIn(day, tromso, threeDays, betweenMoldos).until
+        assertEquals(
+            startingClock
+                .sunDay(day, tromso)
+                .times.dawn
+                ?.roundedEarlier(),
+            until,
+        )
     }
 
     @Test

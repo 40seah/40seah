@@ -27,9 +27,9 @@ poskim. 40seah's clock fills in times of its own on such days (ADR 0010).
   Friday they are lit at candle lighting, before the Shabbos candles (Orach Chaim 679:1), and after Shabbos never
   before it ends.
 - **Kiddush Levana has one time for the month,** by the two shitos chosen (ADR 0126). Far west of Yerushalayim three
-  days after the molad can fall on the month's first night, a civil day before its first. A beginning that falls by
-  day waits for nightfall, and an end goes back to the dawn before, by the nights below. KosherKotlin moves them by
-  the dawn and nightfall of one civil date, which misses a nightfall after 12 AM; the luach's list still goes by it.
+  days after the molad can fall on the month's first night, a civil day before its first. Only a time that falls by day
+  moves: a beginning to nightfall, and an end back to dawn, by the days below. KosherKotlin moves it by one civil
+  date's dawn and nightfall, which misses a nightfall after 12 AM.
 - **One function says what the sun does on a day,** `HalachicClock.sunDay`, by the day at the place:
 
   | `SunKind` | The day goes by |
@@ -45,9 +45,11 @@ poskim. 40seah's clock fills in times of its own on such days (ADR 0010).
   nightfall. It cannot say whether such a day is dark, so the library does: when the sun does not reach even 16.1°.
 - **No time is made up.** Without a sunrise there is no dawn by minutes, so a fast where the sun never sets has an end
   and no beginning. On a night so short that dawn by minutes comes before nightfall, the Omer has a beginning and no
-  end. Kiddush Levana by day then goes to the moment of nightfall alone, and has no time where no nightfall comes.
+  end. Kiddush
+  Levana that falls by day has no beginning where there is no nightfall.
 
 ## Consequences
 
 - Nothing in 40seah changes: its days still go by `HalachicClock.boundaries`. Its own far north is for later.
+- The luach's list moves Kiddush Levana as KosherKotlin does, since 40seah shows that list too.
 - The facts have no screen yet. The cards that show them, and which one leads, come with the zmanim app's Today page.

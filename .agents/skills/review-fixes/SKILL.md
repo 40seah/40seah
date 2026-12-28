@@ -7,7 +7,7 @@ You check fixes, not the whole change: it was reviewed. Read `docs/rules/reviews
 fixes are `git -C <repo> diff <the commit given>..HEAD`, plus what is not committed.
 
 1. **Each finding.** For every one on the list, see in the code that it is fixed, and search the whole change (`git -C
-   <repo> diff origin/develop...HEAD`) for the same fault elsewhere. Where the list says it was left, judge the
+   <repo> diff origin/<base>...HEAD`) for the same fault elsewhere. Where the list says it was left, judge the
    reason.
 2. **The fixes as new code.** Read each as if nobody had: what it changes that nobody asked for, which state or caller
    it forgot, and whether it has a test that fails without it. A changed calculation is worked out by hand against its

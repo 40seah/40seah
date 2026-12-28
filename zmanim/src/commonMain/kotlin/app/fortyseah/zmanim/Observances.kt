@@ -85,7 +85,7 @@ fun HalachicClock.chanukahLitOn(
 
 /**
  * The time of Kiddush Levana in the Hebrew month of [date], by a shita for each end: one that falls by day waits for
- * the night, or ends with the night before. Null where no night begins or ends near it.
+ * the night, null where the sun gives no nightfall, or ends with the night before.
  */
 fun HalachicClock.kiddushLevanaIn(
     date: LocalDate,
@@ -98,42 +98,42 @@ fun HalachicClock.kiddushLevanaIn(
     val days = month.start.eveningBefore()..month.endInclusive
 
     fun momentOf(shita: Shita) = days.firstNotNullOfOrNull { KosherZmanim(rules).momentOf(shita, it, place) }
-    val from =
-        momentOf(earliest)?.let { at ->
-            val night = nightsAround(at, place).firstOrNull { at <= it.endInclusive }
-            night?.start?.coerceAtLeast(at)
-        }
-    val until =
-        momentOf(latest)?.let { at ->
-            val night = nightsAround(at, place).lastOrNull { at >= it.start }
-            night?.endInclusive?.coerceAtMost(at)
-        }
+    val from = momentOf(earliest)?.let { at -> dayAround(at, place).let { day -> if (day == null) at else day.second } }
+    val until = momentOf(latest)?.let { at -> dayAround(at, place)?.first ?: at }
     return ToldSpan(
         from?.let(LuachZman.EARLIEST_KIDDUSH_LEVANA.rounded),
         until?.let(LuachZman.LATEST_KIDDUSH_LEVANA.rounded),
     )
 }
 
-/** KosherKotlin moves a time to the night by one civil date's, and so misses a nightfall that comes after 12 AM. */
-private fun HalachicClock.nightsAround(
+/**
+ * The [dayOf] that [instant] falls in; null at night. KosherKotlin moves a time to the night by one civil date's day, and
+ * so misses one that ends after 12 AM.
+ */
+private fun HalachicClock.dayAround(
     instant: Instant,
     place: Place,
-): List<ClosedRange<Instant>> {
-    val date = place.dateOf(instant)
-    return (date.eveningBefore().eveningBefore()..date.dayOfNightAfter()).mapNotNull { nightOf(it, place) }
+): Pair<Instant, Instant?>? {
+    val today = place.dateOf(instant)
+    return (today.eveningBefore()..today.dayOfNightAfter()).firstNotNullOfOrNull { date ->
+        dayOf(date, place)?.takeIf { (start, end) ->
+            instant > start &&
+                if (end == null) date == today else instant < end
+        }
+    }
 }
 
-/** From nightfall on [evening], null without one, to the clock's dawn: a moment alone where none comes after it. */
-private fun HalachicClock.nightOf(
-    evening: LocalDate,
+/** From the clock's dawn on [date], or the nightfall before it if that is later, to nightfall, null without one. */
+private fun HalachicClock.dayOf(
+    date: LocalDate,
     place: Place,
-): ClosedRange<Instant>? {
-    val nightfall = sunDay(evening, place).times.nightfall ?: return null
-    val day = evening.dayOfNightAfter()
-    val times = sunDay(day, place).times
+): Pair<Instant, Instant?>? {
+    val (kind, times) = sunDay(date, place)
+    if (kind == SunKind.ALWAYS_DARK) return null
     // The clock's dawn counts from sunrise where it is not by degrees, and it makes one up without a sunrise.
-    val dawn = if (times.sunrise == null) times.dawn else boundaries(day, place).dawn
-    return nightfall..(dawn ?: nightfall).coerceAtLeast(nightfall)
+    val dawn = if (times.sunrise == null) times.dawn else boundaries(date, place).dawn
+    val start = listOfNotNull(dawn, sunDay(date.eveningBefore(), place).times.nightfall).maxOrNull()
+    return start?.to(times.nightfall)
 }
 
 /** Dawn by [shita], or the clock's own where the sun stays above it, which counts from sunrise: null without one. */
