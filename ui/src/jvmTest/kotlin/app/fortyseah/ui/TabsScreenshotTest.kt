@@ -31,12 +31,14 @@ import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
+import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.WhatsNewList
 import app.fortyseah.shell.WhatsNewSheet
+import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -44,6 +46,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.add
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
@@ -57,6 +60,7 @@ import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.setup_later_in_settings
+import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.testing_notice_body
 import app.fortyseah.ui.res.testing_notice_title
 import app.fortyseah.ui.res.welcome_line
@@ -391,6 +395,24 @@ class TabsScreenshotTest : ScreenshotTests() {
             val day = assertNotNull(model().calendar.day(LocalDate(2027, 4, 22)))
             assertTrue("Pesach" in textsDrawn { DayCardContent(day, {}, {}, {}) })
         }
+
+    @Test
+    fun aBedikahCannotBeTappedBeforeItMayBegin() {
+        // Synthetic: 12:30 AM on Wednesday Dec 9, day 6, its bedikos still ahead and Tuesday's not checked off.
+        val atNight = Instant.parse("2026-12-09T05:30:00Z")
+        val model = sampleModel(atNight, EVERY_BEDIKAH, history = sampleSeparation())
+        val morning = string(Res.string.slot_morning)
+
+        fun taps(day: Int): Int {
+            var ticked = 0
+            val state = assertNotNull(model.calendar.day(LocalDate(2026, 12, day), atNight))
+            whileComposed(content = { DayCardContent(state, {}, {}, {}, { ticked++ }) }) {
+                it.tapText(morning, it.settle(0))
+            }
+            return ticked
+        }
+        assertEquals(listOf(1, 0), listOf(8, 9).map(::taps))
+    }
 
     @Test
     fun englishScreens() = inLanguage("en", ::shots)

@@ -85,7 +85,9 @@
     <string name="hint_counting">ווערט געסעיווט אויטאמאטיש · רירט אן ערגעץ צו ענדערן</string>
     <string name="hint_paused">אפגעשטעלט · דריקט סעיוו</string>
     <string name="hint_submit">דריקט סעיוו</string>
-    <string name="hint_which_night">פאר וועלכע נאכט איז דאס? א דריק סעיווט עס</string>
+    <string name="hint_when_was_it">ווען איז דאס געווען?</string>
+    <string name="entry_now">יעצט</string>
+    <string name="entry_earlier">פריער</string>
     <string name="saved_title">געסעיווט</string>
     <string name="saved_edit">טוישן</string>
     <string name="location_off_note">דער אויטאמאטישער ארט איז אויסגעשטעלט.</string>

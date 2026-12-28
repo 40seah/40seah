@@ -92,7 +92,9 @@
     <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
     <string name="hint_paused">Paused · press Submit to save</string>
     <string name="hint_submit">Press Submit to save</string>
-    <string name="hint_which_night">Which night is this for? A tap saves it</string>
+    <string name="hint_when_was_it">When was it?</string>
+    <string name="entry_now">Now</string>
+    <string name="entry_earlier">Earlier</string>
     <string name="saved_title">Saved</string>
     <string name="saved_edit">Edit</string>
     <string name="location_off_note">Automatic location is off.</string>

@@ -363,7 +363,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Sheets.kt`
 
 - `SheetPage`: the entry screen's page, a task to finish or cancel: Close on a disc and a small title, a scrolling
-  body and a pinned footer, which with `footerScrolls` scrolls after the body in a short room. It stands on
+  body and a pinned footer, which with `footerScrolls` scrolls after the body in less than `footerRoom`. It stands on
   `PageFrame`. A place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
 - `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card. With a
   `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
@@ -394,7 +394,9 @@ its page.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
 - `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, or a button for each
-  night a mikvah can be of, and Delete when editing, which asks first. A Back gesture held over it pauses the countdown.
+  answer to when it was, and Delete when editing, which asks first. A Back gesture held over it pauses the countdown.
+- `AnswerButton`, `AnswerButtons`, `answersTo`: the row that takes Submit's place, a button for each answer, side by
+  side where they fit; and the answers to what a draft asks: its days or nights, or Now and Earlier.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/SavedDialog.kt`
 
@@ -473,6 +475,8 @@ beside its own.
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
+- `askedDayName`: a day or a mikvah's night the entry screen asks about: "Friday", "Friday night", or "Today",
+  "Tonight" and "Last night" while they are.
 - `kavuaText`: a kavua pattern in words.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,

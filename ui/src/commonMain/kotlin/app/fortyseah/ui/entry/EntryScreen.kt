@@ -3,9 +3,11 @@ package app.fortyseah.ui.entry
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
@@ -29,6 +31,8 @@ import app.fortyseah.design.parts.inView
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
+import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.engine.facts.MikvahNights
 import app.fortyseah.engine.facts.TodayView
@@ -160,11 +164,21 @@ fun EntryScreen(
     val nights = remember(now, mikvah, draft.place) { if (mikvah) mikvahNights(draft.place, draft.editing) else null }
     val countsFrom = nights?.countsFrom(day)
     val postponedTo = nights?.postponedFrom(day).takeIf { draft.editing == null }
+    // The day an entry of this type made now is of.
+    val madeNow = remember(now, draft.type, draft.place) { entryDay(draft.type, now, draft.place) }
     // The one picker open over the screen; opening one pauses the countdown.
     var picking by remember { mutableStateOf<Picker?>(null) }
     val open = { picker: Picker ->
         actions.pause()
         picking = picker
+    }
+    // Once a page: not again after she cancels it, turns the phone or comes back.
+    var timeAsked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(draft.asked) {
+        if (draft.asked is WhenWasIt.TimeOf && !timeAsked) {
+            timeAsked = true
+            open(Picker.CLOCK)
+        }
     }
 
     /** Closes the picker and uses what it gave, unless it was cancelled. */
@@ -176,14 +190,17 @@ fun EntryScreen(
         if (value != null) use(value)
     }
 
+    val answers = answersTo(draft.asked, nights, madeNow, actions) { open(Picker.DATE) }
     val title = if (draft.editing != null) Res.string.entry_edit_title else Res.string.entry_title
     SheetPage(
         title = stringResource(title),
         onClose = actions::cancel,
         onTap = actions::pause,
-        footer = { CountdownArea(draft, entryDay, mikvahNights, nights, actions) },
+        footer = { CountdownArea(draft, entryDay, mikvahNights, answers, actions) },
         // Her tap, which stops the countdown, gives a short room to the entry.
         footerScrolls = !draft.autoSave.running,
+        // The usual room holds two answers, one under the other as on a phone.
+        footerRoom = Sizes.PinnedFootRoom + (Sizes.Button + Space.Medium) * (answers.size - 2).coerceAtLeast(0),
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {
@@ -236,7 +253,8 @@ fun EntryScreen(
                     stringResource(Res.string.entry_time),
                     value =
                         if (draft.timeChosen) timeText(draft.at, tz) else stringResource(Res.string.entry_choose_time),
-                    onClick = { open(Picker.CLOCK) },
+                    // Not now: the day comes first, and then the time.
+                    onClick = { open(if (draft.asked == WhenWasIt.NowOrEarlier) Picker.DATE else Picker.CLOCK) },
                 )
             }
             ListRow(
@@ -319,8 +337,11 @@ fun EntryScreen(
     when (picking) {
         Picker.DATE -> {
             // No day later than the one an entry made now is of: none still ahead, but a mikvah's tonight.
-            DateDialog(day, latest = nights?.offered?.lastOrNull() ?: entryDay(draft.type, now, draft.place)) {
-                done(it, actions::pickDate)
+            DateDialog(day, latest = nights?.offered?.lastOrNull() ?: madeNow) {
+                done(it) { date ->
+                    if (draft.asked == WhenWasIt.NowOrEarlier) picking = Picker.CLOCK
+                    actions.pickDate(date)
+                }
             }
         }
 

@@ -26,6 +26,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
@@ -35,7 +36,7 @@ import androidx.compose.material3.BottomSheet as MaterialBottomSheet
 
 /**
  * The entry screen's page, a task to finish or cancel: Close and a small title, a scrolling body and a pinned [footer],
- * which scrolls after the body in a short room if it may ([footerScrolls]). [onTap] gets taps no control takes.
+ * which may scroll after the body ([footerScrolls]) in less than its [footerRoom]. [onTap] gets taps no control takes.
  */
 @Composable
 fun SheetPage(
@@ -44,6 +45,7 @@ fun SheetPage(
     onTap: () -> Unit,
     footer: @Composable () -> Unit,
     footerScrolls: Boolean = false,
+    footerRoom: Dp = Sizes.PinnedFootRoom,
     body: @Composable () -> Unit,
 ) {
     val quiet = remember { MutableInteractionSource() }
@@ -53,7 +55,7 @@ fun SheetPage(
                 Box(Modifier.pageSides().padding(top = Space.Page)) { PageHeader(title, onClose, sheet = true) }
             },
             bottom = footer,
-            bottomScrolls = footerScrolls && maxHeight < Sizes.PinnedFootRoom * LocalDensity.current.fontScale,
+            bottomScrolls = footerScrolls && maxHeight < footerRoom * LocalDensity.current.fontScale,
         ) {
             Column(
                 Modifier.padding(top = Space.Page),
