@@ -2,7 +2,6 @@ package app.fortyseah.luach.ui
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
-import app.fortyseah.calendar.ui.res.day_next
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.remove
 import app.fortyseah.design.res.setup_continue
@@ -33,12 +32,10 @@ import app.fortyseah.luach.ui.res.zman_all_shitos
 import app.fortyseah.luach.ui.res.zman_yours
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
-import app.fortyseah.luach.ui.res.zmanim_tomorrow
 import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
-import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.string
@@ -67,13 +64,14 @@ import app.fortyseah.zmanim.ui.res.travel_title
 import app.fortyseah.zmanim.ui.res.travel_update
 import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
+import app.fortyseah.zmanim.ui.res.zmanim_options
+import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
-import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -96,7 +94,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             tap("Ba’al HaTanya")
             tap(string(DesignRes.string.setup_continue))
             assertTrue(brooklyn.label!! in texts())
-            assertTrue(string(DesignRes.string.tab_today) in texts())
+            assertTrue(string(ZmanimRes.string.zmanim_options) in icons())
         }
         assertFalse(app.open().settingUp)
         assertEquals(
@@ -113,7 +111,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             repeat(2) { tap(string(DesignRes.string.setup_continue)) }
             tap(string(DesignRes.string.skip))
-            assertTrue(string(DesignRes.string.tab_today) in texts())
+            assertTrue(string(ZmanimRes.string.zmanim_options) in icons())
         }
         assertEquals(
             "gra",
@@ -251,33 +249,34 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             assertEquals(1, texts().count { it == string(Res.string.time_left_in, left) }, "${texts()}")
             assertFalse(string(Res.string.time_left_hours, "5", "15") in texts())
 
-            tapIcon(string(Res.string.zmanim_time_left))
+            tapOption(Res.string.zmanim_time_left)
             assertTrue(left in texts(), "${texts()}")
             assertTrue(texts().any { it.startsWith("5 h") }, "every time is the time left: ${texts()}")
         }
 
     @Test
-    fun tomorrowsZmanimAreOneTapAwayAndNoneHasPassed() =
+    fun tomorrowsZmanimAreASwipeAwayAndNoneHasPassed() =
         onScreen(app.openAt()) {
-            tap(string(Res.string.zmanim_tomorrow))
+            val today = string(DesignRes.string.tab_today)
+            assertFalse(today in texts(), "the way back is only for another day")
+            nextPage()
+            assertOnShow("Tue, Dec 29")
             assertTrue("Alos hashachar" in texts())
-            tapIcon(string(CalendarRes.string.day_next))
-            assertTrue("Alos hashachar" in texts())
-            tap(string(DesignRes.string.tab_today))
-            assertFalse("Alos hashachar" in texts(), "over by now, and folded")
+            tap(today)
+            assertOnShow("Mon, Dec 28")
         }
 
     @Test
     fun aSavedCityIsOneTapAway() {
         val model = app.openAt(london).apply { pickPlace(brooklyn) }
         onScreen(model) {
-            tapIcon(string(Res.string.settings_place))
+            tapOption(Res.string.settings_place)
             assertTrue(string(Res.string.places_saved) in texts())
             tap(london.label!!)
             assertEquals(london, model.locations.place)
             assertFalse(string(Res.string.places_saved) in texts(), "the page closes")
 
-            tapIcon(string(Res.string.settings_place))
+            tapOption(Res.string.settings_place)
             assertFalse(string(Res.string.place_remove, london.label!!) in icons(), "the times are for it")
             tapIcon(string(Res.string.place_remove, brooklyn.label!!))
             tap(string(DesignRes.string.cancel))
@@ -314,7 +313,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             assertTrue(string(ZmanimRes.string.where_title) in texts())
             tap(brooklyn.label!!)
-            assertTrue(string(Res.string.zmanim_tomorrow) in texts())
+            assertTrue(string(ZmanimRes.string.zmanim_options) in icons())
         }
         assertEquals(brooklyn, model.locations.place)
     }
@@ -358,12 +357,12 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         app.phone.onRequest = { model.locations.foundPlace(brooklyn) }
         val current = string(ZmanimRes.string.place_use_current)
         onScreen(model) {
-            tapIcon(string(Res.string.settings_place))
+            tapOption(Res.string.settings_place)
             assertTrue(isChosen(jerusalem.label!!))
             assertFalse(isChosen(current))
             tap(current)
             assertEquals(brooklyn, model.locations.place)
-            tapIcon(string(Res.string.settings_place))
+            tapOption(Res.string.settings_place)
             assertTrue(isChosen(current))
             assertFalse(isChosen(jerusalem.label!!))
         }
@@ -374,7 +373,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     fun leftOnTomorrowItOpensTheNextMorningOnToday() {
         val model = app.openAt()
         onScreen(model) {
-            tap(string(Res.string.zmanim_tomorrow))
+            nextPage()
             assertOnShow("Tue, Dec 29")
             model.leaveApp()
             render()
@@ -386,25 +385,19 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
-    fun onASmallPhoneOnItsSideTheHeadScrollsAwayWithTheTimes() {
-        val place = brooklyn.label!!
-        val scrolled =
-            listOf(TestWindow.PHONE, TestWindow.SMALL_SIDE).map { window ->
-                onScreen(app.openAt(), window) {
-                    val before = down(place)!!
-                    scrollPageBy(100f)
-                    before - down(place)!!
-                }
-            }
-        assertEquals(listOf(0f, 100f), scrolled)
-    }
-
-    @Test
-    fun twoQuickTapsOnTheArrowGoTwoDaysOn() =
+    fun theIconsAreOutOfTheWayUntilThePageIsPulledDown() =
         onScreen(app.openAt()) {
-            doubleTapIcon(string(CalendarRes.string.day_next))
-            assertOnShow("Wed, Dec 30")
+            val timeLeft = string(Res.string.zmanim_time_left)
+            assertFalse(timeLeft in icons())
+            tapIcon(string(ZmanimRes.string.zmanim_options))
+            assertTrue(timeLeft in icons())
         }
+
+    /** Pulls the Zmanim tab down, if it is not, and taps the icon [name] there. */
+    private fun AppScene.tapOption(name: StringResource) {
+        if (string(name) !in icons()) tapIcon(string(ZmanimRes.string.zmanim_options))
+        tapIcon(string(name))
+    }
 
     /** The page headed [date] is the one on screen, not one the pager keeps beside it. */
     private fun AppScene.assertOnShow(date: String) = assertTrue(across(date)!! in 0f..100f, "${across(date)}")

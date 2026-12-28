@@ -34,6 +34,7 @@ import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.ui.res.shita_ateret_torah
+import app.fortyseah.zmanim.ui.res.zmanim_options
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -125,7 +126,12 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                     content = page?.let { named(model, it) } ?: { LuachApp(model, dark = false) },
                 )
                 whole("time-left", model()) {
-                    it.settle(it.tapOn(it.nodeNamed(string(Res.string.zmanim_time_left)), it.settle(0)))
+                    listOf(
+                        ZmanimRes.string.zmanim_options,
+                        Res.string.zmanim_time_left,
+                    ).fold(it.settle(0)) { time, icon ->
+                        it.settle(it.tapOn(it.nodeNamed(string(icon)), time))
+                    }
                 }
                 whole("passed", model()) { it.tapText(string(Res.string.zmanim_passed, "4"), it.settle(0)) }
                 whole("answer", answered())

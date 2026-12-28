@@ -46,8 +46,7 @@ A value or piece that is missing is added here, once.
 - `Sizes`: fixed sizes of the shared pieces.
   - `Touch`, `Row`, `Button`: the least tappable size, a row, a main button.
   - `HalfButton`: the least width of a main button beside another, or else they stand one under the other.
-  - `PinnedFootRoom`, `PinnedHeadRoom`: the least room for a page to pin a foot that may scroll, such as the entry
-    screen's, or a head, such as the place and the days over a day's times.
+  - `PinnedFootRoom`: the least room for a page to pin a foot that may scroll, such as the entry screen's.
   - `Icon`, `ToolbarIcon`, `InlineIcon`, `IconTile`: icons in rows, toolbars and the tab bar, beside a line of text,
     and the tile behind a row's icon.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
@@ -279,7 +278,6 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title with
   a row's gap above it.
   With `choices` they are one set of choices for screen readers; `centered` puts them in the middle.
-- `ChipsFlow`: those chips without the inset and the title, for a place between other pieces of a row.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Notes.kt`
 
@@ -1061,7 +1059,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `ZmanRows`, `ZmanLine`: a list of named times, the next one in full ink, and one row of it, for an app that puts
   something else in it: another value, a mark or a note.
-- `DayHeading`: a day's date over its times, with the way back to today.
+- `DayPages`: the frame of both apps' Zmanim tab: a pull-down of icons, the place, and a page a day under its date, with
+  the way back to today. Each app passes its own icons and what is on a day's page.
 - `rememberDayPager`, `GoToDay`: the pages of days counted from today, and the date picker's icon that moves them.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimSettings.kt` _(selected)_
@@ -1960,9 +1959,9 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws frames,
   reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or twice as
-  a double tap, or an icon by its name, once or twice, types in a field, says if a button is off or a choice is the one
-  chosen, reads the texts and the icons' names on screen, scrolls the page on top and reads its scroll, and saves its
-  state to draw it again as after a recreation.
+  a double tap, or an icon by its name, turns to a pager's next page, types in a field, says if a button is off or a
+  choice is the one chosen, reads the texts and the icons' names on screen, scrolls the page on top and reads its
+  scroll, and saves its state to draw it again as after a recreation.
 
 ### `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
 

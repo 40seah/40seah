@@ -43,7 +43,7 @@ class LuachModelTest {
     @Test
     fun theReleasedKeysStayAsTheyAre() =
         assertEquals(
-            listOf("setup-done", "whats-new-seen", "saved-places", "calendar-strip-hinted") +
+            listOf("setup-done", "whats-new-seen", "saved-places", "calendar-strip-hinted", "zmanim-strip-hinted") +
                 listOf("zmanim-preset", "chanukah-lighting"),
             LuachSetting.entries.map { it.key },
         )
@@ -53,6 +53,15 @@ class LuachModelTest {
     fun theReleasedPresetsAndChoicesKeepTheirKeys() {
         assertEquals(listOf("gra", "baal-hatanya", "ateret-torah"), ZmanimPreset.ALL.map { it.authority.key })
         assertEquals(listOf("nightfall", "20-minutes", "sunset"), ChanukahLighting.entries.map { it.key })
+    }
+
+    @Test
+    fun eachPagesOptionsAreHintedOnce() {
+        val hints = listOf(LuachSetting.CALENDAR_STRIP_HINTED, LuachSetting.ZMANIM_STRIP_HINTED)
+        for (hinted in hints) {
+            assertNotNull(app.open().stripHint(hinted)).invoke()
+            assertNull(app.open().stripHint(hinted))
+        }
     }
 
     @Test

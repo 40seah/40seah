@@ -9,7 +9,6 @@
     <string name="siddur_soon">Coming soon</string>
 
     <!-- The Zmanim tab -->
-    <string name="zmanim_tomorrow">Tomorrow</string>
     <string name="zmanim_time_left">Time left</string>
     <string name="time_left_minutes">%1$s min</string>
     <string name="time_left_hours">%1$s h %2$s min</string>

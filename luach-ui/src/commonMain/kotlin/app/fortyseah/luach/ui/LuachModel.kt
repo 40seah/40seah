@@ -90,6 +90,7 @@ internal enum class LuachSetting(
     WHATS_NEW_SEEN("whats-new-seen"),
     SAVED_PLACES("saved-places"),
     CALENDAR_STRIP_HINTED("calendar-strip-hinted"),
+    ZMANIM_STRIP_HINTED("zmanim-strip-hinted"),
     PRESET("zmanim-preset"),
     CHANUKAH_LIGHTING("chanukah-lighting"),
 }
@@ -196,10 +197,9 @@ class LuachModel(
 
     fun sawWhatsNew() = settings.put(LuachSetting.WHATS_NEW_SEEN, JsonPrimitive(phone.release))
 
-    /** Whether the calendar still has to show once that its options pull down. */
-    fun hintsCalendarStrip(): Boolean = !settings.isOn(LuachSetting.CALENDAR_STRIP_HINTED)
-
-    fun sawCalendarStrip() = settings.put(LuachSetting.CALENDAR_STRIP_HINTED, JsonPrimitive(true))
+    /** What a page calls once it has shown that its options pull down; null when it did before, as [hinted] keeps. */
+    internal fun stripHint(hinted: LuachSetting): (() -> Unit)? =
+        if (settings.isOn(hinted)) null else ({ settings.put(hinted, JsonPrimitive(true)) })
 
     fun calendarView(): CalendarView = settings.calendarView
 
