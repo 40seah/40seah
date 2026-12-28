@@ -315,7 +315,11 @@ class SnapshotTest {
     @Test
     fun afterShabbosAMikvahCanBeOfAnyNightSinceItBegan() {
         // Synthetic: mikvah night is Friday Dec 11.
-        val due = History().apply { sighting("2026-11-30T10:00"); hefsek("2026-12-04T15:00") }
+        val due =
+            History().apply {
+                sighting("2026-11-30T10:00")
+                hefsek("2026-12-04T15:00")
+            }
         val (friday, shabbos, sunday) = (11..13).map { LocalDate(2026, 12, it) }
         assertNights(due, "2026-12-12T19:00", listOf(friday, shabbos), shabbos, ahead = false)
         assertNights(due, "2026-12-13T09:00", listOf(friday, shabbos, sunday), sunday, ahead = true)

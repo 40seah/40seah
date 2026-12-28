@@ -27,15 +27,9 @@ class WhenWasItTest {
         now: String,
     ) = snapshot(at(now)).whenWasIt(type)
 
-    private fun dates(
-        year: Int,
-        month: Int,
-        days: IntRange,
-    ) = days.map { LocalDate(year, month, it) }
+    private fun december(days: IntRange) = days.map { LocalDate(2026, 12, it) }
 
-    private fun december(days: IntRange) = dates(2026, 12, days)
-
-    private fun april(days: IntRange) = dates(2027, 4, days)
+    private fun april(days: IntRange) = days.map { LocalDate(2027, 4, it) }
 
     @Test
     fun aHefsekAfterShabbosIsOfFridayOrShabbos() {
@@ -74,7 +68,11 @@ class WhenWasItTest {
     @Test
     fun aMikvahIsAskedAboutByItsNights() {
         // Synthetic: mikvah night is Friday Dec 11, and on Motzei Shabbos it can be of Friday or Shabbos.
-        val due = History().apply { sighting("2026-11-30T10:00"); hefsek("2026-12-04T15:00") }
+        val due =
+            History().apply {
+                sighting("2026-11-30T10:00")
+                hefsek("2026-12-04T15:00")
+            }
         assertEquals(Days(december(11..12)), due.ask(MIKVAH, "2026-12-12T19:00"))
         assertEquals(Known, due.ask(MIKVAH, "2026-12-11T19:00"), "one night")
     }
@@ -82,7 +80,11 @@ class WhenWasItTest {
     @Test
     fun aMikvahIsAskedAboutByEveryNightOfAThreeDayStretch() {
         // Synthetic: mikvah night is the evening Pesach begins, April 21.
-        val due = History().apply { sighting("2027-04-08T10:00"); hefsek("2027-04-14T15:00") }
+        val due =
+            History().apply {
+                sighting("2027-04-08T10:00")
+                hefsek("2027-04-14T15:00")
+            }
         assertEquals(Days(april(21..24)), due.ask(MIKVAH, "2027-04-24T22:00"))
     }
 

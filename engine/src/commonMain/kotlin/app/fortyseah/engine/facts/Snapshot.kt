@@ -262,7 +262,12 @@ class Snapshot internal constructor(
     /** The stretch of Shabbos and Yom Tov that ended before now, until midday of the day after it. */
     private val restJustOver: RestWindow? by lazy {
         clock.restWindows(date.plusDays(-1), date, place).firstOrNull {
-            it.end <= now && now < clock.boundaries(it.days.last().date.plusDays(1), place).midday
+            val after =
+                it.days
+                    .last()
+                    .date
+                    .plusDays(1)
+            it.end <= now && now < clock.boundaries(after, place).midday
         }
     }
 
@@ -292,13 +297,16 @@ class Snapshot internal constructor(
     fun whenWasIt(type: EntryType): WhenWasIt =
         when (type) {
             EntryType.HEFSEK -> hefsekDays()
+
             EntryType.MIKVAH -> daysOrKnown(mikvahNights.offered)
+
             EntryType.SIGHTING,
             EntryType.SHAILAH,
             EntryType.BEDIKAH,
             EntryType.BIRTH,
             EntryType.MISCARRIAGE,
             -> if (restJustOver != null) WhenWasIt.NowOrEarlier else WhenWasIt.Known
+
             EntryType.PREGNANCY, EntryType.STOPPED_NURSING, EntryType.MISSED_BEDIKAH -> WhenWasIt.Known
         }
 

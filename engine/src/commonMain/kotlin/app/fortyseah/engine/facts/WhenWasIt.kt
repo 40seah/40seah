@@ -7,7 +7,7 @@ sealed interface WhenWasIt {
     /** Nothing: the day, and the time where there is one, are known. */
     data object Known : WhenWasIt
 
-    /** One of these days, or for a mikvah nights, oldest first. [today] is the day in progress, once it is one of them. */
+    /** One of these days (for a mikvah, nights), oldest first. [today] is the day in progress, once it is one. */
     data class Days(
         val dates: List<LocalDate>,
         val today: LocalDate? = null,
