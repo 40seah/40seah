@@ -3,6 +3,7 @@ package app.fortyseah.ui.text
 import androidx.compose.runtime.Composable
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.text.dateLineText
@@ -179,6 +180,20 @@ fun answerName(outcome: ShailahOutcome): String =
 @Composable
 fun answerState(outcome: ShailahOutcome): String =
     if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.answer_waiting) else answerName(outcome)
+
+/** What a shailah is about, with its answer or that it [waits] for one: "Bedikah · Niddah". Null for any other entry. */
+@Composable
+internal fun shailahState(
+    entry: StoredEntry,
+    waits: Boolean,
+): String? {
+    if (entry.type != EntryType.SHAILAH) return null
+    val outcome = entry.shailahOutcome
+    return listOfNotNull(
+        entry.shailahKind?.let { kindName(it) },
+        if (waits || outcome != ShailahOutcome.PENDING) answerState(outcome) else null,
+    ).takeIf { it.isNotEmpty() }?.let { dateLineText(it) }
+}
 
 /**
  * [text] with the city its time or day is for: "4:29 PM · Brooklyn, NY", or its coordinates when it has no name and is

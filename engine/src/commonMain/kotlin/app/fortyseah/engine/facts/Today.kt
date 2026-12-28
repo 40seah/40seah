@@ -67,6 +67,7 @@ enum class Caution(
     TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, onMikvahNight = true),
     MOVED_FOR_ONAH(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
     HEFSEK_TOO_EARLY(FlagKind.HEFSEK_TOO_EARLY),
+    HEFSEK_NOT_CLEAN(FlagKind.HEFSEK_NOT_CLEAN),
     BEIN_HASHMASHOS(FlagKind.BEIN_HASHMASHOS_SIGHTING),
     MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
     ;
@@ -383,11 +384,14 @@ internal fun todayView(
 
     val standing = lines.firstOrNull()
 
-    /** Shows [line] in place of the detail line, or of the first line when the detail is today's deadline or time. */
+    /**
+     * Shows [line] in place of the detail line, or of the first line when the detail is today's deadline or time, or,
+     * under a caution, the next hefsek.
+     */
     fun second(line: StatusLine) {
         val detail = lines.getOrNull(1)
         if (detail is StatusLine.HefsekBy || detail is StatusLine.AfterNightfall ||
-            detail is StatusLine.MikvahEntered
+            detail is StatusLine.MikvahEntered || (line is StatusLine.Cautioned && detail is StatusLine.NextHefsek)
         ) {
             lines[0] = line
             return

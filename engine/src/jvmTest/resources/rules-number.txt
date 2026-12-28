@@ -66,4 +66,7 @@ fixture/59-before-a-sunset-after-midnight-it-is-still-the-day 5 741d60bbac9ccc22
 fixture/60-chabad-counts-a-bedikah-from-its-own-dawn 6 c79bd1bb4ff96f6b137958117c614783777f5bad83cf22969d43ccfc9fec18e1
 fixture/61-a-late-hefsek-is-awaited-from-day-5 7 d69efe99bbeb413805ac0e8eb2a3635e9472d0c279b4da14285f97e93bff4838
 fixture/62-a-late-hefsek-is-awaited-from-day-4 7 cbf26792b4a7f4ba40f108b4ed0bf0a197c2c5348b7a37a1b0d9a8e0acbc4347
-fixture/63-a-hefsek-not-clean-that-evening 8 1a2f38afcdae0d7910808e8518e0fdf74ae10a71f7dfa2afb6bfdb9a1e32ea90
+fixture/63-a-hefsek-not-clean-that-evening 8 2c7d811acd18f31e53ee4a460251ae142ae9de3a7cb87b7e944bf6aaaa6db956
+fixture/64-a-bedikah-not-clean-before-the-hefsek-that-day 8 59088022d856b134c4b49392f58442b4072dbaa1420e084fb8d0a717ea9a52f8
+fixture/65-a-spot-before-the-hefsek-is-only-kept 8 790227a5fe3d564b5357c2705a589fcb45944aad92bc03d7abd8be2b3ff09f56
+fixture/66-niddah-late-in-the-wait-begins-nothing 8 be4bda405f5174c19aa45e298c31867c81adc342562a75c941a1f036bf5132f4

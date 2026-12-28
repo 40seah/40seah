@@ -1,0 +1,15 @@
+{
+  "name": "An answer of niddah on day 20 of the wait begins no period",
+  "notes": "Synthetic. A birth on Sunday 29 November 2026, and a spot answered niddah on Friday 18 December, before any hefsek: she is niddah already, so the days are still of the birth (ADR 0129).",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2026-11-29", "2026-12-20"],
+  "entries": [
+    { "type": "birth", "at": "2026-11-29T10:00" },
+    { "type": "shailah", "at": "2026-12-18T10:00", "aboutSpotting": true, "outcome": "niddah" }
+  ],
+  "expect": {
+    "cycles": [{ "restart": false }],
+    "flags": ["life_event", "predictions_paused", "stricter_default"],
+    "pendingShailahs": []
+  }
+}

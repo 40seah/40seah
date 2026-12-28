@@ -1,10 +1,9 @@
 package app.fortyseah.ui
 
 import app.fortyseah.data.LocalStore
-import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
+import app.fortyseah.engine.facts.AnswerPreview
 import app.fortyseah.engine.facts.StatusLine
-import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -70,33 +69,25 @@ class ShailahsModel internal constructor(
         if (openShailahs().isEmpty()) pages.closeShailahList()
     }
 
-    /** What the Today screen would show if the shailah [id] were answered [outcome]. */
+    /** What would follow if the shailah [id] were answered [outcome]. */
     fun previewAnswer(
         id: String,
         outcome: ShailahOutcome,
-    ): TodayView? = calendar.place()?.let { preview(store.entries.forEngine(), id, outcome, it) }
+    ): AnswerPreview? = calendar.place()?.let { preview(store.entries.forEngine(), id, outcome, it) }
 
-    /** What the Today screen would show if the shailah on the entry screen were saved with its answer. */
-    fun previewDraft(d: EntryDraft): TodayView {
-        val shailah =
-            Entry(
-                DRAFT_ID,
-                EntryType.SHAILAH,
-                d.at,
-                d.place,
-                aboutBedikah = d.aboutBedikah,
-                aboutSpotting = d.kind == ShailahKind.SPOTTING,
-            )
+    /** What would follow if the shailah on the entry screen were saved with its answer. */
+    fun previewDraft(d: EntryDraft): AnswerPreview {
+        val shailah = Entry(DRAFT_ID, EntryType.SHAILAH, d.at, d.place, aboutBedikah = d.aboutBedikah)
         return preview(calendar.entriesBut(d.editing) + shailah, DRAFT_ID, d.outcome, d.place)
     }
 
-    /** What Today would show at [place] now, if the shailah [id] among [entries] were answered [outcome]. */
+    /** What would follow at [place] now, if the shailah [id] among [entries] were answered [outcome]. */
     private fun preview(
         entries: List<Entry>,
         id: String,
         outcome: ShailahOutcome,
         place: Place,
-    ): TodayView = calendar.snapshotOf(place, entries = entries).preview(id, outcome)
+    ): AnswerPreview = calendar.snapshotOf(place, entries = entries).preview(id, outcome)
 
     private companion object {
         /** The id of a shailah on the entry screen, for its preview; never saved. */

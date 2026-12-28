@@ -514,6 +514,9 @@ enum class FlagKind {
     /** A hefsek before the minimum days; the seven days do not start from it. */
     HEFSEK_TOO_EARLY,
 
+    /** A hefsek with a bedikah later that day, or that evening, that was not clean: it does not count (ADR 0129). */
+    HEFSEK_NOT_CLEAN,
+
     /** A hefsek after candle lighting on the eve of Shabbos or Yom Tov, but before sunset. */
     HEFSEK_AFTER_CANDLE_LIGHTING,
 

@@ -34,8 +34,8 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
+import app.fortyseah.engine.facts.AnswerPreview
 import app.fortyseah.engine.facts.MikvahNights
-import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.facts.WhenWasIt
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -155,7 +155,7 @@ fun EntryScreen(
     actions: EntryActions,
     /** Opens the city search for the entry's place, over this screen. */
     onSearchPlace: () -> Unit,
-    preview: (EntryDraft) -> TodayView?,
+    preview: (EntryDraft) -> AnswerPreview?,
 ) {
     val p = LocalPalette.current
     val tz = draft.place.timeZone

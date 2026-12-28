@@ -2,15 +2,18 @@
 
 - Status: Accepted
 - Date: 2026-12-28
-- Amends: [0022](0022-shailah-screens.md) (the word Stain, no shailah before a hefsek, and which shailahs are open) and
-  [0120](0120-a-mikvah-may-be-entered-before-its-night.md) (which open shailah holds the mikvah)
+- Amends: [0011](0011-halachic-engine-and-defaults.md) (what an answer of niddah counts as),
+  [0022](0022-shailah-screens.md) (the word Stain, no shailah before a hefsek, which shailahs are open, and that the
+  engine treats all alike), [0120](0120-a-mikvah-may-be-entered-before-its-night.md) (which open shailah holds the
+  mikvah) and [0125](0125-the-wait-for-a-hefsek-is-an-outline.md) (when Today and a past day say she waits)
 
 ## Context
 
 Before a hefsek the app offered no shailah at all, as a question changes nothing then (ADR 0022). So a woman who saw a
 spot on day 6 had nowhere to write it. One entered another way, or an old one, was treated as any other: unanswered, it
 held up her mikvah weeks later (ADR 0120), and answered niddah 14 or more days into her period it began a new one. A
-bedikah that was not clean could not be entered in these days either, and the app went on saying "Hefsek today" after it.
+bedikah that was not clean changed nothing in these days: the app went on saying "Hefsek today" after it, and one on
+the evening of a hefsek began the days again as a sighting.
 
 The owner decided the following on 27 December 2026. What the sefarim say of a spot in these days is under "Sources".
 
@@ -26,16 +29,22 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
   gives the next day, and the reminders, the hefsek note before Shabbos and Today follow it.
 - **After a hefsek on the same day it cancels that hefsek.** She waits for one again, from the next day. Nothing is
   deleted: both entries stay on the day, and with the bedikah deleted the hefsek counts again. One saved at the same
-  moment as the hefsek cancels it too, the cautious side. A hefsek made later that day than the bedikah counts.
+  moment as the hefsek cancels it too, the cautious side. A hefsek made later that day than the bedikah counts. Today
+  says why another is needed (`FlagKind.HEFSEK_NOT_CLEAN`), with the day of the next.
 - **From the next morning on it is as before:** a bedikah answered niddah in the clean days begins them again.
+- **An answer is shown for what it does.** Before Niddah is saved the app said "Counts as a sighting". Where it is none
+  (`AnswerPreview.isSighting`) it says that no new niddah days begin, and what comes next.
 - **The engine says which shailahs are open** (`Snapshot.openShailahs`). The list, the count on Today and the day card
   read it, where each used to look for entries with no answer.
-- **Before a hefsek a shailah can only be Spotting** (`EntryChoices.beforeHefsek`), with no row for an answer. The
-  entry screen shows a spot kept from then the same way when it is opened again.
-- **Stain is called Spotting,** with a Hebrew and a Yiddish word of its own. It is still saved as `stain`
+- **Before a hefsek a shailah can only be Spotting** (`EntryChoices.beforeHefsek`), with no row for an answer. That goes
+  by the entry's own day and time (`Snapshot.awaitedHefsekAt`), and follows when she changes them, also in an entry
+  opened again. One saved before about something else keeps what it says.
+- **Stain is called Spotting** in English; the Hebrew and Yiddish words stay כתם and פלעק. It is still saved as `stain`
   (`ShailahKind.SPOTTING`), so old entries, backups and shared calendars read as they did.
 - **A little ring marks a day whose bedikah was not clean** (`DayTints.bedikahNotClean`, `drawNotClean`), on any kind of
-  day, in the corner of its square under a holiday's line. It is a drawn shape, not a color alone, and Help names it.
+  day, in the corner of its square under a holiday's line. It is a drawn shape, not a color alone, and Help names it. It
+  is on the day whose card lists the bedikah: one at 1 AM is on the new date, though it was a try of the day before.
+- **The day's card says what a shailah is about,** with its answer, so the ring is said in words too.
 - **`Engine.RULES_NUMBER` goes up to 8,** so two phones that share a calendar on different versions ask for an update.
 
 ## Sources
@@ -59,5 +68,9 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
   after: only those with such an entry differ.
 - `ShailahTest`, `SeparationTest`, `TintsTest`, `AppModelTest`, `ShowingTest` and `ShailahScreenshotTest` hold this, and
   the fixture `63-a-hefsek-not-clean-that-evening`.
-- Entering a bedikah that was not clean in one step is left for a later change. Until then it is a shailah about a
-  bedikah, answered niddah.
+- The update does not name these entries as counting for another day (ADR 0124): they are still of their own day.
+- When she forgot to enter a hefsek or a mikvah, the app still takes her to be waiting. An answer of niddah weeks later
+  no longer raises the note that entries may be missing; a sighting does, as before.
+- Not yet: in the days before a hefsek a bedikah that was not clean cannot be entered, as a shailah then can only be
+  Spotting. Until a later change gives it an entry of its own, the rule acts there on entries saved before, and on one
+  entered after that day's hefsek.

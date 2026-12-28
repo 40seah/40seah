@@ -321,7 +321,7 @@ private fun TabPage(
                 onLine = { line -> lineAction(line, model.entry::openEntry) { missing = it } },
                 onAskRav = { model.pages.open(CardKind.RAV) },
                 modifier = modifier,
-                openShailahs = remember(state) { model.shailahs.openShailahs(now).size },
+                openShailahs = remember(model.revision, state) { model.shailahs.openShailahs(now).size },
                 onOpenShailahs = model.pages::openShailahList,
                 onTick = { model.bedikos.tapBedikah(it) },
                 onWeek = model.pages::openBedikahWeek,

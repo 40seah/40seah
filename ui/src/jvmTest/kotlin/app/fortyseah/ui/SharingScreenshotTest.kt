@@ -19,6 +19,7 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.testing.Couple
@@ -137,11 +138,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     fun theDotIsDrawnInItsColor() =
         listOf(true, false).forEach { dot ->
             lightAndDark("sync-icon-${if (dot) "dot" else "plain"}", width = 48, height = 48, read = { p, pixels ->
-                val red =
-                    (0 until pixels.width * pixels.height).count {
-                        pixels.getColor(it % pixels.width, it / pixels.width) and 0xFFFFFF == p.problem
-                    }
-                assertEquals(dot, red > 0, "$red pixels of the dot")
+                assertEquals(dot, pixels.shows(p.problem))
             }) { SyncIcon(dot) {} }
         }
 

@@ -1020,7 +1020,8 @@ class SeparationTest {
                 .sevenDays
                 .first(),
         )
-        for (failed in listOf("2026-12-03T16:00", "2026-12-03T21:00", "2026-12-04T01:00")) {
+        // Also one of the very minute of the hefsek.
+        for (failed in listOf("2026-12-03T15:00", "2026-12-03T16:00", "2026-12-03T21:00", "2026-12-04T01:00")) {
             val history = sampleSeparation().apply { bloodOnBedikah(failed) }
             val status = history.status("2026-12-04T09:00")
             assertEquals(PeriodKind.NIDDAH, status.kind, failed)
@@ -1028,9 +1029,24 @@ class SeparationTest {
             val t = history.timeline("2026-11-29", "2027-02-28")
             assertNull(t.cycles.single().hefsekId, failed)
             assertNull(t.entryDays.getValue("hefsek-2"), failed)
-            assertTrue(t.flags.isEmpty(), "$failed: ${t.flags}")
+            assertEquals(listOf(FlagKind.HEFSEK_NOT_CLEAN), t.flagKinds(), failed)
             assertEquals(whole.vestStarts, t.vestStarts, failed)
             assertEquals(whole.onahs, t.onahs, failed)
+        }
+    }
+
+    @Test
+    fun aHefsekAfterSunsetIsOfTheSameDayAsABedikahOfThatMinute() {
+        val late = "2026-12-03T17:00"
+        val orders =
+            listOf<History.() -> Unit>(
+                { hefsek(late).also { bloodOnBedikah(late) } },
+                { bloodOnBedikah(late).also { hefsek(late) } },
+            )
+        for (enter in orders) {
+            val t = sampleSighting().apply(enter).timeline("2026-11-29", "2026-12-20")
+            assertNull(t.cycles.single().hefsekId)
+            assertEquals(listOf(FlagKind.HEFSEK_NOT_CLEAN), t.flagKinds())
         }
     }
 

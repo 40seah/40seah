@@ -64,7 +64,7 @@ import app.fortyseah.ui.res.status_mikvah_entered
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.res.type_mikvah
-import app.fortyseah.ui.text.onahWhen
+import app.fortyseah.ui.text.onahOf
 import app.fortyseah.zmanim.Onah
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -237,7 +237,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
         assertSays(
             mikvahAt("2026-12-13T14:00:00Z"),
             string(Res.string.hint_which_night),
-            composed { keep -> keep(onahWhen(weekdayText(friday.dayOfWeek), Onah.NIGHT)) },
+            composed { keep -> keep(onahOf(friday, Onah.NIGHT)) },
             dayMonth(friday),
             string(Res.string.entry_last_night),
             date(shabbos),

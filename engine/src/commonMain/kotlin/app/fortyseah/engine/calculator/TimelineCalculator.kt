@@ -18,7 +18,6 @@ import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.rules.leavesToRav
-import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.settled
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.places.Place
@@ -83,9 +82,9 @@ internal class TimelineCalculator(
                 .toList()
 
         val notClean =
-            entries
-                .filter { it.asksAboutBedikah(ShailahOutcome.NIDDAH) }
-                .associate { it.id to FailedTry(it.at, clock.meantDate(EntryType.HEFSEK, it.at, it.place)) }
+            items
+                .filter { it.entry.asksAboutBedikah(ShailahOutcome.NIDDAH) }
+                .associate { it.entry.id to FailedTry(it.entry.at, it.day.date) }
         val walk =
             SeparationWalk(
                 sep,

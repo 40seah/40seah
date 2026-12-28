@@ -31,6 +31,7 @@ import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
+import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarDay
@@ -120,6 +121,14 @@ data class MikvahNights(
     /** The date mikvah night is postponed to, for a mikvah of a [night] before it that counts all the same. */
     fun postponedFrom(night: LocalDate): LocalDate? = postponed?.takeIf { night in it }?.endExclusive
 }
+
+/** What an answer to a shailah would lead to. */
+data class AnswerPreview(
+    /** What Today would show. */
+    val today: TodayView,
+    /** It would count as a sighting: not once she waits for a hefsek, or on the day of one (ADR 0129). */
+    val isSighting: Boolean,
+)
 
 /** One day's card. */
 data class Day(
@@ -220,6 +229,9 @@ class Snapshot internal constructor(
 
     /** The ids of the shailahs still waiting for an answer: not a spot from before a hefsek, which is only kept. */
     val openShailahs: Set<String> by lazy { timeline.pendingShailahIds.toSet() }
+
+    /** Whether she waited for a hefsek at [at]: a spot of then is only kept, and an answer of niddah begins nothing. */
+    fun awaitedHefsekAt(at: Instant): Boolean = timeline.periodAt(at)?.kind == PeriodKind.NIDDAH
 
     val ravQuestions: List<RavQuestion> get() = status.ravQuestions
     val kavuahs: List<Kavua> get() = timeline.kavuahs
@@ -419,14 +431,22 @@ class Snapshot internal constructor(
         val from = minOf(cardDates.values.minOrNull() ?: date, date.plusDays(-1))
         val run = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), clock)
         val ofDay = current.all.filter { cardDates[it.id] == date }.sortedBy { it.at }
-        // A day gone by without a hefsek that counts was one of the wait: nothing was done on it, nor can be now.
-        val waited =
-            date < dayInProgress && view.standing == StatusLine.HefsekToday &&
-                ofDay.none { it.type == EntryType.HEFSEK && run.entryDays[it.id] != null }
+        val standing =
+            when {
+                date >= dayInProgress || view.action != Action.HEFSEK -> view.standing
+
+                // One that counts, also after a bedikah that morning that was not clean.
+                ofDay.any { it.type == EntryType.HEFSEK && run.entryDays[it.id] != null } -> StatusLine.HefsekToday
+
+                // Gone by without one, it was a day of the wait: nothing was done on it, nor can be now.
+                view.standing == StatusLine.HefsekToday -> StatusLine.AwaitingHefsek
+
+                else -> view.standing
+            }
         return Day(
             date = date,
             calendarDay = calendarDay(date),
-            standing = if (waited) StatusLine.AwaitingHefsek else view.standing,
+            standing = standing,
             action = view.action,
             onahs = onahsOn(date, run.onahs, tz) { cardDates[it] },
             entryIds = ofDay.map { it.id },
@@ -494,13 +514,18 @@ class Snapshot internal constructor(
         )
     }
 
-    /** What Today would show if the shailah [shailahId] were answered [outcome]. */
+    /** What would follow if the shailah [shailahId] were answered [outcome]. */
     fun preview(
         shailahId: String,
         outcome: ShailahOutcome,
-    ): TodayView {
-        val answered = Engine.previewShailah(entries, settings, place, now, shailahId, outcome, clock)
-        return todayView(answered, now, entered(answered))
+    ): AnswerPreview {
+        require(entries.any { it.id == shailahId && it.type == EntryType.SHAILAH }) { "No shailah $shailahId" }
+        val timeline = run(near, entries.map { if (it.id == shailahId) it.copy(outcome = outcome) else it })
+        val status = Engine.status(timeline, settings, place, now, clock)
+        return AnswerPreview(
+            todayView(status, now, entered(status)),
+            isSighting = timeline.cycles.any { it.startEntryId == shailahId },
+        )
     }
 
     /**

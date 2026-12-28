@@ -504,6 +504,11 @@ class SnapshotTest {
         val thursday = snapshot(cancelled, "2026-12-06T12:00").day(LocalDate(2026, 12, 3))
         assertEquals(StatusLine.AwaitingHefsek, thursday.standing)
         assertEquals(listOf("hefsek-2", "shailah-3"), thursday.entryIds)
+        // One that counts stands, also after a bedikah that morning that was not clean, on any day for one.
+        for (date in listOf(LocalDate(2026, 12, 3), LocalDate(2026, 12, 4))) {
+            val good = sampleSeparation("${date}T15:00").apply { bloodOnBedikah("${date}T10:00") }
+            assertEquals(StatusLine.HefsekToday, snapshot(good, "2026-12-06T12:00").day(date).standing, "$date")
+        }
         // A bedikah not clean on Shabbos says nothing of the Friday before it.
         val history = sampleSighting()
 
@@ -529,6 +534,9 @@ class SnapshotTest {
         val shabbos = clock.boundaries(LocalDate(2026, 12, 5), brooklyn).sunset
         assertEquals(shabbos, hefseks(friday, "2026-12-04T14:30").first().at)
         assertFalse(snapshot(friday, "2026-12-04T14:30").rests().first().hefsekDue)
+        // Nor does it once a hefsek made on Friday is cancelled that night.
+        val cancelled = sampleSeparation("2026-12-04T15:00").apply { bloodOnBedikah("2026-12-04T21:00") }
+        assertFalse(snapshot(cancelled, "2026-12-04T21:30").rests().first().hefsekDue)
     }
 
     @Test

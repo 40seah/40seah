@@ -11,7 +11,7 @@
   ],
   "expect": {
     "cycles": [{ "earliestHefsek": "2026-12-03", "day1": "2026-12-05", "day7": "2026-12-11", "restart": false }],
-    "flags": [],
+    "flags": ["hefsek_not_clean"],
     "pendingShailahs": [],
     "separatedBy": {
       "2026-12-03T16:00": "niddah",

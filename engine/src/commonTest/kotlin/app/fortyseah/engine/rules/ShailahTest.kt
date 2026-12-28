@@ -1,22 +1,31 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.facts.Action
 import app.fortyseah.testing.History
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.zmanim.Onah
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /** A shailah during the seven days, and its three states: pending, OK, niddah. */
 class ShailahTest {
-    private fun sevenDaysWithShailah(outcome: ShailahOutcome = ShailahOutcome.PENDING): History =
+    /** Synthetic: a sighting on Sunday 2027-01-03, a hefsek on Thursday, and what [and] adds. */
+    private fun sevenDays(and: History.() -> Unit = {}): History =
         History().apply {
             sighting("2027-01-03T10:00")
             hefsek("2027-01-07T15:00")
-            shailah("2027-01-10T08:00", outcome)
+            and()
         }
+
+    private fun sevenDaysWithShailah(outcome: ShailahOutcome = ShailahOutcome.PENDING): History =
+        sevenDays { shailah("2027-01-10T08:00", outcome) }
+
+    private fun separationAnd(and: History.() -> Unit = {}): Timeline =
+        sevenDays(and).timeline("2027-01-01", "2027-03-01")
 
     @Test
     fun aPendingShailahKeepsCountingAndTheMikvahStaysNext() {
@@ -47,36 +56,22 @@ class ShailahTest {
     fun aPreviewShowsWhereEachAnswerLeads() {
         val h = sevenDaysWithShailah()
         val now = h.at("2027-01-10T12:00")
-        val ok =
-            app.fortyseah.engine.Engine.previewShailah(
-                h.entries,
-                Presets.of(PresetId.CHASSIDISH),
-                h.place,
-                now,
-                "shailah-3",
-                ShailahOutcome.CONTINUE,
-            )
-        assertEquals(
-            h
-                .timeline("2027-01-01", "2027-01-31")
-                .cycles
-                .single()
-                .mikvahNight,
-            assertIs<NextEntry.Mikvah>(ok.next).night,
-        )
-        val niddah =
-            app.fortyseah.engine.Engine.previewShailah(
-                h.entries,
-                Presets.of(PresetId.CHASSIDISH),
-                h.place,
-                now,
-                "shailah-3",
-                ShailahOutcome.NIDDAH,
-            )
-        assertEquals(PeriodKind.NIDDAH, niddah.kind)
-        assertEquals(LocalDate(2027, 1, 10), assertIs<NextEntry.Hefsek>(niddah.next).earliestDate)
-        // The stored entries are unchanged.
-        assertEquals("shailah-3", h.status("2027-01-10T12:00").pendingShailah?.entryId)
+        val ok = h.snapshot(now).preview("shailah-3", ShailahOutcome.CONTINUE)
+        assertEquals(sevenDays().snapshot(now).today.view, ok.today)
+        assertFalse(ok.isSighting)
+        val niddah = h.snapshot(now).preview("shailah-3", ShailahOutcome.NIDDAH)
+        assertEquals(Action.HEFSEK, niddah.today.action)
+        assertTrue(niddah.isSighting)
+    }
+
+    @Test
+    fun aPreviewSaysWhenNiddahIsNoSighting() {
+        // Before the hefsek, and that evening, when a bedikah that was not clean cancels it.
+        for (asked in listOf("2027-01-06T10:00", "2027-01-07T21:00")) {
+            val h = sevenDays { add(EntryType.SHAILAH, asked, aboutBedikah = true) }
+            val preview = h.snapshot(h.at("2027-01-07T22:00")).preview("shailah-3", ShailahOutcome.NIDDAH)
+            assertFalse(preview.isSighting, asked)
+        }
     }
 
     @Test
@@ -89,13 +84,8 @@ class ShailahTest {
     @Test
     fun anOkAnswerChangesNothing() {
         val ok = sevenDaysWithShailah(ShailahOutcome.CONTINUE)
-        val none =
-            History().apply {
-                sighting("2027-01-03T10:00")
-                hefsek("2027-01-07T15:00")
-            }
         val a = ok.timeline("2027-01-01", "2027-03-01")
-        val b = none.timeline("2027-01-01", "2027-03-01")
+        val b = separationAnd()
         assertEquals(b.periods, a.periods)
         assertEquals(b.onahs, a.onahs)
         assertIs<NextEntry.Mikvah>(ok.status("2027-01-11T12:00").next)
@@ -151,15 +141,6 @@ class ShailahTest {
                 .earliestHefsekDate,
         )
     }
-
-    /** Synthetic: a sighting on Sunday 2027-01-03, a hefsek on Thursday, and what [and] adds. */
-    private fun separationAnd(and: History.() -> Unit = {}): Timeline =
-        History()
-            .apply {
-                sighting("2027-01-03T10:00")
-                hefsek("2027-01-07T15:00")
-                and()
-            }.timeline("2027-01-01", "2027-03-01")
 
     @Test
     fun aSpotBeforeTheHefsekHoldsNoMikvah() {

@@ -116,6 +116,17 @@ class TintsTest {
         assertTrue(dayTints(LocalDate(2026, 12, 17), timeline, tz, now).pending.isEmpty())
     }
 
+    @Test
+    fun theRingIsOnTheDayWhoseCardListsTheBedikah() {
+        // At 1 AM on Friday, a try of Thursday for the hefsek, but an entry of Friday.
+        val history = sampleSighting().apply { bloodOnBedikah("2026-12-04T01:00") }
+        val snapshot = history.snapshot(history.at("2026-12-04T09:00"))
+        for (day in 3..5) {
+            val date = LocalDate(2026, 12, day)
+            assertEquals(snapshot.day(date).entryIds.any(), snapshot.tints(date).bedikahNotClean, "$date")
+        }
+    }
+
     /** Synthetic: a cycle with its hefsek on the second day for it, and a question on most kinds of days. */
     @Test
     fun aBedikahAnsweredNiddahHasARing() {

@@ -163,6 +163,21 @@ class TodayViewTest {
     }
 
     @Test
+    fun aHefsekThatWasCancelledSaysWhyAndWhenTheNextIs() {
+        val history = sampleSeparation().apply { bloodOnBedikah("2026-12-03T21:00") }
+        val why = StatusLine.Cautioned(Caution.HEFSEK_NOT_CLEAN)
+        val evening = history.todayView("2026-12-03T21:30").lines
+        assertEquals(why, evening.first())
+        assertEquals(LocalDate(2026, 12, 4), assertIs<StatusLine.NextHefsek>(evening.last()).date)
+        val friday = history.todayView("2026-12-04T10:00").lines
+        assertEquals(why, friday.first())
+        assertIs<StatusLine.HefsekBy>(friday.last())
+        // Once the next one counts, nothing is left to say.
+        history.hefsek("2026-12-04T15:00")
+        assertTrue(history.todayView("2026-12-04T15:30").lines.none { it is StatusLine.Cautioned })
+    }
+
+    @Test
     fun anEarlyMikvahOrASecondHefsekShowsWhyOnTheSecondLine() {
         val early = checkedThroughDay6().apply { mikvah("2026-12-06T20:00") }.todayView("2026-12-06T21:00")
         assertEquals(Action.MIKVAH, early.action)

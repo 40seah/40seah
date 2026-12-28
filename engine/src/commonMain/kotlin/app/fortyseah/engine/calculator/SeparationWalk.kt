@@ -48,7 +48,7 @@ internal class EntryMoment(
 ) {
     val slot = moment.slot
 
-    /** The day and onah it is on. */
+    /** The day and onah it is on: until sunrise the day that ended, which a hefsek made then is late for. */
     val day get() = EntryDay(slot.startDate, slot.onah)
 }
 
@@ -270,10 +270,13 @@ internal class SeparationWalk(
         val e = item.entry
         val current = cycle
         val day = item.moment.entryDate(EntryType.HEFSEK)
-        // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).
-        if (notClean.values.any { it.day == day && it.at >= e.at }) return
         if (state == PeriodKind.PERMITTED || current == null) {
             flags += Flag(FlagKind.HEFSEK_NOT_EXPECTED, e.at, e.id)
+            return
+        }
+        // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).
+        if (notClean.values.any { it.day == item.day.date && it.at >= e.at }) {
+            flags += Flag(FlagKind.HEFSEK_NOT_CLEAN, e.at, e.id)
             return
         }
         if (item.moment.onah == Onah.NIGHT) {

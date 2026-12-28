@@ -47,8 +47,8 @@ enum class ShailahOutcome {
     CONTINUE,
 
     /**
-     * It counts as a sighting at the shailah's time: during the seven days, a new hefsek and seven days. Before a
-     * hefsek, or on its day, a bedikah that was not clean moves the hefsek to the day after ([Cycle.failedTries]).
+     * It counts as a sighting at the shailah's time: during the seven days, a new hefsek and seven days. Before a hefsek
+     * it begins nothing; then, or on a hefsek's day, a bedikah not clean moves the hefsek on ([Cycle.failedTries]).
      */
     NIDDAH,
 }

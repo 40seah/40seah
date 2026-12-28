@@ -46,8 +46,8 @@ import app.fortyseah.ui.model.tint
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A day's tints behind its square. They run midnight to midnight in the reading direction, so a shade starts and stops
- * at the moment it does, rounded where its stretch ends or meets the week's edge; a shailah's wait is hatched.
+ * A day's tints behind its square, midnight to midnight in the reading direction, rounded where a stretch ends or meets
+ * the week's edge; a shailah's wait is hatched, and a day whose bedikah was not clean has its little ring.
  */
 @Composable
 internal fun rememberTints(): DayDrawing<DayTints> {
@@ -74,10 +74,10 @@ internal fun rememberTints(): DayDrawing<DayTints> {
                 clipRect(minOf(a, b), inset, maxOf(a, b), size.height - inset) { drawHatch(p) }
             }
             if (bedikahNotClean) {
-                // In the end corner, under a holiday's line and clear of today's circle.
+                // In the end corner, under a holiday's line and clear of today's circle and of the next day.
                 val half = Sizes.LittleRing / 2
                 val besideCircle = (room.circle.dp / 2 + Sizes.Mark + half).toPx()
-                val atTheEnd = size.width / 2 - (Sizes.Outline + half).toPx()
+                val atTheEnd = size.width / 2 - (Space.Tight + half).toPx()
                 val fromMiddle = minOf(besideCircle, atTheEnd)
                 val y = (room.line.dp + Sizes.Mark + half).toPx()
                 drawNotClean(p, Offset(center.x + if (rtl) -fromMiddle else fromMiddle, y))

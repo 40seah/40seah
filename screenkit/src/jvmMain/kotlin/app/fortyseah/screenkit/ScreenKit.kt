@@ -31,6 +31,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -375,8 +376,20 @@ fun <T> Image.usePixels(read: (Bitmap) -> T): T = use { it.readPixels(read) }
 private fun <T> Image.readPixels(read: (Bitmap) -> T): T = Bitmap.makeFromImage(this).use(read)
 
 /** Whether any pixel is exactly the palette's [rgb]. */
-fun Bitmap.shows(rgb: Int): Boolean =
-    (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }
+fun Bitmap.shows(rgb: Int): Boolean = pixelsOf(rgb).any()
+
+/** The pixels, row by row, that are exactly the palette's [rgb], of those [within] a part of the picture. */
+fun Bitmap.pixelsOf(
+    rgb: Int,
+    within: Rect = Rect(0f, 0f, width.toFloat(), height.toFloat()),
+): Sequence<IntOffset> =
+    sequence {
+        for (y in within.top.toInt() until within.bottom.toInt()) {
+            for (x in within.left.toInt() until within.right.toInt()) {
+                if (getColor(x, y) and 0xFFFFFF == rgb) yield(IntOffset(x, y))
+            }
+        }
+    }
 
 /** The text of [key] in the language the test is in, its placeholders filled with [args] or, with none, left in it. */
 fun string(

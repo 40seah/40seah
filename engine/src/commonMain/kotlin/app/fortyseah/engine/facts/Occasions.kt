@@ -176,8 +176,8 @@ internal fun restState(
 }
 
 /**
- * A hefsek can be done on [window]'s eve and has not been tried, as things stood then: the note before it keeps saying so
- * during the window, while the hefsek reminders follow how things stand now.
+ * A hefsek could be done on [window]'s eve and was not tried: the note before it keeps saying so during the window,
+ * while the hefsek reminders follow how things stand now.
  */
 private fun hefsekDueBefore(
     timeline: Timeline,
@@ -185,6 +185,6 @@ private fun hefsekDueBefore(
 ): Boolean {
     if (timeline.periodAt(window.start)?.kind != PeriodKind.NIDDAH) return false
     val cycle = timeline.cycleAt(window.start) ?: return false
-    if (cycle.failedTries.any { it.at <= window.start && it.day == window.eve }) return false
+    if (cycle.failedTries.any { it.day == window.eve }) return false
     return cycle.earliestHefsekDate <= window.eve
 }

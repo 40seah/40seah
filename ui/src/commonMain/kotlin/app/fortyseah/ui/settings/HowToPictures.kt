@@ -70,25 +70,23 @@ import org.jetbrains.compose.resources.stringResource
  */
 private val MADE_UP: List<Entry> =
     listOf(
-        EntryType.SIGHTING to LocalDate(2027, 4, 12),
-        EntryType.HEFSEK to LocalDate(2027, 4, 16),
-        EntryType.MIKVAH to LocalDate(2027, 4, 23),
-        EntryType.SIGHTING to LocalDate(2027, 5, 13),
-        EntryType.HEFSEK to LocalDate(2027, 5, 20),
-        EntryType.MIKVAH to LocalDate(2027, 5, 27),
-        EntryType.SHAILAH to LocalDate(2027, 5, 28),
-    ).map { (type, date) ->
-        val time = if (type == EntryType.MIKVAH) LocalTime(22, 0) else MadeUp.AFTERNOON
-        Entry("$type $date", type, MadeUp.at(date, time), MadeUp.CITY)
-    } +
-        Entry(
-            "not clean",
-            EntryType.SHAILAH,
-            MadeUp.at(LocalDate(2027, 5, 18), MadeUp.AFTERNOON),
-            MadeUp.CITY,
-            aboutBedikah = true,
-            outcome = ShailahOutcome.NIDDAH,
-        )
+        madeUp(EntryType.SIGHTING, LocalDate(2027, 4, 12)),
+        madeUp(EntryType.HEFSEK, LocalDate(2027, 4, 16)),
+        madeUp(EntryType.MIKVAH, LocalDate(2027, 4, 23)),
+        madeUp(EntryType.SIGHTING, LocalDate(2027, 5, 13)),
+        madeUp(EntryType.SHAILAH, LocalDate(2027, 5, 18)).copy(aboutBedikah = true, outcome = ShailahOutcome.NIDDAH),
+        madeUp(EntryType.HEFSEK, LocalDate(2027, 5, 20)),
+        madeUp(EntryType.MIKVAH, LocalDate(2027, 5, 27)),
+        madeUp(EntryType.SHAILAH, LocalDate(2027, 5, 28)),
+    )
+
+private fun madeUp(
+    type: EntryType,
+    date: LocalDate,
+): Entry {
+    val time = if (type == EntryType.MIKVAH) LocalTime(22, 0) else MadeUp.AFTERNOON
+    return Entry("$type $date", type, MadeUp.at(date, time), MadeUp.CITY)
+}
 
 /** What the engine says on the afternoon of [date], by the entries until then. */
 private fun madeUpOn(date: LocalDate): Snapshot {

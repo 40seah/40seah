@@ -33,6 +33,7 @@ import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.isDescribedFrom
+import app.fortyseah.screenkit.pixelsOf
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
@@ -137,16 +138,13 @@ class TabsScreenshotTest : ScreenshotTests() {
     )
 
     /** How far across this picture the ring in [square] stands, or null with none there. */
-    private fun Bitmap.ringIn(square: Rect): Float? {
-        val ring = Palette.LIGHT.status.niddahText
-        val columns = square.left.toInt() until square.right.toInt()
-        val rows = square.top.toInt() until square.bottom.toInt()
-        return columns
-            .filter { x -> rows.any { y -> getColor(x, y) and 0xFFFFFF == ring } }
+    private fun Bitmap.ringIn(square: Rect): Float? =
+        pixelsOf(Palette.LIGHT.status.niddahText, within = square)
+            .map { it.x }
+            .toSet()
             .takeIf { it.isNotEmpty() }
             ?.average()
             ?.toFloat()
-    }
 
     /**
      * The ring is on the days of the bedikos that were not clean and on no other, nearer its own day's number than the

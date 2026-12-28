@@ -58,7 +58,7 @@ data class EntryDraft(
     val dayPicked: Pair<EntryType, LocalDate>? = null,
     /** For a shailah: what it is about, and the answer when it is already known ("Ask rav" is pending). */
     val kind: ShailahKind? = null,
-    /** What a shailah can be about: before a hefsek only spotting, which is kept and asks no rav anything. */
+    /** What a shailah of its moment can be about: before a hefsek only spotting, which is kept and asks nothing. */
     val kinds: List<ShailahKind> = ShailahKind.entries,
     val outcome: ShailahOutcome = ShailahOutcome.PENDING,
     /** For a bedikah, or a shailah about one: which of the day's it is, or the one after an onah. */
@@ -116,8 +116,24 @@ class EntryModel internal constructor(
         internal set(value) {
             if (held == null && value != null) pages.opened.push(Page.Entry)
             if (held != null && value == null) pages.opened.close(Page.Entry)
-            held = value
+            held = value?.withKinds(held)
         }
+
+    /**
+     * This entry with what a shailah of its moment can be about, worked out anew once that is another than [before]'s.
+     * One saved about something else, or answered, keeps what it says.
+     */
+    private fun EntryDraft.withKinds(before: EntryDraft?): EntryDraft {
+        if (type != EntryType.SHAILAH || (before?.type == type && before.at == at && before.place == place)) return this
+        val saved = editing?.takeIf { it.type == type }
+        val mayBeSpotting =
+            saved == null ||
+                (saved.shailahKind == ShailahKind.SPOTTING && saved.shailahOutcome == ShailahOutcome.PENDING)
+        val spottingOnly =
+            mayBeSpotting && calendar.snapshotOf(place, entries = calendar.entriesBut(editing)).awaitedHefsekAt(at)
+        if (!spottingOnly) return copy(kinds = ShailahKind.entries)
+        return copy(kinds = EntryChoices.beforeHefsek, kind = ShailahKind.SPOTTING, outcome = ShailahOutcome.PENDING)
+    }
 
     /** Changes the draft; any change but the countdown's own ticks pauses it. */
     internal fun edit(change: (EntryDraft) -> EntryDraft) {
@@ -373,7 +389,6 @@ class EntryModel internal constructor(
         slot: BedikahSlot? = null,
     ): EntryDraft {
         val now = core.now()
-        val kinds = if (type == EntryType.HEFSEK) EntryChoices.beforeHefsek else ShailahKind.entries
         val draft =
             EntryDraft(
                 type,
@@ -382,8 +397,7 @@ class EntryModel internal constructor(
                 AutoSave(if (date == null) settings.autoSaveDuration() else null),
                 ownTime = at ?: now.takeIf { date == null },
                 hidden = hiddenTypes { calendar.snapshotOf(place, now).today },
-                kind = kind ?: kinds.singleOrNull(),
-                kinds = kinds,
+                kind = kind,
                 slot = slot,
                 forTodaysBedikah = kind == ShailahKind.BEDIKAH && date == null,
                 openedAt = now,
@@ -519,16 +533,10 @@ class EntryModel internal constructor(
             // A shailah has one note; one on its answer, saved before, joins it.
             note = listOfNotNull(e.note, e.answerNote).joinToString("\n"),
             kind = e.shailahKind,
-            kinds = if (isOnlyKept(e)) EntryChoices.beforeHefsek else ShailahKind.entries,
             outcome = e.shailahOutcome,
             slot = e.bedikahSlot,
             hidden = hiddenTypes(),
         )
-
-    /** A spot from before a hefsek: with no answer, and waiting for none. */
-    private fun isOnlyKept(e: StoredEntry): Boolean =
-        e.shailahKind == ShailahKind.SPOTTING && e.shailahOutcome == ShailahOutcome.PENDING &&
-            calendar.snapshot()?.openShailahs?.contains(e.id) == false
 
     /** Stopped nursing, unless she is still counted as nursing after a birth ([Today.nursing]) by [today] now. */
     private fun hiddenTypes(today: () -> Today? = { calendar.snapshot()?.today }): Set<EntryType> {
