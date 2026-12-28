@@ -174,8 +174,10 @@ object Engine {
                 }
 
                 period.kind == PeriodKind.NIDDAH -> {
-                    // From [day] on; after its deadline (sunset, or candle lighting), the day after.
-                    val first = maxOf(cycle.earliestHefsekDate, day)
+                    // From [day] on, but not on the day of a bedikah that was not clean (ADR 0129); after its deadline
+                    // (sunset, or candle lighting), the day after.
+                    val lastTry = cycle.failedTries.lastOrNull { it.at <= now }?.day
+                    val first = listOfNotNull(cycle.earliestHefsekDate, day, lastTry?.plusDays(1)).max()
                     val deadline = clock.hefsekDeadline(first, place).takeIf { now < it }
                     NextEntry.Hefsek(
                         earliestDate = cycle.earliestHefsekDate,

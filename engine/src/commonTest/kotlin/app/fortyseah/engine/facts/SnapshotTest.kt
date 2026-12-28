@@ -498,6 +498,40 @@ class SnapshotTest {
     }
 
     @Test
+    fun aPastDaysCardSaysWhatStoodThen() {
+        // Synthetic: the hefsek of Thursday Dec 3 did not count, so on that day she waited.
+        val cancelled = sampleSeparation().apply { bloodOnBedikah("2026-12-03T16:00") }
+        val thursday = snapshot(cancelled, "2026-12-06T12:00").day(LocalDate(2026, 12, 3))
+        assertEquals(StatusLine.AwaitingHefsek, thursday.standing)
+        assertEquals(listOf("hefsek-2", "shailah-3"), thursday.entryIds)
+        // A bedikah not clean on Shabbos says nothing of the Friday before it.
+        val history = sampleSighting()
+
+        fun friday() = snapshot(history, "2026-12-06T12:00").day(LocalDate(2026, 12, 4))
+        val alone = friday()
+        history.bloodOnBedikah("2026-12-05T10:00")
+        assertEquals(alone, friday())
+    }
+
+    @Test
+    fun theRemindersFollowAHefsekMovedToTomorrow() {
+        fun hefseks(
+            history: History,
+            now: String,
+        ) = snapshot(history, now).occasions(days = 7).filterIsInstance<Occasion.Hefsek>()
+
+        val thursday = sampleSighting().apply { bloodOnBedikah("2026-12-03T14:00") }
+        val fridays = clock.boundaries(LocalDate(2026, 12, 4), brooklyn).candleLighting
+        assertEquals(fridays, hefseks(thursday, "2026-12-03T14:30").first().at)
+        assertTrue(snapshot(thursday, "2026-12-03T14:30").rests().first().hefsekDue)
+        // Not clean on Friday: the next is Shabbos, and the note before it no longer says that a hefsek is due.
+        val friday = sampleSighting().apply { bloodOnBedikah("2026-12-04T14:00") }
+        val shabbos = clock.boundaries(LocalDate(2026, 12, 5), brooklyn).sunset
+        assertEquals(shabbos, hefseks(friday, "2026-12-04T14:30").first().at)
+        assertFalse(snapshot(friday, "2026-12-04T14:30").rests().first().hefsekDue)
+    }
+
+    @Test
     fun occasionsNeverLookPastWhatTheEngineWorksOut() {
         val snapshot = snapshot(sampleSighting(), "2026-12-01T12:00")
         assertTrue(snapshot.occasions(Engine.LOOK_AHEAD_DAYS).isNotEmpty())

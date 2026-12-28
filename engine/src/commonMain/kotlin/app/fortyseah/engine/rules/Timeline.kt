@@ -404,6 +404,12 @@ data class VesesOnah(
         bedikahMissing && end <= now && bedikahAwaitedUntil.let { it == null || now < it }
 }
 
+/** A bedikah that was not clean at [at]: no hefsek of its [day], the one a hefsek made then is meant for. */
+data class FailedTry(
+    val at: Instant,
+    val day: LocalDate,
+)
+
 /** One period of separation, from its first sighting to the mikvah. */
 @EngineOnly
 data class Cycle(
@@ -447,6 +453,8 @@ data class Cycle(
     val mikvahDay: LocalDate? = null,
     /** A sighting during the seven days or before the mikvah ended this cycle and began the next. */
     val endedBySighting: Boolean = false,
+    /** The bedikos that were not clean while she waited for this cycle's hefsek, in time order. */
+    val failedTries: List<FailedTry> = emptyList(),
     /** Shailahs asked during this cycle with no answer yet. */
     val pendingShailahIds: List<String> = emptyList(),
     /**

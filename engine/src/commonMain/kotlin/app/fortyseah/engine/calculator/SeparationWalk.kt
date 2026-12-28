@@ -4,6 +4,7 @@ import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.FailedTry
 import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
@@ -69,6 +70,8 @@ internal class SeparationWalk(
     private val record: VestRecord,
     private val onMikvahNight: MikvahNightOnahs,
     private val bedikos: SevenDayBedikos,
+    /** Every bedikah that was not clean, by its entry. */
+    private val notClean: Map<String, FailedTry>,
 ) {
     val periods: List<Period>
         field = mutableListOf(Period(PeriodKind.PERMITTED, Instant.DISTANT_PAST, null, Reason.NoEntries))
@@ -148,6 +151,8 @@ internal class SeparationWalk(
             if (e.outcome == ShailahOutcome.PENDING && e.aboutSpotting) return
             if (e.outcome == ShailahOutcome.NIDDAH) {
                 entryDays[e.id] = item.day
+                // No hefsek of that day any more: the next is the day after (Engine.status).
+                notClean[e.id]?.let { failed -> cycle = cycle!!.let { it.copy(failedTries = it.failedTries + failed) } }
                 return
             }
         }
@@ -264,11 +269,13 @@ internal class SeparationWalk(
     private fun hefsek(item: EntryMoment) {
         val e = item.entry
         val current = cycle
+        val day = item.moment.entryDate(EntryType.HEFSEK)
+        // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).
+        if (notClean.values.any { it.day == day && it.at >= e.at }) return
         if (state == PeriodKind.PERMITTED || current == null) {
             flags += Flag(FlagKind.HEFSEK_NOT_EXPECTED, e.at, e.id)
             return
         }
-        val day = item.moment.entryDate(EntryType.HEFSEK)
         if (item.moment.onah == Onah.NIGHT) {
             // After the night began: it is already the next Hebrew day, and after that day's deadline.
             flags += Flag(FlagKind.HEFSEK_AFTER_DEADLINE, e.at, e.id)

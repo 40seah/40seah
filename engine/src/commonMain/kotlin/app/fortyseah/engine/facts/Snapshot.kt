@@ -411,10 +411,10 @@ class Snapshot internal constructor(
         val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
         val run = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), clock)
         val ofDay = current.all.filter { dates[it.id] == date }.sortedBy { it.at }
-        // A day gone by without its hefsek was one of the wait: nothing was done on it, nor can be now.
+        // A day gone by without a hefsek that counts was one of the wait: nothing was done on it, nor can be now.
         val waited =
             date < dayInProgress && view.standing == StatusLine.HefsekToday &&
-                ofDay.none { it.type == EntryType.HEFSEK }
+                ofDay.none { it.type == EntryType.HEFSEK && run.entryDays[it.id] != null }
         return Day(
             date = date,
             calendarDay = calendarDay(date),

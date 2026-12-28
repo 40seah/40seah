@@ -27,7 +27,8 @@ enum class EntryType {
 
     /**
      * A question for a rav. Pending, it keeps her separated or holds its bedikah; [ShailahOutcome.NIDDAH] counts as a
-     * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah.
+     * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah. While she waits for a
+     * hefsek, niddah begins nothing, and one about spotting is only a record (ADR 0129).
      */
     SHAILAH,
     ;
@@ -46,7 +47,10 @@ enum class ShailahOutcome {
     /** Nothing changes; the count carries on. */
     CONTINUE,
 
-    /** It counts as a sighting at the shailah's time: during the seven days, a new hefsek and seven days. */
+    /**
+     * It counts as a sighting at the shailah's time: during the seven days, a new hefsek and seven days. Before a
+     * hefsek, or on its day, a bedikah that was not clean moves the hefsek to the day after ([Cycle.failedTries]).
+     */
     NIDDAH,
 }
 
