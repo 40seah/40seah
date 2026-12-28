@@ -245,8 +245,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
-- `AppMark`, `AppIcon`: the app icon on its rounded tile at any size, as on Welcome and the picture of a locked phone,
-  and as a full square. Both draw the layers of Android's launcher icon, which the build copies from androidApp.
+- `AppMark`: the app icon on its raised, rounded tile at any size, as on Welcome and the picture of a locked phone.
+- `AppIcon`: the app icon alone, cut to a shape, from the layers of Android's launcher icon, which the build copies from
+  androidApp.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
