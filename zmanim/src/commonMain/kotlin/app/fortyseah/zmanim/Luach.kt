@@ -249,7 +249,7 @@ private fun ZmanDefinition.measure(): Measure? {
     return if (fixed) measure?.let(Measure::ByFixedMidday) else measure
 }
 
-/** The times that are a measure from sunrise or sunset, whoever holds by it. */
+/** The times that are a measure from sunrise or sunset, whoever holds by it but Ateret Torah. */
 private val MEASURED_ALONE = setOf(ZmanType.ALOS, ZmanType.MISHEYAKIR, ZmanType.TZAIS)
 
 private fun ZmanCalculationMethod.measure(): Measure? =

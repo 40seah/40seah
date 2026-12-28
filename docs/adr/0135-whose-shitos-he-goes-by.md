@@ -38,10 +38,10 @@ it is. The list of shitos both apps read had the common ones alone, 2 to 4 for a
   in its notes, which nothing can read as the app runs. `LibraryShitosTest` fails when the library has one that the
   lists do not, and `KosherJavaOracleTest` compares each with KosherJava, but for the six it does not have. The two
   times for places near the poles are left out, as they are nowhere else.
-- **A shita is called what the library calls it:** its measure for alos, misheyakir, tzeis and bein hashmashos, and
-  whose it is (`Authority`) for the times that go by the hours of the day. The English names are the library's
-  (`LibraryZmanNamesTest`), but for "Gra". It has none in Hebrew or Yiddish, so those are ours. No two shitos of a zman
-  read the same in any language.
+- **A shita is called what the library calls it:** its measure for alos, misheyakir, tzeis (but Ateret Torah's) and bein
+  hashmashos, and whose it is (`Authority`) for the times that go by the hours of the day. The English names are the
+  library's (`LibraryZmanNamesTest`), but for "Gra". It has none in Hebrew or Yiddish, so those are ours. No two shitos
+  of a zman read the same in any language.
 - **Tzeis is one of the library's.** `TwilightRule.ByShita` stores it beside the minutes and degrees 40seah has, in the
   same row of the zmanim table. Nothing can be typed in, by the owner's decision.
 - **Only what he chose is stored.** `ShitosKeeper` keeps the preset's key and a row for each zman he changed, on this
