@@ -28,8 +28,12 @@ fun RecentlyDeleted(model: AppModel) {
     }
     Section(null) {
         deleted.forEach { e ->
-            val tz = e.place.timeZone
-            val at = if (e.type.hasTime) dateTimeText(e.at, tz) else shortDateText(e.at, tz)
+            val at =
+                if (e.type.hasTime) {
+                    dateTimeText(e.at, e.place.timeZone)
+                } else {
+                    shortDateText(model.calendar.entryDay(e.type, e.at, e.place))
+                }
             RowFrame(
                 typeName(e.type),
                 detail = textInPlace(at, e.place),

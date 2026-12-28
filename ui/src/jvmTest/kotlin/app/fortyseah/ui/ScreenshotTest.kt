@@ -314,6 +314,16 @@ class ScreenshotTest : ScreenshotTests() {
         assertTrue("$day · ${brooklyn.label}" in texts, "$texts")
     }
 
+    @Test
+    fun aDeletedMikvahEnteredByDayShowsTheNightBeforeAsItsOwn() {
+        val store = freshStore()
+        val afternoon = Instant.parse("2026-12-06T19:00:00Z")
+        store.entries.delete(store.entries.add(EntryType.MIKVAH, afternoon, brooklyn).id)
+        val texts = textsDrawn { Column { RecentlyDeleted(AppModel(store, NoPlatform)) } }
+        val night = composed { keep -> keep(shortDateText(LocalDate(2026, 12, 5))) }
+        assertTrue("$night · ${brooklyn.label}" in texts, "$texts")
+    }
+
     /** Thursday Dec 10 on the calendar, the mikvah night of the sample separation, looked at four days before. */
     private fun mikvahDay(): DayState {
         val clock = TestClock(Instant.parse("2026-12-06T13:00:00Z"))

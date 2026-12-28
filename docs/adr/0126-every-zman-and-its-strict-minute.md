@@ -31,8 +31,9 @@ time printed to the nearest minute can be lenient by half a minute.
   midday (`STARTING_SHITOS`, held by `SettingsRepositoryTest`), and every new time is off until turned on.
 - **A time is shown to the whole minute on its strict side,** by the owner's decision of 27 December 2026. What ends
   something, such as the latest Shema or sunset, goes to the minute before; what begins or permits something, such as
-  nightfall, misheyakir or Rabbeinu Tam's bein hashmashos, to the minute after. A time exactly on the minute stays. The side is part of each time's
-  definition in `:zmanim` (`Zman`, `LuachZman`), and `Rounding.kt` alone rounds.
+  nightfall, misheyakir or Rabbeinu Tam's bein hashmashos, to the minute after. A time exactly on the
+  minute stays. The side is part of each time's definition in `:zmanim` (`Zman`, `LuachZman`), and `Rounding.kt` alone
+  rounds.
 - **The engine rounds what it tells, never what it works with.** Its facts name a deadline and the start of an onah at
   the earlier minute, and nightfall, mikvah night and the end of an onah at the later one. So one sunset can read 4:37
   as a hefsek's deadline and 4:38 as the end of an onah. Days, onahs and deadlines are worked out and compared to the
