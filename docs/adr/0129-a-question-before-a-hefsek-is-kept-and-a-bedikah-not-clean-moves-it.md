@@ -78,10 +78,11 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
 - No other calendar changes. The answers for 500 made-up calendars, in every preset but Custom, were compared before and
   after: only those with such an entry differ. Their vestos are the same. Where a hefsek counts now that did not, blood
   after it sets its own vest, and for Chabad a haflagah is counted from it.
-- `FlowsInOnePeriodTest`, `ShailahTest`, `SeparationTest`, `TodayViewTest`, `TintsTest`, `AppModelTest`, `ShowingTest`
-  and `ShailahScreenshotTest` hold this, and the fixtures `63` to `69`.
+- `FlowsInOnePeriodTest`, `KavuaTest`, `ShailahTest`, `SeparationTest`, `TodayViewTest`, `TintsTest`, `AppModelTest`,
+  `ShowingTest` and `ShailahScreenshotTest` hold this, and the fixtures `63` to `69`.
 - The update does not name a spot or an answer of niddah as counting for another day (ADR 0124): they are still of their
-  own day. It names a hefsek that is cancelled now, as that one counts for none.
+  own day. It names a hefsek that is cancelled, or too early, or that counts, where before it was not so, and a mikvah
+  after it. One is too early now when a sighting soon after a late answer of niddah begins the period in its place.
 - When she forgot to enter a hefsek or a mikvah, the app still takes her to be waiting. An answer of niddah weeks later
   no longer raises the note that entries may be missing; a sighting does, as before.
 - Not yet: in the days before a hefsek a bedikah that was not clean cannot be entered, as a shailah then can only be

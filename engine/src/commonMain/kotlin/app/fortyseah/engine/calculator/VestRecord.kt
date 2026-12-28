@@ -26,13 +26,22 @@ internal class Flow(
     /** A birth or miscarriage began it. */
     val ofBirth: Boolean,
     /** The first day a hefsek could end it. */
-    val earliestHefsek: LocalDate,
+    private val earliestHefsek: LocalDate,
 ) {
     /** The day of the hefsek that ended it, also one that did not count for the period. */
     var hefsek: LocalDate? = null
+        private set
 
     /** From its first onah through the day of its hefsek, or of the earliest one there could be. */
     val onahs: ClosedRange<OnahSlot> get() = start..OnahSlot(hefsek ?: earliestHefsek, Onah.DAY)
+
+    /** A hefsek on [day] ends it: one that [counts] for the period, or not too early for this flow. */
+    fun hefsekMade(
+        day: LocalDate,
+        counts: Boolean,
+    ) {
+        if (counts || day >= earliestHefsek) hefsek = day
+    }
 }
 
 /** A period start that sets vestos. */
@@ -214,15 +223,6 @@ internal class VestRecord(
     ) {
         val type = onset.entry.type
         flows += Flow(onset.slot, type == EntryType.BIRTH || type == EntryType.MISCARRIAGE, earliestHefsek)
-    }
-
-    /** A hefsek on [day] ends the flow in progress: one that [counts] for the period, or not too early for the flow. */
-    fun hefsekMade(
-        day: LocalDate,
-        counts: Boolean,
-    ) {
-        val flow = flows.last()
-        if (counts || day >= flow.earliestHefsek) flow.hefsek = day
     }
 
     /** Sets vestos from [onset], the start of the bleeding of the flow in progress, unless it sets none. */

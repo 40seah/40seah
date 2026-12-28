@@ -1363,7 +1363,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
 
-- `flows`, `beginFlow`, `hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
+- `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_

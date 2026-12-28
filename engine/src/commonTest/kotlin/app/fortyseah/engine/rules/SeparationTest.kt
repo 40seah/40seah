@@ -1101,6 +1101,21 @@ class SeparationTest {
     }
 
     @Test
+    fun aSecondHefsekCancelledInTheCleanDaysMayBeMadeAgainThatDay() {
+        val history =
+            sampleSeparation().apply {
+                hefsek("2026-12-06T14:00")
+                bloodOnBedikah("2026-12-06T15:00")
+            }
+        val begunAgain = history.timeline("2026-11-29", "2026-12-20")
+        assertTrue(FlagKind.HEFSEK_NOT_CLEAN in begunAgain.flagKinds())
+        assertEquals(LocalDate(2026, 12, 6), begunAgain.cycles.last().earliestHefsekDate)
+        history.hefsek("2026-12-06T16:00")
+        val last = history.timeline("2026-11-29", "2026-12-20").cycles.last()
+        assertEquals(LocalDate(2026, 12, 7), last.sevenDays.first())
+    }
+
+    @Test
     fun aHefsekAfterABedikahNotCleanThatDayCounts() {
         val history =
             sampleSighting().apply {

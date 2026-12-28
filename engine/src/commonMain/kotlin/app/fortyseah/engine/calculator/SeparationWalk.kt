@@ -49,7 +49,7 @@ internal class EntryMoment(
 ) {
     val slot = moment.slot
 
-    /** The day and onah it is on: until sunrise the day that ended, which a hefsek made then is late for. */
+    /** The day and onah it is on: until sunrise the day that ended. */
     val day get() = EntryDay(slot.startDate, slot.onah)
 }
 
@@ -90,7 +90,7 @@ internal class SeparationWalk(
     var cycle: Cycle? = null
         private set
 
-    /** The start of the wait for a hefsek: that of [cycle], or a hefsek that did not count, then the blood after it. */
+    /** The start of the wait for a hefsek: that of [cycle], or a hefsek a bedikah cancelled, then the blood after it. */
     private var waitFrom: OnahSlot? = null
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
@@ -308,7 +308,7 @@ internal class SeparationWalk(
             return
         }
         val tooEarly = day < current.earliestHefsekDate
-        record.hefsekMade(day, counts = !tooEarly)
+        record.flows.last().hefsekMade(day, counts = !tooEarly)
         // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).
         // The bleeding had stopped by then all the same, so the wait is counted from here.
         val meant = item.moment.meantDate(EntryType.HEFSEK)
