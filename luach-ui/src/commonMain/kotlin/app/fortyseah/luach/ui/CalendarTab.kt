@@ -30,7 +30,7 @@ internal fun CalendarTab(
         modifier = modifier,
         view = remember(model.revision) { model.calendarView() },
         onView = model::changeCalendarView,
-        onStripHinted = model::sawCalendarStrip.takeIf { remember(model.revision) { model.hintsCalendarStrip() } },
+        onStripHinted = model.rememberHint(LuachSetting.CALENDAR_STRIP_HINTED),
     )
     val date = model.luachDay ?: return
     val day = remember(date, place, model.revision) { model.zmanim(date, place) }

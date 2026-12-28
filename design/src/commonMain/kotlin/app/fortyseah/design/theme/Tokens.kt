@@ -99,9 +99,6 @@ object Sizes {
     /** The least room, at the usual text size, for a page to pin a foot that may scroll, and still show its body. */
     val PinnedFootRoom = 280.dp
 
-    /** The same for what stands over a page's body, such as the place and the days over a day's times. */
-    val PinnedHeadRoom = 360.dp
-
     /** The soft shape at the top of a step's page, and the icon in it. */
     val Picture = 172.dp
     val PictureIcon = 76.dp

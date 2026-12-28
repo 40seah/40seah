@@ -127,6 +127,13 @@ class StoredSettingsTest {
     }
 
     @Test
+    fun aHintIsShownOnce() {
+        val shown = TestSetting("hinted")
+        checkNotNull(settings.hint(shown)).invoke()
+        assertNull(settings.hint(shown))
+    }
+
+    @Test
     fun aListOfPlacesKeepsItsOrderAndLeavesOutOneItCannotRead() {
         val saved = TestSetting("places")
         assertEquals(emptyList(), settings.places(saved))

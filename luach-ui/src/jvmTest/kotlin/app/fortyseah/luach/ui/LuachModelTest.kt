@@ -43,7 +43,7 @@ class LuachModelTest {
     @Test
     fun theReleasedKeysStayAsTheyAre() =
         assertEquals(
-            listOf("setup-done", "whats-new-seen", "saved-places", "calendar-strip-hinted") +
+            listOf("setup-done", "whats-new-seen", "saved-places", "calendar-strip-hinted", "zmanim-strip-hinted") +
                 listOf("zmanim-preset", "chanukah-lighting"),
             LuachSetting.entries.map { it.key },
         )

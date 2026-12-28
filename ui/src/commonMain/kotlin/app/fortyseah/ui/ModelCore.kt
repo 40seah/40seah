@@ -70,6 +70,8 @@ sealed class ModelCore(
         on: Boolean,
     ) = store.settings.put(flag, JsonPrimitive(on))
 
+    fun hint(shown: Flag): (() -> Unit)? = store.settings.hint(shown)
+
     @ModelWorkings
     internal fun isToday(
         at: Instant,

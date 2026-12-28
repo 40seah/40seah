@@ -513,6 +513,20 @@ fun SemanticsNode.perform(action: SemanticsAction) {
     val _ = assertNotNull(config[action].action).invoke()
 }
 
+/** Does [action] on the one node of this scene that can, as a screen reader would. */
+fun ImageComposeScene.performOnly(action: SemanticsAction) = nodesThatCan(action).single().perform(action)
+
+/** Taps the icon named [icon] in a page's pull-down, opening it by its [handle] if closed; hands back the time. */
+fun ImageComposeScene.tapInPullDown(
+    handle: String,
+    icon: String,
+    time: Long,
+): Long {
+    val closed = placedNodes().none { icon in descriptionsOf(it) }
+    val open = if (closed) settle(tapOn(nodeNamed(handle), time)) else time
+    return settle(tapOn(nodeNamed(icon), open))
+}
+
 /** A screen reader's action that takes nothing, such as a tap, expand or collapse. */
 typealias SemanticsAction = SemanticsPropertyKey<AccessibilityAction<() -> Boolean>>
 

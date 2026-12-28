@@ -394,9 +394,8 @@ class TabsScreenshotTest : ScreenshotTests() {
                 render()
                 assertEquals(0, timesNamed(), "pictures only, to begin with")
                 assertTrue(string(Tint.NIDDAH.keyName) in texts(), "the key of the tints: ${texts()}")
-                tapIcon(string(CalendarRes.string.calendar_options))
                 val (candles, shown) = CalendarRes.string.calendar_holidays to HolidayLevel.PICTURES.stateName
-                tapIcon("${string(candles)}, ${string(shown)}")
+                tapInPullDown(string(CalendarRes.string.calendar_options), "${string(candles)}, ${string(shown)}")
                 assertTrue(timesNamed() > 0, "${icons()}")
                 model.pages.selectTab(Tab.Settings)
                 model.pages.open(CardKind.CALENDAR)

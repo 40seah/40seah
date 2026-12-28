@@ -17,10 +17,9 @@ import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
-import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.tapOn
+import app.fortyseah.screenkit.tapInPullDown
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
@@ -34,6 +33,7 @@ import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.ui.res.shita_ateret_torah
+import app.fortyseah.zmanim.ui.res.zmanim_options
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -125,7 +125,8 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                     content = page?.let { named(model, it) } ?: { LuachApp(model, dark = false) },
                 )
                 whole("time-left", model()) {
-                    it.settle(it.tapOn(it.nodeNamed(string(Res.string.zmanim_time_left)), it.settle(0)))
+                    val timeLeft = string(Res.string.zmanim_time_left)
+                    it.tapInPullDown(string(ZmanimRes.string.zmanim_options), timeLeft, it.settle(0))
                 }
                 whole("passed", model()) { it.tapText(string(Res.string.zmanim_passed, "4"), it.settle(0)) }
                 whole("answer", answered())

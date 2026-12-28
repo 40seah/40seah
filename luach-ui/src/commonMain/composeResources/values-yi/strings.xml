@@ -5,7 +5,6 @@
     <string name="siddur_soon">קומט באלד</string>
 
     <!-- The Zmanim tab -->
-    <string name="zmanim_tomorrow">מארגן</string>
     <string name="zmanim_time_left">וויפיל צייט בלייבט</string>
     <string name="time_left_minutes">%1$s מינוט</string>
     <string name="time_left_hours">%1$s שעה %2$s מינוט</string>

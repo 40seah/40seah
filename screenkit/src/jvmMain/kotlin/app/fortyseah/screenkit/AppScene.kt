@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.navigationevent.DirectNavigationEventInput
@@ -114,9 +115,17 @@ class AppScene internal constructor(
         render()
     }
 
-    /** [doubleTap] on the icon that a screen reader calls [name]. */
-    fun doubleTapIcon(name: String) {
-        time = scene.doubleTapOn(scene.nodeNamed(name), time)
+    /** [ImageComposeScene.tapInPullDown] on the page on screen. */
+    fun tapInPullDown(
+        handle: String,
+        icon: String,
+    ) {
+        time = scene.tapInPullDown(handle, icon, time)
+    }
+
+    /** Turns the pages on screen to the one on the right, as a swipe or a screen reader does, and lets it settle. */
+    fun nextPage() {
+        scene.performOnly(SemanticsActions.PageRight)
         render()
     }
 

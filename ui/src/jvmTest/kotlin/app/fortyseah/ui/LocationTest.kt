@@ -263,8 +263,7 @@ class LocationTest : ScreenshotTests() {
         place?.let(::showZmanimAt)
         // The pull-down's hint plays after a real wait, so it stands still: on a slow run it closed what the tap opened.
         drawingApp(this) {
-            tapIcon(string(ZmanimRes.string.zmanim_options))
-            tapIcon(string(ZmanimRes.string.zmanim_other_city))
+            tapInPullDown(string(ZmanimRes.string.zmanim_options), string(ZmanimRes.string.zmanim_other_city))
             steps()
         }
     }

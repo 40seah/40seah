@@ -1,6 +1,7 @@
 # 0132. The zmanim app, a second app from the shared modules
 
-- Status: Accepted, amended by [0135](0135-whose-shitos-he-goes-by.md)
+- Status: Accepted, amended by [0135](0135-whose-shitos-he-goes-by.md),
+  [0138](0138-one-frame-for-both-apps-zmanim-tab.md)
 - Date: 2026-12-28
 - Amends: [0014](0014-screens-theme-and-languages.md), [0039](0039-shared-modules-for-a-zmanim-app.md),
   [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md),

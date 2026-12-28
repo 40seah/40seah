@@ -73,9 +73,13 @@ fun ZmanimScreen(
     val today = place.dateOf(now)
     // Another city can be a day ahead: the pages follow its today, keeping the day on show.
     val pager = rememberDayPager(place.timeZone) { shownDay?.let(today::daysUntil) ?: 0 }
-    PullDown(
+    DayPages(
+        place,
+        today,
+        pager,
+        revision to full,
+        day,
         strip = {
-            Spacer(Modifier.weight(1f))
             IconToggle(LineIcon.GLOBE, stringResource(Res.string.zmanim_other_city), otherCity) { onOtherCity() }
             IconToggle(LineIcon.CLOCK, stringResource(Res.string.zmanim_all), full) { onToggleFull() }
             GoToDay(pager, today)
@@ -83,26 +87,54 @@ fun ZmanimScreen(
         },
         modifier,
         onStripHinted,
-    ) { toggle, _ ->
-        PullDownHandle(toggle, stringResource(Res.string.zmanim_options))
-        PageTitle(placeName(place), Modifier.pageSides())
-        HomePager(pager, Modifier.weight(1f).fillMaxWidth(), { onDayShown(today.plusDays(it)) }) { offset ->
-            val date = today.plusDays(offset)
-            val zmanim = remember(date, revision, place, full) { day(date) }
-            Column(Modifier.scrollingPage()) {
-                DayHeading(zmanim, today, pager.toToday(offset))
-                // Times, the next one to come in full ink
-                Section(null) {
-                    ZmanRows(zmanim.rows, place.timeZone, nextZman(zmanim.rows, now).takeIf { offset == 0 })
-                }
-            }
+        onDayShown,
+    ) { zmanim ->
+        // Times, the next one to come in full ink
+        Section(null) {
+            ZmanRows(zmanim.rows, place.timeZone, nextZman(zmanim.rows, now).takeIf { zmanim.date == today })
+        }
+    }
+}
+
+/**
+ * The frame of a Zmanim tab: [place]'s name over [pager]'s pages of days ([onDayShown] hears the one on show), each a
+ * date over the app's own [page] of that [day]. A pull-down holds the app's icons, the [strip], hinted once.
+ */
+@Composable
+fun DayPages(
+    place: Place,
+    today: LocalDate,
+    pager: HomePagerState,
+    revision: Any,
+    day: (LocalDate) -> ZmanimDay,
+    strip: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    onStripHinted: (() -> Unit)? = null,
+    onDayShown: (LocalDate) -> Unit = {},
+    page: @Composable (ZmanimDay) -> Unit,
+) = PullDown(
+    strip = {
+        Spacer(Modifier.weight(1f))
+        strip()
+    },
+    modifier,
+    onStripHinted,
+) { toggle, _ ->
+    PullDownHandle(toggle, stringResource(Res.string.zmanim_options))
+    PageTitle(placeName(place), Modifier.pageSides())
+    HomePager(pager, Modifier.weight(1f).fillMaxWidth(), { onDayShown(today.plusDays(it)) }) { offset ->
+        val date = today.plusDays(offset)
+        val zmanim = remember(date, revision, place) { day(date) }
+        Column(Modifier.scrollingPage()) {
+            DayHeading(zmanim, today, pager.toToday(offset))
+            page(zmanim)
         }
     }
 }
 
 /** The heading of a page of [day]'s times: its date, with the year if it is not [today]'s, over its Hebrew date. */
 @Composable
-fun DayHeading(
+private fun DayHeading(
     day: ZmanimDay,
     today: LocalDate,
     toToday: (() -> Unit)?,

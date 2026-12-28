@@ -5,7 +5,6 @@
     <string name="siddur_soon">בקרוב</string>
 
     <!-- The Zmanim tab -->
-    <string name="zmanim_tomorrow">מחר</string>
     <string name="zmanim_time_left">הזמן שנותר</string>
     <string name="time_left_minutes">%1$s דק׳</string>
     <string name="time_left_hours">%1$s שע׳ %2$s דק׳</string>
