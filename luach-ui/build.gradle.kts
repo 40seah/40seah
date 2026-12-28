@@ -25,11 +25,3 @@ compose.resources {
     packageOfResClass = "app.fortyseah.luach.ui.res"
     publicResClass = false
 }
-
-// What's new reads each language's changelog from the Android app's folder, copied among the app's files (ADR 0073).
-tasks.named<Sync>("aliasLanguageResources") {
-    from(project(":zmanimApp").projectDir) {
-        include("CHANGELOG*.md")
-        into("files")
-    }
-}

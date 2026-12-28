@@ -1,14 +1,16 @@
 package app.fortyseah.luach.ui
 
-import app.fortyseah.luach.ui.model.STARTING_SHITOS
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.place.LocationSource
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -19,14 +21,21 @@ import kotlin.test.assertTrue
 class LuachModelTest {
     private val app = TestApp()
 
+    /** A key that changes loses what he chose: add new ones here, and never change one. */
     @Test
-    fun theFirstRunIsOverForGood() {
+    fun theReleasedKeysStayAsTheyAre() =
+        assertEquals(
+            listOf("setup-done", "whats-new-seen", "saved-places", "calendar-strip-hinted"),
+            LuachSetting.entries.map { it.key },
+        )
+
+    @Test
+    fun wherePhonesHaveNoLanguageOfTheirOwnForAnAppOnlyThePlaceIsAsked() {
+        app.phone.canChooseLanguage = false
         val model = app.open()
-        assertTrue(model.settingUp)
-        model.pickPlace(brooklyn)
-        model.endSetup()
-        assertFalse(model.settingUp)
-        assertFalse(app.open().settingUp)
+        assertEquals(listOf(SetupStep.PLACE), model.steps.pages.toList())
+        assertNull(model.progress(SetupStep.PLACE))
+        assertNull(model.stepBack(SetupStep.PLACE))
     }
 
     @Test
@@ -59,9 +68,26 @@ class LuachModelTest {
         model.locations.foundPlace(brooklyn)
         assertEquals(jerusalem, model.locations.place)
 
-        model.pickPlace(brooklyn)
+        model.followPhone(brooklyn)
         assertEquals(LocationSource.PHONE, model.locations.location?.source)
         assertEquals(listOf(jerusalem), model.savedPlaces(), "where the phone is needs no saving")
+        model.locations.foundPlace(london)
+        assertEquals(london, model.locations.place)
+    }
+
+    @Test
+    fun aDaysCardAndItsSquareAgreeOnShabbosInTheFarNorth() {
+        for (place in listOf(helsinki, tromso)) {
+            val model = app.openAt(place)
+            val days = LocalDate(2027, 6, 1)..LocalDate(2027, 6, 30)
+            val month = model.month(days, days.start, place)
+            val titles = setOf(Zman.CANDLE_LIGHTING.title, Zman.HAVDALAH.title)
+            for (square in month.weeks.flatten()) {
+                val times = model.zmanim(square.date, place).rows.filter { it.title in titles }
+                val onCard = times.mapNotNull { row -> row.at?.toLocalDateTime(place.timeZone)?.time }
+                assertEquals(listOfNotNull(square.restTime?.at), onCard, "$place ${square.date}")
+            }
+        }
     }
 
     @Test
@@ -74,7 +100,6 @@ class LuachModelTest {
                 listOf(LuachZman.MINCHA_KETANAH.title, LuachZman.PLAG_HAMINCHA.title, Zman.SUNSET.title) +
                 listOf(Zman.NIGHTFALL.title, LuachZman.MIDNIGHT.title)
         assertEquals(shown, rows.map { it.title })
-        assertTrue(STARTING_SHITOS.values.all { it.size == 1 })
     }
 
     @Test

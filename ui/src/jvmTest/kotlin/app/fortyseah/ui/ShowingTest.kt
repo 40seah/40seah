@@ -701,17 +701,8 @@ class ShowingTest {
             render()
             (TourPage.entries - TourPage.RECORD).forEach { page ->
                 assertTrue(string(page.title) in texts(), "$page: ${texts()}")
-                tap(
-                    string(
-                        if (page ==
-                            TourPage.entries.last()
-                        ) {
-                            Res.string.setup_done
-                        } else {
-                            DesignRes.string.setup_continue
-                        },
-                    ),
-                )
+                val last = page == TourPage.entries.last()
+                tap(string(if (last) Res.string.setup_done else DesignRes.string.setup_continue))
             }
             assertEquals(listOf<Page>(Page.Home(Tab.Today)), hisModel.pages.stack, "Done closes it")
         }

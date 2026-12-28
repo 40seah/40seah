@@ -125,7 +125,8 @@ jobs:
           if outside "$skip_jvm" || touches "$tested_docs|$app_docs|$zmanim_app_docs"; then platforms+=('"jvm"'); fi
           # A release is built by the Android job.
           if outside "$skip_android" || touches "$app_docs" || [ "$publish" = true ]; then platforms+=('"android"'); fi
-          if outside "$skip_zmanim" || touches "$zmanim_app_docs"; then platforms+=('"zmanim"'); fi
+          # 40seah's folder also holds the debug key that both apps are signed with.
+          if outside "$skip_zmanim" || touches "$zmanim_app_docs|^androidApp/debug\.keystore$"; then platforms+=('"zmanim"'); fi
           # Also beside macOS on merges: it costs no waiting time, and it keeps develop's cache warm for new branches.
           if outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
           linux="[$(IFS=,; echo "${platforms[*]}")]"

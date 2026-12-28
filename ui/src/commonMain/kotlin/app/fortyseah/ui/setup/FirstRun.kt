@@ -104,7 +104,7 @@ fun FirstRun(
                 model,
                 stringResource(CardKind.MINHAG.title),
                 stringResource(DesignRes.string.setup_later_in_settings),
-                picture = { PictureIcon(SoftOutline.TWELVE, LineIcon.BOOK) },
+                picture = { PictureIcon(SoftOutline.TWELVE, CardKind.MINHAG.icon!!) },
                 skippable = true,
             ) { MinhagChoices(model) }
         }

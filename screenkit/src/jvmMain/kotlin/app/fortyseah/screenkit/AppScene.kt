@@ -113,6 +113,12 @@ class AppScene internal constructor(
         render()
     }
 
+    /** [doubleTap] on the icon that a screen reader calls [name]. */
+    fun doubleTapIcon(name: String) {
+        time = scene.doubleTapOn(scene.nodeNamed(name), time)
+        render()
+    }
+
     /** Whether the button that says [text] is drawn as one that cannot be tapped. */
     fun isOff(text: String): Boolean =
         generateSequence(scene.topmost(text)) { it.parent }

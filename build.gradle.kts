@@ -34,6 +34,9 @@ tasks.register("quick") {
 }
 
 val kotlinTest = libs.kotlin.test
+
+// What's new reads each language's changelog, copied from the app's folder among its files (ADR 0073).
+val changelogFolders = mapOf(":ui" to rootDir, ":luach-ui" to rootDir.resolve("zmanimApp"))
 val calculators = providers.gradleProperty("fortyseah.calculators").get().split(',')
 subprojects {
     // Every Kotlin Multiplatform module builds for the desktop JVM and the iPhone. Its tests use kotlin.test and the
@@ -84,16 +87,23 @@ subprojects {
         pluginManager.withPlugin("com.android.kotlin.multiplatform.library") { apply(plugin = "com.android.lint") }
 
         // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. Each
-        // module with text gets values-he and values-yi copied under each old code, and may add files (ui does).
+        // module with text gets values-he and values-yi copied under each old code, and an app's own its changelogs.
         pluginManager.withPlugin("org.jetbrains.compose") {
             val texts = layout.projectDirectory.dir("src/commonMain/composeResources")
             if (texts.asFile.isDirectory) {
+                val changelogs = changelogFolders[path]
                 val withAliases = layout.buildDirectory.dir("generated/composeResourcesWithAliases")
                 val aliasLanguages =
                     tasks.register<Sync>("aliasLanguageResources") {
                         from(texts)
                         from(texts.dir("values-he")) { into("values-iw") }
                         from(texts.dir("values-yi")) { into("values-ji") }
+                        changelogs?.let { folder ->
+                            from(folder) {
+                                include("CHANGELOG*.md")
+                                into("files")
+                            }
+                        }
                         into(withAliases)
                     }
                 configure<org.jetbrains.compose.ComposeExtension> {

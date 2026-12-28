@@ -394,14 +394,8 @@ class SetupQuestionsTest {
                 time = scene.settle(time)
                 assertEquals(had, canGoBack(), "$leaving on its way to $coming")
                 if (had) time = scene.tapOn(scene.nodeNamed(string(DesignRes.string.back)), time)
-                val proceed =
-                    if (leaving ==
-                        SetupStep.WELCOME
-                    ) {
-                        Res.string.welcome_start
-                    } else {
-                        DesignRes.string.setup_continue
-                    }
+                val first = leaving == SetupStep.WELCOME
+                val proceed = if (first) Res.string.welcome_start else DesignRes.string.setup_continue
                 scene.settle(scene.tapText(string(proceed), time))
                 assertEquals(coming, model.setup.current, "$leaving tapped on its way out")
             }

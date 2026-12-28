@@ -1,11 +1,14 @@
 package app.fortyseah.luach.ui
 
 import app.fortyseah.calendar.ui.res.day_next
+import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.remove
 import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.place_remove
 import app.fortyseah.luach.ui.res.places_saved
+import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.sun_never_dark
 import app.fortyseah.luach.ui.res.tab_luach
@@ -16,34 +19,31 @@ import app.fortyseah.luach.ui.res.time_left_minutes
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.res.zmanim_tomorrow
+import app.fortyseah.luach.ui.theme.luachPalette
+import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.string
+import app.fortyseah.shell.res.whats_new_in
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
-import app.fortyseah.zmanim.ui.res.change_location
+import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.tab_zmanim
+import app.fortyseah.zmanim.ui.res.travel_title
+import app.fortyseah.zmanim.ui.res.travel_update
 import app.fortyseah.zmanim.ui.res.where_title
-import java.util.Locale
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The app on screen, worked by taps. */
-class LuachAppTest {
-    private val savedLocale = Locale.getDefault()
-
-    @BeforeTest
-    fun startInEnglish() = Locale.setDefault(Locale.ENGLISH)
-
-    @AfterTest
-    fun restoreLocale() = Locale.setDefault(savedLocale)
-
+class LuachAppTest : ScreenshotTests(::luachPalette) {
     private val app = TestApp()
 
     @Test
@@ -100,18 +100,107 @@ class LuachAppTest {
     fun aSavedCityIsOneTapAway() {
         val model = app.openAt(london).apply { pickPlace(brooklyn) }
         onScreen(model) {
-            tapIcon(string(ZmanimRes.string.change_location))
+            tapIcon(string(Res.string.settings_place))
             assertTrue(string(Res.string.places_saved) in texts())
             tap(london.label!!)
             assertEquals(london, model.locations.place)
             assertFalse(string(Res.string.places_saved) in texts(), "the page closes")
 
-            tapIcon(string(ZmanimRes.string.change_location))
+            tapIcon(string(Res.string.settings_place))
+            assertFalse(string(Res.string.place_remove, london.label!!) in icons(), "the times are for it")
             tapIcon(string(Res.string.place_remove, brooklyn.label!!))
+            tap(string(DesignRes.string.cancel))
+            assertTrue(brooklyn.label!! in texts())
+            tapIcon(string(Res.string.place_remove, brooklyn.label!!))
+            tap(string(DesignRes.string.remove))
             assertFalse(brooklyn.label!! in texts())
         }
         assertEquals(listOf(london), model.savedPlaces())
     }
+
+    @Test
+    fun theFirstRunFindsHimOnceHeAllowsIt() {
+        app.phone.canChooseLanguage = false
+        val model = app.open()
+        app.phone.onRequest = {
+            app.phone.locationAllowed = true
+            model.locations.foundPlace(brooklyn)
+        }
+        onScreen(model) {
+            tap(string(ZmanimRes.string.location_allow))
+            assertTrue("Shkiah" in texts(), "${texts()}")
+        }
+        assertEquals(true, model.locations.followsPhone)
+        assertEquals(emptyList(), model.savedPlaces())
+    }
+
+    @Test
+    fun withLocationTurnedOffHeIsAskedWhereHeIs() {
+        app.phone.locationAllowed = true
+        val model = app.openAt().apply { followPhone(london) }
+        app.phone.locationAllowed = false
+        model.returnToApp()
+        onScreen(model) {
+            assertTrue(string(ZmanimRes.string.where_title) in texts())
+            tap(brooklyn.label!!)
+            assertTrue(string(Res.string.zmanim_tomorrow) in texts())
+        }
+        assertEquals(brooklyn, model.locations.place)
+    }
+
+    @Test
+    fun onAnotherClockHeIsAskedWhereHeIsAndNotDuringTheFirstRun() {
+        app.phone.timeZone = london.timeZone
+        onScreen(app.open()) { assertFalse(string(ZmanimRes.string.travel_title) in texts()) }
+        val model = app.openAt()
+        // The first city he picked answered it.
+        onScreen(model) { assertFalse(string(ZmanimRes.string.travel_title) in texts()) }
+        app.phone.timeZone = jerusalem.timeZone
+        onScreen(model) {
+            assertTrue(string(ZmanimRes.string.travel_title) in texts())
+            tap(string(ZmanimRes.string.travel_update))
+            assertTrue(string(Res.string.places_saved) in texts())
+        }
+    }
+
+    @Test
+    fun afterAnUpdateWhatIsNewComesUpOnce() {
+        val running = app.phone.appVersion
+        app.phone.appVersion = "0.1.0"
+        app.openAt()
+        app.phone.appVersion = running
+        val title = string(ShellRes.string.whats_new_in, running)
+        val model = app.open()
+        onScreen(model) {
+            assertTrue(title in texts(), "${texts()}")
+            model.sawWhatsNew()
+            render()
+            assertFalse(title in texts())
+        }
+        onScreen(app.open()) { assertFalse(title in texts()) }
+    }
+
+    @Test
+    fun twoQuickTapsOnTheArrowGoTwoDaysOn() =
+        onScreen(app.openAt()) {
+            doubleTapIcon(string(CalendarRes.string.day_next))
+            assertTrue("Wed, Dec 30" in texts(), "${texts()}")
+        }
+
+    @Test
+    fun aTimeThatIsNotOnTheDaysOwnDateSaysWhichItIsOn() {
+        onScreen(TestApp("2027-06-21T10:00").openAt(fairbanks)) {
+            val dated = texts().count { it == "Tue, Jun 22" }
+            assertEquals(3, dated, "shkiah, chatzos halaylah and tzeis: ${texts()}")
+        }
+    }
+
+    @Test
+    fun theFirstRunShowsWhenShabbosEnds() =
+        onScreen(TestApp("2026-12-26T21:00").open().apply { pickPlace(brooklyn) }) {
+            tap(string(DesignRes.string.setup_continue))
+            assertTrue("Havdalah" in texts(), "${texts()}")
+        }
 
     @Test
     fun aDayTappedInTheMonthShowsItsZmanim() =

@@ -57,15 +57,6 @@ compose.resources {
     publicResClass = false
 }
 
-// What's new reads each language's changelog from the repository's root, copied among the app's files (ADR 0073).
-val changelogs = "CHANGELOG*.md"
-tasks.named<Sync>("aliasLanguageResources") {
-    from(rootDir) {
-        include(changelogs)
-        into("files")
-    }
-}
-
 // Most of its time is drawing screens on one thread. Four processes take about 3 GB in all, and Gradle runs fewer on a
 // machine with fewer processors.
 tasks.named<Test>("jvmTest") { maxParallelForks = 4 }
@@ -82,8 +73,8 @@ tasks.named<Test>("jvmChecksTest") {
             "**/composeResources/**/*.xml",
             "**/*.sq",
             "**/*.sqm",
-            changelogs,
-            "zmanimApp/$changelogs",
+            "CHANGELOG*.md",
+            "zmanimApp/CHANGELOG*.md",
             "docs/HELPERS.md",
             "docs/presets/**",
             "*/src/main/AndroidManifest.xml",

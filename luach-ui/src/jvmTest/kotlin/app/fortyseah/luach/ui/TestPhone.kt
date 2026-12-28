@@ -10,21 +10,26 @@ import app.fortyseah.testing.at
 import app.fortyseah.testing.freshStore
 import kotlinx.datetime.TimeZone
 
-/** A phone with [appVersion] of the app on it, whose language can be chosen; it cannot be asked for its place. */
-internal class TestPhone(
-    override var appVersion: String = "0.1.1",
-) : LuachPhone {
+/** A phone that can find him, once he allows it, and whose language can be chosen. */
+internal class TestPhone : LuachPhone {
+    override var appVersion = "0.1.1"
+    override var canChooseLanguage = true
+    override val canRequestLocation get() = true
     override var locationAllowed = false
     override var timeZone: TimeZone? = null
-    override val canChooseLanguage get() = true
+
+    /** What the phone does once asked where he is. */
+    var onRequest = {}
+
+    override fun requestLocation() = onRequest()
 }
 
 /** The app on one phone, whose clock reads [now] in Brooklyn; [open] starts it, and again after it was closed. */
 internal class TestApp(
     now: String = "2026-12-28T11:20",
-    val phone: TestPhone = TestPhone(),
 ) {
-    val clock = TestClock(brooklyn.at(now))
+    val phone = TestPhone()
+    private val clock = TestClock(brooklyn.at(now))
     private val store = freshStore(clock)
 
     fun open() = LuachModel(store, clock).also { it.phone = phone }
@@ -37,13 +42,12 @@ internal class TestApp(
         }
 }
 
-/** The app for [model] on screen in [window] while [act] works it. */
+/** The app for [model] on screen while [act] works it. */
 internal fun <T> onScreen(
     model: LuachModel,
-    window: TestWindow = TestWindow.PHONE,
     act: AppScene.() -> T,
 ): T =
-    drawingApp(window = window, content = { LuachApp(model) }) {
+    drawingApp(content = { LuachApp(model) }) {
         render()
         act()
     }

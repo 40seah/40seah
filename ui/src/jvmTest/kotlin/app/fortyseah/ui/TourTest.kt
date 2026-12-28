@@ -404,11 +404,8 @@ class TourTest : ScreenshotTests() {
                         }
                     }
                     time = scene.playUntil(time) { scene.offers(Res.string.tour_again) }
-                    if (page !=
-                        TourPage.entries.last()
-                    ) {
-                        time = scene.tapText(string(DesignRes.string.setup_continue), time)
-                    }
+                    val last = page == TourPage.entries.last()
+                    if (!last) time = scene.tapText(string(DesignRes.string.setup_continue), time)
                 }
             }
             assertEquals(before, kept())

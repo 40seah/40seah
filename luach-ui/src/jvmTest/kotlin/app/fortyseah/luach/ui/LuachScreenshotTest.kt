@@ -1,16 +1,17 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
-import app.fortyseah.design.text.LocalZmanNames
+import app.fortyseah.design.theme.FortySeahTheme
+import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
-import app.fortyseah.luach.ui.text.ownZmanNames
+import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
+import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
@@ -46,9 +47,7 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
             val pages = LuachTab.entries.map(LuachPage::Home) + LuachPage.Card.entries
             pages.forEach { page ->
                 val name = if (page is LuachPage.Home) "tab-${page.tab}" else "card-$page"
-                listOf(false, true).forEach { dark ->
-                    app("${name.lowercase()}-${if (dark) "dark" else "light"}-$suffix", rtl, model(page), dark)
-                }
+                app("${name.lowercase()}-$suffix", rtl, model(page))
             }
             val day = model(LuachPage.Home(LuachTab.LUACH)).apply { luachDay = LocalDate(2027, 4, 21) }
             app("day-card-$suffix", rtl, day, height = WHOLE_CARD)
@@ -56,36 +55,44 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                 val asked = TestApp().open().apply { if (step != SetupStep.LANGUAGE) steps.push(step) }
                 app("setup-${step.name.lowercase()}-$suffix", rtl, asked)
             }
-            val answered = TestApp().open().apply { pickPlace(brooklyn) }
-            app("setup-answer-$suffix", rtl, answered.apply { steps.push(SetupStep.PLACE) })
+            app("setup-answer-$suffix", rtl, answered())
         }
 
-    /** The app for [model] as it is once whatever opens in it has come up. */
+    /** The first run, once it knows his place. */
+    private fun answered() =
+        TestApp().open().apply {
+            pickPlace(brooklyn)
+            steps.push(SetupStep.PLACE)
+        }
+
+    /** The app for [model], light and dark, as it is once whatever opens in it has come up. */
     private fun app(
         name: String,
         rtl: Boolean,
         model: LuachModel,
-        dark: Boolean = false,
         height: Int = TestWindow.PHONE.height,
-    ) = themed(name, rtl, dark, height = height, frames = SETTLING_FRAMES) { LuachApp(model, dark) }
+    ) = lightAndDark(name, rtl, height = height, frames = SETTLING_FRAMES) {
+        LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
+    }
 
-    /** What a tap opens on the Zmanim tab: the time left in place of each time, and the zmanim that passed. */
+    /** What a tap opens on the Zmanim tab, and the first run's answer, whole at the usual text size and the largest. */
     @Test
-    fun theZmanimTabsOtherFacesDraw() =
+    fun whatATapOpensIsWholeAtEveryTextSize() =
         inEveryLanguage { suffix, rtl ->
-            val model = model()
-            drawnWhole(
-                "zmanim-time-left-$suffix",
-                TestWindow.PHONE,
-                rtl,
-                open = { it.settle(it.tapOn(it.nodeNamed(string(Res.string.zmanim_time_left)), 0)) },
-            ) { LuachApp(model) }
-            drawnWhole(
-                "zmanim-passed-$suffix",
-                TestWindow.PHONE,
-                rtl,
-                open = { it.tapText(string(Res.string.zmanim_passed, "4"), 0) },
-            ) { LuachApp(model) }
+            FONT_SCALES.forEach { fontScale ->
+                fun whole(
+                    name: String,
+                    model: LuachModel,
+                    open: (ImageComposeScene) -> Long = { it.settle(0) },
+                ) = drawnWhole("$name-x${fontScale.toInt()}-$suffix", TestWindow.PHONE, rtl, fontScale, open = open) {
+                    LuachApp(model, dark = false)
+                }
+                whole("time-left", model()) {
+                    it.settle(it.tapOn(it.nodeNamed(string(Res.string.zmanim_time_left)), it.settle(0)))
+                }
+                whole("passed", model()) { it.tapText(string(Res.string.zmanim_passed, "4"), it.settle(0)) }
+                whole("answer", answered())
+            }
         }
 
     /** Every zman of a day, on each kind of day the sun has, whole or a scroll away. */
@@ -119,11 +126,7 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
     private fun named(
         model: LuachModel,
         page: @Composable (LuachModel) -> Unit,
-    ): @Composable () -> Unit =
-        {
-            val names = ownZmanNames(LocalLocale.current.language)
-            CompositionLocalProvider(LocalZmanNames provides names) { page(model) }
-        }
+    ): @Composable () -> Unit = { FortySeahTheme(dark = false, ::luachPalette) { OwnZmanNames { page(model) } } }
 
     private companion object {
         /** Tall enough, in dp, for the card of a day with every zman. */
