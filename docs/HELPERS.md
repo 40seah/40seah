@@ -1297,6 +1297,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `HalachicClock.monthOfKiddushLevana`, `kiddushLevanaAt`: the Hebrew month whose Kiddush Levana begins or ends on a day
   by one shita, and when that is by another, which can be on another day.
 - `HalachicClock.dawnOn`: dawn on a day by the shita given, when a fast begins.
+- `HalachicClock.morningOf`: when a night ends by that dawn, also where the sun does not rise and it has no time.
 - `tzeisBySun`: tzeis on a day by any one of `TZEIS_SHITOS`, as `luachBySun` has the luach times.
 - `ToldSpan`: such a span, each end to the minute on its strict side.
 - `ChanukahLighting`: the times the candles can be lit by on a weekday.

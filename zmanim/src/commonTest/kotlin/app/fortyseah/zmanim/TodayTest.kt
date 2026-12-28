@@ -86,6 +86,21 @@ class TodayTest {
     }
 
     @Test
+    fun aPolarWinterHasItsNightAndItsDawnByEveryAlos() {
+        val tromso = TestPlaces.tromso
+        for (alos in LuachZman.DAWN.library.all) {
+            val choices = byShita(alos.key, LuachZman.DAWN)
+            val night = today("2025-12-23T01:00", choices, tromso)
+            assertTrue(night.isNight, alos.key)
+            assertEquals(LocalDate(2025, 12, 22), night.evening, alos.key)
+            assertEquals(Sky.NIGHT, night.sky, alos.key)
+            val morning = today("2025-12-23T07:30", choices, tromso)
+            assertFalse(morning.isNight, alos.key)
+            assertEquals(Sky.DAWN, morning.sky, alos.key)
+        }
+    }
+
+    @Test
     fun onErevShabbosHadlakasNeirosLeads() {
         val today = today("2027-01-01T13:09")
         // It is Shabbos Mevorchim of Shevat too, which never leads.

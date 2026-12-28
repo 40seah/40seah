@@ -274,11 +274,9 @@ class ObservancesTest {
     @Test
     fun kiddushLevanaThatBeginsAfterHisOwnDawnWaitsForTheNight() {
         // Between 26 and 16.1 degrees before sunrise it is night by the one and day by the other.
-        val byHis =
-            LuachZman.DAWN.library.all
-                .first { it.key == "26-degrees" }
+        val byHis = checkNotNull(LuachZman.DAWN.library.of("26-degrees"))
         val begins =
-            (0L..60L).map { hebrewMonthDays(LocalDate(2026, 1, 1).plusDays(it.toInt() * 30)).start }.map { month ->
+            hebrewMonths(61).map { it.start }.toList().map { month ->
                 listOf(dawn, byHis).map { clock.kiddushLevanaIn(month, brooklyn, sevenDays, betweenMoldos, it).from!! }
             }
         val moved = begins.filter { (night, day) -> night != day }
@@ -309,6 +307,17 @@ class ObservancesTest {
                 ?.roundedEarlier(),
             until,
         )
+        // By an alos in minutes too, which has no time without a sunrise.
+        val inMinutes =
+            LuachZman.DAWN.library.all
+                .filter { startingClock.dawnOn(day, tromso, it) == null }
+        assertTrue(inMinutes.isNotEmpty())
+        for (his in inMinutes) {
+            val ends = startingClock.kiddushLevanaIn(day, tromso, threeDays, betweenMoldos, his).until
+            assertEquals(until, ends, his.key)
+            val teves = LocalDate(2026, 12, 20)
+            assertNull(startingClock.kiddushLevanaIn(teves, tromso, threeDays, betweenMoldos, his).from, his.key)
+        }
     }
 
     @Test

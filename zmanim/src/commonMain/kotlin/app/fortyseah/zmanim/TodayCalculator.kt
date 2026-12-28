@@ -57,7 +57,7 @@ private class TodayCalculator(
 
     /** When the night before [date]'s daytime ends: at the user's alos, or at netz where alos is before nightfall. */
     private fun morningOf(date: LocalDate): Instant? =
-        listOf(clock.dawnOn(date, place, alos), times.timeOf(Zman.SUNRISE, date))
+        listOf(clock.morningOf(date, place, alos), times.timeOf(Zman.SUNRISE, date))
             .firstOrNull { it != null && it > endOf(date.eveningBefore()) }
 
     /** The Shabbos of the [evening], or the Yom Tov that ends on it, until its own end is over. */
@@ -382,7 +382,12 @@ private class TodayCalculator(
                 Sky.DUSK
             }
 
-            days.any { isBetween(clock.dawnOn(it, place, alos), times.timeOf(Zman.SUNRISE, it) ?: middayOf(it)) } -> {
+            days.any {
+                isBetween(
+                    clock.morningOf(it, place, alos),
+                    times.timeOf(Zman.SUNRISE, it) ?: middayOf(it),
+                )
+            } -> {
                 Sky.DAWN
             }
 

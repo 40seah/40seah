@@ -224,10 +224,9 @@ private fun HalachicClock.dayOf(
 ): Pair<Instant, Instant?>? {
     val (kind, times) = sunDay(date, place)
     if (kind == SunKind.ALWAYS_DARK) return null
-    // Dawn by minutes counts from a sunrise. Where there is none, the first dawn still tells the day from the night.
-    val morning = exactDawnOn(date, place, dawn) ?: times.dawn
     val start =
-        listOfNotNull(morning, sunDay(date.eveningBefore(), place).times.nightfall).maxOrNull() ?: return null
+        listOfNotNull(exactMorningOf(date, place, dawn), sunDay(date.eveningBefore(), place).times.nightfall)
+            .maxOrNull() ?: return null
     val end = times.nightfall ?: KosherZmanim(rules).dusk(date, place) ?: return null
     return (start to times.nightfall).takeIf { instant > start && instant < end }
 }
@@ -241,6 +240,22 @@ internal fun HalachicClock.dawnOn(
     place: Place,
     shita: Shita,
 ): Instant? = exactDawnOn(date, place, shita)?.let(LuachZman.DAWN.rounded)
+
+/**
+ * When the night before [date]'s day ends by the dawn of [shita]. One in minutes counts from sunrise, and where the sun
+ * does not rise the clock's own dawn, by degrees, stands in: there is still a night, though a fast has no beginning.
+ */
+internal fun HalachicClock.morningOf(
+    date: LocalDate,
+    place: Place,
+    shita: Shita,
+): Instant? = exactMorningOf(date, place, shita)?.let(LuachZman.DAWN.rounded)
+
+private fun HalachicClock.exactMorningOf(
+    date: LocalDate,
+    place: Place,
+    shita: Shita,
+): Instant? = exactDawnOn(date, place, shita) ?: sunDay(date, place).times.dawn
 
 private fun HalachicClock.exactDawnOn(
     date: LocalDate,
