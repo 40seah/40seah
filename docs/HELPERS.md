@@ -268,8 +268,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Pager.kt`
 
 - `HomePager`, `HomePagerState`, `rememberHomePager`: pages counted from a home page (this month, today), swiped
-  between, with `go` to move to a page, `step` for an arrow, which counts from where a quick tap before it is going, and
-  `shown` for the one on show (the calendar's months, the zmanim's days).
+  between, with `go` to move to a page and `shown` for the one on show (the calendar's months, the zmanim's days).
   `toToday` is the Today chip's action for a page, null on the home page.
 - `PagerHeading`: a page's heading in it: a title, a muted line under it and the Today chip when away from home.
 

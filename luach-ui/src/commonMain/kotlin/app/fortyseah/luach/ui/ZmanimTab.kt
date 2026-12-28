@@ -126,7 +126,7 @@ private fun DaySwitch(pager: HomePagerState) =
         IconAction(
             LineIcon.PREVIOUS,
             stringResource(CalendarRes.string.day_previous),
-            { pager.step(-1) },
+            { pager.go(pager.shown - 1) },
             filled = true,
         )
         ChipsFlow(Modifier.weight(1f), centered = true) {
@@ -137,7 +137,7 @@ private fun DaySwitch(pager: HomePagerState) =
         IconAction(
             LineIcon.FORWARD,
             stringResource(CalendarRes.string.day_next),
-            { pager.step(1) },
+            { pager.go(pager.shown + 1) },
             filled = true,
         )
     }

@@ -20,6 +20,7 @@ import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.res.zmanim_tomorrow
 import app.fortyseah.luach.ui.theme.luachPalette
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.string
@@ -207,12 +208,13 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         val model = app.openAt()
         onScreen(model) {
             tap(string(Res.string.zmanim_tomorrow))
-            assertTrue("Tue, Dec 29" in texts(), "${texts()}")
+            assertOnShow("Tue, Dec 29")
             model.leaveApp()
+            render()
             app.clock.advance(1.days)
             model.returnToApp()
             render()
-            assertTrue("Tue, Dec 29" in texts(), "${texts()}")
+            assertOnShow("Tue, Dec 29")
         }
     }
 
@@ -234,8 +236,11 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     fun twoQuickTapsOnTheArrowGoTwoDaysOn() =
         onScreen(app.openAt()) {
             doubleTapIcon(string(CalendarRes.string.day_next))
-            assertTrue("Wed, Dec 30" in texts(), "${texts()}")
+            assertOnShow("Wed, Dec 30")
         }
+
+    /** The page headed [date] is the one on screen, not one the pager keeps beside it. */
+    private fun AppScene.assertOnShow(date: String) = assertTrue(across(date)!! in 0f..100f, "${across(date)}")
 
     @Test
     fun aTimeThatIsNotOnTheDaysOwnDateSaysWhichItIsOn() {

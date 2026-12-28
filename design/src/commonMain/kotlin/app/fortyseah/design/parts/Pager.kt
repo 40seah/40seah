@@ -51,9 +51,6 @@ class HomePagerState internal constructor(
         scope.launch { pager.animateScrollToPage(reach + offset.coerceIn(-reach, reach), animationSpec = moving) }
     }
 
-    /** Moves [by] pages from the one on show, or from the one it is already on its way to. */
-    fun step(by: Int) = go(offsetOf(pager.targetPage) + by)
-
     /** Today's action for the page [offset] from home: back home, or null on the home page itself. */
     fun toToday(offset: Int): (() -> Unit)? = if (offset == 0) null else ({ go(0) })
 }
