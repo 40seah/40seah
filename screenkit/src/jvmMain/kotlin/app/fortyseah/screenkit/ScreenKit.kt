@@ -257,9 +257,8 @@ abstract class ScreenshotTests(
     ) = File(out, "$name.png").writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.use { it.bytes })
 
     /**
-     * [content] in [window] or, [asPage], its page's room, at [fontScale] and one pixel per dp, after what [open] does,
-     * such as a tap, its delays on [waits], saved as [name]; fails on anything shown in part or a word broken in two,
-     * then runs [check] on it.
+     * [content] in [window] or, [asPage], its page's room, at [fontScale] and one pixel per dp, after what [open] does, its
+     * delays on [waits], saved as [name]; fails on anything shown in part or a word broken in two, then runs [check].
      */
     protected fun drawnWhole(
         name: String,

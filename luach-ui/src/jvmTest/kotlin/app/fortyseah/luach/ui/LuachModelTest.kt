@@ -1,8 +1,5 @@
 package app.fortyseah.luach.ui
 
-import app.fortyseah.zmanim.PlacedTile
-import app.fortyseah.zmanim.StartingToday
-import app.fortyseah.zmanim.Widget
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.luach.ui.model.ZmanChoice
@@ -20,8 +17,11 @@ import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.PlacedTile
+import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
