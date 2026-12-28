@@ -1,0 +1,20 @@
+{
+  "name": "Chabad: a longer haflagah is kept past a hefsek that did not count",
+  "notes": "Synthetic. As fixture 28: a sighting on 15 October 2023, by day, a hefsek on the 19th and a mikvah on the 26th, and a sighting on 20 November. The hefsek of 24 November is cancelled by a bedikah that evening that found blood, and one on the 25th counts. The interval between the sightings, 64 onahs from the night after the first hefsek, is kept until it is passed, so it is counted again from the night after the last hefsek (vestos.haflagah-kept).",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2023-12-25", "2023-12-31"],
+  "entries": [
+    { "type": "sighting", "at": "2023-10-15T10:00" },
+    { "type": "hefsek", "at": "2023-10-19T15:30" },
+    { "type": "mikvah", "at": "2023-10-26T20:00" },
+    { "type": "sighting", "at": "2023-11-20T10:00" },
+    { "type": "hefsek", "at": "2023-11-24T15:30" },
+    { "type": "shailah", "at": "2023-11-24T21:00", "aboutBedikah": true, "outcome": "niddah" },
+    { "type": "hefsek", "at": "2023-11-25T15:30" }
+  ],
+  "expect": {
+    "onahs": { "day of 2023-12-27": ["haflagah64-onahs"] },
+    "onahsComplete": true
+  }
+}

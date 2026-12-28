@@ -20,6 +20,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -175,7 +176,7 @@ class EntryRepositoryTest {
     @Test
     fun onlyAShailahTakesAnAnswer() {
         val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-12-06T18:00:00Z"), brooklyn)
-        assertEquals(e, entries.edit(e.id, kind = ShailahKind.STAIN, outcome = ShailahOutcome.NIDDAH))
+        assertEquals(e, entries.edit(e.id, kind = ShailahKind.SPOTTING, outcome = ShailahOutcome.NIDDAH))
     }
 
     @Test
@@ -193,15 +194,15 @@ class EntryRepositoryTest {
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-06T18:00:00Z"),
                 brooklyn,
-                kind = ShailahKind.STAIN,
+                kind = ShailahKind.SPOTTING,
             )
-        assertEquals(ShailahKind.STAIN, s.shailahKind)
+        assertEquals(ShailahKind.SPOTTING, s.shailahKind)
         assertEquals(ShailahOutcome.PENDING, s.shailahOutcome)
 
         store.noteOnAnswer(s.id, "Rabbi K., by phone")
         val answered = entries.edit(s.id, outcome = ShailahOutcome.CONTINUE)
         assertEquals("Rabbi K., by phone", answered.answerNote)
-        assertEquals(ShailahKind.STAIN, answered.shailahKind)
+        assertEquals(ShailahKind.SPOTTING, answered.shailahKind)
         // Its one note takes the place of both.
         val noted = entries.edit(s.id, note = "Rabbi K.")
         assertEquals("Rabbi K." to null, noted.note to noted.answerNote)
@@ -216,6 +217,19 @@ class EntryRepositoryTest {
         assertEquals(ShailahKind.OTHER, entries.edit(s.id, kind = ShailahKind.OTHER).shailahKind)
         val sighting = entries.edit(s.id, type = EntryType.SIGHTING)
         assertTrue(StoredEntry.SHAILAH_KEYS.none { it in sighting.payload })
+    }
+
+    @Test
+    fun spottingIsStillSavedAsAStain() {
+        val at = Instant.parse("2026-12-06T18:00:00Z")
+        val spot = entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.SPOTTING)
+        assertEquals(JsonPrimitive("stain"), spot.toRecord().payload["kind"])
+        assertTrue(spot.toEngineEntry().aboutSpotting)
+        // An older entry with no kind is not one, nor is one about a bedikah.
+        assertFalse(entries.add(EntryType.SHAILAH, at, brooklyn).toEngineEntry().aboutSpotting)
+        assertFalse(
+            entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.BEDIKAH).toEngineEntry().aboutSpotting,
+        )
     }
 
     @Test
@@ -250,7 +264,7 @@ class EntryRepositoryTest {
                 EntryType.SIGHTING,
                 s.at,
                 brooklyn,
-                kind = ShailahKind.STAIN,
+                kind = ShailahKind.SPOTTING,
                 outcome = ShailahOutcome.NIDDAH,
             )
         assertTrue(e.payload.isEmpty())

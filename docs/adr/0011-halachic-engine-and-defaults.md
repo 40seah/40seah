@@ -3,7 +3,8 @@
 - Status: Accepted (parts extended by ADR 0017; the preset is Chassidish since [0028](0028-chassidish-preset.md)); most
   rules are fixed in code since [0031](0031-booklet-rules-fixed-in-code.md); the button no longer opens a pending
   shailah since [0034](0034-outside-review-engine-fixes.md); the open cycle follows where she is now since
-  [0082](0082-the-open-cycle-follows-where-she-is-now.md)
+  [0082](0082-the-open-cycle-follows-where-she-is-now.md); amended by
+  [0129](0129-a-question-before-a-hefsek-is-kept-and-a-bedikah-not-clean-moves-it.md)
 - Date: 2026-12-12
 
 ## Context

@@ -657,6 +657,15 @@ class ShowingTest {
     }
 
     @Test
+    fun aSpotFromBeforeHerHefsekIsOpenOnNeitherPhone() {
+        hers.add(History().apply { spotting("2026-12-30T10:00") })
+        pair()
+        listOf(herModel, hisModel).forEach { model ->
+            assertEquals(listOf(herShailah.id), model.shailahs.openShailahs().map { it.id })
+        }
+    }
+
+    @Test
     fun onlyHerPhoneKeepsTheDaysThatAnUpdateIsComparedBy() {
         pair()
         listOf(herModel, hisModel).forEach { it.leaveApp() }

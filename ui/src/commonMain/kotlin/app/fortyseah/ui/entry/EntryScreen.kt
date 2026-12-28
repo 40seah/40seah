@@ -34,14 +34,15 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
+import app.fortyseah.engine.facts.AnswerPreview
 import app.fortyseah.engine.facts.MikvahNights
-import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.facts.WhenWasIt
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.ui.EntryDraft
 import app.fortyseah.ui.model.DAY_SLOTS
+import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_answer
@@ -154,7 +155,7 @@ fun EntryScreen(
     actions: EntryActions,
     /** Opens the city search for the entry's place, over this screen. */
     onSearchPlace: () -> Unit,
-    preview: (EntryDraft) -> TodayView?,
+    preview: (EntryDraft) -> AnswerPreview?,
 ) {
     val p = LocalPalette.current
     val tz = draft.place.timeZone
@@ -217,7 +218,7 @@ fun EntryScreen(
             // What a shailah is about: a second, smaller row inside the Type block, which grows by it.
             if (draft.type == EntryType.SHAILAH) {
                 ChipsBlock(null) {
-                    ShailahKind.entries.forEach { kind ->
+                    draft.kinds.forEach { kind ->
                         ShailahPill(
                             kindName(kind),
                             onClick = { actions.pickKind(kind) },
@@ -266,7 +267,8 @@ fun EntryScreen(
                 value = place,
                 onClick = { open(Picker.PLACE) },
             )
-            if (draft.type == EntryType.SHAILAH) {
+            // A spot from before a hefsek is only kept: it has no answer.
+            if (draft.type == EntryType.SHAILAH && draft.kinds != EntryChoices.beforeHefsek) {
                 ListRow(
                     stringResource(Res.string.entry_answer),
                     value = answerName(draft.outcome),

@@ -19,8 +19,8 @@ data class FixedRules(
      */
     val beinonisSecondDay: Int,
     /**
-     * The app's own, not a halachic value (ADR 0031): a sighting this many days after a period began with no hefsek
-     * or mikvah between, or after the clean days with no mikvah, starts a new period flagged as missing entries.
+     * The app's own, not a halachic value (ADR 0031): a sighting this many days after a period began, or its clean days
+     * ended, with entries missing between, begins a new one and is flagged. Blood then is another flow (ADR 0129).
      */
     val missingEntriesDays: Int,
     /**

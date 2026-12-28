@@ -3,6 +3,7 @@ package app.fortyseah.ui.text
 import androidx.compose.runtime.Composable
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.text.dateLineText
@@ -48,7 +49,7 @@ import app.fortyseah.ui.res.onah_when_night
 import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
-import app.fortyseah.ui.res.shailah_kind_stain
+import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_before_sunset
 import app.fortyseah.ui.res.slot_morning
@@ -144,12 +145,12 @@ fun typeNameResource(type: EntryType): StringResource =
         EntryType.MISSED_BEDIKAH -> Res.string.type_missed_bedikah
     }
 
-/** What a shailah is about: "Stain". */
+/** What a shailah is about: "Spotting". */
 @Composable
 fun kindName(kind: ShailahKind): String =
     stringResource(
         when (kind) {
-            ShailahKind.STAIN -> Res.string.shailah_kind_stain
+            ShailahKind.SPOTTING -> Res.string.shailah_kind_spotting
             ShailahKind.BEDIKAH -> Res.string.shailah_kind_bedikah
             ShailahKind.OTHER -> Res.string.shailah_kind_other
         },
@@ -179,6 +180,20 @@ fun answerName(outcome: ShailahOutcome): String =
 @Composable
 fun answerState(outcome: ShailahOutcome): String =
     if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.answer_waiting) else answerName(outcome)
+
+/** What a shailah is about, with its answer or that it [waits] for one: "Bedikah · Niddah". Null for any other entry. */
+@Composable
+internal fun shailahState(
+    entry: StoredEntry,
+    waits: Boolean,
+): String? {
+    if (entry.type != EntryType.SHAILAH) return null
+    val outcome = entry.shailahOutcome
+    return listOfNotNull(
+        entry.shailahKind?.let { kindName(it) },
+        if (waits || outcome != ShailahOutcome.PENDING) answerState(outcome) else null,
+    ).takeIf { it.isNotEmpty() }?.let { dateLineText(it) }
+}
 
 /**
  * [text] with the city its time or day is for: "4:29 PM · Brooklyn, NY", or its coordinates when it has no name and is
@@ -316,7 +331,7 @@ fun statusText(
         }
 
         is StatusLine.NextOnah -> {
-            stringResource(Res.string.status_next_onah, onahWhen(weekdayText(line.date.dayOfWeek), line.onah))
+            stringResource(Res.string.status_next_onah, onahOf(line.date, line.onah))
         }
 
         is StatusLine.ShailahPending -> {
@@ -555,6 +570,18 @@ fun onahWhen(
     onah: Onah,
 ): String = stringResource(if (onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day, day)
 
+/** An onah of [date] as people call it: "Wednesday night", and the night after Shabbos "Motzei Shabbos". */
+@Composable
+fun onahOf(
+    date: LocalDate,
+    onah: Onah,
+): String =
+    if (onah == Onah.NIGHT && date.dayOfWeek == DayOfWeek.SATURDAY) {
+        stringResource(Res.string.motzei_shabbos)
+    } else {
+        onahWhen(weekdayText(date.dayOfWeek), onah)
+    }
+
 /**
  * A day the entry screen asks about, or by [nights] a mikvah's night: its name, and the date to stand under it, whose
  * weekday is left out where the name has it. "Today" is only the day an entry [madeNow] is of.
@@ -572,13 +599,7 @@ fun askedDayLines(
             else -> null
         }
     if (near != null) return near to shortDateText(date)
-    val weekday = weekdayText(date.dayOfWeek)
-    val name =
-        when {
-            nights == null -> weekday
-            date.dayOfWeek == DayOfWeek.SATURDAY -> stringResource(Res.string.motzei_shabbos)
-            else -> onahWhen(weekday, Onah.NIGHT)
-        }
+    val name = if (nights == null) weekdayText(date.dayOfWeek) else onahOf(date, Onah.NIGHT)
     return name to dayMonthText(date)
 }
 

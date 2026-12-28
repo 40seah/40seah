@@ -899,6 +899,18 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds it: DT pp. כד to כה [33 to 34] ("אין בכתמים משום וסת ... ואפילו אם ראתה את הכתם שלוש פעמים רצופות ביום ה-15 אינה קובעת בזה וסת"); DT p. סט [78] ("אם האשה רואה דם על בגדיה או על גופה בלי הרגשה, אין היא יכולה לקבוע וסת על פי זה, כי דין ראיה זו כדין כתמים"); DTH 2:32 and Q&A יז, pp. 49 to 50 [47 to 48] ("ת: ראיית כתם היא מדרבנן ולכן לא קובעת וסת")
   - Who holds otherwise: A stain below the size ("כתם שאין בו שיעור") that regularly comes two or three days before the flow: the vest is reckoned from the flow only, "וטוב להתרחק מתשמיש יומיים-שלשה לפני" (DTH Q&A after יז, p. 50 [48]; posthumous edition only; not modelled). A stain that is tahor can be the sign of a vest haguf: DTH 2:32, p. 50 [48] ("אמנם מציאת כתם טהור יכולה להיות וסת הגוף סימן"; posthumous edition only; not modelled)
 
+### Fixed in code: A spot, or an answer of niddah, before the hefsek
+
+- `chassidish`: She is niddah already, so a spot is only kept, with no answer to wait for, and an answer of niddah begins no period. Blood on a bedikah then sets a vest only as `vestos.bedikah-blood` says, and any other answer sets none. Blood after a hefsek, also one cancelled, or 14 days or more after the flow began, is another flow, which sets a vest of its own where such blood sets one. A bedikah that was not clean moves the hefsek to the day after, and cancels a hefsek made earlier that day; in the clean days it begins them again, and the hefsek may be the same day. The same for every preset **(owner's decision of 27 December 2026 until it becomes a setting, ADR 0129)**
+  - Who holds it: Later blood does not begin the days before the hefsek again: BB 14:4, p. 177. They are counted after a stain too: SA and Rema 196:11. A stain sets no vest: SA 190:54. The same day in the clean days: Code of Jewish Family Purity, pp. 25, 33 to 34. For the hefsek of the day after, no sefer read on it: the cautious side. For another flow, no sefer read on it
+  - Who holds otherwise: Blood after a clean night and day is a second date to keep: Chut Shani 184, p. 48; Minchas Ish 4:85 to 88, pp. 365 to 369, also for a drop on a bedikah cloth
+- `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0129)**
+  - Who holds it: Until she checks she is presumed to be still seeing, also when it seemed to stop: TK 24, vol. 2, p. 622. The rest as Chassidish
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish **(owner's decision until it becomes a setting, ADR 0129)**
+  - Who holds it: SA 196:11 and 190:54. The rest as Chassidish
+  - Who holds otherwise: as Chassidish
+
 ### Fixed in code: A shailah with no answer yet
 
 - `chassidish`: She stays apart until the answer, also when she asked while permitted, and also once she enters the mikvah; with the answer OK she is permitted from the mikvah on, the same for every preset **(owner's decision until it becomes a setting, ADRs 0027 and 0120)**

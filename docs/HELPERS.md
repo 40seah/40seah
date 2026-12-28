@@ -66,6 +66,7 @@ A value or piece that is missing is added here, once.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
+  - `LittleRing`: the ring in the corner of a day whose bedikah was not clean.
   - `AppMark`: the app icon's tile on Welcome.
 
 For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
@@ -479,15 +480,16 @@ beside its own.
 - `typeName` and `typeNameResource`: an entry type.
 - `kindName`: what a shailah is about.
 - `answerName`: a shailah's answer as a choice.
-- `answerState`: a shailah's state on a line of its own, such as under it on the day card.
+- `answerState`: a shailah's state on a line of its own, that it waits or its answer.
+- `shailahState`: what a shailah is about with that state, under it on the day card.
 - `onahName`: "Night onah" or "Day onah".
 - `onahWhen`: a day already in words with its onah, "Wednesday night".
+- `onahOf`: a date's onah by its weekday, "Wednesday night", and the night after Shabbos "Motzei Shabbos".
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
 - `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
-  "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11". A mikvah's
-  night after Shabbos is "Motzei Shabbos".
+  "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
 - `kavuaText`: a kavua pattern in words.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
@@ -913,11 +915,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/CalendarTints.kt`
 
-- `rememberTints`: draws a day's tints and hatch behind its square, for the shared calendar's `behind`.
+- `rememberTints`: draws a day's tints, hatch and little ring behind its square, for the shared calendar's `behind`.
 - `TintKey`: what each tint means, under the weeks.
 - `Swatch`, `TintSwatch`, `tintName`: a small sample of what the squares show, for a key, one drawn as a tint is, and
   the tint's name beside it.
 - `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
+- `drawNotClean`: the little ring of a day whose bedikah was not clean, around the point it is given.
 
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/CalendarScreen.kt` _(selected)_
 
@@ -950,7 +953,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Weeks`: weeks of the calendar's day squares, tapped as the calendar's are, or a picture of them with no tap. What
   they show gives way to their height (ADR 0113), by the rules in `model/WeekLines.kt`.
-- `DayDrawing`: what an app draws behind a day, given its `DayCell` and whether the week starts or ends there.
+- `DayDrawing`: what an app draws behind a day, given its `DayCell`, whether the week starts or ends
+  there, and the `DayRoom` its lines leave.
 - `weekLines`, `normalText`: how high a week's lines are and how wide its widest time, at a text size; and the phone's
   normal one.
 - `WeeksSide`, `dayWidth`: the margin at either side of the weeks, and how wide that leaves a day.
@@ -1240,7 +1244,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `entryDays`: the day, and for a sighting or mikvah the onah, each entry of the last three periods counts for, to
     compare after an update (ADR 0124).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
-  - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
+  - `openShailahs`: the shailahs still waiting for an answer, which a spot from before a hefsek is not (ADR 0129).
+  - `awaitedHefsekAt`: whether she waited for a hefsek at a moment, when a shailah can only be about spotting.
+  - `preview` (`AnswerPreview`), `closing`, `pastPeriodTime`: Today as if a shailah were answered and whether it would
+    count as a sighting, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
   `MOMENT`: where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, at noon
   until she chooses a time, or just before a limit; and a moment past an entry.
@@ -1256,15 +1263,16 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, or open
   once she entered the mikvah, which keeps her separated until it is answered.
 - `day`, `StatusLine.Dated`: the day a status line names, for opening it in the calendar, carried on the line.
-- `Caution`, `of`, `aboutTonight`: the engine flag Today names in its second line, the one most needing a rav first,
-  and the first about mikvah night at a given night.
+- `Caution`, `of`, `aboutTonight`: the engine flag Today names, the most pressing first, and the first about mikvah
+  night at a given night.
 - `DayName`: what people call the day: the calendar's weekday, or Shabbos, Yom Tov and the night after them.
 - `restEndedBefore`: the last stretch of Shabbos and Yom Tov to end, today or yesterday, on a `HalachicClock`: the day's
   name and what she is asked after it go by it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Tints.kt` _(selected)_
 
-- `Shade`, `DayTints`: a day's tints by kind of separation, and where a shailah waits on it, as shares of the day.
+- `Shade`, `DayTints`: a day's tints by kind of separation, and where a shailah waits on it, as shares of the day; and
+  whether a bedikah of it was not clean.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Spans.kt`
 
@@ -1346,7 +1354,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/Flows.kt` _(selected)_
 
-- `Flows`: where each period's flow lies (`duringLaterFlow`), and a haflagah's count in days or in onahs by the
+- `Flows`: where each flow lies (`duringLaterFlow`), and a haflagah's count in days or in onahs by the
   setting: `inOnahs`, `intervalAt`, `afterInterval`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/OnahWindows.kt` _(selected)_
@@ -1360,6 +1368,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
 
+- `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
@@ -1719,7 +1728,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
 - `History`: builds entries one line each, in local time at a place, or at an instant recorded at another place;
-  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah;
+  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah, `spotting` one about a spot;
   `timeline` works it out where she is now; `todayView` is what Today shows at a local time; `snapshot` is the
   engine's snapshot at an instant, where she is then.
 - `add`: saves a `History` in a store.
@@ -1836,7 +1845,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `pixels`: what a scene draws on, which `whileComposed` and the drawings close with it, as Compose does not.
 - `usePixels`: what a test reads from the pixels of a frame of a scene kept on screen; closes it after.
 - `at`: the color of one pixel of a drawing, by where it stands in dp.
-- `shows`: whether any pixel of a drawing is exactly a palette color.
+- `shows`, `pixelsOf`: whether any pixel of a drawing is exactly a palette color, and where those are.
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size and one
   pixel per dp, and fails on anything it shows only in part: clipped by anything but a list scrolling up and down,
   squeezed to no size, under the camera's cutout or the side buttons, or a text cut short, running past its box or
@@ -1899,6 +1908,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
   some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
   drawn.
+- `isDescribedFrom`: whether what a screen reader says of a node starts with a text, as a day's square does with its date.
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `scrollPageBy`, `pageScroll`: scrolls the page on top of a scene, and reads how far down it is.

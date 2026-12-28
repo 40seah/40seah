@@ -9,7 +9,6 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions.CustomActions
 import androidx.compose.ui.semantics.SemanticsActions.OnClick
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
@@ -44,6 +43,7 @@ import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.heard
+import app.fortyseah.screenkit.isDescribedFrom
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodeShowing
@@ -109,7 +109,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
                     { plainGrid(it, today) },
                     {},
                     legend = { Text(LEGEND) },
-                ) { day, start, end ->
+                ) { day, start, end, _ ->
                     drawn += Triple(day.date, start, end)
                 }
             }
@@ -342,12 +342,6 @@ class CalendarScreenshotTest : ScreenshotTests() {
         }
         assertEquals(CalendarView(otherDates = true, holidays = HolidayLevel.TIMES), kept)
     }
-
-    /** Whether what a screen reader says for [node] starts with [start], as a day square's does with its date. */
-    private fun isDescribedFrom(
-        node: SemanticsNode,
-        start: String,
-    ) = descriptionsOf(node).any { it.startsWith(start) }
 
     private companion object {
         const val LEGEND = "what it means"

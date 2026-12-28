@@ -18,14 +18,15 @@ import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
+import app.fortyseah.engine.facts.AnswerPreview
 import app.fortyseah.engine.facts.StatusLine
-import app.fortyseah.engine.facts.TodayView
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_effect_niddah
+import app.fortyseah.ui.res.answer_effect_niddah_already
 import app.fortyseah.ui.res.answer_effect_ok
 import app.fortyseah.ui.res.shailos_none
 import app.fortyseah.ui.res.shailos_title
@@ -49,7 +50,7 @@ internal fun answerEffect(
     /** Where [preview] works out its times. */
     previewedAt: Place,
     key: Any?,
-    preview: () -> TodayView?,
+    preview: () -> AnswerPreview?,
 ): List<String> =
     when (outcome) {
         ShailahOutcome.PENDING -> {
@@ -61,11 +62,18 @@ internal fun answerEffect(
         }
 
         ShailahOutcome.NIDDAH -> {
-            val view = remember(key) { preview() }
+            val answered = remember(key) { preview() }
+            val counts =
+                if (answered?.isSighting == false) {
+                    stringResource(Res.string.answer_effect_niddah_already)
+                } else {
+                    val sighting = stringResource(Res.string.answer_effect_niddah, timeText(at, place.timeZone))
+                    textInPlace(sighting, place, current = previewedAt)
+                }
             // Other shailahs still open are not this answer's doing.
-            val counts = stringResource(Res.string.answer_effect_niddah, timeText(at, place.timeZone))
-            listOf(textInPlace(counts, place, current = previewedAt)) +
-                view
+            listOf(counts) +
+                answered
+                    ?.today
                     ?.lines
                     .orEmpty()
                     .filterNot { it is StatusLine.ShailahPending }
@@ -107,7 +115,7 @@ fun ShailahPill(
 @Composable
 internal fun askAnswer(
     outcome: ShailahOutcome,
-    preview: (String, ShailahOutcome) -> TodayView?,
+    preview: (String, ShailahOutcome) -> AnswerPreview?,
     onAnswer: (String, ShailahOutcome) -> Unit,
     /** Where [preview] works out its times. */
     here: Place,
@@ -128,7 +136,7 @@ internal fun askAnswer(
 @Composable
 fun ShailahListScreen(
     shailahs: List<StoredEntry>,
-    preview: (String, ShailahOutcome) -> TodayView?,
+    preview: (String, ShailahOutcome) -> AnswerPreview?,
     onOpen: (String) -> Unit,
     onAnswer: (String, ShailahOutcome) -> Unit,
     onBack: () -> Unit,

@@ -1,0 +1,21 @@
+{
+  "name": "Chabad: blood on a bedikah that cancels a hefsek sets the vest after a stain",
+  "notes": "Synthetic. A spot answered niddah on Sunday 3 January 2027, which sets no vest, a hefsek on Thursday 7 January, and that evening at 9 PM a bedikah that was not clean. It cancels the hefsek, and is the first blood of this period that sets a vest in this preset (vestos.bedikah-blood). It is the night of 29 Teves: 29 Shevat and day 30, counting that day, are both the night of 5 February, and Chabad keeps day 30 by day too.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-01-03", "2027-02-20"],
+  "entries": [
+    { "type": "shailah", "at": "2027-01-03T10:00", "aboutSpotting": true, "outcome": "niddah" },
+    { "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "type": "shailah", "at": "2027-01-07T21:00", "aboutBedikah": true, "outcome": "niddah" }
+  ],
+  "expect": {
+    "cycles": [{ "restart": false }],
+    "flags": ["hefsek_not_clean"],
+    "onahs": {
+      "night of 2027-02-05": ["beinonis30", "hachodesh"],
+      "day of 2027-02-06": ["beinonis30"]
+    },
+    "onahsComplete": true
+  }
+}

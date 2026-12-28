@@ -82,7 +82,7 @@ fun <T> CalendarScreen(
     onView: (change: (CalendarView) -> CalendarView) -> Unit = {},
     onStripHinted: (() -> Unit)? = null,
     legend: @Composable () -> Unit = {},
-    behind: DayDrawing<T> = { _, _, _ -> },
+    behind: DayDrawing<T> = { _, _, _, _ -> },
 ) {
     val hebrew = view.hebrew
 

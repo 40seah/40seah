@@ -65,8 +65,11 @@ import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
-/** What an app draws behind a day of the calendar, over its whole square, knowing where the week starts and ends. */
-typealias DayDrawing<T> = DrawScope.(cell: DayCell<T>, weekStart: Boolean, weekEnd: Boolean) -> Unit
+/**
+ * What an app draws behind a day of the calendar, over its whole square, knowing where the week starts and ends and
+ * the room the day's own marks take.
+ */
+typealias DayDrawing<T> = DrawScope.(cell: DayCell<T>, weekStart: Boolean, weekEnd: Boolean, room: DayRoom) -> Unit
 
 /** A day over what the app draws [behind] it. With no [onClick] it is a picture of a day. */
 @Composable
@@ -98,12 +101,12 @@ private fun <T> DaySquare(
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            behind(cell, weekStart, weekEnd)
+            behind(cell, weekStart, weekEnd, room)
             cell.holiday?.takeIf(room::showsLine)?.let { mark ->
                 val gap = Space.Tight.toPx()
                 val start = if (mark.first) gap else 0f
                 val end = size.width - if (mark.last) gap else 0f
-                val y = (if (room.pictures) Space.Tight + Sizes.InlineIcon / 2 else Space.Tight).toPx()
+                val y = room.line.dp.toPx()
                 drawLine(
                     ink,
                     Offset(if (rtl) size.width - start else start, y),

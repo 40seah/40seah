@@ -108,15 +108,19 @@ class KavuaTest {
         val after = h.timeline(settings, LocalDate(2027, 7, 1), LocalDate(2027, 8, 31)).kavuahs.single()
         assertNotNull(after.uprootedFrom, "uprooted by three periods off it")
         // A flow the day after a finding is that finding's period: the interval still counts from the finding.
-        val flow =
-            findings().apply {
-                bloodOnBedikah("2027-04-21T10:00")
-                sighting("2027-04-22T10:00")
-            }
-        assertEquals(
-            listOf("kavua-haflagah28"),
-            flow.timeline(settings, LocalDate(2027, 5, 18), LocalDate(2027, 5, 18)).kinds("day of 2027-05-18"),
-        )
+        // So too weeks into a wait that a stain began (ADR 0129).
+        for (before in listOf<History.() -> Unit>({}, { spotting("2027-04-04T10:00", ShailahOutcome.NIDDAH) })) {
+            val flow =
+                findings().apply {
+                    before()
+                    bloodOnBedikah("2027-04-21T10:00")
+                    sighting("2027-04-22T10:00")
+                }
+            assertEquals(
+                listOf("kavua-haflagah28"),
+                flow.timeline(settings, LocalDate(2027, 5, 18), LocalDate(2027, 5, 18)).kinds("day of 2027-05-18"),
+            )
+        }
     }
 
     @Test
