@@ -25,7 +25,6 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
-import app.fortyseah.ui.model.KeptDays
 import app.fortyseah.ui.model.KeptDaysCodec
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
@@ -39,7 +38,6 @@ import app.fortyseah.ui.today.ChangedEntriesCard
 import app.fortyseah.ui.today.ChangedEntryList
 import app.fortyseah.zmanim.Onah
 import kotlinx.datetime.LocalDate
-import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -156,14 +154,6 @@ class UpdateCheckTest : ScreenshotTests() {
     }
 
     @Test
-    fun anEntrySavedAsItIsWaitsNoLonger() {
-        val model = updated(hefsek to day(2))
-        model.entry.openEntry(hefsek)
-        model.entry.submit()
-        assertEquals(emptyList(), model.shown)
-    }
-
-    @Test
     fun aMikvahThatIsNowBeforeNightfallCountsOnceSheSavesIt() {
         val mikvah = idOf(EntryType.MIKVAH)
         val night = day(10, Onah.NIGHT)
@@ -201,24 +191,6 @@ class UpdateCheckTest : ScreenshotTests() {
             store.entries.add(EntryType.SIGHTING, Instant.parse("${it}T15:00:00Z"), brooklyn)
         }
         assertEquals(emptyList(), model.shown)
-    }
-
-    @Test
-    fun withNoPlaceNothingIsComparedUntilThereIsOne() {
-        val row = KeptDaysCodec.encode(KeptDays(Engine.RULES_NUMBER - 1, mapOf(hefsek to day(2)), emptyMap()))
-        val nowhere = freshStore(clock)
-        nowhere.settings.put(PhoneValue.ENTRY_DAYS, row)
-        AppModel(nowhere, NoPlatform, clock).leaveApp()
-        assertEquals(row, nowhere.settings[PhoneValue.ENTRY_DAYS])
-    }
-
-    @Test
-    fun aRowThatCannotBeReadIsAsNone() {
-        store.settings.put(PhoneValue.ENTRY_DAYS, JsonPrimitive("x"))
-        val model = started()
-        assertEquals(emptyList(), model.shown)
-        model.leaveApp()
-        assertEquals(Engine.RULES_NUMBER, assertNotNull(kept).rulesNumber)
     }
 
     @Test

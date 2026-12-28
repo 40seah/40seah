@@ -76,18 +76,12 @@ object Engine {
         now: Instant,
     ): String {
         val today = place.dateOf(now)
+        val first = entries.firstDate(place, today)
         // A clock of its own, as the app's is not shared across threads; both runs use it, so zmanim are worked out once.
         val clock = HalachicClock(settings.time)
         val current = EntriesNow(entries, settings, place, now, clock)
         val timeline =
-            computeTimeline(
-                current.counted,
-                settings,
-                place,
-                entries.firstDate(place, today),
-                today.plusDays(REPORT_AHEAD_DAYS),
-                clock,
-            )
+            computeTimeline(current.counted, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), clock)
         val status = status(current.counted, settings, place, now, clock)
         // Every list in Timeline, so a new one is added here too.
         val items =

@@ -4,7 +4,10 @@ import app.fortyseah.places.Place
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-/** What the user recorded. Everything else is calculated from the entries, and never stored but as ADR 0124 says. */
+/**
+ * What the user recorded. Only entries are stored, and everything else is calculated from them, but for what ADR 0124
+ * keeps.
+ */
 enum class EntryType {
     SIGHTING,
     HEFSEK,
