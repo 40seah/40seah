@@ -121,7 +121,7 @@ private fun HalachicClock.dayAround(
 
 /**
  * The day of [date] if [instant] falls in it: from the clock's dawn, or the nightfall before it if that is later, to
- * nightfall. Where no nightfall comes the end is null, and it is night once the sun is as far down as at dawn.
+ * nightfall. Where no nightfall comes the end is null, and it is night once the sun is 16.1° down.
  */
 private fun HalachicClock.dayOf(
     date: LocalDate,

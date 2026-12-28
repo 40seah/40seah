@@ -31,7 +31,8 @@ poskim. 40seah's clock fills in times of its own on such days (ADR 0010).
   moves: a beginning to nightfall, and an end back to dawn, or to the nightfall before it where dawn comes first, by
   the days below. KosherKotlin moves it by one civil date's dawn and nightfall, which misses a nightfall after 12 AM.
   Where the sun does not rise and nightfall is in minutes, it is night for this once the sun is 16.1° down, as at the
-  first dawn, by the owner's decision of 27 December 2026.
+  first dawn, by the owner's decision of 27 December 2026. That only tells whether a time moves, and is never itself
+  the beginning.
 - **One function says what the sun does on a day,** `HalachicClock.sunDay`, by the day at the place:
 
   | `SunKind` | The day goes by |
