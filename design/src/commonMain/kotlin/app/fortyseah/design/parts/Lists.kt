@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,6 +42,8 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
@@ -49,6 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.center
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.Corner
 import app.fortyseah.design.theme.LineIcon
@@ -204,9 +208,22 @@ private fun RowValue(
     mark: String? = null,
 ) {
     val p = LocalPalette.current
+    var onTheLeft by remember { mutableStateOf(false) }
+    // The two line up on the side of the row they are on: at its end beside the title, at its start under it.
+    val side =
+        Alignment.Horizontal { size, space, direction ->
+            (if (onTheLeft) AbsoluteAlignment.Left else AbsoluteAlignment.Right).align(size, space, direction)
+        }
     // With large text the value grows more slowly than the title, so the title stays the first thing read.
     CapFontScale(VALUE_MAX_SCALE, VALUE_GROWTH) {
-        Column(horizontalAlignment = Alignment.End) {
+        Column(
+            Modifier.onPlaced {
+                onTheLeft = it.boundsInParent().center.x <
+                    it.parentCoordinates!!
+                        .size.center.x
+            },
+            horizontalAlignment = side,
+        ) {
             Text(
                 text,
                 style = MaterialTheme.typography.bodySmall,

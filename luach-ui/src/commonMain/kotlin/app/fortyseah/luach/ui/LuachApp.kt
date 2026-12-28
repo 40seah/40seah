@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.design.parts.PictureIcon
 import app.fortyseah.design.parts.SoftOutline
 import app.fortyseah.design.parts.TabFrame
+import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
@@ -21,12 +22,14 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
+import app.fortyseah.places.Place
 import app.fortyseah.shell.AppTheme
 import app.fortyseah.shell.PageStack
 import app.fortyseah.shell.WhatsNewSheet
 import app.fortyseah.shell.rememberNow
 import app.fortyseah.zmanim.ui.place.CheckTravel
 import app.fortyseah.zmanim.ui.place.TravelDialog
+import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -71,12 +74,28 @@ private fun Pages(
     model: LuachModel,
     now: Instant,
 ) {
+    val place = model.locations.place ?: return
     val open = model.pages.pages.last()
     TabFrame(LuachTab.entries, model.tab, model::selectTab, showTabs = open is LuachPage.Home) { modifier ->
         PageStack(model.pages.pages, onBack = model::back, isTab = { it is LuachPage.Home }) { page ->
             when (page) {
-                is LuachPage.Home -> TabPage(page.tab, model, now, modifier)
-                is LuachPage.Card -> CardOf(page, model)
+                is LuachPage.Home -> {
+                    TabPage(page.tab, model, place, now, modifier)
+                }
+
+                is LuachPage.Card -> {
+                    CardOf(page, model, place, now)
+                }
+
+                is LuachPage.OfZman -> {
+                    LuachCard(model, page, zmanName(zmanimCardTitle(page.key))) {
+                        ZmanPage(model, page.key, place, now)
+                    }
+                }
+
+                is LuachPage.Help -> {
+                    LuachCard(model, page, stringResource(page.topic.title)) { HelpPage(page.topic) }
+                }
             }
         }
     }
@@ -99,16 +118,14 @@ private fun Pages(
 private fun TabPage(
     tab: LuachTab,
     model: LuachModel,
+    place: Place,
     now: Instant,
     modifier: Modifier,
-) {
-    val place = model.locations.place ?: return
-    when (tab) {
-        LuachTab.ZMANIM -> ZmanimTab(model, place, now, modifier)
-        LuachTab.LUACH -> CalendarTab(model, place, now, modifier)
-        LuachTab.SIDDUR -> SiddurTab(modifier)
-        LuachTab.SETTINGS -> SettingsTab(model, modifier)
-    }
+) = when (tab) {
+    LuachTab.ZMANIM -> ZmanimTab(model, place, now, modifier)
+    LuachTab.LUACH -> CalendarTab(model, place, now, modifier)
+    LuachTab.SIDDUR -> SiddurTab(modifier)
+    LuachTab.SETTINGS -> SettingsTab(model, modifier)
 }
 
 /** The siddur's place among the tabs, until it is built. */

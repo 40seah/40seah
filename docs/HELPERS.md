@@ -284,7 +284,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Notes.kt`
 
 - `Note`: muted text that explains something on a card.
-- `TitledNote`: a title over a `Note`, then any buttons: the body of a notice or an offer on a card.
+- `TitledNote`: a title over a `Note`, then any buttons: the body of a notice or an offer on a card, or one of several on
+  a page, with `isHeading`.
 - `Hint`: a small muted line beside what it explains, such as "Saving automatically".
 - `FloatingNote`: a short message on a card floating over the page, such as the celebration's line.
 - `Modifier.sayChanges`: has a screen reader say a text when it appears or changes in place, such as "Copied".
@@ -362,7 +363,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `TextDialog`: a line of text to type.
 - `askFirst`: asks before a step that changes much, such as resetting Custom or answering a shailah Niddah from
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
-  value until she confirms, and its Cancel can say something else. Every confirmation uses it, never a sheet of its own.
+  value until she confirms, and its Cancel can say something else. Lines that can be
+  many scroll with `scrolls`. Every confirmation uses it, never a sheet of its own.
 - `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
   pressed, and a double tap on the window before does not answer it. It takes an optional `LineIcon` in the palette's
   `warning` color beside its title. All of it scrolls, so its buttons can be reached at the largest text on a short
@@ -478,7 +480,10 @@ beside its own.
 - `measureText`: how a time is measured, as a setting's value: "16.1°" or "Magen Avraham, 72 minutes".
 - `shitaText`: a shita's label: its measure, or a text by its key where the library gives none ("When two stars come
   out").
-- `onlyStricterText`: the library's warning on a shita to go by only to be stricter, where it is shown or chosen.
+- `authorityText`: whose shitos they are, by the name each has in the shitos' texts (`shita_gra`).
+- `shitaNote`: what stands under a shita to choose: its time, and the library's warning on it.
+- `warningText`: what the library warns of in a shita, "Only to be stricter".
+- `aboutText`: what a luach time is, and on which days it comes (`zman_dawn_about`).
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
@@ -550,8 +555,23 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 - `ENGLISH_ZMAN_NAMES`: the zmanim app's own English names of the zmanim (ADR 0132).
 - `OwnZmanNames`: draws a screen with the zmanim app's words for the zmanim, as `LocalZmanNames`.
-- `sunLine`, `noTimeText`: what the zmanim app says of a far northern day, and of a time such a day does not have.
+- `sunLine`: what the zmanim app says over the times of a far northern day.
+- `timeNote`: what it says beside a time: why it has none, or the date of one that is not on the day's own.
 - `timeLeftText`: how long is left until a time, "3 h 5 min".
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/SettingsTab.kt` _(selected)_
+
+- `LuachCard`: a settings page of the zmanim app over the tab he came from, with its title and the way back.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ZmanimPages.kt` _(selected)_
+
+- `presetText`: a preset's name with how many of its zmanim he changed, "Gra, 2 changed".
+- `PresetChoices`: the presets to pick from, in Settings and the first run, a group under a heading of its own.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/HelpPages.kt` _(selected)_
+
+- `HelpTopic`: a subject of the zmanim app's Help. A new one is one entry and its texts.
+- `HelpRow`: the row under a setting that opens the help on it.
 
 ## Shared definitions
 
@@ -572,6 +592,21 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   and `placeNeeded` that no screen can be drawn before it is.
 - `APP_NAME`: the app's name, never translated, in file names and reports; Welcome shows the same as `app_name`.
 - `changelogs`: 40seah's changelogs for What's new, from the app's files, with the repository's for the whole list.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ShitosKeeper.kt`
+
+- `ShitosKeeper`: the part of `LuachModel` that keeps whose shitos he goes by and what he changed of them (ADR 0135).
+  `clock` and `shitos` are what every list of times is worked out with.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/model/ZmanChoice.kt`
+
+- `ZmanChoice`: a zman whose shita is his to choose: the one it goes by, the common ones and the rest, with their times.
+  `DAILY` and `OCCASIONAL` are the zmanim the settings page lists.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/model/ChanukahRow.kt`
+
+- `how`: when a `ChanukahLighting` has the candles lit, "At tzeis".
+- `chanukahRow`: the row of the Chanukah candles on a day's list, or null.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ModelCore.kt` _(selected)_
 
@@ -860,7 +895,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `ZmanRow`, `How`: one row of the Zmanim tab, its time to the minute, with how it is found for the quiet line
   under it.
 - `ZmanimDay`: one day of the Zmanim tab, as the page shows it.
-- `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown.
+- `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown and any
+  rows of the app's own.
 - `keyRows`: a day card's three times.
 - `nextZman`: the next time to come.
 - `rowsNow`: the rows of today's page, with what is left of the night before after 12 AM, and tomorrow's first once
@@ -1115,6 +1151,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `dateOf`: the calendar date an instant falls on at a place, such as the date an entry was made on where it was
   made. Use it rather than converting the instant by hand.
+- `inIsrael`: whether a place is in Israel, for one-day Yom Tov and Ateret Torah's zmanim.
 - `LATITUDES`, `LONGITUDES` (internal to places): the degrees a place's coordinates lie in, for `Place`, the city
   list's file and its grid.
 
@@ -1146,8 +1183,11 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `HalachicClock.luachBySun`: the luach times of a day by what the sun does, as the zmanim app shows them.
 - `HalachicClock.fastOn`, `omerCountedOn`, `chanukahLitOn`, `kiddushLevanaIn`: from when until when a fast is kept, the
   Omer is counted and Kiddush Levana is said, and when Chanukah candles are lit, by the shitos given.
+- `tzeisBySun`: tzeis on a day by any one of `TZEIS_SHITOS`, as `luachBySun` has the luach times.
 - `ToldSpan`: such a span, each end to the minute on its strict side.
 - `ChanukahLighting`: the times the candles can be lit by on a weekday.
+- `CHAZON_ISH_MINUTES`: how long after sunset one of them is.
+- `ChanukahCandles`, `ChanukahEvening`: one night's candles: when, and whether Shabbos or his choice sets the time.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/SunDay.kt`
 
@@ -1162,7 +1202,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/TimeRules.kt` _(selected)_
 
-- `encodeTwilight`, `decodeTwilight`: a twilight's stored form, "minutes:72" or "degrees:8.5".
+- `encodeTwilight`, `decodeTwilight`: a twilight's stored form, "minutes:72", "degrees:8.5" or "shita:8.5-degrees".
 - `validOrNull`: a stored or typed value read, or null when it does not parse or fit (an `IllegalArgumentException`).
 - `measure`: how a twilight is measured, for its label.
 - `roundToTenth`, `STEPS_PER_DEGREE`: a number to a tenth, as fine as a degree setting goes, and the steps in a degree.
@@ -1177,13 +1217,25 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `only`: the shita of a time that has one alone, a switch among the settings and not a card.
 - `LuachZman`, `Shita`, `shitos`, `measure`: the luach times, which are only shown, each
-  with the side it is rounded to, its shitos from KosherKotlin and how each is measured. A new time or shita is one
-  entry here and its strings. Which are on to start is each app's own list (`STARTING_SHITOS` in 40seah).
-- `onlyStricter`: a shita that the library says to go by only to be stricter.
-- `Measure`: degrees, minutes, the Gra's or the Magen Avraham's day and the rest, for a shita's label.
+  with the side it is rounded to, its common shitos from KosherKotlin and how each is measured. A new time or shita is one
+  entry here and its strings. Which are on to start is each app's own list (`STARTING_SHITOS` in 40seah, a
+  `ZmanimPreset` in the zmanim app).
+- `ShitaWarning`: what the library warns of in a shita, or in a twilight by one (`TwilightRule.warning`).
+- `Measure`: degrees, minutes, whose day it goes by and the rest, for a shita's label.
 - `FIRST_DAWN`: the luach's first dawn, 16.1°, which `Dawn.DEGREES_16_1` reads too.
 - `LuachTime`: one luach time on a day, to the minute; `HalachicClock.luach` gives them, and leaves out one that does not
   come that day, such as the last time to eat chametz.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/LibraryShitos.kt`
+
+- `library`, `TZEIS_SHITOS`, `ShitaList`: every shita KosherKotlin has for a luach time, but chatzos, and for tzeis, the
+  common ones and the others. `LibraryShitosTest` checks that none is missing.
+- `Authority`: whose shita a time is, where the library tells it by a name.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`
+
+- `ZmanimPreset`: whose shitos the zmanim app goes by, a list that says only what differs from the one it is within
+  (ADR 0135). `ALL` has them in their order, `of` reads a stored one.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Rounding.kt`
 
@@ -1450,7 +1502,8 @@ keep the exact moment.
 - `time`, `putTime`: a moment kept for a setting, to the millisecond.
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
-- `putOrRemove`: saves a value, or removes the row when it is null.
+- `putOrRemove`: saves a value, or removes the row when it is null; `saveRows` does so for a whole table, such as the
+  zmanim's.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
 - `places`, `putPlaces`: a list of places kept for a setting, such as the cities he saved.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone, over the starting list its app gives.
@@ -1976,6 +2029,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   thread Compose tidies its scenes on.
 - `advance`: moves the clock of a scene's delays, a `UnconfinedTestDispatcher` of kotlinx-coroutines-test passed to
   `whileComposed` or `drawingApp` as `waits`, and ends each delay that is over by then. Without one they stand still.
+- `headingsDrawn`: every text a screen reader takes for a heading.
 - `textsDrawn`: every text a composed screen places, at once or some frames on, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, its placeholders filled if given, to compare with what
   `textsDrawn` found.

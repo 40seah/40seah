@@ -6,27 +6,41 @@ import androidx.compose.ui.platform.LocalLocale
 import app.fortyseah.design.text.ENGLISH
 import app.fortyseah.design.text.LocalZmanNames
 import app.fortyseah.design.text.appLanguageOf
+import app.fortyseah.design.text.shortDateText
+import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.sun_always_dark
 import app.fortyseah.luach.ui.res.sun_ask_rav
 import app.fortyseah.luach.ui.res.sun_never_dark
 import app.fortyseah.luach.ui.res.sun_never_rises
 import app.fortyseah.luach.ui.res.sun_never_sets
+import app.fortyseah.luach.ui.res.sun_no_time
 import app.fortyseah.luach.ui.res.sun_stays_high
 import app.fortyseah.luach.ui.res.time_left_days
 import app.fortyseah.luach.ui.res.time_left_hours
 import app.fortyseah.luach.ui.res.time_left_minutes
+import app.fortyseah.places.Place
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.Zman
+import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.res.shita_13_5_minutes_before_7_083_degrees
+import app.fortyseah.zmanim.ui.res.shita_16_1_degrees_to_7_083_degrees
+import app.fortyseah.zmanim.ui.res.shita_16_1_degrees_to_sunset
+import app.fortyseah.zmanim.ui.res.shita_2_hours_before_midday
+import app.fortyseah.zmanim.ui.res.shita_3_hours_before_midday
 import app.fortyseah.zmanim.ui.res.shita_after_midday
+import app.fortyseah.zmanim.ui.res.shita_only_stricter
+import app.fortyseah.zmanim.ui.res.shita_seasonal_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_before_sunset
 import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
 import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
+import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
+import kotlin.time.Instant
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /**
@@ -62,6 +76,13 @@ private val ENGLISH_DETAILS: Map<StringResource, String> =
         ZmanimRes.string.zmanim_before_sunset to "%1\$s before shkiah",
         ZmanimRes.string.zmanim_rule_minutes to "%1\$s after shkiah",
         ZmanimRes.string.shita_after_midday to "%1\$s after chatzos",
+        ZmanimRes.string.shita_seasonal_minutes to "%1\$s minutes zmaniyos",
+        ZmanimRes.string.shita_only_stricter to "Only l’chumra",
+        ZmanimRes.string.shita_16_1_degrees_to_sunset to "From alos at 16.1° to shkiah",
+        ZmanimRes.string.shita_16_1_degrees_to_7_083_degrees to "From alos at 16.1° to tzeis at 7.083°",
+        ZmanimRes.string.shita_3_hours_before_midday to "3 hours before chatzos",
+        ZmanimRes.string.shita_2_hours_before_midday to "2 hours before chatzos",
+        ZmanimRes.string.shita_13_5_minutes_before_7_083_degrees to "13.5 minutes before tzeis at 7.083°",
     )
 
 /** Degrees alone, as the other rows have them: this app's names already say which of the two twilights it is. */
@@ -75,26 +96,47 @@ internal fun OwnZmanNames(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalZmanNames provides words, content)
 }
 
-/** The quiet line over the times of a day on which the sun does something of its own; null on an ordinary day. */
+/** The quiet line over the times of a [day] on which the sun does something of its own; null on an ordinary one. */
 @Composable
-internal fun sunLine(sun: SunKind?): String? =
-    when (sun) {
-        null, SunKind.ORDINARY -> null
-        SunKind.NEVER_DARK -> stringResource(Res.string.sun_never_dark)
-        else -> stringResource(Res.string.sun_ask_rav, noTimeText(sun))
+internal fun sunLine(day: ZmanimDay): String? =
+    when (day.sun) {
+        null, SunKind.ORDINARY -> {
+            null
+        }
+
+        // Of tzeis and havdalah, one that is at midnight is not found by its measure; the sun may still reach the other.
+        SunKind.NEVER_DARK -> {
+            day.rows
+                .firstOrNull { it.how == null && (it.title == Zman.NIGHTFALL.title || it.title == Zman.HAVDALAH.title) }
+                ?.let { stringResource(Res.string.sun_never_dark, zmanName(it.title)) }
+        }
+
+        else -> {
+            stringResource(Res.string.sun_ask_rav, noTimeText(day.sun))
+        }
     }
 
 /** Why a day on which the sun does [sun] does not have one of the times. */
 @Composable
-internal fun noTimeText(sun: SunKind?): String =
+private fun noTimeText(sun: SunKind?): String =
     stringResource(
         when (sun) {
-            null, SunKind.ORDINARY, SunKind.NEVER_DARK -> Res.string.sun_stays_high
+            null, SunKind.ORDINARY -> Res.string.sun_no_time
+            SunKind.NEVER_DARK -> Res.string.sun_stays_high
             SunKind.NEVER_SETS -> Res.string.sun_never_sets
             SunKind.NEVER_RISES -> Res.string.sun_never_rises
             SunKind.ALWAYS_DARK -> Res.string.sun_always_dark
         },
     )
+
+/** What is said beside a time [at] of [date]: why it has none, by what the [sun] does, or which date it is on if another. */
+@Composable
+internal fun timeNote(
+    at: Instant?,
+    date: LocalDate,
+    place: Place,
+    sun: SunKind?,
+): String? = if (at == null) noTimeText(sun) else place.dateOf(at).takeIf { it != date }?.let { shortDateText(it) }
 
 /** How long is left, in its two largest units: "52 min", "3 h 5 min", "2 d 4 h". */
 @Composable

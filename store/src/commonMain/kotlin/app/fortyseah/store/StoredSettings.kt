@@ -57,7 +57,7 @@ private class LuachRow(
 open class StoredSettings(
     private val store: Store,
     /** The shitos on for each luach time until others are chosen: each app has its own, and one not named is off. */
-    private val starting: Map<LuachZman, List<Shita>>,
+    private val starting: () -> Map<LuachZman, List<Shita>>,
 ) {
     private val queries get() = store.db.settingsQueries
 
@@ -138,6 +138,17 @@ open class StoredSettings(
         value: JsonElement?,
     ) = if (value == null) remove(setting) else put(setting, value)
 
+    /**
+     * Saves each of [rows] under the setting its key names, or removes the row where it has none, in one transaction: a
+     * whole table, such as the zmanim's.
+     */
+    fun saveRows(
+        rows: Map<String, String?>,
+        setting: (String) -> Setting,
+    ) = store.transaction {
+        rows.forEach { (key, value) -> putOrRemove(setting(key), value?.let(::JsonPrimitive)) }
+    }
+
     /** The shitos on for each luach time on the Zmanim page; a row that is not a list is the starting list. */
     fun shitos(): Map<LuachZman, List<Shita>> =
         LuachZman.entries.associateWith { zman ->
@@ -145,7 +156,7 @@ open class StoredSettings(
             keys?.let { ZmanimTable.shitos(zman, it) } ?: starting(zman)
         }
 
-    private fun starting(zman: LuachZman): List<Shita> = starting[zman].orEmpty()
+    private fun starting(zman: LuachZman): List<Shita> = starting()[zman].orEmpty()
 
     fun saveShitos(
         zman: LuachZman,

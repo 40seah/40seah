@@ -740,8 +740,6 @@
     <string name="status_bedikah_missing">קיין בדיקה נישט פארשריבן אויף טאג %1$s פון 7</string>
     <string name="status_for_rav">%1$s · פרעגט א רב</string>
     <string name="bedikah_after_sunset">%1$s · נאך שקיעה</string>
-    <string name="section_help">הילף</string>
-    <string name="settings_sources">מקורות</string>
     <string name="source_label">מקור</string>
     <string name="source_missing_30th">געזעהן אום ל׳, און דער חודש דערנאך איז חסר</string>
     <string name="source_missing_30th_ruling">ווען זי זעהט אום ל׳ פונעם חודש, און דער קומענדיגער חודש האט נאר 29 טעג, היט זי אפ יענעם חודש'ס כ״ט און דעם א׳ דערנאך (וואס זענען סיי ווי טאג 30 און 31), און פאר יום החודש דעם ל׳ פונעם נעקסטן חודש וואס האט א ל׳. זי היט אפ אלע דריי אפילו ווען זי זעהט נאכאמאל אינמיטן חודש. למשל, נאך ל׳ ניסן: כ״ט אייר, א׳ סיון און ל׳ סיון. דאס איז דער דיפאלט; ביי אייגענע קען מען אפהיטן ווייניגער.</string>
@@ -782,7 +780,6 @@
     <string name="minhag_times_title">אויסטוישן אייערע זמנים?</string>
     <string name="minhag_times_text">%1$s האט אירע אייגענע זמנים. ווען איר קלייבט עס, ווערן די דא געטוישט, און אייערע קומען נישט צוריק:</string>
     <string name="minhag_times_line">%1$s: %2$s אנשטאט %3$s</string>
-    <string name="minhag_times_confirm">אויסטוישן</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">דער מצב פון א פרוי פון אנהייב וסת ביז זי טובלט זיך אין [מקוה](mikvah). די גאנצע צייט זענען מאן און ווייב אפגעשיידט און היטן די הרחקות. אינעם קאלענדאר צייכנט דער רויטער קאליר די טעג ביזן סוף פון ערשטן טאג וואס מען קען מאכן א [הפסק טהרה](hefsek), און א רויטע ליניע די טעג נאכדעם, ביז מען מאכט עס. אויך אין [די זיבן ריינע טעג](seven_clean_days) איז זי נאך א נדה.</string>
     <string name="term_sighting">ווען זי זעהט בלוט וואס הייבט אן א וסת. פון דעמאלט אן איז זי א [נדה](niddah), און די עפ ציילט דערפון די טעג און די [וסתות](vestos), דערפאר פארשרייבט מען עס מיט דער צייט ווען זי האט געזעהן.</string>

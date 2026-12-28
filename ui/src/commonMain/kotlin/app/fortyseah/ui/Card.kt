@@ -6,6 +6,7 @@ import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.shell.SettingTarget
 import app.fortyseah.shell.res.settings_about
 import app.fortyseah.shell.res.settings_language
+import app.fortyseah.shell.res.settings_sources
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.settings_app_lock
 import app.fortyseah.ui.res.settings_auto_save
@@ -23,7 +24,6 @@ import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.ui.res.settings_place_lookup
 import app.fortyseah.ui.res.settings_rav
 import app.fortyseah.ui.res.settings_shabbos
-import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.settings_terms
 import app.fortyseah.ui.res.settings_tour
 import app.fortyseah.ui.res.sharing_every
@@ -144,7 +144,7 @@ enum class CardKind(
     TOUR(Res.string.settings_tour, LineIcon.PLAY),
 
     /** Help: the sources of rulings, each opening its own card. */
-    SOURCES(Res.string.settings_sources, LineIcon.BOOK),
+    SOURCES(ShellRes.string.settings_sources, LineIcon.BOOK),
 
     /** Help: every term the app explains, each opening its explanation. */
     TERMS(Res.string.settings_terms, LineIcon.GLOSSARY),

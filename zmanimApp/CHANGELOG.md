@@ -9,3 +9,5 @@ language, one line per item, so every section is here and under the same heading
 - The first version: the day's zmanim for your place, with the next one marked and the time left until each.
 - Luach shows the month, with the zmanim of any day you tap.
 - Save the cities you go between, and switch in one tap.
+- Pick whose shitos you go by, the Gra, Ba’al HaTanya or Ateret Torah, and change any one zman to another shita.
+- On Chanukah the day’s list has the time to light.

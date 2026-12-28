@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.shell.res.about_privacy
+import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
@@ -19,7 +20,6 @@ import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.minhag_times_confirm
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.presetTitle
@@ -444,7 +444,7 @@ class SettingsModelJvmTest {
             tap(chassidish)
             assertTrue(string(Res.string.minhag_times_title) in texts())
             assertEquals(hers, model.settings.halachic())
-            tap(string(Res.string.minhag_times_confirm))
+            tap(string(ShellRes.string.settings_replace))
             assertFalse(string(Res.string.minhag_times_title) in texts())
             // From a minhag's own times to another's there is nothing of hers to ask about.
             tap(string(presetTitle(PresetId.CHABAD)))

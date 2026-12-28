@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 class MemoryDriverTest {
     @Test
     fun twoDatabasesInMemoryShareNothing() {
-        val (first, second) = List(2) { StoredSettings(Store(openMemoryDriver()), emptyMap()) }
+        val (first, second) = List(2) { StoredSettings(Store(openMemoryDriver())) { emptyMap() } }
         val setting = TestSetting("a.key")
         first.put(setting, JsonPrimitive(true))
         assertNull(second[setting])

@@ -32,22 +32,21 @@ import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.pageSides
 import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.res.tab_today
-import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.passed_hide
-import app.fortyseah.luach.ui.res.passed_show
+import app.fortyseah.luach.ui.res.hide
 import app.fortyseah.luach.ui.res.settings_place
+import app.fortyseah.luach.ui.res.show
 import app.fortyseah.luach.ui.res.time_left_in
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.res.zmanim_tomorrow
-import app.fortyseah.luach.ui.text.noTimeText
 import app.fortyseah.luach.ui.text.sunLine
 import app.fortyseah.luach.ui.text.timeLeftText
+import app.fortyseah.luach.ui.text.timeNote
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.DayHeading
@@ -105,7 +104,7 @@ internal fun ZmanimTab(
                 Column(Modifier.scrollingPage()) {
                     if (!pinned) Head()
                     DayHeading(day, today, toToday = null)
-                    sunLine(day.sun)?.let { Note(it) }
+                    sunLine(day)?.let { Note(it) }
                     Section(null) {
                         val isToday = offset == 0
                         if (isToday) TodaysRows(model, day, now, timeLeft) else DayRows(day, now, timeLeft)
@@ -156,8 +155,8 @@ private fun TodaysRows(
     if (passed.isNotEmpty()) {
         FoldedRows(
             stringResource(Res.string.zmanim_passed, passed.size.toString()),
-            stringResource(Res.string.passed_show),
-            stringResource(Res.string.passed_hide),
+            stringResource(Res.string.show),
+            stringResource(Res.string.hide),
         ) { passed.forEach { DayRow(today, it) } }
     }
     DayRows(today, now, timeLeft, ahead, nextZman(ahead, now))
@@ -190,14 +189,4 @@ internal fun DayRow(
     strong: Boolean = false,
     value: String? = null,
     mark: String? = null,
-) {
-    val date = row.at?.let(day.place::dateOf)
-    ZmanLine(
-        row,
-        day.place.timeZone,
-        strong,
-        value,
-        mark,
-        note = if (date == null) noTimeText(day.sun) else date.takeIf { it != day.date }?.let { shortDateText(it) },
-    )
-}
+) = ZmanLine(row, day.place.timeZone, strong, value, mark, timeNote(row.at, day.date, day.place, day.sun))

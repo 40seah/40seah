@@ -64,7 +64,7 @@ class KosherZmanim(
 
                 nightfall != null -> SunKind.NEVER_RISES
 
-                rules.nightfall is TwilightRule.DegreesBelowHorizon -> SunKind.ALWAYS_DARK
+                rules.nightfall.measure is Measure.Degrees -> SunKind.ALWAYS_DARK
 
                 // Minutes cannot say, so the library does: it has a start of the day where 16.1° is not reached.
                 calendar.polarStartOfDayTeshuvosVehanhagos.momentOfOccurrence != null -> SunKind.ALWAYS_DARK
@@ -146,17 +146,25 @@ class KosherZmanim(
             is TwilightRule.MinutesAfterSunset -> {
                 sunset?.plus(rule.minutes.minutes)
             }
+
+            is TwilightRule.ByShita -> {
+                rule.shita.time(calendar).momentOfOccurrence
+            }
         }
 
-    private fun calendarFor(
+    /** The library's calendar of [date] at [place], at sea level, with Ateret Torah's minutes there. */
+    internal fun calendarFor(
         date: LocalDate,
         place: Place,
     ): ComprehensiveZmanimCalendar =
         ComprehensiveZmanimCalendar(
             GeoLocation(place.label.orEmpty(), place.latitude, place.longitude, 0.0, place.timeZone),
             date,
-        )
+        ).apply { if (place.inIsrael) ateretTorahSunsetOffset = ATERET_TORAH_MINUTES_IN_ISRAEL }
 }
+
+/** The library's own are 40 minutes everywhere; its notes give these for Israel (ADR 0135). */
+private const val ATERET_TORAH_MINUTES_IN_ISRAEL = 25.0
 
 /**
  * [number] in Hebrew letters, as Hebrew dates are written: 1 is א׳, 15 is ט״ו, 16 is ט״ז, and the year 5787 is

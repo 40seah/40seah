@@ -13,7 +13,7 @@ import kotlin.time.Instant
 /** The times that show him his place is right: the calendar's own, but for candle lighting, which not every day has. */
 private val shownAtFirst = (Zman.entries - Zman.CANDLE_LIGHTING).map { it.title }
 
-/** The first run's [step]: the language, where the phone lets it be chosen, and the place. */
+/** The first run's [step]: the language, where the phone lets it be chosen, the place, and whose shitos he goes by. */
 @Composable
 internal fun FirstRun(
     step: SetupStep,
@@ -25,12 +25,14 @@ internal fun FirstRun(
     val back = model.stepBack(step)
     if (step == SetupStep.LANGUAGE) {
         LanguageQuestion(model.phone, progress, back) { model.steps.push(SetupStep.PLACE) }
+    } else if (step == SetupStep.PRESET) {
+        PresetQuestion(model, progress, back)
     } else if (step == SetupStep.PLACE && place != null) {
         PlaceAnswer(
             place,
             progress,
             back,
-            onNext = model::endSetup,
+            onNext = { model.steps.push(SetupStep.PRESET) },
             onChange = { model.steps.push(SetupStep.ANOTHER_CITY) },
         ) {
             val day = remember(place, now) { model.zmanim(place.dateOf(now), place) }

@@ -1,14 +1,24 @@
 package app.fortyseah.zmanim.ui
 
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
+import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Measure
+import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.Zman
+import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.text.authorityText
+import app.fortyseah.zmanim.ui.text.measureText
+import app.fortyseah.zmanim.ui.text.shitaText
+import io.github.kdroidfilter.kosherkotlin.metadata.ZmanAuthority
 import io.github.kdroidfilter.kosherkotlin.metadata.ZmanType
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /** The names of the times are texts of ours for Yiddish's sake; English and Hebrew are KosherKotlin's (ADR 0121). */
 class LibraryZmanNamesTest : ScreenshotTests() {
@@ -62,4 +72,39 @@ class LibraryZmanNamesTest : ScreenshotTests() {
     fun hebrewNamesTheTimesAsTheLibraryDoes() =
         // The library's own reads "(משיכיר)טלית ותפילין הכי מוקדם", its brackets misplaced.
         namesAreTheLibrarys("he") { if (it == ZmanType.MISHEYAKIR) "משיכיר" else it.friendlyNameHebrew }
+
+    @Test
+    fun englishNamesThoseWhoseShitosTheyAreAsTheLibraryDoes() =
+        inLanguage("en") { _, _ ->
+            val library =
+                mapOf(
+                    Authority.BAAL_HATANYA to ZmanAuthority.Strings.BAAL_HATANYA,
+                    Authority.ATERET_TORAH to ZmanAuthority.Strings.ATERET_TORAH,
+                    Authority.AHAVAT_SHALOM to ZmanAuthority.Strings.AHAVAT_SHALOM,
+                    Authority.OHR_HACHAIM to ZmanAuthority.Strings.OHR_HACHAIM,
+                )
+            // "Gra" is ours, as luchos have it.
+            assertEquals(Authority.entries - Authority.GRA, library.keys.toList())
+            composed<Unit> { keep ->
+                library.forEach { (authority, name) ->
+                    assertEquals(name.replace('\'', '’'), authorityText(authority))
+                }
+                val feinstein = measureText(Measure.ByFixedMidday(Measure.By(Authority.GRA)))
+                assertTrue(feinstein.endsWith(ZmanAuthority.Strings.FEINSTEIN), feinstein)
+                keep(Unit)
+            }
+        }
+
+    @Test
+    fun noTwoShitosOfAZmanReadTheSame() =
+        inEveryLanguage { suffix, _ ->
+            composed<Unit> { keep ->
+                // One with a single shita never names it.
+                (LuachZman.entries.map { it.library }.filter { it.all.size > 1 } + TZEIS_SHITOS).forEach { list ->
+                    val texts = list.all.map { shitaText(it) }
+                    assertEquals(texts.distinct(), texts, suffix)
+                }
+                keep(Unit)
+            }
+        }
 }

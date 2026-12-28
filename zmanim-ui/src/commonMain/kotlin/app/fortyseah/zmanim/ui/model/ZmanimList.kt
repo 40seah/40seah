@@ -12,7 +12,6 @@ import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachTime
 import app.fortyseah.zmanim.LuachZman
-import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.SunDay
 import app.fortyseah.zmanim.SunKind
@@ -55,7 +54,7 @@ sealed interface How {
     data object SeaLevel : How
 
     data class AfterSunset(
-        val measure: Measure,
+        val rule: TwilightRule,
     ) : How
 
     data class BeforeSunset(
@@ -64,6 +63,11 @@ sealed interface How {
 
     data class ByShita(
         val shita: Shita,
+    ) : How
+
+    /** In an app's own words, for a row only it has. */
+    data class InWords(
+        val text: StringResource,
     ) : How
 }
 
@@ -93,8 +97,8 @@ data class ZmanimDay(
 )
 
 /**
- * [date]'s page at [place] by [clock]'s rules, with the luach's times by [shitos], if the page shows any. With the
- * day's [sun], far north and south go by it (ADR 0127), and a time the day does not have is null.
+ * [date]'s page at [place] by [clock]'s rules, with any luach times by [shitos] and any rows of the app's [own]. With
+ * the day's [sun], far north and south go by it (ADR 0127), and a time the day does not have is null.
  */
 fun zmanimDay(
     date: LocalDate,
@@ -102,6 +106,7 @@ fun zmanimDay(
     clock: HalachicClock,
     shitos: Map<LuachZman, List<Shita>>,
     sun: SunDay? = null,
+    own: List<ZmanRow> = emptyList(),
 ): ZmanimDay {
     val today = clock.calendarDay(date, place)
     val luach =
@@ -119,12 +124,12 @@ fun zmanimDay(
             candles = clock.lightsCandlesBeforeSunsetOn(date, place),
             havdalah = clock.restDayEndingOn(date, place) != null,
         )
-    return ZmanimDay(date, today.hebrewDate, today, rows, place, sun?.kind)
+    return ZmanimDay(date, today.hebrewDate, today, (own + rows).byTheClock(), place, sun?.kind)
 }
 
 /**
- * The calendar's times by [rules], as [measured] or by the [sun], and each [luach] time, in the order of the clock; one
- * the sun does not reach that day comes last. Candle lighting is listed only when candles are lit before sunset.
+ * The calendar's times by [rules], as [measured] or by the [sun], and each [luach] time. Candle lighting is listed only
+ * when candles are lit before sunset.
  */
 private fun zmanimRows(
     measured: DayZmanim,
@@ -142,7 +147,7 @@ private fun zmanimRows(
     fun measure(
         rule: TwilightRule,
         reached: Instant?,
-    ) = How.AfterSunset(rule.measure).takeIf { sun == null || reached != null || sun.kind == SunKind.NEVER_RISES }
+    ) = How.AfterSunset(rule).takeIf { sun == null || reached != null || sun.kind == SunKind.NEVER_RISES }
 
     // One row for both where they are the same time; where the sun reaches neither, each keeps its own.
     val ownEnd = rules.havdalah?.takeIf { havdalah && (times.havdalah == null || times.havdalah != times.nightfall) }
@@ -165,9 +170,10 @@ private fun zmanimRows(
         luach.forEach { time ->
             add(ZmanRow(time.zman.title, time.at, How.ByShita(time.shita).takeIf { time.zman.only == null }))
         }
-    }.byTheClock()
+    }
 }
 
+/** In the order of the clock; one the sun does not reach that day comes last. */
 private fun List<ZmanRow>.byTheClock() = sortedWith(compareBy(nullsLast()) { it.at })
 
 /**

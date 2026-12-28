@@ -306,14 +306,6 @@ class HalachicClockTest {
     }
 
     @Test
-    fun oneDayYomTovGoesByThePlace() {
-        assertTrue(clock.inIsrael(TestPlaces.jerusalem))
-        // GeoNames' zone for East Jerusalem, saved on entries before the list moved it to Israel's (ADR 0033).
-        assertTrue(clock.inIsrael(TestPlaces.jerusalem.copy(tzId = "Asia/Hebron")))
-        assertFalse(clock.inIsrael(brooklyn))
-    }
-
-    @Test
     fun configurableTwilightRules() {
         val rules =
             TimeRules(

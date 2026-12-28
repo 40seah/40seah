@@ -2,7 +2,6 @@ package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
 import app.fortyseah.testing.chabadClock
-import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.startingClock
 import com.kosherjava.zmanim.ComprehensiveZmanimCalendar
 import com.kosherjava.zmanim.hebrewcalendar.HebrewDateFormatter
@@ -41,6 +40,7 @@ class KosherJavaOracleTest {
     private val names = HebrewDateFormatter().apply { isHebrewFormat = true }
 
     /** KosherJava's time for each shita in the catalog, by its zman's key and its own. */
+    @Suppress("DEPRECATION") // How KosherJava marks a time to be used only lechumra.
     private val kosherJava: Map<String, (ComprehensiveZmanimCalendar) -> JavaInstant?> =
         mapOf(
             "dawn 16.1-degrees" to { it.alos16Point1Degrees },
@@ -76,7 +76,133 @@ class KosherJavaOracleTest {
             "rabbeinu-tam-bein-hashmashos 58.5-minutes" to { it.bainHashmashosRT58Point5Minutes },
             "rabbeinu-tam-bein-hashmashos two-stars" to { it.bainHashmashosRT2Stars },
             "midnight chatzos" to { it.chatzosHalayla },
+            "tzeis 8.5-degrees" to { it.tzaisGeonim8Point5Degrees },
+            "tzeis 72-minutes" to { it.tzais72Minutes },
+            "tzeis 72-seasonal-minutes" to { it.tzais72Zmanis },
+            "tzeis 50-minutes" to { it.tzais50Minutes },
+            "tzeis 3.7-degrees" to { it.tzaisGeonim3Point7Degrees },
+            "tzeis 3.8-degrees" to { it.tzaisGeonim3Point8Degrees },
+            "tzeis 4.42-degrees" to { it.tzaisGeonim4Point42Degrees },
+            "tzeis 4.66-degrees" to { it.tzaisGeonim4Point66Degrees },
+            "tzeis 4.8-degrees" to { it.tzaisGeonim4Point8Degrees },
+            "tzeis 5.95-degrees" to { it.tzaisGeonim5Point95Degrees },
+            "tzeis 6-degrees" to { it.tzaisBaalHatanya },
+            "tzeis 6.45-degrees" to { it.tzaisGeonim6Point45Degrees },
+            "tzeis 7.083-degrees" to { it.tzaisGeonim7Point083Degrees },
+            "tzeis 7.67-degrees" to { it.tzaisGeonim7Point67Degrees },
+            "tzeis ateret-torah" to { it.tzaisAteretTorah },
+            "tzeis 9.3-degrees" to { it.tzaisGeonim9Point3Degrees },
+            "tzeis 9.75-degrees" to { it.tzaisGeonim9Point75Degrees },
+            "tzeis 60-minutes" to { it.tzais60Minutes },
+            "tzeis 90-minutes" to { it.tzais90Minutes },
+            "tzeis 90-seasonal-minutes" to { it.tzais90Zmanis },
+            "tzeis 96-minutes" to { it.tzais96Minutes },
+            "tzeis 96-seasonal-minutes" to { it.tzais96Zmanis },
+            "tzeis 16.1-degrees" to { it.tzais16Point1Degrees },
+            "tzeis 18-degrees" to { it.tzais18Degrees },
+            "tzeis 19.8-degrees" to { it.tzais19Point8Degrees },
+            "tzeis 120-minutes" to { it.tzais120Minutes },
+            "tzeis 120-seasonal-minutes" to { it.tzais120Zmanis },
+            "tzeis 26-degrees" to { it.tzais26Degrees },
+            "dawn 26-degrees" to { it.alos26Degrees },
+            "dawn 120-minutes" to { it.alos120Minutes },
+            "dawn 120-seasonal-minutes" to { it.alos120Zmanis },
+            "dawn 19.8-degrees" to { it.alos19Point8Degrees },
+            "dawn 19-degrees" to { it.alos19Degrees },
+            "dawn 18-degrees" to { it.alos18Degrees },
+            "dawn 16.9-degrees" to { it.alosBaalHatanya },
+            "dawn 96-minutes" to { it.alos96Minutes },
+            "dawn 96-seasonal-minutes" to { it.alos96Zmanis },
+            "dawn 90-seasonal-minutes" to { it.alos90Zmanis },
+            "dawn 60-minutes" to { it.alos60Minutes },
+            "misheyakir 12.85-degrees" to { it.misheyakir12Point85Degrees },
+            "misheyakir 9.5-degrees" to { it.misheyakir9Point5Degrees },
+            "latest-shema mga-120-minutes" to { it.sofZmanShmaMGA120Minutes },
+            "latest-shema mga-96-minutes" to { it.sofZmanShmaMGA96Minutes },
+            "latest-shema mga-96-seasonal-minutes" to { it.sofZmanShmaMGA96MinutesZmanis },
+            "latest-shema mga-90-minutes" to { it.sofZmanShmaMGA90Minutes },
+            "latest-shema mga-90-seasonal-minutes" to { it.sofZmanShmaMGA90MinutesZmanis },
+            "latest-shema mga-19.8-degrees" to { it.sofZmanShmaMGA19Point8Degrees },
+            "latest-shema mga-18-degrees" to { it.sofZmanShmaMGA18Degrees },
+            "latest-shema feinstein-mga-18-degrees" to { it.sofZmanShmaMGA18DegreesToFixedLocalChatzos },
+            "latest-shema feinstein-mga-16.1-degrees" to { it.sofZmanShmaMGA16Point1DegreesToFixedLocalChatzos },
+            "latest-shema feinstein-mga-90-minutes" to { it.sofZmanShmaMGA90MinutesToFixedLocalChatzos },
+            "latest-shema feinstein-mga-72-minutes" to { it.sofZmanShmaMGA72MinutesToFixedLocalChatzos },
+            "latest-shema feinstein-gra" to { it.sofZmanShmaGRASunriseToFixedLocalChatzos },
+            "latest-shema 16.1-degrees-to-sunset" to { it.sofZmanShmaAlos16Point1ToSunset },
+            "latest-shema 16.1-degrees-to-7.083-degrees" to
+                { it.sofZmanShmaAlos16Point1DegreesToTzaisGeonim7Point083Degrees },
+            "latest-shema 3-hours-before-midday" to { it.sofZmanShma3HoursBeforeChatzos },
+            "latest-shema ateret-torah" to { it.sofZmanShmaAteretTorah },
+            "latest-shema baal-hatanya" to { it.sofZmanShmaBaalHatanya },
+            "latest-shacharis mga-120-minutes" to { it.sofZmanTfilaMGA120Minutes },
+            "latest-shacharis mga-96-minutes" to { it.sofZmanTfilaMGA96Minutes },
+            "latest-shacharis mga-96-seasonal-minutes" to { it.sofZmanTfilaMGA96MinutesZmanis },
+            "latest-shacharis mga-90-minutes" to { it.sofZmanTfilaMGA90Minutes },
+            "latest-shacharis mga-90-seasonal-minutes" to { it.sofZmanTfilaMGA90MinutesZmanis },
+            "latest-shacharis mga-19.8-degrees" to { it.sofZmanTfilaMGA19Point8Degrees },
+            "latest-shacharis mga-18-degrees" to { it.sofZmanTfilaMGA18Degrees },
+            "latest-shacharis feinstein-gra" to { it.sofZmanTfilaGRASunriseToFixedLocalChatzos },
+            "latest-shacharis 2-hours-before-midday" to { it.sofZmanTfila2HoursBeforeChatzos },
+            "latest-shacharis ateret-torah" to { it.sofZmanTfilaAteretTorah },
+            "latest-shacharis baal-hatanya" to { it.sofZmanTfilaBaalHatanya },
+            "latest-eating-chametz mga-72-seasonal-minutes" to { it.sofZmanAchilasChametzMGA72MinutesZmanis },
+            "latest-eating-chametz baal-hatanya" to { it.sofZmanAchilasChametzBaalHatanya },
+            "latest-burning-chametz mga-72-seasonal-minutes" to { it.sofZmanBiurChametzMGA72MinutesZmanis },
+            "latest-burning-chametz baal-hatanya" to { it.sofZmanBiurChametzBaalHatanya },
+            "mincha-gedolah ateret-torah" to { it.minchaGedolaAteretTorah },
+            "mincha-gedolah baal-hatanya" to { it.minchaGedolaBaalHatanya },
+            "mincha-gedolah baal-hatanya-later-of-two" to
+                { it.getMinchaGedolaGreaterThan30(it.minchaGedolaBaalHatanya) },
+            "mincha-gedolah feinstein-gra" to { it.minchaGedolaGRAFixedLocalChatzos30Minutes },
+            "mincha-gedolah ahavat-shalom" to { it.minchaGedolaAhavatShalom },
+            "mincha-gedolah mga-72-minutes" to { it.minchaGedola72Minutes },
+            "mincha-gedolah mga-16.1-degrees" to { it.minchaGedola16Point1Degrees },
+            "mincha-ketanah ahavat-shalom" to { it.minchaKetanaAhavatShalom },
+            "mincha-ketanah feinstein-gra" to { it.minchaKetanaGRAFixedLocalChatzosToSunset },
+            "mincha-ketanah baal-hatanya" to { it.minchaKetanaBaalHatanya },
+            "mincha-ketanah ateret-torah" to { it.minchaKetanaAteretTorah },
+            "mincha-ketanah mga-16.1-degrees" to { it.minchaKetana16Point1Degrees },
+            "plag-hamincha 16.1-degrees-to-sunset" to { it.plagAlosToSunset },
+            "plag-hamincha feinstein-gra" to { it.plagHaminchaGRAFixedLocalChatzosToSunset },
+            "plag-hamincha baal-hatanya" to { it.plagHaminchaBaalHatanya },
+            "plag-hamincha ahavat-shalom" to { it.plagAhavatShalom },
+            "plag-hamincha 16.1-degrees-to-7.083-degrees" to {
+                it.plagAlos16Point1DegreesToTzaisGeonim7Point083Degrees
+            },
+            "plag-hamincha ateret-torah" to { it.plagHaminchaAteretTorah },
+            "plag-hamincha mga-60-minutes" to { it.plagHamincha60Minutes },
+            "plag-hamincha mga-72-seasonal-minutes" to { it.plagHamincha72MinutesZmanis },
+            "plag-hamincha mga-90-minutes" to { it.plagHamincha90Minutes },
+            "plag-hamincha mga-90-seasonal-minutes" to { it.plagHamincha90MinutesZmanis },
+            "plag-hamincha mga-96-minutes" to { it.plagHamincha96Minutes },
+            "plag-hamincha mga-96-seasonal-minutes" to { it.plagHamincha96MinutesZmanis },
+            "plag-hamincha mga-120-minutes" to { it.plagHamincha120Minutes },
+            "plag-hamincha mga-120-seasonal-minutes" to { it.plagHamincha120MinutesZmanis },
+            "plag-hamincha mga-16.1-degrees" to { it.plagHamincha16Point1Degrees },
+            "plag-hamincha mga-18-degrees" to { it.plagHamincha18Degrees },
+            "plag-hamincha mga-19.8-degrees" to { it.plagHamincha19Point8Degrees },
+            "plag-hamincha mga-26-degrees" to { it.plagHamincha26Degrees },
+            "rabbeinu-tam-bein-hashmashos 13.5-minutes-before-7.083-degrees" to
+                { it.bainHashmashosRT13Point5MinutesBefore7Point083Degrees },
+            "rabbeinu-tam-bein-hashmashos 13.24-degrees" to { it.bainHashmashosRT13Point24Degrees },
         )
+
+    /** Those KosherJava does not have, which KosherKotlin added. */
+    private val onlyInKosherKotlin =
+        setOf(
+            "tzeis 13.5-seasonal-minutes",
+            "tzeis 20-minutes",
+            "misheyakir 66-seasonal-minutes",
+            "misheyakir 60-seasonal-minutes",
+            "mincha-gedolah ohr-hachaim",
+            "plag-hamincha ohr-hachaim",
+        )
+
+    /** Every shita the library has, tzeis's apart from the luach times'. */
+    private val everyLuachShita = LuachZman.entries.associateWith { it.library.all }
+
+    private fun tzeisKey(shita: Shita) = "tzeis ${shita.key}"
 
     /** KosherJava's times of Kiddush Levana, which it moves to the night by a day's dawn and nightfall. */
     private val kosherJavaByNight: Map<String, KosherJavaByNight> =
@@ -91,8 +217,9 @@ class KosherJavaOracleTest {
     @Test
     fun everyShitaHasAKosherJavaTime() {
         assertEquals(
-            LuachZman.entries.flatMap { z -> z.shitos.map { "${z.key} ${it.key}" } }.toSet(),
-            kosherJava.keys + kosherJavaByNight.keys,
+            everyLuachShita.flatMap { (zman, shitos) -> shitos.map { "${zman.key} ${it.key}" } }.toSet() +
+                TZEIS_SHITOS.all.map(::tzeisKey),
+            kosherJava.keys + kosherJavaByNight.keys + onlyInKosherKotlin,
         )
     }
 
@@ -218,7 +345,9 @@ class KosherJavaOracleTest {
         // Rabbeinu Tam's bein hashmashos at the app's own 72-minute nightfall, where KosherJava has one.
         val rabbeinuTam = theirs.bainHashmashosRT58Point5Minutes
         val clock = clocks.getValue(rules.dawn)
-        val listed = clock.luach(date, place, everyShita).associate { "${it.zman.key} ${it.shita.key}" to it.exact }
+        val listed =
+            clock.luach(date, place, everyLuachShita).associate { "${it.zman.key} ${it.shita.key}" to it.exact } +
+                TZEIS_SHITOS.all.associate { tzeisKey(it) to seaLevel.momentOf(it, date, place) }
         val day = clock.boundaries(date, place)
         val byNight =
             kosherJavaByNight.mapValues { (_, their) ->
@@ -273,6 +402,9 @@ class KosherJavaOracleTest {
         date: LocalDate,
     ): ComprehensiveZmanimCalendar {
         val location = GeoLocation(place.label, place.latitude, place.longitude, 0.0, ZoneId.of(place.tzId))
-        return ComprehensiveZmanimCalendar(location).apply { localDate = date.toJavaLocalDate() }
+        return ComprehensiveZmanimCalendar(location).apply {
+            localDate = date.toJavaLocalDate()
+            if (place.inIsrael) ateretTorahSunsetOffset = 25.0
+        }
     }
 }

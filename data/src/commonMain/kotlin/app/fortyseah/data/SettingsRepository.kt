@@ -35,7 +35,7 @@ val STARTING_SHITOS: Map<LuachZman, List<Shita>> =
 /** 40seah's settings: this phone's own as [StoredSettings] keeps them, and her minhag, which is shared. */
 class SettingsRepository internal constructor(
     private val store: LocalStore,
-) : StoredSettings(store, STARTING_SHITOS) {
+) : StoredSettings(store, { STARTING_SHITOS }) {
     /** Her minhag alone: a named preset as it is, or Custom with the rules she edited and the zmanim table's times. */
     fun minhagRules(): HalachicSettings {
         val settings = SettingsCodec.decode(storedRules())
@@ -97,11 +97,7 @@ class SettingsRepository internal constructor(
     fun saveHalachic(settings: HalachicSettings) {
         // Her rav's answers as stored and as read, whatever [settings] carry, so no rule he set is written as Custom's.
         val rows = SettingsCodec.rows(settings.copy(ravAnswers = SettingsCodec.fitting(ravAnswers())))
-        store.transaction {
-            (rows + ZmanimTable.rows(settings.time, Presets.of(settings.base).time)).forEach { (key, value) ->
-                putOrRemove(CalendarSetting(key), value?.let(::JsonPrimitive))
-            }
-        }
+        saveRows(rows + ZmanimTable.rows(settings.time, Presets.of(settings.base).time), ::CalendarSetting)
     }
 
     /** The user's answers to suggested kavua patterns, one shared row each, so they back up and sync. */

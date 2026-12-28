@@ -78,6 +78,16 @@
 
     <!-- How a time is worked out -->
     <string name="shita_gra">גר״א</string>
+    <string name="shita_baal_hatanya">בעל התניא</string>
+    <string name="shita_ateret_torah">עטרת תורה</string>
+    <string name="shita_ahavat_shalom">הרב יעקב משה הלל (ישיבת חברת אהבת שלום)</string>
+    <string name="shita_ohr_hachaim">לוח המאור אור החיים (הרב עובדיה יוסף)</string>
+    <string name="shita_by_fixed_midday">%1$s, לפי הרב משה פיינשטיין</string>
+    <string name="shita_16_1_degrees_to_sunset">מעלות השחר ב־16.1° עד השקיעה</string>
+    <string name="shita_16_1_degrees_to_7_083_degrees">מעלות השחר ב־16.1° עד צאת הכוכבים ב־7.083°</string>
+    <string name="shita_3_hours_before_midday">3 שעות לפני חצות</string>
+    <string name="shita_2_hours_before_midday">שעתיים לפני חצות</string>
+    <string name="shita_13_5_minutes_before_7_083_degrees">13.5 דקות לפני צאת הכוכבים ב־7.083°</string>
     <string name="shita_magen_avraham">מגן אברהם, %1$s</string>
     <string name="shita_seasonal_minutes">%1$s דקות זמניות</string>
     <string name="shita_after_midday">%1$s אחרי חצות</string>
@@ -86,6 +96,9 @@
     <string name="shita_after_molad">%1$s ימים אחרי המולד</string>
     <string name="shita_between_moldos">באמצע הזמן עד המולד הבא</string>
     <string name="shita_only_stricter">לחומרא בלבד</string>
+    <string name="shita_ask_a_rav">לא בלי לשאול רב</string>
+    <string name="shita_great_need">רק בשעת הדחק</string>
+    <string name="shita_new_york">רק לאזור ניו יורק</string>
 
     <string name="zmanim_calendar_uses">לוח השנה מחשב לפי</string>
 

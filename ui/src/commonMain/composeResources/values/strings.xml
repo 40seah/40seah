@@ -748,8 +748,6 @@
     <string name="status_bedikah_missing">No bedikah recorded on day %1$s of 7</string>
     <string name="status_for_rav">%1$s · ask your rav</string>
     <string name="bedikah_after_sunset">%1$s · after sunset</string>
-    <string name="section_help">Help</string>
-    <string name="settings_sources">Sources</string>
     <string name="source_label">Source</string>
     <string name="source_missing_30th">A period on the 30th, before a 29-day month</string>
     <string name="source_missing_30th_ruling">When she sees on the 30th of a month and the next month has only 29 days, she keeps that month's 29th and the 1st after it, which are days 30 and 31 anyway, and, for yom hachodesh, the 30th of the next month that has one. She keeps all three even if she sees again in the middle of the month. For example, after 30 Nissan: 29 Iyar, 1 Sivan and 30 Sivan. This is the default; Custom can keep fewer.</string>
@@ -791,7 +789,6 @@
     <string name="minhag_times_title">Replace your times?</string>
     <string name="minhag_times_text">%1$s has its own times. Choosing it replaces these, and yours do not come back:</string>
     <string name="minhag_times_line">%1$s: %2$s instead of %3$s</string>
-    <string name="minhag_times_confirm">Replace</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">A woman’s state from the start of her period until she immerses in the [mikvah](mikvah). All that time husband and wife stay apart and keep the harchakos, the rules of distance. On the calendar, crimson marks the days through the first day a [hefsek](hefsek) can be done, and a crimson outline marks the days after that, until it is done. Through the [seven clean days](seven_clean_days) she is still niddah.</string>
     <string name="term_sighting">Seeing blood that starts a period. From that moment she is [niddah](niddah), and the app counts the days and the [vestos](vestos) from it, so enter it with the time it was seen.</string>

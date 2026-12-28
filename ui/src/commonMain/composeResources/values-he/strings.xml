@@ -744,8 +744,6 @@
     <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7</string>
     <string name="status_for_rav">%1$s · יש לשאול רב</string>
     <string name="bedikah_after_sunset">%1$s · אחרי השקיעה</string>
-    <string name="section_help">עזרה</string>
-    <string name="settings_sources">מקורות</string>
     <string name="source_label">מקור</string>
     <string name="source_missing_30th">ראתה ביום ל׳, והחודש שאחריו חסר</string>
     <string name="source_missing_30th_ruling">אם ראתה ביום ל׳ לחודש, והחודש שלאחריו חסר ואין בו יום ל׳, חוששת לכ״ט ולא׳ שאחריו (שהם ממילא יום ל׳ ול״א), ומשום יום החודש ליום ל׳ בחודש הבא שיש בו יום ל׳. וגם אם ראתה שוב באמצע החודש, חוששת לשלושתם. לדוגמה, אחרי ל׳ ניסן: כ״ט אייר, א׳ סיון ול׳ סיון. זו ברירת המחדל; במותאם אישית אפשר לחשוש לפחות ימים.</string>
@@ -786,7 +784,6 @@
     <string name="minhag_times_title">להחליף את הזמנים שלך?</string>
     <string name="minhag_times_text">ל%1$s יש זמנים משלו. בחירה בו מחליפה את אלה, והזמנים שלך לא יחזרו:</string>
     <string name="minhag_times_line">%1$s: %2$s במקום %3$s</string>
-    <string name="minhag_times_confirm">החלפה</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">מצב האישה מתחילת הווסת ועד הטבילה ב[מקווה](mikvah). כל הזמן הזה בני הזוג אסורים זה לזה ושומרים את ההרחקות. בלוח, האדום מסמן את הימים עד סוף היום הראשון שאפשר לעשות בו [הפסק טהרה](hefsek), ומסגרת אדומה מסמנת את הימים שאחריו, עד שעושים אותו. גם ב[שבעה נקיים](seven_clean_days) היא עדיין נדה.</string>
     <string name="term_sighting">ראיית דם שמתחילה את הווסת. מרגע זה היא [נדה](niddah), והאפליקציה סופרת ממנה את הימים ואת [הווסתות](vestos), ולכן רושמים אותה עם השעה שבה נראתה.</string>

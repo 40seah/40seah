@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
@@ -16,10 +17,12 @@ import app.fortyseah.design.theme.breaksInsideAWord
 import app.fortyseah.design.theme.color
 import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.boundsOf
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whileComposed
 import kotlin.test.Test
@@ -116,4 +119,29 @@ class ListRowTest {
                 assertNotEquals(tint, edge("Nightfall"))
             }
         }
+
+    @Test
+    fun aMarkLinesUpWithItsValueOnTheSideTheyAreOn() {
+        val row = @Composable { ListRow("Sof zman Krias Shema", value = "9:31 AM", mark = "in 5 hours 19 minutes") }
+
+        /** How far apart the left edges of the two are, and their right ones, in a row [width] wide. */
+        fun apart(
+            width: Int,
+            rtl: Boolean,
+        ): Pair<Float, Float> {
+            val content = @Composable { Box(Modifier.width(width.dp)) { row() } }
+            val (value, mark) =
+                listOf("9:31 AM", "in 5 hours 19 minutes").map { text ->
+                    boundsOf(rtl, content) { text in textsOf(it) }
+                }
+            return value.left - mark.left to mark.right - value.right
+        }
+        // The mark has a margin inside it, which the text is told from by its own bounds.
+        for (rtl in listOf(false, true)) {
+            val (besideLeft, besideRight) = apart(400, rtl)
+            val (underLeft, underRight) = apart(260, rtl)
+            assertTrue(if (rtl) besideLeft < besideRight else besideRight < besideLeft, "beside, $rtl")
+            assertTrue(if (rtl) underRight < underLeft else underLeft < underRight, "under, $rtl")
+        }
+    }
 }

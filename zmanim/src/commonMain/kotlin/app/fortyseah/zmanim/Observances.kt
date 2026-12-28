@@ -14,24 +14,26 @@ data class ToldSpan(
 
 /** When Chanukah candles are lit on a weekday (Yisroel Vehazmanim vol. 1, siman 55, pp. 642-649). */
 enum class ChanukahLighting(
+    /** What it is stored by; it never changes, or what he chose is lost. */
+    val key: String,
     private val exact: (DayZmanim) -> Instant?,
 ) {
     /** Most poskim, the Shulchan Aruch among them. */
-    NIGHTFALL(DayZmanim::nightfall),
+    NIGHTFALL("nightfall", DayZmanim::nightfall),
 
     /** The practice of the Chazon Ish. */
-    TWENTY_MINUTES_AFTER_SUNSET({ it.sunset?.plus(CHAZON_ISH_MINUTES.minutes) }),
+    TWENTY_MINUTES_AFTER_SUNSET("20-minutes", { it.sunset?.plus(CHAZON_ISH_MINUTES.minutes) }),
 
     /** The practice of the Gra. */
-    SUNSET(DayZmanim::sunset),
+    SUNSET("sunset", DayZmanim::sunset),
     ;
 
     /** This time on [day], to the minute after, as it permits; null where the sun gives none. */
-    internal fun on(day: DayZmanim): Instant? = exact(day)?.roundedLater()
+    fun on(day: DayZmanim): Instant? = exact(day)?.roundedLater()
 }
 
 /** As [ChanukahLighting.TWENTY_MINUTES_AFTER_SUNSET] says. */
-private const val CHAZON_ISH_MINUTES = 20
+const val CHAZON_ISH_MINUTES = 20
 
 /**
  * The fast on [date], from [dawn] to nightfall (Orach Chaim 564:1, 562:1), Tisha B'Av's from sunset (553:2); null on
@@ -65,22 +67,47 @@ fun HalachicClock.omerCountedOn(
     return ToldSpan(from, dawnOn(day.date, place, dawn)?.takeIf { from == null || it > from })
 }
 
-/**
- * When candles are lit for the night of Chanukah that begins on [evening], to the minute; null on other nights, and
- * where the sun gives no such time. After Shabbos that is never before it ends (as [ChanukahLighting], p. 659).
- */
+/** What an evening of Chanukah's candles go by. */
+enum class ChanukahEvening {
+    /** They are lit before the candles of Shabbos (Orach Chaim 679:1; as [ChanukahLighting], p. 659). */
+    BEFORE_SHABBOS,
+
+    /** They are never lit before Shabbos ends. */
+    AFTER_SHABBOS,
+
+    /** By his [ChanukahLighting] alone. */
+    WEEKDAY,
+}
+
+/** The candles of one night of Chanukah, lit [at] a time to the minute, or null where the sun gives no such time. */
+data class ChanukahCandles(
+    val evening: ChanukahEvening,
+    val at: Instant?,
+)
+
+/** The candles lit for the night of Chanukah that begins on [evening]; null on other nights. */
 fun HalachicClock.chanukahLitOn(
     evening: LocalDate,
     place: Place,
     lighting: ChanukahLighting,
-): Instant? {
+): ChanukahCandles? {
     if (calendarDayOfNightAfter(evening, place).dayOfChanukah == null) return null
     val times = sunDay(evening, place).times
-    // On Friday they are lit before the Shabbos candles (Orach Chaim 679:1).
-    if (lightsCandlesBeforeSunsetOn(evening, place)) return Zman.CANDLE_LIGHTING.on(times)
     val chosen = lighting.on(times)
-    if (restDayEndingOn(evening, place) == null) return chosen
-    return chosen?.let { Zman.HAVDALAH.on(times)?.coerceAtLeast(it) }
+    return when {
+        lightsCandlesBeforeSunsetOn(evening, place) -> {
+            ChanukahCandles(ChanukahEvening.BEFORE_SHABBOS, Zman.CANDLE_LIGHTING.on(times))
+        }
+
+        restDayEndingOn(evening, place) != null -> {
+            val end = Zman.HAVDALAH.on(times)
+            ChanukahCandles(ChanukahEvening.AFTER_SHABBOS, chosen?.let { end?.coerceAtLeast(it) })
+        }
+
+        else -> {
+            ChanukahCandles(ChanukahEvening.WEEKDAY, chosen)
+        }
+    }
 }
 
 /**
@@ -142,6 +169,19 @@ fun HalachicClock.luachBySun(
             null
         }
     return LuachZman.entries.flatMap { zman -> chosen[zman].orEmpty().mapNotNull { timeOf(zman, it) } }
+}
+
+/**
+ * Tzeis on [date] at [place] by [shita], to the minute, for a choice among shitos; null where the sun does not reach it,
+ * though a day that goes by it has it at midnight then ([HalachicClock.sunDay]).
+ */
+fun tzeisBySun(
+    shita: Shita,
+    date: LocalDate,
+    place: Place,
+): Instant? {
+    val sun = HalachicClock(TimeRules(nightfall = TwilightRule.ByShita(shita))).sunDay(date, place)
+    return Zman.NIGHTFALL.on(sun.times).takeIf { sun.kind == SunKind.ORDINARY || sun.kind == SunKind.NEVER_RISES }
 }
 
 /**

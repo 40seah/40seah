@@ -38,7 +38,7 @@ internal fun CalendarTab(
         DayFrame(
             day.calendarDay,
             onMove = { model.luachDay = date.plusDays(it) },
-            status = sunLine(day.sun),
+            status = sunLine(day),
             button = {},
         ) { Section(null) { day.rows.forEach { DayRow(day, it) } } }
     }

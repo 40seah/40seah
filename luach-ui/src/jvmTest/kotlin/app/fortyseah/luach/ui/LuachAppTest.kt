@@ -1,46 +1,78 @@
 package app.fortyseah.luach.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import app.fortyseah.calendar.ui.res.day_next
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.remove
 import app.fortyseah.design.res.setup_continue
+import app.fortyseah.design.res.skip
 import app.fortyseah.design.res.tab_today
+import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.chanukah_candles
+import app.fortyseah.luach.ui.res.chanukah_sunset
+import app.fortyseah.luach.ui.res.help_chanukah
+import app.fortyseah.luach.ui.res.help_chanukah_shitos
+import app.fortyseah.luach.ui.res.help_rounding
+import app.fortyseah.luach.ui.res.help_rounding_sides
 import app.fortyseah.luach.ui.res.place_remove
 import app.fortyseah.luach.ui.res.places_saved
+import app.fortyseah.luach.ui.res.preset_undo
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.sun_never_dark
+import app.fortyseah.luach.ui.res.sun_no_time
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
 import app.fortyseah.luach.ui.res.time_left_hours
 import app.fortyseah.luach.ui.res.time_left_in
 import app.fortyseah.luach.ui.res.time_left_minutes
+import app.fortyseah.luach.ui.res.tzeis_shabbos
+import app.fortyseah.luach.ui.res.zman_all_shitos
+import app.fortyseah.luach.ui.res.zman_yours
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.res.zmanim_tomorrow
+import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.drawingApp
+import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.shell.res.section_help
+import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.shell.res.whats_new_in
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.at
+import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.TZEIS_SHITOS
+import app.fortyseah.zmanim.Zman
+import app.fortyseah.zmanim.ZmanimPreset
+import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.tab_zmanim
 import app.fortyseah.zmanim.ui.res.travel_title
 import app.fortyseah.zmanim.ui.res.travel_update
 import app.fortyseah.zmanim.ui.res.where_title
+import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
@@ -51,7 +83,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     private val app = TestApp()
 
     @Test
-    fun theFirstRunAsksTheLanguageAndThePlaceAndOpensTheZmanim() {
+    fun theFirstRunAsksTheLanguageThePlaceAndThePresetAndOpensTheZmanim() {
         val model = app.open()
         onScreen(model) {
             tap(string(DesignRes.string.setup_continue))
@@ -60,11 +92,146 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             render()
             assertTrue("Shkiah" in texts(), "his place's times show that it is right: ${texts()}")
             tap(string(DesignRes.string.setup_continue))
+            assertTrue(isChosen("Gra"))
+            tap("Ba’al HaTanya")
+            tap(string(DesignRes.string.setup_continue))
             assertTrue(brooklyn.label!! in texts())
             assertTrue(string(DesignRes.string.tab_today) in texts())
         }
         assertFalse(app.open().settingUp)
+        assertEquals(
+            "baal-hatanya",
+            app
+                .open()
+                .shitos.preset.authority.key,
+        )
     }
+
+    @Test
+    fun thePresetQuestionCanBeSkipped() {
+        val model = app.open().apply { pickPlace(brooklyn) }
+        onScreen(model) {
+            repeat(2) { tap(string(DesignRes.string.setup_continue)) }
+            tap(string(DesignRes.string.skip))
+            assertTrue(string(DesignRes.string.tab_today) in texts())
+        }
+        assertEquals(
+            "gra",
+            app
+                .open()
+                .shitos.preset.authority.key,
+        )
+    }
+
+    /** Settings, Zmanim, for [model], opened by the row that names his preset. */
+    private fun onZmanimSettings(
+        model: LuachModel,
+        act: AppScene.() -> Unit,
+    ) = onScreen(model.apply { selectTab(LuachTab.SETTINGS) }) {
+        tap("Gra")
+        act()
+    }
+
+    @Test
+    fun aZmanHeChangesCountsUnderHisPresetAndGoesBackOnceHeSaysSo() =
+        onZmanimSettings(app.openAt()) {
+            assertFalse(string(Res.string.preset_undo) in texts())
+            tap("Alos hashachar")
+            // His own first, then the common ones by the clock.
+            val shown = listOf("16.1°", "90 minutes", "72 minutes", "72 minutes zmaniyos")
+            assertEquals(shown, shown.sortedBy { down(it) }, "${texts()}")
+            assertTrue(isChosen("16.1°"))
+            assertFalse("26°" in texts())
+            tap(string(Res.string.zman_all_shitos, "10"))
+            tap("26°")
+            assertTrue(isChosen("26°"))
+            assertTrue(
+                texts().any { it.startsWith(string(Res.string.zman_yours)) && it.endsWith("Only l’chumra") },
+                "${texts()}",
+            )
+            assertTrue(down("16.1°")!! < down("26°")!!, "no row moves under his finger")
+
+            pressBack()
+            render()
+            assertTrue("Gra, 1 changed" in texts(), "${texts()}")
+            assertTrue("26° · Only l’chumra · Changed" in texts(), "${texts()}")
+            tap("Alos hashachar")
+            assertTrue(down("26°")!! < down("16.1°")!!, "his is first once he comes back")
+            pressBack()
+            render()
+            tap(string(Res.string.preset_undo))
+            assertTrue("Alos hashachar · 26°" in texts(), "what goes back is told first: ${texts()}")
+            tap(string(DesignRes.string.cancel))
+            assertTrue("Gra, 1 changed" in texts())
+            tap(string(Res.string.preset_undo))
+            tap(string(ShellRes.string.settings_replace))
+            assertFalse("Gra, 1 changed" in texts())
+            assertFalse(string(Res.string.preset_undo) in texts())
+        }
+
+    @Test
+    fun anotherPresetAsksBeforeItReplacesWhatHeChanged() {
+        val model = app.openAt()
+        onZmanimSettings(model) {
+            tap("Ateret Torah")
+            assertEquals("ateret-torah", model.shitos.preset.authority.key, "with nothing to replace, nothing is asked")
+            model.shitos.saveRules(model.shitos.rules.copy(candleLightingMinutes = 40))
+            render()
+            tap("Ba’al HaTanya")
+            assertTrue("Hadlakas neiros · 40 minutes before shkiah" in texts(), "${texts()}")
+            tap(string(DesignRes.string.cancel))
+            assertTrue(isChosen("Ateret Torah, 1 changed"))
+            tap("Ba’al HaTanya")
+            tap(string(ShellRes.string.settings_replace))
+        }
+        assertEquals("baal-hatanya", model.shitos.preset.authority.key)
+        assertEquals(emptyList(), model.shitos.changed())
+    }
+
+    @Test
+    fun ateretTorahsTzeisIsToldByHisNameAndNotByMinutesThatChangeWithThePlace() {
+        val model = app.openAt()
+        model.shitos.pick(ZmanimPreset.of("ateret-torah"))
+        onScreen(model) {
+            assertTrue("Ateret Torah" in texts(), "${texts()}")
+            assertFalse(texts().any { it.startsWith("Ateret Torah after") }, "${texts()}")
+        }
+    }
+
+    @Test
+    fun aGroupOfPresetsHasAHeadingAndItsOwnPresetsUnderIt() {
+        val group = ZmanimPreset(Authority.OHR_HACHAIM, tzeis = "72-minutes")
+        val inside = ZmanimPreset(Authority.AHAVAT_SHALOM, group)
+        var picked = group
+        drawingApp(content = {
+            Column { PresetChoices(ZmanimPreset.ALL + group + inside, picked) { picked = it } }
+        }) {
+            render()
+            val name = "Luach HaMaor Ohr HaChaim (Rabbi Ovadia Yosef)"
+            assertEquals(2, texts().count { it == name }, "over its presets, and to pick on its own: ${texts()}")
+            tap("Rabbi Yaakov Moshe Hillel (Yeshivat Chevrat Ahavat Shalom)")
+        }
+        assertEquals(inside, picked)
+    }
+
+    @Test
+    fun aSettingLinksToItsHelp() =
+        onScreen(app.openAt().apply { selectTab(LuachTab.SETTINGS) }) {
+            tap("Gra")
+            scrollPageBy(1000f)
+            tap(string(Res.string.chanukah_candles))
+            tap(string(Res.string.chanukah_sunset))
+            assertTrue(isChosen(string(Res.string.chanukah_sunset)))
+            tap(string(Res.string.help_chanukah))
+            assertTrue(string(Res.string.help_chanukah_shitos) in texts())
+            repeat(3) {
+                pressBack()
+                render()
+            }
+            tap(string(ShellRes.string.section_help))
+            tap(string(Res.string.help_rounding))
+            assertTrue(string(Res.string.help_rounding_sides) in texts())
+        }
 
     @Test
     fun whatPassedTodayIsOneLineThatOpens() =
@@ -275,8 +442,83 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
-    fun whereItIsNotDarkAllNightTheDaySaysSo() =
+    fun whereItIsNotDarkAllNightTheDaySaysSo() {
+        val line = { zman: String -> string(Res.string.sun_never_dark, zman) }
         onScreen(TestApp("2027-06-21T10:00").openAt(helsinki)) {
-            assertTrue(string(Res.string.sun_never_dark) in texts(), "${texts()}")
+            assertTrue(line("Tzeis hakochavim") in texts(), "${texts()}")
         }
+        // By 72 minutes tzeis has a time, and only the end of Shabbos is not reached.
+        for ((now, said) in listOf("2027-06-21T10:00" to false, "2027-06-19T10:00" to true)) {
+            val model = TestApp(now).openAt(helsinki)
+            model.shitos.choose(model.shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("72-minutes"))
+            onScreen(model) {
+                assertFalse(line("Tzeis hakochavim") in texts(), "$now ${texts()}")
+                assertEquals(said, line("Havdalah") in texts(), "$now ${texts()}")
+            }
+        }
+    }
+
+    /** [model]'s page of the zman with zmanim table [key]. */
+    private fun onPageOf(
+        key: String,
+        model: LuachModel,
+        act: AppScene.() -> Unit,
+    ) = onScreen(model.apply { pages.push(LuachPage.OfZman(key)) }, act = act)
+
+    @Test
+    fun aZmansPageSaysWhyItHasNoTimeToday() {
+        onPageOf(ZmanimTable.key(LuachZman.LATEST_EATING_CHAMETZ), app.openAt()) {
+            assertTrue(string(ZmanimRes.string.zman_latest_eating_chametz_about) in texts(), "${texts()}")
+            assertFalse(texts().any { string(Res.string.sun_no_time) in it }, "it is only not Erev Pesach: ${texts()}")
+        }
+        onPageOf(ZmanimTable.key(LuachZman.DAWN), TestApp("2027-06-21T10:00").openAt(london)) {
+            assertTrue(texts().any { string(Res.string.sun_no_time) in it }, "${texts()}")
+        }
+    }
+
+    @Test
+    fun theTzeisPageSaysWhenShabbosEndsAndWhatTheLibraryWarnsOf() =
+        onPageOf(CalendarTime.NIGHTFALL.key, app.openAt()) {
+            assertTrue(string(Res.string.tzeis_shabbos, "8.5°") in texts(), "${texts()}")
+            assertTrue(texts().any { it.endsWith("Only for around New York") }, "${texts()}")
+            tap(string(Res.string.zman_all_shitos, "24"))
+            assertEquals(4, texts().count { it.endsWith("Not without asking a rav") }, "${texts()}")
+        }
+
+    @Test
+    fun theLibrarysWarningIsAlsoOnTheDaysListAndInSettings() {
+        val model = app.openAt()
+        model.shitos.choose(model.shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("120-minutes"))
+        onScreen(model) { assertTrue("120 minutes after shkiah · Only l’chumra" in texts(), "${texts()}") }
+        model.pages.push(LuachPage.Card.ZMANIM)
+        onScreen(model) { assertTrue("120 minutes · Only l’chumra · Changed" in texts(), "${texts()}") }
+    }
+
+    @Test
+    fun aScreenReaderCanGoFromOneQuestionOfTheHelpToTheNext() {
+        for (topic in HelpTopic.entries) {
+            assertEquals(topic.answers.map { string(it.first) }, headingsDrawn { HelpPage(topic) })
+        }
+    }
+
+    /** By the names the list calls them. */
+    @Test
+    fun theHelpOnRoundingHasEveryZmanOnItsSide() {
+        val moment = brooklyn.at("2026-12-28T12:00") + 1.seconds
+        val later =
+            Zman.entries.associate { it.title to (it.rounded(moment) > moment) } +
+                LuachZman.entries.associate { it.title to (it.rounded(moment) > moment) } +
+                (Res.string.chanukah_candles to true)
+        inEveryLanguage { language, _ ->
+            val (earlierHalf, laterHalf) = string(Res.string.help_rounding_sides).lowercase().split("\n\n")
+            later.forEach { (zman, isLater) ->
+                val name = textsDrawn { OwnZmanNames { Text(zmanName(zman)) } }.single().lowercase()
+                assertEquals(
+                    listOf(!isLater, isLater),
+                    listOf(name in earlierHalf, name in laterHalf),
+                    "$language $name",
+                )
+            }
+        }
+    }
 }

@@ -28,6 +28,11 @@ sealed interface TwilightRule {
             }
         }
     }
+
+    /** One of [TZEIS_SHITOS]. */
+    data class ByShita(
+        val shita: Shita,
+    ) : TwilightRule
 }
 
 /** How this twilight is measured, for its label. */
@@ -36,22 +41,28 @@ val TwilightRule.measure: Measure
         when (this) {
             is TwilightRule.DegreesBelowHorizon -> Measure.Degrees(degrees.roundToTenth())
             is TwilightRule.MinutesAfterSunset -> Measure.Minutes(minutes.toDouble())
+            is TwilightRule.ByShita -> checkNotNull(shita.measure)
         }
+
+/** What the library warns of in this twilight, if anything. */
+val TwilightRule.warning: ShitaWarning? get() = (this as? TwilightRule.ByShita)?.shita?.warning
 
 /** Rounded to a tenth, as fine as a degree setting goes. */
 fun Double.roundToTenth(): Double = (this * STEPS_PER_DEGREE).roundToInt() / STEPS_PER_DEGREE
 
 private const val DEGREES = "degrees"
 private const val MINUTES = "minutes"
+private const val SHITA = "shita"
 
 /** The steps in a degree that a twilight setting goes by. */
 const val STEPS_PER_DEGREE = 10.0
 
-/** The stored form of a twilight: "minutes:72" or "degrees:8.5". */
+/** The stored form of a twilight: "minutes:72", "degrees:8.5" or "shita:8.5-degrees". */
 fun encodeTwilight(rule: TwilightRule): String =
     when (rule) {
         is TwilightRule.DegreesBelowHorizon -> "$DEGREES:${rule.degrees}"
         is TwilightRule.MinutesAfterSunset -> "$MINUTES:${rule.minutes}"
+        is TwilightRule.ByShita -> "$SHITA:${rule.shita.key}"
     }
 
 fun decodeTwilight(value: String): TwilightRule {
@@ -60,6 +71,7 @@ fun decodeTwilight(value: String): TwilightRule {
     return when (kind) {
         DEGREES -> TwilightRule.DegreesBelowHorizon(amount.toDouble())
         MINUTES -> TwilightRule.MinutesAfterSunset(amount.toInt())
+        SHITA -> TwilightRule.ByShita(requireNotNull(TZEIS_SHITOS.of(amount)) { "No such tzeis: $value" })
         else -> throw IllegalArgumentException("Bad twilight: $value")
     }
 }

@@ -61,9 +61,9 @@ object ZmanimTable {
             time.key to time.stored(rules).takeIf { it != time.stored(base) }
         }
 
-    /** The shitos of [zman] that its row's [stored] keys turn on, in the catalog's order; an unknown key is skipped. */
+    /** The shitos of [zman] that its row's [stored] keys turn on, in the library's order; an unknown key is skipped. */
     fun shitos(
         zman: LuachZman,
         stored: List<String>,
-    ): List<Shita> = zman.shitos.filter { it.key in stored }
+    ): List<Shita> = zman.library.all.filter { it.key in stored }
 }
