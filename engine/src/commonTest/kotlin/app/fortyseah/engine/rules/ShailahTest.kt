@@ -13,11 +13,6 @@ import kotlin.test.assertTrue
 
 /** A shailah during the seven days, and its three states: pending, OK, niddah. */
 class ShailahTest {
-    private val PresetId.bedikahSetsVestos get() =
-        Presets
-            .of(this)
-            .vestos.bedikahBlood.setsVestos
-
     /** Synthetic: a sighting on Sunday 2027-01-03, a hefsek on Thursday, and what [and] adds. */
     private fun sevenDays(and: History.() -> Unit = {}): History =
         History().apply {
@@ -198,7 +193,7 @@ class ShailahTest {
                     { spotting("2026-11-29T10:00", ShailahOutcome.NIDDAH) },
                 )
             val answered =
-                listOf<History.() -> Entry>(
+                listOf<History.() -> Unit>(
                     { bloodOnBedikah(day20) },
                     { spotting(day20, ShailahOutcome.NIDDAH) },
                     { shailah(day20, ShailahOutcome.NIDDAH) },

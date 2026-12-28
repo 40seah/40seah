@@ -1047,13 +1047,42 @@ class SeparationTest {
         val orders =
             listOf<History.() -> Unit>(
                 { hefsek(late).also { bloodOnBedikah(late) } },
-                { bloodOnBedikah(late).also { hefsek(late) } },
+                // By the ids the bedikah is first.
+                { hefsek(late).also { entries += bloodOnBedikah(late).also(entries::remove).copy(id = "a") } },
             )
         for (enter in orders) {
-            val t = sampleSighting().apply(enter).timeline("2026-11-29", "2026-12-20")
+            val t =
+                sampleSighting().apply(enter).timeline("2026-11-29", "2026-12-20", Presets.of(PresetId.CHABAD))
             assertNull(t.cycles.single().hefsekId)
             assertEquals(listOf(FlagKind.HEFSEK_NOT_CLEAN), t.flagKinds())
+            // The bleeding had stopped, so the bedikah sets a vest of its own.
+            assertEquals(2, t.vestStarts.size)
         }
+    }
+
+    @Test
+    fun aSightingBetweenAHefsekAndTheBedikahThatCancelsItIsOfTheSameWait() {
+        // Weeks into the wait, as after a birth: no entry is missing, and the next hefsek is the next day.
+        val history =
+            History().apply {
+                add(EntryType.BIRTH, "2027-01-03T10:00")
+                hefsek("2027-01-19T15:00")
+                sighting("2027-01-19T20:00")
+                bloodOnBedikah("2027-01-19T21:00")
+            }
+        val t = history.timeline("2027-01-01", "2027-02-20")
+        assertEquals(
+            LocalDate(2027, 1, 19),
+            t.cycles
+                .single()
+                .failedTries
+                .single()
+                .day,
+        )
+        assertFalse(FlagKind.MISSING_ENTRIES in t.flagKinds())
+        history.hefsek("2027-01-20T15:00")
+        val next = history.timeline("2027-01-01", "2027-02-20").cycles.single()
+        assertEquals(LocalDate(2027, 1, 20), next.hefsekDate)
     }
 
     @Test

@@ -20,14 +20,15 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-/** A flow, which the vestos go by. A period has more than one when blood came after a hefsek that did not count. */
+/** A flow, which the vestos go by. A period can have more than one ([SeparationWalk.bleeding]). */
 internal class Flow(
     val start: OnahSlot,
     /** A birth or miscarriage began it. */
     val ofBirth: Boolean,
-    private val earliestHefsek: LocalDate,
+    /** The first day a hefsek could end it. */
+    val earliestHefsek: LocalDate,
 ) {
-    /** The day of the hefsek that ended it. */
+    /** The day of the hefsek that ended it, also one that did not count for the period. */
     var hefsek: LocalDate? = null
 
     /** From its first onah through the day of its hefsek, or of the earliest one there could be. */
@@ -113,7 +114,8 @@ internal class VestRecord(
         private set
 
     /** Every flow so far, the one in progress last. */
-    val flows = mutableListOf<Flow>()
+    val flows: List<Flow>
+        field = mutableListOf()
     val sources: List<Source>
         field = mutableListOf()
     val pauses: List<Pause>
@@ -203,6 +205,24 @@ internal class VestRecord(
             segment++
             flags += Flag(FlagKind.PREDICTIONS_PAUSED, item.entry.at, item.entry.id)
         }
+    }
+
+    /** [onset] begins another flow, which a hefsek could end from [earliestHefsek]. */
+    fun beginFlow(
+        onset: EntryMoment,
+        earliestHefsek: LocalDate,
+    ) {
+        val type = onset.entry.type
+        flows += Flow(onset.slot, type == EntryType.BIRTH || type == EntryType.MISCARRIAGE, earliestHefsek)
+    }
+
+    /** A hefsek on [day] ends the flow in progress: one that [counts] for the period, or not too early for the flow. */
+    fun hefsekMade(
+        day: LocalDate,
+        counts: Boolean,
+    ) {
+        val flow = flows.last()
+        if (counts || day >= flow.earliestHefsek) flow.hefsek = day
     }
 
     /** Sets vestos from [onset], the start of the bleeding of the flow in progress, unless it sets none. */

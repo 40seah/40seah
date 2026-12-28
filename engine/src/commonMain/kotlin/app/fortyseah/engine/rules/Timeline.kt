@@ -92,7 +92,12 @@ fun HalachicClock.meantDate(
     type: EntryType,
     at: Instant,
     place: Place,
-): LocalDate = if (type == EntryType.HEFSEK) classify(at, place).slot.startDate else entryDate(type, at, place)
+): LocalDate = if (type.isOfADay) classify(at, place).meantDate(type) else place.dateOf(at)
+
+/** The civil date she most likely means by an entry of [type], a hefsek or mikvah, at this moment. */
+@EngineOnly
+fun HalachicMoment.meantDate(type: EntryType): LocalDate =
+    if (type == EntryType.HEFSEK) slot.startDate else entryDate(type)
 
 /** The day of the seven days a bedikah is for, and whether it came after that day's sunset, too late to count. */
 data class BedikahDate(

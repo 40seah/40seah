@@ -113,7 +113,7 @@ internal class KavuaFinder(
                 kept(pattern, decision) -> {
                     twins.forEach { it.giveWay(setSource.slot) }
                     set += k
-                    // A flow in the period a finding began is that finding's, not a period off the pattern.
+                    // A flow a finding began, or was in, is that finding's, not a period off the pattern.
                     flagOffPattern(
                         k,
                         if (pattern.fromFindings) record.kavuaAfterFindings else kavuaSources,

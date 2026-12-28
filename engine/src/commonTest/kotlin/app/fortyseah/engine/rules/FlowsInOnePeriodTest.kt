@@ -5,6 +5,13 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+/** Whether blood on a bedikah sets a vest in this preset. */
+internal val PresetId.bedikahSetsVestos: Boolean
+    get() =
+        Presets
+            .of(this)
+            .vestos.bedikahBlood.setsVestos
+
 /** The vestos of a period with more than one flow: the bleeding stopped at a hefsek, or weeks passed (ADR 0129). */
 class FlowsInOnePeriodTest {
     /** The days of January 2027 on which a vest was set, by whether the preset sets one for blood on a bedikah. */
@@ -15,15 +22,7 @@ class FlowsInOnePeriodTest {
     ) {
         for (id in PresetId.bases) {
             val t = History().apply(made).timeline("2027-01-01", "2027-02-28", Presets.of(id))
-            val expected =
-                if (Presets
-                        .of(id)
-                        .vestos.bedikahBlood.setsVestos
-                ) {
-                    bedikahSets
-                } else {
-                    otherwise
-                }
+            val expected = if (id.bedikahSetsVestos) bedikahSets else otherwise
             assertEquals(expected.map { LocalDate(2027, 1, it) }, t.vestStarts.map { it.slot.dayDate }, "$id")
         }
     }
@@ -71,6 +70,25 @@ class FlowsInOnePeriodTest {
             sighting("2027-01-03T10:00")
             bloodOnBedikah("2027-01-23T10:00")
             sighting("2027-01-25T10:00")
+        }
+    }
+
+    @Test
+    fun aFlowEndsAtAHefsekFromItsOwnEarliestDayOrOneThatCounts() {
+        // The hefsek is too early for the period the sighting of the 25th began, but not for the flow since the 23rd.
+        vestDays(listOf(3, 23, 30), listOf(3, 25, 30)) {
+            sighting("2027-01-03T10:00")
+            bloodOnBedikah("2027-01-23T10:00")
+            sighting("2027-01-25T10:00")
+            hefsek("2027-01-27T15:00")
+            sighting("2027-01-30T10:00")
+        }
+        // It counts for the period, though the flow since the 23rd is only in its third day.
+        vestDays(listOf(3, 23, 28), listOf(3, 28)) {
+            sighting("2027-01-03T10:00")
+            bloodOnBedikah("2027-01-23T10:00")
+            hefsek("2027-01-25T15:00")
+            sighting("2027-01-28T10:00")
         }
     }
 

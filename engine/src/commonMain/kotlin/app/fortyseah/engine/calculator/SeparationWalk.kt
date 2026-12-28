@@ -28,6 +28,7 @@ import app.fortyseah.engine.rules.enteredAhead
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.fastsOn
 import app.fortyseah.engine.rules.hefsekDeadline
+import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.rules.tishaBavStays
 import app.fortyseah.places.Place
@@ -89,7 +90,7 @@ internal class SeparationWalk(
     var cycle: Cycle? = null
         private set
 
-    /** The start of the wait for a hefsek: that of [cycle], or the first blood after a hefsek that did not count. */
+    /** The start of the wait for a hefsek: that of [cycle], or a hefsek that did not count, then the blood after it. */
     private var waitFrom: OnahSlot? = null
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
@@ -243,12 +244,10 @@ internal class SeparationWalk(
         if (flow == null || stopped || isWeeksAfter(flow.start, item)) {
             if (stopped) waitFrom = item.slot
             val beganPeriod = cycle!!.takeIf { it.startEntryId == item.entry.id }
-            record.flows +=
-                Flow(
-                    item.slot,
-                    ofBirth = item.entry.type == EntryType.BIRTH || item.entry.type == EntryType.MISCARRIAGE,
-                    earliestHefsek = beganPeriod?.earliestHefsekDate ?: earliestHefsek(item, isRestart = stopped),
-                )
+            record.beginFlow(
+                item,
+                beganPeriod?.earliestHefsekDate ?: earliestHefsek(firstDayOf(item, stopped), stopped),
+            )
         } else if (flow.ofBirth || record.sources.any { it.slot >= flow.start && !it.keptOnce }) {
             return
         }
@@ -266,12 +265,14 @@ internal class SeparationWalk(
      * the mikvah, the same day (Code of Jewish Family Purity, pp. 25 and 33 to 34).
      */
     private fun earliestHefsek(
+        firstDay: LocalDate,
+        isRestart: Boolean,
+    ): LocalDate = if (isRestart) firstDay else firstDay.dayNumbered(sep.hefsekEarliestDay.day)
+
+    private fun firstDayOf(
         item: EntryMoment,
         isRestart: Boolean,
-    ): LocalDate {
-        val firstDay = sep.dayOf(item.moment, item.entry.type, isRestart)
-        return if (isRestart) firstDay else firstDay.dayNumbered(sep.hefsekEarliestDay.day)
-    }
+    ): LocalDate = sep.dayOf(item.moment, item.entry.type, isRestart)
 
     private fun startCycle(
         item: EntryMoment,
@@ -279,7 +280,8 @@ internal class SeparationWalk(
     ) {
         val e = item.entry
         cycle?.let { cycles += it }
-        val earliest = earliestHefsek(item, isRestart)
+        val firstDay = firstDayOf(item, isRestart)
+        val earliest = earliestHefsek(firstDay, isRestart)
         cycle =
             Cycle(
                 startEntryId = e.id,
@@ -288,7 +290,7 @@ internal class SeparationWalk(
                 startDate = clock.dayInProgress(e.at, e.place),
                 startSlot = item.slot,
                 isRestart = isRestart,
-                firstDay = sep.dayOf(item.moment, e.type, isRestart),
+                firstDay = firstDay,
                 earliestHefsekDate = earliest,
                 earliestHefsekDeadline = earliestDeadline(earliest, e.at, timesPlace(e.at, e.place)),
             )
@@ -306,10 +308,12 @@ internal class SeparationWalk(
             return
         }
         val tooEarly = day < current.earliestHefsekDate
+        record.hefsekMade(day, counts = !tooEarly)
         // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).
-        // The bleeding had stopped by then all the same.
-        if (!tooEarly) record.flows.last().hefsek = day
-        if (!tooEarly && notClean.values.any { it.day == item.day.date && it.at >= e.at }) {
+        // The bleeding had stopped by then all the same, so the wait is counted from here.
+        val meant = item.moment.meantDate(EntryType.HEFSEK)
+        if (!tooEarly && notClean.values.any { it.day == meant && it.at >= e.at }) {
+            waitFrom = item.slot
             flags += Flag(FlagKind.HEFSEK_NOT_CLEAN, e.at, e.id)
             return
         }

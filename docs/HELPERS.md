@@ -1349,7 +1349,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/Flows.kt` _(selected)_
 
-- `Flows`: where each period's flow lies (`duringLaterFlow`), and a haflagah's count in days or in onahs by the
+- `Flows`: where each flow lies (`duringLaterFlow`), and a haflagah's count in days or in onahs by the
   setting: `inOnahs`, `intervalAt`, `afterInterval`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/OnahWindows.kt` _(selected)_
@@ -1363,6 +1363,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
 
+- `flows`, `beginFlow`, `hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_

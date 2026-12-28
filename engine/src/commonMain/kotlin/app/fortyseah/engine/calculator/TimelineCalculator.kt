@@ -18,6 +18,7 @@ import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.rules.leavesToRav
+import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.settled
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.places.Place
@@ -77,14 +78,15 @@ internal class TimelineCalculator(
             entries
                 .asSequence()
                 .filter { !it.deleted && it.type != EntryType.BEDIKAH && it.type != EntryType.MISSED_BEDIKAH }
-                .sortedWith(compareBy<Entry>({ it.at }, { it.id }))
+                // A shailah at the moment of another entry is after it: a bedikah then cancels a hefsek (ADR 0129).
+                .sortedWith(compareBy<Entry>({ it.at }, { it.type == EntryType.SHAILAH }, { it.id }))
                 .map { EntryMoment(it, clock.classify(it.at, it.place)) }
                 .toList()
 
         val notClean =
             items
                 .filter { it.entry.asksAboutBedikah(ShailahOutcome.NIDDAH) }
-                .associate { it.entry.id to FailedTry(it.entry.at, it.day.date) }
+                .associate { it.entry.id to FailedTry(it.entry.at, it.moment.meantDate(EntryType.HEFSEK)) }
         val walk =
             SeparationWalk(
                 sep,

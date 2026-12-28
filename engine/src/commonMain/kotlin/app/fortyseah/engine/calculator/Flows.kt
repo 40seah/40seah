@@ -31,11 +31,7 @@ internal class Flows(
     val inOnahs get() = ves.haflagahCount == HaflagahCount.ONAHS_FROM_END_OF_FLOW
 
     /** The first night after the hefsek of [s]'s flow, from which onahs are counted; null before its hefsek. */
-    private fun countStart(s: Source): OnahSlot? =
-        flows
-            .lastOrNull { it.start <= s.slot }
-            ?.hefsek
-            ?.let { OnahSlot(it.plusDays(1), Onah.NIGHT) }
+    private fun countStart(s: Source): OnahSlot? = s.flow.hefsek?.let { OnahSlot(it.plusDays(1), Onah.NIGHT) }
 
     /** The onah numbered [interval] in a count from [s]: in days from [origin], or in onahs from its hefsek. */
     fun afterInterval(

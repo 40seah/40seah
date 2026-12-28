@@ -27,7 +27,8 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
 - **The vestos stay as they were.** Blood on a bedikah sets a vest where the preset says so (`vestos.bedikah-blood`),
   and no other shailah does. One period can now have more than one flow, so the vestos go by the flow and no longer by
   the period (`Flow`, `SeparationWalk.bleeding`): blood is another flow after a hefsek, also one that did not count
-  after all, as the bleeding had stopped, and 14 days or more after the flow before it began.
+  after all, as the bleeding had stopped, and 14 days or more after the flow before it began. No sefer was read on
+  either: they are what the app did before, when each of these began a period.
 - **A bedikah that was not clean moves the hefsek to the next day.** It belongs to the day a hefsek entered at that
   moment would (`FailedTry`, `Cycle.failedTries`), so one entered at 9 PM is of the day that ended. `Engine.status`
   gives the next day, and the reminders, the hefsek note before Shabbos and Today follow it.
@@ -36,7 +37,9 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
   moment as the hefsek cancels it too, the cautious side. A hefsek made later that day than the bedikah counts. Today
   says why another is needed (`Caution.HEFSEK_NOT_CLEAN`), with the day of the next. Today shows one
   caution, and that of a mikvah before its night, which is for her rav, is shown in place of this one.
-- **From the next morning on it is as before:** a bedikah answered niddah in the clean days begins them again.
+- **In the clean days it is as before:** a bedikah answered niddah begins them again, and the hefsek for that may be the
+  same day (Code of Jewish Family Purity, pp. 25 and 33 to 34). So it is too when she made another hefsek in the clean
+  days and the bedikah cancels that one.
 - **An answer is shown for what it does.** Before Niddah is saved the app said "Counts as a sighting". Where it is none
   (`AnswerPreview.isSighting`) it says that no new niddah days begin, and what comes next. `Snapshot.preview` works it
   out, by the shailah's own time however old it is, in place of `Engine.previewShailah` of ADR 0011.
@@ -60,9 +63,10 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
 - **A stain sets no vest,** even three times (Shulchan Aruch YD 190:54). Blood on a bedikah counts as a sighting there,
   and for Chabad in Kitzur Dinei Taharah 8:17.
 - **Until she checks she is presumed to be still seeing,** also when it seemed to stop (Taharah Kehalachah 24, vol. 2,
-  p. 622), so for Chabad too a spot before the hefsek does not move the haflagah.
+  p. 622), so for Chabad too a spot in the wait does not move the haflagah. One answered niddah 14 days or more after
+  the bleeding began is another flow, and as before the flow before it then sets no haflagah in onahs.
 - **Some keep a second date** for blood seen after a clean night and day (Chut Shani 184, p. 48), also for a drop on a
-  bedikah cloth (Minchas Ish 4:85 to 88, pp. 365 to 369). The app does not.
+  bedikah cloth (Minchas Ish 4:85 to 88, pp. 365 to 369). The app does so only after a hefsek or 14 days, as before.
 - **That a bedikah not clean moves the hefsek to the next day has no source here.** It is the app's cautious choice, by
   the owner's decision above. `docs/presets/presets.md` has both as "Fixed in code", the same in every preset.
 
@@ -72,11 +76,12 @@ The owner decided the following on 27 December 2026. What the sefarim say of a s
 - An old shailah answered niddah before a hefsek no longer begins a period, so past days and the onahs after them can
   change for those who have one.
 - No other calendar changes. The answers for 500 made-up calendars, in every preset but Custom, were compared before and
-  after: only those with such an entry differ. Their vestos are the same. A haflagah counted in onahs (Chabad) can
-  still differ, as it is counted from a hefsek, and another hefsek may count now.
+  after: only those with such an entry differ. Their vestos are the same. Where a hefsek counts now that did not, blood
+  after it sets its own vest, and for Chabad a haflagah is counted from it.
 - `FlowsInOnePeriodTest`, `ShailahTest`, `SeparationTest`, `TodayViewTest`, `TintsTest`, `AppModelTest`, `ShowingTest`
   and `ShailahScreenshotTest` hold this, and the fixtures `63` to `69`.
-- The update does not name these entries as counting for another day (ADR 0124): they are still of their own day.
+- The update does not name a spot or an answer of niddah as counting for another day (ADR 0124): they are still of their
+  own day. It names a hefsek that is cancelled now, as that one counts for none.
 - When she forgot to enter a hefsek or a mikvah, the app still takes her to be waiting. An answer of niddah weeks later
   no longer raises the note that entries may be missing; a sighting does, as before.
 - Not yet: in the days before a hefsek a bedikah that was not clean cannot be entered, as a shailah then can only be

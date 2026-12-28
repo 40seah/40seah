@@ -344,7 +344,7 @@ class SephardiPresetsTest {
                 listOf("2027-01-02" to "2027-01-03", "2027-01-29" to "2027-01-30", "2027-02-25" to "2027-02-26")
                     .forEach { (bedikah, flow) ->
                         bloodOnBedikah("${bedikah}T22:00")
-                        cycle("${flow}T10:00")
+                        sighting("${flow}T10:00")
                     }
             }
         val t = h.timeline("2027-03-20", "2027-04-05", roy)
@@ -366,7 +366,7 @@ class SephardiPresetsTest {
         // date and haflagah; only the flow keeps onah beinonis.
         val h =
             History().apply {
-                cycle("2027-01-03T10:00")
+                sighting("2027-01-03T10:00")
                 bloodOnBedikah("2027-01-29T22:00")
                 sighting("2027-01-30T10:00")
             }
