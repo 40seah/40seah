@@ -12,7 +12,6 @@ import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
-import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
 import kotlinx.datetime.LocalDate
@@ -74,20 +73,20 @@ class ShitosKeeper(
     internal fun isDaily(key: String): Boolean =
         key != CalendarTime.CANDLE_LIGHTING.key && choice(key).run { isDaily && chosen != null }
 
-    /** When the zman with this [key] is on [date] at [place] by his shita; null for one that is off or has none. */
+    /**
+     * When the zman with this [key] is on [date] at [place] by his shita; null for one that is off, or that the sun gives
+     * no time by, though the day's list then has midnight for tzeis.
+     */
     internal fun timeOf(
         key: String,
         date: LocalDate,
         place: Place,
-    ): Instant? =
-        when (key) {
-            // Not every day has candle lighting.
-            CalendarTime.CANDLE_LIGHTING.key -> null
-
-            CalendarTime.NIGHTFALL.key -> Zman.NIGHTFALL.on(clock.sunDay(date, place).times)
-
-            else -> choice(key).run { times(listOfNotNull(chosen), date, place, clock).values.firstOrNull() }
-        }
+    ): Instant? {
+        // Not every day has candle lighting.
+        if (key == CalendarTime.CANDLE_LIGHTING.key) return null
+        val choice = choice(key)
+        return choice.times(listOfNotNull(choice.chosen), date, place, clock).values.firstOrNull()
+    }
 
     /** Goes by [shita] in the zman of [choice]; null turns it off. */
     internal fun choose(

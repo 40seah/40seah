@@ -32,6 +32,7 @@ import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.library
 import app.fortyseah.zmanim.ui.res.shita_ateret_torah
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
@@ -79,10 +80,12 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
             app("setup-answer-$suffix", rtl, answered())
         }
 
-    /** Settings, Zmanim, with his own nightfall. */
+    /** Settings, Zmanim, with a tzeis and a misheyakir of his own that the library warns of. */
     private fun changed() =
         model(LuachPage.Card.ZMANIM).apply {
-            shitos.choose(shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("72-minutes"))
+            val misheyakir = LuachZman.MISHEYAKIR
+            shitos.choose(shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("50-minutes"))
+            shitos.choose(shitos.choice(ZmanimTable.key(misheyakir)), misheyakir.library.of("66-seasonal-minutes"))
         }
 
     /** The first run, once it knows his place. */

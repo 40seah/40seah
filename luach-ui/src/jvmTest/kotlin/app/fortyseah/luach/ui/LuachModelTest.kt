@@ -223,15 +223,27 @@ class LuachModelTest {
         assertEquals(15, dawn.common.size + dawn.others.size)
     }
 
-    /** Erev Pesach, which has the most of them, a short night, and one that does not get dark. */
+    /**
+     * Erev Pesach has the most of them, and the others are a short night, one that does not get dark and none at all. A
+     * time that is not by its shita, midnight for tzeis, is the list's alone.
+     */
     @Test
     fun theSettingsHaveTheTimesOfTheDaysList() {
         val june = LocalDate(2027, 6, 21)
-        for ((date, place) in listOf(LocalDate(2027, 4, 21) to brooklyn, june to london, june to helsinki)) {
+        for ((date, place) in listOf(
+            LocalDate(2027, 4, 21) to brooklyn,
+            june to london,
+            june to helsinki,
+            june to tromso,
+        )) {
             val model = app.openAt(place)
             for (preset in ZmanimPreset.ALL) {
                 model.shitos.pick(preset)
-                val listed = model.zmanim(date, place).rows.associate { it.title to it.at }
+                val listed =
+                    model.zmanim(date, place).rows.associate { row ->
+                        row.title to
+                            row.at.takeIf { row.how != null }
+                    }
                 for (key in ZmanChoice.DAILY + ZmanChoice.OCCASIONAL - CalendarTime.CANDLE_LIGHTING.key) {
                     val shown = model.shitos.timeOf(key, date, place)
                     assertEquals(listed[zmanimCardTitle(key)], shown, "$date ${preset.authority} $key")

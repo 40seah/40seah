@@ -160,7 +160,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             pressBack()
             render()
             tap(string(Res.string.preset_undo))
-            assertTrue("Alos hashachar · 26° · Only l’chumra" in texts(), "what goes back is told first: ${texts()}")
+            assertTrue("Alos hashachar · 26°" in texts(), "what goes back is told first: ${texts()}")
             tap(string(DesignRes.string.cancel))
             assertTrue("Gra, 1 changed" in texts())
             tap(string(Res.string.preset_undo))

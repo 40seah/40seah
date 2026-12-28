@@ -272,6 +272,7 @@ fun TextDialog(
 /**
  * Asks before a step that changes much, such as resetting Custom: the call it gives holds a value while [lines] ask
  * about it, and runs [onConfirm] with it only on [confirm], not on [cancel]. A turn of the phone closes it unanswered.
+ * With [scrolls], lines that can be many are scrolled between the title and the buttons.
  */
 @Composable
 fun <T : Any> askFirst(
@@ -279,6 +280,7 @@ fun <T : Any> askFirst(
     confirm: String,
     lines: @Composable (T) -> List<String>,
     cancel: String? = null,
+    scrolls: Boolean = false,
     onConfirm: (T) -> Unit,
 ): (T) -> Unit {
     var pending by remember { mutableStateOf<T?>(null) }
@@ -288,7 +290,10 @@ fun <T : Any> askFirst(
             onConfirm(value)
         }, { pending = null }, cancel) {
             // A term shows as its plain words: its explanation would open under the dialog.
-            Column(verticalArrangement = Arrangement.spacedBy(Space.Small)) {
+            Column(
+                if (scrolls) Modifier.verticalScroll(rememberScrollState()) else Modifier,
+                verticalArrangement = Arrangement.spacedBy(Space.Small),
+            ) {
                 lines(value).forEach { Text(plainTerms(it)) }
             }
         }

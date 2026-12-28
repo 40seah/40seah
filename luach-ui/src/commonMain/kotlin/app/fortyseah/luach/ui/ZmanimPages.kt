@@ -133,9 +133,10 @@ internal fun ZmanimPage(
         val at = remember(key, model.revision, place, today) { shitos.timeOf(key, today, place) }
         val isChanged = stringResource(Res.string.zman_changed).takeIf { key in changed }
         val note = if (at == null && !shitos.isDaily(key)) null else timeNote(at, today, place, sun)
+        val chosen = chosenText(shitos, key) { howText(How.ByShita(it)) }
         ListRow(
             zmanName(zmanimCardTitle(key)),
-            detail = dateLineText(listOfNotNull(chosenText(shitos, key), isChanged, note)),
+            detail = dateLineText(listOfNotNull(chosen, isChanged, note)),
             value = at?.let { timeText(it, place.timeZone) },
             onClick = { model.pages.push(LuachPage.OfZman(key)) },
         )
@@ -152,16 +153,17 @@ internal fun ZmanimPage(
     HelpRow(model, HelpTopic.ROUNDING)
 }
 
-/** What the zman with zmanim table [key] goes by: its shita with the library's warning, its minutes, or "Off". */
+/** What the zman with zmanim table [key] goes by: its shita, told by [shitaName], its minutes, or "Off". */
 @Composable
 private fun chosenText(
     shitos: ShitosKeeper,
     key: String,
+    shitaName: @Composable (Shita) -> String = { shitaText(it) },
 ): String =
     if (key == CalendarTime.CANDLE_LIGHTING.key) {
         howText(How.BeforeSunset(shitos.rules.candleLightingMinutes))
     } else {
-        shitos.choice(key).chosen?.let { howText(How.ByShita(it)) } ?: onOff(false)
+        shitos.choice(key).chosen?.let { shitaName(it) } ?: onOff(false)
     }
 
 /** Asks before a preset takes the place of the zmanim he [changed], and names them. */
@@ -177,6 +179,7 @@ private fun askToReplace(
             listOf(stringResource(Res.string.preset_replace_text, authorityText(picked.authority))) +
                 changed.map { key -> dateLineText(zmanName(zmanimCardTitle(key)), chosenText(model.shitos, key)) }
         },
+        scrolls = true,
         onConfirm = model.shitos::pick,
     )
 
@@ -191,11 +194,8 @@ internal fun ZmanPage(
     val shitos = model.shitos
     if (key == CalendarTime.CANDLE_LIGHTING.key) {
         val rules = remember(model.revision) { shitos.rules }
-        ZmanimCard(key, rules, emptyMap(), place, now, chosenText(shitos, key), shitos::saveRules, onShitos = {
-            _,
-            _,
-            ->
-        })
+        val note = chosenText(shitos, key)
+        ZmanimCard(key, rules, emptyMap(), place, now, note, shitos::saveRules, onShitos = { _, _ -> })
         return
     }
     val choice = remember(key, model.revision) { shitos.choice(key) }
