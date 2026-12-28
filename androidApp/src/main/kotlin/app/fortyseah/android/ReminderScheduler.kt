@@ -9,7 +9,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.drawable.Icon
 import android.os.Build
 import androidx.core.content.edit
 import androidx.core.os.bundleOf
@@ -149,16 +148,9 @@ object ReminderScheduler {
                 context.toFront(),
                 PendingIntent.FLAG_IMMUTABLE,
             )
-        val publicVersion =
-            Notification
-                .Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_reminder)
-                .setContentTitle(words.public)
-                .build()
+        val publicVersion = withAppIcon(context).setContentTitle(words.public).build()
         val notification =
-            Notification
-                .Builder(context, CHANNEL)
-                .setSmallIcon(R.drawable.ic_stat_reminder)
+            withAppIcon(context)
                 .setContentTitle(words.title)
                 .apply { if (words.body.isNotEmpty()) setContentText(words.body) }
                 .setStyle(Notification.BigTextStyle().bigText(words.text))
@@ -172,14 +164,19 @@ object ReminderScheduler {
         manager.notify(id, notification)
     }
 
+    private fun withAppIcon(context: Context) =
+        Notification
+            .Builder(context, CHANNEL)
+            .setSmallIcon(R.drawable.ic_stat_reminder)
+            .setColor(context.getColor(R.color.notification))
+
     /** Done on a bedikah reminder: the [alarm]'s bedikah, day and notification, back to [ReminderReceiver]. */
     private suspend fun doneAction(
         context: Context,
         alarm: Intent,
     ): Notification.Action {
         val done = broadcast(context, alarm.getIntExtra(EXTRA_ID, 0), Intent(alarm).setAction(ACTION_DONE))
-        val icon = Icon.createWithResource(context, R.drawable.ic_stat_reminder)
-        return Notification.Action.Builder(icon, reminderDoneLabel(), done).build()
+        return Notification.Action.Builder(null, reminderDoneLabel(), done).build()
     }
 
     private fun receiver(

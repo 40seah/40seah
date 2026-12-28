@@ -21,17 +21,31 @@ class LauncherIconTest : ScreenshotTests() {
         }) { AppIcon(side.dp, RectangleShape) }
     }
 
-    /** A vector cannot cut one path out of another, so the one-color icon holds the letters a second time. */
+    /** Compose draws the foreground too and reads no resource named in it, so the other files repeat its outlines. */
     @Test
-    fun theOneColorIconIsTheDiscWithTheSameLettersCutOut() {
-        val (_, disc, _, mem, geresh) = paths("foreground")
-        assertEquals(listOf(disc + mem + geresh), paths("monochrome"))
+    fun theOneColorAndNotificationIconsHaveTheSameLetters() {
+        val (_, disc, _, mem, geresh) = paths("ic_launcher_foreground")
+        assertEquals(listOf(disc + mem + geresh), paths("ic_launcher_monochrome"))
+        assertEquals(listOf(mem, geresh), paths("ic_stat_reminder"))
     }
 
-    /** The paths the [layer] of the launcher icon draws, in order, without their line breaks. */
-    private fun paths(layer: String): List<String> =
-        Regex("""pathData="([^"]+)"""")
-            .findAll(SourceScan.file("androidApp/src/main/res/drawable/ic_launcher_$layer.xml").readText())
-            .map { it.groupValues[1].replace(Regex("""\n\s*"""), "") }
+    @Test
+    fun aNotificationHasTheVioletOfTheDisc() {
+        val disc = inResource("drawable/ic_launcher_foreground", """endColor="([^"]+)"""")
+        assertEquals(disc, inResource("values/colors", """name="notification">([^<]+)<"""))
+    }
+
+    /** The paths Android's [icon] draws, in order, without their line breaks. */
+    private fun paths(icon: String): List<String> =
+        inResource("drawable/$icon", """pathData="([^"]+)"""").map { it.replace(Regex("""\n\s*"""), "") }
+
+    /** What the group of [pattern] finds in Android's resource [file], in order. */
+    private fun inResource(
+        file: String,
+        pattern: String,
+    ): List<String> =
+        Regex(pattern)
+            .findAll(SourceScan.file("androidApp/src/main/res/$file.xml").readText())
+            .map { it.groupValues[1] }
             .toList()
 }
