@@ -31,6 +31,7 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | אפגעשטופט, אפשטופן (a mikvah night or a Tisha B'Av put off) | אפגעלייגט, אריבער |
 | פלעק (a stain) | |
 | נץ החמה, ליכט צינדן | |
+| חצות היום, חצות הלילה (the names of the two times) | חצות בייטאג, חצות ביינאכט |
 | אידיש, אידישע (the language, the calendar) | העברעיש, יידיש |
 | בודק געווען, זענט איר בודק געווען? | געבדקט, געבודקט |
 | וועג (her cycle, in plain text) | ציקל |

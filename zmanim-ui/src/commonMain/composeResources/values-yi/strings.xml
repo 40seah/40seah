@@ -4,7 +4,7 @@
     <!-- Zmanim -->
     <string name="zman_dawn">עלות השחר</string>
     <string name="zman_sunrise">נץ החמה</string>
-    <string name="zman_midday">חצות</string>
+    <string name="zman_midday">חצות היום</string>
     <string name="zman_sunset">שקיעה</string>
     <string name="zman_misheyakir">משיכיר</string>
     <string name="zman_latest_shema">סוף זמן קריאת שמע</string>
@@ -15,7 +15,7 @@
     <string name="zman_mincha_ketanah">מנחה קטנה</string>
     <string name="zman_plag_hamincha">פלג המנחה</string>
     <string name="zman_rabbeinu_tam_bein_hashmashos">רבינו תם׳ס בין השמשות</string>
-    <string name="zman_midnight">חצות ביינאכט</string>
+    <string name="zman_midnight">חצות הלילה</string>
     <string name="zman_earliest_kiddush_levana">אנהייב זמן קידוש לבנה</string>
     <string name="zman_latest_kiddush_levana">סוף זמן קידוש לבנה</string>
     <string name="zman_none">—</string>
