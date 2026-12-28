@@ -19,10 +19,10 @@ Source: AGENTS.md "Halachic rules", CONTRIBUTING.md "Before you start", ADRs 001
 - Never change a Chassidish value silently. If you must, say so at the top of the pull request with the source,
   and update `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` in the same change.
 - Raise `Engine.RULES_NUMBER` by one, once in each change that makes the app answer differently: a rule, a preset's value
-  or a calculation. Two phones that share a calendar compare it to warn that they may differ, and the
-  app compares it after an update to show her the entries that count for another day (ADR 0124). `RulesNumberTest`
-  fails when a preset or a golden fixture changed and its line in
-  `engine/src/jvmTest/resources/rules-number.txt` did not, and prints the line to write. A new fixture for an answer that did not change takes the number as it is.
+  or a calculation. Two phones that share a calendar compare it to warn that they may differ, and the app compares it
+  after an update to show her the entries that count for another day (ADR 0124). `RulesNumberTest` fails when a preset
+  or a golden fixture changed and its line in `engine/src/jvmTest/resources/rules-number.txt` did not, and prints the
+  line to write. A new fixture for an answer that did not change takes the number as it is.
 - Every rule change needs review by the project's rav. The owner asks him privately: say it to the owner, never in the
   repository or a pull request (`docs/rules/privacy.md`).
 
