@@ -115,7 +115,8 @@ fun FirstRun(
                 model,
                 stringResource(CardKind.MINHAG.title),
                 stringResource(Res.string.setup_later_in_settings),
-                picture = { CardPicture(SoftOutline.TWELVE, CardKind.MINHAG) },
+                // Without one, both groups show on a phone, so she sees that there is more than the first.
+                picture = null,
                 skippable = true,
             ) { MinhagChoices(model) }
         }

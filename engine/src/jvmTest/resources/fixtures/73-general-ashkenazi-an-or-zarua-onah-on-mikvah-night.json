@@ -1,0 +1,16 @@
+{
+  "name": "General Ashkenazi: an Or Zarua onah alone on mikvah night is waived after a bedikah",
+  "notes": "Synthetic. As fixture 39: only the Or Zarua onah falls on the night of 31 January, so mikvah night stays and they are permitted once she has checked (Shiurei Shevet Halevi 184:2).",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-01-24", "2027-02-02"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-20T10:00" },
+    { "type": "hefsek", "at": "2027-01-24T15:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-01-31",
+    "flags": ["or-zarua-on-mikvah-night-bedikah"]
+  }
+}

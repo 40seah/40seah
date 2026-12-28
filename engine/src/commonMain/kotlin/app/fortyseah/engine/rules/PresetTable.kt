@@ -47,7 +47,7 @@ class PresetTable private constructor(
 
     /**
      * The questions whose rule [preset]'s cell leaves to her rav ([LEFT_TO_HER_RAV]), taking the stricter side until he
-     * answers (ADR 0087); a question its own posek rules is not among them.
+     * answers (ADR 0087); one its own posek settles, by an option the app has, is not among them.
      */
     fun leftToRav(preset: PresetId): Set<RavQuestion> = left.getValue(preset)
 

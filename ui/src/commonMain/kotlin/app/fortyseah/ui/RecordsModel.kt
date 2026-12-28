@@ -24,7 +24,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
-enum class ImportResult { DONE, WRONG_PASSPHRASE, NOT_A_FILE, TOO_NEW }
+enum class ImportResult(
+    val restored: Boolean = false,
+) {
+    DONE(restored = true),
+
+    /** Restored, and the calendar now goes by another minhag, which she is told. */
+    DONE_WITH_ANOTHER_MINHAG(restored = true),
+    WRONG_PASSPHRASE,
+    NOT_A_FILE,
+    TOO_NEW,
+}
 
 /**
  * Her records beside the day's entries: past periods added at once, what she deleted, a sealed copy made or
@@ -144,6 +154,7 @@ class RecordsModel internal constructor(
                     ExportFileException.Reason.WRONG_PASSPHRASE -> ImportResult.WRONG_PASSPHRASE
                 }
             }
+        val minhag = store.settings.halachic().preset
         try {
             store.transaction {
                 RecordsFile.apply(store, text)
@@ -158,7 +169,8 @@ class RecordsModel internal constructor(
             return ImportResult.NOT_A_FILE
         }
         sync.sendSoon()
-        return ImportResult.DONE
+        val same = store.settings.halachic().preset == minhag
+        return if (same) ImportResult.DONE else ImportResult.DONE_WITH_ANOTHER_MINHAG
     }
 
     /** Deleted entries, most recently deleted first, for the Recently deleted card. */

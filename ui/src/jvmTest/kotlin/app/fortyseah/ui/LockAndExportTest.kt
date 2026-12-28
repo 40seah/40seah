@@ -2,10 +2,13 @@ package app.fortyseah.ui
 
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.add
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Flag
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
@@ -95,5 +98,18 @@ class LockAndExportTest {
             // Restoring twice adds nothing.
             assertEquals(ImportResult.DONE, other.records.importFile(file, "correct horse"))
             assertEquals(1, other.records.sightingCount())
+        }
+
+    @Test
+    fun aRestoreThatChangesTheMinhagSaysSo() =
+        runBlocking {
+            // A phone in use before the General Ashkenazi preset, which stored none and is counted as Chassidish.
+            val old = AppModel(store().apply { add(sampleSighting()) }, platform, clock)
+            val file = old.records.exportFile("correct horse")
+            val fresh = AppModel(store(), platform, clock).pastFirstRun()
+            assertEquals(PresetId.NEW_PHONE, fresh.settings.halachic().preset)
+            assertEquals(ImportResult.DONE_WITH_ANOTHER_MINHAG, fresh.records.importFile(file, "correct horse"))
+            assertEquals(PresetId.CHASSIDISH, fresh.settings.halachic().preset)
+            assertEquals(ImportResult.DONE, fresh.records.importFile(file, "correct horse"))
         }
 }

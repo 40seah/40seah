@@ -22,7 +22,7 @@ import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.pageScroll
-import app.fortyseah.screenkit.scrollPageBy
+import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
@@ -69,6 +69,7 @@ import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.res.moved_title
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_search_hint
+import app.fortyseah.zmanim.ui.text.title
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -338,10 +339,22 @@ class SetupQuestionsTest {
     }
 
     @Test
+    fun theMinhagimStandUnderTheirGroupsWithCustomLastUnderNone() {
+        val groups = MinhagGroup.entries.map { string(it.title) }
+        val names = PresetId.entries.map { string(presetTitle(it)) }
+        val drawn = textsDrawn { SettingCard(CardKind.MINHAG, opened(), phone) }.filter { it in groups + names }
+        val (ashkenazi, sephardi) = PresetId.bases.partition { it.group == MinhagGroup.ASHKENAZI }
+        val expected =
+            listOf(groups[0]) + ashkenazi.map { string(presetTitle(it)) } +
+                groups[1] + sephardi.map { string(presetTitle(it)) } + string(presetTitle(PresetId.CUSTOM))
+        assertEquals(expected, drawn)
+    }
+
+    @Test
     fun noMinhagAsksToReplaceTimesOnANewPhone() =
         onMinhag { model ->
             PresetId.bases.forEach { preset ->
-                if (preset.group == MinhagGroup.SEPHARDI) scrollPageBy(2000f)
+                if (preset.group == MinhagGroup.SEPHARDI) scrollToFoot()
                 tap(string(presetTitle(preset)))
                 assertEquals(preset, model.settings.halachic().preset)
                 assertFalse(string(Res.string.minhag_times_title) in texts(), "$preset")
@@ -352,7 +365,7 @@ class SetupQuestionsTest {
     fun customIsPickedInSetupAndSetupGoesOn() =
         onMinhag { model ->
             val pages = model.pages.stack.toList()
-            scrollPageBy(2000f)
+            scrollToFoot()
             tap(string(presetTitle(PresetId.CUSTOM)))
             assertEquals(Presets.custom(PresetId.GENERAL_ASHKENAZI), model.settings.halachic())
             assertEquals(pages, model.pages.stack.toList())
@@ -552,7 +565,7 @@ class SetupQuestionsTest {
         val where = @Composable { FirstRun(SetupStep.WHERE, model, model.platform, now) }
         whileInWindow(TestWindow.TINY, fontScale = 2f, content = where) { scene ->
             var time = scene.settle(0L)
-            scene.scrollPageBy(2000f)
+            scene.scrollToFoot()
             time = scene.settle(time)
             assertTrue(scene.pageScroll() > 0f)
             scene.settle(scene.tapText(boston.label!!, time))

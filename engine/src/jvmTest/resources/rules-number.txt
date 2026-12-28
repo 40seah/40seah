@@ -1,4 +1,4 @@
-preset/general-ashkenazi 7 41466bb69fa65c982224596497f2faeef2ee1a38307d1b95725b9d539ae7af14
+preset/general-ashkenazi 8 41466bb69fa65c982224596497f2faeef2ee1a38307d1b95725b9d539ae7af14
 preset/chassidish 2 202015ae4dab5105f0d3684dab572b28a2f1540dc673931eb1d6aa9ef7b3447a
 preset/chabad 6 9cfa4ace189c27c6746cf4bd102e26369d1d212672f1ffba1130fbf1a8b3edac
 preset/shulchan-aruch 2 18611814890a25bdca6a72b181659d54fb45058c0df6f7bb1e0a9bc79adaf110
@@ -74,4 +74,7 @@ fixture/66-niddah-late-in-the-wait-begins-nothing 8 be4bda405f5174c19aa45e298c31
 fixture/67-chabad-blood-on-a-bedikah-that-cancels-a-hefsek 8 b482ade16ed4f3c8b134807098ac76984b5d12aa3072cf2fb18d3deffa2f3cf3
 fixture/68-chabad-blood-on-a-bedikah-after-a-sighting 8 b73d3ebc85b8fa86df97fe54a56ce7999251ee904fbcdb5bb9975d4199416ef3
 fixture/69-chabad-a-haflagah-kept-past-a-hefsek-that-did-not-count 8 81d31f0a4cf3c7f3bac374c3520e7da45ea5b8f98fcd23b5ee6cc2da9f434a9f
-fixture/70-general-ashkenazi-mikvah-night-stays-on-a-vest 7 76c80bfdc2c75841bb79e5fb0afef65c22497d51364a2740f6d8ce2bb8d15694
+fixture/70-general-ashkenazi-mikvah-night-stays-on-a-vest 8 76c80bfdc2c75841bb79e5fb0afef65c22497d51364a2740f6d8ce2bb8d15694
+fixture/71-general-ashkenazi-after-sunset-is-the-next-day 8 ef759650aaffefacc1caf9596820597a439c71e6bb9aeda944b51300c1bd59f2
+fixture/72-general-ashkenazi-a-30th-before-a-short-month 8 136442aeb02c0b70d70e677427272601abec7d0c0d6227f213e21dd55367df57
+fixture/73-general-ashkenazi-an-or-zarua-onah-on-mikvah-night 8 6c87b764ec28fe1c557d278087c67448ba2bc135958cbb853d10b55ba827c6eb

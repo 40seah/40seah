@@ -17,7 +17,7 @@ import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.nodesDrawn
-import app.fortyseah.screenkit.scrollPageBy
+import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
@@ -1125,7 +1125,7 @@ class LocationTest : ScreenshotTests() {
         }
         whileComposed(small.width, small.height, Density(1f, LARGEST_FONT), content = dialog) { scene ->
             val time = scene.settle(0)
-            scene.scrollPageBy(Float.MAX_VALUE)
+            scene.scrollToFoot()
             val scrolled = scene.settle(time)
             val still = string(ZmanimRes.string.travel_still, brooklyn.label!!)
             scene.tapText(still, scrolled)

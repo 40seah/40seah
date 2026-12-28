@@ -197,11 +197,21 @@ fun <T> Choices(
     title: String? = null,
     note: @Composable (T) -> String? = { null },
     onPick: (T) -> Unit,
-) = ChoiceSection(title) {
-    options.forEach { ChoiceRow(label(it), selected = it == selected, onClick = { onPick(it) }, note = note(it)) }
-}
+) = ChoiceSection(title) { ChoiceRows(options, selected, label, note, onPick) }
 
-/** The [Choices] of each [group] under its heading, in the order the groups come up; those of none have no heading. */
+@Composable
+private fun <T> ChoiceRows(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    note: @Composable (T) -> String?,
+    onPick: (T) -> Unit,
+) = options.forEach { ChoiceRow(label(it), selected = it == selected, onClick = { onPick(it) }, note = note(it)) }
+
+/**
+ * The [ChoiceRow]s of each [group] in a [Section] under its heading, in the order the groups come up; those of none have
+ * no heading. Screen readers announce them all as one group.
+ */
 @Composable
 fun <T> GroupedChoices(
     options: List<T>,
@@ -210,7 +220,11 @@ fun <T> GroupedChoices(
     group: @Composable (T) -> String?,
     note: @Composable (T) -> String? = { null },
     onPick: (T) -> Unit,
-) = options.groupBy { group(it) }.forEach { (title, inside) -> Choices(inside, selected, label, title, note, onPick) }
+) = Column(Modifier.selectableGroup()) {
+    options.groupBy { group(it) }.forEach { (title, inside) ->
+        Section(title) { ChoiceRows(inside, selected, label, note, onPick) }
+    }
+}
 
 /** A switch alone in a card of its own and, while it is on, what belongs to it ([more]) under it. */
 @Composable

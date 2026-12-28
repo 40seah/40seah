@@ -472,7 +472,7 @@ beside its own.
 
 - `minutesText`: "18 minutes".
 - `measureText`: how a time is measured, as a setting's value: "16.1°" or "72 minutes".
-- `minhagGroupName`: the heading over a `MinhagGroup`'s minhagim, "Ashkenazi".
+- `MinhagGroup.title`: the heading over a `MinhagGroup`'s minhagim, "Ashkenazi".
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
@@ -1422,6 +1422,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null.
+- `putStart`, `isAtStart`: a shared setting's first value, older than any change so any other replaces it, and whether it
+  still has it.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `all`: every setting kept, for a problem report: this phone's own, and the shared ones too unless it is told not to.
@@ -1701,6 +1703,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
 - `TestClock`: a clock the test moves by hand. `beforeRead` can stop the app at a look at the time.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
+- `restoreFrom`: restores in a store the backup file another store writes.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
 - `noteOnAnswer`: gives a stored shailah a note on its answer, as one was saved before ADR 0069.
@@ -1915,7 +1918,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `isDescribedFrom`: whether what a screen reader says of a node starts with a text, as a day's square does with its date.
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
-- `scrollPageBy`, `pageScroll`: scrolls the page on top of a scene, and reads how far down it is.
+- `scrollPageBy`, `scrollToFoot`, `pageScroll`: scrolls the page on top of a scene, by so much or to its foot, and reads
+  how far down it is.
 - `tagged`: whether a node carries a test tag.
 - `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager

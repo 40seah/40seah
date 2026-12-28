@@ -37,8 +37,8 @@ object RecordsFile {
     }
 
     /**
-     * Replays a document into [store]: newer rows win, so restoring twice or onto a used phone is safe. A calendar
-     * with no preset stored is counted here as it was there, while she picked none here.
+     * Replays a document into [store]: newer rows win, so restoring twice or onto a used phone is safe. A calendar with
+     * no preset stored is counted as it always was, the one that comes and the one already here (ADR 0143).
      */
     fun apply(
         store: LocalStore,
@@ -47,7 +47,9 @@ object RecordsFile {
         store.checkCanEdit()
         val (format, records) = read(text)
         store.transaction {
-            store.replay(records, format)
+            val stays = store.settings.isUnstoredPreset() && store.entries.active().isNotEmpty()
+            val kept = records.filterNot { stays && it.rowId == SettingsCodec.PRESET && it.hlc == Hlc.ZERO }
+            store.replay(kept, format)
             if (records.none { it.rowId == SettingsCodec.PRESET }) store.settings.cameWithoutPreset()
         }
     }

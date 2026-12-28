@@ -66,10 +66,10 @@ enum class PresetId(
     ;
 
     companion object {
-        /** The preset a new phone starts on, kept there as if picked (ADR 0143). */
+        /** The preset a new phone starts on, kept there as older than any pick (ADR 0143). */
         val NEW_PHONE = GENERAL_ASHKENAZI
 
-        /** What stored settings with no preset, or a Custom with no base, mean: the only preset such phones had. */
+        /** What stored settings with no preset, or a Custom with no base, mean: the preset such phones counted by. */
         val UNSTORED = CHASSIDISH
 
         /** The named presets, which Custom can start from. */

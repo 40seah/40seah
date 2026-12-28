@@ -15,6 +15,7 @@ import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.RowFrame
 import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.SectionTitle
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.text.named
@@ -106,7 +107,7 @@ import app.fortyseah.zmanim.ui.CalendarTimeRows
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.ZmanimSettingsPage
 import app.fortyseah.zmanim.ui.text.measureText
-import app.fortyseah.zmanim.ui.text.minhagGroupName
+import app.fortyseah.zmanim.ui.text.title
 import org.jetbrains.compose.resources.stringResource
 
 /** The Settings tab: one row per setting, each opening its own card. */
@@ -430,16 +431,14 @@ fun MinhagChoices(
             stringResource(Res.string.minhag_times_title),
             stringResource(Res.string.minhag_times_confirm),
             { preset ->
-                listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) +
+                listOf(stringResource(Res.string.minhag_times_text)) +
                     timeChanges(settings.time, Presets.of(preset).time)
             },
             onConfirm = model.settings::choosePreset,
         )
-    GroupedChoices(
+    PresetChoices(
         PresetId.entries,
         settings.preset,
-        { presetName(it) },
-        { groupName(it) },
         note = { preset ->
             stringResource(Res.string.custom_based_on, presetName(settings.base))
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
@@ -454,9 +453,21 @@ fun MinhagChoices(
     }
 }
 
-/** The heading [preset] is listed under, none for Custom. */
+/** The [presets], each under its group's heading; Custom has none. */
 @Composable
-private fun groupName(preset: PresetId): String? = preset.group?.let { minhagGroupName(it) }
+private fun PresetChoices(
+    presets: List<PresetId>,
+    selected: PresetId,
+    note: @Composable (PresetId) -> String? = { null },
+    onPick: (PresetId) -> Unit,
+) = GroupedChoices(
+    presets,
+    selected,
+    { presetName(it) },
+    { preset -> preset.group?.let { stringResource(it.title) } },
+    note,
+    onPick,
+)
 
 /**
  * Custom's page: the named preset it starts from, then every rule under its topic, each opening its own card, and a
@@ -473,19 +484,13 @@ private fun CustomPage(model: AppModel) {
             onConfirm = model.settings::startCustomFrom,
         )
     val changed = settings.editedFromBase()
-    Note(stringResource(Res.string.custom_base))
-    GroupedChoices(
-        PresetId.bases,
-        settings.base,
-        { presetName(it) },
-        { groupName(it) },
-        onPick = { base ->
-            if (base != settings.base) {
-                if (changed) restart(base) else model.settings.startCustomFrom(base)
-            }
-        },
-    )
+    SectionTitle(stringResource(Res.string.custom_base))
     Note(stringResource(Res.string.custom_base_note))
+    PresetChoices(PresetId.bases, settings.base) { base ->
+        if (base != settings.base) {
+            if (changed) restart(base) else model.settings.startCustomFrom(base)
+        }
+    }
     RuleSections(model, settings)
     ActionRow(stringResource(Res.string.custom_reset, presetName(settings.base))) { restart(settings.base) }
 }

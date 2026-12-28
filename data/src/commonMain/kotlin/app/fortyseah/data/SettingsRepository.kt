@@ -102,6 +102,9 @@ class SettingsRepository internal constructor(
     /** A new phone's preset, until she picks one or her calendar comes from elsewhere with its own (ADR 0143). */
     fun startOnNewPhonesPreset() = putStart(preset, JsonPrimitive(PresetId.NEW_PHONE.key))
 
+    /** Whether no preset was ever stored, so she is counted as [PresetId.UNSTORED]. */
+    internal fun isUnstoredPreset(): Boolean = currentVersion(preset.key) == null
+
     /** A calendar came with no preset stored: it was counted as [PresetId.UNSTORED], and stays so. */
     internal fun cameWithoutPreset() {
         if (isAtStart(preset)) remove(preset)

@@ -1,0 +1,19 @@
+{
+  "name": "General Ashkenazi: a sighting on the 30th before a month of 29 days keeps the 1st after it",
+  "notes": "Synthetic. The sighting is on 30 Kislev and Teves has 29 days, so yom hachodesh is 1 Shevat, 9 January, and not 29 Teves (Shiurei Shevet Halevi 189:6).",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-01-05", "2027-02-10"],
+  "entries": [
+    { "type": "sighting", "at": "2026-12-10T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-01-07": ["beinonis30"],
+      "day of 2027-01-08": ["beinonis30"],
+      "night of 2027-01-08": ["beinonis31", "or-zarua"],
+      "day of 2027-01-09": ["beinonis31", "hachodesh-moved"]
+    },
+    "onahsComplete": true
+  }
+}

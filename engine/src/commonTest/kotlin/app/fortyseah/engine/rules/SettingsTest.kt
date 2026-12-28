@@ -1,7 +1,6 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.zmanim.Dawn
-import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import kotlin.test.Test
@@ -159,13 +158,10 @@ class SettingsTest {
 
     @Test
     fun aGroupOpensWithItsGeneralPresetAndAChildIsInItsRootsGroup() {
-        val general = PresetId.bases.distinctBy { it.group }.map { it.group to it }
-        val expected =
-            listOf(
-                MinhagGroup.ASHKENAZI to PresetId.GENERAL_ASHKENAZI,
-                MinhagGroup.SEPHARDI to PresetId.SHULCHAN_ARUCH,
-            )
-        assertEquals<List<Any>>(expected, general)
+        assertEquals(
+            listOf(PresetId.GENERAL_ASHKENAZI, PresetId.SHULCHAN_ARUCH),
+            PresetId.bases.distinctBy { it.group },
+        )
         PresetId.bases.forEach { preset -> preset.root?.let { assertEquals(it.group, preset.group, preset.key) } }
         assertNull(PresetId.CUSTOM.group)
     }

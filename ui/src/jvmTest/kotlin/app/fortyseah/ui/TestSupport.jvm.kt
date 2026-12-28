@@ -29,6 +29,7 @@ import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.pageScroll
 import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.scrollPageBy
+import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.swipeToNextPage
 import app.fortyseah.screenkit.tapOn
@@ -269,6 +270,12 @@ class AppScene internal constructor(
     /** Scrolls the page on top by [px], as a finger would, and lets it settle. */
     fun scrollPageBy(px: Float) {
         scene.scrollPageBy(px)
+        render()
+    }
+
+    /** Scrolls the page on top to its foot, and lets it settle. */
+    fun scrollToFoot() {
+        scene.scrollToFoot()
         render()
     }
 

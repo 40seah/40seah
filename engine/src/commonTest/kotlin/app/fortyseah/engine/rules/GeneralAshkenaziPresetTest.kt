@@ -28,7 +28,7 @@ class GeneralAshkenaziPresetTest {
     }
 
     @Test
-    fun itLeavesToHerRavOnlyWhatItsPosekDoesNotSettle() =
+    fun itLeavesToHerRavOnlyWhatNoOptionHasFromItsPosek() =
         assertEquals(
             setOf(
                 RavQuestion.REMINDER_BEDIKAH,
@@ -37,6 +37,7 @@ class GeneralAshkenaziPresetTest {
                 RavQuestion.EARLY_DAWN,
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
                 RavQuestion.WEEKDAY_VEST,
+                RavQuestion.MISSED_BEDIKAH_DAY,
             ),
             general.leftToRav,
         )
