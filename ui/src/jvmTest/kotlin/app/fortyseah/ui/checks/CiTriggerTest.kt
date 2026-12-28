@@ -16,7 +16,7 @@ class CiTriggerTest {
         val read =
             checkNotNull(
                 System.getProperty("fortyseah.read"),
-            ) { "run through Gradle's jvmTest" }.split(',').map(::glob)
+            ) { "run through Gradle's jvmChecksTest" }.split(',').map(::glob)
         val ci = SourceScan.file(".github/workflows/ci.yml").readLines()
         val trigger =
             ci

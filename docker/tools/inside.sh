@@ -9,6 +9,7 @@ case ${APP:-40seah} in
   zmanim) APP_ID=app.fortyseah.zmanim APP_MODULE=zmanimApp ;;
   *) echo "APP is 40seah or zmanim, not $APP" >&2; exit 2 ;;
 esac
+export APP_ID
 ACTIVITY=$APP_ID/$APP_ID.android.MainActivity
 PIN=1234
 # compose.yaml mounts /run/phone as a tmpfs, so these files go with the container's emulator.
@@ -308,7 +309,7 @@ bench_run() {
   check_name "${1:-}" "$usage"
   [ $# -le 2 ] || usage "$usage"
   as_root
-  BENCH_DIR=$(out_dir "bench/$1") APP_ID=$APP_ID ACTIVITY=$ACTIVITY "$WORKTREE/docker/tools/bench.sh" "${@:2}"
+  BENCH_DIR=$(out_dir "bench/$1") ACTIVITY=$ACTIVITY "$WORKTREE/docker/tools/bench.sh" "${@:2}"
 }
 
 compare_tours() {
