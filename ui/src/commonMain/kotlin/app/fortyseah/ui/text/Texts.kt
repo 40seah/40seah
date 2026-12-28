@@ -17,7 +17,6 @@ import app.fortyseah.engine.facts.MikvahNights
 import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.facts.StatusLine
-import app.fortyseah.engine.facts.WhenWasIt
 import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
@@ -556,22 +555,24 @@ fun onahWhen(
 ): String = stringResource(if (onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day, day)
 
 /**
- * One of the days, or by [nights] a mikvah's nights, that are [asked] about: "Friday", "Friday night", and "Today" only
- * while an entry made now is of that day too ([madeNow]).
+ * A day the entry screen asks about, or by [nights] a mikvah's night: its name, and the date to stand under it, whose
+ * weekday is left out where the name has it. "Today" is only the day an entry [madeNow] is of.
  */
 @Composable
-fun askedDayName(
+fun askedDayLines(
     date: LocalDate,
-    asked: WhenWasIt.Days,
     nights: MikvahNights?,
     madeNow: LocalDate,
-): String {
+): Pair<String, String> {
+    val near =
+        when {
+            nights != null -> nightName(date, nights)
+            date == madeNow -> stringResource(Res.string.entry_today)
+            else -> null
+        }
+    if (near != null) return near to shortDateText(date)
     val weekday = weekdayText(date.dayOfWeek)
-    return when {
-        nights != null -> nightName(date, nights) ?: onahWhen(weekday, Onah.NIGHT)
-        date == asked.today && date == madeNow -> stringResource(Res.string.entry_today)
-        else -> weekday
-    }
+    return (if (nights != null) onahWhen(weekday, Onah.NIGHT) else weekday) to dayMonthText(date)
 }
 
 /** A mikvah's [night] by its [nightName] with its date; null for a night with no name. */

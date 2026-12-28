@@ -93,5 +93,5 @@ clear, with no pop-up, on the entry card itself.
   its backup before the app first opens may ask once more.
 - Two phones that share a calendar tell by the rules number that one of them has the older answers.
 - `MikvahEnteredAheadTest`, `OpenShailahTest`, `SnapshotTest`, `SeparationTest`, `AppModelTest`, `OldShailahTest` and
-  `MikvahEntryScreenshotTest` hold this, and the fixtures `57-mikvah-seconds-before-nightfall-counts` and
+  `AskedEntryScreenshotTest` hold this, and the fixtures `57-mikvah-seconds-before-nightfall-counts` and
   `58-open-shailah-holds-the-mikvah`.

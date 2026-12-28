@@ -39,7 +39,7 @@ class WhenWasItTest {
         // Synthetic: the earliest day for a hefsek is Friday Dec 4.
         val history = History().apply { sighting("2026-11-30T10:00") }
         assertEquals(Days(december(4..5)), history.ask(HEFSEK, "2026-12-05T19:00"))
-        assertEquals(Days(december(4..6), today = day(6)), history.ask(HEFSEK, "2026-12-06T09:00"))
+        assertEquals(Days(december(4..6)), history.ask(HEFSEK, "2026-12-06T09:00"))
         assertEquals(Known, history.ask(HEFSEK, "2026-12-06T13:00"))
         assertEquals(Known, history.ask(HEFSEK, "2026-12-04T14:00"), "before Shabbos")
     }
@@ -61,10 +61,7 @@ class WhenWasItTest {
         // Pesach 5787: Thursday and Friday, April 22 and 23, then Shabbos. In Eretz Yisrael only Thursday is Yom Tov.
         fun history(place: Place) = History(place).apply { sighting("2027-04-14T10:00") }
         assertEquals(Days(april(21..24)), history(brooklyn).ask(HEFSEK, "2027-04-24T22:00"))
-        assertEquals(
-            Days(april(21..25), today = LocalDate(2027, 4, 25)),
-            history(brooklyn).ask(HEFSEK, "2027-04-25T09:00"),
-        )
+        assertEquals(Days(april(21..25)), history(brooklyn).ask(HEFSEK, "2027-04-25T09:00"))
         assertEquals(Days(april(23..24)), history(jerusalem).ask(HEFSEK, "2027-04-24T22:00"))
     }
 

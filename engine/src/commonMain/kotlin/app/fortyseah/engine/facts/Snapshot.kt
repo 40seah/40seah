@@ -322,19 +322,14 @@ class Snapshot internal constructor(
 
     private fun nowOrKnown() = if (restJustOver != null) WhenWasIt.NowOrEarlier else WhenWasIt.Known
 
-    private fun daysOrKnown(
-        dates: List<LocalDate>,
-        today: LocalDate? = null,
-    ) = if (dates.size > 1) WhenWasIt.Days(dates, today) else WhenWasIt.Known
+    private fun daysOrKnown(dates: List<LocalDate>) = if (dates.size > 1) WhenWasIt.Days(dates) else WhenWasIt.Known
 
     /** The days a hefsek that is due can be of, from the eve of the stretch just over until the day she means. */
     private fun hefsekDays(): WhenWasIt {
         val rest = restJustOver
         val due = status.next as? NextEntry.Hefsek
         if (rest == null || due == null) return WhenWasIt.Known
-        val dates = (maxOf(rest.eve, due.earliestDate)..meantDate(EntryType.HEFSEK, now, place)).toList()
-        val today = dates.lastOrNull()?.takeIf { it > rest.days.last().date }
-        return daysOrKnown(dates, today)
+        return daysOrKnown((maxOf(rest.eve, due.earliestDate)..meantDate(EntryType.HEFSEK, now, place)).toList())
     }
 
     /**

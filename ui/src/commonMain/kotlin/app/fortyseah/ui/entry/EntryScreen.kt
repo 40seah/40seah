@@ -174,8 +174,10 @@ fun EntryScreen(
     }
     // Once a page: not again after she cancels it, turns the phone or comes back.
     var timeAsked by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(draft.asked) {
-        if (draft.asked is WhenWasIt.TimeOf && !timeAsked) {
+    // A city found late can ask while another picker is open, which keeps what she typed in it.
+    val asksForTime = draft.asked is WhenWasIt.TimeOf && picking == null && !timeAsked
+    LaunchedEffect(asksForTime) {
+        if (asksForTime) {
             timeAsked = true
             open(Picker.CLOCK)
         }
@@ -305,7 +307,9 @@ fun EntryScreen(
                 if (postponedTo != null) {
                     add(stringResource(Res.string.entry_mikvah_postponed, shortDateText(postponedTo)))
                 }
-                if (effect.isEmpty() && postponedTo == null) {
+                // A hefsek has no sunset to name while its day is asked.
+                val dayKnown = nights != null || draft.asked !is WhenWasIt.Days
+                if (effect.isEmpty() && postponedTo == null && dayKnown) {
                     val (line, at) =
                         when {
                             countsFrom == null -> Res.string.entry_sunset_today to sunsetAt
@@ -314,8 +318,8 @@ fun EntryScreen(
                         }
                     add(stringResource(line, timeText(at, tz), place))
                 }
-            }.joinToString("\n")
-        Hint(helper, Modifier.fillMaxWidth(), TextAlign.Center)
+            }
+        if (helper.any()) Hint(helper.joinToString("\n"), Modifier.fillMaxWidth(), TextAlign.Center)
         if (draft.editing != null && draft.type == EntryType.SIGHTING) {
             RowsCard {
                 ToggleRow(

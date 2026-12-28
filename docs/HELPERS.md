@@ -475,8 +475,8 @@ beside its own.
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
-- `askedDayName`: a day or a mikvah's night the entry screen asks about: "Friday", "Friday night", or "Today",
-  "Tonight" and "Last night" while they are.
+- `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
+  "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
 - `kavuaText`: a kavua pattern in words.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,

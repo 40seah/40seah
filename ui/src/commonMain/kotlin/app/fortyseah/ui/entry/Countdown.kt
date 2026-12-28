@@ -19,7 +19,6 @@ import app.fortyseah.design.parts.MainButton
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.parts.inView
-import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
@@ -45,7 +44,7 @@ import app.fortyseah.ui.res.hint_submit
 import app.fortyseah.ui.res.hint_when_was_it
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.submit_seconds
-import app.fortyseah.ui.text.askedDayName
+import app.fortyseah.ui.text.askedDayLines
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.datetime.LocalDate
@@ -72,19 +71,22 @@ private fun CountdownTicker(
     }
 }
 
-/** One answer to a question of the entry screen: its [label], with a [detail] under it such as a date. */
+/**
+ * One answer to a question of the entry screen: its [label], with a [detail] under it such as a date. A screen reader
+ * says that a tap does [action], where the label does not.
+ */
 internal data class AnswerButton(
     val label: String,
     val detail: String?,
+    val action: String?,
     val onClick: () -> Unit,
 )
 
-/** A button for each answer, side by side where they fit; a screen reader says that a tap does [action]. */
+/** A button for each answer, side by side where they fit. */
 @Composable
 internal fun AnswerButtons(
     buttons: List<AnswerButton>,
     colors: FillColors,
-    action: String,
 ) = FlowRow(
     horizontalArrangement = Arrangement.spacedBy(Space.Medium),
     verticalArrangement = Arrangement.spacedBy(Space.Medium),
@@ -98,7 +100,7 @@ internal fun AnswerButtons(
                 fill = color(colors.fill),
                 onFill = color(colors.onFill),
                 detail = it.detail,
-                action = action,
+                action = it.action,
             )
         }
     }
@@ -106,7 +108,7 @@ internal fun AnswerButtons(
 
 /**
  * The answers to when an entry was, as [asked]; none while nothing is, or only its time. Each day goes by its
- * [askedDayName]; [onEarlier] opens the day and time to choose, and any other answer saves the entry.
+ * [askedDayLines]; [onEarlier] opens the day and time to choose, and any other answer saves the entry.
  */
 @Composable
 internal fun answersTo(
@@ -115,18 +117,20 @@ internal fun answersTo(
     madeNow: LocalDate,
     actions: EntryActions,
     onEarlier: () -> Unit,
-): List<AnswerButton> =
-    when (asked) {
+): List<AnswerButton> {
+    val submit = stringResource(Res.string.submit)
+    return when (asked) {
         is WhenWasIt.Days -> {
             asked.dates.map {
-                AnswerButton(askedDayName(it, asked, nights, madeNow), shortDateText(it)) { actions.saveOn(it) }
+                val (name, date) = askedDayLines(it, nights, madeNow)
+                AnswerButton(name, date, submit) { actions.saveOn(it) }
             }
         }
 
         WhenWasIt.NowOrEarlier -> {
             listOf(
-                AnswerButton(stringResource(Res.string.entry_now), null, actions::saveNow),
-                AnswerButton(stringResource(Res.string.entry_earlier), null, onEarlier),
+                AnswerButton(stringResource(Res.string.entry_now), null, submit, actions::saveNow),
+                AnswerButton(stringResource(Res.string.entry_earlier), null, null, onEarlier),
             )
         }
 
@@ -134,6 +138,7 @@ internal fun answersTo(
             emptyList()
         }
     }
+}
 
 /**
  * The entry screen's foot: the hint, Submit or Save with the seconds left while the countdown runs, or a button for
@@ -172,7 +177,7 @@ internal fun CountdownArea(
         val colors = p.fillColors(draft.type)
         val save = stringResource(if (draft.editing != null) Res.string.entry_save else Res.string.submit)
         if (answers.any()) {
-            AnswerButtons(answers, colors, save)
+            AnswerButtons(answers, colors)
         } else {
             val seconds = autoSave.secondsShown.takeIf { enabled }
             MainButton(
