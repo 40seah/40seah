@@ -92,8 +92,8 @@ fun ZmanimScreen(
         onStripHinted,
     ) { handle, _ ->
         handle()
-        // A window too short for larger headings and a time under them, such as a small phone's on its side, keeps them small.
-        val most = if (LocalWindowInfo.current.containerDpSize.height < Sizes.HeadingsWindow) 1f else Float.MAX_VALUE
+        val short = LocalWindowInfo.current.containerDpSize.height < Sizes.HeadingsWindow
+        val most = if (short) SHORT_WINDOW_FONT_SCALE else Float.MAX_VALUE
         CapFontScale(most) { PageTitle(placeName(place), Modifier.pageSides()) }
         HomePager(pager, Modifier.weight(1f).fillMaxWidth(), { onDayShown(today.plusDays(it)) }) { offset ->
             val date = today.plusDays(offset)
@@ -146,6 +146,9 @@ private fun restDayName(day: CalendarDay): String? =
         day.isShabbos -> stringResource(Res.string.shabbos)
         else -> null
     }
+
+/** The most the headings grow in a short window, such as a small phone's on its side: past it no time shows at first. */
+private const val SHORT_WINDOW_FONT_SCALE = 1.2f
 
 /** At least ten years each way, as far as the calendar reaches. */
 private const val DAYS_EACH_WAY = 10 * 366

@@ -17,12 +17,11 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.TestWindow
-import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.heard
 import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.pageScroll
-import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
@@ -385,7 +384,7 @@ class SetupQuestionsTest {
         val steps = listOf(SetupStep.WELCOME, SetupStep.LANGUAGE, SetupStep.MINHAG)
         for ((leaving, coming) in steps.zipWithNext() + steps.zipWithNext { a, b -> b to a }.reversed()) {
             whileComposed(content = { FirstRun(leaving, model, phone, now) }) { scene ->
-                fun canGoBack() = scene.placedNodes().any { string(DesignRes.string.back) in descriptionsOf(it) }
+                fun canGoBack() = string(DesignRes.string.back) in scene.heard()
                 var time = scene.settle(0L)
                 val had = canGoBack()
                 assertEquals(leaving != SetupStep.WELCOME, had, "$leaving")

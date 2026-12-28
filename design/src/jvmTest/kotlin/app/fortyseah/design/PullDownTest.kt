@@ -1,9 +1,18 @@
 package app.fortyseah.design
 
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.fortyseah.design.parts.GoToDate
 import app.fortyseah.design.parts.PullDown
@@ -12,21 +21,21 @@ import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.go_to_date
 import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.Sizes
-import app.fortyseah.screenkit.FRAME_NANOS
-import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.SemanticsAction
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
-import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.heard
 import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.perform
-import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.playUntil
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapAt
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.texts
+import app.fortyseah.screenkit.touch
 import app.fortyseah.screenkit.whileComposed
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestDispatcher
@@ -38,7 +47,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-/** A pull-down shows itself once, says whether it is open, and closes without closing what was opened from it. */
+/** A pull-down shows itself once unless she opens it first, says whether it is open, and closes only itself. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PullDownTest : ScreenshotTests() {
     private val day = LocalDate(2026, 12, 11)
@@ -54,37 +63,44 @@ class PullDownTest : ScreenshotTests() {
             onHinted = if (hinted) ({ hints++ }) else null,
         ) { handle, _ -> handle() }
 
-    private fun ImageComposeScene.stripShows() = placedNodes().any { calendar in descriptionsOf(it) }
-
     private fun ImageComposeScene.pickerShows() = string(Res.string.cancel) in texts()
 
-    /** The handle, when a screen reader can do [action] to it. */
-    private fun ImageComposeScene.handleThatCan(action: SemanticsAction) =
-        nodesThatCan(action).single { OPTIONS in descriptionsOf(it) }
+    private fun ImageComposeScene.tapHandle(time: Long) = tapOn(nodeNamed(OPTIONS), time)
 
-    /** Plays the first showing: [open] runs, given the time, while the strip shows itself, then it closes again. */
-    private fun showingItself(
+    private fun ImageComposeScene.heardToTap(node: String) = nodeNamed(node).perform(SemanticsActions.OnClick)
+
+    /** A pull-down that shows itself: [then] gets it closed, with the clock of its waits and the scene's time. */
+    private fun hinted(
         stillPhone: Boolean = false,
-        open: ImageComposeScene.(time: Long) -> Long = { it },
-        then: (ImageComposeScene) -> Unit = {},
+        then: ImageComposeScene.(waits: TestDispatcher, time: Long) -> Unit,
     ) {
-        val waits: TestDispatcher = UnconfinedTestDispatcher()
+        val waits = UnconfinedTestDispatcher()
         val page = @Composable {
             CompositionLocalProvider(LocalReduceMotion provides stillPhone) { Page(hinted = true) }
         }
-        whileComposed(waits = waits, frames = SETTLING_FRAMES, content = page) { scene ->
-            assertFalse(scene.stripShows(), "closed to begin with")
-            waits.advance(1.seconds)
-            val shown = scene.settle(SETTLING_FRAMES * FRAME_NANOS)
-            assertTrue(scene.stripShows(), "it shows itself")
-            assertEquals(0, hints)
-            val after = scene.open(shown)
-            waits.advance(2.seconds)
-            scene.settle(after)
-            assertFalse(scene.stripShows(), "it closes by itself")
-            assertEquals(1, hints)
-            then(scene)
+        whileComposed(waits = waits, content = page) { scene ->
+            assertFalse(calendar in scene.heard(), "closed to begin with")
+            scene.then(waits, scene.settle(0))
         }
+    }
+
+    /** Plays the first showing: [during] runs, given the time, while the strip is open, which then [stays] or not. */
+    private fun showingItself(
+        stillPhone: Boolean = false,
+        stays: Boolean = false,
+        during: ImageComposeScene.(time: Long) -> Long = { it },
+        then: ImageComposeScene.() -> Unit = {},
+    ) = hinted(stillPhone) { waits, time ->
+        waits.advance(1.seconds)
+        val shown = settle(time)
+        assertTrue(calendar in heard(), "it shows itself")
+        assertEquals(0, hints)
+        val after = settle(during(shown))
+        waits.advance(2.seconds)
+        settle(after)
+        assertEquals(stays, calendar in heard(), "it stays open")
+        assertEquals(1, hints)
+        then()
     }
 
     @Test
@@ -94,26 +110,100 @@ class PullDownTest : ScreenshotTests() {
     fun itShowsItselfOnAPhoneWithoutAnimationsToo() = showingItself(stillPhone = true)
 
     @Test
-    fun theDatePickerOpenedWhileItShowsItselfStaysOpen() =
-        showingItself(open = { tapOn(nodeNamed(calendar), it) }) { assertTrue(it.pickerShows()) }
+    fun touchedWhileItShowsItselfItStaysOpen() =
+        showingItself(stays = true, during = { tapAt(DpOffset(180.dp, 400.dp), it) })
 
     @Test
-    fun theDatePickerAScreenReaderOpenedStaysOpenToo() =
-        showingItself(open = { time ->
-            nodeNamed(calendar).perform(SemanticsActions.OnClick)
+    fun theDatePickerOpenedWhileItShowsItselfStaysOpen() =
+        showingItself(stays = true, during = { tapOn(nodeNamed(calendar), it) }) { assertTrue(pickerShows()) }
+
+    @Test
+    fun theDatePickerAScreenReaderOpenedStaysOpenAsTheStripCloses() =
+        showingItself(during = { time ->
+            heardToTap(calendar)
             time
-        }) { assertTrue(it.pickerShows()) }
+        }) { assertTrue(pickerShows()) }
+
+    @Test
+    fun openedBeforeItShowsItselfItStaysOpenAndCountsAsShown() {
+        val ways =
+            listOf<ImageComposeScene.(Long) -> Long>(
+                { tapHandle(it) },
+                { time ->
+                    heardToTap(OPTIONS)
+                    time
+                },
+                { touch(Offset(180f, 100f), Offset(0f, 10f), frames = 10, it) },
+            )
+        ways.forEachIndexed { way, open ->
+            hints = 0
+            hinted { waits, time ->
+                val opened = settle(open(time))
+                waits.advance(3.seconds)
+                settle(opened)
+                assertTrue(calendar in heard(), "it stays open, way $way")
+                assertEquals(1, hints, "way $way")
+            }
+        }
+    }
+
+    @Test
+    fun touchedBeforeItShowsItselfItWaitsUntilSheOpensIt() =
+        hinted { waits, time ->
+            val touched = settle(tapAt(DpOffset(180.dp, 400.dp), time))
+            waits.advance(3.seconds)
+            val waited = settle(touched)
+            assertFalse(calendar in heard())
+            assertEquals(0, hints)
+            settle(tapHandle(waited))
+            assertEquals(1, hints)
+        }
+
+    /** The handle says, and turns, the side the strip is nearer to; a finger catches it there. */
+    @Test
+    fun itsHandlePressedAsItMovesTurnsTheSideItIsNearerTo() =
+        whileComposed(content = { Page() }) { scene ->
+            val hears = { action: SemanticsAction -> scene.nodesThatCan(action).isNotEmpty() }
+            scene.heardToTap(OPTIONS)
+            var time = scene.settle(0, frames = 1)
+            assertTrue(hears(SemanticsActions.Expand), "setting out")
+            scene.heardToTap(OPTIONS)
+            time = scene.settle(time)
+            assertTrue(calendar in scene.heard(), "it opens on")
+            scene.heardToTap(OPTIONS)
+            time = scene.playUntil(time) { hears(SemanticsActions.Expand) }
+            scene.heardToTap(OPTIONS)
+            time = scene.playUntil(time) { hears(SemanticsActions.Collapse) }
+            scene.settle(scene.tapHandle(time))
+            assertTrue(calendar in scene.heard(), "caught past halfway, it opens")
+        }
 
     @Test
     fun aScreenReaderHearsWhetherItIsOpenAndOpensAndClosesIt() =
         whileComposed(content = { Page() }) { scene ->
-            scene.handleThatCan(SemanticsActions.Expand).perform(SemanticsActions.Expand)
+            scene.nodeNamed(OPTIONS).perform(SemanticsActions.Expand)
             val opened = scene.settle(0)
-            assertTrue(scene.stripShows())
-            scene.handleThatCan(SemanticsActions.Collapse).perform(SemanticsActions.Collapse)
+            assertTrue(calendar in scene.heard())
+            scene.nodeNamed(OPTIONS).perform(SemanticsActions.Collapse)
             scene.settle(opened)
-            assertFalse(scene.stripShows())
+            assertFalse(calendar in scene.heard())
             assertEquals(1, scene.nodesThatCan(SemanticsActions.Expand).size)
+        }
+
+    /** With a keyboard on an icon of the strip, which then closes. */
+    @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+    @Test
+    fun aKeyDoesNotPressAnIconOfTheClosedStrip() =
+        whileComposed(content = { Page() }) { scene ->
+            val opened = scene.settle(scene.tapHandle(0))
+            scene.nodeNamed(calendar).perform(SemanticsActions.RequestFocus)
+            val focused = scene.settle(opened)
+            assertTrue(scene.nodeNamed(calendar).config[SemanticsProperties.Focused])
+            scene.nodeNamed(OPTIONS).perform(SemanticsActions.Collapse)
+            val closed = scene.settle(focused)
+            listOf(KeyEventType.KeyDown, KeyEventType.KeyUp).forEach { scene.sendKeyEvent(KeyEvent(Key.Enter, it)) }
+            scene.settle(closed)
+            assertFalse(scene.pickerShows())
         }
 
     /** In the muted ink, which `ContrastTest` holds to 4.5:1 on the page and on a card. */
@@ -124,7 +214,7 @@ class PullDownTest : ScreenshotTests() {
                 palette.textMuted,
                 picture.at(TestWindow.PHONE.width.dp / 2, Sizes.HandleArea / 2) and 0xFFFFFF,
             )
-        }) { Page() }
+        }) { Surface { Page() } }
 
     private companion object {
         const val OPTIONS = "Options"

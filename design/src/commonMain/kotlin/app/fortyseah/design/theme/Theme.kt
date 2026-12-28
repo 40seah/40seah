@@ -67,7 +67,7 @@ fun FortySeahTheme(
 
 /**
  * Text grows past normal at [growth] times the phone's setting, and never past [max] times normal: for fixed-width
- * layouts such as the calendar's seven columns, and secondary text that must stay smaller.
+ * layouts such as the calendar's seven columns, headings in a short window, and secondary text that must stay smaller.
  */
 @Composable
 fun CapFontScale(

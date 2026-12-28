@@ -4,12 +4,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
-import app.fortyseah.design.parts.TabFrame
+import app.fortyseah.design.theme.Sizes
+import app.fortyseah.screenkit.CLOCK_TIME
 import app.fortyseah.screenkit.LARGEST_FONT
-import app.fortyseah.screenkit.SampleTab
+import app.fortyseah.screenkit.SampleFrame
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.TestWindow.SMALL_SIDE
+import app.fortyseah.screenkit.TestWindow.TINY_SIDE
+import app.fortyseah.screenkit.layoutsOf
+import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.whileInWindow
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.startingClock
@@ -19,6 +26,7 @@ import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.zmanimDay
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
@@ -27,16 +35,14 @@ class ZmanimScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")
     private val today = LocalDate(2026, 12, 11)
 
-    /** Where a pull-down's handle sits, near the top of the page, mid-width (360 dp and up). */
-    private val handle = DpOffset(180.dp, 20.dp)
-
     private data class Shot(
         val name: String,
         val day: Int,
         val full: Boolean,
         val dark: Boolean = false,
         val fontScale: Float = 1f,
-        val tap: DpOffset? = null,
+        val pulledDown: Boolean = false,
+        val window: TestWindow = TestWindow.PHONE,
         val clock: HalachicClock = startingClock,
     )
 
@@ -63,8 +69,8 @@ class ZmanimScreenshotTest : ScreenshotTests() {
     )
 
     /**
-     * Today's page, Shabbos by Chabad's times, one three days on (with the Today chip), and the
-     * pull-down open at the largest text with All times on and Another city off, in both themes and every language.
+     * Today's page, Shabbos by Chabad's times, one three days on (with the Today chip), and at the largest text the
+     * pull-down open, with All times on and Another city off, and a small phone on its side; in every language.
      */
     @Test
     fun thePageDrawsInEveryLanguageAndTheme() =
@@ -73,18 +79,21 @@ class ZmanimScreenshotTest : ScreenshotTests() {
                 Shot("zmanim", 0, full = false),
                 Shot("zmanim-havdalah", 1, full = false, clock = chabadClock),
                 Shot("zmanim-full", 3, full = true, dark = true),
-                Shot("zmanim-strip-large-text", 0, full = true, fontScale = LARGEST_FONT, tap = handle),
-                Shot(
-                    "zmanim-strip-large-text-dark",
-                    0,
-                    full = true,
-                    dark = true,
-                    fontScale = LARGEST_FONT,
-                    tap = handle,
-                ),
+                Shot("zmanim-strip-large-text", 0, full = true, fontScale = LARGEST_FONT, pulledDown = true),
+                Shot("zmanim-strip-large-text-dark", 0, true, dark = true, LARGEST_FONT, pulledDown = true),
+                Shot("zmanim-side-large-text-dark", 1, true, dark = true, LARGEST_FONT, window = SMALL_SIDE),
+                Shot("zmanim-side-strip-large-text", 1, true, dark = false, LARGEST_FONT, true, TINY_SIDE),
             ).forEach { shot ->
-                themed("${shot.name}-$suffix", rtl, dark = shot.dark, fontScale = shot.fontScale, tap = shot.tap) {
-                    Page(today.plusDays(shot.day), shot.full, shot.clock)
+                val handle = DpOffset(shot.window.width.dp / 2, shot.window.insets.statusBar + Sizes.HandleArea / 2)
+                themed(
+                    "${shot.name}-$suffix",
+                    rtl,
+                    shot.dark,
+                    shot.window,
+                    fontScale = shot.fontScale,
+                    tap = handle.takeIf { shot.pulledDown },
+                ) {
+                    SampleFrame { Page(today.plusDays(shot.day), shot.full, shot.clock, it) }
                 }
             }
         }
@@ -95,19 +104,25 @@ class ZmanimScreenshotTest : ScreenshotTests() {
      */
     @Test
     fun thePageIsWholeOrAScrollAwayInEveryWindowAndOpensOnATime() {
-        val page = @Composable {
-            TabFrame(SampleTab.entries, SampleTab.First, {}) { Page(today.plusDays(1), full = true, chabadClock, it) }
-        }
+        val page = @Composable { SampleFrame { Page(today.plusDays(1), full = true, chabadClock, it) } }
         inEveryWindow("zmanim", mapOf("full" to page)) { name, window, fontScale, rtl, content ->
             drawnWhole(name, window, rtl, fontScale, check = { scene ->
-                val times = scene.placedNodes().filter { node -> textsOf(node).any(TIME::matches) }
+                val times = scene.placedNodes().filter { node -> textsOf(node).any(CLOCK_TIME::containsMatchIn) }
                 assertTrue(times.any { it.boundsInRoot.height >= it.size.height }, "no time on $name's first screen")
             }, content = content)
         }
     }
 
-    private companion object {
-        /** A time on either clock, such as "7:09 AM" or "16:32". */
-        val TIME = Regex(""".*\d:\d\d.*""")
-    }
+    /** The place, over the pages, as large as the phone asks for wherever a time has room under it. */
+    @Test
+    fun onlyAShortWindowKeepsTheHeadingsSmall() =
+        TestWindow.entries.forEach { window ->
+            whileInWindow(window, fontScale = LARGEST_FONT, content = { Page(today, full = true) }) { scene ->
+                val scale =
+                    layoutsOf(scene.nodeShowing("Brooklyn, NY"))
+                        .single()
+                        .layoutInput.density.fontScale
+                assertEquals(if (window in listOf(SMALL_SIDE, TINY_SIDE)) 1.2f else LARGEST_FONT, scale, window.name)
+            }
+        }
 }

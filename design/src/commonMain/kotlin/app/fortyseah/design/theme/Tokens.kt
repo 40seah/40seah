@@ -71,7 +71,7 @@ object Sizes {
     /** The shortest window with room for the clock a time is picked on; in a shorter one the time is typed. */
     val ClockWindow = 640.dp
 
-    /** The shortest window with room for a day's headings at larger text and a time under them; a shorter one caps them. */
+    /** The shortest window with room for a day's headings at the largest text and a time under them. */
     val HeadingsWindow = 400.dp
 
     /** The small round button on the day card. */

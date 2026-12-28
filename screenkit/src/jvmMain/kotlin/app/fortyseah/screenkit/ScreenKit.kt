@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -172,10 +173,12 @@ enum class SampleTab(
     Third(Res.string.back, LineIcon.SETTINGS),
 }
 
-/** The tab frame with [SampleTab]s, shown or hidden, around an empty page tagged [SAMPLE_PAGE]. */
+/** The tab frame with [SampleTab]s, shown or hidden, around [page], or an empty one tagged [SAMPLE_PAGE]. */
 @Composable
-fun SampleFrame(showTabs: Boolean = true) =
-    TabFrame(SampleTab.entries, SampleTab.First, {}, showTabs) { Box(it.testTag(SAMPLE_PAGE)) }
+fun SampleFrame(
+    showTabs: Boolean = true,
+    page: @Composable (Modifier) -> Unit = { Box(it.testTag(SAMPLE_PAGE)) },
+) = TabFrame(SampleTab.entries, SampleTab.First, {}, showTabs, page)
 
 const val SAMPLE_PAGE = "page"
 
@@ -834,6 +837,9 @@ fun layoutsOf(node: SemanticsNode): List<TextLayoutResult> =
 /** What a screen reader says for [node] where it has no text, such as an icon's or a day square's name. */
 fun descriptionsOf(node: SemanticsNode): List<String> =
     node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+
+/** The digits of a time on either clock, as in "7:09 AM" and "16:32". */
+val CLOCK_TIME = Regex("""\d+:\d\d""")
 
 /** The texts [node] holds. */
 fun textsOf(node: SemanticsNode): List<String> =

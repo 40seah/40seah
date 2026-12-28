@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollScope
 import androidx.compose.foundation.gestures.anchoredDraggable
 import androidx.compose.foundation.gestures.animateTo
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,16 +24,23 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Velocity
@@ -42,12 +50,13 @@ import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.motion
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
- * A page that pulls down to uncover a [strip] of quick settings. [content] places the handle, named [options] aloud, and
- * gets how many pixels it is down, to read in layout. Given [onHinted], it dips once to show the strip, then calls it.
+ * A page that pulls down to uncover a [strip], its handle named [options] aloud and placed by [content], which gets the
+ * pixels it is down, for layout. Given [onHinted], it opens once, unless touched first, and calls it once she saw it.
  */
 @Composable
 fun PullDown(
@@ -75,12 +84,20 @@ fun PullDown(
     val pulled = remember(state) { { state.offset.roundToInt().coerceAtLeast(0) } }
     val settling = motion(MaterialTheme.motionScheme.defaultSpatialSpec<Float>())
     val fling = AnchoredDraggableDefaults.flingBehavior(state, animationSpec = settling)
+    var touched by remember { mutableStateOf(false) }
     if (onHinted != null) {
-        LaunchedEffect(Unit) {
-            delay(HINT_MILLIS)
-            state.animateTo(true, settling)
-            delay(HINT_MILLIS * 2)
-            state.animateTo(false, settling)
+        // A touch ends it: an open strip stays, and one she has not seen waits for her to open it, or another visit.
+        LaunchedEffect(touched) {
+            if (touched) {
+                // On its own, as her drag may take the strip out of its hands.
+                launch { state.animateTo(state.targetValue, settling) }
+                snapshotFlow { state.currentValue }.first { it }
+            } else {
+                delay(HINT_MILLIS)
+                state.animateTo(true, settling)
+                delay(HINT_MILLIS * 2)
+                state.animateTo(false, settling)
+            }
             onHinted()
         }
     }
@@ -123,7 +140,10 @@ fun PullDown(
     Column(
         modifier
             .fillMaxSize()
-            .nestedScroll(handOver)
+            .pointerInput(Unit) {
+                awaitPointerEventScope { awaitFirstDown(requireUnconsumed = false, PointerEventPass.Initial) }
+                touched = true
+            }.nestedScroll(handOver)
             .anchoredDraggable(
                 state,
                 Orientation.Vertical,
@@ -131,9 +151,10 @@ fun PullDown(
             ),
     ) {
         Row(
-            // As tall as the page is pulled down, its content riding down with the page's top edge. Closed, it is only not
-            // placed, out of a finger's and a screen reader's reach: a window opened from it, such as a date picker, stays.
+            // As tall as the page is pulled down, its content riding down with the page's top edge. Closed, it is only
+            // not placed, out of all reach, so that a window opened from it, such as a date picker, stays.
             Modifier
+                .focusProperties { canFocus = pulled() > 0 }
                 .layout { measurable, constraints ->
                     val placeable = measurable.measure(constraints)
                     val shown = pulled()
@@ -149,16 +170,22 @@ fun PullDown(
         )
         content(
             {
-                // Where it is, or is on its way to.
-                val open = state.targetValue
-                PullDownHandle(options, open) { scope.launch { state.animateTo(!open, settling) } }
+                // Nearer open than closed, for a screen reader or a key as it moves; a finger only catches it then.
+                val open = state.currentValue
+                PullDownHandle(options, open) {
+                    touched = true
+                    scope.launch { state.animateTo(!open, settling) }
+                }
             },
             pulled,
         )
     }
 }
 
-/** The handle along the top of a [PullDown]'s page, which a tap opens or closes, [description] and [open] said aloud. */
+/**
+ * The handle along the top of a [PullDown]'s page. Not Material's `DragHandle`, whose own margins are taller than
+ * [Sizes.HandleArea], and whose own words a screen reader would say beside [description].
+ */
 @Composable
 private fun PullDownHandle(
     description: String,

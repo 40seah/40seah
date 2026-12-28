@@ -10,6 +10,8 @@ import androidx.compose.ui.semantics.SemanticsActions.CustomActions
 import androidx.compose.ui.semantics.SemanticsActions.OnClick
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 import app.fortyseah.calendar.ui.model.CalendarView
 import app.fortyseah.calendar.ui.model.HolidayLevel
 import app.fortyseah.calendar.ui.model.MonthGrid
@@ -31,6 +33,7 @@ import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
+import app.fortyseah.screenkit.CLOCK_TIME
 import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
@@ -86,6 +89,8 @@ class CalendarScreenshotTest : ScreenshotTests() {
     fun theCalendarDrawsInEveryLanguageAndTheme() =
         inEveryLanguage { suffix, rtl ->
             lightAndDark("plain-calendar-$suffix", rtl) { Calendar(null) }
+            val open = DpOffset(TestWindow.PHONE.width.dp / 2, Space.Small + Sizes.HandleArea / 2)
+            lightAndDark("calendar-strip-$suffix", rtl, tap = open) { Calendar(null) }
         }
 
     @Test
@@ -185,8 +190,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
         weeks: Int,
         name: String,
     ) {
-        val time = Regex("""\d+:\d\d""")
-        val (times, _) = whereDrawn({ node -> textsOf(node).any(time::matches) }, { false })
+        val (times, _) = whereDrawn({ node -> textsOf(node).any(CLOCK_TIME::matches) }, { false })
         assertTrue(times.size >= weeks * 2, "candle lighting and havdalah each week: $name has ${times.size}")
         val gap = Space.Tight.value - 0.5f
         assertTrue(times.none { a -> times.any { it != a && it.inflate(gap / 2).overlaps(a.inflate(gap / 2)) } }, name)
