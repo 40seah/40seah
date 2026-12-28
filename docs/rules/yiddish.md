@@ -82,3 +82,7 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | קאמערע | |
 | פאון (the phone, plural פאונס) | טעלעפאן, טעלעפאנען, פאונען |
 | וואו | ווו |
+| רונדן, גערונדעט (a time, to the minute) | |
+| סעקונדעס | |
+| אינדערוואכן (on a weekday) | |
+| געגנט (the area around a city) | |
