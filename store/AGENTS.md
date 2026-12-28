@@ -6,7 +6,8 @@ These rules add to the root AGENTS.md, which applies here too. Read each file be
 
 Source: ADRs 0003, 0012, 0016, 0107, 0117. `MigrationTest` (in `data`) and `verifyMigrations` check part of this.
 
-- Store only what the user entered. Never store anything that can be worked out again.
+- Store only what the user entered. Never store anything that can be worked out again. The one result kept is the day an
+  older version counted each entry for, which no newer one can work out (ADR 0124).
 - Times are Unix epoch milliseconds with an IANA time zone name. Never a fixed offset.
 - Every write runs in one transaction that takes a new clock value, writes the row and, for a shared row, appends its
   change record. Never write a table outside that path, and never from more than one thread.

@@ -20,7 +20,6 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
-import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.old_shailah_title
 import app.fortyseah.ui.res.old_shailah_waiting
 import app.fortyseah.ui.today.OldShailahCard
@@ -39,11 +38,7 @@ class OldShailahTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-27T17:00:00Z"))
     private val store = freshStore(clock)
 
-    /** The app as it starts, on a phone in use whose entries were all saved a while ago. */
-    private fun updated(): AppModel {
-        clock.advance(1.minutes)
-        return AppModel(store, NoPlatform, clock).pastFirstRun()
-    }
+    private fun updated() = startedLater(store, clock)
 
     /** The sample cycle, and a shailah of December 6 with no answer. */
     private fun askedLongAgo(): StoredEntry {
@@ -166,24 +161,6 @@ class OldShailahTest : ScreenshotTests() {
         val model = updated()
         assertEquals(Tone.SHAILAH_HELD, model.view.tone)
         assertNull(model.old)
-    }
-
-    @Test
-    fun theShailahComesBeforeAnOfferWhichComesAfterIt() {
-        askedLongAgo()
-        val phone = ReminderPhone()
-        clock.advance(1.minutes)
-        val model = AppModel(store, phone, clock)
-        model.setup.sawWhatsNew()
-        model.pastFirstRun().returnToApp()
-        phone.notificationsAllowed = false
-        val offer = string(Res.string.offer_reminders_title)
-        drawingApp(model) {
-            render()
-            assertTrue(title in texts() && offer !in texts(), "${texts()}")
-            tap(string(Res.string.old_shailah_waiting))
-            assertTrue(offer in texts() && title !in texts(), "${texts()}")
-        }
     }
 
     @Test

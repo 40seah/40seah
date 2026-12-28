@@ -59,6 +59,7 @@ import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.Term
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.today.BedikahWeekScreen
+import app.fortyseah.ui.today.ChangedEntriesCard
 import app.fortyseah.ui.today.MissingBedikahDialog
 import app.fortyseah.ui.today.OfferCard
 import app.fortyseah.ui.today.OldShailahCard
@@ -325,7 +326,7 @@ private fun TabPage(
                 onTick = { model.bedikos.tapBedikah(it) },
                 onWeek = model.pages::openBedikahWeek,
                 onChangeLocation = { model.pages.open(CardKind.WHERE) }.takeIf { cityMayBeOld },
-                card = { TodayCard(model, state) },
+                card = { TodayCard(model, state, now) },
                 termsHint = !model.rememberFlag(Flag.TERMS_HINTED),
                 today = { model.calendar.day(state.date, now) },
                 notifications = { recentNotifications(model, clock24) },
@@ -363,8 +364,7 @@ private fun TabPage(
                 legend = { TintKey() },
                 behind = rememberTints(),
             )
-            // Its window is over the whole app, so it is not drawn until the entry opened from it is closed.
-            val shown = model.pages.calendarDay.takeIf { model.pages.stack.last() == Page.Home(tab) }
+            val shown = model.pages.calendarDay.takeIf { model.pages.nothingOver(tab) }
             if (shown != null) {
                 val state =
                     remember(shown, model.revision, now, model.locations.location) { model.calendar.day(shown, now) }
@@ -432,15 +432,20 @@ private fun <T : Any> lastOf(value: T?): T? {
     return last.value
 }
 
-/** The one card at the top of Today, if any: a shailah that keeps her apart comes before an offer. */
+/**
+ * The one card at the top of Today, if any: a shailah that keeps her apart, before what an update changed, before an
+ * offer.
+ */
 @Composable
 private fun TodayCard(
     model: AppModel,
     state: TodayState,
+    now: Instant,
 ) {
     val shailahs = model.shailahs
     val waiting = state.view.standing as? StatusLine.ShailahPending
     val old = remember(model.revision, waiting) { waiting?.let(shailahs::old) }
+    val changed = remember(model.revision, now) { model.updateCheck.waiting(now) }
     val offer = model.rememberFromPhone { model.offer() }
     if (waiting != null && old != null) {
         OldShailahCard(
@@ -450,6 +455,13 @@ private fun TodayCard(
             shailahs::answerNow,
             shailahs::stillWaiting,
             state.place,
+        )
+    } else if (changed.isNotEmpty()) {
+        ChangedEntriesCard(
+            changed,
+            showsList = model.pages.nothingOver(Tab.Today),
+            onFix = model.entry::openEntry,
+            onLeave = model.updateCheck::sawTo,
         )
     } else if (offer != null) {
         OfferCard(offer, { model.take(offer) }, { model.dismiss(offer) })

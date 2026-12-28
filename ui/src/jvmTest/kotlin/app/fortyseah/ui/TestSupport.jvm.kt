@@ -12,6 +12,7 @@ import androidx.navigationevent.NavigationEventDispatcher
 import androidx.navigationevent.NavigationEventDispatcherOwner
 import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import app.fortyseah.data.BedikahSlot
+import app.fortyseah.data.LocalStore
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.Sharing
@@ -61,6 +62,7 @@ import org.jetbrains.skia.Bitmap
 import kotlin.coroutines.CoroutineContext
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 // 40seah's own fixtures for its screen tests; the drawing support they share with the zmanim app is in :screenkit.
@@ -89,6 +91,16 @@ fun AppModel.pastFirstRun() =
         setup.askNew()
         while (setup.current != null) nextStep()
     }
+
+/** The app as it starts on a [phone] in use, a minute after the last save in [store]. */
+fun startedLater(
+    store: LocalStore,
+    clock: TestClock,
+    phone: Platform = NoPlatform,
+): AppModel {
+    clock.advance(1.minutes)
+    return AppModel(store, phone, clock).pastFirstRun()
+}
 
 /**
  * The app on a [phone] that can share, [pastFirstRun] unless it is not [setUp]; its syncs and their waits run on

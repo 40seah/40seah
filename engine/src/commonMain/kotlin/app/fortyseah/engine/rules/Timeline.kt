@@ -600,6 +600,13 @@ data class VestStart(
     val interval: Int?,
 )
 
+/** The civil [date] an entry counts for; with an [onah], a night is dated by the evening it begins. */
+data class EntryDay(
+    val date: LocalDate,
+    /** Null for a hefsek or bedikah, which is of a day. */
+    val onah: Onah? = null,
+)
+
 /** Everything the engine calculates for a range of dates. */
 @EngineOnly
 data class Timeline(
@@ -630,6 +637,11 @@ data class Timeline(
     val vestStarts: List<VestStart> = emptyList(),
     /** Each bedikah entry's day, by id, whatever the range ([bedikahDates]). */
     val bedikahDates: Map<String, BedikahDate> = emptyMap(),
+    /**
+     * What each hefsek, mikvah and entry that counts as a sighting counts for, by id, whatever the range; null where it
+     * does not count.
+     */
+    val entryDays: Map<String, EntryDay?> = emptyMap(),
 ) {
     val pendingShailahIds: List<String> get() = pendingShailahs.map { it.entryId }
 
