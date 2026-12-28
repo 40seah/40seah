@@ -26,7 +26,7 @@ internal fun FirstRun(
     if (step == SetupStep.LANGUAGE) {
         LanguageQuestion(model.phone, progress, back) { model.steps.push(SetupStep.PLACE) }
     } else if (step == SetupStep.PRESET) {
-        PresetQuestion(model, step)
+        PresetQuestion(model, progress, back)
     } else if (step == SetupStep.PLACE && place != null) {
         PlaceAnswer(
             place,

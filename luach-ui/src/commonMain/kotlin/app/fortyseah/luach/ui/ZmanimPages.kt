@@ -2,6 +2,7 @@ package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.ActionRow
 import app.fortyseah.design.parts.ChoiceRow
 import app.fortyseah.design.parts.ChoiceSection
@@ -22,38 +23,44 @@ import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.model.ZmanChoice
-import app.fortyseah.luach.ui.model.title
+import app.fortyseah.luach.ui.model.how
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.chanukah_lead
 import app.fortyseah.luach.ui.res.hide
 import app.fortyseah.luach.ui.res.preset_changed
 import app.fortyseah.luach.ui.res.preset_question
-import app.fortyseah.luach.ui.res.preset_replace
 import app.fortyseah.luach.ui.res.preset_replace_text
 import app.fortyseah.luach.ui.res.preset_replace_title
 import app.fortyseah.luach.ui.res.preset_undo
 import app.fortyseah.luach.ui.res.show
+import app.fortyseah.luach.ui.res.tzeis_shabbos
 import app.fortyseah.luach.ui.res.zman_all_shitos
+import app.fortyseah.luach.ui.res.zman_changed
 import app.fortyseah.luach.ui.res.zman_yours
 import app.fortyseah.luach.ui.res.zmanim_lead
+import app.fortyseah.luach.ui.text.timeNote
 import app.fortyseah.places.Place
+import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.ZmanimPreset
+import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.model.How
-import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.text.aboutText
 import app.fortyseah.zmanim.ui.text.authorityText
 import app.fortyseah.zmanim.ui.text.howText
-import app.fortyseah.zmanim.ui.text.shitaNote
+import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.shitaText
+import app.fortyseah.zmanim.ui.text.warningText
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** "Gra", or "Gra, 2 changed" once he changed some of its zmanim. */
 @Composable
@@ -86,13 +93,14 @@ internal fun PresetChoices(
 @Composable
 internal fun PresetQuestion(
     model: LuachModel,
-    step: SetupStep,
+    progress: Progress,
+    onBack: (() -> Unit)?,
 ) = QuestionPage(
     stringResource(Res.string.preset_question),
     stringResource(DesignRes.string.setup_later_in_settings),
     picture = { PictureIcon(SoftOutline.TWELVE, LineIcon.CLOCK) },
-    model.progress(step),
-    model.stepBack(step),
+    progress,
+    onBack,
     onNext = model::endSetup,
     skippable = true,
 ) { PresetChoices(ZmanimPreset.ALL, remember(model.revision) { model.shitos.preset }, onPick = model.shitos::pick) }
@@ -116,14 +124,17 @@ internal fun ZmanimPage(
             else -> replace(picked)
         }
     }
-    if (changed.isNotEmpty()) ActionRow(stringResource(Res.string.preset_undo), shitos::undoChanges)
+    if (changed.isNotEmpty()) ActionRow(stringResource(Res.string.preset_undo)) { replace(preset) }
+    val sun = remember(model.revision, place, today) { shitos.clock.sunDay(today, place).kind }
 
     @Composable
     fun ZmanLine(key: String) {
         val at = remember(key, model.revision, place, today) { shitos.timeOf(key, today, place) }
+        val isChanged = stringResource(Res.string.zman_changed).takeIf { key in changed }
+        val note = if (at == null && !shitos.isDaily(key)) null else timeNote(at, today, place, sun)
         ListRow(
             zmanName(zmanimCardTitle(key)),
-            detail = chosenText(shitos, key),
+            detail = dateLineText(listOfNotNull(chosenText(shitos, key), isChanged, note)),
             value = at?.let { timeText(it, place.timeZone) },
             onClick = { model.pages.push(LuachPage.OfZman(key)) },
         )
@@ -133,7 +144,7 @@ internal fun ZmanimPage(
         ZmanChoice.OCCASIONAL.forEach { ZmanLine(it) }
         ListRow(
             stringResource(Res.string.chanukah_candles),
-            detail = stringResource(remember(model.revision) { shitos.chanukah }.title),
+            detail = howText(remember(model.revision) { shitos.chanukah }.how),
             onClick = { model.pages.push(LuachPage.Card.CHANUKAH) },
         )
     }
@@ -160,7 +171,7 @@ private fun askToReplace(
 ): (ZmanimPreset) -> Unit =
     askFirst(
         stringResource(Res.string.preset_replace_title),
-        stringResource(Res.string.preset_replace),
+        stringResource(ShellRes.string.settings_replace),
         lines = { picked ->
             listOf(stringResource(Res.string.preset_replace_text, authorityText(picked.authority))) +
                 changed.map { key -> dateLineText(zmanName(zmanimCardTitle(key)), chosenText(model.shitos, key)) }
@@ -179,7 +190,8 @@ internal fun ZmanPage(
     val shitos = model.shitos
     if (key == CalendarTime.CANDLE_LIGHTING.key) {
         val rules = remember(model.revision) { shitos.rules }
-        ZmanimCard(key, rules, emptyMap(), place, now, note = null, shitos::saveRules, onShitos = { _, _ -> })
+        val note = howText(How.BeforeSunset(rules.candleLightingMinutes))
+        ZmanimCard(key, rules, emptyMap(), place, now, note, shitos::saveRules, onShitos = { _, _ -> })
         return
     }
     val choice = remember(key, model.revision) { shitos.choice(key) }
@@ -187,16 +199,24 @@ internal fun ZmanPage(
     val times = remember(key, place, today) { choice.times(choice.common + choice.others, today, place, shitos.clock) }
     // The one he comes with stays at the top while he picks, so that no row moves under his finger.
     val his = remember(key) { listOfNotNull(choice.chosen) }
+    val sun = remember(model.revision, place, today) { shitos.clock.sunDay(today, place).kind }
 
     @Composable
     fun ShitaRow(shita: Shita) {
         val chosen = shita == choice.chosen
-        val yours = if (chosen) stringResource(Res.string.zman_yours) else null
+        val at = times[shita]
+        val said =
+            listOfNotNull(
+                if (chosen) stringResource(Res.string.zman_yours) else null,
+                at?.let { timeText(it, place.timeZone) },
+                if (at == null && !choice.isDaily) null else timeNote(at, today, place, sun),
+                warningText(shita.warning),
+            )
         ChoiceRow(
             shitaText(shita),
             chosen,
             onClick = { shitos.choose(choice, shita) },
-            note = dateLineOrNull(listOfNotNull(yours, shitaNote(shita, times[shita], place))),
+            note = dateLineOrNull(said),
         )
     }
 
@@ -204,6 +224,17 @@ internal fun ZmanPage(
     fun Rows(rows: List<Shita>) =
         (rows - his.toSet()).sortedWith(compareBy(nullsLast()) { times[it] }).forEach { ShitaRow(it) }
 
+    when {
+        choice.zman == null -> {
+            Note(
+                stringResource(Res.string.tzeis_shabbos, measureText(ZmanimPreset.END_OF_SHABBOS.measure)),
+            )
+        }
+
+        !choice.isDaily -> {
+            Note(aboutText(choice.zman))
+        }
+    }
     ChoiceSection {
         if (choice.canBeOff) {
             ChoiceRow(onOff(false), selected = choice.chosen == null, onClick = { shitos.choose(choice, null) })
@@ -229,13 +260,18 @@ internal fun ChanukahPage(
     today: LocalDate,
 ) {
     val shitos = model.shitos
-    val times = remember(model.revision, place, today) { shitos.clock.sunDay(today, place).times }
+    val day = remember(model.revision, place, today) { shitos.clock.sunDay(today, place) }
     Note(stringResource(Res.string.chanukah_lead))
     Choices(
         ChanukahLighting.entries,
         remember(model.revision) { shitos.chanukah },
-        { stringResource(it.title) },
-        note = { lighting -> lighting.on(times)?.let { timeText(it, place.timeZone) } },
+        { howText(it.how) },
+        note = { lighting ->
+            val at = lighting.on(day.times)
+            dateLineOrNull(
+                listOfNotNull(at?.let { timeText(it, place.timeZone) }, timeNote(at, today, place, day.kind)),
+            )
+        },
         onPick = { shitos.chanukah = it },
     )
     HelpRow(model, HelpTopic.CHANUKAH)

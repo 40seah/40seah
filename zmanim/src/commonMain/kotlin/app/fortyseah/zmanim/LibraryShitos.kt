@@ -32,13 +32,13 @@ val TZEIS_SHITOS: ShitaList by lazy {
             Shita("8.5-degrees") { it.tzaisGeonim8Point5Degrees },
             Shita("72-minutes") { it.tzais72Minutes },
             Shita("72-seasonal-minutes") { it.tzais72Zmanis },
-            Shita("50-minutes") { it.tzais50Minutes },
+            Shita("50-minutes", ShitaWarning.NEW_YORK) { it.tzais50Minutes },
         ),
         OTHER_TZEIS,
     )
 }
 
-/** Every shita of this luach time. */
+/** Every shita of this luach time, but of chatzos, which has the [LuachZman.shitos] alone (ADR 0135). */
 val LuachZman.library: ShitaList get() = LUACH_SHITOS.getValue(this)
 
 private val LUACH_SHITOS: Map<LuachZman, ShitaList> by lazy {
@@ -48,13 +48,13 @@ private val LUACH_SHITOS: Map<LuachZman, ShitaList> by lazy {
 @Suppress("DEPRECATION")
 private val OTHER_TZEIS =
     listOf(
-        Shita("13.5-seasonal-minutes") { it.tzais13Point5MinutesZmanis },
+        Shita("13.5-seasonal-minutes", ShitaWarning.ASK_A_RAV) { it.tzais13Point5MinutesZmanis },
         Shita("20-minutes") { it.tzais20Minutes },
         Shita("3.7-degrees") { it.tzaisGeonim3Point7Degrees },
         Shita("3.8-degrees") { it.tzaisGeonim3Point8Degrees },
-        Shita("4.42-degrees") { it.tzaisGeonim4Point42Degrees },
-        Shita("4.66-degrees") { it.tzaisGeonim4Point66Degrees },
-        Shita("4.8-degrees") { it.tzaisGeonim4Point8Degrees },
+        Shita("4.42-degrees", ShitaWarning.ASK_A_RAV) { it.tzaisGeonim4Point42Degrees },
+        Shita("4.66-degrees", ShitaWarning.ASK_A_RAV) { it.tzaisGeonim4Point66Degrees },
+        Shita("4.8-degrees", ShitaWarning.ASK_A_RAV) { it.tzaisGeonim4Point8Degrees },
         Shita("5.95-degrees") { it.tzaisGeonim5Point95Degrees },
         Shita("6-degrees") { it.tzaisBaalHatanya },
         Shita("6.45-degrees") { it.tzaisGeonim6Point45Degrees },
@@ -71,23 +71,23 @@ private val OTHER_TZEIS =
         Shita("16.1-degrees") { it.tzais16Point1Degrees },
         Shita("18-degrees") { it.tzais18Degrees },
         Shita("19.8-degrees") { it.tzais19Point8Degrees },
-        Shita("120-minutes", onlyStricter = true) { it.tzais120Minutes },
-        Shita("120-seasonal-minutes", onlyStricter = true) { it.tzais120Zmanis },
-        Shita("26-degrees", onlyStricter = true) { it.tzais26Degrees },
+        Shita("120-minutes", ShitaWarning.ONLY_STRICTER) { it.tzais120Minutes },
+        Shita("120-seasonal-minutes", ShitaWarning.ONLY_STRICTER) { it.tzais120Zmanis },
+        Shita("26-degrees", ShitaWarning.ONLY_STRICTER) { it.tzais26Degrees },
     )
 
 /**
  * The shitos of each luach time that its own list leaves out. Not read from the library's `allZmanim`: its times have no
- * name to store one by, and which are only to be stricter is an annotation. `LibraryShitosTest` checks none is missing.
+ * name to store one by, and what it warns of is in its notes alone. `LibraryShitosTest` checks none is missing.
  */
 @Suppress("DEPRECATION")
 private val OTHERS: Map<LuachZman, List<Shita>> =
     mapOf(
         LuachZman.DAWN to
             listOf(
-                Shita("26-degrees", onlyStricter = true) { it.alos26Degrees },
-                Shita("120-minutes", onlyStricter = true) { it.alos120Minutes },
-                Shita("120-seasonal-minutes", onlyStricter = true) { it.alos120Zmanis },
+                Shita("26-degrees", ShitaWarning.ONLY_STRICTER) { it.alos26Degrees },
+                Shita("120-minutes", ShitaWarning.ONLY_STRICTER) { it.alos120Minutes },
+                Shita("120-seasonal-minutes", ShitaWarning.ONLY_STRICTER) { it.alos120Zmanis },
                 Shita("19.8-degrees") { it.alos19Point8Degrees },
                 Shita("19-degrees") { it.alos19Degrees },
                 Shita("18-degrees") { it.alos18Degrees },
@@ -171,7 +171,7 @@ private val OTHERS: Map<LuachZman, List<Shita>> =
             ),
         LuachZman.PLAG_HAMINCHA to
             listOf(
-                Shita("16.1-degrees-to-sunset", onlyStricter = true) { it.plagAlosToSunset },
+                Shita("16.1-degrees-to-sunset", ShitaWarning.ONLY_STRICTER) { it.plagAlosToSunset },
                 Shita("feinstein-gra") { it.plagHaminchaGRAFixedLocalChatzosToSunset },
                 Shita("baal-hatanya") { it.plagHaminchaBaalHatanya },
                 Shita("ahavat-shalom") { it.plagAhavatShalom },
@@ -179,17 +179,17 @@ private val OTHERS: Map<LuachZman, List<Shita>> =
                 Shita("16.1-degrees-to-7.083-degrees") { it.plagAlos16Point1DegreesToTzaisGeonim7Point083Degrees },
                 Shita("ateret-torah") { it.plagHaminchaAteretTorah },
                 Shita("mga-60-minutes") { it.plagHamincha60Minutes },
-                Shita("mga-72-seasonal-minutes", onlyStricter = true) { it.plagHamincha72MinutesZmanis },
-                Shita("mga-90-minutes", onlyStricter = true) { it.plagHamincha90Minutes },
-                Shita("mga-90-seasonal-minutes", onlyStricter = true) { it.plagHamincha90MinutesZmanis },
-                Shita("mga-96-minutes", onlyStricter = true) { it.plagHamincha96Minutes },
-                Shita("mga-96-seasonal-minutes", onlyStricter = true) { it.plagHamincha96MinutesZmanis },
-                Shita("mga-120-minutes", onlyStricter = true) { it.plagHamincha120Minutes },
-                Shita("mga-120-seasonal-minutes", onlyStricter = true) { it.plagHamincha120MinutesZmanis },
-                Shita("mga-16.1-degrees", onlyStricter = true) { it.plagHamincha16Point1Degrees },
-                Shita("mga-18-degrees", onlyStricter = true) { it.plagHamincha18Degrees },
-                Shita("mga-19.8-degrees", onlyStricter = true) { it.plagHamincha19Point8Degrees },
-                Shita("mga-26-degrees", onlyStricter = true) { it.plagHamincha26Degrees },
+                Shita("mga-72-seasonal-minutes", ShitaWarning.ONLY_STRICTER) { it.plagHamincha72MinutesZmanis },
+                Shita("mga-90-minutes", ShitaWarning.ONLY_STRICTER) { it.plagHamincha90Minutes },
+                Shita("mga-90-seasonal-minutes", ShitaWarning.ONLY_STRICTER) { it.plagHamincha90MinutesZmanis },
+                Shita("mga-96-minutes", ShitaWarning.ONLY_STRICTER) { it.plagHamincha96Minutes },
+                Shita("mga-96-seasonal-minutes", ShitaWarning.ONLY_STRICTER) { it.plagHamincha96MinutesZmanis },
+                Shita("mga-120-minutes", ShitaWarning.ONLY_STRICTER) { it.plagHamincha120Minutes },
+                Shita("mga-120-seasonal-minutes", ShitaWarning.ONLY_STRICTER) { it.plagHamincha120MinutesZmanis },
+                Shita("mga-16.1-degrees", ShitaWarning.ONLY_STRICTER) { it.plagHamincha16Point1Degrees },
+                Shita("mga-18-degrees", ShitaWarning.ONLY_STRICTER) { it.plagHamincha18Degrees },
+                Shita("mga-19.8-degrees", ShitaWarning.ONLY_STRICTER) { it.plagHamincha19Point8Degrees },
+                Shita("mga-26-degrees", ShitaWarning.ONLY_STRICTER) { it.plagHamincha26Degrees },
             ),
         LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS to
             listOf(

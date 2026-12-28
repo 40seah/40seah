@@ -9,16 +9,22 @@ import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.text.zmanText
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
+import app.fortyseah.zmanim.ShitaWarning
+import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.ui.model.How
 import app.fortyseah.zmanim.ui.res.Res
 import app.fortyseah.zmanim.ui.res.allStringResources
 import app.fortyseah.zmanim.ui.res.shita_after_midday
 import app.fortyseah.zmanim.ui.res.shita_after_molad
+import app.fortyseah.zmanim.ui.res.shita_ask_a_rav
 import app.fortyseah.zmanim.ui.res.shita_by_fixed_midday
 import app.fortyseah.zmanim.ui.res.shita_later_of
 import app.fortyseah.zmanim.ui.res.shita_magen_avraham
+import app.fortyseah.zmanim.ui.res.shita_new_york
 import app.fortyseah.zmanim.ui.res.shita_only_stricter
 import app.fortyseah.zmanim.ui.res.shita_seasonal_minutes
 import app.fortyseah.zmanim.ui.res.twilight_degrees_value
@@ -27,6 +33,7 @@ import app.fortyseah.zmanim.ui.res.zmanim_before_sunset
 import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
 import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_sea_level
+import app.fortyseah.zmanim.warning
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
@@ -87,9 +94,19 @@ fun authorityText(authority: Authority): String = stringResource(Res.allStringRe
 fun shitaText(shita: Shita): String =
     shita.measure?.let { measureText(it) } ?: zmanName(Res.allStringResources.named("shita.${shita.key}"))
 
-/** The library's warning on [shita], wherever its time is shown or chosen; null when it gives none. */
+/** What the library warns of, wherever a time by that shita is shown or chosen; null when it warns of nothing. */
 @Composable
-private fun onlyStricterText(shita: Shita): String? = onlyStricterText(shita.onlyStricter)
+fun warningText(warning: ShitaWarning?): String? =
+    when (warning) {
+        null -> null
+        ShitaWarning.ONLY_STRICTER -> zmanName(Res.string.shita_only_stricter)
+        ShitaWarning.ASK_A_RAV -> stringResource(Res.string.shita_ask_a_rav)
+        ShitaWarning.NEW_YORK -> stringResource(Res.string.shita_new_york)
+    }
+
+/** What this luach time is, in a sentence or two, and on which days it is when it is not on all (`zman_dawn_about`). */
+@Composable
+fun aboutText(zman: LuachZman): String = stringResource(Res.allStringResources.named(ZmanimTable.key(zman) + ".about"))
 
 /** What stands under [shita] where it is chosen: the time it gives, [at], if any, and the library's warning. */
 @Composable
@@ -99,12 +116,8 @@ fun shitaNote(
     place: Place?,
 ): String? =
     dateLineOrNull(
-        listOfNotNull(place?.let { p -> at?.let { timeText(it, p.timeZone) } }, onlyStricterText(shita)),
+        listOfNotNull(place?.let { p -> at?.let { timeText(it, p.timeZone) } }, warningText(shita.warning)),
     )
-
-@Composable
-private fun onlyStricterText(onlyStricter: Boolean): String? =
-    if (onlyStricter) zmanName(Res.string.shita_only_stricter) else null
 
 /** The quiet line under a row of the Zmanim page: "72 minutes after sunset", "At sea level". */
 @Composable
@@ -115,9 +128,10 @@ fun howText(how: How): String =
         }
 
         is How.AfterSunset -> {
-            val degrees = how.measure is Measure.Degrees
+            val measure = how.rule.measure
+            val degrees = measure is Measure.Degrees
             val rule = if (degrees) Res.string.zmanim_rule_degrees else Res.string.zmanim_rule_minutes
-            dateLineText(listOfNotNull(zmanText(rule, measureText(how.measure)), onlyStricterText(how.onlyStricter)))
+            dateLineText(listOfNotNull(zmanText(rule, measureText(measure)), warningText(how.rule.warning)))
         }
 
         is How.BeforeSunset -> {
@@ -129,6 +143,6 @@ fun howText(how: How): String =
         }
 
         is How.ByShita -> {
-            dateLineText(listOfNotNull(shitaText(how.shita), onlyStricterText(how.shita)))
+            dateLineText(listOfNotNull(shitaText(how.shita), warningText(how.shita.warning)))
         }
     }

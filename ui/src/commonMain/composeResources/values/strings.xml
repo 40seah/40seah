@@ -789,7 +789,6 @@
     <string name="minhag_times_title">Replace your times?</string>
     <string name="minhag_times_text">%1$s has its own times. Choosing it replaces these, and yours do not come back:</string>
     <string name="minhag_times_line">%1$s: %2$s instead of %3$s</string>
-    <string name="minhag_times_confirm">Replace</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">A woman’s state from the start of her period until she immerses in the [mikvah](mikvah). All that time husband and wife stay apart and keep the harchakos, the rules of distance. On the calendar, crimson marks the days through the first day a [hefsek](hefsek) can be done, and a crimson outline marks the days after that, until it is done. Through the [seven clean days](seven_clean_days) she is still niddah.</string>
     <string name="term_sighting">Seeing blood that starts a period. From that moment she is [niddah](niddah), and the app counts the days and the [vestos](vestos) from it, so enter it with the time it was seen.</string>

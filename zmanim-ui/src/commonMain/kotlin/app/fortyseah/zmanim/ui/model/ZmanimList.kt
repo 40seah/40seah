@@ -12,7 +12,6 @@ import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachTime
 import app.fortyseah.zmanim.LuachZman
-import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.SunDay
 import app.fortyseah.zmanim.SunKind
@@ -55,9 +54,7 @@ sealed interface How {
     data object SeaLevel : How
 
     data class AfterSunset(
-        val measure: Measure,
-        /** The library's warning, as [Shita.onlyStricter]. */
-        val onlyStricter: Boolean = false,
+        val rule: TwilightRule,
     ) : How
 
     data class BeforeSunset(
@@ -73,10 +70,6 @@ sealed interface How {
         val text: StringResource,
     ) : How
 }
-
-/** How a nightfall by this rule is found. */
-private val TwilightRule.how: How
-    get() = How.AfterSunset(measure, onlyStricter = this is TwilightRule.ByShita && shita.onlyStricter)
 
 /** One row of the Zmanim tab: a time to the minute, or null where the sun does not reach that position that day. */
 data class ZmanRow(
@@ -154,7 +147,7 @@ private fun zmanimRows(
     fun measure(
         rule: TwilightRule,
         reached: Instant?,
-    ) = rule.how.takeIf { sun == null || reached != null || sun.kind == SunKind.NEVER_RISES }
+    ) = How.AfterSunset(rule).takeIf { sun == null || reached != null || sun.kind == SunKind.NEVER_RISES }
 
     // One row for both where they are the same time; where the sun reaches neither, each keeps its own.
     val ownEnd = rules.havdalah?.takeIf { havdalah && (times.havdalah == null || times.havdalah != times.nightfall) }

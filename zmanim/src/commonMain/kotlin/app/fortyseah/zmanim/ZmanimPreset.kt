@@ -20,30 +20,43 @@ class ZmanimPreset(
 
     val tzeis: Shita = tzeis?.let { checkNotNull(TZEIS_SHITOS.of(it)) { it } } ?: checkNotNull(under).tzeis
 
-    /** Tzeis by this preset, and the usual candle lighting. */
-    val rules: TimeRules = TimeRules(nightfall = TwilightRule.ByShita(this.tzeis))
+    /** Tzeis by this preset, [END_OF_SHABBOS], and the usual candle lighting. */
+    val rules: TimeRules = TimeRules(nightfall = TwilightRule.ByShita(this.tzeis), havdalah = END_OF_SHABBOS)
 
     companion object {
+        /**
+         * Shabbos and Yom Tov end at 8.5 degrees whatever tzeis is, or at tzeis if it is later: the Baal HaTanya's own end
+         * of them (ADR 0122), and an early tzeis is not to be relied on for it (ADR 0135).
+         */
+        val END_OF_SHABBOS: TwilightRule = TwilightRule.ByShita(checkNotNull(TZEIS_SHITOS.of("8.5-degrees")))
+
+        /** The zmanim that go by the hours of the day, which the library has by every preset's name. */
+        private val BY_HOURS =
+            listOf(
+                LuachZman.LATEST_SHEMA,
+                LuachZman.LATEST_SHACHARIS,
+                LuachZman.MINCHA_GEDOLAH,
+                LuachZman.MINCHA_KETANAH,
+                LuachZman.PLAG_HAMINCHA,
+            )
+
+        /** So do these, which it has not by Ateret Torah's. */
+        private val CHAMETZ = listOf(LuachZman.LATEST_EATING_CHAMETZ, LuachZman.LATEST_BURNING_CHAMETZ)
+
         /** Its alos and tzeis, 16.1 and 8.5 degrees, are the library's plain ones, as is Kiddush Levana. */
         val GRA: ZmanimPreset =
             ZmanimPreset(
                 Authority.GRA,
                 tzeis = "8.5-degrees",
                 shitos =
-                    mapOf(
-                        LuachZman.DAWN to "16.1-degrees",
-                        LuachZman.LATEST_SHEMA to "gra",
-                        LuachZman.LATEST_SHACHARIS to "gra",
-                        LuachZman.LATEST_EATING_CHAMETZ to "gra",
-                        LuachZman.LATEST_BURNING_CHAMETZ to "gra",
-                        LuachZman.MIDDAY to "chatzos",
-                        LuachZman.MINCHA_GEDOLAH to "gra",
-                        LuachZman.MINCHA_KETANAH to "gra",
-                        LuachZman.PLAG_HAMINCHA to "gra",
-                        LuachZman.MIDNIGHT to "chatzos",
-                        LuachZman.EARLIEST_KIDDUSH_LEVANA to "7-days",
-                        LuachZman.LATEST_KIDDUSH_LEVANA to "between-moldos",
-                    ),
+                    (BY_HOURS + CHAMETZ).associateWith { "gra" } +
+                        mapOf(
+                            LuachZman.DAWN to "16.1-degrees",
+                            LuachZman.MIDDAY to "chatzos",
+                            LuachZman.MIDNIGHT to "chatzos",
+                            LuachZman.EARLIEST_KIDDUSH_LEVANA to "7-days",
+                            LuachZman.LATEST_KIDDUSH_LEVANA to "between-moldos",
+                        ),
             )
 
         /** The preset stored by [key], or the one all start from when there is none by it. */
@@ -57,28 +70,12 @@ class ZmanimPreset(
                     Authority.BAAL_HATANYA,
                     tzeis = "6-degrees",
                     shitos =
-                        mapOf(LuachZman.DAWN to "16.9-degrees") +
-                            listOf(
-                                LuachZman.LATEST_SHEMA,
-                                LuachZman.LATEST_SHACHARIS,
-                                LuachZman.LATEST_EATING_CHAMETZ,
-                                LuachZman.LATEST_BURNING_CHAMETZ,
-                                LuachZman.MINCHA_GEDOLAH,
-                                LuachZman.MINCHA_KETANAH,
-                                LuachZman.PLAG_HAMINCHA,
-                            ).associateWith { "baal-hatanya" },
+                        (BY_HOURS + CHAMETZ).associateWith { "baal-hatanya" } + (LuachZman.DAWN to "16.9-degrees"),
                 ),
                 ZmanimPreset(
                     Authority.ATERET_TORAH,
                     tzeis = "40-minutes",
-                    shitos =
-                        listOf(
-                            LuachZman.LATEST_SHEMA,
-                            LuachZman.LATEST_SHACHARIS,
-                            LuachZman.MINCHA_GEDOLAH,
-                            LuachZman.MINCHA_KETANAH,
-                            LuachZman.PLAG_HAMINCHA,
-                        ).associateWith { "ateret-torah" },
+                    shitos = BY_HOURS.associateWith { "ateret-torah" },
                 ),
             )
     }

@@ -1,12 +1,14 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import app.fortyseah.calendar.ui.res.day_next
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.remove
 import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.skip
 import app.fortyseah.design.res.tab_today
+import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.chanukah_sunset
@@ -16,47 +18,60 @@ import app.fortyseah.luach.ui.res.help_rounding
 import app.fortyseah.luach.ui.res.help_rounding_sides
 import app.fortyseah.luach.ui.res.place_remove
 import app.fortyseah.luach.ui.res.places_saved
-import app.fortyseah.luach.ui.res.preset_replace
 import app.fortyseah.luach.ui.res.preset_undo
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.sun_never_dark
+import app.fortyseah.luach.ui.res.sun_no_time
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
 import app.fortyseah.luach.ui.res.time_left_hours
 import app.fortyseah.luach.ui.res.time_left_in
 import app.fortyseah.luach.ui.res.time_left_minutes
+import app.fortyseah.luach.ui.res.tzeis_shabbos
 import app.fortyseah.luach.ui.res.zman_all_shitos
 import app.fortyseah.luach.ui.res.zman_yours
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.res.zmanim_tomorrow
+import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.shell.res.section_help
+import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.shell.res.whats_new_in
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.at
 import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.TZEIS_SHITOS
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
+import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.tab_zmanim
 import app.fortyseah.zmanim.ui.res.travel_title
 import app.fortyseah.zmanim.ui.res.travel_update
 import app.fortyseah.zmanim.ui.res.where_title
+import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.seconds
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
@@ -117,7 +132,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
-    fun aZmanHeChangesCountsUnderHisPresetAndGoesBackInOneTap() =
+    fun aZmanHeChangesCountsUnderHisPresetAndGoesBackOnceHeSaysSo() =
         onZmanimSettings(app.openAt()) {
             assertFalse(string(Res.string.preset_undo) in texts())
             tap("Alos hashachar")
@@ -138,11 +153,17 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             pressBack()
             render()
             assertTrue("Gra, 1 changed" in texts(), "${texts()}")
+            assertTrue("26° · Changed" in texts(), "${texts()}")
             tap("Alos hashachar")
             assertTrue(down("26°")!! < down("16.1°")!!, "his is first once he comes back")
             pressBack()
             render()
             tap(string(Res.string.preset_undo))
+            assertTrue("Alos hashachar · 26°" in texts(), "what goes back is told first: ${texts()}")
+            tap(string(DesignRes.string.cancel))
+            assertTrue("Gra, 1 changed" in texts())
+            tap(string(Res.string.preset_undo))
+            tap(string(ShellRes.string.settings_replace))
             assertFalse("Gra, 1 changed" in texts())
             assertFalse(string(Res.string.preset_undo) in texts())
         }
@@ -160,7 +181,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             tap(string(DesignRes.string.cancel))
             assertTrue(isChosen("Ateret Torah, 1 changed"))
             tap("Ba’al HaTanya")
-            tap(string(Res.string.preset_replace))
+            tap(string(ShellRes.string.settings_replace))
         }
         assertEquals("baal-hatanya", model.shitos.preset.authority.key)
         assertEquals(emptyList(), model.shitos.changed())
@@ -410,8 +431,74 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
-    fun whereItIsNotDarkAllNightTheDaySaysSo() =
+    fun whereItIsNotDarkAllNightTheDaySaysSo() {
+        val line = { zman: String -> string(Res.string.sun_never_dark, zman) }
         onScreen(TestApp("2027-06-21T10:00").openAt(helsinki)) {
-            assertTrue(string(Res.string.sun_never_dark) in texts(), "${texts()}")
+            assertTrue(line("Tzeis hakochavim") in texts(), "${texts()}")
         }
+        // By 72 minutes tzeis has a time, and only the end of Shabbos is not reached.
+        for ((now, said) in listOf("2027-06-21T10:00" to false, "2027-06-19T10:00" to true)) {
+            val model = TestApp(now).openAt(helsinki)
+            model.shitos.choose(model.shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("72-minutes"))
+            onScreen(model) {
+                assertFalse(line("Tzeis hakochavim") in texts(), "$now ${texts()}")
+                assertEquals(said, line("Havdalah") in texts(), "$now ${texts()}")
+            }
+        }
+    }
+
+    /** [model]'s page of the zman with zmanim table [key]. */
+    private fun onPageOf(
+        key: String,
+        model: LuachModel,
+        act: AppScene.() -> Unit,
+    ) = onScreen(model.apply { pages.push(LuachPage.OfZman(key)) }, act = act)
+
+    @Test
+    fun aZmansPageSaysWhyItHasNoTimeToday() {
+        onPageOf(ZmanimTable.key(LuachZman.LATEST_EATING_CHAMETZ), app.openAt()) {
+            assertTrue(string(ZmanimRes.string.zman_latest_eating_chametz_about) in texts(), "${texts()}")
+            assertFalse(texts().any { string(Res.string.sun_no_time) in it }, "it is only not Erev Pesach: ${texts()}")
+        }
+        onPageOf(ZmanimTable.key(LuachZman.DAWN), TestApp("2027-06-21T10:00").openAt(london)) {
+            assertTrue(texts().any { string(Res.string.sun_no_time) in it }, "${texts()}")
+        }
+    }
+
+    @Test
+    fun theTzeisPageSaysWhenShabbosEndsAndWhatTheLibraryWarnsOf() =
+        onPageOf(CalendarTime.NIGHTFALL.key, app.openAt()) {
+            assertTrue(string(Res.string.tzeis_shabbos, "8.5°") in texts(), "${texts()}")
+            assertTrue(texts().any { it.endsWith("Only for around New York") }, "${texts()}")
+            tap(string(Res.string.zman_all_shitos, "24"))
+            assertEquals(4, texts().count { it.endsWith("Not without asking a rav") }, "${texts()}")
+        }
+
+    @Test
+    fun theLibrarysWarningIsAlsoOnTheDaysList() {
+        val model = app.openAt()
+        model.shitos.choose(model.shitos.choice(CalendarTime.NIGHTFALL.key), TZEIS_SHITOS.of("120-minutes"))
+        onScreen(model) { assertTrue("120 minutes after shkiah · Only l’chumra" in texts(), "${texts()}") }
+    }
+
+    /** By the names the list calls them. */
+    @Test
+    fun theHelpOnRoundingHasEveryZmanOnItsSide() {
+        val moment = brooklyn.at("2026-12-28T12:00") + 1.seconds
+        val later =
+            Zman.entries.associate { it.title to (it.rounded(moment) > moment) } +
+                LuachZman.entries.associate { it.title to (it.rounded(moment) > moment) } +
+                (Res.string.chanukah_candles to true)
+        inEveryLanguage { language, _ ->
+            val (earlierHalf, laterHalf) = string(Res.string.help_rounding_sides).lowercase().split("\n\n")
+            later.forEach { (zman, isLater) ->
+                val name = textsDrawn { OwnZmanNames { Text(zmanName(zman)) } }.single().lowercase()
+                assertEquals(
+                    listOf(!isLater, isLater),
+                    listOf(name in earlierHalf, name in laterHalf),
+                    "$language $name",
+                )
+            }
+        }
+    }
 }

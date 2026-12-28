@@ -16,7 +16,8 @@ import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.LuachZman
-import app.fortyseah.zmanim.Measure
+import app.fortyseah.zmanim.TZEIS_SHITOS
+import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
@@ -26,6 +27,7 @@ import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.How
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.place.LocationSource
+import app.fortyseah.zmanim.ui.zmanimCardTitle
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
@@ -138,6 +140,8 @@ class LuachModelTest {
     private fun LuachModel.howOf(zman: StringResource): How? =
         zmanim(LocalDate(2026, 12, 28), brooklyn).rows.singleOrNull { it.title == zman }?.how
 
+    private fun tzeisBy(key: String) = How.AfterSunset(TwilightRule.ByShita(checkNotNull(TZEIS_SHITOS.of(key))))
+
     private fun LuachModel.choose(
         key: String,
         shita: String?,
@@ -151,7 +155,7 @@ class LuachModelTest {
         val model = app.open()
         assertEquals(tanya, model.shitos.preset)
         assertEquals(emptyList(), model.shitos.changed())
-        assertEquals(How.AfterSunset(Measure.Degrees(6.0)), model.howOf(Zman.NIGHTFALL.title))
+        assertEquals(tzeisBy("6-degrees"), model.howOf(Zman.NIGHTFALL.title))
         assertEquals(How.ByShita(tanya.shitos.getValue(LuachZman.DAWN)), model.howOf(LuachZman.DAWN.title))
 
         model.choose(tzeis, "72-minutes")
@@ -159,11 +163,11 @@ class LuachModelTest {
         val again = app.open()
         assertEquals(tanya, again.shitos.preset, "a preset he changed keeps its name")
         assertEquals(listOf(alos, tzeis), again.shitos.changed())
-        assertEquals(How.AfterSunset(Measure.Minutes(72.0)), again.howOf(Zman.NIGHTFALL.title))
+        assertEquals(tzeisBy("72-minutes"), again.howOf(Zman.NIGHTFALL.title))
 
         again.choose(alos, "16.9-degrees")
         assertEquals(listOf(tzeis), again.shitos.changed(), "what the preset has is no change")
-        again.shitos.undoChanges()
+        again.shitos.pick(tanya)
         assertEquals(emptyList(), app.open().shitos.changed())
         assertEquals(tanya, app.open().shitos.preset)
     }
@@ -206,6 +210,26 @@ class LuachModelTest {
             (dawn.common + dawn.others).toSet(),
         )
         assertEquals(15, dawn.common.size + dawn.others.size)
+    }
+
+    /** Erev Pesach, which has the most of them, and a short night. */
+    @Test
+    fun theSettingsHaveTheTimesOfTheDaysList() {
+        for ((date, place) in listOf(LocalDate(2027, 4, 21) to brooklyn, LocalDate(2027, 6, 21) to london)) {
+            val model = app.openAt(place).apply { shitos.pick(tanya) }
+            val listed = model.zmanim(date, place).rows.associate { it.title to it.at }
+            val candles = CalendarTime.CANDLE_LIGHTING.key
+            for (key in ZmanChoice.DAILY + ZmanChoice.OCCASIONAL - candles) {
+                assertEquals(listed[zmanimCardTitle(key)], model.shitos.timeOf(key, date, place), "$date $key")
+            }
+        }
+    }
+
+    @Test
+    fun chanukahHasItsRowAlsoWhereTheSunGivesNoTime() {
+        val model = app.openAt(tromso).apply { shitos.chanukah = ChanukahLighting.SUNSET }
+        val row = model.zmanim(LocalDate(2026, 12, 6), tromso).rows.single { it.title == Res.string.chanukah_candles }
+        assertNull(row.at)
     }
 
     @Test

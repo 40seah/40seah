@@ -90,6 +90,15 @@ internal fun SettingsTab(
     }
 }
 
+/** What every page over the tabs is: [page]'s [title], with the way back, over its [content]. */
+@Composable
+internal fun LuachCard(
+    model: LuachModel,
+    page: LuachPage,
+    title: String,
+    content: @Composable () -> Unit,
+) = CardPage(title, { model.pages.closeOnTop(page) }) { content() }
+
 /** The page of [card], over the tabs. */
 @Composable
 internal fun CardOf(
@@ -98,13 +107,11 @@ internal fun CardOf(
     place: Place,
     now: Instant,
 ) {
-    val back = { model.pages.closeOnTop(card) }
-
     @Composable
     fun Page(
         title: StringResource,
         content: @Composable () -> Unit,
-    ) = CardPage(stringResource(title), back) { content() }
+    ) = LuachCard(model, card, stringResource(title), content)
     when (card) {
         LuachPage.Card.ZMANIM -> {
             Page(ZmanimRes.string.tab_zmanim) { ZmanimPage(model, place, place.dateOf(now)) }
@@ -119,7 +126,7 @@ internal fun CardOf(
         }
 
         LuachPage.Card.PLACE -> {
-            PlacePage(model, back)
+            PlacePage(model) { model.pages.closeOnTop(card) }
         }
 
         LuachPage.Card.CALENDAR -> {

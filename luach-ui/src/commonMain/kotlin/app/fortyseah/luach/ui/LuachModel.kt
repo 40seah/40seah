@@ -214,7 +214,7 @@ class LuachModel(
     ): ZmanimDay {
         val clock = shitos.clock
         val candles = chanukahRow(clock, date, place, shitos.chanukah)
-        return zmanimDay(date, place, clock, shitos.shitos(), clock.sunDay(date, place), listOfNotNull(candles))
+        return zmanimDay(date, place, clock, shitos.shitos, clock.sunDay(date, place), listOfNotNull(candles))
     }
 
     /** The month running over [days] at [place]. */

@@ -126,7 +126,7 @@ class ObservancesTest {
                 ChanukahLighting.TWENTY_MINUTES_AFTER_SUNSET to day(sunday).sunset + 20.minutes,
                 ChanukahLighting.SUNSET to day(sunday).sunset,
             ).mapValues { it.value.roundedLater() }
-        assertEquals(expected, ChanukahLighting.entries.associateWith { clock.chanukahLitOn(sunday, brooklyn, it) })
+        assertEquals(expected, ChanukahLighting.entries.associateWith { clock.chanukahLitOn(sunday, brooklyn, it)?.at })
     }
 
     @Test
@@ -134,9 +134,11 @@ class ObservancesTest {
         // The first night is Friday 4 December 2026, and the last Friday the 11th.
         val friday = LocalDate(2026, 12, 4)
         for (lighting in ChanukahLighting.entries) {
-            assertEquals(day(friday).candleLighting.roundedEarlier(), clock.chanukahLitOn(friday, brooklyn, lighting))
+            val before = ChanukahCandles(ChanukahEvening.BEFORE_SHABBOS, day(friday).candleLighting.roundedEarlier())
+            assertEquals(before, clock.chanukahLitOn(friday, brooklyn, lighting))
             val shabbos = friday.plusDays(1)
-            assertEquals(day(shabbos).havdalah.roundedLater(), clock.chanukahLitOn(shabbos, brooklyn, lighting))
+            val after = ChanukahCandles(ChanukahEvening.AFTER_SHABBOS, day(shabbos).havdalah.roundedLater())
+            assertEquals(after, clock.chanukahLitOn(shabbos, brooklyn, lighting))
         }
         assertNull(clock.chanukahLitOn(friday.eveningBefore(), brooklyn, ChanukahLighting.NIGHTFALL))
         assertNotNull(clock.chanukahLitOn(LocalDate(2026, 12, 11), brooklyn, ChanukahLighting.NIGHTFALL))
@@ -146,12 +148,16 @@ class ObservancesTest {
     @Test
     fun chanukahHasNoTimeByASunsetThatDoesNotCome() {
         val sunday = LocalDate(2026, 12, 6)
-        val times = ChanukahLighting.entries.map { clock.chanukahLitOn(sunday, TestPlaces.tromso, it) }
+        val candles = ChanukahLighting.entries.map { clock.chanukahLitOn(sunday, TestPlaces.tromso, it) }
+        assertEquals(ChanukahEvening.WEEKDAY, candles.map { it?.evening }.distinct().single(), "the night is still one")
+        val times = candles.map { it?.at }
         assertNotNull(times.first())
         assertEquals(listOf(null, null), times.drop(1))
-        assertNull(clock.chanukahLitOn(LocalDate(2026, 12, 4), TestPlaces.tromso, ChanukahLighting.NIGHTFALL))
+        val friday = clock.chanukahLitOn(LocalDate(2026, 12, 4), TestPlaces.tromso, ChanukahLighting.NIGHTFALL)
+        assertEquals(ChanukahCandles(ChanukahEvening.BEFORE_SHABBOS, null), friday)
         // Nor after Shabbos, though Shabbos has an end by degrees.
-        assertNull(clock.chanukahLitOn(LocalDate(2026, 12, 5), TestPlaces.tromso, ChanukahLighting.SUNSET))
+        val shabbos = clock.chanukahLitOn(LocalDate(2026, 12, 5), TestPlaces.tromso, ChanukahLighting.SUNSET)
+        assertEquals(ChanukahCandles(ChanukahEvening.AFTER_SHABBOS, null), shabbos)
     }
 
     @Test
@@ -347,5 +353,20 @@ class ObservancesTest {
         assertEquals(chametz, erevPesach.map { it.first }.toSet())
         assertTrue(erevPesach.all { it.third == null })
         assertTrue(bySun(LocalDate(2027, 4, 20), TestPlaces.longyearbyen).none { it.first in chametz })
+    }
+
+    @Test
+    fun aTzeisTheSunDoesNotReachHasNoTimeToChooseItBy() {
+        val june = LocalDate(2027, 6, 21)
+
+        fun tzeis(
+            key: String,
+            place: Place,
+        ) = tzeisBySun(checkNotNull(TZEIS_SHITOS.of(key)), june, place)
+        assertNull(tzeis("26-degrees", TestPlaces.london))
+        assertNull(tzeis("8.5-degrees", TestPlaces.helsinki))
+        assertNotNull(tzeis("8.5-degrees", TestPlaces.london))
+        val sunset = checkNotNull(clock.sunDay(june, TestPlaces.helsinki).times.sunset)
+        assertEquals((sunset + 72.minutes).roundedLater(), tzeis("72-minutes", TestPlaces.helsinki))
     }
 }

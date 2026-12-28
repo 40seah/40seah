@@ -73,4 +73,6 @@ private fun HelpLine(
 /** The page of [topic]. */
 @Composable
 internal fun HelpPage(topic: HelpTopic) =
-    topic.answers.forEach { (question, answer) -> TitledNote(stringResource(question), stringResource(answer)) }
+    topic.answers.forEach { (question, answer) ->
+        TitledNote(stringResource(question), stringResource(answer), isHeading = true)
+    }

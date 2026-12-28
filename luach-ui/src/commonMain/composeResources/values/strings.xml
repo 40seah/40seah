@@ -21,7 +21,8 @@
 
     <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
     <string name="sun_stays_high">The sun does not go down far enough</string>
-    <string name="sun_never_dark">The sun does not go down far enough for tzeis on this day, so its time is the minute after chatzos halaylah.</string>
+    <string name="sun_no_time">The sun does not go down far enough, or the day is too short</string>
+    <string name="sun_never_dark">%1$s: the sun does not go down far enough on this day, so its time is the minute after chatzos halaylah.</string>
     <string name="sun_never_sets">The sun does not set on this day</string>
     <string name="sun_never_rises">The sun does not rise on this day</string>
     <string name="sun_always_dark">It is dark all of this day</string>
@@ -35,44 +36,44 @@
 
     <!-- Whose shitos he goes by, and the page of each zman -->
     <string name="zmanim_lead">Pick whose shitos you go by. It sets every zman, and you can then change any one.</string>
-    <string name="preset_question">Whose shitos do you go by?</string>
+    <string name="preset_question">Whose shitos do you go by for zmanim?</string>
     <string name="preset_changed">%1$s, %2$s changed</string>
     <string name="preset_undo">Undo your changes</string>
-    <string name="preset_replace">Replace</string>
+    <string name="zman_changed">Changed</string>
     <string name="preset_replace_title">Replace your changes?</string>
-    <string name="preset_replace_text">Every zman will go by %1$s, in place of what you changed:</string>
+    <string name="preset_replace_text">“%1$s” will take the place of what you changed:</string>
     <string name="zman_yours">Yours</string>
     <string name="zman_all_shitos">All shitos: %1$s more</string>
+    <string name="tzeis_shabbos">Shabbos and Yom Tov end at %1$s, or at your tzeis if it is later.</string>
 
     <!-- Chanukah candles -->
     <string name="chanukah_candles">Chanukah candles</string>
     <string name="chanukah_lead">When you light on a weekday. On Erev Shabbos it is before the Shabbos candles, and on Motzei Shabbos never before Shabbos ends.</string>
     <string name="chanukah_nightfall">At tzeis</string>
-    <string name="chanukah_twenty_minutes">20 minutes after shkiah</string>
     <string name="chanukah_sunset">At shkiah</string>
     <string name="chanukah_before_shabbos">Before the Shabbos candles</string>
     <string name="chanukah_after_shabbos">After Shabbos</string>
 
-    <!-- Help, a page a subject; its sources are ADR 0135 -->
+    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from -->
     <string name="help_rounding">How zmanim are rounded</string>
     <string name="help_rounding_why_title">Why is a time here a minute different from my luach?</string>
     <string name="help_rounding_why">A zman seldom falls exactly on the minute. Shkiah may be at 4:37 and 35 seconds. A luach that rounds to the nearest minute prints 4:38, which is already after shkiah. This app always rounds to the careful side, so it shows 4:37.</string>
     <string name="help_rounding_sides_title">Which way does each time round?</string>
-    <string name="help_rounding_sides">Earlier, when it is the last time for something: alos hashachar, sof zman Krias Shema, sof zman tefillah, the times of chametz, chatzos, hadlakas neiros, shkiah, chatzos halaylah and the end of Kiddush Levana.\n\nLater, when something begins or becomes permitted: misheyakir, netz, mincha gedolah, mincha ketanah, plag hamincha, bein hashmashos of Rabbeinu Tam, tzeis hakochavim, havdalah and the beginning of Kiddush Levana.</string>
+    <string name="help_rounding_sides">Earlier, when it is the last time for something: alos hashachar, sof zman Krias Shema, sof zman tefillah, sof zman achilas chametz, sof zman biur chametz, chatzos, hadlakas neiros, shkiah, chatzos halaylah, and when Kiddush Levana ends.\n\nLater, when something begins or becomes permitted: misheyakir, netz hachamah, mincha gedolah, mincha ketanah, plag hamincha, bein hashmashos of Rabbeinu Tam, tzeis hakochavim, havdalah, when Kiddush Levana begins, and Chanukah candles on a weekday.</string>
     <string name="help_rounding_passed_title">What if I am waiting for a time to pass?</string>
     <string name="help_rounding_passed">Some times are an end for one thing and a beginning for another. The app shows one minute, for the more common use. If a time is rounded earlier and you are waiting for it to pass, wait until the next minute: when the app shows shkiah at 4:37, it has passed by 4:38.</string>
     <string name="help_rounding_last_minute_title">Can I rely on a time to the last minute?</string>
-    <string name="help_rounding_last_minute">It is better not to. Rounding covers only the seconds. Yisroel Vehazmanim writes not to cut a time exact where a Torah law depends on it, and to wait some minutes past the printed 72 on Motzei Shabbos. Ask your rav how much to leave.</string>
-    <string name="help_rounding_sources">All from ישראל והזמנים, by Rav Yisroel Dovid Harfenes:\n\nVol. 2, ch. 7, siman 2, item 10, p. 919: printed luchos round to whole minutes, so shkiah can be shown late and tzeis early by about half a minute.\n\nVol. 2, ch. 7, siman 2, pp. 919-920, and vol. 1, siman 7, ch. 3, p. 64: not to cut a time exact.\n\nVol. 1, siman 34, ch. 2, p. 468: Motzei Shabbos.\n\nThe sefer points out the problem but gives no rule for which way to round. Rounding every time to the careful side is this app’s choice.</string>
+    <string name="help_rounding_last_minute">It is better not to. Rounding covers only the seconds. Yisroel Vehazmanim (ישראל והזמנים) writes not to cut it close where a Torah law depends on it, and to wait some minutes past the printed 72 on Motzei Shabbos. Ask your rav how much to leave.</string>
+    <string name="help_rounding_sources">All from ישראל והזמנים, by Rav Yisroel Dovid Harfenes:\n\nVol. 2, ch. 7, siman 2, item 10, p. 919: printed luchos round to whole minutes, so shkiah can be shown late and tzeis early by about half a minute.\n\nVol. 2, ch. 7, siman 2, pp. 919-920, and vol. 1, siman 7, ch. 3, p. 64: not to cut it close.\n\nVol. 1, siman 34, ch. 2, p. 468: Motzei Shabbos.\n\nThe sefer points out the problem but gives no rule for which way to round. Rounding every time to the careful side is this app’s choice.</string>
     <string name="help_chanukah">When Chanukah candles are lit</string>
     <string name="help_chanukah_app_title">What does the app show?</string>
-    <string name="help_chanukah_app">Tzeis, by the shita you chose for it, unless you pick another time in Settings, under Zmanim.</string>
+    <string name="help_chanukah_app">Tzeis, by the shita you chose for it, unless you pick another time in Settings, under Zmanim. It is rounded later, so at shkiah it is the minute after the shkiah on the list.</string>
     <string name="help_chanukah_shitos_title">Who holds what?</string>
-    <string name="help_chanukah_shitos">At tzeis: Rabbeinu Tam, Tur, Shulchan Aruch, Bach, Taz, Magen Avraham, Chayei Adam, Kitzur Shulchan Aruch and others. The sefer concludes that one should light then, because most poskim hold so.\n\n20 minutes after shkiah: the practice of the Chazon Ish.\n\nAt shkiah: the practice of the Gra in Maaseh Rav, the plain words of the Rambam, and the Perushim in Yerushalayim.\n\nAsk your rav which to follow.</string>
+    <string name="help_chanukah_shitos">At tzeis: Rabbeinu Tam, Tur, Shulchan Aruch, Bach, Taz, Magen Avraham, Chayei Adam, Kitzur Shulchan Aruch and others. Yisroel Vehazmanim concludes that one should light then, because most poskim hold so.\n\n20 minutes after shkiah: the practice of the Chazon Ish.\n\nAt shkiah: the practice of the Gra in Maaseh Rav, the plain words of the Rambam, and the Perushim in Yerushalayim.\n\nAsk your rav which to follow.</string>
     <string name="help_chanukah_tzeis_title">Which tzeis?</string>
-    <string name="help_chanukah_tzeis">The sefer finds room to rely on the earlier tzeis, about 45 minutes after shkiah in New York in winter, and says that someone who keeps Rabbeinu Tam on Motzei Shabbos can do so here too.</string>
+    <string name="help_chanukah_tzeis">The sefer finds room to rely on the earlier tzeis, about 45 minutes after shkiah in New York in winter, and says that someone who waits for Rabbeinu Tam’s tzeis on Motzei Shabbos may wait for it with Chanukah candles too.</string>
     <string name="help_chanukah_shabbos_title">And on Erev Shabbos and Motzei Shabbos?</string>
-    <string name="help_chanukah_shabbos">On Erev Shabbos the Chanukah candles come first, as the sefer brings from the Levush. It describes lighting both about a quarter of an hour before shkiah, and warns strongly against going past shkiah. The app shows your time for hadlakas neiros.\n\nOn Motzei Shabbos the app never shows a time before Shabbos ends by your tzeis.</string>
+    <string name="help_chanukah_shabbos">On Erev Shabbos the Chanukah candles come first, as the sefer brings from the Levush. It describes lighting both about a quarter of an hour before shkiah, and warns strongly against going past shkiah. The app shows your time for hadlakas neiros.\n\nOn Motzei Shabbos the app never shows a time before Shabbos ends.</string>
     <string name="help_chanukah_sources">All from ישראל והזמנים, by Rav Yisroel Dovid Harfenes, who brings the names above:\n\nVol. 1, siman 55, ch. 1, pp. 642-649: the shitos, and which tzeis.\n\nVol. 1, siman 55, ch. 7, p. 659: Erev Shabbos.\n\nVol. 1, siman 25, ch. 3, p. 381: the Levush.</string>
 
     <!-- What Report a problem says of this app: how its email ends, what an AI gets, and its prompt -->

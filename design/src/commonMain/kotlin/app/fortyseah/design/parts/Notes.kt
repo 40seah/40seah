@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -48,12 +49,16 @@ fun Note(
     )
 }
 
-/** A [title] over a [Note], then [content] such as its buttons: the body of a notice or of an offer on a card. */
+/**
+ * A [title] over a [Note], then [content] such as its buttons: the body of a notice or of an offer on a card. On a page of
+ * several, [isHeading] lets a screen reader go from one title to the next.
+ */
 @Composable
 fun TitledNote(
     title: String,
     body: String,
     modifier: Modifier = Modifier,
+    isHeading: Boolean = false,
     content: @Composable () -> Unit = {},
 ) {
     Column(modifier.padding(vertical = Space.Small)) {
@@ -61,7 +66,10 @@ fun TitledNote(
             title,
             style = MaterialTheme.typography.titleSmall,
             color = color(LocalPalette.current.text),
-            modifier = Modifier.padding(horizontal = Space.Large, vertical = Space.Small),
+            modifier =
+                Modifier
+                    .padding(horizontal = Space.Large, vertical = Space.Small)
+                    .semantics { if (isHeading) heading() },
         )
         Note(body)
         content()

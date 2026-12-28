@@ -37,6 +37,7 @@ import app.fortyseah.shell.LanguageChoices
 import app.fortyseah.shell.SettingsPage
 import app.fortyseah.shell.languageName
 import app.fortyseah.shell.res.section_help
+import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -84,7 +85,6 @@ import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
 import app.fortyseah.ui.res.minhag_rule_searched
-import app.fortyseah.ui.res.minhag_times_confirm
 import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
@@ -446,7 +446,7 @@ fun MinhagChoices(
     val replace =
         askFirst<PresetId>(
             stringResource(Res.string.minhag_times_title),
-            stringResource(Res.string.minhag_times_confirm),
+            stringResource(ShellRes.string.settings_replace),
             { preset ->
                 listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) +
                     timeChanges(settings.time, Presets.of(preset).time)

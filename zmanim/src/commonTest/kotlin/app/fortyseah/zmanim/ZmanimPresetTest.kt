@@ -1,5 +1,7 @@
 package app.fortyseah.zmanim
 
+import app.fortyseah.testing.TestPlaces.brooklyn
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -42,6 +44,21 @@ class ZmanimPresetTest {
             table(preset(Authority.ATERET_TORAH)),
         )
         assertEquals(ZmanimPreset.GRA, ZmanimPreset.ALL.first())
+    }
+
+    /** Shabbos ends by the Baal HaTanya's 8.5 degrees also where tzeis is earlier, and after a later tzeis. */
+    @Test
+    fun noPresetEndsShabbosBeforeEightAndAHalfDegrees() {
+        val shabbos = LocalDate(2026, 12, 26)
+        val end = checkNotNull(tzeisBySun(checkNotNull(TZEIS_SHITOS.of("8.5-degrees")), shabbos, brooklyn))
+
+        fun endBy(rules: TimeRules) = Zman.HAVDALAH.on(HalachicClock(rules).sunDay(shabbos, brooklyn).times)
+        ZmanimPreset.ALL.forEach { assertEquals(end, endBy(it.rules), it.authority.key) }
+        TZEIS_SHITOS.all.forEach { shita ->
+            val tzeis = checkNotNull(tzeisBySun(shita, shabbos, brooklyn))
+            val rules = ZmanimPreset.GRA.rules.copy(nightfall = TwilightRule.ByShita(shita))
+            assertEquals(maxOf(end, tzeis), endBy(rules), shita.key)
+        }
     }
 
     @Test

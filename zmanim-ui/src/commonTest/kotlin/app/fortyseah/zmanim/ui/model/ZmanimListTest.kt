@@ -14,7 +14,6 @@ import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.KosherZmanim
 import app.fortyseah.zmanim.LuachZman
-import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.SunKind
 import app.fortyseah.zmanim.TimeRules
@@ -88,7 +87,7 @@ class ZmanimListTest {
         val shabbos = LocalDate(2026, 12, 12)
         val rows = rows(shabbos, chabadClock)
         assertEquals(titles(Zman.SUNRISE, Zman.SUNSET, Zman.NIGHTFALL, Zman.HAVDALAH), rows.map { it.title })
-        assertEquals(How.AfterSunset(Measure.Degrees(8.5)), rows.last().how)
+        assertEquals(How.AfterSunset(TwilightRule.DegreesBelowHorizon(8.5)), rows.last().how)
         val ends = checkNotNull(KosherZmanim(chabadClock.rules).day(shabbos, brooklyn).havdalah)
         assertTrue(ends < ends.roundedLater(), "$ends has seconds to round")
         assertEquals(ends.roundedLater(), rows.last().at)
@@ -96,7 +95,10 @@ class ZmanimListTest {
         // In Fairbanks in June the sun reaches neither, and neither takes the other's measure.
         val neither = zmanimDay(LocalDate(2026, 6, 20), fairbanks, chabadClock, emptyMap()).rows.takeLast(2)
         assertEquals(listOf(null, null), neither.map { it.at })
-        assertEquals(listOf(6.0, 8.5).map { How.AfterSunset(Measure.Degrees(it)) }, neither.map { it.how })
+        assertEquals(
+            listOf(6.0, 8.5).map { How.AfterSunset(TwilightRule.DegreesBelowHorizon(it)) },
+            neither.map { it.how },
+        )
         // Sooner than a nightfall she set, it waits for that, so there is one row again.
         val late = HalachicClock(chabadClock.rules.copy(nightfall = TimeRules().nightfall))
         assertEquals(titles(Zman.SUNRISE, Zman.SUNSET, Zman.HAVDALAH), rows(shabbos, late).map { it.title })
@@ -117,7 +119,7 @@ class ZmanimListTest {
         val rows = list(LocalDate(2026, 12, 11)).associate { it.title to it.how }
         assertEquals(How.SeaLevel, rows[Zman.SUNRISE.title])
         assertEquals(How.BeforeSunset(40), rows[Zman.CANDLE_LIGHTING.title])
-        assertEquals(How.AfterSunset(Measure.Degrees(8.5)), rows[Zman.NIGHTFALL.title])
+        assertEquals(How.AfterSunset(TwilightRule.DegreesBelowHorizon(8.5)), rows[Zman.NIGHTFALL.title])
     }
 
     @Test
@@ -211,7 +213,7 @@ class ZmanimListTest {
         val light = chatzos + listOf(LuachZman.DAWN.title, Zman.NIGHTFALL.title)
         assertEquals(light.toSet(), polar.titlesWithTimes().toSet())
         val nightfall = polar.rows.single { it.title == Zman.NIGHTFALL.title }
-        assertEquals(How.AfterSunset(Measure.Degrees(8.5)), nightfall.how)
+        assertEquals(How.AfterSunset(TwilightRule.DegreesBelowHorizon(8.5)), nightfall.how)
         val dark = bySun(LocalDate(2026, 12, 21), longyearbyen)
         assertEquals(SunKind.ALWAYS_DARK, dark.sun)
         assertEquals(chatzos, dark.titlesWithTimes())

@@ -44,6 +44,9 @@ val TwilightRule.measure: Measure
             is TwilightRule.ByShita -> checkNotNull(shita.measure)
         }
 
+/** What the library warns of in this twilight, if anything. */
+val TwilightRule.warning: ShitaWarning? get() = (this as? TwilightRule.ByShita)?.shita?.warning
+
 /** Rounded to a tenth, as fine as a degree setting goes. */
 fun Double.roundToTenth(): Double = (this * STEPS_PER_DEGREE).roundToInt() / STEPS_PER_DEGREE
 

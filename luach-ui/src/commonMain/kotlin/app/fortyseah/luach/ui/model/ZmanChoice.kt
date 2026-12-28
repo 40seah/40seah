@@ -28,8 +28,8 @@ internal class ZmanChoice private constructor(
     /** What the presets have for it. */
     ofPresets: List<Shita>,
 ) {
-    /** Its row in the zmanim table. */
-    val key: String = zman?.let(ZmanimTable::key) ?: CalendarTime.NIGHTFALL.key
+    /** Whether it comes every day, and so has to say why on a day it does not. */
+    val isDaily: Boolean = zman?.occasional != true
 
     /** The shitos to show first: the usual ones, and whatever a preset goes by. */
     val common: List<Shita> = (library.common + ofPresets).distinct()

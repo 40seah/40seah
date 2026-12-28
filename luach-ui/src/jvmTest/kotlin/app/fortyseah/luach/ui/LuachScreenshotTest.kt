@@ -32,8 +32,10 @@ import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.TZEIS_SHITOS
 import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.ui.res.shita_ateret_torah
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The app's screens in every language and both themes, and its pages whole in every window. */
 class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
@@ -57,8 +59,14 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                 app("${name.lowercase()}-$suffix", rtl, model(page))
             }
             HelpTopic.entries.forEach { app("help-${it.name.lowercase()}-$suffix", rtl, model(LuachPage.Help(it))) }
-            listOf(ZmanimTable.key(LuachZman.DAWN), CalendarTime.CANDLE_LIGHTING.key).forEach { key ->
+            val zmanim = listOf(LuachZman.DAWN, LuachZman.MISHEYAKIR, LuachZman.LATEST_EATING_CHAMETZ)
+            (zmanim.map(ZmanimTable::key) + CalendarTime.entries.map { it.key }).forEach { key ->
                 app("${key.replace('.', '-')}-$suffix", rtl, model(LuachPage.OfZman(key)))
+            }
+            // The first night of Chanukah is a Friday's: before the Shabbos candles, after Shabbos, and a weekday.
+            for (day in 4..6) {
+                val evening = model(now = "2026-12-0${day}T15:00")
+                app("chanukah-$day-$suffix", rtl, evening, height = WHOLE_CARD)
             }
             app("card-zmanim-changed-$suffix", rtl, changed(), height = WHOLE_CARD)
             app("place-of-the-phone-$suffix", rtl, model(LuachPage.Card.PLACE, followsPhone = true))
@@ -118,7 +126,7 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                 }
                 whole("passed", model()) { it.tapText(string(Res.string.zmanim_passed, "4"), it.settle(0)) }
                 whole("answer", answered())
-                val ateretTorah = if (suffix == "en") "Ateret Torah" else "עטרת תורה"
+                val ateretTorah = string(ZmanimRes.string.shita_ateret_torah)
                 whole("replace", changed(), page = { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) }) {
                     it.tapText(ateretTorah, it.settle(0))
                 }
@@ -157,8 +165,10 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                     "$card".lowercase() to named(model()) { CardOf(card, it, brooklyn, it.now()) }
                 } +
                 mapOf(
+                    "zmanim-changed" to named(changed()) { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) },
                     "help-chanukah" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.CHANUKAH) } },
-                    "preset" to named(model()) { PresetQuestion(it, SetupStep.PRESET) },
+                    "help-rounding" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.ROUNDING) } },
+                    "preset" to named(model()) { PresetQuestion(it, it.progress(SetupStep.PRESET), onBack = {}) },
                 ),
         )
     }

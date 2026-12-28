@@ -152,7 +152,8 @@ class KosherZmanim(
             }
         }
 
-    private fun calendarFor(
+    /** The library's calendar of [date] at [place], at sea level. */
+    internal fun calendarFor(
         date: LocalDate,
         place: Place,
     ): ComprehensiveZmanimCalendar =

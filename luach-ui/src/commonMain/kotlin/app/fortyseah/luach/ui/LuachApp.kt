@@ -10,7 +10,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.PictureIcon
 import app.fortyseah.design.parts.SoftOutline
 import app.fortyseah.design.parts.TabFrame
@@ -89,16 +88,13 @@ private fun Pages(
                 }
 
                 is LuachPage.OfZman -> {
-                    CardPage(zmanName(zmanimCardTitle(page.key)), { model.pages.closeOnTop(page) }) {
+                    LuachCard(model, page, zmanName(zmanimCardTitle(page.key))) {
                         ZmanPage(model, page.key, place, now)
                     }
                 }
 
                 is LuachPage.Help -> {
-                    CardPage(
-                        stringResource(page.topic.title),
-                        { model.pages.closeOnTop(page) },
-                    ) { HelpPage(page.topic) }
+                    LuachCard(model, page, stringResource(page.topic.title)) { HelpPage(page.topic) }
                 }
             }
         }

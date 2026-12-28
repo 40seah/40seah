@@ -284,7 +284,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Notes.kt`
 
 - `Note`: muted text that explains something on a card.
-- `TitledNote`: a title over a `Note`, then any buttons: the body of a notice or an offer on a card.
+- `TitledNote`: a title over a `Note`, then any buttons: the body of a notice or an offer on a card, or one of several on
+  a page, with `isHeading`.
 - `Hint`: a small muted line beside what it explains, such as "Saving automatically".
 - `FloatingNote`: a short message on a card floating over the page, such as the celebration's line.
 - `Modifier.sayChanges`: has a screen reader say a text when it appears or changes in place, such as "Copied".
@@ -479,7 +480,9 @@ beside its own.
 - `shitaText`: a shita's label: its measure, or a text by its key where the library gives none ("When two stars come
   out").
 - `authorityText`: whose shitos they are, by the name each has in the shitos' texts (`shita_gra`).
-- `shitaNote`: what stands under a shita to choose: its time, and the library's warning on one only to be stricter.
+- `shitaNote`: what stands under a shita to choose: its time, and the library's warning on it.
+- `warningText`: what the library warns of in a shita, "Only to be stricter".
+- `aboutText`: what a luach time is, and on which days it comes (`zman_dawn_about`).
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
@@ -551,8 +554,13 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 - `ENGLISH_ZMAN_NAMES`: the zmanim app's own English names of the zmanim (ADR 0132).
 - `OwnZmanNames`: draws a screen with the zmanim app's words for the zmanim, as `LocalZmanNames`.
-- `sunLine`, `noTimeText`: what the zmanim app says of a far northern day, and of a time such a day does not have.
+- `sunLine`: what the zmanim app says over the times of a far northern day.
+- `timeNote`: what it says beside a time: why it has none, or the date of one that is not on the day's own.
 - `timeLeftText`: how long is left until a time, "3 h 5 min".
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/SettingsTab.kt` _(selected)_
+
+- `LuachCard`: a settings page of the zmanim app over the tab he came from, with its title and the way back.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ZmanimPages.kt` _(selected)_
 
@@ -587,7 +595,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ShitosKeeper.kt`
 
 - `ShitosKeeper`: the part of `LuachModel` that keeps whose shitos he goes by and what he changed of them (ADR 0135).
-  `clock` and `shitos()` are what every list of times is worked out with.
+  `clock` and `shitos` are what every list of times is worked out with.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/model/ZmanChoice.kt`
 
@@ -596,7 +604,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/model/ChanukahRow.kt`
 
-- `title`: when a `ChanukahLighting` has the candles lit, "At tzeis".
+- `how`: when a `ChanukahLighting` has the candles lit, "At tzeis".
 - `chanukahRow`: the row of the Chanukah candles on a day's list, or null.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ModelCore.kt` _(selected)_
@@ -1176,6 +1184,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `tzeisBySun`: tzeis on a day by any one of `TZEIS_SHITOS`, as `luachBySun` has the luach times.
 - `ToldSpan`: such a span, each end to the minute on its strict side.
 - `ChanukahLighting`: the times the candles can be lit by on a weekday.
+- `CHAZON_ISH_MINUTES`: how long after sunset one of them is.
+- `ChanukahCandles`, `ChanukahEvening`: one night's candles: when, and whether Shabbos or his choice sets the time.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/SunDay.kt`
 
@@ -1208,7 +1218,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   with the side it is rounded to, its common shitos from KosherKotlin and how each is measured. A new time or shita is one
   entry here and its strings. Which are on to start is each app's own list (`STARTING_SHITOS` in 40seah, a
   `ZmanimPreset` in the zmanim app).
-- `onlyStricter`: a shita that the library says to go by only to be stricter.
+- `ShitaWarning`: what the library warns of in a shita, or in a twilight by one (`TwilightRule.warning`).
 - `Measure`: degrees, minutes, whose day it goes by and the rest, for a shita's label.
 - `FIRST_DAWN`: the luach's first dawn, 16.1°, which `Dawn.DEGREES_16_1` reads too.
 - `LuachTime`: one luach time on a day, to the minute; `HalachicClock.luach` gives them, and leaves out one that does not
@@ -1216,8 +1226,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/LibraryShitos.kt`
 
-- `library`, `TZEIS_SHITOS`, `ShitaList`: every shita KosherKotlin has for a luach time and for tzeis, the common ones
-  and the others. `LibraryShitosTest` checks that none is missing.
+- `library`, `TZEIS_SHITOS`, `ShitaList`: every shita KosherKotlin has for a luach time, but chatzos, and for tzeis, the
+  common ones and the others. `LibraryShitosTest` checks that none is missing.
 - `Authority`: whose shita a time is, where the library tells it by a name.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`
@@ -1490,7 +1500,8 @@ keep the exact moment.
 - `time`, `putTime`: a moment kept for a setting, to the millisecond.
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
-- `putOrRemove`: saves a value, or removes the row when it is null.
+- `putOrRemove`: saves a value, or removes the row when it is null; `saveRows` does so for a whole table, such as the
+  zmanim's.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
 - `places`, `putPlaces`: a list of places kept for a setting, such as the cities he saved.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone, over the starting list its app gives.

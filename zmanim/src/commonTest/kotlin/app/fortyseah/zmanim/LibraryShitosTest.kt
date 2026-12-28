@@ -2,11 +2,9 @@ package app.fortyseah.zmanim
 
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.startingClock
-import io.github.kdroidfilter.kosherkotlin.ComprehensiveZmanimCalendar
 import io.github.kdroidfilter.kosherkotlin.metadata.ZmanAuthority
 import io.github.kdroidfilter.kosherkotlin.metadata.ZmanDefinition
 import io.github.kdroidfilter.kosherkotlin.metadata.ZmanType
-import io.github.kdroidfilter.kosherkotlin.util.GeoLocation
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,11 +13,7 @@ import kotlin.test.assertTrue
 class LibraryShitosTest {
     /** Erev Pesach, a day with the chametz times too. */
     private val date = LocalDate(2027, 4, 21)
-    private val calendar =
-        ComprehensiveZmanimCalendar(
-            GeoLocation("", brooklyn.latitude, brooklyn.longitude, 0.0, brooklyn.timeZone),
-            date,
-        )
+    private val calendar = KosherZmanim(TimeRules()).calendarFor(date, brooklyn)
 
     /** The library's own shitos of [type], without the two for places near the poles, which have none elsewhere. */
     private fun library(type: ZmanType): Set<ZmanDefinition> =
@@ -67,6 +61,13 @@ class LibraryShitosTest {
     }
 
     @Test
+    fun chatzosIsNotHisToChooseSoItsOtherTwoShitosAreLeftOut() {
+        val leftOut = library(ZmanType.CHATZOS_HAYOM) - definitions(LuachZman.MIDDAY.library).toSet()
+        val known = listOf(calendar.chatzosHayomAsHalfDay, calendar.fixedLocalChatzosHayom)
+        assertEquals(known.map { it.definition }.toSet(), leftOut)
+    }
+
+    @Test
     fun aKeyIsOneShitas() {
         (LuachZman.entries.map { it.library } + TZEIS_SHITOS).forEach { list ->
             assertEquals(list.all, list.all.map { list.of(it.key) })
@@ -75,7 +76,7 @@ class LibraryShitosTest {
 
     @Test
     fun onlyTheLibrarysVeryLateAndVeryEarlyTimesAreOnlyToBeStricter() {
-        fun marked(list: ShitaList) = list.all.filter { it.onlyStricter }.map { it.key }
+        fun marked(list: ShitaList) = list.all.filter { it.warning == ShitaWarning.ONLY_STRICTER }.map { it.key }
         val far = listOf("26-degrees", "120-minutes", "120-seasonal-minutes")
         assertEquals(far, marked(LuachZman.DAWN.library))
         assertEquals(far.toSet(), marked(TZEIS_SHITOS).toSet())
@@ -95,6 +96,14 @@ class LibraryShitosTest {
             ),
             free,
         )
+    }
+
+    @Test
+    fun theTzeisTheLibraryWarnsOfInWordsHaveItsWarning() {
+        val warned = TZEIS_SHITOS.all.groupBy({ it.warning }) { it.key }
+        val askARav = listOf("13.5-seasonal-minutes", "4.42-degrees", "4.66-degrees", "4.8-degrees")
+        assertEquals(askARav, warned[ShitaWarning.ASK_A_RAV])
+        assertEquals(listOf("50-minutes"), warned[ShitaWarning.NEW_YORK])
     }
 
     @Test

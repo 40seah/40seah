@@ -14,7 +14,6 @@ import app.fortyseah.design.parts.Stepper
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.text.dateLineOrNull
-import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.title
@@ -32,7 +31,6 @@ import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.model.TwilightValue
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.Res
-import app.fortyseah.zmanim.ui.res.allStringResources
 import app.fortyseah.zmanim.ui.res.twilight_degrees
 import app.fortyseah.zmanim.ui.res.twilight_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_calendar_uses
@@ -46,6 +44,7 @@ import app.fortyseah.zmanim.ui.res.zmanim_reset_list_title
 import app.fortyseah.zmanim.ui.res.zmanim_sea_level_note
 import app.fortyseah.zmanim.ui.res.zmanim_this_friday
 import app.fortyseah.zmanim.ui.res.zmanim_tonight
+import app.fortyseah.zmanim.ui.text.aboutText
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.minutesText
 import app.fortyseah.zmanim.ui.text.shitaNote
@@ -211,7 +210,7 @@ private fun ShitaSwitches(
     today: LocalDate?,
     onShitos: (LuachZman, List<Shita>) -> Unit,
 ) {
-    Note(stringResource(Res.allStringResources.named(ZmanimTable.key(zman) + ".about")))
+    Note(aboutText(zman))
     Note(stringResource(Res.string.zmanim_choose_shitos))
     val on = shitos[zman].orEmpty()
     val times =

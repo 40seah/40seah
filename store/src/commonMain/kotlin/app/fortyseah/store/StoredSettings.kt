@@ -133,10 +133,21 @@ open class StoredSettings(
     }
 
     /** Saves [value] for [setting], or removes the row when it is null, so the starting value applies. */
-    fun putOrRemove(
+    protected fun putOrRemove(
         setting: Setting,
         value: JsonElement?,
     ) = if (value == null) remove(setting) else put(setting, value)
+
+    /**
+     * Saves each of [rows] under the setting its key names, or removes the row where it has none, in one transaction: a
+     * whole table, such as the zmanim's.
+     */
+    fun saveRows(
+        rows: Map<String, String?>,
+        setting: (String) -> Setting,
+    ) = store.transaction {
+        rows.forEach { (key, value) -> putOrRemove(setting(key), value?.let(::JsonPrimitive)) }
+    }
 
     /** The shitos on for each luach time on the Zmanim page; a row that is not a list is the starting list. */
     fun shitos(): Map<LuachZman, List<Shita>> =

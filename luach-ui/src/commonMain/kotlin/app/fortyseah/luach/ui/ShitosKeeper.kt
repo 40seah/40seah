@@ -30,7 +30,7 @@ class ShitosKeeper(
     /** The app's settings: a luach time that has none stored goes by his preset. */
     internal val settings = StoredSettings(store) { preset.shitos.mapValues { (_, shita) -> listOf(shita) } }
 
-    val preset: ZmanimPreset get() = ZmanimPreset.of(settings.text(LuachSetting.PRESET))
+    val preset: ZmanimPreset by store.kept { ZmanimPreset.of(settings.text(LuachSetting.PRESET)) }
 
     /** Tzeis and candle lighting. */
     val rules: TimeRules get() = clock.rules
@@ -41,34 +41,24 @@ class ShitosKeeper(
     }
 
     /** The shita each luach time is by; none where it is off. */
-    fun shitos(): Map<LuachZman, List<Shita>> = settings.shitos()
+    val shitos: Map<LuachZman, List<Shita>> by store.kept { settings.shitos() }
 
     /** The zmanim table's keys of what he changed from his preset. */
     fun changed(): List<String> {
-        val luach = shitos().filter { (zman, on) -> on != listOfNotNull(preset.shitos[zman]) }.keys
+        val luach = shitos.filter { (zman, on) -> on != listOfNotNull(preset.shitos[zman]) }.keys
         val times = ZmanimTable.rows(rules, preset.rules).filterValues { it != null }.keys
         return luach.map(ZmanimTable::key) + times
     }
 
-    /** Goes by [preset] in every zman, in place of whatever he changed. */
-    fun pick(preset: ZmanimPreset) =
+    /** Goes by [picked] in every zman, in place of whatever he changed; his own preset again undoes his changes. */
+    fun pick(picked: ZmanimPreset) =
         store.transaction {
-            undoChanges()
-            settings.put(LuachSetting.PRESET, JsonPrimitive(preset.authority.key))
-        }
-
-    fun undoChanges() =
-        store.transaction {
+            settings.put(LuachSetting.PRESET, JsonPrimitive(picked.authority.key))
             settings.resetShitos()
-            saveRules(preset.rules)
+            saveRules(picked.rules)
         }
 
-    fun saveRules(rules: TimeRules) =
-        store.transaction {
-            ZmanimTable.rows(rules, preset.rules).forEach { (key, value) ->
-                settings.putOrRemove(TimeSetting(key), value?.let(::JsonPrimitive))
-            }
-        }
+    fun saveRules(rules: TimeRules) = settings.saveRows(ZmanimTable.rows(rules, preset.rules), ::TimeSetting)
 
     /** The choice of the zman with this zmanim table [key], as it stands. */
     internal fun choice(key: String): ZmanChoice =
@@ -76,8 +66,12 @@ class ShitosKeeper(
             ZmanChoice.ofTzeis(rules)
         } else {
             val zman = ZmanimTable.zmanOf(key)
-            ZmanChoice.of(zman, shitos().getValue(zman).firstOrNull(), canBeOff = zman !in preset.shitos)
+            ZmanChoice.of(zman, shitos.getValue(zman).firstOrNull(), canBeOff = zman !in preset.shitos)
         }
+
+    /** Whether the zman with this [key] is on and comes every day. */
+    internal fun isDaily(key: String): Boolean =
+        key != CalendarTime.CANDLE_LIGHTING.key && choice(key).run { isDaily && chosen != null }
 
     /** When the zman with this [key] is on [date] at [place] by his shita; null for one that is off or has none. */
     internal fun timeOf(

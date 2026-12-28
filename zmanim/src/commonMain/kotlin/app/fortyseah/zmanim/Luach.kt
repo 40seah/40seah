@@ -13,11 +13,23 @@ import kotlin.time.DurationUnit
 import kotlin.time.Instant
 import io.github.kdroidfilter.kosherkotlin.Zman as LibraryZman
 
+/** What KosherKotlin warns of in some of its times, to be told wherever one is shown or chosen. */
+enum class ShitaWarning {
+    /** To go by only to be stricter. */
+    ONLY_STRICTER,
+
+    /** Very early, and not to be relied on without asking a rav. */
+    ASK_A_RAV,
+
+    /** Not for places farther north or south than New York. */
+    NEW_YORK,
+}
+
 /** One way of working out a luach time, stored by [key]; KosherKotlin gives its time and how it is measured. */
 class Shita internal constructor(
     val key: String,
-    /** The library says to go by it only to be stricter. */
-    val onlyStricter: Boolean = false,
+    /** What the library warns of in it, if anything. */
+    val warning: ShitaWarning? = null,
     /** The same time moved to the night when it falls by day, from the day's dawn and nightfall: the moon's times. */
     private val atNight: ((ComprehensiveZmanimCalendar, Instant, Instant) -> Instant?)? = null,
     internal val time: (ComprehensiveZmanimCalendar) -> LibraryZman.DateBased,
@@ -45,7 +57,7 @@ internal val FIRST_DAWN = Shita("16.1-degrees") { it.alos16Point1Degrees }
  */
 enum class LuachZman(
     val key: String,
-    internal val rounded: (Instant) -> Instant,
+    val rounded: (Instant) -> Instant,
     vararg shitos: Shita,
     /** It comes on some days only, and is not listed on the others. */
     val occasional: Boolean = false,
@@ -103,7 +115,7 @@ enum class LuachZman(
         "mincha-gedolah",
         Instant::roundedLater,
         Shita("gra") { it.minchaGedolaGRA },
-        Shita("30-minutes", onlyStricter = true) { it.minchaGedola30Minutes },
+        Shita("30-minutes", ShitaWarning.ONLY_STRICTER) { it.minchaGedola30Minutes },
         Shita("later-of-two") { it.minchaGedolaGRAGreaterThan30 },
     ),
     MINCHA_KETANAH(
@@ -119,7 +131,7 @@ enum class LuachZman(
         "plag-hamincha",
         Instant::roundedLater,
         Shita("gra") { it.plagHaminchaGRA },
-        Shita("mga-72-minutes", onlyStricter = true) { it.plagHamincha72Minutes },
+        Shita("mga-72-minutes", ShitaWarning.ONLY_STRICTER) { it.plagHamincha72Minutes },
     ),
     RABBEINU_TAM_BEIN_HASHMASHOS(
         "rabbeinu-tam-bein-hashmashos",
