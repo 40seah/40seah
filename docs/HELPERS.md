@@ -64,7 +64,7 @@ A value or piece that is missing is added here, once.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
-  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke; other sizes follow from them.
+  - `AppMark`: the app icon's tile on Welcome.
 
 For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
 
@@ -243,10 +243,10 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   room left, clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon
   (40seah's `Tab`). Material hides the bar or rail while a page covers the whole window.
 
-### `design/src/commonMain/kotlin/app/fortyseah/design/parts/AppMark.kt`
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
-- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions at any size, as on
-  Welcome and the picture of a locked phone.
+- `AppMark`, `AppIcon`: the app icon on its rounded tile at any size, as on Welcome and the picture of a locked phone,
+  and as a full square. Both draw the layers of Android's launcher icon, which the build copies from androidApp.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
@@ -869,8 +869,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
-  - `MARK`, `MARK_BACKGROUND`: the app icon's ring and tile, the same on both pages, as in androidApp's launcher
-    icon.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/StatusColors.kt` _(selected)_
 

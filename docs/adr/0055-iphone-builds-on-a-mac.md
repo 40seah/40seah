@@ -1,6 +1,7 @@
 # 0055. The iPhone app builds and uploads from a Mac, outside Docker
 
 - Status: Accepted, amended by [0056](0056-iphone-signing-devices-and-versions-in-project-yml.md)
+  and [0134](0134-the-app-icon-is-forty-in-hebrew.md) (the icon)
 - Date: 2026-12-16
 - Amends: [0052](0052-docker-development-environment.md)
 

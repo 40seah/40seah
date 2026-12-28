@@ -1,23 +1,31 @@
 package app.fortyseah.ui
 
-import app.fortyseah.design.model.Palette
+import androidx.compose.ui.unit.dp
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.ui.model.assertContrast
+import app.fortyseah.ui.parts.AppIcon
+import org.jetbrains.skia.Bitmap
 import kotlin.test.Test
-import kotlin.test.assertEquals
 
-/** The app mark on Welcome draws the launcher icon's colors, which androidApp keeps in its own resources. */
-class LauncherIconTest {
-    private fun res(
-        pattern: String,
-        path: String,
-    ) = SourceScan.firstGroup(Regex(pattern), "androidApp/src/main/res/$path")
-
-    private fun rgb(argb: String) = argb.takeLast(6).toInt(16)
-
+/** The app icon, drawn at the 1024 pixels the iPhone's has: README.md copies the image it saves there. */
+class LauncherIconTest : ScreenshotTests() {
     @Test
-    fun theMarkHasTheLauncherIconsRingAndTile() {
-        val tile = res("""name="ic_launcher_background">#(\w+)<""", "values/colors.xml")
-        val ring = res("""strokeColor="#(\w+)"""", "drawable/ic_launcher_foreground.xml")
-        assertEquals(rgb(tile), Palette.MARK_BACKGROUND)
-        assertEquals(rgb(ring), Palette.MARK)
+    fun theLetterStandsOutOnTheDiscAndTheDiscOnTheTile() =
+        themed("app-icon", width = SIDE, height = SIDE, read = { icon ->
+            val disc = icon.at(0.5f, 0.85f)
+            assertContrast("the mem on the disc", icon.at(0.73f, 0.6f), disc, 4.5)
+            assertContrast("its geresh on the disc", icon.at(0.25f, 0.3f), disc, 3.0)
+            assertContrast("the disc on the tile", disc, icon.at(0.03f, 0.03f), 3.0)
+        }) { AppIcon(SIDE.dp) }
+
+    /** The color [x] across and [y] down, each a part of the icon's side. */
+    private fun Bitmap.at(
+        x: Float,
+        y: Float,
+    ): Int = getColor((x * width).toInt(), (y * height).toInt()) and 0xFFFFFF
+
+    private companion object {
+        /** In dp, drawn at two pixels each. */
+        const val SIDE = 512
     }
 }

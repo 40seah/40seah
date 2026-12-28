@@ -84,11 +84,6 @@ class ContrastTest {
         }
     }
 
-    /** The app's mark on Welcome is a graphic, so 3:1 (WCAG 1.4.11); it is the same on both pages. */
-    @Test
-    fun theAppMarksRingStandsOutOnItsTile() =
-        assertContrast("app icon's ring on its tile", Palette.MARK, Palette.MARK_BACKGROUND, 3.0)
-
     @Test
     fun lightThemeMeetsAa() = check("light", Palette.LIGHT)
 
