@@ -26,11 +26,11 @@ import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
-import app.fortyseah.zmanim.instantIn
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -40,7 +40,7 @@ class History(
 ) {
     val entries = mutableListOf<Entry>()
 
-    fun at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).instantIn(place.timeZone)
+    fun at(localDateTime: String): Instant = place.at(localDateTime)
 
     /** The user's answers to suggested kavua patterns, passed to every calculation. */
     val kavuaDecisions = mutableListOf<KavuaDecision>()
@@ -225,6 +225,9 @@ val chassidishClock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
 
 /** A clock with the Chabad preset's times: nightfall at 6°, Shabbos ending at 8.5° and dawn at 16.9°. */
 val chabadClock = HalachicClock(Presets.of(PresetId.CHABAD).time)
+
+/** A clock with nightfall at 8.5°. */
+val degreesClock = HalachicClock(TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5)))
 
 /** When the Shabbos or Yom Tov whose daytime is [date] ends at [place]. */
 fun HalachicClock.restEnd(

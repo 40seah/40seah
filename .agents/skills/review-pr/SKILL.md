@@ -10,8 +10,9 @@ agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
 
 ## 1. Make it ready
 
-- `git fetch origin`, as the reviewers compare with `origin/develop`. The work is committed on its branch, off it, and
-  `docker/dev.sh quick` passes. A reviewer's time is not for what a test finds.
+- `git fetch origin`, as the reviewers compare with the branch the pull request goes into (`develop`, or an app's own
+  branch such as `zmanim-app`). The work is committed on its branch, off it, and `docker/dev.sh quick` passes. A
+  reviewer's time is not for what a test finds.
 - Sweep the whole change once for what it left behind: unused imports, parameters, strings and helpers; comments and
   docs that say what the code no longer does; blocks written twice.
 - When something visible changed, `docker/dev.sh screenshots` draws the pictures anew into each module's
@@ -39,7 +40,7 @@ agent. What holds for all of them is in `docs/rules/reviews.md` (ADR 0119).
 - Check each finding against the code before you act on it. Where one is wrong, write down why.
 - Fix the whole kind of fault, not only the line named. Every finding of repeated code, boilerplate or a reinvented
   built-in is fixed in this change. A fault that keeps coming back from one change to the next becomes a test.
-- Then sweep the whole change again as in step 1, `git diff origin/develop...HEAD` and not only the fixes: most of
+- Then sweep the whole change again as in step 1, `git diff origin/<base>...HEAD` and not only the fixes: most of
   what later rounds used to find was left behind by the fixes of the round before.
 - `docker/dev.sh quick` passes, and what looks different has new pictures.
 

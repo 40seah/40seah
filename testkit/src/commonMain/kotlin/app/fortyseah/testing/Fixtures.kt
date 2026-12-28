@@ -10,6 +10,8 @@ import app.fortyseah.store.db.FortyseahDatabase
 import app.fortyseah.store.recordJson
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
+import app.fortyseah.zmanim.instantIn
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
@@ -24,6 +26,18 @@ object TestPlaces {
     val helsinki = Place(60.1699, 24.9384, "Europe/Helsinki", label = "Helsinki")
     val tromso = Place(69.6492, 18.9553, "Europe/Oslo", label = "Tromsø")
 
+    /** Its December noon is still more than 8.5° dark. */
+    val longyearbyen = Place(78.2232, 15.6267, "Arctic/Longyearbyen", label = "Longyearbyen")
+
+    /** Its June nightfall is after 12 AM. */
+    val oslo = Place(59.9139, 10.7522, "Europe/Oslo", label = "Oslo")
+
+    /** Its sun stays up for a single day in some years. */
+    val kemi = Place(65.7364, 24.5637, "Europe/Helsinki", label = "Kemi")
+
+    /** No one lives there: its December noon is more than 16.1° dark. */
+    val nearThePole = Place(86.0, 15.0, "Europe/Oslo", label = "Near the pole")
+
     /** Its June sunset is after 12 AM. */
     val fairbanks = Place(64.8378, -147.7164, "America/Anchorage", label = "Fairbanks, AK")
 
@@ -32,8 +46,12 @@ object TestPlaces {
     val london = Place(51.5074, -0.1278, "Europe/London", label = "London")
     val boston = Place(42.3601, -71.0589, "America/New_York", label = "Boston")
     val miami = Place(25.7617, -80.1918, "America/New_York", label = "Miami")
+    val pagoPago = Place(-14.2756, -170.702, "Pacific/Pago_Pago", label = "Pago Pago")
     val losAngeles = Place(34.0522, -118.2437, "America/Los_Angeles", label = "Los Angeles")
 }
+
+/** The moment clocks at this place show [localDateTime], such as "2026-12-10T12:00". */
+fun Place.at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).instantIn(timeZone)
 
 /** A wall clock the test moves by hand. */
 class TestClock(

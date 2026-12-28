@@ -1093,7 +1093,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   the Hebrew day whose night begins on a civil evening; `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`, whether
   candles are lit before sunset on an evening, and the Shabbos or Yom Tov that ends on it; `yomTovOnOneSideOnly`,
   whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date; `restTimeOn`,
-  the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it.
+  the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it; `sunDay`, below.
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
   `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and `isRabbeinuTamBeinHashmashos`.
 
@@ -1101,7 +1101,21 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `CalendarDay`: what kind of day a date is, read from KosherKotlin's `JewishCalendar`: its Hebrew date, holiday, parsha
   and names. On screen, use `holidayText` and `parshaText`. Whether candles are lit before sunset or a rest day ends on
-  an evening is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`.
+  an evening is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`. A fast (`isFast`), the `Omer`,
+  Chanukah (`dayOfChanukah`), Shabbos Mevorchim with the `comingMolad`, Vesein Tal Umatar and the names of the day's
+  dapim are here too; from when until when is below.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Observances.kt`
+
+- `HalachicClock.fastOn`, `omerCountedOn`, `chanukahLitOn`, `kiddushLevanaIn`: from when until when a fast is kept, the
+  Omer is counted and Kiddush Levana is said, and when Chanukah candles are lit, by the shitos given.
+- `ToldSpan`: such a span, each end to the minute on its strict side.
+- `ChanukahLighting`: the times the candles can be lit by on a weekday.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/SunDay.kt`
+
+- `SunDay`, `SunKind`: what the sun does on a day at a place, and the times to go by where it does not set, rise or go
+  down far enough (ADR 0127), from `HalachicClock.sunDay`. 40seah still counts by `boundaries`.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/HebrewDate.kt`
 
@@ -1677,6 +1691,12 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `losAngeles`: another, far to the west.
 - `fairbanks`: far north, its June sunset after 12 AM.
 - `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
+- `longyearbyen`: farther north, more than 8.5° dark all day in December.
+- `oslo`: its June nightfall is after 12 AM.
+- `kemi`: its sun stays up for a single day in some years.
+- `nearThePole`: where no one lives, more than 16.1° dark all day in December.
+- `pagoPago`: farthest west of Yerushalayim, where the month's first night can be its first time of Kiddush Levana.
+- `at`: the moment a place's clocks show a local date and time written as text.
 - `TestClock`: a clock the test moves by hand. `beforeRead` can stop the app at a look at the time.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
@@ -1725,8 +1745,8 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `mikvahAhead`: a mikvah entered before its night, as the app saves it, at its nightfall.
 - `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
   those of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088). A preset by itself has none (ADR 0103).
-- `startingClock`, `chassidishClock`, `chabadClock`: a `HalachicClock` by the starting rules, and with the Chassidish
-  and Chabad presets' times.
+- `startingClock`, `chassidishClock`, `chabadClock`, `degreesClock`: a `HalachicClock` by the starting rules, with the
+  Chassidish and Chabad presets' times, and with nightfall at 8.5°.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.

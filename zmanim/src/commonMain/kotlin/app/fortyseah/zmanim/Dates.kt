@@ -3,6 +3,7 @@ package app.fortyseah.zmanim
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateRange
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TransitionHandler
@@ -55,7 +56,7 @@ fun LocalDate.civilDays(
 ): Pair<Instant, Instant> = atStartOfDayIn(tz) to last.plusDays(1).atStartOfDayIn(tz)
 
 /** The civil days of the Hebrew month that [date] falls in. */
-fun hebrewMonthDays(date: LocalDate): ClosedRange<LocalDate> {
+fun hebrewMonthDays(date: LocalDate): LocalDateRange {
     val hebrew = date.hebrewDate()
     val first = date.plusDays(1 - hebrew.dayOfMonth)
     return first..first.dayNumbered(hebrew.monthLength)
