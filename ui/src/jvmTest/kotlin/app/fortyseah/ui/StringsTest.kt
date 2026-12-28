@@ -137,6 +137,12 @@ class StringsTest {
     }
 
     @Test
+    fun aYiddishTimeStandsBeforeItsAmOrPm() {
+        val held = Regex("""\\u2066%1\${'$'}s [AP]M\\u2069""")
+        listOf("am", "pm").forEach { assertTrue(held.matches(texts(YIDDISH).getValue(it)), "$it is not held in order") }
+    }
+
+    @Test
     fun everyMarkedTermIsKnownAndMarkedAlikeInEveryLanguage() {
         val known = Term.entries.map { it.key }.toSet()
         val english = texts(ENGLISH).mapValues { markedTerms(it.value).toSet() }

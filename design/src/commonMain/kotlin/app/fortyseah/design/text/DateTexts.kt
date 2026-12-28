@@ -77,7 +77,7 @@ fun clockText(
     is24Hour: Boolean,
 ): String = (if (is24Hour) twentyFourHour else twelveHour).format(time)
 
-/** The text that marks a time on the 12 hour clock: "4:29 PM". */
+/** The text that marks a time: "4:29 PM". Not kotlinx's `amPmMarker`: a language's text may hold the time in order. */
 val LocalTime.amOrPm: StringResource get() = if (hour < NOON) Res.string.am else Res.string.pm
 
 private const val NOON = 12
