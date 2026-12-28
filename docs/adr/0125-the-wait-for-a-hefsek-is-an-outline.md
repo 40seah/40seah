@@ -1,6 +1,6 @@
 # 0125. The wait for a hefsek is an outline, not more niddah
 
-- Status: Accepted
+- Status: Accepted, amended by [0129](0129-a-question-before-a-hefsek-is-kept-and-a-bedikah-not-clean-moves-it.md)
 - Date: 2026-12-27
 - Amends: [0018](0018-readable-type-and-calendar.md) and [0037](0037-soft-depth-and-expressive-motion.md) (the calendar's
   tints), and [0020](0020-status-first-on-today.md) (Today's lines before a hefsek)

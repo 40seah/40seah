@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
+import app.fortyseah.engine.rules.TishaBavPutOff
 import app.fortyseah.places.Place
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
@@ -18,16 +19,20 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.chabadClock
 import app.fortyseah.testing.chassidishClock
+import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.lateSunsetSeparation
+import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.restEnd
 import app.fortyseah.testing.rests
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.testing.sunset
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedEarlier
 import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
@@ -161,6 +166,44 @@ class SnapshotTest {
     }
 
     @Test
+    fun todaysBedikosAreOfTheDayThatEndedUntilTheNextDaysMayBegin() {
+        // Synthetic: day 1 is Friday Dec 4 and day 7 Thursday Dec 10; the sun rises at about 7:10 AM.
+        val history = sampleSeparation()
+
+        fun sevenDay(at: String) = history.snapshot(history.at(at), REMINDED).today.sevenDay
+
+        fun day(at: String) = sevenDay(at)?.day
+        assertEquals(listOf(5, 5, 6), listOf("08T21:00", "09T06:00", "09T08:00").map { day("2026-12-$it") })
+        assertNull(day("2026-12-04T00:30"), "before day 1's")
+        assertEquals(7, day("2026-12-11T00:30"))
+        assertNull(day("2026-12-11T08:00"))
+        // What she enters now is of its date until midnight.
+        assertEquals(
+            listOf(true, false, true),
+            listOf("08T21:00", "09T00:30", "09T08:00").map { sevenDay("2026-12-$it")?.isToday },
+        )
+    }
+
+    @Test
+    fun theDayInProgressTakesABedikahUntilTheMikvahOrASightingEndsTheSevenDays() {
+        fun History.day(now: String) = snapshot(at(now), REMINDED).sevenDayInProgress?.day
+        val history = sampleSeparation()
+        assertEquals(listOf(5, 6), listOf("08T21:00", "09T06:00").map { history.day("2026-12-$it") })
+        assertNull(history.day("2026-12-03T21:00"), "the evening of the hefsek")
+        assertNull(sampleCycle().day("2026-12-10T21:00"), "after the mikvah")
+        assertNull(history.apply { sighting("2026-12-08T20:00") }.day("2026-12-08T21:00"), "after a sighting")
+    }
+
+    @Test
+    fun aSightingAfterMidnightLeavesNoBedikosToCheckOff() {
+        val history = sampleSeparation().apply { sighting("2026-12-09T00:10") }
+        val snapshot = history.snapshot(history.at("2026-12-09T00:30"), REMINDED)
+        assertNull(snapshot.today.sevenDay)
+        assertTrue(snapshot.sevenDaysSoFar.isEmpty())
+        assertEquals(WhenWasIt.Known, snapshot.whenWasIt(EntryType.BEDIKAH, aboutBedikah = false))
+    }
+
+    @Test
     fun theCalendarAheadDrawsTheNextStepsOnTime() {
         // A sighting and nothing after: the days ahead show the hefsek and the mikvah on time.
         val ahead = snapshot(sampleSighting(), "2026-12-01T12:00")
@@ -199,7 +242,7 @@ class SnapshotTest {
         assertEquals(StatusLine.DayOfSeven(1), night.today.view.standing)
         assertEquals(1, night.today.sevenDay?.day)
         assertEquals(listOf(1), night.sevenDaysSoFar.map { it.day })
-        assertEquals(2, late("2026-06-17T01:00").today.sevenDay?.day, "at night, the calendar's day")
+        assertEquals(1, late("2026-06-17T01:00").today.sevenDay?.day, "after its sunset too, until day 2's may begin")
         assertEquals(7, late("2026-06-23T00:30").today.sevenDay?.day)
         // The earliest hefsek is on the 14th.
         val sighting = History(fairbanks).apply { sighting("2026-06-10T10:00") }
@@ -316,6 +359,49 @@ class SnapshotTest {
     }
 
     @Test
+    fun afterShabbosAMikvahCanBeOfAnyNightSinceItBegan() {
+        // Synthetic: mikvah night is Friday Dec 11.
+        val due = sampleSeparation("2026-12-04T15:00")
+        val (friday, shabbos, sunday) = (11..13).map { LocalDate(2026, 12, it) }
+        assertNights(due, "2026-12-12T19:00", listOf(friday, shabbos), shabbos, ahead = false)
+        assertNights(due, "2026-12-13T09:00", listOf(friday, shabbos, sunday), sunday, ahead = true)
+        // From midday on Sunday, as on any day after mikvah night.
+        assertNights(due, "2026-12-13T14:00", listOf(shabbos, sunday), sunday, ahead = true)
+    }
+
+    @Test
+    fun aMikvahIsNeverOfAYomKippurNight() {
+        // Yom Kippur 5787 is on a Monday: after it, Sunday's night cannot be meant; before it, only last night can.
+        val monday = LocalDate(2026, 9, 21)
+        val onAWeekday = mikvahDue(LocalDate(2026, 9, 17))
+        assertNights(onAWeekday, "2026-09-21T20:30", listOf(monday), monday, ahead = false)
+        assertNights(onAWeekday, "2026-09-20T14:00", listOf(monday.plusDays(-2)), monday.plusDays(-1), ahead = false)
+        // Yom Kippur 5789 is on Shabbos.
+        val shabbos = LocalDate(2028, 9, 30)
+        assertNights(mikvahDue(LocalDate(2028, 9, 27)), "2028-09-30T20:30", listOf(shabbos), shabbos, ahead = false)
+    }
+
+    @Test
+    fun aMikvahIsOfATishaBavNightOnlyWhereHerRavKeepsIt() {
+        // Tisha B'Av 5786 is on a Thursday. On its night itself she can only mean the night before.
+        val thursday = LocalDate(2026, 7, 23)
+        val due = mikvahDue(LocalDate(2026, 7, 20))
+        assertNights(due, "2026-07-23T14:00", listOf(thursday), thursday, ahead = true)
+        assertNights(due, "2026-07-22T22:00", listOf(thursday.plusDays(-2)), thursday.plusDays(-1), ahead = false)
+        // Tisha B'Av 5789 is put off from Shabbos to Sunday, July 22, by the setting.
+        val putOff = mikvahDue(LocalDate(2029, 7, 19))
+        val (friday, shabbos, sunday) = (20..22).map { LocalDate(2029, 7, it) }
+        for ((rule, nights) in listOf(
+            TishaBavPutOff.MOVES to listOf(friday, sunday),
+            TishaBavPutOff.ASK_RAV to listOf(friday, shabbos, sunday),
+        )) {
+            val settings = customSeparation { it.copy(tishaBavPutOff = rule) }
+            val offered = putOff.snapshot(putOff.at("2029-07-22T10:00"), settings).mikvahNights.offered
+            assertEquals(nights, offered, "$rule")
+        }
+    }
+
+    @Test
     fun aNightThatMovedIsOfferedOnItsOwnDate() {
         val moved = postponedSeparation()
         val (tenth, eleventh, twelfth) = (10..12).map { LocalDate(2027, 10, it) }
@@ -413,6 +499,48 @@ class SnapshotTest {
         assertEquals(LocalDate(2027, 1, 8), snapshot.weekdayBy(LocalDate(2027, 1, 9)))
         // Pesach is on Thursday and Friday, then Shabbos: all three go back to Wednesday.
         for (day in 22..24) assertEquals(LocalDate(2027, 4, 21), snapshot.weekdayBy(LocalDate(2027, 4, day)))
+    }
+
+    @Test
+    fun aPastDaysCardSaysWhatStoodThen() {
+        // Synthetic: the hefsek of Thursday Dec 3 did not count, so on that day she waited.
+        val cancelled = sampleSeparation().apply { bloodOnBedikah("2026-12-03T16:00") }
+        val thursday = snapshot(cancelled, "2026-12-06T12:00").day(LocalDate(2026, 12, 3))
+        assertEquals(StatusLine.AwaitingHefsek, thursday.standing)
+        assertEquals(listOf("hefsek-2", "shailah-3"), thursday.entryIds)
+        // One that counts stands, also after a bedikah that morning that was not clean, on any day for one.
+        for (date in listOf(LocalDate(2026, 12, 3), LocalDate(2026, 12, 4))) {
+            val good = sampleSeparation("${date}T15:00").apply { bloodOnBedikah("${date}T10:00") }
+            assertEquals(StatusLine.HefsekToday, snapshot(good, "2026-12-06T12:00").day(date).standing, "$date")
+        }
+        // A bedikah not clean on Shabbos says nothing of the Friday before it.
+        val history = sampleSighting()
+
+        fun friday() = snapshot(history, "2026-12-06T12:00").day(LocalDate(2026, 12, 4))
+        val alone = friday()
+        history.bloodOnBedikah("2026-12-05T10:00")
+        assertEquals(alone, friday())
+    }
+
+    @Test
+    fun theRemindersFollowAHefsekMovedToTomorrow() {
+        fun hefseks(
+            history: History,
+            now: String,
+        ) = snapshot(history, now).occasions(days = 7).filterIsInstance<Occasion.Hefsek>()
+
+        val thursday = sampleSighting().apply { bloodOnBedikah("2026-12-03T14:00") }
+        val fridays = clock.boundaries(LocalDate(2026, 12, 4), brooklyn).candleLighting
+        assertEquals(fridays.roundedEarlier(), hefseks(thursday, "2026-12-03T14:30").first().at)
+        assertTrue(snapshot(thursday, "2026-12-03T14:30").rests().first().hefsekDue)
+        // Not clean on Friday: the next is Shabbos, and the note before it no longer says that a hefsek is due.
+        val friday = sampleSighting().apply { bloodOnBedikah("2026-12-04T14:00") }
+        val shabbos = clock.boundaries(LocalDate(2026, 12, 5), brooklyn).sunset
+        assertEquals(shabbos.roundedEarlier(), hefseks(friday, "2026-12-04T14:30").first().at)
+        assertFalse(snapshot(friday, "2026-12-04T14:30").rests().first().hefsekDue)
+        // Nor does it once a hefsek made on Friday is cancelled that night.
+        val cancelled = sampleSeparation("2026-12-04T15:00").apply { bloodOnBedikah("2026-12-04T21:00") }
+        assertFalse(snapshot(cancelled, "2026-12-04T21:30").rests().first().hefsekDue)
     }
 
     @Test

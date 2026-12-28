@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.DpOffset
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.RecordsFile
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
 import app.fortyseah.design.res.ok
@@ -12,7 +13,6 @@ import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
-import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.rules.BedikahPlan
@@ -42,6 +42,7 @@ import app.fortyseah.testing.TestPlaces.melbourne
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.mikvahNightStart
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.testing.sunset
@@ -60,6 +61,7 @@ import app.fortyseah.ui.res.location_off_note
 import app.fortyseah.ui.res.place_search
 import app.fortyseah.ui.res.saved_edit
 import app.fortyseah.ui.res.saved_title
+import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.somewhere_else_now
 import app.fortyseah.ui.res.somewhere_else_then
 import app.fortyseah.ui.res.where_title_then
@@ -97,8 +99,8 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The one window that confirms every saved entry, and what waits for it (synthetic history). */
 class ConfirmationTest : ScreenshotTests() {
-    // Day 3 of the seven days, 10 AM in Brooklyn.
-    private val now = Instant.parse("2026-12-06T15:00:00Z")
+    // Day 3 of the seven days, 1 PM in Brooklyn: past midday, so no entry is asked about as after Shabbos.
+    private val now = Instant.parse("2026-12-06T18:00:00Z")
     private val clock = TestClock(now)
     private val store =
         freshStore(clock).also {
@@ -114,7 +116,8 @@ class ConfirmationTest : ScreenshotTests() {
     private val title by lazy { string(Res.string.saved_title) }
     private val confirm by lazy { string(DesignRes.string.ok) }
 
-    private fun openShailah() = store.entries.add(EntryType.SHAILAH, now - 2.hours, brooklyn)
+    private fun openShailah() =
+        store.entries.add(EntryType.SHAILAH, now - 2.hours, brooklyn, kind = ShailahKind.BEDIKAH)
 
     /** What [save] added or changed waits, all of it, until it is confirmed. */
     private fun waitsAfter(
@@ -524,15 +527,8 @@ class ConfirmationTest : ScreenshotTests() {
         model.entry.press(Action.HEFSEK)
         model.entry.submit()
 
-        fun mikvahNightStart(): Instant {
-            val here = assertNotNull(model.calendar.place())
-            val snapshot = Engine.snapshot(history.entries.forEngine(), model.settings.halachic(), here, clock.now())
-            return snapshot
-                .occasions(days = 14)
-                .filterIsInstance<Occasion.Mikvah>()
-                .single()
-                .at
-        }
+        fun mikvahNightStart() =
+            history.mikvahNightStart(model.settings.halachic(), assertNotNull(model.calendar.place()), clock.now())
         val before = mikvahNightStart()
         model.saves.correctPlace(miami)
         assertEquals(miami, model.waiting.place)
@@ -1269,7 +1265,9 @@ class ConfirmationTest : ScreenshotTests() {
                 lightAndDark("saved-$name-$suffix", rtl, frames = SETTLING_FRAMES) { Saved(entries) }
             }
             lightAndDark("where-then-$suffix", rtl) { EntryPlacePage(model, onBack = {}) }
-            assertTrue(string(Res.string.answer_ok) in textsDrawn { Saved(listOf(answered)) }, "the answer in $suffix")
+            val said = listOf(string(Res.string.shailah_kind_bedikah), string(Res.string.answer_ok))
+            val drawn = textsDrawn { Saved(listOf(answered)) }
+            assertTrue(drawn.containsAll(said), "what it is about and the answer in $suffix: $drawn")
             themed("saved-large-text-$suffix", rtl, fontScale = LARGEST_FONT, frames = SETTLING_FRAMES) {
                 Saved(listOf(answered))
             }

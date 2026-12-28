@@ -74,7 +74,7 @@ internal class TourCalendar(
     /** Records [action] now, with no page in between. */
     fun record(action: Action) {
         model.entry.press(action)
-        model.entry.submit()
+        model.entry.saveNow()
     }
 
     /** To the afternoon of the first day her minhag allows a hefsek. */

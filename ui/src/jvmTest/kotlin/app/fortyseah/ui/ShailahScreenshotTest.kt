@@ -8,6 +8,7 @@ import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.engine.facts.AnswerPreview
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
@@ -42,10 +43,15 @@ import app.fortyseah.ui.entry.answerEffect
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_confirm
+import app.fortyseah.ui.res.answer_effect_niddah_already
 import app.fortyseah.ui.res.answer_effect_ok
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.entry_answer
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
+import app.fortyseah.ui.res.shailah_kind_bedikah
+import app.fortyseah.ui.res.shailah_kind_other
+import app.fortyseah.ui.res.shailah_kind_spotting
+import app.fortyseah.ui.res.status_caution_hefsek_not_clean
 import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.zmanim.ui.res.place_current
 import kotlinx.datetime.LocalDate
@@ -78,7 +84,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-06T15:20:00Z"),
                 brooklyn,
-                kind = ShailahKind.STAIN,
+                kind = ShailahKind.SPOTTING,
             )
         }
 
@@ -179,10 +185,13 @@ class ShailahScreenshotTest : ScreenshotTests() {
     @Test
     fun theListsPreviewNamesTheCityItsTimesWereWorkedOutFor() {
         val preview =
-            TodayView(
-                Action.HEFSEK,
-                Ring.Segments(Tone.NIDDAH, 5, 5),
-                listOf(StatusLine.HefsekBy(now, LocalDate(2026, 12, 6))),
+            AnswerPreview(
+                TodayView(
+                    Action.HEFSEK,
+                    Ring.Segments(Tone.NIDDAH, 5, 5),
+                    listOf(StatusLine.HefsekBy(now, LocalDate(2026, 12, 6))),
+                ),
+                isSighting = true,
             )
         val list = @Composable {
             ShailahListScreen(model.shailahs.openShailahs(), { _, _ -> preview }, {}, { _, _ -> }, {}, jerusalem)
@@ -240,6 +249,82 @@ class ShailahScreenshotTest : ScreenshotTests() {
         }
     }
 
+    /** Before a hefsek a spot is only kept: the page has no answer, and the day's card does not say that it waits. */
+    @Test
+    fun aSpotBeforeAHefsekAsksNothing() {
+        val at = Instant.parse("2026-12-02T15:00:00Z")
+        store.entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.SPOTTING)
+        inEveryLanguage { tag, rtl ->
+            val spotting = string(Res.string.shailah_kind_spotting)
+            val day = assertNotNull(model.calendar.day(LocalDate(2026, 12, 2), now))
+            val card = @Composable { DayCardContent(day, {}, {}, {}) }
+            assertTrue(spotting in textsDrawn(content = card), "on the day's card in $tag")
+            lightAndDark("spotting-day-card-$tag", rtl, content = card)
+            val draft = newShailah.copy(at = at, kinds = listOf(ShailahKind.SPOTTING), outcome = ShailahOutcome.PENDING)
+            val page = @Composable { EntryShot(model, draft) }
+            val words = textsDrawn(content = page)
+            assertTrue(spotting in words, "$words")
+            listOf(Res.string.shailah_kind_bedikah, Res.string.shailah_kind_other, Res.string.entry_answer).forEach {
+                assertFalse(string(it) in words, "$words")
+            }
+            lightAndDark("spotting-entry-$tag", rtl, content = page)
+            drawnWhole("spotting-entry-large-$tag", TestWindow.TINY, rtl, LARGEST_FONT, asPage = true, content = page)
+        }
+    }
+
+    /** A bedikah that evening was not clean: Today and the day's card say so, and so does the answer's effect before. */
+    @Test
+    fun aCancelledHefsekSaysWhy() {
+        val at = Instant.parse("2026-12-04T02:30:00Z")
+        val before = sampleModel(at, history = sampleSeparation())
+        val after = sampleModel(at, history = sampleSeparation().apply { bloodOnBedikah("2026-12-03T21:00") })
+        val today = assertNotNull(after.calendar.today())
+        val day = assertNotNull(after.calendar.day(LocalDate(2026, 12, 3)))
+        // Before that day's sunset, with the first day of the next in place of its time.
+        val afternoon =
+            sampleModel(
+                Instant.parse("2026-12-03T20:30:00Z"),
+                history = sampleSeparation().apply { bloodOnBedikah("2026-12-03T15:15") },
+            )
+        val sooner = assertNotNull(afternoon.calendar.today())
+        val draft = newShailah.copy(at = at, openedAt = at, kind = ShailahKind.BEDIKAH, outcome = ShailahOutcome.NIDDAH)
+        inEveryLanguage { tag, rtl ->
+            val why = plainTerms(string(Res.string.status_caution_hefsek_not_clean))
+            val asked = @Composable { EntryShot(before, draft) }
+            val effect = textsDrawn(content = asked).flatMap(String::lines)
+            assertTrue(string(Res.string.answer_effect_niddah_already) in effect && why in effect, "$effect")
+            // Tall enough for all that the answer brings.
+            lightAndDark("hefsek-cancelled-answer-$tag", rtl, height = 1200, content = asked)
+            val shown = @Composable { TodayShot(today) }
+            assertTrue(why in textsDrawn(content = shown), "on Today in $tag")
+            lightAndDark("hefsek-cancelled-today-$tag", rtl, content = shown)
+            lightAndDark("hefsek-cancelled-afternoon-$tag", rtl) { TodayShot(sooner) }
+            drawnWhole(
+                "hefsek-cancelled-large-$tag",
+                TestWindow.TINY,
+                rtl,
+                LARGEST_FONT,
+                asPage = true,
+                content = shown,
+            )
+            themed("hefsek-cancelled-day-card-$tag", rtl) { DayCardContent(day, {}, {}, {}) }
+        }
+    }
+
+    @Test
+    fun theCountOnTodayFollowsAnAnswerFromAnotherPhone() {
+        val older = model.shailahs.openShailahs().first()
+        model.pastFirstRun()
+        drawingApp(model) {
+            render()
+            assertTrue(texts().any { it.startsWith("2 ") }, "${texts()}")
+            // Today itself goes on showing the newer one.
+            store.entries.edit(older.id, outcome = ShailahOutcome.CONTINUE)
+            render()
+            assertFalse(texts().any { it.startsWith("2 ") }, "${texts()}")
+        }
+    }
+
     @Test
     fun okIsAsIfSheHadNotAsked() {
         val words = textsDrawn { EntryShot(model, newShailah.copy(outcome = ShailahOutcome.CONTINUE)) }
@@ -284,7 +369,7 @@ class ShailahScreenshotTest : ScreenshotTests() {
             brooklyn,
             AutoSave(10.seconds).pause(),
             ownTime = now,
-            kind = ShailahKind.STAIN,
+            kind = ShailahKind.SPOTTING,
             outcome = ShailahOutcome.NIDDAH,
             note = "After the second bedikah",
         )

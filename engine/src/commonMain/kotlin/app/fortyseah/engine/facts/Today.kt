@@ -15,6 +15,7 @@ import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.RestWindow
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.roundedEarlier
 import app.fortyseah.zmanim.roundedLater
@@ -34,7 +35,7 @@ enum class Action(
 }
 
 /**
- * An engine flag of the period in progress that Today names, most needing a rav first, with its flags; [together] when
+ * An engine flag of the period in progress that Today names, the most pressing first, with its flags; [together] when
  * it needs them all; [onMikvahNight] when about that night itself, or [onlyWhenFlaggedTonight] at its flag's time.
  */
 enum class Caution(
@@ -44,6 +45,7 @@ enum class Caution(
     val onlyWhenFlaggedTonight: Boolean = false,
 ) {
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
+    HEFSEK_NOT_CLEAN(FlagKind.HEFSEK_NOT_CLEAN),
     SEVEN_DAYS_END_SOONER_HERE(
         FlagKind.SEVEN_DAYS_END_SOONER_HERE,
         onMikvahNight = true,
@@ -383,13 +385,20 @@ internal fun todayView(
     }
 
     val standing = lines.firstOrNull()
+    val notClean = StatusLine.Cautioned(Caution.HEFSEK_NOT_CLEAN)
 
-    /** Shows [line] in place of the detail line, or of the first line when the detail is today's deadline or time. */
+    /**
+     * Shows [line] in place of the detail line, or of the first line when the detail is today's deadline or time, or
+     * [line] says why the hefsek the detail names is needed.
+     */
     fun second(line: StatusLine) {
-        val detail = lines.getOrNull(1)
-        if (detail is StatusLine.HefsekBy || detail is StatusLine.AfterNightfall ||
-            detail is StatusLine.MikvahEntered
-        ) {
+        val keepsDetail =
+            when (lines.getOrNull(1)) {
+                is StatusLine.HefsekBy, is StatusLine.AfterNightfall, is StatusLine.MikvahEntered -> true
+                is StatusLine.NextHefsek, is StatusLine.EarliestHefsek -> line == notClean
+                else -> false
+            }
+        if (keepsDetail) {
             lines[0] = line
             return
         }
@@ -522,6 +531,15 @@ sealed interface DayName {
     data object MotzeiYomTov : DayName
 }
 
+/** The latest stretch of Shabbos and Yom Tov to end before [now], where it ended today or the day before. */
+internal fun HalachicClock.restEndedBefore(
+    now: Instant,
+    place: Place,
+): RestWindow? {
+    val date = place.dateOf(now)
+    return restWindows(date.plusDays(-1), date, place).lastOrNull { it.end <= now }
+}
+
 /** What people call the day at [now] at [place]: a weekday changes at midnight, as people speak (owner, 2026-12-20). */
 internal fun dayName(
     now: Instant,
@@ -529,13 +547,12 @@ internal fun dayName(
     clock: HalachicClock,
 ): DayName {
     val date = place.dateOf(now)
-    val windows = clock.restWindows(date.plusDays(-1), date, place)
-    windows.firstOrNull { now in it }?.let { w ->
+    clock.restWindows(date, date, place).firstOrNull { now in it }?.let { w ->
         val day = clock.classify(now, place).dayDate
         val rest = w.days.firstOrNull { it.date == day } ?: w.days.first()
         return if (rest.isShabbos) DayName.Shabbos else DayName.YomTov
     }
-    val ended = windows.lastOrNull { it.end <= now && it.days.last().date == date }
+    val ended = clock.restEndedBefore(now, place)?.takeIf { it.last == date }
     return when {
         ended == null -> DayName.Weekday(date.dayOfWeek)
         ended.days.last().isShabbos -> DayName.MotzeiShabbos

@@ -303,7 +303,7 @@ fun FoldingRow(
 }
 
 /** Has a screen reader hear this as expandable, or to collapse while [open]; either is a [turn]. */
-private fun Modifier.folds(
+internal fun Modifier.folds(
     open: Boolean,
     turn: () -> Unit,
 ): Modifier {

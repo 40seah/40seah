@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.plainTerms
+import app.fortyseah.design.res.motzei_shabbos
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalReduceMotion
@@ -100,6 +101,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** The checks read ring pixels rather than compare whole images, which differ with each machine's fonts. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -178,6 +180,23 @@ class ScreenshotTest : ScreenshotTests() {
     private val thursday = LocalDate(2026, 12, 17)
     private val longOnah = StatusLine.OnahTimes(night, night + (14 * 3600).seconds, OnahReason.BEDIKAH_ONAH)
     private val prepare = StatusLine.PrepareMikvah(MikvahPreparation(thursday, yomTov = false, after = true))
+
+    /** The night after Shabbos has its own name, and its day and the night before it are Shabbos's and Friday's. */
+    @Test
+    fun theNextOnahOnTheNightAfterShabbosIsMotzeiShabbos() =
+        inEveryLanguage { tag, _ ->
+            val shabbos = LocalDate(2026, 12, 26)
+
+            fun next(
+                onah: Onah,
+                date: LocalDate,
+            ) = composed { keep -> keep(plainTerms(statusText(StatusLine.NextOnah(onah, date), brooklyn.timeZone))) }
+            val motzei = string(DesignRes.string.motzei_shabbos)
+            assertTrue(next(Onah.NIGHT, shabbos).endsWith(" · $motzei"), "${next(Onah.NIGHT, shabbos)} in $tag")
+            listOf(next(Onah.DAY, shabbos), next(Onah.NIGHT, shabbos.plusDays(-1))).forEach {
+                assertFalse(motzei in it, "$it in $tag")
+            }
+        }
 
     /** Every line that says a time, a day or a night. */
     private val linesWithACity =
@@ -539,7 +558,7 @@ class ScreenshotTest : ScreenshotTests() {
                     // Just above and below the label, from a third of the face left of center to a third right of it.
                     for (x in -3..3) {
                         for (y in listOf(-1, 1)) {
-                            val lit = bitmap.at(FACE * x / 10, FACE * y / 10)
+                            val lit = bitmap.fromCenter(FACE * x / 10, FACE * y / 10)
                             val where = "$name label at ($x, $y) on #${p.background.toString(16)}"
                             assertContrast(where, p.status.onQuietSighting, lit, 4.5)
                         }
@@ -605,18 +624,15 @@ class ScreenshotTest : ScreenshotTests() {
         diameter: Float = FULL,
     ): Int {
         val a = Math.toRadians(deg - 90)
-        return at(radius * cos(a).toFloat(), radius * sin(a).toFloat(), diameter)
+        return fromCenter(radius * cos(a).toFloat(), radius * sin(a).toFloat(), diameter)
     }
 
     /** The pixel [dx] right of and [dy] below the center of a button [diameter] wide. */
-    private fun Bitmap.at(
+    private fun Bitmap.fromCenter(
         dx: Dp,
         dy: Dp,
         diameter: Float = FULL,
-    ): Int {
-        val c = diameter / 2f * SCALE
-        return getColor((c + dx.value * SCALE).toInt(), (c + dy.value * SCALE).toInt())
-    }
+    ): Int = at((diameter / 2).dp + dx, (diameter / 2).dp + dy)
 
     /** Whether every channel of [argb] is within [TOLERANCE] of [expected]'s. */
     private fun close(

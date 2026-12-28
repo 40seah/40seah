@@ -6,12 +6,10 @@ import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
-import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.countNeedsBedikah
@@ -41,7 +39,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 7
+    const val RULES_NUMBER: Int = 8
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -174,8 +172,10 @@ object Engine {
                 }
 
                 period.kind == PeriodKind.NIDDAH -> {
-                    // From [day] on; after its deadline (sunset, or candle lighting), the day after.
-                    val first = maxOf(cycle.earliestHefsekDate, day)
+                    // From [day] on, but not on the day of a bedikah that was not clean (ADR 0129); after its deadline
+                    // (sunset, or candle lighting), the day after.
+                    val lastTry = cycle.failedTries.lastOrNull { it.at <= now }?.day
+                    val first = listOfNotNull(cycle.earliestHefsekDate, day, lastTry?.plusDays(1)).max()
                     val deadline = clock.hefsekDeadline(first, place).takeIf { now < it }
                     NextEntry.Hefsek(
                         earliestDate = cycle.earliestHefsekDate,
@@ -252,24 +252,5 @@ object Engine {
                 }
         return missing.firstOrNull { it.asked } ?: missing.lastOrNull { it.countedAsMissed }
             ?: missing.lastOrNull { it.forRav } ?: missing.lastOrNull()
-    }
-
-    /**
-     * What [status] would be if the shailah [shailahId] were answered [outcome]: the answer sheet shows it, such as
-     * "Mikvah night moves to Monday", before the answer is saved.
-     */
-    @EngineOnly
-    fun previewShailah(
-        entries: List<Entry>,
-        settings: HalachicSettings,
-        place: Place,
-        now: Instant,
-        shailahId: String,
-        outcome: ShailahOutcome,
-        clock: HalachicClock = HalachicClock(settings.time),
-    ): Status {
-        require(entries.any { it.id == shailahId && it.type == EntryType.SHAILAH }) { "No shailah $shailahId" }
-        val answered = entries.map { if (it.id == shailahId) it.copy(outcome = outcome) else it }
-        return status(answered, settings, place, now, clock)
     }
 }

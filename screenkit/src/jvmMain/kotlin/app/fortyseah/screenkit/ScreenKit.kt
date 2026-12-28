@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -119,6 +121,10 @@ enum class TestWindow(
 
     /** A ten-inch tablet on its side, with its status bar and gesture bar. */
     TABLET(1280, 800, TestInsets(statusBar = 24.dp, navigationBar = 16.dp)),
+    ;
+
+    /** The middle of the window, in px at density 1, as [whileComposed] draws. */
+    val middle: Offset get() = Offset(width / 2f, height / 2f)
 }
 
 /**
@@ -172,10 +178,12 @@ enum class SampleTab(
     Third(Res.string.back, LineIcon.SETTINGS),
 }
 
-/** The tab frame with [SampleTab]s, shown or hidden, around an empty page tagged [SAMPLE_PAGE]. */
+/** The tab frame with [SampleTab]s, shown or hidden, around [page] or an empty one tagged [SAMPLE_PAGE]. */
 @Composable
-fun SampleFrame(showTabs: Boolean = true) =
-    TabFrame(SampleTab.entries, SampleTab.First, {}, showTabs) { Box(it.testTag(SAMPLE_PAGE)) }
+fun SampleFrame(
+    showTabs: Boolean = true,
+    page: @Composable (Modifier) -> Unit = { Box(it.testTag(SAMPLE_PAGE)) },
+) = TabFrame(SampleTab.entries, SampleTab.First, {}, showTabs, page)
 
 const val SAMPLE_PAGE = "page"
 
@@ -250,6 +258,12 @@ abstract class ScreenshotTests(
             read?.let(image::readPixels)
         }
     }
+
+    /** The color of a picture's pixel [x] from its left and [y] from its top. */
+    protected fun Bitmap.at(
+        x: Dp,
+        y: Dp,
+    ): Int = getColor((x.value * SCALE).toInt(), (y.value * SCALE).toInt())
 
     private fun save(
         name: String,
@@ -372,8 +386,20 @@ fun <T> Image.usePixels(read: (Bitmap) -> T): T = use { it.readPixels(read) }
 private fun <T> Image.readPixels(read: (Bitmap) -> T): T = Bitmap.makeFromImage(this).use(read)
 
 /** Whether any pixel is exactly the palette's [rgb]. */
-fun Bitmap.shows(rgb: Int): Boolean =
-    (0 until height).any { y -> (0 until width).any { x -> getColor(x, y) and 0xFFFFFF == rgb } }
+fun Bitmap.shows(rgb: Int): Boolean = pixelsOf(rgb).any()
+
+/** The pixels, row by row, that are exactly the palette's [rgb], of those [within] a part of the picture. */
+fun Bitmap.pixelsOf(
+    rgb: Int,
+    within: Rect = Rect(0f, 0f, width.toFloat(), height.toFloat()),
+): Sequence<IntOffset> =
+    sequence {
+        for (y in within.top.toInt() until within.bottom.toInt()) {
+            for (x in within.left.toInt() until within.right.toInt()) {
+                if (getColor(x, y) and 0xFFFFFF == rgb) yield(IntOffset(x, y))
+            }
+        }
+    }
 
 /** The text of [key] in the language the test is in, its placeholders filled with [args] or, with none, left in it. */
 fun string(
@@ -477,6 +503,10 @@ fun ImageComposeScene.tapAt(
     time: Long,
     density: Density = Density(1f),
 ): Long = touch(with(density) { Offset(at.x.toPx(), at.y.toPx()) }, Offset.Zero, 0, time)
+
+/** A finger's swipe in a phone's window to a pager's next page, let settle; hands back the time after. */
+fun ImageComposeScene.swipeToNextPage(time: Long): Long =
+    settle(touch(TestWindow.PHONE.middle, Offset(-30f, 0f), 8, time))
 
 /** A finger's tap on the first text reading exactly [text] at [time], let settle; hands back the time after. */
 fun ImageComposeScene.tapText(
@@ -721,21 +751,17 @@ fun Rect.firstWord(): DpOffset = DpOffset((left + FIRST_WORD).dp, center.y.dp)
 private const val FIRST_WORD = 8
 
 /**
- * Every node of this scene's semantics placed on screen. Not Compose's ui-test, which the app does not take: on the
- * desktop its font scale, direction and window size overrides throw, and nothing in it finds a text cut short.
+ * Every node of this scene's semantics placed on screen, [merged] as a screen reader has them if asked. Not Compose's
+ * ui-test: on the desktop its font scale, direction and window overrides throw, and it finds no text cut short.
  */
 @OptIn(InternalComposeUiApi::class)
-fun ImageComposeScene.placedNodes(): List<SemanticsNode> =
+fun ImageComposeScene.placedNodes(merged: Boolean = false): List<SemanticsNode> =
     semanticsOwners
-        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }
+        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = merged) }
         .filter { it.layoutInfo.isPlaced }
 
 /** Every text and description a screen reader finds, without what a picture hides, which [placedNodes] has too. */
-@OptIn(InternalComposeUiApi::class)
-fun ImageComposeScene.heard(): List<String> =
-    semanticsOwners
-        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = true) }
-        .flatMap { textsOf(it) + descriptionsOf(it) }
+fun ImageComposeScene.heard(): List<String> = placedNodes(merged = true).flatMap { textsOf(it) + descriptionsOf(it) }
 
 /**
  * The texts and descriptions this scene shows only in part: clipped by anything but a list the user can scroll,
@@ -846,11 +872,11 @@ private fun Rect.sameAs(other: Rect) =
         abs(bottom - other.bottom) < 1
 
 /**
- * Whether a text ran out of lines, ended in an ellipsis or has a line a pixel wider than its box. Not
- * `hasVisualOverflow`, which also counts a text a fraction of a pixel wider than its box.
+ * Whether a text ran out of lines, ended in an ellipsis or is a pixel wider than its box, or more than one taller. Not
+ * `hasVisualOverflow`, which counts less: Material's time field is a pixel lower than its line, its digits whole.
  */
 private fun TextLayoutResult.cutShort(): Boolean =
-    didOverflowHeight || isLineEllipsized(lineCount - 1) ||
+    multiParagraph.didExceedMaxLines || multiParagraph.height > size.height + 1 || isLineEllipsized(lineCount - 1) ||
         (0 until lineCount).any { getLineRight(it) - getLineLeft(it) >= size.width + 1 }
 
 /** The layouts of the texts [node] draws, as drawn: a hidden passphrase's dots, a line's breaks. */
@@ -866,6 +892,15 @@ fun layoutsOf(node: SemanticsNode): List<TextLayoutResult> =
 /** What a screen reader says for [node] where it has no text, such as an icon's or a day square's name. */
 fun descriptionsOf(node: SemanticsNode): List<String> =
     node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+
+/** Whether what a screen reader says for [node] starts with [start], as a day square's does with its date. */
+fun isDescribedFrom(
+    node: SemanticsNode,
+    start: String,
+): Boolean = descriptionsOf(node).any { it.startsWith(start) }
+
+/** The digits of a time on either clock, as in "7:09 AM" and "16:32". */
+val CLOCK_TIME = Regex("""\d+:\d\d""")
 
 /** The texts [node] holds. */
 fun textsOf(node: SemanticsNode): List<String> =

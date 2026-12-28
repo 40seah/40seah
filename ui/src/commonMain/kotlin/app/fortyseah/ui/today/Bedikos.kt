@@ -113,7 +113,7 @@ fun BedikahWeekScreen(
     CardPage(stringResource(Res.string.bedikah_week), onBack) {
         Section(null) {
             days.asReversed().forEach { day ->
-                // The days run up to today, which comes first.
+                // The latest day comes first.
                 val date = if (day.isToday) stringResource(Res.string.entry_today) else shortDateText(day.date)
                 ChipsBlock(
                     stringResource(Res.string.bedikah_week_day, day.number.toString(), date),

@@ -43,6 +43,7 @@ import app.fortyseah.design.parts.press
 import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.hebrewDateText
+import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LineIconView
 import app.fortyseah.design.theme.LocalPalette
@@ -67,6 +68,7 @@ import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.parts.RoundButton
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
+import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_ask_rav
@@ -239,7 +241,11 @@ private fun StatusLines(
     }
     if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
     if (state.ticks.isNotEmpty()) {
-        ChipsBlock(null, choices = false, centered = true) {
+        val ended =
+            state.endedDay?.let {
+                stringResource(Res.string.bedikah_week_day, it.day.toString(), shortDateText(it.date))
+            }
+        ChipsBlock(ended, choices = false, centered = true) {
             state.ticks.forEach { BedikahChip(it) { onTick(it) } }
         }
     }

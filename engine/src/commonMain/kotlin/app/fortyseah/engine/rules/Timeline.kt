@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.places.Place
+import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.EngineOnly
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.HalachicMoment
@@ -92,7 +93,12 @@ fun HalachicClock.meantDate(
     type: EntryType,
     at: Instant,
     place: Place,
-): LocalDate = if (type == EntryType.HEFSEK) classify(at, place).slot.startDate else entryDate(type, at, place)
+): LocalDate = if (type.isOfADay) classify(at, place).meantDate(type) else place.dateOf(at)
+
+/** The civil date she most likely means by an entry of [type], a hefsek or mikvah, at this moment. */
+@EngineOnly
+fun HalachicMoment.meantDate(type: EntryType): LocalDate =
+    if (type == EntryType.HEFSEK) slot.startDate else entryDate(type)
 
 /** The day of the seven days a bedikah is for, and whether it came after that day's sunset, too late to count. */
 data class BedikahDate(
@@ -173,6 +179,16 @@ fun SeparationRules.dayInDoubt(moment: HalachicMoment): Boolean =
     } else {
         moment.isBeinHashmashos
     }
+
+/** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
+@EngineOnly
+fun SeparationRules.tishaBavStays(night: CalendarDay): Boolean =
+    night.isTishaBavPutOff && tishaBavPutOff == TishaBavPutOff.ASK_RAV
+
+/** The [night] of a fast, Yom Kippur or a Tisha B'Av that does not stay, is no mikvah night (CJFP p. 49). */
+@EngineOnly
+fun SeparationRules.fastsOn(night: CalendarDay): Boolean =
+    night.isYomKippur || (night.isTishaBav && !tishaBavStays(night))
 
 /**
  * The Hebrew day [moment] counts as in the days before the hefsek of a cycle begun by [type]: after a first
@@ -397,6 +413,12 @@ data class VesesOnah(
         bedikahMissing && end <= now && bedikahAwaitedUntil.let { it == null || now < it }
 }
 
+/** A bedikah that was not clean at [at]: no hefsek of its [day], the one a hefsek made then is meant for. */
+data class FailedTry(
+    val at: Instant,
+    val day: LocalDate,
+)
+
 /** One period of separation, from its first sighting to the mikvah. */
 @EngineOnly
 data class Cycle(
@@ -440,6 +462,8 @@ data class Cycle(
     val mikvahDay: LocalDate? = null,
     /** A sighting during the seven days or before the mikvah ended this cycle and began the next. */
     val endedBySighting: Boolean = false,
+    /** The bedikos that were not clean while she waited for this cycle's hefsek, in time order. */
+    val failedTries: List<FailedTry> = emptyList(),
     /** Shailahs asked during this cycle with no answer yet. */
     val pendingShailahIds: List<String> = emptyList(),
     /**
@@ -498,6 +522,9 @@ enum class FlagKind {
 
     /** A hefsek before the minimum days; the seven days do not start from it. */
     HEFSEK_TOO_EARLY,
+
+    /** A hefsek with a bedikah later that day, or that evening, that was not clean: it does not count (ADR 0129). */
+    HEFSEK_NOT_CLEAN,
 
     /** A hefsek after candle lighting on the eve of Shabbos or Yom Tov, but before sunset. */
     HEFSEK_AFTER_CANDLE_LIGHTING,

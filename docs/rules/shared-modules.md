@@ -12,12 +12,12 @@ Source: ADRs 0039, 0107, 0110, 0112, 0115 and 0132, CONTRIBUTING.md "Shared help
   app's frame: its theme, how its pages move, its back stack, what its model knows of being on screen, its clock, What's
   new, Settings' frame with its search, the language card and the app's version) and the test-only `screenkit` (drawing
   support for screen tests) are the shared modules. They hold no niddah rule and no niddah text, in code, names,
-  comments or strings: not niddah, hefsek, mikvah, bedikah, shailah, vest, kavua, sighting, stain, tevilah or their
-  plurals, and not inside a name such as `hefsekDeadline`. "Onah" is the one word allowed.
+  comments or strings: not niddah, hefsek, mikvah, bedikah, shailah, vest, kavua, sighting, stain, spotting, tevilah
+  or their plurals, and not inside a name such as `hefsekDeadline`. "Onah" is the one word allowed.
 - Nor do they hold either app's own words or colors. An app passes them in, as the zmanim app passes its palette to
   `AppTheme` and its names of the zmanim through `LocalZmanNames`. What is left from before the second app is 40seah's
-  `Palette.of` in `design`, which a theme given no palette takes, its icon there (`AppMark` and its colors), and the
-  full report's words in `diagnostics`, which only 40seah offers. A comment says "the user"; older ones still say "she".
+  `Palette.of` in `design`, which a theme given no palette takes, and the full report's words in `diagnostics`, which
+  only 40seah offers. A comment says "the user"; older ones still say "she".
 - What a shared module shows on a locked phone, names, logs or saves reaches 40seah's user too, so it keeps "Discretion"
   and "Sharing, the camera and reports" of `docs/rules/40seah.md`.
 - A rule or a piece built on one app's types stays in that app's modules: `engine`, `data` or `ui`, or `luach-ui`. If a

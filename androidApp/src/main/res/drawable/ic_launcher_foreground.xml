@@ -1,13 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder icon: a plain ring, nothing that names what the app is. -->
+<!-- Forty in Hebrew letters on a violet disc, which says nothing of what the app is for (ADR 0134). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
     <path
-        android:fillColor="#00000000"
-        android:strokeColor="#FF6E6A86"
-        android:strokeWidth="6"
-        android:pathData="M54,36a18,18 0,1 1,0 36a18,18 0,1 1,0 -36z" />
+        android:fillColor="#382B2840"
+        android:pathData="M212,526a300,300 0,1 1,600 0a300,300 0,1 1,-600 0z" />
+    <path
+        android:fillColor="#FF3A3554"
+        android:pathData="M212,508a300,300 0,1 1,600 0a300,300 0,1 1,-600 0z" />
+    <path android:pathData="M223,508a289,289 0,1 1,578 0a289,289 0,1 1,-578 0z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="512"
+                android:centerY="380"
+                android:gradientRadius="420"
+                android:startColor="#FF6E688F"
+                android:endColor="#FF433D60" />
+        </aapt:attr>
+    </path>
+    <path
+        android:fillColor="#FFFBF7EE"
+        android:pathData="M393,359L464,359L483,404Q528,353 593,353Q711,353 711,475L711,677L544,677L544,606L634,606L634,479
+            Q634,424 583,424Q525,424 509,494L468,677L389,677L438,467Z" />
+    <path
+        android:fillColor="#FFEDB23F"
+        android:pathData="M313,338L379,338L346,455L295,455Z" />
 </vector>

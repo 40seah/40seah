@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import app.fortyseah.design.parts.GoToDate
 import app.fortyseah.design.parts.HomePager
 import app.fortyseah.design.parts.HomePagerState
@@ -16,7 +17,6 @@ import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.PageTitle
 import app.fortyseah.design.parts.PagerHeading
 import app.fortyseah.design.parts.PullDown
-import app.fortyseah.design.parts.PullDownHandle
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.pageSides
 import app.fortyseah.design.parts.rememberHomePager
@@ -26,7 +26,9 @@ import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.zmanName
+import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.plusDays
@@ -112,20 +114,23 @@ fun DayPages(
     onDayShown: (LocalDate) -> Unit = {},
     page: @Composable (ZmanimDay) -> Unit,
 ) = PullDown(
+    stringResource(Res.string.zmanim_options),
     strip = {
         Spacer(Modifier.weight(1f))
         strip()
     },
     modifier,
     onStripHinted,
-) { toggle, _ ->
-    PullDownHandle(toggle, stringResource(Res.string.zmanim_options))
-    PageTitle(placeName(place), Modifier.pageSides())
+) { handle, _ ->
+    handle()
+    val short = LocalWindowInfo.current.containerDpSize.height < Sizes.HeadingsWindow
+    val most = if (short) SHORT_WINDOW_FONT_SCALE else Float.MAX_VALUE
+    CapFontScale(most) { PageTitle(placeName(place), Modifier.pageSides()) }
     HomePager(pager, Modifier.weight(1f).fillMaxWidth(), { onDayShown(today.plusDays(it)) }) { offset ->
         val date = today.plusDays(offset)
         val zmanim = remember(date, revision, place) { day(date) }
         Column(Modifier.scrollingPage()) {
-            DayHeading(zmanim, today, pager.toToday(offset))
+            CapFontScale(most) { DayHeading(zmanim, today, pager.toToday(offset)) }
             page(zmanim)
         }
     }
@@ -215,3 +220,6 @@ private fun restDayName(day: CalendarDay): String? =
         day.isShabbos -> stringResource(Res.string.shabbos)
         else -> null
     }
+
+/** The most the headings grow in a short window, such as a small phone's on its side: past it no time shows at first. */
+private const val SHORT_WINDOW_FONT_SCALE = 1.2f

@@ -57,10 +57,12 @@ data class TodayState(
     val dayName: DayName,
     val hebrewDate: HebrewLocalDate,
     val place: Place,
-    /** Today's bedikos to check off in the seven days, or the one after an onah; none otherwise. */
+    /** The bedikos to check off in the seven days, or the one after an onah; none otherwise. */
     val ticks: List<BedikahTick> = emptyList(),
-    /** Today is a day of the seven days, ticked or not: the week page is open to her. */
+    /** The [ticks] are of a day of the seven days, or it has none: the week page is open to her. */
     val inSevenDays: Boolean = false,
+    /** That day once its sunset is past, when the count line is already of the next. */
+    val endedDay: SevenDay? = null,
 )
 
 /** The day card's content for one civil date. */
@@ -73,8 +75,10 @@ data class DayState(
     val entries: List<StoredEntry>,
     val zmanim: DayBoundaries,
     val counts: DayCounts?,
-    /** The day has not begun: no round button, and no bedikah to check off. */
+    /** The day has not begun: no round button. */
     val isFuture: Boolean,
+    /** The day's bedikah may not begin yet: none to check off. */
+    val bedikosAhead: Boolean,
     val action: Action,
     val place: Place,
     /** The day's bedikos, on a day of the seven days; none on other days. */
@@ -83,6 +87,8 @@ data class DayState(
     val preparation: StatusLine.PrepareMikvah? = null,
     /** This is mikvah night and a shailah, of its cycle or older, is still open: it holds only if the answer is OK. */
     val mikvahHeld: Boolean = false,
+    /** Those of [entries] that are shailahs still waiting for an answer. */
+    val openShailahs: Set<String> = emptySet(),
 )
 
 /** This moment in whole milliseconds, rounded up: the store drops the rest, putting one at nightfall just before it. */
@@ -168,6 +174,7 @@ class CalendarModel internal constructor(
             snapshot.place,
             ticks,
             inSevenDays = today.sevenDay != null,
+            endedDay = today.sevenDay?.takeIf { today.afterOnah == null && snapshot.bedikahOver(it.date) },
         )
     }
 
@@ -240,11 +247,13 @@ class CalendarModel internal constructor(
             zmanim = day.zmanim,
             counts = day.counts,
             isFuture = date > snapshot.dayInProgress,
+            bedikosAhead = date > snapshot.bedikahDay,
             action = day.action,
             place = snapshot.place,
             bedikos = day.sevenDay?.let { dayTicks(it, stored.values.toList()) }.orEmpty(),
             preparation = day.preparation,
             mikvahHeld = day.mikvahHeld,
+            openShailahs = day.entryIds.intersect(snapshot.openShailahs),
         )
     }
 

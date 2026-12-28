@@ -33,7 +33,6 @@ import app.fortyseah.design.parts.Messages
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.PageHeading
 import app.fortyseah.design.parts.PullDown
-import app.fortyseah.design.parts.PullDownHandle
 import app.fortyseah.design.parts.TileDrag
 import app.fortyseah.design.parts.TileGrid
 import app.fortyseah.design.parts.heldBy
@@ -129,6 +128,7 @@ internal fun TodayTab(
     val drag = rememberTileDrag { key, on -> Tile.of(key)?.let { arrange(it, on) } }
     val page = rememberScrollState()
     PullDown(
+        stringResource(Res.string.today_options),
         strip = {
             Spacer(Modifier.weight(1f))
             IconToggle(LineIcon.LIGHT, stringResource(Res.string.today_stay_on), staysOn) { staysOn = it }
@@ -139,8 +139,8 @@ internal fun TodayTab(
         model.rememberHint(LuachSetting.TODAY_STRIP_HINTED).takeIf {
             today.cards.none { it.level == CardLevel.ANNOUNCED }
         },
-    ) { toggle, _ ->
-        PullDownHandle(toggle, stringResource(Res.string.today_options))
+    ) { handle, _ ->
+        handle()
         Box(Modifier.weight(1f)) {
             Column(Modifier.scrollsFor(drag, page).scrollingPage(state = page)) {
                 DateLine(today, place) { model.pages.push(LuachPage.Card.PLACE) }

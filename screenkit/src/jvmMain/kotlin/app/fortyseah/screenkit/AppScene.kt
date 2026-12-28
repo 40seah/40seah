@@ -11,7 +11,6 @@ import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.scene.ComposeScenePointer
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.state.ToggleableState
@@ -194,12 +193,6 @@ class AppScene internal constructor(
         time = scene.tapInPullDown(handle, icon, time)
     }
 
-    /** Turns the pages on screen to the one on the right, as a swipe or a screen reader does, and lets it settle. */
-    fun nextPage() {
-        scene.performOnly(SemanticsActions.PageRight)
-        render()
-    }
-
     /** Whether the button that says [text] is drawn as one that cannot be tapped. */
     fun isOff(text: String): Boolean =
         generateSequence(scene.topmost(text)) { it.parent }
@@ -233,6 +226,11 @@ class AppScene internal constructor(
     fun scrollPageBy(px: Float) {
         scene.scrollPageBy(px)
         render()
+    }
+
+    /** Swipes to the next page of the pager on screen, and lets it settle. */
+    fun swipeToNextPage() {
+        time = scene.swipeToNextPage(time)
     }
 
     /** How far the page on top is scrolled down, in px. */

@@ -4,7 +4,8 @@
   amended by [0112](0112-the-month-calendar-in-a-module-of-its-own.md), amended by
   [0114](0114-the-model-is-one-part-for-each-job.md), amended by
   [0120](0120-a-mikvah-may-be-entered-before-its-night.md), amended by [0121](0121-kosherkotlin-first.md),
-  amended by [0132](0132-the-zmanim-app.md)
+  amended by [0132](0132-the-zmanim-app.md),
+  amended by [0128](0128-the-app-asks-when-it-was.md)
 - Date: 2026-12-12
 
 ## Context

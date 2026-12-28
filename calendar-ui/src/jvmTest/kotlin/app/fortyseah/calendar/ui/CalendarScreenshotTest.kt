@@ -6,10 +6,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions.CustomActions
 import androidx.compose.ui.semantics.SemanticsActions.OnClick
-import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties.Selected
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.dp
 import app.fortyseah.calendar.ui.model.CalendarView
 import app.fortyseah.calendar.ui.model.HolidayLevel
 import app.fortyseah.calendar.ui.model.MonthGrid
@@ -31,14 +33,17 @@ import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
+import app.fortyseah.screenkit.CLOCK_TIME
 import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.SampleFrame
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.heard
+import app.fortyseah.screenkit.isDescribedFrom
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodeShowing
@@ -80,12 +85,16 @@ class CalendarScreenshotTest : ScreenshotTests() {
     private fun Calendar(
         selected: LocalDate?,
         view: CalendarView = CalendarView(),
-    ) = CalendarScreen(today, selected, 0, { plainGrid(it, today) }, {}, view = view, legend = { Text(LEGEND) })
+        modifier: Modifier = Modifier,
+    ) = CalendarScreen(today, selected, 0, { plainGrid(it, today) }, {}, modifier, view, legend = { Text(LEGEND) })
 
     @Test
     fun theCalendarDrawsInEveryLanguageAndTheme() =
         inEveryLanguage { suffix, rtl ->
-            lightAndDark("plain-calendar-$suffix", rtl) { Calendar(null) }
+            val page = @Composable { SampleFrame { Calendar(null, modifier = it) } }
+            lightAndDark("plain-calendar-$suffix", rtl, content = page)
+            val handle = DpOffset(TestWindow.PHONE.width.dp / 2, Space.Small + Sizes.HandleArea / 2)
+            lightAndDark("calendar-strip-$suffix", rtl, tap = handle, content = page)
         }
 
     @Test
@@ -100,7 +109,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
                     { plainGrid(it, today) },
                     {},
                     legend = { Text(LEGEND) },
-                ) { day, start, end ->
+                ) { day, start, end, _ ->
                     drawn += Triple(day.date, start, end)
                 }
             }
@@ -185,8 +194,7 @@ class CalendarScreenshotTest : ScreenshotTests() {
         weeks: Int,
         name: String,
     ) {
-        val time = Regex("""\d+:\d\d""")
-        val (times, _) = whereDrawn({ node -> textsOf(node).any(time::matches) }, { false })
+        val (times, _) = whereDrawn({ node -> textsOf(node).any(CLOCK_TIME::matches) }, { false })
         assertTrue(times.size >= weeks * 2, "candle lighting and havdalah each week: $name has ${times.size}")
         val gap = Space.Tight.value - 0.5f
         assertTrue(times.none { a -> times.any { it != a && it.inflate(gap / 2).overlaps(a.inflate(gap / 2)) } }, name)
@@ -334,12 +342,6 @@ class CalendarScreenshotTest : ScreenshotTests() {
         }
         assertEquals(CalendarView(otherDates = true, holidays = HolidayLevel.TIMES), kept)
     }
-
-    /** Whether what a screen reader says for [node] starts with [start], as a day square's does with its date. */
-    private fun isDescribedFrom(
-        node: SemanticsNode,
-        start: String,
-    ) = descriptionsOf(node).any { it.startsWith(start) }
 
     private companion object {
         const val LEGEND = "what it means"

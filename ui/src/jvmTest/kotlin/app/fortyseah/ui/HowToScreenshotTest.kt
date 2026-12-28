@@ -132,6 +132,7 @@ class HowToScreenshotTest : ScreenshotTests() {
         assertEquals(21, cells.size)
         assertEquals(Tint.entries.toSet(), cells.flatMap { it.own.shades }.map { it.tint }.toSet())
         assertTrue(cells.any { it.own.pending.isNotEmpty() }, "and the hatch")
+        assertTrue(cells.any { it.own.bedikahNotClean }, "and the ring")
         assertTrue(cells.none { it.isToday }, "a circle the key says nothing of")
     }
 
@@ -170,11 +171,11 @@ class HowToScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aRowIsOneStopForAScreenReader() {
-        // The calendar's page also has a row for each color, and one for the hatch.
+        // The calendar's page also has a row for each color, one for the hatch and one for the ring.
         val rows =
             mapOf(
                 HowTo.ENTRY to HowTo.ENTRY.steps.size,
-                HowTo.CALENDAR to HowTo.CALENDAR.steps.size + Tint.entries.size + 1,
+                HowTo.CALENDAR to HowTo.CALENDAR.steps.size + Tint.entries.size + 2,
             )
         rows.forEach { (topic, count) ->
             val merged =

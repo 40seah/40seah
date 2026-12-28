@@ -20,6 +20,30 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
+/** A flow, which the vestos go by. A period can have more than one ([SeparationWalk.bleeding]). */
+internal class Flow(
+    val start: OnahSlot,
+    /** A birth or miscarriage began it. */
+    val ofBirth: Boolean,
+    /** The first day a hefsek could end it. */
+    private val earliestHefsek: LocalDate,
+) {
+    /** The day of the hefsek that ended it, also one that did not count for the period. */
+    var hefsek: LocalDate? = null
+        private set
+
+    /** From its first onah through the day of its hefsek, or of the earliest one there could be. */
+    val onahs: ClosedRange<OnahSlot> get() = start..OnahSlot(hefsek ?: earliestHefsek, Onah.DAY)
+
+    /** A hefsek on [day] ends it: one that [counts] for the period, or not too early for this flow. */
+    fun hefsekMade(
+        day: LocalDate,
+        counts: Boolean,
+    ) {
+        if (counts || day >= earliestHefsek) hefsek = day
+    }
+}
+
 /** A period start that sets vestos. */
 internal class Source(
     val id: String,
@@ -32,8 +56,8 @@ internal class Source(
     val countsForKavua: Boolean,
     /** Seen while vestos are stopped: it counts only as an irregular period, whose own vestos are kept. */
     val whileStopped: Boolean,
-    /** The cycle it began in, counted from 0. */
-    val cycle: Int,
+    /** Which of [VestRecord.flows] it began. */
+    val flow: Flow,
     /** Kept once for its date and haflagah, outside every pattern: blood on a bedikah, by [BedikahBlood.KEEP_THAT_ONAH]. */
     val keptOnce: Boolean,
     val place: Place,
@@ -97,6 +121,10 @@ internal class VestRecord(
     /** From the latest birth to the end of its months or "stopped nursing", by [AfterBirth.WHILE_NURSING]. */
     var nursing: OpenEndRange<OnahSlot>? = null
         private set
+
+    /** Every flow so far, the one in progress last. */
+    val flows: List<Flow>
+        field = mutableListOf()
     val sources: List<Source>
         field = mutableListOf()
     val pauses: List<Pause>
@@ -108,8 +136,8 @@ internal class VestRecord(
     val pregnancies: List<OnahSlot>
         field = mutableListOf()
 
-    /** Each time a bedikah found blood, with the cycle it was in, counted from 0. */
-    val bloodOnBedikah: List<Pair<Int, OnahSlot>>
+    /** Each time a bedikah found blood, with the flow it was in. */
+    val bloodOnBedikah: List<Pair<Flow, OnahSlot>>
         field = mutableListOf()
 
     /** Blood found on a bedikah, for the vest kavua it sets by the setting (BB 10:7; TH 1, 8:37). */
@@ -119,8 +147,8 @@ internal class VestRecord(
     /** The onah of the last period or finding entered: what comes after is known only if nothing more is entered. */
     val known: OnahSlot get() = listOfNotNull(sources.lastOrNull(), findings.lastOrNull()).maxOf { it.slot }
 
-    /** The periods a vest kavua from [findings] meets: a flow in the period a finding began is that finding's. */
-    val afterFindings: List<Source> get() = sources.filter { s -> findings.none { it.cycle == s.cycle } }
+    /** The flows a vest kavua from [findings] meets: one that a finding began, or was in, is that finding's. */
+    val afterFindings: List<Source> get() = sources.filter { s -> findings.none { it.flow == s.flow } }
 
     val kavuaAfterFindings: List<Source> get() = afterFindings.filter { it.countsForKavua }
 
@@ -188,11 +216,19 @@ internal class VestRecord(
         }
     }
 
-    /** Sets vestos from [onset], the start of a flow in the period numbered [cycle], unless it sets none. */
+    /** [onset] begins another flow, which a hefsek could end from [earliestHefsek]. */
+    fun beginFlow(
+        onset: EntryMoment,
+        earliestHefsek: LocalDate,
+    ) {
+        val type = onset.entry.type
+        flows += Flow(onset.slot, type == EntryType.BIRTH || type == EntryType.MISCARRIAGE, earliestHefsek)
+    }
+
+    /** Sets vestos from [onset], the start of the bleeding of the flow in progress, unless it sets none. */
     fun addSource(
         onset: EntryMoment,
         setsVestos: Boolean,
-        cycle: Int,
     ) {
         val e = onset.entry
         if (!setsVestos || !e.countsForVestos) return
@@ -232,20 +268,17 @@ internal class VestRecord(
                 segment,
                 forKavua,
                 stopped,
-                cycle,
+                flows.last(),
                 keptOnce,
                 e.place,
                 lechumraAfterBirth,
             )
     }
 
-    /** Blood on a bedikah in the period numbered [cycle]: what its onah leads, and by the setting a finding. */
-    fun bedikahFoundBlood(
-        item: EntryMoment,
-        cycle: Int,
-    ) {
+    /** Blood on a bedikah in the flow in progress: what its onah leads, and by the setting a finding. */
+    fun bedikahFoundBlood(item: EntryMoment) {
         val e = item.entry
-        bloodOnBedikah += cycle to item.slot
+        bloodOnBedikah += flows.last() to item.slot
         if (ves.bedikahBlood != BedikahBlood.AS_A_SIGHTING && ves.findingsSetAVest != FindingsSetAVest.NO_VEST) {
             findings +=
                 Source(
@@ -256,7 +289,7 @@ internal class VestRecord(
                     segment,
                     countsForKavua = false,
                     whileStopped = false,
-                    cycle = cycle,
+                    flow = flows.last(),
                     keptOnce = false,
                     place = e.place,
                     lechumraBy =

@@ -6,6 +6,11 @@ import app.fortyseah.data.StoredEntry
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.WhenWasIt
+import app.fortyseah.engine.facts.WhenWasIt.Days
+import app.fortyseah.engine.facts.WhenWasIt.Known
+import app.fortyseah.engine.facts.WhenWasIt.NowOrEarlier
+import app.fortyseah.engine.facts.WhenWasIt.TimeOf
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
@@ -18,10 +23,13 @@ import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.losAngeles
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
+import app.fortyseah.testing.at
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.lateSunsetSeparation
+import app.fortyseah.testing.mikvahNightStart
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.noteOnAnswer
 import app.fortyseah.testing.postponedSeparation
@@ -29,12 +37,12 @@ import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.testing.sunset
+import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.TickState
-import app.fortyseah.zmanim.instantIn
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.atTime
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -44,6 +52,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
@@ -66,6 +75,11 @@ class AppModelTest {
 
     /** Presses the phone's Back on the app past its first run: true when it was left to the phone. */
     private fun back() = pressBack(model.pastFirstRun())
+
+    /** Past midday on Sunday, from when the app no longer asks whether a new entry was over Shabbos. */
+    private fun afterMidday() {
+        now += 3.hours
+    }
 
     private fun todayTicks() = assertNotNull(model.calendar.today(now)).ticks
 
@@ -206,6 +220,8 @@ class AppModelTest {
 
     @Test
     fun thePressTimeIsTheEntryTimeAndTheCountdownSavesIt() {
+        // 5 PM there: nothing to ask about.
+        model.locations.chooseDefaultPlace(jerusalem)
         model.entry.press(Action.SIGHTING)
         val draft = assertNotNull(model.entry.draft)
         assertEquals(now, draft.at)
@@ -224,6 +240,7 @@ class AppModelTest {
 
     @Test
     fun anEditPausesAndOnlySubmitSaves() {
+        afterMidday()
         model.entry.press(Action.SIGHTING)
         model.entry.edit { it.copy(type = EntryType.BEDIKAH) }
         repeat(100) { model.entry.tick(1.seconds) }
@@ -242,6 +259,7 @@ class AppModelTest {
 
     @Test
     fun leavingTheAppWhileCountingSavesAtOnce() {
+        afterMidday()
         model.entry.press(Action.SIGHTING)
         model.leaveApp()
         assertNull(model.entry.draft)
@@ -450,7 +468,7 @@ class AppModelTest {
     @Test
     fun aMikvahPressedInTheSevenDaysKeepsThePressTime() {
         // Day 3 in the afternoon: not last night, which would make her permitted days early.
-        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 6))
+        press(Action.MIKVAH, sampleSeparation(), LocalDate(2026, 12, 6))
         assertEquals(now, model.entry.draft?.at)
         model.entry.submit()
         assertFalse(permitted())
@@ -459,15 +477,16 @@ class AppModelTest {
     /** Permitted now: the round button is for a sighting again. */
     private fun permitted() = assertNotNull(model.calendar.today(now)).view.action == Action.SIGHTING
 
-    /** With [history] in the store, she presses the mikvah button at [time] on [on]. */
-    private fun pressMikvah(
+    /** With [history] in the store, she presses the button for [action] at [time] on [on]. */
+    private fun press(
+        action: Action,
         history: History,
         on: LocalDate,
         time: LocalTime = LocalTime(14, 0),
     ) {
         store.add(history)
-        now = on.atTime(time).instantIn(brooklyn.timeZone)
-        model.entry.press(Action.MIKVAH)
+        now = on.at(time.hour, time.minute)
+        model.entry.press(action)
     }
 
     @Test
@@ -482,7 +501,7 @@ class AppModelTest {
         history: History,
         night: LocalDate,
     ) {
-        pressMikvah(history, night)
+        press(Action.MIKVAH, history, night)
         val draft = assertNotNull(model.entry.draft)
         assertEquals(night, model.calendar.entryDay(draft.type, draft.at, draft.place))
         assertFalse(draft.autoSave.running)
@@ -503,14 +522,14 @@ class AppModelTest {
     /** On Friday Dec 11 at 2 PM, with no mikvah entered on mikvah night, Thursday; the screen asks which night it was. */
     private fun askedWhichNight(): Pair<LocalDate, LocalDate> {
         val (thursday, friday) = LocalDate(2026, 12, 10) to LocalDate(2026, 12, 11)
-        pressMikvah(sampleSeparation(), friday)
-        assertAsks(thursday, friday)
+        press(Action.MIKVAH, sampleSeparation(), friday)
+        assertAsks(Days(listOf(thursday, friday)))
         return thursday to friday
     }
 
-    private fun assertAsks(vararg nights: LocalDate) {
+    private fun assertAsks(asked: WhenWasIt) {
         val draft = assertNotNull(model.entry.draft)
-        assertEquals(nights.toList(), draft.nights)
+        assertEquals(asked, draft.asked)
         assertFalse(draft.timeChosen || draft.autoSave.running)
     }
 
@@ -520,7 +539,7 @@ class AppModelTest {
         model.entry.submit()
         model.leaveApp()
         assertNotNull(model.entry.draft, "neither Submit nor leaving the app saves it")
-        model.entry.saveNight(lastNight)
+        model.entry.saveOn(lastNight)
         assertNull(model.entry.draft)
         assertTrue(permitted(), "she went last night")
     }
@@ -528,18 +547,18 @@ class AppModelTest {
     @Test
     fun aMikvahOfTonightEnteredADayLateCountsFromNightfall() {
         val (_, tonight) = askedWhichNight()
-        model.entry.saveNight(tonight)
+        model.entry.saveOn(tonight)
         assertCountsFromNightfall(tonight)
     }
 
     @Test
     fun anotherNightCanBePickedWhileItAsks() {
-        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 13))
-        assertAsks(LocalDate(2026, 12, 12), LocalDate(2026, 12, 13))
+        press(Action.MIKVAH, sampleSeparation(), LocalDate(2026, 12, 13))
+        assertAsks(Days(listOf(LocalDate(2026, 12, 12), LocalDate(2026, 12, 13))))
         val mikvahNight = LocalDate(2026, 12, 10)
         model.entry.pickDate(mikvahNight)
         val picked = assertNotNull(model.entry.draft)
-        assertTrue(picked.timeChosen && picked.nights.isEmpty())
+        assertTrue(picked.timeChosen && picked.asked == Known)
         assertEquals(model.calendar.usualTime(EntryType.MIKVAH, mikvahNight, brooklyn), picked.at)
         // It stays the night she picked through another type and another city.
         model.entry.pickType(EntryType.SIGHTING)
@@ -547,22 +566,22 @@ class AppModelTest {
         model.entry.pickPlace(jerusalem)
         val kept = assertNotNull(model.entry.draft)
         assertEquals(mikvahNight, model.calendar.entryDay(kept.type, kept.at, kept.place))
-        assertTrue(kept.nights.isEmpty())
+        assertEquals(Known, kept.asked)
     }
 
     @Test
     fun itAsksAfterSheChangedTheTimeOfAnotherTypeToo() {
-        val nights = askedWhichNight().toList().toTypedArray()
+        val nights = askedWhichNight().toList()
         model.entry.pickType(EntryType.SIGHTING)
         model.entry.pickClock(LocalTime(9, 0))
         model.entry.pickType(EntryType.MIKVAH)
-        assertAsks(*nights)
+        assertAsks(Days(nights))
     }
 
     @Test
     fun aCityWhereNightfallIsStillAheadStopsTheCountdown() {
         // 6:15 PM on mikvah night: night in Brooklyn, not yet in Miami.
-        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 10), LocalTime(18, 15))
+        press(Action.MIKVAH, sampleSeparation(), LocalDate(2026, 12, 10), LocalTime(18, 15))
         assertTrue(assertNotNull(model.entry.draft).autoSave.running)
         model.locations.foundPlace(miami)
         val there = assertNotNull(model.entry.draft)
@@ -572,7 +591,7 @@ class AppModelTest {
 
     @Test
     fun beforeAPostponedNightOnlySheSavesAMikvah() {
-        pressMikvah(postponedSeparation(), LocalDate(2027, 10, 10), LocalTime(22, 0))
+        press(Action.MIKVAH, postponedSeparation(), LocalDate(2027, 10, 10), LocalTime(22, 0))
         val draft = assertNotNull(model.entry.draft)
         assertFalse(draft.autoSave.running)
         model.leaveApp()
@@ -581,7 +600,7 @@ class AppModelTest {
 
     @Test
     fun theButtonOpensTheMikvahAlreadyEnteredForTonight() {
-        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 10))
+        press(Action.MIKVAH, sampleSeparation(), LocalDate(2026, 12, 10))
         model.entry.submit()
         val entered = store.entries.active().last()
 
@@ -606,7 +625,7 @@ class AppModelTest {
 
     @Test
     fun anotherTypeOnTheMikvahTheButtonOpenedIsANewEntry() {
-        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 10))
+        press(Action.MIKVAH, sampleSeparation(), LocalDate(2026, 12, 10))
         model.entry.submit()
         val before = store.entries.active()
         model.entry.press(Action.MIKVAH)
@@ -646,7 +665,7 @@ class AppModelTest {
 
     @Test
     fun withTonightsMikvahEnteredOneOfAnotherDayIsStillANewEntry() {
-        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 10))
+        press(Action.MIKVAH, sampleSeparation(), LocalDate(2026, 12, 10))
         model.entry.submit()
         val earlier = LocalDate(2026, 11, 12)
         model.entry.pressOn(earlier, Action.SIGHTING)
@@ -658,13 +677,13 @@ class AppModelTest {
 
     @Test
     fun itAsksHoweverSheComesToAMikvah() {
-        val nights = askedWhichNight().toList().toTypedArray()
+        val nights = askedWhichNight().toList()
         // From another type and back; its own time is there in between.
         model.entry.pickType(EntryType.SIGHTING)
         assertEquals(now, assertNotNull(model.entry.draft).at)
         assertTrue(assertNotNull(model.entry.draft).timeChosen)
         model.entry.pickType(EntryType.MIKVAH)
-        assertAsks(*nights)
+        assertAsks(Days(nights))
         // In Jerusalem it is night already: tonight's, with nothing to ask.
         model.entry.pickPlace(jerusalem)
         val there = assertNotNull(model.entry.draft)
@@ -674,7 +693,7 @@ class AppModelTest {
 
     @Test
     fun fromNightfallAMikvahCountsDownAsTonights() {
-        pressMikvah(sampleSeparation(), LocalDate(2026, 12, 11), LocalTime(18, 0))
+        press(Action.MIKVAH, sampleSeparation(), LocalDate(2026, 12, 11), LocalTime(18, 0))
         val draft = assertNotNull(model.entry.draft)
         assertTrue(draft.timeChosen && draft.autoSave.running)
         assertEquals(now, draft.at)
@@ -683,7 +702,7 @@ class AppModelTest {
     @Test
     fun aMikvahSavedAsLastNightsCanBeChangedToTonight() {
         val (lastNight, tonight) = askedWhichNight()
-        model.entry.saveNight(lastNight)
+        model.entry.saveOn(lastNight)
         val saved = store.entries.active().last()
         // As if this entry were not there, tonight can be picked; with it there, no mikvah is due.
         assertEquals(listOf(lastNight, tonight), model.calendar.mikvahNights(brooklyn, changing = saved).offered)
@@ -694,8 +713,312 @@ class AppModelTest {
         assertFalse(permitted())
     }
 
+    /** On Motzei Shabbos, Dec 5, she presses Hefsek [atHour], her sighting being of [sightedOn]. */
+    private fun hefsekAfterShabbos(
+        sightedOn: String,
+        atHour: Int = 19,
+    ) = press(
+        Action.HEFSEK,
+        History().apply { sighting("${sightedOn}T10:00") },
+        LocalDate(2026, 12, 5),
+        LocalTime(atHour, 0),
+    )
+
+    /** On Motzei Shabbos, Dec 12, while permitted, she presses Sighting; the screen asks whether it was now. */
+    private fun askedNowOrEarlier() {
+        press(Action.SIGHTING, sampleCycle(), LocalDate(2026, 12, 12), LocalTime(19, 0))
+        assertAsks(NowOrEarlier)
+    }
+
+    /** The one hefsek saved is of [day], and mikvah night after it is on [mikvahNight]. */
+    private fun assertHefsek(
+        day: LocalDate,
+        mikvahNight: LocalDate,
+    ) {
+        assertNull(model.entry.draft)
+        val hefsek = store.entries.active().single { it.type == EntryType.HEFSEK }
+        assertEquals(day, model.calendar.entryDay(hefsek.type, hefsek.at, hefsek.place))
+        val status = assertNotNull(model.calendar.day(mikvahNight, now)).status
+        assertIs<StatusLine.MikvahTonight>(status, "$status")
+    }
+
+    @Test
+    fun aHefsekOfFridayEnteredAfterShabbosGivesFridaysMikvahNight() {
+        val (friday, shabbos) = LocalDate(2026, 12, 4) to LocalDate(2026, 12, 5)
+        hefsekAfterShabbos("2026-11-30")
+        assertAsks(Days(listOf(friday, shabbos)))
+        model.entry.saveOn(friday)
+        assertHefsek(friday, mikvahNight = LocalDate(2026, 12, 11))
+        store.entries.delete(model.waiting.id)
+        model.entry.press(Action.HEFSEK)
+        model.entry.saveOn(shabbos)
+        assertHefsek(shabbos, mikvahNight = LocalDate(2026, 12, 12))
+    }
+
+    @Test
+    fun withOneDayPossibleAHefsekCountsDownAsAlways() {
+        hefsekAfterShabbos("2026-12-01")
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(Known, draft.asked)
+        assertTrue(draft.autoSave.running)
+        model.entry.submit()
+        assertHefsek(LocalDate(2026, 12, 5), mikvahNight = LocalDate(2026, 12, 12))
+    }
+
+    @Test
+    fun nowSavesAtThePress() {
+        askedNowOrEarlier()
+        val pressed = now
+        now += 3.minutes
+        model.entry.saveNow()
+        assertNull(model.entry.draft)
+        assertEquals(EntryType.SIGHTING to pressed, model.waiting.run { type to at })
+    }
+
+    @Test
+    fun nothingSavesUntilSheAnswers() {
+        askedNowOrEarlier()
+        val before = store.entries.active()
+        model.entry.submit()
+        model.entry.tick(1.minutes)
+        model.leaveApp()
+        now += 1.hours
+        model.returnToApp()
+        assertAsks(NowOrEarlier)
+        assertEquals(before, store.entries.active())
+    }
+
+    @Test
+    fun anEarlierDayStillNeedsItsTime() {
+        askedNowOrEarlier()
+        val friday = LocalDate(2026, 12, 11)
+        model.entry.pickDate(friday)
+        val picked = assertNotNull(model.entry.draft)
+        assertEquals(Known, picked.asked)
+        assertFalse(picked.timeChosen)
+        model.entry.pickClock(LocalTime(20, 0))
+        model.entry.submit()
+        assertEquals(friday.at(20), model.waiting.at)
+    }
+
+    @Test
+    fun aTimeSheSetIsNotAskedOver() {
+        askedNowOrEarlier()
+        model.entry.pickClock(LocalTime(18, 30))
+        model.entry.pickType(EntryType.SHAILAH)
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(Known, draft.asked)
+        assertEquals(LocalDate(2026, 12, 12).at(18, 30), draft.at)
+    }
+
+    @Test
+    fun aBedikahAfterSunsetOpensOnTheDayThatEnded() {
+        val ended = LocalDate(2026, 12, 8)
+        press(Action.SIGHTING, sampleSeparation(), LocalDate(2026, 12, 9), LocalTime(0, 30))
+        model.entry.pickType(EntryType.BEDIKAH)
+        assertAsks(TimeOf(ended))
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(ended, model.calendar.entryDay(draft.type, draft.at, draft.place))
+        // Another type has the press again, and a city found meanwhile is still this entry's.
+        model.entry.pickType(EntryType.SHAILAH)
+        assertEquals(now, model.entry.draft?.at)
+        model.entry.pickType(EntryType.BEDIKAH)
+        model.locations.foundPlace(miami)
+        assertAsks(TimeOf(ended))
+        model.entry.pickClock(LocalTime(17, 0))
+        model.entry.submit()
+        assertEquals(ended.at(17, 0, miami) to miami, model.waiting.run { at to place })
+    }
+
+    @Test
+    fun aDaySheHasStillToGiveATimeStaysHers() {
+        askedNowOrEarlier()
+        // Today, but earlier: neither another type nor another city asks again or takes the press.
+        model.entry.pickDate(LocalDate(2026, 12, 12))
+        model.entry.pickType(EntryType.SHAILAH)
+        model.entry.pickPlace(losAngeles)
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(Known, draft.asked)
+        assertFalse(draft.timeChosen)
+        assertEquals(LocalDate(2026, 12, 12), model.calendar.entryDay(draft.type, draft.at, draft.place))
+    }
+
+    @Test
+    fun theNextMorningItStillAsksAboutTheMomentOfThePress() {
+        hefsekAfterShabbos("2026-11-30")
+        val pressed = now
+        now = LocalDate(2026, 12, 6).at(8)
+        for (type in listOf(EntryType.SIGHTING, EntryType.SHAILAH, EntryType.BEDIKAH)) {
+            model.entry.pickType(type)
+            assertAsks(NowOrEarlier)
+            assertEquals(pressed, model.entry.draft?.at, "$type")
+        }
+        model.entry.pickType(EntryType.HEFSEK)
+        assertAsks(Days(listOf(LocalDate(2026, 12, 4), LocalDate(2026, 12, 5))))
+    }
+
+    @Test
+    fun aCityPickedAfterMidnightLeavesThePressAsItWas() {
+        press(Action.SIGHTING, sampleCycle(), LocalDate(2026, 12, 12), LocalTime(23, 50))
+        val pressed = now
+        now += 1.hours
+        model.entry.pickPlace(miami)
+        assertAsks(NowOrEarlier)
+        model.entry.saveNow()
+        assertEquals(pressed to miami, model.waiting.run { at to place })
+    }
+
+    @Test
+    fun aBedikahPressedBeforeSunsetIsNotAskedAboutAfterIt() {
+        // Pressed at 4:25 PM; Bedikah tapped at 4:33, after sunset.
+        press(Action.SIGHTING, sampleSeparation(), LocalDate(2026, 12, 8), LocalTime(16, 25))
+        val pressed = now
+        now += 8.minutes
+        model.entry.pickType(EntryType.BEDIKAH)
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(Known to pressed, draft.asked to draft.at)
+    }
+
+    @Test
+    fun thePressIsNoTimeOfADayPickedWhileItAsked() {
+        val friday = LocalDate(2026, 12, 4)
+        hefsekAfterShabbos("2026-11-30")
+        model.entry.pickDate(friday)
+        model.entry.pickType(EntryType.SIGHTING)
+        val sighting = assertNotNull(model.entry.draft)
+        assertFalse(sighting.timeChosen)
+        assertEquals(friday, model.calendar.entryDay(sighting.type, sighting.at, sighting.place))
+        model.entry.cancel()
+        // A time she set herself moves with the day.
+        model.entry.press(Action.SIGHTING)
+        model.entry.pickClock(LocalTime(18, 30))
+        model.entry.pickType(EntryType.HEFSEK)
+        model.entry.pickDate(friday)
+        model.entry.pickType(EntryType.SIGHTING)
+        val set = assertNotNull(model.entry.draft)
+        assertTrue(set.timeChosen)
+        assertEquals(friday.at(18, 30), set.at)
+    }
+
+    @Test
+    fun aShailahAboutTodaysBedikahIsNotAskedAboutOnSundayMorning() {
+        store.add(sampleSeparation())
+        now = LocalDate(2026, 12, 6).at(9)
+        model.bedikos.askAboutBedikah(model.bedikos.bedikahDays(now).last())
+        val draft = assertNotNull(model.entry.draft)
+        assertEquals(Known to now, draft.asked to draft.at)
+        assertEquals(BedikahSlot.OfDay(1), draft.slot)
+        assertTrue(draft.autoSave.running)
+    }
+
+    @Test
+    fun aShailahOfTheWeekPageIsOfItsPressInAnyCityButAnotherTypeIsAskedAbout() {
+        store.add(sampleSeparation())
+        now = LocalDate(2026, 12, 6).at(9)
+        val today = model.bedikos.bedikahDays(now).last()
+        // As on a phone, no two looks at the clock are the same.
+        clock.beforeRead = { clock.time += 1.milliseconds }
+        model.bedikos.askAboutBedikah(today)
+        val pressed = assertNotNull(model.entry.draft).openedAt
+        for (change in listOf({}, { model.locations.foundPlace(jerusalem) }, { model.entry.pickPlace(miami) })) {
+            change()
+            assertEquals(Known to pressed, model.entry.draft?.run { asked to at })
+        }
+        model.entry.pickType(EntryType.SIGHTING)
+        assertAsks(NowOrEarlier)
+        model.entry.pickType(EntryType.SHAILAH)
+        assertEquals(Known, model.entry.draft?.asked)
+        model.entry.pickKind(ShailahKind.SPOTTING)
+        assertAsks(NowOrEarlier)
+    }
+
+    @Test
+    fun aShailahAboutABedikahAfterSunsetIsOfTheDayThatEndedHoweverSheComesToIt() {
+        val ended = LocalDate(2026, 12, 8)
+        press(Action.SIGHTING, sampleSeparation(), LocalDate(2026, 12, 9), LocalTime(0, 30))
+        model.entry.pickType(EntryType.SHAILAH)
+        assertEquals(Known, model.entry.draft?.asked)
+        model.entry.pickKind(ShailahKind.BEDIKAH)
+        assertAsks(TimeOf(ended))
+        // About a spot, or a sighting, it is of the press again.
+        model.entry.pickKind(ShailahKind.SPOTTING)
+        assertEquals(Known to now, model.entry.draft?.run { asked to at })
+        model.entry.pickKind(ShailahKind.BEDIKAH)
+        model.entry.pickType(EntryType.SIGHTING)
+        assertEquals(Known to now, model.entry.draft?.run { asked to at })
+        model.entry.pickType(EntryType.SHAILAH)
+        assertAsks(TimeOf(ended))
+        model.entry.pickClock(LocalTime(9, 0))
+        model.entry.submit()
+        assertEquals(ended.at(9) to BedikahSlot.OfDay(1), model.waiting.run { at to bedikahSlot })
+    }
+
+    @Test
+    fun aSavedShailahIsNotAskedAboutOnceItIsOfABedikah() {
+        store.add(sampleSeparation())
+        now = LocalDate(2026, 12, 8).at(21)
+        model.entry.openEntry(store.entries.add(EntryType.SHAILAH, now, brooklyn, kind = ShailahKind.SPOTTING).id)
+        model.entry.pickKind(ShailahKind.BEDIKAH)
+        assertEquals(Known to now, model.entry.draft?.run { asked to at })
+    }
+
+    @Test
+    fun theDayCardsButtonAsksOnTheDayInProgressAndNotOnAnEarlierOne() {
+        val shabbos = LocalDate(2026, 12, 12)
+        store.add(sampleCycle())
+        now = shabbos.at(19)
+        model.entry.pressOn(shabbos, Action.SIGHTING)
+        assertAsks(NowOrEarlier)
+        model.entry.cancel()
+        model.entry.pressOn(shabbos.plusDays(-1), Action.SIGHTING)
+        assertEquals(Known to false, model.entry.draft?.run { asked to timeChosen })
+    }
+
+    @Test
+    fun theQuestionFollowsThePlace() {
+        val days = Days(listOf(LocalDate(2026, 12, 4), LocalDate(2026, 12, 5)))
+        hefsekAfterShabbos("2026-11-30", atHour = 18)
+        assertAsks(days)
+        // 3 PM there, still Shabbos.
+        model.locations.foundPlace(losAngeles)
+        val there = assertNotNull(model.entry.draft)
+        assertEquals(losAngeles to Known, there.place to there.asked)
+        model.entry.pickPlace(brooklyn)
+        assertAsks(days)
+        // A day she picked herself is not asked about again.
+        model.entry.pickDate(LocalDate(2026, 12, 5))
+        model.entry.pickPlace(brooklyn.copy(label = "Home"))
+        assertEquals(Known, model.entry.draft?.asked)
+    }
+
+    @Test
+    fun onSundayAfterMiddayAndOnAWeekdayNothingIsAsked() {
+        store.add(sampleCycle())
+        for (day in listOf(13, 15)) {
+            now = LocalDate(2026, 12, day).at(14)
+            for (action in Action.entries) {
+                model.entry.press(action)
+                val draft = assertNotNull(model.entry.draft)
+                assertEquals(Known, draft.asked, "$action")
+                assertTrue(draft.autoSave.running, "$action")
+                model.entry.cancel()
+            }
+            model.entry.press(Action.SIGHTING)
+            model.entry.showMore()
+            for (type in assertNotNull(model.entry.draft).types) {
+                model.entry.pickType(type)
+                val draft = assertNotNull(model.entry.draft)
+                assertEquals(Known, draft.asked, "$type")
+                // Any change of the type stops the countdown, so there is none to compare.
+                assertTrue(draft.timeChosen, "$type")
+            }
+            model.entry.cancel()
+        }
+    }
+
     @Test
     fun aSavedEntryCanBeChangedOrDeletedAndBroughtBack() {
+        afterMidday()
         model.entry.press(Action.SIGHTING)
         model.entry.submit()
         val id =
@@ -733,6 +1056,7 @@ class AppModelTest {
 
     @Test
     fun autoSaveOffMeansSubmitOnly() {
+        afterMidday()
         store.settings.put(PhoneValue.AUTO_SAVE_SECONDS, JsonPrimitive(0))
         model.entry.press(Action.SIGHTING)
         assertNull(
@@ -746,6 +1070,7 @@ class AppModelTest {
 
     @Test
     fun theTodayScreenFollowsTheEntries() {
+        afterMidday()
         assertEquals(
             Action.SIGHTING,
             model.calendar
@@ -780,7 +1105,7 @@ class AppModelTest {
         assertFalse(day(16).isFuture)
         assertTrue(day(17).isFuture)
         val week = model.bedikos.bedikahDays(now).single()
-        assertTrue(week.isToday)
+        assertFalse(week.isToday, "an entry made now is of the calendar's date")
         model.bedikos.tapBedikah(week.ticks.last(), week.date)
         assertEquals(now, model.waiting.at)
         assertTrue(todayTicks().all { it.state == TickState.DONE })
@@ -934,20 +1259,147 @@ class AppModelTest {
     }
 
     @Test
-    fun aTickAfterSunsetIsMarkedEverywhere() {
+    fun onlyATimeSheSetAfterSunsetIsMarkedAndThatEverywhere() {
         store.add(sampleSeparation())
         // Sunday 6 December in Brooklyn: the afternoon bedikah at 3 PM, before sunset, has no hint.
         now = Instant.parse("2026-12-06T20:00:00Z")
         model.bedikos.tapBedikah(todayTicks()[1])
-        // The morning one ticked at 6 PM, after sunset: saved as she ticked it, with the quiet hint (decided Dec 13).
+        model.saves.confirmed()
+        // The morning one ticked at 6 PM, after sunset: saved at its usual time that day, with no hint.
         now = Instant.parse("2026-12-06T23:00:00Z")
         model.bedikos.tapBedikah(todayTicks()[0])
-        val marks = listOf(true, false)
-        assertEquals(marks, todayTicks().map { it.fact?.timing?.afterSunset == true })
-        val week = model.bedikos.bedikahDays(now).last()
-        assertEquals(marks, week.ticks.map { it.fact?.timing?.afterSunset == true })
-        assertEquals(marks, card(6).map { it.fact?.timing?.afterSunset == true })
-        assertTrue(todayTicks().all { it.state == TickState.DONE })
+        assertEquals(LocalDate(2026, 12, 6).at(9), model.waiting.at)
+
+        fun assertMarked(vararg marks: Boolean) {
+            val week = model.bedikos.bedikahDays(now).last()
+            for (ticks in listOf(todayTicks(), week.ticks, card(6))) {
+                assertEquals(marks.toList(), ticks.map { it.fact?.timing?.afterSunset == true })
+                assertTrue(ticks.all { it.state == TickState.DONE })
+            }
+        }
+        assertMarked(false, false)
+        // Its time set to 6 PM by her: that is when it was, with the quiet hint.
+        model.entry.openEntry(model.waiting.id)
+        model.entry.pickClock(LocalTime(18, 0))
+        model.entry.submit()
+        assertMarked(true, false)
+    }
+
+    @Test
+    fun doneOnAReminderAfterSunsetIsSavedInItsTimeThatDay() {
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-06T23:00:00Z")
+        val sunday = LocalDate(2026, 12, 6)
+        model.bedikos.checkOff(BedikahSlot.OfDay(2), sunday)
+        assertTrue(model.waiting.at < model.calendar.sunset(sunday, brooklyn))
+        assertEquals(listOf(TickState.OPEN, TickState.DONE), card(6).map { it.state })
+    }
+
+    @Test
+    fun aBedikahCheckedOffAtNightMovesNothingInAnyPreset() {
+        // Synthetic: day 1 is Monday Dec 7 and day 7 Sunday Dec 13.
+        val separated = sampleSeparation("2026-12-06T15:00")
+        for (preset in PresetId.entries - PresetId.CUSTOM) {
+            for (day in listOf(7, 13).map { LocalDate(2026, 12, it) }) {
+                for (after in listOf(21.hours, 24.5.hours)) assertMovesNothing(separated, preset, day, after)
+            }
+        }
+    }
+
+    /** With [separated] under [preset], a bedikah of [day] tapped on Today, [after] its midnight, is saved in its time. */
+    private fun assertMovesNothing(
+        separated: History,
+        preset: PresetId,
+        day: LocalDate,
+        after: Duration,
+    ) {
+        val store = freshStore(clock).also { it.settings.saveBedikahPlan(EVERY_BEDIKAH) }
+        val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
+        model.settings.choosePreset(preset)
+        store.add(separated)
+
+        fun mikvahNight() = store.mikvahNightStart(model.settings.halachic(), brooklyn, now)
+        // Day 1's own is checked off in its time.
+        if (day != LocalDate(2026, 12, 7)) {
+            store.entries.add(EntryType.BEDIKAH, separated.at("2026-12-07T10:00"), brooklyn)
+        }
+        now = separated.at("${day}T00:00") + after
+        val night = mikvahNight()
+        model.bedikos.tapBedikah(assertNotNull(model.calendar.today(now)).ticks.first())
+        assertEquals(night, mikvahNight(), "$preset, $day after $after")
+        assertEquals(separated.at("${day}T09:00"), model.waiting.at, "$preset, $day after $after")
+    }
+
+    @Test
+    fun afterMidnightTheBedikosAreStillOfTheDayThatEnded() {
+        // Synthetic: 12:30 AM on Wednesday Dec 9, day 6, before its bedikah may begin.
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-09T05:30:00Z")
+        val tuesday = LocalDate(2026, 12, 8)
+        val shown = model.bedikos.bedikahDays(now).last()
+        assertEquals(tuesday to false, shown.date to shown.isToday)
+        // A shailah about one is of its time that day, and waits for Save.
+        model.bedikos.askAboutBedikah(shown)
+        val ask = assertNotNull(model.entry.draft)
+        assertEquals(tuesday.at(9), ask.at)
+        assertNull(ask.autoSave.total)
+        model.entry.cancel()
+        model.bedikos.tapBedikah(todayTicks().first())
+        assertEquals(listOf(TickState.DONE, TickState.OPEN), card(8).map { it.state })
+        // Wednesday's own card is today's, but its bedikos wait.
+        val wednesday = assertNotNull(model.calendar.day(LocalDate(2026, 12, 9), now))
+        assertFalse(wednesday.isFuture)
+        assertTrue(wednesday.bedikosAhead)
+        now = Instant.parse("2026-12-09T13:00:00Z")
+        assertFalse(assertNotNull(model.calendar.day(LocalDate(2026, 12, 9), now)).bedikosAhead)
+    }
+
+    @Test
+    fun fromSunsetUntilTheNextMayBeginTheBedikosOnTodaySayWhichDayTheyAreOf() {
+        store.add(sampleSeparation())
+        val (tuesday, wednesday) = (8..9).map { LocalDate(2026, 12, it) }
+
+        fun ended(at: Instant) = assertNotNull(model.calendar.today(at)).endedDay?.run { date to day }
+        assertNull(ended(tuesday.at(15)))
+        for (at in listOf(tuesday.at(21), wednesday.at(0, 30))) assertEquals(tuesday to 5, ended(at))
+        assertNull(ended(wednesday.at(8)))
+    }
+
+    @Test
+    fun aBedikahEnteredBeforeItsDayMayBeginFillsThatDaysMorning() {
+        // Synthetic: 6:30 AM on Wednesday Dec 9, day 6, before sunrise: too early, and shown so on that day.
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-09T11:30:00Z")
+        model.bedikos.tapBedikah(todayTicks().first())
+        model.saves.confirmed()
+        model.entry.press(Action.SIGHTING)
+        model.entry.pickType(EntryType.BEDIKAH)
+        // It asks for a time on the day that ended; she says it was this morning.
+        model.entry.pickDate(LocalDate(2026, 12, 9))
+        model.entry.pickClock(LocalTime(6, 30))
+        model.entry.submit()
+        assertEquals(BedikahSlot.OfDay(1), model.waiting.bedikahSlot)
+        assertNotNull(
+            card(9)
+                .first()
+                .fact
+                ?.timing
+                ?.tooEarly,
+        )
+    }
+
+    @Test
+    fun aBedikahEnteredOnceTheSevenDaysEndedTakesNoPlaceInTheDay() {
+        // An hour after what ended them: the mikvah of Thursday Dec 10, day 7, or a sighting on Tuesday evening, day 5.
+        val sightedAgain = sampleSeparation().apply { sighting("2026-12-08T20:00") }
+        for ((history, day) in listOf(sampleCycle() to 10, sightedAgain to 8)) {
+            store.entries.active().forEach { store.entries.delete(it.id) }
+            press(Action.SIGHTING, history, LocalDate(2026, 12, day), LocalTime(21, 0))
+            model.entry.pickType(EntryType.BEDIKAH)
+            model.entry.submit()
+            assertNull(model.waiting.bedikahSlot, "$day")
+            model.saves.confirmed()
+        }
     }
 
     @Test
@@ -1032,7 +1484,7 @@ class AppModelTest {
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-05T15:00:00Z"),
                 brooklyn,
-                kind = ShailahKind.STAIN,
+                kind = ShailahKind.SPOTTING,
             )
         now = Instant.parse("2026-12-05T16:00:00Z")
         assertEquals(
@@ -1144,7 +1596,7 @@ class AppModelTest {
         model.entry.pickType(EntryType.SHAILAH)
         model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, outcome = ShailahOutcome.CONTINUE) }
         val preview = model.shailahs.previewDraft(assertNotNull(model.entry.draft))
-        assertFalse(StatusLine.BedikahNeeded in preview.lines)
+        assertFalse(StatusLine.BedikahNeeded in preview.today.lines)
     }
 
     @Test
@@ -1156,7 +1608,12 @@ class AppModelTest {
         model.entry.edit { it.copy(kind = ShailahKind.BEDIKAH, note = "  day 2  ", outcome = ShailahOutcome.NIDDAH) }
         val draft = assertNotNull(model.entry.draft)
         // Niddah would start the count again: a hefsek comes next.
-        assertEquals(Action.HEFSEK, model.shailahs.previewDraft(draft).action)
+        assertEquals(
+            Action.HEFSEK,
+            model.shailahs
+                .previewDraft(draft)
+                .today.action,
+        )
         model.entry.submit()
         val saved = store.entries.active().single { it.type == EntryType.SHAILAH }
         assertEquals(ShailahKind.BEDIKAH, saved.shailahKind)
@@ -1176,22 +1633,124 @@ class AppModelTest {
         assertEquals(1, model.shailahs.openShailahs().size)
     }
 
-    @Test
-    fun shailahIsNotOfferedBeforeTheHefsek() {
-        store.entries.add(EntryType.SIGHTING, Instant.parse("2026-11-29T15:00:00Z"), brooklyn)
-        now = Instant.parse("2026-11-30T15:00:00Z")
-        assertEquals(
-            Action.HEFSEK,
-            model.calendar
-                .today(now)
-                ?.view
-                ?.action,
-        )
+    /** On Thursday Dec 3, the first day for a hefsek, she opens the button and picks Shailah in its place. */
+    private fun asksBeforeTheHefsek(): EntryDraft {
+        store.add(sampleSighting())
+        now = Instant.parse("2026-12-03T15:00:00Z")
         model.entry.press(Action.HEFSEK)
-        assertFalse(EntryType.SHAILAH in assertNotNull(model.entry.draft).types)
-        model.entry.cancel()
-        model.entry.press(Action.SIGHTING)
         assertTrue(EntryType.SHAILAH in assertNotNull(model.entry.draft).types)
+        model.entry.pickType(EntryType.SHAILAH)
+        return assertNotNull(model.entry.draft)
+    }
+
+    /** What the open entry can be about, what it is about now, and its answer. */
+    private fun about() = assertNotNull(model.entry.draft).run { Triple(kinds, kind, outcome) }
+
+    private val onlySpotting = Triple(EntryChoices.beforeHefsek, ShailahKind.SPOTTING, ShailahOutcome.PENDING)
+
+    @Test
+    fun beforeAHefsekAShailahCanOnlyBeSpotting() {
+        val spot = asksBeforeTheHefsek()
+        assertEquals(onlySpotting, about())
+        assertFalse(spot.aboutBedikah)
+        model.entry.cancel()
+
+        // In the seven days it can be about anything, and she says what.
+        store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        model.entry.press(Action.MIKVAH)
+        model.entry.pickType(EntryType.SHAILAH)
+        assertEquals(Triple(ShailahKind.entries, null, ShailahOutcome.PENDING), about())
+    }
+
+    @Test
+    fun whatAShailahCanBeAboutGoesByItsOwnDayAndTime() {
+        // From the wait to a day before her period, when she was permitted: there a spot waits for an answer.
+        asksBeforeTheHefsek()
+        model.entry.pickDate(LocalDate(2026, 11, 25))
+        assertEquals(Triple(ShailahKind.entries, null, ShailahOutcome.PENDING), about(), "she says what")
+        model.entry.pickDate(LocalDate(2026, 12, 2))
+        assertEquals(onlySpotting, about())
+        model.entry.cancel()
+
+        // The card of the hefsek's day: before it only a spot, that evening anything, and it can be answered.
+        store.entries.add(EntryType.HEFSEK, Instant.parse("2026-12-03T20:00:00Z"), brooklyn)
+        now = Instant.parse("2026-12-04T15:00:00Z")
+        model.entry.pressOn(LocalDate(2026, 12, 3), Action.HEFSEK)
+        model.entry.pickType(EntryType.SHAILAH)
+        model.entry.pickClock(LocalTime(21, 0))
+        assertEquals(Triple(ShailahKind.entries, null, ShailahOutcome.PENDING), about())
+        model.entry.pickKind(ShailahKind.BEDIKAH)
+        model.entry.pickOutcome(ShailahOutcome.NIDDAH)
+        val picked = Triple(ShailahKind.entries, ShailahKind.BEDIKAH, ShailahOutcome.NIDDAH)
+        assertEquals(picked, about())
+        // The wrong hour and back, by way of another of the wait: what she picked is there again.
+        for (hour in listOf(13, 14)) {
+            model.entry.pickClock(LocalTime(hour, 0))
+            assertEquals(onlySpotting, about())
+        }
+        model.entry.pickClock(LocalTime(21, 0))
+        assertEquals(picked, about())
+        // Spotting she taps herself is picked too, and her answer stays as on any change of kind.
+        model.entry.pickClock(LocalTime(13, 0))
+        model.entry.pickKind(ShailahKind.SPOTTING)
+        model.entry.pickClock(LocalTime(21, 0))
+        assertEquals(picked.copy(second = ShailahKind.SPOTTING), about())
+    }
+
+    @Test
+    fun aKeptSpotMovedIntoTheSevenDaysCanBeAnswered() {
+        store.add(sampleSeparation())
+        now = Instant.parse("2026-12-06T15:00:00Z")
+        val at = Instant.parse("2026-12-02T15:00:00Z")
+        val spot = store.entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.SPOTTING)
+        model.entry.openEntry(spot.id)
+        assertEquals(onlySpotting, about())
+        model.entry.pickDate(LocalDate(2026, 12, 5))
+        assertEquals(Triple(ShailahKind.entries, ShailahKind.SPOTTING, ShailahOutcome.PENDING), about())
+    }
+
+    @Test
+    fun aKeptSpotOpenedMonthsLaterIsStillOnlyKept() {
+        store.add(sampleSeparation())
+        val at = Instant.parse("2026-12-02T15:00:00Z")
+        val spot = store.entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.SPOTTING)
+        now = Instant.parse("2027-03-10T15:00:00Z")
+        model.entry.openEntry(spot.id)
+        assertEquals(onlySpotting, about())
+    }
+
+    @Test
+    fun aSpotBeforeAHefsekIsNotAnOpenShailah() {
+        val day = LocalDate(2026, 12, 3)
+        asksBeforeTheHefsek()
+        val before = todayLines()
+        model.entry.submit()
+        val spot = store.entries.active().single { it.type == EntryType.SHAILAH }
+        now += 1.minutes
+        assertTrue(model.shailahs.openShailahs().isEmpty())
+        assertEquals(before, todayLines())
+        val card = assertNotNull(model.calendar.day(day, now))
+        assertEquals(listOf(spot.id), card.entries.map { it.id })
+        assertTrue(card.openShailahs.isEmpty())
+        // Opened again it is as it was made: only a spot, with nothing to answer.
+        model.entry.openEntry(spot.id)
+        assertEquals(onlySpotting, about())
+        model.entry.cancel()
+
+        // A question of any other kind, or of none, waits there.
+        val others = listOf(ShailahKind.BEDIKAH, ShailahKind.OTHER, null)
+        val open = others.map { store.entries.add(EntryType.SHAILAH, spot.at, brooklyn, kind = it).id }.toSet()
+        assertEquals(
+            open,
+            model.shailahs
+                .openShailahs()
+                .map { it.id }
+                .toSet(),
+        )
+        assertEquals(open, assertNotNull(model.calendar.day(day, now)).openShailahs)
+        model.entry.openEntry(open.first())
+        assertEquals(ShailahKind.entries, about().first)
     }
 
     @Test
@@ -1251,6 +1810,7 @@ class AppModelTest {
 
     @Test
     fun holdingBackPausesTheCountdownSoBackSavesNothing() {
+        afterMidday()
         model.pastFirstRun().entry.press(Action.SIGHTING)
         assertTrue(assertNotNull(model.entry.draft).autoSave.running)
         assertFalse(pressBack(model) { model.entry.tick(1.hours) })
@@ -1261,6 +1821,7 @@ class AppModelTest {
 
     @Test
     fun backCancelsAnOpenEntryLikeItsCloseButton() {
+        afterMidday()
         model.entry.press(Action.SIGHTING)
         assertFalse(back())
         assertNull(model.entry.draft)
@@ -1363,7 +1924,7 @@ class AppModelTest {
         store.add(sampleSeparation())
         val later = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T15:00:00Z"), brooklyn)
         val earlier = store.entries.add(EntryType.SHAILAH, Instant.parse("2026-12-05T15:00:00Z"), brooklyn)
-        now = Instant.parse("2026-12-06T16:00:00Z")
+        now = Instant.parse("2026-12-06T18:00:00Z")
         return earlier to later
     }
 }

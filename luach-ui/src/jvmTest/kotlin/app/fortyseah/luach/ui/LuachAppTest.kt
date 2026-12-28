@@ -279,7 +279,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(app.openAt().onZmanim()) {
             tapOption(Res.string.zmanim_time_left)
             assertFalse("2:41 PM" in texts(), "mincha ketanah, both days: ${texts()}")
-            nextPage()
+            swipeToNextPage()
             assertTrue("2:41 PM" in texts(), "${texts()}")
             assertTrue(string(DesignRes.string.go_to_date) in icons(), "still pulled down")
             assertFalse(string(Res.string.zmanim_time_left) in icons(), "it would do nothing here")
@@ -290,7 +290,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(app.openAt().onZmanim()) {
             val today = string(DesignRes.string.tab_today)
             assertEquals(1, texts().count { it == today }, "the tab's name: the way back is only for another day")
-            nextPage()
+            swipeToNextPage()
             assertOnShow("Tue, Dec 29")
             assertTrue("Alos hashachar" in texts())
             tapFirst(today)
@@ -404,7 +404,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
     fun leftOnTomorrowItOpensTheNextMorningOnToday() {
         val model = app.openAt().onZmanim()
         onScreen(model) {
-            nextPage()
+            swipeToNextPage()
             assertOnShow("Tue, Dec 29")
             model.leaveApp()
             render()

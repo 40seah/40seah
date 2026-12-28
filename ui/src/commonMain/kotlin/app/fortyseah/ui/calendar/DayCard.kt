@@ -14,7 +14,6 @@ import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.engine.facts.Action
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.DayState
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.TickState
@@ -31,10 +30,10 @@ import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.res.onah_sooner_here
 import app.fortyseah.ui.res.times_approximate
 import app.fortyseah.ui.res.why
-import app.fortyseah.ui.text.answerState
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.onahReasons
 import app.fortyseah.ui.text.onahTimes
+import app.fortyseah.ui.text.shailahState
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.textInPlace
@@ -106,10 +105,10 @@ internal fun DayCardContent(
             if (day.entries.isNotEmpty()) {
                 Section(stringResource(Res.string.day_entries)) {
                     day.entries.forEach { e ->
-                        // Tapping an entry opens it to change or delete. A shailah says whether it was answered.
+                        // Tapping an entry opens it to change or delete.
                         ListRow(
                             typeName(e.type),
-                            detail = if (e.type == EntryType.SHAILAH) answerState(e.shailahOutcome) else null,
+                            detail = shailahState(e, waits = e.id in day.openShailahs),
                             value =
                                 if (e.type.hasTime) {
                                     textInPlace(timeText(e.at, e.place.timeZone), e.place)
@@ -127,8 +126,8 @@ internal fun DayCardContent(
                         ListRow(
                             slotName(tick.slot),
                             value = tickValue(tick) ?: stringResource(Res.string.bedikah_not_checked),
-                            // A day ahead cannot be checked off yet.
-                            onClick = { onTick(tick) }.takeUnless { day.isFuture && tick.state == TickState.OPEN },
+                            // One that may not begin yet cannot be checked off.
+                            onClick = { onTick(tick) }.takeUnless { day.bedikosAhead && tick.state == TickState.OPEN },
                         )
                     }
                 }

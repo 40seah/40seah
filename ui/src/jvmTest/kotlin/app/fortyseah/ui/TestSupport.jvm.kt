@@ -223,7 +223,9 @@ private object NoEntryActions : EntryActions {
 
     override fun deleteEditing() {}
 
-    override fun saveNight(night: LocalDate) {}
+    override fun saveOn(date: LocalDate) {}
+
+    override fun saveNow() {}
 
     override fun setCounts(
         forVestos: Boolean,

@@ -44,7 +44,6 @@ import app.fortyseah.design.parts.LevelIcon
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.PagerHeading
 import app.fortyseah.design.parts.PullDown
-import app.fortyseah.design.parts.PullDownHandle
 import app.fortyseah.design.parts.raised
 import app.fortyseah.design.parts.rememberHomePager
 import app.fortyseah.design.parts.sunken
@@ -83,7 +82,7 @@ fun <T> CalendarScreen(
     onView: (change: (CalendarView) -> CalendarView) -> Unit = {},
     onStripHinted: (() -> Unit)? = null,
     legend: @Composable () -> Unit = {},
-    behind: DayDrawing<T> = { _, _, _ -> },
+    behind: DayDrawing<T> = { _, _, _, _ -> },
 ) {
     val hebrew = view.hebrew
 
@@ -93,6 +92,7 @@ fun <T> CalendarScreen(
     val pager = key(hebrew) { rememberHomePager(remember { selected?.let(::offsetOf) ?: 0 }, MONTHS_EACH_WAY) }
     CapFontScale(GRID_FONT_SCALE) {
         PullDown(
+            stringResource(Res.string.calendar_options),
             strip = {
                 GoToDate(
                     { selected },
@@ -107,7 +107,7 @@ fun <T> CalendarScreen(
             },
             modifier,
             onStripHinted,
-        ) { toggle, pulled ->
+        ) { handle, pulled ->
             HomePager(pager, Modifier.weight(1f).fillMaxWidth()) { offset ->
                 val grid = remember(offset, hebrew, today, revision) { month(days(offset)) }
                 if (grid != null) {
@@ -117,7 +117,7 @@ fun <T> CalendarScreen(
                         view,
                         onSelect,
                         pager.toToday(offset),
-                        toggle,
+                        handle,
                         pulled,
                         legend,
                         behind,
@@ -136,7 +136,7 @@ private fun <T> MonthSheet(
     view: CalendarView,
     onSelect: (LocalDate) -> Unit,
     toToday: (() -> Unit)?,
-    onHandle: () -> Unit,
+    handle: @Composable () -> Unit,
     pulled: () -> Int,
     legend: @Composable () -> Unit,
     behind: DayDrawing<T>,
@@ -163,7 +163,7 @@ private fun <T> MonthSheet(
             }.padding(bottom = Sizes.SheetEdge * 2)
             .raised(shape),
     ) {
-        PullDownHandle(onHandle, stringResource(Res.string.calendar_options))
+        handle()
         val lines = weekLines(grid.weeks, view, normalText())
         WholeWeeks(
             weeks = grid.weeks.size,

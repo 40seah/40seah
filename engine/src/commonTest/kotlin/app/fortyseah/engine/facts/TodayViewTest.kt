@@ -164,6 +164,30 @@ class TodayViewTest {
     }
 
     @Test
+    fun aHefsekThatWasCancelledSaysWhyAndWhenTheNextIs() {
+        val history = sampleSeparation().apply { bloodOnBedikah("2026-12-03T21:00") }
+        val why = StatusLine.Cautioned(Caution.HEFSEK_NOT_CLEAN)
+        val evening = history.todayView("2026-12-03T21:30").lines
+        assertEquals(why, evening.first())
+        assertEquals(LocalDate(2026, 12, 4), assertIs<StatusLine.NextHefsek>(evening.last()).date)
+        // Before that first day's sunset too, when she is not yet said to be waiting.
+        val afternoon = sampleSeparation().apply { bloodOnBedikah("2026-12-03T15:15") }
+        assertEquals(
+            listOf(why, StatusLine.EarliestHefsek(LocalDate(2026, 12, 4))),
+            afternoon.todayView("2026-12-03T15:30").lines,
+        )
+        // Nor does one entered too early the day before hide it.
+        history.hefsek("2026-12-02T15:00")
+        assertEquals(evening, history.todayView("2026-12-03T21:30").lines)
+        val friday = history.todayView("2026-12-04T10:00").lines
+        assertEquals(why, friday.first())
+        assertIs<StatusLine.HefsekBy>(friday.last())
+        // Once the next one counts, nothing is left to say.
+        history.hefsek("2026-12-04T15:00")
+        assertTrue(history.todayView("2026-12-04T15:30").lines.none { it is StatusLine.Cautioned })
+    }
+
+    @Test
     fun anEarlyMikvahOrASecondHefsekShowsWhyOnTheSecondLine() {
         val early = checkedThroughDay6().apply { mikvah("2026-12-06T20:00") }.todayView("2026-12-06T21:00")
         assertEquals(Action.MIKVAH, early.action)
@@ -171,6 +195,14 @@ class TodayViewTest {
         val again = checkedThroughDay6().apply { hefsek("2026-12-05T15:00") }.todayView("2026-12-06T10:00")
         assertEquals(StatusLine.DayOfSeven(1), again.lines[0])
         assertEquals(StatusLine.Cautioned(Caution.HEFSEK_AGAIN), again.lines[1])
+        // With no hefsek that counts it is for her rav, and in place of why that hefsek was cancelled.
+        val cancelled =
+            sampleSeparation().apply {
+                bloodOnBedikah(
+                    "2026-12-03T21:00",
+                ).also { mikvah("2026-12-10T21:00") }
+            }
+        assertEquals(StatusLine.Cautioned(Caution.MIKVAH_EARLY), cancelled.todayView("2026-12-10T21:30").lines[1])
         // Once she is permitted the period's cautions are gone.
         val later =
             checkedThroughDay6()
@@ -280,6 +312,12 @@ class TodayViewTest {
             )
         assertEquals(lines, history.todayView("2026-12-03T19:00").lines)
         assertEquals(StatusLine.HefsekToday, history.todayView("2026-12-04T10:00").lines.first())
+        // A caution about anything but a bedikah that was not clean stands under it.
+        history.hefsek("2026-12-02T15:00")
+        assertEquals(
+            listOf(StatusLine.AwaitingHefsek, StatusLine.Cautioned(Caution.HEFSEK_TOO_EARLY)),
+            history.todayView("2026-12-03T19:00").lines,
+        )
     }
 
     @Test

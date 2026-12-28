@@ -34,7 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * Pages counted from a home page, such as this month or today, [reach] pages each way. [go] moves to the page an
- * offset from home: the swipe, the Today chip and the date picker all land through it.
+ * offset from home: the Today chip, the date picker and a tap on the tab already on show all land through it.
  */
 class HomePagerState internal constructor(
     internal val pager: PagerState,
@@ -69,8 +69,8 @@ fun rememberHomePager(
 }
 
 /**
- * The pages of [state] side by side, swiped between, the right way round in either reading direction; only the page
- * on show is built up front, the next as a swipe starts (the pager's prefetch). [onShown] hears each page it rests on.
+ * The pages of [state] side by side, swiped between, the right way round in either reading direction. [onShown] hears
+ * each page it rests on. In a [TabFrame], a tap on the tab already on show goes home (ADR 0141).
  */
 @Composable
 fun HomePager(
@@ -81,6 +81,9 @@ fun HomePager(
 ) {
     val shown by rememberUpdatedState(onShown)
     LaunchedEffect(state) { snapshotFlow { state.pager.settledPage }.collect { shown(state.offsetOf(it)) } }
+    val tappedAgain = LocalTabTappedAgain.current
+    LaunchedEffect(state, tappedAgain) { tappedAgain.collect { state.go(0) } }
+    // Only the page on show is built up front, the next as a swipe starts: the pager's prefetch.
     HorizontalPager(state.pager, modifier, verticalAlignment = Alignment.Top) {
         page(state.offsetOf(it))
     }

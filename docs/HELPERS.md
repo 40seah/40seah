@@ -56,6 +56,8 @@ A value or piece that is missing is added here, once.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
   - `DatePicker`: how wide Material's date picker always is, so a narrower window draws it smaller.
+  - `ClockWindow`: the shortest window with room for the clock `TimeDialog` shows.
+  - `HeadingsWindow`: the shortest window with room for the zmanim page's headings at the largest text.
   - `Showcase`, `ShowcaseFloor`, `ShowcasedScreen`, `Finger`: the widest and the lowest a picture that plays the app's
     own screen is, the least height a `phoneTall` one is laid out at, and the finger in it.
   - `TimeIcon`: the icon beside a time in a day's square on the calendar.
@@ -66,7 +68,8 @@ A value or piece that is missing is added here, once.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
-  - `AppMark`, `AppMarkStroke`: the app icon's tile on Welcome and its ring's stroke; other sizes follow from them.
+  - `LittleRing`: the ring in the corner of a day whose bedikah was not clean.
+  - `AppMark`: the app icon's tile on Welcome.
   - `Banner`, `BannerPicture`, `PageDot`, `PageDotOnShow`, `Nudge`: the banner, a picture on one of its cards, the dots
     of its cards, and how far they slide to show that there are more.
   - `Tile`, `SmallTile`, `TileWidth`, `SmallTileWidth`, `RoomForNote`: the least height and width of a tile, and the
@@ -82,7 +85,8 @@ For fully rounded ends, as on chips and one-line buttons, use Compose's own `Cir
 - `LocalPalette`: the palette in use.
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
-  columns, and can slow its growth, so secondary text such as a row's value stays smaller than its title.
+  columns and for headings in a short window, and can slow its growth, so secondary text such as a row's value stays
+  smaller than its title.
 - `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, Skip beside the bar of steps, or
   the date picker's days.
 - `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
@@ -140,6 +144,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `FoldingRow`: a row folded at first, with a word at its end such as "Why"; a tap opens more text in place under
   the row, read aloud as expandable, such as an onah's reasons on the day card. With no more text, a plain row.
 - `FoldedRows`: rows folded under a row of their own in the same card, with a word at its end such as "Show".
+- `folds`: has a screen reader hear a piece as expandable, or to collapse while it is open, such as `FoldingRow` and the
+  handle of a `PullDown`.
 - `DetailText`: a row's detail, small muted text with its terms underlined, for such a line outside a row too, such
   as the day card's status line.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
@@ -259,11 +265,13 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   icons on its side (600 dp wide or more), a rail on a tablet; the screen gets `wholePage` for the
   room left, clear of the system bars and a camera at the side. An app's tabs are a `FrameTab` each, a name and an icon
   (40seah's `Tab`). Material hides the bar or rail while a page covers the whole window.
+- `LocalTabTappedAgain`: each tap on the tab whose page is on show, which takes a `HomePager` in it home.
 
-### `design/src/commonMain/kotlin/app/fortyseah/design/parts/AppMark.kt`
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/AppMark.kt`
 
-- `AppMark`: the app icon, its ring on its tile, drawn in Compose with the icon's proportions at any size, as on
-  Welcome and the picture of a locked phone.
+- `AppMark`: the app icon on its raised, rounded tile at any size, as on Welcome and the picture of a locked phone.
+- `AppIcon`: the app icon alone, cut to a shape, from the layers of Android's launcher icon, which the build copies from
+  androidApp.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/parts/TestingNotice.kt`
 
@@ -272,16 +280,18 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/PullDown.kt`
 
-- `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint (the
-  calendar and the zmanim page). The strip is one line of icons. A list that scrolls inside it hands
-  the pull over once it is at its top. Its content can read how far it is pulled down.
-- `PullDownHandle`: the handle along the top of the page, which opens or closes the strip when tapped.
+- `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint that a
+  touch ends (the calendar and the zmanim page). The strip is one line of icons. A list that scrolls inside it hands
+  the pull over once it is at its top. Its content is given the handle to place, which opens or closes the strip when
+  tapped and is read aloud as expandable, and can read how far it is pulled down. A window opened from the strip, such
+  as the date picker, stays when the strip closes.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Pager.kt`
 
 - `HomePager`, `HomePagerState`, `rememberHomePager`: pages counted from a home page (this month, today), swiped
   between, with `go` to move to a page and `shown` for the one on show (the calendar's months, the zmanim's days).
-  `toToday` is the Today chip's action for a page, null on the home page.
+  `toToday` is the Today chip's action for a page, null on the home page. In a `TabFrame`, a tap on the tab already
+  on show goes home too.
 - `PagerHeading`: a page's heading in it: a title, a muted line under it and the Today chip when away from home.
 - `PageHeading`: the same heading over a page that is not in a pager, with what it is given at its end.
 
@@ -291,7 +301,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   optional dot or `LineIcon` and its own tint. A long text wraps inside it.
 - `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title with
   a row's gap above it.
-  With `choices` they are one set of choices for screen readers; `centered` puts them in the middle.
+  With `choices` they are one set of choices for screen readers; `centered` puts them and the title in the middle.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Notes.kt`
 
@@ -395,7 +405,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   the Hebrew months of the month on show and its headline the chosen day's Hebrew date (ADR 0038).
 - `GoToDate`: the calendar icon in a paged screen's pull-down that opens `DateDialog` on the page on show, limited to
   the pages the screen reaches. Used by the calendar and the zmanim page.
-- `TimeDialog`: picks a time of day, on the language's clock.
+- `TimeDialog`: picks a time of day, on the language's clock, under a title that says what it is the time of, such as
+  the day. In a window with no room for the clock (`Sizes.ClockWindow`) the time is typed.
 - `ChoiceDialog`: picks one of a short list, under an optional note, with an optional last line that opens something
   else, such as a search.
 - `TextDialog`: a line of text to type.
@@ -411,7 +422,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Sheets.kt`
 
 - `SheetPage`: the entry screen's page, a task to finish or cancel: Close on a disc and a small title, a scrolling
-  body and a pinned footer, which with `footerScrolls` scrolls after the body in a short room. It stands on
+  body and a pinned footer, which with `footerScrolls` scrolls after the body in less than its `footerRoom`. It stands on
   `PageFrame`. A place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
 - `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card. With a
   `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
@@ -442,7 +453,9 @@ its page.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/Countdown.kt`
 
 - `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, or a button for each
-  night a mikvah can be of, and Delete when editing, which asks first. A Back gesture held over it pauses the countdown.
+  answer to when it was, and Delete when editing, which asks first. A Back gesture held over it pauses the countdown.
+- `AnswerButton`, `answersTo`: a button that takes Submit's place, and the answers to what a draft asks: its days or
+  nights, or Now, with its time, and Earlier.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/SavedDialog.kt`
 
@@ -546,12 +559,16 @@ beside its own.
 - `typeName` and `typeNameResource`: an entry type.
 - `kindName`: what a shailah is about.
 - `answerName`: a shailah's answer as a choice.
-- `answerState`: a shailah's state on a line of its own, such as under it on the day card.
+- `answerState`: a shailah's state on a line of its own, that it waits or its answer.
+- `shailahState`: what a shailah is about with that state, under it on the day card.
 - `onahName`: "Night onah" or "Day onah".
 - `onahWhen`: a day already in words with its onah, "Wednesday night".
+- `onahOf`: a date's onah by its weekday, "Wednesday night", and the night after Shabbos "Motzei Shabbos".
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
+- `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
+  "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
 - `kavuaText`: a kavua pattern in words.
 - `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM"; its day alone for a type with no time of its own, and
   "Night of Thu, Dec 17" for a mikvah.
@@ -729,6 +746,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `CalendarModel`: the calendar this phone holds as the engine answers about it. Today, a day's card, a month and the
   rest are read from it.
+- `DayState`, `bedikosAhead`: what a day's card shows, and whether its bedikah may not begin yet, so that none of its
+  bedikos can be checked off.
 - `snapshot`, `snapshotOf`: the engine's answer for the calendar's place, kept while nothing it depends on changes, and
   one for another place or other entries. Every part asks the engine through these, never with a run of its own.
 - `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
@@ -746,7 +765,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `SavesModel`, `confirming`, `confirmed`: the entries saved and waiting for the window that confirms them, kept per
   phone until she answers it. Every save goes through `saved`, which writes the entries and adds them in one
   transaction; any other write to the entries ends in `entriesChanged`, and a deletion in `deleted`.
-- `timeOf`: the moment the app gives an entry of an earlier day when she gave none (`AppTime`).
+- `timeOf`: the moment the app gives an entry made late when she gave none (`AppTime`).
 - `correctPlace`, `confirmingIsForNow`: moves the entries the window shows to the city she was in, and whether they are
   of today, so their city is where she is.
 
@@ -755,10 +774,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `EntryModel`: the entry on the entry screen, from the press that opens it to its save. It holds the draft, edits,
   ticks and saves it, and keeps its page on the back stack exactly while it is open.
 - `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
-- `nights`, `saveNight`: the nights to ask her which of them a new mikvah was, and her answer, which saves it.
+- `asked`: what to ask her about when a new entry was (`WhenWasIt`); while it asks, nothing saves the draft. `saveOn`
+  and `saveNow` are her answers that save it, of one of the days or at the press; `pickDate` and `pickClock` answer too.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
-- `isForNow`, `editConfirming`: whether a draft is of today, so its city is where she is, and Edit on the window that
-  confirms a save, which opens its entry instead.
+- `isForNow`, `editConfirming`: whether a draft is of today, or she is still asked when it was, so its city is where she
+  is; and Edit on the window that confirms a save, which opens its entry instead.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/SetupModel.kt` _(selected)_
 
@@ -792,7 +812,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/BedikosModel.kt` _(selected)_
 
 - `BedikosModel`, `checkOff`: the seven days' bedikos: the week so far, a tick checked off (the reminder's Done button
-  too), and her answer about a day with none.
+  too), saved as of now or, once that day's sunset is past, at its usual time, and her answer about a day with none.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/ShailahsModel.kt` _(selected)_
 
@@ -1013,8 +1033,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
-  - `MARK`, `MARK_BACKGROUND`: the app icon's ring and tile, the same on both pages, as in androidApp's launcher
-    icon.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/theme/LuachPalette.kt`
 
@@ -1052,11 +1070,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/CalendarTints.kt`
 
-- `rememberTints`: draws a day's tints and hatch behind its square, for the shared calendar's `behind`.
+- `rememberTints`: draws a day's tints, hatch and little ring behind its square, for the shared calendar's `behind`.
 - `TintKey`: what each tint means, under the weeks.
 - `Swatch`, `TintSwatch`, `tintName`: a small sample of what the squares show, for a key, one drawn as a tint is, and
   the tint's name beside it.
 - `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
+- `drawNotClean`: the little ring of a day whose bedikah was not clean, around the point it is given.
 
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/CalendarScreen.kt` _(selected)_
 
@@ -1089,7 +1108,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Weeks`: weeks of the calendar's day squares, tapped as the calendar's are, or a picture of them with no tap. What
   they show gives way to their height (ADR 0113), by the rules in `model/WeekLines.kt`.
-- `DayDrawing`: what an app draws behind a day, given its `DayCell` and whether the week starts or ends there.
+- `DayDrawing`: what an app draws behind a day, given its `DayCell`, whether the week starts or ends
+  there, and the `DayRoom` its lines leave.
 - `weekLines`, `normalText`: how high a week's lines are and how wide its widest time, at a text size; and the phone's
   normal one.
 - `WeeksSide`, `dayWidth`: the margin at either side of the weeks, and how wide that leaves a day.
@@ -1394,6 +1414,8 @@ keep the exact moment.
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
   0120).
+- `fastsOn`, `tishaBavStays`: whether a night is of a fast, which is no mikvah night, and a Tisha B'Av put off from
+  Shabbos that keeps it, by the setting. The mikvah night and the nights she is asked about both go by them.
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbos or Yom Tov are lit before sunset,
   on a `HalachicClock`.
 - `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
@@ -1411,7 +1433,8 @@ keep the exact moment.
   sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;
   and whether a sighting then asks a rav. Never work out the day of a moment anywhere else.
 - `dayInProgress`: the civil date of the day in progress at a moment: the calendar's at night, and by day the day's
-  own, also where the sun sets after 12 AM (ADR 0123). Today, the bedikos and a hefsek's deadline go by it.
+  own, also where the sun sets after 12 AM (ADR 0123). Today, the day a bedikah counts for and a hefsek's deadline go
+  by it.
 - `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek its Hebrew day, a mikvah the evening its
   night began), and the one she most likely means by it (a late hefsek, the day it was late for).
 - `periodAt`, `cycleAt`: the period in effect at an instant, and the latest cycle begun by it.
@@ -1444,23 +1467,38 @@ keep the exact moment.
   - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
   - `weekdayBy`, `resting`: the last weekday up to a date, before any Shabbos or Yom Tov it falls in; and whether a
     moment is in one.
-  - `sevenDaysSoFar`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven days, filed by the
-    engine, and those an onah calls for.
-  - `dayInProgress`: the day whose bedikos, card and ring are today's, not always the calendar's `date` (ADR 0123).
-  - `entryDate`, `meantDate`, `usualTime`, `bedikahDate`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
+  - `sevenDaysSoFar`, `sevenDayInProgress`, `SevenDay`, `BedikahFact`, `BedikahAfterOnah`: the bedikos of the seven
+    days, filed by the engine, those of the day a bedikah made now is one of, and those an onah calls for.
+  - `dayInProgress`: the day whose card and ring are today's, not always the calendar's `date` (ADR 0123).
+  - `bedikahDay`, `bedikahOver`: the day Today's bedikos are of, the one that ended until the next day's bedikah may
+    begin; and whether a day's sunset is past, when one checked off is saved at its usual time that day.
+    `SevenDay.isToday`: whether an entry made now is still of that day.
+  - `entryDate`, `meantDate`, `usualTime`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
   - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
-    nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
+    nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120). Never the night
+    of a fast (`fastsOn`).
+  - `whenWasIt`: whether a new entry of a type, or a shailah about a bedikah, needs asking when it was, and the days,
+    now or earlier, or the time of a bedikah's day, to ask for: what a screen shows in place of working out the stretch
+    of Shabbos and Yom Tov itself.
   - `entryDays`: the day, and for a sighting or mikvah the onah, each entry of the last three periods counts for, to
     compare after an update (ADR 0124).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
-  - `preview`, `closing`, `pastPeriodTime`: Today as if a shailah were answered, and the estimates for past periods.
+  - `openShailahs`: the shailahs still waiting for an answer, which a spot from before a hefsek is not (ADR 0129).
+  - `awaitedHefsekAt`: whether she waited for a hefsek at a moment, when a shailah can only be about spotting.
+  - `preview` (`AnswerPreview`), `closing`, `pastPeriodTime`: Today as if a shailah were answered and whether it would
+    count as a sighting, and the estimates for past periods.
 - `Estimates`, `beforeDeadline`, `intoNight`, `noon`, and internal to the engine `hefsekBefore`, `mikvahBefore` and
   `MOMENT`: where an entry with no time of its own goes, half an hour ahead of a deadline or into the night, at noon
   until she chooses a time, or just before a limit; and a moment past an entry.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/WhenWasIt.kt`
+
+- `WhenWasIt`: what `Snapshot.whenWasIt` says to ask about a new entry: nothing, one of some days, now or earlier, or
+  the time of a day.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Today.kt` _(selected)_
 
@@ -1468,13 +1506,16 @@ keep the exact moment.
 - `Ring`, `tone`: the status a ring shows. `Tone.SHAILAH_HELD` is a shailah asked while permitted, or open
   once she entered the mikvah, which keeps her separated until it is answered.
 - `day`, `StatusLine.Dated`: the day a status line names, for opening it in the calendar, carried on the line.
-- `Caution`, `of`, `aboutTonight`: the engine flag Today names in its second line, the one most needing a rav first,
-  and the first about mikvah night at a given night.
+- `Caution`, `of`, `aboutTonight`: the engine flag Today names, the most pressing first, and the first about mikvah
+  night at a given night.
 - `DayName`: what people call the day: the calendar's weekday, or Shabbos, Yom Tov and the night after them.
+- `restEndedBefore`: the last stretch of Shabbos and Yom Tov to end, today or yesterday, on a `HalachicClock`: the day's
+  name and what she is asked after it go by it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Tints.kt` _(selected)_
 
-- `Shade`, `DayTints`: a day's tints by kind of separation, and where a shailah waits on it, as shares of the day.
+- `Shade`, `DayTints`: a day's tints by kind of separation, and where a shailah waits on it, as shares of the day; and
+  whether a bedikah of it was not clean.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Spans.kt`
 
@@ -1557,7 +1598,7 @@ keep the exact moment.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/Flows.kt` _(selected)_
 
-- `Flows`: where each period's flow lies (`duringLaterFlow`), and a haflagah's count in days or in onahs by the
+- `Flows`: where each flow lies (`duringLaterFlow`), and a haflagah's count in days or in onahs by the
   setting: `inOnahs`, `intervalAt`, `afterInterval`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/OnahWindows.kt` _(selected)_
@@ -1571,6 +1612,7 @@ keep the exact moment.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
 
+- `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/KavuaPatterns.kt` _(selected)_
@@ -1973,14 +2015,17 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
 - `History`: builds entries one line each, in local time at a place, or at an instant recorded at another place;
-  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah;
+  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah, `spotting` one about a spot;
   `timeline` works it out where she is now; `todayView` is what Today shows at a local time; `snapshot` is the
   engine's snapshot at an instant, where she is then.
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
+- `mikvahDue`: a history whose mikvah is due on a night, for what is asked on certain days.
 - `lateSunsetSeparation`: a hefsek and seven days in Fairbanks in June, where the sun sets after 12 AM.
 - `postponedSeparation`: a history whose mikvah night Yom Kippur puts off by a day.
+- `LocalDate.at`: a time of a day as an instant, in Brooklyn or at another place.
+- `mikvahNightStart`: when the one mikvah night of the next two weeks begins, by a store's entries.
 - `restEnd`, `rests`: when a Shabbos or Yom Tov ends, and the ones in a snapshot's next days.
 - `sunset`: sunset to the second, in Brooklyn or at another place.
 - `nightfall`: when a night begins, by the Chassidish preset, in Brooklyn or at another place.
@@ -2084,8 +2129,10 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
   a double tap, or an icon by its name, holds a piece and drags it onto another, puts two fingers down, does what a
   screen reader calls by name, turns to a pager's next page, types in a field, says if a button is off, a switch on or a
   choice is the one chosen, reads the texts and the icons' names on screen, scrolls the page on top and reads its
-  scroll, and saves its state to draw it again as after a recreation.  ###
-  `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
+  scroll, and saves its state to draw it again as after a recreation.
+
+### `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
+
 - `duskGlossary`: a synthetic glossary of one term, dusk, whose page marks itself and a term it does not know, for
   the design module's tests of underlined terms.
 
@@ -2099,7 +2146,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   the module's `build/screenshots`, and a test that checks pixels passes `read`; none gets an image it must close.
 - `pixels`: what a scene draws on, which `whileComposed` and the drawings close with it, as Compose does not.
 - `usePixels`: what a test reads from the pixels of a frame of a scene kept on screen; closes it after.
-- `shows`: whether any pixel of a drawing is exactly a palette color.
+- `at`: the color of one pixel of a drawing, by where it stands in dp.
+- `shows`, `pixelsOf`: whether any pixel of a drawing is exactly a palette color, and where those are.
 - `drawnWhole`: draws a screen in a `TestWindow`, or `asPage` in the room a page gets there, at a font size and one
   pixel per dp, and fails on anything it shows only in part: clipped by anything but a list scrolling up and down,
   squeezed to no size, under the camera's cutout or the side buttons, or a text cut short, running past its box or
@@ -2107,13 +2155,14 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   drawing, instead of sweeping the same pages twice.
 - `TestWindow`: the windows screen tests draw in, each with its insets: a phone upright and with its keyboard open, on
   its side either way, a small phone on its side, the smallest upright and on its side, half of a split screen upright
-  and on its side, a seven-inch and a ten-inch tablet, and a foldable open.
+  and on its side, a seven-inch and a ten-inch tablet, and a foldable open. `middle` is the
+  point to touch for a tap in one.
 - `inEveryWindow`: a check on each of some pages in every `TestWindow`, at the normal and the largest font size, in
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
   names them. With a `check`, looks at more in each of those drawings.
-- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around an empty page
-  with that test tag, as an app would fill it.
+- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around a page of the test's
+  or an empty one with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for all the app's motion but the celebration; pass it as `frames`
   to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
@@ -2129,6 +2178,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `tapOn`, `doubleTapOn`, `tapAt`: a finger's tap, or two quick ones, at the middle of a node of a scene kept on screen,
   or a tap at a point of it.
 - `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
+- `swipeToNextPage`: a finger's swipe to the next page of a pager in a phone's window, and what it does settled.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
 - `tapInPullDown`: a tap on an icon in a page's pull-down, which it opens first if closed; on `AppScene` too.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
@@ -2157,12 +2207,15 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `textsDrawn`: every text a composed screen places, at once or some frames on, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, its placeholders filled if given, to compare with what
   `textsDrawn` found.
-- `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
+- `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads, or merged as a screen
+  reader has them, what `heard` reads.
+- `CLOCK_TIME`: the pattern of a time's digits, to find the texts that show one.
 - `texts`: every text a scene kept on screen shows now, such as after a tap.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
   some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
   drawn.
+- `isDescribedFrom`: whether what a screen reader says of a node starts with a text, as a day's square does with its date.
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `scrollPageBy`, `pageScroll`: scrolls the page on top of a scene, and reads how far down it is.

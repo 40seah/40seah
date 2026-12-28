@@ -1,6 +1,7 @@
 package app.fortyseah.zmanim.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.startingClock
@@ -19,6 +20,7 @@ internal fun Page(
     day: LocalDate,
     full: Boolean,
     clock: HalachicClock = startingClock,
+    modifier: Modifier = Modifier,
 ) = ZmanimScreen(
     brooklyn,
     day,
@@ -31,4 +33,5 @@ internal fun Page(
     {},
     {},
     {},
+    modifier,
 )

@@ -20,7 +20,7 @@ import app.fortyseah.ui.res.group_yom_hachodesh
 import app.fortyseah.ui.res.reason_bedikah_onah
 import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_minhag
-import app.fortyseah.ui.res.shailah_kind_stain
+import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_predictions_paused
 import app.fortyseah.ui.res.status_separated
@@ -57,7 +57,7 @@ enum class Term(
     MIKVAH(Res.string.type_mikvah),
     MIKVAH_NIGHT(Res.string.group_mikvah_night),
     SHAILAH(Res.string.type_shailah),
-    STAIN(Res.string.shailah_kind_stain),
+    SPOTTING(Res.string.shailah_kind_spotting),
     RAV,
     ONAH(Res.string.calendar_key_onah),
     VESTOS,

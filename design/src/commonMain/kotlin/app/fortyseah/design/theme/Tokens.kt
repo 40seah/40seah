@@ -74,6 +74,12 @@ object Sizes {
     /** How wide Material's date picker always is; its own value is internal. */
     val DatePicker = 360.dp
 
+    /** The shortest window with room for the clock a time is picked on; in a shorter one the time is typed. */
+    val ClockWindow = 640.dp
+
+    /** The shortest window with room for a day's headings at the largest text and a time under them. */
+    val HeadingsWindow = 400.dp
+
     /** The small round button on the day card. */
     val SmallRoundButton = 72.dp
 
@@ -161,6 +167,9 @@ object Sizes {
     /** The gap between the lines of the hatch over a day on the calendar. */
     val Hatch = 6.dp
 
+    /** The little ring in the corner of a day on the calendar. */
+    val LittleRing = 7.dp
+
     /** The circle around a day number on the calendar at normal text; a short week has it smaller. */
     val DayMark = 36.dp
 
@@ -209,10 +218,6 @@ object Sizes {
     /** How far below a calendar tint its faint shadow falls. */
     val TintDrop = 2.dp
 
-    /**
-     * The app icon's tile on Welcome and its ring's stroke, a twelfth of the tile as in androidApp's
-     * ic_launcher_foreground.xml and the README's icon command. A tile of another size scales them.
-     */
+    /** The app icon's tile on Welcome. */
     val AppMark = 96.dp
-    val AppMarkStroke = AppMark / 12
 }

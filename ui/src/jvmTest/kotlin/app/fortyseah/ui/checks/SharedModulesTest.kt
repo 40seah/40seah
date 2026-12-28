@@ -28,7 +28,7 @@ class SharedModulesTest {
     private val niddahWords =
         (
             "niddah nidah hefsek mikvah mikva mikveh bedikah bedikos shailah shailos vest vestos veses veset kavua " +
-                "sighting stain tevilah"
+                "sighting stain spotting tevilah"
         ).split(' ').toSet()
 
     /** The words of a line, names split too: `hefsekDeadline` and `MIKVAH_NIGHT` hold "hefsek" and "mikvah". */

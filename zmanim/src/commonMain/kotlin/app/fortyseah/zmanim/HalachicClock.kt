@@ -50,6 +50,9 @@ data class RestWindow(
     /** The civil evening it begins on, before the first of [days]. */
     val eve: LocalDate,
 ) {
+    /** The civil date of the last of [days], whose havdalah ends it. */
+    val last: LocalDate get() = days.last().date
+
     val span: OpenEndRange<Instant> get() = start..<end
 
     operator fun contains(instant: Instant): Boolean = instant in span

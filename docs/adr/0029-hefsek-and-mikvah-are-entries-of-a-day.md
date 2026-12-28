@@ -1,8 +1,9 @@
 # 0029. A hefsek and a mikvah are entries of a day, not of a moment
 
 - Status: Accepted; the hefsek-deadline setting is fixed in code since [0031](0031-booklet-rules-fixed-in-code.md),
-  amended by [0120](0120-a-mikvah-may-be-entered-before-its-night.md) and
-  [0126](0126-every-zman-and-its-strict-minute.md)
+  amended by [0120](0120-a-mikvah-may-be-entered-before-its-night.md),
+  amended by [0126](0126-every-zman-and-its-strict-minute.md),
+  amended by [0128](0128-the-app-asks-when-it-was.md)
 - Date: 2026-12-13
 
 ## Context

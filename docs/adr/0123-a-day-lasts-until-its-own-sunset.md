@@ -1,6 +1,6 @@
 # 0123. A day lasts until its own sunset, also after 12 AM
 
-- Status: Accepted
+- Status: Accepted, amended by [0128](0128-the-app-asks-when-it-was.md)
 - Date: 2026-12-27
 - Amends: [0074](0074-one-source-of-truth-for-every-calculation.md)
 

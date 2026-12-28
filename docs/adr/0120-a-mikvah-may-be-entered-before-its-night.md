@@ -1,6 +1,6 @@
 # 0120. A mikvah may be entered before its night, and the app asks which night
 
-- Status: Accepted
+- Status: Accepted, amended by [0128](0128-the-app-asks-when-it-was.md), amended by [0129](0129-a-question-before-a-hefsek-is-kept-and-a-bedikah-not-clean-moves-it.md)
 - Date: 2026-12-27
 - Amends: [0029](0029-hefsek-and-mikvah-are-entries-of-a-day.md), and in part
   [0014](0014-screens-theme-and-languages.md) (when an entry counts down),

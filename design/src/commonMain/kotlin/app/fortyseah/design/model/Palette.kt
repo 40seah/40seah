@@ -39,13 +39,6 @@ data class Palette(
         /** 40seah's. */
         fun of(dark: Boolean): Palette = if (dark) DARK else LIGHT
 
-        /**
-         * The app icon's ring and its tile, the same on both pages, as in androidApp's res/values/colors.xml and
-         * res/drawable/ic_launcher_foreground.xml; `LauncherIconTest` keeps them in step.
-         */
-        const val MARK = 0x6E6A86
-        const val MARK_BACKGROUND = 0xF7F4F1
-
         val LIGHT =
             Palette(
                 background = 0xF7F5F2,
@@ -63,7 +56,7 @@ data class Palette(
                 cautionLine = 0xF2C58C,
                 onCaution = 0x7A2E00,
                 picture = 0xE5E2EC,
-                onPicture = MARK,
+                onPicture = 0x6E6A86,
                 problem = 0xC62828,
                 tintedShadows = true,
                 sheen = 0.16f,

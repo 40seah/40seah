@@ -26,8 +26,8 @@ enum class EntryType {
     STOPPED_NURSING,
 
     /**
-     * A question for a rav. Pending, it keeps her separated or holds its bedikah; [ShailahOutcome.NIDDAH] counts as a
-     * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah.
+     * A question for a rav. Pending, it keeps her separated or holds its bedikah, but a spot from before a hefsek is
+     * only a record (ADR 0129). An answer counts as its [ShailahOutcome] says.
      */
     SHAILAH,
     ;
@@ -46,7 +46,10 @@ enum class ShailahOutcome {
     /** Nothing changes; the count carries on. */
     CONTINUE,
 
-    /** It counts as a sighting at the shailah's time: during the seven days, a new hefsek and seven days. */
+    /**
+     * It counts as a sighting at the shailah's time: during the seven days, a new hefsek and seven days. Before a hefsek
+     * it begins nothing; then, or on a hefsek's day, a bedikah not clean moves the hefsek on ([Cycle.failedTries]).
+     */
     NIDDAH,
 }
 
@@ -71,6 +74,8 @@ data class Entry(
     val countsForKavua: Boolean = true,
     /** Only read for [EntryType.SHAILAH]: about a bedikah. Answered OK it is that bedikah; niddah, [BedikahBlood]. */
     val aboutBedikah: Boolean = false,
+    /** Only read for [EntryType.SHAILAH]: about a spot or a stain. One from before a hefsek asks nothing. */
+    val aboutSpotting: Boolean = false,
     /** A hefsek or mikvah the app expects, for the days ahead: it shows nothing she has done or that time has passed. */
     val estimated: Boolean = false,
 )

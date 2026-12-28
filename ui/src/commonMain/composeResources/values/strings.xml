@@ -51,6 +51,7 @@
     <string name="status_predictions_paused">[Vestos paused](vestos_paused) · ask your [rav](rav)</string>
     <string name="status_caution_mikvah_early">A [mikvah](mikvah) before [mikvah night](mikvah_night) · ask your [rav](rav)</string>
     <string name="status_caution_hefsek_too_early">A [hefsek](hefsek) before the earliest day does not count</string>
+    <string name="status_caution_hefsek_not_clean">A [bedikah](bedikah) on the day of the hefsek was not clean · another [hefsek](hefsek) is needed</string>
     <string name="status_caution_hefsek_late">The [hefsek](hefsek) was after sunset or [candle lighting](candle_lighting) · ask your [rav](rav)</string>
     <string name="status_caution_seven_days_end_sooner_here">The [seven clean days](seven_clean_days) end sooner here than where the [hefsek](hefsek) was · ask your [rav](rav)</string>
     <string name="status_caution_hefsek_again">Another [hefsek](hefsek) · the [seven clean days](seven_clean_days) count from the latest</string>
@@ -88,6 +89,9 @@
     <string name="hint_paused">Paused · press Submit to save</string>
     <string name="hint_submit">Press Submit to save</string>
     <string name="hint_which_night">Which night is this for? A tap saves it</string>
+    <string name="hint_when_was_it">When was it?</string>
+    <string name="entry_now">Now</string>
+    <string name="entry_earlier">Earlier</string>
     <string name="saved_title">Saved</string>
     <string name="saved_edit">Edit</string>
     <string name="location_off_note">Automatic location is off.</string>
@@ -106,9 +110,10 @@
     <string name="answer_niddah">Niddah</string>
     <string name="answer_effect_ok">As if you had not asked</string>
     <string name="answer_effect_niddah">Counts as a sighting at %1$s</string>
+    <string name="answer_effect_niddah_already">No new niddah days begin</string>
     <string name="answer_waiting">Waiting for the rav’s answer</string>
     <string name="answer_confirm">Confirm</string>
-    <string name="shailah_kind_stain">Stain</string>
+    <string name="shailah_kind_spotting">Spotting</string>
     <string name="shailah_kind_bedikah">Bedikah</string>
     <string name="shailah_kind_other">Other</string>
     <string name="shailos_title">Open shailos</string>
@@ -229,7 +234,7 @@
     <string name="settings_auto_save">Entry auto-save</string>
     <string name="auto_save_off">Off</string>
     <string name="auto_save_seconds">%1$s seconds</string>
-    <string name="auto_save_explain">A new entry saves by itself after this countdown, except a mikvah entered before nightfall.</string>
+    <string name="auto_save_explain">A new entry saves by itself after this countdown, except a mikvah entered before nightfall, or while the app asks when it was.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -788,13 +793,13 @@
     <string name="term_sighting">Seeing blood that starts a period. From that moment she is [niddah](niddah), and the app counts the days and the [vestos](vestos) from it, so enter it with the time it was seen.</string>
     <string name="term_apart">Husband and wife may not be together now. While she is [niddah](niddah), through the [seven clean days](seven_clean_days) too, they also keep the harchakos, the rules of distance. During an [onah](onah) only the onah’s own rules apply.</string>
     <string name="term_permitted">Husband and wife may be together. The line under it counts the days to the next [onah](onah).</string>
-    <string name="term_hefsek">Hefsek taharah: a [bedikah](bedikah) shortly before sunset that shows the bleeding has stopped. It can be done from the earliest day the app shows, which follows your [minhag](minhag), and the [seven clean days](seven_clean_days) begin that evening. Before Shabbos and Yom Tov it is done before [candle lighting](candle_lighting).</string>
+    <string name="term_hefsek">Hefsek taharah: a [bedikah](bedikah) shortly before sunset that shows the bleeding has stopped. It can be done from the earliest day the app shows, which follows your [minhag](minhag), and the [seven clean days](seven_clean_days) begin that evening. Before Shabbos and Yom Tov it is done before [candle lighting](candle_lighting). If a bedikah later that day is not clean, record it as a [shailah](shailah) about a bedikah, answered Niddah: that hefsek does not count, and the next can be done the day after.</string>
     <string name="term_seven_clean_days">Seven clean days counted from the evening after the [hefsek](hefsek). Each day she does [bedikos](bedikah); if blood is found, ask your [rav](rav), as a new hefsek and count may be needed. The [mikvah](mikvah) comes only after all seven.</string>
     <string name="term_bedikah">An internal check with a soft white cloth, to see that there is no blood. In the [seven clean days](seven_clean_days) it is done twice a day, in the morning and before sunset, or as her rav says. It is also done after some [onahs](onah), before husband and wife are together again. The [hefsek](hefsek) is a bedikah too.</string>
     <string name="term_mikvah">A pool of water made by the laws of the Torah, where she immerses after the [seven clean days](seven_clean_days). After the immersion husband and wife are permitted again.</string>
     <string name="term_mikvah_night">The night after the seventh clean day, from [nightfall](nightfall), when she goes to the [mikvah](mikvah). When an [onah](onah), Shabbos, Yom Tov or Tishah B’Av falls on it, the app says what to do: postpone it, prepare earlier, or ask your [rav](rav).</string>
-    <string name="term_shailah">A question for a [rav](rav), such as about a [stain](stain) or a bedikah cloth. The app keeps it open until you record the answer: OK, and it is as if you had not asked, or Niddah, and the [niddah](niddah) days are counted from it.</string>
-    <string name="term_stain">A spot of color found on clothing, a sheet or the body, not on a bedikah cloth. Whether it makes her [niddah](niddah) depends on its size, color and place, so it is recorded as a [shailah](shailah). A stain never sets a vest.</string>
+    <string name="term_shailah">A question for a [rav](rav), such as about [spotting](spotting) or a bedikah cloth. The app keeps it open until you record the answer: OK, and it is as if you had not asked, or Niddah, and the [niddah](niddah) days are counted from it. While you are still waiting for a [hefsek](hefsek), Niddah begins no new days.</string>
+    <string name="term_spotting">A spot or a stain found on clothing, a sheet or the body, not on a bedikah cloth. Whether it makes her [niddah](niddah) depends on its size, color and place, so it is recorded as a [shailah](shailah). Before the [hefsek](hefsek) it is only recorded, and changes nothing. Spotting never sets a vest.</string>
     <string name="term_rav">A rabbi who rules on these laws. Where poskim differ, or the answer depends on details, the app says “ask your rav” and does not decide.</string>
     <string name="term_onah">A half-day, the night or the day, when her next period may come, worked out from her past periods (the [vestos](vestos)). During an onah husband and wife do not have relations; what else they keep follows your [minhag](minhag). After some onahs a [bedikah](bedikah) is needed before they are together again.</string>
     <string name="term_vestos">A vest (plural vestos) is a time a period is expected, worked out from earlier periods. Each kind gives an [onah](onah) to keep: [onah beinonis](onah_beinonis), [haflagah](haflagah), [yom hachodesh](yom_hachodesh), and a [vest kavua](vest_kavua) once a pattern is set.</string>
@@ -868,7 +873,7 @@
     <string name="how_to_entry_2">Check the day, the time and the location</string>
     <string name="how_to_entry_2_detail">Tap anywhere to stop the countdown, then tap a row to change it.</string>
     <string name="how_to_entry_3">Tap Submit. While a countdown runs, it saves by itself</string>
-    <string name="how_to_entry_3_detail">How long the countdown is, or whether there is one, is under Entry auto-save in Settings.</string>
+    <string name="how_to_entry_3_detail">How long the countdown is, or whether there is one, is under Entry auto-save in Settings. After Shabbos or Yom Tov the app may ask when it was: tap the answer.</string>
     <string name="how_to_entry_note">A window then shows what was saved. Tap Edit there if something is wrong.</string>
 
     <string name="how_to_earlier_day">Add something from an earlier day</string>
@@ -876,7 +881,7 @@
     <string name="how_to_earlier_day_2">Check the type and choose the time</string>
     <string name="how_to_earlier_day_2_detail">A [hefsek](hefsek) and a [mikvah](mikvah) need no time.</string>
     <string name="how_to_earlier_day_3">Tap Submit</string>
-    <string name="how_to_earlier_day_note">For periods from before you had the app, use Past periods.</string>
+    <string name="how_to_earlier_day_note">Right after Shabbos or Yom Tov, you can tap the round button on Today: the app asks when it was. For periods from before you had the app, use Past periods.</string>
 
     <string name="how_to_fix_entry">Fix or delete an entry</string>
     <string name="how_to_fix_entry_1">Under Entries, tap the entry</string>
@@ -888,17 +893,17 @@
     <string name="how_to_bedikos_1">In Settings, open Bedikos and turn on Reminders</string>
     <string name="how_to_bedikos_1_detail">Day 1 and day 7 are ticked for you. Tick any others you do. This is needed only once.</string>
     <string name="how_to_bedikos_2">In the seven clean days, tap the bedikah on Today</string>
-    <string name="how_to_bedikos_2_detail">It is saved as done at that moment.</string>
+    <string name="how_to_bedikos_2_detail">It is saved as done at that moment or, after sunset, at its usual time that day.</string>
     <string name="how_to_bedikos_3">For an earlier day, tap This week under them</string>
     <string name="how_to_bedikos_3_detail">There you can also ask about one that is not clear: tap Shailah beside it.</string>
 
     <string name="how_to_shailah">Record a shailah and its answer</string>
     <string name="how_to_shailah_1">Pick Shailah, and what it is about</string>
-    <string name="how_to_shailah_1_detail">In the days before the [hefsek](hefsek) it is not offered.</string>
+    <string name="how_to_shailah_1_detail">In the days before the [hefsek](hefsek) it can only be [spotting](spotting). That is only recorded, and does not wait for an answer.</string>
     <string name="how_to_shailah_2">Leave the answer on Ask rav and tap Submit</string>
     <string name="how_to_shailah_3">When he answers, tap the line about the shailah on Today</string>
     <string name="how_to_shailah_3_detail">Pick his answer and tap Save. The line with your open shailos, higher up, lists them all.</string>
-    <string name="how_to_shailah_note">While the [shailah](shailah) is open you stay apart, also after the mikvah. Answered OK, it is as if you had not asked. Answered Niddah, the niddah days are counted from it.</string>
+    <string name="how_to_shailah_note">While the [shailah](shailah) is open you stay apart, also after the mikvah. Answered OK, it is as if you had not asked. Answered Niddah, the niddah days are counted from it, unless you are still waiting for a hefsek. [Spotting](spotting) from before the hefsek is not open.</string>
 
     <string name="how_to_pregnancy">Record a pregnancy or birth</string>
     <string name="how_to_pregnancy_1">Tap More… and pick Pregnancy, Birth or Miscarriage</string>
@@ -908,6 +913,7 @@
     <string name="how_to_calendar">Read the calendar</string>
     <string name="how_to_colors">Colors</string>
     <string name="how_to_shailah_hatch">A shailah waiting for an answer</string>
+    <string name="how_to_bedikah_ring">A bedikah that was not clean</string>
     <string name="how_to_tint_niddah">From the [sighting](sighting) through the first day a [hefsek](hefsek) can be done</string>
     <string name="how_to_tint_awaiting_hefsek">Once the first day for a hefsek has passed, until it is done</string>
     <string name="how_to_tint_seven_days">From the hefsek to the [mikvah](mikvah)</string>

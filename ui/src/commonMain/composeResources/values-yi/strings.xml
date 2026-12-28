@@ -46,6 +46,7 @@
     <string name="status_predictions_paused">[וסתות אפגעשטעלט](vestos_paused) · פרעגט א [רב](rav)</string>
     <string name="status_caution_mikvah_early">א [טבילה](mikvah) פאר [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>
     <string name="status_caution_hefsek_too_early">א [הפסק טהרה](hefsek) פארן ערשטן מעגלעכן טאג ציילט נישט</string>
+    <string name="status_caution_hefsek_not_clean">א [בדיקה](bedikah) אינעם טאג פון הפסק טהרה איז נישט געווען ריין · מען דארף א נייעם [הפסק טהרה](hefsek)</string>
     <string name="status_caution_hefsek_late">דער [הפסק טהרה](hefsek) איז געווען נאך שקיעה אדער [ליכט צינדן](candle_lighting) · פרעגט א [רב](rav)</string>
     <string name="status_caution_seven_days_end_sooner_here">[די זיבן ריינע טעג](seven_clean_days) ענדיגן זיך דא פריער ווי וואו דער [הפסק טהרה](hefsek) איז געווען · פרעגט א [רב](rav)</string>
     <string name="status_caution_hefsek_again">נאך א [הפסק טהרה](hefsek) · [די זיבן ריינע טעג](seven_clean_days) ציילן זיך פונעם לעצטן</string>
@@ -82,6 +83,9 @@
     <string name="hint_paused">אפגעשטעלט · דריקט סעיוו</string>
     <string name="hint_submit">דריקט סעיוו</string>
     <string name="hint_which_night">פאר וועלכע נאכט איז דאס? א דריק סעיווט עס</string>
+    <string name="hint_when_was_it">ווען איז דאס געווען?</string>
+    <string name="entry_now">יעצט</string>
+    <string name="entry_earlier">פריער</string>
     <string name="saved_title">געסעיווט</string>
     <string name="saved_edit">טוישן</string>
     <string name="location_off_note">דער אויטאמאטישער ארט איז אויסגעשטעלט.</string>
@@ -99,9 +103,10 @@
     <string name="answer_niddah">נדה</string>
     <string name="answer_effect_ok">ווי מען וואלט נישט געפרעגט</string>
     <string name="answer_effect_niddah">ווערט גערעכנט ווי זי האט געזעהן ביי %1$s</string>
+    <string name="answer_effect_niddah_already">עס הייבן זיך נישט אן קיין נייע נדה טעג</string>
     <string name="answer_waiting">ווארט אויפן רב׳ס תשובה</string>
     <string name="answer_confirm">באשטעטיגן</string>
-    <string name="shailah_kind_stain">פלעק</string>
+    <string name="shailah_kind_spotting">פלעק</string>
     <string name="shailah_kind_bedikah">בדיקה</string>
     <string name="shailah_kind_other">אנדערש</string>
     <string name="shailos_title">אפענע שאלות</string>
@@ -113,8 +118,8 @@
     <string name="entry_answer">תשובה</string>
     <string name="entry_note">הערה</string>
 
-    <string name="entry_choose_time">אויסקלייבן</string>
-    <string name="hint_needs_time">קלייבט אויס די צייט צו סעיוון</string>
+    <string name="entry_choose_time">אויסקלויבן</string>
+    <string name="hint_needs_time">קלויבט אויס די צייט צו סעיוון</string>
 
     <string name="day_entries">רעקארדס</string>
     <string name="day_times">זמנים</string>
@@ -221,7 +226,7 @@
     <string name="settings_auto_save">אויטאמאטיש סעיוון</string>
     <string name="auto_save_off">אויס</string>
     <string name="auto_save_seconds">%1$s סעקונדעס</string>
-    <string name="auto_save_explain">א נייע רעקארד סעיווט זיך אליין נאך דעם ציילן, חוץ א טבילה וואס מען פארשרייבט פאר צאת הכוכבים.</string>
+    <string name="auto_save_explain">א נייע רעקארד סעיווט זיך אליין נאך דעם ציילן, חוץ א טבילה וואס מען פארשרייבט פאר צאת הכוכבים, אדער ווען די עפ פרעגט ווען עס איז געווען.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -327,12 +332,12 @@
     <string name="settings_rav">שאלות פארן רב</string>
     <string name="rav_open">צו פרעגן</string>
     <string name="rav_answered">דעם רב׳ס תשובות</string>
-    <string name="rav_note">ביז דער רב ענטפערט, האלט די עפ ווי עס איז יעצט. פרעגט אים, און קלייבט אויס וואס ער האט געזאגט.</string>
+    <string name="rav_note">ביז דער רב ענטפערט, האלט די עפ ווי עס איז יעצט. פרעגט אים, און קלויבט אויס וואס ער האט געזאגט.</string>
     <string name="rav_changed">געטוישט לויט דעם רב׳ס תשובה</string>
     <string name="rav_answer_noted">ווי די עפ טוט עס</string>
     <string name="rav_take_back_title">צוריקנעמען דעם רב׳ס תשובה?</string>
     <string name="rav_take_back_confirm">צוריקנעמען</string>
-    <string name="rav_take_back_text">די עפ גייט צוריק צום מנהג וואס איר האט אויסגעקליבן, און פרעגט נאכאמאל ווען עס איז א שאלה, ביז איר קלייבט נאכאמאל אויס זיין תשובה.</string>
+    <string name="rav_take_back_text">די עפ גייט צוריק צום מנהג וואס איר האט אויסגעקליבן, און פרעגט נאכאמאל ווען עס איז א שאלה, ביז איר קלויבט נאכאמאל אויס זיין תשובה.</string>
     <string name="missing_bedikah_title">טאג %1$s: זענט איר בודק געווען?</string>
     <string name="missing_bedikah_checked">יא, איך בין בודק געווען</string>
     <string name="missing_bedikah_missed">ניין, איך בין נישט בודק געווען</string>
@@ -583,7 +588,7 @@
     <string name="backup_open">עפענען דעם פאון’ס באקאפ</string>
     <string name="backup_phone_choices">צו באקאפן יעצט, אדער אויך איבער מאביל דאטא. אין די פאון’ס סעטינגס איז עס אונטער Google › Backup.</string>
     <string name="settings_export">עקספארט</string>
-    <string name="export_explain">סעיווט אלעס וואס איר האט פארשריבן, און אייער מנהג, ווי א פייל פארשלאסן מיט א פאסווארט וואס איר קלייבט. ניצט עס צו גיין צו א נייעם פאון אדער צו האלטן אן אייגענע קאפיע. אן דעם פאסווארט קען קיינער נישט עפענען דעם פייל, אפילו נישט איר.</string>
+    <string name="export_explain">סעיווט אלעס וואס איר האט פארשריבן, און אייער מנהג, ווי א פייל פארשלאסן מיט א פאסווארט וואס איר קלויבט. ניצט עס צו גיין צו א נייעם פאון אדער צו האלטן אן אייגענע קאפיע. אן דעם פאסווארט קען קיינער נישט עפענען דעם פייל, אפילו נישט איר.</string>
     <string name="export_passphrase">פאסווארט</string>
     <string name="export_repeat">פאסווארט נאכאמאל</string>
     <string name="export_short">כאטש 8 אותיות.</string>
@@ -591,7 +596,7 @@
     <string name="export_save">סעיווט דעם פייל</string>
     <string name="import_title">צוריקשטעלן פון א פייל</string>
     <string name="import_explain">לייגט צו די רעקארדס פון דעם פייל צו די וואס אויף דעם פאון. וואו ביידע האבן די זעלבע רעקארד, בלייבט די נייערע ענדערונג.</string>
-    <string name="import_choose">קלייבט אויס א פייל</string>
+    <string name="import_choose">קלויבט אויס א פייל</string>
     <string name="import_restore">שטעלט צוריק</string>
     <string name="import_done">צוריקגעשטעלט.</string>
     <string name="import_wrong">דער פאסווארט עפנט נישט דעם פייל.</string>
@@ -772,20 +777,20 @@
     <string name="zman_custom_text">אייער מנהג ווערט אייגענע, נאכאמאל פון %1$s, און נאר דער זמן טוישט זיך. פרעגט אייער רב פריער.</string>
     <string name="zman_custom_confirm">איבערגיין צו אייגענע</string>
     <string name="minhag_times_title">אויסטוישן אייערע זמנים?</string>
-    <string name="minhag_times_text">%1$s האט אירע אייגענע זמנים. ווען איר קלייבט עס, ווערן די דא געטוישט, און אייערע קומען נישט צוריק:</string>
+    <string name="minhag_times_text">%1$s האט אירע אייגענע זמנים. ווען איר קלויבט עס, ווערן די דא געטוישט, און אייערע קומען נישט צוריק:</string>
     <string name="minhag_times_line">%1$s: %2$s אנשטאט %3$s</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">דער מצב פון א פרוי פון אנהייב וסת ביז זי טובלט זיך אין [מקוה](mikvah). די גאנצע צייט זענען מאן און ווייב אפגעשיידט און היטן די הרחקות. אינעם קאלענדאר צייכנט דער רויטער קאליר די טעג ביזן סוף פון ערשטן טאג וואס מען קען מאכן א [הפסק טהרה](hefsek), און א רויטע ליניע די טעג נאכדעם, ביז מען מאכט עס. אויך אין [די זיבן ריינע טעג](seven_clean_days) איז זי נאך א נדה.</string>
     <string name="term_sighting">ווען זי זעהט בלוט וואס הייבט אן א וסת. פון דעמאלט אן איז זי א [נדה](niddah), און די עפ ציילט דערפון די טעג און די [וסתות](vestos), דערפאר פארשרייבט מען עס מיט דער צייט ווען זי האט געזעהן.</string>
     <string name="term_apart">מאן און ווייב טארן יעצט נישט זיין צוזאמען. ווען זי איז א [נדה](niddah), אויך אין [די זיבן ריינע טעג](seven_clean_days), היט מען אויך די הרחקות. אין אן [עונה](onah) היט מען נאר די דינים פון דער עונה.</string>
     <string name="term_permitted">מאן און ווייב מעגן זיין צוזאמען. די שורה דערונטער ציילט די טעג ביז דער קומענדיגער [עונה](onah).</string>
-    <string name="term_hefsek">א [בדיקה](bedikah) נאנט פאר שקיעה וואס ווייזט אז דאס בלוט האט אויפגעהערט. מען מאכט עס פונעם פריסטן טאג וואס די עפ ווייזט, לויט אייער [מנהג](minhag), און [די זיבן ריינע טעג](seven_clean_days) הייבן זיך אן יענעם פארנאכט. ערב שבת און יום טוב מאכט מען עס פאר [ליכט צינדן](candle_lighting).</string>
+    <string name="term_hefsek">א [בדיקה](bedikah) נאנט פאר שקיעה וואס ווייזט אז דאס בלוט האט אויפגעהערט. מען מאכט עס פונעם פריסטן טאג וואס די עפ ווייזט, לויט אייער [מנהג](minhag), און [די זיבן ריינע טעג](seven_clean_days) הייבן זיך אן יענעם פארנאכט. ערב שבת און יום טוב מאכט מען עס פאר [ליכט צינדן](candle_lighting). אויב א בדיקה שפעטער דעם זעלבן טאג איז נישט ריין, פארשרייבט מען עס ווי א [שאלה](shailah) וועגן א בדיקה, מיט די תשובה "נדה": יענער הפסק טהרה ציילט נישט, און דעם נעקסטן קען מען מאכן דעם טאג דערנאך.</string>
     <string name="term_seven_clean_days">די זיבן טעג נאכן [הפסק טהרה](hefsek), פונעם פארנאכט נאכדעם. יעדן טאג מאכט מען [בדיקות](bedikah); אויב מען געפינט בלוט פרעגט מען א [רב](rav), ווייל מען קען דארפן א נייעם הפסק טהרה און ציילן פון ניי. מען טובלט זיך אין [מקוה](mikvah) ערשט נאך אלע זיבן.</string>
     <string name="term_bedikah">מען קוקט מיט א ווייס ווייך טיכל אז ס׳איז נישטא קיין בלוט. אין [די זיבן ריינע טעג](seven_clean_days) מאכט מען צוויי מאל א טאג, אינדערפרי און פאר שקיעה, אדער ווי דער רב זאגט. מען מאכט אויך נאך געוויסע [עונות](onah), איידער מען מעג נאכאמאל זיין צוזאמען. דער [הפסק טהרה](hefsek) איז אויך א בדיקה.</string>
     <string name="term_mikvah">א מקוה: כשר׳ע וואסער לויט הלכה, וואו מען טובלט זיך נאך [די זיבן ריינע טעג](seven_clean_days). נאך דער טבילה זענען מאן און ווייב נאכאמאל מותר.</string>
     <string name="term_mikvah_night">די נאכט נאכן זיבעטן ריינעם טאג, פון [צאת הכוכבים](nightfall), ווען מען גייט אין [מקוה](mikvah). ווען אן [עונה](onah), שבת, יום טוב אדער תשעה באב פאלט דערויף, זאגט די עפ וואס צו טון: אפשטופן, זיך גרייטן פריער, אדער פרעגן א [רב](rav).</string>
-    <string name="term_shailah">א שאלה צו א [רב](rav), למשל וועגן א [פלעק](stain) אדער א בדיקה. די עפ האלט זי אפן ביז מען פארשרייבט די תשובה: טהור, און עס איז ווי מען וואלט נישט געפרעגט; אדער נדה, און מען ציילט די טעג פון [נדה](niddah) דערפון.</string>
-    <string name="term_stain">א פלעק וואס מען געפינט אויף א בגד, א ליילעך אדער אויפן גוף, נישט ביי א בדיקה. צי ער מאכט א [נדה](niddah) הענגט אפ אין דער גרייס, דעם קאליר און דעם ארט, דערפאר פארשרייבט מען אים ווי א [שאלה](shailah). א פלעק מאכט קיינמאל נישט קיין וסת.</string>
+    <string name="term_shailah">א שאלה צו א [רב](rav), למשל וועגן א [פלעק](spotting) אדער א בדיקה. די עפ האלט זי אפן ביז מען פארשרייבט די תשובה: טהור, און עס איז ווי מען וואלט נישט געפרעגט; אדער נדה, און מען ציילט די טעג פון [נדה](niddah) דערפון. אויב מען ווארט נאך אויף א [הפסק טהרה](hefsek), הייבט "נדה" נישט אן קיין נייע טעג.</string>
+    <string name="term_spotting">א פלעק וואס מען געפינט אויף א בגד, א ליילעך אדער אויפן גוף, נישט ביי א בדיקה. צי ער מאכט א [נדה](niddah) הענגט אפ אין דער גרייס, דעם קאליר און דעם ארט, דערפאר פארשרייבט מען אים ווי א [שאלה](shailah). פארן [הפסק טהרה](hefsek) ווערט ער נאר פארשריבן און טוישט גארנישט. א פלעק מאכט קיינמאל נישט קיין וסת.</string>
     <string name="term_rav">א רב וואס פסקנט די הלכות. ווען די פוסקים זענען חולק, אדער עס הענגט אפ אין פרטים, שרייבט די עפ “פרעגט א רב” און פסקנט נישט אליין.</string>
     <string name="term_onah">א האלבע מעת־לעת, די נאכט אדער דער טאג, ווען די קומענדיגע וסת קען קומען, לויט די פריערדיגע [וסתות](vestos). אין אן עונה איז אסור תשמיש; וואס מען היט נאך, גייט לויט אייער [מנהג](minhag). נאך געוויסע עונות דארף מען א [בדיקה](bedikah) איידער מען איז נאכאמאל צוזאמען.</string>
     <string name="term_vestos">א וסת: א צייט ווען מען דארף זיך רעכענען מיט א וסת, לויט די פריערדיגע. יעדער סארט גיט אן [עונה](onah) וואס מען היט אפ: [עונה בינונית](onah_beinonis), [הפלגה](haflagah), [יום החודש](yom_hachodesh), און א [וסת קבוע](vest_kavua) ווען ס׳איז באשטימט א סדר.</string>
@@ -804,7 +809,7 @@
     <string name="term_midday">חצות, די מיטן פון טאג.</string>
     <string name="term_tisha_bav_postponed">ווען תשעה באב פאלט אויף שבת, ווערט דער תענית אפגעשטופט אויף זונטאג. די פוסקים זענען חולק צי מען טובלט זיך יענע נאכט, דערפאר זאגט די עפ צו פרעגן א [רב](rav).</string>
     <string name="term_taharas_hamishpacha">די דינים פון [נדה](niddah), [די זיבן ריינע טעג](seven_clean_days) און [טבילה](mikvah), וואס די עפ העלפט נאכפאלגן.</string>
-    <string name="term_minhag">דער מנהג וואס א קהילה פירט זיך ווען די פוסקים זענען חולק. די כללים אין דער עפ גייען לויטן מנהג וואס מען קלייבט אויס אין די סעטינגס.</string>
+    <string name="term_minhag">דער מנהג וואס א קהילה פירט זיך ווען די פוסקים זענען חולק. די כללים אין דער עפ גייען לויטן מנהג וואס מען קלויבט אויס אין די סעטינגס.</string>
     <string name="term_forty_seah">דער קלענסטער שיעור וואסער וואס א כשר׳ע [מקוה](mikvah) מוז האבן, בערך 330 ביז 575 ליטער לויט די געווענליכע שיעורים. די עפ הייסט נאך דעם.</string>
     <string name="term_title_rav">רב</string>
     <string name="term_title_vestos">וסתות</string>
@@ -858,15 +863,15 @@
     <string name="how_to_entry_2">קוקט איבער דעם טאג, די צייט און דעם ארט</string>
     <string name="how_to_entry_2_detail">דריקט ערגעץ צו אפשטעלן דאס ציילן, און דריקט אויף א שורה עס צו טוישן.</string>
     <string name="how_to_entry_3">דריקט "סעיוו". ווי לאנג עס ציילט, סעיווט זיך עס אליין</string>
-    <string name="how_to_entry_3_detail">ווי לאנג עס ציילט, און צי עס ציילט בכלל, איז אונטער "אויטאמאטיש סעיוון" אין סעטינגס.</string>
+    <string name="how_to_entry_3_detail">ווי לאנג עס ציילט, און צי עס ציילט בכלל, איז אונטער "אויטאמאטיש סעיוון" אין סעטינגס. נאך שבת אדער יום טוב קען די עפ פרעגן ווען עס איז געווען: דריקט אויפן ענטפער.</string>
     <string name="how_to_entry_note">דערנאך ווייזט א פענסטער וואס איז געסעיווט געווארן. אויב עפעס איז נישט ריכטיג, דריקט דארט "טוישן".</string>
 
     <string name="how_to_earlier_day">צולייגן עפעס פון א פריערדיגן טאג</string>
     <string name="how_to_earlier_day_1">אויפן קארטל וואס עפנט זיך, דריקט דעם רונדן קנעפל</string>
-    <string name="how_to_earlier_day_2">קוקט איבער דעם סארט און קלייבט די צייט</string>
+    <string name="how_to_earlier_day_2">קוקט איבער דעם סארט און קלויבט די צייט</string>
     <string name="how_to_earlier_day_2_detail">פאר א [הפסק טהרה](hefsek) און א [טבילה](mikvah) דארף מען נישט קיין צייט.</string>
     <string name="how_to_earlier_day_3">דריקט "סעיוו"</string>
-    <string name="how_to_earlier_day_note">פאר וסתות פון פאר איר האט געהאט די עפ, ניצט "פריערדיגע וסתות".</string>
+    <string name="how_to_earlier_day_note">גלייך נאך שבת אדער יום טוב קענט איר דריקן דעם רונדן קנעפל אויף היינט: די עפ פרעגט ווען עס איז געווען. פאר וסתות פון פאר איר האט געהאט די עפ, ניצט "פריערדיגע וסתות".</string>
 
     <string name="how_to_fix_entry">פאררעכטן אדער אויסמעקן א רעקארד</string>
     <string name="how_to_fix_entry_1">אונטער "רעקארדס", דריקט אויף די רעקארד</string>
@@ -878,26 +883,27 @@
     <string name="how_to_bedikos_1">אין סעטינגס, עפנט "בדיקות" און שטעלט אן "דערמאנונגען"</string>
     <string name="how_to_bedikos_1_detail">טאג 1 און טאג 7 זענען שוין אנגעצייכנט. צייכנט אן נאך אויב איר מאכט. דאס דארף מען נאר איין מאל.</string>
     <string name="how_to_bedikos_2">אין די זיבן ריינע טעג, דריקט אויף די בדיקה אויף היינט</string>
-    <string name="how_to_bedikos_2_detail">עס ווערט געסעיווט אז איר זענט בודק געווען אין יענעם מאמענט.</string>
+    <string name="how_to_bedikos_2_detail">עס ווערט געסעיווט אז איר זענט בודק געווען אין יענעם מאמענט. נאך שקיעה ווערט עס געסעיווט אויף די געווענליכע צייט פון יענעם טאג.</string>
     <string name="how_to_bedikos_3">פאר א פריערדיגן טאג, דריקט "די וואך" אונטער זיי</string>
     <string name="how_to_bedikos_3_detail">דארט קען מען אויך פארשרייבן א ספק אין א בדיקה: דריקט דערנעבן אויף "שאלה".</string>
 
     <string name="how_to_shailah">פארשרייבן א שאלה און די תשובה</string>
-    <string name="how_to_shailah_1">קלייבט "שאלה", און וועגן וואס עס איז</string>
-    <string name="how_to_shailah_1_detail">אין די טעג פארן [הפסק טהרה](hefsek) ווערט עס נישט געוויזן.</string>
+    <string name="how_to_shailah_1">קלויבט "שאלה", און וועגן וואס עס איז</string>
+    <string name="how_to_shailah_1_detail">אין די טעג פארן [הפסק טהרה](hefsek) קען עס נאר זיין וועגן א [פלעק](spotting). ער ווערט נאר פארשריבן, און ווארט נישט אויף קיין תשובה.</string>
     <string name="how_to_shailah_2">לאזט די תשובה אויף "פרעגן א רב" און דריקט "סעיוו"</string>
     <string name="how_to_shailah_3">ווען ער ענטפערט, דריקט אויף היינט אויף די שורה פון די שאלה</string>
-    <string name="how_to_shailah_3_detail">קלייבט זיין תשובה און דריקט "סעיוו". די שורה מיט די אפענע שאלות, העכער, ווייזט זיי אלע.</string>
-    <string name="how_to_shailah_note">ווי לאנג די [שאלה](shailah) איז אפן, בלייבט מען אפגעשיידט אויך נאך דער טבילה. אויב די תשובה איז "טהור", איז עס ווי מען וואלט נישט געפרעגט. אויב עס איז "נדה", ציילט מען די טעג פון נדה דערפון.</string>
+    <string name="how_to_shailah_3_detail">קלויבט זיין תשובה און דריקט "סעיוו". די שורה מיט די אפענע שאלות, העכער, ווייזט זיי אלע.</string>
+    <string name="how_to_shailah_note">ווי לאנג די [שאלה](shailah) איז אפן, בלייבט מען אפגעשיידט אויך נאך דער טבילה. אויב די תשובה איז "טהור", איז עס ווי מען וואלט נישט געפרעגט. אויב עס איז "נדה", ציילט מען די טעג פון נדה דערפון, חוץ אויב מען ווארט נאך אויף א הפסק טהרה. א [פלעק](spotting) פון פארן הפסק טהרה איז נישט קיין אפענע שאלה.</string>
 
     <string name="how_to_pregnancy">פארשרייבן א הריון אדער א לידה</string>
-    <string name="how_to_pregnancy_1">דריקט "מער…" און קלייבט "הריון", "לידה" אדער "הפלה"</string>
+    <string name="how_to_pregnancy_1">דריקט "מער…" און קלויבט "הריון", "לידה" אדער "הפלה"</string>
     <string name="how_to_pregnancy_2">קוקט איבער דעם טאג און די צייט, און דריקט "סעיוו"</string>
     <string name="how_to_pregnancy_note">נאך א לידה אדער א הפלה הערט די עפ אויף צו רעכענען [וסתות](vestos); ביי א הריון הערט עס אויף ווען אייער מנהג זאגט. פרעגט דעם [רב](rav) וואס מען דארף אפהיטן דערווייל.</string>
 
     <string name="how_to_calendar">וואס מען זעהט אינעם קאלענדאר</string>
     <string name="how_to_colors">קאלירן</string>
     <string name="how_to_shailah_hatch">א שאלה וואס ווארט אויף א תשובה</string>
+    <string name="how_to_bedikah_ring">א בדיקה וואס איז נישט געווען ריין</string>
     <string name="how_to_tint_niddah">פון דער [ראיה](sighting) ביזן סוף פון ערשטן טאג וואס מען קען מאכן א [הפסק טהרה](hefsek)</string>
     <string name="how_to_tint_awaiting_hefsek">נאכן ערשטן טאג וואס מען האט געקענט מאכן א הפסק טהרה, ביז מען מאכט עס</string>
     <string name="how_to_tint_seven_days">פונעם הפסק טהרה ביז די [טבילה](mikvah)</string>
@@ -921,27 +927,27 @@
     <string name="how_to_hebrew_dates_3_detail">דריקט 12 צו גיין צוריק צו לועזישע חדשים, און נאכאמאל צו באהאלטן די אידישע דאטומס.</string>
 
     <string name="how_to_past_periods_1">אין סעטינגס, עפנט "פריערדיגע וסתות"</string>
-    <string name="how_to_past_periods_2">דריקט "צולייגן א דאטום" און קלייבט דעם טאג ווען א וסת האט זיך אנגעהויבן</string>
+    <string name="how_to_past_periods_2">דריקט "צולייגן א דאטום" און קלויבט דעם טאג ווען א וסת האט זיך אנגעהויבן</string>
     <string name="how_to_past_periods_2_detail">הייבט אן מיט די לעצטע. ביז זעקס איז גענוג.</string>
-    <string name="how_to_past_periods_3">ביי יעדע קלייבט צי עס האט זיך אנגעהויבן ביי טאג אדער ביי נאכט</string>
+    <string name="how_to_past_periods_3">ביי יעדע קלויבט צי עס האט זיך אנגעהויבן ביי טאג אדער ביי נאכט</string>
     <string name="how_to_past_periods_4">אויב מען פרעגט אייך וועגן מקוה, ענטפערט, און דריקט "סעיוו"</string>
 
     <string name="how_to_minhag">איינשטעלן דעם מנהג און דעם רב׳ס תשובות</string>
-    <string name="how_to_minhag_1">אין סעטינגס, עפנט "מנהג" און קלייבט אייערן</string>
-    <string name="how_to_minhag_2">צו טוישן נאר געוויסע כללים, קלייבט "אייגענע: אייערע סעטינגס"</string>
+    <string name="how_to_minhag_1">אין סעטינגס, עפנט "מנהג" און קלויבט אייערן</string>
+    <string name="how_to_minhag_2">צו טוישן נאר געוויסע כללים, קלויבט "אייגענע: אייערע סעטינגס"</string>
     <string name="how_to_minhag_2_detail">דאס ערשטע מאל הייבט עס אן פונעם מנהג וואס איר האט געהאט. פרעגט דעם [רב](rav) איידער איר טוישט א כלל.</string>
     <string name="how_to_minhag_3">ווען נעבן "שאלות פארן רב" שטייט א נומער, עפנט עס</string>
-    <string name="how_to_minhag_3_detail">פרעגט אים, און קלייבט וואס ער האט געזאגט. ביז דעמאלט האלט די עפ ווי עס איז יעצט.</string>
+    <string name="how_to_minhag_3_detail">פרעגט אים, און קלויבט וואס ער האט געזאגט. ביז דעמאלט האלט די עפ ווי עס איז יעצט.</string>
 
     <string name="how_to_city">טוישן אייער שטאט</string>
     <string name="how_to_city_1">אין סעטינגס, דריקט אויפן ארט אונטער "ערטער"</string>
     <string name="how_to_city_2">זוכט די שטאט און דריקט דערויף</string>
     <string name="how_to_city_note">ווען איר ערלויבט צו ניצן אייער ארט, טוישט זיך די שטאט פון זיך אליין ווען איר עפנט די עפ. צו טוישן די שטאט פון נאר איין רעקארד, עפנט די געסעיווטע רעקארד און דריקט אויף "ארט".</string>
 
-    <string name="how_to_reminders">אויסקלייבן דערמאנונגען</string>
+    <string name="how_to_reminders">אויסקלויבן דערמאנונגען</string>
     <string name="how_to_reminders_1">אין סעטינגס, עפנט "מעלדונגען" און שטעלט אן די וואס איר ווילט</string>
     <string name="how_to_reminders_1_detail">אויב "ערלויבן דערמאנונגען" איז דארט נישט אנגעצייכנט, דריקט דאס ערשט.</string>
-    <string name="how_to_reminders_2">אונטער יעדע קלייבט וויפיל פריער זי זאל קומען</string>
+    <string name="how_to_reminders_2">אונטער יעדע קלויבט וויפיל פריער זי זאל קומען</string>
     <string name="how_to_reminders_3">עפנט "שבת מאוד" פאר די וואס קומט פאר שבת און יום טוב</string>
     <string name="how_to_reminders_note">דערמאנונגען פאר די בדיקות פון די זיבן ריינע טעג שטעלט מען אן אונטער "בדיקות".</string>
 
@@ -961,10 +967,10 @@
     <string name="how_to_sharing_note">ער קען זעהן אלעס און גארנישט טוישן. יעדער פון אייך קען עס אפשטעלן, אין "שעירן דעם קאלענדאר".</string>
 
     <string name="how_to_new_phone">גיין צו א נייעם פאון</string>
-    <string name="how_to_new_phone_1">אין סעטינגס, עפנט "עקספארט" און קלייבט א פאסווארט</string>
+    <string name="how_to_new_phone_1">אין סעטינגס, עפנט "עקספארט" און קלויבט א פאסווארט</string>
     <string name="how_to_new_phone_1_detail">האלט עס אין א זיכערן פלאץ. אן דעם קען קיינער נישט עפענען דעם פייל, אפילו איר נישט.</string>
     <string name="how_to_new_phone_2">דריקט "סעיווט דעם פייל", און ברענגט דעם פייל צום נייעם פאון</string>
-    <string name="how_to_new_phone_3">דארט, עפנט נאכאמאל "עקספארט" און דריקט "קלייבט אויס א פייל"</string>
+    <string name="how_to_new_phone_3">דארט, עפנט נאכאמאל "עקספארט" און דריקט "קלויבט אויס א פייל"</string>
     <string name="how_to_new_phone_4">שרייבט אריין דעם פאסווארט און דריקט "שטעלט צוריק"</string>
     <string name="how_to_new_phone_note">אויף אן Android פאון וואו "באקאפ" איז אן, קומען די רעקארדס אויך צוריק ווען די עפ ווערט צוריקגעשטעלט אויפן נייעם פאון.</string>
 

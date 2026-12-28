@@ -1,6 +1,7 @@
 package app.fortyseah.testing
 
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.Snapshot
@@ -28,9 +29,11 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -51,7 +54,8 @@ class History(
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
         aboutBedikah: Boolean = false,
-    ): Entry = add(type, at(localDateTime), outcome, countsForVestos, aboutBedikah)
+        aboutSpotting: Boolean = false,
+    ): Entry = add(type, at(localDateTime), outcome, countsForVestos, aboutBedikah, aboutSpotting)
 
     /** An entry at [at], recorded [where] she was: by default this history's place. */
     fun add(
@@ -60,6 +64,7 @@ class History(
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
         aboutBedikah: Boolean = false,
+        aboutSpotting: Boolean = false,
         where: Place = place,
     ): Entry {
         val entry =
@@ -71,6 +76,7 @@ class History(
                 outcome = outcome,
                 countsForVestos = countsForVestos,
                 aboutBedikah = aboutBedikah,
+                aboutSpotting = aboutSpotting,
             )
         entries += entry
         return entry
@@ -108,6 +114,12 @@ class History(
 
     /** Blood found on a bedikah: a shailah about it, answered niddah. */
     fun bloodOnBedikah(t: String) = add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)
+
+    /** A spot or a stain: a shailah about it, waiting for its answer unless given one. */
+    fun spotting(
+        t: String,
+        outcome: ShailahOutcome = ShailahOutcome.PENDING,
+    ) = add(EntryType.SHAILAH, t, outcome, aboutSpotting = true)
 
     fun mikvah(t: String) = add(EntryType.MIKVAH, t)
 
@@ -169,11 +181,17 @@ class History(
         )
 }
 
-/** Saves [history] in this store as she would enter it: the type, time, place and outcome of each entry. */
+/** Saves [history] in this store as she would enter it: the type, time and place of each entry, and a shailah's own. */
 fun LocalStore.add(history: History) =
     history.entries.forEach {
-        require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
-        entries.add(it.type, it.at, it.place, outcome = it.outcome)
+        require(it.countsForVestos) { "add() saves no sighting that counts for no vest" }
+        val kind =
+            when {
+                it.aboutBedikah -> ShailahKind.BEDIKAH
+                it.aboutSpotting -> ShailahKind.SPOTTING
+                else -> null
+            }
+        entries.add(it.type, it.at, it.place, kind = kind, outcome = it.outcome)
     }
 
 /** The synthetic sample, in Brooklyn by default: a sighting on Sunday 2026-11-29 at 10 AM, by day. */
@@ -184,6 +202,13 @@ fun sampleSeparation(
     hefsekAt: String = "2026-12-03T15:00",
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
+
+/** Synthetic: a mikvah due on [night], after a sighting twelve days before it and a hefsek seven. */
+fun mikvahDue(night: LocalDate) =
+    History().apply {
+        sighting("${night.plusDays(-12)}T10:00")
+        hefsek("${night.plusDays(-7)}T15:00")
+    }
 
 /** Synthetic: both bedikos on every day of the seven, lechatchilah (SA YD 196:4). */
 val EVERY_BEDIKAH = BedikahPlan(BedikahPlan.DAYS.associateWith { BedikahTime.entries.toSet() })
@@ -198,11 +223,7 @@ fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 
  * Synthetic: day 7 is Sunday 2027-10-10, the eve of Yom Kippur 5788, so mikvah night is postponed to Monday the 11th
  * (Code of Jewish Family Purity, p. 49).
  */
-fun postponedSeparation() =
-    History().apply {
-        sighting("2027-09-28T10:00")
-        hefsek("2027-10-03T15:00")
-    }
+fun postponedSeparation() = mikvahDue(LocalDate(2027, 10, 10))
 
 /**
  * Synthetic: Fairbanks in June 2026, where the sun sets at about 12:45 AM. The hefsek is on Monday the 15th, so the
@@ -216,6 +237,26 @@ fun lateSunsetSeparation() =
 
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
+
+/** [hour]:[minute] on this date at [place]. */
+fun LocalDate.at(
+    hour: Int,
+    minute: Int = 0,
+    place: Place = TestPlaces.brooklyn,
+): Instant = atTime(hour, minute).instantIn(place.timeZone)
+
+/** When the one mikvah night of the two weeks from [now] begins, by this store's entries with [settings] at [place]. */
+fun LocalStore.mikvahNightStart(
+    settings: HalachicSettings,
+    place: Place,
+    now: Instant,
+): Instant =
+    Engine
+        .snapshot(entries.forEngine(), settings, place, now)
+        .occasions(days = 14)
+        .filterIsInstance<Occasion.Mikvah>()
+        .single()
+        .at
 
 /** A clock by the starting rules, for a test that works a time or a date out itself. */
 val startingClock = HalachicClock()

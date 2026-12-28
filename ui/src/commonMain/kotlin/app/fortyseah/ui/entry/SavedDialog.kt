@@ -26,6 +26,7 @@ import app.fortyseah.ui.res.somewhere_else_now
 import app.fortyseah.ui.res.somewhere_else_then
 import app.fortyseah.ui.text.answerName
 import app.fortyseah.ui.text.entryDateText
+import app.fortyseah.ui.text.kindName
 import app.fortyseah.ui.text.nightText
 import app.fortyseah.ui.text.typeName
 import app.fortyseah.zmanim.ui.place.placeLabel
@@ -95,6 +96,7 @@ internal fun entryLines(
     return listOfNotNull(
         typeName(type),
         nights?.let { nightText(day, it) } ?: entryDateText(entry, day),
+        entry.shailahKind?.let { kindName(it) },
         if (type == EntryType.SHAILAH && entry.shailahOutcome != ShailahOutcome.PENDING) {
             answerName(entry.shailahOutcome)
         } else {

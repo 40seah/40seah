@@ -506,6 +506,8 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun aCityChosenFromTheQuestionLeavesAnEntryOpenedBeforeSheLeft() {
         val model = inSevenDays()
+        // Past midday on Sunday, when it is not asked about.
+        clock.advance(5.hours)
         platform.locationAllowed = true
         model.entry.press(Action.SIGHTING)
         model.entry.pickType(EntryType.BEDIKAH)

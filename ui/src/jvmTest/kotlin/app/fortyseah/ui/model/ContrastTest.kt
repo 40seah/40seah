@@ -31,6 +31,8 @@ class ContrastTest {
             assertContrast("$theme day number on $tint", p.text, fill, 4.5)
             // The small second date sits on the tints in the muted color.
             assertContrast("$theme muted text on $tint", p.textMuted, fill, 4.5)
+            // The ring of a bedikah that was not clean.
+            assertContrast("$theme ring on $tint", p.status.niddahText, fill, 3.0)
             val outline = tint.outline(p)
             assertContrast("$theme $tint against the page", outline ?: fill, p.background, StatusColors.TINT_CONTRAST)
             if (outline != null) {
@@ -70,11 +72,6 @@ class ContrastTest {
             }
         }
     }
-
-    /** The app's mark on Welcome is a graphic, so 3:1 (WCAG 1.4.11); it is the same on both pages. */
-    @Test
-    fun theAppMarksRingStandsOutOnItsTile() =
-        assertContrast("app icon's ring on its tile", Palette.MARK, Palette.MARK_BACKGROUND, 3.0)
 
     @Test
     fun lightThemeMeetsAa() = check("light", Palette.LIGHT)

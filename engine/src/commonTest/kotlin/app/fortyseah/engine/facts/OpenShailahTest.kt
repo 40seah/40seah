@@ -43,7 +43,7 @@ class OpenShailahTest {
     private fun History.toneIfAnswered(
         now: String,
         outcome: ShailahOutcome,
-    ) = snapshot(at(now)).preview("shailah-3", outcome).tone
+    ) = snapshot(at(now)).preview("shailah-3", outcome).today.tone
 
     @Test
     fun sheIsSeparatedUntilTheAnswerHoweverSheEnteredTheMikvah() {
