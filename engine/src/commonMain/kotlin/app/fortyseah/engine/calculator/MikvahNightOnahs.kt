@@ -61,16 +61,25 @@ internal class MikvahNightOnahs(
             }
         }
 
-    /** [found] without the onahs that the settings set aside for a mikvah night of [cycles], the one she immersed on or else the planned one. */
+    /**
+     * [found] without the onahs that the settings set aside for the night she immersed in each of [cycles], or else the
+     * planned one. One set aside only with a condition, which [flag] says ahead, stays on a night not planned.
+     */
     fun withoutSetAside(
         cycles: List<Cycle>,
         found: Map<OnahSlot, List<Reason>>,
     ): Map<OnahSlot, List<Reason>> {
-        val nights =
+        val setAside =
             cycles.filterNot { it.endedBySighting }.mapNotNull { c ->
-                c.mikvahDay?.let { OnahSlot(it, Onah.NIGHT) } ?: c.mikvahNightSlot
+                val planned = c.mikvahNightSlot
+                val night = c.mikvahDay?.let { OnahSlot(it, Onah.NIGHT) } ?: planned
+                night?.takeIf {
+                    found[it].orEmpty().none { reason ->
+                        blocksMikvahNight(reason) || asksRav(reason) || (it != planned && noteOf(reason) != null)
+                    }
+                }
             }
-        return found - nights.filter { night -> found[night].orEmpty().none { blocksMikvahNight(it) || asksRav(it) } }
+        return found - setAside
     }
 
     /** The question whose stricter side has [reason], an onah on mikvah night, keep her from immersing. */

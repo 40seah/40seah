@@ -42,7 +42,9 @@ while no phone in use changes with the update.
 - **An onah set aside for mikvah night is not kept that night.** The app showed her as separated by it even after the
   mikvah, though the setting says it is set aside. `MikvahNightOnahs.withoutSetAside` now leaves it out, under any
   preset: the night of day 31, an Or Zarua onah, and for R. Ovadia Yosef any onah but a vest kavua's. It is the night
-  she immersed, or until then the one planned. One that is for her rav still separates her.
+  she immersed, or until then the one planned. One that is for her rav still separates her, and so does an Or Zarua onah
+  set aside only after a bedikah when she immerses on a night not planned, as the note that says so was for the planned
+  one.
 - **Groups.** `MinhagGroup` is in `:zmanim`, its name in `:zmanim-ui` and the list under headings, `GroupedChoices`, in
   `:design`, so both apps have one of each. A preset names its group, and the general one is its first. A group is only
   where a preset is listed: what a child takes its values from is still its `root`, so Chassidish and Chabad go on
@@ -62,7 +64,7 @@ while no phone in use changes with the update.
 - **The page names the minhag** after a restore that changed it, or whose file was counted by another.
 
 `SettingsTest`, `GeneralAshkenaziPresetTest`, `ReplayTest`, `SetupQuestionsTest`, `LockAndExportTest` and golden fixtures 70
-to 94 hold these.
+to 95 hold these.
 
 ## Consequences
 

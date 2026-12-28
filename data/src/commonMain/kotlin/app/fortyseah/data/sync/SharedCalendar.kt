@@ -27,8 +27,8 @@ fun checksum(
 }
 
 /**
- * Puts another phone's [records] in place of the whole calendar here and runs [also], all in one transaction. Throws,
- * and changes nothing, for records this version cannot read.
+ * Puts [records], such as another phone's or a file's, in place of the whole calendar here and runs [also], all in one
+ * transaction. Throws, and changes nothing, for records this version cannot read.
  */
 internal fun LocalStore.replaceCalendar(
     records: List<ChangeRecord>,

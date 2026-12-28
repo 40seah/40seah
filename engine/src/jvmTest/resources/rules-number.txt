@@ -99,3 +99,4 @@ fixture/91-general-ashkenazi-blood-on-a-bedikah-days-before-and-the-day-before 9
 fixture/92-general-ashkenazi-day-31-is-set-aside-for-the-night-she-immersed 9 a785015883651e37df89ce4381b9f6b6e291e7c75bc397b39d8dd1d8e7354fda
 fixture/93-ovadia-yosef-day-30-on-mikvah-night-is-permitted 9 c2bcd6c87aac5d53367fa7db913998e5029c56d21a98139442480dee1880d1a0
 fixture/94-mordechai-eliyahu-an-or-zarua-onah-on-mikvah-night 9 988d882496097e028d05b5e2708f68bcf44ecc43b749cbf29c7882b3e2924b6a
+fixture/95-mordechai-eliyahu-an-or-zarua-onah-on-a-night-not-planned-is-kept 9 bb66a009d2c0116ee9a67e7e40af948c2e0e78da49ad5059759975959563cb05

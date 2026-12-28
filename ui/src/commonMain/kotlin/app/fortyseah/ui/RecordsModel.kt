@@ -30,7 +30,7 @@ enum class ImportResult(
 ) {
     DONE(restored = true),
 
-    /** Restored, and the calendar now goes by another minhag, which she is told. */
+    /** Restored, and the minhag before, after and in the file are not all the same, so she is told which it is now. */
     DONE_WITH_ANOTHER_MINHAG(restored = true),
     WRONG_PASSPHRASE,
     NOT_A_FILE,

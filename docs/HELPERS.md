@@ -1518,8 +1518,8 @@ multiplatform module has (root `build.gradle.kts`).
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharedCalendar.kt`
 
 - `checksum`: tells whether two phones hold the same calendar.
-- `replaceCalendar`, `removeCalendar`: puts another phone's calendar in place of the whole one here, or removes it, in one
-  transaction with what else has to be saved, and leaves nothing of the old one in the file.
+- `replaceCalendar`, `removeCalendar`: puts another phone's or a file's calendar in place of the whole one here, or
+  removes it, in one transaction with what else has to be saved, and leaves nothing of the old one in the file.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareState.kt`
 
