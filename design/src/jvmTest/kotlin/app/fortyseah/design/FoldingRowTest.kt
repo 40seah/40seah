@@ -15,7 +15,7 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.firstWord
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesThatCan
-import app.fortyseah.screenkit.perform
+import app.fortyseah.screenkit.performOnly
 import app.fortyseah.screenkit.pressBack
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.tapAt
@@ -34,7 +34,7 @@ class FoldingRowTest {
 
     /** Opens the row as a screen reader would at [time], then taps the term its text starts with; hands back the time. */
     private fun ImageComposeScene.openAndTapTheTerm(time: Long): Long {
-        nodesThatCan(SemanticsActions.Expand).single().perform(SemanticsActions.Expand)
+        performOnly(SemanticsActions.Expand)
         val shown = settle(time)
         return settle(tapAt(nodeShowing("Dusk comes first").boundsInRoot.firstWord(), shown))
     }
@@ -84,7 +84,7 @@ class FoldingRowTest {
             content = { Section(null) { FoldedRows("Two have passed", "Show", "Hide") { ListRow("Dawn") } } },
         ) { scene ->
             assertTrue("Dawn" !in scene.texts(), "folded: ${scene.texts()}")
-            scene.nodesThatCan(SemanticsActions.Expand).single().perform(SemanticsActions.Expand)
+            scene.performOnly(SemanticsActions.Expand)
             val time = scene.settle(0)
             assertEquals(listOf("Two have passed", "Hide", "Dawn"), scene.texts())
             scene.tapText("Two have passed", time)

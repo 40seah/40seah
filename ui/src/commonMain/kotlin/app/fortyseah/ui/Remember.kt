@@ -41,4 +41,4 @@ fun <T> AppModel.rememberFromPhone(read: () -> T): T = rememberFromPhone(locatio
 
 /** A one-time hint's "shown" call, which turns [flag] on, or null once it has been shown. */
 @Composable
-fun AppModel.rememberHint(flag: Flag): (() -> Unit)? = if (rememberFlag(flag)) null else ({ setFlag(flag, true) })
+fun AppModel.rememberHint(flag: Flag): (() -> Unit)? = remember(revision) { hint(flag) }

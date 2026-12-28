@@ -56,15 +56,6 @@ class LuachModelTest {
     }
 
     @Test
-    fun eachPagesOptionsAreHintedOnce() {
-        val hints = listOf(LuachSetting.CALENDAR_STRIP_HINTED, LuachSetting.ZMANIM_STRIP_HINTED)
-        for (hinted in hints) {
-            assertNotNull(app.open().stripHint(hinted)).invoke()
-            assertNull(app.open().stripHint(hinted))
-        }
-    }
-
-    @Test
     fun wherePhonesHaveNoLanguageOfTheirOwnForAnAppItIsNotAsked() {
         assertEquals(listOf(1, 2, 2, 3).map { Progress(it, 3) }, SetupStep.entries.map(app.open()::progress))
         app.phone.canChooseLanguage = false

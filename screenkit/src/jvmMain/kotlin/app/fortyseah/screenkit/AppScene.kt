@@ -115,9 +115,17 @@ class AppScene internal constructor(
         render()
     }
 
+    /** [ImageComposeScene.tapInPullDown] on the page on screen. */
+    fun tapInPullDown(
+        handle: String,
+        icon: String,
+    ) {
+        time = scene.tapInPullDown(handle, icon, time)
+    }
+
     /** Turns the pages on screen to the one on the right, as a swipe or a screen reader does, and lets it settle. */
     fun nextPage() {
-        scene.nodesThatCan(SemanticsActions.PageRight).single().perform(SemanticsActions.PageRight)
+        scene.performOnly(SemanticsActions.PageRight)
         render()
     }
 

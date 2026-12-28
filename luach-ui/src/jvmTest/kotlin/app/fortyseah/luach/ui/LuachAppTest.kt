@@ -3,6 +3,8 @@ package app.fortyseah.luach.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
 import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.go_to_date
+import app.fortyseah.design.res.ok
 import app.fortyseah.design.res.remove
 import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.skip
@@ -36,6 +38,7 @@ import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.string
@@ -65,10 +68,14 @@ import app.fortyseah.zmanim.ui.res.travel_update
 import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
 import app.fortyseah.zmanim.ui.res.zmanim_options
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
@@ -94,7 +101,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             tap("Ba’al HaTanya")
             tap(string(DesignRes.string.setup_continue))
             assertTrue(brooklyn.label!! in texts())
-            assertTrue(string(ZmanimRes.string.zmanim_options) in icons())
+            assertOnZmanim()
         }
         assertFalse(app.open().settingUp)
         assertEquals(
@@ -111,7 +118,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             repeat(2) { tap(string(DesignRes.string.setup_continue)) }
             tap(string(DesignRes.string.skip))
-            assertTrue(string(ZmanimRes.string.zmanim_options) in icons())
+            assertOnZmanim()
         }
         assertEquals(
             "gra",
@@ -267,7 +274,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
-    fun aSavedCityIsOneTapAway() {
+    fun heGoesFromOneSavedCityToAnother() {
         val model = app.openAt(london).apply { pickPlace(brooklyn) }
         onScreen(model) {
             tapOption(Res.string.settings_place)
@@ -313,7 +320,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             assertTrue(string(ZmanimRes.string.where_title) in texts())
             tap(brooklyn.label!!)
-            assertTrue(string(ZmanimRes.string.zmanim_options) in icons())
+            assertOnZmanim()
         }
         assertEquals(brooklyn, model.locations.place)
     }
@@ -393,11 +400,38 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             assertTrue(timeLeft in icons())
         }
 
-    /** Pulls the Zmanim tab down, if it is not, and taps the icon [name] there. */
-    private fun AppScene.tapOption(name: StringResource) {
-        if (string(name) !in icons()) tapIcon(string(ZmanimRes.string.zmanim_options))
-        tapIcon(string(name))
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun theZmanimTabShowsOnceThatItsIconsPullDown() {
+        val model = app.openAt()
+        val waits = UnconfinedTestDispatcher()
+        val timeLeft = string(Res.string.zmanim_time_left)
+        onScreen(model, waits) {
+            waits.advance(1.seconds)
+            render()
+            assertTrue(timeLeft in icons())
+            // Its own spring runs on the frames, so the second wait starts once it is open.
+            waits.advance(2.seconds)
+            render()
+            assertFalse(timeLeft in icons())
+        }
+        assertNull(model.hint(LuachSetting.ZMANIM_STRIP_HINTED))
+        assertNotNull(model.hint(LuachSetting.CALENDAR_STRIP_HINTED), "the calendar's is its own")
     }
+
+    @Test
+    fun aDatePickedInThePullDownShowsItsZmanim() =
+        onScreen(app.openAt()) {
+            tapOption(DesignRes.string.go_to_date)
+            tap("Thursday, December 31, 2026")
+            tap(string(DesignRes.string.ok))
+            assertOnShow("Thu, Dec 31")
+        }
+
+    private fun AppScene.assertOnZmanim() = assertTrue(string(ZmanimRes.string.zmanim_options) in icons())
+
+    private fun AppScene.tapOption(name: StringResource) =
+        tapInPullDown(string(ZmanimRes.string.zmanim_options), string(name))
 
     /** The page headed [date] is the one on screen, not one the pager keeps beside it. */
     private fun AppScene.assertOnShow(date: String) = assertTrue(across(date)!! in 0f..100f, "${across(date)}")

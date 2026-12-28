@@ -2,13 +2,15 @@ package app.fortyseah.luach.ui
 
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
-import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
 import app.fortyseah.testing.freshStore
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
+import kotlin.coroutines.CoroutineContext
 
 /** A phone that can find him, once he allows it, and whose language can be chosen. */
 internal class TestPhone : LuachPhone {
@@ -42,13 +44,14 @@ internal class TestApp(
         }
 }
 
-/** The app for [model] on screen, in a [window], while [act] works it. */
+/** The app for [model] on screen while [act] works it, its delays on [waits]. */
+@OptIn(ExperimentalCoroutinesApi::class)
 internal fun <T> onScreen(
     model: LuachModel,
-    window: TestWindow = TestWindow.PHONE,
+    waits: CoroutineContext = UnconfinedTestDispatcher(),
     act: AppScene.() -> T,
 ): T =
-    drawingApp(window = window, content = { LuachApp(model) }) {
+    drawingApp(waits = waits, content = { LuachApp(model) }) {
         render()
         act()
     }

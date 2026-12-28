@@ -64,7 +64,7 @@ internal fun ZmanimTab(
             IconAction(LineIcon.PIN, stringResource(Res.string.settings_place), open, filled = true)
         },
         modifier,
-        remember(model.revision) { model.stripHint(LuachSetting.ZMANIM_STRIP_HINTED) },
+        model.rememberHint(LuachSetting.ZMANIM_STRIP_HINTED),
     ) { day ->
         sunLine(day)?.let { Note(it) }
         Section(null) { if (day.date == today) TodaysRows(model, day, now, timeLeft) else DayRows(day, now, timeLeft) }

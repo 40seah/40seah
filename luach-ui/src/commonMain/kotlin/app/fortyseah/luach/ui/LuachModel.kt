@@ -1,7 +1,9 @@
 package app.fortyseah.luach.ui
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.fortyseah.calendar.ui.model.CalendarView
 import app.fortyseah.calendar.ui.model.MonthGrid
@@ -137,7 +139,7 @@ class LuachModel(
         override fun arrivedLate(place: Place) = Unit
     }
 
-    /** The cities he picked, to switch between in one tap. */
+    /** The cities he picked, to switch between. */
     fun savedPlaces(): List<Place> = settings.places(LuachSetting.SAVED_PLACES)
 
     /** Goes by the city [place] from now on, and saves it. */
@@ -197,9 +199,7 @@ class LuachModel(
 
     fun sawWhatsNew() = settings.put(LuachSetting.WHATS_NEW_SEEN, JsonPrimitive(phone.release))
 
-    /** What a page calls once it has shown that its options pull down; null when it did before, as [hinted] keeps. */
-    internal fun stripHint(hinted: LuachSetting): (() -> Unit)? =
-        if (settings.isOn(hinted)) null else ({ settings.put(hinted, JsonPrimitive(true)) })
+    internal fun hint(shown: LuachSetting): (() -> Unit)? = settings.hint(shown)
 
     fun calendarView(): CalendarView = settings.calendarView
 
@@ -234,3 +234,7 @@ class LuachModel(
         )
     }
 }
+
+/** A one-time hint's "shown" call, which turns [shown] on, or null once it has been shown. */
+@Composable
+internal fun LuachModel.rememberHint(shown: LuachSetting): (() -> Unit)? = remember(revision) { hint(shown) }

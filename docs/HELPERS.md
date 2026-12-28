@@ -86,7 +86,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `LineIcon`: every icon in the app, drawn on one 24-unit grid with one stroke. This includes the tab icons
   (`TODAY`, `CALENDAR`, `CLOCK`, `SETTINGS`), `CHECK`, `OPEN` (a bedikah not yet checked off), `QUESTION`, `WARNING`,
-  `FORWARD`/`BACK`/`PREVIOUS` (mirrored in Hebrew and Yiddish) and `CLOSE`, and the holidays' pictures. Add an icon here, never a
+  `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and `CLOSE`, and the holidays' pictures. Add an icon here, never a
   `Canvas` of your own.
 - `LineIconView`: shows a `LineIcon` in a tint, at `Sizes.Icon` unless a size is given.
 
@@ -1497,6 +1497,7 @@ keep the exact moment.
 - `Setting`, `PhoneSetting`, `SettingScope`: a setting's key and whether it may leave the phone. Never pass a key as
   text.
 - `isOn`: whether a switch is on, off until it is turned on.
+- `hint`: a one-time hint's "shown" call, null once shown. In a screen, each app's `rememberHint` reads it.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
 - `time`, `putTime`: a moment kept for a setting, to the millisecond.
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
@@ -2007,12 +2008,14 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   or a tap at a point of it.
 - `playUntil`: draws frame after frame until something holds, such as a picture that plays at its end.
 - `tapText`: a tap on a text of a scene kept on screen, such as a row or button, and what it does settled.
+- `tapInPullDown`: a tap on an icon in a page's pull-down, which it opens first if closed; on `AppScene` too.
 - `pressBack`: presses the one Back on a scene kept on screen and lets it settle.
 - `topmost`: the node showing a text on the topmost layer of a scene, such as a page still sliding in.
 - `type`: types into a text field of a scene, after a text already in it.
 - `nodeNamed`: the one node a screen reader calls by a name, such as an icon alone.
-- `nodeShowing`, `nodesThatCan`, `perform`, `SemanticsAction`: on a scene kept on screen, the first node showing a
-  text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node.
+- `nodeShowing`, `nodesThatCan`, `perform`, `performOnly`, `SemanticsAction`: on a scene kept on screen, the first node
+  showing a text, the nodes a screen reader can act on in a way (expand, collapse, tap), and that action done on a node,
+  or on the only one that can.
 - `heard`: every text and description a screen reader finds on a scene kept on screen, without what a picture hides.
 - `boundsOf`, `middleOf`: where a screen draws a node, and its middle, such as a button's text, to pass as `tap` to
   `themed`.

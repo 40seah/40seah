@@ -78,6 +78,9 @@ open class StoredSettings(
     /** Whether the switch [setting] is on: off until it is turned on. */
     fun isOn(setting: Setting): Boolean = (get(setting) as? JsonPrimitive)?.booleanOrNull ?: false
 
+    /** What to call once a one-time hint has been shown, which turns [shown] on; null when it was already. */
+    fun hint(shown: Setting): (() -> Unit)? = if (isOn(shown)) null else ({ put(shown, JsonPrimitive(true)) })
+
     /** The moment [putTime] stored for [setting], or null when there is none or it holds something else. */
     fun time(setting: Setting): Instant? = get(setting)?.readAs(Instant::fromEpochMilliseconds)
 
