@@ -1216,8 +1216,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/LibraryShitos.kt`
 
-- `library`, `TZEIS_SHITOS`: every shita KosherKotlin has for a luach time and for tzeis, as a `ShitaList`: the common
-  ones and the others. `LibraryShitosTest` checks that none is missing.
+- `library`, `TZEIS_SHITOS`, `ShitaList`: every shita KosherKotlin has for a luach time and for tzeis, the common ones
+  and the others. `LibraryShitosTest` checks that none is missing.
 - `Authority`: whose shita a time is, where the library tells it by a name.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`

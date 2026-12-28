@@ -104,9 +104,8 @@ data class ZmanimDay(
 )
 
 /**
- * [date]'s page at [place] by [clock]'s rules, with the luach's times by [shitos], if the page shows any. With the
- * day's [sun], far north and south go by it (ADR 0127), and a time the day does not have is null. An app may add rows of
- * its [own], each before one at the same time.
+ * [date]'s page at [place] by [clock]'s rules, with any luach times by [shitos] and any rows of the app's [own]. With
+ * the day's [sun], far north and south go by it (ADR 0127), and a time the day does not have is null.
  */
 fun zmanimDay(
     date: LocalDate,

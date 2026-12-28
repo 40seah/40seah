@@ -4,7 +4,6 @@ import app.fortyseah.luach.ui.model.ZmanChoice
 import app.fortyseah.places.Place
 import app.fortyseah.store.PhoneSetting
 import app.fortyseah.store.Store
-import app.fortyseah.store.StoreParts
 import app.fortyseah.store.StoredSettings
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
@@ -37,7 +36,6 @@ class ShitosKeeper(
     val rules: TimeRules get() = clock.rules
 
     /** The clock that goes by his tzeis and candle lighting. */
-    @OptIn(StoreParts::class)
     val clock: HalachicClock by store.kept {
         HalachicClock(ZmanimTable.timeRules(preset.rules) { settings.text(TimeSetting(it)) })
     }
