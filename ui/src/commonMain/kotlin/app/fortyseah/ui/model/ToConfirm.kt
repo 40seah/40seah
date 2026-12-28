@@ -10,7 +10,7 @@ import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 
-/** A way the app chooses the time of an entry of an earlier day, when she gave none. */
+/** A way the app chooses the time of an entry made late, when she gave none. */
 internal enum class TimeChoice(
     /** Its name in the stored row, which stays when the constant is renamed. */
     val key: String,

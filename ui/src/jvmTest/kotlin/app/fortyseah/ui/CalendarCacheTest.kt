@@ -23,7 +23,7 @@ import kotlin.time.Instant
  * weeks alone, wherever it falls in the engine's window, is checked in the engine (`SnapshotTest`).
  */
 class CalendarCacheTest {
-    private val clock = TestClock(Instant.parse("2026-12-13T04:00:00Z"))
+    private val clock = TestClock(Instant.parse("2026-12-14T04:00:00Z"))
     private val store = freshStore(clock)
     private val model = AppModel(store, clock = clock).also { it.locations.chooseDefaultPlace(brooklyn) }
 

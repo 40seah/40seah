@@ -87,7 +87,11 @@ fun ChipsBlock(
     centered: Boolean = false,
     chips: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Large, bottom = Space.Small)) {
+    val side = if (centered) Alignment.CenterHorizontally else Alignment.Start
+    Column(
+        Modifier.fillMaxWidth().padding(start = Space.Large, end = Space.Large, bottom = Space.Small),
+        horizontalAlignment = side,
+    ) {
         if (title != null) {
             Text(
                 title,
@@ -99,8 +103,7 @@ fun ChipsBlock(
         }
         FlowRow(
             Modifier.fillMaxWidth().then(if (choices) Modifier.selectableGroup() else Modifier),
-            horizontalArrangement =
-                Arrangement.spacedBy(Space.Small, if (centered) Alignment.CenterHorizontally else Alignment.Start),
+            horizontalArrangement = Arrangement.spacedBy(Space.Small, side),
             verticalArrangement = Arrangement.spacedBy(Space.Small),
         ) { chips() }
     }

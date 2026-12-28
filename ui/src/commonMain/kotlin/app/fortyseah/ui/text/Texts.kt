@@ -30,6 +30,7 @@ import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.entry_last_night
+import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.entry_tonight
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
@@ -116,6 +117,7 @@ import app.fortyseah.ui.settings.textNamed
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.ui.place.placeLabel
 import app.fortyseah.zmanim.ui.res.shabbos
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -552,6 +554,33 @@ fun onahWhen(
     day: String,
     onah: Onah,
 ): String = stringResource(if (onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day, day)
+
+/**
+ * A day the entry screen asks about, or by [nights] a mikvah's night: its name, and the date to stand under it, whose
+ * weekday is left out where the name has it. "Today" is only the day an entry [madeNow] is of.
+ */
+@Composable
+fun askedDayLines(
+    date: LocalDate,
+    nights: MikvahNights?,
+    madeNow: LocalDate,
+): Pair<String, String> {
+    val near =
+        when {
+            nights != null -> nightName(date, nights)
+            date == madeNow -> stringResource(Res.string.entry_today)
+            else -> null
+        }
+    if (near != null) return near to shortDateText(date)
+    val weekday = weekdayText(date.dayOfWeek)
+    val name =
+        when {
+            nights == null -> weekday
+            date.dayOfWeek == DayOfWeek.SATURDAY -> stringResource(Res.string.motzei_shabbos)
+            else -> onahWhen(weekday, Onah.NIGHT)
+        }
+    return name to dayMonthText(date)
+}
 
 /** A mikvah's [night] by its [nightName] with its date; null for a night with no name. */
 @Composable

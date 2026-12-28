@@ -1,9 +1,9 @@
 package app.fortyseah.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -17,6 +17,7 @@ import app.fortyseah.calendar.ui.res.calendar_options
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.TabFrame
 import app.fortyseah.design.parts.pagePadding
+import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
@@ -27,23 +28,28 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
+import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
+import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.WhatsNewList
 import app.fortyseah.shell.WhatsNewSheet
+import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.add
+import app.fortyseah.testing.at
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
@@ -51,12 +57,14 @@ import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
+import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.setup_later_in_settings
+import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.testing_notice_body
 import app.fortyseah.ui.res.testing_notice_title
 import app.fortyseah.ui.res.welcome_line
@@ -66,6 +74,7 @@ import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.recentNotifications
+import app.fortyseah.ui.today.BedikahWeekScreen
 import app.fortyseah.ui.today.NotificationList
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
@@ -139,6 +148,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         val keeps147 = sampleModel(now, days147())
         lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, keeps147, platform) }
         themed("settings-bedikos-off-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, model, platform) }
+        lightAndDark("settings-auto-save-$suffix", rtl) { SettingCard(CardKind.AUTO_SAVE, model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(CardKind.MINHAG, model, platform) }
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(CardKind.MINHAG, model, platform) }, "notice on Minhag card")
@@ -193,7 +203,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         rtl: Boolean,
         content: @Composable ColumnScope.() -> Unit,
     ) = lightAndDark(name, rtl) {
-        Column(Modifier.background(color(LocalPalette.current.background)).pagePadding(), content = content)
+        Surface(color = color(LocalPalette.current.background)) { Column(Modifier.pagePadding(), content = content) }
     }
 
     /** What's new after skipping 0.1.1, then 0.1.2's alone, from the changelogs the build bundles (ADR 0073). */
@@ -391,6 +401,44 @@ class TabsScreenshotTest : ScreenshotTests() {
             val day = assertNotNull(model().calendar.day(LocalDate(2027, 4, 22)))
             assertTrue("Pesach" in textsDrawn { DayCardContent(day, {}, {}, {}) })
         }
+
+    /** Synthetic: 12:30 AM on Wednesday Dec 9, day 6, its bedikos still ahead and Tuesday's not checked off. */
+    private val atNight = Instant.parse("2026-12-09T05:30:00Z")
+
+    private fun modelAtNight(at: Instant = atNight) = sampleModel(at, EVERY_BEDIKAH, history = sampleSeparation())
+
+    @Test
+    fun atNightInTheSevenDaysTheBedikosSayWhichDayTheyAreOf() {
+        val model = modelAtNight()
+        // From sunset, when the count line is of Wednesday already, and the week page still calls Tuesday Today.
+        val today = assertNotNull(modelAtNight(LocalDate(2026, 12, 8).at(21)).calendar.today())
+        val ahead = assertNotNull(model.calendar.day(LocalDate(2026, 12, 9), atNight))
+        inEveryLanguage { suffix, rtl ->
+            val todayPage = @Composable { TodayShot(today) }
+            val week = @Composable { BedikahWeekScreen(model.bedikos.bedikahDays(atNight), { _, _ -> }, {}, {}) }
+            lightAndDark("today-after-sunset-$suffix", rtl, content = todayPage)
+            lightAndDark("week-at-night-$suffix", rtl, content = week)
+            onSheet("day-card-at-night-$suffix", rtl) { DayCardContent(ahead, {}, {}, {}) }
+            val day = string(Res.string.bedikah_week_day, "5", composed { it(shortDateText(LocalDate(2026, 12, 8))) })
+            for (page in listOf(todayPage, week)) assertTrue(day in textsDrawn(content = page), "$day in $suffix")
+        }
+    }
+
+    @Test
+    fun aBedikahCannotBeTappedBeforeItMayBegin() {
+        val model = modelAtNight()
+        val morning = string(Res.string.slot_morning)
+
+        fun taps(day: Int): Int {
+            var ticked = 0
+            val state = assertNotNull(model.calendar.day(LocalDate(2026, 12, day), atNight))
+            whileComposed(content = { DayCardContent(state, {}, {}, {}, { ticked++ }) }) {
+                it.tapText(morning, it.settle(0))
+            }
+            return ticked
+        }
+        assertEquals(listOf(1, 0), listOf(8, 9).map(::taps))
+    }
 
     @Test
     fun englishScreens() = inLanguage("en", ::shots)

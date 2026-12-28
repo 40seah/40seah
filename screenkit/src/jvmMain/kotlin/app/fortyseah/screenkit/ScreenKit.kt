@@ -812,11 +812,11 @@ private fun Rect.sameAs(other: Rect) =
         abs(bottom - other.bottom) < 1
 
 /**
- * Whether a text ran out of lines, ended in an ellipsis or has a line a pixel wider than its box. Not
- * `hasVisualOverflow`, which also counts a text a fraction of a pixel wider than its box.
+ * Whether a text ran out of lines, ended in an ellipsis or is a pixel wider than its box, or more than one taller. Not
+ * `hasVisualOverflow`, which counts less: Material's time field is a pixel lower than its line, its digits whole.
  */
 private fun TextLayoutResult.cutShort(): Boolean =
-    didOverflowHeight || isLineEllipsized(lineCount - 1) ||
+    multiParagraph.didExceedMaxLines || multiParagraph.height > size.height + 1 || isLineEllipsized(lineCount - 1) ||
         (0 until lineCount).any { getLineRight(it) - getLineLeft(it) >= size.width + 1 }
 
 /** The layouts of the texts [node] draws, as drawn: a hidden passphrase's dots, a line's breaks. */

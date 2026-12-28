@@ -3,7 +3,8 @@
 - Status: Accepted (parts changed by ADR 0025); the city list ships in the app since [0033](0033-city-list-ships-in-the-app.md); the button no longer opens a pending shailah since [0034](0034-outside-review-engine-fixes.md); amended by [0061](0061-each-module-tests-its-own-screens.md), amended by [0091](0091-one-location-and-every-entry-confirmed.md),
   amended by [0112](0112-the-month-calendar-in-a-module-of-its-own.md), amended by
   [0114](0114-the-model-is-one-part-for-each-job.md), amended by
-  [0120](0120-a-mikvah-may-be-entered-before-its-night.md), amended by [0121](0121-kosherkotlin-first.md)
+  [0120](0120-a-mikvah-may-be-entered-before-its-night.md), amended by [0121](0121-kosherkotlin-first.md),
+  amended by [0128](0128-the-app-asks-when-it-was.md)
 - Date: 2026-12-12
 
 ## Context

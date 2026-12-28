@@ -61,19 +61,12 @@ class BedikosModel internal constructor(
     fun bedikahDays(now: Instant = core.now()): List<BedikahDay> {
         val snapshot = calendar.snapshot(now) ?: return emptyList()
         val stored = store.entries.active()
-        return snapshot.sevenDaysSoFar.map {
-            BedikahDay(
-                it.date,
-                it.day,
-                calendar.dayTicks(it, stored),
-                it.date == snapshot.dayInProgress,
-            )
-        }
+        return snapshot.sevenDaysSoFar.map { BedikahDay(it.date, it.day, calendar.dayTicks(it, stored), it.isToday) }
     }
 
     /**
-     * A bedikah tick of [date] (today when null) was tapped. An open one is checked off at once. A checked
-     * one, or one held by a shailah, opens its entry, to fix it or delete it.
+     * A bedikah tick of [date] ([Snapshot.bedikahDay] when null) was tapped. An open one is checked off at once. A
+     * checked one, or one held by a shailah, opens its entry, to fix it or delete it.
      */
     fun tapBedikah(
         tick: BedikahTick,
@@ -86,15 +79,15 @@ class BedikosModel internal constructor(
     }
 
     /**
-     * Saves the bedikah [slot] as done: now, or at its usual time on a day before ([date]). The reminder's Done
-     * button does the same.
+     * Saves the bedikah [slot] of [date] ([Snapshot.bedikahDay] when null) as done: now, or at its usual time once
+     * that day's sunset is past. The reminder's Done button does the same.
      */
     fun checkOff(
         slot: BedikahSlot,
         date: LocalDate? = null,
     ) = checkOff(slot, date, chosen = null)
 
-    /** As [checkOff], at the time [chosen] gives, or else as [bedikahTime] has it. */
+    /** As [checkOff], at the time [chosen] gives, or else as [usualOf] has it, or now. */
     private fun checkOff(
         slot: BedikahSlot,
         date: LocalDate?,
@@ -103,8 +96,7 @@ class BedikosModel internal constructor(
         if (!core.mayEdit()) return
         val now = core.now()
         val snapshot = calendar.snapshot(now) ?: return
-        val place = snapshot.place
-        val day = date ?: snapshot.bedikahDate(now, place).date
+        val day = date ?: snapshot.bedikahDay
         // Once is enough: a second tap, or Done on a reminder already checked off in the app, saves nothing; after one
         // too early or late, a bedikah done again is saved.
         val open =
@@ -115,39 +107,32 @@ class BedikosModel internal constructor(
         if (!open) return
         val time = chosen ?: usualOf(slot, day, snapshot)
         val at = time?.let { saves.timeOf(it, snapshot, slot) } ?: now
-        saves.saved { Waiting(store.entries.add(EntryType.BEDIKAH, at, place, slot = slot), time) }
+        saves.saved { Waiting(store.entries.add(EntryType.BEDIKAH, at, snapshot.place, slot = slot), time) }
     }
 
-    /** A new shailah about the day's first open bedikah. Today's counts down; an earlier day's waits for Save. */
+    /**
+     * A new shailah about the day's first open bedikah. It counts down, or once the day is over waits for Save, at that
+     * bedikah's usual time.
+     */
     fun askAboutBedikah(day: BedikahDay) {
         if (!core.mayEdit()) return
         val snapshot = calendar.snapshot() ?: return
         val slot = day.ticks.firstOrNull { it.state == TickState.OPEN }?.slot
-        val base =
-            if (day.isToday) {
-                entry.newDraft(EntryType.SHAILAH, snapshot.place)
-            } else {
-                entry.newDraft(
-                    EntryType.SHAILAH,
-                    snapshot.place,
-                    day.date,
-                    slot?.let { bedikahTime(it, day.date, snapshot) },
-                )
-            }
-        entry.draft = base.copy(kind = ShailahKind.BEDIKAH, slot = slot)
+        entry.draft =
+            entry.newDraft(
+                EntryType.SHAILAH,
+                snapshot.place,
+                day.date.takeIf(snapshot::bedikahOver),
+                slot?.let { usualOf(it, day.date, snapshot) }?.let { saves.timeOf(it, snapshot, slot) },
+                ShailahKind.BEDIKAH,
+                slot,
+            )
     }
 
-    /** When bedikah [slot] of [day] is saved: now for today's or the one after an onah, else its usual time. */
-    private fun bedikahTime(
-        slot: BedikahSlot,
-        day: LocalDate,
-        snapshot: Snapshot,
-    ): Instant = usualOf(slot, day, snapshot)?.let { saves.timeOf(it, snapshot, slot) } ?: snapshot.now
-
-    /** The choice of bedikah [slot]'s usual time on [day]; null for one done now, today's or the one after an onah. */
+    /** The choice of bedikah [slot]'s usual time on [day] once it is over; null for one done now, or after an onah. */
     private fun usualOf(
         slot: BedikahSlot,
         day: LocalDate,
         snapshot: Snapshot,
-    ): AppTime? = AppTime(day, TimeChoice.USUAL).takeIf { day != snapshot.dayInProgress && slot.ofDay != null }
+    ): AppTime? = AppTime(day, TimeChoice.USUAL).takeIf { snapshot.bedikahOver(day) && slot.ofDay != null }
 }

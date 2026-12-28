@@ -24,7 +24,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimeInput
 import androidx.compose.material3.TimePicker
+import androidx.compose.material3.TimePickerDialog
+import androidx.compose.material3.TimePickerLayoutType
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -194,17 +197,37 @@ private fun LocalDate.millis() = atStartOfDayIn(TimeZone.UTC).toEpochMillisecond
 
 private fun Long.utcDate() = Instant.fromEpochMilliseconds(this).utcDate()
 
-/** The app's time picker, on the phone's 12 or 24 hour clock. [onDone] gets null when it is dismissed. */
+/**
+ * The app's time picker, on the phone's 12 or 24 hour clock, under a [title] that says what the time is of. [onDone]
+ * gets null when it is dismissed.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TimeDialog(
+    title: String,
     initial: LocalTime,
     onDone: (LocalTime?) -> Unit,
 ) {
     val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = LocalUses24HourClock.current)
-    OkCancelDialog(null, stringResource(Res.string.ok), { onDone(LocalTime(state.hour, state.minute)) }, {
-        onDone(null)
-    }) { TimePicker(state) }
+    TimePickerDialog(
+        onDismissRequest = { onDone(null) },
+        confirmButton = {
+            QuietButton(stringResource(Res.string.ok), { onDone(LocalTime(state.hour, state.minute)) })
+        },
+        title = { Text(title, Modifier.fillMaxWidth().padding(bottom = Space.Large)) },
+        dismissButton = { CancelButton { onDone(null) } },
+    ) {
+        // Its digits are large already, in boxes of one size, so larger text is cut.
+        CapFontScale(1f) {
+            // Material's own least height for its clock leaves out the title, the buttons and the phone's bars.
+            if (LocalWindowInfo.current.containerDpSize.height >= Sizes.ClockWindow) {
+                // Its sideways one, which a wide window gets, stretches the dialog down the whole screen.
+                TimePicker(state, layoutType = TimePickerLayoutType.Vertical)
+            } else {
+                TimeInput(state)
+            }
+        }
+    }
 }
 
 /**
@@ -335,10 +358,10 @@ fun NoticeDialog(
     )
 }
 
-/** The dialog a step is asked or typed in: an optional [title], [content], and the [cancel] and [confirm] buttons. */
+/** The dialog a step is asked or typed in: a [title], [content], and the [cancel] and [confirm] buttons. */
 @Composable
 private fun OkCancelDialog(
-    title: String?,
+    title: String,
     confirm: String,
     onConfirm: () -> Unit,
     onCancel: () -> Unit,
@@ -348,7 +371,7 @@ private fun OkCancelDialog(
     onDismissRequest = onCancel,
     confirmButton = { QuietButton(confirm, onConfirm) },
     dismissButton = { CancelButton(cancel, onCancel) },
-    title = title?.let { { Text(it) } },
+    title = { Text(title) },
     text = content,
 )
 

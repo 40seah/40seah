@@ -86,6 +86,9 @@
     <string name="hint_paused">אפגעשטעלט · דריקט סעיוו</string>
     <string name="hint_submit">דריקט סעיוו</string>
     <string name="hint_which_night">פאר וועלכע נאכט איז דאס? א דריק סעיווט עס</string>
+    <string name="hint_when_was_it">ווען איז דאס געווען?</string>
+    <string name="entry_now">יעצט</string>
+    <string name="entry_earlier">פריער</string>
     <string name="saved_title">געסעיווט</string>
     <string name="saved_edit">טוישן</string>
     <string name="location_off_note">דער אויטאמאטישער ארט איז אויסגעשטעלט.</string>
@@ -228,7 +231,7 @@
     <string name="settings_auto_save">אויטאמאטיש סעיוון</string>
     <string name="auto_save_off">אויס</string>
     <string name="auto_save_seconds">%1$s סעקונדעס</string>
-    <string name="auto_save_explain">א נייע רעקארד סעיווט זיך אליין נאך דעם ציילן, חוץ א טבילה וואס מען פארשרייבט פאר צאת הכוכבים.</string>
+    <string name="auto_save_explain">א נייע רעקארד סעיווט זיך אליין נאך דעם ציילן, חוץ א טבילה וואס מען פארשרייבט פאר צאת הכוכבים, אדער ווען די עפ פרעגט ווען עס איז געווען.</string>
 
     <!-- First run -->
     <string name="app_name" translatable="false">40seah</string>
@@ -877,7 +880,7 @@
     <string name="how_to_entry_2">קוקט איבער דעם טאג, די צייט און דעם ארט</string>
     <string name="how_to_entry_2_detail">דריקט ערגעץ צו אפשטעלן דאס ציילן, און דריקט אויף א שורה עס צו טוישן.</string>
     <string name="how_to_entry_3">דריקט "סעיוו". ווי לאנג עס ציילט, סעיווט זיך עס אליין</string>
-    <string name="how_to_entry_3_detail">ווי לאנג עס ציילט, און צי עס ציילט בכלל, איז אונטער "אויטאמאטיש סעיוון" אין סעטינגס.</string>
+    <string name="how_to_entry_3_detail">ווי לאנג עס ציילט, און צי עס ציילט בכלל, איז אונטער "אויטאמאטיש סעיוון" אין סעטינגס. נאך שבת אדער יום טוב קען די עפ פרעגן ווען עס איז געווען: דריקט אויפן ענטפער.</string>
     <string name="how_to_entry_note">דערנאך ווייזט א פענסטער וואס איז געסעיווט געווארן. אויב עפעס איז נישט ריכטיג, דריקט דארט "טוישן".</string>
 
     <string name="how_to_earlier_day">צולייגן עפעס פון א פריערדיגן טאג</string>
@@ -885,7 +888,7 @@
     <string name="how_to_earlier_day_2">קוקט איבער דעם סארט און קלייבט די צייט</string>
     <string name="how_to_earlier_day_2_detail">פאר א [הפסק טהרה](hefsek) און א [טבילה](mikvah) דארף מען נישט קיין צייט.</string>
     <string name="how_to_earlier_day_3">דריקט "סעיוו"</string>
-    <string name="how_to_earlier_day_note">פאר וסתות פון פאר איר האט געהאט די עפ, ניצט "פריערדיגע וסתות".</string>
+    <string name="how_to_earlier_day_note">גלייך נאך שבת אדער יום טוב קענט איר דריקן דעם רונדן קנעפל אויף היינט: די עפ פרעגט ווען עס איז געווען. פאר וסתות פון פאר איר האט געהאט די עפ, ניצט "פריערדיגע וסתות".</string>
 
     <string name="how_to_fix_entry">פאררעכטן אדער אויסמעקן א רעקארד</string>
     <string name="how_to_fix_entry_1">אונטער "רעקארדס", דריקט אויף די רעקארד</string>
@@ -897,7 +900,7 @@
     <string name="how_to_bedikos_1">אין סעטינגס, עפנט "בדיקות" און שטעלט אן "דערמאנונגען"</string>
     <string name="how_to_bedikos_1_detail">טאג 1 און טאג 7 זענען שוין אנגעצייכנט. צייכנט אן נאך אויב איר מאכט. דאס דארף מען נאר איין מאל.</string>
     <string name="how_to_bedikos_2">אין די זיבן ריינע טעג, דריקט אויף די בדיקה אויף היינט</string>
-    <string name="how_to_bedikos_2_detail">עס ווערט געסעיווט אז איר זענט בודק געווען אין יענעם מאמענט.</string>
+    <string name="how_to_bedikos_2_detail">עס ווערט געסעיווט אז איר זענט בודק געווען אין יענעם מאמענט. נאך שקיעה ווערט עס געסעיווט אויף די געווענליכע צייט פון יענעם טאג.</string>
     <string name="how_to_bedikos_3">פאר א פריערדיגן טאג, דריקט "די וואך" אונטער זיי</string>
     <string name="how_to_bedikos_3_detail">דארט קען מען אויך פארשרייבן א ספק אין א בדיקה: דריקט דערנעבן אויף "שאלה".</string>
 

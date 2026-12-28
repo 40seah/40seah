@@ -12,7 +12,6 @@ import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
-import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.WhyLine
 import app.fortyseah.engine.rules.BedikahPlan
@@ -42,6 +41,7 @@ import app.fortyseah.testing.TestPlaces.melbourne
 import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.mikvahNightStart
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.entry.SavedDialog
@@ -96,8 +96,8 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The one window that confirms every saved entry, and what waits for it (synthetic history). */
 class ConfirmationTest : ScreenshotTests() {
-    // Day 3 of the seven days, 10 AM in Brooklyn.
-    private val now = Instant.parse("2026-12-06T15:00:00Z")
+    // Day 3 of the seven days, 1 PM in Brooklyn: past midday, so no entry is asked about as after Shabbos.
+    private val now = Instant.parse("2026-12-06T18:00:00Z")
     private val clock = TestClock(now)
     private val store =
         freshStore(clock).also {
@@ -523,15 +523,8 @@ class ConfirmationTest : ScreenshotTests() {
         model.entry.press(Action.HEFSEK)
         model.entry.submit()
 
-        fun mikvahNightStart(): Instant {
-            val here = assertNotNull(model.calendar.place())
-            val snapshot = Engine.snapshot(history.entries.forEngine(), model.settings.halachic(), here, clock.now())
-            return snapshot
-                .occasions(days = 14)
-                .filterIsInstance<Occasion.Mikvah>()
-                .single()
-                .at
-        }
+        fun mikvahNightStart() =
+            history.mikvahNightStart(model.settings.halachic(), assertNotNull(model.calendar.place()), clock.now())
         val before = mikvahNightStart()
         model.saves.correctPlace(miami)
         assertEquals(miami, model.waiting.place)

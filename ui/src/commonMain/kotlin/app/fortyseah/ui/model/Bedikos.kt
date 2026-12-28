@@ -32,6 +32,7 @@ data class BedikahDay(
     val date: LocalDate,
     val number: Int,
     val ticks: List<BedikahTick>,
+    /** As the engine's `SevenDay` has it: once it is not, the day is named by its date. */
     val isToday: Boolean,
 )
 

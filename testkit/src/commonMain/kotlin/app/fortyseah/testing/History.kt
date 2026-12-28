@@ -31,6 +31,7 @@ import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -185,6 +186,13 @@ fun sampleSeparation(
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
 
+/** Synthetic: a mikvah due on [night], after a sighting twelve days before it and a hefsek seven. */
+fun mikvahDue(night: LocalDate) =
+    History().apply {
+        sighting("${night.plusDays(-12)}T10:00")
+        hefsek("${night.plusDays(-7)}T15:00")
+    }
+
 /** Synthetic: both bedikos on every day of the seven, lechatchilah (SA YD 196:4). */
 val EVERY_BEDIKAH = BedikahPlan(BedikahPlan.DAYS.associateWith { BedikahTime.entries.toSet() })
 
@@ -198,11 +206,7 @@ fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 
  * Synthetic: day 7 is Sunday 2027-10-10, the eve of Yom Kippur 5788, so mikvah night is postponed to Monday the 11th
  * (Code of Jewish Family Purity, p. 49).
  */
-fun postponedSeparation() =
-    History().apply {
-        sighting("2027-09-28T10:00")
-        hefsek("2027-10-03T15:00")
-    }
+fun postponedSeparation() = mikvahDue(LocalDate(2027, 10, 10))
 
 /**
  * Synthetic: Fairbanks in June 2026, where the sun sets at about 12:45 AM. The hefsek is on Monday the 15th, so the
@@ -216,6 +220,26 @@ fun lateSunsetSeparation() =
 
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
+
+/** [hour]:[minute] on this date at [place]. */
+fun LocalDate.at(
+    hour: Int,
+    minute: Int = 0,
+    place: Place = TestPlaces.brooklyn,
+): Instant = atTime(hour, minute).instantIn(place.timeZone)
+
+/** When the one mikvah night of the two weeks from [now] begins, by this store's entries with [settings] at [place]. */
+fun LocalStore.mikvahNightStart(
+    settings: HalachicSettings,
+    place: Place,
+    now: Instant,
+): Instant =
+    Engine
+        .snapshot(entries.forEngine(), settings, place, now)
+        .occasions(days = 14)
+        .filterIsInstance<Occasion.Mikvah>()
+        .single()
+        .at
 
 /** A clock by the starting rules, for a test that works a time or a date out itself. */
 val startingClock = HalachicClock()
