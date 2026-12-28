@@ -27,6 +27,6 @@
     <string name="calendar_holidays_pictures">pictures</string>
     <string name="calendar_holidays_times">pictures and times</string>
 
-    <!-- Its card in Settings -->
+    <!-- Its name: a tab, or a card in Settings -->
     <string name="tab_calendar">Calendar</string>
 </resources>

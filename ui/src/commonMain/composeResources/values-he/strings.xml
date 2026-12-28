@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Hebrew. Needs a review by a native speaker before release. -->
 <resources>
-
     <string name="type_sighting">ראייה</string>
     <string name="type_hefsek">הפסק טהרה</string>
     <string name="type_mikvah">טבילה</string>

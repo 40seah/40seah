@@ -21,6 +21,7 @@ import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.luach.ui.res.zmanim_tomorrow
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.string
 import app.fortyseah.shell.res.whats_new_in
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -29,6 +30,7 @@ import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.zmanim.ui.res.location_allow
+import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.tab_zmanim
 import app.fortyseah.zmanim.ui.res.travel_title
 import app.fortyseah.zmanim.ui.res.travel_update
@@ -37,6 +39,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.days
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
@@ -178,6 +181,53 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             assertFalse(title in texts())
         }
         onScreen(app.open()) { assertFalse(title in texts()) }
+    }
+
+    @Test
+    fun hisTimesFollowThePhoneOnceHePicksWhereHeIs() {
+        app.phone.locationAllowed = true
+        val model = app.openAt(jerusalem)
+        app.phone.onRequest = { model.locations.foundPlace(brooklyn) }
+        val current = string(ZmanimRes.string.place_use_current)
+        onScreen(model) {
+            tapIcon(string(Res.string.settings_place))
+            assertTrue(isChosen(jerusalem.label!!))
+            assertFalse(isChosen(current))
+            tap(current)
+            assertEquals(brooklyn, model.locations.place)
+            tapIcon(string(Res.string.settings_place))
+            assertTrue(isChosen(current))
+            assertFalse(isChosen(jerusalem.label!!))
+        }
+        assertEquals(listOf(jerusalem), model.savedPlaces(), "where he is now is not a city he saved")
+    }
+
+    @Test
+    fun leftOnTomorrowItOpensTheNextMorningOnToday() {
+        val model = app.openAt()
+        onScreen(model) {
+            tap(string(Res.string.zmanim_tomorrow))
+            assertTrue("Tue, Dec 29" in texts(), "${texts()}")
+            model.leaveApp()
+            app.clock.advance(1.days)
+            model.returnToApp()
+            render()
+            assertTrue("Tue, Dec 29" in texts(), "${texts()}")
+        }
+    }
+
+    @Test
+    fun onASmallPhoneOnItsSideTheHeadScrollsAwayWithTheTimes() {
+        val place = brooklyn.label!!
+        val scrolled =
+            listOf(TestWindow.PHONE, TestWindow.SMALL_SIDE).map { window ->
+                onScreen(app.openAt(), window) {
+                    val before = down(place)!!
+                    scrollPageBy(100f)
+                    before - down(place)!!
+                }
+            }
+        assertEquals(listOf(0f, 100f), scrolled)
     }
 
     @Test

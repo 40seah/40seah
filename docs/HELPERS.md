@@ -1908,9 +1908,9 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws frames,
   reads its pixels and where a text stands, presses Back, holds it part way or lets it go, taps a text once, or twice as
-  a double tap, or an icon by its name, once or twice, types in a field, says if a button is off, reads the texts and
-  the icons' names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as
-  after a recreation.
+  a double tap, or an icon by its name, once or twice, types in a field, says if a button is off or a choice is the one
+  chosen, reads the texts and the icons' names on screen, scrolls the page on top and reads its scroll, and saves its
+  state to draw it again as after a recreation.
 
 ### `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
 

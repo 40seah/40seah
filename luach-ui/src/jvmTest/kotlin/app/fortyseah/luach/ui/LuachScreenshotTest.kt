@@ -36,8 +36,9 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
         page: LuachPage = LuachPage.Home(LuachTab.ZMANIM),
         now: String = "2026-12-28T11:20",
         place: Place = brooklyn,
-    ) = TestApp(now).openAt(jerusalem).apply {
-        pickPlace(place)
+        followsPhone: Boolean = false,
+    ) = TestApp(now).apply { phone.locationAllowed = followsPhone }.openAt(jerusalem).apply {
+        if (followsPhone) followPhone(place) else pickPlace(place)
         if (page is LuachPage.Home) selectTab(page.tab) else pages.push(page)
     }
 
@@ -49,6 +50,7 @@ class LuachScreenshotTest : ScreenshotTests(::luachPalette) {
                 val name = if (page is LuachPage.Home) "tab-${page.tab}" else "card-$page"
                 app("${name.lowercase()}-$suffix", rtl, model(page))
             }
+            app("place-of-the-phone-$suffix", rtl, model(LuachPage.Card.PLACE, followsPhone = true))
             val day = model(LuachPage.Home(LuachTab.LUACH)).apply { luachDay = LocalDate(2027, 4, 21) }
             app("day-card-$suffix", rtl, day, height = WHOLE_CARD)
             SetupStep.entries.forEach { step ->

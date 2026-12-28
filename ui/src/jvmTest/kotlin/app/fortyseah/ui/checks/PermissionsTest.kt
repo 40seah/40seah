@@ -10,11 +10,8 @@ class PermissionsTest {
 
     @Test
     fun theZmanimAppMayOnlyAskWhatCityHeIsIn() {
-        val (removed, asked) =
-            Regex("""<uses-permission[^>]*>""").findAll(manifest).map { it.value }.partition {
-                "tools:node=\"remove\"" in
-                    it
-            }
+        val named = Regex("""<uses-permission[^>]*>""").findAll(manifest).map { it.value }
+        val (removed, asked) = named.partition { "tools:node=\"remove\"" in it }
         assertTrue("android.permission.ACCESS_COARSE_LOCATION" in asked.single())
         assertTrue("android.permission.INTERNET" in removed.single())
     }

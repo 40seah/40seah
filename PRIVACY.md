@@ -14,7 +14,8 @@ next section. Everything after that is about 40seah, except Changes and Contact,
 - The app cannot send anything: it does not have Android's permission to use the internet. It has no accounts, no ads
   and no analytics.
 - It keeps your place, the cities you saved and your settings on your phone, in storage that other apps cannot read, and
-  leaves them out of the phone's backup. Uninstalling the app or clearing its storage deletes them.
+  leaves them out of the phone's backup and of what is copied to a new phone. Uninstalling the app or clearing its
+  storage deletes them.
 - It offers to use your approximate (city-level) location, to give the zmanim of where you are. The phone asks for your
   permission only after you tap "Allow location", and you never have to allow it: you can pick a city from the list
   inside the app. The app reads the location only while it is open, and names it from that list.

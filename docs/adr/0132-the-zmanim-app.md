@@ -33,7 +33,8 @@ of 40seah's subject in it. This is its first version: the zmanim of a day, the c
 - **The zmanim have the names luchos give them,** such as "Sof zman Krias Shema" and "Tzeis hakochavim". The library's
   `ZmanType` names them in plain English, which 40seah shows; for this app the owner chose the names people know from a
   luach. They are written once in `ENGLISH_ZMAN_NAMES`, and every screen gets them, with "shkiah" and "chatzos" in the
-  line under a time, through `LocalZmanNames`. Hebrew and Yiddish use the shared texts.
+  line under a time, through `LocalZmanNames`. Hebrew and Yiddish use the shared texts, but for degrees, which this app
+  gives alone in every language: "8.5°".
 - **A new phone starts with KosherKotlin's own tzeis,** 8.5 degrees, with the usual candle lighting, 18 minutes before
   sunset, and with the Gra's times where he has one (`LUACH_RULES`, `LUACH_SHITOS`). 40seah's own starting times stay as
   they are.

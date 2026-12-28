@@ -2,6 +2,7 @@ package app.fortyseah.luach.ui
 
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -28,7 +29,7 @@ internal class TestApp(
     now: String = "2026-12-28T11:20",
 ) {
     val phone = TestPhone()
-    private val clock = TestClock(brooklyn.at(now))
+    val clock = TestClock(brooklyn.at(now))
     private val store = freshStore(clock)
 
     fun open() = LuachModel(store, clock).also { it.phone = phone }
@@ -41,12 +42,13 @@ internal class TestApp(
         }
 }
 
-/** The app for [model] on screen while [act] works it. */
+/** The app for [model] on screen, in a [window], while [act] works it. */
 internal fun <T> onScreen(
     model: LuachModel,
+    window: TestWindow = TestWindow.PHONE,
     act: AppScene.() -> T,
 ): T =
-    drawingApp(content = { LuachApp(model) }) {
+    drawingApp(window = window, content = { LuachApp(model) }) {
         render()
         act()
     }

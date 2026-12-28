@@ -6,6 +6,7 @@ import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
@@ -124,11 +125,19 @@ class AppScene internal constructor(
         generateSequence(scene.topmost(text)) { it.parent }
             .any { SemanticsProperties.Disabled in it.config }
 
+    /** Whether the choice that says [text] is the one chosen. */
+    fun isChosen(text: String): Boolean =
+        generateSequence(scene.topmost(text)) { it.parent }
+            .any { it.config.getOrNull(SemanticsProperties.Selected) == true }
+
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()
 
     /** How far across the window [text] stands, in px, a page still sliding counted where it is; null when not drawn. */
     fun across(text: String): Float? = scene.topmost(text)?.positionInRoot?.x
+
+    /** How far down the window [text] stands, in px, over its top once scrolled away; null when not drawn. */
+    fun down(text: String): Float? = scene.topmost(text)?.positionInRoot?.y
 
     /** What a screen reader calls each icon drawn now. */
     fun icons(): List<String> = scene.placedNodes().flatMap(::descriptionsOf)

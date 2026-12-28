@@ -25,7 +25,8 @@ part of this.
   "Tevet" (ADRs 0109 and 0121). A zman's name is a text of ours, since the library has no Yiddish; its English and
   Hebrew are the library's `ZmanType` (`LibraryZmanNamesTest`), but for Havdalah, which it has none for, "Bein
   hashmashos" (ADR 0066) and משיכיר (ADR 0126). It is written once, and whatever shows it asks for that text. The zmanim
-  app has English names of its own, in one list in Kotlin, `ENGLISH_ZMAN_NAMES` (ADR 0132).
+  app has English names of its own, in one file in Kotlin, `LuachTexts.kt`, with its words for how each is found, which
+  `zmanText` gives (ADR 0132).
 - Use common parlance for halachic terms, in the words people use, and the term ADR 0066 settled for each:
   "seven clean days", שבעה נקיים; "Apart" or "Permitted", אסורה or מותרת; "postponed" for a mikvah night or a
   Tishah B'Av put off.

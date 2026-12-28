@@ -91,8 +91,8 @@ fun reportPrompt(
 ): String = stringResource(Res.string.report_prompt, REPOSITORY, app.name, what, tag, end)
 
 /**
- * Report a problem with [app]: the person's own words, emailed; a prompt to copy into an AI app that helps write
- * them, with the rest of its own [texts]; the public issues; and in debug mode the [full] report, where there is one and the phone can save a file.
+ * Report a problem with [app], in its own [texts]: the person's words, emailed; a prompt to copy into an AI app; the
+ * public issues; and in debug mode the [full] report, where there is one and the phone can save a file.
  */
 @Composable
 fun ReportPage(

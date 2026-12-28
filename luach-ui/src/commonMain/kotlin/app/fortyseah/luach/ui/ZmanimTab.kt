@@ -107,13 +107,8 @@ internal fun ZmanimTab(
                     DayHeading(day, today, toToday = null)
                     sunLine(day.sun)?.let { Note(it) }
                     Section(null) {
-                        if (offset ==
-                            0
-                        ) {
-                            TodaysRows(model, day, now, timeLeft)
-                        } else {
-                            DayRows(day, now, timeLeft)
-                        }
+                        val isToday = offset == 0
+                        if (isToday) TodaysRows(model, day, now, timeLeft) else DayRows(day, now, timeLeft)
                     }
                 }
             }
