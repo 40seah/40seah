@@ -2,6 +2,7 @@ package app.fortyseah.design
 
 import androidx.compose.runtime.Composable
 import app.fortyseah.design.parts.DateDialog
+import app.fortyseah.design.parts.TimeDialog
 import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
@@ -15,10 +16,11 @@ import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.type
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** The date picker once it has faded in, in every language; drawing it also checks every text it uses exists. */
+/** The date and time pickers once they have faded in, in every language; drawing it also checks every text it uses exists. */
 class PickersScreenshotTest : ScreenshotTests() {
     private val picker = @Composable { DateDialog(LocalDate(2026, 12, 11)) {} }
 
@@ -50,6 +52,15 @@ class PickersScreenshotTest : ScreenshotTests() {
                 assertTrue("Dec 11, 2026" in scene.texts(), "the date typed is the one chosen")
             },
         ) { DateDialog(null) {} }
+
+    /** In the whole window, not a page's room: a dialog covers the tabs too. */
+    @Test
+    fun theTimePickerIsWholeInEveryWindow() {
+        val picker = @Composable { TimeDialog("Tue, Dec 8", LocalTime(16, 10)) {} }
+        inEveryWindow("time-picker", mapOf("day" to picker)) { name, window, fontScale, rtl, page ->
+            drawnWhole(name, window, rtl, fontScale, open = { it.settle(0) }, content = page)
+        }
+    }
 
     private companion object {
         /** After the picker has opened and changed to typing. */

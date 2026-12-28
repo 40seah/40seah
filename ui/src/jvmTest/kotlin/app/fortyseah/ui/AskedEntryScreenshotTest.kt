@@ -6,6 +6,7 @@ import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.ok
+import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.dayMonthText
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
@@ -17,9 +18,11 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.pageScroll
+import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
@@ -28,9 +31,12 @@ import app.fortyseah.screenkit.whileInWindow
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
+import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_choose_time
@@ -52,9 +58,12 @@ import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_needs_time
 import app.fortyseah.ui.res.hint_submit
 import app.fortyseah.ui.res.hint_when_was_it
+import app.fortyseah.ui.res.hint_which_night
+import app.fortyseah.ui.res.motzei_shabbos
 import app.fortyseah.ui.res.status_mikvah_entered
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.submit_seconds
+import app.fortyseah.ui.res.type_mikvah
 import app.fortyseah.ui.text.onahWhen
 import app.fortyseah.zmanim.Onah
 import kotlinx.datetime.LocalDate
@@ -86,46 +95,51 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     /** The date dialog's own name for [friday], in the phone's language. */
     private val fridayInTheDialog = "Friday, December 11, 2026"
 
-    /** The mikvah button pressed at [now], with none entered yet. */
-    private fun pressedAt(now: String) =
-        sampleModel(Instant.parse(now), history = sampleSeparation()).apply { entry.press(Action.MIKVAH) }
-
-    private val beforePostponed
-        get() =
-            sampleModel(Instant.parse("2027-10-11T02:00:00Z"), history = postponedSeparation())
-                .apply { entry.press(Action.MIKVAH) }
-
-    /** The hefsek button pressed at [now], after a sighting on the morning of [sightedOn]. Synthetic. */
-    private fun hefsekAt(
+    /** The button for [action] pressed at [now], after [history]. */
+    private fun pressed(
+        action: Action,
         now: String,
-        sightedOn: String,
-    ) = sampleModel(Instant.parse(now), history = History().apply { sighting("${sightedOn}T10:00") })
-        .apply { entry.press(Action.HEFSEK) }
+        history: History = sampleCycle(),
+    ) = sampleModel(Instant.parse(now), history = history).apply { entry.press(action) }
+
+    /** The mikvah button pressed at [now], with none entered yet. */
+    private fun mikvahAt(now: String) = pressed(Action.MIKVAH, now, sampleSeparation())
+
+    private val beforePostponed get() = pressed(Action.MIKVAH, "2027-10-11T02:00:00Z", postponedSeparation())
 
     /** On Sunday Dec 6 at 9 AM: a hefsek can be of Friday, Shabbos or today. */
-    private val afterShabbos get() = hefsekAt("2026-12-06T14:00:00Z", sightedOn = "2026-11-30")
+    private val afterShabbos get() = pressed(Action.HEFSEK, "2026-12-06T14:00:00Z", sampleSighting())
 
     /** On Motzei Shabbos, Dec 5, at 7 PM: a hefsek can be of Friday or Shabbos. */
-    private val atMotzeiShabbos get() = hefsekAt("2026-12-06T00:00:00Z", sightedOn = "2026-11-30")
+    private val atMotzeiShabbos get() = pressed(Action.HEFSEK, "2026-12-06T00:00:00Z", sampleSighting())
 
-    /** On Sunday Apr 25 at 9 AM, after Pesach and Shabbos: a hefsek can be of any day since Wednesday. */
-    private val afterPesach get() = hefsekAt("2027-04-25T13:00:00Z", sightedOn = "2027-04-14")
+    /** On Sunday Apr 25 at 9 AM, after Pesach and Shabbos: a hefsek can be of any day since Wednesday. Synthetic. */
+    private val afterPesach
+        get() =
+            pressed(Action.HEFSEK, "2027-04-25T13:00:00Z", History().apply { sighting("2027-04-14T10:00") })
+
+    /** On Monday Oct 18 at 9 AM, after Shabbos and a Sunday of Sukkos: a mikvah can be of any night since Friday. */
+    private val afterSukkos
+        get() = pressed(Action.MIKVAH, "2027-10-18T13:00:00Z", mikvahDue(LocalDate(2027, 10, 15)))
 
     /** On Motzei Shabbos, Dec 12, at 7 PM: a sighting can be of now or earlier. */
-    private val nowOrEarlier
-        get() = sampleModel(Instant.parse("2026-12-13T00:00:00Z")).apply { entry.press(Action.SIGHTING) }
+    private val nowOrEarlier get() = pressed(Action.SIGHTING, "2026-12-13T00:00:00Z")
 
     /** At 12:30 AM in the seven days: a bedikah is of Tuesday Dec 8, which ended, at a time only she knows. */
-    private val bedikahAtNight
-        get() =
-            sampleModel(Instant.parse("2026-12-09T05:30:00Z"), history = sampleSeparation()).apply {
-                entry.press(Action.SIGHTING)
-                entry.pickType(EntryType.BEDIKAH)
-            }
+    private val bedikahAtNight get() = bedikahAt("2026-12-09T05:30:00Z")
 
-    private val beforeNightfall get() = pressedAt("2026-12-10T19:00:00Z")
-    private val aDayLater get() = pressedAt("2026-12-11T19:00:00Z")
-    private val atNight get() = pressedAt("2026-12-11T00:14:00Z")
+    /** Bedikah picked on the entry screen, opened at [now] in the seven days. */
+    private fun bedikahAt(now: String) =
+        sampleModel(Instant.parse(now), history = sampleSeparation()).apply { enterBedikah() }
+
+    private fun AppModel.enterBedikah() {
+        entry.press(Action.SIGHTING)
+        entry.pickType(EntryType.BEDIKAH)
+    }
+
+    private val beforeNightfall get() = mikvahAt("2026-12-10T19:00:00Z")
+    private val aDayLater get() = mikvahAt("2026-12-11T19:00:00Z")
+    private val atNight get() = mikvahAt("2026-12-11T00:14:00Z")
 
     private fun date(night: LocalDate) = composed { keep -> keep(shortDateText(night)) }
 
@@ -179,7 +193,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
             aDayLater,
             string(Res.string.entry_choose_time),
             fromNightfall(Res.string.entry_tonight_counts_from, friday),
-            string(Res.string.hint_when_was_it),
+            string(Res.string.hint_which_night),
             string(Res.string.entry_last_night),
             date(thursday),
             string(Res.string.entry_tonight),
@@ -221,8 +235,8 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     @Test
     fun anOlderNightIsNamedByItsWeekday() =
         assertSays(
-            pressedAt("2026-12-13T14:00:00Z"),
-            string(Res.string.hint_when_was_it),
+            mikvahAt("2026-12-13T14:00:00Z"),
+            string(Res.string.hint_which_night),
             composed { keep -> keep(onahWhen(weekdayText(friday.dayOfWeek), Onah.NIGHT)) },
             dayMonth(friday),
             string(Res.string.entry_last_night),
@@ -232,19 +246,53 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
         )
 
     @Test
+    fun theNightAfterShabbosIsMotzeiShabbos() =
+        assertSays(
+            afterSukkos,
+            string(Res.string.motzei_shabbos),
+            dayMonth(LocalDate(2027, 10, 16)),
+            string(Res.string.entry_last_night),
+        )
+
+    /** Whether [model]'s entry screen names the sunset of its day. */
+    private fun saysSunset(model: AppModel): Boolean {
+        val draft = assertNotNull(model.entry.draft)
+        val sunset = model.calendar.sunset(model.calendar.entryDay(draft.type, draft.at, draft.place), draft.place)
+        val time = composed { keep -> keep(timeText(sunset, brooklyn.timeZone)) }
+        val line = string(Res.string.entry_sunset_today, time, brooklyn.label!!)
+        return line in textsDrawn { EntryShot(model) }
+    }
+
+    @Test
     fun sunsetOfAHefsekShowsOnlyOnceItsDayIsKnown() {
-        fun saysSunset(model: AppModel): Boolean {
-            val draft = assertNotNull(model.entry.draft)
-            val sunset = model.calendar.sunset(model.calendar.entryDay(draft.type, draft.at, draft.place), draft.place)
-            val time = composed { keep -> keep(timeText(sunset, brooklyn.timeZone)) }
-            val line = string(Res.string.entry_sunset_today, time, brooklyn.label!!)
-            return line in textsDrawn { EntryShot(model) }
-        }
         val hefsek = afterShabbos
         assertFalse(saysSunset(hefsek))
         hefsek.entry.pickDate(hefsekDays.first())
         assertTrue(saysSunset(hefsek))
-        assertTrue(saysSunset(pressedAt("2026-12-13T00:00:00Z")), "a mikvah's, on Motzei Shabbos")
+        assertTrue(saysSunset(mikvahAt("2026-12-13T00:00:00Z")), "a mikvah's, on Motzei Shabbos")
+    }
+
+    @Test
+    fun whileItAsksNowOrEarlierNeitherTheDayNorTheTimeIsSaid() {
+        val model = nowOrEarlier
+        val texts = textsDrawn { EntryShot(model) }
+        assertEquals(2, texts.count { it == string(Res.string.entry_choose_time) }, "$texts")
+        assertFalse(string(Res.string.entry_today) in texts || saysSunset(model), "$texts")
+        model.entry.pickClock(LocalTime(18, 30))
+        assertTrue(string(Res.string.entry_today) in textsDrawn { EntryShot(model) } && saysSunset(model))
+    }
+
+    @Test
+    fun nowSaysTheTimeItSavesAndLaterItsDateToo() {
+        val asked = nowOrEarlier
+        val draft = assertNotNull(asked.entry.draft)
+        val (time, dated) =
+            composed { keep ->
+                keep(timeText(draft.at, brooklyn.timeZone) to dateTimeText(draft.at, brooklyn.timeZone))
+            }
+        assertSays(asked, string(Res.string.entry_now), time)
+        val nextDay = sampleModel(Instant.parse("2026-12-13T13:00:00Z"))
+        assertDraws(string(Res.string.entry_now), dated) { EntryShot(nextDay, draft) }
     }
 
     /** Whether the time dialog is open: only it has AM and PM apart. */
@@ -273,7 +321,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     fun onlyTheTimeOfThePressIsCalledSo() {
         val note = string(Res.string.entry_time_note)
         val saysSo = { model: AppModel -> textsDrawn { EntryShot(model) }.any { note in it } }
-        val aWeekday = sampleModel(Instant.parse("2026-12-15T15:00:00Z")).apply { entry.press(Action.SIGHTING) }
+        val aWeekday = pressed(Action.SIGHTING, "2026-12-15T15:00:00Z")
         assertTrue(saysSo(aWeekday))
         for (model in listOf(aWeekday, nowOrEarlier, bedikahAtNight)) {
             model.entry.pickClock(LocalTime(8, 0))
@@ -309,6 +357,8 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
             drawingApp(model) {
                 render()
                 assertTrue(asksForTheTime(), "${texts()}")
+                val day = date(LocalDate(2026, 12, 8))
+                assertEquals(2, texts().count { it == day }, "in the Day row and over the dialog: ${texts()}")
                 tap(string(DesignRes.string.cancel))
                 assertTrue(needsTime in texts() && !asksForTheTime(), "${texts()}")
                 model.pages.open(CardKind.ENTRY_PLACE)
@@ -324,8 +374,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
             // Another entry has a dialog of its own.
             model.entry.cancel()
             render()
-            model.entry.press(Action.SIGHTING)
-            model.entry.pickType(EntryType.BEDIKAH)
+            model.enterBedikah()
             render()
             assertTrue(asksForTheTime(), "${texts()}")
         }
@@ -334,9 +383,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     @Test
     fun aCityFoundLateAsksForTheTimeOnlyOnceTheOpenDialogCloses() {
         // Synthetic: 3 PM in the seven days in Brooklyn, and 8 PM, after sunset, in London.
-        val model = sampleModel(Instant.parse("2026-12-08T20:00:00Z"), history = sampleSeparation())
-        model.entry.press(Action.SIGHTING)
-        model.entry.pickType(EntryType.BEDIKAH)
+        val model = bedikahAt("2026-12-08T20:00:00Z")
         drawingApp(model) {
             tap(string(Res.string.entry_note))
             type("Synthetic note")
@@ -455,6 +502,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
                 "now" to (nowOrEarlier to 2),
                 "three-days" to (afterShabbos to 3),
                 "five-days" to (afterPesach to 5),
+                "older-nights" to (afterSukkos to 4),
             )
 
     private val screens: Map<String, @Composable () -> Unit>
@@ -470,7 +518,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
                     "editing" to editing,
                     "postponed" to beforePostponed,
                     "past-night" to pastNight,
-                    "in-seven-days" to pressedAt("2026-12-06T19:00:00Z").apply { entry.pause() },
+                    "in-seven-days" to mikvahAt("2026-12-06T19:00:00Z").apply { entry.pause() },
                     "bedikah" to bedikahAtNight,
                 ).plus(questions.mapValues { it.value.first })
                     .mapValues<_, _, @Composable () -> Unit> { (_, model) -> { EntryShot(model) } }
@@ -492,8 +540,9 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     @Test
     fun everyQuestionIsWholeOrAScrollAwayInEveryWindow() {
         val answers = questions.mapValues { it.value.second }
-        // Without the bedikah's: it opens Material's time dialog, which is cut at the largest text and on a phone's side.
+        // Without the bedikah's, whose question is the time dialog: PickersScreenshotTest draws it in every window.
         wholeInEveryWindow("asked", screens - "counting" - "bedikah") { name, _, _, scene ->
+            val expected = answers.entries.firstOrNull { it.key in name }?.value ?: return@wholeInEveryWindow
             // A row with no room leaves a button out instead of cutting it.
             val buttons =
                 if ("now" in name) {
@@ -501,7 +550,12 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
                 } else {
                     scene.nodesThatCan(OnClick).count { it.config[OnClick].label == string(Res.string.submit) }
                 }
-            answers.filterKeys { it in name }.values.forEach { assertEquals(it, buttons, name) }
+            assertEquals(expected, buttons, name)
+            // A pinned foot leaves the types over it, but for More… on the smallest phone; one that scrolls follows them.
+            val types = scene.nodeShowing(string(Res.string.type_mikvah))
+            val hints = listOf(Res.string.hint_when_was_it, Res.string.hint_which_night).map { string(it) }
+            val asked = scene.placedNodes().first { node -> textsOf(node).any { it in hints } }
+            assertTrue(asked.positionInRoot.y >= types.positionInRoot.y + types.size.height, name)
         }
     }
 

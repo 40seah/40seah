@@ -19,6 +19,8 @@ import app.fortyseah.design.parts.MainButton
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.parts.inView
+import app.fortyseah.design.text.dateTimeText
+import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
@@ -42,6 +44,7 @@ import app.fortyseah.ui.res.hint_needs_time
 import app.fortyseah.ui.res.hint_paused
 import app.fortyseah.ui.res.hint_submit
 import app.fortyseah.ui.res.hint_when_was_it
+import app.fortyseah.ui.res.hint_which_night
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.submit_seconds
 import app.fortyseah.ui.text.askedDayLines
@@ -84,7 +87,7 @@ internal data class AnswerButton(
 
 /** A button for each answer, side by side where they fit. */
 @Composable
-internal fun AnswerButtons(
+private fun AnswerButtons(
     buttons: List<AnswerButton>,
     colors: FillColors,
 ) = FlowRow(
@@ -107,19 +110,20 @@ internal fun AnswerButtons(
 }
 
 /**
- * The answers to when an entry was, as [asked]; none while nothing is, or only its time. Each day goes by its
- * [askedDayLines]; [onEarlier] opens the day and time to choose, and any other answer saves the entry.
+ * The answers to when [draft], now of [day], was; none while nothing is asked, or only its time. Now has its date too
+ * once [day] is not today's, [madeNow]. [onEarlier] opens the day and time to choose; any other answer saves the entry.
  */
 @Composable
 internal fun answersTo(
-    asked: WhenWasIt,
+    draft: EntryDraft,
+    day: LocalDate,
     nights: MikvahNights?,
     madeNow: LocalDate,
     actions: EntryActions,
     onEarlier: () -> Unit,
 ): List<AnswerButton> {
     val submit = stringResource(Res.string.submit)
-    return when (asked) {
+    return when (val asked = draft.asked) {
         is WhenWasIt.Days -> {
             asked.dates.map {
                 val (name, date) = askedDayLines(it, nights, madeNow)
@@ -128,8 +132,10 @@ internal fun answersTo(
         }
 
         WhenWasIt.NowOrEarlier -> {
+            val tz = draft.place.timeZone
+            val pressed = if (day == madeNow) timeText(draft.at, tz) else dateTimeText(draft.at, tz)
             listOf(
-                AnswerButton(stringResource(Res.string.entry_now), null, submit, actions::saveNow),
+                AnswerButton(stringResource(Res.string.entry_now), pressed, submit, actions::saveNow),
                 AnswerButton(stringResource(Res.string.entry_earlier), null, null, onEarlier),
             )
         }
@@ -166,11 +172,19 @@ internal fun CountdownArea(
     ) {
         val hint =
             when {
+                // A night can be still ahead.
+                answers.any() && draft.type == EntryType.MIKVAH -> stringResource(Res.string.hint_which_night)
+
                 answers.any() -> stringResource(Res.string.hint_when_was_it)
+
                 !draft.timeChosen -> stringResource(Res.string.hint_needs_time)
+
                 draft.editing != null || autoSave.total == null -> null
+
                 autoSave.running -> stringResource(Res.string.hint_counting)
+
                 autoSave.neverRan -> stringResource(Res.string.hint_submit)
+
                 else -> stringResource(Res.string.hint_paused)
             }
         if (hint != null) Hint(hint, align = TextAlign.Center)

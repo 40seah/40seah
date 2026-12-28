@@ -86,6 +86,7 @@
     <string name="hint_counting">יישמר אוטומטית · לעריכה הקישו בכל מקום</string>
     <string name="hint_paused">מושהה · כדי לשמור הקישו על "שמירה"</string>
     <string name="hint_submit">כדי לשמור הקישו על "שמירה"</string>
+    <string name="hint_which_night">לאיזה לילה הרישום? הקשה שומרת</string>
     <string name="hint_when_was_it">מתי זה היה?</string>
     <string name="entry_now">עכשיו</string>
     <string name="entry_earlier">קודם</string>
@@ -883,7 +884,7 @@
     <string name="how_to_entry_2">בדקו את היום, השעה והמקום</string>
     <string name="how_to_entry_2_detail">הקישו בכל מקום כדי לעצור את הספירה לאחור, ואז הקישו על שורה כדי לשנות אותה.</string>
     <string name="how_to_entry_3">הקישו על "שמירה". כל עוד הספירה רצה, זה נשמר מעצמו</string>
-    <string name="how_to_entry_3_detail">אורך הספירה לאחור, או ביטולה, נמצא תחת "שמירה אוטומטית" בהגדרות.</string>
+    <string name="how_to_entry_3_detail">אורך הספירה לאחור, או ביטולה, נמצא תחת "שמירה אוטומטית" בהגדרות. אחרי שבת או יום טוב האפליקציה עשויה לשאול מתי זה היה: הקישו על התשובה.</string>
     <string name="how_to_entry_note">אחר כך חלון מראה מה נשמר. אם משהו לא נכון, הקישו שם על "עריכה".</string>
 
     <string name="how_to_earlier_day">הוספת רישום מיום קודם</string>

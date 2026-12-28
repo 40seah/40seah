@@ -99,6 +99,13 @@ fun tickValue(tick: BedikahTick): String? {
     }
 }
 
+/** Which day of the seven days bedikos are of: "Day 5 · Today" or, once an entry made now is of another date, its own. */
+@Composable
+internal fun bedikahDayText(day: BedikahDay): String {
+    val date = if (day.isToday) stringResource(Res.string.entry_today) else shortDateText(day.date)
+    return stringResource(Res.string.bedikah_week_day, day.number.toString(), date)
+}
+
 /**
  * The week page (spec, "Check-off screens"): each day of the seven days so far with its bedikos, to fill in a
  * missed one or fix one, and on each day a Shailah chip to ask about one that is not clear.
@@ -113,12 +120,8 @@ fun BedikahWeekScreen(
     CardPage(stringResource(Res.string.bedikah_week), onBack) {
         Section(null) {
             days.asReversed().forEach { day ->
-                // The days run up to today, which comes first.
-                val date = if (day.isToday) stringResource(Res.string.entry_today) else shortDateText(day.date)
-                ChipsBlock(
-                    stringResource(Res.string.bedikah_week_day, day.number.toString(), date),
-                    choices = false,
-                ) {
+                // The latest day comes first.
+                ChipsBlock(bedikahDayText(day), choices = false) {
                     day.ticks.forEach { tick -> BedikahChip(tick) { onTick(day.date, tick) } }
                     // Not sure about one of the day's bedikos: a shailah about it.
                     ShailahPill(typeName(EntryType.SHAILAH), { onAsk(day) }, icon = LineIcon.QUESTION)

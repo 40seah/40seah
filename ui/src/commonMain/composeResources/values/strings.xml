@@ -92,6 +92,7 @@
     <string name="hint_counting">Saving automatically · tap anywhere to edit</string>
     <string name="hint_paused">Paused · press Submit to save</string>
     <string name="hint_submit">Press Submit to save</string>
+    <string name="hint_which_night">Which night is this for? A tap saves it</string>
     <string name="hint_when_was_it">When was it?</string>
     <string name="entry_now">Now</string>
     <string name="entry_earlier">Earlier</string>
@@ -890,7 +891,7 @@
     <string name="how_to_entry_2">Check the day, the time and the location</string>
     <string name="how_to_entry_2_detail">Tap anywhere to stop the countdown, then tap a row to change it.</string>
     <string name="how_to_entry_3">Tap Submit. While a countdown runs, it saves by itself</string>
-    <string name="how_to_entry_3_detail">How long the countdown is, or whether there is one, is under Entry auto-save in Settings.</string>
+    <string name="how_to_entry_3_detail">How long the countdown is, or whether there is one, is under Entry auto-save in Settings. After Shabbos or Yom Tov the app may ask when it was: tap the answer.</string>
     <string name="how_to_entry_note">A window then shows what was saved. Tap Edit there if something is wrong.</string>
 
     <string name="how_to_earlier_day">Add something from an earlier day</string>

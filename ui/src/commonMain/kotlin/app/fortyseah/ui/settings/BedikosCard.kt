@@ -87,22 +87,24 @@ private fun BedikahNotifications(
     val allowed = model.rememberNotificationsAllowed(platform)
     ReminderSwitch(ReminderKind.BEDIKAH, prefs, model.settings::setNotificationPrefs) {
         if (!allowed) PermissionRow(Res.string.notif_allow, done = false, platform::requestNotifications)
-        ChipsBlock(slotName(BedikahTime.MORNING.slot), choices = false) {
-            TimeChip(prefs.bedikahTime) { model.settings.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
+        val name = slotName(BedikahTime.MORNING.slot)
+        ChipsBlock(name, choices = false) {
+            TimeChip(name, prefs.bedikahTime) { model.settings.setNotificationPrefs(prefs.copy(bedikahTime = it)) }
         }
     }
 }
 
-/** A bedikah time; tapping it opens a time picker. */
+/** The time of the bedikah [name]; tapping it opens a time picker. */
 @Composable
 private fun TimeChip(
+    name: String,
     time: LocalTime,
     onPick: (LocalTime) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
     Chip(timeText(time), { open = true })
     if (open) {
-        TimeDialog(time) { picked ->
+        TimeDialog(name, time) { picked ->
             if (picked != null) onPick(picked)
             open = false
         }

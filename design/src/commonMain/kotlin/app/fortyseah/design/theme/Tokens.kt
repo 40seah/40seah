@@ -68,6 +68,9 @@ object Sizes {
     /** How wide Material's date picker always is; its own value is internal. */
     val DatePicker = 360.dp
 
+    /** The shortest window with room for the clock a time is picked on; in a shorter one the time is typed. */
+    val ClockWindow = 640.dp
+
     /** The small round button on the day card. */
     val SmallRoundButton = 72.dp
 

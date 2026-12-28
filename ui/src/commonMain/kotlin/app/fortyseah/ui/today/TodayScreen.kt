@@ -237,7 +237,7 @@ private fun StatusLines(
     }
     if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
     if (state.ticks.isNotEmpty()) {
-        ChipsBlock(null, choices = false, centered = true) {
+        ChipsBlock(state.endedDay?.let { bedikahDayText(it) }, choices = false, centered = true) {
             state.ticks.forEach { BedikahChip(it) { onTick(it) } }
         }
     }

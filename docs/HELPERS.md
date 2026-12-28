@@ -54,6 +54,7 @@ A value or piece that is missing is added here, once.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
   - `DatePicker`: how wide Material's date picker always is, so a narrower window draws it smaller.
+  - `ClockWindow`: the shortest window with room for the clock `TimeDialog` shows.
   - `Showcase`, `ShowcaseFloor`, `ShowcasedScreen`, `Finger`: the widest and the lowest a picture that plays the app's
     own screen is, the least height a `phoneTall` one is laid out at, and the finger in it.
   - `TimeIcon`: the icon beside a time in a day's square on the calendar.
@@ -273,7 +274,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   optional dot or `LineIcon` and its own tint. A long text wraps inside it.
 - `ChipsBlock`: chips side by side, wrapping, inset to line up with a card's rows, under an optional muted title with
   a row's gap above it.
-  With `choices` they are one set of choices for screen readers; `centered` puts them in the middle.
+  With `choices` they are one set of choices for screen readers; `centered` puts them and the title in the middle.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Notes.kt`
 
@@ -348,7 +349,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   the Hebrew months of the month on show and its headline the chosen day's Hebrew date (ADR 0038).
 - `GoToDate`: the calendar icon in a paged screen's pull-down that opens `DateDialog` on the page on show, limited to
   the pages the screen reaches. Used by the calendar and the zmanim page.
-- `TimeDialog`: picks a time of day, on the language's clock.
+- `TimeDialog`: picks a time of day, on the language's clock, under a title that says what it is the time of, such as
+  the day. In a window with no room for the clock (`Sizes.ClockWindow`) the time is typed.
 - `ChoiceDialog`: picks one of a short list, under an optional note, with an optional last line that opens something
   else, such as a search.
 - `TextDialog`: a line of text to type.
@@ -363,7 +365,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Sheets.kt`
 
 - `SheetPage`: the entry screen's page, a task to finish or cancel: Close on a disc and a small title, a scrolling
-  body and a pinned footer, which with `footerScrolls` scrolls after the body in less than `footerRoom`. It stands on
+  body and a pinned footer, which with `footerScrolls` scrolls after the body in less than its `footerRoom`. It stands on
   `PageFrame`. A place gone into, such as the open-shailos list, is a `CardPage`, with Back (ADR 0070).
 - `BottomSheet`: a sheet that rises from the foot over the page, such as a day's card. With a
   `title` it is a short card with Close and the title on top and its content in a page's margins, such as Today's
@@ -395,8 +397,8 @@ its page.
 
 - `CountdownArea`: the entry screen's foot: its hint, Submit or Save, which the countdown fills, or a button for each
   answer to when it was, and Delete when editing, which asks first. A Back gesture held over it pauses the countdown.
-- `AnswerButton`, `AnswerButtons`, `answersTo`: the row that takes Submit's place, a button for each answer, side by
-  side where they fit; and the answers to what a draft asks: its days or nights, or Now and Earlier.
+- `AnswerButton`, `answersTo`: a button that takes Submit's place, and the answers to what a draft asks: its days or
+  nights, or Now, with its time, and Earlier.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/entry/SavedDialog.kt`
 
@@ -476,7 +478,8 @@ beside its own.
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
 - `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
-  "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
+  "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11". A mikvah's
+  night after Shabbos is "Motzei Shabbos".
 - `kavuaText`: a kavua pattern in words.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,
@@ -612,7 +615,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `SavesModel`, `confirming`, `confirmed`: the entries saved and waiting for the window that confirms them, kept per
   phone until she answers it. Every save goes through `saved`, which writes the entries and adds them in one
   transaction; any other write to the entries ends in `entriesChanged`, and a deletion in `deleted`.
-- `timeOf`: the moment the app gives an entry of an earlier day when she gave none (`AppTime`).
+- `timeOf`: the moment the app gives an entry made late when she gave none (`AppTime`).
 - `correctPlace`, `confirmingIsForNow`: moves the entries the window shows to the city she was in, and whether they are
   of today, so their city is where she is.
 
@@ -985,6 +988,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/Bedikos.kt` _(selected)_
 
 - `BedikahChip`: one bedikah tick, on Today and in the week of bedikos.
+- `bedikahDayText`: which day of the seven days bedikos are of, over them: "Day 5 · Today" or "Day 5 · Tue, Dec 8".
 - `tickValue`: where a tick stands, beside its name, on a chip or a day card's row.
 - `BedikahWeekScreen`: the seven days' bedikos, to check off a missed one or ask about one.
 - `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.
@@ -1158,6 +1162,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
   0120).
+- `fastsOn`, `tishaBavStays`: whether a night is of a fast, which is no mikvah night, and a Tisha B'Av put off from
+  Shabbos that keeps it, by the setting. The mikvah night and the nights she is asked about both go by them.
 - `hefsekDeadline`: sunset, or candle lighting on a day when candles for Shabbos or Yom Tov are lit before sunset,
   on a `HalachicClock`.
 - `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
@@ -1214,15 +1220,18 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   - `dayInProgress`: the day whose card and ring are today's, not always the calendar's `date` (ADR 0123).
   - `bedikahDay`, `bedikahOver`: the day Today's bedikos are of, the one that ended until the next day's bedikah may
     begin; and whether a day's sunset is past, when one checked off is saved at its usual time that day.
+    `SevenDay.isToday`: whether an entry made now is still of that day.
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
     day's bedikah may begin and is due, and a time that counts for a day's bedikah.
   - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
-    nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120).
-  - `whenWasIt`: whether a new entry of a type needs asking when it was, and the days, now or earlier, or the time of a
-    bedikah's day, to ask for: what a screen shows in place of working out the stretch of Shabbos and Yom Tov itself.
+    nightfall it counts from while that is ahead, and the date mikvah night is postponed to (ADR 0120). Never the night
+    of a fast (`fastsOn`).
+  - `whenWasIt`: whether a new entry of a type, or a shailah about a bedikah, needs asking when it was, and the days,
+    now or earlier, or the time of a bedikah's day, to ask for: what a screen shows in place of working out the stretch
+    of Shabbos and Yom Tov itself.
   - `entryDays`: the day, and for a sighting or mikvah the onah, each entry of the last three periods counts for, to
     compare after an update (ADR 0124).
   - `ravQuestions`: the questions for her rav that the notices raise up to now.
@@ -1245,6 +1254,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `Caution`, `of`, `aboutTonight`: the engine flag Today names in its second line, the one most needing a rav first,
   and the first about mikvah night at a given night.
 - `DayName`: what people call the day: the calendar's weekday, or Shabbos, Yom Tov and the night after them.
+- `restEndedBefore`: the last stretch of Shabbos and Yom Tov to end, today or yesterday, on a `HalachicClock`: the day's
+  name and what she is asked after it go by it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Tints.kt` _(selected)_
 
@@ -1709,8 +1720,11 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
+- `mikvahDue`: a history whose mikvah is due on a night, for what is asked on certain days.
 - `lateSunsetSeparation`: a hefsek and seven days in Fairbanks in June, where the sun sets after 12 AM.
 - `postponedSeparation`: a history whose mikvah night Yom Kippur puts off by a day.
+- `LocalDate.at`: a time of a day as an instant, in Brooklyn or at another place.
+- `mikvahNightStart`: when the one mikvah night of the next two weeks begins, by a store's entries.
 - `restEnd`, `rests`: when a Shabbos or Yom Tov ends, and the ones in a snapshot's next days.
 - `nightfall`: when a night begins, by the Chassidish preset, in Brooklyn or at another place.
 - `mikvahAhead`: a mikvah entered before its night, as the app saves it, at its nightfall.

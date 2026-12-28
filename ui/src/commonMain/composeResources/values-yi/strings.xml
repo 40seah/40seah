@@ -85,6 +85,7 @@
     <string name="hint_counting">ווערט געסעיווט אויטאמאטיש · רירט אן ערגעץ צו ענדערן</string>
     <string name="hint_paused">אפגעשטעלט · דריקט סעיוו</string>
     <string name="hint_submit">דריקט סעיוו</string>
+    <string name="hint_which_night">פאר וועלכע נאכט איז דאס? א דריק סעיווט עס</string>
     <string name="hint_when_was_it">ווען איז דאס געווען?</string>
     <string name="entry_now">יעצט</string>
     <string name="entry_earlier">פריער</string>
@@ -879,7 +880,7 @@
     <string name="how_to_entry_2">קוקט איבער דעם טאג, די צייט און דעם ארט</string>
     <string name="how_to_entry_2_detail">דריקט ערגעץ צו אפשטעלן דאס ציילן, און דריקט אויף א שורה עס צו טוישן.</string>
     <string name="how_to_entry_3">דריקט "סעיוו". ווי לאנג עס ציילט, סעיווט זיך עס אליין</string>
-    <string name="how_to_entry_3_detail">ווי לאנג עס ציילט, און צי עס ציילט בכלל, איז אונטער "אויטאמאטיש סעיוון" אין סעטינגס.</string>
+    <string name="how_to_entry_3_detail">ווי לאנג עס ציילט, און צי עס ציילט בכלל, איז אונטער "אויטאמאטיש סעיוון" אין סעטינגס. נאך שבת אדער יום טוב קען די עפ פרעגן ווען עס איז געווען: דריקט אויפן ענטפער.</string>
     <string name="how_to_entry_note">דערנאך ווייזט א פענסטער וואס איז געסעיווט געווארן. אויב עפעס איז נישט ריכטיג, דריקט דארט "טוישן".</string>
 
     <string name="how_to_earlier_day">צולייגן עפעס פון א פריערדיגן טאג</string>

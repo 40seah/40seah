@@ -192,7 +192,7 @@ fun EntryScreen(
         if (value != null) use(value)
     }
 
-    val answers = answersTo(draft.asked, nights, madeNow, actions) { open(Picker.DATE) }
+    val answers = answersTo(draft, day, nights, madeNow, actions) { open(Picker.DATE) }
     val title = if (draft.editing != null) Res.string.entry_edit_title else Res.string.entry_title
     SheetPage(
         title = stringResource(title),
@@ -201,8 +201,10 @@ fun EntryScreen(
         footer = { CountdownArea(draft, entryDay, mikvahNights, answers, actions) },
         // Her tap, which stops the countdown, gives a short room to the entry.
         footerScrolls = !draft.autoSave.running,
-        // The usual room holds two answers, one under the other as on a phone.
-        footerRoom = Sizes.PinnedFootRoom + (Sizes.Button + Space.Medium) * (answers.size - 2).coerceAtLeast(0),
+        // The answers can stand one under the other, as on a phone, and the types are to be seen over them.
+        footerRoom =
+            Sizes.PinnedFootRoom +
+                (Sizes.Button + Space.Medium + Space.Section) * (answers.size - 1).coerceAtLeast(0),
     ) {
         Column {
             ChipsBlock(stringResource(Res.string.entry_type)) {
@@ -240,7 +242,7 @@ fun EntryScreen(
             // on that day and a time is one tap. A hefsek or mikvah has no time row: it is of the day, or night.
             val dayValue =
                 when {
-                    draft.asked is WhenWasIt.Days -> stringResource(Res.string.entry_choose_time)
+                    answers.any() -> stringResource(Res.string.entry_choose_time)
                     nights != null -> nightText(day, nights) ?: shortDateText(day)
                     day == now.toLocalDateTime(tz).date -> stringResource(Res.string.entry_today)
                     else -> shortDateText(day)
@@ -308,8 +310,8 @@ fun EntryScreen(
                 if (postponedTo != null) {
                     add(stringResource(Res.string.entry_mikvah_postponed, shortDateText(postponedTo)))
                 }
-                // A hefsek has no sunset to name while its day is asked.
-                val dayKnown = nights != null || draft.asked !is WhenWasIt.Days
+                // But for a mikvah's tonight, there is no sunset to name while the day is asked.
+                val dayKnown = nights != null || answers.isEmpty()
                 if (effect.isEmpty() && postponedTo == null && dayKnown) {
                     val (line, at) =
                         when {
@@ -351,7 +353,7 @@ fun EntryScreen(
         }
 
         Picker.CLOCK -> {
-            TimeDialog(draft.at.toLocalDateTime(tz).time) { done(it, actions::pickClock) }
+            TimeDialog(shortDateText(day), draft.at.toLocalDateTime(tz).time) { done(it, actions::pickClock) }
         }
 
         Picker.ANSWER -> {

@@ -117,6 +117,7 @@ import app.fortyseah.ui.settings.textNamed
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.ui.place.placeLabel
 import app.fortyseah.zmanim.ui.res.shabbos
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -572,7 +573,13 @@ fun askedDayLines(
         }
     if (near != null) return near to shortDateText(date)
     val weekday = weekdayText(date.dayOfWeek)
-    return (if (nights != null) onahWhen(weekday, Onah.NIGHT) else weekday) to dayMonthText(date)
+    val name =
+        when {
+            nights == null -> weekday
+            date.dayOfWeek == DayOfWeek.SATURDAY -> stringResource(Res.string.motzei_shabbos)
+            else -> onahWhen(weekday, Onah.NIGHT)
+        }
+    return name to dayMonthText(date)
 }
 
 /** A mikvah's [night] by its [nightName] with its date; null for a night with no name. */

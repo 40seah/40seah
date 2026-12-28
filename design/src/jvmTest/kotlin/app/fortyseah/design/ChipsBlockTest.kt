@@ -30,6 +30,13 @@ class ChipsBlockTest : ScreenshotTests() {
     }
 
     @Test
+    fun aCenteredBlocksTitleStandsOverTheMiddleOfItsChips() {
+        val block = @Composable { ChipsBlock("Day 2", centered = true) { Chip("Morning", {}) } }
+        val (title, chip) = listOf("Day 2", "Morning").map { text -> boundsOf(content = block) { text in textsOf(it) } }
+        assertEquals(chip.center.x, title.center.x, 1f)
+    }
+
+    @Test
     fun aChipOfManyLinesKeepsEveryLineInsideItsShape() {
         val text = List(40) { "word" }.joinToString(" ")
         val chip = @Composable { Chip(text, {}, filled = true) }

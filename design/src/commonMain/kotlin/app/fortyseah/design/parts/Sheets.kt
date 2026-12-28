@@ -28,7 +28,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import app.fortyseah.design.theme.LocalPalette
-import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import kotlinx.coroutines.launch
@@ -44,8 +43,8 @@ fun SheetPage(
     onClose: () -> Unit,
     onTap: () -> Unit,
     footer: @Composable () -> Unit,
-    footerScrolls: Boolean = false,
-    footerRoom: Dp = Sizes.PinnedFootRoom,
+    footerScrolls: Boolean,
+    footerRoom: Dp,
     body: @Composable () -> Unit,
 ) {
     val quiet = remember { MutableInteractionSource() }
