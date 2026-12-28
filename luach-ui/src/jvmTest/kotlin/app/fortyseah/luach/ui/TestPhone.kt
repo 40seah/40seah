@@ -1,16 +1,19 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.ImageComposeScene
 import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.CLOCK_TIME
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
+import app.fortyseah.screenkit.startingALine
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
@@ -27,6 +30,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
+import kotlin.test.assertEquals
 
 /** A phone that can find him, once he allows it, and whose language can be chosen. */
 internal class TestPhone : LuachPhone {
@@ -104,7 +108,16 @@ abstract class LuachScreenshots : ScreenshotTests(::luachPalette) {
         LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
     }
 
+    /** Fails on a time that is not at the end of its row, beside its name, on the drawing called [name]. */
+    protected fun timesAtTheEnd(
+        name: String,
+        scene: ImageComposeScene,
+    ) = assertEquals(emptyList(), scene.startingALine { TIME_ALONE.matches(it) }, "times under their names in $name")
+
     protected companion object {
+        /** A text that is a time and nothing else, as in a row's value. */
+        private val TIME_ALONE = Regex(CLOCK_TIME.pattern + """\D{0,8}""")
+
         /** Tall enough, in dp, for all the tiles, and for the card of a day with every zman. */
         const val WHOLE_PAGE = 1400
     }

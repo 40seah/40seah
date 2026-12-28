@@ -147,6 +147,7 @@ private fun OwnRow(
         isFramed = true,
         mark = stringResource(Res.string.zman_yours).takeIf { shita != null && how != null },
         isOver = mine.at != null && mine.state != ZmanState.AHEAD,
+        valueAtEnd = true,
     ) {
         if (sheet.earlier.isNotEmpty()) {
             IconToggle(LineIcon.UP, stringResource(Res.string.zman_earlier_shitos), earlier, onEarlier)
@@ -167,4 +168,5 @@ private fun ShitaRow(
     strong = isNext,
     mark = if (isNext) time.away?.let { leftText(it) } else null,
     isOver = time.hasPassed,
+    valueAtEnd = true,
 )

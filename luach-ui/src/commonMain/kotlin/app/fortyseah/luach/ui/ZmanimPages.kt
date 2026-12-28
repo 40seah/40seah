@@ -153,6 +153,7 @@ internal fun ZmanimPage(
             zmanName(zmanimCardTitle(key)),
             detail = dateLineText(listOfNotNull(chosen, isChanged, note)),
             value = at?.let { timeText(it, place.timeZone) },
+            valueAtEnd = true,
             onClick = { model.pages.push(LuachPage.OfZman(key)) },
         )
     }

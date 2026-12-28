@@ -33,6 +33,8 @@ code comments, documents and texts.
   (ADRs 0132 and 0139).
 - Its colors are `luachPalette` and, on the banner, `SkyColors`, never 40seah's. A new one has to pass
   `LuachPaletteTest`.
+- A row's time stays at the end of its row, and a long name wraps beside it: `valueAtEnd`, or `titleWraps` on a
+  `RowFrame`.
 - What he does to a tile with his finger, a screen reader can do by name.
 - Nothing has to be discreet. Its label, its icon and what shows on a locked phone may say what it is for.
 

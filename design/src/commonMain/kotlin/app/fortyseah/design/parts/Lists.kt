@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.IntrinsicMeasurable
 import androidx.compose.ui.layout.IntrinsicMeasureScope
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutModifier
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
@@ -76,7 +77,9 @@ import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.WholeWords
 import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.sizesDownFrom
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.ceil
 
 // The one list style (design canvas, "Settings · less flat", option B): every list is built from these.
 
@@ -192,8 +195,8 @@ private class RowsPolicy(
 }
 
 /**
- * [value] sits at the end if it and the title each fit on one line, else under the title. A [mark], [isBold] or
- * [isFramed] picks the row out, and [isOver] strikes the value through. A chevron shows when [onClick] [opens] a page.
+ * [value] sits beside the title if both fit on one line, or with [valueAtEnd] wraps the title, else under it. A [mark],
+ * [isBold] or [isFramed] picks the row out, [isOver] strikes the value through, and [onClick] shows a chevron if it [opens].
  */
 @Composable
 fun ListRow(
@@ -209,6 +212,7 @@ fun ListRow(
     isOver: Boolean = false,
     isBold: Boolean = false,
     isFramed: Boolean = false,
+    valueAtEnd: Boolean = false,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
@@ -227,6 +231,7 @@ fun ListRow(
         detail,
         trailing = valueText,
         isBold = isBold,
+        titleWraps = valueAtEnd,
     ) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
         end()
@@ -418,8 +423,8 @@ fun ActionRow(
 ) = Section(null) { ListRow(title, onClick = onClick, opens = false) }
 
 /**
- * [modifier] carries the tap. [trailing] sits at the end when it and the title each fit on one line, else under the
- * text; [end] (a chevron, a switch) is always last. [start] stands where the [icon] would, such as a [NumberTile].
+ * [modifier] carries the tap. [trailing] sits beside the title if both fit on one line, or once it [titleWraps], else under
+ * the text; [end] (a chevron, a switch) is always last. [start] stands where the [icon] would, such as a [NumberTile].
  */
 @Composable
 fun RowFrame(
@@ -431,11 +436,19 @@ fun RowFrame(
     start: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
     isBold: Boolean = false,
+    titleWraps: Boolean = false,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
     val style = MaterialTheme.typography.bodyLarge
     val ink = color(if (enabled) p.text else p.textDisabled)
+    val lines =
+        if (titleWraps) {
+            val sizes = MaterialTheme.typography.sizesDownFrom(style.fontSize)
+            ShrinksFirst(sizes.last().value / sizes.first().value)
+        } else {
+            OnOneLine
+        }
     LineWithEnd(
         modifier.heightIn(min = Sizes.Row).rowSpace(),
         start = start ?: icon?.let { { RowTile { LineIconView(it, ink) } } },
@@ -447,7 +460,7 @@ fun RowFrame(
                 title,
                 if (isBold) style.copy(fontWeight = FontWeight.SemiBold) else style,
                 ink,
-                OnOneLine,
+                lines,
                 TextAlign.Start,
             )
             if (detail != null) DetailText(detail, enabled = enabled)
@@ -519,6 +532,27 @@ fun BesideOrUnder(
 
 /** Keeps a text in [BesideOrUnder] on one line, if it can be: what sits across from it goes under it sooner. */
 val OnOneLine = Modifier.width(IntrinsicSize.Max)
+
+/**
+ * Has a [WholeWords] text in [BesideOrUnder] wrap and step down in size before what sits across from it goes under it:
+ * its least width is its longest word's at the smallest size, a [share] of the one Compose reports, at its full size.
+ */
+private data class ShrinksFirst(
+    val share: Float,
+) : LayoutModifier {
+    override fun MeasureScope.measure(
+        measurable: Measurable,
+        constraints: Constraints,
+    ): MeasureResult {
+        val text = measurable.measure(constraints)
+        return layout(text.width, text.height) { text.place(0, 0) }
+    }
+
+    override fun IntrinsicMeasureScope.minIntrinsicWidth(
+        measurable: IntrinsicMeasurable,
+        height: Int,
+    ) = ceil(measurable.minIntrinsicWidth(height) * share).toInt()
+}
 
 /** A row's value grows at a third of the rate of the phone's text setting, to at most 1.3 times its normal size. */
 private const val VALUE_GROWTH = 1f / 3

@@ -138,9 +138,10 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `SectionTitle`: a section's heading on its own.
 - `RowsCard`: the rounded card of rows with hairlines between them, without a heading.
 - `ListRow`: the row. It has an optional icon tile, a title with an optional detail line, an optional value, and a
-  chevron when it opens something. `strong` puts the value in full ink, such as the next time to come, a `mark` under it
-  tints the row, as the zmanim app's next zman, `isOver` strikes it through and has a screen reader say that it passed,
-  `isFramed` puts a line round it, and `end` stands last.
+  chevron when it opens something. The value goes under a title it does not fit beside on one line; `valueAtEnd` wraps
+  the title beside it instead, as the zmanim app's times all do. `strong` puts the value in full ink, such as the next
+  time to come, a `mark` under it tints the row, as the zmanim app's next zman, `isOver` strikes it through and has a
+  screen reader say that it passed, `isFramed` puts a line round it, and `end` stands last.
 - `SkippedRows`: a wavy line in place of rows left out of a list, which a tap folds open.
 - `FoldingRow`: a row folded at first, with a word at its end such as "Why"; a tap opens more text in place under
   the row, read aloud as expandable, such as an onah's reasons on the day card. With no more text, a plain row.
@@ -160,7 +161,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   of `RowFrame`, and Today's date line with its bell.
 - `RowFrame`: the frame every row shares. Build a row with a switch or radio button on it, so the whole row is the
   one control. Its `trailing` part, a value or buttons, sits at the end when it and the title each fit on one line,
-  and under the title otherwise, so no word of the title breaks. `start` stands where the icon would.
+  and under the title otherwise, so no word of the title breaks. With `titleWraps` the title wraps and steps down in
+  size first, and `trailing` goes under it only where a word would still break. `start` stands where the icon would.
 - `NumberTile`: a step's number in the tile an icon has, as a row's `start`, for a list to follow in order.
 - `PageTitle`: the title at the top of a tab's page.
 - `wholePage`: a page over the whole window: its background, clear of the system bars, the camera and the keyboard.
@@ -2231,6 +2233,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   `textsDrawn` found.
 - `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads, or merged as a screen
   reader has them, what `heard` reads.
+- `startingALine`: the texts of a kind that no other stands before on their line, on the layer on top, such as a time
+  that fell under its row's title.
 - `CLOCK_TIME`: the pattern of a time's digits, to find the texts that show one.
 - `texts`: every text a scene kept on screen shows now, such as after a tap.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
