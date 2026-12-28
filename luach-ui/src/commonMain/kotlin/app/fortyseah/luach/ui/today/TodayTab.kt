@@ -121,7 +121,8 @@ internal fun TodayTab(
     val seen = remember(opened) { model.todays.seen }
     val today = remember(now, model.revision, place, seen) { model.today(now, place, seen) }
     var adding by rememberSaveable { mutableStateOf(false) }
-    var staysOn by rememberSaveable { mutableStateOf(false) }
+    // Only until he leaves the page: nothing on it says so once the pull-down is closed.
+    var staysOn by remember { mutableStateOf(false) }
     val messages = rememberMessages()
     val onPage = remember { mutableStateOf(emptyList<TodayTile>()) }
     val arrange = arranging(model, messages) { onPage.value.map { it.placed.tile } }

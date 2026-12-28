@@ -29,6 +29,7 @@ import app.fortyseah.luach.ui.res.tile_stays
 import app.fortyseah.luach.ui.res.tiles_fade
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.res.today_share
+import app.fortyseah.luach.ui.res.today_stay_on
 import app.fortyseah.luach.ui.res.undo
 import app.fortyseah.luach.ui.res.zman_may_lead
 import app.fortyseah.luach.ui.theme.luachPalette
@@ -351,6 +352,21 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertEquals("Shkiah", leads())
         }
     }
+
+    @Test
+    fun theScreenStaysOnOnlyUntilHeLeavesThePage() =
+        onToday {
+            val staysOn = string(Res.string.today_stay_on)
+            val options = string(Res.string.today_options)
+            tapInPullDown(options, staysOn)
+            assertTrue(isOn(staysOn))
+            model.selectTab(LuachTab.ZMANIM)
+            render()
+            model.selectTab(LuachTab.TODAY)
+            render()
+            if (staysOn !in icons()) tapIcon(options)
+            assertFalse(isOn(staysOn))
+        }
 
     @Test
     fun thePullDownIsHintedOnlyWhileNoCardIsNew() {

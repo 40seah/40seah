@@ -14,6 +14,7 @@ import androidx.compose.ui.scene.ComposeScenePointer
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
 import androidx.navigationevent.DirectNavigationEventInput
 import androidx.navigationevent.NavigationEvent
 import androidx.navigationevent.NavigationEventDispatcher
@@ -208,6 +209,10 @@ class AppScene internal constructor(
     fun isChosen(text: String): Boolean =
         generateSequence(scene.topmost(text)) { it.parent }
             .any { it.config.getOrNull(SemanticsProperties.Selected) == true }
+
+    /** Whether the switch that a screen reader calls [name] is on. */
+    fun isOn(name: String): Boolean =
+        scene.nodeNamed(name).config[SemanticsProperties.ToggleableState] == ToggleableState.On
 
     /** [ImageComposeScene.texts] of the app as it is drawn now. */
     fun texts(): List<String> = scene.texts()
