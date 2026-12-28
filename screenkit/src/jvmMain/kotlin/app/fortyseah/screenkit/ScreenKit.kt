@@ -839,6 +839,12 @@ fun layoutsOf(node: SemanticsNode): List<TextLayoutResult> =
 fun descriptionsOf(node: SemanticsNode): List<String> =
     node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
 
+/** Whether what a screen reader says for [node] starts with [start], as a day square's does with its date. */
+fun isDescribedFrom(
+    node: SemanticsNode,
+    start: String,
+): Boolean = descriptionsOf(node).any { it.startsWith(start) }
+
 /** The texts [node] holds. */
 fun textsOf(node: SemanticsNode): List<String> =
     node.config

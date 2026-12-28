@@ -18,6 +18,7 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.bedikahDate
 import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
@@ -403,17 +404,21 @@ class Snapshot internal constructor(
         return if (beforeNight) time else held
     }
 
+    /** The date whose card lists each entry, by id. */
+    private val cardDates: Map<String, LocalDate> by lazy {
+        current.all.associate { it.id to clock.entryDate(it.type, it.at, it.place) }
+    }
+
     /** A day's card: today's from what Today shows now, another's from the middle of its day. */
     fun day(date: LocalDate): Day {
         val zmanim = clock.boundaries(date, place)
         // Days ahead show the next steps on time, as the calendar draws them.
         val ahead = if (date > dayInProgress) projected else entries
         val view = if (date == dayInProgress) today.view else viewAt(zmanim.midday, ahead)
-        val dates = current.all.associate { it.id to clock.entryDate(it.type, it.at, it.place) }
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
-        val from = minOf(dates.values.minOrNull() ?: date, date.plusDays(-1))
+        val from = minOf(cardDates.values.minOrNull() ?: date, date.plusDays(-1))
         val run = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), clock)
-        val ofDay = current.all.filter { dates[it.id] == date }.sortedBy { it.at }
+        val ofDay = current.all.filter { cardDates[it.id] == date }.sortedBy { it.at }
         // A day gone by without a hefsek that counts was one of the wait: nothing was done on it, nor can be now.
         val waited =
             date < dayInProgress && view.standing == StatusLine.HefsekToday &&
@@ -423,7 +428,7 @@ class Snapshot internal constructor(
             calendarDay = calendarDay(date),
             standing = if (waited) StatusLine.AwaitingHefsek else view.standing,
             action = view.action,
-            onahs = onahsOn(date, run.onahs, tz) { dates[it] },
+            onahs = onahsOn(date, run.onahs, tz) { cardDates[it] },
             entryIds = ofDay.map { it.id },
             zmanim = zmanim,
             counts = run.dayCounts(date, DAY_CARD_INTERVALS),
@@ -443,12 +448,21 @@ class Snapshot internal constructor(
             }?.slot
             ?.dayDate
 
+    /** The days whose card lists a bedikah answered niddah. */
+    private val daysNotClean: Set<LocalDate> by lazy {
+        current.all
+            .filter { it.asksAboutBedikah(ShailahOutcome.NIDDAH) }
+            .map { cardDates.getValue(it.id) }
+            .toSet()
+    }
+
     /** The calendar's tints of [date]; the days ahead show the next steps on time. */
     fun tints(date: LocalDate): DayTints {
         val range =
             calendarRun?.takeIf { date in it.days }
                 ?: CalendarRun(around(date), this).also { calendarRun = it }
-        return dayTints(date, range.timeline, tz, now, range.projection)
+        val tints = dayTints(date, range.timeline, tz, now, range.projection)
+        return tints.copy(bedikahNotClean = date in daysNotClean)
     }
 
     /** What kind of day [date] is at [place], by its daytime. */

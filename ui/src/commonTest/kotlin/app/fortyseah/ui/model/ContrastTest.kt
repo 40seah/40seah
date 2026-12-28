@@ -33,6 +33,8 @@ class ContrastTest {
             assertContrast("$theme day number on $tint", p.text, fill, 4.5)
             // The small second date sits on the tints in the muted color.
             assertContrast("$theme muted text on $tint", p.textMuted, fill, 4.5)
+            // The ring of a bedikah that was not clean.
+            assertContrast("$theme ring on $tint", p.status.niddahText, fill, 3.0)
             val outline = tint.outline(p)
             assertContrast("$theme $tint against the page", outline ?: fill, p.background, StatusColors.TINT_CONTRAST)
             if (outline != null) {

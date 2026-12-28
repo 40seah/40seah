@@ -1,6 +1,7 @@
 package app.fortyseah.testing
 
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.Snapshot
@@ -179,11 +180,17 @@ class History(
         )
 }
 
-/** Saves [history] in this store as she would enter it: the type, time, place and outcome of each entry. */
+/** Saves [history] in this store as she would enter it: the type, time and place of each entry, and a shailah's own. */
 fun LocalStore.add(history: History) =
     history.entries.forEach {
-        require(it.countsForVestos && !it.aboutBedikah && !it.aboutSpotting) { "add() saves only the type, time, place and outcome" }
-        entries.add(it.type, it.at, it.place, outcome = it.outcome)
+        require(it.countsForVestos) { "add() saves no sighting that counts for no vest" }
+        val kind =
+            when {
+                it.aboutBedikah -> ShailahKind.BEDIKAH
+                it.aboutSpotting -> ShailahKind.SPOTTING
+                else -> null
+            }
+        entries.add(it.type, it.at, it.place, kind = kind, outcome = it.outcome)
     }
 
 /** The synthetic sample, in Brooklyn by default: a sighting on Sunday 2026-11-29 at 10 AM, by day. */

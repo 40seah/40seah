@@ -158,6 +158,9 @@ object Sizes {
     /** The gap between the lines of the hatch over a day on the calendar. */
     val Hatch = 6.dp
 
+    /** The little ring in the corner of a day on the calendar. */
+    val LittleRing = 7.dp
+
     /** The circle around a day number on the calendar at normal text; a short week has it smaller. */
     val DayMark = 36.dp
 

@@ -7,6 +7,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsProperties
 import app.fortyseah.calendar.ui.CalendarScreen
 import app.fortyseah.calendar.ui.GRID_FONT_SCALE
 import app.fortyseah.calendar.ui.model.CalendarView
@@ -20,6 +22,7 @@ import app.fortyseah.design.parts.pagePadding
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.color
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
@@ -29,6 +32,7 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.isDescribedFrom
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
@@ -36,6 +40,8 @@ import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.topmost
+import app.fortyseah.screenkit.usePixels
+import app.fortyseah.screenkit.whereDrawn
 import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.WhatsNewList
@@ -54,6 +60,7 @@ import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
 import app.fortyseah.ui.model.Tint
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
@@ -85,9 +92,11 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import org.jetbrains.skia.Bitmap
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
@@ -115,8 +124,9 @@ class TabsScreenshotTest : ScreenshotTests() {
         model: AppModel,
         selected: LocalDate?,
         view: CalendarView,
+        now: Instant = this.now,
     ) = CalendarScreen(
-        today,
+        brooklyn.dateOf(now),
         selected,
         0,
         { model.calendar.month(it, now) },
@@ -125,6 +135,62 @@ class TabsScreenshotTest : ScreenshotTests() {
         legend = { TintKey() },
         behind = rememberTints(),
     )
+
+    /** How far across this picture the ring in [square] stands, or null with none there. */
+    private fun Bitmap.ringIn(square: Rect): Float? {
+        val ring = Palette.LIGHT.status.niddahText
+        val columns = square.left.toInt() until square.right.toInt()
+        val rows = square.top.toInt() until square.bottom.toInt()
+        return columns
+            .filter { x -> rows.any { y -> getColor(x, y) and 0xFFFFFF == ring } }
+            .takeIf { it.isNotEmpty() }
+            ?.average()
+            ?.toFloat()
+    }
+
+    /**
+     * The ring is on the days of the bedikos that were not clean and on no other, nearer its own day's number than the
+     * next one's: over the wait's outline, beside today's circle and a picked day's, and under Pesach's line.
+     */
+    @Test
+    fun aBedikahThatWasNotCleanHasARingInItsOwnSquare() {
+        val now = Instant.parse("2027-04-23T17:00:00Z")
+        val ringed = listOf(13, 17, 20, 22, 23).map { LocalDate(2027, 4, it) }
+        val history =
+            History().apply {
+                sighting("2027-04-08T10:00")
+                ringed.forEach { bloodOnBedikah("${it}T10:00") }
+            }
+        val model = sampleModel(now, history = history)
+        val page = @Composable {
+            Calendar(model, ringed[3], CalendarView(holidays = HolidayLevel.TIMES), now)
+        }
+        inEveryLanguage { suffix, rtl ->
+            lightAndDark("calendar-ring-$suffix", rtl, read = { palette, image ->
+                assertTrue(image.shows(palette.status.niddahText), "in $suffix")
+            }, content = page)
+            val names = composed { keep -> keep(ringed.map { shortDateText(it) }) }
+            for (window in listOf(TestWindow.PHONE, TestWindow.TINY, TestWindow.TABLET)) {
+                val name = "calendar-ring-$suffix-${window.name.lowercase()}"
+                drawnWhole(name, window, rtl, asPage = true, check = { scene ->
+                    val (days, others) =
+                        scene.whereDrawn(
+                            { node -> names.any { isDescribedFrom(node, it) } },
+                            { SemanticsProperties.Selected in it.config },
+                        )
+                    scene.render(0).usePixels { image ->
+                        assertEquals(ringed.size, days.size, name)
+                        days.forEach { day ->
+                            val fromMiddle = (assertNotNull(image.ringIn(day), "a ring in $name") - day.center.x)
+                            assertTrue(if (rtl) fromMiddle < 0 else fromMiddle > 0, "at its end in $name")
+                            assertTrue(abs(fromMiddle) <= Sizes.Touch.value, "beside its own number in $name")
+                        }
+                        others.forEach { assertNull(image.ringIn(it), "no other has one in $name") }
+                    }
+                }, content = page)
+            }
+        }
+    }
 
     private fun shots(
         suffix: String,

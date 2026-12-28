@@ -24,7 +24,9 @@ import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.unit.dp
 import app.fortyseah.calendar.ui.DayDrawing
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.drawOutlinedTint
@@ -52,11 +54,11 @@ internal fun rememberTints(): DayDrawing<DayTints> {
     val p = LocalPalette.current
     val rtl = layoutIsRtl()
     return remember(p, rtl) {
-        { cell, weekStart, weekEnd ->
+        { cell, weekStart, weekEnd, room ->
             fun x(f: Float) = if (rtl) size.width * (1 - f) else size.width * f
             val inset = Sizes.BandInset.toPx()
             val round = CornerRadius(Corner.Small.toPx())
-            val (shades, pending) = cell.own
+            val (shades, pending, bedikahNotClean) = cell.own
             shades.forEach { shade ->
                 val ends = bandEnds(shades, shade, weekStart, weekEnd)
                 val left = if (if (rtl) ends.end else ends.start) round else CornerRadius.Zero
@@ -70,6 +72,15 @@ internal fun rememberTints(): DayDrawing<DayTints> {
                 val a = x(span.start)
                 val b = x(span.endInclusive)
                 clipRect(minOf(a, b), inset, maxOf(a, b), size.height - inset) { drawHatch(p) }
+            }
+            if (bedikahNotClean) {
+                // In the end corner, under a holiday's line and clear of today's circle.
+                val half = Sizes.LittleRing / 2
+                val besideCircle = (room.circle.dp / 2 + Sizes.Mark + half).toPx()
+                val atTheEnd = size.width / 2 - (Sizes.Outline + half).toPx()
+                val fromMiddle = minOf(besideCircle, atTheEnd)
+                val y = (room.line.dp + Sizes.Mark + half).toPx()
+                drawNotClean(p, Offset(center.x + if (rtl) -fromMiddle else fromMiddle, y))
             }
         }
     }
@@ -105,6 +116,15 @@ internal fun DrawScope.drawHatch(p: Palette) {
         )
         i += step
     }
+}
+
+/** The little ring of a day whose bedikah was not clean, around [center]. */
+internal fun DrawScope.drawNotClean(
+    p: Palette,
+    center: Offset,
+) {
+    val line = Sizes.Outline.toPx()
+    drawCircle(color(p.status.niddahText), (Sizes.LittleRing.toPx() - line) / 2, center, style = Stroke(line))
 }
 
 /** The key: what each tint means, along the foot of the sheet. */

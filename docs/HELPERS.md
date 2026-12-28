@@ -65,6 +65,7 @@ A value or piece that is missing is added here, once.
   - `TintDrop`: how far below a calendar tint its faint shadow falls.
   - `QuickStrip`, `Handle`, `HandleArea`, `SheetEdge`, `DayMark`, `BandInset`, `Hatch`, `Swatch`: the
     pull-down strip, its handle, and the calendar's stacked sheets, day squares and key.
+  - `LittleRing`: the ring in the corner of a day whose bedikah was not clean.
   - `AppMark`: the app icon's tile on Welcome.
 
 For fully rounded ends, as on chips and one-line buttons, use Compose's own `CircleShape`.
@@ -911,6 +912,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `Swatch`, `TintSwatch`, `tintName`: a small sample of what the squares show, for a key, one drawn as a tint is, and
   the tint's name beside it.
 - `drawHatch`: the hatch over a day whose shailah waits, on whatever is drawn.
+- `drawNotClean`: the little ring of a day whose bedikah was not clean, around the point it is given.
 
 ### `calendar-ui/src/commonMain/kotlin/app/fortyseah/calendar/ui/CalendarScreen.kt` _(selected)_
 
@@ -1888,6 +1890,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
   some frames on, such as whether a button scrolls; and one node's texts, content descriptions, and text layouts as
   drawn.
+- `isDescribedFrom`: whether what a screen reader says of a node starts with a text, as a day's square does with its date.
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `scrollPageBy`, `pageScroll`: scrolls the page on top of a scene, and reads how far down it is.

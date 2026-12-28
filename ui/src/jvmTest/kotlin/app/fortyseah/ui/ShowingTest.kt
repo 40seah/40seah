@@ -3,7 +3,6 @@ package app.fortyseah.ui
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
-import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.design.res.ok
@@ -659,8 +658,7 @@ class ShowingTest {
 
     @Test
     fun aSpotFromBeforeHerHefsekIsOpenOnNeitherPhone() {
-        val before = LocalDate(2026, 12, 30).at(10)
-        hers.entries.add(EntryType.SHAILAH, before, brooklyn, kind = ShailahKind.SPOTTING)
+        hers.add(History().apply { spotting("2026-12-30T10:00") })
         pair()
         listOf(herModel, hisModel).forEach { model ->
             assertEquals(listOf(herShailah.id), model.shailahs.openShailahs().map { it.id })

@@ -26,9 +26,8 @@ enum class EntryType {
     STOPPED_NURSING,
 
     /**
-     * A question for a rav. Pending, it keeps her separated or holds its bedikah; [ShailahOutcome.NIDDAH] counts as a
-     * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah. While she waits for a
-     * hefsek, niddah begins nothing, and one about spotting is only a record (ADR 0129).
+     * A question for a rav. Pending, it keeps her separated or holds its bedikah, but a spot from before a hefsek is
+     * only a record (ADR 0129). An answer counts as its [ShailahOutcome] says.
      */
     SHAILAH,
     ;
