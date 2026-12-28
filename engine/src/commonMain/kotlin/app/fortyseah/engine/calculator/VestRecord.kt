@@ -111,9 +111,12 @@ internal fun List<Source>.previousOf(j: Int): Source? =
 /** The interval in days from the source before the [j]th, both counted (p. 65); null across a pause. */
 internal fun List<Source>.daysAt(j: Int): Int? = previousOf(j)?.slot?.dayDate?.dayNumberOn(this[j].slot.dayDate)
 
-/** The source that began the period [previousOf] the [j]th is in, which may have bled again since. */
-internal fun List<Source>.onsetBefore(j: Int): Source? =
-    previousOf(j)?.let { last -> first { !it.keptOnce && it.flow.period == last.flow.period } }
+/** The source that began the period [s] is in, which may have bled again since. */
+internal fun List<Source>.onsetOf(s: Source): Source =
+    first { !it.keptOnce && it.flow.period == s.flow.period && it.segment == s.segment }
+
+/** The [onsetOf] the period before the [j]th source. */
+internal fun List<Source>.onsetBefore(j: Int): Source? = previousOf(j)?.let(::onsetOf)
 
 /** The days from [onsetBefore] to the [j]th source; null across a pause, and for bleeding again in the same period. */
 internal fun List<Source>.cycleAt(j: Int): Int? =

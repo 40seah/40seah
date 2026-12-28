@@ -401,44 +401,75 @@ class OnahRulesTest {
         assertTrue(h.keepsTheDateOf("2027-05-14"))
     }
 
-    @Test
-    fun aPauseStartsHerCyclesAgain() {
-        val h = pastDay31()
-        h.add(EntryType.MISCARRIAGE, "2027-05-20T10:00")
-        h.sighting("2027-07-01T10:00")
-        assertTrue(h.keepsTheDateOf("2027-07-01"))
+    /** Not the date of a vest that is not kavua, nor day 30, outside the cycles she has had. */
+    private val byHerCycles =
+        customVestos {
+            it.copy(
+                outsideHerCycles = Kept.NOT_KEPT,
+                onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30_OR_BY_29,
+            )
+        }
+
+    /** The vestos kept in the 40 days after a period on [date], after which nothing is entered. */
+    private fun History.keptAfter(date: String): Set<String> {
+        val from = LocalDate.parse(date)
+        val onahs = timeline("$from", "${from.plusDays(40)}", byHerCycles).onahs
+        return onahs.flatMap { it.kinds() }.toSet() intersect setOf("beinonis30", "hachodesh")
     }
 
     @Test
-    fun bleedingAgainInTheCleanDaysIsNoCycleOfItsOwn() {
-        val settings =
-            customVestos {
-                it.copy(
-                    outsideHerCycles = Kept.NOT_KEPT,
-                    onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30_OR_BY_29,
-                )
-            }
+    fun whatHerCyclesSetLastsThroughAPause() {
+        val h = pastDay31()
+        h.add(EntryType.MISCARRIAGE, "2027-05-20T10:00")
+        h.sighting("2027-07-01T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-07-01"))
+        val all = h.timeline("2027-01-01", "2027-07-31", byHerCycles)
+        assertFalse(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in all.ravQuestions())
+    }
 
-        fun bleedingAgain(
-            first: String,
-            hefsek: String,
-            again: String,
-            vararg then: String,
-        ) = History().apply {
-            sighting("${first}T10:00")
-            hefsek("${hefsek}T15:00")
-            sightings("10:00", again, *then)
-        }
-        // Periods on 30 January and 27 February are two cycles, though the flows are 28, 12 and 18 days apart.
-        val two = bleedingAgain("2027-01-30", "2027-02-03", "2027-02-10", "2027-02-27")
-        two.sighting("2027-01-03T10:00")
-        val kept = two.timeline("2027-03-28", "2027-03-29", settings)
-        assertTrue("beinonis30" in kept.kinds("day of 2027-03-28"))
-        assertTrue("hachodesh" in kept.kinds("day of 2027-03-29"))
-        // The period of 5 February came on day 34 from where the one before it began, though 23 from its last flow.
-        val long = bleedingAgain("2027-01-03", "2027-01-07", "2027-01-14", "2027-02-05", "2027-03-04", "2027-03-31")
-        val day30 = long.timeline("2027-04-29", "2027-04-29", settings).kinds("day of 2027-04-29")
-        assertTrue(day30.containsAll(listOf("beinonis30", "hachodesh")), "$day30")
+    @Test
+    fun cyclesWhileVestosAreStoppedSetNothing() {
+        // Intervals of 28 days, all in a pregnancy but the first period (Am Mordechai 24, p. 121).
+        val h = one().apply { add(EntryType.PREGNANCY, "2027-01-20T10:00") }
+        h.sightings("10:00", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-21", "2027-05-18")
+        h.add(EntryType.MISCARRIAGE, "2027-06-01T10:00")
+        h.sighting("2027-07-14T10:00")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-14"))
+    }
+
+    @Test
+    fun whatHerCyclesSetWaitsInTheMonthsAfterABirth() {
+        // As a vest kavua does; nor do the cycles in them set any (Am Mordechai 24, p. 121).
+        val h = pastDay31()
+        h.add(EntryType.BIRTH, "2028-01-20T10:00")
+        val within = listOf("2028-04-02", "2028-05-08", "2028-06-13", "2028-07-19")
+        h.sightings("10:00", *within.toTypedArray())
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter(within.last()))
+    }
+
+    @Test
+    fun bleedingAgainInTheCleanDaysCountsNeitherForHerCyclesNorAgainstThem() {
+        fun bleedingAgain(vararg then: String) =
+            History().apply {
+                sighting("2027-01-30T10:00")
+                hefsek("2027-02-03T15:00")
+                sightings("10:00", "2027-02-10", *then)
+            }
+        // Periods on 3 and 30 January and 27 February are two cycles, though the flows are 28, 12 and 18 days apart.
+        val h = bleedingAgain("2027-02-27").apply { sighting("2027-01-03T10:00") }
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-02-27"))
+        // The third, on day 28.
+        h.sighting("2027-03-26T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-03-26"))
+        // Three cycles of 35 days or more, then bleeding again on day 32 of the period.
+        val long = pastDay31().apply { hefsek("2027-05-12T15:00") }
+        long.sighting("2027-05-19T10:00")
+        assertEquals(emptySet(), long.keptAfter("2027-05-19"))
+        // Cycles of 35, 37 and 45 days, then bleeding again on day 12: its date is day 42 of the period, not day 31.
+        val within = one().apply { sightings("10:00", "2027-02-06", "2027-03-14", "2027-04-27") }
+        within.hefsek("2027-05-01T15:00")
+        within.sighting("2027-05-08T10:00")
+        assertEquals(setOf("hachodesh"), within.keptAfter("2027-05-08"))
     }
 
     @Test

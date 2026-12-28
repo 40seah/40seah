@@ -485,7 +485,7 @@
     <string name="rule_vestos_yom_hachodesh_carried">א יום החודש וואס איז געפאלן בעת א שפעטערער ראיה, א חודש שפעטער</string>
     <string name="rule_vestos_yom_hachodesh_carried_short">בעת א שפעטערער ראיה</string>
     <string name="rule_vestos_outside_her_cycles">א יום החודש וואס קומט נאך א ראיה פריער אדער שפעטער ווי זי האט אמאל געזעהן, נאך דריי מחזורים</string>
-    <string name="rule_vestos_outside_her_cycles_short">פריער/שפעטער ווי אמאל</string>
+    <string name="rule_vestos_outside_her_cycles_short">נישט ווי אלעמאל</string>
     <string name="rule_vestos_in_pregnancy">די וסתות הערן אויף ביי הריון</string>
     <string name="rule_vestos_in_pregnancy_short">וסתות הערן אויף</string>
     <string name="option_at_three_months">פון דריי חדשים</string>

@@ -41,16 +41,15 @@ writes tentatively and then concludes, the owner decided the same day to go by t
   | `vestos.bedikah-blood` | `NO_VEST` | p. קטו |
 
 - **Two rules are new,** open to Custom too. Every other preset has the value the app worked by before:
-  - `vestos.outside-her-cycles`: whether a yom hachodesh is kept when it falls sooner or later after her last period than
-    any interval she has had, once she has had three cycles in a row with no pause. A cycle goes from where one period
-    began to where the next did, so bleeding again after a hefsek is none, and starts the three again **(inferred, the
-    stricter side)**. Every interval she has had counts, also to blood that set a vest of its own. A haflagah is never
-    outside them, being an interval she had.
-  - `vestos.kavua-after-changes`: whether a vest kavua of an interval or a date, the two he speaks of, is gone for good
-    after three periods in a row not on it, sooner ones too, or comes back with one period on it. A period with more than
-    one flow, or with several unclean bedikos, counts once. A pass with no bedikah, where one is needed, is no change,
-    and starts the count again. So does a period on its day by the count from where the period before began, though that
-    one bled again since. One that only passed, with no period at all, comes back either way.
+  - `vestos.outside-her-cycles`: whether a yom hachodesh is kept when it falls sooner or later after her last period
+    began than any cycle she has had, once she has had three. Blood that set a vest of its own counts among them. A
+    haflagah is never outside them, being an interval she had. One period in that time is enough for such a date to be
+    kept again: he writes "אם לא ראתה אף פעם אחת" (p. קכח).
+  - `vestos.kavua-after-changes`: whether a vest kavua is gone for good after three periods in a row not on it, sooner
+    ones too, or an interval or a date comes back with one period on it. The three need no bedikah: "כל ששינתה ג"פ נעקר
+    וסת קבוע" (p. קכט), and the Ramban he follows asks for one only of a woman who stopped seeing (p. קכו). A sirug
+    changes when one of its own dates is missed, not by the periods between them. One that only passed, with no period at
+    all, comes back either way.
 - **Three rules have a new option:**
   - `BeinonisBedikahDays.DAY_30_BEST_ON_31`: she stays separated after day 30's onah until a bedikah, and one made at
     any time since that onah began is enough, but Today says it is best on day 31 (`StatusLine.BedikahBestOn`) and the
@@ -60,8 +59,16 @@ writes tentatively and then concludes, the owner decided the same day to go by t
   - `ReminderBedikahUntil.NOT_ASKED`: a haflagah or a yom hachodesh asks for no bedikah. The reminder of day 31, which is
     onah beinonis, stays where a preset has one.
   - `LongCycles.AFTER_THREE_PAST_30_OR_BY_29`: onah beinonis is not kept by one whose periods three times came by day 29
-    either, until three in a row come later, as a vest set by three is ended by three. Bleeding again after a hefsek is
-    none of the three here too.
+    either, until three in a row come later.
+- **Her own cycles are held as a vest kavua** in both rules, by his "גם בוסת שלילי לימים יש דין וסת קבוע" (p. קל). What
+  follows from that, or from his other words, is marked **(inferred)** in the table:
+  - A cycle goes from where one period began to where the next did. Bleeding again after a hefsek counts neither for her
+    cycles nor against them, and in a period that is not on a vest kavua it is no second change. He says that a vest goes
+    by the beginning of the full period and not by stains (p. קטו).
+  - A pause ends nothing, as it does not end a vest kavua. For a vest kavua of an interval, the first period after one is
+    neither on it nor off it.
+  - While vestos are stopped, as in a pregnancy or the months after a birth, nothing is set and what was set waits: such
+    a sighting is a chance one (p. קכא).
 
 `MordechaiWilligPresetTest`, `PresetTableTest`, `KavuaTest`, `OnahRulesTest` and golden fixtures 97 to 104 hold these.
 

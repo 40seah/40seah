@@ -262,14 +262,14 @@ enum class KavuaUprooting {
 }
 
 /**
- * What becomes of a vest kavua of an interval or a date once [FixedRules.uprootingMisses] periods in a row, not flows,
- * were not on it, with no other vest kavua set.
+ * What becomes of a vest kavua once [FixedRules.uprootingMisses] periods in a row, not flows, were not on it, with no
+ * other vest kavua set.
  */
 enum class KavuaAfterChanges {
-    /** One period on it brings it back (SA 189:15), and sooner periods do not uproot it (BB 8:25). */
+    /** One period on it brings back an interval or a date (SA 189:15), and sooner ones do not uproot it (BB 8:25). */
     COMES_BACK,
 
-    /** It is gone, also when they all came sooner, as if it had never been set (Am Mordechai 24, pp. 126-128). */
+    /** It is gone, also when they all came sooner or with no bedikah on its day (Am Mordechai 24, pp. 126-129). */
     GONE,
 }
 
@@ -530,6 +530,8 @@ enum class LongCycles(
     val cycles: Int?,
     /** The least days from day 30 that each of them began, all on one side; null where a day they pass decides. */
     val daysAway: Int?,
+    /** Held as a vest kavua is: by whole cycles from one period to the next, and on through a pause. */
+    val asAVestKavua: Boolean = false,
 ) {
     /** Always kept; only a vest kavua exempts. */
     ALWAYS_KEPT(cycles = null, daysAway = null),
@@ -540,8 +542,8 @@ enum class LongCycles(
     /** After three periods in a row that began on day 31 or later, until three in a row begin by day 30. */
     AFTER_THREE_PAST_30(cycles = IN_A_ROW, daysAway = null),
 
-    /** So too after three in a row by day 29, none bleeding again after a hefsek, until three in a row begin later. */
-    AFTER_THREE_PAST_30_OR_BY_29(cycles = IN_A_ROW, daysAway = null),
+    /** So too after three by day 29, until three begin later (Am Mordechai 24, pp. 129-130). */
+    AFTER_THREE_PAST_30_OR_BY_29(cycles = IN_A_ROW, daysAway = null, asAVestKavua = true),
 
     /** When her last three periods all began two or more days away from day 30, on the same side. */
     TWO_DAYS_AWAY(cycles = IN_A_ROW, daysAway = DAYS_FROM_DAY_30),

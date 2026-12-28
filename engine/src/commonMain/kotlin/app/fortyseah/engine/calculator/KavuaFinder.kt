@@ -172,9 +172,8 @@ internal class KavuaFinder(
         val start = kavuaSources.indexOfFirst { it.slot == k.setSlot }
         var misses = 0
         var changes = 0
-        // The period counted last, on it or not, and whether what came of its onah since is in doubt.
+        // The period counted last, on it or not.
         var counted = kavuaSources[start].flow.period
-        var inDoubt = false
 
         fun comesBack(at: OnahSlot): Boolean = p.kind.simple && replacedAt.none { it <= at }
 
@@ -183,12 +182,10 @@ internal class KavuaFinder(
          * counts only with a bedikah during it, and one without is noted for her to say.
          */
         fun miss(onah: OnahSlot): Boolean {
-            // A pass she may have seen on, unchecked, starts both counts again, the stricter side.
+            // A pass she may have seen on, unchecked, starts the count of passes again, the stricter side.
             if (!checked(onah)) {
                 k.passedUnchecked(onah)
                 misses = 0
-                changes = 0
-                inDoubt = true
                 return false
             }
             val from = onah.plusOnahs(1)
@@ -199,14 +196,14 @@ internal class KavuaFinder(
             return true
         }
 
-        /** Counts the period [s] is in, once, as one not on it; whether, by the setting, enough of them ended it there. */
+        /**
+         * Counts the period [s] is in, once, as one not on it; whether, by the setting, enough of them ended it there.
+         * They need no bedikah, which is for a pass with no period (Am Mordechai 24, pp. 126 and 129).
+         */
         fun change(s: Source): Boolean {
-            if (ves.kavuaAfterChanges == KavuaAfterChanges.COMES_BACK || !p.kind.simple) return false
-            if (s.flow.period == counted) return false
+            if (ves.kavuaAfterChanges == KavuaAfterChanges.COMES_BACK || s.flow.period == counted) return false
             counted = s.flow.period
-            if (!inDoubt) changes++
-            inDoubt = false
-            if (changes < fixed.uprootingMisses) return false
+            if (++changes < fixed.uprootingMisses) return false
             if (k.uprootedAt == null) k.setAside(s.slot)
             return true
         }
@@ -216,7 +213,6 @@ internal class KavuaFinder(
             misses = 0
             changes = 0
             counted = s.flow.period
-            inDoubt = false
         }
         when {
             p.kind.byInterval -> {
@@ -232,11 +228,9 @@ internal class KavuaFinder(
                     val on = s.slot == due
                     // Counted from where the period before it began, it is on it, though that one bled again since.
                     val onIt = kavuaSources.onsetBefore(j)?.let { s.slot == k.after(it, expected) }
-                    // Nor is the first after a pause, which has no interval, off it.
-                    if (onIt != false) {
-                        changes = 0
-                        counted = s.flow.period
-                    }
+                    if (onIt == true) changes = 0
+                    // The first after a pause has no interval, so it is neither on it nor off it.
+                    if (onIt != false) counted = s.flow.period
                     when {
                         k.uprootedAt != null -> {
                             when {
@@ -289,10 +283,16 @@ internal class KavuaFinder(
                     val nextDate = nextExpected(p, slot.dayDate) ?: return
                     slot = OnahSlot(nextDate, p.onah)
                     val on = kavuaSources.firstOrNull { it.slot == slot }
-                    // Each period between two of its dates is one not on it.
-                    kavuaSources
-                        .filter { it.slot > prev && it.slot < slot && !k.waitsAt(it.slot) }
-                        .forEach { if (change(it)) return }
+                    // Each period between two of its dates is one not on it; of a sirug, which has some between, only
+                    // the first after a date that came with none.
+                    val between = kavuaSources.filter { it.slot > prev && it.slot < slot && !k.waitsAt(it.slot) }
+                    val off =
+                        when {
+                            p.kind != KavuaKind.SIRUG -> between
+                            prev in k.hits || k.datesPausedAt(prev) -> emptyList()
+                            else -> between.take(1)
+                        }
+                    for (s in off) if (change(s)) return
                     when {
                         k.uprootedAt != null -> {
                             // Nothing after the last entry can bring it back.
