@@ -30,6 +30,7 @@ import app.fortyseah.screenkit.pageScroll
 import app.fortyseah.screenkit.placedNodes
 import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.swipeToNextPage
 import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.topmost
@@ -269,6 +270,11 @@ class AppScene internal constructor(
     fun scrollPageBy(px: Float) {
         scene.scrollPageBy(px)
         render()
+    }
+
+    /** Swipes to the next page of the pager on screen, and lets it settle. */
+    fun swipeToNextPage() {
+        time = scene.swipeToNextPage(time)
     }
 
     /** How far the page on top is scrolled down, in px. */

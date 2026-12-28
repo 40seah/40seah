@@ -20,7 +20,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
 
-/** A page slides over the one under it and away with the finger, a tapped tab shows at once, and none shows through. */
+/**
+ * A page slides over the one under it and away with the finger, a tapped tab shows at once, and none shows through.
+ * A tap on the tab already on show goes back to today.
+ */
 class PageMotionTest {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
 
@@ -122,6 +125,36 @@ class PageMotionTest {
                 render()
                 assertEquals(drawn(left), first, "$tab")
             }
+        }
+    }
+
+    @Test
+    fun aTapOnTheTabAlreadyOnShowGoesBackToToday() {
+        val model = tabs()
+        drawingApp(model) {
+            for (tab in listOf(Tab.Calendar, Tab.Zmanim)) {
+                show(model, tab)
+                val home = texts()
+                swipeToNextPage()
+                assertNotEquals(home, texts(), "$tab")
+                tap(string(tab.label))
+                assertEquals(home, texts(), "$tab")
+            }
+        }
+    }
+
+    @Test
+    fun aDayLeftForAnotherTabIsThereOnTheWayBack() {
+        val model = tabs()
+        drawingApp(model) {
+            show(model, Tab.Calendar)
+            tap(string(Tab.Calendar.label))
+            show(model, Tab.Zmanim)
+            swipeToNextPage()
+            val left = texts()
+            show(model, Tab.Today)
+            tap(string(Tab.Zmanim.label))
+            assertEquals(left, texts())
         }
     }
 

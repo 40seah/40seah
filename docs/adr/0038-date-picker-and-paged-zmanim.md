@@ -1,6 +1,6 @@
 # 0038. One date picker with Hebrew labels, and the zmanim page in days
 
-- Status: Accepted
+- Status: Accepted, amended by [0141](0141-a-tab-tapped-again-goes-back-to-today.md)
 - Date: 2026-12-14
 
 ## Context
