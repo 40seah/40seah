@@ -9,6 +9,7 @@ import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FONT_SCALES
+import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
@@ -103,6 +104,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                     fontScale,
                     asPage = page != null,
                     open = open,
+                    check = { if (page == null) timesAtTheEnd("$name-x$fontScale-$suffix", it) },
                     content = page?.let { named(model, it) } ?: { LuachApp(model, dark = false) },
                 )
                 whole("time-left", model()) {
@@ -155,7 +157,13 @@ class LuachScreenshotTest : LuachScreenshots() {
                     "help-rounding" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.ROUNDING) } },
                     "preset" to named(model()) { PresetQuestion(it, it.progress(SetupStep.PRESET), onBack = {}) },
                 ),
-        )
+        ) { name, window, fontScale, scene ->
+            // The largest text on the smallest phone leaves some words no room beside a time.
+            val hasRoom = window != TestWindow.TINY || fontScale < LARGEST_FONT
+            // A choice has a radio button at its end, and its time in its note.
+            val isChoice = "chanukah" in name
+            if (hasRoom && !isChoice) timesAtTheEnd(name, scene)
+        }
     }
 
     private fun zmanim(

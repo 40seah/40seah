@@ -106,6 +106,7 @@ class TodayScreenshotTest : LuachScreenshots() {
                 fun whole(
                     name: String,
                     model: LuachModel = model(),
+                    check: (ImageComposeScene) -> Unit = {},
                     open: (ImageComposeScene) -> Long,
                 ) = drawnWhole(
                     "today-$name-${window.name.lowercase()}-x${fontScale.toInt()}-$suffix",
@@ -114,6 +115,7 @@ class TodayScreenshotTest : LuachScreenshots() {
                     fontScale,
                     waits = waits,
                     open = open,
+                    check = check,
                 ) { LuachApp(model, dark = window == TestWindow.TINY) }
 
                 whole("hint", model(DAYS.getValue("omer"))) {
@@ -155,12 +157,19 @@ class TodayScreenshotTest : LuachScreenshots() {
                 }
                 whole("add") { risen(it, it.tapText(string(DesignRes.string.add), it.settle(0))) }
 
-                fun sheet(zman: DayZman) = model().apply { openZman = zman to brooklyn.dateOf(now()) }
-                whole("sheet-caution", sheet(LuachZman.LATEST_SHEMA)) { risen(it, it.settle(0)) }
-                whole("sheet-ahead", sheet(LuachZman.PLAG_HAMINCHA)) { risen(it, it.settle(0)) }
-                whole("sheet-one-way", sheet(Zman.SUNRISE)) { risen(it, it.settle(0)) }
-                whole("sheet-opened", sheet(LuachZman.LATEST_SHACHARIS)) {
-                    val risen = risen(it, it.settle(0))
+                fun sheet(
+                    name: String,
+                    zman: DayZman,
+                    open: (ImageComposeScene, Long) -> Long = { _, risen -> risen },
+                ) = whole(
+                    "sheet-$name",
+                    model().apply { openZman = zman to brooklyn.dateOf(now()) },
+                    check = { timesAtTheEnd("sheet-$name-x$fontScale-$suffix", it) },
+                ) { open(it, risen(it, it.settle(0))) }
+                sheet("caution", LuachZman.LATEST_SHEMA)
+                sheet("ahead", LuachZman.PLAG_HAMINCHA)
+                sheet("one-way", Zman.SUNRISE)
+                sheet("opened", LuachZman.LATEST_SHACHARIS) { it, risen ->
                     it.nodeNamed(string(ZmanimRes.string.zman_earlier_shitos)).perform(SemanticsActions.OnClick)
                     val opened = it.settle(risen)
                     // On the smallest phone the other fold is under what shows of the sheet.

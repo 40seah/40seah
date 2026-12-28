@@ -188,8 +188,8 @@ fun ZmanRows(
 ) = rows.forEach { ZmanLine(it, tz, strong = it == next) }
 
 /**
- * One time, named, with how it is found under it, or a [note]; [strong] in full ink, struck through if it [isOver]. A
- * [value] stands in for the time, and a [mark] picks the row out. [onClick] opens the zman's sheet.
+ * One time, named, over how it is found or a [note]; [strong] in full ink, struck through if it [isOver]. A [value] stands
+ * in for it, [valueAtEnd] keeps it by a long name, a [mark] picks the row out, and [onClick] opens the zman's sheet.
  */
 @Composable
 fun ZmanLine(
@@ -200,6 +200,7 @@ fun ZmanLine(
     mark: String? = null,
     note: String? = null,
     isOver: Boolean = false,
+    valueAtEnd: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) = ListRow(
     zmanName(row.title),
@@ -210,6 +211,7 @@ fun ZmanLine(
     strong = strong,
     mark = mark,
     isOver = isOver,
+    valueAtEnd = valueAtEnd,
 )
 
 /** "Shabbos", "Pesach" or null on a weekday. */

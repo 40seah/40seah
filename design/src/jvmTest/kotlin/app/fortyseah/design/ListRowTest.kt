@@ -14,19 +14,27 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import app.fortyseah.design.model.Palette
+import app.fortyseah.design.parts.IconToggle
 import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.breaksInsideAWord
 import app.fortyseah.design.theme.color
+import app.fortyseah.screenkit.CLOCK_TIME
+import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.boundsOf
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.startingALine
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whileComposed
+import app.fortyseah.screenkit.whileInWindow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -103,6 +111,46 @@ class ListRowTest {
                 read = ::layoutsOf,
             ).single()
         assertFalse(breaksInsideAWord(title))
+    }
+
+    @Test
+    fun aValueKeptAtTheEndStaysBesideALongTitle() {
+        val title = "Gra, according to Rabbi Moshe Feinstein"
+        val content = @Composable {
+            // As wide as a card on this phone.
+            Column(Modifier.width(358.dp)) {
+                ListRow(title, value = "4:32 PM", valueAtEnd = true, isOver = true)
+                ListRow(title, detail = "Only l'chumra", value = "5:23 PM", valueAtEnd = true, mark = "in 5 min")
+                ListRow(title, value = "5:35 PM", valueAtEnd = true, mark = "Yours") {
+                    IconToggle(LineIcon.UP, "Earlier", checked = false) {}
+                }
+            }
+        }
+        for (rtl in listOf(false, true)) {
+            for (fontScale in FONT_SCALES) {
+                whileInWindow(TestWindow.PHONE, rtl, fontScale, content = content) { scene ->
+                    val under = scene.startingALine(CLOCK_TIME::containsMatchIn)
+                    assertEquals(emptyList(), under, "under the title at $fontScale, right to left $rtl")
+                    assertFalse(scene.placedNodes().flatMap(::layoutsOf).any(::breaksInsideAWord), "at $fontScale")
+                }
+            }
+        }
+    }
+
+    /** The one row whose time leaves the end: the smallest phone's, at the largest text. */
+    @Test
+    fun aValueKeptAtTheEndGoesUnderATitleOnlyWhereAWordWouldBreak() {
+        val content = @Composable {
+            Box(Modifier.width(288.dp)) {
+                ListRow("Tzeis hakochavim", value = "5:22 PM", valueAtEnd = true, mark = "in 6 h 2 min")
+            }
+        }
+        for ((fontScale, under) in FONT_SCALES zip listOf(emptyList(), listOf("5:22 PM"))) {
+            whileInWindow(TestWindow.PHONE, fontScale = fontScale, content = content) { scene ->
+                assertEquals(under, scene.startingALine(CLOCK_TIME::containsMatchIn), "at $fontScale")
+                assertFalse(scene.placedNodes().flatMap(::layoutsOf).any(::breaksInsideAWord), "at $fontScale")
+            }
+        }
     }
 
     @Test
