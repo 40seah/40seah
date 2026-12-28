@@ -3,6 +3,10 @@ package app.fortyseah.design
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
@@ -54,14 +58,20 @@ class PullDownTest : ScreenshotTests() {
     private val calendar by lazy { string(Res.string.go_to_date) }
     private var hints = 0
 
-    /** A pull-down with the date picker in its strip, which shows itself first if [hinted]. */
+    /** A pull-down with the date picker in its strip; if [hinted], it shows itself until that is recorded, as in an app. */
     @Composable
-    private fun Page(hinted: Boolean = false) =
+    private fun Page(hinted: Boolean = false) {
+        var due by remember { mutableStateOf(hinted) }
+        val onHinted = {
+            hints++
+            due = false
+        }
         PullDown(
             OPTIONS,
             strip = { GoToDate({ day }, { day..day }, { day..day }) {} },
-            onHinted = if (hinted) ({ hints++ }) else null,
+            onHinted = onHinted.takeIf { due },
         ) { handle, _ -> handle() }
+    }
 
     private fun ImageComposeScene.pickerShows() = string(Res.string.cancel) in texts()
 
@@ -141,11 +151,19 @@ class PullDownTest : ScreenshotTests() {
                 val opened = settle(open(time))
                 waits.advance(3.seconds)
                 settle(opened)
-                assertTrue(calendar in heard(), "it stays open, way $way")
+                val strip = nodeNamed(calendar).boundsInRoot
+                assertTrue(strip.top > 0f && strip.bottom < Sizes.QuickStrip.value, "it stays wide open, way $way")
                 assertEquals(1, hints, "way $way")
             }
         }
     }
+
+    @Test
+    fun closedByAScreenReaderWhileItShowsItselfItClosesAndCountsAsShown() =
+        showingItself(during = { time ->
+            heardToTap(OPTIONS)
+            settle(time).also { assertFalse(calendar in heard(), "it closes at once") }
+        })
 
     @Test
     fun touchedBeforeItShowsItselfItWaitsUntilSheOpensIt() =

@@ -89,8 +89,8 @@ fun PullDown(
         // A touch ends it: an open strip stays, and one she has not seen waits for her to open it, or another visit.
         LaunchedEffect(touched) {
             if (touched) {
-                // On its own, as her drag may take the strip out of its hands.
-                launch { state.animateTo(state.targetValue, settling) }
+                // Outside this effect, which ends, and its animations with it, as soon as an app hears onHinted.
+                scope.launch { state.animateTo(state.targetValue, settling) }
                 snapshotFlow { state.currentValue }.first { it }
             } else {
                 delay(HINT_MILLIS)

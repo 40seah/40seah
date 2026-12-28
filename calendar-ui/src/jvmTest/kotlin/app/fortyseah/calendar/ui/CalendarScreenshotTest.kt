@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions.CustomActions
 import androidx.compose.ui.semantics.SemanticsActions.OnClick
 import androidx.compose.ui.semantics.SemanticsNode
@@ -37,6 +38,7 @@ import app.fortyseah.screenkit.CLOCK_TIME
 import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.SampleFrame
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.composed
@@ -83,14 +85,16 @@ class CalendarScreenshotTest : ScreenshotTests() {
     private fun Calendar(
         selected: LocalDate?,
         view: CalendarView = CalendarView(),
-    ) = CalendarScreen(today, selected, 0, { plainGrid(it, today) }, {}, view = view, legend = { Text(LEGEND) })
+        modifier: Modifier = Modifier,
+    ) = CalendarScreen(today, selected, 0, { plainGrid(it, today) }, {}, modifier, view, legend = { Text(LEGEND) })
 
     @Test
     fun theCalendarDrawsInEveryLanguageAndTheme() =
         inEveryLanguage { suffix, rtl ->
-            lightAndDark("plain-calendar-$suffix", rtl) { Calendar(null) }
-            val open = DpOffset(TestWindow.PHONE.width.dp / 2, Space.Small + Sizes.HandleArea / 2)
-            lightAndDark("calendar-strip-$suffix", rtl, tap = open) { Calendar(null) }
+            val page = @Composable { SampleFrame { Calendar(null, modifier = it) } }
+            lightAndDark("plain-calendar-$suffix", rtl, content = page)
+            val handle = DpOffset(TestWindow.PHONE.width.dp / 2, Space.Small + Sizes.HandleArea / 2)
+            lightAndDark("calendar-strip-$suffix", rtl, tap = handle, content = page)
         }
 
     @Test

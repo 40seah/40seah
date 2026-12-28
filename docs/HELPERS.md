@@ -76,7 +76,8 @@ For fully rounded ends, as on chips and one-line buttons, use Compose's own `Cir
 - `LocalPalette`: the palette in use.
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
-  columns and for headings in a short window, and can slow its growth, so secondary text such as a row's value stays smaller than its title.
+  columns and for headings in a short window, and can slow its growth, so secondary text such as a row's value stays
+  smaller than its title.
 - `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, Skip beside the bar of steps, or
   the date picker's days.
 - `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
@@ -1846,8 +1847,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
   every language, with a name for each drawing.
 - `wholeInEveryWindow`: each of some pages `drawnWhole` in the room a page gets in every window, as `inEveryWindow`
   names them. With a `check`, looks at more in each of those drawings.
-- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around a page or an empty one
-  with that test tag, as an app would fill it.
+- `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around a page or an
+  empty one with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
 - `SETTLING_FRAMES`: two seconds of frames, enough for all the app's motion but the celebration; pass it as `frames`
   to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.

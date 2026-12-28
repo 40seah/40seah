@@ -113,16 +113,16 @@ class ZmanimScreenshotTest : ScreenshotTests() {
         }
     }
 
-    /** The place, over the pages, as large as the phone asks for wherever a time has room under it. */
+    /** The place and the date are as large as the phone asks for wherever a time has room under them. */
     @Test
     fun onlyAShortWindowKeepsTheHeadingsSmall() =
         TestWindow.entries.forEach { window ->
             whileInWindow(window, fontScale = LARGEST_FONT, content = { Page(today, full = true) }) { scene ->
-                val scale =
-                    layoutsOf(scene.nodeShowing("Brooklyn, NY"))
-                        .single()
-                        .layoutInput.density.fontScale
-                assertEquals(if (window in listOf(SMALL_SIDE, TINY_SIDE)) 1.2f else LARGEST_FONT, scale, window.name)
+                val most = if (window in listOf(SMALL_SIDE, TINY_SIDE)) 1.2f else LARGEST_FONT
+                listOf("Brooklyn, NY", "Fri, Dec 11").forEach { heading ->
+                    val layout = layoutsOf(scene.nodeShowing(heading)).single()
+                    assertEquals(most, layout.layoutInput.density.fontScale, "$heading in ${window.name}")
+                }
             }
         }
 }
