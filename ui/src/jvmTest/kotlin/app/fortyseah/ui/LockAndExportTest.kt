@@ -107,9 +107,15 @@ class LockAndExportTest {
             val old = AppModel(store().apply { add(sampleSighting()) }, platform, clock)
             val file = old.records.exportFile("correct horse")
             val fresh = AppModel(store(), platform, clock).pastFirstRun()
+            // As Continue in setup keeps it.
+            fresh.settings.pickMarkedPreset()
             assertEquals(PresetId.NEW_PHONE, fresh.settings.halachic().preset)
             assertEquals(ImportResult.DONE_WITH_ANOTHER_MINHAG, fresh.records.importFile(file, "correct horse"))
             assertEquals(PresetId.CHASSIDISH, fresh.settings.halachic().preset)
             assertEquals(ImportResult.DONE, fresh.records.importFile(file, "correct horse"))
+            // One that stays another than the file's is named too.
+            fresh.settings.choosePreset(PresetId.CHABAD)
+            assertEquals(ImportResult.DONE_WITH_ANOTHER_MINHAG, fresh.records.importFile(file, "correct horse"))
+            assertEquals(PresetId.CHABAD, fresh.settings.halachic().preset)
         }
 }

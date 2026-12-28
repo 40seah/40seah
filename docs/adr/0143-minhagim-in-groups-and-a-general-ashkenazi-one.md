@@ -2,7 +2,9 @@
 
 - Status: Accepted
 - Date: 2026-12-28
-- Amends: [0028](0028-chassidish-preset.md) (what a new phone starts on),
+- Amends: [0012](0012-storage-and-change-log.md) (a row older than any change),
+  [0016](0016-backup-export-and-app-lock.md) (what a restore onto a phone with no entries does),
+  [0028](0028-chassidish-preset.md) (what a new phone starts on),
   [0044](0044-shulchan-aruch-and-sephardi-presets.md) (Shulchan Aruch is listed as General Sephardi),
   [0048](0048-two-presets-offered-for-now.md) (no preset is hidden) and
   [0100](0100-setup-asks-the-minhag-and-shows-how-far-along-it-is.md) (what setup marks, and its minhag step has no
@@ -38,8 +40,9 @@ while no phone in use changes with the update.
   The months after a birth stay 24 with a leap month counted, as his summary has them (189:33:5): he brings the
   dispute over a 25th and does not decide it.
 - **An onah set aside for mikvah night is not kept that night.** The app showed her as separated by it even after the
-  mikvah, though the setting says it is set aside. `MikvahNightOnahs.withoutSetAside` now leaves it out, for the night
-  of day 31 and for an Or Zarua onah, under any preset. One that is for her rav still separates her.
+  mikvah, though the setting says it is set aside. `MikvahNightOnahs.withoutSetAside` now leaves it out, under any
+  preset: the night of day 31, an Or Zarua onah, and for R. Ovadia Yosef any onah but a vest kavua's. It is the night
+  she immersed, or until then the one planned. One that is for her rav still separates her.
 - **Groups.** `MinhagGroup` is in `:zmanim`, its name in `:zmanim-ui` and the list under headings, `GroupedChoices`, in
   `:design`, so both apps have one of each. A preset names its group, and the general one is its first. A group is only
   where a preset is listed: what a child takes its values from is still its `root`, so Chassidish and Chabad go on
@@ -51,18 +54,20 @@ while no phone in use changes with the update.
   `PresetId.NEW_PHONE` as its first run begins, as a shared row older than any change (`Hlc.ZERO`): her own pick, or
   one that comes with a file, replaces it, and picking the one already marked, or going on in setup with Continue, is a
   pick too; Skip is not. A phone that was set up, or has entries, is never given it.
-- **A restored file** (`RecordsFile.apply`). One with no preset comes from a phone that counted as Chassidish: replayed
-  onto a phone where she picked none, it takes the new phone's preset away, so her calendar is counted as it was. The
-  other way, a file from a new phone where she picked none does not change a phone with entries and no preset, which
-  stays Chassidish. When a restore does change the minhag, the page says which one it is now.
+- **A file restored onto a phone with no entries** (`RecordsFile.apply`) is her calendar moving there, so it takes the
+  place of what the phone had, her pick in setup too: the calendar goes on being counted by the minhag it had.
+- **On a phone with entries** the newer change still wins. A file with no preset comes from a phone that counted as
+  Chassidish: where she picked none, it takes the new phone's preset away. The other way, a file from a new phone where
+  she picked none does not change a phone with no preset, which stays Chassidish.
+- **The page names the minhag** after a restore that changed it, or whose file was counted by another.
 
 `SettingsTest`, `GeneralAshkenaziPresetTest`, `ReplayTest`, `SetupQuestionsTest`, `LockAndExportTest` and golden fixtures 70
-to 88 hold these.
+to 94 hold these.
 
 ## Consequences
 
 - No other preset's values changed. `Engine.RULES_NUMBER` goes up to 9 for the onah set aside for mikvah night: under
-  a Custom with one, or R. Mordechai Eliyahu's preset, that night is no longer shown as separated.
+  a Custom with one, or either preset under General Sephardi, that night is no longer shown as separated.
 - An older version of the app that is sent a calendar under General Ashkenazi asks to be updated, as for any preset it
   does not know.
 - The short sources under Help are written for Chassidish's rulings. Under General Ashkenazi, as under every other

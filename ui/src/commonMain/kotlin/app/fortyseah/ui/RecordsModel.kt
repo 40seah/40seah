@@ -12,6 +12,7 @@ import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.diagnostics.Report
 import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.AppTime
 import app.fortyseah.ui.model.PastPeriod
@@ -154,12 +155,10 @@ class RecordsModel internal constructor(
                     ExportFileException.Reason.WRONG_PASSPHRASE -> ImportResult.WRONG_PASSPHRASE
                 }
             }
-        val minhag = store.settings.halachic().preset
+        val before = store.settings.halachic().preset
+        val inFile: PresetId?
         try {
-            store.transaction {
-                RecordsFile.apply(store, text)
-                saves.entriesChanged()
-            }
+            inFile = store.transaction { RecordsFile.apply(store, text).also { saves.entriesChanged() } }
             DebugLog.note("entries imported")
         } catch (e: NewerDataException) {
             return ImportResult.TOO_NEW
@@ -169,8 +168,8 @@ class RecordsModel internal constructor(
             return ImportResult.NOT_A_FILE
         }
         sync.sendSoon()
-        val same = store.settings.halachic().preset == minhag
-        return if (same) ImportResult.DONE else ImportResult.DONE_WITH_ANOTHER_MINHAG
+        val now = store.settings.halachic().preset
+        return if (now == before && now == inFile) ImportResult.DONE else ImportResult.DONE_WITH_ANOTHER_MINHAG
     }
 
     /** Deleted entries, most recently deleted first, for the Recently deleted card. */

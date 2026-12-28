@@ -309,7 +309,8 @@
     <string name="option_by_itself_short">Pass alone</string>
     <string name="rule_vestos_weekday_vest">How many periods find a weekday vest</string>
     <string name="rule_vestos_weekday_vest_short">Weekday vest</string>
-    <string name="option_three_periods">Three periods</string>
+    <string name="option_three_periods">Three periods, kept only lechumra until a fourth</string>
+    <string name="option_three_periods_short">Three periods</string>
     <string name="option_three_periods_in_full">Three periods, like any other vest kavua</string>
     <string name="option_three_periods_in_full_short">Three, in full</string>
     <string name="option_four_periods">Four periods</string>
@@ -333,7 +334,7 @@
     <string name="rule_separation_missed_bedikah_day_short">Missed day 1 or 7</string>
     <string name="option_add_a_day">You are asked; if you missed it, a day is added</string>
     <string name="option_add_a_day_short">Asked; adds a day</string>
-    <string name="option_add_a_day_if_checked_between">You are asked; if you missed it, a day is added. For day 7 with no bedikah on a day between, you count again</string>
+    <string name="option_add_a_day_if_checked_between">You are asked; if you missed it, a day is added. For day 7 with none entered on a day between, you count again</string>
     <string name="option_add_a_day_if_checked_between_short">Adds 1 day or 7</string>
     <string name="status_bedikah_missing_asked">No bedikah recorded on day %1$s · did you check?</string>
     <string name="bedikah_before_sunrise">%1$s · before sunrise</string>
@@ -369,9 +370,8 @@
     <string name="missing_bedikah_note">No bedikah is recorded for that day. Until you answer, the app takes it as done.</string>
     <string name="missing_bedikah_from_sunrise">Answer yes only for a bedikah between sunrise and sunset.</string>
     <string name="missing_bedikah_from_dawn">Answer yes only for a bedikah between dawn and sunset.</string>
-    <string name="missing_bedikah_if_add_a_day">If you missed it, mikvah night moves.</string>
-    <string name="missing_bedikah_if_add_a_day_if_checked_between">If you missed it, mikvah night moves. For day 7 with no bedikah entered since day 1, the seven clean days start again.</string>
-    <string name="missing_bedikah_if_recount">If you missed it, the seven clean days start again.</string>
+    <string name="missing_bedikah_moves">If you missed it, mikvah night moves.</string>
+    <string name="missing_bedikah_recount">If you missed it, the seven clean days start again.</string>
     <string name="rav_question_next_thirtieth">The next 30th, past more than one month without a 30th</string>
     <string name="rav_question_long_cycles_after_a_pause">Long cycles, after a pregnancy, birth or miscarriage</string>
     <string name="rav_question_months_after_a_birth">The 24 months after a birth, a leap month counted</string>
@@ -390,7 +390,7 @@
     <string name="option_waived">Set aside for mikvah night</string>
     <string name="option_waived_short">Set aside</string>
     <string name="option_kept_after_night_onset">Kept after a sighting by night, set aside after one by day</string>
-    <string name="option_kept_after_night_onset_short">By the onset</string>
+    <string name="option_kept_after_night_onset_short">Night onset</string>
     <string name="rule_time_onah_edges">When an onah begins and ends</string>
     <string name="rule_time_onah_edges_short">Onah times</string>
     <string name="option_sunrise_and_sunset">At sunrise and sunset</string>
@@ -486,7 +486,7 @@
     <string name="rule_vestos_in_pregnancy_short">In pregnancy</string>
     <string name="option_at_three_months">From three months</string>
     <string name="option_at_three_months_short">Stop at 3 months</string>
-    <string name="option_after_90_days">After 90 days</string>
+    <string name="option_after_90_days">After 90 days from the last mikvah night</string>
     <string name="option_after_90_days_short">Stop after 90 days</string>
     <string name="option_when_entered">From the day it is entered</string>
     <string name="option_when_entered_short">Stop once entered</string>
@@ -633,11 +633,11 @@
     <string name="export_mismatch">The two passphrases are different.</string>
     <string name="export_save">Save file</string>
     <string name="import_title">Restore from a file</string>
-    <string name="import_explain">Adds the entries in the file to the ones on this phone. Where both have the same entry, the newer change stays.</string>
+    <string name="import_explain">Adds the entries in the file to the ones on this phone. Where both have the same entry, the newer change stays. A phone with no entries yet takes the minhag and settings of the file too.</string>
     <string name="import_choose">Choose file</string>
     <string name="import_restore">Restore</string>
     <string name="import_done">Restored.</string>
-    <string name="import_done_minhag">Restored. The minhag is now %1$s.</string>
+    <string name="import_done_minhag">Restored. The minhag on this phone is %1$s.</string>
     <string name="import_wrong">This passphrase does not open the file.</string>
     <string name="import_not_file">This is not an export file from this app.</string>
     <string name="import_too_new">This file comes from a newer version of the app. Update the app first.</string>
@@ -748,6 +748,7 @@
     <string name="kavua_ignore">Ignore</string>
     <string name="kavua_stop">Stop keeping it</string>
     <string name="kavua_cancels_beinonis">No onah beinonis while it holds</string>
+    <string name="kavua_cancels_beinonis_from_day_30">No onah beinonis after a period on it, unless it is due before day 30</string>
     <string name="kavua_automatic">Set by itself</string>
     <string name="kavua_uprooted">Uprooted</string>
     <string name="entry_counts_for_vestos">Counts for vestos</string>

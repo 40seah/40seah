@@ -43,7 +43,7 @@ class FixedRulesTest {
         val custom = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom"))
         (PresetId.bases.map(Presets::of) + custom).forEach { assertSame(FixedRules.SHARED, it.fixed, "${it.preset}") }
         // The numbers each option states, a setting's or one the calculator picks, kept on the option.
-        // 14 Elul 5784, and 17 Kislev or 90 days after it.
+        // 14 Elul 5784, and 14 Kislev or 90 days after it.
         val lastMikvah = LocalDate(2024, 9, 17)
         assertEquals(
             listOf(LocalDate(2024, 12, 15), LocalDate(2024, 12, 16), null),

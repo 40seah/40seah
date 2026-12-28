@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.testing.rulesUnlike
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -9,12 +10,8 @@ class GeneralAshkenaziPresetTest {
 
     @Test
     fun itDiffersFromChassidishOnlyWhereItsPosekDoes() {
-        val chassidish = SettingsCodec.encode(Presets.of(PresetId.CHASSIDISH))
-        val differs = SettingsCodec.encode(general).filter { (key, value) -> chassidish[key] != value }
         assertEquals(
             mapOf(
-                SettingsCodec.PRESET to "general-ashkenazi",
-                SettingsCodec.BASE to "general-ashkenazi",
                 "separation.vest-onah-on-mikvah-night" to "stays-apart",
                 "separation.sighting-after-sunset" to "later-day",
                 "separation.bedikah-from" to "dawn",
@@ -30,7 +27,7 @@ class GeneralAshkenaziPresetTest {
                 "vestos.missing-30th" to "first-of-following-month",
                 "vestos.findings-set-a-vest" to "full",
             ),
-            differs,
+            general.rulesUnlike(Presets.of(PresetId.CHASSIDISH)),
         )
     }
 

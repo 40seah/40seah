@@ -200,7 +200,7 @@ internal class VestRecord(
         nursing?.let { if (item.slot in it) nursing = it.start..<item.slot }
     }
 
-    /** Pauses vestos from [from]: the entry's own onah, or later for a pregnancy counted in months. */
+    /** Pauses vestos from [from]: the entry's own onah, or later for a pregnancy counted in months or days. */
     private fun pause(
         item: EntryMoment,
         from: OnahSlot,
@@ -230,17 +230,23 @@ internal class VestRecord(
     ) {
         val e = onset.entry
         if (!setsVestos || !e.countsForVestos) return
-        // By the setting, blood a bedikah found before the flow, in it: its onset, or after a clean day, kept as well.
-        val before =
+        // By the setting, blood that bedikos found before the flow, in it.
+        val found =
             bloodOnBedikah
-                .firstOrNull { (flow, found) -> flow == flows.last() && found.entry.countsForVestos }
-                ?.second
-                ?.takeIf { ves.bedikahBlood.onceFlowFollows }
-        val apart = before != null && before.slot.dayDate.daysUntil(onset.slot.dayDate) > 1
-        if (before != null) putSource(before, keptOnce = apart)
+                .filter { (flow, item) ->
+                    ves.bedikahBlood.onceFlowFollows && flow == flows.last() && item.entry.countsForVestos
+                }.map { it.second }
+        val blood = found + onset
+        // With no clean day between, blood goes on from the blood before it, whose day alone is kept.
+        val onsets =
+            listOf(blood.first()) +
+                blood.zipWithNext().filter { (a, b) -> a.slot.dayDate.daysUntil(b.slot.dayDate) > 1 }.map { it.second }
+        onsets.dropLast(1).forEach { putSource(it, keptOnce = true) }
         // Blood on a bedikah is kept once, outside every pattern.
-        val keptOnce = e.type == EntryType.SHAILAH && ves.bedikahBlood == BedikahBlood.KEEP_THAT_ONAH
-        if (before == null || apart) putSource(onset, keptOnce)
+        putSource(
+            onsets.last(),
+            keptOnce = e.type == EntryType.SHAILAH && ves.bedikahBlood == BedikahBlood.KEEP_THAT_ONAH,
+        )
     }
 
     /** Adds the source [onset] is, [keptOnce] outside every pattern or not. */

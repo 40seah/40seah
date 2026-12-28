@@ -28,6 +28,7 @@ import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.fastsOn
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.meantDate
+import app.fortyseah.engine.rules.recountsWithout
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.rules.tishaBavStays
 import app.fortyseah.places.Place
@@ -348,7 +349,7 @@ internal class SeparationWalk(
                 first = first.plusDays(1)
             }
             last = first.plusDays(fixed.cleanDays - 1)
-            if (bedikos.addsADay(first, last)) {
+            if (!sep.recountsWithout(last, first, bedikos.dates.values)) {
                 while (last in bedikos.missedDays) {
                     skip(last, fixed.cleanDays)
                     last = last.plusDays(1)

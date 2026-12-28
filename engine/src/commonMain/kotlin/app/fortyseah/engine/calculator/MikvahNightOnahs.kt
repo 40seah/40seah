@@ -20,11 +20,15 @@ internal class MikvahNightOnahs(
     private val beinonis: BeinonisCount,
     private val flags: MutableSet<Flag>,
 ) {
-    /** Whether [reason] keeps her from immersing on its night: a vest's own onah, the night of day 30 (18:5). */
+    /** Whether [reason] is kept on mikvah night, by moving it or staying apart: of a kavua alone, by the setting. */
     private fun blocksMikvahNight(reason: Reason): Boolean =
+        (!sep.vestOnahOnMikvahNight.kavuaOnly || reason.ofKavua) && isKept(reason)
+
+    /** Whether [reason]'s onah is kept on its night: a vest's own onah, the night of day 30 (18:5). */
+    private fun isKept(reason: Reason): Boolean =
         when (reason) {
             is Reason.OrZarua -> ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.KEPT
-            is Reason.BedikahOnah -> blocksMikvahNight(reason.of)
+            is Reason.BedikahOnah -> isKept(reason.of)
             is Reason.OnahBeinonis -> !beinonis.isSecondDay(reason) || keepsDay31(reason)
             else -> true
         }
@@ -40,17 +44,32 @@ internal class MikvahNightOnahs(
     /** Whether [reason], which keeps her from immersing on no night, is still for her rav there. */
     private fun asksRav(reason: Reason): Boolean =
         when (reason) {
-            is Reason.OrZarua -> ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.ASK_RAV
-            is Reason.BedikahOnah -> asksRav(reason.of)
-            else -> sep.day31OnMikvahNight == Day31OnMikvahNight.ASK_RAV
+            is Reason.OrZarua -> {
+                ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.ASK_RAV
+            }
+
+            is Reason.BedikahOnah -> {
+                asksRav(reason.of)
+            }
+
+            is Reason.OnahBeinonis -> {
+                beinonis.isSecondDay(reason) && sep.day31OnMikvahNight == Day31OnMikvahNight.ASK_RAV
+            }
+
+            else -> {
+                false
+            }
         }
 
-    /** [found] without the onahs that the settings set aside for a mikvah night of [cycles]: they are permitted then. */
+    /** [found] without the onahs that the settings set aside for a mikvah night of [cycles], the one she immersed on or else the planned one. */
     fun withoutSetAside(
         cycles: List<Cycle>,
         found: Map<OnahSlot, List<Reason>>,
     ): Map<OnahSlot, List<Reason>> {
-        val nights = cycles.filterNot { it.endedBySighting }.mapNotNull { it.mikvahNightSlot }
+        val nights =
+            cycles.filterNot { it.endedBySighting }.mapNotNull { c ->
+                c.mikvahDay?.let { OnahSlot(it, Onah.NIGHT) } ?: c.mikvahNightSlot
+            }
         return found - nights.filter { night -> found[night].orEmpty().none { blocksMikvahNight(it) || asksRav(it) } }
     }
 
@@ -96,29 +115,9 @@ internal class MikvahNightOnahs(
             val night = c.mikvahNight ?: continue
             if (c.endedBySighting) continue
             val reasons = c.mikvahNightSlot?.let(found::get) ?: continue
-            val orZarua =
-                when (ves.orZaruaOnMikvahNight) {
-                    OrZaruaOnMikvahNight.ASK_RAV -> FlagKind.ONAH_ON_MIKVAH_NIGHT
-                    OrZaruaOnMikvahNight.WAIVED_AFTER_BEDIKAH -> FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH
-                    OrZaruaOnMikvahNight.KEPT, OrZaruaOnMikvahNight.WAIVED -> null
-                }
             // A vest's onah that stays on mikvah night: apart that night, or a rav is asked, by the setting.
-            val onVest =
-                sep.vestOnahOnMikvahNight.run {
-                    note.takeIf { reasons.any { blocksMikvahNight(it) && (!kavuaOnly || it.ofKavua) } }
-                }
-            val kinds =
-                if (onVest != null) {
-                    listOf(onVest)
-                } else {
-                    listOfNotNull(
-                        FlagKind.DAY_31_ON_MIKVAH_NIGHT.takeIf {
-                            sep.day31OnMikvahNight == Day31OnMikvahNight.ASK_RAV &&
-                                reasons.any { it is Reason.OnahBeinonis && beinonis.isSecondDay(it) }
-                        },
-                        orZarua?.takeIf { reasons.any { it is Reason.OrZarua } },
-                    )
-                }
+            val onVest = sep.vestOnahOnMikvahNight.note.takeIf { reasons.any(::blocksMikvahNight) }
+            val kinds = if (onVest != null) listOf(onVest) else reasons.mapNotNull(::noteOf)
             flags += kinds.map { Flag(it, night, c.hefsekId) }
             // A vest's onah that stays apart on mikvah night by a stricter default: a question for her rav too.
             if (onVest != null) {
@@ -127,6 +126,26 @@ internal class MikvahNightOnahs(
             }
         }
     }
+
+    /** The note on [reason], an onah that does not keep her from immersing, if it has one. */
+    private fun noteOf(reason: Reason): FlagKind? =
+        when {
+            reason is Reason.OrZarua && ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.WAIVED_AFTER_BEDIKAH -> {
+                FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH
+            }
+
+            !asksRav(reason) -> {
+                null
+            }
+
+            reason is Reason.OrZarua -> {
+                FlagKind.ONAH_ON_MIKVAH_NIGHT
+            }
+
+            else -> {
+                FlagKind.DAY_31_ON_MIKVAH_NIGHT
+            }
+        }
 
     companion object {
         /** How many nights past the planned one a mikvah night can move. */

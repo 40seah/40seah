@@ -107,13 +107,8 @@ class SettingsRepository internal constructor(
         this[preset]?.let { put(preset, it) }
     }
 
-    /** Whether no preset was ever stored, so she is counted as [PresetId.UNSTORED]. */
-    internal fun isUnstoredPreset(): Boolean = currentVersion(preset.key) == null
-
-    /** A calendar came with no preset stored: it was counted as [PresetId.UNSTORED], and stays so. */
-    internal fun cameWithoutPreset() {
-        if (isAtStart(preset)) remove(preset)
-    }
+    /** Whether its preset is only what a new phone started on, which she never picked. */
+    internal fun isStartingPreset(): Boolean = isAtStart(preset)
 
     /** The user's answers to suggested kavua patterns, one shared row each, so they back up and sync. */
     fun kavuaDecisions(): List<KavuaDecision> =

@@ -80,8 +80,8 @@ enum class KavuaChoice {
 }
 
 /**
- * The user's decision on one pattern, stored with the settings so it backs up and syncs. [cancelsOnahBeinonis]
- * null means yes: with a vest kavua, onah beinonis is not kept (Code of Jewish Family Purity, p. 79).
+ * The user's decision on one pattern, backed up and synced. [cancelsOnahBeinonis] null means yes: onah beinonis is not
+ * kept with a vest kavua (Code of Jewish Family Purity, p. 79), but as far as [BesideKavua] keeps it all the same.
  */
 data class KavuaDecision(
     val key: String,
@@ -94,7 +94,7 @@ data class Kavua(
     val pattern: KavuaPattern,
     /** Set by itself, with no decision from the user. */
     val automatic: Boolean,
-    /** While it is in effect, onah beinonis is not kept. */
+    /** While it is in effect, onah beinonis is not kept, but as far as [BesideKavua] keeps it all the same. */
     val cancelsOnahBeinonis: Boolean,
     /** The sighting that completed the pattern. */
     val setAt: Instant,

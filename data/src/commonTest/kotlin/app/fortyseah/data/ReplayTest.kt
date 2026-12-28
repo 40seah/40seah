@@ -133,27 +133,53 @@ class ReplayTest {
         unset.restoreFrom(source)
         assertEquals(PresetId.NEW_PHONE, unset.settings.halachic().preset)
         val picked = freshStore().apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) }
+        picked.add(sampleSighting())
         picked.restoreFrom(source)
         assertEquals(PresetId.CHABAD, picked.settings.halachic().preset)
     }
 
     @Test
-    fun aCalendarWithNoPresetLeavesTheOneShePickedHere() {
-        val source = freshStore(clock).apply { settings.saveBedikahPlan(days147()) }
-        for (picked in listOf(PresetId.NEW_PHONE, PresetId.CHABAD)) {
-            val target = newPhone().apply { settings.saveHalachic(Presets.of(picked)) }
+    fun aPhoneWithEntriesKeepsTheMinhagPickedThere() {
+        val none = freshStore(clock).apply { add(sampleSighting()) }
+        val older = freshStore(clock).apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) }
+        val later = TestClock(clock.time + 60.minutes)
+        for (source in listOf(none, older)) {
+            // The one a new phone marks is a pick too, once she picks it.
+            val target = newPhone(later).apply { settings.saveHalachic(Presets.of(PresetId.NEW_PHONE)) }
+            target.entries.add(EntryType.SIGHTING, later.now(), brooklyn)
             target.restoreFrom(source)
-            assertEquals(picked, target.settings.halachic().preset)
+            assertEquals(PresetId.NEW_PHONE, target.settings.halachic().preset)
         }
     }
 
     @Test
-    fun pickingTheMinhagANewPhoneMarksWinsOverAnOlderPickInAFile() {
-        val source = freshStore(clock).apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) }
+    fun aPhoneWithNoEntriesTakesTheCalendarInAFileWhole() {
         val later = TestClock(clock.time + 60.minutes)
-        val target = newPhone(later).apply { settings.saveHalachic(Presets.of(PresetId.NEW_PHONE)) }
-        target.restoreFrom(source)
-        assertEquals(PresetId.NEW_PHONE, target.settings.halachic().preset)
+        val chabad = Presets.of(PresetId.CHABAD)
+        val custom = chabad.copy(preset = PresetId.CUSTOM)
+        for (kept in listOf(Presets.of(PresetId.UNSTORED), chabad, custom)) {
+            val source = freshStore(clock).apply { add(sampleSighting()) }
+            if (kept.preset != PresetId.UNSTORED) source.settings.saveHalachic(kept)
+            // Set up a minute ago, with a Custom of its own.
+            val target = newPhone(later).apply { settings.saveHalachic(Presets.custom(PresetId.NEW_PHONE)) }
+            target.restoreFrom(source)
+            assertEquals(source.snapshot(), target.snapshot())
+            assertEquals(kept, target.settings.halachic())
+        }
+    }
+
+    @Test
+    fun aFileWithNoPresetLeavesNoTraceOfTheNewPhonesPreset() {
+        val chabad = freshStore(clock).apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) }
+        chabad.add(sampleSighting())
+        val used = newPhone(TestClock(clock.time + 60.minutes)).apply { add(sampleSighting()) }
+        used.restoreFrom(freshStore(clock).apply { add(sampleSighting()) })
+        assertEquals(PresetId.CHASSIDISH, used.settings.halachic().preset)
+        // So a pick of hers applies wherever the two meet, though it was made before.
+        val picked = freshStore(clock).apply { restoreFrom(chabad) }
+        picked.restoreFrom(used)
+        used.restoreFrom(chabad)
+        for (store in listOf(picked, used)) assertEquals(PresetId.CHABAD, store.settings.halachic().preset)
     }
 
     @Test

@@ -23,6 +23,7 @@ import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.title
 import app.fortyseah.diagnostics.AdvancedSection
 import app.fortyseah.diagnostics.ReportPage
+import app.fortyseah.engine.rules.BesideKavua
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
@@ -69,6 +70,7 @@ import app.fortyseah.ui.res.group_times
 import app.fortyseah.ui.res.kavua_accept
 import app.fortyseah.ui.res.kavua_automatic
 import app.fortyseah.ui.res.kavua_cancels_beinonis
+import app.fortyseah.ui.res.kavua_cancels_beinonis_from_day_30
 import app.fortyseah.ui.res.kavua_explain
 import app.fortyseah.ui.res.kavua_ignore
 import app.fortyseah.ui.res.kavua_in_doubt
@@ -597,6 +599,11 @@ private fun RuleEditor(
 private fun KavuaChoices(model: AppModel) {
     val state = remember(model.revision) { model.calendar.kavuahs() }
     Note(stringResource(Res.string.kavua_explain))
+    val cancelsText =
+        when (model.rememberHalachic().vestos.besideKavua) {
+            BesideKavua.STRAY_AND_BEINONIS_KEPT -> Res.string.kavua_cancels_beinonis_from_day_30
+            BesideKavua.STRAY_KEPT, BesideKavua.KAVUA_ONLY -> Res.string.kavua_cancels_beinonis
+        }
     if (state.suggestions.isEmpty() && state.kavuahs.isEmpty()) Note(stringResource(Res.string.kavua_none))
     if (state.suggestions.isNotEmpty()) {
         Section(stringResource(Res.string.kavua_suggested)) {
@@ -614,7 +621,7 @@ private fun KavuaChoices(model: AppModel) {
             }
         }
     }
-    // One kept lechumra that gave way to the same vest kavua in full is shown as that one.
+    // One that gave way to another vest kavua of the same days is shown as that one.
     state.kavuahs.filterNot { it.gaveWay }.forEachIndexed { i, kavua ->
         val pattern = kavua.pattern
         val uprooted = kavua.uprootedBy(state.now)
@@ -632,7 +639,7 @@ private fun KavuaChoices(model: AppModel) {
             if (!pattern.lechumra) {
                 if (!uprooted) {
                     ToggleRow(
-                        stringResource(Res.string.kavua_cancels_beinonis),
+                        stringResource(cancelsText),
                         kavua.cancelsOnahBeinonis,
                         { model.settings.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
                     )

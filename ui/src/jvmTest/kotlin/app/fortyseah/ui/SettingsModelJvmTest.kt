@@ -9,6 +9,8 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
@@ -19,8 +21,11 @@ import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.about_privacy
+import app.fortyseah.ui.res.kavua_cancels_beinonis
+import app.fortyseah.ui.res.kavua_cancels_beinonis_from_day_30
 import app.fortyseah.ui.res.minhag_times_confirm
 import app.fortyseah.ui.res.minhag_times_title
+import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.zmanim.CalendarTime
@@ -468,5 +473,18 @@ class SettingsModelJvmTest {
         assertEquals(emptyList(), model.settings.shitos().getValue(LuachZman.MIDDAY))
         model.settings.resetShitos()
         assertEquals(startingShitos, model.settings.shitos())
+    }
+
+    @Test
+    fun theVestKavuaSwitchSaysWhatItDoesUnderHerMinhag() {
+        // Synthetic: three intervals of 28 days, a vest kavua.
+        val kavua = History().apply { sightings("10:00", "2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25") }
+        val texts = listOf(Res.string.kavua_cancels_beinonis, Res.string.kavua_cancels_beinonis_from_day_30)
+        for ((preset, says) in listOf(PresetId.CHASSIDISH, PresetId.GENERAL_ASHKENAZI).zip(texts)) {
+            val model = sampleModel(kavua.at("2027-03-28T12:00"), history = kavua)
+            model.settings.choosePreset(preset)
+            val said = textsDrawn { SettingCard(CardKind.KAVUA, model, platform) }
+            assertEquals(listOf(string(says)), said.filter { it in texts.map { text -> string(text) } }, "$preset")
+        }
     }
 }

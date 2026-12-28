@@ -852,7 +852,7 @@ line on it.
 - `shulchan-aruch`: As Chassidish (`THREE_PERIODS`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `ovadia-yosef`: As the root (`THREE_PERIODS`), left to her rav: his own posek sets every kind of vest, the weekday included, in full at three, as the option of General Ashkenazi
+- `ovadia-yosef`: As the root (`THREE_PERIODS`), left to her rav: his own posek sets every kind of vest, the weekday included, in full at three, but the one option that does so, General Ashkenazi's, also has a fourth turn it into an interval, which was not found in his sefarim
   - Who holds it: THK 16:2 to 16:7 (every kind, set three times in a row), as cited for `vestos.kavua-activation`
   - Who holds otherwise: Kept lechumra at three: the root's stricter default
 
@@ -1143,7 +1143,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `chassidish`: The day before, until Rabbeinu Tam's bein hashmashos; in it, until nightfall, the day after, with a note to ask a rav (`EARLIER_DAY`) **(owner's decision, ADR 0047)**
   - Who holds it: BB 14:3, pp. קעו to קעז [196 to 197] ("ואם ראתה אחר השקיעה קודם ביה"ש ... מ"מ לענין הה' ימים נחשב כיום שלפניו, וסגי להמתין רק עוד ד' ימים"); n. ו gives the reason, "מפי גדולי הוראה, כיון שמה שצריכה להמתין ה"י ... הוא מחשש שמא תשמש בביה"ש ... ולכן בכה"ג (דלשי' ר"ת עדיין יום הוא) סגי להמתין עוד ד' ימים"; in bein hashmashos itself "תעשה שאלת חכם" (n. ז: Avnei Tzedek 85 is stringent, Sha'arei Tohar 16:1 calls that a misprint, "ולמעשה תעשה ש"ח"). Rabbeinu Tam's bein hashmashos begins 58.5 minutes after sunset at the app's 72-minute nightfall (ADR 0047). For vestos it stays a night onset (BB 9:2)
   - Who holds otherwise: The day after from sunset: "(ויש מחמירין לחשוב אותו הזמן ליום שלאחריו)", BB 14:3; n. ו*: "כ"ה להסוברים כשי' הגאונים בכל מקום לחומרא"; the app's rule before this setting
-- `general-ashkenazi`: The day after, from sunset (`LATER_DAY`), abroad too **(cautious default)**: he says it of Eretz Yisrael
+- `general-ashkenazi`: The day after, from sunset; in bein hashmashos, until nightfall, with a note to ask a rav (`LATER_DAY`), abroad too **(cautious default)**: he says it of Eretz Yisrael
   - Who holds it: SSH 196:11:5, p. תכט [436] ("ראתה בין השמשות נחשב כראי' בלילה, וצריכה להמתין עוד ה' ימים"), in Eretz Yisrael from sunset even for those who keep Rabbeinu Tam
   - Who holds otherwise: as Chassidish
 - `chabad`: The day after, from sunset; in bein hashmashos, until nightfall, with a note to ask a rav (`LATER_DAY`), left to her rav **(cautious default)**: no Chabad sefer read rules on it, and the later day waits longer

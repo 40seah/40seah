@@ -5,7 +5,6 @@ import app.fortyseah.engine.rules.BedikahFrom
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.Flag
-import app.fortyseah.engine.rules.MissedBedikahDay
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SeparationRules
@@ -44,17 +43,6 @@ internal class SevenDayBedikos(
     /** Days of the seven days she said she did not check on, with [overUncounted], where the setting asks her. */
     val missedDays: Set<LocalDate> =
         if (sep.missedBedikahDay.asksHer) clock.missedBedikahDates(entries) + overUncounted else emptySet()
-
-    /** Whether a missed [last] day of seven from [first] only adds a day, by the setting; if not, they start again. */
-    fun addsADay(
-        first: LocalDate,
-        last: LocalDate,
-    ): Boolean =
-        when (sep.missedBedikahDay) {
-            MissedBedikahDay.ADD_A_DAY -> true
-            MissedBedikahDay.ADD_A_DAY_IF_CHECKED_BETWEEN -> dates.values.countedDays.any { it > first && it < last }
-            MissedBedikahDay.RECOUNT, MissedBedikahDay.ASK_RAV -> false
-        }
 
     /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting. */
     fun flagBeforeSunrise(cycles: List<Cycle>) {

@@ -50,6 +50,7 @@ import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.preset_chabad
+import app.fortyseah.ui.res.preset_general_ashkenazi
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
@@ -307,11 +308,22 @@ class SetupQuestionsTest {
             assertEquals(SetupStep.WHERE, model.setup.current)
         }
 
-    /** Restores a backup in which she had picked Chabad, the day before. */
-    private fun restoreAnOlderPick() =
+    /** Restores a backup in which she had picked Chabad, the day before, on a phone with an entry of its own. */
+    private fun restoreAnOlderPick() {
+        store.add(sampleSighting())
         store.restoreFrom(
             freshStore(TestClock(now - 1.days)).apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) },
         )
+    }
+
+    @Test
+    fun tappingTheMinhagMarkedMakesItHerPick() =
+        onMinhag { model ->
+            tap(string(Res.string.preset_general_ashkenazi))
+            tap(string(DesignRes.string.skip))
+            restoreAnOlderPick()
+            assertEquals(PresetId.NEW_PHONE, model.settings.halachic().preset)
+        }
 
     @Test
     fun goingOnWithTheMinhagMarkedMakesItHerPick() =

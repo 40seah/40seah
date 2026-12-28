@@ -218,7 +218,7 @@ fun <T> GroupedChoices(
     selected: T,
     label: @Composable (T) -> String,
     group: @Composable (T) -> String?,
-    note: @Composable (T) -> String? = { null },
+    note: @Composable (T) -> String?,
     onPick: (T) -> Unit,
 ) = Column(Modifier.selectableGroup()) {
     options.groupBy { group(it) }.forEach { (title, inside) ->

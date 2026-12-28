@@ -1,0 +1,30 @@
+{
+  "name": "General Ashkenazi: of blood on two bedikos, the one the day before the flow is its onset",
+  "notes": "Synthetic. Blood on a bedikah on 26 January, clean days, blood again on the 29th and the flow on the 30th: the onset is the 29th, and the 26th is kept too (Shiurei Shevet Halevi 184:6:4 and 190:54:5). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-02-10", "2027-03-05"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:00" },
+    { "type": "mikvah", "at": "2027-01-14T20:00" },
+    { "type": "shailah", "at": "2027-01-26T10:00", "aboutBedikah": true, "outcome": "niddah" },
+    { "type": "shailah", "at": "2027-01-29T10:00", "aboutBedikah": true, "outcome": "niddah" },
+    { "type": "sighting", "at": "2027-01-30T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-02-17": ["or-zarua"],
+      "day of 2027-02-18": ["haflagah24"],
+      "night of 2027-02-23": ["beinonis30", "or-zarua"],
+      "day of 2027-02-24": ["beinonis30", "haflagah27"],
+      "night of 2027-02-24": ["beinonis31", "or-zarua"],
+      "day of 2027-02-25": ["beinonis31", "hachodesh"],
+      "night of 2027-02-26": ["beinonis30"],
+      "day of 2027-02-27": ["beinonis30"],
+      "night of 2027-02-27": ["beinonis31", "or-zarua"],
+      "day of 2027-02-28": ["beinonis31", "hachodesh"]
+    },
+    "onahsComplete": true
+  }
+}

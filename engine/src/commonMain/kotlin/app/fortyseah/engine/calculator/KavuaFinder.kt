@@ -105,20 +105,24 @@ internal class KavuaFinder(
                 val end = p.kavuaUntil ?: continue
                 if (k.setSlot >= p.from && k.setSlot < end && k.inEffectAt(end)) k.setAside(end)
             }
+
             // The same vest kavua already in effect (a broken run that started again) is not set twice; one kept only
             // lechumra gives way to it once it is kavua in full.
-            val twins = set.filter { it.pattern.sameVesesAs(pattern) && it.inEffectAt(setSource.slot) }
+            fun inEffect(matches: (KavuaPattern) -> Boolean) =
+                set.filter { matches(it.pattern) && it.inEffectAt(setSource.slot) }
+            val twins = inEffect { it.sameVesesAs(pattern) }
             when {
                 twins.any { !it.pattern.lechumra || pattern.lechumra } -> {}
 
                 kept(pattern, decision) -> {
-                    twins.forEach { it.giveWay(setSource.slot) }
-                    // A weekday vest set by three is a fixed interval alone from the fourth (SSH 189:6:3).
-                    if (ves.weekdayVest == WeekdayVest.THREE_PERIODS_IN_FULL) {
-                        set
-                            .filter { pattern.keepsTheDaysOf(it.pattern) && it.inEffectAt(setSource.slot) }
-                            .forEach { it.giveWay(setSource.slot) }
-                    }
+                    // A weekday vest set by three is a fixed interval alone from its own fourth period (SSH 189:6:3).
+                    val madeAnInterval =
+                        if (ves.weekdayVest == WeekdayVest.THREE_PERIODS_IN_FULL && !pattern.lechumra) {
+                            inEffect { pattern.keepsTheDaysOf(it) }.filter { setSource.slot in it.hits }
+                        } else {
+                            emptyList()
+                        }
+                    (twins + madeAnInterval).forEach { it.giveWay(setSource.slot) }
                     set += k
                     // A flow a finding began, or was in, is that finding's, not a period off the pattern.
                     flagOffPattern(

@@ -73,7 +73,7 @@ follows it ("accept what BB rules").
   to 2). Shulchan Aruch's preset and its children start the seven days again after it instead, as SA 196:4 ("ואין להקל")
   and TH 2, 13:5 rule (for R. Mordechai Eliyahu inferred from DT pp. קלד to קלה, left to her rav); Chabad's does too, as
   the stricter side left to her rav, no Chabad sefer having been read on it. A day between day 1 and 7 with no bedikah
-  has a note to ask a rav, until mikvah night, in the Chassidish preset (BB 16:1, `separation.missed-middle-day`); the
+  has a note to ask a rav, until mikvah night, in the Chassidish preset (BB 16:2, `separation.missed-middle-day`); the
   other presets' poskim have day 1 and day 7 enough bedieved, so they have none. The owner decided both on 20 December
   2026, by his rule that a preset follows its own posek. Her answer is asked on Today (ADR 0087). A day 1 or last day
   whose recorded bedikos all count for no day, too early or after sunset, is missed the same way

@@ -20,6 +20,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
@@ -306,6 +307,13 @@ fun customVestos(
     base: PresetId = PresetId.UNSTORED,
     change: (VestosRules) -> VestosRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
+
+/** The rules of these settings that [other]'s have another value for, by key, as they are stored. */
+fun HalachicSettings.rulesUnlike(other: HalachicSettings): Map<String, String> {
+    val theirs = SettingsCodec.encode(other)
+    return (SettingsCodec.encode(this) - SettingsCodec.PRESET - SettingsCodec.BASE)
+        .filter { (key, value) -> theirs[key] != value }
+}
 
 /** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them. */
 fun HalachicSettings.uprootedByPasses(): HalachicSettings =

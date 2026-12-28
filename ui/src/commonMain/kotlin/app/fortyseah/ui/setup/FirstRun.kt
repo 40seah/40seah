@@ -248,6 +248,7 @@ private fun Question(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pastDoubleTap = rememberPastDoubleTap()
+    val next = { model.setup.nextStep(step) }
     StepPage(
         title,
         line,
@@ -260,7 +261,7 @@ private fun Question(
                         val onClick =
                             pastDoubleTap {
                                 onContinue()
-                                model.setup.nextStep(step)
+                                next()
                             }
                         MainButton(stringResource(onward), onClick, enabled = enabled)
                     }
@@ -268,7 +269,7 @@ private fun Question(
             },
         picture = picture,
         progress = model.setup.progress(step),
-        onSkip = if (skippable) pastDoubleTap { model.setup.nextStep(step) } else null,
+        onSkip = if (skippable) pastDoubleTap(next) else null,
         centered = centered,
         content = content,
     )

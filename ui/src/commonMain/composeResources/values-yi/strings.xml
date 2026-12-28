@@ -281,7 +281,7 @@
     <string name="rule_separation_vest_onah_on_mikvah_night">דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, אויף ליל טבילה</string>
     <string name="rule_separation_vest_onah_on_mikvah_night_short">וסת ליל טבילה</string>
     <string name="option_moves">ליל טבילה ווערט אפגעשטופט צו א שפעטערע נאכט</string>
-    <string name="option_moves_short">שפעטער</string>
+    <string name="option_moves_short">אפגעשטופט</string>
     <string name="rule_separation_moved_onto_yom_tov">א ליל טבילה וואס איז אפגעשטופט געווארן אויף א יום טוב נאכט</string>
     <string name="rule_separation_moved_onto_yom_tov_short">אפגעשטופט אויף יום טוב</string>
     <string name="option_stays">ליל טבילה בלייבט</string>
@@ -300,7 +300,8 @@
     <string name="option_by_itself_short">די עונה גייט פארביי</string>
     <string name="rule_vestos_weekday_vest">וויפיל מאל שטעלן א וסת אויף א טאג אין דער וואך</string>
     <string name="rule_vestos_weekday_vest_short">וסת אויף א טאג אין דער וואך</string>
-    <string name="option_three_periods">דריי מאל</string>
+    <string name="option_three_periods">דריי מאל, נאר לחומרא ביז א פערטע</string>
+    <string name="option_three_periods_short">דריי מאל</string>
     <string name="option_three_periods_in_full">דריי מאל, ווי יעדער וסת קבוע</string>
     <string name="option_three_periods_in_full_short">דריי, קבוע</string>
     <string name="option_four_periods">פיר מאל</string>
@@ -360,9 +361,8 @@
     <string name="missing_bedikah_note">קיין בדיקה איז נישט פארשריבן פאר יענעם טאג. ביז איר ענטפערט, רעכנט די עפ אז עס איז געווען.</string>
     <string name="missing_bedikah_from_sunrise">ענטפערט יא נאר פאר א בדיקה צווישן נץ החמה און שקיעה.</string>
     <string name="missing_bedikah_from_dawn">ענטפערט יא נאר פאר א בדיקה צווישן עלות השחר און שקיעה.</string>
-    <string name="missing_bedikah_if_add_a_day">אויב נישט, רוקט זיך ליל טבילה.</string>
-    <string name="missing_bedikah_if_add_a_day_if_checked_between">אויב נישט, רוקט זיך ליל טבילה. ביי טאג ז׳, אויב קיין בדיקה איז נישט פארשריבן זייט טאג א׳, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
-    <string name="missing_bedikah_if_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
+    <string name="missing_bedikah_moves">אויב נישט, רוקט זיך ליל טבילה.</string>
+    <string name="missing_bedikah_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="rav_question_next_thirtieth">דער קומענדיגער ל׳, נאך מער ווי איין חודש אן ל׳</string>
     <string name="rav_question_long_cycles_after_a_pause">לאנגע וועגן, נאך א הריון, לידה אדער מפלה</string>
     <string name="rav_question_months_after_a_birth">די כ״ד חדשים נאך א לידה, מיט א חודש העיבור מיטגערעכנט</string>
@@ -381,7 +381,7 @@
     <string name="option_waived">די עונה ווערט נדחה צוליב ליל טבילה</string>
     <string name="option_waived_short">די עונה נדחה</string>
     <string name="option_kept_after_night_onset">מען היט אפ נאך א ראיה ביינאכט; נאך א ראיה בייטאג ווערט די עונה נדחה</string>
-    <string name="option_kept_after_night_onset_short">לויט דער ראיה</string>
+    <string name="option_kept_after_night_onset_short">ראיה ביינאכט</string>
     <string name="rule_time_onah_edges">ווען אן עונה הייבט זיך אן און ענדיגט זיך</string>
     <string name="rule_time_onah_edges_short">עונה צייטן</string>
     <string name="option_sunrise_and_sunset">ביי נץ און שקיעה</string>
@@ -407,8 +407,8 @@
     <string name="rule_vestos_onah_beinonis_days">די טעג פון עונה בינונית</string>
     <string name="rule_vestos_onah_beinonis_days_short">די טעג</string>
     <string name="option_days_30_and_31">טאג ל׳ און טאג ל״א</string>
-    <string name="option_day_30_and_ask_on_31">טאג ל׳, און א רימיינדער טאג ל״א</string>
-    <string name="option_day_30_and_ask_on_31_short">ל׳, רימיינדער ל״א</string>
+    <string name="option_day_30_and_ask_on_31">טאג ל׳, און א דערמאנונג טאג ל״א</string>
+    <string name="option_day_30_and_ask_on_31_short">ל׳, דערמאנונג ל״א</string>
     <string name="option_day_30">טאג ל׳</string>
     <string name="option_day_31">טאג ל״א</string>
     <string name="option_day_31_and_30_after_short_month">טאג ל״א, און טאג ל׳ נאך א חודש חסר</string>
@@ -477,7 +477,7 @@
     <string name="rule_vestos_in_pregnancy_short">וסתות הערן אויף</string>
     <string name="option_at_three_months">פון דריי חדשים</string>
     <string name="option_at_three_months_short">פון דריי חדשים</string>
-    <string name="option_after_90_days">נאך 90 טעג</string>
+    <string name="option_after_90_days">נאך 90 טעג פון לעצטן ליל טבילה</string>
     <string name="option_after_90_days_short">נאך 90 טעג</string>
     <string name="option_when_entered">פונעם טאג וואס מען שרייבט עס איין</string>
     <string name="option_when_entered_short">ווען מען שרייבט איין</string>
@@ -624,11 +624,11 @@
     <string name="export_mismatch">די צוויי פאסווערטער זענען אנדערש.</string>
     <string name="export_save">סעיווט דעם פייל</string>
     <string name="import_title">צוריקשטעלן פון א פייל</string>
-    <string name="import_explain">לייגט צו די רעקארדס פון דעם פייל צו די וואס אויף דעם פאון. וואו ביידע האבן די זעלבע רעקארד, בלייבט די נייערע ענדערונג.</string>
+    <string name="import_explain">לייגט צו די רעקארדס פון דעם פייל צו די וואס אויף דעם פאון. וואו ביידע האבן די זעלבע רעקארד, בלייבט די נייערע ענדערונג. א פאון וואס האט נאכנישט קיין רעקארדס נעמט אויך דעם מנהג און די סעטינגס פון דעם פייל.</string>
     <string name="import_choose">קלייבט אויס א פייל</string>
     <string name="import_restore">שטעלט צוריק</string>
     <string name="import_done">צוריקגעשטעלט.</string>
-    <string name="import_done_minhag">צוריקגעשטעלט. דער מנהג איז יעצט %1$s.</string>
+    <string name="import_done_minhag">צוריקגעשטעלט. דער מנהג אויף דעם פאון איז %1$s.</string>
     <string name="import_wrong">דער פאסווארט עפנט נישט דעם פייל.</string>
     <string name="import_not_file">דאס איז נישט קיין עקספארט פייל פון דער עפ.</string>
     <string name="import_too_new">דער פייל איז פון א נייערער ווערסיע פון דער עפ. מאכט ערשט אן אפדעיט פון דער עפ.</string>
@@ -739,6 +739,7 @@
     <string name="kavua_ignore">איגנארירן</string>
     <string name="kavua_stop">אויפהערן עס צו האלטן</string>
     <string name="kavua_cancels_beinonis">קיין עונה בינונית בשעת עס האלט</string>
+    <string name="kavua_cancels_beinonis_from_day_30">קיין עונה בינונית נאך א ראיה אין זיין צייט, חוץ אויב ער פאלט פאר טאג ל׳</string>
     <string name="kavua_automatic">באשטימט פון זיך אליין</string>
     <string name="kavua_uprooted">אפגערייסן</string>
     <string name="entry_counts_for_vestos">ציילט פאר וסתות</string>

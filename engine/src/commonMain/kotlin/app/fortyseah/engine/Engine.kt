@@ -22,6 +22,7 @@ import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
+import app.fortyseah.engine.rules.recountsWithout
 import app.fortyseah.engine.rules.uncountedDays
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.EngineOnly
@@ -248,7 +249,10 @@ object Engine {
                     val asks = settings.separation.missedBedikahDay.asksHer
                     val asked = needed && asks && !missed && date !in uncounted
                     val forRav = needed && !asked
-                    MissingBedikah(cycle.bedikahDayNumber(date), asked, date, date in uncounted, missed, forRav)
+                    val startsAgain =
+                        asked && settings.separation.recountsWithout(date, cycle.sevenDays.first(), dates)
+                    val number = cycle.bedikahDayNumber(date)
+                    MissingBedikah(number, asked, date, date in uncounted, missed, forRav, startsAgain)
                 }
         return missing.firstOrNull { it.asked } ?: missing.lastOrNull { it.countedAsMissed }
             ?: missing.lastOrNull { it.forRav } ?: missing.lastOrNull()
