@@ -45,8 +45,7 @@ poskim. 40seah's clock fills in times of its own on such days (ADR 0010).
   nightfall. It cannot say whether such a day is dark, so the library does: when the sun does not reach even 16.1°.
 - **No time is made up.** Without a sunrise there is no dawn by minutes, so a fast where the sun never sets has an end
   and no beginning. On a night so short that dawn by minutes comes before nightfall, the Omer has a beginning and no
-  end. Kiddush
-  Levana that falls by day has no beginning where there is no nightfall.
+  end. Kiddush Levana that falls by day has no beginning where there is no nightfall.
 
 ## Consequences
 
