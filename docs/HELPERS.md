@@ -55,6 +55,7 @@ A value or piece that is missing is added here, once.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
   - `DatePicker`: how wide Material's date picker always is, so a narrower window draws it smaller.
   - `ClockWindow`: the shortest window with room for the clock `TimeDialog` shows.
+  - `HeadingsWindow`: the shortest window with room for the zmanim page's headings at larger text.
   - `Showcase`, `ShowcaseFloor`, `ShowcasedScreen`, `Finger`: the widest and the lowest a picture that plays the app's
     own screen is, the least height a `phoneTall` one is laid out at, and the finger in it.
   - `TimeIcon`: the icon beside a time in a day's square on the calendar.
@@ -259,8 +260,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 - `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint (the
   calendar and the zmanim page). The strip is one line of icons. A list that scrolls inside it hands
-  the pull over once it is at its top. Its content can read how far it is pulled down.
-- `PullDownHandle`: the handle along the top of the page, which opens or closes the strip when tapped.
+  the pull over once it is at its top. Its content is given the handle to place, which opens or closes the strip when
+  tapped and is read aloud as expandable, and can read how far it is pulled down. A window opened from the strip, such
+  as the date picker, stays when the strip closes.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Pager.kt`
 

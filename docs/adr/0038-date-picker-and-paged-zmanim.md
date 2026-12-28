@@ -1,6 +1,6 @@
 # 0038. One date picker with Hebrew labels, and the zmanim page in days
 
-- Status: Accepted
+- Status: Accepted, amended by [0142](0142-the-pull-down-is-seen-and-heard-and-a-short-page-opens-on-a-time.md)
 - Date: 2026-12-14
 
 ## Context
