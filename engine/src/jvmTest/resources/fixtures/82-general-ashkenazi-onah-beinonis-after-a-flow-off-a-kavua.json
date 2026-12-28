@@ -1,0 +1,27 @@
+{
+  "name": "General Ashkenazi: a flow off a vest kavua keeps onah beinonis beside it",
+  "notes": "Synthetic. As fixture 88 with a period on 5 May, which came off the kavua of 33 days, so its days 30 and 31 are kept beside its haflagah of 27, its date (28 Nisan) and the kavua (Shiurei Shevet Halevi 184:2:11). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-04-10", "2027-06-07"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-02-04T10:00" },
+    { "type": "sighting", "at": "2027-03-08T10:00" },
+    { "type": "sighting", "at": "2027-04-09T10:00" },
+    { "type": "sighting", "at": "2027-05-05T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-05-30": ["or-zarua"],
+      "day of 2027-05-31": ["haflagah27"],
+      "night of 2027-06-02": ["beinonis30"],
+      "day of 2027-06-03": ["beinonis30"],
+      "night of 2027-06-03": ["beinonis31", "or-zarua"],
+      "day of 2027-06-04": ["beinonis31", "hachodesh"],
+      "night of 2027-06-05": ["or-zarua"],
+      "day of 2027-06-06": ["kavua-haflagah33"]
+    },
+    "onahsComplete": true
+  }
+}

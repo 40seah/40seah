@@ -20,9 +20,26 @@ while no phone in use changes with the update.
 
 - **General Ashkenazi** (`PresetId.GENERAL_ASHKENAZI`, `general-ashkenazi`) is a root preset by Shiurei Shevet Halevi,
   read on the page images. Its cells are in the table of rulings, each with its place there. Where he does not rule, it
-  has Chassidish's stricter side. Where he rules in a way no option has, the cell says so, and a missed bedikah is
-  left to her rav for it. A bedikah counts from dawn as he rules, and dawn stays at 19.8°, though that is the lenient
-  side for it. The old key `standard-ashkenazi` still means Chassidish (ADR 0028), so it is not used.
+  has Chassidish's stricter side. A bedikah counts from dawn as he rules, and dawn stays at 19.8°, though that is the
+  lenient side for it. The old key `standard-ashkenazi` still means Chassidish (ADR 0028), so it is not used.
+- **What he rules is its value, and she can change it** (the owner, 28 December 2026). Where no option had his ruling
+  it is a new one, which Custom offers with any base and no other preset takes:
+
+  | Setting | New option | What it does |
+  |---|---|---|
+  | `vestos.beside-kavua` | `STRAY_AND_BEINONIS_KEPT` | Onah beinonis is kept after a flow off a vest kavua, or once one due before day 30 passed |
+  | `vestos.bedikah-blood` | `WITH_THE_FLOW_AFTER` | Blood on a bedikah sets vestos only when a flow follows |
+  | `vestos.in-pregnancy` | `AFTER_90_DAYS` | Vestos stop after ninety days, the one count in days where the app counts Hebrew months |
+  | `vestos.weekday-vest` | `THREE_PERIODS_IN_FULL` | Three set it in full, and a fourth makes it a fixed interval |
+  | `vestos.beinonis-bedikah-days` | `DAY_30_AND_ASK_ON_31` | Day 31's bedikah is asked for but does not hold her |
+  | `separation.missed-bedikah-day` | `ADD_A_DAY_IF_CHECKED_BETWEEN` | A missed day 7 adds a day only with a bedikah on a day between |
+  | `separation.day-31-on-mikvah-night` | `KEPT_AFTER_NIGHT_ONSET` | Day 31's night is set aside for mikvah night after a day onset |
+
+  The months after a birth stay 24 with a leap month counted, as his summary has them (189:33:5): he brings the
+  dispute over a 25th and does not decide it.
+- **An onah set aside for mikvah night is not kept that night.** The app showed her as separated by it even after the
+  mikvah, though the setting says it is set aside. `MikvahNightOnahs.withoutSetAside` now leaves it out, for the night
+  of day 31 and for an Or Zarua onah, under any preset. One that is for her rav still separates her.
 - **Groups.** `MinhagGroup` is in `:zmanim`, its name in `:zmanim-ui` and the list under headings, `GroupedChoices`, in
   `:design`, so both apps have one of each. A preset names its group, and the general one is its first. A group is only
   where a preset is listed: what a child takes its values from is still its `root`, so Chassidish and Chabad go on
@@ -40,11 +57,12 @@ while no phone in use changes with the update.
   stays Chassidish. When a restore does change the minhag, the page says which one it is now.
 
 `SettingsTest`, `GeneralAshkenaziPresetTest`, `ReplayTest`, `SetupQuestionsTest`, `LockAndExportTest` and golden fixtures 70
-to 73 hold these.
+to 88 hold these.
 
 ## Consequences
 
-- No preset's values changed, so `Engine.RULES_NUMBER` does not go up for this.
+- No other preset's values changed. `Engine.RULES_NUMBER` goes up to 9 for the onah set aside for mikvah night: under
+  a Custom with one, or R. Mordechai Eliyahu's preset, that night is no longer shown as separated.
 - An older version of the app that is sent a calendar under General Ashkenazi asks to be updated, as for any preset it
   does not know.
 - The short sources under Help are written for Chassidish's rulings. Under General Ashkenazi, as under every other

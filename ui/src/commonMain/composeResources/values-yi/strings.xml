@@ -301,6 +301,8 @@
     <string name="rule_vestos_weekday_vest">וויפיל מאל שטעלן א וסת אויף א טאג אין דער וואך</string>
     <string name="rule_vestos_weekday_vest_short">וסת אויף א טאג אין דער וואך</string>
     <string name="option_three_periods">דריי מאל</string>
+    <string name="option_three_periods_in_full">דריי מאל, ווי יעדער וסת קבוע</string>
+    <string name="option_three_periods_in_full_short">דריי, קבוע</string>
     <string name="option_four_periods">פיר מאל</string>
     <string name="rule_vestos_kavua_past_a_short_month">א וסת קבוע אויף ל׳ וואס האט איבערגעשפרונגען א חודש אן ל׳</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">וסת קבוע אויף ל׳</string>
@@ -322,6 +324,8 @@
     <string name="rule_separation_missed_bedikah_day_short">א׳ אדער ז׳ אן א בדיקה</string>
     <string name="option_add_a_day">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, לייגט מען צו א טאג</string>
     <string name="option_add_a_day_short">מען לייגט צו א טאג</string>
+    <string name="option_add_a_day_if_checked_between">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, לייגט מען צו א טאג. ביי טאג ז׳, אויב קיין בדיקה איז נישט פארשריבן אין די טעג דערצווישן, ציילט איר איבער</string>
+    <string name="option_add_a_day_if_checked_between_short">1 טאג אדער 7</string>
     <string name="status_bedikah_missing_asked">קיין בדיקה נישט פארשריבן אויף טאג %1$s · זענט איר בודק געווען?</string>
     <string name="bedikah_before_sunrise">%1$s · פאר נץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · פאר עלות השחר</string>
@@ -357,6 +361,7 @@
     <string name="missing_bedikah_from_sunrise">ענטפערט יא נאר פאר א בדיקה צווישן נץ החמה און שקיעה.</string>
     <string name="missing_bedikah_from_dawn">ענטפערט יא נאר פאר א בדיקה צווישן עלות השחר און שקיעה.</string>
     <string name="missing_bedikah_if_add_a_day">אויב נישט, רוקט זיך ליל טבילה.</string>
+    <string name="missing_bedikah_if_add_a_day_if_checked_between">אויב נישט, רוקט זיך ליל טבילה. ביי טאג ז׳, אויב קיין בדיקה איז נישט פארשריבן זייט טאג א׳, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="missing_bedikah_if_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="rav_question_next_thirtieth">דער קומענדיגער ל׳, נאך מער ווי איין חודש אן ל׳</string>
     <string name="rav_question_long_cycles_after_a_pause">לאנגע וועגן, נאך א הריון, לידה אדער מפלה</string>
@@ -375,6 +380,8 @@
     <string name="option_ask_rav_short">פרעגט א רב</string>
     <string name="option_waived">די עונה ווערט נדחה צוליב ליל טבילה</string>
     <string name="option_waived_short">די עונה נדחה</string>
+    <string name="option_kept_after_night_onset">מען היט אפ נאך א ראיה ביינאכט; נאך א ראיה בייטאג ווערט די עונה נדחה</string>
+    <string name="option_kept_after_night_onset_short">לויט דער ראיה</string>
     <string name="rule_time_onah_edges">ווען אן עונה הייבט זיך אן און ענדיגט זיך</string>
     <string name="rule_time_onah_edges_short">עונה צייטן</string>
     <string name="option_sunrise_and_sunset">ביי נץ און שקיעה</string>
@@ -400,6 +407,8 @@
     <string name="rule_vestos_onah_beinonis_days">די טעג פון עונה בינונית</string>
     <string name="rule_vestos_onah_beinonis_days_short">די טעג</string>
     <string name="option_days_30_and_31">טאג ל׳ און טאג ל״א</string>
+    <string name="option_day_30_and_ask_on_31">טאג ל׳, און א רימיינדער טאג ל״א</string>
+    <string name="option_day_30_and_ask_on_31_short">ל׳, רימיינדער ל״א</string>
     <string name="option_day_30">טאג ל׳</string>
     <string name="option_day_31">טאג ל״א</string>
     <string name="option_day_31_and_30_after_short_month">טאג ל״א, און טאג ל׳ נאך א חודש חסר</string>
@@ -468,6 +477,8 @@
     <string name="rule_vestos_in_pregnancy_short">וסתות הערן אויף</string>
     <string name="option_at_three_months">פון דריי חדשים</string>
     <string name="option_at_three_months_short">פון דריי חדשים</string>
+    <string name="option_after_90_days">נאך 90 טעג</string>
+    <string name="option_after_90_days_short">נאך 90 טעג</string>
     <string name="option_when_entered">פונעם טאג וואס מען שרייבט עס איין</string>
     <string name="option_when_entered_short">ווען מען שרייבט איין</string>
     <string name="rule_vestos_kavua_after_birth">א וסת קבוע אין די כ״ד חדשים נאך א לידה</string>
@@ -498,6 +509,8 @@
     <string name="rule_vestos_bedikah_blood_short">בלוט ביי א בדיקה</string>
     <string name="option_no_vest">מאכט נישט קיין וסת</string>
     <string name="option_no_vest_short">נישט קיין וסת</string>
+    <string name="option_with_the_flow_after">נאר ווען עס קומט א ראיה דערנאך: ביידע טעג, און אן א ריינעם טאג דערצווישן, נאר דער טאג פון דער בדיקה</string>
+    <string name="option_with_the_flow_after_short">ווען א ראיה קומט נאך</string>
     <string name="option_as_a_sighting">וסתות פון דער בדיקה, ווי פון א ראיה</string>
     <string name="option_as_a_sighting_short">ווי פון א ראיה</string>
     <string name="option_after_three">נאכדעם וואס עס איז געווען פאר דריי ראיות, די עונה פאר יעדן וסת</string>
@@ -514,6 +527,8 @@
     <string name="rule_vestos_beside_kavua_short">ראיה נישט אויפן וסת</string>
     <string name="option_stray_kept">מען היט אויך אפ איר יום החודש און הפלגה</string>
     <string name="option_stray_kept_short">מען היט אויך אפ</string>
+    <string name="option_stray_and_beinonis_kept">מען היט אויך אפ איר יום החודש און הפלגה, און די עונה בינונית, אויך ווען דער וסת קבוע גייט פארביי פאר טאג ל׳</string>
+    <string name="option_stray_and_beinonis_kept_short">אויך עונה בינונית</string>
     <string name="rule_vestos_beinonis_in_early_pregnancy">עונה בינונית אין אנהייב הריון, ווען עס קומט נישט קיין ראיה</string>
     <string name="rule_vestos_beinonis_in_early_pregnancy_short">אנהייב הריון</string>
     <string name="option_days_60_and_90">טעג ל׳, ס׳ און צ׳</string>
@@ -797,7 +812,7 @@
     <string name="zman_custom_text">אייער מנהג ווערט אייגענע, נאכאמאל פון %1$s, און נאר דער זמן טוישט זיך. פרעגט אייער רב פריער.</string>
     <string name="zman_custom_confirm">איבערגיין צו אייגענע</string>
     <string name="minhag_times_title">אויסטוישן אייערע זמנים?</string>
-    <string name="minhag_times_text">דער מנהג האט זיינע אייגענע זמנים. ווען איר קלייבט אים, ווערן די דא געטוישט, און אייערע קומען נישט צוריק:</string>
+    <string name="minhag_times_text">דער מנהג האט זיינע אייגענע זמנים. ווען איר קלויבט אים, ווערן די דא געטוישט, און אייערע קומען נישט צוריק:</string>
     <string name="minhag_times_line">%1$s: %2$s אנשטאט %3$s</string>
     <string name="minhag_times_confirm">אויסטוישן</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->

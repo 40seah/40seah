@@ -13,6 +13,7 @@ import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.VestosRules
+import app.fortyseah.engine.rules.WeekdayVest
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -112,6 +113,12 @@ internal class KavuaFinder(
 
                 kept(pattern, decision) -> {
                     twins.forEach { it.giveWay(setSource.slot) }
+                    // A weekday vest set by three is a fixed interval alone from the fourth (SSH 189:6:3).
+                    if (ves.weekdayVest == WeekdayVest.THREE_PERIODS_IN_FULL) {
+                        set
+                            .filter { pattern.keepsTheDaysOf(it.pattern) && it.inEffectAt(setSource.slot) }
+                            .forEach { it.giveWay(setSource.slot) }
+                    }
                     set += k
                     // A flow a finding began, or was in, is that finding's, not a period off the pattern.
                     flagOffPattern(

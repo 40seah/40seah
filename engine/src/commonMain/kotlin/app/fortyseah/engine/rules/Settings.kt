@@ -4,6 +4,9 @@ import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.plusHebrewMonths
+import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
@@ -182,6 +185,9 @@ enum class Day31OnMikvahNight {
     /** Kept like day 30: on mikvah night it goes by [SeparationRules.vestOnahOnMikvahNight]. */
     KEPT,
 
+    /** Kept so after a sighting by night, and set aside after one by day (SSH 189:1:5). */
+    KEPT_AFTER_NIGHT_ONSET,
+
     /** Mikvah night stays, with a note to ask a rav. */
     ASK_RAV,
     WAIVED,
@@ -200,12 +206,17 @@ enum class MovedOntoYomTov {
 enum class WeekdayVest(
     /** The equal intervals between them, one fewer than the periods; null for as many as a fixed interval needs. */
     val intervals: Int?,
+    /** Those set it like any other vest kavua; if not, it is kept only lechumra until a fixed interval's periods. */
+    val inFull: Boolean,
 ) {
-    /** Three periods (BB 30:1). */
-    THREE_PERIODS(2),
+    /** Three periods, kept lechumra until the fourth (BB 30:1). */
+    THREE_PERIODS(intervals = 2, inFull = false),
+
+    /** Three set it in full, and from the fourth it is a fixed interval instead (SSH 189:6:2 to 3). */
+    THREE_PERIODS_IN_FULL(intervals = 2, inFull = true),
 
     /** Four, as a fixed interval needs ([FixedRules.kavuaTimes]). */
-    FOUR_PERIODS(null),
+    FOUR_PERIODS(intervals = null, inFull = true),
 }
 
 /** A vest kavua on the 30th whose periods skip a month that has no 30th. */
@@ -316,6 +327,9 @@ enum class MissedBedikahDay(
 ) {
     /** If she missed it, a day is added (BB 16:1 to 2). */
     ADD_A_DAY,
+
+    /** As [ADD_A_DAY], but day 7 only with a bedikah on a day between; if not, as [RECOUNT] (SSH 196:4:5 to 7). */
+    ADD_A_DAY_IF_CHECKED_BETWEEN,
 
     /** If she missed it, the seven days start again after it (TH 2, 13:5). */
     RECOUNT,
@@ -522,9 +536,15 @@ private const val IN_A_ROW = 3
 private const val DAYS_FROM_DAY_30 = 2
 
 /** Which days of onah beinonis need a bedikah. */
-enum class BeinonisBedikahDays {
-    DAYS_30_AND_31,
-    DAY_30,
+enum class BeinonisBedikahDays(
+    /** What a second day of it asks for; null for nothing. */
+    val onSecondDay: BedikahOnOnah?,
+) {
+    DAYS_30_AND_31(BedikahOnOnah.REQUIRED),
+
+    /** Day 30's is needed; day 31's is asked for, and she is permitted without it (SSH 184:9:8). */
+    DAY_30_AND_ASK_ON_31(BedikahOnOnah.REMINDER_ONLY),
+    DAY_30(null),
 }
 
 /** When the bedikah on a day of onah beinonis is done. */
@@ -606,12 +626,15 @@ enum class OnahRestriction {
 
 /** When vestos stop for a pregnancy. */
 enum class PregnancyStops(
-    /** The Hebrew months after the last mikvah from which vestos stop, or the entry if later; null from the entry. */
-    val months: Int?,
+    /** The day vestos stop from, by the day of the last mikvah night, or the entry if later; null from the entry. */
+    val from: ((LocalDate) -> LocalDate)?,
 ) {
-    /** From three Hebrew months after the last mikvah, or the entry if later (Code of Jewish Family Purity, p. 75). */
-    AT_THREE_MONTHS(months = 3),
-    WHEN_ENTERED(months = null),
+    /** From three Hebrew months after the last mikvah (Code of Jewish Family Purity, p. 75). */
+    AT_THREE_MONTHS({ it.plusHebrewMonths(3) }),
+
+    /** After ninety full days from the last mikvah night (SSH 189:33:1). */
+    AFTER_90_DAYS({ it.plusDays(90) }),
+    WHEN_ENTERED(null),
 }
 
 /** Vestos after a birth. */
@@ -651,6 +674,12 @@ enum class BesideKavua {
     /** Its date and haflagah are kept beside the kavua; onah beinonis is not. */
     STRAY_KEPT,
 
+    /**
+     * As [STRAY_KEPT], and onah beinonis too: from a flow off the kavua, and from one on it when the kavua's next onah
+     * is before day 30, so that it passed (SSH 184:2:11; 189:1:3; 189:15:3).
+     */
+    STRAY_AND_BEINONIS_KEPT,
+
     /** Only the kavua is kept until it is uprooted. */
     KAVUA_ONLY,
 }
@@ -663,9 +692,17 @@ enum class BedikahBlood(
     val leadPeriods: Int?,
     /** The most onahs before a flow that such a bedikah can be, and have its onah kept; null with [leadPeriods]. */
     val leadOnahs: Int?,
+    /** It sets its vestos only once a flow follows it, onah beinonis too. */
+    val onceFlowFollows: Boolean = false,
 ) {
     /** It sets no vest. */
     NO_VEST(leadPeriods = null, leadOnahs = null),
+
+    /**
+     * It sets no vest unless a flow follows: after a clean day between, both days are kept, and with none it is the
+     * onset itself (SSH 184:6:4; 190:54:3 and 5).
+     */
+    WITH_THE_FLOW_AFTER(leadPeriods = null, leadOnahs = null, onceFlowFollows = true),
 
     /** It is the onset, like a sighting; a flow that follows belongs to the same period. */
     AS_A_SIGHTING(setsVestos = true, leadPeriods = null, leadOnahs = null),

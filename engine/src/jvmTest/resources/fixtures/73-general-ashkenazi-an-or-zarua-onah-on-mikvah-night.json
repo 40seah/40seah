@@ -7,10 +7,12 @@
   "entries": [
     { "type": "sighting", "at": "2027-01-03T10:00" },
     { "type": "sighting", "at": "2027-01-20T10:00" },
-    { "type": "hefsek", "at": "2027-01-24T15:00" }
+    { "type": "hefsek", "at": "2027-01-24T15:00" },
+    { "type": "mikvah", "at": "2027-01-31T21:00" }
   ],
   "expect": {
     "mikvahNight": "2027-01-31",
-    "flags": ["or-zarua-on-mikvah-night-bedikah"]
+    "flags": ["or-zarua-on-mikvah-night-bedikah"],
+    "separatedBy": { "2027-01-31T23:00": null, "2027-02-01T12:00": "onah" }
   }
 }

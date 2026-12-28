@@ -244,9 +244,9 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 - `chassidish`: On day 30 and on day 31; she stays separated until it is done; he asks her before relations (`DAYS_30_AND_31`)
   - Who holds it: BB 11:1 ("נוהג בו פרישה ובדיקה", days 30 and 31), 11:3, 11:9 ("אסורה לבעלה עד שתבדוק"), 11:12 ("אסור לבא עליה עד שישאלנה אם היא טהורה"); SA 189:4 ("דינה כוסת קבוע")
   - Who holds otherwise: Day 30 only (its only day of onah beinonis): SAH 189 s.k. 1 ("בו ביום"). The booklet and ADR 0027: day 30 only
-- `general-ashkenazi`: On day 30 and on day 31; she stays separated until it is done (`DAYS_30_AND_31`)
-  - Who holds it: SSH 184:9:2, p. שפב [389] (a bedikah on both days; after a night onset, by the letter of the law none on the day of day 31, unless she feels her usual signs); 184:9:8, p. שפג [390] ("ובוסת קבוע או בעונה בינונית ביום ל' ולא בדקה, אסורה עד שתבדוק")
-  - Who holds otherwise: Day 30 only (`DAY_30`): as Chassidish. After the fact SSH 184:9:8 permits her with no bedikah on day 31 if she checked on day 30 ("מותרת בדיעבד, אך לכתחילה תבדוק"), which no option has, so the stricter side is kept
+- `general-ashkenazi`: On day 30 and on day 31; she stays separated until day 30's is done, and is permitted without day 31's (`DAY_30_AND_ASK_ON_31`)
+  - Who holds it: SSH 184:9:2, p. שפב [389] (a bedikah on both days; after a night onset, by the letter of the law none on the day of day 31, unless she feels her usual signs); 184:9:8, p. שפג [390] ("ובוסת קבוע או בעונה בינונית ביום ל' ולא בדקה, אסורה עד שתבדוק. וביום ל"א אם לא בדקה בו - אך בדקה ביום ל' - מותרת בדיעבד, אך לכתחילה תבדוק")
+  - Who holds otherwise: Separated until day 31's is done too (`DAYS_30_AND_31`), and day 30 only (`DAY_30`): as Chassidish
 - `chabad`: Day 30 (`DAY_30`); she stays separated until it is done
   - Who holds it: SAH 189 s.k. 1, p. קכו [27194:130] ("וגם צריכה לבדוק עצמה בו ביום לכתחלה"); TK 24:17, p. תרב [26966:244]
   - Who holds otherwise: Days 30 and 31: BB 11:1
@@ -427,9 +427,9 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 - `chassidish`: Kept like day 30, so mikvah night moves (`KEPT`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: BB 18:6, p. ריט [239], leaves it to a rav ("תעשה שאלת חכם"); the stricter side keeps day 31 as day 30 (BB 18:5)
   - Who holds otherwise: Ask a rav, mikvah night stays (`ASK_RAV`): BB 18:6; n. טו, pp. ריח-ריט [238-239]: the case where day 31 is not also the date ("[ולא הוי ביום החודש]"), even when the vest was seen at night; for a pregnant or nursing woman "יש להקל" (Pischa Zuta 29, with the Sidrei Taharah; Taharas Yisrael). Megged: lenient more widely. Agurah, lenient only in great need, otherwise keeps it
-- `general-ashkenazi`: Kept like day 30 (`KEPT`): the stricter side, left to her rav, as his ruling goes by the onset and no option does
-  - Who holds it: SSH 189:1:5, p. שצג [400]: after a night onset the night of day 31 is no easier than that of day 30, and is permitted only in great need when it is not the date; p. קה [112]
-  - Who holds otherwise: After a day onset it is permitted (there: "אך בליל ל"א כשחל ליל טבילה, מותר"). Also as Chassidish
+- `general-ashkenazi`: After a sighting by night, kept like day 30; after one by day, set aside (`KEPT_AFTER_NIGHT_ONSET`)
+  - Who holds it: SSH 189:1:5, p. שצג [400] (after a day onset: "אך בליל ל"א כשחל ליל טבילה, מותר"; after a night one: "אין מקילים בין בליל ל' ובין בליל ל"א", but in great need on the night of day 31 when it is not the date); p. קה [112]
+  - Who holds otherwise: As Chassidish
 - `chabad`: Waived (`WAIVED`); moot, as Chabad keeps day 30 only
   - Who holds it: SAH 189 s.k. 1 ("ולהלכה אין לנו אלא דברי השלחן ערוך", day 30 only); KDT 8:7
   - Who holds otherwise: Ask a rav: BB 18:6
@@ -843,16 +843,16 @@ line on it.
 - `chassidish`: Three periods on one weekday, a fixed number of weeks apart, set it kept lechumra until a fourth makes it a vest kavua to accept (`THREE_PERIODS`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: BB 30:1, pp. שעא-שעג [391-393]: three sightings on the same weekday, the same weeks apart, set it; 30:2: two haflagos of 22, 29 or 36 days. Kept only lechumra at three, until a fourth, is the owner's departure from BB's vest at three, with no sefer for it
   - Who holds otherwise: Four, as a fixed interval needs (`FOUR_PERIODS`): the app before this setting; no sefer read for it yet. A dilug's thresholds are unchanged
-- `general-ashkenazi`: As Chassidish (`THREE_PERIODS`), left to her rav: SSH sets it in full at three, which the app has no option for
-  - Who holds it: SSH 189:6:2, p. שצד [401] ("ונקבע בג' ראיות כוסת החדש"); a fourth makes it a haflagah (189:6:3; p. קיב [119])
-  - Who holds otherwise: Kept lechumra at three: the stricter default. Also as Chassidish
+- `general-ashkenazi`: Three periods make it a vest kavua to accept, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`)
+  - Who holds it: SSH 189:6:2, p. שצד [401] ("ונקבע בג' ראיות כוסת החדש"); a fourth makes it a haflagah (189:6:3, there: "שראתה ד' פעמים תולין דהוא וסת הפלגה ואינו נידון כוסת השבוע"; p. קיב [119])
+  - Who holds otherwise: Kept lechumra at three (`THREE_PERIODS`): as Chassidish
 - `chabad`: As Chassidish (`THREE_PERIODS`), moot in the app: it looks for a weekday vest only among intervals counted in days, and here the haflagah is counted in onahs, a gap for later work **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: As Chassidish (`THREE_PERIODS`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `ovadia-yosef`: As the root (`THREE_PERIODS`), left to her rav: his own posek sets every kind of vest, the weekday included, in full at three, which the app has no option for
+- `ovadia-yosef`: As the root (`THREE_PERIODS`), left to her rav: his own posek sets every kind of vest, the weekday included, in full at three, as the option of General Ashkenazi
   - Who holds it: THK 16:2 to 16:7 (every kind, set three times in a row), as cited for `vestos.kavua-activation`
   - Who holds otherwise: Kept lechumra at three: the root's stricter default
 
@@ -861,9 +861,9 @@ line on it.
 - `chassidish`: Its date and haflagah are kept beside the kavua; onah beinonis is not (`STRAY_KEPT`), as the app did before this setting (a test checks it)
   - Who holds it: BB 8:23 to 24, pp. פח to פט [108 to 109] ("צריכה לחוש לראיה זו שלא היתה בזמן קביעתה, בין ליום החודש, ובין להפלגה ... אבל א"צ לחוש לעונה בינונית"), citing Sidrei Taharah 189:2 and SAH 189 s.k. 2 (his n. כד); SA 189:14, p. פ [103] ("ושינתה ליום שלשים זה וזה אסורים"); RME DTH 7:8, p. 102 [100] ("צריכה לחשש גם לוסת הקבוע וגם לשלשת התאריכים. ויש אומרים שאינה צריכה לחשש לעונה בינונית, וכן הלכה")
   - Who holds otherwise: Only the kavua until it is uprooted, as one may read ROY THK 16:11, p. רלז [236] ("בעונת וסתה הקבוע בלבד, ואינו צריך לחשש לתאריכים אחרים כל זמן שלא עקרה קביעות וסתה הקודמת"), a general statement (ADR 0046; the ROY preset keeps both); the Code of Jewish Family Purity, pp. 72 to 74. Onah beinonis too once the kavua day passes with no flow: the Chavas Daas, biurim 189:2 (BB 8 n. כד*, referring to n. כב); Sugah Bashoshanim 5:24 (BB 8 n. כב); BB 8:17 brings it as "ויש מחמירין"
-- `general-ashkenazi`: Its date and haflagah are kept beside the kavua; onah beinonis is not (`STRAY_KEPT`)
-  - Who holds it: SSH 189:14:1, p. שצז [404] ("שניהם אסורים"), of the date and the haflagah
-  - Who holds otherwise: As Chassidish. SSH himself keeps onah beinonis too once the kavua passed with no sighting, or a flow came off it, until she sees on the kavua again, which no option has: 184:2:11, p. שפ [387] ("וביום הוסת לפי הראי' האחרונה, ובעונה בינונית"); 189:1:3, p. שצג [400]; 189:15:3 to 4, p. שצז [404]
+- `general-ashkenazi`: Its date and haflagah are kept beside the kavua, and onah beinonis too: from a flow off the kavua, and where the kavua's next onah is before day 30 and passes with no sighting (`STRAY_AND_BEINONIS_KEPT`)
+  - Who holds it: SSH 189:14:1, p. שצז [404] ("שניהם אסורים"), of the date and the haflagah; onah beinonis from a flow off it: 184:2:11, p. שפ [387] ("וביום הוסת לפי הראי' האחרונה, ובעונה בינונית"); once it passed: 189:1:3, p. שצג [400] ("אבל אם וסתה הקבוע קצר מל' יום כשלא ראתה בזמן וסתה יש לחוש לעו"ב, [ונכון לחוש ככל עו"ב גם לל"א ומעל"ע ועונת או"ז]"), and 189:15:3, p. שצז [404]. When a fixed interval's flow is three whole intervals late, 189:15:4 drops that interval until she sees on it again, which the app does not do
+  - Who holds otherwise: Onah beinonis is not kept (`STRAY_KEPT`): as Chassidish
 - `chabad`: Its date and haflagah are kept beside the kavua; onah beinonis is not (`STRAY_KEPT`)
   - Who holds it: KDT 8:11, pp. ל to לא [181658:46 to 47] ("ולוסתה החדש שאינו קבוע (ליום החודש ולהפלגה, אבל לא לעונה בינונית)"); SAH 189 s.k. 2, p. קכז [27194:131] ("ואינה צריכה לחוש לעונה בינונית אפילו שינתה וסתה פעם ושתים")
   - Who holds otherwise: Only the kavua: as one may read ROY THK 16:11. Onah beinonis too once the kavua day passes with no flow: Chavas Daas, biurim 189:2
@@ -908,8 +908,8 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds it: SA 189:33 ("עשרים וארבעה חודש"), counted in Hebrew months as all halachic dates are in the app
   - Who holds otherwise: Whether the 24 months are Hebrew months, and how a leap month counts: no sefer read on it yet; TK n. 152 on the months of pregnancy may bear on it
 - `general-ashkenazi`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: Two full years, so 25 months where one is a leap month: SSH p. לא [38], explaining Shach 184:18 ("דאינם כ"ד חודש בדוקא, אלא שתי שנים מלאות, ועם חדש העיבור הו"ל כ"ה חדש")
+  - Who holds it: SSH 189:33:5, p. תא [408] ("כל כ"ד חדש מהלידה")
+  - Who holds otherwise: Two full years, so 25 months where one is a leap month: Shach 184:18, as SSH pp. לא to לב [38 to 39] explains it ("אלא שתי שנים מלאות, ועם חדש העיבור הו"ל כ"ה חדש"). SSH brings there the Plaisi's question on it, that here all agree the leap month is one of the 24, and the Chasam Sofer's proof for it, and does not decide
 - `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
@@ -924,7 +924,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
   - Who holds otherwise: Whether they end on the 30th where the last month has one: no sefer found on it
 - `general-ashkenazi`: As Chassidish **(ADR 0105)**
   - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish. The three months of a pregnancy as 90 days: SSH 189:33:1, p. תא [408]
+  - Who holds otherwise: as Chassidish. A pregnancy is counted in days here, not months (`vestos.in-pregnancy`)
 - `chabad`: As Chassidish **(ADR 0105; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
@@ -937,9 +937,9 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `chassidish`: Vestos stop from three months, also today (`AT_THREE_MONTHS`)
   - Who holds it: BB 22:3 with s.k. ב to ד and ו, pp. רפא to רפג [301 to 303] (three months counted from the last mikvah night, "ומונין ג' חדשים מליל טבילתה האחרונה", once the pregnancy is known; "לא נשתנה ההלכה בשביל זה"); SA 189:33 (three months) and 189:34 ("משהוכר עוברה ... אינה חוששת לוסתה הראשון"), pp. צו to צח; SA 184:7 (both as BB 22 s.k. ו cites them); R. Meir Amsel (המאור 237); Shiurei Shevet Halevi; Chut Shani
   - Who holds otherwise: Once the pregnancy is clear: Igros Moshe YD 3:52 (with a bedikah lechatchilah) and 3:56:4. But YD 4:17:1: "in practice one should not be lenient", with a bedikah
-- `general-ashkenazi`: Vestos stop from three months (`AT_THREE_MONTHS`)
-  - Who holds it: SSH 184:7:1, p. שפב [389] ("לאחר ג' חדשים שלמים מתחילת עיבורה ... ומשערים בדרך כלל מליל טבילה האחרון"); 189:33:1, p. תא [408]
-  - Who holds otherwise: As Chassidish. SSH 189:33:1 counts the three months as 90 days from the last mikvah night, a day or two more than most three Hebrew months, and no option does
+- `general-ashkenazi`: Vestos stop after ninety days from the last mikvah night (`AFTER_90_DAYS`)
+  - Who holds it: SSH 189:33:1, p. תא [408] ("לאחר ג' חדשים מלאים לעיבורה - שהוא צ' יום מליל טבילה האחרון שקודם העיבור"); 184:7:1, p. שפב [389]; p. ל [37] ("דבעינן חדשים מלאים שהם צ' יום")
+  - Who holds otherwise: Three Hebrew months, most often a day or two less (`AT_THREE_MONTHS`): as Chassidish
 - `chabad`: From three months (`AT_THREE_MONTHS`), counted in Hebrew months, not ninety days
   - Who holds it: KDT 11:1, p. לז [181658:53] ("מעוברת שעברו עליה ג' חדשים והוכר עוברה": a vest kavua does not apply); Hendel (from the 4th month; OCR only); SA 189:33 to 34. How the three months are counted is open: TK n. 152, p. תרנב [26966:294], brings the Tzemach Tzedek (Shu"t EH 316:11), ninety days, and the Tosfos Yom Tov and the Gra, months, without deciding; the app counts three Hebrew months from the last mikvah
   - Who holds otherwise: Once the pregnancy is clear: Igros Moshe YD 3:52. A pregnant woman sets a vest: Bach 189:44
@@ -1072,9 +1072,9 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `chassidish`: Sets no vest (`NO_VEST`)
   - Who holds it: BB 10:7 and s.k. ו, p. קא [121] ("וכן בראתה על עד הבדוק נוהגין להורות שאינה צריכה לחוש לאותו יום בחודש שלאחריו"; Harei Besamim, the Levush); R. M. A. Freund (BB haskamah, note ב: "דרק בג"פ חיישינן לווסת במצאה על עד הבדוק"); ROY TH 1, 2:3 note ("ובשל סופרים הלך אחר המיקל"); RME DT pp. כז to כח [36 to 37]. BB 10:7: one finding sets no vest; three findings on the same date, or at equal intervals, set a vest as a full sighting ("נקבע לה כמו בראיה גמורה", p. קב [122]); `vestos.findings-set-a-vest` sets that vest. Even one finding on the date of an earlier vest keeps that date from being uprooted, and can join later flows to set a vest kavua (BB 10 s.k. ז, p. קב [122])
   - Who holds otherwise: A flow within 24 hours of the bedikah is reckoned (date, haflagah, onah beinonis) from the bedikah's onah: "יש מורין", R. Friedman (BB 10:8 and s.k. ח, p. קב [122]; she asks a rav). A sighting: SA 190:54 ("חוץ מכתמי עד הבדוק לה שהם מטמאים בכל שהן והרי הן כראיות לכל דבר"); RME DTH 6:7 Q&A ו, p. 94 [92] ("תחשוש לווסת מהבדיקה ולא מהראיה"), posthumous edition only. No vest at first; after three periods each with such a bedikah one or two onahs before the flow, the onah before each vest: ROY THK 2:8. That, and the bedikah's onah even once ("וטוב להחמיר"): THK 2:8
-- `general-ashkenazi`: Sets no vest (`NO_VEST`)
-  - Who holds it: SSH 190:54:3, p. תיב [419] ("אך למעשה מנהג העולם להקל עד ג"פ")
-  - Who holds otherwise: As Chassidish. SSH 190:54:3 sees room to keep it even once, where that is not in the way of a need such as mikvah night; and when the flow comes some days after such a bedikah, she keeps both days (190:54:5; 184:6:4, p. שפב [389]), which no option has
+- `general-ashkenazi`: Alone it sets no vest. When a flow follows after a clean day or more, both days are kept; when it comes that day or the next, the bedikah is the onset (`WITH_THE_FLOW_AFTER`) **(inferred: the bedikah's day has onah beinonis too)**
+  - Who holds it: SSH 190:54:3, p. תיב [419] ("אך למעשה מנהג העולם להקל עד ג"פ"); 190:54:5, there ("יש לחוש לוסת בין מיום הבדיקה ובין מיום השני של עיקר הוסת, אבל כשלא הפסיקה הרבה, עיקר הראי' היא מיום הראשון"); 184:6:4, p. שפב [389] ("ואח"כ הפסיקה יום או כמה ימים ... ולמחר בא הוסת בשפע, עיקר ראייתה ביום הראשון"); pp. כט to ל [36 to 37]
+  - Who holds otherwise: As Chassidish. SSH 190:54:3 sees room to keep it even once, where that is not in the way of a need such as mikvah night
 - `chabad`: A sighting: the bedikah is the onset, and a flow that follows belongs to the same period (`AS_A_SIGHTING`)
   - Who holds it: KDT 8:17, p. לג [181658:49] ("אבל דם הנמצא על עד הבדיקה ... כראיה ממש לכל דיני וסתות"); SA 190:54 as printed with SAH, and SAH 190 s.k. 121 to 122, p. רב [27194:206] (an unchecked cloth is only a stain); Hendel p. 174 [85199:170], item 9 (a flow within 7 days of the bedikah: her vestos go by the bedikah's time)
   - Who holds otherwise: A flow more than 7 days after the bedikah: by both times, Hendel item 9 (see the note below). No vest: BB 10:7; ROY TH 1, 2:3 note; RME DT pp. כז to כח
@@ -1179,9 +1179,9 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `chassidish`: On a day she ticks (ADR 0103): She is asked whether she checked; until she answers it is taken as done, and if she missed it a day is added: a missed day 1 starts the count a day later, a missed day 7 adds a day at the end, and mikvah night moves (`ADD_A_DAY`): BB's ruling, stricter than a note only, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: BB 16:1 to 2, with the repair of n. ד*; SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל")
   - Who holds otherwise: A note to ask a rav only (`ASK_RAV`): the app before this setting; no sefer read for it yet. Stricter, the seven days start again (`RECOUNT`): ROY and RME, below
-- `general-ashkenazi`: On a day she ticks (ADR 0103): She is asked whether she checked, and if she missed it a day is added (`ADD_A_DAY`), left to her rav, as he has her count again where she checked on one of the two days alone, and no option does
-  - Who holds it: SSH 196:4:6 to 7, p. תכז [434] ("לא בדקה ביום ראשון לנקיים, תתחיל למנות ז' ימים ממחרת"; "ושכחה לבדוק בשביעי תבדוק ביום ח'", when she checked on day 1 and on another day)
-  - Who holds otherwise: As Chassidish. With a bedikah on day 1 alone SSH 196:4:5, p. תכו [433], has her count seven new days ("בדקה רק ביום א' צריכה למנות ז' ימים חדשים"), and is lenient after the fact where relations followed
+- `general-ashkenazi`: On a day she ticks (ADR 0103): She is asked whether she checked. If she missed day 1 the count starts a day later. If she missed day 7 a day is added when a bedikah is recorded on a day between; if none is, she counts seven new days (`ADD_A_DAY_IF_CHECKED_BETWEEN`)
+  - Who holds it: SSH 196:4:6 to 7, p. תכז [434] ("לא בדקה ביום ראשון לנקיים, תתחיל למנות ז' ימים ממחרת"; "בדקה ביום א' וביום נוסף ואפי' בכל הששה ימים ושכחה לבדוק בשביעי תבדוק ביום ח'"); 196:4:4 to 5, p. תכו [433] ("שאם בדקה רק ביום א' צריכה למנות ז' ימים חדשים"), where he is lenient after the fact once relations followed
+  - Who holds otherwise: A day is added either way (`ADD_A_DAY`), or the seven days always start again (`RECOUNT`): as Chassidish
 - `chabad`: On a day she ticks (ADR 0103): She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`): the stricter side, left to her rav **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
   - Who holds it: SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל"). Related: KDT 4:11 to 12, p. יד [181658:30] (bedieved one on day 1 and one on day 7)
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)

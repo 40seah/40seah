@@ -105,7 +105,7 @@ data class Kavua(
     val uprootedFrom: Instant?,
     /** A pass with no bedikah since its last period on it leaves it in doubt: onah beinonis is kept too. */
     val inDoubt: Boolean = false,
-    /** Kept only lechumra, it gave way to the same vest kavua in full, not to passes with no period. */
+    /** It gave way to another vest kavua of the same days, not to passes with no period. */
     val gaveWay: Boolean = false,
 ) {
     /** Whether it no longer applies at [now]. */

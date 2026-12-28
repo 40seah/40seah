@@ -305,6 +305,8 @@
     <string name="rule_vestos_weekday_vest">כמה ראיות קובעות וסת לימי השבוע</string>
     <string name="rule_vestos_weekday_vest_short">וסת לימי השבוע</string>
     <string name="option_three_periods">שלוש ראיות</string>
+    <string name="option_three_periods_in_full">שלוש ראיות, ככל וסת קבוע</string>
+    <string name="option_three_periods_in_full_short">שלוש, ככל קבוע</string>
     <string name="option_four_periods">ארבע ראיות</string>
     <string name="rule_vestos_kavua_past_a_short_month">וסת קבוע ביום ל׳, אחרי חודש שאין בו ל׳</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">וסת קבוע ביום ל׳</string>
@@ -326,6 +328,8 @@
     <string name="rule_separation_missed_bedikah_day_short">א׳ או ז׳ בלי בדיקה</string>
     <string name="option_add_a_day">שואלים אותך; אם לא בדקת, מוסיפים יום</string>
     <string name="option_add_a_day_short">מוסיפים יום</string>
+    <string name="option_add_a_day_if_checked_between">שואלים אותך; אם לא בדקת, מוסיפים יום. ביום ז׳, אם לא נרשמה בדיקה בימים שבינתיים, חוזרים וסופרים</string>
+    <string name="option_add_a_day_if_checked_between_short">מוסיפים או חוזרים</string>
     <string name="status_bedikah_missing_asked">לא נרשמה בדיקה ביום %1$s · האם בדקת?</string>
     <string name="bedikah_before_sunrise">%1$s · לפני הנץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · לפני עלות השחר</string>
@@ -361,6 +365,7 @@
     <string name="missing_bedikah_from_sunrise">ענו "כן" רק על בדיקה שנעשתה בין הנץ החמה לשקיעה.</string>
     <string name="missing_bedikah_from_dawn">ענו "כן" רק על בדיקה שנעשתה בין עלות השחר לשקיעה.</string>
     <string name="missing_bedikah_if_add_a_day">אם לא נעשתה בדיקה, ליל הטבילה נדחה.</string>
+    <string name="missing_bedikah_if_add_a_day_if_checked_between">אם לא נעשתה בדיקה, ליל הטבילה נדחה. ביום ז׳, אם לא נרשמה בדיקה מאז יום א׳, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="missing_bedikah_if_recount">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
     <string name="rav_question_long_cycles_after_a_pause">מחזורים ארוכים, אחרי הריון, לידה או הפלה</string>
@@ -379,6 +384,8 @@
     <string name="option_ask_rav_short">לשאול רב</string>
     <string name="option_waived">העונה נדחית מפני ליל הטבילה</string>
     <string name="option_waived_short">העונה נדחית</string>
+    <string name="option_kept_after_night_onset">נוהגים אחרי ראייה בלילה; אחרי ראייה ביום העונה נדחית</string>
+    <string name="option_kept_after_night_onset_short">אחרי ראייה בלילה</string>
     <string name="rule_time_onah_edges">מתי העונה מתחילה ומסתיימת</string>
     <string name="rule_time_onah_edges_short">זמני העונה</string>
     <string name="option_sunrise_and_sunset">בנץ ובשקיעה</string>
@@ -404,6 +411,8 @@
     <string name="rule_vestos_onah_beinonis_days">ימי העונה הבינונית</string>
     <string name="rule_vestos_onah_beinonis_days_short">הימים</string>
     <string name="option_days_30_and_31">יום ל׳ ויום ל״א</string>
+    <string name="option_day_30_and_ask_on_31">יום ל׳, ותזכורת ביום ל״א</string>
+    <string name="option_day_30_and_ask_on_31_short">ל׳, ותזכורת בל״א</string>
     <string name="option_day_30">יום ל׳</string>
     <string name="option_day_31">יום ל״א</string>
     <string name="option_day_31_and_30_after_short_month">יום ל״א, ויום ל׳ אחרי חודש חסר</string>
@@ -472,6 +481,8 @@
     <string name="rule_vestos_in_pregnancy_short">הווסתות פוסקים בהריון</string>
     <string name="option_at_three_months">משלושה חודשים</string>
     <string name="option_at_three_months_short">משלושה חודשים</string>
+    <string name="option_after_90_days">אחרי 90 יום</string>
+    <string name="option_after_90_days_short">אחרי 90 יום</string>
     <string name="option_when_entered">מהיום שנרשם</string>
     <string name="option_when_entered_short">מהיום שנרשם</string>
     <string name="rule_vestos_kavua_after_birth">וסת קבוע תוך כ״ד חודש מלידה</string>
@@ -502,6 +513,8 @@
     <string name="rule_vestos_bedikah_blood_short">דם בבדיקה</string>
     <string name="option_no_vest">אינו קובע וסת</string>
     <string name="option_no_vest_short">אינו קובע וסת</string>
+    <string name="option_with_the_flow_after">רק כשבאה אחריו ראייה: חוששת לשני הימים, ובלי יום נקי ביניהם, ליום הבדיקה בלבד</string>
+    <string name="option_with_the_flow_after_short">כשבאה אחריו ראייה</string>
     <string name="option_as_a_sighting">וסתות מהבדיקה, כמו מראייה</string>
     <string name="option_as_a_sighting_short">כמו מראייה</string>
     <string name="option_after_three">אחרי שנמצא דם כך לפני שלוש ראיות, העונה שלפני כל וסת</string>
@@ -518,6 +531,8 @@
     <string name="rule_vestos_beside_kavua_short">ראייה שלא בווסת</string>
     <string name="option_stray_kept">חוששת גם ליום החודש ולהפלגה שלה</string>
     <string name="option_stray_kept_short">חוששת גם לה</string>
+    <string name="option_stray_and_beinonis_kept">חוששת גם ליום החודש ולהפלגה שלה, וגם לעונה בינונית, אף כשהווסת הקבוע עובר לפני יום ל׳</string>
+    <string name="option_stray_and_beinonis_kept_short">וגם לעונה בינונית</string>
     <string name="rule_vestos_beinonis_in_early_pregnancy">עונה בינונית בתחילת הריון, כשאין ראייה</string>
     <string name="rule_vestos_beinonis_in_early_pregnancy_short">תחילת הריון</string>
     <string name="option_days_60_and_90">ימים ל׳, ס׳ וצ׳</string>

@@ -310,6 +310,8 @@
     <string name="rule_vestos_weekday_vest">How many periods find a weekday vest</string>
     <string name="rule_vestos_weekday_vest_short">Weekday vest</string>
     <string name="option_three_periods">Three periods</string>
+    <string name="option_three_periods_in_full">Three periods, like any other vest kavua</string>
+    <string name="option_three_periods_in_full_short">Three, in full</string>
     <string name="option_four_periods">Four periods</string>
     <string name="rule_vestos_kavua_past_a_short_month">A vest kavua on the 30th past a month with no 30th</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">Vest kavua on the 30th</string>
@@ -331,6 +333,8 @@
     <string name="rule_separation_missed_bedikah_day_short">Missed day 1 or 7</string>
     <string name="option_add_a_day">You are asked; if you missed it, a day is added</string>
     <string name="option_add_a_day_short">Asked; adds a day</string>
+    <string name="option_add_a_day_if_checked_between">You are asked; if you missed it, a day is added. For day 7 with no bedikah on a day between, you count again</string>
+    <string name="option_add_a_day_if_checked_between_short">Adds 1 day or 7</string>
     <string name="status_bedikah_missing_asked">No bedikah recorded on day %1$s · did you check?</string>
     <string name="bedikah_before_sunrise">%1$s · before sunrise</string>
     <string name="bedikah_before_dawn">%1$s · before dawn</string>
@@ -366,6 +370,7 @@
     <string name="missing_bedikah_from_sunrise">Answer yes only for a bedikah between sunrise and sunset.</string>
     <string name="missing_bedikah_from_dawn">Answer yes only for a bedikah between dawn and sunset.</string>
     <string name="missing_bedikah_if_add_a_day">If you missed it, mikvah night moves.</string>
+    <string name="missing_bedikah_if_add_a_day_if_checked_between">If you missed it, mikvah night moves. For day 7 with no bedikah entered since day 1, the seven clean days start again.</string>
     <string name="missing_bedikah_if_recount">If you missed it, the seven clean days start again.</string>
     <string name="rav_question_next_thirtieth">The next 30th, past more than one month without a 30th</string>
     <string name="rav_question_long_cycles_after_a_pause">Long cycles, after a pregnancy, birth or miscarriage</string>
@@ -384,6 +389,8 @@
     <string name="option_ask_rav_short">Ask your rav</string>
     <string name="option_waived">Set aside for mikvah night</string>
     <string name="option_waived_short">Set aside</string>
+    <string name="option_kept_after_night_onset">Kept after a sighting by night, set aside after one by day</string>
+    <string name="option_kept_after_night_onset_short">By the onset</string>
     <string name="rule_time_onah_edges">When an onah begins and ends</string>
     <string name="rule_time_onah_edges_short">Onah times</string>
     <string name="option_sunrise_and_sunset">At sunrise and sunset</string>
@@ -409,6 +416,8 @@
     <string name="rule_vestos_onah_beinonis_days">The days of onah beinonis</string>
     <string name="rule_vestos_onah_beinonis_days_short">Days</string>
     <string name="option_days_30_and_31">Days 30 and 31</string>
+    <string name="option_day_30_and_ask_on_31">Day 30, and a reminder on day 31</string>
+    <string name="option_day_30_and_ask_on_31_short">30, reminder on 31</string>
     <string name="option_day_30">Day 30</string>
     <string name="option_day_31">Day 31</string>
     <string name="option_day_31_and_30_after_short_month">Day 31, and day 30 after a 29-day month</string>
@@ -477,6 +486,8 @@
     <string name="rule_vestos_in_pregnancy_short">In pregnancy</string>
     <string name="option_at_three_months">From three months</string>
     <string name="option_at_three_months_short">Stop at 3 months</string>
+    <string name="option_after_90_days">After 90 days</string>
+    <string name="option_after_90_days_short">Stop after 90 days</string>
     <string name="option_when_entered">From the day it is entered</string>
     <string name="option_when_entered_short">Stop once entered</string>
     <string name="rule_vestos_kavua_after_birth">A vest kavua within 24 months of a birth</string>
@@ -507,6 +518,8 @@
     <string name="rule_vestos_bedikah_blood_short">Blood on a bedikah</string>
     <string name="option_no_vest">Sets no vest</string>
     <string name="option_no_vest_short">No vest</string>
+    <string name="option_with_the_flow_after">Only when a flow follows: both days, or with no clean day between, the bedikah’s day alone</string>
+    <string name="option_with_the_flow_after_short">If a flow follows</string>
     <string name="option_as_a_sighting">Vestos from the bedikah, as from a sighting</string>
     <string name="option_as_a_sighting_short">Like a sighting</string>
     <string name="option_after_three">After it comes before three periods, the onah before each vest</string>
@@ -523,6 +536,8 @@
     <string name="rule_vestos_beside_kavua_short">Stray sighting</string>
     <string name="option_stray_kept">Its date and haflagah are kept too</string>
     <string name="option_stray_kept_short">Kept too</string>
+    <string name="option_stray_and_beinonis_kept">Its date and haflagah are kept too, and onah beinonis, also when the vest kavua passes before day 30</string>
+    <string name="option_stray_and_beinonis_kept_short">With beinonis</string>
     <string name="rule_vestos_beinonis_in_early_pregnancy">Onah beinonis early in a pregnancy, when no period comes</string>
     <string name="rule_vestos_beinonis_in_early_pregnancy_short">Early pregnancy</string>
     <string name="option_days_60_and_90">Days 30, 60 and 90</string>

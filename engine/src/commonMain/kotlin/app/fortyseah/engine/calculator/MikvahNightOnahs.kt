@@ -25,9 +25,34 @@ internal class MikvahNightOnahs(
         when (reason) {
             is Reason.OrZarua -> ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.KEPT
             is Reason.BedikahOnah -> blocksMikvahNight(reason.of)
-            is Reason.OnahBeinonis -> !beinonis.isSecondDay(reason) || sep.day31OnMikvahNight == Day31OnMikvahNight.KEPT
+            is Reason.OnahBeinonis -> !beinonis.isSecondDay(reason) || keepsDay31(reason)
             else -> true
         }
+
+    /** Whether day 31, the second day of onah beinonis [reason], is kept on its night as day 30 is. */
+    private fun keepsDay31(reason: Reason.OnahBeinonis): Boolean =
+        when (sep.day31OnMikvahNight) {
+            Day31OnMikvahNight.KEPT -> true
+            Day31OnMikvahNight.KEPT_AFTER_NIGHT_ONSET -> reason.from.onah == Onah.NIGHT
+            Day31OnMikvahNight.ASK_RAV, Day31OnMikvahNight.WAIVED -> false
+        }
+
+    /** Whether [reason], which keeps her from immersing on no night, is still for her rav there. */
+    private fun asksRav(reason: Reason): Boolean =
+        when (reason) {
+            is Reason.OrZarua -> ves.orZaruaOnMikvahNight == OrZaruaOnMikvahNight.ASK_RAV
+            is Reason.BedikahOnah -> asksRav(reason.of)
+            else -> sep.day31OnMikvahNight == Day31OnMikvahNight.ASK_RAV
+        }
+
+    /** [found] without the onahs that the settings set aside for a mikvah night of [cycles]: they are permitted then. */
+    fun withoutSetAside(
+        cycles: List<Cycle>,
+        found: Map<OnahSlot, List<Reason>>,
+    ): Map<OnahSlot, List<Reason>> {
+        val nights = cycles.filterNot { it.endedBySighting }.mapNotNull { it.mikvahNightSlot }
+        return found - nights.filter { night -> found[night].orEmpty().none { blocksMikvahNight(it) || asksRav(it) } }
+    }
 
     /** The question whose stricter side has [reason], an onah on mikvah night, keep her from immersing. */
     private fun stricterBlock(reason: Reason): RavQuestion? =

@@ -89,14 +89,16 @@ internal class KavuaPatterns(
                 runLength = 0
             }
             if (runLength >= m) record(KavuaKind.HAFLAGAH, runValue, 0, ks.subList(runStart, runStart + m + 1))
-            // A weekday vest: from four periods; by the setting from three, kept lechumra until the fourth (BB 30:1).
+            // A weekday vest: from four periods; by the setting from three, in full or lechumra until the fourth.
             val weekdays = ves.weekdayVest.intervals ?: m
             weeksApart(runValue)?.takeIf { !flows.inOnahs }?.let { weeks ->
                 fun weekday(
                     intervals: Int,
                     lechumraBy: RavQuestion? = null,
                 ) = record(KavuaKind.DAY_OF_WEEK, weeks, 0, ks.subList(runStart, runStart + intervals + 1), lechumraBy)
-                if (runLength >= weekdays && weekdays < m) weekday(weekdays, RavQuestion.WEEKDAY_VEST)
+                if (runLength >= weekdays && weekdays < m) {
+                    weekday(weekdays, RavQuestion.WEEKDAY_VEST.takeUnless { ves.weekdayVest.inFull })
+                }
                 if (runLength >= m) weekday(m)
             }
             // Equal intervals in mixed onahs set no kavua but carry some of its stringencies: ask a rav (Code of

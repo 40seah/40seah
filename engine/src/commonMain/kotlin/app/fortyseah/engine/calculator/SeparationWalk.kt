@@ -10,7 +10,6 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.MikvahPreparation
-import app.fortyseah.engine.rules.MissedBedikahDay
 import app.fortyseah.engine.rules.MovedOntoYomTov
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.Period
@@ -331,8 +330,7 @@ internal class SeparationWalk(
         entryDays[e.id] = EntryDay(day)
         // Another hefsek after the first: she counts anew from it (Code of Jewish Family Purity, p. 33).
         if (state != PeriodKind.NIDDAH) flags += Flag(FlagKind.HEFSEK_AGAIN, e.at, e.id)
-        // A missed day 1 starts the count a day later; a missed last day adds one (BB 16:1 to 2), or
-        // by the setting starts the seven days again (TH 2, 13:5).
+        // A missed day 1 starts the count a day later; a missed last day adds one, or starts the seven days again.
         var first = day.plusDays(1)
         var last: LocalDate
         // Day 1 or the last that counted as missed for bedikos not in their time, by the number it had then.
@@ -350,7 +348,7 @@ internal class SeparationWalk(
                 first = first.plusDays(1)
             }
             last = first.plusDays(fixed.cleanDays - 1)
-            if (sep.missedBedikahDay == MissedBedikahDay.ADD_A_DAY) {
+            if (bedikos.addsADay(first, last)) {
                 while (last in bedikos.missedDays) {
                     skip(last, fixed.cleanDays)
                     last = last.plusDays(1)

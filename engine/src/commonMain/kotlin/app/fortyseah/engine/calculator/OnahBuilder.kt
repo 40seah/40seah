@@ -2,7 +2,6 @@ package app.fortyseah.engine.calculator
 
 import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.BeinonisBedikah
-import app.fortyseah.engine.rules.BeinonisBedikahDays
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.ONE_BEDIKAH
@@ -51,7 +50,7 @@ internal class OnahBuilder(
                 val needsBedikah = bedikah != null
                 // At the start and the end of the onah, by the setting, for onah beinonis (DTH 6:8).
                 val bedikos =
-                    if (reasons.any { it is Reason.OnahBeinonis && beinonisBedikah(slot, it) }) {
+                    if (reasons.any { it is Reason.OnahBeinonis && beinonisBedikah(slot, it) != null }) {
                         ves.beinonisBedikah.count
                     } else {
                         ONE_BEDIKAH
@@ -113,22 +112,22 @@ internal class OnahBuilder(
         reasons
             .mapNotNull {
                 when (it) {
-                    is Reason.OnahBeinonis -> BedikahOnOnah.REQUIRED.takeIf { _ -> beinonisBedikah(slot, it) }
+                    is Reason.OnahBeinonis -> beinonisBedikah(slot, it)
                     is Reason.Haflagah, is Reason.YomHachodesh -> BedikahOnOnah.REMINDER_ONLY
                     else -> BedikahOnOnah.REQUIRED.takeIf { _ -> it is Reason.KavuaOnah }
                 }
             }.maxOrNull()
 
-    /** Whether onah beinonis [reason] asks for its bedikah after [slot]. */
+    /** The bedikah onah beinonis [reason] asks for after [slot], if any. */
     private fun beinonisBedikah(
         slot: OnahSlot,
         reason: Reason.OnahBeinonis,
-    ): Boolean {
-        val onDay = ves.beinonisBedikahDays == BeinonisBedikahDays.DAYS_30_AND_31 || !beinonis.isSecondDay(reason)
+    ): BedikahOnOnah? {
         // Once or twice in the onah kept: the day, or the sighting's onah alone.
         val inOnah =
             ves.beinonisBedikah == BeinonisBedikah.EACH_ONAH || slot.onah == Onah.DAY ||
                 ves.onahBeinonisSpan == VestSpan.SIGHTING_ONAH
-        return onDay && inOnah
+        val onDay = if (beinonis.isSecondDay(reason)) ves.beinonisBedikahDays.onSecondDay else BedikahOnOnah.REQUIRED
+        return onDay.takeIf { inOnah }
     }
 }
