@@ -7,6 +7,7 @@ import app.fortyseah.design.res.clear
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
@@ -31,7 +32,7 @@ import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.searchableSettings
 import app.fortyseah.ui.settings.settingsFound
-import app.fortyseah.zmanim.ui.res.zmanim_settings
+import app.fortyseah.zmanim.ui.res.tab_zmanim
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
@@ -185,8 +186,8 @@ class SettingsSearchTest : ScreenshotTests() {
                     "Shabbos" to Res.string.settings_shabbos,
                     "Shabbat" to Res.string.settings_shabbos,
                     "PIN" to Res.string.settings_app_lock,
-                    "chatzos" to ZmanimRes.string.zmanim_settings,
-                    "Kiddush Levana" to ZmanimRes.string.zmanim_settings,
+                    "chatzos" to ZmanimRes.string.tab_zmanim,
+                    "Kiddush Levana" to ZmanimRes.string.tab_zmanim,
                 ),
             "he" to
                 listOf(

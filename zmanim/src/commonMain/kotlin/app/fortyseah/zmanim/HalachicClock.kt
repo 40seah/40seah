@@ -216,15 +216,16 @@ class HalachicClock(
 
     /**
      * When candles are lit before sunset on [date] at [place], or Shabbos or Yom Tov ends that night; null on other
-     * days, and where the sun gives no such time. To the minute, on its strict side.
+     * days, and where the [times] have no such time. To the minute, on its strict side.
      */
     fun restTimeOn(
         date: LocalDate,
         place: Place,
+        times: DayZmanim = zmanim.day(date, place),
     ): RestTime? {
         val begins = lightsCandlesBeforeSunsetOn(date, place)
         if (!begins && restDayEndingOn(date, place) == null) return null
-        val at = (if (begins) Zman.CANDLE_LIGHTING else Zman.HAVDALAH).on(zmanim.day(date, place)) ?: return null
+        val at = (if (begins) Zman.CANDLE_LIGHTING else Zman.HAVDALAH).on(times) ?: return null
         return RestTime(at.toLocalDateTime(place.timeZone).time, begins)
     }
 

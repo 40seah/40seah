@@ -22,4 +22,11 @@ enum class SunKind {
 data class SunDay(
     val kind: SunKind,
     val times: DayZmanim,
-)
+) {
+    /** Whether a list of the day has a time for [zman]: where the sun never sets, only for Shabbos's own two. */
+    fun gives(zman: Zman): Boolean = kind != SunKind.NEVER_SETS || zman == Zman.CANDLE_LIGHTING || zman == Zman.HAVDALAH
+
+    /** The same of the luach's times: in a day that stays dark, only for chatzos and chatzos halaylah. */
+    internal fun gives(zman: LuachZman): Boolean =
+        kind != SunKind.ALWAYS_DARK || zman == LuachZman.MIDDAY || zman == LuachZman.MIDNIGHT
+}

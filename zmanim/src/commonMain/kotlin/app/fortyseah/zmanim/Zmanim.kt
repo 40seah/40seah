@@ -72,6 +72,8 @@ data class CalendarDay(
 
     val isTishaBav: Boolean get() = jewish.isTishaBav
 
+    val isErevPesach: Boolean get() = holiday == JewishCalendar.EREV_PESACH
+
     /** A public fast, Yom Kippur among them; not the fast of the firstborn. */
     val isFast: Boolean get() = jewish.isTaanis
 

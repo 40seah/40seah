@@ -51,7 +51,6 @@
 
     <string name="zmanim_before_sunset">%1$s פאר שקיעה</string>
     <string name="zmanim_sea_level">אויפן סי לעוועל</string>
-    <string name="zmanim_settings">זמנים</string>
     <string name="zmanim_settings_open">זמנים סעטינגס</string>
     <string name="zmanim_on_page">אויפן זמנים בלאט</string>
     <string name="zmanim_sea_level_note">נץ החמה און שקיעה זענען אויפן סי לעוועל, ווי אין די געדרוקטע לוחות.</string>
@@ -88,4 +87,9 @@
     <string name="shita_only_stricter">נאר לחומרא</string>
 
     <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
+
+    <!-- Asking for a place -->
+    <string name="where_title">וואו זענט איר?</string>
+    <string name="change_location">טוישן דעם ארט</string>
+    <string name="tab_zmanim">זמנים</string>
 </resources>

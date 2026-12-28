@@ -3,7 +3,13 @@
 set -euo pipefail
 
 cd "$WORKTREE"
-APP_ID=app.fortyseah
+# The app that install and the phone commands work on: 40seah, or with APP=zmanim the zmanim app.
+case ${APP:-40seah} in
+  40seah) APP_ID=app.fortyseah APP_MODULE=androidApp ;;
+  zmanim) APP_ID=app.fortyseah.zmanim APP_MODULE=zmanimApp ;;
+  *) echo "APP is 40seah or zmanim, not $APP" >&2; exit 2 ;;
+esac
+export APP_ID
 ACTIVITY=$APP_ID/$APP_ID.android.MainActivity
 PIN=1234
 # compose.yaml mounts /run/phone as a tmpfs, so these files go with the container's emulator.
@@ -303,7 +309,7 @@ bench_run() {
   check_name "${1:-}" "$usage"
   [ $# -le 2 ] || usage "$usage"
   as_root
-  BENCH_DIR=$(out_dir "bench/$1") APP_ID=$APP_ID ACTIVITY=$ACTIVITY "$WORKTREE/docker/tools/bench.sh" "${@:2}"
+  BENCH_DIR=$(out_dir "bench/$1") ACTIVITY=$ACTIVITY "$WORKTREE/docker/tools/bench.sh" "${@:2}"
 }
 
 compare_tours() {
@@ -370,9 +376,9 @@ case $cmd in
   shell) exec bash "$@" ;;
   gradle) ./gradlew "$@" ;;
   quick) ./gradlew quick "$@" ;;
-  # The three Linux jobs of CI together (.github/workflows/ci.yml): JVM, Android and iOS code.
-  ci) ./gradlew quick :desktopApp:check :androidApp:check :androidApp:assembleDebug compileKotlinIosSimulatorArm64 \
-    compileTestKotlinIosSimulatorArm64 --continue "$@" ;;
+  # The four Linux jobs of CI together (.github/workflows/ci.yml): JVM, each Android app and iOS code.
+  ci) ./gradlew quick :desktopApp:check :androidApp:check :androidApp:assembleDebug :zmanimApp:check \
+    :zmanimApp:assembleDebug compileKotlinIosSimulatorArm64 compileTestKotlinIosSimulatorArm64 --continue "$@" ;;
   screenshots)
     # Every module with screens, found by its composeResources folder. Options go first, as --tests would bind to the
     # last module's task alone; to draw some tests, use `gradle :<module>:jvmTest --tests ...`. Each task is run anew:
@@ -388,7 +394,7 @@ case $cmd in
     esac
     ;;
   install)
-    ./gradlew :androidApp:installDebug "$@"
+    ./gradlew ":$APP_MODULE:installDebug" "$@"
     launch_app
     ;;
   devicetest) ./gradlew :data:connectedAndroidDeviceTest "$@" ;;
@@ -430,7 +436,8 @@ case $cmd in
       reset:en | reset:he | reset:yi)
         adb shell pm clear "$APP_ID" >/dev/null
         adb shell cmd locale set-app-locales "$APP_ID" --locales "$2" >/dev/null
-        adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
+        # The zmanim app sends no notifications.
+        [ "$APP_MODULE" = zmanimApp ] || adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
       restart:) restart_app ;;
       pid:) app_pid ;;
       *) usage "app reset en|he|yi | app restart | app pid" ;;

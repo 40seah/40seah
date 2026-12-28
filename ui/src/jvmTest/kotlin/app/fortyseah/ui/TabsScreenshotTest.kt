@@ -17,6 +17,8 @@ import app.fortyseah.calendar.ui.res.calendar_options
 import app.fortyseah.design.model.Palette
 import app.fortyseah.design.parts.TabFrame
 import app.fortyseah.design.parts.pagePadding
+import app.fortyseah.design.res.setup_continue
+import app.fortyseah.design.res.setup_later_in_settings
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
@@ -55,9 +57,7 @@ import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.notif_keep
 import app.fortyseah.ui.res.notif_never_sleeping
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_later
-import app.fortyseah.ui.res.setup_later_in_settings
 import app.fortyseah.ui.res.testing_notice_body
 import app.fortyseah.ui.res.testing_notice_title
 import app.fortyseah.ui.res.welcome_line
@@ -85,6 +85,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
+import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
@@ -310,12 +311,12 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun theRemindersPageEndsWithLaterUntilTheyAreAllowed() {
         val later = string(Res.string.setup_later)
-        val proceed = string(Res.string.setup_continue)
+        val proceed = string(DesignRes.string.setup_continue)
         val before = remindersPage(ReminderPhone(false))
         assertTrue(later in before && proceed !in before, "$before")
         val after = remindersPage(ReminderPhone())
         assertTrue(proceed in after && later !in after, "$after")
-        assertTrue(string(Res.string.setup_later_in_settings) in after, "$after")
+        assertTrue(string(DesignRes.string.setup_later_in_settings) in after, "$after")
     }
 
     @Test

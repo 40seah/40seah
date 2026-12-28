@@ -6,7 +6,10 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.design.parts.BottomSheet
 import app.fortyseah.design.parts.Explained
+import app.fortyseah.design.parts.FoldedRows
 import app.fortyseah.design.parts.FoldingRow
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Section
 import app.fortyseah.screenkit.FRAME_NANOS
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.firstWord
@@ -73,5 +76,18 @@ class FoldingRowTest {
         whileComposed(content = { FoldingRow("Night", "6 PM to 6 AM", "Why", "") }) { scene ->
             assertTrue("Why" !in scene.texts(), "no word to tap: ${scene.texts()}")
             assertTrue(scene.nodesThatCan(SemanticsActions.Expand).isEmpty(), "nothing to expand")
+        }
+
+    @Test
+    fun foldedRowsOpenUnderTheirOwnRowInTheSameCard() =
+        whileComposed(
+            content = { Section(null) { FoldedRows("Two have passed", "Show", "Hide") { ListRow("Dawn") } } },
+        ) { scene ->
+            assertTrue("Dawn" !in scene.texts(), "folded: ${scene.texts()}")
+            scene.nodesThatCan(SemanticsActions.Expand).single().perform(SemanticsActions.Expand)
+            val time = scene.settle(0)
+            assertEquals(listOf("Two have passed", "Hide", "Dawn"), scene.texts())
+            scene.tapText("Two have passed", time)
+            assertTrue("Dawn" !in scene.texts(), "folded again: ${scene.texts()}")
         }
 }

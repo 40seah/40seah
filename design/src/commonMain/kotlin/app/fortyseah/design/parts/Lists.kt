@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
@@ -172,8 +173,8 @@ private class RowsPolicy(
 }
 
 /**
- * [value] sits at the end when it and the title each fit on one line, else under the title. A chevron shows only
- * when [onClick] [opens] something. A switch or radio row uses [RowFrame], so the whole row is the control.
+ * [value] sits at the end when it and the title each fit on one line, else under the title, with a [mark] under it to
+ * pick the row out of its list. A chevron shows when [onClick] [opens] something. A switch or radio row uses [RowFrame].
  */
 @Composable
 fun ListRow(
@@ -185,29 +186,42 @@ fun ListRow(
     onClick: (() -> Unit)? = null,
     opens: Boolean = true,
     strong: Boolean = false,
+    mark: String? = null,
 ) {
     val p = LocalPalette.current
-    val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong) } }
-    RowFrame(title, modifier.press(onClick), icon, detail, trailing = valueText) {
+    val valueText: (@Composable () -> Unit)? = value?.let { { RowValue(it, strong, mark) } }
+    val tint = if (mark == null) Modifier else Modifier.background(color(p.picture))
+    RowFrame(title, tint.then(modifier).press(onClick), icon, detail, trailing = valueText) {
         if (onClick != null && opens) LineIconView(LineIcon.FORWARD, color(p.textMuted))
     }
 }
 
-/** A row's value, muted or [strong]. */
+/** A row's value, muted or [strong], over its [mark] if it has one. */
 @Composable
 private fun RowValue(
     text: String,
     strong: Boolean,
+    mark: String? = null,
 ) {
     val p = LocalPalette.current
     // With large text the value grows more slowly than the title, so the title stays the first thing read.
     CapFontScale(VALUE_MAX_SCALE, VALUE_GROWTH) {
-        Text(
-            text,
-            style = MaterialTheme.typography.bodySmall,
-            fontWeight = if (strong) FontWeight.SemiBold else null,
-            color = color(if (strong) p.text else p.textMuted),
-        )
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = if (strong) FontWeight.SemiBold else null,
+                color = color(if (strong) p.text else p.textMuted),
+            )
+            if (mark != null) {
+                Text(
+                    mark,
+                    Modifier.background(color(p.accent), CircleShape).padding(horizontal = Space.Small),
+                    color = color(p.onAccent),
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+        }
     }
 }
 
@@ -225,28 +239,40 @@ fun FoldingRow(
     if (more.isEmpty()) return RowFrame(title, detail = detail)
     var open by rememberSaveable { mutableStateOf(false) }
     val turn = { open = !open }
-    Column(
-        Modifier
-            .semantics {
-                if (open) {
-                    collapse {
-                        open = false
-                        true
-                    }
-                } else {
-                    expand {
-                        open = true
-                        true
-                    }
-                }
-            }.press(turn, label = label, showcased = false),
-    ) {
+    Column(Modifier.folds(open, turn).press(turn, label = label, showcased = false)) {
         // At the end, never under the title, and [more] under the whole row, so [label] keeps its place.
         RowFrame(title, detail = detail) {
             Box(Modifier.showcased(label, onTap = turn)) { RowValue(label, strong = true) }
         }
         if (open) DetailText(more, Modifier.pageSides().padding(bottom = Space.Medium))
     }
+}
+
+/** Has a screen reader hear this as expandable, or to collapse while [open]; either is a [turn]. */
+private fun Modifier.folds(
+    open: Boolean,
+    turn: () -> Unit,
+): Modifier {
+    val act = {
+        turn()
+        true
+    }
+    return semantics { if (open) collapse(action = act) else expand(action = act) }
+}
+
+/** [rows] folded at first under a row of their own in the same card, which says [show] or [hide] at its end. */
+@Composable
+fun FoldedRows(
+    title: String,
+    show: String,
+    hide: String,
+    rows: @Composable () -> Unit,
+) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val turn = { open = !open }
+    val label = if (open) hide else show
+    RowFrame(title, Modifier.folds(open, turn).press(turn, label = label)) { RowValue(label, strong = true) }
+    if (open) rows()
 }
 
 /** A row's detail: small muted text, its terms underlined, in the disabled ink when not [enabled]. */

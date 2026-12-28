@@ -23,4 +23,7 @@
     <string name="calendar_holidays">חגים</string>
     <string name="calendar_holidays_pictures">ציורים</string>
     <string name="calendar_holidays_times">ציורים וזמנים</string>
+
+    <!-- Its name: a tab, or a card in Settings -->
+    <string name="tab_calendar">לוח שנה</string>
 </resources>

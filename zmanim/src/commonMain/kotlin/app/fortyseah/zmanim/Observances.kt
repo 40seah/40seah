@@ -92,18 +92,56 @@ fun HalachicClock.kiddushLevanaIn(
     place: Place,
     earliest: Shita,
     latest: Shita,
-): ToldSpan {
+): ToldSpan =
+    ToldSpan(
+        kiddushLevanaAt(LuachZman.EARLIEST_KIDDUSH_LEVANA, earliest, date, place),
+        kiddushLevanaAt(LuachZman.LATEST_KIDDUSH_LEVANA, latest, date, place),
+    )
+
+/** The one end of [kiddushLevanaIn] that [zman] is, by [shita]. */
+private fun HalachicClock.kiddushLevanaAt(
+    zman: LuachZman,
+    shita: Shita,
+    date: LocalDate,
+    place: Place,
+): Instant? {
     val month = hebrewMonthDays(date)
     // Far west of Yerushalayim it can begin on the first night, which is still the civil day before the month.
     val days = month.start.eveningBefore()..month.endInclusive
+    val at = days.firstNotNullOfOrNull { KosherZmanim(rules).momentOf(shita, it, place) } ?: return null
+    val day = dayAround(at, place) ?: return zman.rounded(at)
+    return (if (zman == LuachZman.EARLIEST_KIDDUSH_LEVANA) day.second else day.first)?.let(zman.rounded)
+}
 
-    fun momentOf(shita: Shita) = days.firstNotNullOfOrNull { KosherZmanim(rules).momentOf(shita, it, place) }
-    val from = momentOf(earliest)?.let { at -> dayAround(at, place).let { day -> if (day == null) at else day.second } }
-    val until = momentOf(latest)?.let { at -> dayAround(at, place)?.first ?: at }
-    return ToldSpan(
-        from?.let(LuachZman.EARLIEST_KIDDUSH_LEVANA.rounded),
-        until?.let(LuachZman.LATEST_KIDDUSH_LEVANA.rounded),
-    )
+/**
+ * [HalachicClock.luach] by what the [sun] does that day (ADR 0127), with no time made up: Kiddush Levana is on the date
+ * [kiddushLevanaIn] has it, and the times of Erev Pesach are listed on it also where they do not come.
+ */
+fun HalachicClock.luachBySun(
+    sun: SunDay,
+    place: Place,
+    chosen: Map<LuachZman, List<Shita>>,
+): List<LuachTime> {
+    val date = sun.times.date
+    val listed = LuachZman.entries.filter { !it.occasional || calendarDay(date, place).isErevPesach }.toSet()
+    // The next month's can begin on the evening before it.
+    val months = listOf(date, date.dayOfNightAfter())
+
+    fun timeOf(
+        zman: LuachZman,
+        shita: Shita,
+    ): LuachTime? =
+        if (shita.isOfTheMoon) {
+            months
+                .firstNotNullOfOrNull { month ->
+                    kiddushLevanaAt(zman, shita, month, place)?.takeIf { place.dateOf(it) == date }
+                }?.let { LuachTime(zman, shita, it) }
+        } else if (zman in listed) {
+            LuachTime(zman, shita, KosherZmanim(rules).momentOf(shita, date, place).takeIf { sun.gives(zman) })
+        } else {
+            null
+        }
+    return LuachZman.entries.flatMap { zman -> chosen[zman].orEmpty().mapNotNull { timeOf(zman, it) } }
 }
 
 /**

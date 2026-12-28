@@ -27,15 +27,16 @@ val LocalPalette = staticCompositionLocalOf { Palette.LIGHT }
 fun color(rgb: Int): Color = Color(0xFF000000.toInt() or rgb)
 
 /**
- * The app's theme: one typeface (the phone's own sans-serif, which covers Latin and Hebrew script alike), the
- * spec's colors in light and dark, Material components colored to match, and Material's springy motion (ADR 0037).
+ * An app's theme: one typeface (the phone's own sans-serif, which covers Latin and Hebrew script alike), its own colors
+ * in light and dark ([palette]), Material components colored to match, and Material's springy motion (ADR 0037).
  */
 @Composable
 fun FortySeahTheme(
     dark: Boolean = isSystemInDarkTheme(),
+    palette: (dark: Boolean) -> Palette = Palette::of,
     content: @Composable () -> Unit,
 ) {
-    val p = Palette.of(dark)
+    val p = palette(dark)
     val scheme =
         (if (dark) darkColorScheme() else lightColorScheme()).copy(
             primary = color(p.accent),

@@ -23,4 +23,7 @@
     <string name="calendar_holidays">ימים טובים</string>
     <string name="calendar_holidays_pictures">בילדלעך</string>
     <string name="calendar_holidays_times">בילדלעך און צייטן</string>
+
+    <!-- Its name: a tab, or a card in Settings -->
+    <string name="tab_calendar">קאלענדאר</string>
 </resources>

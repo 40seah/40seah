@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_luach">לוח</string>
+    <string name="tab_siddur">סידור</string>
+    <string name="siddur_soon">קומט באלד</string>
+
+    <!-- The Zmanim tab -->
+    <string name="zmanim_tomorrow">מארגן</string>
+    <string name="zmanim_time_left">וויפיל צייט בלייבט</string>
+    <string name="time_left_minutes">%1$s מינוט</string>
+    <string name="time_left_hours">%1$s שעה %2$s מינוט</string>
+    <string name="time_left_days">%1$s טעג %2$s שעה</string>
+    <string name="time_left_in">אין %1$s</string>
+    <string name="zmanim_passed">שוין פארביי היינט: %1$s</string>
+    <string name="passed_show">ווייזן</string>
+    <string name="passed_hide">באהאלטן</string>
+
+    <!-- Days on which the sun does not set, rise or go down as far as it does elsewhere -->
+    <string name="sun_stays_high">די זון גייט נישט אראפ גענוג טיף</string>
+    <string name="sun_never_dark">דעם טאג גייט די זון נישט אראפ גענוג טיף פאר צאת הכוכבים, דערפאר איז די צייט א מינוט נאך חצות הלילה.</string>
+    <string name="sun_never_sets">דעם טאג גייט די זון נישט אונטער</string>
+    <string name="sun_never_rises">דעם טאג גייט די זון נישט אויף</string>
+    <string name="sun_always_dark">דעם טאג איז טונקל א גאנצן טאג</string>
+    <string name="sun_ask_rav">%1$s. פרעגט א רב לויט וועלכע זמנים איר זאלט זיך פירן.</string>
+
+    <!-- The place -->
+    <string name="settings_place">ארט</string>
+    <string name="places_saved">געסעיווטע ערטער</string>
+    <string name="place_remove">אראפנעמען %1$s</string>
+    <string name="places_remove">אראפנעמען פון די געסעיווטע ערטער?</string>
+
+    <!-- What Report a problem says of this app: how its email ends, what an AI gets, and its prompt -->
+    <string name="luach_report_mail_end">גארנישט אנדערש גייט אריין, און גארנישט גייט ארויס ביז איר שיקט עס.</string>
+    <string name="luach_report_ai_end">אלעס גייט צו דער קאמפאני פון יענעם AI.</string>
+    <string name="luach_report_prompt_app">אן אומזיסטע עפ מיט אן אפענעם קאד פאר זמנים און דעם אידישן קאלענדאר</string>
+    <string name="luach_report_prompt_end">רעדט צו מיר אין דער שפראך וואס איך שרייב. אויב איך האב נישט געזאגט, פרעגט מיר וועלכער דאטום, וועלכע שטאט און וועלכער זמן. זאגט מיר נישט וואס די הלכה איז. דאס פרעג איך מיין רב.</string>
+</resources>

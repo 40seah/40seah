@@ -52,7 +52,6 @@
 
     <string name="zmanim_before_sunset">%1$s לפני השקיעה</string>
     <string name="zmanim_sea_level">בגובה פני הים</string>
-    <string name="zmanim_settings">זמנים</string>
     <string name="zmanim_settings_open">הגדרות זמנים</string>
     <string name="zmanim_on_page">במסך הזמנים</string>
     <string name="zmanim_sea_level_note">הנץ החמה והשקיעה הם בגובה פני הים, כמו בלוחות המודפסים.</string>
@@ -89,4 +88,9 @@
     <string name="shita_only_stricter">לחומרא בלבד</string>
 
     <string name="zmanim_calendar_uses">לוח השנה מחשב לפי</string>
+
+    <!-- Asking for a place -->
+    <string name="where_title">איפה אתם נמצאים?</string>
+    <string name="change_location">שינוי מיקום</string>
+    <string name="tab_zmanim">זמנים</string>
 </resources>

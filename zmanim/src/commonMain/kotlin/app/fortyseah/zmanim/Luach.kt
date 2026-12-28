@@ -23,6 +23,9 @@ class Shita internal constructor(
     /** How it is measured, for its label; null where the library does not say, such as midday. */
     val measure: Measure? by lazy { time(ComprehensiveZmanimCalendar()).definition.measure() }
 
+    /** Kiddush Levana's, which comes once in a month. */
+    internal val isOfTheMoon: Boolean get() = atNight != null
+
     /** When it is on [calendar]'s day, which goes from [dawn] to [nightfall]; null where it is not. */
     internal fun on(
         calendar: ComprehensiveZmanimCalendar,

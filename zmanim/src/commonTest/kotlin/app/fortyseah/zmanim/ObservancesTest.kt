@@ -4,6 +4,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.at
 import app.fortyseah.testing.degreesClock
+import app.fortyseah.testing.everyShita
 import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.thorough
 import kotlinx.datetime.LocalDate
@@ -300,5 +301,51 @@ class ObservancesTest {
             }
         }
         assertEquals(emptyList(), failures)
+    }
+
+    /** The luach's times on [date] by what the sun does, but for their seconds. */
+    private fun bySun(
+        date: LocalDate,
+        place: Place,
+        shitos: Map<LuachZman, List<Shita>> = everyShita,
+    ) = clock.luachBySun(clock.sunDay(date, place), place, shitos).map { Triple(it.zman, it.shita, it.at) }
+
+    @Test
+    fun theLuachIsTheSameByTheSunWhereItRisesSetsAndGoesDownFarEnough() {
+        for (place in listOf(brooklyn, TestPlaces.jerusalem, TestPlaces.melbourne)) {
+            // With the Erev Pesach of 5785, which was Shabbos.
+            for (date in LocalDate(2025, 3, 1)..LocalDate(2025, 3, 1).plusDays(if (thorough) 800 else 60)) {
+                val luach = clock.luach(date, place, everyShita).map { Triple(it.zman, it.shita, it.at) }
+                assertEquals(luach, bySun(date, place), "$place $date")
+            }
+        }
+    }
+
+    @Test
+    fun theLuachOfTheFarNorthHasKiddushLevanaOnTheNightItIsSaid() {
+        val tromso = TestPlaces.tromso
+        val begins = mapOf(LuachZman.EARLIEST_KIDDUSH_LEVANA to listOf(sevenDays))
+        // Seven days after the molad is by day on 22 June 2026, and the night comes after 12 AM.
+        assertEquals(emptyList(), bySun(LocalDate(2026, 6, 22), tromso, begins))
+        assertEquals(tromso.at("2026-06-23T00:47"), bySun(LocalDate(2026, 6, 23), tromso, begins).single().third)
+        for (month in listOf(LocalDate(2026, 6, 20), LocalDate(2026, 12, 20))) {
+            val listed = hebrewMonthDays(month).flatMap { bySun(it, tromso, begins) }.map { it.third }
+            val from = clock.kiddushLevanaIn(month, tromso, sevenDays, betweenMoldos).from
+            assertEquals(listOfNotNull(from), listed)
+        }
+        // Three days after the molad can be on the evening before the month's first day.
+        val threeAfter = mapOf(LuachZman.EARLIEST_KIDDUSH_LEVANA to listOf(threeDays))
+        val evening = bySun(LocalDate(2027, 12, 30), TestPlaces.losAngeles, threeAfter)
+        assertEquals(TestPlaces.losAngeles.at("2027-12-30T22:24"), evening.single().third)
+    }
+
+    @Test
+    fun erevPesachListsItsTimesAlsoWhereTheSunDoesNotSet() {
+        val chametz = setOf(LuachZman.LATEST_EATING_CHAMETZ, LuachZman.LATEST_BURNING_CHAMETZ)
+        val erevPesach = bySun(LocalDate(2027, 4, 21), TestPlaces.longyearbyen).filter { it.first in chametz }
+        assertEquals(SunKind.NEVER_SETS, clock.sunDay(LocalDate(2027, 4, 21), TestPlaces.longyearbyen).kind)
+        assertEquals(chametz, erevPesach.map { it.first }.toSet())
+        assertTrue(erevPesach.all { it.third == null })
+        assertTrue(bySun(LocalDate(2027, 4, 20), TestPlaces.longyearbyen).none { it.first in chametz })
     }
 }

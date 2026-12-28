@@ -160,7 +160,10 @@ internal fun HeaderRow(
     }
 }
 
-/** One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. */
+/**
+ * One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. After it
+ * may come an [end] with a tap of its own, such as to remove the option.
+ */
 @Composable
 fun ChoiceRow(
     label: String,
@@ -168,6 +171,7 @@ fun ChoiceRow(
     onClick: () -> Unit,
     note: String? = null,
     enabled: Boolean = true,
+    end: @Composable RowScope.() -> Unit = {},
 ) {
     val p = LocalPalette.current
     RowFrame(
@@ -182,6 +186,7 @@ fun ChoiceRow(
             enabled = enabled,
             colors = RadioButtonDefaults.colors(selectedColor = color(p.text), unselectedColor = color(p.textMuted)),
         )
+        end()
     }
 }
 

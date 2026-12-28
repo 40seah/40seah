@@ -12,6 +12,17 @@ kotlin {
         namespace = "app.fortyseah.ui"
     }
 
+    // The checks that read the project's own files are a test run of their own, jvmChecksTest: any file reruns them, but
+    // a change to the zmanim app alone does not draw 40seah's screens again.
+    jvm {
+        val checks = "app.fortyseah.ui.checks.*"
+        testRuns["test"].filter { excludeTestsMatching(checks) }
+        testRuns.create("checks") {
+            setExecutionSourceFrom(compilations.getByName("test"))
+            filter { includeTestsMatching(checks) }
+        }
+    }
+
     // The iOS app links this module as one static framework named Shared.
     targets.withType<KotlinNativeTarget>().configureEach {
         binaries.framework {
@@ -31,8 +42,7 @@ kotlin {
             // An app's frame: its back stack, how its pages move, its clock, What's new, Settings' frame, the languages.
             api(project(":shell"))
             implementation(libs.kotlinx.coroutines.core)
-            // Navigation 3's NavDisplay draws the app's back stack, and a countdown pauses while Back is held (ADR 0065).
-            implementation(libs.navigation3.ui)
+            // A countdown pauses while Back is held (ADR 0065).
             implementation(libs.navigationevent.compose)
         }
         jvmTest.dependencies {
@@ -47,21 +57,15 @@ compose.resources {
     publicResClass = false
 }
 
-// What's new reads each language's changelog from the repository's root, copied among the app's files (ADR 0073).
-val changelogs = "CHANGELOG*.md"
-tasks.named<Sync>("aliasLanguageResources") {
-    from(rootDir) {
-        include(changelogs)
-        into("files")
-    }
-}
+// Most of its time is drawing screens on one thread. Four processes take about 3 GB in all, and Gradle runs fewer on a
+// machine with fewer processors.
+tasks.named<Test>("jvmTest") { maxParallelForks = 4 }
 
-// The tests that read the project's own files (SourceScan's users) see every module's code, text, the helper list,
-// the presets' tables, each app's manifest, resources and versions, and CI's workflow; a change to any reruns them.
-tasks.named<Test>("jvmTest") {
-    // Most of its time is drawing screens on one thread. Four processes take about 3 GB in all, and Gradle runs fewer
-    // on a machine with fewer processors.
-    maxParallelForks = 4
+tasks.named("quick") { dependsOn("jvmChecksTest") }
+
+// The checks (SourceScan's users) see every module's code, text, the helper list, the presets' tables, each app's
+// manifest, resources, changelogs and versions, and CI's workflow; a change to any reruns them.
+tasks.named<Test>("jvmChecksTest") {
     val read =
         listOf(
             "**/*.kt",
@@ -69,7 +73,8 @@ tasks.named<Test>("jvmTest") {
             "**/composeResources/**/*.xml",
             "**/*.sq",
             "**/*.sqm",
-            changelogs,
+            "CHANGELOG*.md",
+            "zmanimApp/CHANGELOG*.md",
             "docs/HELPERS.md",
             "docs/presets/**",
             "*/src/main/AndroidManifest.xml",
@@ -96,5 +101,5 @@ tasks.register<JavaExec>("presetDocs") {
     group = "documentation"
     val test = kotlin.jvm().compilations.getByName("test")
     classpath(test.output.allOutputs, test.runtimeDependencyFiles)
-    mainClass = "app.fortyseah.ui.PresetDocsKt"
+    mainClass = "app.fortyseah.ui.checks.PresetDocsKt"
 }

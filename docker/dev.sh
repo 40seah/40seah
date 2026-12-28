@@ -50,5 +50,5 @@ dev --progress quiet up -d dev
 
 case $cmd in
   up | image) ;;
-  *) dev exec dev "$here/tools/inside.sh" "$cmd" "$@" ;;
+  *) dev exec ${APP:+-e "APP=$APP"} dev "$here/tools/inside.sh" "$cmd" "$@" ;;
 esac

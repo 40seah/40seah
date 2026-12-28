@@ -49,11 +49,11 @@ class FindingLocatorTest {
     fun thePhoneLooksForHerOnlyOnceItIsAllowed() =
         runBlocking {
             val phone = Phone(this)
-            phone.refresh()
+            phone.onReturn()
             phone.requestLocation()
             assertEquals(listOf("ask"), calls)
             phone.locationAllowed = true
-            phone.refresh()
+            phone.onReturn()
             phone.requestLocation()
             assertEquals(listOf("ask", "find", "find"), calls)
         }

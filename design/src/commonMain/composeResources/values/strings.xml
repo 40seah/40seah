@@ -9,6 +9,7 @@
     <string name="ok">OK</string>
     <string name="back">Back</string>
     <string name="clear">Clear</string>
+    <string name="remove">Remove</string>
     <string name="skip">Skip</string>
     <string name="step_of">%1$s of %2$s</string>
     <string name="increase">Increase</string>
@@ -86,4 +87,8 @@
     <string name="file_working">Working…</string>
     <string name="file_saved">Saved.</string>
     <string name="file_not_saved">The file was not saved.</string>
+
+    <!-- A first run’s steps -->
+    <string name="setup_continue">Continue</string>
+    <string name="setup_later_in_settings">You can change this later in Settings.</string>
 </resources>

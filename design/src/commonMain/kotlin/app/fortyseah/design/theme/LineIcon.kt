@@ -46,6 +46,9 @@ enum class LineIcon(
     TRASH("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"),
     INFO(circle(12f, 12f, 9f) + "M12 11v6M12 7.5v0.01"),
     FORWARD("M9 5l7 7-7 7", mirrored = true),
+
+    /** Across from [FORWARD], where one moves to what is before and what is after. */
+    PREVIOUS("M15 5l-7 7 7 7", mirrored = true),
     BACK("M19 12H5M11 6l-6 6 6 6", mirrored = true),
     CLOSE("M6 6l12 12M18 6L6 18"),
     SEARCH(circle(10.5f, 10.5f, 6.5f) + "M15.5 15.5L21 21"),

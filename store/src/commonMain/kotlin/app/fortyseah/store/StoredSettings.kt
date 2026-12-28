@@ -160,8 +160,16 @@ open class StoredSettings(
     }
 
     /** The place stored for [setting]; null when there is none or it is not a place this version can read. */
-    fun place(setting: Setting): Place? =
-        get(setting)?.readAs<StoredPlace, Place> { Place(it.lat, it.lng, it.tz, it.label) }
+    fun place(setting: Setting): Place? = get(setting)?.readAs(StoredPlace::toPlace)
+
+    /** The places kept for [setting], in order, without any that this version cannot read. */
+    fun places(setting: Setting): List<Place> =
+        (get(setting) as? JsonArray).orEmpty().mapNotNull { it.readAs(StoredPlace::toPlace) }
+
+    fun putPlaces(
+        setting: Setting,
+        places: List<Place>,
+    ) = put(setting, recordJson.encodeToJsonElement(places.map(::StoredPlace)))
 
     /** Keeps [place] for [setting], removing [replacing] in the same transaction. */
     fun putPlace(
@@ -169,9 +177,8 @@ open class StoredSettings(
         place: Place,
         replacing: Setting? = null,
     ) {
-        val stored = StoredPlace(place.latitude, place.longitude, place.tzId, place.label)
         store.transaction {
-            put(setting, recordJson.encodeToJsonElement(stored))
+            put(setting, recordJson.encodeToJsonElement(StoredPlace(place)))
             replacing?.let(::remove)
         }
     }
@@ -228,7 +235,11 @@ private class StoredPlace(
     val lng: Double,
     val tz: String,
     val label: String? = null,
-)
+) {
+    constructor(place: Place) : this(place.latitude, place.longitude, place.tzId, place.label)
+
+    fun toPlace() = Place(lat, lng, tz, label)
+}
 
 /** This value read as a [T] and built into an [R]; null when it is not one this version can read. */
 @StoreParts

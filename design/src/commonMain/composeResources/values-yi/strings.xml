@@ -6,6 +6,7 @@
     <string name="ok">גוט</string>
     <string name="back">צוריק</string>
     <string name="clear">אויסמעקן</string>
+    <string name="remove">אראפנעמען</string>
     <string name="skip">איבערשפרינגען</string>
     <string name="step_of">%1$s פון %2$s</string>
     <string name="increase">מער</string>
@@ -82,4 +83,8 @@
     <string name="file_working">ארבעט…</string>
     <string name="file_saved">געסעיווט.</string>
     <string name="file_not_saved">דער פייל איז נישט געסעיווט געווארן.</string>
+
+    <!-- A first run’s steps -->
+    <string name="setup_continue">ווייטער</string>
+    <string name="setup_later_in_settings">איר קענט דאס טוישן שפעטער אין סעטינגס.</string>
 </resources>

@@ -21,6 +21,9 @@ interface LocationRules {
     /** Whether she is told that her place moved. */
     val tellsOfMoves: Boolean
 
+    /** Whether a place she picked stays when the phone finds her elsewhere, until she picks where the phone is. */
+    val keepsPicked: Boolean
+
     /** Whether moving from [from] to [to] calls for a caution, which she is told whatever else the move did. */
     fun cautions(
         from: Place,
@@ -121,19 +124,27 @@ class LocationKeeper(
 
     private fun offPhonesClock(place: Place) = phone.timeZone?.let { onAnotherClock(it, place, clock.now()) } == true
 
+    /** Whether the times go by wherever the phone is; null in an app that always goes there once the phone finds her. */
+    val followsPhone: Boolean?
+        get() = if (rules.keepsPicked) location?.source == LocationSource.PHONE else null
+
     /**
-     * She picked [place]: it replaces whatever was kept. The phone's own place stays the phone's while it finds it. It
-     * answers the travel window's question. She is told only of a new caution.
+     * She picked [place], by its [source], which answers the travel window's question; she is told only of a new caution.
+     * The phone's own place, picked as a city, stays the phone's while it finds it, unless the app keeps what she picks.
      */
-    fun chooseDefaultPlace(place: Place) {
+    fun chooseDefaultPlace(
+        place: Place,
+        source: LocationSource = LocationSource.CHOSEN,
+    ) {
         val told = travel
         val from = this.place
         leaving(from)
         store.transaction {
-            if (phone.locationAllowed && location == Location(place, LocationSource.PHONE)) {
+            val stays = source == LocationSource.PHONE || !rules.keepsPicked
+            if (stays && phone.locationAllowed && location == Location(place, LocationSource.PHONE)) {
                 off = false
             } else {
-                keep(Location(place, LocationSource.CHOSEN))
+                keep(Location(place, source))
             }
             if (told is Travel.Ask && place != from) rules.arrivedLate(place)
             if (offPhonesClock(place)) rememberZone()
@@ -155,7 +166,7 @@ class LocationKeeper(
         if (found == location) return
         val offClock = offPhonesClock(place)
         val picked = location?.takeIf { it.source == LocationSource.CHOSEN }?.place
-        if (offClock && picked != null && !offPhonesClock(picked)) return
+        if (picked != null && (rules.keepsPicked || (offClock && !offPhonesClock(picked)))) return
         val from = this.place
         leaving(from)
         store.transaction {

@@ -50,7 +50,7 @@ class IosLocator(
     private fun permissionChanged() {
         if (manager.authorizationStatus == permission) return
         permission = manager.authorizationStatus
-        refresh()
+        onReturn()
     }
 }
 

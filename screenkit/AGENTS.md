@@ -1,4 +1,4 @@
-# screenkit: drawing support for screen tests, shared with a zmanim app
+# screenkit: drawing support for screen tests, shared with the zmanim app
 
 These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 
