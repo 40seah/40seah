@@ -81,11 +81,13 @@ class SetupModel internal constructor(
                 ?.intOrNull
             ?: if (neverSetUp && !core.hasEntries) 0 else 1
 
-    /** Shows the first run from its beginning, or nothing once it was gone through. */
+    /** Shows the first run from its beginning, on a new phone's preset, or nothing once it was gone through. */
     @ModelWorkings
     internal fun startFirstRun() {
         current = null
-        if (asked() == 0) startSetup()
+        if (asked() != 0) return
+        store.settings.startOnNewPhonesPreset()
+        startSetup()
     }
 
     /** No setup was finished on this phone: a new one, or one whose entries came from a backup. */

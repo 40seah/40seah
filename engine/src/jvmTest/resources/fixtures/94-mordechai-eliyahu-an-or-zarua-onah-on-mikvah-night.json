@@ -1,0 +1,19 @@
+{
+  "name": "R. Mordechai Eliyahu: the Or Zarua onah before onah beinonis is set aside for mikvah night",
+  "notes": "Synthetic. Day 30 of the flow of 3 January 2027 is 1 February, kept by day after a day onset, with the night before it as its Or Zarua onah. That is mikvah night, so it is set aside after a bedikah (Darchei Taharah Hashalem, Q&A on 6:5). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-eliyahu" },
+  "range": ["2027-01-24", "2027-02-03"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-24T15:00" },
+    { "type": "mikvah", "at": "2027-01-31T21:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-01-31",
+    "separatedBy": {
+      "2027-01-31T23:00": null,
+      "2027-02-01T12:00": "onah"
+    }
+  }
+}

@@ -141,7 +141,7 @@ internal class TimelineCalculator(
         bedikos.flagBeforeSunrise(cycles)
         val onahs =
             OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis)
-                .build(vestos, rangeStart, rangeEnd)
+                .build(onMikvahNight.withoutSetAside(cycles, vestos), rangeStart, rangeEnd)
 
         val pendingShailahs =
             walk.pendingShailahs.map { pending(it, cycles) }

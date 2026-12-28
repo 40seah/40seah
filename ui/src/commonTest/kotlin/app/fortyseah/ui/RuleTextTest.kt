@@ -71,7 +71,8 @@ class RuleTextTest {
             rule.options.forEach {
                 val own = Res.allStringResources.namedOrNull("${source.title.key}_${it}_ruling") != null
                 val expected = if (own || it == chassidish) 2 else 0
-                assertEquals(expected, source.notes(source.withOption(PresetId.DEFAULT, it)).size, "${source.rule} $it")
+                val notes = source.notes(source.withOption(PresetId.UNSTORED, it))
+                assertEquals(expected, notes.size, "${source.rule} $it")
             }
         }
     }

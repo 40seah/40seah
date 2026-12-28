@@ -2,6 +2,7 @@ package app.fortyseah.data
 
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.store.ChangeRecord
@@ -11,8 +12,11 @@ import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestSetting
+import app.fortyseah.testing.add
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.restoreFrom
+import app.fortyseah.testing.sampleSighting
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,6 +61,9 @@ class ReplayTest {
         return store
     }
 
+    /** A phone at its first run, before she picks a minhag. */
+    private fun newPhone(clock: TestClock = this.clock) = freshStore(clock).apply { settings.startOnNewPhonesPreset() }
+
     private fun LocalStore.snapshot() = entries.allRecords() to settings.sharedRecords()
 
     @Test
@@ -94,6 +101,96 @@ class ReplayTest {
         assertFailsWith<SyncFormatMismatchException> {
             RecordsFile.apply(target, RecordsFile.write(source.changeLog.all(), Store.SYNC_FORMAT_VERSION + 1))
         }
+    }
+
+    @Test
+    fun aCalendarThatComesToANewPhoneKeepsItsOwnPreset() {
+        // An earlier version stored no preset for a phone that never picked one, and counted it as Chassidish.
+        val sources =
+            listOf(null, PresetId.CHASSIDISH, PresetId.CHABAD, PresetId.GENERAL_ASHKENAZI).associateWith { picked ->
+                freshStore(clock).apply {
+                    entries.add(EntryType.SIGHTING, Instant.parse("2026-11-01T16:00:00Z"), brooklyn)
+                    picked?.let { settings.saveHalachic(Presets.of(it)) }
+                }
+            }
+        // The new phone's clock is ahead, so only the start's own time lets the older pick win.
+        val later = TestClock(Instant.parse("2027-01-01T00:00:00Z"))
+        sources.forEach { (picked, source) ->
+            val target = newPhone(later)
+            target.restoreFrom(source)
+            assertEquals(picked ?: PresetId.CHASSIDISH, target.settings.halachic().preset)
+            // From there on to a third phone, as it was.
+            val third = newPhone(later)
+            third.restoreFrom(target)
+            assertEquals(target.settings.halachic(), third.settings.halachic(), "$picked")
+        }
+    }
+
+    @Test
+    fun aNewPhonesCalendarKeepsWhatItStartedOnAndGivesWayToAPick() {
+        val source = newPhone()
+        val unset = freshStore()
+        unset.restoreFrom(source)
+        assertEquals(PresetId.NEW_PHONE, unset.settings.halachic().preset)
+        val picked = freshStore().apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) }
+        picked.add(sampleSighting())
+        picked.restoreFrom(source)
+        assertEquals(PresetId.CHABAD, picked.settings.halachic().preset)
+    }
+
+    @Test
+    fun aPhoneWithEntriesKeepsTheMinhagPickedThere() {
+        val none = freshStore(clock).apply { add(sampleSighting()) }
+        val older = freshStore(clock).apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) }
+        val later = TestClock(clock.time + 60.minutes)
+        for (source in listOf(none, older)) {
+            // The one a new phone marks is a pick too, once she picks it.
+            val target = newPhone(later).apply { settings.saveHalachic(Presets.of(PresetId.NEW_PHONE)) }
+            target.entries.add(EntryType.SIGHTING, later.now(), brooklyn)
+            target.restoreFrom(source)
+            assertEquals(PresetId.NEW_PHONE, target.settings.halachic().preset)
+        }
+    }
+
+    @Test
+    fun aPhoneWithNoEntriesTakesTheCalendarInAFileWhole() {
+        val later = TestClock(clock.time + 60.minutes)
+        val chabad = Presets.of(PresetId.CHABAD)
+        val custom = chabad.copy(preset = PresetId.CUSTOM)
+        for (kept in listOf(Presets.of(PresetId.UNSTORED), chabad, custom)) {
+            val source = freshStore(clock).apply { add(sampleSighting()) }
+            if (kept.preset != PresetId.UNSTORED) source.settings.saveHalachic(kept)
+            // Set up a minute ago, with a Custom of its own.
+            val target = newPhone(later).apply { settings.saveHalachic(Presets.custom(PresetId.NEW_PHONE)) }
+            target.restoreFrom(source)
+            assertEquals(source.snapshot(), target.snapshot())
+            assertEquals(kept, target.settings.halachic())
+        }
+    }
+
+    @Test
+    fun aFileWithNoPresetLeavesNoTraceOfTheNewPhonesPreset() {
+        val chabad = freshStore(clock).apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) }
+        chabad.add(sampleSighting())
+        val used = newPhone(TestClock(clock.time + 60.minutes)).apply { add(sampleSighting()) }
+        used.restoreFrom(freshStore(clock).apply { add(sampleSighting()) })
+        assertEquals(PresetId.CHASSIDISH, used.settings.halachic().preset)
+        // So a pick of hers applies wherever the two meet, though it was made before.
+        val picked = freshStore(clock).apply { restoreFrom(chabad) }
+        picked.restoreFrom(used)
+        used.restoreFrom(chabad)
+        for (store in listOf(picked, used)) assertEquals(PresetId.CHABAD, store.settings.halachic().preset)
+    }
+
+    @Test
+    fun aNewPhonesCalendarDoesNotChangeAPhoneInUseThatNeverPicked() {
+        val used = freshStore(clock).apply { add(sampleSighting()) }
+        used.restoreFrom(newPhone())
+        assertEquals(PresetId.CHASSIDISH, used.settings.halachic().preset)
+        // One she picked there does come with the file.
+        val picked = newPhone().apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) }
+        used.restoreFrom(picked)
+        assertEquals(PresetId.CHABAD, used.settings.halachic().preset)
     }
 
     @Test
@@ -250,7 +347,7 @@ class ReplayTest {
     fun aRestoreBringsTheBedikosSheIsRemindedOf() {
         val old = freshStore(clock).also { it.settings.saveBedikahPlan(days147()) }
         val newPhone = freshStore(clock)
-        RecordsFile.apply(newPhone, RecordsFile.write(old))
+        newPhone.restoreFrom(old)
         assertEquals(days147(), newPhone.settings.bedikahPlan())
     }
 }

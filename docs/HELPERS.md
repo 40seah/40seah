@@ -318,6 +318,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   Back goes back one page.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
+- `GroupedChoices`: `Choices` under a heading for each group, such as the minhagim; an option of no group has none.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
   rows.
 - `SwitchCard`: a switch alone in a card, with what belongs to it shown while it is on.
@@ -471,6 +472,7 @@ beside its own.
 
 - `minutesText`: "18 minutes".
 - `measureText`: how a time is measured, as a setting's value: "16.1°" or "72 minutes".
+- `MinhagGroup.title`: the heading over a `MinhagGroup`'s minhagim, "Ashkenazi".
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Texts.kt`
@@ -1310,7 +1312,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
-- `PresetId.choices`: the presets a list of choices offers (ADR 0048), with the one in use even if it is hidden.
+- `PresetId`: the presets, each in its `MinhagGroup` with the general one first, and what a new phone starts on
+  (`NEW_PHONE`) or settings with none stored mean (`UNSTORED`), which are not the same (ADR 0143).
 - `Presets.of`, `Presets.custom`: a preset's settings, their rules read from `Presets.table`; never build one by hand.
 - `BedikahPlan`, `START`, `of`, `on`, `keeping`, `keepsNone`, `leavesOutARequiredDay`, `BedikahTime`, `BedikahTime.of`:
   the bedikos of the seven days she is reminded of, none until she asks (ADRs 0088 and 0103), read as
@@ -1419,6 +1422,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null.
+- `putStart`, `isAtStart`: a shared setting's first value, older than any change so any other replaces it, and whether
+  it still has it.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone.
 - `all`: every setting kept, for a problem report: this phone's own, and the shared ones too unless it is told not to.
@@ -1451,6 +1456,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `CalendarSetting`: a setting of the calendar, which is shared.
 - `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times, `halachic` read once until the
   next write; `minhagRules` leaves out her own answers, for a calendar that is not hers.
+- `startOnNewPhonesPreset`: a new phone's preset, stored so that a pick made anywhere replaces it (ADR 0143).
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
@@ -1512,8 +1518,8 @@ multiplatform module has (root `build.gradle.kts`).
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/SharedCalendar.kt`
 
 - `checksum`: tells whether two phones hold the same calendar.
-- `replaceCalendar`, `removeCalendar`: puts another phone's calendar in place of the whole one here, or removes it, in one
-  transaction with what else has to be saved, and leaves nothing of the old one in the file.
+- `replaceCalendar`, `removeCalendar`: puts another phone's or a file's calendar in place of the whole one here, or
+  removes it, in one transaction with what else has to be saved, and leaves nothing of the old one in the file.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/sync/ShareState.kt`
 
@@ -1697,6 +1703,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
 - `TestClock`: a clock the test moves by hand. `beforeRead` can stop the app at a look at the time.
 - `freshStore`: a store on an in-memory database of its own, with the current schema.
+- `restoreFrom`: restores in a store the backup file another store writes.
 - `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
   `TestDriver.ios.kt`), for the migration tests.
 - `noteOnAnswer`: gives a stored shailah a note on its answer, as one was saved before ADR 0069.
@@ -1750,6 +1757,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
+- `rulesUnlike`: the rules in which one preset's or Custom's settings differ from another's.
 - `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.
 
@@ -1911,7 +1919,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `isDescribedFrom`: whether what a screen reader says of a node starts with a text, as a day's square does with its date.
 - `scrollers`: the nodes around a node that scroll one way, nearest first, such as a pager across or a page down.
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
-- `scrollPageBy`, `pageScroll`: scrolls the page on top of a scene, and reads how far down it is.
+- `scrollPageBy`, `scrollToFoot`, `pageScroll`: scrolls the page on top of a scene, by so much or to its foot, and reads
+  how far down it is.
 - `tagged`: whether a node carries a test tag.
 - `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager

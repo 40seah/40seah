@@ -19,7 +19,7 @@ beta.
 
 Day 1 and day 7 are required at least by the second view in YD 196:4 ("ויש אומרים ... ואין להקל"), KDT 4:11 to 12, TH 2,
 13:5 and DT p. קלה; for Chassidish, BB 16:1 to 2 adds a day for a missed one. On a day between, bedieved none is needed
-by the same sources; BB 16:1 sends it to a rav.
+by the same sources; BB 16:2 sends it to a rav.
 
 ## Decision
 
@@ -40,8 +40,8 @@ by the same sources; BB 16:1 sends it to a rav.
   The reminder of the bedikah after an onah is now of the kind Onah start, since it has nothing to do with the seven
   days. On a phone that shows another's calendar neither reminder comes, as before (ADR 0102).
 - **`separation.missed-middle-day` is retired.** In every preset, a ticked day between with none recorded says only that
-  none is recorded. This changes the Chassidish default, which had a note to ask a rav (BB 16:1). It is fixed in code
-  though BB 16:1 holds otherwise, by the exception of ADR 0082: the owner's decision until it becomes a setting.
+  none is recorded. This changes the Chassidish default, which had a note to ask a rav (BB 16:2). It is fixed in code
+  though BB 16:2 holds otherwise, by the exception of ADR 0082: the owner's decision until it becomes a setting.
   `separation.missed-bedikah-day` stays for day 1 and day 7. A ticked day 1 or 7 with none recorded still says "ask your
   rav" only where that setting does, picked in Custom or saved as her rav's answer to `MISSED_BEDIKAH_DAY`.
 - **A recorded bedikah that does not count is noted,** on every day, in every preset and with Reminders off, since on

@@ -1,4 +1,4 @@
-# zmanim: times and Hebrew dates, shared with a zmanim app
+# zmanim: times, Hebrew dates and the minhag groups, shared with a zmanim app
 
 These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 

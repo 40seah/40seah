@@ -22,7 +22,7 @@ import app.fortyseah.screenkit.nodeNamed
 import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.pageScroll
-import app.fortyseah.screenkit.scrollPageBy
+import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
@@ -39,6 +39,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.restoreFrom
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
@@ -49,6 +50,7 @@ import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_reminders_title
 import app.fortyseah.ui.res.preset_chabad
+import app.fortyseah.ui.res.preset_general_ashkenazi
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
@@ -61,6 +63,7 @@ import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.tour.TourPage
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.ui.place.Location
@@ -68,6 +71,7 @@ import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.res.moved_title
 import app.fortyseah.zmanim.ui.res.place_current
 import app.fortyseah.zmanim.ui.res.place_search_hint
+import app.fortyseah.zmanim.ui.text.title
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -297,12 +301,54 @@ class SetupQuestionsTest {
     }
 
     @Test
-    fun skippingTheMinhagKeepsChassidish() =
+    fun skippingTheMinhagKeepsGeneralAshkenazi() =
         onMinhag { model ->
             tap(string(DesignRes.string.skip))
-            assertEquals(PresetId.CHASSIDISH, model.settings.halachic().preset)
+            assertEquals(PresetId.GENERAL_ASHKENAZI, model.settings.halachic().preset)
             assertEquals(SetupStep.WHERE, model.setup.current)
         }
+
+    /** Restores a backup in which she had picked Chabad, the day before, on a phone with an entry of its own. */
+    private fun restoreAnOlderPick() {
+        store.add(sampleSighting())
+        store.restoreFrom(
+            freshStore(TestClock(now - 1.days)).apply { settings.saveHalachic(Presets.of(PresetId.CHABAD)) },
+        )
+    }
+
+    @Test
+    fun tappingTheMinhagMarkedMakesItHerPick() =
+        onMinhag { model ->
+            tap(string(Res.string.preset_general_ashkenazi))
+            tap(string(DesignRes.string.skip))
+            restoreAnOlderPick()
+            assertEquals(PresetId.NEW_PHONE, model.settings.halachic().preset)
+        }
+
+    @Test
+    fun goingOnWithTheMinhagMarkedMakesItHerPick() =
+        onMinhag { model ->
+            tap(string(Res.string.setup_continue))
+            restoreAnOlderPick()
+            assertEquals(PresetId.NEW_PHONE, model.settings.halachic().preset)
+        }
+
+    @Test
+    fun skippingTheMinhagLeavesItToAnOlderPick() =
+        onMinhag { model ->
+            tap(string(DesignRes.string.skip))
+            restoreAnOlderPick()
+            assertEquals(PresetId.CHABAD, model.settings.halachic().preset)
+        }
+
+    @Test
+    fun anUpdatedPhoneThatNeverPickedAMinhagStaysOnChassidish() {
+        fromBefore()
+        assertEquals(PresetId.CHASSIDISH, opened().settings.halachic().preset)
+        // Set up from a backup: it has entries, and was never asked anything here.
+        val restored = freshStore(clock).apply { add(sampleSighting()) }
+        assertEquals(PresetId.CHASSIDISH, AppModel(restored, clock = clock).settings.halachic().preset)
+    }
 
     @Test
     fun skipLeavesTheMinhagSheMarked() =
@@ -328,9 +374,27 @@ class SetupQuestionsTest {
     }
 
     @Test
+    fun theMinhagimStandUnderTheirGroupsWithCustomLastUnderNone() {
+        val groups = MinhagGroup.entries.map { string(it.title) }
+        val names = PresetId.entries.map { string(presetTitle(it)) }
+        val drawn = textsDrawn { SettingCard(CardKind.MINHAG, opened(), phone) }.filter { it in groups + names }
+        val (ashkenazi, sephardi) = PresetId.bases.partition { it.group == MinhagGroup.ASHKENAZI }
+        val expected =
+            listOf(groups[0]) + ashkenazi.map { string(presetTitle(it)) } +
+                groups[1] + sephardi.map { string(presetTitle(it)) } + string(presetTitle(PresetId.CUSTOM))
+        assertEquals(expected, drawn)
+        val choices =
+            nodesDrawn(content = { SettingCard(CardKind.MINHAG, opened(), phone) }) {
+                listOfNotNull(it.config.getOrNull(SemanticsProperties.SelectableGroup))
+            }
+        assertEquals(1, choices.size, "one choice to a screen reader")
+    }
+
+    @Test
     fun noMinhagAsksToReplaceTimesOnANewPhone() =
         onMinhag { model ->
-            PresetId.bases.filter { it.offered }.forEach { preset ->
+            PresetId.bases.forEach { preset ->
+                if (preset.group == MinhagGroup.SEPHARDI) scrollToFoot()
                 tap(string(presetTitle(preset)))
                 assertEquals(preset, model.settings.halachic().preset)
                 assertFalse(string(Res.string.minhag_times_title) in texts(), "$preset")
@@ -341,8 +405,9 @@ class SetupQuestionsTest {
     fun customIsPickedInSetupAndSetupGoesOn() =
         onMinhag { model ->
             val pages = model.pages.stack.toList()
+            scrollToFoot()
             tap(string(presetTitle(PresetId.CUSTOM)))
-            assertEquals(Presets.custom(PresetId.CHASSIDISH), model.settings.halachic())
+            assertEquals(Presets.custom(PresetId.GENERAL_ASHKENAZI), model.settings.halachic())
             assertEquals(pages, model.pages.stack.toList())
             assertFalse(string(Res.string.settings_custom) in texts(), "its rules are set in Settings")
             tap(string(Res.string.setup_continue))
@@ -540,7 +605,7 @@ class SetupQuestionsTest {
         val where = @Composable { FirstRun(SetupStep.WHERE, model, model.platform, now) }
         whileInWindow(TestWindow.TINY, fontScale = 2f, content = where) { scene ->
             var time = scene.settle(0L)
-            scene.scrollPageBy(2000f)
+            scene.scrollToFoot()
             time = scene.settle(time)
             assertTrue(scene.pageScroll() > 0f)
             scene.settle(scene.tapText(boston.label!!, time))

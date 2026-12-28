@@ -1,0 +1,19 @@
+{
+  "name": "General Ashkenazi: an onah is set aside for the night she immersed, not the one planned",
+  "notes": "Synthetic. Mikvah night is planned for the night of day 30, 31 January, when they would stay apart. She immerses a night later, on the night of day 31, which after a day onset is set aside for it (Shiurei Shevet Halevi 189:1:5). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-01-24", "2027-02-03"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-24T15:00" },
+    { "type": "mikvah", "at": "2027-02-01T21:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-01-31",
+    "separatedBy": {
+      "2027-02-01T23:00": null,
+      "2027-02-02T12:00": "onah"
+    }
+  }
+}

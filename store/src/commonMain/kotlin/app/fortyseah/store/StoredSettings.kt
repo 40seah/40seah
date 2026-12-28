@@ -102,16 +102,39 @@ open class StoredSettings(
             .filter(wanted)
             .associate { it.key to recordJson.parseToJsonElement(it.value_) }
 
-    /** Saves [value] for [setting]. Writing the value already stored changes nothing and logs nothing. */
+    /**
+     * Saves [value] for [setting]. Writing the value already stored changes nothing and logs nothing, unless it is
+     * there only as [putStart] gave it: then it becomes a change of now.
+     */
     fun put(
         setting: Setting,
         value: JsonElement,
     ) {
         store.write(shared = setting.scope == SettingScope.SHARED) { version, _ ->
-            if (get(setting) == value) return@write
-            save(SettingRecord(setting.key, value, setting.scope.key, version.hlc.encode(), version.deviceId))
+            if (get(setting) == value && !isAtStart(setting)) return@write
+            save(setting, value, version)
         }
     }
+
+    /** Saves [value] for the shared [setting] if it never had one, older than any change, so any other replaces it. */
+    protected fun putStart(
+        setting: Setting,
+        value: JsonElement,
+    ) {
+        store.write(shared = true) { version, _ ->
+            if (currentVersion(setting.key) != null) return@write
+            save(setting, value, version.copy(hlc = Hlc.ZERO))
+        }
+    }
+
+    /** Whether [setting] still has the value [putStart] gave it. */
+    protected fun isAtStart(setting: Setting): Boolean = currentVersion(setting.key)?.hlc == Hlc.ZERO
+
+    private fun save(
+        setting: Setting,
+        value: JsonElement,
+        version: Version,
+    ) = save(SettingRecord(setting.key, value, setting.scope.key, version.hlc.encode(), version.deviceId))
 
     /** Saves every one of [values] in one transaction, as one tap may change several. */
     fun putAll(values: Iterable<Pair<Setting, JsonElement>>) {

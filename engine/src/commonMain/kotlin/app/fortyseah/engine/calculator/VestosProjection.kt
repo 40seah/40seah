@@ -123,16 +123,23 @@ internal class VestosProjection(
                 if (hitKavuahs.isNotEmpty()) {
                     hitKavuahs.none { it.inEffectAt(slot) }
                 } else {
-                    ves.besideKavua == BesideKavua.STRAY_KEPT || cancelling.none { it.cancelsAt(slot) }
+                    ves.besideKavua != BesideKavua.KAVUA_ONLY || cancelling.none { it.cancelsAt(slot) }
                 }
             // A pregnancy entered before the next period: onah beinonis on its later days too (DT p. 84).
             val pregnant = record.pregnancies.any { it > s.slot && keep(it) }
             val alsoDays = ves.beinonisInEarlyPregnancy.alsoDays.takeIf { pregnant } ?: IntArray(0)
 
+            // By the setting, a kavua that passed, or that this flow came off, leaves onah beinonis kept as well.
+            val day30 = s.slot.dayDate.dayNumbered(fixed.beinonisDay)
+            val overBeinonis =
+                cancelling.filterNot {
+                    ves.besideKavua == BesideKavua.STRAY_AND_BEINONIS_KEPT && it.leavesBeinonisAfter(s, day30)
+                }
+
             // Onah beinonis, except while a kavua that cancels it is in effect: from the day such a kavua is set
             // aside, it is kept for the current period too (Code of Jewish Family Purity, p. 74).
-            fun keepBeinonis(slot: OnahSlot) = keep(slot) && cancelling.none { it.cancelsAt(slot) }
-            if (!longCycles.exempt && !s.keptOnce) {
+            fun keepBeinonis(slot: OnahSlot) = keep(slot) && overBeinonis.none { it.cancelsAt(slot) }
+            if (!longCycles.exempt && (!s.keptOnce || ves.bedikahBlood.onceFlowFollows)) {
                 for (o in s.origins) {
                     val early = alsoDays.map { Reason.OnahBeinonis(s.id, o, it, byDate = false) }
                     val days =
@@ -285,9 +292,9 @@ internal class VestosProjection(
             if (s.keptOnce) continue
             val gap =
                 record.bloodOnBedikah
-                    .lastOrNull { (flow, slot) -> flow == s.flow && slot < s.slot }
+                    .lastOrNull { (flow, found) -> flow == s.flow && found.slot < s.slot }
                     // How many onahs before the flow's own onah: 1 for the one just before it.
-                    ?.let { (s.slot.index - it.second.index).toInt() }
+                    ?.let { (s.slot.index - it.second.slot.index).toInt() }
                     ?.takeIf { it <= onahs }
             if (gap == null) {
                 gaps.clear()

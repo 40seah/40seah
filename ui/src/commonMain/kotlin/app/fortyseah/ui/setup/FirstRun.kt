@@ -109,14 +109,16 @@ fun FirstRun(
         }
 
         SetupStep.MINHAG -> {
-            // Skip and Continue both keep what is marked, Chassidish until she picks another.
+            // Skip and Continue both keep what is marked, but only Continue makes it her pick.
             Question(
                 step,
                 model,
                 stringResource(CardKind.MINHAG.title),
                 stringResource(Res.string.setup_later_in_settings),
-                picture = { CardPicture(SoftOutline.TWELVE, CardKind.MINHAG) },
+                // Without one, both groups show on a phone, so she sees that there is more than the first.
+                picture = null,
                 skippable = true,
+                onContinue = model.settings::pickMarkedPreset,
             ) { MinhagChoices(model) }
         }
 
@@ -242,10 +244,11 @@ private fun Question(
     skippable: Boolean = false,
     centered: Boolean = false,
     instead: StringResource? = null,
+    onContinue: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val pastDoubleTap = rememberPastDoubleTap()
-    val next = pastDoubleTap { model.setup.nextStep(step) }
+    val next = { model.setup.nextStep(step) }
     StepPage(
         title,
         line,
@@ -255,13 +258,18 @@ private fun Question(
                 {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         instead?.let { QuietButton(stringResource(it), pastDoubleTap { model.setup.endSetup(step) }) }
-                        MainButton(stringResource(onward), next, enabled = enabled)
+                        val onClick =
+                            pastDoubleTap {
+                                onContinue()
+                                next()
+                            }
+                        MainButton(stringResource(onward), onClick, enabled = enabled)
                     }
                 }
             },
         picture = picture,
         progress = model.setup.progress(step),
-        onSkip = next.takeIf { skippable },
+        onSkip = if (skippable) pastDoubleTap(next) else null,
         centered = centered,
         content = content,
     )

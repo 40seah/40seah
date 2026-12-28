@@ -28,6 +28,7 @@ import app.fortyseah.testing.emptyDriver
 import app.fortyseah.testing.fileThatSets
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.homePlace
+import app.fortyseah.testing.restoreFrom
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.testing.withUnknownField
 import app.fortyseah.testing.withUnknownType
@@ -336,7 +337,7 @@ class SharedCalendarTest {
         RecordsFile.apply(phone, fileThatSets(lock.key, JsonPrimitive(false)))
         phone.settings.put(lock, JsonPrimitive(true))
         val own = phone.entries.add(EntryType.SIGHTING, clock.now(), brooklyn)
-        RecordsFile.apply(phone, RecordsFile.write(phone))
+        phone.restoreFrom(phone)
         assertEquals(JsonPrimitive(true), phone.settings[lock])
         assertEquals(listOf(own.id), phone.entries.active().map { it.id })
     }
@@ -367,7 +368,7 @@ class SharedCalendarTest {
             RecordsFile.apply(phone, RecordsFile.write(listOf(atTheEnd), Store.SYNC_FORMAT_VERSION))
             phone.entries.add(EntryType.HEFSEK, clock.now(), brooklyn)
             val again = freshStore(clock)
-            RecordsFile.apply(again, RecordsFile.write(phone))
+            again.restoreFrom(phone)
             assertEquals(phone.entries.active(), again.entries.active())
         }
     }
@@ -400,7 +401,7 @@ class SharedCalendarTest {
         his.onLogged = { told++ }
         his.take(hers.changeLog.current())
         his.removeCalendar { his.shareState = ShareState() }
-        RecordsFile.apply(his, RecordsFile.write(hers))
+        his.restoreFrom(hers)
         assertEquals(2, told, "changes of another phone")
     }
 

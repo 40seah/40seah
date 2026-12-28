@@ -110,4 +110,6 @@ data class MissingBedikah(
     val countedAsMissed: Boolean = false,
     /** The count needs one on this day, and what to do without it is for her rav. */
     val forRav: Boolean = false,
+    /** Where she is [asked]: without one the seven days start again; if not, mikvah night only moves. */
+    val startsAgain: Boolean = false,
 )

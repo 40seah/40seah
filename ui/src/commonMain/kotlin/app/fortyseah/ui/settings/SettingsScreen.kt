@@ -9,11 +9,13 @@ import app.fortyseah.calendar.ui.calendarName
 import app.fortyseah.design.parts.ActionRow
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.Choices
+import app.fortyseah.design.parts.GroupedChoices
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.RowFrame
 import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.SectionTitle
 import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.text.named
@@ -21,6 +23,7 @@ import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.title
 import app.fortyseah.diagnostics.AdvancedSection
 import app.fortyseah.diagnostics.ReportPage
+import app.fortyseah.engine.rules.BesideKavua
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
@@ -67,6 +70,7 @@ import app.fortyseah.ui.res.group_times
 import app.fortyseah.ui.res.kavua_accept
 import app.fortyseah.ui.res.kavua_automatic
 import app.fortyseah.ui.res.kavua_cancels_beinonis
+import app.fortyseah.ui.res.kavua_cancels_beinonis_from_day_30
 import app.fortyseah.ui.res.kavua_explain
 import app.fortyseah.ui.res.kavua_ignore
 import app.fortyseah.ui.res.kavua_in_doubt
@@ -105,6 +109,7 @@ import app.fortyseah.zmanim.ui.CalendarTimeRows
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.ZmanimSettingsPage
 import app.fortyseah.zmanim.ui.text.measureText
+import app.fortyseah.zmanim.ui.text.title
 import org.jetbrains.compose.resources.stringResource
 
 /** The Settings tab: one row per setting, each opening its own card. */
@@ -413,8 +418,8 @@ private fun MinhagCard(
 }
 
 /**
- * The testing notice and the presets offered (ADR 0048), [onCustom] called once she picks Custom. A named preset with
- * other times, when she set some herself, first lists those it replaces and asks (ADR 0042).
+ * The testing notice and the presets under their groups (ADR 0143), [onCustom] called once she picks Custom. A named
+ * preset with other times, when she set some herself, first lists those it replaces and asks (ADR 0042).
  */
 @Composable
 fun MinhagChoices(
@@ -428,15 +433,14 @@ fun MinhagChoices(
             stringResource(Res.string.minhag_times_title),
             stringResource(Res.string.minhag_times_confirm),
             { preset ->
-                listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) +
+                listOf(stringResource(Res.string.minhag_times_text)) +
                     timeChanges(settings.time, Presets.of(preset).time)
             },
             onConfirm = model.settings::choosePreset,
         )
-    Choices(
-        PresetId.choices(PresetId.entries, settings.preset),
+    PresetChoices(
+        PresetId.entries,
         settings.preset,
-        { presetName(it) },
         note = { preset ->
             stringResource(Res.string.custom_based_on, presetName(settings.base))
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
@@ -450,6 +454,22 @@ fun MinhagChoices(
         }
     }
 }
+
+/** The [presets], each under its group's heading; Custom has none. */
+@Composable
+private fun PresetChoices(
+    presets: List<PresetId>,
+    selected: PresetId,
+    note: @Composable (PresetId) -> String? = { null },
+    onPick: (PresetId) -> Unit,
+) = GroupedChoices(
+    presets,
+    selected,
+    { presetName(it) },
+    { preset -> preset.group?.let { stringResource(it.title) } },
+    note,
+    onPick,
+)
 
 /**
  * Custom's page: the named preset it starts from, then every rule under its topic, each opening its own card, and a
@@ -466,18 +486,13 @@ private fun CustomPage(model: AppModel) {
             onConfirm = model.settings::startCustomFrom,
         )
     val changed = settings.editedFromBase()
-    Choices(
-        PresetId.choices(PresetId.bases, settings.base),
-        settings.base,
-        { presetName(it) },
-        title = stringResource(Res.string.custom_base),
-        onPick = { base ->
-            if (base != settings.base) {
-                if (changed) restart(base) else model.settings.startCustomFrom(base)
-            }
-        },
-    )
+    SectionTitle(stringResource(Res.string.custom_base))
     Note(stringResource(Res.string.custom_base_note))
+    PresetChoices(PresetId.bases, settings.base) { base ->
+        if (base != settings.base) {
+            if (changed) restart(base) else model.settings.startCustomFrom(base)
+        }
+    }
     RuleSections(model, settings)
     ActionRow(stringResource(Res.string.custom_reset, presetName(settings.base))) { restart(settings.base) }
 }
@@ -584,6 +599,11 @@ private fun RuleEditor(
 private fun KavuaChoices(model: AppModel) {
     val state = remember(model.revision) { model.calendar.kavuahs() }
     Note(stringResource(Res.string.kavua_explain))
+    val cancelsText =
+        when (model.rememberHalachic().vestos.besideKavua) {
+            BesideKavua.STRAY_AND_BEINONIS_KEPT -> Res.string.kavua_cancels_beinonis_from_day_30
+            BesideKavua.STRAY_KEPT, BesideKavua.KAVUA_ONLY -> Res.string.kavua_cancels_beinonis
+        }
     if (state.suggestions.isEmpty() && state.kavuahs.isEmpty()) Note(stringResource(Res.string.kavua_none))
     if (state.suggestions.isNotEmpty()) {
         Section(stringResource(Res.string.kavua_suggested)) {
@@ -601,7 +621,7 @@ private fun KavuaChoices(model: AppModel) {
             }
         }
     }
-    // One kept lechumra that gave way to the same vest kavua in full is shown as that one.
+    // One that gave way to another vest kavua of the same days is shown as that one.
     state.kavuahs.filterNot { it.gaveWay }.forEachIndexed { i, kavua ->
         val pattern = kavua.pattern
         val uprooted = kavua.uprootedBy(state.now)
@@ -619,7 +639,7 @@ private fun KavuaChoices(model: AppModel) {
             if (!pattern.lechumra) {
                 if (!uprooted) {
                     ToggleRow(
-                        stringResource(Res.string.kavua_cancels_beinonis),
+                        stringResource(cancelsText),
                         kavua.cancelsOnahBeinonis,
                         { model.settings.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
                     )

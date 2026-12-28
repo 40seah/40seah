@@ -27,7 +27,9 @@ import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.missing_bedikah_checked
 import app.fortyseah.ui.res.missing_bedikah_missed
+import app.fortyseah.ui.res.missing_bedikah_moves
 import app.fortyseah.ui.res.missing_bedikah_note
+import app.fortyseah.ui.res.missing_bedikah_recount
 import app.fortyseah.ui.res.missing_bedikah_title
 import app.fortyseah.ui.settings.textNamed
 import app.fortyseah.ui.text.slotName
@@ -148,7 +150,9 @@ fun MissingBedikahDialog(
         listOf(
             stringResource(Res.string.missing_bedikah_note),
             stringResource(textNamed("missing_bedikah_from_${rules.bedikahFrom.name.lowercase()}")),
-            stringResource(textNamed("missing_bedikah_if_${rules.missedBedikahDay.name.lowercase()}")),
+            stringResource(
+                if (missing.startsAgain) Res.string.missing_bedikah_recount else Res.string.missing_bedikah_moves,
+            ),
         ).joinToString(" "),
     onDone = onDone,
 )

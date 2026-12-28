@@ -1,0 +1,18 @@
+{
+  "name": "R. Mordechai Eliyahu: an Or Zarua onah on a later night than the one planned is kept",
+  "notes": "Synthetic. As fixture 94 with the hefsek a day earlier, so mikvah night is planned for 30 January. She immerses a night later, in the Or Zarua onah, which is set aside only after a bedikah that nothing told her of (Darchei Taharah Hashalem, Q&A on 6:5). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-eliyahu" },
+  "range": ["2027-01-23", "2027-02-03"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-23T15:00" },
+    { "type": "mikvah", "at": "2027-01-31T21:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-01-30",
+    "separatedBy": {
+      "2027-01-31T23:00": "onah"
+    }
+  }
+}

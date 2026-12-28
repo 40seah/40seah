@@ -28,7 +28,7 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | Module | What it is |
 | --- | --- |
 | `places` | Pure Kotlin places, with the offline city list's file and search. Shared with a zmanim app to come, so no niddah rule or text goes in it (ADRs 0039, 0107). |
-| `zmanim` | Pure Kotlin zmanim and Hebrew dates, built on `places`. Shared like `places`. |
+| `zmanim` | Pure Kotlin zmanim, Hebrew dates and the groups of minhagim, built on `places`. Shared like `places`. |
 | `store` | The phone's database in SQLite (SQLDelight): its tables, the change log that backup and sync replay, and the settings. Shared like `places`. |
 | `engine` | Pure Kotlin halachic engine, built on `zmanim`. No platform code, so it is tested on any machine. |
 | `data` | What 40seah keeps in the `store`: the user's entries and minhag, with export and partner sharing. |

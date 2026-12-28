@@ -2,6 +2,7 @@ package app.fortyseah.testing
 
 import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.RecordsFile
 import app.fortyseah.places.Place
 import app.fortyseah.store.Setting
 import app.fortyseah.store.SettingScope
@@ -57,6 +58,9 @@ expect fun emptyDriver(): SqlDriver
 /** A store on an in-memory database of its own, with the current schema. */
 fun freshStore(clock: Clock = TestClock()): LocalStore =
     LocalStore(emptyDriver().also { FortyseahDatabase.Schema.create(it) }, clock)
+
+/** Restores here the backup file [from] writes. */
+fun LocalStore.restoreFrom(from: LocalStore) = RecordsFile.apply(this, RecordsFile.write(from))
 
 /** Puts [note] on the answer of the shailah [id], beside the shailah's own note, as one was saved before ADR 0069. */
 fun LocalStore.noteOnAnswer(

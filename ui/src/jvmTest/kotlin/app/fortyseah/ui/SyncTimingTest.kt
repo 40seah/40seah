@@ -120,7 +120,7 @@ class SyncTimingTest {
         another.store.entries.add(EntryType.BEDIKAH, couple.clock.now(), brooklyn)
         val file = runBlocking { appOn(another, couple.clock).records.exportFile(PASSPHRASE) }
         paired {
-            assertEquals(ImportResult.DONE, runBlocking { her.model.records.importFile(file, PASSPHRASE) })
+            assertTrue(runBlocking { her.model.records.importFile(file, PASSPHRASE) }.restored)
             assertEquals(1, asked { waits.advance(60.seconds) }.count { it == Call.PUT })
         }
     }

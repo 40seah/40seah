@@ -1,0 +1,18 @@
+{
+  "name": "R. Ovadia Yosef: a vest that is not kavua, or day 30, is set aside for mikvah night",
+  "notes": "Synthetic. A long flow from the night before 3 January 2027 and a hefsek on the 24th put mikvah night on the night of day 30: she immerses and they are permitted that night, though day 30 is kept by night after a night onset (Taharas HaBayis Kitzur 2:20, and the decision for day 30 in the table of rulings). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "ovadia-yosef" },
+  "range": ["2027-01-24", "2027-02-03"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-02T22:00" },
+    { "type": "hefsek", "at": "2027-01-24T15:00" },
+    { "type": "mikvah", "at": "2027-01-31T21:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-01-31",
+    "separatedBy": {
+      "2027-01-31T23:00": null
+    }
+  }
+}
