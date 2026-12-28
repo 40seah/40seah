@@ -717,21 +717,17 @@ fun Rect.firstWord(): DpOffset = DpOffset((left + FIRST_WORD).dp, center.y.dp)
 private const val FIRST_WORD = 8
 
 /**
- * Every node of this scene's semantics placed on screen. Not Compose's ui-test, which the app does not take: on the
- * desktop its font scale, direction and window size overrides throw, and nothing in it finds a text cut short.
+ * Every node of this scene's semantics placed on screen, [merged] as a screen reader has them if asked. Not Compose's
+ * ui-test: on the desktop its font scale, direction and window overrides throw, and it finds no text cut short.
  */
 @OptIn(InternalComposeUiApi::class)
-fun ImageComposeScene.placedNodes(): List<SemanticsNode> =
+fun ImageComposeScene.placedNodes(merged: Boolean = false): List<SemanticsNode> =
     semanticsOwners
-        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = false) }
+        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = merged) }
         .filter { it.layoutInfo.isPlaced }
 
 /** Every text and description a screen reader finds, without what a picture hides, which [placedNodes] has too. */
-@OptIn(InternalComposeUiApi::class)
-fun ImageComposeScene.heard(): List<String> =
-    semanticsOwners
-        .flatMap { owner -> owner.getAllSemanticsNodes(mergingEnabled = true) }
-        .flatMap { textsOf(it) + descriptionsOf(it) }
+fun ImageComposeScene.heard(): List<String> = placedNodes(merged = true).flatMap { textsOf(it) + descriptionsOf(it) }
 
 /**
  * The texts and descriptions this scene shows only in part: clipped by anything but a list the user can scroll,
@@ -868,6 +864,9 @@ fun isDescribedFrom(
     node: SemanticsNode,
     start: String,
 ): Boolean = descriptionsOf(node).any { it.startsWith(start) }
+
+/** The digits of a time on either clock, as in "7:09 AM" and "16:32". */
+val CLOCK_TIME = Regex("""\d+:\d\d""")
 
 /** The texts [node] holds. */
 fun textsOf(node: SemanticsNode): List<String> =

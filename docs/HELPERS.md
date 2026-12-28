@@ -55,6 +55,7 @@ A value or piece that is missing is added here, once.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
   - `DatePicker`: how wide Material's date picker always is, so a narrower window draws it smaller.
   - `ClockWindow`: the shortest window with room for the clock `TimeDialog` shows.
+  - `HeadingsWindow`: the shortest window with room for the zmanim page's headings at the largest text.
   - `Showcase`, `ShowcaseFloor`, `ShowcasedScreen`, `Finger`: the widest and the lowest a picture that plays the app's
     own screen is, the least height a `phoneTall` one is laid out at, and the finger in it.
   - `TimeIcon`: the icon beside a time in a day's square on the calendar.
@@ -76,7 +77,8 @@ For fully rounded ends, as on chips and one-line buttons, use Compose's own `Cir
 - `LocalPalette`: the palette in use.
 - `color`: turns a palette value (0xRRGGBB) into a Compose color.
 - `CapFontScale`: caps the phone's font-size setting, for the few fixed-width layouts such as the calendar's seven
-  columns, and can slow its growth, so secondary text such as a row's value stays smaller than its title.
+  columns and for headings in a short window, and can slow its growth, so secondary text such as a row's value stays
+  smaller than its title.
 - `SHARED_ROW_FONT_SCALE`: that cap for a word sharing a phone's width: a tab's name, Skip beside the bar of steps, or
   the date picker's days.
 - `layoutIsRtl`: whether the screen is laid out right to left. Use it, never `LocalLayoutDirection` by hand.
@@ -129,6 +131,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   chevron when it opens something. `strong` puts the value in full ink, such as the next time to come.
 - `FoldingRow`: a row folded at first, with a word at its end such as "Why"; a tap opens more text in place under
   the row, read aloud as expandable, such as an onah's reasons on the day card. With no more text, a plain row.
+- `folds`: has a screen reader hear a piece as expandable, or to collapse while it is open, such as `FoldingRow` and the
+  handle of a `PullDown`.
 - `DetailText`: a row's detail, small muted text with its terms underlined, for such a line outside a row too, such
   as the day card's status line.
 - `ActionRow`: a row alone in its card that acts at once and opens nothing, such as a reset.
@@ -259,10 +263,11 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/PullDown.kt`
 
-- `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint (the
-  calendar and the zmanim page). The strip is one line of icons. A list that scrolls inside it hands
-  the pull over once it is at its top. Its content can read how far it is pulled down.
-- `PullDownHandle`: the handle along the top of the page, which opens or closes the strip when tapped.
+- `PullDown`: a page that pulls down to uncover a strip of quick settings above it, with a first-run hint that a
+  touch ends (the calendar and the zmanim page). The strip is one line of icons. A list that scrolls inside it hands
+  the pull over once it is at its top. Its content is given the handle to place, which opens or closes the strip when
+  tapped and is read aloud as expandable, and can read how far it is pulled down. A window opened from the strip, such
+  as the date picker, stays when the strip closes.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Pager.kt`
 
@@ -1895,7 +1900,9 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `textsDrawn`: every text a composed screen places, at once or some frames on, to check a piece is on it.
 - `string`: a resource's text in the language the test is in, its placeholders filled if given, to compare with what
   `textsDrawn` found.
-- `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads.
+- `placedNodes`: every node of a scene's semantics placed on screen, what `nodesDrawn` reads, or merged as a screen
+  reader has them, what `heard` reads.
+- `CLOCK_TIME`: the pattern of a time's digits, to find the texts that show one.
 - `texts`: every text a scene kept on screen shows now, such as after a tap.
 - `nodesDrawn`, `textsOf`, `descriptionsOf`, `layoutsOf`: what a check reads from each node of a composed screen's
   semantics, each piece placed on screen, at a font size, in a direction and in a `TestWindow` or its page's room,
