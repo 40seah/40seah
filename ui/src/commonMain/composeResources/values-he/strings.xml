@@ -89,7 +89,7 @@
     <string name="hint_which_night">לאיזה לילה הרישום? הקשה שומרת</string>
     <string name="hint_when_was_it">מתי זה היה?</string>
     <string name="entry_now">עכשיו</string>
-    <string name="entry_earlier">קודם</string>
+    <string name="entry_earlier">מוקדם יותר</string>
     <string name="saved_title">נשמר</string>
     <string name="saved_edit">עריכה</string>
     <string name="location_off_note">המיקום האוטומטי כבוי.</string>

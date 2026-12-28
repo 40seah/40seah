@@ -476,12 +476,12 @@ beside its own.
 - `answerState`: a shailah's state on a line of its own, such as under it on the day card.
 - `onahName`: "Night onah" or "Day onah".
 - `onahWhen`: a day already in words with its onah, "Wednesday night".
+- `onahOf`: a date's onah by its weekday, "Wednesday night", and the night after Shabbos "Motzei Shabbos".
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
 - `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
-  "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11". A mikvah's
-  night after Shabbos is "Motzei Shabbos".
+  "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
 - `kavuaText`: a kavua pattern in words.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
   never for a notification, whose times `reminderText` gives their city. A place with no name shows its coordinates,

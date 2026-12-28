@@ -316,7 +316,7 @@ fun statusText(
         }
 
         is StatusLine.NextOnah -> {
-            stringResource(Res.string.status_next_onah, onahWhen(weekdayText(line.date.dayOfWeek), line.onah))
+            stringResource(Res.string.status_next_onah, onahOf(line.date, line.onah))
         }
 
         is StatusLine.ShailahPending -> {
@@ -555,6 +555,18 @@ fun onahWhen(
     onah: Onah,
 ): String = stringResource(if (onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day, day)
 
+/** An onah of [date] as people call it: "Wednesday night", and the night after Shabbos "Motzei Shabbos". */
+@Composable
+fun onahOf(
+    date: LocalDate,
+    onah: Onah,
+): String =
+    if (onah == Onah.NIGHT && date.dayOfWeek == DayOfWeek.SATURDAY) {
+        stringResource(Res.string.motzei_shabbos)
+    } else {
+        onahWhen(weekdayText(date.dayOfWeek), onah)
+    }
+
 /**
  * A day the entry screen asks about, or by [nights] a mikvah's night: its name, and the date to stand under it, whose
  * weekday is left out where the name has it. "Today" is only the day an entry [madeNow] is of.
@@ -572,13 +584,7 @@ fun askedDayLines(
             else -> null
         }
     if (near != null) return near to shortDateText(date)
-    val weekday = weekdayText(date.dayOfWeek)
-    val name =
-        when {
-            nights == null -> weekday
-            date.dayOfWeek == DayOfWeek.SATURDAY -> stringResource(Res.string.motzei_shabbos)
-            else -> onahWhen(weekday, Onah.NIGHT)
-        }
+    val name = if (nights == null) weekdayText(date.dayOfWeek) else onahOf(date, Onah.NIGHT)
     return name to dayMonthText(date)
 }
 
