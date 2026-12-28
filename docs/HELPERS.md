@@ -1109,7 +1109,6 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `HalachicClock.fastOn`, `omerCountedOn`, `chanukahLitOn`, `kiddushLevanaIn`: from when until when a fast is kept, the
   Omer is counted and Kiddush Levana is said, and when Chanukah candles are lit, by the shitos given.
-- `HalachicClock.luachTime` (internal): one luach time by one shita on a day, its night by `sunDay`.
 - `ToldSpan`: such a span, each end to the minute on its strict side.
 - `ChanukahLighting`: the times the candles can be lit by on a weekday.
 

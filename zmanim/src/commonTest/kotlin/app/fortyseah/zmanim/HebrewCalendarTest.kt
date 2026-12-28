@@ -180,7 +180,7 @@ class HebrewCalendarTest {
 
     @Test
     fun dafYomiHasTheLibrarysNamesAndNoneBeforeItBegan() {
-        // Pinned to what KosherKotlin gives: a cycle of the Bavli began on 5 January 2020, of the Yerushalmi on 14 November 2022.
+        // KosherKotlin's own: a cycle of the Bavli began on 5 January 2020, of the Yerushalmi on 14 November 2022.
         val berachos = abroad(LocalDate(2020, 1, 5))
         assertEquals("Berachos 2", berachos.dafYomiBavli(inHebrew = false))
         assertEquals("ברכות ב׳", berachos.dafYomiBavli(inHebrew = true))

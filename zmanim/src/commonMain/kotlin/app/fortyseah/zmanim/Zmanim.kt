@@ -33,7 +33,7 @@ data class DayZmanim(
     val date: LocalDate,
     /** Dawn by [TimeRules.dawn], for the rules that count from it. */
     val dawn: Instant?,
-    /** The sun stays above that dawn's depression: [dawn] is a shallower one it reaches, or null. */
+    /** Not by that rule, as the sun stays above it or it is dark all day: a shallower dawn it reaches, or null. */
     val dawnIsFallback: Boolean,
     val sunrise: Instant?,
     val sunset: Instant?,
@@ -105,7 +105,7 @@ data class CalendarDay(
     fun dafYomiBavli(inHebrew: Boolean): String? =
         validOrNull { jewish.dafYomiBavli?.let(libraryText(inHebrew)::formatDafYomiBavli) }
 
-    /** The Yerushalmi's, null on a day before it began. On Yom Kippur and Tisha B'Av the library says "No Daf Today". */
+    /** The Yerushalmi's, null before it began; on Yom Kippur and Tisha B'Av the library's "No Daf Today". */
     fun dafYomiYerushalmi(inHebrew: Boolean): String? =
         validOrNull { libraryText(inHebrew).formatDafYomiYerushalmi(jewish.dafYomiYerushalmi) }
 

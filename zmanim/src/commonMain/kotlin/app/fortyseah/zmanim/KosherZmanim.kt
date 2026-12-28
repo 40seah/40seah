@@ -51,10 +51,7 @@ class KosherZmanim(
         val times = day(date, place)
         if (times.havdalah != null) return SunDay(SunKind.ORDINARY, times)
         val midnight = calendar.chatzosHalayla.momentOfOccurrence
-        // A day the sun rose on but did not set may be the summer's first or, by a hair, autumn's last: the next one tells.
-        val neverSets =
-            times.sunset == null &&
-                (calendar.sunStaysUp || calendarFor(date.dayOfNightAfter(), place).sunStaysUp)
+        val neverSets = times.sunset == null && midnight != null && calendar.sunIsUpAt(midnight)
         // The library gives the sun due west in the winter too, when it is below the horizon.
         val sunset = if (neverSets) calendar.polarSunsetBenIshChai.momentOfOccurrence else times.sunset
         val (nightfall, havdalah) =
@@ -87,9 +84,9 @@ class KosherZmanim(
         )
     }
 
-    /** The library has the day begin at midnight where the sun stays up, and else at midday or not at all. */
-    private val ComprehensiveZmanimCalendar.sunStaysUp: Boolean
-        get() = polarStartOfDayTeshuvosVehanhagos.momentOfOccurrence == chatzosHalayla.momentOfOccurrence
+    private fun ComprehensiveZmanimCalendar.sunIsUpAt(instant: Instant): Boolean =
+        astronomicalCalculator.getSolarElevation(instant, geoLocation) >
+            AstronomicalCalendar.GEOMETRIC_ZENITH - astronomicalCalculator.horizonZenith(localDate)
 
     /**
      * Dawn by [TimeRules.dawn], and whether the sun stays above it: then 16.1°, if it gets there, and the clock takes
@@ -115,6 +112,13 @@ class KosherZmanim(
                 }
             }.filterNot { it.zman.occasional && it.exact == null }
     }
+
+    /** The moment of [shita] on [date], by day too where it is a time of the moon; null on a day it does not come. */
+    internal fun momentOf(
+        shita: Shita,
+        date: LocalDate,
+        place: Place,
+    ): Instant? = shita.time(calendarFor(date, place)).momentOfOccurrence
 
     override fun hebrewDate(date: LocalDate): HebrewLocalDate = date.hebrewDate()
 

@@ -92,6 +92,15 @@ class SunDayTest {
     }
 
     @Test
+    fun aSingleNightWithoutASunsetIsOneTheSunNeverSetsOn() {
+        // In Kemi the sun stays up on 20 June 2028 alone: it sets the evening before and the evening after.
+        val kemi = Place(65.7364, 24.5637, "Europe/Helsinki")
+        val dates = LocalDate(2028, 6, 19)..LocalDate(2028, 6, 21)
+        val expected = listOf(SunKind.NEVER_DARK, SunKind.NEVER_SETS, SunKind.NEVER_DARK)
+        assertEquals(expected, dates.map { kind(it, kemi) })
+    }
+
+    @Test
     fun whereTheSunNeverRisesNightfallIsByDegreesAlone() {
         val tromso = TestPlaces.tromso
         val (kind, times) = degreesClock.sunDay(december, tromso)
@@ -101,6 +110,9 @@ class SunDayTest {
         assertNull(times.candleLighting)
         assertNull(startingClock.sunDay(december, tromso).times.nightfall)
         assertEquals(SunKind.NEVER_RISES, kind(december, tromso, startingClock))
+        // Shabbos ends no earlier than nightfall, so it has no end by degrees either.
+        val mixed = HalachicClock(startingClock.rules.copy(havdalah = chabadClock.rules.havdalah))
+        assertNull(mixed.sunDay(december, tromso).times.havdalah)
     }
 
     @Test
@@ -108,7 +120,7 @@ class SunDayTest {
         val (kind, times) = degreesClock.sunDay(december, TestPlaces.longyearbyen)
         assertEquals(SunKind.ALWAYS_DARK, kind)
         assertEquals(DayZmanim(december, null, true, null, null, null, null, null), times)
-        // Without degrees for nightfall it is dark where the sun does not reach even the first dawn, nearer to the pole.
+        // By minutes it is dark where the sun does not reach even the first dawn, nearer to the pole.
         assertEquals(SunKind.NEVER_RISES, kind(december, TestPlaces.longyearbyen, startingClock))
         assertEquals(SunKind.ALWAYS_DARK, kind(december, Place(86.0, 15.0, "Europe/Oslo"), startingClock))
     }
@@ -130,5 +142,5 @@ class SunDayTest {
     private fun midnight(
         date: LocalDate,
         place: Place,
-    ) = degreesClock.luachTime(LuachZman.MIDNIGHT, LuachZman.MIDNIGHT.only!!, date, place)?.exact
+    ) = KosherZmanim(degreesClock.rules).momentOf(LuachZman.MIDNIGHT.only!!, date, place)
 }

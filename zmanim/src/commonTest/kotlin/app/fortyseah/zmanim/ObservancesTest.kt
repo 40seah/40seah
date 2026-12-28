@@ -165,7 +165,7 @@ class ObservancesTest {
 
     @Test
     fun kiddushLevanaCanBeginOnTheFirstNightFarToTheWest() {
-        // The molad of Teves 5788 is 28 December 2027 at 8:43 AM in Yerushalayim, 10:23 PM the day before in Los Angeles.
+        // The molad of Teves 5788 is 28 December 2027, 8:43 AM in Yerushalayim, 10:23 PM a day before in Los Angeles.
         val losAngeles = TestPlaces.losAngeles
         val (from) = clock.kiddushLevanaIn(LocalDate(2028, 1, 5), losAngeles, threeDays, betweenMoldos)
         assertEquals(losAngeles.at("2027-12-30T22:24"), from)
@@ -180,10 +180,71 @@ class ObservancesTest {
     }
 
     @Test
+    fun kiddushLevanaWaitsForANightfallAfterTwelve() {
+        // Seven days after the molad is 12:19 AM in Fairbanks on 4 July 2033, before the sun sets for the night.
+        val fairbanks = TestPlaces.fairbanks
+        val july = LocalDate(2033, 7, 4)
+        val (from) = clock.kiddushLevanaIn(july, fairbanks, sevenDays, betweenMoldos)
+        assertEquals(Zman.NIGHTFALL.on(clock.sunDay(july.eveningBefore(), fairbanks).times), from)
+        assertTrue(from!! > fairbanks.at("2033-07-04T00:30"))
+        // Half the month ends in Oslo at 12:47 AM on 30 June 2026, before nightfall, so with the night before.
+        val oslo = Place(59.9139, 10.7522, "Europe/Oslo")
+        val until = clock.kiddushLevanaIn(LocalDate(2026, 6, 30), oslo, sevenDays, betweenMoldos).until!!
+        assertTrue(until < oslo.at("2026-06-29T04:00"), "$until")
+    }
+
+    @Test
+    fun kiddushLevanaGoesToTheMomentOfNightfallWhereNoDawnComesAfterIt() {
+        val tromso = TestPlaces.tromso
+        // Sivan 5786 ends while the sun does not set.
+        val sivan = clock.kiddushLevanaIn(LocalDate(2026, 5, 20), tromso, sevenDays, fifteenDays)
+        assertEquals(tromso.at("2026-05-31T00:41"), sivan.until)
+        // On 17 May 2032 dawn by minutes comes before nightfall, and seven days after the molad between them.
+        val short = clock.kiddushLevanaIn(LocalDate(2032, 5, 17), tromso, sevenDays, fifteenDays)
+        assertEquals(tromso.at("2032-05-17T00:41"), short.from)
+        // Naryan-Mar's solar midnight is before 12 AM, so a time between them waits for the next.
+        val naryanMar = TestPlaces.naryanMar
+        val tammuz = clock.kiddushLevanaIn(LocalDate(2045, 6, 20), naryanMar, sevenDays, fifteenDays)
+        assertEquals(naryanMar.at("2045-06-22T23:31"), tammuz.from)
+    }
+
+    @Test
+    fun kiddushLevanaHasNoTimeWhereItIsDarkAllDay() {
+        // Three days after the molad of Teves 5787 is 12 December 2026.
+        val (from) = clock.kiddushLevanaIn(LocalDate(2026, 12, 20), TestPlaces.longyearbyen, threeDays, betweenMoldos)
+        assertNull(from)
+    }
+
+    @Test
+    fun kiddushLevanaIsTheLuachsWhereNightfallComesBeforeTwelve() {
+        val ends =
+            mapOf(
+                LuachZman.EARLIEST_KIDDUSH_LEVANA to listOf(threeDays),
+                LuachZman.LATEST_KIDDUSH_LEVANA to listOf(fifteenDays),
+            )
+        for (place in listOf(brooklyn, TestPlaces.london)) {
+            var month = LocalDate(2026, 1, 1)
+            repeat(24) {
+                val days = hebrewMonthDays(month)
+                val listed = days.flatMap { clock.luach(it, place, ends) }.map { it.at }
+                val (from, until) = clock.kiddushLevanaIn(month, place, threeDays, fifteenDays)
+                assertEquals(listed, listOf(from, until), "$place $days")
+                month = days.endInclusive.plusDays(1)
+            }
+        }
+    }
+
+    @Test
     fun everyMonthHasATimeForKiddushLevana() {
         val shitos = listOf(sevenDays to betweenMoldos, threeDays to fifteenDays)
         val failures = mutableListOf<String>()
-        for (place in listOf(brooklyn, TestPlaces.losAngeles, TestPlaces.jerusalem, TestPlaces.melbourne)) {
+        for (place in listOf(
+            brooklyn,
+            TestPlaces.losAngeles,
+            TestPlaces.jerusalem,
+            TestPlaces.melbourne,
+            TestPlaces.london,
+        )) {
             var month = LocalDate(2026, 1, 1)
             repeat(if (thorough) 1200 else 120) {
                 val days = hebrewMonthDays(month)
