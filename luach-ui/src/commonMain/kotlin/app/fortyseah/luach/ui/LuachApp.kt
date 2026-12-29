@@ -139,7 +139,7 @@ private fun SheetOf(
     now: Instant,
 ) {
     val sheet = remember(zman, date, model.revision, place, now) { model.zmanSheet(zman, date, place, now) }
-    ZmanSheetPage(sheet, place, model.shitos.rules, { model.openZman = null }) {
+    ZmanSheetPage(sheet, place, model.shitos.clock, { model.openZman = null }) {
         Section(null) {
             AlertsOfZman(model, zman)
             if (zman in TileGroup.DAY_ZMANIM) {

@@ -24,6 +24,12 @@ import kotlin.time.Instant
 object TestPlaces {
     val brooklyn = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
     val jerusalem = Place(31.7683, 35.2137, "Asia/Jerusalem", label = "Jerusalem")
+
+    /** On a mountain. */
+    val tzfat = Place(32.9646, 35.496, "Asia/Jerusalem", label = "Tzfat")
+
+    /** Below the level of the sea. */
+    val tiberias = Place(32.7922, 35.5312, "Asia/Jerusalem", label = "Tiberias")
     val melbourne = Place(-37.8136, 144.9631, "Australia/Melbourne", label = "Melbourne")
     val helsinki = Place(60.1699, 24.9384, "Europe/Helsinki", label = "Helsinki")
     val tromso = Place(69.6492, 18.9553, "Europe/Oslo", label = "Tromsø")

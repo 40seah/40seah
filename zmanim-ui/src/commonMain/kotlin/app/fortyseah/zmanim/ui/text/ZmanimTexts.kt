@@ -53,6 +53,7 @@ import app.fortyseah.zmanim.ui.res.twilight_degrees_value
 import app.fortyseah.zmanim.ui.res.twilight_minutes_value
 import app.fortyseah.zmanim.ui.res.zman_none
 import app.fortyseah.zmanim.ui.res.zmanim_before_sunset
+import app.fortyseah.zmanim.ui.res.zmanim_from_height
 import app.fortyseah.zmanim.ui.res.zmanim_rule_degrees
 import app.fortyseah.zmanim.ui.res.zmanim_rule_minutes
 import app.fortyseah.zmanim.ui.res.zmanim_sea_level
@@ -132,6 +133,10 @@ fun howText(how: How): String =
     when (how) {
         How.SeaLevel -> {
             stringResource(Res.string.zmanim_sea_level)
+        }
+
+        is How.FromHeight -> {
+            stringResource(Res.string.zmanim_from_height, "${how.meters}")
         }
 
         is How.AfterSunset -> {
