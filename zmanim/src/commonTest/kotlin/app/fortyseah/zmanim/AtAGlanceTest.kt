@@ -146,6 +146,27 @@ class AtAGlanceTest {
         assertEquals(listOf(Zman.SUNSET), glance(at, havingTiles(Widget.MOLAD, Zman.SUNSET)).zmanim.map { it.zman })
     }
 
+    @Test
+    fun theNextOfHisZmanimCanBeOneThatTheBannerPassesBy() {
+        val glance = glance("2026-12-29T13:00")
+        assertEquals(LuachZman.PLAG_HAMINCHA, glance.next?.zman)
+        assertEquals(Zman.SUNSET, assertIs<NextZman>(glance.today.leads).zman.zman)
+    }
+
+    @Test
+    fun aZmanOverByHisShitaThatAnotherHasStillOpenIsTheNextOfHisZmanim() {
+        val choices = his.copy(shitos = his.shitos + shitosBy("mga-72-minutes", LuachZman.LATEST_SHEMA))
+        val next = assertNotNull(glance("2026-12-29T09:10", choices).next)
+        assertEquals(LuachZman.LATEST_SHEMA to ZmanState.CAUTION, next.zman to next.state)
+    }
+
+    @Test
+    fun onceAllOfHisZmanimAreOverNoneIsNext() {
+        val sunrise = havingTiles(Zman.SUNRISE)
+        assertEquals(Zman.SUNRISE, glance("2026-12-29T07:00", sunrise).next?.zman)
+        assertNull(glance("2026-12-29T13:00", sunrise).next)
+    }
+
     // The Shabbos or Yom Tov.
 
     @Test

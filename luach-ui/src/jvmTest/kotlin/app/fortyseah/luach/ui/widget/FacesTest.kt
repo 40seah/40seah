@@ -135,10 +135,10 @@ class FacesTest : ScreenshotTests(::luachPalette) {
     @Test
     fun aPlainShabbosHasNoWeekdayAndAYomTovHas() {
         val (shabbos, plain) = rest("2026-12-29T12:00")
-        assertEquals(listOf("Shemos", "4:21\u00A0PM"), listOf(plain.title, plain.candles.line.time))
+        assertEquals(listOf("Shemos", "4:21\u00A0PM"), listOf(plain.title, plain.candles.time))
         // The last days of Pesach 5787 are Wednesday and Thursday.
         val (yomTov, face) = rest(LAST_DAYS)
-        assertEquals(listOf("Tue", "Thu"), listOf(face.candles, face.ends).map { it.line.time.substringBefore(' ') })
+        assertEquals(listOf("Tue", "Thu"), listOf(face.candles, face.ends).map { it.time.substringBefore(' ') })
         inEveryLanguage { language, _ ->
             assertTimes(shabbos, rest("2026-12-29T12:00").second, Res.string.shabbos_ends_name, language) { at, tz ->
                 timeText(at, tz)
@@ -157,8 +157,8 @@ class FacesTest : ScreenshotTests(::luachPalette) {
         timeOf: @Composable (Instant, TimeZone) -> String,
     ) {
         val times = read { listOf(rest.candles.at, rest.ends.at).map { timeOf(checkNotNull(it), brooklyn.timeZone) } }
-        assertEquals(times, listOf(face.candles, face.ends).map { it.line.time }, language)
-        assertEquals(string(ends), face.ends.line.name, language)
+        assertEquals(times, listOf(face.candles, face.ends).map { it.time }, language)
+        assertEquals(string(ends), face.ends.name, language)
     }
 
     @Test
@@ -174,7 +174,7 @@ class FacesTest : ScreenshotTests(::luachPalette) {
     fun onceShabbosIsOnTheCandlesHavePassed() {
         val (_, friday) = rest("2027-01-01T16:20")
         val (_, shabbos) = rest("2027-01-02T12:00")
-        assertEquals(listOf(false, true), listOf(friday, shabbos).map { it.candles.isPassed })
+        assertEquals(listOf(false, true), listOf(friday, shabbos).map { it.candlesAreOver })
         assertEquals(friday.ends, shabbos.ends)
         assertEquals(SKY.getValue(Sky.SUNSET).inks(), shabbos.ink)
     }
@@ -186,14 +186,22 @@ class FacesTest : ScreenshotTests(::luachPalette) {
             val face = model.faces().day
             val page = textsDrawn(content = named(model) { TodayTab(it, brooklyn, it.now(), Modifier) })
             assertTrue(face.date in page, "${face.date} in $page")
-            // The next one is on the banner, and not among the tiles.
-            val (next, others) = face.rows.partition { it.isNext }
-            val said = others.flatMap { listOf(it.line.name, it.line.time) }
+            val said = face.rows.flatMap { listOf(it.line.name, it.line.time) }
             assertEquals(emptyList(), said - page.toSet(), "$page in $language")
-            val lead = model.faces().next
-            assertEquals(lead.figure to lead.chip, next.single().run { line.time to chip }, language)
-            assertTrue(others.all { it.chip == null }, language)
         }
+
+    @Test
+    fun theRowMarkedIsTheNextOfHisListThoughTheBannerPassesItBy() {
+        val afternoon = model("2026-12-29T13:00").faces()
+        assertEquals("Shkiah", afternoon.next.words)
+        val (next, others) = afternoon.day.rows.partition { it.isNext }
+        assertEquals(listOf("Plag" to "in 2h 39m"), next.map { it.line.name to it.chip })
+        assertTrue(others.all { it.chip == null }, "$others")
+        // Where the two agree, so do their words.
+        val morning = model("2026-12-29T08:40").faces()
+        val marked = morning.day.rows.filter { it.isNext }
+        assertEquals(listOf(morning.next.chip), marked.map { it.chip })
+    }
 
     @Test
     fun atNightTheRowsAreOfTheComingDay() {

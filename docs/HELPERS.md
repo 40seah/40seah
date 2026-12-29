@@ -1279,7 +1279,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `faces`, `Faces`: all that the zmanim app's home screen widgets say at a moment, from an `AtAGlance`, with the app's
   own names of the zmanim. It draws nothing, so it can be read with no screen open.
-- `NextFace`, `DayFace`, `DayRow`, `RestFace`, `RestLine`, `ZmanLine`: what each of them says, in their parts.
+- `NextFace`, `DayFace`, `DayRow`, `RestFace`, `ZmanLine`: what each of them says, in their parts.
 - `noPlaceText`: what a widget says before he chose a city.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/widget/FacePictures.kt`
@@ -1436,8 +1436,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/AtAGlance.kt`
 
 - `AtAGlance`, `ComingRest`: what the zmanim app's home screen widgets show at a moment, from `HalachicClock.atAGlance`:
-  Today's own answer, the zmanim before and after the one that leads, those of the user's tiles in the order of the day,
-  and the Shabbos or Yom Tov that is on or comes first. A widget only draws it.
+  Today's own answer, the zmanim before and after the one that leads, those of the user's tiles in the order of the day
+  with the next of them, and the Shabbos or Yom Tov that is on or comes first. A widget only draws it.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanTimes.kt` _(selected)_
 

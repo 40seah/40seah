@@ -11,6 +11,8 @@ data class AtAGlance(
     val after: ZmanFact?,
     /** The zmanim of the user's tiles in the order of the day; one with no time last. */
     val zmanim: List<ZmanFact>,
+    /** The one of [zmanim] that is over first; null once all are. */
+    val next: ZmanFact?,
     val rest: ComingRest,
 )
 

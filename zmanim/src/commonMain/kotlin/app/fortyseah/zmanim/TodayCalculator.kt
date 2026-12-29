@@ -61,11 +61,13 @@ private class TodayCalculator(
                 is Candles -> leader.zman
                 else -> null
             }
+        val zmanim = zmanim()
         return AtAGlance(
             today = today,
             passed = mayBeNext.filter { it.state == ZmanState.PASSED }.maxByOrNull { checkNotNull(it.at) },
             after = mayBeNext.filter { it != leading }.firstToEnd { it.openUntil },
-            zmanim = zmanim(),
+            zmanim = zmanim,
+            next = zmanim.firstToEnd { it.openUntil },
             rest = comingRest(),
         )
     }

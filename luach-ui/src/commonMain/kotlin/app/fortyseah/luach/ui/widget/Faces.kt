@@ -70,7 +70,7 @@ data class NextFace(
 
 data class DayRow(
     val line: ZmanLine,
-    /** It is the banner's next zman, and [chip] says how far it is. */
+    /** It is the next of his list, which need not be the banner's, and [chip] says how far it is. */
     val isNext: Boolean,
     val isPassed: Boolean,
     /** Over by his shita alone. */
@@ -90,16 +90,12 @@ data class DayFace(
     val ink: SkyInk,
 )
 
-data class RestLine(
-    val line: ZmanLine,
-    val isPassed: Boolean,
-)
-
 /** What the widget of Shabbos and Yom Tov says, always on the sky of sunset. */
 data class RestFace(
     val title: String,
-    val candles: RestLine,
-    val ends: RestLine,
+    val candles: ZmanLine,
+    val candlesAreOver: Boolean,
+    val ends: ZmanLine,
     val ink: SkyInk,
 )
 
@@ -160,7 +156,6 @@ private fun dayFace(
     tz: TimeZone,
 ): DayFace {
     val today = glance.today
-    val next = today.cards.firstNotNullOf { it.matter as? NextZman }.zman
     return DayFace(
         date = dayText(today, tz),
         hebrewDate = hebrewDateText(today.day.hebrewDate),
@@ -168,11 +163,11 @@ private fun dayFace(
             glance.zmanim.map {
                 DayRow(
                     zmanLine(it, tz),
-                    isNext = it == next,
+                    isNext = it == glance.next,
                     isPassed = it.state == ZmanState.PASSED,
                     isOver = it.state == ZmanState.CAUTION,
                     isOfAnotherDay = it.isOfAnotherDay,
-                    chip = if (it == next) chipText(it) else null,
+                    chip = if (it == glance.next) chipText(it) else null,
                 )
             },
         comingDay = stringResource(Res.string.tile_coming_day),
@@ -194,13 +189,9 @@ private fun restFace(
     val parsha = rest.parsha.takeIf { first.isShabbos }
     return RestFace(
         title = parsha?.let { parshaText(it) } ?: holidayText(first).orEmpty(),
-        candles =
-            RestLine(
-                zmanLine(candles, restTimeText(candles.at, plainShabbos, tz)),
-                isPassed = candles.state == ZmanState.PASSED,
-            ),
-        // Once it is over the next one is shown.
-        ends = RestLine(ZmanLine(LineIcon.STARS, ends, restTimeText(end, plainShabbos, tz)), isPassed = false),
+        candles = zmanLine(candles, restTimeText(candles.at, plainShabbos, tz)),
+        candlesAreOver = candles.state == ZmanState.PASSED,
+        ends = ZmanLine(LineIcon.STARS, ends, restTimeText(end, plainShabbos, tz)),
         ink = SKY.getValue(Sky.SUNSET).inks(),
     )
 }
