@@ -43,12 +43,15 @@ import app.fortyseah.luach.ui.res.zman_may_lead
 import app.fortyseah.luach.ui.res.zman_short_bein_hashmashos
 import app.fortyseah.luach.ui.res.zman_short_nightfall
 import app.fortyseah.luach.ui.res.zman_short_plag
+import app.fortyseah.luach.ui.theme.SkyLight
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
+import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.screenkit.keepsScreenOn
+import app.fortyseah.screenkit.pixelsOf
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -634,6 +637,40 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             model.returnToApp()
             render()
             assertEquals("Shkiah", leads())
+        }
+    }
+
+    /** How far across the page the sun stands, in px: nothing else on it is as gold and as far along. */
+    private fun AppScene.sun(): Int = pixels { page -> page.pixelsOf(SkyLight.SUN).maxOf { it.x } }
+
+    @Test
+    fun theSunComesAcrossAsTheAppOpensAndStandsInItsPlaceAsHeComesBackToThePage() {
+        val app = TestApp()
+        val model = app.openAt()
+        onToday(model) {
+            render()
+            val there = sun()
+            model.selectTab(LuachTab.ZMANIM)
+            render()
+            model.selectTab(LuachTab.TODAY)
+            render(frames = 1)
+            assertEquals(there, sun())
+            model.leaveApp()
+            app.clock.advance(1.minutes)
+            model.returnToApp()
+            render(frames = 1)
+            assertTrue(sun() < there / 2, "it starts again from the horizon: ${sun()} of $there")
+        }
+    }
+
+    @Test
+    fun withLessMotionTheSunIsInItsPlaceAtOnce() {
+        val app = TestApp().apply { phone.reduceMotion = true }
+        drawingApp(content = { LuachApp(app.openAt()) }) {
+            render(frames = 0)
+            val first = sun()
+            render()
+            assertEquals(sun(), first)
         }
     }
 

@@ -1,8 +1,6 @@
 package app.fortyseah.ui.extras
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +19,7 @@ import app.fortyseah.design.parts.FloatingNote
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.playing
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.celebration
@@ -29,9 +28,10 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 /** How long the hearts fall and the line stays up. */
-private const val SHOW_MILLIS = 3_500
+private val SHOWS = 3500.milliseconds
 
 /** One heart or dot: where it starts across the screen, how it falls and turns, and its color index. */
 private class Piece(
@@ -46,7 +46,7 @@ private class Piece(
 )
 
 /**
- * Hearts and confetti over the screen with one warm line in the middle, then gone after [SHOW_MILLIS]. With
+ * Hearts and confetti over the screen with one warm line in the middle, then gone after [SHOWS]. With
  * [LocalReduceMotion] the pieces stay where they are and only the line shows. It records nothing.
  */
 @Composable
@@ -60,8 +60,8 @@ fun Celebration(
     val pieces = remember { Random(SEAH).let { random -> List(PIECES) { piece(random) } } }
     val progress = remember { Animatable(if (still) 0.5f else 0f) }
     LaunchedEffect(Unit) {
-        if (!still) progress.animateTo(1f, tween(SHOW_MILLIS, easing = LinearEasing))
-        if (still) delay(SHOW_MILLIS.toLong())
+        if (!still) progress.animateTo(1f, playing(SHOWS))
+        if (still) delay(SHOWS)
         onFinished()
     }
     Box(modifier.fillMaxSize()) {

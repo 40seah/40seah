@@ -1,10 +1,12 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
@@ -43,6 +45,7 @@ internal class TestPhone : LuachPhone {
     override val canRequestLocation get() = true
     override var locationAllowed = false
     override var timeZone: TimeZone? = null
+    override var reduceMotion = false
 
     /** What he shared last. */
     var shared: String? = null
@@ -117,14 +120,17 @@ internal fun <T> onScreen(
 
 /** Tests that draw this app. */
 abstract class LuachScreenshots : ScreenshotTests(::luachPalette) {
-    /** The app for [model], light and dark, as it is once whatever opens in it has come up. */
+    /** The app for [model], light and dark, as it is once whatever opens in it has come up, with nothing moving. */
     internal fun app(
         name: String,
         rtl: Boolean,
         model: LuachModel,
         height: Int = TestWindow.PHONE.height,
-    ) = lightAndDark(name, rtl, height = height, frames = SETTLING_FRAMES) {
-        LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
+    ) {
+        (model.phone as TestPhone).reduceMotion = true
+        lightAndDark(name, rtl, height = height, frames = SETTLING_FRAMES) {
+            LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
+        }
     }
 
     /** The sheet that came up on [scene], raised whole from [time] on; hands back the time once it is. */
@@ -153,8 +159,13 @@ abstract class LuachScreenshots : ScreenshotTests(::luachPalette) {
     }
 }
 
-/** [page] of [model] in this app's colors and with its names of the zmanim, as [LuachApp] draws it. */
+/** [page] of [model] in this app's colors and with its names of the zmanim, as [LuachApp] draws it, nothing moving. */
 internal fun named(
     model: LuachModel,
     page: @Composable (LuachModel) -> Unit,
-): @Composable () -> Unit = { FortySeahTheme(dark = false, ::luachPalette) { OwnZmanNames { page(model) } } }
+): @Composable () -> Unit =
+    {
+        FortySeahTheme(dark = false, ::luachPalette) {
+            CompositionLocalProvider(LocalReduceMotion provides true) { OwnZmanNames { page(model) } }
+        }
+    }

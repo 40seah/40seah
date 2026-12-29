@@ -1,9 +1,7 @@
 package app.fortyseah.ui.extras
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -34,6 +32,7 @@ import app.fortyseah.design.theme.LocalReduceMotion
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.motion
+import app.fortyseah.design.theme.playing
 import app.fortyseah.shell.AboutChoices
 import app.fortyseah.shell.PhoneApp
 import app.fortyseah.ui.CardKind
@@ -44,6 +43,7 @@ import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
 import app.fortyseah.ui.settings.CardRow
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 /** The seah of water a mikvah needs, and the taps on the version that fill the pool. */
 const val SEAH = 40
@@ -78,7 +78,7 @@ fun MikvahPool(seah: Int) {
         if (full && !still) {
             repeat(RIPPLES) {
                 ripple.snapTo(0f)
-                ripple.animateTo(1f, tween(900, easing = LinearEasing))
+                ripple.animateTo(1f, playing(900.milliseconds))
             }
         }
     }

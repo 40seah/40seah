@@ -130,6 +130,8 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `motion`: an animation spec that jumps straight to its end when animations are off. Pass a spec through it
   whenever you give one, taking it from `MaterialTheme.motionScheme` where one fits.
 - `underFinger`: the spec for what a held gesture moves, step for step with the finger, such as a page swiped away.
+- `playing`: the even clock of a drawing that plays through once and times its own parts, such as the confetti or the
+  sun's way over the zmanim app's banner.
 - `fadingColor`: a color that fades to its new value as a status changes, at once when animations are off.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Lists.kt`
@@ -2276,8 +2278,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `SampleTab`, `SampleFrame`, `SAMPLE_PAGE`: the tab frame with three tabs, shown or hidden, around a page of the test's
   or an empty one with that test tag, as an app would fill it.
 - `pageRoom`: the room a page gets in a window at a font size, inside the tab frame, in whole dp rounded down.
-- `SETTLING_FRAMES`: two seconds of frames, enough for all the app's motion but the celebration; pass it as `frames`
-  to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
+- `SETTLING_FRAMES`: two seconds of frames, enough for all motion but the celebration and the sky's opening; pass it as
+  `frames` to `nodesDrawn` or `whereDrawn` to read a screen once what it set going has run, such as a scroll into view.
 - `MIDWAY_FRAMES`: frames into a page's slide, well before its end.
 - `FRAME_NANOS`, `runOn`: one frame at 60 a second, and drawing frames on from a time on a scene's clock, for a scene
   kept on screen across steps. `runOn` stops once nothing moves (a `delay` is no motion: end it with `advance`), and

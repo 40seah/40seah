@@ -38,6 +38,7 @@ import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.OneLine
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
+import app.fortyseah.luach.ui.model.SkyOpening
 import app.fortyseah.luach.ui.model.how
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.card_from
@@ -123,11 +124,12 @@ internal fun TodayBanner(
     today: Today,
     place: Place,
     chanukah: ChanukahLighting,
-    opened: Any?,
+    opened: Instant,
     onShown: (String) -> Unit,
     opens: @Composable (Matter) -> Pair<String, () -> Unit>?,
 ) {
     val sky = SKY.getValue(today.sky)
+    val opening = skyOpening(opened)
     Banner(
         today.cards.map {
             BannerPage(it.coming, matterName(it.matter), it.level == CardLevel.ANNOUNCED, opens(it.matter))
@@ -144,7 +146,7 @@ internal fun TodayBanner(
                 val matter = today.cards[i].matter
                 Words(matter)
                 Spacer(Modifier.weight(1f))
-                Picture(matter, opened, isNaming)
+                Picture(matter, opening, isNaming)
             }
         }
     }
@@ -331,7 +333,7 @@ private class Card(
     @Composable
     fun Picture(
         matter: Matter,
-        opened: Any?,
+        opening: () -> SkyOpening,
         isNaming: Boolean,
     ) {
         when (matter) {
@@ -356,7 +358,7 @@ private class Card(
 
             else -> {
                 today.arc?.let {
-                    DayPicture(it, (matter as? Fast)?.takeIf { fast -> !fast.hasBegun }?.at, opened, isNaming)
+                    DayPicture(it, (matter as? Fast)?.takeIf { fast -> !fast.hasBegun }?.at, opening, isNaming)
                 }
             }
         }
@@ -367,13 +369,12 @@ private class Card(
     private fun DayPicture(
         arc: Arc,
         begins: Instant?,
-        opened: Any?,
+        opening: () -> SkyOpening,
         isNaming: Boolean,
     ) {
-        val now = travelled(arc.stretch.passed, opened)
         val ring = begins?.let(arc.stretch::placeOf)?.takeIf { it in 0f..1f }
         BannerPicture(timeText(arc.stretch.from, tz) to timeText(arc.stretch.until, tz), ink, isNaming) {
-            drawArc(arc, now(), ring, sky, it)
+            drawArc(arc, opening(), ring, sky, it)
         }
     }
 
