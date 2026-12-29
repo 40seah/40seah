@@ -28,7 +28,7 @@ Source: ADRs 0039, 0107, 0110, 0112, 0115, 0132, 0146 and 0159, CONTRIBUTING.md 
   `ui`, `zmanim` before `engine` before `data`, and `design` and `store` before `calendar-ui`, `zmanim-ui` and
   `shell`, which do not depend on each other, before `ui` and `luach-ui`, which never do either.
 - A shared module's packages begin with its name (`zmanim-ui`: `app.fortyseah.zmanim.ui`), and no other module has a
-  file in them (ADR 0107).
+  file in them (ADR 0107), but for `testkit`, whose fixtures are in `testing`'s package (ADR 0159).
 - When code moves to another module, check that its tests and checks go with it: that lint, the Mac's iPhone tests and
   the build settings it relied on reach the new module. A test that opens the database runs on the iPhone only in
   `store` and `data`; elsewhere it goes in `jvmTest`.
