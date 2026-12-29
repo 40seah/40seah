@@ -1,0 +1,158 @@
+package app.fortyseah.ui
+
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.RuleGroup
+import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.headingsDrawn
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.ui.model.psakim
+import app.fortyseah.ui.res.Res
+import app.fortyseah.ui.res.mekoros_as
+import app.fortyseah.ui.res.mekoros_other
+import app.fortyseah.ui.res.mekoros_yours
+import app.fortyseah.ui.res.source_label
+import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.groupTitle
+import app.fortyseah.ui.settings.optionLabel
+import app.fortyseah.ui.settings.presetTitle
+import app.fortyseah.ui.settings.ruleTitle
+import app.fortyseah.ui.settings.shortOptionLabel
+import app.fortyseah.ui.settings.shortRuleTitle
+import app.fortyseah.ui.settings.textNamed
+import app.fortyseah.ui.settings.textNamedOrNull
+import app.fortyseah.zmanim.MinhagGroup
+import app.fortyseah.zmanim.ui.text.title
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+import kotlin.time.Instant
+
+/** Help, Mekoros: who holds what is as the presets have it, and every halacha is a few taps away. */
+class MekorosTest : ScreenshotTests() {
+    private val model = sampleModel(Instant.parse("2026-12-11T17:00:00Z"))
+    private val duringTheOnah = Card.Halacha("vestos.during-the-onah")
+
+    private fun textsOn(card: Card): List<String> = textsDrawn { SettingCard(card, model, NoPlatform) }
+
+    private fun assertShown(
+        names: List<String>,
+        card: Card,
+    ) = assertEquals(emptyList(), names - textsOn(card).toSet(), "missing on $card")
+
+    @Test
+    fun everyMinhagIsUnderItsOwnRulingOnce() =
+        SettingsCodec.rules.forEach { rule ->
+            val psakim = psakim(rule, Presets.of(PresetId.CHABAD))
+            assertEquals(PresetId.bases.sorted(), psakim.flatMap { it.holders }.map { it.preset }.sorted(), rule.key)
+            psakim.forEach { psak ->
+                psak.holders.forEach { assertEquals(rule.value(Presets.of(it.preset)), psak.option, rule.key) }
+            }
+            assertEquals(rule.value(Presets.of(PresetId.CHABAD)), psakim.single { it.isHers }.option, rule.key)
+        }
+
+    @Test
+    fun aValueOfHersNoMinhagHasIsStillShown() {
+        val kavua = SettingsCodec.rule("vestos.vest-kavua")
+        val (option, holders) = psakim(kavua, kavua.with(Presets.custom(), "kavua-not-kept")).single { it.isHers }
+        assertEquals("kavua-not-kept", option)
+        assertEquals(emptyList(), holders)
+        model.settings.choosePreset(PresetId.CUSTOM)
+        assertTrue(model.settings.setRule(kavua.key, option))
+        assertShown(listOf(string(Res.string.mekoros_yours, string(optionLabel(option)))), Card.Halacha(kavua.key))
+    }
+
+    @Test
+    fun aRulingHerRavAnsweredIsHers() {
+        val rule = checkNotNull(SettingsCodec.ruleFor(RavQuestion.SIGHTING_AFTER_SUNSET))
+        model.settings.choosePreset(PresetId.SHULCHAN_ARUCH)
+        val answer = rule.options.first { it != rule.value(model.settings.halachic()) }
+        model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, answer)
+        assertEquals(answer, psakim(rule, model.settings.halachic()).single { it.isHers }.option)
+    }
+
+    @Test
+    fun aSourceOpensUnderItsMinhagAndOneWithNoTextDoesNotFold() =
+        drawingApp(model) {
+            model.pages.open(duringTheOnah)
+            render()
+            val written =
+                psakim(SettingsCodec.rule(duringTheOnah.key), model.settings.halachic())
+                    .flatMap { it.holders }
+                    .count { textNamedOrNull("mekoros_${duringTheOnah.key}_${it.ruledBy.key}") != null }
+            assertEquals(written, texts().count { it == string(Res.string.source_label) })
+            val source = string(textNamed("mekoros_vestos_during_the_onah_ovadia_yosef"))
+            assertTrue(source !in texts())
+            tap(string(presetTitle(PresetId.OVADIA_YOSEF)))
+            assertTrue(source in texts())
+        }
+
+    @Test
+    fun aRulingAMinhagTakesFromItsRootSaysSo() =
+        assertShown(
+            listOf(string(Res.string.mekoros_as, string(presetTitle(PresetId.GENERAL_ASHKENAZI)))),
+            duringTheOnah,
+        )
+
+    @Test
+    fun aHalachaWithNoTextsShowsOnlyWhoHoldsWhat() {
+        val written = headingsDrawn { SettingCard(duringTheOnah, model, NoPlatform) }
+        assertTrue(string(Res.string.mekoros_other) in written)
+        val rule =
+            SettingsCodec.rules.first { rule ->
+                PresetId.bases.map { it.key }.plus(listOf("what", "other")).all {
+                    textNamedOrNull("mekoros_${rule.key}_$it") == null
+                }
+            }
+        val rulings =
+            psakim(rule, model.settings.halachic()).map {
+                val label = string(optionLabel(it.option))
+                if (it.isHers) string(Res.string.mekoros_yours, label) else label
+            }
+        val card = Card.Halacha(rule.key)
+        assertEquals(
+            listOf(string(ruleTitle(rule.key))) + rulings,
+            headingsDrawn { SettingCard(card, model, NoPlatform) },
+        )
+        assertTrue(string(Res.string.source_label) !in textsOn(card))
+    }
+
+    @Test
+    fun everyHalachaIsReachedFromTheFrontPageBothWays() {
+        assertShown(
+            (MinhagGroup.entries.map { it.title } + RuleGroup.entries.map(::groupTitle)).map { string(it) },
+            CardKind.SOURCES,
+        )
+        MinhagGroup.entries.forEach { group ->
+            val minhagim = PresetId.bases.filter { it.group == group }
+            assertShown(minhagim.map { string(presetTitle(it)) }, Card.MekorosGroup(group))
+        }
+        PresetId.bases.forEach { preset ->
+            val settings = Presets.of(preset)
+            val rules =
+                SettingsCodec.rules.flatMap { listOf(shortRuleTitle(it.key), shortOptionLabel(it.value(settings))) }
+            val shown = listOf(textNamed("mekoros_minhag_${preset.key}")) + rules + RuleGroup.entries.map(::groupTitle)
+            assertShown(shown.map { string(it) }, Card.MekorosMinhag(preset))
+        }
+        RuleGroup.entries.forEach { topic ->
+            val rules = SettingsCodec.rules.filter { it.group == topic }
+            assertShown(rules.map { string(ruleTitle(it.key)) }, Card.MekorosTopic(topic))
+        }
+        val halacha = SettingsCodec.rules.first { it.group == RuleGroup.entries.first() }.key
+        listOf(
+            listOf(MinhagGroup.SEPHARDI.title, presetTitle(PresetId.OVADIA_YOSEF), shortRuleTitle(halacha)),
+            listOf(groupTitle(RuleGroup.entries.first()), ruleTitle(halacha)),
+        ).forEach { way ->
+            drawingApp(model) {
+                model.pages.open(CardKind.SOURCES)
+                render()
+                way.forEach { tap(string(it)) }
+                assertEquals(Page.Setting(Card.Halacha(halacha)), model.pages.stack.last())
+                repeat(way.size + 1) { goBack() }
+            }
+        }
+    }
+}

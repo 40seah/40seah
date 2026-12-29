@@ -167,11 +167,19 @@ fun SettingsScreen(
 /** A row that opens a card, with the card's title and icon. */
 @Composable
 internal fun CardRow(
-    kind: CardKind,
+    card: Card,
     value: String? = null,
     detail: String? = null,
     onClick: (() -> Unit)?,
-) = ListRow(stringResource(kind.title), icon = kind.icon, detail = detail, value = value, onClick = onClick)
+) = ListRow(stringResource(card.title), icon = card.icon, detail = detail, value = value, onClick = onClick)
+
+/** A [Section] of rows, each opening one of [cards]. */
+@Composable
+internal fun CardRows(
+    model: AppModel,
+    title: String?,
+    cards: List<Card>,
+) = Section(title) { cards.forEach { CardRow(it) { model.pages.open(it) } } }
 
 /** The rules row, naming the preset; [onClick] opens it. */
 @Composable
@@ -323,11 +331,23 @@ fun SettingCard(
             }
 
             CardKind.SOURCES -> {
-                SourcesList(model)
+                MekorosFront(model)
             }
 
-            is Card.Ruling -> {
-                SourceCard(model, card.source)
+            is Card.MekorosGroup -> {
+                MekorosGroupPage(model, card.group)
+            }
+
+            is Card.MekorosMinhag -> {
+                MekorosMinhagPage(model, card.preset)
+            }
+
+            is Card.MekorosTopic -> {
+                MekorosTopicPage(model, card.topic)
+            }
+
+            is Card.Halacha -> {
+                HalachaPage(model, card.key)
             }
 
             CardKind.TERMS -> {
@@ -501,26 +521,30 @@ private fun RuleSections(
         CalendarTimeRows(settings.time) { model.pages.open(Card.Zman(it)) }
     }
     // A rule this preset leaves to her rav, or that he answered, is changed only on the questions page (ADR 0087).
-    SettingsCodec.rules.filter { !it.setByRav(settings) }.groupBy { it.group }.forEach { (group, rules) ->
-        Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it, short = true) } }
+    RulesByTopic(SettingsCodec.rules.filter { !it.setByRav(settings) }) { rule ->
+        RuleRow(settings, rule, onClick = rule.ownCard(settings)?.let { { model.pages.open(it) } })
     }
 }
 
-/**
- * A rule with its value in [settings], marked when her rav's answer set it; under Custom it opens the rule's card,
- * unless a question for her rav sets it. The Custom list, under its topics' headings, shows it [short].
- */
+/** [rules] under each topic's heading, each drawn as its [row]. */
+@Composable
+internal fun RulesByTopic(
+    rules: List<Rule>,
+    row: @Composable (Rule) -> Unit,
+) = rules.groupBy { it.group }.forEach { (group, inside) ->
+    Section(stringResource(groupTitle(group))) { inside.forEach { row(it) } }
+}
+
+/** A rule's short name with the short name of its value in [settings]; [onClick] opens what the row leads to. */
 @Composable
 internal fun RuleRow(
-    model: AppModel,
     settings: HalachicSettings,
     rule: Rule,
-    short: Boolean = false,
+    onClick: (() -> Unit)?,
 ) = ListRow(
-    stringResource(if (short) shortRuleTitle(rule.key) else ruleTitle(rule.key)),
-    detail = ravChangedMark(rule.question, settings),
-    value = stringResource(rule.value(settings).let { if (short) shortOptionLabel(it) else optionLabel(it) }),
-    onClick = rule.ownCard(settings)?.let { { model.pages.open(it) } },
+    stringResource(shortRuleTitle(rule.key)),
+    value = stringResource(shortOptionLabel(rule.value(settings))),
+    onClick = onClick,
 )
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */
@@ -568,7 +592,7 @@ private fun ZmanCard(
     )
 }
 
-/** One rule's card, titled with its short name: its full name if that says more, its options, and its source. */
+/** One rule's card, titled with its short name: its full name if that says more, and its options. */
 @Composable
 private fun RuleEditor(
     model: AppModel,
@@ -580,7 +604,6 @@ private fun RuleEditor(
     val name = stringResource(ruleTitle(key))
     if (name != stringResource(shortRuleTitle(key))) Note(name)
     Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.settings.setRule(key, it) }
-    RuleSourceRow(model, key)
 }
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */

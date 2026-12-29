@@ -5,6 +5,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import app.fortyseah.calendar.ui.res.tab_calendar
 import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.LocalExplainer
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.NumberTile
 import app.fortyseah.design.parts.RowFrame
@@ -20,6 +21,7 @@ import app.fortyseah.ui.res.how_to_tap_button
 import app.fortyseah.ui.res.how_to_tap_day
 import app.fortyseah.ui.res.how_to_your_phone
 import app.fortyseah.ui.res.offer_past_add
+import app.fortyseah.ui.text.termsByTitle
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
@@ -101,13 +103,7 @@ internal fun HowToList(model: AppModel) {
         .filter { it.tab != null || it.cards.any(model::offers) }
         .groupBy { it.group }
         .forEach { (group, topics) ->
-            Section(stringResource(group.title)) {
-                topics.forEach { topic ->
-                    ListRow(stringResource(topic.title), onClick = {
-                        model.pages.open(Card.Topic(topic))
-                    })
-                }
-            }
+            CardRows(model, stringResource(group.title), topics.map(Card::Topic))
         }
 }
 
@@ -145,5 +141,16 @@ internal fun HowToPage(
             )
         }
         topic.cards.filter(model::offers).forEach { CardRow(it) { model.pages.open(it) } }
+    }
+}
+
+/** Help, Terms: every term the app explains, by its title, each opening its explanation. */
+@Composable
+fun TermsList() {
+    val explainer = LocalExplainer.current
+    Section(null) {
+        termsByTitle().forEach { (term, title) ->
+            ListRow(title, onClick = explainer?.let { { it.open(term.page) } })
+        }
     }
 }

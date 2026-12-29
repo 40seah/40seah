@@ -47,7 +47,19 @@ class PresetTable private constructor(
     fun cell(
         row: Row,
         preset: PresetId,
-    ): Cell? = row.cells[preset] ?: preset.root?.let { cell(row, it) }
+    ): Cell? = holder(row, preset)?.let(row.cells::getValue)
+
+    /** The preset whose cell gives [rule] for [preset]: its own, or else its root's. */
+    fun ruledBy(
+        rule: Rule,
+        preset: PresetId,
+    ): PresetId = checkNotNull(holder(topics.flatMap { it.rows }.first { it.rule == rule }, preset))
+
+    /** [preset], or the nearest of its roots, that has a cell in [row]. */
+    private fun holder(
+        row: Row,
+        preset: PresetId,
+    ): PresetId? = generateSequence(preset) { it.root }.firstOrNull { it in row.cells }
 
     /** What [preset]'s cells leave to her rav ([LEFT_TO_HER_RAV]). */
     fun leftToRav(preset: PresetId): Set<LeftToRav> = left.getValue(preset)

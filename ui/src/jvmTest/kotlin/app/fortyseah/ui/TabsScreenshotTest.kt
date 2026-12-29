@@ -78,7 +78,6 @@ import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
-import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.today.BedikahWeekScreen
@@ -234,9 +233,6 @@ class TabsScreenshotTest : ScreenshotTests() {
                 "settings-${key.replace('.', '-')}-$suffix",
                 rtl,
             ) { SettingCard(Card.Zman(key), model, platform) }
-        }
-        themed("settings-source-$suffix", rtl) {
-            SettingCard(Card.Ruling(Source.MISSING_30TH), model, platform)
         }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(CardKind.PAST_PERIODS, model, platform) }
         model.settings.setNotificationPrefs(everyReminderOn)

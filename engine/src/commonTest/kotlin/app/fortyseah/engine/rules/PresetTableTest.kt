@@ -104,6 +104,14 @@ class PresetTableTest {
     }
 
     @Test
+    fun aChildWithNoCellOfItsOwnIsRuledByItsRoot() {
+        val without = PresetTable.parse(withoutCell(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.SHULCHAN_ARUCH, without.ruledBy(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.OVADIA_YOSEF, Presets.table.ruledBy(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.SHULCHAN_ARUCH, Presets.table.ruledBy(longCycles, PresetId.SHULCHAN_ARUCH))
+    }
+
+    @Test
     fun aRootWithoutACellForARuleIsRefused() {
         assertFailsWith<IllegalArgumentException> { PresetTable.parse(withoutCell(longCycles, PresetId.CHASSIDISH)) }
     }

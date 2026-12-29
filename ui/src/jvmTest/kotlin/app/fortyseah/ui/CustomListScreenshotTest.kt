@@ -18,7 +18,6 @@ import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.settings.RuleRow
 import app.fortyseah.ui.settings.SettingCard
-import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.optionLabel
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.shortOptionLabel
@@ -62,7 +61,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
     ): Boolean {
         val texts =
             nodesDrawn(rtl, asPage = true, content = {
-                Column(Modifier.scrollingPage()) { Section(null) { RuleRow(model, settings, rule, short = true) } }
+                Column(Modifier.scrollingPage()) { Section(null) { RuleRow(settings, rule) {} } }
             }) { node -> layoutsOf(node).map { it.lineCount to node.boundsInRoot.center.y } }
         assertEquals(2, texts.size, "${rule.key} draws a name and a value")
         val (name, value) = texts
@@ -134,17 +133,6 @@ class CustomListScreenshotTest : ScreenshotTests() {
                 val name = string(ruleTitle(key))
                 assertEquals(1, textsOn(Card.Rule(key)).count { it == name }, "times $key is named in $language")
             }
-        }
-
-    @Test
-    fun aSourcesCardKeepsTheFullWording() =
-        inEveryLanguage { language, _ ->
-            val source = Source.WHOLE_DAYS
-            val texts = textsOn(Card.Ruling(source))
-            assertTrue(string(ruleTitle(source.rule)) in texts, "the full name in $language")
-            val value = SettingsCodec.rule(source.rule).value(model.settings.halachic())
-            assertTrue(string(optionLabel(value)) in texts, "the full value in $language")
-            assertTrue(string(shortRuleTitle(source.rule)) !in texts, "no short name in $language")
         }
 
     private companion object {

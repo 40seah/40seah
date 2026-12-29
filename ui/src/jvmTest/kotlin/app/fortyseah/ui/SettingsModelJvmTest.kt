@@ -21,7 +21,6 @@ import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.minhag_times_title
-import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
@@ -157,10 +156,10 @@ class SettingsModelJvmTest {
         assertEquals(Tab.Settings, model.pages.tab)
         assertFalse(pressBack(model))
         assertTrue(pressBack(model))
-        // A rule's source links back to the rule: going there again returns to it rather than stacking cards.
+        // Going to a card that is open already returns to it rather than stacking cards.
         val rule = Card.Rule("vestos.during-the-onah")
         model.pages.open(rule)
-        model.pages.open(Card.Ruling(Source.DURING_THE_ONAH))
+        model.pages.open(Card.Halacha("vestos.during-the-onah"))
         model.pages.open(rule)
         assertEquals(listOf(Page.Home(Tab.Today), Page.Setting(rule)), model.pages.stack)
     }
