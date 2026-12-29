@@ -314,9 +314,10 @@ data class ComingMolad(
     val molad: Molad,
 ) : TileFact
 
-/** The daf of the [day], by its own names. */
-data class DafYomi(
+/** The [day]'s piece of the [limud]. */
+data class DailyReading(
     val day: CalendarDay,
+    val limud: Limud,
 ) : TileFact
 
 /** A widget whose times the sun does not give that day, with what it does. */

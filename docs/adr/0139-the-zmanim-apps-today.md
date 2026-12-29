@@ -1,7 +1,7 @@
 # 0139. The zmanim app's Today: a banner of cards over tiles he arranges
 
 - Status: Accepted, amended by [0148](0148-alerts-before-a-zman.md),
-  [0149](0149-tiles-make-way-while-one-is-held.md)
+  [0149](0149-tiles-make-way-while-one-is-held.md), amended by [0154](0154-daily-learning-beyond-the-daf.md)
 - Date: 2026-12-28
 - Amends: [0126](0126-every-zman-and-its-strict-minute.md), [0132](0132-the-zmanim-app.md)
 

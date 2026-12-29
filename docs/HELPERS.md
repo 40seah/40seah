@@ -1314,8 +1314,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `CalendarDay`: what kind of day a date is, read from KosherKotlin's `JewishCalendar`: its Hebrew date, holiday, parsha
   and names. On screen, use `holidayText` and `parshaText`. Whether candles are lit before sunset or a rest day ends on
   an evening is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`. A fast (`isFast`), the `Omer`,
-  Chanukah (`dayOfChanukah`), Shabbos Mevorchim with the `comingMolad`, Vesein Tal Umatar and the names of the day's
-  dapim are here too; from when until when is below.
+  Chanukah (`dayOfChanukah`), Shabbos Mevorchim with the `comingMolad`, Vesein Tal Umatar and the day's learning
+  (`reading` of a `Limud`) are here too; from when until when is below.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Observances.kt`
 
@@ -1390,9 +1390,10 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Tile.kt`
 
-- `Tile`, `DayZman`, `Widget`: what can stand on Today: a zman, a `Zman` or a `LuachZman`, or something of the day's. A
-  new widget is one entry, its fact in `HalachicClock.today` and its name in `tileName`. `isOccasional` is a zman that
-  comes on some days only.
+- `Tile`, `DayZman`, `Limud`, `Widget`: what can stand on Today: a zman, a `Zman` or a `LuachZman`, the day's piece of
+  what many learn, or something else of the day's. A new widget is one entry, its fact in `HalachicClock.today` and its
+  name in `tileName`; a new limud one entry, its line in `CalendarDay.reading` and its name. `isOccasional` is a zman
+  that comes on some days only.
 - `TileGroup`: the groups they are added from.
 - `PlacedTile`: a tile the user has, pinned or following the day.
 - `StartingToday`: how Today is until the user changes it.

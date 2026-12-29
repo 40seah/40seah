@@ -195,13 +195,36 @@ class HebrewCalendarTest {
     fun dafYomiHasTheLibrarysNamesAndNoneBeforeItBegan() {
         // KosherKotlin's own: a cycle of the Bavli began on 5 January 2020, of the Yerushalmi on 14 November 2022.
         val berachos = abroad(LocalDate(2020, 1, 5))
-        assertEquals("Berachos 2", berachos.dafYomiBavli(inHebrew = false))
-        assertEquals("ברכות ב׳", berachos.dafYomiBavli(inHebrew = true))
+        assertEquals("Berachos 2", berachos.reading(Limud.DAF_YOMI_BAVLI, inHebrew = false))
+        assertEquals("ברכות ב׳", berachos.reading(Limud.DAF_YOMI_BAVLI, inHebrew = true))
         val yerushalmi = abroad(LocalDate(2022, 11, 14))
-        assertEquals("Berachos 1", yerushalmi.dafYomiYerushalmi(inHebrew = false))
-        assertEquals("ברכות א׳", yerushalmi.dafYomiYerushalmi(inHebrew = true))
-        assertEquals("No Daf Today", abroad(LocalDate(2026, 9, 21)).dafYomiYerushalmi(inHebrew = false))
-        assertNull(abroad(LocalDate(1923, 9, 10)).dafYomiBavli(inHebrew = false))
-        assertNull(abroad(LocalDate(1980, 2, 1)).dafYomiYerushalmi(inHebrew = false))
+        assertEquals("Berachos 1", yerushalmi.reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = false))
+        assertEquals("ברכות א׳", yerushalmi.reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = true))
+        assertEquals("No Daf Today", abroad(LocalDate(2026, 9, 21)).reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = false))
+        assertNull(abroad(LocalDate(1923, 9, 10)).reading(Limud.DAF_YOMI_BAVLI, inHebrew = false))
+        assertNull(abroad(LocalDate(1980, 2, 1)).reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = false))
+    }
+
+    @Test
+    fun theDaysOtherLearningHasLimudimsNames() {
+        val day = abroad(LocalDate(2026, 12, 29))
+        assertEquals(
+            listOf("Sukkah 37b", "Negaim 12:1-2", "Vows 6", "Rebels 4-6"),
+            OTHER_THAN_THE_DAF.map { day.reading(it, inHebrew = false) },
+        )
+        assertEquals(
+            listOf("סוכה ל״ז ב", "נגעים 12:1-2", "הלכות נדרים פרק ו", "הלכות ממרים פרק 4-6"),
+            OTHER_THAN_THE_DAF.map { day.reading(it, inHebrew = true) },
+        )
+    }
+
+    @Test
+    fun learningBeforeItsCycleBeganIsNone() {
+        val day = abroad(LocalDate(1920, 1, 1))
+        Limud.entries.forEach { assertNull(day.reading(it, inHebrew = false), "$it") }
+    }
+
+    private companion object {
+        val OTHER_THAN_THE_DAF = Limud.entries - Limud.DAF_YOMI_BAVLI - Limud.DAF_YOMI_YERUSHALMI
     }
 }
