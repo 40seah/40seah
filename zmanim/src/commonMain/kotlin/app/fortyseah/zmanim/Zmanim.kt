@@ -8,6 +8,8 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.TefilaRules
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
+import kotlin.experimental.ExperimentalObjCRefinement
+import kotlin.native.HiddenFromObjC
 import kotlin.time.Instant
 
 /** Zmanim and the Hebrew calendar. A time is null where the sun never reaches that position that day. */
@@ -108,7 +110,12 @@ data class CalendarDay(
         return listOf(text.formatYomTov(jewish), text.formatRoshChodesh(jewish)).filter(String::isNotEmpty)
     }
 
-    /** The day's piece of the [limud], in English or [inHebrew]; null before its cycle began. */
+    /**
+     * The day's piece of the [limud], in English or [inHebrew]; null before its cycle began. An iPhone's framework keeps
+     * all that its shell can see, so it is hidden there: 40seah's would have the library too, which it never calls.
+     */
+    @OptIn(ExperimentalObjCRefinement::class)
+    @HiddenFromObjC
     fun reading(
         limud: Limud,
         inHebrew: Boolean,

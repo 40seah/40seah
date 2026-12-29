@@ -30,6 +30,7 @@ perek or by three a day. KosherKotlin has none of these.
 
 ## Consequences
 
-`HebrewCalendarTest` holds one day of each to Hebcal's. 40seah shows none of this, and its release has none of the
-library: the build leaves out what it does not call. A schedule Hebcal corrects comes with an update of the library.
-Another cycle that limudim gains is one more `Limud`.
+`HebrewCalendarTest` holds one day of each to Hebcal's. 40seah shows none of this, and its Android release has none of
+the library: the build leaves out what it does not call. So that the iPhone's can as well, `reading` is hidden from its
+shell. A schedule Hebcal corrects comes with an update of the library. Another cycle that limudim gains is one more
+`Limud`.

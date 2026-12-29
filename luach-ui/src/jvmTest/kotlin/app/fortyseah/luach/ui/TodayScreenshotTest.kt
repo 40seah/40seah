@@ -32,6 +32,7 @@ import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.perform
 import app.fortyseah.screenkit.performNamed
+import app.fortyseah.screenkit.scrollDownBy
 import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.scrollers
@@ -108,7 +109,7 @@ class TodayScreenshotTest : LuachScreenshots() {
                 },
         )
 
-    /** What comes up over the page: a new card's name, a held tile's two places, Undo, and the sheets. */
+    /** What comes up over the page: a new card's name, a held tile's two places, Undo, and the sheets; and long tiles. */
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun whatComesUpOverThePageIsWholeAtEveryTextSizeAndOnTheSmallestPhone() =
@@ -173,14 +174,11 @@ class TodayScreenshotTest : LuachScreenshots() {
                 whole("add-learning") {
                     val risen = risen(it, it.tapText(string(DesignRes.string.add), it.settle(0)))
                     // The page under the sheet is larger, so the sheet's own list is asked to scroll.
-                    val last = it.nodeShowing(string(Res.string.tile_rambam_3))
-                    val _ =
-                        last
-                            .scrollers(SemanticsProperties.VerticalScrollAxisRange)
-                            .first()
-                            .config[SemanticsActions.ScrollBy]
-                            .action!!
-                            .invoke(0f, Float.MAX_VALUE)
+                    it
+                        .nodeShowing(string(Res.string.tile_rambam_3))
+                        .scrollers(SemanticsProperties.VerticalScrollAxisRange)
+                        .first()
+                        .scrollDownBy(Float.MAX_VALUE)
                     it.settle(risen)
                 }
                 whole("learning", model(LONG_LEARNING).apply { todays.put(Limud.entries.map(::PlacedTile)) }) {

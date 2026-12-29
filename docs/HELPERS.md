@@ -643,7 +643,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/TodayTexts.kt`
 
-- `tileName`: what a `Tile` of Today is of, a zman or a widget, whole or short.
+- `tileName`: what a `Tile` of Today is of, a zman, a limud or a widget, whole or short.
 - `tefillahName`: the tefillah of one of the day bar's windows.
 - `omerText`: "3 weeks and 4 days".
 - `restEndText`: when Shabbos or Yom Tov is over, "Shabbos ends: 8:42 PM".
@@ -2358,6 +2358,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `scrollPageBy`, `scrollToFoot`, `pageScroll`: scrolls the page on top of a scene, by so much or to its foot, and reads
   how far down it is.
+- `scrollDownBy`: scrolls one list down, such as a sheet's over a larger page.
 - `tagged`: whether a node carries a test tag.
 - `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager

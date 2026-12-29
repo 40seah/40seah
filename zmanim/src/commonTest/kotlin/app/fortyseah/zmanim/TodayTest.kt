@@ -585,19 +585,18 @@ class TodayTest {
     @Test
     fun atNightTheLearningIsTomorrowsAndMarkedSoUntilThen() {
         for (limud in Limud.entries) {
-            fun of(at: String) = today(at, tile(limud)).fact<DailyReading>().also { assertEquals(limud, it.limud) }
-            assertEquals(
-                LocalDate(2026, 12, 29) to false,
-                of("2026-12-29T08:10").let { it.day.date to it.isOfAnotherDay },
-            )
-            assertEquals(
-                LocalDate(2026, 12, 30) to true,
-                of("2026-12-29T21:00").let { it.day.date to it.isOfAnotherDay },
-            )
-            assertEquals(
-                LocalDate(2026, 12, 30) to false,
-                of("2026-12-30T01:00").let { it.day.date to it.isOfAnotherDay },
-            )
+            for ((at, day, isMarked) in listOf(
+                Triple("2026-12-29T08:10", 29, false),
+                Triple("2026-12-29T21:00", 30, true),
+                Triple("2026-12-30T01:00", 30, false),
+            )) {
+                val reading = today(at, tile(limud)).fact<DailyReading>()
+                assertEquals(
+                    Triple(limud, LocalDate(2026, 12, day), isMarked),
+                    Triple(reading.limud, reading.day.date, reading.isOfAnotherDay),
+                    at,
+                )
+            }
         }
     }
 
