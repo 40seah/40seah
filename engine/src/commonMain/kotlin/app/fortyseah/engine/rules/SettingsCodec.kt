@@ -132,6 +132,11 @@ object SettingsCodec {
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
+            sep.choice<YomTovForAVisitor>("yom-tov-for-a-visitor", {
+                it.yomTovForAVisitor
+            }, { r, v -> r.copy(yomTovForAVisitor = v) }, RavQuestion.YOM_TOV_FOR_A_VISITOR, {
+                YomTovForAVisitor.WHERE_SHE_IS
+            }),
             sep.choice<VestOnahOnMikvahNight>("vest-onah-on-mikvah-night", {
                 it.vestOnahOnMikvahNight
             }, { r, v -> r.copy(vestOnahOnMikvahNight = v) }),

@@ -7,7 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import app.fortyseah.design.parts.ChoiceDialog
 import app.fortyseah.design.parts.ListRow
-import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.engine.rules.HalachicSettings
@@ -21,7 +20,6 @@ import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.rav_answered
 import app.fortyseah.ui.res.rav_changed
-import app.fortyseah.ui.res.rav_none
 import app.fortyseah.ui.res.rav_note
 import app.fortyseah.ui.res.rav_open
 import app.fortyseah.ui.res.rav_other
@@ -45,7 +43,6 @@ internal fun RavQuestionsPage(model: AppModel) {
             stringResource(Res.string.rav_take_back_confirm),
             { listOf(stringResource(Res.string.rav_take_back_text)) },
         ) { model.settings.answerRav(it, null) }
-    if (page.isEmpty) Note(stringResource(Res.string.rav_none))
     listOf(Res.string.rav_open to page.raised, Res.string.rav_other to page.others).forEach { (title, questions) ->
         if (questions.isNotEmpty()) {
             Section(stringResource(title)) {

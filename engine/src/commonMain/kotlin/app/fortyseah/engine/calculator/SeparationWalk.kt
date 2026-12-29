@@ -24,6 +24,7 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.SightingAfterSunset
 import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestosRules
+import app.fortyseah.engine.rules.YomTovForAVisitor
 import app.fortyseah.engine.rules.dayInDoubt
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.dayOf
@@ -419,9 +420,13 @@ internal class SeparationWalk(
         }
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
         // A visitor, her hefsek in Israel and mikvah night abroad or the other way, near Yom Tov that is kept on one
-        // side only.
+        // side only. The rule for the second night at home is for the first of them.
         val visitor = e.place.inIsrael != timesAt.inIsrael
-        if (visitor && listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)) {
+        val secondNightAtHome =
+            visitor && e.place.inIsrael && sep.yomTovForAVisitor == YomTovForAVisitor.SECOND_NIGHT_AT_HOME
+        if (visitor && !secondNightAtHome &&
+            listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)
+        ) {
             flags += Flag.ask(RavQuestion.YOM_TOV_FOR_A_VISITOR, e.at, e.id)
         }
         val dayEnd = daySeven(sevenDays, timesAt)
@@ -452,7 +457,7 @@ internal class SeparationWalk(
                 mikvahNightDate = evening,
                 // Until the dawn after it, as its reminder runs (ADR 0067).
                 mikvahNightEnd = clock.boundaries(nightDay.date, timesAt).dawn,
-                preparation = preparation(night.date, timesAt),
+                preparation = preparation(night.date, timesAt, secondNightAtHome),
             )
         state = PeriodKind.SEVEN_DAYS
         begin(PeriodKind.SEVEN_DAYS, e.at, Reason.FromEntry(e.id, e.type))
@@ -530,6 +535,7 @@ internal class SeparationWalk(
     private fun preparation(
         evening: LocalDate,
         place: Place,
+        secondNightAtHome: Boolean,
     ): MikvahPreparation? {
         val night = clock.calendarDayOfNightAfter(evening, place)
         val holy = if (night.isRestDay) night.takeUnless { it.isYomKippur } else clock.restDayEndingOn(evening, place)
@@ -538,7 +544,12 @@ internal class SeparationWalk(
         if (holy == null || (after && sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.PREPARE_THAT_NIGHT)) {
             return null
         }
-        return MikvahPreparation(clock.weekdayBy(evening, place), yomTov = holy.isYomTov, after = after)
+        return MikvahPreparation(
+            clock.weekdayBy(evening, place),
+            yomTov = holy.isYomTov,
+            after = after,
+            thatNight = secondNightAtHome && !after && !night.isShabbos && clock.yomTovOnOneSideOnly(night.date),
+        )
     }
 
     /** The deadline of [earliest] at [at], or of the day after when the sighting at [start] came later than it. */

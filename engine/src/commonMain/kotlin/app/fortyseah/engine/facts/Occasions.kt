@@ -170,8 +170,10 @@ internal fun occasions(
                 hefsekDue = hefsekDueBefore(timeline, window),
                 mikvahNight =
                     timeline.cycles
-                        .firstOrNull { it.mikvahNightAhead && it.preparation?.date == window.eve }
-                        ?.run { if (preparation?.after == true) window.end else mikvahNight }
+                        .firstOrNull {
+                            it.mikvahNightAhead &&
+                                it.preparation?.run { date == window.eve && !thatNight } == true
+                        }?.run { if (preparation?.after == true) window.end else mikvahNight }
                         ?.roundedLater(),
                 bedikahIn = ahead.checksAsked.firstOrNull { it.start in window }?.told,
             )

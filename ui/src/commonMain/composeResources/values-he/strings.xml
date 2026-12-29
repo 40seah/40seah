@@ -253,6 +253,12 @@
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה במוצאי שבת או יום טוב</string>
     <string name="rule_separation_mikvah_night_after_rest_day_short">מוצאי שבת או יום טוב</string>
+    <string name="rule_separation_yom_tov_for_a_visitor">יום טוב שנוהג רק בארץ ישראל או רק בחו״ל, בביקור</string>
+    <string name="rule_separation_yom_tov_for_a_visitor_short">יום טוב בביקור</string>
+    <string name="option_where_she_is">כפי שנוהג במקום שבו את נמצאת</string>
+    <string name="option_where_she_is_short">לפי המקום</string>
+    <string name="option_second_night_at_home">מארץ ישראל: בחו״ל ההכנה בליל יום טוב שני עצמו, בבית ובצנעה</string>
+    <string name="option_second_night_at_home_short">בליל שני</string>
     <string name="option_prepare_before">נשאר; להכין לפני הדלקת נרות</string>
     <string name="option_prepare_before_short">להכין לפני</string>
     <string name="option_next_night">לדחות ללילה הבא</string>
@@ -379,7 +385,6 @@
     <string name="status_ask_rav">שאלה לרב</string>
     <string name="settings_rav">שאלות לרב</string>
     <string name="rav_open">לשאול</string>
-    <string name="rav_none">אין כעת תשובה לשמור. כשהרישומים יעלו שאלה שהאפליקציה יכולה לשמור את תשובתה, היא תופיע כאן.</string>
     <string name="rav_answered">תשובות הרב</string>
     <string name="rav_note">עד שהרב יענה, האפליקציה ממשיכה לפי ההגדרה הנוכחית. שאלו אותו, ובחרו את מה שאמר.</string>
     <string name="rav_changed">שונה לפי תשובת הרב</string>
@@ -396,7 +401,6 @@
     <string name="missing_bedikah_moves">אם לא נעשתה בדיקה, ליל הטבילה נדחה.</string>
     <string name="missing_bedikah_recount">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
-    <string name="rav_question_yom_tov_for_a_visitor">יום טוב שנוהג רק בארץ ישראל או רק בחו״ל</string>
     <string name="rav_answer_each_time">הרב רוצה שישאלו אותו בכל פעם</string>
     <string name="rav_other">שאלות אחרות</string>
     <string name="kavua_in_doubt">בספק: חוששים גם לעונה בינונית</string>
@@ -791,6 +795,7 @@
     <string name="entry_counts_explain">לכבות רק אם הרב אמר, למשל לראייה מסיבה רפואית.</string>
     <string name="status_prepare_shabbos">ליל הטבילה בשבת: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_prepare_yomtov">ליל הטבילה ביום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
+    <string name="status_prepare_second_night">ליל הטבילה בליל יום טוב שני: יש להכין באותו לילה, בבית ובצנעה, ולבדוק את שעות המקווה</string>
     <string name="slot_morning">בוקר</string>
     <string name="morning_bedikah">בדיקת הבוקר</string>
     <string name="slot_before_sunset">לפני השקיעה</string>

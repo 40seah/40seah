@@ -249,6 +249,12 @@
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה מוצאי שבת אדער יום טוב</string>
     <string name="rule_separation_mikvah_night_after_rest_day_short">נאך שבת אדער יום טוב</string>
+    <string name="rule_separation_yom_tov_for_a_visitor">יום טוב וואס מען האלט נאר אין ארץ ישראל אדער נאר אין חו״ל, אויף א באזוך</string>
+    <string name="rule_separation_yom_tov_for_a_visitor_short">יום טוב אויף א באזוך</string>
+    <string name="option_where_she_is">ווי מען האלט וואו איר זענט</string>
+    <string name="option_where_she_is_short">וואו איר זענט</string>
+    <string name="option_second_night_at_home">פון ארץ ישראל: אין חו״ל גרייט מען זיך צו די צווייטע נאכט אליין, אינדערהיים, שטילערהייט</string>
+    <string name="option_second_night_at_home_short">די צווייטע נאכט</string>
     <string name="option_prepare_before">עס בלייבט; גרייט זיך צו פאר ליכט צינדן</string>
     <string name="option_prepare_before_short">זיך צוגרייטן פריער</string>
     <string name="option_next_night">אפשטופן צו דער קומענדיגער נאכט</string>
@@ -375,7 +381,6 @@
     <string name="status_ask_rav">א שאלה פארן רב</string>
     <string name="settings_rav">שאלות פארן רב</string>
     <string name="rav_open">צו פרעגן</string>
-    <string name="rav_none">יעצט איז נישטא קיין ענטפער צו סעיוון. ווען אייערע רעקארדס ברענגען אויף א שאלה וואס די עפ קען סעיוון איר ענטפער, וועט זי שטיין דא.</string>
     <string name="rav_answered">דעם רב׳ס תשובות</string>
     <string name="rav_note">ביז דער רב ענטפערט, האלט די עפ ווי עס איז יעצט. פרעגט אים, און קלויבט אויס וואס ער האט געזאגט.</string>
     <string name="rav_changed">געטוישט לויט דעם רב׳ס תשובה</string>
@@ -392,7 +397,6 @@
     <string name="missing_bedikah_moves">אויב נישט, רוקט זיך ליל טבילה.</string>
     <string name="missing_bedikah_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="rav_question_next_thirtieth">דער קומענדיגער ל׳, נאך מער ווי איין חודש אן ל׳</string>
-    <string name="rav_question_yom_tov_for_a_visitor">יום טוב וואס מען האלט נאר אין ארץ ישראל אדער נאר אין חו״ל</string>
     <string name="rav_answer_each_time">דער רב וויל מען זאל אים פרעגן יעדעס מאל</string>
     <string name="rav_other">אנדערע שאלות</string>
     <string name="kavua_in_doubt">א ספק: מען היט אויך אפ די עונה בינונית</string>
@@ -787,6 +791,7 @@
     <string name="entry_counts_explain">אויסלעשן נאר אויב דער רב האט געזאגט, למשל ווען זי זעהט בלוט פון א מעדיצינישער סיבה.</string>
     <string name="status_prepare_shabbos">ליל טבילה איז שבת: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="status_prepare_yomtov">ליל טבילה איז יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
+    <string name="status_prepare_second_night">ליל טבילה איז די צווייטע נאכט יום טוב: גרייט זיך צו יענע נאכט, אינדערהיים, שטילערהייט, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="slot_morning">אינדערפרי</string>
     <string name="morning_bedikah">בדיקה אינדערפרי</string>
     <string name="slot_before_sunset">פאר שקיעה</string>

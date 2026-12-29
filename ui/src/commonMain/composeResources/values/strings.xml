@@ -257,6 +257,12 @@
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">Mikvah night after Shabbos or Yom Tov</string>
     <string name="rule_separation_mikvah_night_after_rest_day_short">After Shabbos, Yom Tov</string>
+    <string name="rule_separation_yom_tov_for_a_visitor">Yom Tov kept in Israel or abroad only, on a visit</string>
+    <string name="rule_separation_yom_tov_for_a_visitor_short">Yom Tov on a visit</string>
+    <string name="option_where_she_is">As kept where you are</string>
+    <string name="option_where_she_is_short">Where you are</string>
+    <string name="option_second_night_at_home">From Israel: abroad you prepare on the second night itself, privately at home</string>
+    <string name="option_second_night_at_home_short">The second night</string>
     <string name="option_prepare_before">It stays; prepare before candle lighting</string>
     <string name="option_prepare_before_short">Prepare early</string>
     <string name="option_next_night">Postpone to the next night</string>
@@ -383,7 +389,6 @@
     <string name="status_ask_rav">A question for your rav</string>
     <string name="settings_rav">Questions for your rav</string>
     <string name="rav_open">To ask</string>
-    <string name="rav_none">No answer to save now. When your entries raise a question whose answer the app can save, it is listed here.</string>
     <string name="rav_answered">Your rav’s answers</string>
     <string name="rav_note">Until your rav answers, the app keeps to the way now in force. Ask him, then choose what he said.</string>
     <string name="rav_changed">Changed by your rav’s answer</string>
@@ -400,7 +405,6 @@
     <string name="missing_bedikah_moves">If you missed it, mikvah night moves.</string>
     <string name="missing_bedikah_recount">If you missed it, the seven clean days start again.</string>
     <string name="rav_question_next_thirtieth">The next 30th, past more than one month without a 30th</string>
-    <string name="rav_question_yom_tov_for_a_visitor">Yom Tov kept in Israel or abroad only</string>
     <string name="rav_answer_each_time">He wants to be asked each time</string>
     <string name="rav_other">Other questions</string>
     <string name="kavua_in_doubt">In doubt: onah beinonis is kept too</string>
@@ -795,6 +799,7 @@
     <string name="entry_counts_explain">Turn off only if your rav said so, for example for a sighting from a medical cause.</string>
     <string name="status_prepare_shabbos">Mikvah night is on Shabbos: prepare before candle lighting, and check the mikvah’s hours</string>
     <string name="status_prepare_yomtov">Mikvah night is on Yom Tov: prepare before candle lighting, and check the mikvah’s hours</string>
+    <string name="status_prepare_second_night">Mikvah night is the second night of Yom Tov: prepare that night, privately at home, and check the mikvah’s hours</string>
     <string name="slot_morning">Morning</string>
     <string name="morning_bedikah">Morning bedikah</string>
     <string name="slot_before_sunset">Before sunset</string>

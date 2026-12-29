@@ -187,7 +187,7 @@ class ScreenshotTest : ScreenshotTests() {
 
     private val thursday = LocalDate(2026, 12, 17)
     private val longOnah = StatusLine.OnahTimes(night, night + (14 * 3600).seconds, OnahReason.BEDIKAH_ONAH)
-    private val prepare = StatusLine.PrepareMikvah(MikvahPreparation(thursday, yomTov = false, after = true))
+    private val prepare = StatusLine.PrepareMikvah(MikvahPreparation(thursday, yomTov = true, thatNight = true))
 
     /** The night after Shabbos has its own name, and its day and the night before it are Shabbos's and Friday's. */
     @Test

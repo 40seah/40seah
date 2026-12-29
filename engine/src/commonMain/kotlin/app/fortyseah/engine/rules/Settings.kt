@@ -140,6 +140,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             vestos =
                 VestosRules(
@@ -328,6 +329,15 @@ enum class MikvahNightAfterRestDay {
     NEXT_NIGHT,
 }
 
+/** Which Yom Tov she prepares for mikvah night by, when it is kept in Israel or abroad only and she is a visitor. */
+enum class YomTovForAVisitor {
+    /** The one of where she is. */
+    WHERE_SHE_IS,
+
+    /** From Israel, she prepares abroad on the second night itself, at home and in private (YT 200 n. כז). */
+    SECOND_NIGHT_AT_HOME,
+}
+
 /** When mikvah night falls in a vest's own onah, or on the night of day 30. */
 enum class VestOnahOnMikvahNight(
     val note: FlagKind,
@@ -473,6 +483,7 @@ enum class TishaBavPutOff {
 /** Rules for the niddah days, the hefsek, the seven days and the mikvah that the poskim differ on. */
 data class SeparationRules(
     val mikvahNightAfterRestDay: MikvahNightAfterRestDay,
+    val yomTovForAVisitor: YomTovForAVisitor,
     val vestOnahOnMikvahNight: VestOnahOnMikvahNight,
     /** The night of day 31 on mikvah night. */
     val day31OnMikvahNight: Day31OnMikvahNight,

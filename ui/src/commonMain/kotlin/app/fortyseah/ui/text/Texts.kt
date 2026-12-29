@@ -88,6 +88,7 @@ import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.status_onah_times_reason
 import app.fortyseah.ui.res.status_prepare_after_shabbos
 import app.fortyseah.ui.res.status_prepare_after_yomtov
+import app.fortyseah.ui.res.status_prepare_second_night
 import app.fortyseah.ui.res.status_prepare_shabbos
 import app.fortyseah.ui.res.status_prepare_yomtov
 import app.fortyseah.ui.res.status_separated_day
@@ -389,6 +390,7 @@ fun statusText(
             val p = line.preparation
             stringResource(
                 when {
+                    p.thatNight -> Res.string.status_prepare_second_night
                     p.after && p.yomTov -> Res.string.status_prepare_after_yomtov
                     p.after -> Res.string.status_prepare_after_shabbos
                     p.yomTov -> Res.string.status_prepare_yomtov

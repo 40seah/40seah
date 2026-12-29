@@ -567,7 +567,7 @@ data class Cycle(
 
 /**
  * Mikvah night falls on Shabbos or Yom Tov, or the night after one, and stays there. She prepares on [date], the
- * last weekday before it, before candle lighting.
+ * last weekday before it, before candle lighting, unless [thatNight].
  */
 data class MikvahPreparation(
     val date: LocalDate,
@@ -575,6 +575,8 @@ data class MikvahPreparation(
     val yomTov: Boolean,
     /** It is the night after Shabbos or Yom Tov. */
     val after: Boolean = false,
+    /** A visitor abroad on its second night prepares then, in private ([YomTovForAVisitor.SECOND_NIGHT_AT_HOME]). */
+    val thatNight: Boolean = false,
 )
 
 /** Something the engine does not decide, shown to the user as a question for a rav or a note. */

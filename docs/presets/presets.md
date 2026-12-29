@@ -474,6 +474,27 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
   - Who holds it: DT p. קמד [153] ("אשה שצריכה לטבול במוצאי שבת, תחפוף במוצאי שבת בנחת ואח"כ תטבול. ומנהג יפה הוא לחפוף היטב בע"ש ... ולחזור לחפוף ולסרוק מעט ... במוצש"ק. יש אומרים שמנהג זה הוא חיוב, אך כאמור, כל אשה תחפוף בזמן שתוכל לחפוף בו באופן הטוב ביותר, במתינות ובנחת"); DTH 15:יג and Q&A ז, p. 204 [200] ("אם יכולה לחוף ולרחוץ במתינות ובנחת במוצש"ק – תעשה כן. ואם לאו – תחפוף בערב שבת"; posthumous edition only); SA 199:4; ROY TH 3, Tevilah ד (not re-checked)
   - Who holds otherwise: She prepares on the eve: Rema 199:4 (DT calls it "מנהג יפה"; "יש אומרים שמנהג זה הוא חיוב"). When Motzaei Shabbos is Yom Tov she washes on the eve: DT p. קמה [154] ("אשה שצריכה לטבול במוצאי שבת, ובמוצאי שבת מתחיל יום טוב, תחפוף בערב שבת"); DTH 15:יד, p. 204 [200]. That night is a Yom Tov night, which the app handles apart from this setting
 
+### `separation.yom-tov-for-a-visitor`: Yom Tov kept in Israel or abroad only, on a visit
+
+- `chassidish`: Mikvah night and preparing for it go by Yom Tov where she is, with a notice when her hefsek was on the other side: left to her rav (`WHERE_SHE_IS`)
+  - Who holds it: The owner's decision (ADR 0086). On cutting the nails alone, which she does on chol hamoed: NG Yom Tov 32:10 n. כב, p. רמד [52820:244]
+  - Who holds otherwise: From Eretz Yisrael, she prepares abroad on the second night itself, at home and in private (`SECOND_NIGHT_AT_HOME`): ROY
+- `general-ashkenazi`: Where she is, so abroad she prepares before the first day (`WHERE_SHE_IS`)
+  - Who holds it: Yom Tov Sheni Kehilchaso 3:31, pp. קנג to קנד [199382:190 to 191], from R. Shlomo Zalman Auerbach, of a woman from Eretz Yisrael abroad; 1:23 n. עח, p. מה [82], of a woman from abroad, who prepares before Yom Tov, and on Friday when the second day is Monday
+  - Who holds otherwise: as Chassidish
+- `chabad`: As Chassidish: left to her rav (`WHERE_SHE_IS`)
+  - Who holds it: The owner's decision (ADR 0086); nothing found in the Chabad sefarim
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish: left to her rav (`WHERE_SHE_IS`)
+  - Who holds it: The owner's decision (ADR 0086); nothing found in SA or its commentaries
+  - Who holds otherwise: as Chassidish
+- `ovadia-yosef`: From Eretz Yisrael, she prepares abroad on the second night itself, at home and in private, and not before Yom Tov; on Shabbos night, before it, and from abroad in Eretz Yisrael, as the root: left to her rav (`SECOND_NIGHT_AT_HOME`) **(ADR 0150)**
+  - Who holds it: YT 200 n. כז, pp. תרה to תרו [687329:609 to 610] ("הרי היא עושה זאת בביתה בצינעא, ואמאי ל״ת כ״ז בליל יו״ט שני שאצלה הוא יום חול בצינעא"; "אבל לדידן אין להקל בזה לעשות ההכנות מערב יו״ט")
+  - Who holds otherwise: Before the first day: GA and RME
+- `mordechai-eliyahu`: Where she is, so abroad she prepares before the first day (`WHERE_SHE_IS`)
+  - Who holds it: Maamar Mordechai, Moadim 66:36 to 37, p. 524 [643103:509], unless she is sure she can prepare privately on the second day; for Sephardim and Ashkenazim
+  - Who holds otherwise: as Chassidish
+
 ### `separation.vest-onah-on-mikvah-night`: The vest's own onah, or day 30
 
 - `chassidish`: Mikvah night moves (`MOVES`)
@@ -619,27 +640,6 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
   - Who holds otherwise: Kept until it has ended in both places: THK 2:23, p. לח [37]; for a vest that is not kavua, YT 184:25, p. קיא [115], is lenient when she flew east
 - `mordechai-eliyahu`: It is kept by the place where she is **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: DT p. פז [96]: by the sunset and sunrise where she is
-  - Who holds otherwise: as the root
-
-### Fixed in code: Yom Tov near mikvah night for a visitor between Eretz Yisrael and abroad (`yom-tov-for-a-visitor`)
-
-- `chassidish`: Yom Tov is taken where mikvah night is; when her hefsek and mikvah night are on different sides and Yom Tov is kept on one side only, a notice: left to her rav **(owner's decision until it becomes a setting, ADR 0086)**
-  - Who holds it: The owner's decision. On cutting the nails alone, which she does on chol hamoed: NG Yom Tov 32:10 n. כב, p. רמד [52820:244]
-  - Who holds otherwise: She prepares by the place she came from: the R. Ovadia Yosef cell
-- `general-ashkenazi`: Yom Tov is taken where mikvah night is, so abroad she prepares before the first day **(owner's decision until it becomes a setting, ADR 0147)**
-  - Who holds it: Yom Tov Sheni Kehilchaso 3:31, pp. קנג to קנד [199382:190 to 191], from R. Shlomo Zalman Auerbach, of a woman from Eretz Yisrael abroad; 1:23 n. עח, p. מה [82], of a woman from abroad, who prepares before Yom Tov, and on Friday when the second day is Monday
-  - Who holds otherwise: She prepares by the place she came from: the R. Ovadia Yosef cell
-- `chabad`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0086)**
-  - Who holds it: The owner's decision; nothing found in the Chabad sefarim
-  - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0086)**
-  - Who holds it: The owner's decision; nothing found in SA or its commentaries
-  - Who holds otherwise: as Chassidish
-- `ovadia-yosef`: As the root: left to her rav **(owner's decision until it becomes a setting, ADR 0086)**
-  - Who holds it: The owner's decision
-  - Who holds otherwise: A woman from Eretz Yisrael abroad prepares privately at home on the second night itself: YT pp. תרה to תרו [687329:609 to 610]
-- `mordechai-eliyahu`: Yom Tov is taken where mikvah night is, so abroad she prepares before the first day **(owner's decision until it becomes a setting, ADR 0147)**
-  - Who holds it: Maamar Mordechai, Moadim 66:36 to 37, p. 524 [643103:509], unless she is sure she can prepare privately on the second day; for Sephardim and Ashkenazim
   - Who holds otherwise: as the root
 
 ### Note: `chassidish`

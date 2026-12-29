@@ -27,7 +27,6 @@ import app.fortyseah.ui.res.kavua_cancels_beinonis_from_day_30
 import app.fortyseah.ui.res.kavua_explain
 import app.fortyseah.ui.res.kavua_explain_ask_rav
 import app.fortyseah.ui.res.minhag_times_title
-import app.fortyseah.ui.res.rav_none
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.presetTitle
@@ -488,16 +487,6 @@ class SettingsModelJvmTest {
             model.settings.choosePreset(preset)
             val said = textsDrawn { SettingCard(CardKind.KAVUA, model, platform) }.filter { it in texts }
             assertEquals(listOf(texts[if (preset == PresetId.CHABAD) 1 else 0]), said, preset.key)
-        }
-    }
-
-    @Test
-    fun theQuestionsPageSaysSoWhenThereIsNoAnswerToSave() {
-        val nothing = string(Res.string.rav_none)
-        val model = sampleModel(Instant.parse("2026-12-14T17:00:00Z"))
-        for ((preset, isEmpty) in listOf(PresetId.CHASSIDISH to true, PresetId.SHULCHAN_ARUCH to false)) {
-            model.settings.choosePreset(preset)
-            assertEquals(isEmpty, nothing in textsDrawn { SettingCard(CardKind.RAV, model, platform) }, preset.key)
         }
     }
 

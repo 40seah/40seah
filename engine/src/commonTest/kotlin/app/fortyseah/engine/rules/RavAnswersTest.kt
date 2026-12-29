@@ -118,6 +118,7 @@ class RavAnswersTest {
                 RavQuestion.KAVUA_WITHIN_24_MONTHS to "lechumra",
                 RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted",
                 RavQuestion.LONG_CYCLES_AFTER_A_PAUSE to "kept-again",
+                RavQuestion.YOM_TOV_FOR_A_VISITOR to "where-she-is",
             )
         for (base in PresetId.bases) {
             for (rule in SettingsCodec.rules) {
