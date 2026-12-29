@@ -2419,6 +2419,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `TestCompass`: a phone's compass that a test turns, and that knows whether it is read.
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `goBy`: has it go by one shita of a zman, by its key.
+- `goByHeightOf`: has it go by a town and its height.
 - `onScreen`: that app on screen while a test works it.
 - `named`: draws a page with the app's own names of the zmanim, as every one of its screens has, nothing moving.
 - `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`

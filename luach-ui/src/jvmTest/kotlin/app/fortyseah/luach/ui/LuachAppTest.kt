@@ -556,10 +556,12 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) { assertTrue(string(Res.string.about_learning) in texts(), "${texts()}") }
     }
 
+    /** Read once a process, off the screen's thread; from there on a page reads a height from it by itself. */
+    private fun readTheCityList() = runBlocking { BundledPlaces.service() }
+
     @Test
     fun inATownOnAMountainHePicksWhetherNetzAndShkiahGoByItsHeight() {
-        // Read once a process, off the screen's thread; from here on the page reads a height from it by itself.
-        runBlocking { BundledPlaces.service() }
+        readTheCityList()
         val model = app.openAt(tzfat)
         model.pages.push(LuachPage.Card.ZMANIM)
         val bySea = string(ZmanimRes.string.zmanim_sea_level)
@@ -570,7 +572,9 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             tap(byHeight)
             assertTrue(isChosen(byHeight))
         }
-        val times = onScreen(model) { texts().filter { "Shkiah: " in it } }
+        val shown = onScreen(model) { texts() }
+        assertTrue("18 minutes before shkiah · At sea level" in shown, "$shown")
+        val times = shown.filter { "Shkiah: " in it }
         assertEquals(2, times.toSet().size, "each choice has its own times: $times")
         assertTrue(app.open().shitos.byHeight)
         model.pickPlace(brooklyn)
@@ -579,7 +583,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun whileHeGoesByTheHeightTheNextTownsIsReadAsHeComesThere() {
-        runBlocking { BundledPlaces.service() }
+        readTheCityList()
         val model = app.openAt(tzfat).apply { shitos.byHeight = true }
         onScreen(model) {
             assertNotNull(model.shitos.clock.heightOf(tzfat))
@@ -597,8 +601,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         val level = lines()
         assertTrue(level.any { "before" in it } && level.any { "after" in it }, "$level")
         assertTrue(level.none { "sea level" in it }, "$level")
-        runBlocking { model.learnHeight(tzfat) }
-        model.shitos.byHeight = true
+        model.goByHeightOf(tzfat)
         val high = lines()
         assertEquals(level.map { it.replace("shkiah", "shkiah · At sea level") }, high)
         model.openZman = Zman.SUNSET to LocalDate(2026, 12, 11)
