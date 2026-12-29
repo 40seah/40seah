@@ -32,6 +32,7 @@ enum class Widget(
     MOLAD("molad", TileGroup.CALENDAR),
     KIDDUSH_LEVANA("kiddush-levana", TileGroup.CALENDAR),
     OMER("omer", TileGroup.CALENDAR),
+    COMPASS("compass", TileGroup.TOOLS),
 }
 
 /** Every tile there is, in the groups and the order they are offered in: a group's [own], then its [Widget]s. */
@@ -57,6 +58,7 @@ enum class TileGroup(
     ),
     CALENDAR,
     LEARNING(*Limud.entries.toTypedArray()),
+    TOOLS,
     ;
 
     val tiles: List<Tile> get() = own.toList() + Widget.entries.filter { it.group == this }

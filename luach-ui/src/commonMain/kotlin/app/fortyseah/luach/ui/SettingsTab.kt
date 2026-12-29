@@ -27,6 +27,7 @@ import app.fortyseah.luach.ui.res.about_learning
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.alerts_on
 import app.fortyseah.luach.ui.res.chanukah_candles
+import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.luach_report_ai_end
 import app.fortyseah.luach.ui.res.luach_report_mail_end
 import app.fortyseah.luach.ui.res.luach_report_prompt_app
@@ -91,6 +92,7 @@ internal fun SettingsTab(
         val alertsOn = if (on == 0) onOff(false) else stringResource(Res.string.alerts_on, "$on")
         Opens(LuachPage.Card.ALERTS, Res.string.alerts, LineIcon.BELL, alertsOn)
         Opens(LuachPage.Card.PLACE, Res.string.settings_place, LineIcon.PIN, place)
+        Opens(LuachPage.Card.COMPASS, Res.string.compass, LineIcon.COMPASS, value = null)
         val size = tileSizeName(remember(model.revision) { model.todays.size })
         Opens(LuachPage.Card.HOME_PAGE, Res.string.settings_home, LineIcon.TODAY, size)
         Opens(LuachPage.Card.CALENDAR, CalendarRes.string.tab_calendar, LineIcon.CALENDAR, calendarName(hebrew))
@@ -147,6 +149,10 @@ internal fun CardOf(
 
         LuachPage.Card.PLACE -> {
             PlacePage(model) { model.pages.closeOnTop(card) }
+        }
+
+        LuachPage.Card.COMPASS -> {
+            Page(Res.string.compass) { CompassPage(model, place) }
         }
 
         LuachPage.Card.HOME_PAGE -> {

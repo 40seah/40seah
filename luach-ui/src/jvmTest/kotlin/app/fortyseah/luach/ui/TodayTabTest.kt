@@ -151,6 +151,16 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
+    fun theCompassTileOpensItsPage() {
+        model.todays.put(StartingToday.TILES.pinned(Widget.COMPASS))
+        onToday {
+            assertTrue("Mizrach" in texts() && "East · 90°" in texts(), "${texts()}")
+            tap(string(Res.string.compass))
+            assertEquals(LuachPage.Card.COMPASS, model.pages.pages.last())
+        }
+    }
+
+    @Test
     fun aZmanHeDoesNotLetTakeTheBannerIsPassedOver() =
         onToday {
             assertEquals("Chatzos", leads())

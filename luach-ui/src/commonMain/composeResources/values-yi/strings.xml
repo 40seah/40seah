@@ -93,6 +93,7 @@
     <string name="tile_add_none">אלעס איז שוין אויף אייער בלאט.</string>
     <string name="tile_add_off">אויסגעלאשן. קלויבט א שיטה עס אנצוצינדן.</string>
     <string name="tiles_learning">לערנען</string>
+    <string name="tiles_tools">געצייג</string>
     <string name="tile_pin">האלטן אויבן</string>
     <string name="tile_follow">לויטן טאג</string>
     <string name="tile_move_up">רוקן ארויף</string>
@@ -156,6 +157,39 @@
     <string name="chanukah_before_shabbos">פאר די שבת ליכט</string>
     <string name="chanukah_after_shabbos">נאך שבת</string>
 
+    <!-- The compass (ADR 0157) -->
+    <string name="compass">קאמפאס</string>
+    <string name="compass_mizrach">מזרח</string>
+    <string name="compass_yerushalayim_mark">ירושלים</string>
+    <string name="compass_makom_hamikdash">מקום המקדש</string>
+    <string name="compass_n">צ</string>
+    <string name="compass_e">מז</string>
+    <string name="compass_s">ד</string>
+    <string name="compass_w">מע</string>
+    <string name="compass_north">צפון</string>
+    <string name="compass_northeast">צפון־מזרח</string>
+    <string name="compass_east">מזרח</string>
+    <string name="compass_southeast">דרום־מזרח</string>
+    <string name="compass_south">דרום</string>
+    <string name="compass_southwest">דרום־מערב</string>
+    <string name="compass_west">מערב</string>
+    <string name="compass_northwest">צפון־מערב</string>
+    <string name="compass_unknown">מען ווייסט נישט פון דא</string>
+    <string name="compass_ahead">%1$s איז פאר אייך</string>
+    <string name="compass_right">%1$s איז רעכטס פון אייך</string>
+    <string name="compass_behind">%1$s איז הינטער אייך</string>
+    <string name="compass_left">%1$s איז לינקס פון אייך</string>
+    <string name="compass_none">דער פאון האט נישט קיין קאמפאס. דא איז צפון אויבן: געפינט עס אויף אן אנדערע וועג, און גייט לויט די דעגריס.</string>
+    <string name="compass_rough">דער קאמפאס קען זיין נישט פונקטליך. דרייט דעם פאון אזוי ווי אן 8, אוועק פון מעטאל און מאגנעטן.</string>
+    <string name="compass_line">ווי אזוי מען רעכנט אויס ירושלים</string>
+    <string name="compass_line_map">לויט די מעפ</string>
+    <string name="compass_line_map_about">איין ריכטונג דעם גאנצן וועג. לבוש, משנה ברורה.</string>
+    <string name="compass_line_shortest">דער קירצסטער וועג</string>
+    <string name="compass_line_shortest_about">גלייך איבער די וועלט. אמונת חכמים, שלחן ערוך הרב.</string>
+    <string name="compass_large">דער גרויסער סימן</string>
+    <string name="compass_eretz_yisroel">אין ארץ ישראל שטייט מען צו ירושלים.</string>
+    <string name="compass_yerushalayim">אין ירושלים שטייט מען צום מקום המקדש. די עפ קען נישט ווייזן אויף וועלכע זייט דאס איז פון וואו איר שטייט.</string>
+
     <!-- Help, a page a subject. ADR 0135 has where each of its answers is from -->
     <string name="help_sources">מקורות</string>
     <string name="help_rounding">ווי אזוי די זמנים ווערן גערונדעט</string>
@@ -196,6 +230,14 @@
 בין השמשות, פון הרב יחיאל מיכל טוקצינסקי, פרק ז, עמ׳ 60.
 
 אז מען קען אויסקלויבן די הויך נאר אין ארץ ישראל איז וואס די עפ האט אויסגעקליבן.</string>
+    <string name="help_compass">אויף וועלכע זייט מען שטייט ביים דאווענען</string>
+    <string name="help_compass_app_title">וואס ווייזט די עפ?</string>
+    <string name="help_compass_app">אין חוץ לארץ צוויי סימנים, א גרויסער און א קלענערער. אויף מערב פון ארץ ישראל איז דער גרויסער מזרח, און דער קלענערער ירושלים לויט די מעפ. אין אנדערע פלעצער, ווי מעלבורן אדער יאהאנעסבורג, איז ירושלים דער גרויסער. איר קענט טוישן דעם גרויסן סימן, און ווי אזוי מען רעכנט אויס ירושלים.\n\nאין ארץ ישראל איז דא איין סימן, פאר ירושלים. אין ירושלים אליין איז נישט דא קיינער, ווייל די עפ ווייסט נישט פונקטליך וואו איר שטייט.</string>
+    <string name="help_compass_shitos_title">ווער האלט וואס?</string>
+    <string name="help_compass_shitos">מזרח: דער ערוך השלחן. הרב הענקין שרייבט אז אין אמעריקע שטייט מען צו מזרח.\n\nירושלים לויט די מעפ, איין ריכטונג דעם גאנצן וועג: דער לבוש, געברענגט אין משנה ברורה, און הרב שלמה מיללער. פון ברוקלין איז דאס אביסל דרום פון מזרח.\n\nירושלים לויט דעם קירצסטן וועג איבער די וועלט: דער אמונת חכמים, דער יעב״ץ, דער שלחן ערוך הרב, הרב חיים קניבסקי און הרב מ. היינעמאן. פון ברוקלין איז דאס צפון־מזרח.\n\nפרעגט אייער רב לויט וועמען זיך צו פירן.</string>
+    <string name="help_compass_phone_title">קען מען זיך פארלאזן אויפן קאמפאס פון פאון?</string>
+    <string name="help_compass_phone">ער קען האבן א טעות פון עטליכע דעגריס, און אסאך מער נעבן מעטאל, א קאר, א ספיקער אדער א קעיס מיט א מאגנעט. ווען דער פאון זאגט אז זיין קאמפאס איז נישט אויסגעשטעלט, זאגט אייך די עפ. די דעגריס אויפן בלאט ווענדן זיך נישט אין דעם.\n\nדי עפ גייט לויט דעם אמת׳ן צפון. א קאמפאס מיט א נאדל גייט לויט דעם מאגנעט פון די וועלט, וואס קען זיין אסאך דעגריס אנדערש, און דערפאר מוזן די צוויי נישט שטימען.</string>
+    <string name="help_compass_sources">מזרח: ערוך השלחן צד, ז. גבורות אליהו, סימן מג.\n\nלויט די מעפ: לבוש, אין משנה ברורה צד, יא. הרב שלמה מיללער, אין גבורת משה אויף בבא בתרא, עמ׳ 81.\n\nדער קירצסטער וועג: אמונת חכמים, פרק כד. מור וקציעה, סימן קנ. שלחן ערוך הרב צד, ב. הרב חיים קניבסקי, אין מאיר עוז, חלק ד, עמ׳ 210 און 219.\n\nאלע שיטות: גבורת משה אויף בבא בתרא, פון הרב גבריאל משה געץ, עמ׳ 68-70 און 81-84. ווי אזוי מען מעסט: ישורון, חלק ג, עמ׳ 586-598.\n\nוועלכער סימן איז גרויס פון אנהייב איז וואס די עפ האט אויסגעקליבן.</string>
     <string name="help_alerts">וויאזוי די דערמאנונגען ארבעטן</string>
     <string name="help_alerts_rest_title">ווען קומט נישט קיין דערמאנונג?</string>
     <string name="help_alerts_rest">שבת און יום טוב, פון ליכט צינדן ביז הבדלה. א דערמאנונג וואס פאלט אויס דעמאלט קומט נישט, און די קומענדיגע קומט נאך הבדלה. עס קומט אויך נישט אין א טאג וואס האט נישט דעם זמן, אדער ווען דער זמן איז אויסגעלאשן.</string>

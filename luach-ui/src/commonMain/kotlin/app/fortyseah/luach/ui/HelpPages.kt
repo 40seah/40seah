@@ -24,6 +24,14 @@ import app.fortyseah.luach.ui.res.help_chanukah_shitos_title
 import app.fortyseah.luach.ui.res.help_chanukah_sources
 import app.fortyseah.luach.ui.res.help_chanukah_tzeis
 import app.fortyseah.luach.ui.res.help_chanukah_tzeis_title
+import app.fortyseah.luach.ui.res.help_compass
+import app.fortyseah.luach.ui.res.help_compass_app
+import app.fortyseah.luach.ui.res.help_compass_app_title
+import app.fortyseah.luach.ui.res.help_compass_phone
+import app.fortyseah.luach.ui.res.help_compass_phone_title
+import app.fortyseah.luach.ui.res.help_compass_shitos
+import app.fortyseah.luach.ui.res.help_compass_shitos_title
+import app.fortyseah.luach.ui.res.help_compass_sources
 import app.fortyseah.luach.ui.res.help_height
 import app.fortyseah.luach.ui.res.help_height_app
 import app.fortyseah.luach.ui.res.help_height_app_title
@@ -83,6 +91,13 @@ enum class HelpTopic(
         Res.string.help_chanukah_tzeis_title to Res.string.help_chanukah_tzeis,
         Res.string.help_chanukah_shabbos_title to Res.string.help_chanukah_shabbos,
         Res.string.help_sources to Res.string.help_chanukah_sources,
+    ),
+    COMPASS(
+        Res.string.help_compass,
+        Res.string.help_compass_app_title to Res.string.help_compass_app,
+        Res.string.help_compass_shitos_title to Res.string.help_compass_shitos,
+        Res.string.help_compass_phone_title to Res.string.help_compass_phone,
+        Res.string.help_sources to Res.string.help_compass_sources,
     ),
 }
 

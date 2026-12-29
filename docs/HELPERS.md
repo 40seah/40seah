@@ -1402,6 +1402,12 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `StartingToday`: how Today is until the user changes it.
   - `TILES`, `MAY_LEAD`: the tiles, and the zmanim that may take the banner.
 
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Facing.kt`
+
+- `Place.facing`, `Facing`: which way one faces for davening there, by the user's `FacingChoice` (ADR 0157): what there
+  is to point out, `marks`, and the direction of each, `degreesOf`.
+- `CompassPoint`, `compassPoint`: the nearest of the eight directions, for so many degrees.
+
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Limud.kt`
 
 - `Limud`: what many learn together, a piece a day: the dapim from KosherKotlin, the rest from limudim (ADR 0155). A new
@@ -2398,6 +2404,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 ### `luach-ui/src/jvmTest/kotlin/app/fortyseah/luach/ui/TestPhone.kt`
 
 - `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run.
+- `TestCompass`: a phone's compass that a test turns, and that knows whether it is read.
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `goBy`: has it go by one shita of a zman, by its key.
 - `onScreen`: that app on screen while a test works it.

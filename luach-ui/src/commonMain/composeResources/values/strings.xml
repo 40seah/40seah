@@ -97,6 +97,7 @@
     <string name="tile_add_none">Everything is on your page.</string>
     <string name="tile_add_off">Off. Pick a shita to turn it on.</string>
     <string name="tiles_learning">Learning</string>
+    <string name="tiles_tools">Tools</string>
     <string name="tile_pin">Pin to the top</string>
     <string name="tile_follow">Follow the day</string>
     <string name="tile_move_up">Move up</string>
@@ -160,7 +161,40 @@
     <string name="chanukah_before_shabbos">Before the Shabbos candles</string>
     <string name="chanukah_after_shabbos">After Shabbos</string>
 
-    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from, and ADR 0156 those on height -->
+    <!-- The compass (ADR 0157) -->
+    <string name="compass">Compass</string>
+    <string name="compass_mizrach">Mizrach</string>
+    <string name="compass_yerushalayim_mark">Yerushalayim</string>
+    <string name="compass_makom_hamikdash">Makom Hamikdash</string>
+    <string name="compass_n">N</string>
+    <string name="compass_e">E</string>
+    <string name="compass_s">S</string>
+    <string name="compass_w">W</string>
+    <string name="compass_north">North</string>
+    <string name="compass_northeast">Northeast</string>
+    <string name="compass_east">East</string>
+    <string name="compass_southeast">Southeast</string>
+    <string name="compass_south">South</string>
+    <string name="compass_southwest">Southwest</string>
+    <string name="compass_west">West</string>
+    <string name="compass_northwest">Northwest</string>
+    <string name="compass_unknown">Not known from here</string>
+    <string name="compass_ahead">%1$s is ahead of you</string>
+    <string name="compass_right">%1$s is to your right</string>
+    <string name="compass_behind">%1$s is behind you</string>
+    <string name="compass_left">%1$s is to your left</string>
+    <string name="compass_none">This phone has no compass. North is at the top here: find it another way, and go by the degrees.</string>
+    <string name="compass_rough">The compass may be off. Move the phone in a figure 8, away from metal and magnets.</string>
+    <string name="compass_line">How Yerushalayim is worked out</string>
+    <string name="compass_line_map">By the map</string>
+    <string name="compass_line_map_about">One direction the whole way. Levush, Mishnah Berurah.</string>
+    <string name="compass_line_shortest">The shortest way</string>
+    <string name="compass_line_shortest_about">Straight over the globe. Emunas Chachamim, Shulchan Aruch HaRav.</string>
+    <string name="compass_large">The large mark</string>
+    <string name="compass_eretz_yisroel">In Eretz Yisroel you face Yerushalayim.</string>
+    <string name="compass_yerushalayim">In Yerushalayim you face the Makom Hamikdash. The app cannot show which way that is from where you stand.</string>
+
+    <!-- Help, a page a subject. ADR 0135 has where each of its answers is from, and ADR 0156 those on height, 0157 those on the compass -->
     <string name="help_sources">Sources</string>
     <string name="help_rounding">How zmanim are rounded</string>
     <string name="help_rounding_why_title">Why is a time here a minute different from my luach?</string>
@@ -200,6 +234,14 @@ Item 12, p. 916: tzeis, alos and chatzos.
 בין השמשות, by Rav Yechiel Michel Tukachinsky, ch. 7, p. 60.
 
 That height is offered only in Eretz Yisroel is this app’s choice.</string>
+    <string name="help_compass">Which way to face for davening</string>
+    <string name="help_compass_app_title">What does the app show?</string>
+    <string name="help_compass_app">Abroad, two marks: a large one and a smaller one. West of Eretz Yisroel the large one is mizrach and the smaller one Yerushalayim by the map. In other places, such as Melbourne or Johannesburg, Yerushalayim is the large one. You can change the large mark, and how Yerushalayim is worked out.\n\nIn Eretz Yisroel there is one mark, for Yerushalayim. In Yerushalayim itself there is none, because the app does not know exactly where you stand.</string>
+    <string name="help_compass_shitos_title">Who holds what?</string>
+    <string name="help_compass_shitos">Mizrach: the Aruch HaShulchan. Rav Henkin writes that in America one faces mizrach.\n\nYerushalayim by the map, one direction the whole way: the Levush, brought in the Mishnah Berurah, and Rav Shlomo Miller. From Brooklyn this is a little south of east.\n\nYerushalayim by the shortest way over the globe: the Emunas Chachamim, the Yaavetz, the Shulchan Aruch HaRav, Rav Chaim Kanievsky and Rav M. Heinemann. From Brooklyn this is northeast.\n\nAsk your rav which to follow.</string>
+    <string name="help_compass_phone_title">Can I rely on the phone’s compass?</string>
+    <string name="help_compass_phone">It can be off by some degrees, and by much more near metal, a car, a speaker or a phone case with a magnet. When the phone says that its compass is not set, the app tells you. The degrees on the page do not depend on it.\n\nThe app goes by true north. A compass with a needle goes by the earth’s magnet, which can be many degrees off, so the two do not have to agree.</string>
+    <string name="help_compass_sources">Mizrach: Aruch HaShulchan 94:7. Gevuros Eliyahu, siman 43.\n\nBy the map: Levush, in Mishnah Berurah 94:11. Rav Shlomo Miller, in Gevuras Moshe on Bava Basra, p. 81.\n\nThe shortest way: Emunas Chachamim, ch. 24. Mor Uktziah, siman 150. Shulchan Aruch HaRav 94:2. Rav Chaim Kanievsky, in Meir Oz, vol. 4, pp. 210 and 219.\n\nAll of them: Gevuras Moshe on Bava Basra, by Rav Gavriel Moshe Getz, pp. 68-70 and 81-84. How to measure: Yeshurun, vol. 3, pp. 586-598.\n\nWhich mark is large at first is this app’s choice.</string>
     <string name="help_alerts">How alerts work</string>
     <string name="help_alerts_rest_title">When is there no alert?</string>
     <string name="help_alerts_rest">On Shabbos and Yom Tov, from candle lighting until havdalah. An alert that falls then is left out, and the next one comes after havdalah. There is also none on a day that does not have the zman, or while the zman is turned off.</string>

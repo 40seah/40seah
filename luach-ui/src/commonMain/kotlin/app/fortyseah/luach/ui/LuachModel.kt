@@ -82,6 +82,7 @@ sealed interface LuachPage {
         ALERTS,
         PLACE,
         CHANUKAH,
+        COMPASS,
         HOME_PAGE,
         CALENDAR,
         LANGUAGE,
@@ -144,6 +145,8 @@ internal enum class LuachSetting(
     BY_HEIGHT("netz-by-height"),
     PLACE_OF_HEIGHT("place-of-height"),
     HEIGHT("height"),
+    FACING_LINE("compass-line"),
+    FACING_LARGE("compass-large"),
 }
 
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
@@ -298,7 +301,7 @@ class LuachModel(
         shitos.clock.today(
             now,
             place,
-            TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen),
+            TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen, shitos.facing),
         )
 
     /** Where any zman of a civil date stands at [now] in [place]. */

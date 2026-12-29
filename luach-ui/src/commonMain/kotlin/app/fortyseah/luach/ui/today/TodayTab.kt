@@ -86,6 +86,7 @@ import app.fortyseah.luach.ui.text.tileName
 import app.fortyseah.places.Place
 import app.fortyseah.shell.rememberHint
 import app.fortyseah.zmanim.CardLevel
+import app.fortyseah.zmanim.Facing
 import app.fortyseah.zmanim.KiddushLevana
 import app.fortyseah.zmanim.NextZman
 import app.fortyseah.zmanim.PlacedTile
@@ -171,7 +172,7 @@ internal fun TodayTab(
     if (adding) AddTileSheet(model, onClose = { adding = false }) { arrange(it, Drop.Pin) }
 }
 
-/** What a tap on [fact] opens, by its name: a zman's sheet, or the nights of Kiddush Levana on the Luach tab. */
+/** What a tap on [fact] opens, by its name: a zman's sheet, the compass, or the nights of Kiddush Levana on Luach. */
 @Composable
 private fun LuachModel.opens(fact: TileFact): Pair<String, () -> Unit>? =
     when (fact) {
@@ -182,6 +183,10 @@ private fun LuachModel.opens(fact: TileFact): Pair<String, () -> Unit>? =
 
         is NextZman -> {
             opens(fact.zman)
+        }
+
+        is Facing -> {
+            stringResource(DesignRes.string.show) to { pages.push(LuachPage.Card.COMPASS) }
         }
 
         is KiddushLevana -> {

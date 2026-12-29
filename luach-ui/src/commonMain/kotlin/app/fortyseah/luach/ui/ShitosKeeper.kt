@@ -9,8 +9,11 @@ import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.FacingChoice
 import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.Line
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Mark
 import app.fortyseah.zmanim.PlaceHeight
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.TimeRules
@@ -148,4 +151,11 @@ class ShitosKeeper(
     /** When he lights Chanukah candles on a weekday. */
     var chanukah: ChanukahLighting by
         settings.choice(LuachSetting.CHANUKAH_LIGHTING, ChanukahLighting.entries, ChanukahLighting.NIGHTFALL) { it.key }
+
+    /** What the compass goes by (ADR 0157): how Yerushalayim is worked out, and its large mark. */
+    val facing: FacingChoice get() = FacingChoice(facingLine, facingLarge)
+    var facingLine: Line by settings.choice(LuachSetting.FACING_LINE, Line.entries, FacingChoice().line) { it.key }
+
+    /** Null until he picks one, and it is then by his place. */
+    var facingLarge: Mark? by settings.choice(LuachSetting.FACING_LARGE, Mark.entries, null) { it?.key.orEmpty() }
 }

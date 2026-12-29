@@ -16,6 +16,7 @@ import app.fortyseah.luach.ui.res.tile_add_off
 import app.fortyseah.luach.ui.res.tile_add_title
 import app.fortyseah.luach.ui.res.tile_hold
 import app.fortyseah.luach.ui.res.tiles_learning
+import app.fortyseah.luach.ui.res.tiles_tools
 import app.fortyseah.luach.ui.text.tileName
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Tile
@@ -69,5 +70,6 @@ private fun groupName(group: TileGroup): String =
             TileGroup.ZMANIM -> ZmanimRes.string.tab_zmanim
             TileGroup.CALENDAR -> CalendarRes.string.tab_calendar
             TileGroup.LEARNING -> Res.string.tiles_learning
+            TileGroup.TOOLS -> Res.string.tiles_tools
         },
     )

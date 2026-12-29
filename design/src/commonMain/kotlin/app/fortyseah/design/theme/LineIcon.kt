@@ -22,6 +22,7 @@ enum class LineIcon(
     val mirrored: Boolean = false,
 ) {
     GLOBE(circle(12f, 12f, 9f) + "M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"),
+    COMPASS(circle(12f, 12f, 9f) + "M15.5 8.5l-2 5-5 2 2-5z"),
     CALENDAR(CALENDAR_LEAF),
     TIMER(circle(12f, 13f, 8f) + "M12 9v4l2 2M9 2h6"),
     BOOK("M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12"),

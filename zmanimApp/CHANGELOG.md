@@ -16,3 +16,4 @@ language, one line per item, so every section is here and under the same heading
 - On Chanukah the day’s list has the time to light.
 - Add tiles to Today for the daf, Amud Yomi, Mishna Yomis, and the Rambam by one perek or three a day.
 - In a town of Eretz Yisroel above the sea, have netz and shkiah as they are seen from its height, or at sea level.
+- See which way to face for davening, with a compass that marks mizrach and Yerushalayim.

@@ -25,6 +25,8 @@ next section. Everything after that is about 40seah, except Changes and Contact,
 - It offers to use your approximate (city-level) location, to give the zmanim of where you are. The phone asks for your
   permission only after you tap "Allow location", and you never have to allow it: you can pick a city from the list
   inside the app. The app reads the location only while it is open, and names it from that list.
+- The compass reads which way the phone points, only while its page is open. That needs no permission, and nothing of it is
+  kept.
 - Report a problem, under Settings, About, opens your own email app with an email to help@40seah.org. It holds what you
   wrote, the app's version and language, and the phone's model and system. You see all of it, and nothing is sent until
   you send it. Your address is used only to answer you and is deleted with the report, once the cause of the problem is

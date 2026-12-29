@@ -74,6 +74,9 @@ class LuachScreenshotTest : LuachScreenshots() {
             }
             app("card-zmanim-changed-$suffix", rtl, changed(), height = WHOLE_PAGE)
             app("card-zmanim-height-$suffix", rtl, onAMountain(), height = WHOLE_PAGE + WHOLE_PAGE)
+            app("compass-turned-$suffix", rtl, turned(), height = WHOLE_PAGE)
+            app("compass-in-eretz-yisroel-$suffix", rtl, model(LuachPage.Card.COMPASS, place = tzfat))
+            app("compass-in-yerushalayim-$suffix", rtl, model(LuachPage.Card.COMPASS, place = jerusalem))
             app("place-of-the-phone-$suffix", rtl, model(LuachPage.Card.PLACE, followsPhone = true))
             val day = model(LuachPage.Home(LuachTab.LUACH)).apply { luachDay = LocalDate(2027, 4, 21) }
             app("day-card-$suffix", rtl, day, height = WHOLE_PAGE)
@@ -83,6 +86,13 @@ class LuachScreenshotTest : LuachScreenshots() {
             }
             app("setup-answer-$suffix", rtl, answered())
         }
+
+    /** The compass of a phone that points northeast and says it may be off. */
+    private fun turned() =
+        TestApp()
+            .apply { phone.compass = TestCompass().apply { turnTo(45f, isRough = true) } }
+            .openAt()
+            .apply { pages.push(LuachPage.Card.COMPASS) }
 
     /** Alerts with one of each kind, some asking for the phone's leave, and the page of a new one and of an old one. */
     private fun alertPages(): Map<String, LuachModel> {
@@ -223,6 +233,8 @@ class LuachScreenshotTest : LuachScreenshots() {
                     }
                 } +
                 mapOf(
+                    "compass" to named(turned()) { CardOf(LuachPage.Card.COMPASS, it, brooklyn, it.now()) },
+                    "help-compass" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.COMPASS) } },
                     "zmanim-changed" to named(changed()) { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) },
                     "help-chanukah" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.CHANUKAH) } },
                     "help-alerts" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.ALERTS) } },
