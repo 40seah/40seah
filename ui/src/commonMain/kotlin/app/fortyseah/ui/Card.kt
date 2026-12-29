@@ -16,7 +16,6 @@ import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_discreet
 import app.fortyseah.ui.res.settings_export
 import app.fortyseah.ui.res.settings_how_to
-import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.settings_past_periods
@@ -108,7 +107,6 @@ enum class CardKind(
     CALENDAR(CalendarRes.string.tab_calendar, LineIcon.CALENDAR),
     AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
-    KAVUA(Res.string.settings_kavua, LineIcon.REPEAT),
 
     /** The questions for her rav and his answers (ADR 0087). */
     RAV(Res.string.settings_rav, LineIcon.QUESTION),

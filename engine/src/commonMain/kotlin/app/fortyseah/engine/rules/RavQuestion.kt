@@ -21,9 +21,6 @@ enum class RavLine : LeftToRav {
 
     /** Which place's times an onah has that a trip made begin sooner. */
     ONAH_BEGINS_SOONER,
-
-    /** Whether a pattern that moves by steps, or comes every second month, is a vest kavua. */
-    STEPPING_PATTERNS,
 }
 
 /**

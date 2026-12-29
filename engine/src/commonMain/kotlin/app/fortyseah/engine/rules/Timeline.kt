@@ -352,15 +352,10 @@ data class Period(
 /** Why a period or an onah is what it is: the "Why" on the day card. Every reason names its entries by id. */
 sealed interface Reason {
     /** A vest kavua's own onah, or one kept before it. */
-    val ofKavua: Boolean get() = this is KavuaOnah || (this is Before && of is KavuaOnah)
+    val ofKavua: Boolean get() = this is Kavua || (this is Before && of is Kavua)
 
     /** The day of a vest kavua that asks only for a bedikah on it. */
-    val asksOnlyForABedikah: Boolean get() = this is KavuaOnah && pattern.bedikahAlone
-
-    /** A vest kavua's own onah, of its [pattern]. */
-    sealed interface KavuaOnah : Reason {
-        val pattern: KavuaPattern
-    }
+    val asksOnlyForABedikah: Boolean get() = this is Kavua && pattern.bedikahAlone
 
     /** An onah kept before the vest that [of] explains. */
     sealed interface Before : Reason {
@@ -408,22 +403,10 @@ sealed interface Reason {
         val carried: Boolean = false,
     ) : Reason
 
-    /** A fixed [interval] from [from], of the vest kavua [pattern]. */
-    data class KavuaHaflagah(
-        val interval: Int,
-        val from: OnahSlot,
-        override val pattern: KavuaPattern,
-    ) : KavuaOnah
-
-    /** A fixed day of the Hebrew month, the vest kavua [pattern]'s value. */
-    data class KavuaHachodesh(
-        override val pattern: KavuaPattern,
-    ) : KavuaOnah
-
-    /** Any other vest kavua: a day of the week, sirug, or dilug. */
+    /** A vest kavua's own onah, of its [pattern]. */
     data class Kavua(
-        override val pattern: KavuaPattern,
-    ) : KavuaOnah
+        val pattern: KavuaPattern,
+    ) : Reason
 
     /** The onah before the vest that [of] explains. */
     data class OrZarua(
@@ -760,8 +743,6 @@ data class Timeline(
     val nursing: OpenEndRange<Instant>? = null,
     /** Every shailah still waiting for an answer, oldest first, whatever the range. */
     val pendingShailahs: List<PendingShailah> = emptyList(),
-    /** Patterns that look like a vest kavua and have no decision yet, oldest first, whatever the range. */
-    val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /** Every vest kavua that was set, in effect or uprooted, oldest first, whatever the range. */
     val kavuahs: List<Kavua> = emptyList(),
     /** Every period that sets vestos, oldest first, whatever the range. */

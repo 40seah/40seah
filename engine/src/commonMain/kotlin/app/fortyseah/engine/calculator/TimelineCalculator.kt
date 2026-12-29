@@ -118,7 +118,6 @@ internal class TimelineCalculator(
             KavuaFinder(
                 ves,
                 fixed,
-                settings.kavuaDecisions,
                 flags,
                 record,
                 flows,
@@ -162,8 +161,7 @@ internal class TimelineCalculator(
             vestosPaused = record.paused,
             nursing = record.nursing?.run { windows.of(start).start..<windows.of(endExclusive).start },
             pendingShailahs = pendingShailahs,
-            kavuaSuggestions = kavuahs.suggestions,
-            kavuahs = kavuahs.set.map { it.toKavua(windows) },
+            kavuahs = kavuahs.map { it.toKavua(windows) },
             vestStarts =
                 record.sources.indices
                     .filterNot { record.sources[it].keptOnce }

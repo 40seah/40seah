@@ -1,0 +1,22 @@
+{
+  "name": "Chabad: a date that steps is over once it comes to the end of the month",
+  "notes": "Synthetic. 26 Adar I, 27 Adar II, 28 Nissan and 29 Iyar 5787: \"יום כט בחודש חסר ... נפקע ממנה כליל חשש זה\", and onah beinonis is kept from the last period (Taharah Kehalachah 24:91, p. תרמט). Nothing is kept on 30 Sivan, 5 July. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-06-07", "2027-07-31"],
+  "entries": [
+    { "type": "sighting", "at": "2027-03-05T10:00" },
+    { "type": "sighting", "at": "2027-04-05T10:00" },
+    { "type": "sighting", "at": "2027-05-05T10:00" },
+    { "type": "sighting", "at": "2027-06-05T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-07-03": ["beinonis30"],
+      "day of 2027-07-04": ["beinonis30", "hachodesh"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["dilug-hachodesh:26:1:day:1:lechumra", "dilug-hachodesh:26:1:day:1"],
+    "questions": []
+  }
+}

@@ -2,9 +2,6 @@ package app.fortyseah.data
 
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
-import app.fortyseah.engine.rules.KavuaActivation
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.OrZaruaBeforeBeinonis
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
@@ -12,6 +9,7 @@ import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.rules.SirugVest
 import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.store.recordJson
 import app.fortyseah.testing.days147
@@ -75,7 +73,7 @@ class SettingsRepositoryTest {
         val custom =
             Presets.custom().let {
                 it.copy(
-                    vestos = it.vestos.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL),
+                    vestos = it.vestos.copy(sirugVest = SirugVest.THREE_PERIODS),
                 )
             }
         settings.saveHalachic(custom)
@@ -90,7 +88,7 @@ class SettingsRepositoryTest {
         val custom = Presets.custom()
         settings.saveHalachic(custom)
         val before = store.changeLog.size()
-        settings.saveHalachic(custom.copy(vestos = custom.vestos.copy(kavuaActivation = KavuaActivation.CONFIRM_ALL)))
+        settings.saveHalachic(custom.copy(vestos = custom.vestos.copy(sirugVest = SirugVest.THREE_PERIODS)))
         assertEquals(before + 1, store.changeLog.size())
     }
 
@@ -164,14 +162,11 @@ class SettingsRepositoryTest {
     @Test
     fun theMinhagsRulesLeaveOutWhatIsHers() {
         val rules = herOwnCustom()
-        val answer = KavuaDecision("haflagah:28:0:day:a", KavuaChoice.ACCEPTED)
         settings.saveHalachic(rules)
-        settings.decideKavua(answer.key, answer)
         settings.answerRav(RavQuestion.YOM_TOV_FOR_A_VISITOR, RAV_NOTED)
         settings.saveBedikahPlan(days147())
         assertEquals(rules, settings.minhagRules())
         assertEquals(days147(), settings.halachic().bedikos)
-        assertEquals(listOf(answer), settings.halachic().kavuaDecisions.toList())
         assertEquals(setOf(RavQuestion.YOM_TOV_FOR_A_VISITOR), settings.halachic().ravAnswers.keys)
     }
 
@@ -191,18 +186,6 @@ class SettingsRepositoryTest {
                 time = it.time.copy(candleLightingMinutes = 40),
             )
         }
-
-    @Test
-    fun kavuaDecisionsAreSharedRowsThatRoundTrip() {
-        val accepted = KavuaDecision("haflagah:28:0:day:a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false)
-        val ignored = KavuaDecision("sirug:10:2:night:b", KavuaChoice.IGNORED)
-        settings.decideKavua(accepted.key, accepted)
-        settings.decideKavua(ignored.key, ignored)
-        assertEquals(setOf(accepted, ignored), settings.kavuaDecisions().toSet())
-        assertEquals(2L, store.changeLog.size(), "logged, so they back up and sync")
-        settings.decideKavua(ignored.key, null)
-        assertEquals(listOf(accepted), settings.kavuaDecisions())
-    }
 
     @Test
     fun herRavsAnswersAreSharedRowsAppliedOverThePreset() {
@@ -263,29 +246,17 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun kavuaDecisionsKeepTheirStoredForm() {
-        fun stored(key: String) =
-            store.db.settingsQueries
-                .byKey(key)
-                .executeAsOne()
-                .value_
-
-        settings.decideKavua("a", KavuaDecision("a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false))
-        settings.decideKavua("b", KavuaDecision("b", KavuaChoice.IGNORED))
-        assertEquals("""{"choice":"accepted","cancels-onah-beinonis":false}""", stored("kavua.a"))
-        assertEquals("""{"choice":"ignored"}""", stored("kavua.b"))
-    }
-
-    @Test
-    fun aKavuaDecisionThisVersionCannotReadIsSkipped() {
-        fun put(
-            key: String,
-            json: String,
-        ) = settings.put(CalendarSetting(key), recordJson.parseToJsonElement(json))
-
-        put("kavua.a", """{"choice":"postponed"}""")
-        put("kavua.b", """{"cancels-onah-beinonis":true}""")
-        put("kavua.c", """{"choice":"ignored","added-later":1}""")
-        assertEquals(listOf(KavuaDecision("c", KavuaChoice.IGNORED)), settings.kavuaDecisions())
+    fun whatAnEarlierVersionSavedAboutAVestKavuaChangesNothingButIsStillShared() {
+        // Until ADR 0152 she accepted or ignored a pattern, and Custom had a rule for it.
+        settings.saveHalachic(Presets.custom())
+        settings.put(CalendarSetting("vestos.kavua-activation"), JsonPrimitive("confirm-all"))
+        settings.put(
+            CalendarSetting("kavua.haflagah:28:0:day:a"),
+            recordJson.parseToJsonElement("""{"choice":"ignored"}"""),
+        )
+        assertEquals(Presets.custom(), settings.halachic())
+        // As PRIVACY.md says.
+        val shared = store.changeLog.current().map { it.rowId }
+        assertTrue("kavua.haflagah:28:0:day:a" in shared && "vestos.kavua-activation" in shared, "$shared")
     }
 }

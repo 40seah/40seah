@@ -19,8 +19,6 @@ import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.Kavua
-import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.BedikahTick
@@ -40,13 +38,6 @@ import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
-
-/** The Vest kavua card's content, as of [now]. */
-data class KavuaState(
-    val suggestions: List<KavuaPattern> = emptyList(),
-    val kavuahs: List<Kavua> = emptyList(),
-    val now: Instant = Instant.DISTANT_PAST,
-)
 
 /** The Today screen's content for one moment. */
 data class TodayState(
@@ -266,12 +257,6 @@ class CalendarModel internal constructor(
             mikvahHeld = day.mikvahHeld,
             openShailahs = day.entryIds.intersect(snapshot.openShailahs),
         )
-    }
-
-    /** Patterns waiting for a decision, and the vest kavua in effect or uprooted, for the Vest kavua card. */
-    fun kavuahs(now: Instant = core.now()): KavuaState {
-        val snapshot = snapshot(now) ?: return KavuaState()
-        return KavuaState(snapshot.kavuaSuggestions, snapshot.kavuahs, now)
     }
 
     fun ravQuestions(now: Instant = core.now()): List<RavQuestion> = snapshot(now)?.ravQuestions.orEmpty()

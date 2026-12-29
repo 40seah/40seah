@@ -1,6 +1,5 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -13,13 +12,9 @@ import app.fortyseah.design.parts.Choices
 import app.fortyseah.design.parts.GroupedChoices
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
-import app.fortyseah.design.parts.QuietButton
-import app.fortyseah.design.parts.RowFrame
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.SectionTitle
-import app.fortyseah.design.parts.ToggleRow
 import app.fortyseah.design.parts.askFirst
-import app.fortyseah.design.text.dateLineOrNull
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.title
@@ -29,15 +24,11 @@ import app.fortyseah.diagnostics.ReportPage
 import app.fortyseah.diagnostics.ReportTexts
 import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.diagnostics.reportPrompt
-import app.fortyseah.engine.rules.BesideKavua
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
-import app.fortyseah.engine.rules.RavLine
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.places.PlaceLookup
 import app.fortyseah.shell.LanguageChoices
 import app.fortyseah.shell.SettingsPage
@@ -76,19 +67,6 @@ import app.fortyseah.ui.res.custom_reset_confirm
 import app.fortyseah.ui.res.custom_reset_text
 import app.fortyseah.ui.res.custom_reset_title
 import app.fortyseah.ui.res.group_times
-import app.fortyseah.ui.res.kavua_accept
-import app.fortyseah.ui.res.kavua_automatic
-import app.fortyseah.ui.res.kavua_cancels_beinonis
-import app.fortyseah.ui.res.kavua_cancels_beinonis_from_day_30
-import app.fortyseah.ui.res.kavua_explain
-import app.fortyseah.ui.res.kavua_explain_ask_rav
-import app.fortyseah.ui.res.kavua_ignore
-import app.fortyseah.ui.res.kavua_in_doubt
-import app.fortyseah.ui.res.kavua_in_effect
-import app.fortyseah.ui.res.kavua_none
-import app.fortyseah.ui.res.kavua_stop
-import app.fortyseah.ui.res.kavua_suggested
-import app.fortyseah.ui.res.kavua_uprooted
 import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
@@ -107,12 +85,9 @@ import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_custom
-import app.fortyseah.ui.res.settings_kavua_to_review
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
-import app.fortyseah.ui.text.askedOnly
-import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.tour.Tour
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.TimeRules
@@ -153,11 +128,6 @@ fun SettingsScreen(
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))
             Opens(CardKind.ZMANIM)
-            val review = remember(revision) { model.calendar.kavuahs().suggestions }.size
-            Opens(
-                CardKind.KAVUA,
-                stringResource(Res.string.settings_kavua_to_review, review.toString()).takeIf { review > 0 },
-            )
             val asks = remember(revision) { model.calendar.ravQuestions().size }
             Opens(CardKind.RAV, asks.toString().takeIf { asks > 0 })
             PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
@@ -294,10 +264,6 @@ fun SettingCard(
 
             CardKind.BEDIKOS -> {
                 BedikosChoices(model, platform)
-            }
-
-            CardKind.KAVUA -> {
-                KavuaChoices(model)
             }
 
             CardKind.RAV -> {
@@ -615,71 +581,6 @@ private fun RuleEditor(
     if (name != stringResource(shortRuleTitle(key))) Note(name)
     Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.settings.setRule(key, it) }
     RuleSourceRow(model, key)
-}
-
-/**
- * The Vest kavua card: patterns to accept or ignore (never kept without a decision unless the rules say a simple
- * one sets by itself), then each vest kavua with its own onah beinonis switch.
- */
-@Composable
-private fun KavuaChoices(model: AppModel) {
-    val state = remember(model.revision) { model.calendar.kavuahs() }
-    val settings = model.rememberHalachic()
-    val asksRav = RavLine.STEPPING_PATTERNS in settings.openForRav
-    Note(stringResource(if (asksRav) Res.string.kavua_explain_ask_rav else Res.string.kavua_explain))
-    val cancelsText =
-        when (settings.vestos.besideKavua) {
-            BesideKavua.STRAY_AND_BEINONIS_KEPT -> Res.string.kavua_cancels_beinonis_from_day_30
-            BesideKavua.STRAY_KEPT, BesideKavua.KAVUA_ONLY -> Res.string.kavua_cancels_beinonis
-        }
-    if (state.suggestions.isEmpty() && state.kavuahs.isEmpty()) Note(stringResource(Res.string.kavua_none))
-    if (state.suggestions.isNotEmpty()) {
-        Section(stringResource(Res.string.kavua_suggested)) {
-            state.suggestions.forEach { pattern ->
-                RowFrame(kavuaText(pattern), trailing = {
-                    Row {
-                        QuietButton(stringResource(Res.string.kavua_accept), {
-                            model.settings.decideKavua(pattern, KavuaChoice.ACCEPTED)
-                        })
-                        QuietButton(stringResource(Res.string.kavua_ignore), {
-                            model.settings.decideKavua(pattern, KavuaChoice.IGNORED)
-                        })
-                    }
-                })
-            }
-        }
-    }
-    // One that gave way to another vest kavua of the same days is shown as that one.
-    state.kavuahs.filterNot { it.gaveWay }.forEachIndexed { i, kavua ->
-        val pattern = kavua.pattern
-        val uprooted = kavua.uprootedBy(state.now)
-        val labels =
-            listOfNotNull(
-                askedOnly(pattern),
-                stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic && !pattern.lechumra },
-                stringResource(Res.string.kavua_in_doubt).takeIf { kavua.inDoubt && !uprooted },
-                stringResource(Res.string.kavua_uprooted).takeIf { uprooted },
-            )
-        // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop; one kept
-        // lechumra has neither, as it cancels nothing and is kept whatever she decides.
-        Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
-            ListRow(kavuaText(pattern), detail = dateLineOrNull(labels))
-            if (!pattern.lechumra) {
-                if (!uprooted) {
-                    ToggleRow(
-                        stringResource(cancelsText),
-                        kavua.cancelsOnahBeinonis,
-                        { model.settings.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
-                    )
-                }
-                ListRow(
-                    stringResource(Res.string.kavua_stop),
-                    onClick = { model.settings.decideKavua(pattern, KavuaChoice.IGNORED) },
-                    opens = false,
-                )
-            }
-        }
-    }
 }
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */

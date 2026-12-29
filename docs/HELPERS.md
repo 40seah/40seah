@@ -582,8 +582,6 @@ beside its own.
   for any other night.
 - `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
   "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
-- `kavuaText`: a kavua pattern in words.
-- `askedOnly`: that a pattern is kept only lechumra, or asks only for a bedikah; null for a vest kavua in full.
 - `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM"; its day alone for a type with no time of its own, and
   "Thursday night, Dec 17" for a mikvah.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
@@ -1458,7 +1456,7 @@ keep the exact moment.
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
 - `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
-- `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
+- `Reason.Kavua`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
   0120).
@@ -1653,8 +1651,10 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/MonthDates.kt` _(selected)_
 
 - `MonthDates`: the same day of the Hebrew month in the months after a date, for the calculator's steps (ADR 0116):
-  `dateNextMonth` (null where the month lacks it), `aroundMissingDate`, `nextMonthDate`, `dilugMonthDate`,
-  `sameDayInMonthsAfter` and `monthDates`; and `nextRoshChodesh`, both its days.
+  `dateNextMonth` (null where the month lacks it), `aroundMissingDate`, `nextMonthDate`, `sameDayInMonthsAfter` and
+  `monthDates`; and `nextRoshChodesh`, both its days.
+- `stepped`, `stepBetween`, `stepsOutOfTheMonth`, `stepsToTheEnd`: a date that steps: the next one, the step from one to
+  another, and whether it goes past the month or reaches its end.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/Flows.kt` _(selected)_
 
@@ -1727,7 +1727,6 @@ keep the exact moment.
 - `hint`: a one-time hint's "shown" call, null once shown. In a screen, `rememberHint` reads it.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
 - `time`, `putTime`: a moment kept for a setting, to the millisecond.
-- `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null; `saveRows` does so for a whole table, such as the
   zmanim's.
@@ -2120,7 +2119,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose a request or its answer, or hold one
   (`before`, `after`, `holdRequests`), or do late what a phone gave up (`landLate`, `loseGivenUp`); its `calls`.
 - `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
-- `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
+- `addEveryKind`, `DELETED_ENTRY`: fills a store with every kind of change, and with what is never shared.
 - `withUnknownType`, `withUnknownField`, `inANewerFormat`: a record or a sealed file as a later version might write it.
 - `fileThatSets`: a records file that sets one of the phone's own settings, as a false calendar or a false file might.
 - `workings`: all that the engine works out from a store, as text, to compare two phones.
@@ -2135,6 +2134,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
+- `byDay`: a history of periods by day, on the dates given.
 - `mikvahDue`: a history whose mikvah is due on a night, in Brooklyn or at another place, for what is asked on certain
   days.
 - `sevenDaysCheckedOn`: seven days from 9 January 2027 with a bedikah on the days given, for what a missed one does.
@@ -2155,7 +2155,8 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
 - `askedEachTime`: settings, or a preset, whose rav is to be asked a question each time, so its rule's stricter side stands.
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
-- `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
+- `slots`, `onah`, `code`, `kinds`, `KavuaKind.key`: readable timelines, reasons and vest kavuas, as the golden fixtures
+  write them.
 - `rulesUnlike`: the rules in which one preset's or Custom's settings differ from another's.
 - `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.

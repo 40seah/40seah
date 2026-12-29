@@ -5,6 +5,7 @@ import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.askedEachTime
+import app.fortyseah.testing.byDay
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
@@ -214,7 +215,7 @@ class OnahRulesTest {
         // Bneh Beisecha, p. 91: seen on 30 Nissan with a 29-day Iyar, she keeps 29 Iyar, 1 Sivan and 30 Sivan, even
         // after another period in the middle of Iyar. The other readings are settings.
         val d = thirtiethBeforeAShortMonth(LocalDate(2027, 1, 1))
-        val h = History().apply { sightings("10:00", "$d", "${d.plusDays(15)}") }
+        val h = byDay(d, d.plusDays(15))
         val next30th = hebrewDay(30, d.plusDays(31))
 
         fun kept(rule: MissingMonthDay) =
@@ -490,13 +491,13 @@ class OnahRulesTest {
 
     @Test
     fun cyclesBeforeAPauseAreNotCountedWithThoseAfterIt() {
-        // As for a vest kavua: intervals of 36 and 36 days, a miscarriage, and two more of 36.
-        val h = one().apply { sightings("10:00", "2027-02-07", "2027-03-14") }
+        // As for a vest kavua: intervals of 36 and 37 days, a miscarriage, and then 36 and 37 again.
+        val h = one().apply { sightings("10:00", "2027-02-07", "2027-03-15") }
         h.add(EntryType.MISCARRIAGE, "2027-04-01T10:00")
-        h.sightings("10:00", "2027-05-10", "2027-06-14", "2027-07-19")
-        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-19"))
-        h.sighting("2027-08-23T10:00")
-        assertEquals(emptySet(), h.keptAfter("2027-08-23"))
+        h.sightings("10:00", "2027-05-10", "2027-06-14", "2027-07-20")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-20"))
+        h.sighting("2027-08-24T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-08-24"))
     }
 
     @Test
@@ -1083,9 +1084,9 @@ class OnahRulesTest {
         assertEquals(PeriodKind.NIDDAH, t.periods.first().kind)
         assertTrue("haflagah20" in t.kinds("day of 2027-08-16"))
         assertTrue("beinonis30" in t.kinds("day of 2027-08-26"))
-        assertTrue(t.kavuahs.isEmpty() && t.kavuaSuggestions.isEmpty(), "never toward a vest kavua")
+        assertTrue(t.kavuahs.isEmpty(), "never toward a vest kavua")
         val chabad = h.timeline("2027-07-28", "2027-08-31", Presets.of(PresetId.CHABAD))
-        assertTrue(chabad.kavuahs.isEmpty() && chabad.kavuaSuggestions.isEmpty(), "nor for Chabad")
+        assertTrue(chabad.kavuahs.isEmpty(), "nor for Chabad")
         // By the Chassidish default, they set a vest kavua kept lechumra, beside onah beinonis (BB 22 s.k. יב).
         val lechumra = h.timeline("2027-07-28", "2027-08-31")
         assertEquals(listOf("kavua-haflagah20"), lechumra.kinds("day of 2027-08-16"))

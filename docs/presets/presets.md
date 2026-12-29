@@ -892,7 +892,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds it: SA 189:1, p. סד [87] ("כל אשה שאין לה וסת קבוע"), with no exemption for one who always sees later or sooner **(inferred)**
   - Who holds otherwise: as Chassidish
 
-### `vestos.kavua-past-a-short-month`: A vest kavua on the 30th past a month with no 30th
+### `vestos.kavua-past-a-short-month`: A vest kavua on the 30th, of every month or of every second month, past a month with no 30th
 
 - `chassidish`: A vest kavua like any other (`FULL`) **(ADR 0147)**
   - Who holds it: NG Niddah 94:5, pp. תתנג to תתנד [52834:309 to 310]: a month with no 30th does not end the vest, and she keeps it in the next; Chayei Halevi 189 n. כה, p. קנ [637248:152], and Shiurei Taharah ch. 30, p. תרלד [145355:649]: three sightings on the 30th set it even with short months between. In the short month itself a vest that is set has no day, so nothing is kept: TK 24:35, p. תרטו [26966:257] ("או אפילו שקבעה ווסת אלא שכל שלושת הראיות היו ביום ל' בחודש – אינה חוששת לו כלל בחודש שאין בו יום שכזה"), and Chut Shani p. קכ [194103:127]; what NG 94:3 keeps then is of a sighting on the 30th, as `vestos.missing-30th` has it. BB does not rule on it
@@ -989,32 +989,59 @@ line on it.
 
 ## Vest kavua
 
-### `vestos.kavua-activation`: How a pattern becomes a vest kavua
+### `vestos.vest-kavua`: Whether a vest kavua is kept
 
-- `chassidish`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`)
-  - Who holds it: A date or haflagah by itself: BB 8:1, p. עג [93] ("ואם ראתה פעם ג' ביום ה' טבת, כבר נקבע לה וסת החודש"); 8:7 (ה), p. עח [98] ("וסת הפלגה אינו נקבע אלא ע"י ד' ראיות וביניהם ג' הפלגות שוות"); all three in one onah, 8:26, p. פט [109] ("אינה נעשה וסת קבוע רק אם כל הג' ראיות היו בעונה אחת"). That she accepts the other patterns is the app's (ADR 0017), not BB's. The patterns themselves follow the Code of Jewish Family Purity, pp. 72 to 74
-  - Who holds otherwise: Every pattern only once she accepts it (a choice of the app, not of the poskim). Every pattern by the facts, with no acceptance step: BB, a dilug by three sightings as a stringency and by four fully (29:1, pp. שסה to שסו [385 to 386], "נקבע לה וסת לחומרא"), a sirug by three (29:6, p. שסט [389]), a week vest by three on one weekday with equal weeks between (30:1 to 2, p. שעא [391]); none is kept before it is set (29:2, p. שסו [386]; 30:4, p. שעג [393]). He advises young men to present the vestos reckoning to a moreh hora'ah (siman 8 intro, p. עב [92], "ולכן בכל ספק יתיעץ עם מורה הוראה")
-- `general-ashkenazi`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`) **(the app's decision, ADR 0017)**
-  - Who holds it: The kinds themselves: SSH 189:2:1 to 3, p. שצג [400] (a haflagah by four sightings, a date by three); that she accepts the others is the app's, not his
+- `chassidish`: Kept (`KAVUA_KEPT`) **(ADR 0152)**
+  - Who holds it: BB 8:1, p. עג [93] ("כבר נקבע לה וסת החודש"), and 8:15 (onah beinonis "כל זמן שלא קבעה לה וסת קבוע")
+  - Who holds otherwise: None found. Not kept (`KAVUA_NOT_KEPT`): the owner's decision of 29 December 2026, for Custom alone
+- `general-ashkenazi`: Kept (`KAVUA_KEPT`) **(ADR 0152)**
+  - Who holds it: SSH 189:2:1 to 3, p. שצג [400], and 189:14:1, p. שצז [404]
   - Who holds otherwise: as Chassidish
-- `chabad`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`); the Mivtza guide asks a rav whenever a pattern comes three times
-  - Who holds it: KDT 8:4, p. כח [181658:44], and 8:8, p. כט [181658:45] (a date by three times in a row "באותה העונה"); 8:9, p. ל [181658:46] (a haflagah by "ארבע ראיות בשלש הפלגות שוות"); 8:16, pp. לב to לג [181658:48 to 49] (a dilug, sirug or vest haguf: ask a rav). Accepting the other patterns is the app's (ADR 0017)
-  - Who holds otherwise: Every pattern only once she accepts it with her rav: Mivtza ("Any time a pattern is noticed ... and it occurs THREE times, consult your Rav"; website)
-- `shulchan-aruch`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`) **(the app's decision, ADR 0017: the Mechaber sets every kind by the facts, SA 189:2, 189:13)**
-  - Who holds it: SA 189:2, p. סד [87] (every kind is set by the facts, three times: "ולא אמרו שצריך לקובעם שלש פעמים אלא לענין עקירה"; a haflagah by four sightings: "ולכך צריכה ארבע ראיות") and 189:13, p. עב [95] (all in one onah: "אלא אם כן יהיו כולם בעונה אחת ביום או בלילה"). That she accepts the complex patterns is the app's choice (ADR 0017), not the Shulchan Aruch's. YT 189, pp. ריד to רטו [218 to 219], on a woman whose haflagos alternated 27 and 26 days, holds such a repeating pattern a vest kavua by the facts ("לכן כל עוד שלא קבעה וסת אחרת, חוזרת בפעם אחת שתראה כן בדילוג למפרע")
-  - Who holds otherwise: Every pattern only once she accepts it (the app's other option)
-- `ovadia-yosef`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`)
-  - Who holds it: THK 16:2 to 16:7, pp. רלג to רלו [232 to 235]: every kind (haflagah, date, week, dilug, sirug, haguf) is set by the facts, three times in a row ("קביעת הוסת נעשית רק אם ארע כן שלש פעמים ברציפות", 16:5, p. רלה [234]), in the same onah ("קביעת הוסת נעשית דוקא אם ארע כן שלש פעמים ברציפות באותה עונה", 16:6, p. רלו [235]), a haflagah by four sightings (16:5, p. רלו [235]; TH 1, 3:1, p. קלד [184]; YT 189:1, p. רט [213]); only a flow with sensation sets a vest, not a kesem without it, but blood found on a bedikah three times in a row on a fixed date or haflagah does set one (THK 16:7, p. רלו [235]). YT 189:1, p. רט [213]: "שוסת קבוע נקבע על ידי שלש פעמים זהים". None of his sefarim asks for acceptance or refers a dilug or sirug to a rav (YT 189 note, pp. ריד to רטו [218 to 219], rules a dilug chalilah kavua on the facts). The acceptance step for patterns other than a simple haflagah or date is the app's (ADR 0017)
-  - Who holds otherwise: Every pattern only once she accepts it
-- `mordechai-eliyahu`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`)
-  - Who holds it: DT p. עא [80] ("וג' הפלגות יכולות להיות רק ע"י 4 ראיות"); every kind is set by the facts in his text (a chacham only to set a body vest whose sensation varies, DT p. פא [90]: "אלא רק במקרים מיוחדים - ע"פ הוראת חכם"; and when a weekday vest that became a haflagah vest changes, or a recurring dilug haflagah is uprooted, DT pp. עד, עח [83, 87]: "תשאל האשה שאלת חכם"); the acceptance step is the app's (ADR 0017)
-  - Who holds otherwise: Every pattern only once she accepts it
+- `chabad`: Kept (`KAVUA_KEPT`) **(ADR 0152)**
+  - Who holds it: KDT 8:4, p. כח [181658:44], and 8:11, pp. ל to לא [181658:46 to 47]
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: Kept (`KAVUA_KEPT`) **(ADR 0152)**
+  - Who holds it: SA 189:1, p. סד [87] ("ואם יש לה וסת קבוע ... חוששת לזמן הידוע")
+  - Who holds otherwise: as Chassidish
 
-### Fixed in code: A pattern that moves by steps, or comes every second month (`stepping-patterns`)
+### Fixed in code: What sets a vest kavua
 
-- `chabad`: Found, and a vest kavua once she accepts it: left to her rav **(owner's decision until it becomes a setting, ADR 0147)**
-  - Who holds it: KDT 8:16, pp. לב to לג [181658:48 to 49]: a dilug or a sirug is asked of a rav
-  - Who holds otherwise: Set by the facts, with no rav, as in every other preset: SA 189:2, p. סד [147781:87]; BB 29:1 and 30:1; THK 16:2 to 16:7
+- `chassidish`: The app sets it by itself: a date by three periods, an interval by four, all in one onah (`FixedRules.kavuaTimes`) **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: BB 8:1, p. עג [93] ("ואם ראתה פעם ג' ביום ה' טבת, כבר נקבע לה וסת החודש"); 8:7 (ה), p. עח [98] ("וסת הפלגה אינו נקבע אלא ע"י ד' ראיות וביניהם ג' הפלגות שוות"); all three in one onah, 8:26, p. פט [109] ("אינה נעשה וסת קבוע רק אם כל הג' ראיות היו בעונה אחת"). The patterns themselves follow the Code of Jewish Family Purity, pp. 72 to 74
+  - Who holds otherwise: None found. He advises young men to present the vestos reckoning to a moreh hora'ah (siman 8 intro, p. עב [92], "ולכן בכל ספק יתיעץ עם מורה הוראה")
+- `general-ashkenazi`: As Chassidish **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: SSH 189:2:1 to 3, p. שצג [400] (a haflagah by four sightings, a date by three)
+  - Who holds otherwise: None found
+- `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: KDT 8:4, p. כח [181658:44], and 8:8, p. כט [181658:45] (a date by three times in a row "באותה העונה"); 8:9, p. ל [181658:46] (a haflagah by "ארבע ראיות בשלש הפלגות שוות")
+  - Who holds otherwise: Every pattern taken to a rav: Mivtza ("Any time a pattern is noticed ... and it occurs THREE times, consult your Rav"; website)
+- `shulchan-aruch`: As Chassidish **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: SA 189:2, p. סד [87] (every kind is set by the facts, three times: "ולא אמרו שצריך לקובעם שלש פעמים אלא לענין עקירה"; a haflagah by four sightings: "ולכך צריכה ארבע ראיות") and 189:13, p. עב [95] (all in one onah: "אלא אם כן יהיו כולם בעונה אחת ביום או בלילה"). YT 189, pp. ריד to רטו [218 to 219], holds even a repeating pattern, haflagos that alternated 27 and 26 days, a vest kavua by the facts ("לכן כל עוד שלא קבעה וסת אחרת, חוזרת בפעם אחת שתראה כן בדילוג למפרע"); the app does not look for one
+  - Who holds otherwise: None found
+- `ovadia-yosef`: As the root **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: THK 16:2 to 16:7, pp. רלג to רלו [232 to 235]: every kind (haflagah, date, week, dilug, sirug, haguf) is set by the facts, three times in a row ("קביעת הוסת נעשית רק אם ארע כן שלש פעמים ברציפות", 16:5, p. רלה [234]), in the same onah ("קביעת הוסת נעשית דוקא אם ארע כן שלש פעמים ברציפות באותה עונה", 16:6, p. רלו [235]), a haflagah by four sightings (16:5, p. רלו [235]; TH 1, 3:1, p. קלד [184]; YT 189:1, p. רט [213]); only a flow with sensation sets a vest, not a kesem without it, but blood found on a bedikah three times in a row on a fixed date or haflagah does set one (THK 16:7, p. רלו [235]). YT 189:1, p. רט [213]: "שוסת קבוע נקבע על ידי שלש פעמים זהים"
+  - Who holds otherwise: None found
+- `mordechai-eliyahu`: As the root **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: DT p. עא [80] ("וג' הפלגות יכולות להיות רק ע"י 4 ראיות"); every kind is set by the facts in his text
+  - Who holds otherwise: None found. A chacham is asked only to set a body vest whose sensation varies, DT p. פא [90] ("אלא רק במקרים מיוחדים - ע"פ הוראת חכם"), and when a weekday vest that became a haflagah vest changes, or a recurring dilug haflagah is uprooted, DT pp. עד, עח [83, 87] ("תשאל האשה שאלת חכם")
+
+### Fixed in code: A date or an interval that moves by steps
+
+- `chassidish`: A date that moves by one step each month is kept lechumra from the third period, and an interval that does from the fourth, beside the vestos of any period; one more on the step makes it a vest kavua in full. So for a step back. An interval that gets shorter is over when no day is left of it **(inferred)**. None is kept before it is set **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: BB 29:1, pp. שסה to שסו [385 to 386] ("נקבע לה וסת לחומרא"; after 1 Nissan, 2 Iyar, 3 Sivan and 4 Tammuz, "קבעה לה וסת הדילוג גם לקולא"), with n. ג (the other vestos beside it) and n. ד (intervals: "ולקולא צריך עוד דילוג"); 29:3 (back); 29:2 (not before it is set). A period on the day of a vest kavua she has is no first of a step: Shach 189:18 and 189:24, p. ע [147781:93] ("בעינן שתראה שלש ראיות מלבד ראיה די"ד"). An interval that steps goes on to its next when its onah passed with no period, as a date does: Chayei Halevi 189 n. 47, p. קנט [637248:161]
+  - Who holds otherwise: Not before the fourth of a date, by the first view in SA 189:7, or in full from the third, by the second: BB, like SA, keeps both, the stricter side of each. When its onah passed and she saw later, one step past the interval she saw by, so after 32, 33, 34 and 37 days 38: Badei Hashulchan leans to it in his additions, and leaves it open (Chayei Halevi 189 n. 47, p. קנט [637248:161])
+- `general-ashkenazi`: As Chassidish **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: SSH 189:7:1 to 2, p. שצד [401] ("כקבוע וכאינו קבוע"), a date; 189:5:1, there, an interval; 189:5:3, back; 189:11, p. שצה [402], not before it is set; the first of a step, p. קיד [121]
+  - Who holds otherwise: as Chassidish
+- `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: TK 24:84, p. תרמד [26966:286], and 24:86 to 87, pp. תרמה to תרמו [287 to 288] ("וכמו כן חוששת לעונה בינונית"); 24:88, p. תרמז [289], back; 24:89 to 90, pp. תרמז to תרמט [289 to 291], the first of a step, and not before it is set; 24:92 to 93, pp. תרמט to תרנ [291 to 292], one that goes on when an onah passed; 24:94, pp. תרנ to תרנא [292 to 293], periods that came by a fixed interval too are of that interval, until one on the date alone
+  - Who holds otherwise: Asked of a rav: KDT 8:16, pp. לב to לג [181658:48 to 49], which gives no ruling of its own; TK rules on it
+- `shulchan-aruch`: As Chassidish **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: SA 189:7, pp. סו to סח [147781:89 to 91]: the first view needs a fourth period ("לא קבעה וסת עד שתראה בי"ח בתמוז"), some say three set it, "ויש לחוש לדבריהם ולהחמיר", with Taz 189:8 and Shach 189:18 to 19; an interval, 189:5 with Taz 189:6, p. סו [89]; not before it is set, 189:11 to 12
+  - Who holds otherwise: as Chassidish
+- `mordechai-eliyahu`: As the root **(owner's decision until it becomes a setting, ADR 0152)**
+  - Who holds it: DT p. עה [161506:84] (a date: both views are kept lechumra), and pp. עו to עז [85 to 86] (an interval)
+  - Who holds otherwise: as the root
 
 ### `vestos.kavua-uprooting`: What uproots a vest kavua
 
@@ -1061,18 +1088,18 @@ line on it.
   - Who holds it: SA 189:15, p. פב [105], as Chassidish. Three sooner ones are not spelled out there; the stricter side
   - Who holds otherwise: as Chassidish
 
-### `vestos.weekday-vest`: How many periods find a weekday vest
+### `vestos.weekday-vest`: How many periods set a weekday vest
 
-- `chassidish`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua to accept, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
+- `chassidish`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
   - Who holds it: BB 30:1, p. שעא [391] ("נקבע לה וסת שבכל יום א' של ד' שבועות יגיע וסתה"); the fourth: 30:2, pp. שעא to שעב [391 to 392] ("נשתנה הוסת לוסת הפלגה קבוע, ואין לה שוב וסת השבוע"), with n. ב (Chavos Daas 189 biurim 4, Sidrei Taharah s.k. 4)
-  - Who holds otherwise: Left in doubt at the fourth: Kreisi uPleisi s.k. 8 and Chochmas Adam 112:16 (BB 30 n. ב). Kept lechumra at three (`THREE_PERIODS`): the Chabad cell. Four, as a fixed interval needs (`FOUR_PERIODS`): the app before ADR 0086, with no sefer for it. A dilug's thresholds are unchanged
-- `general-ashkenazi`: Three periods make it a vest kavua to accept, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`)
+  - Who holds otherwise: Left in doubt at the fourth: Kreisi uPleisi s.k. 8 and Chochmas Adam 112:16 (BB 30 n. ב). Kept lechumra at three (`THREE_PERIODS`): the Chabad cell. Four, as a fixed interval needs (`FOUR_PERIODS`): the app before ADR 0086, with no sefer for it
+- `general-ashkenazi`: Three periods make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`)
   - Who holds it: SSH 189:6:2, p. שצד [401] ("ונקבע בג' ראיות כוסת החדש"); a fourth makes it a haflagah (189:6:3, there: "שראתה ד' פעמים תולין דהוא וסת הפלגה ואינו נידון כוסת השבוע"; p. קיב [119])
   - Who holds otherwise: Kept lechumra at three (`THREE_PERIODS`): the Chabad cell
 - `chabad`: Three periods on one weekday, a fixed number of weeks apart, set it kept lechumra; from the fourth it is a fixed interval instead, where her intervals are equal too, until a period on the weekday alone, and then both are kept (`THREE_PERIODS`) **(ADRs 0147 and 0150)**
   - Who holds it: TK 24:73, p. תרלט [26966:281], and 24:77, pp. תרמ to תרמא [282 to 283] ("קבעה ווסת הסירוג רק לחומרא ... וכשיטה זו יש להורות הלכה למעשה"; one who knows that his rabbis rule otherwise follows them); 24:78, pp. תרמא to תרמב [283 to 284], from the fourth ("אינה חוששת לו כווסת הסירוג אלא כווסת ההפלגה בלבד"); that needs each hefsek on the same day of her count (n. 129), and without it the fourth sets the weekday vest in full. When a later period then comes on the weekday but off the interval, both are kept, from doubt (24:79, p. תרמב [284]: "הוברר הדבר שאכן הקביעות היא לסירוג. ומכל מקום כתבו הפוסקים, שבמקרה זה תחשוש מספק הן לווסת ההפלגה והן לווסת הסירוג"). SAH 189:22, p. קלב [27194:136], sets it at three, and brings the view that needs four
   - Who holds otherwise: A vest kavua at three (`THREE_PERIODS_IN_FULL`): as Chassidish
-- `shulchan-aruch`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua to accept, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
+- `shulchan-aruch`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
   - Who holds it: SA 189:6, p. סו [89], with Shach 189:14; the fourth: Avnei Shoham 189:6, p. רמה [608248:288], and Minchas Shaul ch. 11, p. שלג [629877:366] ("ואין לחוש רק להפלגה")
   - Who holds otherwise: Both kept lechumra from the fourth: Chochmas Adam, and Sidrei Taharah s.k. 31, in Toras Hataharah p. צח [607124:112]. Kept lechumra at three (`THREE_PERIODS`): the Chabad cell
 - `ovadia-yosef`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
@@ -1080,6 +1107,42 @@ line on it.
   - Who holds otherwise: as the root
 - `mordechai-eliyahu`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
   - Who holds it: DT p. עד [83] ("וסת זה דיניו שווים לוסת החודש, ונקבע הוא בג' ראיות רצופות"; the fourth: "וסת השבוע הופך אחרי 4 פעמים גם לוסת ההפלגה", and when it then changes she asks a chacham); DTH 7:42 to 7:44, p. 113 [642878:111]
+  - Who holds otherwise: as the root
+
+### `vestos.sirug-vest`: How many periods set a vest on the same date every second month
+
+- `chassidish`: A vest kavua like any other (`THREE_PERIODS_IN_FULL`) **(ADR 0152)**
+  - Who holds it: BB 29:6, p. שסט [611015:389]
+  - Who holds otherwise: Kept lechumra at three, and in full from the fourth (`THREE_PERIODS`): Taz 189:11, in BB 29 n. טו, and the Chabad cell
+- `general-ashkenazi`: As Chassidish (`THREE_PERIODS_IN_FULL`) **(ADR 0152)**
+  - Who holds it: SSH 189:9 and 189:12, p. שצה [402], and pp. קטו to קיז [122 to 124]
+  - Who holds otherwise: As a dilug (`THREE_PERIODS`): the view he brings there ("וי"א דהוי כדילוג שצריך ד' ראיות לחומרא"), and the Chabad cell
+- `chabad`: Kept lechumra, beside the vestos of any period, and in full from the fourth; where her intervals are then equal too, it is that interval instead, until a period on the date alone (`THREE_PERIODS`) **(ADR 0152)**
+  - Who holds it: TK 24:77, pp. תרמ to תרמא [26966:282 to 283] ("קבעה ווסת הסירוג רק לחומרא ... וכשיטה זו יש להורות הלכה למעשה"; one who knows that his rabbis rule otherwise follows them); 24:78 to 79, pp. תרמא to תרמב [283 to 284], the interval; 24:80, p. תרמב [284], one that becomes a date of every month; 24:81, p. תרמג [285], a first period that is her vest kavua's ("אין היא מצטרפת כלל לקביעת ווסת הסירוג")
+  - Who holds otherwise: A vest kavua at three (`THREE_PERIODS_IN_FULL`): as Chassidish. Asked of a rav: KDT 8:16, pp. לב to לג [181658:48 to 49]
+- `shulchan-aruch`: As Chassidish (`THREE_PERIODS_IN_FULL`) **(ADR 0152)**
+  - Who holds it: SA 189:9 and 189:12, p. ע [147781:93], with Shach 189:22 to 23 and 189:26 (three, by all views)
+  - Who holds otherwise: as Chassidish
+- `mordechai-eliyahu`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0152)**
+  - Who holds it: DT p. עח [161506:87]
+  - Who holds otherwise: as the root
+
+### `vestos.step-past-the-month`: A date that moves every month, once it comes to the end of the month
+
+- `chassidish`: It goes on into the next month, kept only lechumra beside the vestos of any period: after 29 Sivan 1 Av and then 2 Elul, and going back after 1 Tammuz 29 Tammuz and then 28 Av (`LECHUMRA`) **(ADR 0152)**
+  - Who holds it: BB 29:5, pp. שסח to שסט [611015:388 to 389] ("וטוב לחוש לאלו הימים לחומרא (כל זמן שלא נעקרה ג' פעמים)"), with n. יב (the other vestos beside it; Pri Deah leans to it, and he ruled so) and n. יג (one whose own three periods went past it is no more than lechumra)
+  - Who holds otherwise: It ends (`ENDS`): the Chazon Ish, in the name of Imrei Avraham, and Sugah Bashoshanim leans to it (BB 29 n. יב); the Chabad cell
+- `general-ashkenazi`: As Chassidish (`LECHUMRA`) **(ADR 0152)**
+  - Who holds it: SSH 189:7:3, p. שצד [401] ("הוי ספק אם בחדש הבא חוששת לא' או אינו המשך הוסת"), and p. קיג [120]; for practice, Chayei Halevi in his name, YD 189 n. 48, p. קנט [637248:161] ("דלמעשה יש לחוש למ"ש הפרי דעה דיש לחוש לתחילת החודש")
+  - Who holds otherwise: as Chassidish
+- `chabad`: It ends once she saw on the last day of a month, the 29th or the 30th, or going back on the 1st, and onah beinonis is kept again from that period (`ENDS`) **(ADR 0152)**. So it does when that day passed with no period, and when the next month has no such date, as after 29 Sivan **(inferred)**
+  - Who holds it: TK 24:91, p. תרמט [26966:291] ("נפקע ממנה כליל חשש זה ... וחוששת לעונה בינונית מראייתה האחרונה")
+  - Who holds otherwise: It goes on (`LECHUMRA`): Pri Deah and SSH, which he brings there (n. 146)
+- `shulchan-aruch`: As Chassidish (`LECHUMRA`) **(ADR 0152)**
+  - Who holds it: Badei Hashulchan 189, in אוצר הלכה (Otzar Halacha, on hilchos niddah), p. רסג [602349:316], reads SA 189:7 so ("שמלשון השו"ע שכתב שחוששת כן לעולם משמע כדעת הפרי דעה שהוסת לא נעקר בסוף החודש"); the `mordechai-eliyahu` cell
+  - Who holds otherwise: as Chassidish
+- `mordechai-eliyahu`: As the root (`LECHUMRA`): she keeps the 1st, and so on. Whether the other vestos are kept beside it he does not say; they are, the stricter side **(ADR 0152)**
+  - Who holds it: DTH 7, תשובות ותוספות 15, p. 114 [642878:112] ("עליה לחוש לא' תשרי וכן הלאה")
   - Who holds otherwise: as the root
 
 ### `vestos.beside-kavua`: A stray flow beside a vest kavua
