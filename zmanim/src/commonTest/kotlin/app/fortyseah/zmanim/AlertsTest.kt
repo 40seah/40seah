@@ -6,6 +6,7 @@ import app.fortyseah.testing.at
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -95,6 +96,19 @@ class AlertsTest {
         val havdalah = rings(alert(Zman.HAVDALAH, 0), "2027-01-09T12:00").first()
         assertEquals(LocalDate(2027, 1, 9), brooklyn.dateOf(havdalah.at))
         assertNull(rings(alert(Zman.HAVDALAH, 5), "2027-01-09T12:00").firstOrNull())
+    }
+
+    @Test
+    fun aRingAfterShabbosOnItsCivilDateIsOnMotzeiShabbos() {
+        val night = rings(alert(LuachZman.MIDNIGHT, 120), "2027-01-08T12:00").take(3).toList()
+        assertEquals(listOf(9, 10, 11).map { LocalDate(2027, 1, it) }, night.map { brooklyn.dateOf(it.at) })
+        assertEquals(listOf(true, false, false), night.map { it.isMotzeiShabbos })
+        // Motzei Yom Tov on a Thursday is not one, nor is the Shabbos morning before a candle lighting past 12 AM.
+        assertFalse(rings(omer(0), "2027-04-29T12:00").first().isMotzeiShabbos)
+        val fairbanks = TestPlaces.fairbanks
+        val lit = rings(alert(Zman.CANDLE_LIGHTING, 0), "2027-06-18T12:00", fairbanks).first()
+        assertEquals(LocalDate(2027, 6, 19), fairbanks.dateOf(lit.at))
+        assertFalse(lit.isMotzeiShabbos)
     }
 
     @Test

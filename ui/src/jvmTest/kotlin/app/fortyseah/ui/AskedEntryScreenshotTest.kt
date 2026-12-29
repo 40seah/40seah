@@ -7,6 +7,7 @@ import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.motzei_shabbos
 import app.fortyseah.design.res.ok
+import app.fortyseah.design.res.save
 import app.fortyseah.design.res.tonight
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.dayMonthText
@@ -51,7 +52,6 @@ import app.fortyseah.ui.res.entry_mikvah_postponed
 import app.fortyseah.ui.res.entry_night_of
 import app.fortyseah.ui.res.entry_note
 import app.fortyseah.ui.res.entry_now
-import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.entry_sunset_today
 import app.fortyseah.ui.res.entry_time
 import app.fortyseah.ui.res.entry_time_note
@@ -485,7 +485,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
         saving.entry.submit()
         saving.entry.editConfirming()
         val words =
-            listOf(atNight to Res.string.submit, aDayLater to Res.string.submit, saving to Res.string.entry_save)
+            listOf(atNight to Res.string.submit, aDayLater to Res.string.submit, saving to DesignRes.string.save)
         words.forEach { (model, word) ->
             val said = nodesDrawn(content = { EntryShot(model) }) { listOfNotNull(it.config.getOrNull(OnClick)?.label) }
             assertTrue(string(word) in said, "$said")

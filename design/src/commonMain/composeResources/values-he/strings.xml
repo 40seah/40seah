@@ -4,6 +4,8 @@
     <!-- Buttons, dialogs and pagers -->
     <string name="cancel">ביטול</string>
     <string name="ok">אישור</string>
+    <string name="save">שמירה</string>
+    <string name="delete">מחיקה</string>
     <string name="back">חזרה</string>
     <string name="clear">ניקוי</string>
     <string name="remove">הסרה</string>

@@ -48,6 +48,21 @@ internal class TestPhone : LuachPhone {
     var onRequest = {}
 
     override fun requestLocation() = onRequest()
+
+    override var notificationsAllowed = true
+    override var exactAlarmsAllowed = true
+
+    /** How often the phone was asked to let notifications show, and opened the page of exact alarms. */
+    var notificationRequests = 0
+    var exactAlarmRequests = 0
+
+    override fun requestNotifications() {
+        notificationRequests++
+    }
+
+    override fun openExactAlarmSetting() {
+        exactAlarmRequests++
+    }
 }
 
 /** The app on one phone, whose clock reads [now] in Brooklyn; [open] starts it, and again after it was closed. */

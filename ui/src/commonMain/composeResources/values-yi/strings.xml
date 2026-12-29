@@ -635,8 +635,6 @@
     <string name="entry_today">היינט</string>
     <string name="entry_last_night">נעכטן ביינאכט</string>
     <string name="entry_edit_title">טוישן די רעקארד</string>
-    <string name="entry_save">סעיוו</string>
-    <string name="entry_delete">אויסמעקן</string>
     <string name="delete_title">אויסמעקן די רעקארד?</string>
     <string name="delete_note">מען קען עס צוריקשטעלן פון "לעצטנס אויסגעמעקט" אין סעטינגס.</string>
     <string name="sharing_title">שעירן דעם קאלענדאר</string>

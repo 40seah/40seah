@@ -12,6 +12,7 @@ import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.PageTitle
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.scrollingPage
+import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.repositoryFile
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.ReportPage
@@ -21,6 +22,8 @@ import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alerts
+import app.fortyseah.luach.ui.res.alerts_on
 import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.luach_report_ai_end
 import app.fortyseah.luach.ui.res.luach_report_mail_end
@@ -82,6 +85,9 @@ internal fun SettingsTab(
             LineIcon.CLOCK,
             presetText(shitos.first, shitos.second),
         )
+        val on = remember(model.revision) { model.alerts.alerts.count { it.isOn } }
+        val alertsOn = if (on == 0) onOff(false) else stringResource(Res.string.alerts_on, "$on")
+        Opens(LuachPage.Card.ALERTS, Res.string.alerts, LineIcon.BELL, alertsOn)
         Opens(LuachPage.Card.PLACE, Res.string.settings_place, LineIcon.PIN, place)
         val size = tileSizeName(remember(model.revision) { model.todays.size })
         Opens(LuachPage.Card.HOME_PAGE, Res.string.settings_home, LineIcon.TODAY, size)
@@ -123,6 +129,10 @@ internal fun CardOf(
     when (card) {
         LuachPage.Card.ZMANIM -> {
             Page(ZmanimRes.string.tab_zmanim) { ZmanimPage(model, place, place.dateOf(now)) }
+        }
+
+        LuachPage.Card.ALERTS -> {
+            Page(Res.string.alerts) { AlertsPage(model, place, now) }
         }
 
         LuachPage.Card.CHANUKAH -> {

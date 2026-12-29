@@ -5,7 +5,9 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.sync.ShowResult
+import app.fortyseah.design.res.delete
 import app.fortyseah.design.res.ok
+import app.fortyseah.design.res.save
 import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.value_off
 import app.fortyseah.engine.facts.Action
@@ -50,8 +52,6 @@ import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.model.ToConfirmCodec
 import app.fortyseah.ui.model.Waiting
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.entry_delete
-import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.missing_bedikah_checked
 import app.fortyseah.ui.res.notif_onah_note
 import app.fortyseah.ui.res.notify_permitted_shabbos
@@ -417,8 +417,8 @@ class ShowingTest {
             tap(string(Res.string.type_sighting))
             assertTrue(texts().any { "her own words" in it } && texts().any { "Miami" in it }, "${texts()}")
             assertFalse(checkNotNull(hisModel.entry.draft).autoSave.running)
-            assertRefused(string(Res.string.entry_delete), string(Res.string.entry_delete))
-            tap(string(Res.string.entry_save))
+            assertRefused(string(DesignRes.string.delete), string(DesignRes.string.delete))
+            tap(string(DesignRes.string.save))
             assertTrue(texts().containsAll(REFUSED))
             tap(string(DesignRes.string.ok))
         }

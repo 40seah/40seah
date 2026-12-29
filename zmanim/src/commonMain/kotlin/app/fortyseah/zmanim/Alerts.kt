@@ -1,6 +1,7 @@
 package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -51,6 +52,8 @@ data class Ring(
     val shita: Shita?,
     /** What is counted that night, for the Omer's alone. */
     val omer: Omer?,
+    /** Whether it rings after Shabbos, before 12 AM. */
+    val isMotzeiShabbos: Boolean = false,
 )
 
 /**
@@ -149,13 +152,15 @@ private class AlertCalculator(
     /** This ring, over by the minute after the next candle lighting; null on Shabbos and Yom Tov, or once it is over. */
     private fun Ring.outsideOfRest(): Ring? {
         val date = place.dateOf(at)
-        val rest =
+        val (over, coming) =
             clock
                 .restWindows(date.eveningBefore(), date.dayOfNightAfter(), place)
-                .map(::shown)
-                .firstOrNull { at < it.endExclusive } ?: return takeIf { at < until }
-        val last = rest.start + 1.minutes
-        return copy(until = minOf(until, last)).takeIf { at < it.until }
+                .partition { shown(it).endExclusive <= at }
+        val last = coming.firstOrNull()?.let { shown(it).start + 1.minutes }
+        return copy(
+            until = listOfNotNull(until, last).min(),
+            isMotzeiShabbos = date.dayOfWeek == DayOfWeek.SATURDAY && over.any { it.last == date },
+        ).takeIf { at < it.until }
     }
 
     /** When [window] begins and ends by the times the app shows, which where the sun never sets are not the window's. */

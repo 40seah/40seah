@@ -180,6 +180,27 @@
 
     <!-- Alerts before a zman, and what each says -->
     <string name="alerts">דערמאנונגען</string>
+    <string name="alerts_silent">שבת און יום טוב קומען נישט קיין דערמאנונגען.</string>
+    <string name="alerts_on">%1$s אן</string>
+    <string name="alert_new">נייע דערמאנונג</string>
+    <string name="alert_at_the_time">פונקטליך צום זמן</string>
+    <string name="alert_after_tzeis">%1$s נאך צאת</string>
+    <string name="alert_next">קומענדיגע: %1$s</string>
+    <string name="alert_none_coming">נישט דאס קומענדיגע יאר</string>
+    <string name="alert_zman_off">דער זמן איז אויסגעלאשן, ממילא קומט נישט קיין דערמאנונג</string>
+    <string name="alert_zman">זמן</string>
+    <string name="alert_shita">לויט וועלכע שיטה</string>
+    <string name="alert_your_shita">אייער שיטה</string>
+    <string name="alert_your_shita_note">%1$s. אויב איר טוישט עס, טוישט זיך די דערמאנונג אויך</string>
+    <string name="alert_another_shita">אן אנדערע שיטה</string>
+    <string name="alert_another_shita_note">נאר פאר די דערמאנונג</string>
+    <string name="alert_how_long">וויפיל פריער</string>
+    <string name="alert_how_long_omer">וויפיל נאך צאת</string>
+    <string name="alert_will_ring">עס וועט קומען</string>
+    <string name="alert_allow">ערלויבן דערמאנונגען</string>
+    <string name="alert_not_allowed">דער פאון לאזט זיי נישט ווייזן</string>
+    <string name="alert_exact">ערלויבן דערמאנונגען פונקטליך אויפן מינוט</string>
+    <string name="alert_exact_note">ביז דעמאלט קענען זיי קומען ביז 10 מינוט פריער</string>
     <string name="alert_before">%1$s פריער</string>
     <string name="alert_zman_at">%1$s %2$s</string>
     <string name="alert_omer_day">%1$s, טאג %2$s</string>

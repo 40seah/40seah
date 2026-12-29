@@ -184,6 +184,27 @@
 
     <!-- Alerts before a zman, and what each says -->
     <string name="alerts">Alerts</string>
+    <string name="alerts_silent">None rings on Shabbos or Yom Tov.</string>
+    <string name="alerts_on">%1$s on</string>
+    <string name="alert_new">New alert</string>
+    <string name="alert_at_the_time">At the time</string>
+    <string name="alert_after_tzeis">%1$s after tzeis</string>
+    <string name="alert_next">Next: %1$s</string>
+    <string name="alert_none_coming">None in the coming year</string>
+    <string name="alert_zman_off">This zman is off, so it does not ring</string>
+    <string name="alert_zman">Zman</string>
+    <string name="alert_shita">By which shita</string>
+    <string name="alert_your_shita">Your shita</string>
+    <string name="alert_your_shita_note">%1$s. If you change it, the alert moves with it</string>
+    <string name="alert_another_shita">Another shita</string>
+    <string name="alert_another_shita_note">For this alert alone</string>
+    <string name="alert_how_long">How long before</string>
+    <string name="alert_how_long_omer">How long after tzeis</string>
+    <string name="alert_will_ring">It will ring</string>
+    <string name="alert_allow">Allow alerts</string>
+    <string name="alert_not_allowed">The phone does not let them show</string>
+    <string name="alert_exact">Allow alerts at the exact minute</string>
+    <string name="alert_exact_note">Until then they may come up to 10 minutes early</string>
     <string name="alert_before">%1$s before</string>
     <string name="alert_zman_at">%1$s at %2$s</string>
     <string name="alert_omer_day">%1$s, day %2$s</string>

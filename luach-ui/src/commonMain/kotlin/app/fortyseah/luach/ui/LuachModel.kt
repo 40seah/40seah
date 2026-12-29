@@ -25,7 +25,9 @@ import app.fortyseah.shell.updateSince
 import app.fortyseah.store.PhoneSetting
 import app.fortyseah.store.Store
 import app.fortyseah.zmanim.Alert
+import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Ring
 import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayChoices
@@ -47,6 +49,7 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -71,6 +74,7 @@ sealed interface LuachPage {
 
     enum class Card : LuachPage {
         ZMANIM,
+        ALERTS,
         PLACE,
         CHANUKAH,
         HOME_PAGE,
@@ -85,6 +89,12 @@ sealed interface LuachPage {
     /** The page of the zman whose row in the zmanim table has this [key]. */
     data class OfZman(
         val key: String,
+    ) : LuachPage
+
+    /** The page of an alert to change, or of one still to be saved. */
+    data class OfAlert(
+        val alert: Alert,
+        val isNew: Boolean,
     ) : LuachPage
 
     data class Help(
@@ -288,6 +298,18 @@ class LuachModel(
     /** Whether the phone was asked to let the alerts show, and whether he put the app on a list that no app can read. */
     var notificationsAsked: Boolean by settings.switch(LuachSetting.NOTIFICATIONS_ASKED, atFirst = false)
     var onNeverSleepingList: Boolean by settings.switch(LuachSetting.ON_NEVER_SLEEPING_LIST, atFirst = false)
+
+    /** An alert to start a new one from: [of] what it is, and not saved yet. */
+    fun newAlert(of: AlertOf = AlertOf.OfZman(LuachZman.LATEST_SHEMA)) =
+        Alert(Uuid.random().toString(), of, Alert.FIRST_MINUTES)
+
+    /** Saves [alert], which is then on. The first time, it asks the phone to let them show. */
+    fun setAlert(alert: Alert) {
+        alerts.save(alert.copy(isOn = true))
+        if (notificationsAsked || phone.notificationsAllowed == true) return
+        phone.requestNotifications()
+        notificationsAsked = true
+    }
 
     /** The next [count] times [alert] rings, by the city and the shitos he has now; none before he chose a city. */
     fun nextRings(

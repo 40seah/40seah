@@ -184,6 +184,27 @@
 
     <!-- Alerts before a zman, and what each says -->
     <string name="alerts">התראות</string>
+    <string name="alerts_silent">בשבת וביום טוב אין התראות.</string>
+    <string name="alerts_on">%1$s פעילות</string>
+    <string name="alert_new">התראה חדשה</string>
+    <string name="alert_at_the_time">בזמן עצמו</string>
+    <string name="alert_after_tzeis">%1$s אחרי צאת</string>
+    <string name="alert_next">הבאה: %1$s</string>
+    <string name="alert_none_coming">אין התראה בשנה הקרובה</string>
+    <string name="alert_zman_off">הזמן כבוי, ולכן אין התראה</string>
+    <string name="alert_zman">זמן</string>
+    <string name="alert_shita">לפי איזו שיטה</string>
+    <string name="alert_your_shita">השיטה שלכם</string>
+    <string name="alert_your_shita_note">%1$s. אם תשנו אותה, ההתראה תשתנה איתה</string>
+    <string name="alert_another_shita">שיטה אחרת</string>
+    <string name="alert_another_shita_note">רק להתראה זו</string>
+    <string name="alert_how_long">כמה זמן לפני</string>
+    <string name="alert_how_long_omer">כמה זמן אחרי צאת</string>
+    <string name="alert_will_ring">מועדי ההתראה</string>
+    <string name="alert_allow">אישור התראות</string>
+    <string name="alert_not_allowed">הטלפון לא מאפשר להציג אותן</string>
+    <string name="alert_exact">אישור התראות בדקה המדויקת</string>
+    <string name="alert_exact_note">עד אז הן עשויות להגיע עד 10 דקות לפני הזמן</string>
     <string name="alert_before">%1$s לפני</string>
     <string name="alert_zman_at">%1$s בשעה %2$s</string>
     <string name="alert_omer_day">%1$s, יום %2$s</string>

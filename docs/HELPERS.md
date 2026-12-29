@@ -371,8 +371,10 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   rows. `ChoiceRow` takes an `end` of its own after the radio button, such as to remove the option.
 - `SwitchCard`: a switch alone in a card, with what belongs to it shown while it is on.
 - `ToggleRow`: a row with a switch.
+- `OpenToggleRow`: a row that a tap opens, with a switch of its own that a screen reader names.
 - `CheckGrid`: rows of check boxes under named columns, such as the bedikos of each day by time.
 - `Stepper`: a number with − and + beside it.
+- `WordsStepper`: the same for a value of words, which wrap on a small phone.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/StepPage.kt`
 
@@ -649,6 +651,8 @@ These are for a notification's wording, outside any screen, and for Today's noti
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/AlertTexts.kt`
 
 - `alertText`: what an alert before a zman says when it rings.
+- `title`, `before`, `how`: an alert's name, how long before its zman it rings, and that with a shita of its own.
+- `ringDayText`: the day an alert rings, as he would say it now: "Today", "Friday", "Motzei Shabbos, Mar 6".
 - `alertNotifications`, `alertChannelName`: all that the phone is handed for his alerts, and their name in its settings.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/SettingsTab.kt` _(selected)_
@@ -658,6 +662,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ZmanimPages.kt` _(selected)_
 
 - `presetText`: a preset's name with how many of its zmanim he changed, "Gra, 2 changed".
+- `ShitaRows`: a zman's shitos to pick from, each with its time today; his own page and an alert's show the same.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/HelpPages.kt` _(selected)_
 
@@ -1927,7 +1932,8 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/ReminderPermissions.kt`
 
-- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming, a row for each.
+- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming, a row for each, with room
+  for rows only one app needs.
 - `PermissionRow`: one such row: a tap opens the phone's page, and once allowed it has a check.
 - `rememberNotificationsAllowed`: whether the phone lets reminders come.
 

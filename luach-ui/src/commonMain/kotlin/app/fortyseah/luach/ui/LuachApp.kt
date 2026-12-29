@@ -21,9 +21,11 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alert_new
 import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.zman_may_lead
 import app.fortyseah.luach.ui.text.OwnZmanNames
+import app.fortyseah.luach.ui.text.title
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.luach.ui.today.TodayTab
 import app.fortyseah.places.Place
@@ -100,6 +102,11 @@ private fun Pages(
                     LuachCard(model, page, zmanName(zmanimCardTitle(page.key))) {
                         ZmanPage(model, page.key, place, now)
                     }
+                }
+
+                is LuachPage.OfAlert -> {
+                    val title = if (page.isNew) Res.string.alert_new else page.alert.of.title
+                    LuachCard(model, page, zmanName(title)) { AlertPage(model, page, place, now) }
                 }
 
                 is LuachPage.Help -> {

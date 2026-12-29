@@ -643,8 +643,6 @@
     <string name="entry_today">Today</string>
     <string name="entry_last_night">Last night</string>
     <string name="entry_edit_title">Edit entry</string>
-    <string name="entry_save">Save</string>
-    <string name="entry_delete">Delete</string>
     <string name="delete_title">Delete this entry?</string>
     <string name="delete_note">You can restore it from Recently deleted in Settings.</string>
     <string name="sharing_title">Share with partner</string>

@@ -4,6 +4,8 @@
     <!-- Buttons, dialogs and pagers -->
     <string name="cancel">קענסל</string>
     <string name="ok">גוט</string>
+    <string name="save">סעיוו</string>
+    <string name="delete">אויסמעקן</string>
     <string name="back">צוריק</string>
     <string name="clear">אויסמעקן</string>
     <string name="remove">אראפנעמען</string>
