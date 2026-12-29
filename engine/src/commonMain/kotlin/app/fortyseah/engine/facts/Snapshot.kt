@@ -240,7 +240,7 @@ class Snapshot internal constructor(
     val openShailahs: Set<String> by lazy { timeline.pendingShailahIds.toSet() }
 
     /** Whether she waited for a hefsek at [at]: a spot of then is only kept, and an answer of niddah begins nothing. */
-    fun awaitedHefsekAt(at: Instant): Boolean = reaching(at, timeline, entries).periodAt(at)?.kind == PeriodKind.NIDDAH
+    fun awaitedHefsekAt(at: Instant): Boolean = reaching(at).periodAt(at)?.kind == PeriodKind.NIDDAH
 
     val ravQuestions: List<RavQuestion> get() = status.ravQuestions
     val kavuahs: List<Kavua> get() = timeline.kavuahs
@@ -271,7 +271,7 @@ class Snapshot internal constructor(
         where: Place,
     ): LocalDate =
         clock.entryDate(type, at, where, settings.separation) {
-            reaching(at, timeline, entries).cycleAt(at)?.earliestHefsekDate
+            reaching(at).cycleAt(at)?.earliestHefsekDate
         }
 
     /** The civil date she most likely means by an entry of [type] at [at] in [where] ([HalachicClock.meantDate]). */
@@ -286,7 +286,6 @@ class Snapshot internal constructor(
      * where it does not count. A bedikah outside the seven days is left out: that follows from her other entries.
      */
     val entryDays: Map<String, EntryDay?> by lazy {
-        val whole = run(entries.firstDate(place, date)..date, entries)
         // A sighting in the seven days or before the mikvah begins a cycle, but not another period.
         val from =
             whole.cycles
@@ -542,7 +541,10 @@ class Snapshot internal constructor(
         val answeredStatus = Engine.status(answeredTimeline, settings, place, now, clock)
         return AnswerPreview(
             todayView(answeredStatus, now, entered(answeredStatus)),
-            isSighting = reaching(shailah.at, answeredTimeline, answered).cycles.any { it.startEntryId == shailahId },
+            isSighting =
+                reaching(shailah.at, answeredTimeline) { run(place.dateOf(shailah.at)..near.endInclusive, answered) }
+                    .cycles
+                    .any { it.startEntryId == shailahId },
         )
     }
 
@@ -683,15 +685,15 @@ class Snapshot internal constructor(
         with: List<Entry>,
     ): Timeline = Engine.computeTimeline(with, settings, place, days.start, days.endInclusive, clock)
 
-    /** [nearby], the timeline around now [with] these entries, or one back to [at]: a shailah can be of any age. */
+    /** One run over all her entries. */
+    private val whole: Timeline by lazy { run(entries.firstDate(place, date)..date, entries) }
+
+    /** [nearby], the timeline around now, or where [at] is from before it an [older] one: a shailah can be of any age. */
     private fun reaching(
         at: Instant,
-        nearby: Timeline,
-        with: List<Entry>,
-    ): Timeline {
-        val from = place.dateOf(at)
-        return if (from >= near.start) nearby else run(from..near.endInclusive, with)
-    }
+        nearby: Timeline = timeline,
+        older: () -> Timeline = { whole },
+    ): Timeline = if (place.dateOf(at) >= near.start) nearby else older()
 
     private fun around(date: LocalDate): ClosedRange<LocalDate> {
         val month = date.yearMonth
