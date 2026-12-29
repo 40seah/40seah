@@ -4,12 +4,14 @@ import androidx.compose.runtime.Composable
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.hebrewDateText
+import app.fortyseah.design.text.named
 import app.fortyseah.design.text.nightText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.weekdayDateText
 import app.fortyseah.design.text.weekdayText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.allStringResources
 import app.fortyseah.luach.ui.res.card_from_date
 import app.fortyseah.luach.ui.res.card_until
 import app.fortyseah.luach.ui.res.day_mincha
@@ -23,8 +25,6 @@ import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.luach.ui.res.omer_days
 import app.fortyseah.luach.ui.res.omer_weeks
 import app.fortyseah.luach.ui.res.shabbos_ends
-import app.fortyseah.luach.ui.res.tile_daf_bavli
-import app.fortyseah.luach.ui.res.tile_daf_yerushalmi
 import app.fortyseah.luach.ui.res.tile_day_bar
 import app.fortyseah.luach.ui.res.tile_molad
 import app.fortyseah.luach.ui.res.tile_next_zman
@@ -35,6 +35,7 @@ import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayTefillah
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.KiddushLevana
+import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.Molad
 import app.fortyseah.zmanim.Omer
 import app.fortyseah.zmanim.OpenShita
@@ -120,8 +121,7 @@ internal fun tileName(
         Widget.MOLAD -> stringResource(Res.string.tile_molad)
         Widget.KIDDUSH_LEVANA -> stringResource(Res.string.kiddush_levana)
         Widget.OMER -> stringResource(Res.string.omer_count)
-        Widget.DAF_YOMI_BAVLI -> stringResource(Res.string.tile_daf_bavli)
-        Widget.DAF_YOMI_YERUSHALMI -> stringResource(Res.string.tile_daf_yerushalmi)
+        is Limud -> stringResource(Res.allStringResources.named("tile_${tile.key}"))
     }
 
 @Composable

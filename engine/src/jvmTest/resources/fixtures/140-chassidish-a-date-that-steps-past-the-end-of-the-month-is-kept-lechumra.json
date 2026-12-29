@@ -1,0 +1,26 @@
+{
+  "name": "Chassidish: a date that steps past the end of the month goes on into the next, only lechumra",
+  "notes": "Synthetic. 26 Adar II, 27 Nissan, 28 Iyar and 29 Sivan 5787, the example of Bneh Beisecha 29:5 (p. שסח): Tammuz has no 30th, so the step comes to 1 Av, 4 August, beside the date, the interval and onah beinonis (n. יב). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chassidish" },
+  "range": ["2027-07-16", "2027-08-31"],
+  "entries": [
+    { "type": "sighting", "at": "2027-04-04T10:00" },
+    { "type": "sighting", "at": "2027-05-04T10:00" },
+    { "type": "sighting", "at": "2027-06-04T10:00" },
+    { "type": "sighting", "at": "2027-07-04T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-08-01": ["beinonis30"],
+      "day of 2027-08-02": ["beinonis30"],
+      "night of 2027-08-02": ["beinonis31", "or-zarua", "or-zarua"],
+      "day of 2027-08-03": ["beinonis31", "haflagah31", "hachodesh"],
+      "night of 2027-08-03": ["or-zarua"],
+      "day of 2027-08-04": ["kavua-dilug-hachodesh"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["dilug-hachodesh:26:1:day:1:lechumra", "dilug-hachodesh:26:1:day:1"],
+    "questions": []
+  }
+}

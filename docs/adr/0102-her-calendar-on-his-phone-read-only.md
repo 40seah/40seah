@@ -1,7 +1,8 @@
 # 0102. Her calendar on his phone, read only
 
 - Status: Accepted, amended by [0104](0104-her-answer-ends-with-his-code.md), amended by [0107](0107-places-and-storage-in-modules-of-their-own.md),
-  amended by [0120](0120-a-mikvah-may-be-entered-before-its-night.md)
+  amended by [0120](0120-a-mikvah-may-be-entered-before-its-night.md), amended by
+  [0152](0152-the-app-sets-every-vest-kavua-by-itself.md)
 - Date: 2026-12-25
 - Supersedes: [0051](0051-partner-sharing.md)
 - Amends: [0005](0005-privacy-no-accounts.md), [0012](0012-storage-and-change-log.md),

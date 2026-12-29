@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.parts.scrollingPage
@@ -16,6 +17,7 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_pin
+import app.fortyseah.luach.ui.res.tile_rambam_3
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.res.today_share
 import app.fortyseah.luach.ui.res.today_stay_on
@@ -26,10 +28,14 @@ import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.finger
 import app.fortyseah.screenkit.nodeNamed
+import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.perform
 import app.fortyseah.screenkit.performNamed
+import app.fortyseah.screenkit.scrollDownBy
 import app.fortyseah.screenkit.scrollPageBy
+import app.fortyseah.screenkit.scrollToFoot
+import app.fortyseah.screenkit.scrollers
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
@@ -43,6 +49,7 @@ import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CardLevel
 import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Matter
 import app.fortyseah.zmanim.PlacedTile
@@ -102,7 +109,7 @@ class TodayScreenshotTest : LuachScreenshots() {
                 },
         )
 
-    /** What comes up over the page: a new card's name, a held tile's two places, Undo, and the sheets. */
+    /** What comes up over the page: a new card's name, a held tile's two places, Undo, and the sheets; and long tiles. */
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
     fun whatComesUpOverThePageIsWholeAtEveryTextSizeAndOnTheSmallestPhone() =
@@ -164,6 +171,21 @@ class TodayScreenshotTest : LuachScreenshots() {
                 }
 
                 whole("add") { risen(it, it.tapText(string(DesignRes.string.add), it.settle(0))) }
+                whole("add-learning") {
+                    val risen = risen(it, it.tapText(string(DesignRes.string.add), it.settle(0)))
+                    // The page under the sheet is larger, so the sheet's own list is asked to scroll.
+                    it
+                        .nodeShowing(string(Res.string.tile_rambam_3))
+                        .scrollers(SemanticsProperties.VerticalScrollAxisRange)
+                        .first()
+                        .scrollDownBy(Float.MAX_VALUE)
+                    it.settle(risen)
+                }
+                whole("learning", model(LONG_LEARNING).apply { todays.put(Limud.entries.map(::PlacedTile)) }) {
+                    val opened = it.settle(0)
+                    it.scrollToFoot()
+                    it.settle(opened)
+                }
 
                 fun sheet(
                     name: String,
@@ -269,6 +291,7 @@ class TodayScreenshotTest : LuachScreenshots() {
                 PlacedTile(Widget.DAY_BAR, isPinned = true),
                 PlacedTile(LuachZman.MINCHA_GEDOLAH, isPinned = true),
             ) + StartingToday.TILES +
-                (Widget.entries - Widget.DAY_BAR + Zman.CANDLE_LIGHTING + LuachZman.MISHEYAKIR).map(::PlacedTile)
+                (Widget.entries - Widget.DAY_BAR + Limud.entries + Zman.CANDLE_LIGHTING + LuachZman.MISHEYAKIR)
+                    .map(::PlacedTile)
     }
 }

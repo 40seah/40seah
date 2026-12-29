@@ -230,6 +230,8 @@ subprojects {
             allowUrl("https://github.com/kdroidFilter/KosherKotlin/blob/master/LICENSE") {
                 because("LGPL-2.1, compatible with GPL-3.0")
             }
+            // limudim's (zmanim) is on the list above, but licensee does not know this address of it.
+            allowUrl("https://opensource.org/license/bsd-2-clause") { because("BSD-2-Clause") }
         }
     }
 }

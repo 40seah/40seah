@@ -9,16 +9,16 @@ import app.fortyseah.engine.rules.Reason
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-/** A pattern the engine keeps: accepted by the user, or set by itself. */
+/** A pattern the engine keeps, set by [sources]. */
 internal class SetKavua(
     val pattern: KavuaPattern,
-    val setSlot: OnahSlot,
-    val setAt: Instant,
-    private val automatic: Boolean,
-    val cancelsOnahBeinonis: Boolean,
+    private val sources: List<Source>,
     private val pauses: List<Pause>,
     private val flows: Flows,
 ) {
+    val setSlot: OnahSlot = sources.last().slot
+    val setAt: Instant = sources.last().at
+
     /** For intervals: the interval expected after each source while in effect. */
     val nextInterval: Map<OnahSlot, Int>
         field = LinkedHashMap<OnahSlot, Int>()
@@ -31,7 +31,13 @@ internal class SetKavua(
     val hits: Set<OnahSlot>
         field = mutableSetOf(setSlot)
 
-    /** In order, where misses, changes or another kavua set it aside, each until a period on it brought it back, if any. */
+    /** Whether [source] is one of those that set it, or came on it in full since. */
+    operator fun contains(source: Source): Boolean = source in sources || cameInFullOn(source.slot)
+
+    /** Whether a period on [slot] came on it while it was a vest kavua in full. */
+    fun cameInFullOn(slot: OnahSlot): Boolean = slot in hits && inFullAt(slot)
+
+    /** In order, where it was set aside, each until a period on it brought it back, if any. */
     private val aside = mutableListOf<Stretch>()
 
     /** Set by sightings in the months after a birth: kept in them too. */
@@ -45,10 +51,10 @@ internal class SetKavua(
         field = mutableListOf()
 
     /**
-     * Whether it keeps onah beinonis off on [slot]: not after a pass with no bedikah and no period on it since,
-     * when whether it still stands is in doubt, so both are kept.
+     * Whether it keeps onah beinonis off on [slot], as only it is kept (Code of Jewish Family Purity, p. 79): not one kept
+     * only lechumra, nor after a pass with no bedikah and no period on it since, when whether it still stands is in doubt.
      */
-    fun cancelsAt(slot: OnahSlot): Boolean = cancelsOnahBeinonis && inEffectAt(slot) && !inDoubtAt(slot)
+    fun cancelsAt(slot: OnahSlot): Boolean = inFullAt(slot) && !inDoubtAt(slot)
 
     /**
      * Whether, by `STRAY_AND_BEINONIS_KEPT`, onah beinonis is kept beside it after the flow [s]: one off it, or one
@@ -57,10 +63,11 @@ internal class SetKavua(
     fun leavesBeinonisAfter(
         s: Source,
         day30: LocalDate,
-    ): Boolean {
-        val next = nextInterval[s.slot]?.let { after(s, it) } ?: repeats.firstOrNull { it > s.slot }
-        return s.slot !in hits || (next != null && next.dayDate < day30)
-    }
+    ): Boolean = s.slot !in hits || nextAfter(s).let { it != null && it.dayDate < day30 }
+
+    /** Its onah expected next after the period [s], if any. */
+    fun nextAfter(s: Source): OnahSlot? =
+        nextInterval[s.slot]?.let { after(s, it) } ?: repeats.firstOrNull { it > s.slot }
 
     /** Whether a pass with no bedikah, and no period on it since, leaves it in doubt on [slot]. */
     private fun inDoubtAt(slot: OnahSlot): Boolean =
@@ -77,10 +84,20 @@ internal class SetKavua(
     /** Where it is set aside now, if nothing brings it back. */
     val uprootedAt: OnahSlot? get() = aside.lastOrNull()?.takeIf { it.isOpen }?.from
 
-    /** Set aside by the entries themselves, by [slot]; not only if nothing more is entered. */
-    fun uprootedBy(slot: OnahSlot): Boolean = uprootedAt.let { it != null && it <= slot }
-
     fun inEffectAt(slot: OnahSlot): Boolean = slot >= setSlot && aside.none { slot in it } && !waitsAt(slot)
+
+    /** From where it is kept only lechumra though set in full, if anywhere: a step past the end of a month. */
+    private var lechumraFrom: OnahSlot? = null
+
+    fun keepLechumra(from: OnahSlot) {
+        lechumraFrom = lechumraFrom ?: from
+    }
+
+    private fun isLechumraAt(slot: OnahSlot): Boolean =
+        pattern.lechumra || lechumraFrom.let { it != null && slot >= it }
+
+    /** Whether it is a vest kavua in full on [slot], and not only lechumra. */
+    fun inFullAt(slot: OnahSlot): Boolean = inEffectAt(slot) && !isLechumraAt(slot)
 
     /**
      * For intervals: the onah numbered [interval] from [s], for one in days in the kavua's own onah, where every
@@ -100,7 +117,7 @@ internal class SetKavua(
         aside += Stretch(from)
     }
 
-    /** Changes ended it, by the setting: nothing brings it back. */
+    /** Changes or the end of the month ended it, each by its setting, or a step down to nothing: it never comes back. */
     var isGone = false
         private set
 
@@ -110,21 +127,17 @@ internal class SetKavua(
         isGone = true
     }
 
-    /** It gave way to another vest kavua of the same days, and no period since brought it back. */
-    private var gaveWay = false
-
     /**
-     * It gives way from [from] to another vest kavua of the same days: the same in full, or a fixed interval; one kept
-     * lechumra comes back beside the [interval], from doubt, with a period on it alone (TK 24:79).
+     * It gives way from [from] to the same vest kavua in full, or to one [by] which its periods came; kept lechumra, it
+     * comes back beside that one, from doubt, with a period on it alone (TK 24:79).
      */
     fun giveWay(
         from: OnahSlot,
-        interval: SetKavua? = null,
+        by: SetKavua? = null,
     ) {
-        val back = interval?.takeIf { pattern.lechumra }?.let { hits.firstOrNull { it > from && it !in interval.hits } }
+        val back = by?.takeIf { pattern.lechumra }?.let { hits.firstOrNull { it > from && it !in by.hits } }
         if (back == null) {
             setAside(from)
-            gaveWay = true
         } else {
             // What follow found since then comes after it.
             aside.add(0, Stretch(from).also { it.until = back })
@@ -155,29 +168,11 @@ internal class SetKavua(
         unchecked += onah
     }
 
-    fun toKavua(windows: OnahWindows) =
-        Kavua(
-            pattern,
-            automatic,
-            cancelsOnahBeinonis,
-            setAt,
-            uprootedAt?.let { windows.of(it).start },
-            // Only where the doubt changes something: a kavua that cancels onah beinonis.
-            inDoubt =
-                cancelsOnahBeinonis &&
-                    unchecked.maxOrNull()?.let { inDoubtAt(maxOf(it, hits.max()).plusOnahs(1)) } == true,
-            gaveWay = gaveWay,
-        )
+    fun toKavua(windows: OnahWindows) = Kavua(pattern, setAt, uprootedAt?.let { windows.of(it).start })
 
-    fun reason(
-        interval: Int,
-        from: OnahSlot,
-    ): Reason =
-        when (pattern.kind) {
-            KavuaKind.HAFLAGAH -> Reason.KavuaHaflagah(interval, from, pattern)
-            KavuaKind.YOM_HACHODESH -> Reason.KavuaHachodesh(pattern)
-            else -> Reason.Kavua(pattern)
-        }
+    /** Why it keeps its onah on [slot]. */
+    fun reasonOn(slot: OnahSlot) =
+        Reason.Kavua(if (pattern.lechumra || !isLechumraAt(slot)) pattern else pattern.copy(fromDoubt = true))
 
     /** Whether vestos are stopped for it on [slot]: one set within the months after a birth is not paused by them. */
     fun pausedAt(slot: OnahSlot): Boolean = pauses.any { slot in it && !setWithin(it) }

@@ -40,9 +40,9 @@ class PresetTableTest {
     }
 
     @Test
-    fun eachPresetLeavesToHerRavOnlyWhatItsOwnSeferDoesNotSettle() {
-        // ADR 0147: its sefer sends her to a rav, or has no ruling. A child leaves what its root does, but in a cell
-        // of its own.
+    fun eachPresetLeavesTheseToHerRav() {
+        // Its sefer sends her to a rav or has no ruling (ADR 0147), or the app does not follow it yet (ADR 0154). A child
+        // leaves what its root does, but in a cell of its own.
         val generalAshkenazi =
             setOf(
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
@@ -67,12 +67,7 @@ class PresetTableTest {
                     ),
                 PresetId.GENERAL_ASHKENAZI to generalAshkenazi,
                 PresetId.MORDECHAI_WILLIG to generalAshkenazi,
-                PresetId.CHABAD to
-                    setOf(
-                        RavQuestion.YOM_TOV_FOR_A_VISITOR,
-                        RavLine.ONAH_BEGINS_SOONER,
-                        RavLine.STEPPING_PATTERNS,
-                    ),
+                PresetId.CHABAD to setOf(RavQuestion.YOM_TOV_FOR_A_VISITOR, RavLine.ONAH_BEGINS_SOONER),
                 PresetId.SHULCHAN_ARUCH to shulchanAruch,
                 PresetId.OVADIA_YOSEF to
                     shulchanAruch + RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
@@ -88,9 +83,9 @@ class PresetTableTest {
 
     @Test
     fun aFixedRowThatNamesNoQuestionOrLineTheAppHasIsRefused() {
-        val heading = PRESET_TABLE.single { it.endsWith(" (`stepping-patterns`)") }
+        val heading = PRESET_TABLE.single { it.endsWith(" (`next-thirtieth`)") }
         assertFailsWith<IllegalArgumentException> {
-            PresetTable.parse(edited(heading) { it.replace("stepping-patterns", "stepping-pattern") })
+            PresetTable.parse(edited(heading) { it.replace("next-thirtieth", "next-thirtieths") })
         }
     }
 

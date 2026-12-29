@@ -14,9 +14,6 @@ import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaKind
-import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
@@ -28,7 +25,6 @@ import app.fortyseah.testing.Couple
 import app.fortyseah.testing.DELETED_ENTRY
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
-import app.fortyseah.testing.SAMPLE_KAVUA
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.boston
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -140,7 +136,6 @@ class ShowingTest {
     private val writers: Map<String, suspend AppModel.() -> Unit> =
         run {
             val entry = hers.entries.active().first { it.type == EntryType.HEFSEK }
-            val pattern = KavuaPattern(KavuaKind.HAFLAGAH, Onah.DAY, 28, 0, listOf(entry.id), inOnahs = false)
             mapOf(
                 "press" to { press().also { leaveApp() } },
                 "pressOn" to
@@ -187,12 +182,11 @@ class ShowingTest {
                     },
                 "choosePreset" to { settings.choosePreset(PresetId.CHABAD) },
                 "startCustomFrom" to { settings.startCustomFrom(PresetId.CHABAD) },
-                "setRule" to { settings.setRule("vestos.kavua-activation", "automatic-simple") },
+                "setRule" to { settings.setRule("vestos.sirug-vest", "three-periods-in-full") },
                 "setCalendarTimes" to
                     { settings.setCalendarTimes(settings.halachic().time.copy(candleLightingMinutes = 40)) },
                 "remindOfBedikos" to { settings.remindOfBedikos(BedikahPlan.NONE) },
                 "answerRav" to { settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
-                "decideKavua" to { settings.decideKavua(pattern, KavuaChoice.ACCEPTED) },
                 "correctPlace" to {
                     (if (this === hisModel) his else hers).keepWaiting(entry)
                     saves.correctPlace(london)
@@ -298,7 +292,7 @@ class ShowingTest {
                 "entry" to { entry.openEntry(sighting.id) },
                 "zmanim" to { pages.selectTab(Tab.Zmanim) },
                 "settings" to { pages.selectTab(Tab.Settings) },
-                "rule" to { pages.open(Card.Rule("vestos.kavua-activation")) },
+                "rule" to { pages.open(Card.Rule("vestos.sirug-vest")) },
             )
         val notHis = listOf(CardKind.BACKUP, CardKind.EXPORT, CardKind.DELETED)
         // Sharing is told from each side (SharingScreenshotTest), and no row leads from it to pairing on his phone.
@@ -609,7 +603,7 @@ class ShowingTest {
         val his = reportOf(hisModel)
         val ofHers =
             hers.entries.active().map { it.id } + hers.settings.storedRules().keys + couple.relay.files.keys +
-                listOf(checkNotNull(brooklyn.label), "wording", SAMPLE_KAVUA, "rav.", "bedikos =")
+                listOf(checkNotNull(brooklyn.label), "wording", "rav.", "bedikos =")
         assertEquals(emptyList(), ofHers.filter { it in his }, his)
         assertTrue("London" in his, his)
         assertFalse("== Records" in his || "== Worked out" in his, his)

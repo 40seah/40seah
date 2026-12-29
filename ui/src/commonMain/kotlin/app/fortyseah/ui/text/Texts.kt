@@ -39,15 +39,20 @@ import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.entry_last_night
 import app.fortyseah.ui.res.entry_today
-import app.fortyseah.ui.res.kavua_day_and_night
-import app.fortyseah.ui.res.kavua_dilug_hachodesh
-import app.fortyseah.ui.res.kavua_dilug_haflagah
-import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
+import app.fortyseah.ui.res.kavua_days
+import app.fortyseah.ui.res.kavua_dilug_earlier
+import app.fortyseah.ui.res.kavua_dilug_later
+import app.fortyseah.ui.res.kavua_dilug_longer
+import app.fortyseah.ui.res.kavua_dilug_shorter
+import app.fortyseah.ui.res.kavua_equal_onahs
 import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
 import app.fortyseah.ui.res.kavua_haflagah_onahs
 import app.fortyseah.ui.res.kavua_line
+import app.fortyseah.ui.res.kavua_onahs
 import app.fortyseah.ui.res.kavua_rosh_chodesh
+import app.fortyseah.ui.res.kavua_set_by
+import app.fortyseah.ui.res.kavua_set_by_findings
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
 import app.fortyseah.ui.res.motzei_yom_tov
@@ -79,7 +84,6 @@ import app.fortyseah.ui.res.status_earliest_hefsek
 import app.fortyseah.ui.res.status_for_rav
 import app.fortyseah.ui.res.status_hefsek_by
 import app.fortyseah.ui.res.status_hefsek_today
-import app.fortyseah.ui.res.status_kavua_suggested
 import app.fortyseah.ui.res.status_mikvah_entered
 import app.fortyseah.ui.res.status_mikvah_night
 import app.fortyseah.ui.res.status_mikvah_tonight
@@ -115,12 +119,6 @@ import app.fortyseah.ui.res.why_earlier_entry
 import app.fortyseah.ui.res.why_haflagah
 import app.fortyseah.ui.res.why_haflagah_onahs
 import app.fortyseah.ui.res.why_kavua
-import app.fortyseah.ui.res.why_kavua_date
-import app.fortyseah.ui.res.why_kavua_date_findings
-import app.fortyseah.ui.res.why_kavua_interval
-import app.fortyseah.ui.res.why_kavua_interval_findings
-import app.fortyseah.ui.res.why_kavua_interval_onahs
-import app.fortyseah.ui.res.why_kavua_interval_onahs_findings
 import app.fortyseah.ui.res.why_onah_beinonis
 import app.fortyseah.ui.res.why_or_zarua
 import app.fortyseah.ui.res.why_yom_hachodesh
@@ -134,8 +132,11 @@ import app.fortyseah.zmanim.ui.res.shabbos
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -268,7 +269,6 @@ private val StatusLine.namesCity: Boolean
             StatusLine.BedikahFirst,
             is StatusLine.BedikahBestOn,
             is StatusLine.BedikahMissing,
-            StatusLine.KavuaSuggested,
             is StatusLine.Cautioned,
             -> false
         }
@@ -394,10 +394,6 @@ fun statusText(
             stringResource(Res.string.status_bedikah_best_on, shortDateText(line.date))
         }
 
-        StatusLine.KavuaSuggested -> {
-            stringResource(Res.string.status_kavua_suggested)
-        }
-
         is StatusLine.PrepareMikvah -> {
             val p = line.preparation
             stringResource(
@@ -433,51 +429,60 @@ fun statusText(
         }
     }
 
-/** A kavua pattern in words: its onah and what repeats, such as "Day onah · every 28 days". */
+/** What repeats in a vest kavua, such as "the same weekday every 4 weeks". */
 @Composable
-fun kavuaText(pattern: KavuaPattern): String {
-    val step = if (pattern.step > 0) "+${pattern.step}" else "${pattern.step}"
-    val inTurn = pattern.kind == KavuaKind.EQUAL_ONAHS
-    val what =
-        when (pattern.kind) {
-            KavuaKind.HAFLAGAH, KavuaKind.EQUAL_ONAHS -> {
-                stringResource(
-                    if (pattern.inOnahs || inTurn) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah,
-                    pattern.value.toString(),
-                )
-            }
-
-            KavuaKind.YOM_HACHODESH -> {
-                stringResource(Res.string.kavua_hachodesh, pattern.value.toString())
-            }
-
-            KavuaKind.ROSH_CHODESH -> {
-                stringResource(Res.string.kavua_rosh_chodesh)
-            }
-
-            KavuaKind.DAY_OF_WEEK -> {
-                stringResource(Res.string.kavua_weekday, pattern.value.toString())
-            }
-
-            KavuaKind.SIRUG -> {
-                stringResource(Res.string.kavua_sirug, pattern.value.toString())
-            }
-
-            KavuaKind.DILUG_HAFLAGAH -> {
-                stringResource(
-                    if (pattern.inOnahs) Res.string.kavua_dilug_haflagah_onahs else Res.string.kavua_dilug_haflagah,
-                    pattern.value.toString(),
-                    step,
-                )
-            }
-
-            KavuaKind.DILUG_YOM_HACHODESH -> {
-                stringResource(Res.string.kavua_dilug_hachodesh, pattern.value.toString(), step)
-            }
+private fun kavuaText(pattern: KavuaPattern): String {
+    val value = pattern.value.toString()
+    return when (pattern.kind) {
+        KavuaKind.HAFLAGAH -> {
+            stringResource(if (pattern.inOnahs) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah, value)
         }
-    val onah = if (inTurn) stringResource(Res.string.kavua_day_and_night) else onahName(pattern.onah)
-    return stringResource(Res.string.kavua_line, onah, what)
+
+        KavuaKind.EQUAL_ONAHS -> {
+            stringResource(Res.string.kavua_equal_onahs, value)
+        }
+
+        KavuaKind.YOM_HACHODESH -> {
+            stringResource(Res.string.kavua_hachodesh, value)
+        }
+
+        KavuaKind.ROSH_CHODESH -> {
+            stringResource(Res.string.kavua_rosh_chodesh)
+        }
+
+        KavuaKind.DAY_OF_WEEK -> {
+            stringResource(Res.string.kavua_weekday, value)
+        }
+
+        KavuaKind.SIRUG -> {
+            stringResource(Res.string.kavua_sirug, value)
+        }
+
+        KavuaKind.DILUG_HAFLAGAH -> {
+            val unit = if (pattern.inOnahs) Res.plurals.kavua_onahs else Res.plurals.kavua_days
+            stringResource(
+                if (pattern.step > 0) Res.string.kavua_dilug_longer else Res.string.kavua_dilug_shorter,
+                counted(unit, pattern.value),
+                counted(unit, abs(pattern.step)),
+            )
+        }
+
+        KavuaKind.DILUG_YOM_HACHODESH -> {
+            stringResource(
+                if (pattern.step > 0) Res.string.kavua_dilug_later else Res.string.kavua_dilug_earlier,
+                value,
+                counted(Res.plurals.kavua_days, abs(pattern.step)),
+            )
+        }
+    }
 }
+
+/** So many days or onahs, such as "2 days". */
+@Composable
+private fun counted(
+    unit: PluralStringResource,
+    number: Int,
+): String = pluralStringResource(unit, number, number.toString())
 
 @Composable
 fun onahName(onah: Onah): String =
@@ -493,7 +498,7 @@ fun onahName(onah: OnahDetail): String {
 
 /** How much a vest kavua that is not one in full asks for, on a line of its own; null for one in full. */
 @Composable
-fun askedOnly(pattern: KavuaPattern): String? =
+private fun askedOnly(pattern: KavuaPattern): String? =
     when {
         pattern.bedikahAlone -> stringResource(Res.string.onah_bedikah_alone).replaceFirstChar { it.titlecase() }
         pattern.lechumra -> stringResource(Res.string.option_lechumra)
@@ -568,9 +573,12 @@ private fun whyText(line: WhyLine): String =
             )
         }
 
-        is WhyLine.OfKavua -> {
-            val text = kavuaWhy(line)
-            askedOnly(line.pattern)?.let { stringResource(Res.string.kavua_line, text, it) } ?: text
+        is WhyLine.Kavua -> {
+            val p = line.pattern
+            val setBy = if (p.fromFindings) Res.string.kavua_set_by_findings else Res.string.kavua_set_by
+            val text =
+                stringResource(Res.string.why_kavua, kavuaText(p), stringResource(setBy, "${p.sightingIds.size}"))
+            askedOnly(p)?.let { stringResource(Res.string.kavua_line, text, it) } ?: text
         }
 
         is WhyLine.OrZarua -> {
@@ -581,33 +589,6 @@ private fun whyText(line: WhyLine): String =
             stringResource(Res.string.why_bedikah_onah, whyText(line.of))
         }
     }
-
-/** The why of a vest kavua's own onah, before what [askedOnly] adds. */
-@Composable
-private fun kavuaWhy(line: WhyLine.OfKavua): String {
-    val p = line.pattern
-    return when (line) {
-        is WhyLine.Kavua -> {
-            stringResource(Res.string.why_kavua, kavuaText(p))
-        }
-
-        is WhyLine.KavuaInterval -> {
-            val text =
-                when {
-                    p.fromFindings && p.inOnahs -> Res.string.why_kavua_interval_onahs_findings
-                    p.fromFindings -> Res.string.why_kavua_interval_findings
-                    p.inOnahs -> Res.string.why_kavua_interval_onahs
-                    else -> Res.string.why_kavua_interval
-                }
-            stringResource(text, "${line.interval}", "${p.sightingIds.size}")
-        }
-
-        is WhyLine.KavuaDate -> {
-            val text = if (p.fromFindings) Res.string.why_kavua_date_findings else Res.string.why_kavua_date
-            stringResource(text, "${p.value}", "${p.sightingIds.size}")
-        }
-    }
-}
 
 /** Each caution's line on Today: `status_caution_<name>`. */
 internal val Caution.text: StringResource get() = textNamed("status_caution_${name.lowercase()}")

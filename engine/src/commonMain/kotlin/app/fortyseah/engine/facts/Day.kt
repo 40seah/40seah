@@ -32,25 +32,9 @@ sealed interface WhyLine {
     ) : WhyLine
 
     /** A vest kavua's own onah, of its [pattern]. */
-    sealed interface OfKavua : WhyLine {
-        val pattern: KavuaPattern
-    }
-
-    /** Any other vest kavua: a day of the week, sirug or dilug. */
     data class Kavua(
-        override val pattern: KavuaPattern,
-    ) : OfKavua
-
-    /** A fixed [interval], in days or onahs, of the vest kavua [pattern]. */
-    data class KavuaInterval(
-        val interval: Int,
-        override val pattern: KavuaPattern,
-    ) : OfKavua
-
-    /** A fixed day of the Hebrew month, the vest kavua [pattern]'s value. */
-    data class KavuaDate(
-        override val pattern: KavuaPattern,
-    ) : OfKavua
+        val pattern: KavuaPattern,
+    ) : WhyLine
 
     /** Or Zarua: the onah before the vest that [of] explains. */
     data class OrZarua(
@@ -101,14 +85,6 @@ private fun whyLine(
 
         is Reason.Kavua -> {
             WhyLine.Kavua(reason.pattern)
-        }
-
-        is Reason.KavuaHaflagah -> {
-            WhyLine.KavuaInterval(reason.interval, reason.pattern)
-        }
-
-        is Reason.KavuaHachodesh -> {
-            WhyLine.KavuaDate(reason.pattern)
         }
 
         is Reason.OrZarua -> {

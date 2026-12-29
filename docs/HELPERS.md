@@ -517,7 +517,7 @@ beside its own.
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `holidayText`: a day's holiday or fast and its Rosh Chodesh, or null.
   - `parshaText`: a parsha's name.
-  - `dafYomiBavliText`, `dafYomiYerushalmiText`: the day's daf, or null on a day that has none.
+- `readingText`: the day's piece of a `Limud`, by the names of the library it is from, or null before its cycle began.
 - `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
 - `ENGLISH`, `APP_LANGUAGES`: English's code, the default and the language text is first written in, and the app's
   three languages, English first. Never write the codes out.
@@ -582,8 +582,6 @@ beside its own.
   for any other night.
 - `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
   "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
-- `kavuaText`: a kavua pattern in words.
-- `askedOnly`: that a pattern is kept only lechumra, or asks only for a bedikah; null for a vest kavua in full.
 - `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM"; its day alone for a type with no time of its own, and
   "Thursday night, Dec 17" for a mikvah.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
@@ -643,7 +641,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/TodayTexts.kt`
 
-- `tileName`: what a `Tile` of Today is of, a zman or a widget, whole or short.
+- `tileName`: what a `Tile` of Today is of, a zman, a limud or a widget, whole or short.
 - `tefillahName`: the tefillah of one of the day bar's windows.
 - `omerText`: "3 weeks and 4 days".
 - `restEndText`: when Shabbos or Yom Tov is over, "Shabbos ends: 8:42 PM".
@@ -1320,8 +1318,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `CalendarDay`: what kind of day a date is, read from KosherKotlin's `JewishCalendar`: its Hebrew date, holiday, parsha
   and names. On screen, use `holidayText` and `parshaText`. Whether candles are lit before sunset or a rest day ends on
   an evening is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`. A fast (`isFast`), the `Omer`,
-  Chanukah (`dayOfChanukah`), Shabbos Mevorchim with the `comingMolad`, Vesein Tal Umatar and the names of the day's
-  dapim are here too; from when until when is below.
+  Chanukah (`dayOfChanukah`), Shabbos Mevorchim with the `comingMolad`, Vesein Tal Umatar and the day's learning
+  (`reading`) are here too; from when until when is below.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Observances.kt`
 
@@ -1396,13 +1394,18 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Tile.kt`
 
-- `Tile`, `DayZman`, `Widget`: what can stand on Today: a zman, a `Zman` or a `LuachZman`, or something of the day's. A
-  new widget is one entry, its fact in `HalachicClock.today` and its name in `tileName`. `isOccasional` is a zman that
-  comes on some days only.
+- `Tile`, `DayZman`, `Widget`: what can stand on Today: a zman, a `Zman` or a `LuachZman`, a `Limud`, or something else
+  of the day's. A new widget is one entry, its fact in `HalachicClock.today` and its name in `tileName`. `isOccasional`
+  is a zman that comes on some days only.
 - `TileGroup`: the groups they are added from.
 - `PlacedTile`: a tile the user has, pinned or following the day.
 - `StartingToday`: how Today is until the user changes it.
   - `TILES`, `MAY_LEAD`: the tiles, and the zmanim that may take the banner.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Limud.kt`
+
+- `Limud`: what many learn together, a piece a day: the dapim from KosherKotlin, the rest from limudim (ADR 0155). A new
+  one is one entry, with how its piece is read, and its name, `tile_` and its key. `CalendarDay.reading` has the day's.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Today.kt` _(selected)_
 
@@ -1464,7 +1467,7 @@ keep the exact moment.
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
 - `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
-- `Reason.KavuaOnah`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
+- `Reason.Kavua`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
   0120).
@@ -1659,8 +1662,10 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/MonthDates.kt` _(selected)_
 
 - `MonthDates`: the same day of the Hebrew month in the months after a date, for the calculator's steps (ADR 0116):
-  `dateNextMonth` (null where the month lacks it), `aroundMissingDate`, `nextMonthDate`, `dilugMonthDate`,
-  `sameDayInMonthsAfter` and `monthDates`; and `nextRoshChodesh`, both its days.
+  `dateNextMonth` (null where the month lacks it), `aroundMissingDate`, `nextMonthDate`, `sameDayInMonthsAfter` and
+  `monthDates`; and `nextRoshChodesh`, both its days.
+- `stepped`, `stepBetween`, `stepsOutOfTheMonth`, `stepsToTheEnd`: a date that steps: the next one, the step from one to
+  another, and whether it goes past the month or reaches its end.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/Flows.kt` _(selected)_
 
@@ -1733,7 +1738,6 @@ keep the exact moment.
 - `hint`: a one-time hint's "shown" call, null once shown. In a screen, `rememberHint` reads it.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
 - `time`, `putTime`: a moment kept for a setting, to the millisecond.
-- `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null; `saveRows` does so for a whole table, such as the
   zmanim's.
@@ -2128,7 +2132,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose a request or its answer, or hold one
   (`before`, `after`, `holdRequests`), or do late what a phone gave up (`landLate`, `loseGivenUp`); its `calls`.
 - `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
-- `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
+- `addEveryKind`, `DELETED_ENTRY`: fills a store with every kind of change, and with what is never shared.
 - `withUnknownType`, `withUnknownField`, `inANewerFormat`: a record or a sealed file as a later version might write it.
 - `fileThatSets`: a records file that sets one of the phone's own settings, as a false calendar or a false file might.
 - `workings`: all that the engine works out from a store, as text, to compare two phones.
@@ -2143,6 +2147,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
+- `byDay`: a history of periods by day, on the dates given.
 - `mikvahDue`: a history whose mikvah is due on a night, in Brooklyn or at another place, for what is asked on certain
   days.
 - `sevenDaysCheckedOn`: seven days from 9 January 2027 with a bedikah on the days given, for what a missed one does.
@@ -2163,7 +2168,8 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
 - `askedEachTime`: settings, or a preset, whose rav is to be asked a question each time, so its rule's stricter side stands.
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
-- `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
+- `slots`, `onah`, `code`, `kinds`, `KavuaKind.key`: readable timelines, reasons and vest kavuas, as the golden fixtures
+  write them.
 - `rulesUnlike`: the rules in which one preset's or Custom's settings differ from another's.
 - `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.
@@ -2361,6 +2367,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `scrollPageBy`, `scrollToFoot`, `pageScroll`: scrolls the page on top of a scene, by so much or to its foot, and reads
   how far down it is.
+- `scrollDownBy`: scrolls one list down, such as a sheet's over a larger page.
 - `tagged`: whether a node carries a test tag.
 - `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
@@ -2398,6 +2405,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`
   if asked; `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its
   row.
+- `LONG_LEARNING`: a day whose three perakim of the Rambam have as long a name as they ever do.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/checks/SourceScan.kt`
 

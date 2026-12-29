@@ -20,6 +20,7 @@ import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
+import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
@@ -87,6 +88,10 @@ class LuachModelTest {
         assertEquals(listOf("nightfall", "20-minutes", "sunset"), ChanukahLighting.entries.map { it.key })
         assertEquals(listOf("large", "small", "list"), TileSize.entries.map { it.key })
         assertEquals(listOf("word", "full-name", "icon"), TileShows.entries.map { it.key })
+        assertEquals(
+            listOf("daf-yomi-bavli", "daf-yomi-yerushalmi", "amud-yomi", "mishna-yomis", "rambam-1", "rambam-3"),
+            Limud.entries.map { it.key },
+        )
     }
 
     @Test
