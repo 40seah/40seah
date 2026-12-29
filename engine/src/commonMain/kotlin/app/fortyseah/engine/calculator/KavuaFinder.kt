@@ -261,7 +261,7 @@ internal class KavuaFinder(
 
             else -> {
                 var slot = k.setSlot
-                // Far past the last period entered, or the months after a birth when a kavua of a date returns.
+                // Far past the last period entered, or the end of the months after a birth ([Pause.datesFrom]).
                 val horizon = listOfNotNull(record.known, record.pauses.lastOrNull()?.datesFrom).max().dayDate
                 repeat(MAX_REPEATS) {
                     val prev = slot

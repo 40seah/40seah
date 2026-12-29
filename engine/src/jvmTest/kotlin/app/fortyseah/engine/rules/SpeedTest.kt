@@ -34,7 +34,7 @@ class SpeedTest {
 
         // The second counts every cycle she has had for each date.
         for (preset in listOf(PresetId.CHASSIDISH, PresetId.MORDECHAI_WILLIG)) {
-            fun run() =
+            assertQuick("$preset, 5 years, ${h.entries.size} entries ($n cycles)") {
                 Engine.computeTimeline(
                     h.entries,
                     Presets.of(preset),
@@ -42,12 +42,7 @@ class SpeedTest {
                     LocalDate(2026, 12, 1),
                     LocalDate(2027, 2, 28),
                 )
-            repeat(WARM_UP) { run() }
-            val budget = scaledBudget(BUDGET)
-            val best = fastestCpuTime(budget) { run() }
-            println("$preset, 5 years, ${h.entries.size} entries ($n cycles): fastest = $best, budget $budget")
-            assertTrue(best < budget, "$preset took $best, budget $budget")
-            assertTrue(best > Duration.ZERO)
+            }
         }
     }
 
@@ -63,13 +58,21 @@ class SpeedTest {
             h.mikvah("${date.plusDays(12)}T22:30")
         }
         val today = LocalDate(2027, 1, 20)
+        assertQuick("A day's card, 5 years") {
+            Engine.snapshot(h.entries, rules, h.place, h.at("${today}T12:00"), clock).day(today)
+        }
+    }
 
-        fun run() = Engine.snapshot(h.entries, rules, h.place, h.at("${today}T12:00"), clock).day(today)
+    private fun assertQuick(
+        what: String,
+        run: () -> Unit,
+    ) {
         repeat(WARM_UP) { run() }
         val budget = scaledBudget(BUDGET)
-        val best = fastestCpuTime(budget) { run() }
-        println("A day's card, 5 years: fastest = $best, budget $budget")
-        assertTrue(best < budget, "took $best, budget $budget")
+        val best = fastestCpuTime(budget, block = run)
+        println("$what: fastest = $best, budget $budget")
+        assertTrue(best < budget, "$what took $best, budget $budget")
+        assertTrue(best > Duration.ZERO)
     }
 
     private companion object {

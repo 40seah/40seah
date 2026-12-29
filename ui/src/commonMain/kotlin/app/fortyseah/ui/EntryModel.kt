@@ -67,7 +67,7 @@ data class EntryDraft(
     /** For a bedikah, or a shailah about one: which of [slots] it is. */
     val slot: BedikahSlot? = null,
     /** The bedikos one of its moment can be: the day's own or, where one makes up for day 7, the one before the mikvah. */
-    val slots: List<BedikahSlot> = DAY_SLOTS + BedikahSlot.AfterOnah,
+    val slots: List<BedikahSlot> = USUAL_SLOTS,
     /** The week page opened it for today's bedikah: while it is about one, there is nothing to ask in any city. */
     val forTodaysBedikah: Boolean = false,
     /**
@@ -94,6 +94,10 @@ data class EntryDraft(
     val aboutBedikah: Boolean
         get() = type == EntryType.BEDIKAH || (type == EntryType.SHAILAH && kind == ShailahKind.BEDIKAH)
 }
+
+/** The bedikos an entry can be of on most days, and where one makes up for day 7, which is over. */
+private val USUAL_SLOTS = DAY_SLOTS + BedikahSlot.AfterOnah
+private val SLOTS_BEFORE_MIKVAH = listOf(BedikahSlot.BeforeMikvah, BedikahSlot.AfterOnah)
 
 /**
  * The entry on the entry screen, from the press that opens it to its save: [save] runs when the countdown ends or Save
@@ -128,9 +132,9 @@ class EntryModel internal constructor(
     private fun EntryDraft.withSlots(before: EntryDraft?): EntryDraft {
         if (!aboutBedikah || (before?.aboutBedikah == true && before.at == at && before.place == place)) return this
         val then = calendar.snapshotOf(place, at, calendar.entriesBut(editing)).today
-        val days = if (then.checksBeforeMikvah) listOf(BedikahSlot.BeforeMikvah) else DAY_SLOTS
-        val offered = (days + BedikahSlot.AfterOnah + listOfNotNull(editing?.bedikahSlot)).distinct()
-        return copy(slots = offered, slot = slot?.takeIf { it in offered })
+        val ofThen = if (then.beforeMikvah == null) USUAL_SLOTS else SLOTS_BEFORE_MIKVAH
+        val offered = (ofThen + listOfNotNull(editing?.bedikahSlot)).distinct()
+        return copy(slots = offered, slot = slot?.takeIf { it in offered } ?: editing?.bedikahSlot)
     }
 
     /**

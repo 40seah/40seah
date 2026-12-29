@@ -91,7 +91,7 @@ internal class Pause(
 ) : Stretch(from) {
     /**
      * After a birth, the end of its months: vestos stay stopped until the first period after it, but a vest kavua
-     * of a date is expected again from it (Code of Jewish Family Purity, p. 75).
+     * of a date or a weekday is expected again from it (Code of Jewish Family Purity, p. 75).
      */
     var exemptUntil: OnahSlot? = null
 
@@ -101,7 +101,7 @@ internal class Pause(
      */
     var kavuaUntil: OnahSlot? = null
 
-    /** From when a vest kavua of a date is expected again, if not from the first period after it. */
+    /** From when a vest kavua of a date or a weekday is expected again, if not from the first period after it. */
     val datesFrom: OnahSlot? get() = exemptUntil ?: kavuaUntil
 
     /** Where one of a date or a weekday is kept all the same: from a miscarriage, until another pregnancy stops it. */

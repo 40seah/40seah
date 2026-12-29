@@ -624,7 +624,7 @@
     <string name="notify_separated_shabbos">Apart all Shabbos</string>
     <string name="notify_separated_yomtov">Apart all Yom Tov</string>
     <string name="notify_separated_part">Apart from %1$s to %2$s</string>
-    <string name="notify_bedikah_in_part">Permitted, but only after a clean bedikah from %1$s to %2$s</string>
+    <string name="notify_bedikah_in_part">Permitted, but from %1$s to %2$s, only after a clean bedikah</string>
     <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
     <string name="yomtov">Yom Tov</string>
     <string name="motzei_yom_tov">Motzei Yom Tov</string>

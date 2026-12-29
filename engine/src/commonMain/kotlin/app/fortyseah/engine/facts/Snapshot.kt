@@ -80,6 +80,12 @@ data class BedikahAfterOnah(
     val inOnah: Boolean,
 )
 
+/** The bedikah before the mikvah, for day 7 missed: one [since] its sunset makes up for it, and one [made] has. */
+data class BedikahBeforeMikvah(
+    val since: Instant,
+    val made: Boolean,
+)
+
 /** What Today shows at the snapshot's moment. */
 data class Today(
     val view: TodayView,
@@ -88,12 +94,12 @@ data class Today(
     val dayName: DayName,
     /** The Hebrew date, which changes at sunset. */
     val hebrewDate: HebrewLocalDate,
-    /** The bedikos an onah calls for now; when null, the day's own in the seven days ([sevenDay]). */
+    /** The bedikos an onah calls for now; when null, [beforeMikvah], or the day's own in the seven days ([sevenDay]). */
     val afterOnah: BedikahAfterOnah?,
     /** The bedikos of [Snapshot.bedikahDay], a day of the seven days, while she is reminded of any. */
     val sevenDay: SevenDay?,
-    /** A bedikah now makes up for the last of them, missed (`MissingBedikah.checkFirst`). */
-    val checksBeforeMikvah: Boolean,
+    /** The one before the mikvah, that night and the day after it, also once it is made. */
+    val beforeMikvah: BedikahBeforeMikvah?,
     /** In the 24 months after a birth, still counted as nursing. */
     val nursing: Boolean,
     /** The mikvah she entered ahead for tonight, while its nightfall is still ahead. */
@@ -205,7 +211,10 @@ class Snapshot internal constructor(
                     BedikahAfterOnah(it.bedikos, it.start, inOnah = it == status.bedikahFirst)
                 },
             sevenDay = sevenDaysNow?.takeUnless { settings.bedikos.keepsNone }?.let { sevenDay(it, bedikahDay) },
-            checksBeforeMikvah = status.missingBedikah?.checkFirst == true,
+            beforeMikvah =
+                status.missingBedikos
+                    .firstOrNull { it.checkFirst }
+                    ?.let { BedikahBeforeMikvah(bedikahDeadline(it.date), it.madeUp) },
             nursing = status.nursing,
             mikvahEnteredId = current.waiting?.id.takeIf { entered != null },
             sevenDaysEndSooner = Caution.SEVEN_DAYS_END_SOONER_HERE.calledFor(status.warnings),
@@ -358,7 +367,7 @@ class Snapshot internal constructor(
 
     /** In the seven days, once the sunset of [bedikahDay] is past: a bedikah now is too late for it, or makes up for it. */
     private fun timeOfBedikah(): WhenWasIt {
-        val tooLate = sevenDaysNow != null && bedikahOver(bedikahDay) && !today.checksBeforeMikvah
+        val tooLate = sevenDaysNow != null && bedikahOver(bedikahDay) && today.beforeMikvah == null
         return if (tooLate) WhenWasIt.TimeOf(bedikahDay) else nowOrKnown()
     }
 

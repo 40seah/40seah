@@ -62,7 +62,7 @@ data class Status(
     val mikvahTonight: Boolean,
     /**
      * What paused vestos, a pregnancy, a birth or a miscarriage; null when they are not paused, or when a vest kavua of
-     * a date is kept all the same.
+     * a date or a weekday is kept all the same.
      */
     val vestosPausedBy: EntryType?,
     /** In the 24 months after a birth, under [AfterBirth.WHILE_NURSING], with no "stopped nursing" entered yet. */
@@ -74,8 +74,8 @@ data class Status(
     val bedikahNeeded: VesesOnah? = null,
     /** The onah in effect that asks only for a bedikah, with none in it yet ([Timeline.checksAsked]). */
     val bedikahFirst: VesesOnah? = null,
-    /** A day of the seven days with no bedikah that counts: day 1 or 7 first ([MissingBedikah]). */
-    val missingBedikah: MissingBedikah? = null,
+    /** The days of the seven before [today] with no bedikah that counts, one made up for since among them. */
+    val missingBedikos: List<MissingBedikah> = emptyList(),
     /** Questions for her rav, from the notices up to now in the timeline's look-back (ADRs 0086, 0087). */
     val ravQuestions: List<RavQuestion> = emptyList(),
     /** Patterns that look like a vest kavua, waiting for the user's answer. */
@@ -90,7 +90,19 @@ data class Status(
      * may need to ask about. None when permitted.
      */
     val warnings: List<Flag> = emptyList(),
-)
+) {
+    /**
+     * The one of [missingBedikos] to say: the first she is asked about or checks for before the mikvah, then the latest
+     * counted as missed, for her rav, or between.
+     */
+    val missingBedikah: MissingBedikah?
+        get() {
+            val missing = missingBedikos.filterNot { it.madeUp }
+            return missing.firstOrNull { it.asked } ?: missing.firstOrNull { it.checkFirst }
+                ?: missing.lastOrNull { it.countedAsMissed }
+                ?: missing.lastOrNull { it.forRav } ?: missing.lastOrNull()
+        }
+}
 
 /** The hefsek's deadline on [NextEntry.Hefsek.nextDate] and on each day after it, at [place], with its date. */
 internal fun NextEntry.Hefsek.deadlines(
@@ -119,4 +131,6 @@ data class MissingBedikah(
     val startsAgain: Boolean = false,
     /** Mikvah night stays without one, and she checks before it ([WithoutBedikah.NIGHT_STAYS]). */
     val checkFirst: Boolean = false,
+    /** One made since makes up for it, so nothing is missing. */
+    val madeUp: Boolean = false,
 )

@@ -131,22 +131,27 @@ class ScheduledRemindersTest {
             assertTrue(timed.all { Regex("[AP]M" + Regex.escape(city)) in it }, "$timed")
         }
 
+    /** Friday, December 11, 2026, 4:12 PM to Shabbos 7:15 AM in New York. */
+    private val friday = Instant.parse("2026-12-11T21:12:00Z")..<Instant.parse("2026-12-12T12:15:00Z")
+    private val fridayInWords = "from Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn"
+    private val apartOnFriday =
+        ReminderText.RestStatus(false, RestState.SeparatedPart(listOf(friday)), hefsekDue = false)
+
+    private suspend fun said(note: ReminderText.RestStatus): String {
+        val reminder = Reminder(ReminderKind.REST_STATUS, friday.start, note, friday.endExclusive)
+        return reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn").text
+    }
+
     @Test
     fun aShabbosApartForPartNamesTheCityOnceForItsTwoTimes() =
-        runBlocking {
-            // Friday, December 11, 2026, 4:12 PM to Shabbos 7:15 AM in New York.
-            val span = Instant.parse("2026-12-11T21:12:00Z")..<Instant.parse("2026-12-12T12:15:00Z")
-            val apart = ReminderText.RestStatus(false, RestState.SeparatedPart(listOf(span)), hefsekDue = false)
+        runBlocking { assertEquals("Apart $fridayInWords", said(apartOnFriday)) }
 
-            suspend fun said(status: ReminderText.RestStatus) =
-                Reminder(ReminderKind.REST_STATUS, span.start, status, span.endExclusive)
-                    .let { reminderText(it, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn").text }
-            val part = "Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn"
-            assertEquals("Apart from $part", said(apart))
-            // A bedikah alone in it leaves no "Permitted all Shabbos" above its line.
-            val checked = "Permitted, but only after a clean bedikah from $part"
-            assertEquals(checked, said(apart.copy(state = RestState.AllPermitted, bedikahIn = span)))
-            assertEquals("Apart from $part\n$checked", said(apart.copy(bedikahIn = span)))
+    @Test
+    fun aShabbosWithABedikahAloneIsNotSaidToBePermittedAllOfIt() =
+        runBlocking {
+            val checked = "Permitted, but $fridayInWords, only after a clean bedikah"
+            assertEquals(checked, said(apartOnFriday.copy(state = RestState.AllPermitted, bedikahIn = friday)))
+            assertEquals("Apart $fridayInWords\n$checked", said(apartOnFriday.copy(bedikahIn = friday)))
         }
 
     @Test

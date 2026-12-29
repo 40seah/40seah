@@ -1516,7 +1516,7 @@ keep the exact moment.
 - `Snapshot`: the engine's one answer about the entries at a place and moment (`Engine.snapshot`). Every screen,
   notification and card reads it and only formats it; a missing fact is added here, never worked out beside it.
   - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now, one before the mikvah
-    among them (`checksBeforeMikvah`); `sevenDaysEndSooner`: the caution after travel, even when Today shows something
+    among them (`beforeMikvah`, also once it is made); `sevenDaysEndSooner`: the caution after travel, even when Today shows something
     else in its place.
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `calendarDay`, `restTime`: what kind of day a date
     is, and when Shabbos or Yom Tov begins or ends on it. `occasions`: what reminders can be about.

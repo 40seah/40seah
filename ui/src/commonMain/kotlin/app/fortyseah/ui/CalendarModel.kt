@@ -196,9 +196,11 @@ class CalendarModel internal constructor(
             return bedikahTicks(List(afterOnah.count) { BedikahSlot.AfterOnah }, since)
                 .map { it.copy(inOnah = afterOnah.inOnah) }
         }
-        val since = sevenDay?.let { day -> stored.filter { it.at >= snapshot.bedikahDeadline(day.date) } }.orEmpty()
-        val before = bedikahTicks(listOf(BedikahSlot.BeforeMikvah), since)
-        if (snapshot.today.checksBeforeMikvah || before.none { it.state == TickState.OPEN }) return before
+        snapshot.today.beforeMikvah?.let { before ->
+            val ticks = bedikahTicks(listOf(BedikahSlot.BeforeMikvah), stored.filter { it.at >= before.since })
+            // One made in another slot leaves nothing to check off here.
+            if (!before.made || ticks.none { it.state == TickState.OPEN }) return ticks
+        }
         return sevenDay?.let { dayTicks(it, stored) }.orEmpty()
     }
 

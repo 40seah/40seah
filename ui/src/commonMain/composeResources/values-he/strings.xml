@@ -620,7 +620,7 @@
     <string name="notify_separated_shabbos">אסורה כל השבת</string>
     <string name="notify_separated_yomtov">אסורה כל החג</string>
     <string name="notify_separated_part">אסורה מ־%1$s עד %2$s</string>
-    <string name="notify_bedikah_in_part">מותרת, אבל רק אחרי בדיקה נקייה מ־%1$s עד %2$s</string>
+    <string name="notify_bedikah_in_part">מותרת, אבל מ־%1$s עד %2$s, רק אחרי בדיקה נקייה</string>
     <string name="notify_hefsek_before_candles">הפסק טהרה לפני הדלקת נרות</string>
     <string name="yomtov">יום טוב</string>
     <string name="motzei_yom_tov">מוצאי יום טוב</string>
