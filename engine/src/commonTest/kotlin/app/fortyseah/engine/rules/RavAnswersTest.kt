@@ -64,7 +64,7 @@ class RavAnswersTest {
 
     @Test
     fun theAppsWayThatHeNotedStaysWhereTheQuestionHasARuleNow() {
-        // No rule set these before ADR 0148, and the way the app had then is no longer every minhag's.
+        // No rule set these before ADR 0150, and the way the app had then is no longer every minhag's.
         val then = mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted")
         for ((question, way) in then) {
             assertTrue(RAV_NOTED !in SettingsCodec.answersTo(question))
@@ -105,7 +105,7 @@ class RavAnswersTest {
 
     @Test
     fun askedEachTimeARuleWithAStricterSideKeepsItInEveryMinhagAndAnyOtherIsHerMinhags() {
-        // The side the app kept until he answered, of the rules that ADRs 0147 and 0148 gave a minhag another value for.
+        // The side the app kept until he answered, of the rules that ADRs 0147 and 0150 gave a minhag another value for.
         val stricter =
             mapOf(
                 RavQuestion.BEDIKAH_BEFORE_SUNRISE to "sunrise",
