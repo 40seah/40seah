@@ -82,6 +82,17 @@ class AlertsTest {
     }
 
     @Test
+    fun byHeightAnAlertForShkiahOnErevShabbosCanComeAfterCandleLightingAndIsLeftOut() {
+        val jerusalem = TestPlaces.jerusalem
+        val rules = gra.rules.copy(candleLightingMinutes = 18)
+
+        fun first(clock: HalachicClock) =
+            rings(alert(Zman.SUNSET, 20), "2027-01-08T00:00", jerusalem, clock = clock).dates(1, jerusalem).single()
+        assertEquals(LocalDate(2027, 1, 8), first(HalachicClock(rules)))
+        assertEquals(LocalDate(2027, 1, 10), first(HalachicClock(rules, PlaceHeight(jerusalem, 786))))
+    }
+
+    @Test
     fun onThreeDaysInARowItIsSilent() {
         fun shema(place: Place) = rings(alert(LuachZman.LATEST_SHEMA), "2027-04-21T00:00", place).dates(3, place)
         // Erev Pesach is a Wednesday, and Shabbos follows the two days of Yom Tov.

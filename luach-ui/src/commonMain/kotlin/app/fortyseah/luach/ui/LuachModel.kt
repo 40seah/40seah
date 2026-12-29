@@ -37,6 +37,7 @@ import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayChoices
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanSheet
+import app.fortyseah.zmanim.mayGoByHeight
 import app.fortyseah.zmanim.rings
 import app.fortyseah.zmanim.today
 import app.fortyseah.zmanim.ui.model.ZmanimDay
@@ -216,7 +217,7 @@ class LuachModel(
      * already or no height is gone by there.
      */
     suspend fun learnHeight(place: Place) {
-        if (!place.inIsrael || shitos.height?.place == place) return
+        if (!place.mayGoByHeight || shitos.height?.place == place) return
         val meters = BundledPlaces.service().heightAt(place.latitude, place.longitude) ?: return
         shitos.keepHeight(PlaceHeight(place, meters))
     }

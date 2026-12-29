@@ -150,7 +150,7 @@
     <string name="preset_replace_text">“%1$s” will take the place of what you changed:</string>
     <string name="tzeis_shabbos">Shabbos and Yom Tov end at %1$s, or at your tzeis if it is later.</string>
     <string name="netz_and_shkiah">Netz and shkiah</string>
-    <string name="height_note">From higher up, the sun is seen earlier in the morning and later in the evening. Going by the height is the lenient side for both.</string>
+    <string name="height_note">From higher up, the sun is seen earlier in the morning and later in the evening.</string>
 
     <!-- Chanukah candles -->
     <string name="chanukah_candles">Chanukah candles</string>
@@ -172,34 +172,16 @@
     <string name="help_rounding_last_minute_title">Can I rely on a time to the last minute?</string>
     <string name="help_rounding_last_minute">It is better not to. Rounding covers only the seconds. Yisroel Vehazmanim (ישראל והזמנים) writes not to cut it close where a Torah law depends on it, and to wait some minutes past the printed 72 on Motzei Shabbos. Ask your rav how much to leave.</string>
     <string name="help_rounding_sources">All from ישראל והזמנים, by Rav Yisroel Dovid Harfenes:\n\nVol. 2, ch. 7, siman 2, item 10, p. 919: printed luchos round to whole minutes, so shkiah can be shown late and tzeis early by about half a minute.\n\nVol. 2, ch. 7, siman 2, pp. 919-920, and vol. 1, siman 7, ch. 3, p. 64: not to cut it close.\n\nVol. 1, siman 34, ch. 2, p. 468: Motzei Shabbos.\n\nThe sefer points out the problem but gives no rule for which way to round. Rounding every time to the careful side is this app’s choice.</string>
-    <string name="help_height">Sea level or height</string>
+    <string name="help_height">Netz and shkiah: sea level or height</string>
     <string name="help_height_app_title">What does the app show?</string>
-    <string name="help_height_app">Netz and shkiah at sea level, as if the land were flat all the way to the horizon. In a town of Eretz Yisroel that is above the sea you can choose, in Settings, under Zmanim, to have them as they are seen from its height. The app takes the height of the nearest town on its list of cities, not of the spot where you stand. Outside Eretz Yisroel it stays at sea level.</string>
+    <string name="help_height_app">Netz and shkiah at sea level, as if the land were flat all the way to the horizon, unless you pick the height of your town in Settings, under Zmanim. You can pick it in a town of Eretz Yisroel that is above the sea. The app takes the height of the nearest town or neighborhood on its list of cities, not of the spot where you stand. Outside Eretz Yisroel it is always sea level.</string>
     <string name="help_height_moves_title">What does the height change?</string>
-    <string name="help_height_moves">From higher up, the sun is seen earlier in the morning and later in the evening, by 4 to 5 minutes in Yerushalayim. Only netz and shkiah move, and what the app counts from shkiah itself: an alert for it, a fast that begins with it, and Chanukah candles if you light by it.
-
-Everything else stays: alos, sof zman Krias Shema, chatzos, hadlakas neiros and tzeis. Yisroel Vehazmanim (ישראל והזמנים) writes that alos, chatzos and tzeis go by sea level even in a town on a mountain.</string>
+    <string name="help_height_moves">In Yerushalayim, netz is 4 to 5 minutes earlier and shkiah 4 to 5 minutes later. What the app tells by netz or shkiah itself moves with them: the times for davening on Today, an alert for either one, a fast that begins with shkiah, and Chanukah candles if you light by shkiah.\n\nEverything else stays: alos, sof zman Krias Shema, chatzos, hadlakas neiros and tzeis. If one of them is some minutes before or after shkiah, those minutes are counted from shkiah at sea level. Yisroel Vehazmanim (ישראל והזמנים) writes that alos, chatzos and tzeis go by sea level even in a town on a mountain.</string>
     <string name="help_height_shitos_title">Who holds what?</string>
-    <string name="help_height_shitos">As it is seen in the town: Rav Yechiel Michel Tukachinsky leans to this. Yisroel Vehazmanim concludes that it is accepted to go by the highest place in the town, as the Birkei Yosef and the Ben Ish Chai bring, and that all the luchos of Yerushalayim do so.
-
-At sea level: Rav Isser Zalman Meltzer leans to counting shkiah this way, to be strict.
-
-Ask your rav which to follow.</string>
+    <string name="help_height_shitos">As it is seen in the town: Rav Yechiel Michel Tukachinsky leans to this. Yisroel Vehazmanim concludes that it is accepted to go by the highest place in the town, as the Birkei Yosef and the Ben Ish Chai bring, and that all the luchos of Yerushalayim do so.\n\nAt sea level: Rav Isser Zalman Meltzer leans to counting shkiah this way, to be strict.\n\nAsk your rav which to follow.</string>
     <string name="help_height_luach_title">Why does my luach still have another time?</string>
-    <string name="help_height_luach">A luach may go by the highest place in the town, and the app goes by the height on its list, which can make a difference of some seconds. The app also does not count the hills around a town, which can hide the sun.</string>
-    <string name="help_height_sources">ישראל והזמנים, by Rav Yisroel Dovid Harfenes, vol. 2, ch. 7, siman 1:
-
-P. 908: luchos count by sea level, and it is not clear that halacha goes by it.
-
-Item 8, pp. 913-914: a town on a mountain.
-
-Item 10, pp. 914-915: the highest place in the town.
-
-Item 12, p. 916: tzeis, alos and chatzos.
-
-בין השמשות, by Rav Yechiel Michel Tukachinsky, ch. 7, p. 60.
-
-That height is offered only in Eretz Yisroel is this app’s choice.</string>
+    <string name="help_height_luach">A luach may go by the highest place in the town, while the app goes by the height on its list. Mostly that is a difference of seconds, but in a town built on a slope, such as Haifa, it can be more than a minute. The app also does not count the hills around a town, which can hide the sun.</string>
+    <string name="help_height_sources">ישראל והזמנים, by Rav Yisroel Dovid Harfenes, vol. 2, ch. 7, siman 1:\n\nP. 908: luchos in general count by sea level, and it is not clear that halacha goes by it.\n\nItem 8, pp. 913-914: a town on a mountain.\n\nItem 10, pp. 914-915: the highest place in the town.\n\nItem 12, p. 916: tzeis, alos and chatzos.\n\nבין השמשות, by Rav Yechiel Michel Tukachinsky, ch. 7, p. 60.\n\nThat height is offered only in Eretz Yisroel is this app’s choice.</string>
     <string name="help_alerts">How alerts work</string>
     <string name="help_alerts_rest_title">When is there no alert?</string>
     <string name="help_alerts_rest">On Shabbos and Yom Tov, from candle lighting until havdalah. An alert that falls then is left out, and the next one comes after havdalah. There is also none on a day that does not have the zman, or while the zman is turned off.</string>

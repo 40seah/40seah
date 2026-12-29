@@ -22,22 +22,26 @@ class HeightTest {
     private val level = HalachicClock()
     private val yerushalayim = clockAt(TestPlaces.jerusalem, 786)
 
+    /** [date] in Yerushalayim at sea level, and as it is seen there. */
+    private fun levelAndSeen(date: LocalDate) =
+        level.sunDay(date, TestPlaces.jerusalem) to yerushalayim.sunDay(date, TestPlaces.jerusalem)
+
     @Test
     fun inYerushalayimNetzIsEarlierAndShkiahLater() {
+        val asHelpSays = 4.minutes..5.minutes
         for (date in days) {
-            val flat = level.sunDay(date, TestPlaces.jerusalem).times
-            val high = yerushalayim.sunDay(date, TestPlaces.jerusalem).times
-            assertTrue(flat.sunrise!! - high.seenSunrise!! in 4.minutes..6.minutes, "netz of $date")
-            assertTrue(high.seenSunset!! - flat.sunset!! in 4.minutes..6.minutes, "shkiah of $date")
+            val (flat, high) = levelAndSeen(date).run { first.times to second.times }
+            assertTrue(flat.sunrise!! - high.seenSunrise!! in asHelpSays, "netz of $date")
+            assertTrue(high.seenSunset!! - flat.sunset!! in asHelpSays, "shkiah of $date")
             assertEquals(high.seenSunrise?.roundedLater(), Zman.SUNRISE.on(high))
+            assertEquals(high.seenSunset?.roundedEarlier(), Zman.SUNSET.on(high))
         }
     }
 
     @Test
     fun nothingElseMoves() {
         for (date in days) {
-            val flat = level.sunDay(date, TestPlaces.jerusalem)
-            val high = yerushalayim.sunDay(date, TestPlaces.jerusalem)
+            val (flat, high) = levelAndSeen(date)
             assertEquals(flat, high.copy(times = high.times.copy(sunriseFromHeight = null, sunsetFromHeight = null)))
             assertEquals(
                 level.luach(date, TestPlaces.jerusalem, everyShita),
@@ -68,10 +72,7 @@ class HeightTest {
     @Test
     fun whatIsToldAsShkiahFollowsIt() {
         val date = LocalDate(2027, 8, 11)
-        val flat = level.sunDay(date, TestPlaces.jerusalem).times
-        val high = yerushalayim.sunDay(date, TestPlaces.jerusalem).times
-        val moved = Zman.SUNSET.on(high)!! - Zman.SUNSET.on(flat)!!
-        assertTrue(moved in 4.minutes..6.minutes)
+        val (flat, high) = levelAndSeen(date).run { first.times to second.times }
         assertEquals(high.seenSunset?.roundedLater(), ChanukahLighting.SUNSET.on(high))
         assertEquals(
             (high.seenSunset!! + CHAZON_ISH_MINUTES.minutes).roundedLater(),
