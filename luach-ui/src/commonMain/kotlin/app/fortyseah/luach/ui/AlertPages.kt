@@ -23,6 +23,7 @@ import app.fortyseah.design.parts.WordsStepper
 import app.fortyseah.design.res.delete
 import app.fortyseah.design.res.save
 import app.fortyseah.design.res.two_parts
+import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.onOff
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.wordsText
@@ -36,6 +37,7 @@ import app.fortyseah.luach.ui.res.alert_another_shita
 import app.fortyseah.luach.ui.res.alert_another_shita_note
 import app.fortyseah.luach.ui.res.alert_exact
 import app.fortyseah.luach.ui.res.alert_exact_note
+import app.fortyseah.luach.ui.res.alert_for_zman
 import app.fortyseah.luach.ui.res.alert_how_long
 import app.fortyseah.luach.ui.res.alert_how_long_omer
 import app.fortyseah.luach.ui.res.alert_new
@@ -60,6 +62,7 @@ import app.fortyseah.shell.rememberFromPhone
 import app.fortyseah.shell.rememberNotificationsAllowed
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
+import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.Ring
 import app.fortyseah.zmanim.allShitos
 import app.fortyseah.zmanim.ui.text.minutesText
@@ -150,6 +153,32 @@ private fun AlertRow(
         onClick = { model.pages.push(LuachPage.OfAlert(alert, isNew = false)) },
     )
 }
+
+/** The row on the sheet of [zman] that opens a new alert for it, or the one he has; of several it opens the list. */
+@Composable
+internal fun AlertsOfZman(
+    model: LuachModel,
+    zman: DayZman,
+) {
+    val his = remember(zman, model.revision) { model.alerts.alerts.filter { it.of.isOf(zman) } }
+    val set = his.map { dateLineText(listOfNotNull(wordsText(it.how), if (it.isOn) null else onOff(false))) }
+    ListRow(
+        stringResource(Res.string.alert_for_zman),
+        detail = set.joinToString("\n").ifEmpty { null },
+        onClick = {
+            model.openZman = null
+            model.pages.push(
+                when (his.size) {
+                    0 -> LuachPage.OfAlert(model.newAlert(AlertOf.OfZman(zman)), isNew = true)
+                    1 -> LuachPage.OfAlert(his.single(), isNew = false)
+                    else -> LuachPage.Card.ALERTS
+                },
+            )
+        },
+    )
+}
+
+private fun AlertOf.isOf(zman: DayZman) = this is AlertOf.OfZman && this.zman == zman
 
 /** The next [count] times [alert] rings. */
 @Composable

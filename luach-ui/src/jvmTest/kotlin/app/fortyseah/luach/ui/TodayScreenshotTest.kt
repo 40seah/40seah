@@ -13,8 +13,12 @@ import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_pin
+import app.fortyseah.luach.ui.res.today_options
+import app.fortyseah.luach.ui.res.today_share
+import app.fortyseah.luach.ui.res.today_stay_on
 import app.fortyseah.luach.ui.today.TodayBanner
 import app.fortyseah.luach.ui.today.TodayTab
 import app.fortyseah.screenkit.FONT_SCALES
@@ -28,6 +32,7 @@ import app.fortyseah.screenkit.performNamed
 import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.texts
 import app.fortyseah.testing.EARLY_TZEIS
@@ -124,6 +129,23 @@ class TodayScreenshotTest : LuachScreenshots() {
                     // The cards slide to both sides and back.
                     it.settle(it.settle(opened))
                 }
+                whole(
+                    "pulled-down",
+                    check = { scene ->
+                        fun across(name: StringResource) = scene.nodeNamed(string(name)).positionInRoot.x
+                        val others = listOf(Res.string.today_stay_on, Res.string.today_share).map(::across)
+                        val isBefore =
+                            others.all {
+                                if (rtl) {
+                                    across(Res.string.alerts) > it
+                                } else {
+                                    across(Res.string.alerts) <
+                                        it
+                                }
+                            }
+                        assertTrue(isBefore, "the bell is across from the other icons in $suffix")
+                    },
+                ) { it.settle(it.tapOn(it.nodeNamed(string(Res.string.today_options)), it.settle(0))) }
                 val pinned = model().apply { todays.put(EVERYTHING.take(2)) }
                 whole("held", pinned) {
                     val opened = it.settle(0)

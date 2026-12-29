@@ -61,6 +61,7 @@ import app.fortyseah.luach.ui.LuachSetting
 import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.model.arranged
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tile_added
@@ -130,6 +131,8 @@ internal fun TodayTab(
     PullDown(
         stringResource(Res.string.today_options),
         strip = {
+            val alerts = stringResource(Res.string.alerts)
+            IconAction(LineIcon.BELL, alerts, { model.pages.push(LuachPage.Card.ALERTS) }, filled = true)
             Spacer(Modifier.weight(1f))
             IconToggle(LineIcon.LIGHT, stringResource(Res.string.today_stay_on), staysOn) { staysOn = it }
             ShareAction(model, today, place)

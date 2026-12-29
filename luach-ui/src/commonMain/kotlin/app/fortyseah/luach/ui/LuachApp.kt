@@ -142,9 +142,10 @@ private fun SheetOf(
 ) {
     val sheet = remember(zman, date, model.revision, place, now) { model.zmanSheet(zman, date, place, now) }
     ZmanSheetPage(sheet, place, model.shitos.rules, { model.openZman = null }) {
-        if (zman in TileGroup.DAY_ZMANIM) {
-            val may = remember(zman, model.revision) { zman in model.todays.mayLead }
-            Section(null) {
+        Section(null) {
+            AlertsOfZman(model, zman)
+            if (zman in TileGroup.DAY_ZMANIM) {
+                val may = remember(zman, model.revision) { zman in model.todays.mayLead }
                 ToggleRow(stringResource(Res.string.zman_may_lead), may, { model.todays.letLead(zman, it) })
             }
         }

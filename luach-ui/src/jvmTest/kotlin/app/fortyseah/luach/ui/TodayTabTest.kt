@@ -6,6 +6,8 @@ import app.fortyseah.design.res.remove
 import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.luach.ui.model.pinned
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alert_for_zman
+import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.card_next
 import app.fortyseah.luach.ui.res.card_over
 import app.fortyseah.luach.ui.res.kiddush_levana
@@ -46,6 +48,8 @@ import app.fortyseah.screenkit.string
 import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.zmanim.Alert
+import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
@@ -62,6 +66,7 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -331,6 +336,51 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertEquals(2, texts().count { it == "Chatzos" }, "on the banner, and on the next zman's own tile")
             assertFalse(string(Res.string.zman_short_plag) in texts(), "${texts()}")
         }
+    }
+
+    @Test
+    fun theBellInThePullDownOpensAlerts() =
+        onToday {
+            tapInPullDown(string(Res.string.today_options), string(Res.string.alerts))
+            assertEquals(LuachPage.Card.ALERTS, model.pages.pages.last())
+        }
+
+    @Test
+    fun aZmansSheetOpensANewAlertForIt() {
+        model.openZman = Zman.SUNRISE to brooklyn.dateOf(model.now())
+        onToday {
+            tap(string(Res.string.alert_for_zman))
+            val page = assertIs<LuachPage.OfAlert>(model.pages.pages.last())
+            assertTrue(page.isNew)
+            assertEquals(AlertOf.OfZman(Zman.SUNRISE), page.alert.of)
+            assertNull(model.openZman, "the sheet does not lie over it")
+        }
+    }
+
+    @Test
+    fun aZmanWithAnAlertSaysHowLongBeforeAndOpensItAndWithTwoOpensAlerts() {
+        fun alert(
+            id: String,
+            minutes: Int,
+            isOn: Boolean = true,
+        ) = Alert(id, AlertOf.OfZman(Zman.SUNSET), minutes, isOn).also(model.alerts::save)
+
+        fun opens(
+            said: String,
+            page: LuachPage,
+        ) {
+            model.openZman = Zman.SUNSET to brooklyn.dateOf(model.now())
+            onToday {
+                assertTrue(said in texts(), "${texts()}")
+                tap(string(Res.string.alert_for_zman))
+                assertEquals(page, model.pages.pages.last())
+            }
+        }
+        model.alerts.save(Alert("shema", AlertOf.OfZman(LuachZman.LATEST_SHEMA), 35))
+        opens("20 minutes before", LuachPage.OfAlert(alert("a", 20), isNew = false))
+        opens("20 minutes before · Off", LuachPage.OfAlert(alert("a", 20, isOn = false), isNew = false))
+        alert("b", 5)
+        opens("20 minutes before · Off\n5 minutes before", LuachPage.Card.ALERTS)
     }
 
     @Test

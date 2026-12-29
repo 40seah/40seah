@@ -205,6 +205,7 @@
     <string name="alert_not_allowed">The phone does not let them show</string>
     <string name="alert_exact">Allow alerts at the exact minute</string>
     <string name="alert_exact_note">Until then they may come up to 10 minutes early</string>
+    <string name="alert_for_zman">Alert me before it</string>
     <string name="alert_before">%1$s before</string>
     <string name="alert_zman_at">%1$s at %2$s</string>
     <string name="alert_omer_day">%1$s, day %2$s</string>

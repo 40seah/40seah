@@ -205,6 +205,7 @@
     <string name="alert_not_allowed">הטלפון לא מאפשר להציג אותן</string>
     <string name="alert_exact">אישור התראות בדקה המדויקת</string>
     <string name="alert_exact_note">עד אז הן עשויות להגיע עד 10 דקות לפני הזמן</string>
+    <string name="alert_for_zman">התראה לפני הזמן</string>
     <string name="alert_before">%1$s לפני</string>
     <string name="alert_zman_at">%1$s בשעה %2$s</string>
     <string name="alert_omer_day">%1$s, יום %2$s</string>
