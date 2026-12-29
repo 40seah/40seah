@@ -1486,7 +1486,8 @@ keep the exact moment.
 - `ravQuestions`: the questions for her rav that a timeline's notices raise, each once, up to a moment.
 - `dayOf`, `dayInDoubt`: the Hebrew day a moment counts as in the days before the hefsek of a cycle (after a first
   sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;
-  and whether a sighting then asks a rav. Never work out the day of a moment anywhere else.
+  and whether the day of a sighting then is in doubt, so that the later one counts. Never work out the day of a
+  moment anywhere else.
 - `dayInProgress`: the civil date of the day in progress at a moment: the calendar's at night, and by day the day's
   own, also where the sun sets after 12 AM (ADR 0123). Today, the day a bedikah counts for and a hefsek's deadline go
   by it.
