@@ -120,6 +120,10 @@ subprojects {
                         from(texts)
                         from(texts.dir("values-he")) { into("values-iw") }
                         from(texts.dir("values-yi")) { into("values-ji") }
+                        // Mekoros is written in English and Hebrew alone, so Yiddish gets the Hebrew (ADR 0155).
+                        listOf("values-yi", "values-ji").forEach { yiddish ->
+                            from(texts.file("values-he/mekoros.xml")) { into(yiddish) }
+                        }
                         changelogs?.let { folder ->
                             from(folder) {
                                 include("CHANGELOG*.md")
