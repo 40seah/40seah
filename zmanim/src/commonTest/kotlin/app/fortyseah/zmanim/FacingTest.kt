@@ -39,7 +39,7 @@ class FacingTest {
 
     @Test
     fun whichMarkStartsLargeIsNotByTheLine() {
-        for (place in listOf(TestPlaces.brooklyn, TestPlaces.losAngeles, TestPlaces.melbourne, johannesburg)) {
+        for (place in listOf(TestPlaces.brooklyn, TestPlaces.fairbanks, TestPlaces.melbourne, johannesburg)) {
             assertEquals(place.facing(byTheMap).large, place.facing(shortest).large, place.label)
         }
     }
