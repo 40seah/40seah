@@ -205,6 +205,7 @@ object SettingsCodec {
                 it.haflagahCount
             }, { r, v -> r.copy(haflagahCount = v) }),
             haflagah.choice<HaflagahKept>("longer-interval", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
+            haflagah.choice<Kept>("equal-onahs", { it.equalOnahs }, { r, v -> r.copy(equalOnahs = v) }),
             hachodesh.choice<KavuaPastShortMonth>(
                 "kavua-past-a-short-month",
                 { it.kavuaPastShortMonth },

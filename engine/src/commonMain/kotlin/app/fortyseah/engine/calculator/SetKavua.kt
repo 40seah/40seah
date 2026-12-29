@@ -83,13 +83,18 @@ internal class SetKavua(
     fun inEffectAt(slot: OnahSlot): Boolean = slot >= setSlot && aside.none { slot in it } && !waitsAt(slot)
 
     /**
-     * For intervals: the onah numbered [interval] from [s], in the kavua's own onah, where every period on it
-     * must fall (Code of Jewish Family Purity, p. 80).
+     * For intervals: the onah numbered [interval] from [s], for one in days in the kavua's own onah, where every
+     * period on it must fall (Code of Jewish Family Purity, p. 80).
      */
     fun after(
         s: Source,
         interval: Int,
-    ): OnahSlot? = flows.afterInterval(s, OnahSlot(s.slot.dayDate, pattern.onah), interval)
+    ): OnahSlot? =
+        if (pattern.kind == KavuaKind.EQUAL_ONAHS) {
+            s.slot.onahNumbered(interval)
+        } else {
+            flows.afterInterval(s, OnahSlot(s.slot.dayDate, pattern.onah), interval)
+        }
 
     fun setAside(from: OnahSlot) {
         aside += Stretch(from)

@@ -96,6 +96,7 @@ class SettingsTest {
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
                 "vestos.kavua-after-birth" to "exempt-24-months",
                 "vestos.months-after-a-birth" to "leap-month-counted",
+                "vestos.equal-onahs" to "not-kept",
                 "vestos.after-a-miscarriage" to "like-a-birth-after-40-days",
                 "vestos.kavua-within-24-months" to "lechumra",
             )

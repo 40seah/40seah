@@ -41,6 +41,7 @@ import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
+import app.fortyseah.ui.res.kavua_equal_onahs
 import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
 import app.fortyseah.ui.res.kavua_haflagah_onahs
@@ -419,6 +420,10 @@ fun kavuaText(pattern: KavuaPattern): String {
                 )
             }
 
+            KavuaKind.EQUAL_ONAHS -> {
+                stringResource(Res.string.kavua_equal_onahs, pattern.value.toString())
+            }
+
             KavuaKind.YOM_HACHODESH -> {
                 stringResource(Res.string.kavua_hachodesh, pattern.value.toString())
             }
@@ -443,6 +448,8 @@ fun kavuaText(pattern: KavuaPattern): String {
                 stringResource(Res.string.kavua_dilug_hachodesh, pattern.value.toString(), step)
             }
         }
+    // By day and by night in turn, it has no onah of its own.
+    if (pattern.kind == KavuaKind.EQUAL_ONAHS) return what
     return stringResource(Res.string.kavua_line, onahName(pattern.onah), what)
 }
 

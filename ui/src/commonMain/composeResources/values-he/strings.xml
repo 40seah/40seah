@@ -488,6 +488,8 @@
     <string name="option_onahs_from_end_of_flow_short">בעונות, מההפסק</string>
     <string name="rule_vestos_longer_interval">הפלגה ארוכה אחרי קצרה</string>
     <string name="rule_vestos_longer_interval_short">הפלגה ארוכה</string>
+    <string name="rule_vestos_equal_onahs">הפלגות השוות בעונות ולא בימים</string>
+    <string name="rule_vestos_equal_onahs_short">שוות בעונות</string>
     <string name="option_until_passed">חוששים לה עד שתבוא הפלגה ארוכה ממנה או שווה לה</string>
     <string name="option_until_passed_short">עד הפלגה ארוכה או שווה</string>
     <string name="option_at_most_three_shorter">חוששים לה לכל היותר במשך שלוש הפלגות קצרות</string>
@@ -740,6 +742,7 @@
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">כל %1$s ימים</string>
     <string name="kavua_haflagah_onahs">כל %1$s עונות</string>
+    <string name="kavua_equal_onahs">כל %1$s עונות, פעם ביום ופעם בלילה</string>
     <string name="kavua_hachodesh">יום %1$s בכל חודש עברי</string>
     <string name="kavua_weekday">אותו יום בשבוע כל %1$s שבועות</string>
     <string name="kavua_sirug">יום %1$s לחודש העברי, כל חודשיים</string>

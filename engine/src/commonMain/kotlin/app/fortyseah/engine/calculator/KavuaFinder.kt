@@ -152,7 +152,8 @@ internal class KavuaFinder(
             if (inOnahs) sightingIds.containsAll(weekday.sightingIds) else weeksApart(value) == weekday.value
 
     private fun KavuaPattern.sameVesesAs(other: KavuaPattern): Boolean =
-        kind == other.kind && value == other.value && step == other.step && onah == other.onah &&
+        kind == other.kind && value == other.value && step == other.step &&
+            (onah == other.onah || kind == KavuaKind.EQUAL_ONAHS) &&
             kind != KavuaKind.DILUG_HAFLAGAH && kind != KavuaKind.DILUG_YOM_HACHODESH
 
     /**
@@ -213,7 +214,7 @@ internal class KavuaFinder(
         when {
             p.kind.byInterval -> {
                 // The interval expected next: fixed, or growing by the step with each match.
-                var expected = if (p.kind == KavuaKind.HAFLAGAH) p.value else p.value + p.step * fixed.kavuaTimes
+                var expected = p.value + p.step * fixed.kavuaTimes
                 var last = kavuaSources[start]
                 k.expect(k.setSlot, expected)
                 for (j in start + 1 until kavuaSources.size) {
@@ -355,7 +356,7 @@ internal class KavuaFinder(
                 months.dilugMonthDate(date)?.plusDays(p.step)
             }
 
-            KavuaKind.HAFLAGAH, KavuaKind.DILUG_HAFLAGAH -> {
+            KavuaKind.HAFLAGAH, KavuaKind.EQUAL_ONAHS, KavuaKind.DILUG_HAFLAGAH -> {
                 null
             }
         }

@@ -484,6 +484,8 @@
     <string name="option_onahs_from_end_of_flow_short">אין עונות, פונעם הפסק טהרה</string>
     <string name="rule_vestos_longer_interval">א לענגערע הפלגה נאך א קורצערע</string>
     <string name="rule_vestos_longer_interval_short">לענגערע הפלגה</string>
+    <string name="rule_vestos_equal_onahs">הפלגות גלייך אין עונות, נישט אין טעג</string>
+    <string name="rule_vestos_equal_onahs_short">גלייך אין עונות</string>
     <string name="option_until_passed">מען היט אפ ביז עס קומט א הפלגה וואס איז אזוי לאנג אדער לענגער</string>
     <string name="option_until_passed_short">ביז אזוי לאנג אדער לענגער</string>
     <string name="option_at_most_three_shorter">מען היט אפ ביז דריי קורצערע הפלגות</string>
@@ -736,6 +738,7 @@
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">יעדע %1$s טעג</string>
     <string name="kavua_haflagah_onahs">יעדע %1$s עונות</string>
+    <string name="kavua_equal_onahs">יעדע %1$s עונות, איין מאל בייטאג און איין מאל ביינאכט</string>
     <string name="kavua_hachodesh">טאג %1$s פון יעדן אידישן חודש</string>
     <string name="kavua_weekday">דער זעלבער וואכנטאג יעדע %1$s וואכן</string>
     <string name="kavua_sirug">טאג %1$s פון יעדן צווייטן אידישן חודש</string>

@@ -4,6 +4,7 @@ import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPastShortMonth
 import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.Kept
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.zmanim.HalachicClock
@@ -47,11 +48,12 @@ internal class KavuaPatterns(
         }
         val m = fixed.kavuaTimes
 
-        // Each period of a kavua, the first one too, in the same onah (Code of Jewish Family Purity, pp. 67 and 80).
+        // Each period of a kavua in days, the first one too, in the same onah (Code of Jewish Family Purity, pp. 67, 80).
         fun linked(j: Int) = ks[j].slot.onah == ks[j - 1].slot.onah
 
         // Fixed interval, and one of days alone, for a whole number of weeks; dilug of the interval.
         val intervals = Run()
+        val onahs = Run()
         val days = Run()
         var dilugStart = 0
         var dilugLength = 0
@@ -60,8 +62,21 @@ internal class KavuaPatterns(
         var lastInterval = 0
         for (j in 1 until ks.size) {
             val n = flows.intervalAt(ks, j)
-            intervals.add(j, n.takeIf { linked(j) })
+            // Counted in onahs, their number alone has to be the same (SAH 189 s.k. 36; TK 24:47).
+            intervals.add(j, n.takeIf { flows.inOnahs || linked(j) })
             if (intervals.length >= m) record(KavuaKind.HAFLAGAH, intervals.value, 0, intervals.first(m, ks))
+            // Equal in onahs and not in days, by day and by night in turn (SSH 189:13 n. א, p. קיט).
+            if (ves.equalOnahs == Kept.KEPT) {
+                onahs.add(
+                    j,
+                    ks
+                        .previousOf(j)
+                        ?.slot
+                        ?.onahNumberOn(ks[j].slot)
+                        .takeUnless { linked(j) },
+                )
+                if (onahs.length >= m) record(KavuaKind.EQUAL_ONAHS, onahs.value, 0, onahs.first(m, ks))
+            }
             // A weekday vest: from four periods; by the setting from three, in full or lechumra until the fourth.
             val weekdays = ves.weekdayVest.intervals ?: m
             days.add(j, ks.daysAt(j).takeIf { linked(j) })
@@ -214,7 +229,7 @@ internal class KavuaPatterns(
         }
     }
 
-    /** A run of equal intervals between periods, each of them in the same onah. */
+    /** A run of equal intervals between periods. */
     private class Run {
         var value = 0
             private set
@@ -222,7 +237,7 @@ internal class KavuaPatterns(
             private set
         private var start = 0
 
-        /** Adds the interval before the [j]th period; null, one unknown or between two onahs, ends the run. */
+        /** Adds the interval before the [j]th period; null, one unknown or that cannot be in such a run, ends it. */
         fun add(
             j: Int,
             interval: Int?,

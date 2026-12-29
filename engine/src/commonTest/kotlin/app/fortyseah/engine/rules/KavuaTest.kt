@@ -388,6 +388,87 @@ class KavuaTest {
         assertEquals(listOf("haflagah28"), t.kinds("day of 2027-04-21"))
     }
 
+    private val ashkenazi = Presets.of(PresetId.GENERAL_ASHKENAZI)
+
+    /** Periods of 56 onahs, by night and by day in turn, both onahs counted: intervals of 29 and 28 days. */
+    private fun every56Onahs(times: Int) =
+        History().apply {
+            listOf("2027-01-02T22:00", "2027-01-30T10:00", "2027-02-26T22:00", "2027-03-26T10:00")
+                .take(times)
+                .forEach(::sighting)
+        }
+
+    @Test
+    fun threeEqualIntervalsInOnahsAreKeptLechumraForGeneralAshkenazi() {
+        // Four periods: "דכשרואים שנקבע במספר עונות שוה הוי וסת לעונות לחומרא" (SSH 189:13 n. א, p. קיט).
+        val t = every56Onahs(times = 4).timeline("2027-03-27", "2027-04-30", ashkenazi)
+        val kavua = t.kavuahs.single()
+        assertTrue(kavua.pattern.lechumra && !kavua.cancelsOnahBeinonis)
+        assertTrue("kavua-equal-onahs" in t.kinds("night of 2027-04-22"))
+        // Beside it, the vestos of every period, and nothing to ask.
+        assertTrue("haflagah28" in t.kinds("day of 2027-04-22") && "beinonis30" in t.kinds("day of 2027-04-24"))
+        assertTrue(t.kavuaSuggestions.isEmpty() && t.flags.none { it.question != null }, "${t.flags}")
+        // Never kept before it is set, nor for a minhag that counts days alone.
+        val three = every56Onahs(times = 3).timeline("2027-02-28", "2027-04-15", ashkenazi)
+        assertTrue(three.kavuahs.isEmpty())
+        PresetId.bases.filter { PresetId.GENERAL_ASHKENAZI !in listOf(it, it.root) }.forEach {
+            val theirs = every56Onahs(times = 4).timeline("2027-03-27", "2027-04-30", Presets.of(it))
+            assertTrue(theirs.kavuahs.isEmpty() && theirs.kavuaSuggestions.isEmpty(), it.key)
+        }
+    }
+
+    @Test
+    fun forChabadEqualIntervalsInOnahsSetAVestInFullThoughTheFirstPeriodWasInTheOtherOnah() {
+        // "רק כאשר כל שלושת ההפלגות ... תהיינה באותו מספר עונות" (TK 24:47, p. תרכד), as SAH 189 s.k. 36: the first by
+        // night, then three by day, each in onah 46 from the night after the hefsek.
+        val h = History()
+        h.sighting("2027-01-03T03:00")
+        h.hefsek("2027-01-07T16:00")
+        for (day in listOf("2027-01-30", "2027-02-26", "2027-03-25").map(LocalDate::parse)) {
+            h.sighting("${day}T10:00")
+            h.hefsek("${day.plusDays(4)}T16:00")
+        }
+        val t = h.timeline("2027-03-30", "2027-04-30", Presets.of(PresetId.CHABAD))
+        assertEquals(listOf(KavuaKind.HAFLAGAH to 46), t.kavuahs.map { it.pattern.kind to it.pattern.value })
+        assertFalse(
+            t.kavuahs
+                .single()
+                .pattern.lechumra,
+        )
+        assertTrue("kavua-haflagah46-onahs" in t.kinds("day of 2027-04-21"))
+    }
+
+    @Test
+    fun equalIntervalsInOnahsAllByDayAreTheIntervalInDaysAlone() {
+        val t = every28Days().timeline("2027-04-01", "2027-04-30", ashkenazi)
+        assertEquals(listOf(KavuaKind.HAFLAGAH), t.kavuahs.map { it.pattern.kind })
+    }
+
+    @Test
+    fun equalIntervalsInOnahsAreSetAsideByThreePassesAndComeBackAfterOnePeriodOnThem() {
+        val passes = ashkenazi.uprootedByPasses()
+        val h = every56Onahs(times = 4)
+        h.sightings("10:00", "2027-04-28", "2027-06-02", "2027-07-03")
+        val aside = h.timeline("2027-07-04", "2027-08-10", passes)
+        assertTrue(aside.kavuahs.single().uprootedBy(h.at("2027-08-01T12:00")))
+        assertTrue(aside.onahs.none { "kavua-equal-onahs" in it.kinds() })
+        // Onah 56 from 3 July by day is the night after 30 July; onah 56 from then is the day of 27 August.
+        h.sighting("2027-07-30T22:00")
+        val back = h.timeline("2027-07-31", "2027-08-31", passes)
+        assertNull(back.kavuahs.single().uprootedFrom)
+        assertTrue("kavua-equal-onahs" in back.kinds("day of 2027-08-27"))
+    }
+
+    @Test
+    fun equalIntervalsInOnahsThatBeginAgainAreOneVest() {
+        val h = every56Onahs(times = 4)
+        h.sighting("2027-04-10T10:00")
+        listOf("2027-05-07T22:00", "2027-06-04T10:00", "2027-07-01T22:00").forEach(h::sighting)
+        val t = h.timeline("2027-07-02", "2027-08-10", ashkenazi)
+        assertEquals(1, t.kavuahs.size, "${t.kavuahs}")
+        assertTrue("kavua-equal-onahs" in t.kinds("day of 2027-07-29"))
+    }
+
     @Test
     fun anEarlyPeriodIsNotAMiss() {
         // After the kavua of 20, a period 15 days on, then two of 25 days (p. 82).

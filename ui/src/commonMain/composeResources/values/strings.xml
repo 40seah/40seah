@@ -492,6 +492,8 @@
     <string name="option_onahs_from_end_of_flow_short">Onahs, from hefsek</string>
     <string name="rule_vestos_longer_interval">A longer interval after a shorter one</string>
     <string name="rule_vestos_longer_interval_short">Longer interval</string>
+    <string name="rule_vestos_equal_onahs">Equal in onahs, not in days</string>
+    <string name="rule_vestos_equal_onahs_short">Equal in onahs</string>
     <string name="option_until_passed">Kept until a later interval is as long or longer</string>
     <string name="option_until_passed_short">Until passed</string>
     <string name="option_at_most_three_shorter">Kept for at most three shorter intervals</string>
@@ -744,6 +746,7 @@
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">every %1$s days</string>
     <string name="kavua_haflagah_onahs">every %1$s onahs</string>
+    <string name="kavua_equal_onahs">every %1$s onahs, by day and by night in turn</string>
     <string name="kavua_hachodesh">day %1$s of each Hebrew month</string>
     <string name="kavua_weekday">the same weekday every %1$s weeks</string>
     <string name="kavua_sirug">day %1$s of every second Hebrew month</string>

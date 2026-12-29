@@ -776,6 +776,21 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds it: DTH 7:13, p. 103 [101] ("בחשוב ההפלגה יום הראיה עולה לכאן ולכאן, דהינו שיום זה נספר כיום האחרון של ההפלגה הקודמת וכיום הראשון של ההפלגה העתידה"), repeated in 7:34, p. 110 [108]; DTH 7:12, p. 103 [101] ("בכ' תשרי"); DTH 7:34 to 7:35, p. 110 [108] ("58 ימים (שלש הפלגות של 20, שהרי יום הראיה עולה לכאן ולכאן)"); DTH Q&A ט, p. 109 [107] ("ת: דוקא ימים"); DTH Q&A ה and the Q&A after it, p. 103 [101] ("ש: האם אין צריך לחוש אפילו לחומרא לדעת השו"ע הרב (ס"ק ג') והטהרת ישראל (ס"ק כ') שיש לחשב וסת ההפלגה מסוף ראיה לתחילת ראיה? ת: נכון"; posthumous edition only); DT p. עא [80] ("הרואה בא' תשרי, ולאחר 20 יום בכ' תשרי"; "ומיוסד על ההפרש שיש בין תחילת ראיה אחת לתחילת הראיה הבאה"); KDH 155 n. ו, p. תקצח [620] ("הפלגה מונין מתחלת ראיה אחת לתחלת ראיה שניה")
   - Who holds otherwise: DT p. סו [75] and p. סח [77] count exclusively ("בכ"א תשרי"; "לפני 25 יום ... ולכ"ו תשרי"); DTH 7:20, p. 106 [104] keeps the example of p. סח without the number or the date ("צריכה לחשש להפלגתה האחרונה"). DT p. סז [76] mixes the two (16 days, then 2 Cheshvan), though its 40-day example on the same page counts the day of the sighting as day 1 ("ל־40 יום אחרי א' תשרי (י' חשון)"); DTH corrects both (7:12, 7:16: 17 days, 3 Cheshvan); and DT p. עב [81] reckons three haflagos of 20 as "60 יום (3 × 20)", which DTH 7:35, p. 110 [108] corrects to 58 (above). Onahs from the end of the flow: SAH; Taharas Yisrael (as DTH cites it)
 
+### `vestos.equal-onahs`: Equal in onahs, not in days
+
+- `chassidish`: No vest kavua (`NOT_KEPT`) **(ADR 0148)**
+  - Who holds it: NG Niddah 95:1, pp. תתס to תתסא [52834:316 to 317]: by days, and every sighting in one onah ("ונתקבל הוראה כשיטה השניה", and its n. ד: "כן נתפשט הוראה בבי מדרשא", the Noda BiYehuda, the Chazon Ish and the Rav of Papa); BB 8:7 n. יא ("ולמעשה נוהגין לחשוב מספר הימים ולא העונות")
+  - Who holds otherwise: A vest kavua: R. David Tevele (in Noda BiYehuda Tinyana YD 83) and the Tiferes LeMoshe, in NG 95:1 n. א, p. תתנז [313]; lechumra: SSH, as in the General Ashkenazi cell
+- `general-ashkenazi`: Kept lechumra from four periods with three equal numbers of onahs between them, by day and by night in turn, beside the ordinary vestos; never kept before that (`KEPT`) **(ADR 0148)**
+  - Who holds it: SSH 189:13 n. א, pp. קיח to קיט [50386:125 to 126] ("אם כבר ראתה ג"פ למנין עונות שוה - כגון נ"ח עונות - הוי וסת קבוע"; "וכן נראה למעשה דכשרואים שנקבע במספר עונות שוה הוי וסת לעונות לחומרא"), from the Tiferes LeMoshe; both the first onah and the last are counted, from onset to onset (there: by day, and after 29 days by night, is 56 onahs)
+  - Who holds otherwise: No vest kavua: the Pri Deah, from the Noda BiYehuda (there); NG, as in the Chassidish cell
+- `chabad`: Not needed: every interval is counted in onahs, from the hefsek, and three equal ones set the ordinary vest kavua in full, whichever onah the first period was in (`NOT_KEPT`) **(ADR 0148)**
+  - Who holds it: TK 24:47, p. תרכד [26966:266] ("רק כאשר כל שלושת ההפלגות המרכיבות את הקביעות תהיינה באותו מספר עונות - רק אז נקבע לה ווסת להפלגה"), from SAH 189 s.k. 36, whose example is by night and by day in turn; KDT 8:9, p. ל [181658:46]
+  - Who holds otherwise: as Chassidish; in days and only in one onah: the other poskim, TK there
+- `shulchan-aruch`: No vest kavua (`NOT_KEPT`) **(ADR 0148)**
+  - Who holds it: SA 189:13, p. עב [147781:95] ("אלא אם כן יהיו כולם בעונה אחת"; "ואם ראתה פעמים ביום ופעמים בלילה שלא על הסדר ... חוששת לאחרונה בלבד"); Noda BiYehuda Tinyana YD 83, in PT 189:9, pp. עב to עה [95 to 98]
+  - Who holds otherwise: as Chassidish
+
 ### `vestos.longer-interval`: A longer interval after a shorter cycle
 
 - `chassidish`: Kept until a later interval is as long or longer (`UNTIL_PASSED`)

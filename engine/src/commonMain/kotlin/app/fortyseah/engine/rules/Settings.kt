@@ -175,6 +175,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -807,6 +808,8 @@ data class VestosRules(
     val beinHashmashosSighting: BeinHashmashosSighting,
     val haflagahCount: HaflagahCount,
     val haflagahKept: HaflagahKept,
+    /** Three equal intervals in onahs, by day and by night in turn, so not equal in days: kept lechumra. */
+    val equalOnahs: Kept,
     /** A yom hachodesh that fell during a later flow, carried a month. */
     val yomHachodeshDuringFlow: Kept,
     val yomHachodeshMissingDay: MissingMonthDay,
