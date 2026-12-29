@@ -40,7 +40,7 @@ app does not step in. Each ruling, with its page, is in its cell of `docs/preset
     sunset by the Sephardi presets (`LATER_DAY`). The note on Today says only that it counts as a night sighting.
   - A hefsek entered after sunset counts for the next day, in every preset, but for the 13.5 seasonal minutes of R. Ovadia
     Yosef (ADR 0150). The app says that and no more: she may have pressed the button later than she made it, and can set
-    the time.
+    the time. Where a line about mikvah night stands, such as to stay apart that night, Today shows that one instead.
   - A Chassidish mikvah night on the night of day 30, after a period that began by day, is postponed as after one by
     night (Berachas Yehudah 5:20, p. צז).
   - For R. Ovadia Yosef onah beinonis is kept again after a birth, also by one whose long cycles had set it aside.

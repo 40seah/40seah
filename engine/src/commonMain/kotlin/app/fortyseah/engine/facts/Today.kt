@@ -36,7 +36,7 @@ enum class Action(
 
 /**
  * What Today names of the period in progress, by its [flag] and by [with] too if it has one: first a mikvah too
- * early or a hefsek that was none, then what a rav is asked, then the rest.
+ * early or a hefsek that was none, then what a rav is asked, then mikvah night, then the hefsek and the rest.
  */
 enum class Caution(
     val flag: FlagKind,
