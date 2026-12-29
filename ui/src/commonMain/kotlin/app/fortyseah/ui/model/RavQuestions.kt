@@ -15,18 +15,21 @@ data class RavPage(
     val raised: List<RavQuestion>,
     val others: List<RavQuestion>,
     val answered: Map<RavQuestion, String>,
-)
+) {
+    val isEmpty get() = raised.isEmpty() && others.isEmpty() && answered.isEmpty()
+}
 
 /**
- * Lists the questions [raised] now, then every rule [settings] leave to her rav not yet answered; a notice only is
- * listed when it is raised.
+ * Lists the questions [raised] now, then every rule [settings] leave to her rav not yet answered; a question with no
+ * rule of its own is listed only when it is raised.
  */
 fun ravPage(
     raised: List<RavQuestion>,
     settings: HalachicSettings,
 ): RavPage {
     val answered = settings.ravAnswers
-    val others = RavQuestion.entries.filter { it in settings.leftToRav && it !in raised && it !in answered }
+    val left = SettingsCodec.rules.mapNotNull { it.question }.filter { it in settings.leftToRav }
+    val others = left - raised.toSet() - answered.keys
     return RavPage(raised, others, answered)
 }
 

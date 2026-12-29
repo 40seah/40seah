@@ -82,7 +82,6 @@ import app.fortyseah.ui.res.status_next_onah_tonight
 import app.fortyseah.ui.res.status_night_onah
 import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.status_onah_times_reason
-import app.fortyseah.ui.res.status_predictions_paused
 import app.fortyseah.ui.res.status_prepare_after_shabbos
 import app.fortyseah.ui.res.status_prepare_after_yomtov
 import app.fortyseah.ui.res.status_prepare_shabbos
@@ -245,7 +244,7 @@ private val StatusLine.namesCity: Boolean
             StatusLine.BeforeMikvah,
             is StatusLine.OnahNow,
             is StatusLine.ShailahPending,
-            StatusLine.PredictionsPaused,
+            is StatusLine.PredictionsPaused,
             StatusLine.BedikahNeeded,
             is StatusLine.BedikahBestOn,
             is StatusLine.BedikahMissing,
@@ -353,8 +352,8 @@ fun statusText(
             stringResource(Res.string.status_shailah_pending, dayMonthText(line.date))
         }
 
-        StatusLine.PredictionsPaused -> {
-            stringResource(Res.string.status_predictions_paused)
+        is StatusLine.PredictionsPaused -> {
+            stringResource(textNamed("status_vestos_paused_${line.by.name.lowercase()}"))
         }
 
         StatusLine.BedikahNeeded -> {

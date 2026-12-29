@@ -255,16 +255,18 @@ class TabsScreenshotTest : ScreenshotTests() {
         firstRunShots(suffix, rtl)
     }
 
-    /** The questions for her rav (ADR 0087): one open, from a night sighting's day 29, then one answered. */
+    /** The questions for her rav (ADR 0087): one raised by a sighting after sunset, then answered; and none at all. */
     private fun ravShots(
         suffix: String,
         rtl: Boolean,
     ) {
-        val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T21:00") }) }
+        val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T16:55") }) }
         val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.calendar.ravQuestions(now))
+        themed("settings-rav-none-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
+        model.settings.choosePreset(PresetId.SHULCHAN_ARUCH)
+        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
-        model.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, "earlier-day")
         lightAndDark("settings-rav-answered-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
     }
 

@@ -139,12 +139,12 @@ class AppModelTest {
 
     @Test
     fun aBedikahDoneAgainInTimeAfterOneTooEarlyIsSavedAndShown() {
-        // Synthetic: day 1's morning bedikah at 6:30 AM, before sunrise, counts for nothing; Done on its reminder later
+        // Synthetic: day 1's morning bedikah at 5 AM, before dawn, counts for nothing; Done on its reminder later
         // the same day saves one in time, which shows.
         store.add(sampleSeparation())
         now = Instant.parse("2026-12-04T16:00:00Z")
         val day1 = LocalDate(2026, 12, 4)
-        val early = Instant.parse("2026-12-04T11:30:00Z")
+        val early = Instant.parse("2026-12-04T10:00:00Z")
         store.entries.add(EntryType.BEDIKAH, early, brooklyn, slot = BedikahSlot.OfDay(1))
         assertEquals(
             false,
@@ -168,6 +168,7 @@ class AppModelTest {
 
     @Test
     fun herRavsAnswerToBeAskedEachTimeKeepsTheQuestionRaised() {
+        // Synthetic: a night sighting, the onah before whose day 30 is asked about.
         store.add(History(brooklyn).apply { sighting("2026-11-29T21:00") })
         now = Instant.parse("2026-12-30T15:00:00Z")
         model.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, RAV_EACH_TIME)
@@ -176,15 +177,16 @@ class AppModelTest {
 
     @Test
     fun herRavsAnswerEndsItsQuestionAndCanBeTakenBack() {
-        // Synthetic: a night sighting keeps day 29's day onah by the stricter default.
-        store.add(History(brooklyn).apply { sighting("2026-11-29T21:00") })
-        now = Instant.parse("2026-12-30T15:00:00Z")
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.calendar.ravQuestions(now))
-        model.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS !in model.calendar.ravQuestions(now))
-        assertEquals(PresetId.CHASSIDISH, model.settings.halachic().preset)
-        model.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in model.calendar.ravQuestions(now))
+        // Synthetic: a sighting a few minutes after sunset counts for the next day by the stricter default.
+        model.settings.choosePreset(PresetId.SHULCHAN_ARUCH)
+        store.add(History(brooklyn).apply { sighting("2026-11-29T16:45") })
+        now = Instant.parse("2026-11-30T15:00:00Z")
+        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
+        model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, "earlier-day")
+        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET !in model.calendar.ravQuestions(now))
+        assertEquals(PresetId.SHULCHAN_ARUCH, model.settings.halachic().preset)
+        model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, null)
+        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
     }
 
     @Test
@@ -1371,16 +1373,16 @@ class AppModelTest {
 
     @Test
     fun aBedikahEnteredBeforeItsDayMayBeginFillsThatDaysMorning() {
-        // Synthetic: 6:30 AM on Wednesday Dec 9, day 6, before sunrise: too early, and shown so on that day.
+        // Synthetic: 5 AM on Wednesday Dec 9, day 6, before dawn: too early, and shown so on that day.
         store.add(sampleSeparation())
-        now = Instant.parse("2026-12-09T11:30:00Z")
+        now = Instant.parse("2026-12-09T10:00:00Z")
         model.bedikos.tapBedikah(todayTicks().first())
         model.saves.confirmed()
         model.entry.press(Action.SIGHTING)
         model.entry.pickType(EntryType.BEDIKAH)
         // It asks for a time on the day that ended; she says it was this morning.
         model.entry.pickDate(LocalDate(2026, 12, 9))
-        model.entry.pickClock(LocalTime(6, 30))
+        model.entry.pickClock(LocalTime(5, 0))
         model.entry.submit()
         assertEquals(BedikahSlot.OfDay(1), model.waiting.bedikahSlot)
         assertNotNull(

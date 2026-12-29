@@ -233,7 +233,7 @@ class ScreenshotTest : ScreenshotTests() {
             StatusLine.BeforeMikvah,
             StatusLine.OnahNow(Onah.NIGHT),
             shailahPending,
-            StatusLine.PredictionsPaused,
+            StatusLine.PredictionsPaused(EntryType.BIRTH),
             StatusLine.BedikahNeeded,
             StatusLine.BedikahBestOn(thursday),
             StatusLine.KavuaSuggested,

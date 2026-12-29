@@ -34,8 +34,10 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RavLine
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.places.PlaceLookup
 import app.fortyseah.shell.LanguageChoices
 import app.fortyseah.shell.SettingsPage
@@ -79,6 +81,7 @@ import app.fortyseah.ui.res.kavua_automatic
 import app.fortyseah.ui.res.kavua_cancels_beinonis
 import app.fortyseah.ui.res.kavua_cancels_beinonis_from_day_30
 import app.fortyseah.ui.res.kavua_explain
+import app.fortyseah.ui.res.kavua_explain_ask_rav
 import app.fortyseah.ui.res.kavua_ignore
 import app.fortyseah.ui.res.kavua_in_doubt
 import app.fortyseah.ui.res.kavua_in_effect
@@ -621,9 +624,11 @@ private fun RuleEditor(
 @Composable
 private fun KavuaChoices(model: AppModel) {
     val state = remember(model.revision) { model.calendar.kavuahs() }
-    Note(stringResource(Res.string.kavua_explain))
+    val settings = model.rememberHalachic()
+    val asksRav = RavLine.STEPPING_PATTERNS in settings.openForRav
+    Note(stringResource(if (asksRav) Res.string.kavua_explain_ask_rav else Res.string.kavua_explain))
     val cancelsText =
-        when (model.rememberHalachic().vestos.besideKavua) {
+        when (settings.vestos.besideKavua) {
             BesideKavua.STRAY_AND_BEINONIS_KEPT -> Res.string.kavua_cancels_beinonis_from_day_30
             BesideKavua.STRAY_KEPT, BesideKavua.KAVUA_ONLY -> Res.string.kavua_cancels_beinonis
         }
@@ -655,8 +660,8 @@ private fun KavuaChoices(model: AppModel) {
                 stringResource(Res.string.kavua_in_doubt).takeIf { kavua.inDoubt && !uprooted },
                 stringResource(Res.string.kavua_uprooted).takeIf { uprooted },
             )
-        // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop; one kept lechumra
-        // until the rav answers has neither, as it cancels nothing and is kept whatever she decides.
+        // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop; one kept
+        // lechumra has neither, as it cancels nothing and is kept whatever she decides.
         Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
             ListRow(kavuaText(pattern), detail = dateLineOrNull(labels))
             if (!pattern.lechumra) {

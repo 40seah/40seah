@@ -24,6 +24,8 @@ import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.kavua_cancels_beinonis
 import app.fortyseah.ui.res.kavua_cancels_beinonis_from_day_30
+import app.fortyseah.ui.res.kavua_explain
+import app.fortyseah.ui.res.kavua_explain_ask_rav
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.Source
@@ -474,6 +476,18 @@ class SettingsModelJvmTest {
         assertEquals(emptyList(), model.settings.shitos().getValue(LuachZman.MIDDAY))
         model.settings.resetShitos()
         assertEquals(startingShitos, model.settings.shitos())
+    }
+
+    @Test
+    fun theVestKavuaPageSendsHerToHerRavOnlyWhereHerMinhagDoes() {
+        // Kitzur Dinei Taharah 8:16: a pattern that moves by steps is asked of a rav.
+        val texts = listOf(Res.string.kavua_explain, Res.string.kavua_explain_ask_rav).map(::string)
+        val model = sampleModel(Instant.parse("2026-12-14T17:00:00Z"))
+        PresetId.bases.forEach { preset ->
+            model.settings.choosePreset(preset)
+            val said = textsDrawn { SettingCard(CardKind.KAVUA, model, platform) }.filter { it in texts }
+            assertEquals(listOf(texts[if (preset == PresetId.CHABAD) 1 else 0]), said, preset.key)
+        }
     }
 
     @Test
