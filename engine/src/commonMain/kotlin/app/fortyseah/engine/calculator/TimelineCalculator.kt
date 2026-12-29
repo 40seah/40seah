@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.PendingShailah
+import app.fortyseah.engine.rules.PlaceLeft
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Timeline
@@ -30,7 +31,9 @@ import kotlin.time.Instant
 internal class TimelineCalculator(
     private val settings: HalachicSettings,
     private val place: Place,
-    private val clock: HalachicClock = HalachicClock(settings.time),
+    /** The places she left on the way to [place]. */
+    private val left: List<PlaceLeft>,
+    private val clock: HalachicClock,
     /** Nights a vest's own onah keeps her from immersing, with the reasons, found by a first pass; else null. */
     private val blockedNights: Map<OnahSlot, List<Reason>>? = null,
     /** The start of the cycle still open, whose times are [place]'s, where she is now (ADR 0082); null at first. */
@@ -61,7 +64,7 @@ internal class TimelineCalculator(
             blocked: Map<OnahSlot, List<Reason>>?,
             openStart: Instant?,
             mikvahs: Map<String, Place>?,
-        ) = TimelineCalculator(settings, place, clock, blocked, openStart, mikvahs).compute(entries, from, to)
+        ) = TimelineCalculator(settings, place, left, clock, blocked, openStart, mikvahs).compute(entries, from, to)
         // The bedikah entries in time order, with where each was recorded.
         val bedikahEntries = entries.filter { it.isBedikah }.sortedBy { it.at }
         // The onah of the latest entry she made, estimates for the days ahead left out: a kavua's onah after it is
@@ -94,7 +97,6 @@ internal class TimelineCalculator(
                 openFrom,
                 mikvahPlaces,
                 blockedNights,
-                settings.leftToRav,
                 flags,
                 record,
                 onMikvahNight,
@@ -136,8 +138,9 @@ internal class TimelineCalculator(
         }
         onMikvahNight.flag(cycles, vestos.onahs)
         bedikos.flagBeforeSunrise(cycles)
-        val builder =
-            OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis, settings.leftToRav)
+        val seenAt = entries.associate { it.id to it.place }
+        val afterTravel = OnahsAfterTravel(ves.onahAfterTravel, clock, windows, place, left, seenAt)
+        val builder = OnahBuilder(ves, clock, windows, afterTravel, cycles, bedikahEntries, beinonis)
         val kept = onMikvahNight.withoutSetAside(cycles, vestos.onahs)
         // A bedikah that alone is asked for on a day is asked for on an onah she keeps then too.
         val withChecks = kept.mapValues { (slot, reasons) -> reasons + vestos.checks[slot].orEmpty() }

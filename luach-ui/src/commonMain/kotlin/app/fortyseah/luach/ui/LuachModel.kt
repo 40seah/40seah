@@ -194,10 +194,10 @@ class LuachModel(
         override val tellsOfMoves: Boolean get() = false
         override val keepsPicked: Boolean get() = true
 
-        override fun cautions(
+        override fun moved(
             from: Place,
             to: Place,
-        ) = false
+        ) = Unit
 
         override fun arrivedLate(place: Place) = Unit
     }

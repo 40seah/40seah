@@ -170,9 +170,14 @@ internal class SetKavua(
 
     fun toKavua(windows: OnahWindows) = Kavua(pattern, setAt, uprootedAt?.let { windows.of(it).start })
 
-    /** Why it keeps its onah on [slot]. */
-    fun reasonOn(slot: OnahSlot) =
-        Reason.Kavua(if (pattern.lechumra || !isLechumraAt(slot)) pattern else pattern.copy(fromDoubt = true))
+    /** Why it keeps its onah on [slot], for an interval counted [from] a period. */
+    fun reasonOn(
+        slot: OnahSlot,
+        from: Source?,
+    ) = Reason.Kavua(
+        if (pattern.lechumra || !isLechumraAt(slot)) pattern else pattern.copy(fromDoubt = true),
+        from?.id,
+    )
 
     /** Whether vestos are stopped for it on [slot]: one set within the months after a birth is not paused by them. */
     fun pausedAt(slot: OnahSlot): Boolean = pauses.any { slot in it && !setWithin(it) }

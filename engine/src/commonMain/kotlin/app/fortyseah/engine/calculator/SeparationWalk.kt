@@ -15,7 +15,6 @@ import app.fortyseah.engine.rules.MovedOntoYomTov
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.Period
 import app.fortyseah.engine.rules.PeriodKind
-import app.fortyseah.engine.rules.RavLine
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
@@ -72,7 +71,6 @@ internal class SeparationWalk(
     private val openFrom: Instant?,
     private val mikvahPlaces: Map<String, Place>?,
     private val blockedNights: Map<OnahSlot, List<Reason>>?,
-    private val leftToRav: Set<RavLine>,
     private val flags: MutableSet<Flag>,
     private val record: VestRecord,
     private val onMikvahNight: MikvahNightOnahs,
@@ -434,17 +432,8 @@ internal class SeparationWalk(
         if (visitor && listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)) {
             flags += Flag.ask(RavQuestion.YOM_TOV_FOR_A_VISITOR, e.at, e.id)
         }
-        val dayEnd = daySeven(sevenDays, timesAt)
-        val sevenDaysEnd = dayEnd.nightfall
+        val sevenDaysEnd = daySeven(sevenDays, timesAt).nightfall
         dropMikvahNightQuestions(current)
-        // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place.
-        if (RavLine.SEVEN_DAYS_END_SOONER in leftToRav) {
-            val atHefsek = daySeven(sevenDays, e.place)
-            val approximate = dayEnd.isApproximate || atHefsek.isApproximate
-            if (soonerOnAnotherClock(timesAt, sevenDaysEnd, e.place, atHefsek.nightfall, approximate)) {
-                flags += Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, sevenDaysEnd, e.id)
-            }
-        }
         // The wait for a first hefsek ended where it was made; one made again changes nothing of it.
         val waitedAt = e.place.takeIf { state == PeriodKind.NIDDAH }
         cycle =

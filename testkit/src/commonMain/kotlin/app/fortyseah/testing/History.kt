@@ -14,6 +14,7 @@ import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaUprooting
+import app.fortyseah.engine.rules.PlaceLeft
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RAV_EACH_TIME
@@ -132,13 +133,14 @@ class History(
         mikvah("${after.sevenDays.last()}T23:30")
     }
 
-    /** The timeline from [from] to [to], worked out [where] she is now: by default this history's place. */
+    /** The timeline from [from] to [to], worked out [where] she is now, having [left] others: by default its place. */
     fun timeline(
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
         from: LocalDate,
         to: LocalDate,
         where: Place = place,
-    ): Timeline = Engine.computeTimeline(entries, settings, where, from, to)
+        left: List<PlaceLeft> = emptyList(),
+    ): Timeline = Engine.computeTimeline(entries, settings, where, from, to, left)
 
     fun timeline(
         from: String,
@@ -154,7 +156,7 @@ class History(
     fun status(
         now: Instant,
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
-    ): Status = Engine.status(entries, settings, place, now)
+    ): Status = Engine.status(entries, settings, place, now, left = emptyList())
 
     /** What Today shows at [now], a local time in its place. */
     fun todayView(
@@ -162,12 +164,13 @@ class History(
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
     ): TodayView = snapshot(at(now), settings).today.view
 
-    /** The engine's snapshot at [now], worked out [where] she is then. */
+    /** The engine's snapshot at [now], worked out [where] she is then, having [left] others. */
     fun snapshot(
         now: Instant,
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
         where: Place = place,
-    ): Snapshot = Engine.snapshot(entries, settings, where, now)
+        left: List<PlaceLeft> = emptyList(),
+    ): Snapshot = Engine.snapshot(entries, settings, where, now, left = left)
 }
 
 /** Saves [history] in this store as she would enter it: the type, time and place of each entry, and a shailah's own. */

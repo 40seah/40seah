@@ -1,18 +1,6 @@
 package app.fortyseah.engine.rules
 
 /**
- * What a cell of [PresetTable] may leave to her rav: a line of the app's sends her to him, with no answer to save. Each
- * is of a trip, where the app does not follow her minhag's own sefer yet (ADR 0154).
- */
-enum class RavLine {
-    /** Whether seven clean days that a trip made shorter are enough. */
-    SEVEN_DAYS_END_SOONER,
-
-    /** Which place's times an onah has that a trip made begin sooner. */
-    ONAH_BEGINS_SOONER,
-}
-
-/**
  * A question an earlier version left to her rav (ADRs 0087 and 0162): his answer that a phone holds stays in force. Its
  * name is the stored key of that answer: never rename a released one, nor drop one.
  */

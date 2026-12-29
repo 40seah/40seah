@@ -207,7 +207,7 @@ internal class VestosProjection(
             for (k in inEffect) {
                 val n = k.nextInterval[s.slot] ?: continue
                 val slot = k.after(s, n) ?: continue
-                if (keep(slot) && k.inEffectAt(slot)) add(slot, k.reasonOn(slot), paused, lead)
+                if (keep(slot) && k.inEffectAt(slot)) add(slot, k.reasonOn(slot, s), paused, lead)
             }
 
             // Yom hachodesh: kept whether or not another period comes first, by the setting, unless one comes on a
@@ -255,7 +255,7 @@ internal class VestosProjection(
                 if ((until == null || slot <= until) &&
                     k.inEffectAt(slot)
                 ) {
-                    add(slot, k.reasonOn(slot), record::isPaused, 0)
+                    add(slot, k.reasonOn(slot, f), record::isPaused, 0)
                 }
             }
         }
@@ -268,7 +268,7 @@ internal class VestosProjection(
                 // Not while it waits for the months after a birth to end, nor after them if set within them, nor in
                 // them unless set there.
                 val paused = { at: OnahSlot -> k.datesPausedAt(at) || !k.inEffectAt(at) }
-                add(slot, k.reasonOn(slot), paused, lead)
+                add(slot, k.reasonOn(slot, from = null), paused, lead)
             }
         }
         // The question only where its answer changes something: no other vest keeps that onah.

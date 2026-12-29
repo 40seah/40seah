@@ -13,21 +13,23 @@ internal class TestLocator : PhoneLocator {
     override var timeZone: TimeZone? = brooklyn.timeZone
 }
 
-/** An app that asks and tells her everything, with a caution for one place. */
+/** An app that asks and tells her everything, and remembers what it was told. */
 internal class TestRules : LocationRules {
     override var mayAsk = true
     override var tellsOfMoves = true
     override var keepsPicked = false
-    var cautionsAt: Place? = null
+    val moves = mutableListOf<Pair<Place, Place>>()
     val late = mutableListOf<Place>()
 
     /** What else the app does in the transaction that keeps a place. */
     var onLate: () -> Unit = {}
 
-    override fun cautions(
+    override fun moved(
         from: Place,
         to: Place,
-    ) = to == cautionsAt
+    ) {
+        moves += from to to
+    }
 
     override fun arrivedLate(place: Place) {
         late += place

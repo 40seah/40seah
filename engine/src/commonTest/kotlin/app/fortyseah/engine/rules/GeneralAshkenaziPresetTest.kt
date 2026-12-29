@@ -15,6 +15,7 @@ class GeneralAshkenaziPresetTest {
                 "separation.vest-onah-on-mikvah-night" to "stays-apart",
                 "separation.sighting-after-sunset" to "later-day",
                 "separation.day-31-on-mikvah-night" to "kept-after-night-onset",
+                "vestos.onah-after-travel" to "cut-short-or-interval",
                 "vestos.bedikah-blood" to "with-the-flow-after",
                 "vestos.beinonis-bedikah-days" to "day-30-and-ask-on-31",
                 "vestos.beside-kavua" to "stray-and-beinonis-kept",

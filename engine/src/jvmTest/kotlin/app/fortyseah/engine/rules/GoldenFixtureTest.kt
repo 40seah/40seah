@@ -46,8 +46,7 @@ class GoldenFixtureTest {
 
     private fun check(file: File) {
         val json = Json.parseToJsonElement(file.readText()).jsonObject
-        val p = json.getValue("place").jsonObject
-        val place = Place(p.num("lat"), p.num("lng"), p.str("tz"), label = p["label"]?.jsonPrimitive?.content)
+        val place = json.place()
         val settings =
             json["settings"]?.jsonObject?.mapValues { it.value.jsonPrimitive.content }?.let { SettingsCodec.decode(it) }
                 ?: Presets.of(PresetId.CHASSIDISH)
@@ -67,7 +66,9 @@ class GoldenFixtureTest {
                 )
             }
         val range = json.getValue("range").jsonArray.map { LocalDate.parse(it.jsonPrimitive.content) }
-        val t = Engine.computeTimeline(entries, settings, place, range[0], range[1])
+        val moved = json["movedTo"]?.jsonObject
+        val left = listOfNotNull(moved?.let { PlaceLeft(place, place.at(it.str("at"))) })
+        val t = Engine.computeTimeline(entries, settings, moved?.place() ?: place, range[0], range[1], left)
         val expect = json.getValue("expect").jsonObject
 
         expect["cycles"]?.jsonArray?.let { cycles ->
@@ -134,6 +135,11 @@ class GoldenFixtureTest {
     private fun KavuaPattern.name(): String =
         listOf(kind.key, value, step, onah.name.lowercase(), sightingIds.first()).joinToString(":") +
             (if (inOnahs) ":onahs" else "") + if (lechumra) ":lechumra" else ""
+
+    private fun JsonObject.place(): Place {
+        val p = getValue("place").jsonObject
+        return Place(p.num("lat"), p.num("lng"), p.str("tz"), label = p["label"]?.jsonPrimitive?.content)
+    }
 
     private fun JsonObject.num(key: String) = getValue(key).jsonPrimitive.double
 

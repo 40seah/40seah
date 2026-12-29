@@ -406,6 +406,8 @@ sealed interface Reason {
     /** A vest kavua's own onah, of its [pattern]. */
     data class Kavua(
         val pattern: KavuaPattern,
+        /** The sighting its interval is counted from; null for one of the calendar. */
+        val sightingId: String?,
     ) : Reason
 
     /** The onah before the vest that [of] explains. */
@@ -450,8 +452,12 @@ data class VesesOnah(
     val reasons: List<Reason>,
     /** The times use a fallback (far north or south). */
     val isApproximate: Boolean,
-    /** On another clock, it begins sooner here than where her latest period was: ask a rav (ADR 0084). */
-    val startsSoonerHere: Boolean,
+    /** The place whose time it begins by, sooner than where she is ([OnahAfterTravel]); null for where she is. */
+    val beginsBy: Place?,
+    /** The place whose time it ends by, later than where she is; null for where she is. */
+    val endsBy: Place?,
+    /** The onah it begins in where she is: its own [slot], or an earlier one by [beginsBy]. */
+    val beginsIn: OnahSlot,
     /**
      * The bedikah after the onah, the strongest its reasons call for: required after a vest kavua and, by the settings,
      * after onah beinonis, or a reminder after haflagah and yom hachodesh. Null when none is, or a period began since.
@@ -640,9 +646,6 @@ enum class FlagKind {
     /** Mikvah night falls on a Tisha B'Av put off from Shabbos, and stays: ask a rav (DT p. קעא). */
     TISHA_BAV_ON_MIKVAH_NIGHT,
 
-    /** On another clock, day 7 ends sooner where her times are than at the hefsek's place: ask a rav (BB 18:10). */
-    SEVEN_DAYS_END_SOONER_HERE,
-
     /** Mikvah night moved off a vest's own onah or the night of day 30 (Bneh Beisecha 18:5). */
     MIKVAH_NIGHT_MOVED_FOR_ONAH,
 
@@ -713,8 +716,8 @@ data class Timeline(
     /** Status periods overlapping the range, in order, with no gaps or overlaps. */
     val periods: List<Period>,
     /**
-     * Onahs on which a period is expected, overlapping the range, in order. Each is a different onah; with the
-     * stricter onah edges in [app.fortyseah.zmanim.TimeRules] their times can overlap.
+     * Onahs on which a period is expected, overlapping the range, in the order they begin. Each is a different onah;
+     * with the stricter onah edges in [app.fortyseah.zmanim.TimeRules], or after a trip, their times can overlap.
      */
     val onahs: List<VesesOnah>,
     /** Cycles overlapping the range, in order. */

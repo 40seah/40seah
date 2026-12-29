@@ -39,6 +39,8 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   `stopped_nursing`, `shailah` (with `outcome` `pending`, `continue` or `niddah`, and `"aboutBedikah": true` for a
   shailah about a bedikah or `"aboutSpotting": true` for one about a spot). An entry's `id` defaults to its position, counting from 1.
 - An entry can carry `"countsForVestos": false` (a sighting a rav said sets no vestos) or `"countsForKavua": false`.
+- `movedTo` is optional: where she is now, when it is not `place`, with the local time `at` `place` when the app found
+  her there: `{ "place": { ... }, "at": "2027-01-20T03:00" }`. The entries were made at `place`.
 - `range` is the civil dates (inclusive) whose results are checked.
 - Every key under `expect` is optional. `cycles` lists every cycle overlapping the range, with only the fields given
   checked. `onahs` names onahs as `night of <date the night begins>` or `day of <date>`; reason codes are

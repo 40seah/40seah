@@ -13,7 +13,6 @@ import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.VestosPause
 import app.fortyseah.engine.rules.VestosRules
-import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.dayNumberOn
@@ -64,7 +63,6 @@ internal class Source(
     val flow: Flow,
     /** Its own vestos are kept once, outside every pattern: blood on a bedikah, by [BedikahBlood]. */
     val keptOnce: Boolean,
-    val place: Place,
     /** It sets a vest kavua only lechumra, by the setting for this question. */
     val lechumraBy: RavQuestion? = null,
     /** Blood found on a bedikah, not a sighting. */
@@ -352,7 +350,6 @@ internal class VestRecord(
                 stopped,
                 flows.last(),
                 keptOnce,
-                e.place,
                 lechumraAfterBirth,
             )
     }
@@ -373,7 +370,6 @@ internal class VestRecord(
                     whileStopped = false,
                     flow = flows.last(),
                     keptOnce = false,
-                    place = e.place,
                     lechumraBy =
                         RavQuestion.FINDINGS_SET_A_VEST.takeIf { ves.findingsSetAVest != FindingsSetAVest.FULL },
                     fromFindings = true,
