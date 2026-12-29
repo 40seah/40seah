@@ -535,6 +535,10 @@
     <string name="option_resume_with_first_period_short">As usual</string>
     <string name="rule_separation_hefsek_earliest_day">The earliest day of the hefsek</string>
     <string name="rule_separation_hefsek_earliest_day_short">Earliest hefsek</string>
+    <string name="rule_separation_hefsek_after_sunset">The day a hefsek after sunset counts for</string>
+    <string name="rule_separation_hefsek_after_sunset_short">Late hefsek</string>
+    <string name="option_earlier_day_13_and_a_half_minutes">The day before, up to 13½ seasonal minutes after sunset</string>
+    <string name="option_earlier_day_13_and_a_half_minutes_short">Up to 13½ minutes</string>
     <string name="option_day_5">Day 5 from the sighting</string>
     <string name="option_day_5_short">Day 5</string>
     <string name="option_day_4">Day 4 from the sighting</string>

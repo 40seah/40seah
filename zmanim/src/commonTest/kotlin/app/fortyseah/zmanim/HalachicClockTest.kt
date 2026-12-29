@@ -320,6 +320,18 @@ class HalachicClockTest {
     }
 
     @Test
+    fun threeQuartersOfAMilIsAsLongAsTheDayMakesItAndNoneWhereTheSunDoesNotSet() {
+        // TH 2, p. רפז: thirteen and a half seasonal minutes, each a sixtieth of a twelfth of the day.
+        listOf(LocalDate(2026, 12, 21), LocalDate(2027, 6, 21)).forEach { date ->
+            val day = clock.boundaries(date, brooklyn)
+            val length = (day.sunset - day.sunrise) / 12 * (13.5 / 60)
+            val end = checkNotNull(clock.threeQuartersOfAMilAfterSunset(date, brooklyn))
+            assertTrue((end - day.sunset - length).absoluteValue < 1.seconds, "$date")
+        }
+        assertNull(clock.threeQuartersOfAMilAfterSunset(LocalDate(2027, 6, 21), TestPlaces.tromso))
+    }
+
+    @Test
     fun whatIsDoneByDayGoesByTheLaterDawnOnlyWhereTheEarlierIsUsed() {
         // Yisroel Vehazmanim 1:6, p. ב. In Helsinki's June the sun reaches neither, so 72 minutes stand for 90.
         fun clock(dawn: Dawn) = HalachicClock(TimeRules(dawn = dawn))

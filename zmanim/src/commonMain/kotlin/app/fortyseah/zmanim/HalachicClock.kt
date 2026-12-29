@@ -79,6 +79,13 @@ class HalachicClock(
         place: Place,
     ): Instant = (if (rules.dawn == Dawn.DEGREES_19_8) withLaterDawn else this).boundaries(date, place).dawn
 
+    /** The end of three quarters of a mil after sunset, 13.5 seasonal minutes; null where the sun does not set. */
+    @EngineOnly
+    fun threeQuartersOfAMilAfterSunset(
+        date: LocalDate,
+        place: Place,
+    ): Instant? = KosherZmanim(rules).momentOf(THREE_QUARTERS_OF_A_MIL, date, place)
+
     /** The times of [date] at [place], with fallbacks filled in. */
     fun boundaries(
         date: LocalDate,

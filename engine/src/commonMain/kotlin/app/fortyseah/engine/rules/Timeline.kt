@@ -45,7 +45,7 @@ fun HalachicClock.dayInProgress(
 ): LocalDate = classify(at, place).takeIf { it.onah == Onah.DAY }?.dayDate ?: place.dateOf(at)
 
 /**
- * The civil date an entry of [type] at [at] is for: a hefsek, the Hebrew day it counts for; a mikvah, the evening its
+ * The civil date an entry of [type] at [at] is for: a hefsek, the day it counts for by [sep]; a mikvah, the evening its
  * night began; any other, its own date, where the day's card lists it (what day a bedikah is for: [bedikahDate]).
  */
 @EngineOnly
@@ -53,7 +53,23 @@ fun HalachicClock.entryDate(
     type: EntryType,
     at: Instant,
     place: Place,
-): LocalDate = if (type.isOfADay) classify(at, place).entryDate(type) else place.dateOf(at)
+    sep: SeparationRules,
+): LocalDate = if (type == EntryType.HEFSEK) hefsekDate(classify(at, place), sep) else meantDate(type, at, place)
+
+/** The civil date of the day a hefsek at [moment] counts for, by [sep]. */
+@EngineOnly
+fun HalachicClock.hefsekDate(
+    moment: HalachicMoment,
+    sep: SeparationRules,
+): LocalDate {
+    val meant = moment.meantDate(EntryType.HEFSEK)
+    val until =
+        when (sep.hefsekAfterSunset) {
+            HefsekAfterSunset.LATER_DAY -> null
+            HefsekAfterSunset.EARLIER_DAY_13_AND_A_HALF_MINUTES -> threeQuartersOfAMilAfterSunset(meant, moment.place)
+        }
+    return if (until != null && moment.instant <= until) meant else moment.dayDate
+}
 
 /**
  * Whether [entry] is a mikvah at its nightfall itself: entered ahead, by day, and not once she had immersed (ADR 0120).
@@ -64,7 +80,7 @@ fun HalachicClock.enteredAhead(
     fixed: FixedRules,
 ): Boolean {
     if (entry.type != EntryType.MIKVAH) return false
-    val nightfall = boundaries(entryDate(entry.type, entry.at, entry.place), entry.place).nightfall
+    val nightfall = boundaries(meantDate(entry.type, entry.at, entry.place), entry.place).nightfall
     return (entry.at - nightfall).absoluteValue <= fixed.nightfallAllowance
 }
 
@@ -72,17 +88,12 @@ fun HalachicClock.enteredAhead(
 fun HalachicClock.missedBedikahDates(entries: List<Entry>): Set<LocalDate> =
     entries
         .filter { !it.deleted && it.type == EntryType.MISSED_BEDIKAH }
-        .map { entryDate(it.type, it.at, it.place) }
+        .map { meantDate(it.type, it.at, it.place) }
         .toSet()
 
 /** The questions for her rav that the notices raise, each once, up to [until]. */
 fun Timeline.ravQuestions(until: Instant = Instant.DISTANT_FUTURE): List<RavQuestion> =
     flags.filter { it.at <= until }.mapNotNull { it.question }.distinct()
-
-/** The civil date an entry of [type], a hefsek or mikvah, at this moment is for: see [HalachicClock.entryDate]. */
-@EngineOnly
-fun HalachicMoment.entryDate(type: EntryType): LocalDate =
-    if (type == EntryType.MIKVAH) dayDate.eveningBefore() else dayDate
 
 /**
  * The civil date she most likely means by an entry of [type] at [at]: for a hefsek after sunset or before sunrise,
@@ -98,7 +109,7 @@ fun HalachicClock.meantDate(
 /** The civil date she most likely means by an entry of [type], a hefsek or mikvah, at this moment. */
 @EngineOnly
 fun HalachicMoment.meantDate(type: EntryType): LocalDate =
-    if (type == EntryType.HEFSEK) slot.startDate else entryDate(type)
+    if (type == EntryType.HEFSEK) slot.startDate else dayDate.eveningBefore()
 
 /** The day of the seven days a bedikah is for, and whether it came after that day's sunset, too late to count. */
 data class BedikahDate(

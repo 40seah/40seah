@@ -28,8 +28,8 @@ import app.fortyseah.engine.rules.dayInDoubt
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.enteredAhead
-import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.fastsOn
+import app.fortyseah.engine.rules.hefsekDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.recountsWithout
@@ -335,7 +335,7 @@ internal class SeparationWalk(
     private fun hefsek(item: EntryMoment) {
         val e = item.entry
         val current = cycle
-        val day = item.moment.entryDate(EntryType.HEFSEK)
+        val day = clock.hefsekDate(item.moment, sep)
         if (state == PeriodKind.PERMITTED || current == null) {
             flags += Flag(FlagKind.HEFSEK_NOT_EXPECTED, e.at, e.id)
             return
@@ -354,8 +354,8 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
             return
         }
-        if (item.moment.onah == Onah.NIGHT) {
-            // After the night began, at sunset: it is already the next Hebrew day.
+        if (day != meant) {
+            // After the night began, at sunset, and not counted for the day that ended.
             val asks = RavLine.HEFSEK_AFTER_SUNSET in openForRav
             flags += Flag(if (asks) FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV else FlagKind.HEFSEK_AFTER_SUNSET, e.at, e.id)
         }
@@ -580,7 +580,7 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
         }
         if (!counts) return
-        entryDays[e.id] = EntryDay(item.moment.entryDate(EntryType.MIKVAH), Onah.NIGHT)
+        entryDays[e.id] = EntryDay(item.moment.meantDate(EntryType.MIKVAH), Onah.NIGHT)
         current.hefsekId?.let { mikvahsAt[it] = e.place }
         if (current.pendingShailahIds.isNotEmpty()) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null

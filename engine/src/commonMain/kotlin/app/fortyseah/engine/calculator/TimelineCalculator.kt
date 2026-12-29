@@ -13,7 +13,6 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VestStart
 import app.fortyseah.engine.rules.asksAboutBedikah
-import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.openForRav
@@ -182,7 +181,7 @@ internal class TimelineCalculator(
         val index = cycles.indexOfLast { shailah.id in it.pendingShailahIds && it.mikvahAt == null }
         val night = cycles.getOrNull(index)?.mikvahNight?.takeIf { it > shailah.at }
         val next = if (index < 0) null else cycles.getOrNull(index + 1)?.start
-        val date = clock.entryDate(shailah.type, shailah.at, shailah.place)
+        val date = clock.meantDate(shailah.type, shailah.at, shailah.place)
         return PendingShailah(shailah.id, shailah.at, date, until = listOfNotNull(night, next).minOrNull(), next)
     }
 

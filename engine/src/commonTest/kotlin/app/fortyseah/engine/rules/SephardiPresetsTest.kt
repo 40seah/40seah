@@ -150,6 +150,7 @@ class SephardiPresetsTest {
         fun overrides(child: HalachicSettings) = child.rulesUnlike(root).keys
         assertEquals(
             setOf(
+                "separation.hefsek-after-sunset",
                 "separation.vest-onah-on-mikvah-night",
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",

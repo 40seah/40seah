@@ -75,7 +75,7 @@ class PresetTableTest {
                     ),
                 PresetId.SHULCHAN_ARUCH to shulchanAruch,
                 PresetId.OVADIA_YOSEF to
-                    shulchanAruch + RavQuestion.LONG_CYCLES_AFTER_A_PAUSE + RavLine.HEFSEK_AFTER_SUNSET,
+                    shulchanAruch + RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
                 PresetId.MORDECHAI_ELIYAHU to
                     setOf(
                         RavQuestion.SIGHTING_AFTER_SUNSET,

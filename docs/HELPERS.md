@@ -1303,6 +1303,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date; `restTimeOn`,
   the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it; `sunDay`, below.
 - `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier (ADR 0147).
+- `threeQuartersOfAMilAfterSunset`: the end of 13.5 seasonal minutes after sunset; null where the sun does not set.
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
   `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and `isRabbeinuTamBeinHashmashos`.
 
@@ -1374,6 +1375,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `library`, `TZEIS_SHITOS`, `ShitaList`: every shita KosherKotlin has for a luach time, but chatzos, and for tzeis, the
   common ones and the others. `LibraryShitosTest` checks that none is missing.
+- `THREE_QUARTERS_OF_A_MIL`: tzeis 13.5 seasonal minutes after sunset, which `HalachicClock` reads too.
 - `Authority`: whose shita a time is, where the library tells it by a name.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`
@@ -1481,8 +1483,9 @@ keep the exact moment.
 - `dayInProgress`: the civil date of the day in progress at a moment: the calendar's at night, and by day the day's
   own, also where the sun sets after 12 AM (ADR 0123). Today, the day a bedikah counts for and a hefsek's deadline go
   by it.
-- `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek its Hebrew day, a mikvah the evening its
-  night began), and the one she most likely means by it (a late hefsek, the day it was late for).
+- `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek the day `hefsekDate` gives, after sunset by
+  her minhag; a mikvah the evening its night began), and the one she most likely means by it (a late hefsek, the day it
+  was late for).
 - `periodAt`, `cycleAt`: the period in effect at an instant, and the latest cycle begun by it.
 - `sevenDaysOn`, `keepsSevenDaysOn`, `dayOfSevenOn`: the cycle whose seven days hold a date, until a sighting or the
   mikvah ends them, and a date's number in them.

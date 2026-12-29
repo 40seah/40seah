@@ -117,6 +117,9 @@ object SettingsCodec {
             hefsek.choice<HefsekEarliestDay>("hefsek-earliest-day", {
                 it.hefsekEarliestDay
             }, { r, v -> r.copy(hefsekEarliestDay = v) }),
+            hefsek.choice<HefsekAfterSunset>("hefsek-after-sunset", {
+                it.hefsekAfterSunset
+            }, { r, v -> r.copy(hefsekAfterSunset = v) }),
             hefsek.choice<SightingAfterSunset>("sighting-after-sunset", {
                 it.sightingAfterSunset
             }, { r, v -> r.copy(sightingAfterSunset = v) }, RavQuestion.SIGHTING_AFTER_SUNSET),

@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.Engine
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
@@ -33,6 +34,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** Niddah days, hefsek, the seven days and the mikvah. Sunday 3 January 2027 starts most histories. */
 class SeparationTest {
@@ -141,7 +143,6 @@ class SeparationTest {
                 PresetId.CHASSIDISH,
                 PresetId.GENERAL_ASHKENAZI,
                 PresetId.MORDECHAI_WILLIG,
-                PresetId.OVADIA_YOSEF,
             )
         val h = History()
         h.sighting("2027-01-03T10:00")
@@ -159,6 +160,37 @@ class SeparationTest {
                 preset.key,
             )
         }
+    }
+
+    @Test
+    fun forROvadiaYosefAHefsekJustAfterSunsetCountsForTheDayThatEnded() {
+        // TH 2, p. רפז: up to 13.5 seasonal minutes, "שתספור שבעה נקיים החל מיום המחרת". Synthetic.
+        val roy = Presets.of(PresetId.OVADIA_YOSEF)
+        val thursday = LocalDate(2027, 1, 7)
+        val last = checkNotNull(startingClock.threeQuartersOfAMilAfterSunset(thursday, brooklyn))
+
+        fun madeAt(
+            at: Instant,
+            settings: HalachicSettings = roy,
+        ): Timeline {
+            val h = History().apply { sighting("2027-01-03T10:00") }
+            h.entries += Entry("h", EntryType.HEFSEK, at, brooklyn)
+            val snapshot = Engine.snapshot(h.entries, settings, brooklyn, at)
+            val t = h.timeline("2027-01-01", "2027-01-20", settings)
+            assertEquals(t.cycles.single().hefsekDate, snapshot.entryDate(EntryType.HEFSEK, at, brooklyn), "$at")
+            return t
+        }
+
+        fun Timeline.dayOne() = cycles.single().sevenDays.first()
+        for (at in listOf(sunset(thursday) + 1.minutes, last)) {
+            val counted = madeAt(at)
+            assertEquals(LocalDate(2027, 1, 8), counted.dayOne(), "$at")
+            assertEquals(emptyList(), counted.flagKinds(), "$at")
+        }
+        val late = madeAt(last + 1.seconds)
+        assertEquals(LocalDate(2027, 1, 9), late.dayOne())
+        assertEquals(listOf(FlagKind.HEFSEK_AFTER_SUNSET), late.flagKinds(), "with nothing to ask")
+        assertEquals(LocalDate(2027, 1, 9), madeAt(last, Presets.of(PresetId.SHULCHAN_ARUCH)).dayOne())
     }
 
     @Test

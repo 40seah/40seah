@@ -527,6 +527,10 @@
     <string name="option_resume_with_first_period_short">ווי געווענליך</string>
     <string name="rule_separation_hefsek_earliest_day">דער פריסטער טאג פאר א הפסק טהרה</string>
     <string name="rule_separation_hefsek_earliest_day_short">פריסטער טאג פאר הפסק טהרה</string>
+    <string name="rule_separation_hefsek_after_sunset">דער טאג וואס א הפסק טהרה נאך שקיעה ציילט זיך פאר</string>
+    <string name="rule_separation_hefsek_after_sunset_short">הפסק נאך שקיעה</string>
+    <string name="option_earlier_day_13_and_a_half_minutes">דער טאג פריער, ביז 13½ מינוט זמניות נאך שקיעה</string>
+    <string name="option_earlier_day_13_and_a_half_minutes_short">ביז 13½ מינוט</string>
     <string name="option_day_5">טאג ה׳ פון דער ראיה</string>
     <string name="option_day_5_short">טאג ה׳</string>
     <string name="option_day_4">טאג ד׳ פון דער ראיה</string>

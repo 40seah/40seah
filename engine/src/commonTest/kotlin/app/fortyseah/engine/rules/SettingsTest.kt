@@ -54,6 +54,7 @@ class SettingsTest {
                 "preset" to "chassidish",
                 "custom-base" to "chassidish",
                 "separation.hefsek-earliest-day" to "day-5",
+                "separation.hefsek-after-sunset" to "later-day",
                 "separation.sighting-after-sunset" to "earlier-day",
                 "separation.bedikah-from" to "dawn",
                 "separation.missed-bedikah-day" to "add-a-day",

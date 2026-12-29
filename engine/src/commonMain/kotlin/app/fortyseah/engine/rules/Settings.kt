@@ -139,6 +139,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             vestos =
                 VestosRules(
@@ -212,6 +213,15 @@ enum class Day31OnMikvahNight {
     /** Mikvah night stays, with a note to ask a rav. */
     ASK_RAV,
     WAIVED,
+}
+
+/** The day a hefsek made after sunset counts for. */
+enum class HefsekAfterSunset {
+    /** The day that begins then. */
+    LATER_DAY,
+
+    /** The day that ended, after the fact, within 13.5 seasonal minutes after its sunset (TH 2, p. רפז). */
+    EARLIER_DAY_13_AND_A_HALF_MINUTES,
 }
 
 /** A mikvah night moved for an onah or a fast onto Yom Tov night: not in its time (BB 18 n. יב). */
@@ -468,6 +478,7 @@ data class SeparationRules(
     val day31OnMikvahNight: Day31OnMikvahNight,
     val tishaBavPutOff: TishaBavPutOff,
     val hefsekEarliestDay: HefsekEarliestDay,
+    val hefsekAfterSunset: HefsekAfterSunset,
     val sightingAfterSunset: SightingAfterSunset,
     val movedOntoYomTov: MovedOntoYomTov,
     val bedikahFrom: BedikahFrom,

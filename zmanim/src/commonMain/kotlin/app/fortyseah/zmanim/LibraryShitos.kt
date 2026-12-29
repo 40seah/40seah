@@ -45,10 +45,15 @@ private val LUACH_SHITOS: Map<LuachZman, ShitaList> by lazy {
     LuachZman.entries.associateWith { ShitaList(it.shitos, OTHERS[it].orEmpty()) }
 }
 
+/** Three quarters of a mil of 18 minutes, which [HalachicClock.threeQuartersOfAMilAfterSunset] reads too. */
+@Suppress("DEPRECATION")
+internal val THREE_QUARTERS_OF_A_MIL =
+    Shita("13.5-seasonal-minutes", ShitaWarning.ASK_A_RAV) { it.tzais13Point5MinutesZmanis }
+
 @Suppress("DEPRECATION")
 private val OTHER_TZEIS =
     listOf(
-        Shita("13.5-seasonal-minutes", ShitaWarning.ASK_A_RAV) { it.tzais13Point5MinutesZmanis },
+        THREE_QUARTERS_OF_A_MIL,
         Shita("20-minutes") { it.tzais20Minutes },
         Shita("3.7-degrees") { it.tzaisGeonim3Point7Degrees },
         Shita("3.8-degrees") { it.tzaisGeonim3Point8Degrees },

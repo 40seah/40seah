@@ -261,7 +261,7 @@ class Snapshot internal constructor(
         type: EntryType,
         at: Instant,
         where: Place,
-    ): LocalDate = clock.entryDate(type, at, where)
+    ): LocalDate = clock.entryDate(type, at, where, settings.separation)
 
     /** The civil date she most likely means by an entry of [type] at [at] in [where] ([HalachicClock.meantDate]). */
     fun meantDate(
@@ -419,7 +419,7 @@ class Snapshot internal constructor(
 
     /** The date whose card lists each entry, by id. */
     private val cardDates: Map<String, LocalDate> by lazy {
-        current.all.associate { it.id to clock.entryDate(it.type, it.at, it.place) }
+        current.all.associate { it.id to entryDate(it.type, it.at, it.place) }
     }
 
     /** A day's card: today's from what Today shows now, another's from the middle of its day. */

@@ -1394,6 +1394,27 @@ period, so a flow more than 7 days later does not add its own vestos.
   - Who holds it: DT pp. קלז to קלח [146 to 147] ("נהגו שכל אשה שראתה דם או כתם, וכן יולדת, תעשה "הפסק טהרה" ביום החמישי לראייתה, בין אם שימשה ובין אם לאו ... ואין לשנות ממנהג זה"); DT p. קכז [136] ("אבל במקרים רגילים יש להמתין חמישה ימים"); DT p. קלט [148] (in the case of a wound: "והיום השישי יהיה היום ראשון לז' נקיים"); DTH 14:21, p. 195 [191] ("לא לפני היום החמישי לראיתה"); KDH 159:1, p. תרה [627] ("לעולם צריכה להמתין ה' ימים"); Rema 196:11
   - Who holds otherwise: Four days: SA 196:11; ROY. Some wait six or seven: "והמחמיר יחמיר לעצמו והמיקל נשכר להקדים עצמו למצוה. וכתבו האחרונים שכיום ראוי לא לנהוג חומרות אלו" (DT p. קמ [149]); DTH 14:29, p. 198 [194] keeps the first sentence and drops the second. At need, with a chacham, fewer: for early ovulation, "עם רב לקצר את הימים היינו חמשה וששה שלפני שבעה נקיים" (DT p. קמ [149]); four days once for fear of chillul Shabbos, DTH 14:21 Q&A ו, p. 195 [191] ("ת: כן, אפשר להקל לאותה הפעם"), and "ולעת הצורך על פי הוראת חכם גם ארבעה ושבעה וכמו שאמר לנו מרן" (DTH 14:29 Q&A ט, p. 198 [194], in the question); posthumous edition only
 
+### `separation.hefsek-after-sunset`: The day a hefsek after sunset counts for
+
+- `chassidish`: The day after (`LATER_DAY`), with a note to ask her rav: see "Hefsek time and moch dachuk"
+  - Who holds it: BB 15:2, p. קפ [200], and 15:11, p. קפו [206]: after sunset she makes it, notes how many minutes after it was, and asks
+  - Who holds otherwise: The day before, up to 13.5 seasonal minutes after sunset (`EARLIER_DAY_13_AND_A_HALF_MINUTES`): ROY
+- `general-ashkenazi`: The day after (`LATER_DAY`), with a note to ask her rav: see "Hefsek time and moch dachuk"
+  - Who holds it: SSH 196:1:10, p. רעז [284] (at sunset or right after it she asks)
+  - Who holds otherwise: as Chassidish
+- `chabad`: The day after (`LATER_DAY`): after sunset, even a little, the day is lost
+  - Who holds it: TK 16:32, p. רפח [26965:307] (not valid even bedieved); KDT 4:5, p. יב [181658:28]
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: The day after (`LATER_DAY`)
+  - Who holds it: Pischei Taharah p. תלב [642562:449]; Toras Hataharah p. רנה [607124:269]
+  - Who holds otherwise: as Chassidish
+- `ovadia-yosef`: The day before, after the fact, up to 13.5 seasonal minutes after sunset; after that, the day after, with nothing to ask (`EARLIER_DAY_13_AND_A_HALF_MINUTES`) **(ADR 0150)**
+  - Who holds it: TH 2, p. רפז [655321:315] ("שכל ששכחה לבדוק קודם שקיעה, ובדקה לאחר שקיעה בתוך שלש עשרה דקות וחצי, והפסיקה בטהרה, יש להקל שתספור שבעה נקיים החל מיום המחרת"; the minutes are "זמניות", same page), and p. רפח [316]. Three quarters of a mil of 18 minutes: KosherKotlin's `tzais13Point5MinutesZmanis`
+  - Who holds otherwise: The day after: SA (the root) and RME. R. Moshe Feinstein in Be'er Moshe 2:61, up to 15 minutes after the fact (TH 2, p. רפח [316])
+- `mordechai-eliyahu`: As the root (`LATER_DAY`)
+  - Who holds it: DT pp. קכז, קל, קלא [136, 139, 140]
+  - Who holds otherwise: Up to 6 minutes after sunset, after the fact, reported by word of mouth from him: Orot HaTaharah p. 281 [198570:322]
+
 ### `separation.sighting-after-sunset`: A sighting after sunset, for the days before the hefsek
 
 - `chassidish`: The day before, until Rabbeinu Tam's bein hashmashos; in it, until nightfall, the day after, with a note to ask a rav (`EARLIER_DAY`) **(owner's decision, ADR 0047)**
@@ -1486,18 +1507,18 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `general-ashkenazi`: Before sunset, and on Erev Shabbos before candle lighting; made between candle lighting and sunset, it counts after the fact; made after sunset, it does not count for that day, with a note: left to her rav **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: SSH p. תכה [432] (after candle lighting); 196:1:10, p. רעז [284] (at sunset or right after it she asks)
   - Who holds otherwise: as Chassidish
-- `chabad`: Before sunset and close to it, with no number of minutes; after sunset, even a little, the day is lost; on Erev Shabbos before candle lighting (bedieved, before sunset); moch dachuk from before sunset until after nightfall, a mitzvah min hamuvchar **(owner's decision until it becomes a setting, ADR 0147)**
-  - Who holds it: KDT 4:3 to 5, p. יב [181658:28] ("לפני שקיעת החמה וסמוך לה"; the moch "מלפני שקיעת החמה עד לאחר צאת הכוכבים"), and 4:6 to 7, p. יג [181658:29] (after candle lighting); TK 16:32, p. רפח [26965:307] (after sunset is not valid even bedieved; n. 55: Piskei Dinim Tzemach Tzedek 196:1, "סמוך לבין השמשות כל מה דאפשר")
+- `chabad`: Before sunset and close to it, with no number of minutes; after sunset, by `separation.hefsek-after-sunset`; on Erev Shabbos before candle lighting (bedieved, before sunset); moch dachuk from before sunset until after nightfall, a mitzvah min hamuvchar **(owner's decision until it becomes a setting, ADR 0147)**
+  - Who holds it: KDT 4:3 to 5, p. יב [181658:28] ("לפני שקיעת החמה וסמוך לה"; the moch "מלפני שקיעת החמה עד לאחר צאת הכוכבים"), and 4:6 to 7, p. יג [181658:29] (after candle lighting); TK 16:32 n. 55, p. רפח [26965:307] (Piskei Dinim Tzemach Tzedek 196:1, "סמוך לבין השמשות כל מה דאפשר")
   - Who holds otherwise: as the Shulchan Aruch cell
-- `shulchan-aruch`: Before sunset; made between candle lighting and sunset, it counts after the fact; made after sunset, it does not count for that day **(owner's decision until it becomes a setting, ADR 0147)**
-  - Who holds it: Pischei Taharah p. תמה [642562:462] (after candle lighting) and p. תלב [449] (after sunset); Toras Hataharah p. רנה [607124:269]
-  - Who holds otherwise: After sunset, for some minutes, after the fact: ROY
-- `ovadia-yosef`: After mincha ketanah, best near sunset; bedieved from the morning (13:1); a woman who prays arvit does it before arvit, and bedieved, even after arvit or, on Erev Shabbos, after candle lighting, until sunset (13:2); moch dachuk through bein hashmashos (about a quarter hour after sunset) "נכון להחמיר לכתחלה" (13:1); made after sunset, it does not count for that day, the stricter side, with a note: left to her rav **(until it becomes a setting: against his own ruling)**
+- `shulchan-aruch`: Before sunset; made between candle lighting and sunset, it counts after the fact; made after sunset, by `separation.hefsek-after-sunset` **(owner's decision until it becomes a setting, ADR 0147)**
+  - Who holds it: Pischei Taharah p. תמה [642562:462] (after candle lighting)
+  - Who holds otherwise: as Chassidish
+- `ovadia-yosef`: After mincha ketanah, best near sunset; bedieved from the morning (13:1); a woman who prays arvit does it before arvit, and bedieved, even after arvit or, on Erev Shabbos, after candle lighting, until sunset (13:2); moch dachuk through bein hashmashos (about a quarter hour after sunset) "נכון להחמיר לכתחלה" (13:1); made after sunset, by `separation.hefsek-after-sunset` **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: TH 2, 13:1, p. רלח [266]; 13:2, p. רצ [318]
-  - Who holds otherwise: After the fact it counts up to 13.5 minutes after sunset: TH 2, p. רפז [315]
-- `mordechai-eliyahu`: About ten minutes before sunset, not more than half an hour lechatchilah, bedieved from mincha ketanah if the moch dachuk goes in at once; moch dachuk through bein hashmashos (about 18 minutes); with no moch at all, ask a chacham; made after sunset, it does not count for that day **(owner's decision until it becomes a setting, ADR 0147)**
+  - Who holds otherwise: as the root
+- `mordechai-eliyahu`: About ten minutes before sunset, not more than half an hour lechatchilah, bedieved from mincha ketanah if the moch dachuk goes in at once; moch dachuk through bein hashmashos (about 18 minutes); with no moch at all, ask a chacham; made after sunset, by `separation.hefsek-after-sunset` **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: DT pp. קכז, קל, קלא [136, 139, 140]
-  - Who holds otherwise: Up to 6 minutes after sunset, after the fact, reported by word of mouth from him: Orot HaTaharah p. 281 [198570:322]. KDH 159 n. ב, p. תרו [628]: about half an hour before sunset ("ותבדק עצמה כחצי שעה לפני השקיעה. ואחר כך תניח מוך דחוק באותו מקום עד אחרי צאת הכוכבים")
+  - Who holds otherwise: KDH 159 n. ב, p. תרו [628]: about half an hour before sunset ("ותבדק עצמה כחצי שעה לפני השקיעה. ואחר כך תניח מוך דחוק באותו מקום עד אחרי צאת הכוכבים")
 
 ### Fixed in code: Candle lighting before plag hamincha
 

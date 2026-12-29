@@ -531,6 +531,10 @@
     <string name="option_resume_with_first_period_short">נקבע כרגיל</string>
     <string name="rule_separation_hefsek_earliest_day">היום המוקדם ביותר להפסק טהרה</string>
     <string name="rule_separation_hefsek_earliest_day_short">היום המוקדם להפסק</string>
+    <string name="rule_separation_hefsek_after_sunset">היום שהפסק טהרה אחרי השקיעה נחשב לו</string>
+    <string name="rule_separation_hefsek_after_sunset_short">הפסק אחרי השקיעה</string>
+    <string name="option_earlier_day_13_and_a_half_minutes">היום הקודם, עד 13½ דקות זמניות אחרי השקיעה</string>
+    <string name="option_earlier_day_13_and_a_half_minutes_short">עד 13½ דקות</string>
     <string name="option_day_5">יום ה׳ מהראייה</string>
     <string name="option_day_5_short">יום ה׳ מהראייה</string>
     <string name="option_day_4">יום ד׳ מהראייה</string>
