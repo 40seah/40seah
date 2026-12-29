@@ -16,8 +16,10 @@ import app.fortyseah.design.res.day_number
 import app.fortyseah.design.text.timeText
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
+import app.fortyseah.shell.PermissionRow
+import app.fortyseah.shell.PhoneReminders
+import app.fortyseah.shell.rememberNotificationsAllowed
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.PhoneReminders
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.rememberHalachic
@@ -89,7 +91,13 @@ private fun BedikahNotifications(
     val prefs = model.rememberNotificationPrefs()
     val allowed = model.rememberNotificationsAllowed(platform)
     ReminderSwitch(ReminderKind.BEDIKAH, prefs, model.settings::setNotificationPrefs) {
-        if (!allowed) PermissionRow(Res.string.notif_allow, done = false, platform::requestNotifications)
+        if (!allowed) {
+            PermissionRow(
+                stringResource(Res.string.notif_allow),
+                done = false,
+                platform::requestNotifications,
+            )
+        }
         MorningBedikahTime(prefs, model.settings::setNotificationPrefs)
     }
 }

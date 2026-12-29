@@ -1,7 +1,8 @@
 # 0040. The iPhone's platform: shared Kotlin, CryptoKit through Swift, and backup off by default
 
 - Status: Accepted, amended by [0093](0093-reminders-keep-coming-when-the-app-is-not-opened.md), amended by [0102](0102-her-calendar-on-his-phone-read-only.md),
-  amended by [0110](0110-location-and-phone-services-in-the-shared-modules.md)
+  amended by [0110](0110-location-and-phone-services-in-the-shared-modules.md),
+  amended by [0146](0146-setting-and-showing-notifications-is-in-the-shell-module.md)
 - Date: 2026-12-14
 
 ## Context

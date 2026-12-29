@@ -1,0 +1,83 @@
+package app.fortyseah.shell
+
+import android.app.NotificationManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.time.Instant
+
+/** What an app with alarms is, for [AlarmReceiver] to work with. Its model is for the main thread alone. */
+interface AlarmApp {
+    val alarms: PhoneAlarms
+
+    /** Whether a notification about something over at [until] may show now. Called on the main thread. */
+    fun mayShow(until: Instant): Boolean
+
+    /** The name of the notifications' channel in the phone's settings. */
+    suspend fun channelName(): String
+
+    suspend fun buttonLabel(): String
+
+    /** A notification's button was pressed, with its [PhoneNotification.button]. Called on the main thread. */
+    fun onButton(values: Map<String, String?>)
+
+    /** Sets again what the phone does while the app is closed. */
+    fun planAhead(): Job
+}
+
+/**
+ * Shows a notification when its alarm goes off, unless a sleeping phone held it too long, hands its button back to the
+ * app, and has the app plan ahead after either and whenever its manifest lets the phone wake it.
+ */
+abstract class AlarmReceiver : BroadcastReceiver() {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
+        val app = context.applicationContext as AlarmApp
+        val work = goAsync()
+        scope.launch {
+            try {
+                when (intent.action) {
+                    app.alarms.style.show -> show(app, intent)
+                    app.alarms.style.button -> press(app, context, intent)
+                }
+                app.planAhead().join()
+            } finally {
+                work.finish()
+            }
+        }
+    }
+
+    private suspend fun show(
+        app: AlarmApp,
+        alarm: Intent,
+    ) {
+        val until = Instant.fromEpochMilliseconds(alarm.getLongExtra(PhoneAlarms.EXTRA_UNTIL, Long.MAX_VALUE))
+        if (withContext(Dispatchers.Main) { app.mayShow(until) }) {
+            app.alarms.show(alarm, app.channelName(), app.buttonLabel())
+        }
+    }
+
+    private suspend fun press(
+        app: AlarmApp,
+        context: Context,
+        alarm: Intent,
+    ) {
+        alarm.getBundleExtra(PhoneAlarms.EXTRA_BUTTON)?.let { values ->
+            withContext(Dispatchers.Main) { app.onButton(values.keySet().associateWith(values::getString)) }
+        }
+        val id = alarm.getIntExtra(PhoneAlarms.EXTRA_ID, 0)
+        context.getSystemService(NotificationManager::class.java).cancel(id)
+    }
+
+    private companion object {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    }
+}

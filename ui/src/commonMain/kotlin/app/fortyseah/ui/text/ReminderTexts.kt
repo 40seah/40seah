@@ -6,6 +6,10 @@ import app.fortyseah.design.res.weekdays
 import app.fortyseah.design.text.amOrPm
 import app.fortyseah.design.text.clockText
 import app.fortyseah.engine.facts.RestState
+import app.fortyseah.shell.NotificationText
+import app.fortyseah.shell.NotificationTime
+import app.fortyseah.shell.NotificationTiming
+import app.fortyseah.shell.PhoneNotification
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.NotificationPrefs
@@ -46,18 +50,6 @@ import org.jetbrains.compose.resources.getStringArray
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
-
-/** A notification's two faces: [text] once the phone is unlocked, [public] on the lock screen. */
-data class NotificationText(
-    val text: String,
-    val public: String,
-) {
-    /** The first line, the notification's title. */
-    val title: String get() = text.substringBefore('\n')
-
-    /** The rest, on one line under the title. */
-    val body: String get() = text.substringAfter('\n', "").replace('\n', ' ')
-}
 
 /**
  * Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with Hide notification details on, see
@@ -168,24 +160,12 @@ private suspend fun NotificationPrefs.notification(
 ): NotificationText =
     NotificationText(if (discreet) discreetText.ifBlank { getString(Res.string.notify_public) } else words, public)
 
-/** A notification for the phone's scheduler. */
-sealed interface ScheduledNotification {
-    /** Stable for the same notification from one rebuild to the next. */
-    val key: String
-    val text: NotificationText
-
-    /** What its Done button hands to [checkOffReminder]; null for one without. */
-    val done: Map<String, String>?
-}
-
-/** A reminder in words. */
+/** A reminder in words, with what its Done button hands to [checkOffReminder]; null for one without. */
 data class ScheduledReminder(
     val reminder: Reminder,
-    override val text: NotificationText,
-    override val done: Map<String, String>?,
-) : ScheduledNotification {
-    override val key: String get() = reminder.key
-}
+    val text: NotificationText,
+    val done: Map<String, String>?,
+)
 
 /**
  * The reminders over [span] in the user's language. Main thread only: the model's zmanim cache is not thread-safe.
@@ -211,11 +191,8 @@ suspend fun scheduledReminders(
 /** A notification that asks her to open the app, [at] a time on the phone's own clock. */
 data class ScheduledBackup(
     val at: LocalDateTime,
-    override val text: NotificationText,
-) : ScheduledNotification {
-    override val key: String get() = "BACKUP-$at"
-    override val done: Map<String, String>? get() = null
-}
+    val text: NotificationText,
+)
 
 /** The reminders to open the app that a phone needs for [which]. Main thread only, as [scheduledReminders]. */
 suspend fun backupReminders(
@@ -226,6 +203,21 @@ suspend fun backupReminders(
     val text = model.settings.notificationPrefs().notification(words, getString(Res.string.notify_public))
     return model.reminders.backups(which).map { ScheduledBackup(it, text) }
 }
+
+/** All that a phone is handed: the reminders over [span], and those of [backups]. Main thread only, as they are. */
+suspend fun phoneNotifications(
+    model: AppModel,
+    uses24HourClock: Boolean,
+    span: ReminderSpan,
+    backups: Set<BackupReminders>,
+): List<PhoneNotification> =
+    scheduledReminders(model, uses24HourClock, span).map { (reminder, text, done) ->
+        val timing = if (reminder.exact) NotificationTiming.EXACT else NotificationTiming.ABOUT
+        PhoneNotification(reminder.key, text, NotificationTime.At(reminder.at), reminder.ends, timing, done)
+    } +
+        backupReminders(model, backups).map { (at, text) ->
+            PhoneNotification("BACKUP-$at", text, NotificationTime.OnPhoneClock(at))
+        }
 
 /** A notification on Today's card, and the weekday and time it goes or went, such as "Friday 3:11 PM". */
 data class CardNotification(

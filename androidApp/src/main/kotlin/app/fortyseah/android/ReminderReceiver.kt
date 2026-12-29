@@ -1,54 +1,20 @@
 package app.fortyseah.android
 
-import android.app.NotificationManager
-import android.content.BroadcastReceiver
-import android.content.Context
-import android.content.Intent
-import app.fortyseah.ui.text.checkOffReminder
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import app.fortyseah.shell.AlarmReceiver
+import app.fortyseah.shell.AlarmStyle
 
-/**
- * Shows a reminder when its alarm goes off, checks a bedikah off from its Done button, and has the app plan ahead
- * after either and whenever the phone restarts, the app is updated, or the time, time zone or language changes.
- */
-class ReminderReceiver : BroadcastReceiver() {
-    override fun onReceive(
-        context: Context,
-        intent: Intent,
-    ) {
-        val app = context.applicationContext as FortySeahApplication
-        val done = goAsync()
-        scope.launch {
-            try {
-                when (intent.action) {
-                    ReminderScheduler.ACTION_SHOW -> {
-                        ReminderScheduler.show(context, app.model, intent)
-                    }
+/** What Android wakes for a reminder, and for what the manifest lists. */
+class ReminderReceiver : AlarmReceiver()
 
-                    ReminderScheduler.ACTION_DONE -> {
-                        val done = intent.getBundleExtra(ReminderScheduler.EXTRA_DONE)
-                        // The model is main-thread only, as in the rebuild.
-                        done?.let {
-                            withContext(
-                                Dispatchers.Main,
-                            ) { app.model.checkOffReminder(it.keySet().associateWith(it::getString)) }
-                        }
-                        val id = intent.getIntExtra(ReminderScheduler.EXTRA_ID, 0)
-                        context.getSystemService(NotificationManager::class.java).cancel(id)
-                    }
-                }
-                app.planAhead().join()
-            } finally {
-                done.finish()
-            }
-        }
-    }
-
-    private companion object {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    }
-}
+/** The reminders' alarms and notifications: a locked phone says only "Reminder", "Shabbos" or "Yom Tov". */
+internal val REMINDERS =
+    AlarmStyle(
+        receiver = ReminderReceiver::class.java,
+        show = "app.fortyseah.action.SHOW_REMINDER",
+        renew = "app.fortyseah.action.REBUILD_REMINDERS",
+        button = "app.fortyseah.action.BEDIKAH_DONE",
+        channel = "reminders",
+        icon = R.drawable.ic_stat_reminder,
+        color = R.color.notification,
+        open = { it.toFront() },
+    )

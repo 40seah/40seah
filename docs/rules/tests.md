@@ -4,7 +4,10 @@ Source: CONTRIBUTING.md "Before you start", docs/HELPERS.md "Test fixtures", ADR
 
 - Places, clocks and stores come from `:testkit` (`TestPlaces`, `TestClock`, `freshStore` and the rest). Never build
   your own Brooklyn, clock or in-memory store. A fixture two tests need goes in `:testkit` and in docs/HELPERS.md.
-- No test depends on timing. Time comes from a fixed clock. The one exception is a speed test.
+- No test depends on timing. Time comes from a fixed clock. The exceptions are a speed test and a phone
+  test.
+- A phone test, a `PhoneTest` that `docker/dev.sh devicetest` runs, goes by the emulator's clock, since Android sets real
+  alarms by it. `devicetest` first sets that clock to one fixed day.
 - A speed test times with `fastestCpuTime` and a budget through `scaledBudget`. Never wall-clock time, never a
   fixed number of runs.
 - A long loop runs in full only when `thorough` says so, so the iPhone simulator stays fast.

@@ -6,6 +6,7 @@ import app.fortyseah.design.phone.IosDisplay
 import app.fortyseah.design.phone.IosLanguage
 import app.fortyseah.design.phone.PhoneDisplay
 import app.fortyseah.design.phone.PhoneLanguage
+import app.fortyseah.shell.PhoneReminders
 import app.fortyseah.store.openMemoryDriver
 import app.fortyseah.zmanim.ui.place.IosLocator
 import app.fortyseah.zmanim.ui.place.PhoneLocator
@@ -27,7 +28,8 @@ internal class IosPlatform private constructor(
     PhoneDisplay by IosDisplay,
     PhoneLanguage by IosLanguage(recreate),
     PhoneFiles by IosFiles(host, scope),
-    PhoneLock by IosLock(scope) {
+    PhoneLock by IosLock(scope),
+    PhoneReminders by IosReminders.notifications {
     constructor(
         host: UIViewController,
         model: AppModel,
@@ -52,7 +54,7 @@ internal class IosPlatform private constructor(
     /** Updates the place if location was already allowed, and whether notifications are. */
     override fun onReturn() {
         locator.onReturn()
-        IosReminders.refreshAllowed()
+        IosReminders.notifications.refreshAllowed()
     }
 
     // Entries or settings may have changed: the reminders follow.
@@ -63,10 +65,6 @@ internal class IosPlatform private constructor(
     override fun finishAfterLeaving(job: Job) {
         job.finishedInBackground()
     }
-
-    override val notificationsAllowed: Boolean? get() = IosReminders.allowed
-
-    override fun requestNotifications() = IosReminders.request()
 }
 
 /** What the app's `Info.plist` says for [key], or "" where it says nothing. */

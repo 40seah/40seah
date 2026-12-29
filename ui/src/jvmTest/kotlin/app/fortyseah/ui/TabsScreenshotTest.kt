@@ -39,10 +39,8 @@ import app.fortyseah.screenkit.pixelsOf
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.textsDrawn
-import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.screenkit.whereDrawn
 import app.fortyseah.screenkit.whileComposed
@@ -63,15 +61,13 @@ import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Tint
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.bedikah_week_day
-import app.fortyseah.ui.res.notif_allow
-import app.fortyseah.ui.res.notif_keep
-import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.testing_notice_body
@@ -213,6 +209,10 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("settings-shabbos-$suffix", rtl) { SettingCard(CardKind.SHABBOS, model, platform) }
         val keeps147 = sampleModel(now, days147())
         lightAndDark("settings-bedikos-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, keeps147, platform) }
+        val notified = sampleModel(now, days147()).apply { settings.setNotificationPrefs(everyReminderOn) }
+        themed("settings-bedikos-asks-$suffix", rtl) {
+            SettingCard(CardKind.BEDIKOS, notified, ReminderPhone(false))
+        }
         themed("settings-bedikos-off-$suffix", rtl) { SettingCard(CardKind.BEDIKOS, model, platform) }
         lightAndDark("settings-auto-save-$suffix", rtl) { SettingCard(CardKind.AUTO_SAVE, model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(CardKind.MINHAG, model, platform) }
@@ -349,6 +349,14 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("setup-reminders-$suffix", rtl, read = lockedPhone) {
             FirstRun(SetupStep.REMINDERS, model, ReminderPhone(hasNeverSleepingList = true), now)
         }
+        lightAndDark("setup-reminders-asks-$suffix", rtl) {
+            FirstRun(SetupStep.REMINDERS, model, ReminderPhone(false), now)
+        }
+        model.setFlag(Flag.NEVER_SLEEPING, true)
+        lightAndDark("setup-reminders-done-$suffix", rtl) {
+            val phone = ReminderPhone(pausesWhenUnused = false, hasNeverSleepingList = true)
+            FirstRun(SetupStep.REMINDERS, model, phone, now)
+        }
         // Location turned off after a trip: the last known location, then the places of her entries.
         val traveled =
             sampleModel(now).apply {
@@ -371,22 +379,6 @@ class TabsScreenshotTest : ScreenshotTests() {
         textsDrawn { FirstRun(SetupStep.REMINDERS, model(), platform, now) }
 
     @Test
-    fun thePhonesOwnLinesComeOnceRemindersAreAllowed() {
-        val allow = string(Res.string.notif_allow)
-        val keep = string(Res.string.notif_keep)
-        val never = string(Res.string.notif_never_sleeping)
-        val before = remindersPage(ReminderPhone(false, hasNeverSleepingList = true))
-        assertTrue(allow in before && keep !in before && never !in before, "$before")
-        val samsung = remindersPage(ReminderPhone(hasNeverSleepingList = true))
-        assertTrue(allow in samsung && keep in samsung && never in samsung, "$samsung")
-        val other = remindersPage(ReminderPhone())
-        assertTrue(keep in other && never !in other, "$other")
-        // An iPhone, which never pauses the app, has nothing more to allow.
-        val iPhone = remindersPage(allowsLocation)
-        assertTrue(allow in iPhone && keep !in iPhone && never !in iPhone, "$iPhone")
-    }
-
-    @Test
     fun theRemindersPageEndsWithLaterUntilTheyAreAllowed() {
         val later = string(Res.string.setup_later)
         val proceed = string(DesignRes.string.setup_continue)
@@ -395,28 +387,6 @@ class TabsScreenshotTest : ScreenshotTests() {
         val after = remindersPage(ReminderPhone())
         assertTrue(proceed in after && later !in after, "$after")
         assertTrue(string(DesignRes.string.setup_later_in_settings) in after, "$after")
-    }
-
-    @Test
-    fun aLineIsTappedUntilItIsDone() {
-        val keep = string(Res.string.notif_keep)
-        var opened = 0
-
-        fun lineOpens(pauses: Boolean): Int {
-            val phone =
-                object : ReminderPhone(pausesWhenUnused = pauses) {
-                    override fun openPauseSetting() {
-                        opened++
-                    }
-                }
-            opened = 0
-            whileComposed(content = { FirstRun(SetupStep.REMINDERS, model(), phone, now) }) {
-                it.settle(it.tapOn(it.topmost(keep)!!, it.settle(0)))
-            }
-            return opened
-        }
-        assertEquals(1, lineOpens(pauses = true))
-        assertEquals(0, lineOpens(pauses = false), "done already")
     }
 
     /** The app's own four tabs, in every window, at the normal and the largest text, in every language: whole. */

@@ -39,7 +39,7 @@ kotlin {
             api(project(":zmanim-ui"))
             // Debug mode and bug reports, which 40seah fills with its own sections.
             api(project(":diagnostics"))
-            // An app's frame: its back stack, how its pages move, its clock, What's new, Settings' frame, the languages.
+            // An app's frame: its back stack, its clock, What's new, Settings' frame, the languages, its notifications.
             api(project(":shell"))
             implementation(libs.kotlinx.coroutines.core)
             // A countdown pauses while Back is held (ADR 0065).

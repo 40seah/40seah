@@ -606,10 +606,6 @@
     <string name="notif_allow">Allow reminders</string>
     <string name="notif_locked">Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov".</string>
     <string name="notif_about">Get a reminder for a hefsek, an onah and mikvah night.</string>
-    <string name="notif_keep">Keep them on if I don’t open the app for a while</string>
-    <string name="notif_keep_how">On the next page, turn off the switch for unused apps.</string>
-    <string name="notif_never_sleeping">Samsung: add to “Never sleeping apps”</string>
-    <string name="notif_never_sleeping_added">I added it</string>
     <string name="lead_15m">15 minutes</string>
     <string name="lead_30m">30 minutes</string>
     <string name="lead_1h">1 hour</string>

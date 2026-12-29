@@ -350,13 +350,19 @@ ui_unlock() {
   fi
 }
 
-# Sets the phone's clock (toybox date wants MMDDhhmmYYYY.ss) and restarts the app on it.
+# Sets the phone's clock (toybox date wants MMDDhhmmYYYY.ss).
 set_date() {
   [[ ${1:-} =~ ^([0-9]{4})-([0-9]{2})-([0-9]{2})\ ([0-9]{2}):([0-9]{2})$ ]] || usage 'date "YYYY-MM-DD HH:MM"'
   as_root
   adb shell settings put global auto_time 0
   adb shell date "${BASH_REMATCH[2]}${BASH_REMATCH[3]}${BASH_REMATCH[4]}${BASH_REMATCH[5]}${BASH_REMATCH[1]}.00" >/dev/null
-  restart_app
+}
+
+# The tests that need a phone, on a morning of :testkit's sample histories, a Sunday.
+device_tests() {
+  set_date "2026-12-06 13:00"
+  ./gradlew :data:connectedAndroidDeviceTest :shell:connectedAndroidDeviceTest \
+    :androidApp:connectedDebugAndroidTest "$@"
 }
 
 # phone_lockscreen <show notifications> <show their text>, each 1 or 0.
@@ -397,7 +403,7 @@ case $cmd in
     ./gradlew ":$APP_MODULE:installDebug" "$@"
     launch_app
     ;;
-  devicetest) ./gradlew :data:connectedAndroidDeviceTest "$@" ;;
+  devicetest) device_tests "$@" ;;
   logcat) adb logcat --pid="$(app_pid)" "$@" ;;
   ui)
     sub=${1:-}
@@ -452,7 +458,7 @@ case $cmd in
       *) usage "view [stop]" ;;
     esac
     ;;
-  date) set_date "${1:-}" ;;
+  date) set_date "${1:-}" && restart_app ;;
   shot) take_shot "${1:-}" ;;
   selftest)
     shellcheck docker/dev.sh docker/tools/*.sh
