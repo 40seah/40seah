@@ -790,6 +790,89 @@ class OnahRulesTest {
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH !in stays.flagKinds())
     }
 
+    /** Mikvah night, with its notes, where a vest's onah moves it one night: day 30's night is 28 days after [onset]. */
+    private fun movedOneNight(
+        onset: String,
+        hefsekAfter: Int = 21,
+        settings: (SeparationRules) -> SeparationRules = { it },
+    ): Pair<LocalDate?, List<FlagKind>> {
+        val first = LocalDate.parse(onset)
+        val h = History().apply { sighting("${onset}T10:00").also { hefsek("${first.plusDays(hefsekAfter)}T15:00") } }
+        val oneNight =
+            customSeparation {
+                settings(
+                    it.copy(
+                        vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES_ONE_NIGHT,
+                        day31OnMikvahNight = Day31OnMikvahNight.WAIVED,
+                        movedOntoYomTov = MovedOntoYomTov.MOVES,
+                    ),
+                )
+            }
+        val t = h.timeline("${first.plusDays(21)}", "${first.plusDays(33)}", oneNight)
+        return t.mikvahNightDate() to t.flagKinds().filter { it == FlagKind.MIKVAH_NIGHT_MOVED || it in onahNotes }
+    }
+
+    @Test
+    fun aMikvahNightThatMovesOneNightStaysWhereTheNextNightWouldPutItOffFurther() {
+        // TK 24:109, p. תרסד: to the next night, but not to Friday night, nor where it would be put off again. Synthetic.
+        val moved = listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH)
+        val apart = listOf(FlagKind.VEST_ON_MIKVAH_NIGHT)
+        assertEquals(LocalDate(2027, 2, 1) to moved, movedOneNight("2027-01-03"), "Sunday night to Monday night")
+        assertEquals(LocalDate(2027, 2, 4) to apart, movedOneNight("2027-01-07"), "the next is Friday night")
+        assertEquals(LocalDate(2027, 10, 9) to apart, movedOneNight("2027-09-11"), "the next is Yom Kippur")
+        assertEquals(LocalDate(2027, 4, 20) to apart, movedOneNight("2027-03-23"), "the next is Yom Tov")
+        val ontoYomTov = movedOneNight("2027-03-23") { it.copy(movedOntoYomTov = MovedOntoYomTov.STAYS) }
+        assertEquals(LocalDate(2027, 4, 21) to moved, ontoYomTov, "where she may immerse on Yom Tov night")
+        val day31Kept = movedOneNight("2027-01-03") { it.copy(day31OnMikvahNight = Day31OnMikvahNight.KEPT) }
+        assertEquals(LocalDate(2027, 1, 31) to apart, day31Kept, "the next is in an onah too")
+        val offAFast = movedOneNight("2027-09-13", hefsekAfter = 20)
+        assertEquals(LocalDate(2027, 10, 12) to listOf(FlagKind.MIKVAH_NIGHT_MOVED) + moved, offAFast, "off Yom Kippur")
+    }
+
+    @Test
+    fun aChabadMikvahNightOnTheDateOfHerVestMovesOneNightButNotToFridayNight() {
+        // The date of her second flow, a Hebrew month on, is the mikvah night of a flow that is not hers. Synthetic.
+        fun mikvahNight(
+            second: String,
+            flow: String,
+            hefsek: String,
+        ): Timeline =
+            History()
+                .apply {
+                    sightings("22:00", "2027-01-03", second)
+                    hefsek("2027-02-03T16:00")
+                    mikvah("2027-02-10T20:30")
+                    sighting("${flow}T10:00", countsForVestos = false)
+                    hefsek("${hefsek}T16:00")
+                }.timeline("2027-02-15", "2027-03-05", Presets.of(PresetId.CHABAD))
+        val moved = mikvahNight("2027-01-29", flow = "2027-02-15", hefsek = "2027-02-21")
+        assertEquals(LocalDate(2027, 3, 1), moved.mikvahNightDate(), "Sunday night to Monday night")
+        assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), moved.flagKinds())
+        val stays = mikvahNight("2027-01-26", flow = "2027-02-12", hefsek = "2027-02-18")
+        assertEquals(LocalDate(2027, 2, 25), stays.mikvahNightDate(), "Thursday night")
+        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT), stays.flagKinds())
+        assertEquals(listOf("hachodesh"), stays.kinds("night of 2027-02-25"), "and they stay apart")
+    }
+
+    @Test
+    fun whereOnlyAnAnswerOfHerRavKeepsTheNextNightFromHerHeIsAskedAheadOfIt() {
+        // The next night is Yom Tov, kept from her until he answers. Synthetic.
+        val h = History().apply { sighting("2027-03-23T10:00").also { hefsek("2027-04-13T15:00") } }
+        val asked =
+            askedEachTime(RavQuestion.MOVED_ONTO_YOM_TOV).let {
+                it.copy(
+                    separation =
+                        it.separation.copy(
+                            vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES_ONE_NIGHT,
+                            day31OnMikvahNight = Day31OnMikvahNight.WAIVED,
+                        ),
+                )
+            }
+        val t = h.timeline("2027-04-13", "2027-04-25", asked)
+        assertEquals(LocalDate(2027, 4, 20), t.mikvahNightDate())
+        assertEquals(listOf(RavQuestion.MOVED_ONTO_YOM_TOV), t.ravQuestions())
+    }
+
     @Test
     fun offTheNightOfDay30AfterADayOnsetChassidishAsksARav() {
         // BB 18 n. טו: after a day onset he says to ask whether she may immerse on the night of day 30. Synthetic: seen

@@ -22,6 +22,7 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.SightingAfterSunset
+import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.rules.dayInDoubt
 import app.fortyseah.engine.rules.dayInProgress
@@ -398,6 +399,11 @@ internal class SeparationWalk(
         val moves = mutableListOf<Flag>()
         while (evening < sevenDays.last().plusDays(MikvahNightOnahs.MAX_MOVE_DAYS)) {
             val (kind, questions) = mikvahNightMove(evening, timesAt, inItsTime = evening == sevenDays.last()) ?: break
+            val stays = staysForOneNight(kind, evening, timesAt)
+            if (stays != null) {
+                moves += stays.map { Flag.ask(it, e.at, e.id) }
+                break
+            }
             val at = clock.boundaries(evening, timesAt).nightfall
             moves += Flag(kind, at, e.id)
             // A question is raised from the hefsek, so it can be asked before mikvah night.
@@ -492,6 +498,22 @@ internal class SeparationWalk(
                 null
             }
         }
+    }
+
+    /**
+     * Where mikvah night moves for a vest's onah, as [kind] says, but one night only (TK 24:109): the questions whose
+     * stricter side has it stay on [evening], none when it stays by its own rules, or null when it moves.
+     */
+    private fun staysForOneNight(
+        kind: FlagKind,
+        evening: LocalDate,
+        place: Place,
+    ): List<RavQuestion>? {
+        val forOnah = kind != FlagKind.MIKVAH_NIGHT_MOVED
+        if (!forOnah || sep.vestOnahOnMikvahNight != VestOnahOnMikvahNight.MOVES_ONE_NIGHT) return null
+        val next = evening.plusDays(1)
+        val fridayNight = clock.calendarDayOfNightAfter(next, place).isShabbos
+        return if (fridayNight) emptyList() else mikvahNightMove(next, place, inItsTime = false)?.second
     }
 
     /** The notes and questions about a mikvah night [cycle]'s hefsek set, which a later hefsek or a sighting cancelled. */

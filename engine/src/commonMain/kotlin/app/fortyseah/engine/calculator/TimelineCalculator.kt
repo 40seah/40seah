@@ -11,7 +11,6 @@ import app.fortyseah.engine.rules.PendingShailah
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestStart
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.entryDate
@@ -133,7 +132,7 @@ internal class TimelineCalculator(
         val projection = VestosProjection(ves, fixed, flags, record, cycles, flows, months, beinonis)
         val vestos = projection.project(from, to, kavuahs)
         // A vest's own onah on the mikvah night still ahead, where that moves it: once more, with that night blocked.
-        if (blockedNights == null && sep.vestOnahOnMikvahNight == VestOnahOnMikvahNight.MOVES) {
+        if (blockedNights == null && sep.vestOnahOnMikvahNight.moves) {
             val blocked = onMikvahNight.blockedNights(cycles, projection, kavuahs)
             if (cycles.lastOrNull()?.mikvahNightSlot in blocked) return again(blocked, openFrom, mikvahPlaces)
         }

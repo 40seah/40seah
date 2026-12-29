@@ -322,9 +322,13 @@ enum class MikvahNightAfterRestDay {
 enum class VestOnahOnMikvahNight(
     val note: FlagKind,
     val kavuaOnly: Boolean = false,
+    val moves: Boolean = false,
 ) {
     /** It moves to the next night without one, with a note. */
-    MOVES(FlagKind.VEST_ON_MIKVAH_NIGHT),
+    MOVES(FlagKind.VEST_ON_MIKVAH_NIGHT, moves = true),
+
+    /** As [MOVES], but one night only: where that is Friday night or would move it again, as [STAYS_APART] (TK 24:109). */
+    MOVES_ONE_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, moves = true),
 
     /** She immerses, and they stay apart that night. */
     STAYS_APART(FlagKind.VEST_ON_MIKVAH_NIGHT),

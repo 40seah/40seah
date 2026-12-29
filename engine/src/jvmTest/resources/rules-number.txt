@@ -1,6 +1,6 @@
 preset/general-ashkenazi 12 6ef312b51ae3f4d4e53d878b19c47fce121971a13ba5e1afd537074074e2c57a
 preset/chassidish 12 0b810259696deec89be3b0385522dc9e69ec1371150671f09bed8c7afc8bb439
-preset/chabad 12 9833eadf8ee597af52e7d5e10566054f667c25ccc9e93e2025fae636fa9e5f27
+preset/chabad 12 11c7f8b894ceb80f5bc37063eda0a012a2ebc9f09916c1717d3dca6ad84b7613
 preset/mordechai-willig 12 71eb3bea8b9bc335a055d6eece462473103af77c312238328a0fbdf7e2438239
 preset/shulchan-aruch 12 ab3df4fc068165b65921040c94b8d7235df6035ada45c1126161e3077a6f0aa9
 preset/ovadia-yosef 12 14e5d5dfb97f8611f00f50a0e8bb1a0fa87e7a841a8335bd5c1747f80ccd3419
@@ -133,3 +133,5 @@ fixture/124-general-ashkenazi-three-rosh-chodesh-set-a-vest-of-rosh-chodesh 12 1
 fixture/125-chabad-a-weekday-vest-is-kept-again-beside-the-interval 12 fbb852d9fe888a7258d35c5397c84d9bf6498e292fb8a8ce7d0838e2e92a701e
 fixture/126-mordechai-eliyahu-three-findings-ask-only-for-a-bedikah 12 5d823b67a2cb98b00e78eb19f1155859f1a4a78030ad069496ccf091b6259cc0
 fixture/127-mordechai-eliyahu-long-cycles-last-through-a-birth 12 d4d6babdcab600e4ac46086a08c0d8330216ccc74c165a58368fe58e003f2242
+fixture/128-chabad-mikvah-night-stays-where-the-next-is-friday-night 12 22f71bec0b67bc8eaae2b1e2df9bbe247a1e84ad7aaad23c97866ef4469195f4
+fixture/129-chabad-mikvah-night-is-postponed-one-night 12 c99d083278f6d2f330907be070dc1d337de372b49e1cfc53d539643d6a3db378

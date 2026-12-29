@@ -69,7 +69,6 @@ class PresetTableTest {
                 PresetId.MORDECHAI_WILLIG to generalAshkenazi,
                 PresetId.CHABAD to
                     setOf(
-                        RavQuestion.MOVED_ONTO_YOM_TOV,
                         RavQuestion.YOM_TOV_FOR_A_VISITOR,
                         RavLine.ONAH_BEGINS_SOONER,
                         RavLine.STEPPING_PATTERNS,

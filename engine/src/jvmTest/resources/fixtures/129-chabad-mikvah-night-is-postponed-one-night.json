@@ -1,0 +1,22 @@
+{
+  "name": "Chabad: mikvah night in the onah of her vest is postponed one night",
+  "notes": "Synthetic. The date of the period of the night of 29 January, 22 Shevat, comes again on Sunday night 28 February 2027, 22 Adar I, which is mikvah night after a flow a rav said sets no vestos. It is postponed to Monday night (Taharah Kehalachah 24:109, p. 664). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-02-22", "2027-03-02"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T22:00" },
+    { "type": "sighting", "at": "2027-01-29T22:00" },
+    { "type": "hefsek", "at": "2027-02-03T16:00" },
+    { "type": "mikvah", "at": "2027-02-10T20:30" },
+    { "type": "sighting", "at": "2027-02-15T10:00", "countsForVestos": false },
+    { "type": "hefsek", "at": "2027-02-21T16:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-03-01",
+    "flags": [
+      "mikvah-night-moved-for-onah"
+    ],
+    "questions": []
+  }
+}
