@@ -175,7 +175,7 @@ private class AlertCalculator(
             clock
                 .restWindows(date.eveningBefore(), date.dayOfNightAfter(), place)
                 .partition { shown(it).endExclusive <= at }
-        val last = coming.firstOrNull()?.let { shown(it).start + 1.minutes }
+        val last = coming.firstOrNull()?.let { shown(it).start }
         return copy(
             until = listOfNotNull(until, last).min(),
             notBefore = listOfNotNull(notBefore, over.lastOrNull()?.let { shown(it).endExclusive }).maxOrNull(),
@@ -184,15 +184,15 @@ private class AlertCalculator(
     }
 
     /**
-     * When [window] begins and ends by the times the app shows, which in the far north are not the window's. Where the
-     * sun never rises there is no candle lighting, and it begins by nightfall at the latest.
+     * When [window] begins and ends by the times the app shows, which in the far north are not the window's: once the
+     * minute of candle lighting is over, or where the sun never rises and there is none, by nightfall at the latest.
      */
     private fun shown(window: RestWindow): OpenEndRange<Instant> {
         val told = window.span.rounded()
-        val lit =
-            times.timeOf(Zman.CANDLE_LIGHTING, window.eve)
+        val begins =
+            times.timeOf(Zman.CANDLE_LIGHTING, window.eve)?.plus(1.minutes)
                 ?: listOfNotNull(told.start, times.timeOf(Zman.NIGHTFALL, window.eve)).min()
         val over = times.timeOf(Zman.HAVDALAH, window.last) ?: told.endExclusive
-        return lit..<over
+        return begins..<over
     }
 }

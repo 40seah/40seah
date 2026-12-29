@@ -203,6 +203,8 @@ internal fun AlertPage(
 ) {
     var alert by remember(page) { mutableStateOf(page.alert) }
     var isPicking by remember { mutableStateOf(false) }
+    // How long before is the app's own number until he saves or changes it, and each zman starts with its own.
+    var isAsItStarts by remember(page) { mutableStateOf(page.isNew) }
     val of = alert.of as? AlertOf.OfZman
     val choice =
         remember(of?.zman, model.revision) {
@@ -254,12 +256,17 @@ internal fun AlertPage(
     }
     Section(stringResource(if (of == null) Res.string.alert_how_long_omer else ShellRes.string.how_long_before)) {
         val minutes = alert.minutes
+
+        fun move(by: Int) {
+            isAsItStarts = false
+            alert = alert.copy(minutes = minutes + by)
+        }
         WordsStepper(
             value = if (minutes == 0) wordsText(alert.before) else minutesText(minutes),
             canDown = minutes > Alert.MINUTES.first,
             canUp = minutes < Alert.MINUTES.last,
-            onDown = { alert = alert.copy(minutes = minutes - Alert.MINUTES.step) },
-            onUp = { alert = alert.copy(minutes = minutes + Alert.MINUTES.step) },
+            onDown = { move(-Alert.MINUTES.step) },
+            onUp = { move(Alert.MINUTES.step) },
         )
     }
     if (isReady) NextRings(model, alert, place, now)
@@ -293,7 +300,6 @@ internal fun AlertPage(
     }
     if (isPicking) {
         PickWhat(alert.of, onClose = { isPicking = false }) {
-            val isAsItStarts = alert.minutes == Alert.firstMinutes(alert.of)
             alert = alert.copy(of = it, minutes = if (isAsItStarts) Alert.firstMinutes(it) else alert.minutes)
         }
     }

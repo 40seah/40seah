@@ -1,4 +1,4 @@
-# 0148. Tiles make way while one is held
+# 0149. Tiles make way while one is held
 
 - Status: Accepted
 - Date: 2026-12-28

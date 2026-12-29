@@ -1406,8 +1406,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Alerts.kt`
 
-- `HalachicClock.rings`: every time one alert rings from a moment on, or all of them until another: the only place
-  that works it out, with Shabbos and Yom Tov left out.
+- `HalachicClock.rings`: every time one alert rings after a moment, or all of them until another, with those that are
+  due and not over: the only place that works it out, with Shabbos and Yom Tov left out.
 - `Alert`, `AlertOf`, `ZMANIM`, `Ring`: an alert the user set, what it can be of, and one time it rings.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanSheet.kt` _(selected)_

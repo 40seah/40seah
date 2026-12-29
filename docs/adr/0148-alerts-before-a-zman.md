@@ -1,8 +1,9 @@
-# 0147. Alerts before a zman in the zmanim app
+# 0148. Alerts before a zman in the zmanim app
 
 - Status: Accepted
 - Date: 2026-12-28
-- Amends: [0132](0132-the-zmanim-app.md), [0139](0139-the-zmanim-apps-today.md),
+- Amends: [0093](0093-reminders-keep-coming-when-the-app-is-not-opened.md),
+  [0132](0132-the-zmanim-app.md), [0139](0139-the-zmanim-apps-today.md),
   [0146](0146-setting-and-showing-notifications-is-in-the-shell-module.md)
 
 ## Context
@@ -26,7 +27,9 @@ approved the design of the alerts on 28 December 2026, with the permissions they
   refuse it, and there an alert comes up to ten minutes early (`NotificationTiming.EXACT_OR_EARLIER`), once, and the
   Alerts page says so, but never before Shabbos is over or before the night of the Omer it is for begins
   (`Ring.notBefore`). One that came due while the phone was off comes when it is on again, unless its zman has passed.
-  One that shows leaves by itself then (`AlarmStyle.leavesWhenOver`).
+  One that shows leaves by itself then (`AlarmStyle.leavesWhenOver`). Each comes once.
+- **What is over does not show,** and `AlarmReceiver` sees to it for both apps. `AppModel.mayRemind`, where ADR 0093
+  had it for 40seah, asks only whether it is Shabbos or Yom Tov.
 - **Four permissions more:** for notifications, for exact alarms, twice, by the version of Android, and for starting
   after a restart, which clears every alarm. The phone asks about notifications when he saves his first alert.
   There is still no internet permission. `PermissionsTest` lists them.
@@ -42,8 +45,8 @@ approved the design of the alerts on 28 December 2026, with the permissions they
 
 - Alarms for the days ahead are set again when the app is opened, whenever an alert, a shita or the place changes, once a
   day, and after a restart, an update, and a change of the time zone, the clock, the language or the permission for
-  exact alarms. A phone that he takes elsewhere goes by the old place until he
-  opens the app, as it reads the location only then.
+  exact alarms. A phone that he takes elsewhere goes by the old place until he opens the app, as it reads the
+  location only then.
 - The words of an alert are read with no screen open, so the texts it uses, the names of the zmanim among them, are
   `Words`, which a screen and a notification both read.
 - Google Play asks for a declaration for exact alarms when the app is published.

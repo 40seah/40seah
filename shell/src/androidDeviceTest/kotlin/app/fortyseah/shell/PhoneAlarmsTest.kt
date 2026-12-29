@@ -93,6 +93,20 @@ class PhoneAlarmsTest : PhoneTest() {
     }
 
     @Test
+    fun oneThatGoesOffTwiceShowsOnce() {
+        val once = notification("synthetic", at, NotificationTiming.EXACT_OR_EARLIER)
+        val alarm = alarms.alarm(once)
+        replace(once)
+        // [PhoneAlarms.replace] sets it again while it is on its way, as when another is due in the same minute.
+        val posted =
+            List(2) {
+                runBlocking { alarms.show(alarm, "Synthetic", buttonLabel = null) }
+                showing().single().postTime
+            }
+        assertEquals(1, posted.distinct().size, "$posted")
+    }
+
+    @Test
     fun withItsChannelOffThePhoneDoesNotAllowThem() {
         assertTrue(alarms.mayNotify)
         val off = "synthetic off"

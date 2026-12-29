@@ -132,10 +132,7 @@ class PhoneAlarms(
         buttonLabel: String?,
     ) {
         val id = alarm.getIntExtra(EXTRA_ID, 0)
-        // Or [replace] would set it again, before its time or until it is over.
-        if (alarm.getBooleanExtra(EXTRA_ONCE, false)) {
-            lock.withLock { prefs.edit { putStringSet(SHOWN, codes(SHOWN) + "$id") } }
-        }
+        if (alarm.getBooleanExtra(EXTRA_ONCE, false) && !isFirst("$id")) return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -169,6 +166,17 @@ class PhoneAlarms(
                 .build()
         notifications.notify(id, notification)
     }
+
+    /**
+     * Whether [code] shows for the first time, and keeps that it did: [replace] sets one that is due again until then,
+     * also while its alarm is on its way.
+     */
+    private suspend fun isFirst(code: String): Boolean =
+        lock.withLock {
+            val shown = codes(SHOWN)
+            if (code !in shown) prefs.edit { putStringSet(SHOWN, shown + code) }
+            code !in shown
+        }
 
     private fun withAppIcon() =
         Notification

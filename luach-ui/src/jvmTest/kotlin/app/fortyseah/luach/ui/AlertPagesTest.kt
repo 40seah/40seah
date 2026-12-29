@@ -161,6 +161,12 @@ class AlertPagesTest : ScreenshotTests(::luachPalette) {
             tap(nameOf(Zman.SUNRISE))
             assertTrue("20 minutes" in texts(), "minutes he did not change start again: ${texts()}")
         }
+        val saved = Alert("a", AlertOf.OfZman(Zman.HAVDALAH), 0)
+        on(LuachPage.OfAlert(saved, isNew = false), saved) {
+            tap(string(Res.string.alert_zman))
+            tap(nameOf(Zman.SUNRISE))
+            assertTrue(string(Res.string.alert_at_the_time) in texts(), "those he saved stay: ${texts()}")
+        }
     }
 
     @Test

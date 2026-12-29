@@ -165,7 +165,9 @@ class AlertsTest {
         // By a deeper tzeis it is dark later, when it is Shabbos already.
         val later = alert(Zman.NIGHTFALL, 0, checkNotNull(TZEIS_SHITOS.of("16.1-degrees")))
         assertTrue(rings(later, "2027-01-01T12:00", tromso).first().at > over)
-        assertEquals(dark, rings(alert(Zman.NIGHTFALL, 0), "2027-01-01T12:00", tromso).first().at)
+        // At tzeis itself it is Shabbos, with no candle lighting to be in time for.
+        assertEquals(over, rings(alert(Zman.NIGHTFALL, 0), "2027-01-01T12:00", tromso).first().at)
+        assertEquals(dark - 5.minutes, rings(alert(Zman.NIGHTFALL, 5), "2027-01-01T12:00", tromso).first().at)
     }
 
     @Test
