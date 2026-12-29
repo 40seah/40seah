@@ -1,10 +1,10 @@
-package app.fortyseah.android
+package app.fortyseah.shell
 
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 
-// What a phone may do to an app left unopened, asked both by the app on screen and by the reminders behind it.
+// What a phone may do to an app left unopened, asked both by the app on screen and by the alarms behind it.
 
 /** Whether Android may pause this app when it goes unused, which stops its alarms; null before Android 12. */
 fun Context.pausesWhenUnused(): Boolean? =

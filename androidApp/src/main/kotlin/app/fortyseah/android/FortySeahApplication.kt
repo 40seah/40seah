@@ -6,6 +6,8 @@ import app.fortyseah.design.phone.AndroidDisplay
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.shell.AlarmApp
 import app.fortyseah.shell.PhoneAlarms
+import app.fortyseah.shell.isSamsung
+import app.fortyseah.shell.pausesWhenUnused
 import app.fortyseah.store.openDriver
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.ReminderSpan

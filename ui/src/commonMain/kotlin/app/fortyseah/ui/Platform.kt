@@ -6,33 +6,13 @@ import app.cash.sqldelight.db.SqlDriver
 import app.fortyseah.design.phone.PhoneDisplay
 import app.fortyseah.design.phone.PhoneLanguage
 import app.fortyseah.shell.PhoneApp
+import app.fortyseah.shell.PhoneReminders
 import app.fortyseah.ui.model.BackupRecord
 import app.fortyseah.zmanim.ui.place.PhoneLocator
 import kotlinx.coroutines.Job
 
 // What 40seah asks of the phone, in small parts: a screen takes the part it uses. The parts any app needs are in the
 // shared modules (ADR 0110). Every member's default is a phone that supplies nothing.
-
-/** Whether the phone lets reminders come. */
-interface PhoneReminders {
-    /** Whether the phone lets this app post notifications; null until the phone has answered. */
-    val notificationsAllowed: Boolean? get() = true
-
-    /** Asks for permission to post notifications: the phone's prompt, or its settings once it no longer prompts. */
-    fun requestNotifications() {}
-
-    /** Whether the phone may stop this app, reminders and all, when it is left unopened; null where phones never do. */
-    val pausesWhenUnused: Boolean? get() = null
-
-    /** Opens the phone's page with the switch behind [pausesWhenUnused]. */
-    fun openPauseSetting() {}
-
-    /** Whether the phone has a list of its own of apps it never puts to sleep, which the app cannot read (Samsung). */
-    val hasNeverSleepingList: Boolean get() = false
-
-    /** Opens that list. */
-    fun openNeverSleepingList() {}
-}
 
 /** The phone's own backup. */
 interface PhoneBackup {

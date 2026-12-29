@@ -887,8 +887,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `Platform`, `NoPlatform`: everything 40seah asks of the phone, and a phone that supplies nothing (desktop, tests). A
   screen takes the one part it uses, not `Platform`.
-- `PhoneReminders`, `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`: the parts only 40seah uses. The rest are
-  `PhoneLocator`, `PhoneDisplay`, `PhoneLanguage` and `PhoneApp`.
+- `PhoneBackup`, `PhoneFiles`, `PhoneScanner`, `PhoneLock`: the parts only 40seah uses. The rest are `PhoneLocator`,
+  `PhoneDisplay`, `PhoneLanguage`, `PhoneReminders` and `PhoneApp`.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Tab.kt` _(selected)_
 
@@ -1012,6 +1012,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `PermissionPrompt`: asks for one Android permission, or opens a page of Settings once Android no longer prompts.
 - `appPage`: the app's own page in Android's Settings.
+- `openFirst`: opens the first of some pages of the phone that it has.
 
 ### `design/src/iosMain/kotlin/app/fortyseah/design/phone/OpenSettings.kt`
 
@@ -1125,10 +1126,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/NotificationCards.kt` _(selected)_
 
-- `ReminderSwitch`, `PermissionRow`: one kind of reminder, with its switch and times, and one thing for the phone to
-  allow; the Notifications and Bedikos cards draw them. `MorningBedikahTime` (`BedikosCard.kt`): her time for one.
-- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming, and what a locked phone
-  shows of them; the Notifications card and the first run's Reminders step show the same.
+- `ReminderSwitch`: one kind of reminder, with its switch and times; the Notifications and Bedikos cards draw it.
+  `MorningBedikahTime` (`BedikosCard.kt`): her time for one.
+- `ReminderAccess`: `shell`'s `ReminderPermissions` in 40seah's words, and what a locked phone shows of reminders; the
+  Notifications card and the first run's Reminders step show the same.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/WherePage.kt`
 
@@ -1835,11 +1836,6 @@ multiplatform module has (root `build.gradle.kts`).
 - `KeyLock`, `KeyLockBusy`: seals sharing's root key with a key of the phone's key store (`AndroidKeyLock`,
   `AppleKeyLock`).
 
-### `androidApp/src/main/kotlin/app/fortyseah/android/PhonePauses.kt`
-
-- `pausesWhenUnused`, `isSamsung`, `neverSleepingList`: whether Android may pause the app when it goes unused, and
-  Samsung's own list of apps that never sleep.
-
 ### `androidApp/src/main/kotlin/app/fortyseah/android/FortySeahApplication.kt` _(selected)_
 
 - `planAhead`: what Android does while the app is closed, set again: the reminders, and the jobs of `SyncJob` when the
@@ -1907,6 +1903,17 @@ multiplatform module has (root `build.gradle.kts`).
 - `NotificationTime`: a moment (`At`), or a time on the phone's own clock wherever it is (`OnPhoneClock`).
 - `NotificationTiming`, `window`: how near its time one has to come, and between when a phone may show it.
 
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneReminders.kt`
+
+- `PhoneReminders`: whether the phone lets an app's reminders come and keep coming, and its pages where they are
+  allowed; `AndroidReminders` fills it in on Android.
+
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/ReminderPermissions.kt`
+
+- `ReminderPermissions`: what the phone has to allow for reminders to come and keep coming, a row for each.
+- `PermissionRow`: one such row: a tap opens the phone's page, and once allowed it has a check.
+- `rememberNotificationsAllowed`: whether the phone lets reminders come.
+
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/WhatsNew.kt`
 
 - `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
@@ -1960,6 +1967,15 @@ multiplatform module has (root `build.gradle.kts`).
   class, as its manifest and its alarms go by the class's name.
 - `AlarmApp`: what an app's `Application` gives it: whether one may still show, the channel's name, the button, and
   `planAhead`.
+
+### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidReminders.kt`
+
+- `AndroidReminders`: `PhoneReminders` on Android, for the notifications of one channel.
+
+### `shell/src/androidMain/kotlin/app/fortyseah/shell/PhonePauses.kt`
+
+- `pausesWhenUnused`, `isSamsung`, `neverSleepingList`: whether Android may pause the app when it goes unused, and
+  Samsung's own list of apps that never sleep.
 
 ### `shell/src/iosMain/kotlin/app/fortyseah/shell/IosNotifications.kt`
 

@@ -1,24 +1,22 @@
 package app.fortyseah.android
 
-import android.Manifest
-import android.app.NotificationManager
 import android.app.admin.DevicePolicyManager
 import android.content.Intent
 import android.hardware.camera2.CameraAccessException
 import android.hardware.camera2.CameraManager
-import android.os.Build
 import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.phone.AndroidDisplay
 import app.fortyseah.design.phone.AndroidLanguage
-import app.fortyseah.design.phone.PermissionPrompt
 import app.fortyseah.design.phone.PhoneDisplay
 import app.fortyseah.design.phone.PhoneLanguage
-import app.fortyseah.design.phone.appPage
+import app.fortyseah.design.phone.openFirst
 import app.fortyseah.shell.AndroidApp
+import app.fortyseah.shell.AndroidReminders
 import app.fortyseah.shell.PhoneApp
+import app.fortyseah.shell.PhoneReminders
 import app.fortyseah.store.openDriver
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.PhoneFiles
@@ -44,62 +42,20 @@ class AndroidPlatform(
     PhoneLanguage by AndroidLanguage(activity),
     PhoneFiles by AndroidFiles(activity, scope),
     PhoneLock by AndroidLock(activity),
-    PhoneApp by AndroidApp(activity) {
+    PhoneApp by AndroidApp(activity),
+    PhoneReminders by AndroidReminders(
+        activity,
+        REMINDERS.channel,
+        wasAsked = { model.flag(Flag.NOTIFICATIONS_ASKED) },
+        onAsking = { model.setFlag(Flag.NOTIFICATIONS_ASKED, true) },
+        onAllowed = { (activity.application as FortySeahApplication).planAhead() },
+    ) {
     private val app get() = activity.application as FortySeahApplication
 
     init {
         // The city list that was downloaded before it shipped in the app (ADR 0033).
         scope.launch(Dispatchers.IO) { File(activity.noBackupFilesDir, "places").deleteRecursively() }
     }
-
-    /** Null where notifications need no permission. */
-    private val notifications =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            PermissionPrompt(
-                activity,
-                Manifest.permission.POST_NOTIFICATIONS,
-                wasAsked = { model.flag(Flag.NOTIFICATIONS_ASKED) },
-                onAsking = { model.setFlag(Flag.NOTIFICATIONS_ASKED, true) },
-                onAllowed = { app.planAhead() },
-                settings = ::openNotificationPage,
-            )
-        } else {
-            null
-        }
-
-    /** Opens the first of [pages] this phone has. */
-    private fun openFirst(vararg pages: Intent) {
-        for (page in pages) if (runCatching { activity.startActivity(page) }.isSuccess) return
-    }
-
-    private fun openNotificationPage() =
-        activity.startActivity(
-            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(
-                Settings.EXTRA_APP_PACKAGE,
-                activity.packageName,
-            ),
-        )
-
-    /** The app's notifications and its one channel are both on. */
-    override val notificationsAllowed: Boolean
-        get() {
-            val manager = activity.getSystemService(NotificationManager::class.java)
-            val channel = manager.getNotificationChannel(REMINDERS.channel)
-            return manager.areNotificationsEnabled() && channel?.importance != NotificationManager.IMPORTANCE_NONE
-        }
-
-    /** The phone's page for them too where the permission is not what is missing. */
-    override fun requestNotifications() {
-        if (notifications?.allowed == false) notifications.ask() else openNotificationPage()
-    }
-
-    override val pausesWhenUnused: Boolean? get() = activity.pausesWhenUnused()
-
-    override fun openPauseSetting() = activity.startActivity(activity.appPage())
-
-    override val hasNeverSleepingList: Boolean get() = isSamsung
-
-    override fun openNeverSleepingList() = openFirst(neverSleepingList, activity.appPage())
 
     // Asked of the cameras themselves, as a phone may declare one that it does not have.
     override val canScan: Boolean
@@ -129,7 +85,7 @@ class AndroidPlatform(
     // BackupManager.requestBackup is a SystemApi, so only the phone's backup screen can back up now. The first action
     // is AOSP Settings' own for that screen, which hands on to Google's; it is not in the SDK.
     override fun openBackupSettings() =
-        openFirst(Intent("com.android.settings.BACKUP_SETTINGS"), Intent(Settings.ACTION_SETTINGS))
+        activity.openFirst(Intent("com.android.settings.BACKUP_SETTINGS"), Intent(Settings.ACTION_SETTINGS))
 
     // Entries or settings may have changed: the reminders follow.
     override fun onLeave() {

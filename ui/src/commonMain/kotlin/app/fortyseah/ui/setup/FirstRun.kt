@@ -19,6 +19,7 @@ import app.fortyseah.design.res.setup_later_in_settings
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.Space
 import app.fortyseah.shell.LanguageQuestion
+import app.fortyseah.shell.rememberNotificationsAllowed
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Platform
@@ -42,9 +43,8 @@ import app.fortyseah.ui.res.welcome_private
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.CodeToScan
 import app.fortyseah.ui.settings.MinhagChoices
-import app.fortyseah.ui.settings.ReminderPermissions
+import app.fortyseah.ui.settings.ReminderAccess
 import app.fortyseah.ui.settings.WhereChoices
-import app.fortyseah.ui.settings.rememberNotificationsAllowed
 import app.fortyseah.ui.tour.Tour
 import app.fortyseah.zmanim.ui.place.PlaceAnswer
 import app.fortyseah.zmanim.ui.place.PlaceQuestion
@@ -157,7 +157,7 @@ fun FirstRun(
                 picture = { LockedReminder() },
                 button = if (allowed) DesignRes.string.setup_continue else Res.string.setup_later,
             ) {
-                ReminderPermissions(model, platform)
+                ReminderAccess(model, platform)
                 Note(stringResource(DesignRes.string.setup_later_in_settings))
             }
         }

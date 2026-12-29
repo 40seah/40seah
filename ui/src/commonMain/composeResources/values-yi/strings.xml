@@ -588,10 +588,6 @@
     <string name="notif_allow">ערלויבן דערמאנונגען</string>
     <string name="notif_locked">ווען דער פאון איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג", "שבת" אדער "יום טוב".</string>
     <string name="notif_about">באקומט א דערמאנונג פאר א הפסק טהרה, אן עונה און ליל טבילה.</string>
-    <string name="notif_keep">זיי זאלן ווייטער קומען אויב איך עפן נישט די עפ פאר א ווייל</string>
-    <string name="notif_keep_how">אויפן קומענדיגן בלאט, לעשט אויס דעם סוויטש פאר עפס וואס מען נוצט נישט.</string>
-    <string name="notif_never_sleeping">סאמסונג: לייגט עס צו צו “Never sleeping apps”</string>
-    <string name="notif_never_sleeping_added">איך האב עס צוגעלייגט</string>
     <string name="lead_15m">15 מינוט</string>
     <string name="lead_30m">30 מינוט</string>
     <string name="lead_1h">1 שעה</string>

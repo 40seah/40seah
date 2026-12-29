@@ -49,6 +49,8 @@ import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.WhatsNewList
 import app.fortyseah.shell.WhatsNewSheet
+import app.fortyseah.shell.res.notif_keep
+import app.fortyseah.shell.res.notif_never_sleeping
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
@@ -70,8 +72,6 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_name
 import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.notif_allow
-import app.fortyseah.ui.res.notif_keep
-import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.setup_later
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.testing_notice_body
@@ -105,6 +105,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** Drawing the tabs also checks every text they use exists and every layout measures. */
@@ -371,8 +372,8 @@ class TabsScreenshotTest : ScreenshotTests() {
     @Test
     fun thePhonesOwnLinesComeOnceRemindersAreAllowed() {
         val allow = string(Res.string.notif_allow)
-        val keep = string(Res.string.notif_keep)
-        val never = string(Res.string.notif_never_sleeping)
+        val keep = string(ShellRes.string.notif_keep)
+        val never = string(ShellRes.string.notif_never_sleeping)
         val before = remindersPage(ReminderPhone(false, hasNeverSleepingList = true))
         assertTrue(allow in before && keep !in before && never !in before, "$before")
         val samsung = remindersPage(ReminderPhone(hasNeverSleepingList = true))
@@ -397,7 +398,7 @@ class TabsScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aLineIsTappedUntilItIsDone() {
-        val keep = string(Res.string.notif_keep)
+        val keep = string(ShellRes.string.notif_keep)
         var opened = 0
 
         fun lineOpens(pauses: Boolean): Int {
