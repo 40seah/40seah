@@ -517,7 +517,7 @@ beside its own.
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `holidayText`: a day's holiday or fast and its Rosh Chodesh, or null.
   - `parshaText`: a parsha's name.
-  - `dafYomiBavliText`, `dafYomiYerushalmiText`: the day's daf, or null on a day that has none.
+- `readingText`: the day's piece of a `Limud`, by the names of the library it is from, or null before its cycle began.
 - `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
 - `ENGLISH`, `APP_LANGUAGES`: English's code, the default and the language text is first written in, and the app's
   three languages, English first. Never write the codes out.
@@ -641,7 +641,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/TodayTexts.kt`
 
-- `tileName`: what a `Tile` of Today is of, a zman or a widget, whole or short.
+- `tileName`: what a `Tile` of Today is of, a zman, a limud or a widget, whole or short.
 - `tefillahName`: the tefillah of one of the day bar's windows.
 - `omerText`: "3 weeks and 4 days".
 - `restEndText`: when Shabbos or Yom Tov is over, "Shabbos ends: 8:42 PM".
@@ -1312,8 +1312,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `CalendarDay`: what kind of day a date is, read from KosherKotlin's `JewishCalendar`: its Hebrew date, holiday, parsha
   and names. On screen, use `holidayText` and `parshaText`. Whether candles are lit before sunset or a rest day ends on
   an evening is `HalachicClock`'s `lightsCandlesBeforeSunsetOn` and `restDayEndingOn`. A fast (`isFast`), the `Omer`,
-  Chanukah (`dayOfChanukah`), Shabbos Mevorchim with the `comingMolad`, Vesein Tal Umatar and the names of the day's
-  dapim are here too; from when until when is below.
+  Chanukah (`dayOfChanukah`), Shabbos Mevorchim with the `comingMolad`, Vesein Tal Umatar and the day's learning
+  (`reading`) are here too; from when until when is below.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Observances.kt`
 
@@ -1388,13 +1388,18 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Tile.kt`
 
-- `Tile`, `DayZman`, `Widget`: what can stand on Today: a zman, a `Zman` or a `LuachZman`, or something of the day's. A
-  new widget is one entry, its fact in `HalachicClock.today` and its name in `tileName`. `isOccasional` is a zman that
-  comes on some days only.
+- `Tile`, `DayZman`, `Widget`: what can stand on Today: a zman, a `Zman` or a `LuachZman`, a `Limud`, or something else
+  of the day's. A new widget is one entry, its fact in `HalachicClock.today` and its name in `tileName`. `isOccasional`
+  is a zman that comes on some days only.
 - `TileGroup`: the groups they are added from.
 - `PlacedTile`: a tile the user has, pinned or following the day.
 - `StartingToday`: how Today is until the user changes it.
   - `TILES`, `MAY_LEAD`: the tiles, and the zmanim that may take the banner.
+
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Limud.kt`
+
+- `Limud`: what many learn together, a piece a day: the dapim from KosherKotlin, the rest from limudim (ADR 0155). A new
+  one is one entry, with how its piece is read, and its name, `tile_` and its key. `CalendarDay.reading` has the day's.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Today.kt` _(selected)_
 
@@ -2354,6 +2359,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `scrollsUpAndDown`: whether a node scrolls up and down, holding more than its view.
 - `scrollPageBy`, `scrollToFoot`, `pageScroll`: scrolls the page on top of a scene, by so much or to its foot, and reads
   how far down it is.
+- `scrollDownBy`: scrolls one list down, such as a sheet's over a larger page.
 - `tagged`: whether a node carries a test tag.
 - `whileInWindow`: `whileComposed` in a `TestWindow` or its page's room, for several looks at one drawing.
 - `whereDrawn`: where a screen draws two groups of nodes, such as a page and its tabs, leaving out the pages a pager
@@ -2391,6 +2397,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`
   if asked; `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its
   row.
+- `LONG_LEARNING`: a day whose three perakim of the Rambam have as long a name as they ever do.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/checks/SourceScan.kt`
 

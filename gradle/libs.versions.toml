@@ -12,6 +12,8 @@ ktlint-cli = "1.8.0"
 licensee = "1.14.1"
 # Zmanim and the Hebrew calendar (Kotlin Multiplatform port of KosherJava, LGPL-2.1).
 kosherkotlin = "5.0.0"
+# Daily learning that KosherKotlin does not have: a Kotlin port of hebcal-learning (BSD-2-Clause, ADR 0155).
+limudim = "0.1.0"
 kotlinx-datetime = "0.9.1"
 # Test-only reference for the KosherKotlin comparison suite: the KosherJava release KosherKotlin ports (ADR 0105).
 kosherjava = "3.1.0"
@@ -49,6 +51,7 @@ androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.r
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }
 androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-camera" }
 kosherkotlin = { module = "io.github.kdroidfilter:kosherkotlin", version.ref = "kosherkotlin" }
+limudim-kotlin = { module = "io.github.jewnix:limudim-kotlin", version.ref = "limudim" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kosherjava = { module = "com.kosherjava:zmanim", version.ref = "kosherjava" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }

@@ -119,7 +119,7 @@ data class RestEnd(
 
 /** What a tile tells. */
 sealed interface TileFact {
-    /** It is a time of a coming civil day. */
+    /** It is of a coming civil day. */
     val isOfAnotherDay: Boolean get() = false
 }
 
@@ -314,9 +314,11 @@ data class ComingMolad(
     val molad: Molad,
 ) : TileFact
 
-/** The daf of the [day], by its own names. */
-data class DafYomi(
+/** The [day]'s piece of the [limud]. */
+data class DailyReading(
     val day: CalendarDay,
+    val limud: Limud,
+    override val isOfAnotherDay: Boolean,
 ) : TileFact
 
 /** A widget whose times the sun does not give that day, with what it does. */

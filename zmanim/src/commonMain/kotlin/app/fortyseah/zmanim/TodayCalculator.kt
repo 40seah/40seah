@@ -425,6 +425,10 @@ private class TodayCalculator(
                 tile.takeIf(times::isOn)?.let(::factOf)
             }
 
+            is Limud -> {
+                DailyReading(day, tile, isOfAnotherDay = times.isOfAnotherDay(day.date))
+            }
+
             Widget.NEXT_ZMAN -> {
                 NextZman(next)
             }
@@ -455,10 +459,6 @@ private class TodayCalculator(
 
             Widget.OMER -> {
                 omer() ?: OmerToCome(firstOmer().eveningBefore())
-            }
-
-            Widget.DAF_YOMI_BAVLI, Widget.DAF_YOMI_YERUSHALMI -> {
-                DafYomi(day)
             }
         } ?: noTime().takeIf { tile is Widget }
 

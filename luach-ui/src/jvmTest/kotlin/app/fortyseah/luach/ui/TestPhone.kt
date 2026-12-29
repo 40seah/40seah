@@ -93,6 +93,9 @@ internal class TestApp(
     }
 }
 
+/** A day whose three perakim have as long a name as they ever do: the end of one part and the start of another. */
+internal const val LONG_LEARNING = "2027-05-26T08:10"
+
 /** Goes by the Magen Avraham for Shema and for eating chametz, which are over while the Gra's are still open. */
 internal fun LuachModel.goesByMagenAvraham() =
     listOf(LuachZman.LATEST_SHEMA, LuachZman.LATEST_EATING_CHAMETZ).forEach { goBy("mga-72-minutes", it) }

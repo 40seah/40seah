@@ -871,8 +871,11 @@ private fun ImageComposeScene.topPage(): SemanticsNode =
         .maxBy { it.size.width * it.size.height }
 
 /** Scrolls the page on top by [px], as a finger would; draw frames after it to let it settle. */
-fun ImageComposeScene.scrollPageBy(px: Float) {
-    val _ = assertNotNull(topPage().config[SemanticsActions.ScrollBy].action).invoke(0f, px)
+fun ImageComposeScene.scrollPageBy(px: Float) = topPage().scrollDownBy(px)
+
+/** The same of one list, such as a sheet's over a larger page. */
+fun SemanticsNode.scrollDownBy(px: Float) {
+    val _ = assertNotNull(config[SemanticsActions.ScrollBy].action).invoke(0f, px)
 }
 
 /** Scrolls the page on top to its foot; draw frames after it to let it settle. */

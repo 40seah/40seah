@@ -558,12 +558,7 @@ class TodayTest {
     @Test
     fun theWidgetsTellTheDaysOwnFacts() {
         val at = "2026-12-29T08:10"
-        val day = clock.calendarDay(LocalDate(2026, 12, 29), brooklyn)
         assertEquals("Shemos", parshaName(today(at, tile(Widget.PARSHA)).fact<ComingParsha>().parsha, inHebrew = false))
-        assertEquals(
-            day.dafYomiBavli(false),
-            today(at, tile(Widget.DAF_YOMI_BAVLI)).fact<DafYomi>().day.dafYomiBavli(false),
-        )
         // On Shabbos, from its night on, it is that Shabbos's own.
         for (shabbos in listOf("2027-01-01T20:00", "2027-01-02T12:00")) {
             assertEquals("Shemos", parshaName(today(shabbos, tile(Widget.PARSHA)).fact<ComingParsha>().parsha, false))
@@ -585,6 +580,24 @@ class TodayTest {
         assertEquals(LocalDate(2027, 4, 22), today(at, tile(Widget.OMER)).fact<OmerToCome>().evening)
         assertEquals(24, today("2027-05-16T09:00", tile(Widget.OMER)).fact<OmerCount>().count.day)
         assertEquals(LocalDate(2028, 4, 11), today("2027-06-14T09:00", tile(Widget.OMER)).fact<OmerToCome>().evening)
+    }
+
+    @Test
+    fun atNightTheLearningIsTomorrowsAndMarkedSoUntilThen() {
+        for (limud in Limud.entries) {
+            for ((at, day, isMarked) in listOf(
+                Triple("2026-12-29T08:10", 29, false),
+                Triple("2026-12-29T21:00", 30, true),
+                Triple("2026-12-30T01:00", 30, false),
+            )) {
+                val reading = today(at, tile(limud)).fact<DailyReading>()
+                assertEquals(
+                    Triple(limud, LocalDate(2026, 12, day), isMarked),
+                    Triple(reading.limud, reading.day.date, reading.isOfAnotherDay),
+                    at,
+                )
+            }
+        }
     }
 
     @Test
