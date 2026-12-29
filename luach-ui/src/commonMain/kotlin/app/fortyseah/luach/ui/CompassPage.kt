@@ -36,6 +36,7 @@ import app.fortyseah.design.parts.Choices
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.inView
 import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.parts.wholeSquare
 import app.fortyseah.design.text.named
@@ -178,7 +179,7 @@ private fun Dial(
     val p = LocalPalette.current
     val marks = facing.marks.mapNotNull { mark -> facing.degreesOf(mark)?.let { mark to it } }.toMap()
     // Nothing is said of the drawing: the line under it and the rows say what it shows.
-    Canvas(Modifier.wholeSquare(Sizes.Dial)) {
+    Canvas(Modifier.inView().wholeSquare(Sizes.Dial)) {
         drawCircle(color(p.surface))
         drawCircle(color(p.border), size.minDimension / 2 - Sizes.Mark.toPx() / 2, style = Stroke(Sizes.Mark.toPx()))
         rotate(-shown) {

@@ -29,9 +29,10 @@ what most people do and lets the user choose another.
   by the map, so a change of the line does not turn the marks around.
 - **In Eretz Yisroel there is one mark,** Yerushalayim, and nothing to choose. **In Yerushalayim and right beside it
   there is none:** a phone's place is known to about two kilometers, so an arrow to the Makom Hamikdash could be wrong.
-  The page says so. That is within 7 kilometers of the middle of the city (31.782, 35.222), which leaves out Ma'ale
-  Adummim and Mevasseret Tzion. A direction is to the Dome of the Rock (31.778, 35.2354), where the Even HaShesiyah is
-  held to be; no sefer is cited for the point.
+  The page says so, and the tile says only "Makom Hamikdash". That is within 7 kilometers of the middle of the city
+  (31.782, 35.222). Ma'ale Adummim and Mevasseret Tzion are outside it as the city list has them, though their near sides
+  are within it for one who goes by his phone's place. A direction is to the Dome of the Rock (31.778, 35.2354), where
+  the Even HaShesiyah is held to be; no sefer is cited for the point.
 - **KosherKotlin works out both lines** (`getRhumbLineBearing`, `getGeodesicInitialBearing`), and `Place.facing` is the
   one place that asks it. Nearly opposite Yerushalayim the shortest way has no answer, and the app says so.
 - **The phone's compass is an extra.** `PhoneCompass` gives which way the phone points, by true north. It is read only

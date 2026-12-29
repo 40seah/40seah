@@ -73,7 +73,7 @@ class AndroidCompass private constructor(
 
 /**
  * Which way one looks who holds the phone as its sensor's [rotation] says, from the magnet's north, on a screen turned by
- * [screenTurn], a `Surface.ROTATION_`: where its top points, or its back once it is held up and its top is at the sky.
+ * [screenTurn], a `Surface.ROTATION_`: where its top points, or its back once he holds it up.
  */
 internal fun magneticDegrees(
     rotation: FloatArray,
@@ -87,7 +87,7 @@ internal fun magneticDegrees(
             Surface.ROTATION_270 -> ofPhone.seenAlong(SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X)
             else -> ofPhone
         }
-    val isHeldUp = ofScreen[TOP_TO_THE_SKY] > HELD_UP
+    val isHeldUp = ofScreen[FACES_THE_SKY] < HELD_UP
     val ahead = if (isHeldUp) ofScreen.seenAlong(SensorManager.AXIS_X, SensorManager.AXIS_Z) else ofScreen
     return Math.toDegrees(SensorManager.getOrientation(ahead, FloatArray(3)).first().toDouble()).toFloat()
 }
@@ -99,8 +99,8 @@ private fun FloatArray.seenAlong(
 
 private const val MATRIX = 9
 
-/** Where a rotation matrix has how far the top of the screen points up: 0 lying flat, 1 upright. */
-private const val TOP_TO_THE_SKY = 7
+/** Where a rotation matrix has how much the screen faces the sky: 1 lying flat, 0 upright, and less past that. */
+private const val FACES_THE_SKY = 8
 
-/** About 60 degrees up; there the top and the back still point the same way. */
-private const val HELD_UP = 0.87f
+/** 60 degrees up. There the top and the back point the same way, but for a phone that also leans to a side. */
+private const val HELD_UP = 0.5f

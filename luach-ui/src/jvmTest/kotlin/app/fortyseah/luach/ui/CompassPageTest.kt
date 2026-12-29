@@ -18,9 +18,15 @@ import app.fortyseah.luach.ui.res.compass_yerushalayim
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.FRAME_NANOS
+import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.pixelsOf
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.usePixels
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.melbourne
@@ -82,6 +88,23 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             assertTrue(toTheLeft.x < ahead.x && ahead.x < toTheRight.x, "$toTheLeft, $ahead, $toTheRight")
             assertTrue(ahead.y < toTheLeft.y && ahead.y < toTheRight.y, "$toTheLeft, $ahead, $toTheRight")
         }
+
+    @Test
+    fun onAPhoneOnItsSideTheWholeDialShowsAtOnce() {
+        val model = app.openAt(brooklyn)
+        // Yerushalayim's dot is then at the foot of the dial.
+        compass.turnTo(270f)
+        drawnWhole(
+            "compass-on-its-side",
+            TestWindow.SIDE,
+            asPage = true,
+            open = { it.settle(0) },
+            check = { scene ->
+                val dot = luachPalette(dark = false).warning
+                scene.render(SETTLING_FRAMES * FRAME_NANOS).usePixels { assertTrue(it.shows(dot)) }
+            },
+        ) { CardOf(LuachPage.Card.COMPASS, model, brooklyn, model.now()) }
+    }
 
     @Test
     fun theLargeMarkGoesByHisPlaceUntilHePicksOneAndAgainWhenHeSaysSo() {

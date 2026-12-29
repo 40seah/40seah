@@ -66,7 +66,7 @@ class FacingTest {
     }
 
     @Test
-    fun yerushalayimIsTheCityAndNotTheTownsAroundIt() {
+    fun inTheCityListYerushalayimIsTheCityAndNotTheTownsAroundIt() {
         val city =
             mapOf("Gilo" to (31.7300 to 35.1906), "Neve Yaakov" to (31.8405 to 35.2430)) +
                 mapOf("Ramot" to (31.8167 to 35.2000), "Kiryat Menachem" to (31.7580 to 35.1650))

@@ -50,11 +50,15 @@ class AndroidCompassTest : PhoneTest() {
     @Test
     fun itPointsWhereHeLooksFlatTiltedUprightAndPastUpright() {
         for (heading in listOf(5.0, 90.0, 200.0, 355.0)) {
-            for (lifted in listOf(0.0, 40.0, 59.0, 62.0, 90.0, 100.0, 115.0)) {
+            for (lifted in listOf(0.0, 40.0, 59.0, 62.0, 90.0, 119.0, 121.0, 150.0)) {
                 assertPoints(heading, held(heading, lifted), Surface.ROTATION_0, "lifted $lifted")
             }
         }
     }
+
+    @Test
+    fun aPhoneHeldUpOnItsSidePointsWhereHeLooksThoughItsScreenDoesNotTurn() =
+        assertPoints(200.0, held(200.0, 90.0, side = 90.0), Surface.ROTATION_0, "upright on its side")
 
     @Test
     fun aTurnedScreenPointsWhereItsOwnTopDoes() {
