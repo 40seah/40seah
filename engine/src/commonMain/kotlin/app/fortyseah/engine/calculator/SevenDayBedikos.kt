@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SeparationRules
+import app.fortyseah.engine.rules.WithoutBedikah
 import app.fortyseah.engine.rules.bedikahDates
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
@@ -30,7 +31,8 @@ internal class SevenDayBedikos(
 
     /**
      * Days already over (an entry was made on a later Hebrew day) whose recorded bedikos all count for no day, too
-     * early or late, where [SeparationRules.missedBedikahDay] asks her: missed too, the stricter side. Only day 1 and the last move it.
+     * early or late, where [SeparationRules.missedBedikahDay] asks her: missed too, the stricter side. Only day 1 and the last move
+     * it, and not a last day that leaves mikvah night where it is ([WithoutBedikah.NIGHT_STAYS]).
      */
     val overUncounted: Set<LocalDate> =
         if (sep.missedBedikahDay.asksHer) {

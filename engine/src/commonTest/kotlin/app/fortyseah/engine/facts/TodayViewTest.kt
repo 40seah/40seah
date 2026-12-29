@@ -6,6 +6,8 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MissingBedikah
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.hefsekDeadline
@@ -137,15 +139,6 @@ class TodayViewTest {
         )
         // A second hefsek, made after sunset: that it counts only for the next day says more than that there was one.
         assertEquals(Caution.HEFSEK_LATE, first(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET))
-        // Neither hides what she has to do on mikvah night.
-        assertEquals(
-            Caution.OR_ZARUA_BEDIKAH,
-            first(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET, FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH),
-        )
-        assertEquals(
-            Caution.VEST_ON_MIKVAH_NIGHT,
-            first(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET, FlagKind.VEST_ON_MIKVAH_NIGHT),
-        )
         assertEquals(
             Caution.HEFSEK_TOO_EARLY,
             first(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, FlagKind.HEFSEK_TOO_EARLY),
@@ -154,6 +147,24 @@ class TodayViewTest {
             Caution.HEFSEK_NOT_CLEAN,
             first(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, FlagKind.HEFSEK_NOT_CLEAN),
         )
+    }
+
+    @Test
+    fun aHefsekAfterSunsetIsSaidUntilMikvahNightAndThenWhatIsAboutThatNight() {
+        // Synthetic, General Ashkenazi: made on 30 January after sunset, so mikvah night is the night of day 30, 7 February.
+        val general = Presets.of(PresetId.GENERAL_ASHKENAZI)
+        val h = History().apply { sighting("2027-01-09T21:00") }
+        h.hefsek("2027-01-30T19:00")
+
+        fun cautionAt(at: String) =
+            h
+                .todayView(at, general)
+                .lines
+                .filterIsInstance<StatusLine.Cautioned>()
+                .map { it.caution }
+        assertEquals(listOf(Caution.HEFSEK_LATE), cautionAt("2027-01-30T20:00"))
+        assertEquals(listOf(Caution.HEFSEK_LATE), cautionAt("2027-02-03T12:00"))
+        assertEquals(listOf(Caution.VEST_ON_MIKVAH_NIGHT), cautionAt("2027-02-07T21:00"))
     }
 
     @Test

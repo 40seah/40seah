@@ -215,7 +215,7 @@ enum class WithoutBedikah {
     ADDS_A_DAY,
     STARTS_AGAIN,
 
-    /** Mikvah night stays, and she checks before it; if she did not do that either, they start again. */
+    /** Mikvah night stays, and she checks before it; if she says she did not, they start again. */
     NIGHT_STAYS,
 }
 

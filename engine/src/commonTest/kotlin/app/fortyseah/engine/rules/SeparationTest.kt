@@ -732,6 +732,7 @@ class SeparationTest {
                 LocalDate(2027, 1, 15),
                 recorded = true,
                 countedAsMissed = true,
+                byOtherDays = true,
             ),
             h.status("2027-01-16T12:00", fromSunrise).missingBedikah,
         )
@@ -824,16 +825,23 @@ class SeparationTest {
             MissingBedikah(7, asked = true, LocalDate(2027, 1, 15), startsAgain = true, byOtherDays = true),
             h.status("2027-01-16T20:00", rme).missingBedikah,
         )
-        // Until she answers, mikvah night stays.
+        // Until she answers, mikvah night stays, also with one on day 7 that was too early, of which she is told.
         assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))
+        val tooEarly = listOf(h.bedikah("2027-01-15T04:00"), h.bedikah("2027-01-17T09:00"))
+        assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))
+        assertEquals(
+            MissingBedikah(7, asked = false, LocalDate(2027, 1, 15), recorded = true),
+            h.status("2027-01-17T12:00", rme).missingBedikah,
+        )
+        h.entries -= tooEarly
         h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
         assertEquals(LocalDate(2027, 1, 22), lastDayOf(h))
-        // One made after the sunset of the 16th is too late to make up for it.
+        // One made after the sunset of the 16th is too late to make up for it, and for the 16th, which counts as missed.
         val late = h.bedikah("2027-01-16T20:00")
-        assertEquals(LocalDate(2027, 1, 22), lastDayOf(h))
+        assertEquals(LocalDate(2027, 1, 23), lastDayOf(h))
         h.entries -= late
-        // Nor does one on day 7 that was too early take her answer back.
-        val early = h.bedikah("2027-01-15T04:00")
+        // Nor does one on day 7 that was too early take her answer back, once a later day has an entry.
+        val early = listOf(h.bedikah("2027-01-15T04:00"), h.bedikah("2027-01-17T09:00"))
         assertEquals(LocalDate(2027, 1, 22), lastDayOf(h))
         h.entries -= early
         // One she did make that night, entered after her answer, leaves it as it was.

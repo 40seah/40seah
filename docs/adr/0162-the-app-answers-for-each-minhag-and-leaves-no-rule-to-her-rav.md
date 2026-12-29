@@ -54,7 +54,8 @@ app does not step in. Each ruling, with its page, is in its cell of `docs/preset
   is to be asked each time and has come up, then his answers. Each can be taken back, and with the last one the page
   closes. It takes no new answer but to a question he is asked each time (`HalachicSettings.askedEachTime`).
 - **Where the seven days would start again and a bedikah of another day could change that,** the question about the missed
-  day says so, and to enter it first (`MissingBedikah.byOtherDays`).
+  day says so, and to enter it first; so does the line on a bedikah of day 7 that was not in its time
+  (`MissingBedikah.byOtherDays`).
 - **Custom has every rule now,** as none is held back for her rav, but one that an answer of his still sets.
 - **Where asking is the ruling, the app still says so:** the `ASK_RAV` options of Custom, a period or stain that is
   recorded as a shailah, and what ADR 0147 lists beside them, but a sighting in bein hashmashos and a missed bedikah.

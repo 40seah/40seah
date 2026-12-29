@@ -63,10 +63,10 @@ enum class Caution(
     ONAH_ON_MIKVAH_NIGHT(FlagKind.ONAH_ON_MIKVAH_NIGHT, onMikvahNight = true),
     VEST_ON_MIKVAH_NIGHT_ASK_RAV(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, onMikvahNight = true),
     TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, onMikvahNight = true),
-    OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, onMikvahNight = true),
-    VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, onMikvahNight = true),
     HEFSEK_LATE(FlagKind.HEFSEK_AFTER_SUNSET),
     HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
+    OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, onMikvahNight = true),
+    VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, onMikvahNight = true),
     MOVED_FOR_ONAH(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
     BEIN_HASHMASHOS(FlagKind.BEIN_HASHMASHOS_SIGHTING),
     MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
@@ -417,9 +417,10 @@ internal fun todayView(
     if (afterBedikah) second(StatusLine.BedikahFirst)
     // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
     // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else the bedikah.
-    val caution = Caution.of(status.warnings)
     val tonight =
         cycle?.mikvahNight?.takeIf { status.mikvahTonight }?.let { Caution.aboutTonight(status.warnings, it) }
+    // On mikvah night what is about that night comes first; until then, by their order.
+    val caution = tonight ?: Caution.of(status.warnings)
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
     when {

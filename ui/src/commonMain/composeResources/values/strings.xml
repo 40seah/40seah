@@ -407,6 +407,7 @@
     <string name="rav_answer_each_time">He wants to be asked each time</string>
     <string name="status_bedikah_not_in_time">The bedikah of day %1$s of 7 was not in its time</string>
     <string name="status_bedikah_counted_as_missed">The bedikah of day %1$s was not in its time, so the day counts as missed</string>
+    <string name="status_bedikah_starts_again">The bedikah of day %1$s was not in its time, so the seven clean days start again · if you made one on another day, enter it</string>
     <string name="option_stays_apart">Mikvah night stays; they stay apart that night</string>
     <string name="option_stays_apart_short">Stays, apart</string>
     <string name="rule_separation_day_31_on_mikvah_night">The night of day 31 on mikvah night</string>

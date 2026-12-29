@@ -273,8 +273,8 @@ object Engine {
                     forRav = forRav,
                     startsAgain = startsAgain,
                     byOtherDays =
-                        startsAgain && date != cycle.sevenDays.first() &&
-                            settings.separation.missedBedikahDay.byOtherDays,
+                        settings.separation.missedBedikahDay.byOtherDays && cycle.bedikahDayNumber(date) != 1 &&
+                            if (missed) date < cycle.sevenDays.first() else startsAgain,
                     checkFirst = checkFirst,
                     madeUp = madeUp,
                 )

@@ -399,6 +399,7 @@
     <string name="rav_answer_each_time">דער רב וויל מען זאל אים פרעגן יעדעס מאל</string>
     <string name="status_bedikah_not_in_time">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט</string>
     <string name="status_bedikah_counted_as_missed">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט, ווערט דער טאג גערעכנט ווי נישט בודק געווען</string>
+    <string name="status_bedikah_starts_again">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי · אויב איר זענט בודק געווען אן אנדערן טאג, שרייבט עס אריין</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
     <string name="option_stays_apart_short">בלייבט; מען האלט זיך אפ</string>
     <string name="rule_separation_day_31_on_mikvah_night">די נאכט פון טאג ל״א אויף ליל טבילה</string>
