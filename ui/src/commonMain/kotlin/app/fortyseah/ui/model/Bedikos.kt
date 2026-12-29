@@ -45,8 +45,8 @@ data class BedikahDay(
 val DAY_SLOTS: List<BedikahSlot.OfDay> = BedikahTime.entries.map { it.slot }
 
 /**
- * [entries] are narrowed to the day, or to the time since the onah or the night after day 7 began; a slot listed twice takes them in turn. A
- * shailah holds its slot until answered OK. With [fact], a bedikah too late or too early for its day is marked.
+ * [entries] are narrowed to the day, or to the time since the onah or the night after day 7 began; a slot listed twice
+ * takes them in turn. A shailah holds its slot until answered OK. With [fact], one too late or too early is marked.
  */
 fun bedikahTicks(
     slots: List<BedikahSlot>,
