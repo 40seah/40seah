@@ -135,7 +135,7 @@ class ZmanimListTest {
             assertEquals(zman.on(sun.times) to How.FromHeight(786), rows.getValue(zman.title).let { it.at to it.how })
         }
         // These are counted from another shkiah than the one listed.
-        assertEquals(How.BeforeSunset(40, bySeaLevel = true), rows.getValue(Zman.CANDLE_LIGHTING.title).how)
+        assertEquals(How.BeforeSunset(18, bySeaLevel = true), rows.getValue(Zman.CANDLE_LIGHTING.title).how)
         assertEquals(How.AfterSunset(by72, bySeaLevel = true), rows.getValue(Zman.NIGHTFALL.title).how)
     }
 
