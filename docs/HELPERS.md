@@ -1411,8 +1411,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Facing.kt`
 
-- `Place.facing`, `Facing`: which way one faces for davening there, by the user's `FacingChoice` (ADR 0157): what there
-  is to point out, `marks`, and the direction of each, `degreesOf`.
+- `Place.facing`, `Facing`, `FacingChoice`: which way one faces for davening there, by the user's choice (ADR 0157): what
+  there is to point out, `marks`, and the direction of each, `degreesOf`.
 - `Line`, `Mark`, `Whereabouts`: how Yerushalayim's direction is worked out, what the compass points out, and whether a
   place is abroad, in Eretz Yisroel or in Yerushalayim.
 - `CompassPoint`, `compassPoint`: the nearest of the eight directions, for so many degrees.

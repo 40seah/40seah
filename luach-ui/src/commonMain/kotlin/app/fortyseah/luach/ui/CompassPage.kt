@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.toSize
 import app.fortyseah.design.parts.Choices
 import app.fortyseah.design.parts.ListRow
@@ -98,7 +100,10 @@ internal fun CompassPage(
         if (isRough) Note(stringResource(Res.string.compass_rough))
         Section(null) {
             facing.marks.forEach { mark ->
-                ListRow(markName(mark), value = directionText(facing.degreesOf(mark)), isBold = mark == facing.large)
+                val isLarge = mark == facing.large
+                ListRow(markName(mark), value = directionText(facing.degreesOf(mark)), isBold = isLarge) {
+                    MarkOfDial(isLarge)
+                }
             }
         }
     }
@@ -197,8 +202,22 @@ private fun Dial(
             sideText(facing.large, sideOf(at, now.degrees)),
             Modifier.padding(top = Space.Small).semantics { liveRegion = LiveRegionMode.Polite },
             color = color(p.text),
+            textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleMedium,
         )
+    }
+}
+
+/** What stands for a mark on the dial, beside its name: the head of the arrow, or the dot. */
+@Composable
+private fun MarkOfDial(isLarge: Boolean) {
+    val p = LocalPalette.current
+    Canvas(Modifier.size(Sizes.InlineIcon)) {
+        if (isLarge) {
+            drawHead(tip = center.copy(y = 0f), base = center.copy(y = size.height), color(p.accent))
+        } else {
+            drawCircle(color(p.warning), Sizes.Dot.toPx() / 2)
+        }
     }
 }
 
@@ -221,9 +240,9 @@ private fun sideText(
 /** How far from the middle each thing stands, as a part of the dial's radius. */
 private const val TICK_FROM = 0.92f
 private const val LETTERS_AT = 0.74f
-private const val DOT_AT = 0.86f
+private const val DOT_AT = 0.87f
 private const val DOT = 0.06f
-private const val ARROW_TIP = 0.86f
+private const val ARROW_TIP = 0.78f
 private const val ARROW_HEAD = 0.16f
 private const val NOTCH = 0.09f
 
