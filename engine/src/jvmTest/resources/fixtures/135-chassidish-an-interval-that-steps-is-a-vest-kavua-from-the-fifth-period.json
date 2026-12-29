@@ -1,0 +1,23 @@
+{
+  "name": "Chassidish: an interval that steps is a vest kavua in full from the fifth period",
+  "notes": "Synthetic. As fixture 06 with a fifth period on 21 April, the fourth interval, of 31 days (Bneh Beisecha 29:1 n. ד). Only the next step, 33 days, is kept, on 23 May, with the onah before it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chassidish" },
+  "range": ["2027-04-26", "2027-06-10"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-27T10:00" },
+    { "type": "sighting", "at": "2027-02-22T10:00" },
+    { "type": "sighting", "at": "2027-03-22T10:00" },
+    { "type": "sighting", "at": "2027-04-21T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-05-22": ["or-zarua"],
+      "day of 2027-05-23": ["kavua-dilug-haflagah"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["dilug-haflagah:25:2:day:1:lechumra", "dilug-haflagah:25:2:day:1"],
+    "questions": []
+  }
+}

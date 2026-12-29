@@ -1,0 +1,28 @@
+{
+  "name": "Chassidish: an interval that steps is kept lechumra from the fourth period",
+  "notes": "Synthetic. Intervals of 25, 27 and 29 days by day, each two days longer (Bneh Beisecha 29:1 n. ד). The next step, 31 days, falls on 21 April, with the onah before it. Beside it are the vestos of the last period, 13 Adar II: the haflagah of 29 on 19 April, day 30 with 13 Nissan on 20 April and day 31 on 21 April. The date of 15 Adar I is kept on 15 Nissan, 22 April, as 15 Adar II fell in the last flow. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chassidish" },
+  "range": ["2027-04-10", "2027-04-30"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-27T10:00" },
+    { "type": "sighting", "at": "2027-02-22T10:00" },
+    { "type": "sighting", "at": "2027-03-22T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-04-18": ["or-zarua"],
+      "day of 2027-04-19": ["haflagah29"],
+      "night of 2027-04-19": ["beinonis30", "or-zarua"],
+      "day of 2027-04-20": ["beinonis30", "hachodesh"],
+      "night of 2027-04-20": ["beinonis31", "or-zarua"],
+      "day of 2027-04-21": ["beinonis31", "kavua-dilug-haflagah"],
+      "night of 2027-04-21": ["or-zarua"],
+      "day of 2027-04-22": ["hachodesh-carried"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["dilug-haflagah:25:2:day:1:lechumra"],
+    "questions": []
+  }
+}

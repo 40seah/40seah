@@ -3,27 +3,24 @@ package app.fortyseah.engine.calculator
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.Flag
-import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaAfterChanges
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.StepPastTheMonth
+import app.fortyseah.engine.rules.VestKavua
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
-/** Finds the vest kavuas: every pattern, which are kept, and how each is followed, set aside and brought back. */
+/** Finds the vest kavuas, in full and only lechumra, and how each is followed, set aside and brought back. */
 internal class KavuaFinder(
     private val ves: VestosRules,
     private val fixed: FixedRules,
-    /** Her answers to the patterns suggested. */
-    private val decided: List<KavuaDecision>,
     private val flags: MutableSet<Flag>,
     private val record: VestRecord,
     private val flows: Flows,
@@ -33,9 +30,10 @@ internal class KavuaFinder(
     private val bedikahEntries: List<Entry>,
     private val entered: OnahSlot?,
 ) {
-    /** Finds every pattern, then keeps those accepted or set by themselves and offers the rest. */
-    fun find(): KavuaResult {
-        if (record.sources.isEmpty() && record.findings.isEmpty()) return KavuaResult(emptyList(), emptyList())
+    /** Every vest kavua that was set, oldest first: each pattern found, by itself (ADR 0152). */
+    fun find(): List<SetKavua> {
+        if (ves.vestKavua == VestKavua.KAVUA_NOT_KEPT) return emptyList()
+        if (record.sources.isEmpty() && record.findings.isEmpty()) return emptyList()
         val kavuaSources = record.sources.filter { it.countsForKavua }
         // With sightings in the months after a birth, which set a vest kavua only lechumra by the setting.
         val withBirthMonths = record.sources.filter { it.countsForKavua || it.lechumraBy != null }
@@ -48,42 +46,11 @@ internal class KavuaFinder(
         val patterns =
             (
                 kavuaPatterns.find(kavuaSources) + withinMonths + kavuaPatterns.find(record.findings)
-            ).sortedBy { it.second.slot }
-        val decisions = decided.associateBy { it.key }
+            ).sortedBy { (_, sources) -> sources.last().slot }
         val set = mutableListOf<SetKavua>()
-        val suggestions = mutableListOf<KavuaPattern>()
-
-        // A kavua kept lechumra only adds onahs, so it is kept without being accepted.
-        fun kept(
-            pattern: KavuaPattern,
-            decision: KavuaDecision? = decisions[pattern.key],
-        ): Boolean {
-            val automatic = ves.kavuaActivation == KavuaActivation.AUTOMATIC_SIMPLE && pattern.kind.simple
-            return pattern.lechumra || decision?.choice == KavuaChoice.ACCEPTED ||
-                (automatic && decision?.choice != KavuaChoice.IGNORED)
-        }
-        for ((pattern, setSource) in patterns) {
-            val decision = decisions[pattern.key]
-            val accepted = decision?.choice == KavuaChoice.ACCEPTED
-            val k =
-                SetKavua(
-                    pattern,
-                    setSource.slot,
-                    setSource.at,
-                    automatic = !accepted,
-                    // With a vest kavua, only it is kept (Code of Jewish Family Purity, p. 79), unless she and her rav
-                    // say otherwise for this one.
-                    cancelsOnahBeinonis = !pattern.lechumra && decision?.cancelsOnahBeinonis ?: true,
-                    record.pauses,
-                    flows,
-                )
-            // Once set aside, it cannot come back after another vest kavua was set (Code of Jewish Family Purity,
-            // Appendix B, example 3).
-            val replacedAt =
-                patterns
-                    .filter { (other, at) ->
-                        at.slot > setSource.slot && !other.sameVesesAs(pattern) && kept(other) && !other.lechumra
-                    }.map { it.second.slot }
+        for ((pattern, sources) in patterns) {
+            if (!areItsOwn(sources, pattern, set)) continue
+            val k = SetKavua(pattern, sources, record.pauses, flows)
             val over =
                 when {
                     // Kept only lechumra, an interval from findings is followed by findings alone; in full, by periods too.
@@ -95,74 +62,107 @@ internal class KavuaFinder(
 
                     else -> kavuaSources
                 }
-            follow(k, over, replacedAt)
+            follow(k, over, earlier = set, later = patterns.filter { (_, theirs) -> theirs.last().slot > k.setSlot })
             // A kavua set in the months after a birth holds only within them (DT p. 94).
             for (p in record.pauses) {
                 val end = p.kavuaUntil ?: continue
                 if (k.setSlot >= p.from && k.setSlot < end && k.inEffectAt(end)) k.setAside(end)
             }
-
             // The same vest kavua already in effect (a broken run that started again) is not set twice; one kept only
             // lechumra gives way to it once it is kavua in full.
-            fun inEffect(matches: (KavuaPattern) -> Boolean) =
-                set.filter { matches(it.pattern) && it.inEffectAt(setSource.slot) }
-            val twins = inEffect { it.sameVesesAs(pattern) }
-            when {
-                twins.any { !it.pattern.lechumra || pattern.lechumra } -> {}
-
-                kept(pattern, decision) -> {
-                    twins.forEach { it.giveWay(setSource.slot) }
-                    // A weekday vest is a fixed interval alone from its own fourth period (BB 30:2; SSH 189:6:3).
-                    if (!pattern.lechumra) {
-                        inEffect { pattern.keepsTheDaysOf(it) }
-                            .filter { setSource.slot in it.hits }
-                            .forEach { it.giveWay(setSource.slot, interval = k) }
-                    }
-                    set += k
-                    pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
-                    // Once changes ended it, no pass is left to ask of.
-                    if (!k.isGone) {
-                        for (onah in k.unchecked) {
-                            flags += Flag.ask(RavQuestion.UPROOTING_WITHOUT_BEDIKAH, windows.of(onah).end)
-                        }
-                    }
+            val inEffect = set.filter { it.inEffectAt(k.setSlot) }
+            val twins =
+                inEffect.filter {
+                    it.pattern.hasTheRuleOf(pattern) &&
+                        (pattern.kind.simple || it.nextAfter(sources.last()) == k.nextAfter(sources.last()))
                 }
-
-                decision == null && !k.uprootedBy(record.known) -> {
-                    suggestions += pattern
+            if (twins.any { pattern.lechumra || it.inFullAt(k.setSlot) }) continue
+            twins.forEach { it.giveWay(k.setSlot) }
+            inEffect.filter { k.takesIn(it) }.forEach { it.giveWay(k.setSlot, by = k) }
+            set += k
+            pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
+            // Once it is over for good, no pass is left to ask of.
+            if (!k.isGone) {
+                for (onah in k.unchecked) {
+                    flags += Flag.ask(RavQuestion.UPROOTING_WITHOUT_BEDIKAH, windows.of(onah).end)
                 }
             }
         }
-        // A day-of-week pattern whose interval is already a fixed haflagah adds nothing to suggest.
-        val shown =
-            suggestions.filterNot { p ->
-                p.kind == KavuaKind.DAY_OF_WEEK &&
-                    set.any { !it.uprootedBy(record.known) && it.pattern.keepsTheDaysOf(p) }
-            }
-        return KavuaResult(set, shown)
+        return set
     }
 
     /**
-     * A fixed haflagah of the same weeks, in the same onah, as the day-of-week pattern [weekday]; counted in onahs, one
-     * its own periods set.
+     * Whether [sources] are enough for [pattern], less the first if it came on one of [earlier] in full (Shach 189:18,
+     * 24; TK 24:89), and not if all after it came by one fixed interval (TK 24:78, 24:94). A simple kind always is.
      */
-    private fun KavuaPattern.keepsTheDaysOf(weekday: KavuaPattern): Boolean =
-        kind == KavuaKind.HAFLAGAH && weekday.kind == KavuaKind.DAY_OF_WEEK && onah == weekday.onah &&
-            if (inOnahs) sightingIds.containsAll(weekday.sightingIds) else weeksApart(value) == weekday.value
-
-    private fun KavuaPattern.sameVesesAs(other: KavuaPattern): Boolean =
-        kind == other.kind && value == other.value && step == other.step &&
-            (onah == other.onah || kind == KavuaKind.EQUAL_ONAHS) &&
-            kind != KavuaKind.DILUG_HAFLAGAH && kind != KavuaKind.DILUG_YOM_HACHODESH
+    private fun areItsOwn(
+        sources: List<Source>,
+        pattern: KavuaPattern,
+        earlier: List<SetKavua>,
+    ): Boolean {
+        if (pattern.kind.simple) return true
+        val afterTheFirst = sources.drop(1)
+        val fixedIntervals = earlier.filter { it.pattern.kind == KavuaKind.HAFLAGAH && !it.pattern.lechumra }
+        if (fixedIntervals.any { k -> afterTheFirst.all { it in k } }) return false
+        val terms = if (pattern.kind.byInterval) afterTheFirst else sources
+        val onAVest = earlier.any { it.cameInFullOn(terms.first().slot) }
+        return terms.drop(if (onAVest) 1 else 0).size >= fixed.kavuaTimes
+    }
 
     /**
-     * A miss counts once the kavua's onah passes with no period; a period on it restores a fixed interval or date
-     * after one time (Code of Jewish Family Purity, pp. 74-75, 81) unless another kavua or, by the setting, changes came.
+     * Whether [other] gives way to this one, set in full, as its periods came by this: to an interval (BB 30:2; SSH
+     * 189:6:3; TK 24:78), or a date of every second month to the same date in every month (TK 24:80).
+     */
+    private fun SetKavua.takesIn(other: SetKavua): Boolean {
+        val its = other.pattern
+        if (pattern.lechumra || pattern.onah != its.onah) return false
+        val fromItsPeriods = pattern.sightingIds.containsAll(its.sightingIds)
+        return when (pattern.kind) {
+            KavuaKind.HAFLAGAH -> {
+                when (its.kind) {
+                    KavuaKind.DAY_OF_WEEK -> {
+                        setSlot in other.hits &&
+                            if (pattern.inOnahs) fromItsPeriods else weeksApart(pattern.value) == its.value
+                    }
+
+                    KavuaKind.SIRUG -> {
+                        setSlot in other.hits && fromItsPeriods && its.lechumra
+                    }
+
+                    KavuaKind.DILUG_YOM_HACHODESH -> {
+                        fromItsPeriods
+                    }
+
+                    else -> {
+                        false
+                    }
+                }
+            }
+
+            KavuaKind.YOM_HACHODESH -> {
+                its.kind == KavuaKind.SIRUG && pattern.value == its.value
+            }
+
+            else -> {
+                false
+            }
+        }
+    }
+
+    /** Whether both go by one rule, a step from wherever it began; but for a fixed interval or date, not yet on one day. */
+    private fun KavuaPattern.hasTheRuleOf(other: KavuaPattern): Boolean =
+        kind == other.kind && step == other.step && (kind.steps || value == other.value) &&
+            (onah == other.onah || kind == KavuaKind.EQUAL_ONAHS)
+
+    /**
+     * Its onahs that pass set it aside. One period on it brings a simple one back (Code of Jewish Family Purity, p. 81),
+     * unless one of [later], a vest of its own beside [earlier], was set in full since (its Appendix B, example 3).
      */
     private fun follow(
         k: SetKavua,
         kavuaSources: List<Source>,
-        replacedAt: List<OnahSlot>,
+        earlier: List<SetKavua>,
+        later: List<Pair<KavuaPattern, List<Source>>>,
     ) {
         val p = k.pattern
         val start = kavuaSources.indexOfFirst { it.slot == k.setSlot }
@@ -174,7 +174,12 @@ internal class KavuaFinder(
         val between = if (p.kind == KavuaKind.SIRUG) p.periodsBetween(kavuaSources, periods) else 0
         var sinceDue = 0
 
-        fun comesBack(at: OnahSlot): Boolean = p.kind.simple && replacedAt.none { it <= at }
+        fun comesBack(at: OnahSlot): Boolean =
+            p.kind.simple &&
+                later.none { (other, theirs) ->
+                    theirs.last().slot <= at && !other.lechumra && !other.hasTheRuleOf(p) &&
+                        areItsOwn(theirs, other, earlier + k)
+                }
 
         /**
          * Counts one miss of its onah, or of both [onahs] of one Rosh Chodesh, and with enough sets it aside after them.
@@ -213,10 +218,21 @@ internal class KavuaFinder(
         }
         when {
             p.kind.byInterval -> {
-                // The interval expected next: fixed, or growing by the step with each match.
-                var expected = p.value + p.step * fixed.kavuaTimes
+                // The interval expected next: fixed, or stepping each time its onah came, also with no period on it; one
+                // sooner leaves it (TK 24:92 to 93).
+                var expected = p.value + p.step * (p.sightingIds.size - 1)
                 var last = kavuaSources[start]
-                k.expect(k.setSlot, expected)
+
+                /**
+                 * Expects it after the period on [slot]; whether a step down left any interval, or it is over. In days, 1
+                 * is the day of the period itself; in onahs, the first after its hefsek.
+                 */
+                fun goesOnAfter(slot: OnahSlot): Boolean {
+                    val isLeft = expected > if (flows.inOnahs) 0 else 1
+                    if (isLeft) k.expect(slot, expected) else k.endForGood(slot.plusOnahs(1))
+                    return isLeft
+                }
+                if (!goesOnAfter(k.setSlot)) return
                 for (j in start + 1 until kavuaSources.size) {
                     val s = kavuaSources[j]
                     if (k.waitsAt(s.slot)) continue
@@ -231,7 +247,6 @@ internal class KavuaFinder(
                     when {
                         keeps -> {
                             hit(s.slot)
-                            if (p.kind == KavuaKind.DILUG_HAFLAGAH) expected += p.step
                         }
 
                         // On it, it ends the count of changes, though not from the last bleeding, as a miss goes.
@@ -244,7 +259,8 @@ internal class KavuaFinder(
                         }
                     }
                     if (k.uprootedAt != null) continue
-                    if (expected > 0) k.expect(s.slot, expected)
+                    if (due != null && s.slot >= due) expected += p.step
+                    if (!goesOnAfter(s.slot)) return
                     last = s
                 }
                 // Its next onah, passed with no period entered: with no bedikah in it, in doubt now; else,
@@ -265,6 +281,17 @@ internal class KavuaFinder(
                 val horizon = listOfNotNull(record.known, record.pauses.lastOrNull()?.datesFrom).max().dayDate
                 repeat(MAX_REPEATS) {
                     val prev = slot
+                    if (p.kind == KavuaKind.DILUG_YOM_HACHODESH) {
+                        when (ves.stepPastTheMonth) {
+                            StepPastTheMonth.ENDS -> {
+                                if (months.stepsToTheEnd(prev.dayDate, p.step)) return k.endForGood(prev.plusOnahs(1))
+                            }
+
+                            StepPastTheMonth.LECHUMRA -> {
+                                if (months.stepsOutOfTheMonth(prev.dayDate, p.step)) k.keepLechumra(prev.plusOnahs(1))
+                            }
+                        }
+                    }
                     val due = nextExpected(p, slot.dayDate)?.map { OnahSlot(it, p.onah) } ?: return
                     slot = due.last()
                     val on = due.firstOrNull { d -> kavuaSources.any { it.slot == d } }
@@ -359,9 +386,8 @@ internal class KavuaFinder(
                 listOf(date.plus(p.value, DateTimeUnit.WEEK))
             }
 
-            // A stepping date carries on past the end of the month into the next.
             KavuaKind.DILUG_YOM_HACHODESH -> {
-                months.dilugMonthDate(date)?.let { listOf(it.plusDays(p.step)) }
+                listOf(months.stepped(date, p.step))
             }
 
             KavuaKind.HAFLAGAH, KavuaKind.EQUAL_ONAHS, KavuaKind.DILUG_HAFLAGAH -> {
@@ -377,9 +403,3 @@ internal class KavuaFinder(
         const val REPEAT_AHEAD_DAYS = 800
     }
 }
-
-/** The patterns kept, and those offered to her. */
-internal class KavuaResult(
-    val set: List<SetKavua>,
-    val suggestions: List<KavuaPattern>,
-)

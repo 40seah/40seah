@@ -1,0 +1,23 @@
+{
+  "name": "Chabad: one date every second month is kept lechumra from three periods",
+  "notes": "Synthetic. The periods of fixture 138, set only as a stringency until a fourth (Taharah Kehalachah 24:77). So the vestos of the last period are kept beside 15 Tishrei, 16 October: day 30 on 16 September, by night and by day, and 15 Elul on 17 September. No hefsek is entered, so there is no haflagah in onahs. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-08-23", "2027-10-31"],
+  "entries": [
+    { "type": "sighting", "at": "2027-04-22T10:00" },
+    { "type": "sighting", "at": "2027-06-20T10:00" },
+    { "type": "sighting", "at": "2027-08-18T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-09-15": ["beinonis30"],
+      "day of 2027-09-16": ["beinonis30"],
+      "day of 2027-09-17": ["hachodesh"],
+      "day of 2027-10-16": ["kavua-sirug"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["sirug:15:2:day:1:lechumra"],
+    "questions": []
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "General Ashkenazi: one date every second month is a vest kavua in full from three periods",
+  "notes": "Synthetic. 15 Nissan, 15 Sivan and 15 Av 5787 (Shiurei Shevet Halevi 189:12:1). Only 15 Tishrei, 16 October, is kept, with the onah before it: neither day 30 nor 15 Elul. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-08-23", "2027-10-31"],
+  "entries": [
+    { "type": "sighting", "at": "2027-04-22T10:00" },
+    { "type": "sighting", "at": "2027-06-20T10:00" },
+    { "type": "sighting", "at": "2027-08-18T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-10-15": ["or-zarua"],
+      "day of 2027-10-16": ["kavua-sirug"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["sirug:15:2:day:1"],
+    "questions": []
+  }
+}

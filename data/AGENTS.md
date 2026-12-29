@@ -9,10 +9,10 @@ Source: ADRs 0003, 0012, 0016, 0102, 0107, 0117, PRIVACY.md.
 
 - What one action of hers changes in the calendar goes in one `LocalStore.transaction`, with what has to be kept about
   it, so it is never half saved. A change to one entry is one `edit`, so it is one change record too.
-- The settings of the calendar are `CalendarSetting`, which are shared: the rules, the calendar's times, kavua
-  decisions, her rav's answers and the bedikos. Every other setting is this phone's own, listed in `PhoneSettings.kt` in
-  `ui`, but for her place (`PlaceSetting` in `zmanim-ui`), what the calendar shows (`CalendarViewSetting` in
-  `calendar-ui`) and the luach list, which `StoredSettings` keeps.
+- The settings of the calendar are `CalendarSetting`, which are shared: the rules, the calendar's times, her rav's
+  answers and the bedikos. Every other setting is this phone's own, listed in `PhoneSettings.kt` in `ui`, but for her
+  place (`PlaceSetting` in `zmanim-ui`), what the calendar shows (`CalendarViewSetting` in `calendar-ui`) and the luach
+  list, which `StoredSettings` keeps.
 - Delete sets `deleted`. Rows are purged only by `replaceCalendar` and `removeCalendar`, all of them at once, and then
   the file is compacted so that nothing of them can be read in it.
 - While `canEdit` is false the phone shows another phone's calendar, and the store refuses every change to it. Only

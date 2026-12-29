@@ -27,13 +27,8 @@ data class HalachicSettings(
     /** The values no preset differs on yet, kept off the Custom page and not stored (ADR 0075). */
     val fixed: FixedRules,
     /**
-     * The user's answers to suggested kavua patterns. They are hers, not the preset's: stored beside the rules
-     * (not by [SettingsCodec]) and kept whatever the preset, so the engine gets every input in one value.
-     */
-    val kavuaDecisions: List<KavuaDecision> = emptyList(),
-    /**
-     * Her rav's answers to the questions left to him (ADR 0087), each one of [SettingsCodec.answersTo]. Hers, like
-     * [kavuaDecisions], and applied over the preset by [SettingsCodec.withRavAnswers].
+     * Her rav's answers to the questions left to him (ADR 0087), each one of [SettingsCodec.answersTo]: hers, not the
+     * preset's, so kept whatever the preset, and applied over it by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
     /** The bedikos of the seven clean days she is reminded of (ADR 0103). Hers, like [ravAnswers]; none until she asks. */
@@ -180,6 +175,8 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -257,6 +254,18 @@ enum class WeekdayVest(
     FOUR_PERIODS(intervals = null, inFull = true),
 }
 
+/** How three periods on one date, every second month, are kept (sirug, SA 189:9 and 12). */
+enum class SirugVest(
+    /** Like any other vest kavua; if not, only lechumra until a fourth. */
+    val inFull: Boolean,
+) {
+    /** "קבעה ווסת הסירוג רק לחומרא", as the first of them skipped nothing (TK 24:77). */
+    THREE_PERIODS(inFull = false),
+
+    /** All agree that the first counts too (SA 189:9; Shach 189:22; BB 29:6; SSH 189:12:1; DT p. עח). */
+    THREE_PERIODS_IN_FULL(inFull = true),
+}
+
 /** A vest kavua on the 30th whose periods skip a month that has no 30th. */
 enum class KavuaPastShortMonth {
     /** Kept only lechumra: its onahs, cancelling nothing (BB 10:9 n. יא). */
@@ -267,6 +276,15 @@ enum class KavuaPastShortMonth {
 
     /** None: only months in a row, each with a 30th, set one (TK 24:35 to 36). */
     MONTHS_IN_A_ROW,
+}
+
+/** A vest kavua of a date that moves by a step each month, once it comes to the end of the month (dilug). */
+enum class StepPastTheMonth {
+    /** It goes on in the next month, kept only lechumra (BB 29:5, "וטוב לחוש לאלו הימים לחומרא"; SSH 189:7:3). */
+    LECHUMRA,
+
+    /** It ends with the last day of a month, or going back with a 1st: "נפקע ממנה כליל חשש זה" (TK 24:91). */
+    ENDS,
 }
 
 /** A vest kavua from sightings within the months after a birth, while they are exempt from vestos. */
@@ -506,18 +524,6 @@ data class SeparationRules(
     val bedikahFrom: BedikahFrom,
     val missedBedikahDay: MissedBedikahDay,
 )
-
-/** Whether a vest kavua is set by itself or only when the user accepts it. */
-enum class KavuaActivation {
-    /**
-     * A fixed interval or a fixed day of the month is set by itself when the pattern repeats; every other kind is
-     * offered as a suggestion.
-     */
-    AUTOMATIC_SIMPLE,
-
-    /** Every pattern, the simple ones too, is only a suggestion until the user accepts it. */
-    CONFIRM_ALL,
-}
 
 /** What yom hachodesh does when next month has no such date (a sighting on the 30th, then a 29-day month). */
 enum class MissingMonthDay {
@@ -789,6 +795,14 @@ enum class YomHachodeshAfterNewFlow {
     LATEST_ONLY,
 }
 
+/** Whether a vest kavua is kept at all. */
+enum class VestKavua {
+    KAVUA_KEPT,
+
+    /** None is set, by periods or by blood found on bedikos, and no other rule of [RuleGroup.KAVUA] has an effect. */
+    KAVUA_NOT_KEPT,
+}
+
 /** A flow off a vest kavua, while the kavua stands. */
 enum class BesideKavua {
     /** Its date and haflagah are kept beside the kavua; onah beinonis is not. */
@@ -878,15 +892,16 @@ data class VestosRules(
     val afterBirth: AfterBirth,
     val monthsAfterBirth: MonthsAfterBirth,
     val afterMiscarriage: AfterMiscarriage,
-    /** How a vest kavua is set; patterns it does not set by itself are always offered to accept or ignore. */
-    val kavuaActivation: KavuaActivation,
     val yomHachodeshAfterNewFlow: YomHachodeshAfterNewFlow,
+    val vestKavua: VestKavua,
     val besideKavua: BesideKavua,
     val bedikahBlood: BedikahBlood,
     val beinonisInEarlyPregnancy: EarlyPregnancyBeinonis,
     val day31Alone: Day31Alone,
     val kavuaUprooting: KavuaUprooting,
     val weekdayVest: WeekdayVest,
+    val sirugVest: SirugVest,
+    val stepPastTheMonth: StepPastTheMonth,
     val kavuaPastShortMonth: KavuaPastShortMonth,
     val roshChodeshVest: RoshChodeshVest,
     val kavuaWithin24Months: KavuaWithin24Months,

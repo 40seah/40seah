@@ -44,7 +44,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 12
+    const val RULES_NUMBER: Int = 13
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -96,7 +96,6 @@ object Engine {
                 "Cycle" to timeline.cycles,
                 "Flag" to timeline.flags,
                 "Vest kavua" to timeline.kavuahs,
-                "Kavua suggestion" to timeline.kavuaSuggestions,
                 "Pending shailah" to timeline.pendingShailahs,
                 "Vest start" to timeline.vestStarts,
                 "Bedikah" to timeline.bedikahDates.entries,
@@ -231,7 +230,6 @@ object Engine {
             missingBedikos =
                 cycle?.takeIf { inCycle }?.let { missingBedikos(it, timeline, settings, moment.dayDate) }.orEmpty(),
             ravQuestions = timeline.ravQuestions(until = now),
-            kavuaSuggestions = timeline.kavuaSuggestions,
             pendingShailah = timeline.waitingShailah(now),
             warnings = if (inCycle) timeline.flags.filter { it.at >= (cycle.hefsekAt ?: cycle.start) } else emptyList(),
         )
