@@ -55,11 +55,16 @@ private class TodayCalculator(
 
     fun atAGlance(): AtAGlance {
         val today = today()
-        val toCome = if (today.cards[today.leader].matter is NextZman) mayBeNext - next else mayBeNext
+        val leading =
+            when (val leader = today.cards[today.leader].matter) {
+                is NextZman -> leader.zman
+                is Candles -> leader.zman
+                else -> null
+            }
         return AtAGlance(
             today = today,
             passed = mayBeNext.filter { it.state == ZmanState.PASSED }.maxByOrNull { checkNotNull(it.at) },
-            after = toCome.firstToEnd { it.openUntil },
+            after = mayBeNext.filter { it != leading }.firstToEnd { it.openUntil },
             zmanim = zmanim(),
             rest = comingRest(),
         )
@@ -237,8 +242,8 @@ private class TodayCalculator(
     private fun restFrom(from: LocalDate): Pair<RestWindow, RestEnd> =
         clock
             .restWindows(from, from.plusDays(DateTimeUnit.WEEK.days), place)
-            .map { it to RestEnd(it.days.last(), times.timeOf(Zman.HAVDALAH, it.last)) }
-            .first { (window, ends) -> now < (ends.at ?: window.end) }
+            .first { now < times.endOf(it) }
+            .let { it to RestEnd(it.days.last(), times.timeOf(Zman.HAVDALAH, it.last)) }
 
     private fun comingRest(): ComingRest {
         val (window, ends) = restFrom(evening)

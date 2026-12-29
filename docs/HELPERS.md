@@ -1421,6 +1421,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `timesOf`: when a zman is on a day by each of some shitos, Kiddush Levana's too.
 - `has`: whether a day has a zman, such as candle lighting or havdalah.
 - `firstToEnd`: the first of some things to be over, such as cards by their deadline.
+- `endOf`: when a `RestWindow` is over by the times the zmanim app shows, for its alerts and its widgets.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Alerts.kt`
 

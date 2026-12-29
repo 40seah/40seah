@@ -7,7 +7,7 @@ data class AtAGlance(
     val today: Today,
     /** The last to pass of the zmanim that the banner's next one is of; one still open by a later shita has not. */
     val passed: ZmanFact?,
-    /** The first of them to come after what leads the banner. */
+    /** The next of them after the zman that the leading card tells; the banner's next where that card tells none. */
     val after: ZmanFact?,
     /** The zmanim of the user's tiles in the order of the day; one with no time last. */
     val zmanim: List<ZmanFact>,

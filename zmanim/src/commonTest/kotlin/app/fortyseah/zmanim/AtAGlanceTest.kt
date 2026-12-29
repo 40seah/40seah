@@ -83,6 +83,24 @@ class AtAGlanceTest {
     }
 
     @Test
+    fun whenCandlesLeadAndMayBeNextTooAnotherZmanComesAfterThem() {
+        val glance = glance("2027-01-01T13:00", his.copy(mayLead = his.mayLead + Zman.CANDLE_LIGHTING))
+        assertIs<Candles>(glance.today.leads)
+        assertEquals(Zman.SUNSET, glance.after?.zman)
+    }
+
+    @Test
+    fun whenATimeOfChametzLeadsAnotherZmanComesAfterIt() {
+        val chametz = setOf(LuachZman.LATEST_EATING_CHAMETZ, LuachZman.LATEST_BURNING_CHAMETZ)
+        val choices = his.copy(mayLead = his.mayLead + chametz)
+        for ((time, next) in listOf("09:20" to LuachZman.LATEST_SHEMA, "11:00" to LuachZman.MIDDAY)) {
+            val glance = glance("2027-04-21T$time", choices)
+            assertIs<Chametz>(glance.today.leads)
+            assertEquals(next, glance.after?.zman, time)
+        }
+    }
+
+    @Test
     fun theSoonestOfTheChametzTimesIsTheOneThatIsOverFirst() {
         fun chametzAt(at: Instant) = clock.today(at, brooklyn, his).card<Chametz>()
         val eating = assertNotNull(chametzAt(brooklyn.at("2027-04-21T09:20")).soonest)
