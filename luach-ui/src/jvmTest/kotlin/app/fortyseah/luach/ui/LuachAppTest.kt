@@ -603,7 +603,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         assertEquals(level.map { it.replace("shkiah", "shkiah · At sea level") }, high)
         model.openZman = Zman.SUNSET to LocalDate(2026, 12, 11)
         val seen = string(ZmanimRes.string.zmanim_from_height, "779")
-        onScreen(model) { assertTrue(texts().count { it == seen } > 2, "netz, shkiah and its sheet: ${texts()}") }
+        onScreen(model) { assertEquals(2, texts().count { it == seen }, "shkiah and its sheet: ${texts()}") }
     }
 
     @Test
