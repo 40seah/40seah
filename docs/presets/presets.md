@@ -551,19 +551,19 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### Fixed in code: Times after travel
 
-- `chassidish`: The open cycle's hefsek deadline, the end of the seven days and mikvah night go by where she is now; a mikvah by nightfall where she immersed, the same for every preset **(owner's decision, ADRs 0082 and 0084)**
+- `chassidish`: The open cycle's hefsek deadline, the end of the seven days and mikvah night go by where she is now; a mikvah by nightfall where she immersed, the same for every preset **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
   - Who holds it: RME DT p. פז [96], each day by its own sunset and sunrise; an onah by sunrise and sunset where she is: Chut Shani, Niddah p. מ [47]; SSH 184:2. The hefsek deadline, travel west, a mikvah judged where she immersed, leaving out moves inside one time zone (read as one UTC offset), and for onahs her latest period's place and the note on the day card only, have no source: the owner's choice
   - Who holds otherwise: As in the two rows below, for days and onahs a flight made shorter
-- `general-ashkenazi`: The same as Chassidish **(owner's decision, ADRs 0082 and 0084)**
+- `general-ashkenazi`: The same as Chassidish **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `chabad`: The same as Chassidish **(owner's decision, ADRs 0082 and 0084)**
+- `chabad`: The same as Chassidish **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
   - Who holds it: as Chassidish; TK 17:28, p. שכא [26965:340], for the seven days
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: The same as Chassidish **(owner's decision, ADRs 0082 and 0084)**
+- `shulchan-aruch`: The same as Chassidish **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
   - Who holds it: As Chassidish; SA itself says nothing on travel
   - Who holds otherwise: as Chassidish
-- `mordechai-eliyahu`: The same as Chassidish **(owner's decision, ADRs 0082 and 0084)**
+- `mordechai-eliyahu`: The same as Chassidish **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
   - Who holds it: DT p. פז, each day by its own sunset and sunrise
   - Who holds otherwise: as Chassidish
 
@@ -1426,9 +1426,9 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `general-ashkenazi`: Before sunset, and on Erev Shabbos before candle lighting; made between candle lighting and sunset, it counts after the fact; made after sunset, it does not count for that day, with a note: left to her rav **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: SSH p. תכה [432] (after candle lighting); 196:1:10, p. רעז [284] (at sunset or right after it she asks)
   - Who holds otherwise: as Chassidish
-- `chabad`: Before sunset and close to it, with no number of minutes; after sunset, even a little, the day is lost; on Erev Shabbos before candle lighting (bedieved, before sunset); moch dachuk from before sunset until after nightfall, a mitzvah min hamuvchar
+- `chabad`: Before sunset and close to it, with no number of minutes; after sunset, even a little, the day is lost; on Erev Shabbos before candle lighting (bedieved, before sunset); moch dachuk from before sunset until after nightfall, a mitzvah min hamuvchar **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: KDT 4:3 to 5, p. יב [181658:28] ("לפני שקיעת החמה וסמוך לה"; the moch "מלפני שקיעת החמה עד לאחר צאת הכוכבים"), and 4:6 to 7, p. יג [181658:29] (after candle lighting); TK 16:32, p. רפח [26965:307] (after sunset is not valid even bedieved; n. 55: Piskei Dinim Tzemach Tzedek 196:1, "סמוך לבין השמשות כל מה דאפשר")
-  - Who holds otherwise:
+  - Who holds otherwise: as the Shulchan Aruch cell
 - `shulchan-aruch`: Before sunset; made between candle lighting and sunset, it counts after the fact; made after sunset, it does not count for that day **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: Pischei Taharah p. תמה [642562:462] (after candle lighting) and p. תלב [449] (after sunset); Toras Hataharah p. רנה [607124:269]
   - Who holds otherwise: After sunset, for some minutes, after the fact: ROY

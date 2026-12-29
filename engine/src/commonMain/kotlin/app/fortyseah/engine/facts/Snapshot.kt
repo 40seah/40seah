@@ -240,7 +240,7 @@ class Snapshot internal constructor(
     /** A time a bedikah counts for [date] at [place], for one she says she did without saying when: its midday. */
     fun bedikahTimeOf(date: LocalDate): Instant = clock.boundaries(date, place).midday
 
-    /** When the morning bedikah of [date] at [place] is best done from: its sunrise. */
+    /** From when the app reminds of the morning bedikah of [date] at [place]: its sunrise. */
     fun morningBedikahFrom(date: LocalDate): Instant = clock.morningBedikahFrom(date, place)
 
     /** When [date]'s bedikah is due by at [place]: its sunset. */

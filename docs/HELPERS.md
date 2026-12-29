@@ -1490,7 +1490,7 @@ keep the exact moment.
     `SevenDay.isToday`: whether an entry made now is still of that day.
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
     `morningBedikahFrom`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when
-    a day's bedikah is due and its morning one best done from, and a time that counts for a day's bedikah.
+    a day's bedikah is due and its morning one reminded of from, and a time that counts for a day's bedikah.
   - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
@@ -2106,7 +2106,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   Chassidish and Chabad presets' times, and with nightfall at 8.5°.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
-- `askedEachTime`: settings, or a preset, whose rav is to be asked a question each time, so its stricter side stands.
+- `askedEachTime`: settings, or a preset, whose rav is to be asked a question each time, so its rule's stricter side stands.
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 - `rulesUnlike`: the rules in which one preset's or Custom's settings differ from another's.

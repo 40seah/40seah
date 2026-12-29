@@ -903,11 +903,17 @@ class OnahRulesTest {
         assertEquals(MikvahPreparation(LocalDate(2027, 10, 15), yomTov = true), stays.cycles.last().preparation)
     }
 
+    /** Synthetic: a pregnancy soon after a mikvah, that [end], if given, ends before it would stop vestos. */
+    private fun pregnantInFebruary(end: EntryType? = null) =
+        History().apply {
+            cycle("2027-01-03T10:00")
+            add(EntryType.PREGNANCY, "2027-02-10T12:00")
+            end?.let { add(it, "2027-02-20T10:00") }
+        }
+
     @Test
     fun pregnancyStopsVestosOnlyFromThreeMonths() {
-        val h = History()
-        h.cycle("2027-01-03T10:00")
-        h.add(EntryType.PREGNANCY, "2027-02-10T12:00")
+        val h = pregnantInFebruary()
         val later = h.timeline("2027-02-01", "2027-02-28")
         assertTrue(later.onahs.isNotEmpty(), "within three months of the mikvah, vestos are still kept (p. 75)")
         // Igros Moshe YD 3:52 and 3:56:4: from the day she knows she is pregnant.
@@ -939,7 +945,7 @@ class OnahRulesTest {
     @Test
     fun aMiscarriageOrABirthBeforeAPregnancyStoppedVestosStopsThemItself() {
         listOf(EntryType.MISCARRIAGE, EntryType.BIRTH).forEach { end ->
-            val h = pregnancyEndedEarly(end)
+            val h = pregnantInFebruary(end)
             val pause = assertNotNull(h.timeline("2027-02-20", "2027-02-28").vestosPaused, end.name)
             assertEquals(end to h.at("2027-02-20T10:00"), pause.by to pause.from)
             assertEquals(end, h.status("2027-02-21T12:00").vestosPausedBy)
@@ -949,18 +955,10 @@ class OnahRulesTest {
     @Test
     fun afterAnEarlyMiscarriageThePregnancyNoLongerStopsVestosLater() {
         // The first period after it, on 1 April, resumes vestos for good.
-        val h = pregnancyEndedEarly(EntryType.MISCARRIAGE).apply { cycle("2027-04-01T10:00") }
+        val h = pregnantInFebruary(EntryType.MISCARRIAGE).apply { cycle("2027-04-01T10:00") }
         assertNull(h.timeline("2027-04-01", "2027-05-31").vestosPaused)
         assertTrue("beinonis30" in h.timeline("2027-04-01", "2027-05-31").kinds("day of 2027-04-30"))
     }
-
-    /** Synthetic: a pregnancy that [end] ends in February, while its pause would begin three months after the mikvah. */
-    private fun pregnancyEndedEarly(end: EntryType) =
-        History().apply {
-            cycle("2027-01-03T10:00")
-            add(EntryType.PREGNANCY, "2027-02-10T12:00")
-            add(end, "2027-02-20T10:00")
-        }
 
     @Test
     fun aSightingWhileVestosAreStoppedSetsIrregularVestosOnly() {

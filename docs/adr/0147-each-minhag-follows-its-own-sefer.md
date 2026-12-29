@@ -68,10 +68,11 @@ always follow the sefer, also where it is the more lenient side. Each ruling, wi
   and only the last still says to ask.
 - **Patterns of a vest kavua are hers to accept.** The page says to ask a rav first only for Chabad, whose sefarim do so
   for a pattern that moves by steps or comes every second month (KDT 8:16).
-- **His answers stay in force** over the new rulings (ADR 0087). Where he said to ask him each time, a rule that this
-  record gave a minhag another value for keeps its stricter side meanwhile, by `Rule.whileAsked`, also where her minhag
-  never left it open. A value that is stricter still stays, her own on Custom too, and so does the Sephardi dawn, as a
-  bedikah would count sooner by 19.8°. The other rules keep the value they have, as before.
+- **His answers stay in force** over the new rulings (ADR 0087). Where he said to ask him each time, the question is
+  still raised, and a rule that this record gave a minhag another value for keeps its stricter side meanwhile, by
+  `Rule.whileAsked`, also where her minhag never left it open. A value that is stricter still stays, her own on Custom
+  too. So does the Sephardi dawn, for the end of mikvah night too: by 19.8° a bedikah would count sooner. The other
+  rules keep the value they have, as before.
 - **Custom** follows its base in every rule she did not set herself, and shows the rules that are no longer left to her
   rav, so that she can change them.
 - **Gone:** the question of day 31 as her only day of onah beinonis, which no minhag reaches, and three notices that no

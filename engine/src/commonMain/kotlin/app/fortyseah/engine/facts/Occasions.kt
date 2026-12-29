@@ -66,7 +66,7 @@ sealed interface Occasion {
 
     /**
      * Day [day] of the seven days falls on [date], with the bedikos she is reminded of on it, at [times]: the
-     * morning one is best done from [from], and all are due by [at], its sunset.
+     * morning one from [from], and all due by [at], its sunset.
      */
     data class BedikahDay(
         val date: LocalDate,

@@ -342,7 +342,7 @@ fun customSeparation(
     change: (SeparationRules) -> SeparationRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(separation = change(it.separation)) }
 
-/** [settings] for a woman whose rav is asked [question] each time (ADR 0087): the stricter side stands meanwhile. */
+/** [settings] for a woman whose rav is asked [question] each time (ADR 0087), whose rule may have a stricter side. */
 fun askedEachTime(
     question: RavQuestion,
     settings: HalachicSettings,
