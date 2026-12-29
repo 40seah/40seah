@@ -145,7 +145,8 @@ object SettingsCodec {
                 { it.dawn },
                 { r, v -> r.copy(dawn = v) },
                 RavQuestion.EARLY_DAWN,
-                { Dawn.DEGREES_19_8 },
+                // A bedikah would count sooner by 19.8° than by the Sephardi dawn, so that one stays.
+                { own -> Dawn.DEGREES_19_8.takeUnless { own == Dawn.SEASONAL_MINUTES_72 } },
             ),
             onah.choice<BeinHashmashosSighting>("bein-hashmashos-onset", {
                 it.beinHashmashosSighting

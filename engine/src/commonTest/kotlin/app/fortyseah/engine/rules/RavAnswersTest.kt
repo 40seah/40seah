@@ -105,8 +105,8 @@ class RavAnswersTest {
     }
 
     @Test
-    fun askedEachTimeTheStricterSideOfEveryQuestionStandsInEveryMinhag() {
-        // The side the app kept until he answered, before each minhag followed its own sefer (ADR 0147).
+    fun askedEachTimeARuleWithAStricterSideKeepsItInEveryMinhagAndAnyOtherIsHerMinhags() {
+        // The side the app kept until he answered, of the rules that ADR 0147 gave a minhag another value for.
         val stricter =
             mapOf(
                 RavQuestion.BEDIKAH_BEFORE_SUNRISE to "sunrise",
@@ -122,8 +122,9 @@ class RavAnswersTest {
             for (rule in SettingsCodec.rules) {
                 val question = rule.question ?: continue
                 val own = rule.value(Presets.of(base))
-                // R. Mordechai Eliyahu keeps the onah before day 30 after every onset, which is stricter still.
-                val stands = stricter[question].takeUnless { own == "always" } ?: own
+                // Stricter still: R. Mordechai Eliyahu's onah before day 30, and the later dawn of the Sephardim,
+                // from which a bedikah counts.
+                val stands = stricter[question].takeUnless { own == "always" || own == "seasonal-minutes-72" } ?: own
                 assertEquals(stands, rule.value(askedEachTime(question, base)), "${base.key}, $question")
             }
         }

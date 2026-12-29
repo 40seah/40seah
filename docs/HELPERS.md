@@ -1441,8 +1441,8 @@ keep the exact moment.
   everything else reads its result as `Timeline.bedikahDates`.
 - `missedBedikahDates`: the days she said she did not check on.
 - `bedikahStart`: from when a day's bedikah counts, sunrise or dawn by the setting.
-- `morningBedikahFrom`: from when the morning bedikah is best done, sunrise in every minhag: its reminder and the time of
-  one checked off are never sooner.
+- `morningBedikahFrom`: from when the app reminds of the morning bedikah, sunrise in every minhag: its reminder and the
+  time of one checked off are never sooner.
 - `ravQuestions`: the questions for her rav that a timeline's notices raise, each once, up to a moment.
 - `dayOf`, `dayInDoubt`: the Hebrew day a moment counts as in the days before the hefsek of a cycle (after a first
   sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;

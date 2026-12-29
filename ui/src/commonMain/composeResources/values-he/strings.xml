@@ -340,7 +340,7 @@
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
     <string name="option_recount">שואלים אותך; אם לא בדקת, חוזרים וסופרים</string>
     <string name="option_recount_short">חוזרים וסופרים</string>
-    <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ. בדיקה נחשבת רק מ־16.1°.</string>
+    <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ. בדיקה אינה נחשבת לפני 16.1°.</string>
     <string name="option_degrees_19_8_short">19.8°</string>
     <string name="option_degrees_16_9">16.9°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־72 דקות לפני הנץ</string>
     <string name="option_degrees_16_9_short">16.9°</string>

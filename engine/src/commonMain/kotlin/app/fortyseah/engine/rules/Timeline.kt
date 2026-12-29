@@ -141,7 +141,7 @@ fun HalachicClock.bedikahStart(
         BedikahFrom.DAWN -> dawnForTheDay(date, place)
     }
 
-/** When the morning bedikah of [date] is best done, also where one from dawn counts (BB 16:1 n. ב; SSH 196:4:1). */
+/** From when the app reminds of the morning bedikah of [date], in every minhag (BB 16:1 n. ב; SSH 196:4:1). */
 @EngineOnly
 fun HalachicClock.morningBedikahFrom(
     date: LocalDate,

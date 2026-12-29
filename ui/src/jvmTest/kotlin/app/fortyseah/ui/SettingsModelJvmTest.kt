@@ -492,7 +492,7 @@ class SettingsModelJvmTest {
     }
 
     @Test
-    fun theQuestionsPageSaysSoWhenThereIsNothingToAsk() {
+    fun theQuestionsPageSaysSoWhenThereIsNoAnswerToSave() {
         val nothing = string(Res.string.rav_none)
         val model = sampleModel(Instant.parse("2026-12-14T17:00:00Z"))
         for ((preset, isEmpty) in listOf(PresetId.CHASSIDISH to true, PresetId.SHULCHAN_ARUCH to false)) {

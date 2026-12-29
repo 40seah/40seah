@@ -52,10 +52,12 @@ always follow the sefer, also where it is the more lenient side. Each ruling, wi
 - **A bedikah from dawn goes by the later dawn** where the sefer names no measure, for Chassidish and General Ashkenazi:
   16.1°, or 72 minutes, while mikvah night still ends at 19.8°. Yisroel Vehazmanim 1:6, p. ב, leaves the measure
   undecided and is stringent both ways: what has to end by dawn goes by the earlier one, and what has to be done by day
-  by the later one. So for General Ashkenazi a bedikah counts some twenty minutes later than it did.
+  by the later one. So for General Ashkenazi a bedikah counts later than it did, in New York by some twenty minutes in
+  winter and thirty-five in summer.
   `HalachicClock.dawnForTheDay` gives it.
 - **The app reminds of the morning bedikah from sunrise,** and gives one checked off no earlier time, for every minhag:
-  from dawn it counts, but best is after sunrise (BB 16:1 n. ב, p. קצו; SSH 196:4:1; NG Niddah 57:1).
+  from dawn it counts, but best is after sunrise (BB 16:1 n. ב, p. קצו; SSH 196:4:1; NG Niddah 57:1). For the Sephardi
+  minhagim that is the app's own choice, as it was: she may check from dawn lechatchilah (TH 2, 13:5 note).
 - **A weekday vest gives way to the interval at its fourth period,** also where three kept it only lechumra: the sefarim
   that ADR 0086 read as keeping both say so (BB 30:2; TK 24:78). A weekday vest kept lechumra from sightings in the 24
   months after a birth does not, as the interval is kept only lechumra too: both are kept.
@@ -66,9 +68,10 @@ always follow the sefer, also where it is the more lenient side. Each ruling, wi
   and only the last still says to ask.
 - **Patterns of a vest kavua are hers to accept.** The page says to ask a rav first only for Chabad, whose sefarim do so
   for a pattern that moves by steps or comes every second month (KDT 8:16).
-- **His answers stay in force** over the new rulings (ADR 0087). Where he said to ask him each time, the question is
-  still raised and its stricter side kept meanwhile, by `Rule.whileAsked`, also where her minhag has another value or
-  never left it open. A value that is stricter still stays, her own on Custom too.
+- **His answers stay in force** over the new rulings (ADR 0087). Where he said to ask him each time, a rule that this
+  record gave a minhag another value for keeps its stricter side meanwhile, by `Rule.whileAsked`, also where her minhag
+  never left it open. A value that is stricter still stays, her own on Custom too, and so does the Sephardi dawn, as a
+  bedikah would count sooner by 19.8°. The other rules keep the value they have, as before.
 - **Custom** follows its base in every rule she did not set herself, and shows the rules that are no longer left to her
   rav, so that she can change them.
 - **Gone:** the question of day 31 as her only day of onah beinonis, which no minhag reaches, and three notices that no

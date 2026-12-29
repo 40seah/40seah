@@ -578,10 +578,10 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 - `chabad`: She goes by the place where she is **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: TK 17:28, p. שכא [26965:340]; a whole day lost at the date line does not count, 17:29, p. שכב [341], which the app does not do
   - Who holds otherwise: Wait out the missing hours: Kinyan Torah, as in the Chassidish cell
-- `shulchan-aruch`: She goes by the place where she is; with a note where they end sooner there than where the hefsek was: left to her rav **(owner's decision, ADR 0084)**
+- `shulchan-aruch`: She goes by the place where she is; with a note where they end sooner there than where the hefsek was: left to her rav **(owner's decision until it becomes a setting, ADR 0084)**
   - Who holds it: No ruling found on hours; only on a whole day lost at the date line, for which she counts seven full days of her own: Minchas Shaul, pp. קיג to קיד [629877:146 to 147]
   - Who holds otherwise: Wait out the missing hours: Kinyan Torah, as in the Chassidish cell
-- `ovadia-yosef`: As the root: left to her rav
+- `ovadia-yosef`: As the root: left to her rav **(owner's decision until it becomes a setting, ADR 0084)**
   - Who holds it: No ruling found on hours; for a day lost at the date line, YT 184:26, p. קיא [115]
   - Who holds otherwise: as the root
 - `mordechai-eliyahu`: She goes by the place where she is **(owner's decision until it becomes a setting, ADR 0147)**
@@ -590,19 +590,19 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### Fixed in code: An onah that begins sooner after a flight (`onah-begins-sooner`)
 
-- `chassidish`: It is kept by the place where she is, with a note where it begins sooner there than where her latest period was: left to her rav **(owner's decision, ADR 0084)**
+- `chassidish`: It is kept by the place where she is, with a note where it begins sooner there than where her latest period was: left to her rav **(owner's decision until it becomes a setting, ADR 0084)**
   - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]
   - Who holds otherwise: Kept until it has ended in both places: NG Niddah 85:7, p. תשמט [52834:205], where a rav may be lenient in need; Migdalos Merkachim (BB siman 9 after n. יא). Keep the night after until a full onah's hours pass: Shevet HaLevi 4:98:3. In doubt: Mishpatecha L'Yaakov CM 6, p. קלו [149]
-- `general-ashkenazi`: As Chassidish: left to her rav **(owner's decision, ADR 0084)**
+- `general-ashkenazi`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084)**
   - Who holds it: as Chassidish
   - Who holds otherwise: She completes the missing hours: SSH 184:2:7, p. שפ [387]
-- `chabad`: As Chassidish: left to her rav **(owner's decision, ADR 0084)**
+- `chabad`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084)**
   - Who holds it: as Chassidish. Hendel ch. 3, ו, p. 121 [85199:120], speaks only of a whole day lost at the date line
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish: left to her rav **(owner's decision, ADR 0084)**
+- `shulchan-aruch`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084)**
   - Who holds it: as Chassidish
   - Who holds otherwise: Kept until it has ended in both places: Divrei Benayahu siman 5, p. לו [148338:62], from ROY
-- `ovadia-yosef`: As Chassidish: left to her rav **(owner's decision, ADR 0084)**
+- `ovadia-yosef`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084)**
   - Who holds it: as Chassidish
   - Who holds otherwise: Kept until it has ended in both places: THK 2:23, p. לח [37]; for a vest that is not kavua, YT 184:25, p. קיא [115], is lenient when she flew east
 - `mordechai-eliyahu`: It is kept by the place where she is **(owner's decision until it becomes a setting, ADR 0147)**
@@ -1363,7 +1363,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `general-ashkenazi`: From dawn (`DAWN`), after the fact, and by the later dawn (`time.dawn`); lechatchilah from sunrise **(the later dawn: ADR 0147)**
   - Who holds it: SSH 196:4:1, p. תכו [433] ("ולכתחילה אחר הנץ החמה ובדיעבד אפילו מעלות השחר"); at night it does not count for day 1 or day 7 (196:4:12, p. תכז [434])
   - Who holds otherwise: From sunrise (`SUNRISE`), after the fact too: as Chassidish
-- `chabad`: As Chassidish (`DAWN`) **(ADR 0147)**
+- `chabad`: From dawn (`DAWN`), the Baal HaTanya's (`time.dawn`) **(ADR 0147)**
   - Who holds it: TK 17:2, pp. ש to שא [26965:319 to 320]. Related: bedieved one on day 1 and one on day 7 "at any time of day", KDT 4:11 to 12, p. יד [181658:30]
   - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: From dawn (`DAWN`), lechatchilah too **(ADR 0147)**
@@ -1435,7 +1435,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `ovadia-yosef`: After mincha ketanah, best near sunset; bedieved from the morning (13:1); a woman who prays arvit does it before arvit, and bedieved, even after arvit or, on Erev Shabbos, after candle lighting, until sunset (13:2); moch dachuk through bein hashmashos (about a quarter hour after sunset) "נכון להחמיר לכתחלה" (13:1); made after sunset, it does not count for that day, the stricter side, with a note: left to her rav **(until it becomes a setting: against his own ruling)**
   - Who holds it: TH 2, 13:1, p. רלח [266]; 13:2, p. רצ [318]
   - Who holds otherwise: After the fact it counts up to 13.5 minutes after sunset: TH 2, p. רפז [315]
-- `mordechai-eliyahu`: About ten minutes before sunset, not more than half an hour lechatchilah, bedieved from mincha ketanah if the moch dachuk goes in at once; moch dachuk through bein hashmashos (about 18 minutes); with no moch at all, ask a chacham; made after sunset, it does not count for that day
+- `mordechai-eliyahu`: About ten minutes before sunset, not more than half an hour lechatchilah, bedieved from mincha ketanah if the moch dachuk goes in at once; moch dachuk through bein hashmashos (about 18 minutes); with no moch at all, ask a chacham; made after sunset, it does not count for that day **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: DT pp. קכז, קל, קלא [136, 139, 140]
   - Who holds otherwise: Up to 6 minutes after sunset, after the fact, reported by word of mouth from him: Orot HaTaharah p. 281 [198570:322]. KDH 159 n. ב, p. תרו [628]: about half an hour before sunset ("ותבדק עצמה כחצי שעה לפני השקיעה. ואחר כך תניח מוך דחוק באותו מקום עד אחרי צאת הכוכבים")
 

@@ -938,12 +938,8 @@ class OnahRulesTest {
 
     @Test
     fun aMiscarriageOrABirthBeforeAPregnancyStoppedVestosStopsThemItself() {
-        // Synthetic: a pregnancy entered in February, whose pause would begin three months after the mikvah.
         listOf(EntryType.MISCARRIAGE, EntryType.BIRTH).forEach { end ->
-            val h = History()
-            h.cycle("2027-01-03T10:00")
-            h.add(EntryType.PREGNANCY, "2027-02-10T12:00")
-            h.add(end, "2027-02-20T10:00")
+            val h = pregnancyEndedEarly(end)
             val pause = assertNotNull(h.timeline("2027-02-20", "2027-02-28").vestosPaused, end.name)
             assertEquals(end to h.at("2027-02-20T10:00"), pause.by to pause.from)
             assertEquals(end, h.status("2027-02-21T12:00").vestosPausedBy)
@@ -952,15 +948,19 @@ class OnahRulesTest {
 
     @Test
     fun afterAnEarlyMiscarriageThePregnancyNoLongerStopsVestosLater() {
-        // Synthetic, as above. The first period after it, on 1 April, resumes vestos for good.
-        val h = History()
-        h.cycle("2027-01-03T10:00")
-        h.add(EntryType.PREGNANCY, "2027-02-10T12:00")
-        h.add(EntryType.MISCARRIAGE, "2027-02-20T10:00")
-        h.cycle("2027-04-01T10:00")
+        // The first period after it, on 1 April, resumes vestos for good.
+        val h = pregnancyEndedEarly(EntryType.MISCARRIAGE).apply { cycle("2027-04-01T10:00") }
         assertNull(h.timeline("2027-04-01", "2027-05-31").vestosPaused)
         assertTrue("beinonis30" in h.timeline("2027-04-01", "2027-05-31").kinds("day of 2027-04-30"))
     }
+
+    /** Synthetic: a pregnancy that [end] ends in February, while its pause would begin three months after the mikvah. */
+    private fun pregnancyEndedEarly(end: EntryType) =
+        History().apply {
+            cycle("2027-01-03T10:00")
+            add(EntryType.PREGNANCY, "2027-02-10T12:00")
+            add(end, "2027-02-20T10:00")
+        }
 
     @Test
     fun aSightingWhileVestosAreStoppedSetsIrregularVestosOnly() {
