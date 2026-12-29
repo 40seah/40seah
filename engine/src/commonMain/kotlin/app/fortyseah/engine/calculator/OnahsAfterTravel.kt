@@ -46,8 +46,8 @@ internal class OnahsAfterTravel(
     }
 
     /**
-     * By each place she left on a trip that had her move, from there or from a later stop, while [slot] was on, there
-     * or here: from when it begins [here] until it ends there.
+     * By each place she left while [slot] was on, there or here: from when it begins [here] until it ends there. A place
+     * she left before that, for a stop on the way, does not count (Vestos Behalacha 184:4, siman 11, p. רסז).
      */
     private fun byPlacesLeft(
         slot: OnahSlot,
@@ -56,11 +56,11 @@ internal class OnahsAfterTravel(
     ): List<Times> {
         val limited = rule.onlyKavuaAndBeinonis && vests.none { it is Reason.Kavua || it is Reason.OnahBeinonis }
         if (!rule.untilEndedInBoth || limited || vests.isEmpty()) return emptyList()
-        return left.mapIndexedNotNull { i, (from, _) ->
+        return left.mapNotNull { (from, at) ->
             elsewhere(slot, here, from)
                 ?.takeIf { (_, there) ->
                     val begins = if (rule.onlyCutShort) here.start else minOf(here.start, there.start)
-                    left.drop(i).any { it.at >= begins && it.at < maxOf(here.end, there.end) }
+                    at >= begins && at < maxOf(here.end, there.end)
                 }?.let { it.copy(window = it.window.copy(start = here.start)) }
         }
     }

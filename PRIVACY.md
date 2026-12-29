@@ -51,8 +51,8 @@ The app keeps what you enter (your entries, their dates, times, places and notes
 on your phone, in storage that other apps cannot read. It also keeps when you last opened it, so that it can remind
 you to open it before the phone stops your reminders, and the day it counted each of your latest entries for, so that
 it can show you which of them an update changed. When your place changes to one in another time zone, it also keeps the
-place you left and when, as an onah on that day can go by both. It keeps those of one trip; a trip two days or more
-later replaces them.
+place you left and when, as an onah on that day can go by both. Each such change deletes the places you left two days
+before it or more.
 
 While you share, each phone also keeps the key, locked by the phone itself, the server's address, where on the server
 the files are, details of the last copy and receipt, when it last synced and what went wrong if it could not. When you

@@ -12,6 +12,7 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.losAngeles
 import app.fortyseah.testing.TestPlaces.melbourne
+import app.fortyseah.testing.TestPlaces.miami
 import app.fortyseah.testing.TestPlaces.pagoPago
 import app.fortyseah.testing.at
 import app.fortyseah.testing.byDay
@@ -129,17 +130,17 @@ class OnahAfterTravelTest {
         assertKept(onah, sunrise(day30, jerusalem), sunset(day30, brooklyn), PresetId.CHASSIDISH, endsBy = brooklyn)
     }
 
-    /** At the stop the day of the onah had not begun yet in Jerusalem. */
+    /** Vestos Behalacha 184:4, siman 11, p. רסז: a vest's day after the day of the trip goes by where she is. */
     @Test
-    fun aStopBeforeTheOnahDoesNotHideItEither() {
+    fun afterANightAtAStopTheOnahLastsUntilItEndsThereAndNotWhereSheSetOutFrom() {
         val left =
             arrayOf(
-                PlaceLeft(losAngeles, brooklyn.at("2026-12-27T19:00")),
-                PlaceLeft(brooklyn, jerusalem.at("2026-12-28T14:00")),
+                PlaceLeft(brooklyn, london.at("2026-12-27T09:00")),
+                PlaceLeft(london, jerusalem.at("2026-12-28T14:00")),
             )
         listOf(PresetId.CHASSIDISH, PresetId.GENERAL_ASHKENAZI).forEach { preset ->
             val onah = sampleSighting().dayOnah(day30, preset, jerusalem, *left)
-            assertKept(onah, sunrise(day30, jerusalem), sunset(day30, losAngeles), preset, endsBy = losAngeles)
+            assertKept(onah, sunrise(day30, jerusalem), sunset(day30, london), preset, endsBy = london)
         }
     }
 
@@ -428,12 +429,19 @@ class OnahAfterTravelTest {
 
     @Test
     fun aCityPickedByMistakeAndPutRightWithinTheHourIsNoPlaceSheLeft() {
-        val morning = jerusalem.at("2026-12-29T09:00")
         for (trip in listOf(emptyList(), listOf(landed))) {
-            val mistaken = trip.afterMove(jerusalem, losAngeles, morning)
-            assertEquals(trip + PlaceLeft(jerusalem, morning), mistaken)
-            assertEquals(trip, mistaken.afterMove(losAngeles, jerusalem, morning + 5.minutes), "back where she was")
-            assertEquals(mistaken, mistaken.afterMove(losAngeles, brooklyn, morning + 5.minutes), "on to another place")
+            fun until(left: List<PlaceLeft>) =
+                sampleSighting().dayOnah(day30, PresetId.CHASSIDISH, jerusalem, *left.toTypedArray()).end
+            for (at in listOf(landed.at + 30.minutes, landed.at + 4.hours)) {
+                // Miami is on the clock of the place she left.
+                for (mistake in listOf(losAngeles, miami)) {
+                    val putRight = trip.afterMove(jerusalem, mistake, at).afterMove(mistake, jerusalem, at + 5.minutes)
+                    assertEquals(until(trip), until(putRight), "$mistake $at")
+                }
+            }
+            val at = landed.at + 4.hours
+            val movedOn = trip.afterMove(jerusalem, losAngeles, at).afterMove(losAngeles, london, at + 5.minutes)
+            assertEquals(trip + PlaceLeft(jerusalem, at), movedOn, "on to another place")
         }
     }
 }

@@ -47,12 +47,16 @@ by the place where she is, with a note to ask her rav where it began sooner ther
   goes to one on another clock (`onAnotherClock`), found by the phone or picked by her. During the first setup nothing
   is remembered. A phone that shows another's calendar works it out from the places of its entries, as it does her place
   (ADR 0102).
-- **Places left within two days of each other are one trip** (`afterMove`), and the next trip drops them. A place counts
-  for an onah when she moved on from it, or from a later stop of the trip, while that onah was on. So a stop does not
-  hide where she set out from, and an onah that began at the stop also lasts until it has ended there, the stricter
-  side. No sefer found says when a trip with a stop is one; two days is the app's own number, longer than any onah.
-- **A city left again within the hour was picked by mistake,** and is not kept; back where she was, she never left. The
-  hour is the app's own number too: no trip reaches another clock and leaves it in less.
+- **A place counts only for an onah that was on when she left it,** there or where she is now, with a stop on the way as
+  without one. The sefarim speak of a woman who travels on the day of her vest ("הנוסעת ממדינה למדינה ביום הוסת", SSH
+  184:2:7), and Vestos Behalacha 184:4, siman 11, p. רסז [612303:290], on Shevet HaLevi, has a vest's day after the day
+  of the trip go by the place where she is ("אזלינן בתר המקום שהיא נמצאת בו עתה"); so too p. ער [293]. So on a flight
+  from New York to Jerusalem with a night in London, the onah of the day she flies on lasts until it has ended in
+  Jerusalem and in London, and New York no longer counts. With a change of planes during the onah she left both while it
+  was on, and both count. No sefer found speaks of a stop by name.
+- **A city left again within the hour was picked by mistake** (`afterMove`), and is not kept. The hour is the app's own
+  number, on what a mistake is and not on an onah: no trip reaches another clock and leaves it in less. Places are
+  remembered for two days, more than an onah lasts at any two places, so none is dropped while it counts.
 - **Where two onahs overlap, Today names the one that ends last,** as until then she is apart. An onah that begins
   sooner by another place is counted down to, and said as by day or at night, by when it begins where she is
   (`VesesOnah.beginsIn`). The card of the evening it is named by lists it also when it begins after midnight, with its
@@ -83,12 +87,12 @@ by the place where she is, with a note to ask her rav where it began sooner ther
 - Known limits:
   - The app learns of a move when it next finds her or she says where she is, so the time she left is that moment.
   - A city picked by mistake and put right only after an hour counts as a place she was in, and can make the onah of
-    that day longer. One picked within the hour of landing, on the clock of the place she left, is kept in that place's
-    stead until the next trip, also once it is put right.
+    that day longer.
   - His phone knows of her trip by her entries, so it can show it later than hers, and in the meantime end the onah
     sooner.
-  - Whether a vest kavua passed with a bedikah goes by the times of the place where the bedikah was made. No sefer found
-    rules on one made only in the added hours, so it does not count for that, the stricter side.
+  - Whether a vest kavua passed with a bedikah goes by the times of the place where the bedikah was made, as it did.
+    Vestos Behalacha, p. רסז, has setting and uprooting a vest go by the place where she is. So a bedikah made only in
+    the added hours does not count for that.
   - An onah made longer that runs into mikvah night does not move the mikvah or say anything of it.
   - Where the two places are so far apart that an interval's onah ends in one before it begins in the other, the hours
     between are kept too.
