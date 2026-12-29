@@ -347,12 +347,12 @@ class KosherJavaOracleTest {
             ),
             Triple(
                 "Bavli",
-                ours.dafYomiBavli(inHebrew = true),
+                ours.reading(Limud.DAF_YOMI_BAVLI, inHebrew = true),
                 validOrNull { names.formatDafYomiBavli(theirs.dafYomiBavli) },
             ),
             Triple(
                 "Yerushalmi",
-                ours.dafYomiYerushalmi(inHebrew = true),
+                ours.reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = true),
                 validOrNull { names.formatDafYomiYerushalmi(theirs.dafYomiYerushalmi) },
             ),
         )

@@ -96,6 +96,8 @@ class TileText(
     val fact: String? = null,
     /** The quiet line, such as the time left. */
     val note: String? = null,
+    /** On a wide tile, whether the fact goes under the name, as one that can be long, rather than across from it. */
+    val isUnderName: Boolean = false,
 )
 
 /** A tile's marks: what it is of, and what it is besides, each of [others] with what a screen reader says for it. */
@@ -134,6 +136,8 @@ fun Tile(
             // On a narrow phone, or with larger text, the note goes from between the two to under the name.
             val room = LocalWindowInfo.current.containerDpSize.width
             val isUnder = isWide || room < Sizes.RoomForNote * LocalDensity.current.fontScale
+            val fact = style.copy(fontWeight = FontWeight.SemiBold)
+            val under = text.fact?.takeIf { text.isUnderName }
             Column(frame.fillMaxWidth(), Arrangement.spacedBy(Space.Small)) {
                 Row(
                     Modifier.heightIn(min = Sizes.Icon * 2),
@@ -145,12 +149,12 @@ fun Tile(
                         if (isNamed) {
                             WholeWords(text.name, type.labelLarge, color(colors.ink), textAlign = TextAlign.Start)
                         }
+                        under?.let { WholeWords(it, fact, color(colors.ink), textAlign = TextAlign.Start) }
                         if (isUnder) text.note?.let { Note(it, colors) }
                     }
                     if (!isUnder) text.note?.let { Note(it, colors, Modifier.weight(1f), TextAlign.End) }
-                    val fact = style.copy(fontWeight = FontWeight.SemiBold)
                     when {
-                        text.fact == null -> Unit
+                        text.fact == null || under != null -> Unit
                         isUnder -> WholeWords(text.fact, fact, color(colors.ink), Modifier.weight(1f), TextAlign.End)
                         else -> Text(text.fact, color = color(colors.ink), style = fact)
                     }

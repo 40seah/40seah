@@ -34,6 +34,7 @@ import app.fortyseah.luach.ui.res.tile_size_list
 import app.fortyseah.luach.ui.res.tile_size_small
 import app.fortyseah.luach.ui.res.tile_stays
 import app.fortyseah.luach.ui.res.tiles_fade
+import app.fortyseah.luach.ui.res.tiles_learning
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.res.today_share
 import app.fortyseah.luach.ui.res.today_stay_on
@@ -59,6 +60,7 @@ import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Authority
+import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
@@ -465,6 +467,40 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertEquals(LuachPage.OfZman("zman.misheyakir"), model.pages.pages.last())
             assertEquals(listOf<Tile>(LuachZman.DAWN), pinned(), "not before he has picked one")
         }
+
+    @Test
+    fun allTheLearningIsOfferedAtFirst() =
+        onToday {
+            tap(string(DesignRes.string.add))
+            assertEquals(
+                listOf("Daf Yomi", "Daf Yomi Yerushalmi", "Amud Yomi (Dirshu)", "Mishna Yomis") +
+                    listOf("Rambam, one perek a day", "Rambam, three perakim a day"),
+                texts().takeLastWhile { it != string(Res.string.tiles_learning) },
+            )
+        }
+
+    @Test
+    fun aTileOfLearningShowsTheDaysPiece() {
+        model.todays.put(Limud.entries.map(::PlacedTile))
+        val pieces = listOf("Temurah 8", "Avodah Zarah 13", "Sukkah 37a", "Negaim 11:11-12", "Vows 5", "Rebels 1-3")
+        onToday { assertEquals(emptyList(), pieces - texts().toSet(), "${texts()}") }
+    }
+
+    @Test
+    fun aPieceHasTheWholeTileUnderItsNameHoweverLongItIs() {
+        val model = TestApp(LONG_LEARNING).openAt()
+        model.todays.put(listOf(PlacedTile(Limud.RAMBAM_THREE_PERAKIM), PlacedTile(Limud.RAMBAM_ONE_PEREK)))
+        onToday(model) {
+            for ((name, piece) in listOf(
+                "Rambam, three perakim a day" to "Second Tithes",
+                "Rambam, one perek a day" to "Sacrificial",
+            )) {
+                val whole = texts().single { it.startsWith(piece) }
+                assertEquals(across(name), across(whole))
+                assertTrue(down(whole)!! > down(name)!!)
+            }
+        }
+    }
 
     @Test
     fun aTileOfAZmanThatIsOffIsOfferedToTurnItOn() {

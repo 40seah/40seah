@@ -74,8 +74,12 @@
     <string name="tile_parsha">Parsha</string>
     <string name="tile_molad">Molad</string>
     <string name="tile_molad_of">Molad of %1$s</string>
-    <string name="tile_daf_bavli">Daf Yomi</string>
-    <string name="tile_daf_yerushalmi">Daf Yomi Yerushalmi</string>
+    <string name="tile_daf_yomi_bavli">Daf Yomi</string>
+    <string name="tile_daf_yomi_yerushalmi">Daf Yomi Yerushalmi</string>
+    <string name="tile_amud_yomi">Amud Yomi (Dirshu)</string>
+    <string name="tile_mishna_yomis">Mishna Yomis</string>
+    <string name="tile_rambam_1">Rambam, one perek a day</string>
+    <string name="tile_rambam_3">Rambam, three perakim a day</string>
     <string name="day_shema">Krias Shema</string>
     <string name="day_shacharis">Shacharis</string>
     <string name="day_mincha">Mincha</string>
@@ -222,4 +226,7 @@
     <string name="alert_before">%1$s before</string>
     <string name="alert_zman_at">%1$s at %2$s</string>
     <string name="alert_omer_day">%1$s, day %2$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_learning">The schedules of Amud Yomi, Mishna Yomis and the Rambam are from Hebcal (hebcal.com), under the BSD license.</string>
 </resources>

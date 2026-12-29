@@ -14,6 +14,7 @@ kotlin {
             // Zmanim are worked out for a place, and dates are KosherKotlin's.
             api(project(":places"))
             api(libs.kosherkotlin)
+            implementation(libs.limudim.kotlin)
         }
         jvmTest.dependencies {
             // Reference implementation for the KosherKotlin comparison suite; never shipped.

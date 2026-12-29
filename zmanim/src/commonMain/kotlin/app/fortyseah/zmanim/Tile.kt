@@ -1,6 +1,6 @@
 package app.fortyseah.zmanim
 
-/** What a tile of the zmanim app's Today can show: a [DayZman] or a [Widget]. Phones store its [key]. */
+/** What a tile of the zmanim app's Today can show: a [DayZman], a [Limud] or a [Widget]. Phones store its [key]. */
 sealed interface Tile {
     /** It never changes, or the user's tile is lost. */
     val key: String
@@ -20,7 +20,7 @@ sealed interface DayZman : Tile {
     val only: Shita? get() = null
 }
 
-/** The tiles that are not one zman. */
+/** The tiles that are neither one zman nor a [Limud]. */
 enum class Widget(
     override val key: String,
     val group: TileGroup,
@@ -32,13 +32,11 @@ enum class Widget(
     MOLAD("molad", TileGroup.CALENDAR),
     KIDDUSH_LEVANA("kiddush-levana", TileGroup.CALENDAR),
     OMER("omer", TileGroup.CALENDAR),
-    DAF_YOMI_BAVLI("daf-yomi-bavli", TileGroup.LEARNING),
-    DAF_YOMI_YERUSHALMI("daf-yomi-yerushalmi", TileGroup.LEARNING),
 }
 
-/** Every tile there is, in the groups and the order they are offered in: some of the [zmanim], then the [Widget]s. */
+/** Every tile there is, in the groups and the order they are offered in: a group's [own], then its [Widget]s. */
 enum class TileGroup(
-    private vararg val zmanim: DayZman,
+    private vararg val own: Tile,
 ) {
     ZMANIM(
         LuachZman.DAWN,
@@ -58,14 +56,14 @@ enum class TileGroup(
         LuachZman.MIDNIGHT,
     ),
     CALENDAR,
-    LEARNING,
+    LEARNING(*Limud.entries.toTypedArray()),
     ;
 
-    val tiles: List<Tile> get() = zmanim.toList() + Widget.entries.filter { it.group == this }
+    val tiles: List<Tile> get() = own.toList() + Widget.entries.filter { it.group == this }
 
     companion object {
         /** The zmanim that can be a tile, and so may take the banner too. */
-        val DAY_ZMANIM: List<DayZman> = ZMANIM.zmanim.toList()
+        val DAY_ZMANIM: List<DayZman> = ZMANIM.own.filterIsInstance<DayZman>()
     }
 }
 
