@@ -32,7 +32,7 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
 | `install` | builds and installs 40seah's debug app, then starts it |
-| `devicetest` | the tests that need a phone, so CI does not run them: of Android's key store and crypto (`data/src/androidDeviceTest`), of an app's alarms (`shell/src/androidDeviceTest`), and of how 40seah's reminders are set and shown (`androidApp/src/androidTest`). It sets the phone's clock to a day of the sample histories |
+| `devicetest` | the tests that need a phone, so CI does not run them: of Android's key store and crypto (`data/src/androidDeviceTest`), of an app's alarms (`shell/src/androidDeviceTest`), and of how 40seah's reminders and the zmanim app's alerts are set and shown (`androidApp` and `zmanimApp`, `src/androidTest`). It sets the phone's clock to a day of the sample histories |
 | `app reset en\|he\|yi` | clears the app's data, sets its language and grants it the notification permission |
 | `app restart` / `pid` | stops the app and starts it again; prints its process id |
 | `ui ls` | lists what is on screen, with positions and whether each can be tapped |

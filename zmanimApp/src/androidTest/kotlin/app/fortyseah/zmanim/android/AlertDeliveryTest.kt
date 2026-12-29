@@ -74,7 +74,8 @@ class AlertDeliveryTest : PhoneTest() {
 
     @Test
     fun anAlertShowsWholeOnALockedPhone() {
-        val alert = onMain { app.notifications() }.first()
+        // One at its zman has no second line.
+        val alert = onMain { app.notifications() }.first { it.text.body.isNotEmpty() }
         goOff(assertNotNull(kept(show, alert.key.hashCode())))
         val shown = showing().single()
         assertEquals(alert.key.hashCode(), shown.id)
