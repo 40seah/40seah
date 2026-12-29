@@ -16,7 +16,6 @@ import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.SunDay
 import app.fortyseah.zmanim.SunKind
-import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
@@ -63,12 +62,21 @@ sealed interface How {
     /** Sunrise and sunset, at sea level as printed calendars give them. */
     data object SeaLevel : How
 
-    data class AfterSunset(
-        val rule: TwilightRule,
+    /** Sunrise and sunset as seen from that high above the sea. */
+    data class FromHeight(
+        val meters: Int,
     ) : How
 
+    /** [bySeaLevel] when the shkiah told beside it is another, from a height. */
+    data class AfterSunset(
+        val rule: TwilightRule,
+        val bySeaLevel: Boolean = false,
+    ) : How
+
+    /** As [AfterSunset]. */
     data class BeforeSunset(
         val minutes: Int,
+        val bySeaLevel: Boolean = false,
     ) : How
 
     data class ByShita(
@@ -81,19 +89,22 @@ sealed interface How {
     ) : How
 }
 
-/** How [zman] is found, by [rules] or by the [shita] it is given by; null where its name says it. */
+/** How [zman] is found at [place], by the [clock]'s rules or by the [shita] it is given by; null where its name says it. */
 fun howOf(
     zman: DayZman,
     shita: Shita?,
-    rules: TimeRules,
-): How? =
-    when (zman) {
-        Zman.SUNRISE, Zman.SUNSET -> How.SeaLevel
-        Zman.CANDLE_LIGHTING -> How.BeforeSunset(rules.candleLightingMinutes)
-        Zman.NIGHTFALL -> How.AfterSunset(rules.nightfall)
-        Zman.HAVDALAH -> How.AfterSunset(rules.havdalahRule)
+    clock: HalachicClock,
+    place: Place,
+): How? {
+    val height = clock.heightOf(place)
+    return when (zman) {
+        Zman.SUNRISE, Zman.SUNSET -> height?.let(How::FromHeight) ?: How.SeaLevel
+        Zman.CANDLE_LIGHTING -> How.BeforeSunset(clock.rules.candleLightingMinutes, bySeaLevel = height != null)
+        Zman.NIGHTFALL -> How.AfterSunset(clock.rules.nightfall, bySeaLevel = height != null)
+        Zman.HAVDALAH -> How.AfterSunset(clock.rules.havdalahRule, bySeaLevel = height != null)
         is LuachZman -> shita?.takeIf { zman.only == null }?.let(How::ByShita)
     }
+}
 
 /** One row of the Zmanim tab: a time to the minute, or null where the sun does not reach that position that day. */
 data class ZmanRow(
@@ -145,7 +156,8 @@ fun zmanimDay(
         zmanimRows(
             sun?.times ?: KosherZmanim(clock.rules).day(date, place),
             sun,
-            clock.rules,
+            clock,
+            place,
             luach,
             candles = clock.has(Zman.CANDLE_LIGHTING, date, place),
             havdalah = clock.has(Zman.HAVDALAH, date, place),
@@ -154,13 +166,14 @@ fun zmanimDay(
 }
 
 /**
- * The calendar's [times] by [rules], as measured or by the [sun], and each [luach] time. Candle lighting is listed only
- * when candles are lit before sunset.
+ * The calendar's [times] at [place] by [clock], as measured or by the [sun], and each [luach] time. Candle lighting is
+ * listed only when candles are lit before sunset.
  */
 private fun zmanimRows(
     times: DayZmanim,
     sun: SunDay?,
-    rules: TimeRules,
+    clock: HalachicClock,
+    place: Place,
     luach: List<LuachTime>,
     candles: Boolean,
     havdalah: Boolean,
@@ -168,26 +181,30 @@ private fun zmanimRows(
     fun Instant?.givenFor(zman: Zman) = takeIf { sun == null || sun.gives(zman) }
 
     // A time that stands in place of one the sun does not reach is not found by its measure.
-    fun measure(zman: Zman) = howOf(zman, null, rules).takeIf { sun == null || sun.reaches(zman) }
+    fun measure(zman: Zman) = howOf(zman, null, clock, place).takeIf { sun == null || sun.reaches(zman) }
 
     // One row for both where they are the same time; where the sun reaches neither, each keeps its own.
-    val ownEnd = rules.havdalah?.takeIf { havdalah && (times.havdalah == null || times.havdalah != times.nightfall) }
+    val ownEnd =
+        clock.rules.havdalah?.takeIf {
+            havdalah &&
+                (times.havdalah == null || times.havdalah != times.nightfall)
+        }
     val night = if (havdalah && ownEnd == null) Zman.HAVDALAH else Zman.NIGHTFALL
     return buildList {
         addAll(
             keyRows(
-                times.sunrise,
-                times.sunset.givenFor(Zman.SUNSET),
+                times.seenSunrise,
+                times.seenSunset.givenFor(Zman.SUNSET),
                 times.nightfall.givenFor(night),
                 night,
                 measure(Zman.NIGHTFALL),
-                How.SeaLevel,
+                measure(Zman.SUNRISE),
             ),
         )
         if (ownEnd != null) add(zmanRow(Zman.HAVDALAH, times.havdalah, measure(Zman.HAVDALAH)))
         if (candles) add(zmanRow(Zman.CANDLE_LIGHTING, times.candleLighting, measure(Zman.CANDLE_LIGHTING)))
         luach.forEach { time ->
-            add(ZmanRow(time.zman.title, time.at, howOf(time.zman, time.shita, rules), time.zman))
+            add(ZmanRow(time.zman.title, time.at, howOf(time.zman, time.shita, clock, place), time.zman))
         }
     }
 }

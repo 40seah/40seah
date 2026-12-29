@@ -10,7 +10,8 @@
   after nightfall, and by [0145](0145-a-preset-by-rav-willig-under-general-ashkenazi.md), which makes
   an early period, one return and a reminder bedikah settings, and by
   [0152](0152-the-app-sets-every-vest-kavua-by-itself.md), where every vest kavua is set by itself
-  and Custom can leave it out
+  and Custom can leave it out, and by
+  [0156](0156-netz-and-shkiah-as-seen-from-a-height.md), where the zmanim app reads the heights the city list kept
 - Date: 2026-12-14
 
 ## Context

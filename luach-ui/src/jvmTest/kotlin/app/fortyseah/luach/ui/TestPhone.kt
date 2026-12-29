@@ -33,6 +33,7 @@ import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.allShitos
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
@@ -107,6 +108,13 @@ internal fun LuachModel.goBy(
 ) {
     val key = if (zman is LuachZman) ZmanimTable.key(zman) else CalendarTime.NIGHTFALL.key
     shitos.choose(shitos.choice(key), shita?.let { of -> zman.allShitos.first { it.key == of } })
+}
+
+/** Goes by [place], and by its height. */
+internal fun LuachModel.goByHeightOf(place: Place) {
+    pickPlace(place)
+    runBlocking { learnHeight(place) }
+    shitos.byHeight = true
 }
 
 /** The app for [model] on screen while [act] works it, its delays on [waits]. */

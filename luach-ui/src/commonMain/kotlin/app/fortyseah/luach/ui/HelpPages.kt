@@ -24,6 +24,16 @@ import app.fortyseah.luach.ui.res.help_chanukah_shitos_title
 import app.fortyseah.luach.ui.res.help_chanukah_sources
 import app.fortyseah.luach.ui.res.help_chanukah_tzeis
 import app.fortyseah.luach.ui.res.help_chanukah_tzeis_title
+import app.fortyseah.luach.ui.res.help_height
+import app.fortyseah.luach.ui.res.help_height_app
+import app.fortyseah.luach.ui.res.help_height_app_title
+import app.fortyseah.luach.ui.res.help_height_luach
+import app.fortyseah.luach.ui.res.help_height_luach_title
+import app.fortyseah.luach.ui.res.help_height_moves
+import app.fortyseah.luach.ui.res.help_height_moves_title
+import app.fortyseah.luach.ui.res.help_height_shitos
+import app.fortyseah.luach.ui.res.help_height_shitos_title
+import app.fortyseah.luach.ui.res.help_height_sources
 import app.fortyseah.luach.ui.res.help_rounding
 import app.fortyseah.luach.ui.res.help_rounding_last_minute
 import app.fortyseah.luach.ui.res.help_rounding_last_minute_title
@@ -50,6 +60,14 @@ enum class HelpTopic(
         Res.string.help_rounding_passed_title to Res.string.help_rounding_passed,
         Res.string.help_rounding_last_minute_title to Res.string.help_rounding_last_minute,
         Res.string.help_sources to Res.string.help_rounding_sources,
+    ),
+    HEIGHT(
+        Res.string.help_height,
+        Res.string.help_height_app_title to Res.string.help_height_app,
+        Res.string.help_height_moves_title to Res.string.help_height_moves,
+        Res.string.help_height_shitos_title to Res.string.help_height_shitos,
+        Res.string.help_height_luach_title to Res.string.help_height_luach,
+        Res.string.help_sources to Res.string.help_height_sources,
     ),
     ALERTS(
         Res.string.help_alerts,

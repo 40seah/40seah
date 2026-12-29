@@ -29,9 +29,9 @@ enum class Zman(
     private val exact: (DayZmanim) -> Instant?,
     val rounded: (Instant) -> Instant,
 ) : DayZman {
-    SUNRISE("sunrise", DayZmanim::sunrise, Instant::roundedLater),
+    SUNRISE("sunrise", DayZmanim::seenSunrise, Instant::roundedLater),
     CANDLE_LIGHTING("candle-lighting", DayZmanim::candleLighting, Instant::roundedEarlier),
-    SUNSET("sunset", DayZmanim::sunset, Instant::roundedEarlier),
+    SUNSET("sunset", DayZmanim::seenSunset, Instant::roundedEarlier),
     NIGHTFALL("nightfall", DayZmanim::nightfall, Instant::roundedLater),
     HAVDALAH("havdalah", DayZmanim::havdalah, Instant::roundedLater),
     ;

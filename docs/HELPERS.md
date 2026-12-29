@@ -650,6 +650,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
   left.
 - `moladText`: a molad as it is announced, "Thursday night, 11:55 PM and 5 chalakim".
 - `shareText`: a day's times as a text to send.
+- `namedTimeText`: a zman's name and its time, "Shkiah: 4:36 PM".
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/AlertTexts.kt`
 
@@ -695,7 +696,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/ShitosKeeper.kt`
 
 - `ShitosKeeper`: the part of `LuachModel` that keeps whose shitos he goes by and what he changed of them (ADR 0135).
-  `clock` and `shitos` are what every list of times is worked out with.
+  `clock` and `shitos` are what every list of times is worked out with. `byHeight` has netz and shkiah go by the height
+  that `LuachModel.learnHeight` read for his place (ADR 0156).
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/TodayKeeper.kt`
 
@@ -1014,6 +1016,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `title`: the name of a `Zman` or a `LuachZman`; a `LuachZman`'s is named by its zmanim table row (`zman_dawn`).
 - `ZmanRow`, `How`: one row of the Zmanim tab, its time to the minute, with how it is found for the quiet line
   under it.
+- `howOf`: how a zman is found at a place by a clock, such as at sea level or from a height.
 - `ZmanimDay`: one day of the Zmanim tab, as the page shows it.
 - `zmanimDay`: a day of the Zmanim tab at a place, by the time rules, with the luach times when all are shown and any
   rows of the app's own.
@@ -1256,7 +1259,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/BundledPlaces.kt`
 
-- `BundledPlaces`, `service`: the city list that ships in the app, read once. Never read the file another way.
+- `BundledPlaces`, `service`: the city list that ships in the app, read once. Never read the file another way. Its
+  `heightAt` is the height of the nearest town.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/FindingLocator.kt`
 
@@ -1302,6 +1306,9 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   candles are lit before sunset on an evening, and the Shabbos or Yom Tov that ends on it; `yomTovOnOneSideOnly`,
   whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date; `restTimeOn`,
   the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it; `sunDay`, below.
+- `PlaceHeight`, `heightOf`: the height of the one place that a clock shows netz and shkiah from, the zmanim app's alone
+  (ADR 0156), and `mayGoByHeight`, whether a place may at all. `DayZmanim`'s `seenSunrise` and `seenSunset` are as they
+  are told; a zman is counted from `sunrise` and `sunset`.
 - `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier (ADR 0147).
 - `threeQuartersOfAMilAfterSunset`: the end of 13.5 seasonal minutes after sunset; null where the sun does not set.
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
@@ -2089,6 +2096,8 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 - `TestPlaces`: places used across the tests.
 - `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`, `miami`: each a city of `TestPlaces`.
 - `losAngeles`: another, far to the west.
+- `tzfat`: on a mountain in Eretz Yisroel.
+- `tiberias`: in Eretz Yisroel, below the level of the sea.
 - `fairbanks`: far north, its June sunset after 12 AM.
 - `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
 - `longyearbyen`: farther north, more than 8.5° dark all day in December.
@@ -2403,6 +2412,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `TestApp`, `TestPhone`: the zmanim app on one phone in Brooklyn, opened, opened again, or past its first run.
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `goBy`: has it go by one shita of a zman, by its key.
+- `goByHeightOf`: has it go by a town and its height.
 - `onScreen`: that app on screen while a test works it.
 - `named`: draws a page with the app's own names of the zmanim, as every one of its screens has, nothing moving.
 - `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`
