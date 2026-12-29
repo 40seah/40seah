@@ -38,6 +38,7 @@ class PhoneAlarmsTest : PhoneTest() {
             ),
         )
 
+    private val manager = context.getSystemService(NotificationManager::class.java)
     private val alarms = alarmsOn(channel = "synthetic")
 
     // Android keeps whole milliseconds.
@@ -69,7 +70,6 @@ class PhoneAlarmsTest : PhoneTest() {
         assertEquals(listOf(HeldAlarm(at - 10.minutes, window = 10.minutes)), alarms(SHOW))
 
         runBlocking { alarms.show(alarms.alarm(early), "Synthetic", buttonLabel = null) }
-        assertEquals(1, showing().size)
         val tomorrow = notification("synthetic again", at + 1.days, NotificationTiming.EXACT_OR_EARLIER)
         repeat(2) {
             replace(early, tomorrow)
@@ -94,25 +94,18 @@ class PhoneAlarmsTest : PhoneTest() {
 
     @Test
     fun oneThatGoesOffTwiceShowsOnce() {
-        val once = notification("synthetic", at, NotificationTiming.EXACT_OR_EARLIER)
-        val alarm = alarms.alarm(once)
-        replace(once)
-        // [PhoneAlarms.replace] sets it again while it is on its way, as when another is due in the same minute.
-        val posted =
-            List(2) {
-                runBlocking { alarms.show(alarm, "Synthetic", buttonLabel = null) }
-                showing().single().postTime
-            }
-        assertEquals(1, posted.distinct().size, "$posted")
+        // As when it was set again while its alarm was on its way, because another was due in the same minute.
+        val alarm = alarms.alarm(notification("synthetic", at, NotificationTiming.EXACT_OR_EARLIER))
+        // Android posts in its own time but names the channel at once, so its name tells which of them showed.
+        for (name in listOf("first", "second")) runBlocking { alarms.show(alarm, name, buttonLabel = null) }
+        assertEquals("first", manager.getNotificationChannel("synthetic").name)
     }
 
     @Test
     fun withItsChannelOffThePhoneDoesNotAllowThem() {
         assertTrue(alarms.mayNotify)
         val off = "synthetic off"
-        context
-            .getSystemService(NotificationManager::class.java)
-            .createNotificationChannel(NotificationChannel(off, "Synthetic", NotificationManager.IMPORTANCE_NONE))
+        manager.createNotificationChannel(NotificationChannel(off, "Synthetic", NotificationManager.IMPORTANCE_NONE))
         assertFalse(alarmsOn(off).mayNotify)
     }
 

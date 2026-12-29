@@ -166,8 +166,7 @@ private class AlertCalculator(
     }
 
     /**
-     * This ring, not before havdalah and over by the minute after the next candle lighting; null on Shabbos and Yom Tov,
-     * or once it is over.
+     * This ring, not before havdalah and over once the next Shabbos or Yom Tov begins; null on one, or once it is over.
      */
     private fun Ring.outsideOfRest(): Ring? {
         val date = place.dateOf(at)

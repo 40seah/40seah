@@ -24,12 +24,12 @@ approved the design of the alerts on 28 December 2026, with the permissions they
 - **None on Shabbos and Yom Tov,** from candle lighting to havdalah as the app shows them. The one for the Omer waits
   for havdalah on Motzei Shabbos and Motzei Yom Tov, and comes only while the Omer may still be counted.
 - **At the exact minute, and never late.** Android gives a calendar app `USE_EXACT_ALARM`. On Android 12 the user can
-  refuse it, and there an alert comes up to ten minutes early (`NotificationTiming.EXACT_OR_EARLIER`), once, and the
+  refuse it, and there an alert comes up to ten minutes early (`NotificationTiming.EXACT_OR_EARLIER`), and the
   Alerts page says so, but never before Shabbos is over or before the night of the Omer it is for begins
   (`Ring.notBefore`). One that came due while the phone was off comes when it is on again, unless its zman has passed.
   One that shows leaves by itself then (`AlarmStyle.leavesWhenOver`). Each comes once.
-- **What is over does not show,** and `AlarmReceiver` sees to it for both apps. `AppModel.mayRemind`, where ADR 0093
-  had it for 40seah, asks only whether it is Shabbos or Yom Tov.
+- **What is over does not show,** and `AlarmReceiver` sees to it for both apps. `RemindersModel.mayRemind`, which ADR
+  0093 calls `AppModel.mayRemind`, asks only whether it is Shabbos or Yom Tov.
 - **Four permissions more:** for notifications, for exact alarms, twice, by the version of Android, and for starting
   after a restart, which clears every alarm. The phone asks about notifications when he saves his first alert.
   There is still no internet permission. `PermissionsTest` lists them.
