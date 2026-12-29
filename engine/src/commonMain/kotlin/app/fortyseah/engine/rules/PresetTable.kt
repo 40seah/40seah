@@ -47,27 +47,25 @@ class PresetTable private constructor(
     fun cell(
         row: Row,
         preset: PresetId,
-    ): Cell? = holder(row, preset)?.let(row.cells::getValue)
+    ): Cell? = row.cells[preset] ?: preset.root?.let { cell(row, it) }
 
-    /** The preset whose cell gives [rule] for [preset]: its own, or else its root's. */
+    private val rows = topics.flatMap { it.rows }
+
+    /** Whose ruling [preset] has on [rule]: its own, or its root's where it has no cell or one that [AS_THE_ROOT] opens. */
     fun ruledBy(
         rule: Rule,
         preset: PresetId,
-    ): PresetId = checkNotNull(holder(topics.flatMap { it.rows }.first { it.rule == rule }, preset))
-
-    /** [preset], or the nearest of its roots, that has a cell in [row]. */
-    private fun holder(
-        row: Row,
-        preset: PresetId,
-    ): PresetId? = generateSequence(preset) { it.root }.firstOrNull { it in row.cells }
+    ): PresetId {
+        val cells = rows.first { it.rule == rule }.cells
+        return generateSequence(preset) { it.root }.first { cells[it]?.value?.startsWith(AS_THE_ROOT) == false }
+    }
 
     /** What [preset]'s cells leave to her rav ([LEFT_TO_HER_RAV]). */
     fun leftToRav(preset: PresetId): Set<LeftToRav> = left.getValue(preset)
 
     private val left: Map<PresetId, Set<LeftToRav>> by lazy {
         PresetId.entries.associateWith { preset ->
-            topics
-                .flatMap { it.rows }
+            rows
                 .filter { row -> cell(row, preset)?.value?.contains(LEFT_TO_HER_RAV) == true }
                 .mapNotNull { it.leaves }
                 .toSet()
@@ -76,8 +74,7 @@ class PresetTable private constructor(
 
     /** [preset]'s value of every rule, by [SettingsCodec.rules]' stored names. */
     fun values(preset: PresetId): Map<Rule, String> =
-        topics
-            .flatMap { it.rows }
+        rows
             .mapNotNull { row -> row.rule?.let { it to checkNotNull(cell(row, preset)?.option) } }
             .toMap()
 
@@ -95,6 +92,9 @@ class PresetTable private constructor(
 
         /** A cell's words for a ruling left to her rav, the stricter side kept meanwhile where it is a question. */
         internal const val LEFT_TO_HER_RAV = "left to her rav"
+
+        /** How a child's cell opens that has no ruling of its own, only a note, such as of a search that found none. */
+        private const val AS_THE_ROOT = "As the root"
 
         /** An option as the code names it, in backticks: `DAY_30`. */
         private val optionCode = Regex("`([A-Z][A-Z0-9_]*)`")

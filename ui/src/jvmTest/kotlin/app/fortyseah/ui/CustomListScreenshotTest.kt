@@ -14,7 +14,6 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.layoutsOf
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.settings.RuleRow
 import app.fortyseah.ui.settings.SettingCard
@@ -46,8 +45,6 @@ class CustomListScreenshotTest : ScreenshotTests() {
 
     @Composable
     private fun Shown(card: Card) = SettingCard(card, model, NoPlatform)
-
-    private fun textsOn(card: Card): List<String> = textsDrawn { Shown(card) }
 
     /** Custom from a base that lists [rule], so its row is drawn with its arrow, or from the first if none does. */
     private fun listing(rule: Rule): HalachicSettings =
@@ -85,7 +82,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
     fun theCustomListShowsTheShortNamesAndValues() =
         inEveryLanguage { language, _ ->
             val settings = model.settings.halachic()
-            val texts = textsOn(CardKind.CUSTOM)
+            val texts = model.textsOn(CardKind.CUSTOM)
             SettingsCodec.rules.filterNot { it.setByRav(settings) }.forEach { rule ->
                 val short = string(shortRuleTitle(rule.key))
                 val full = string(ruleTitle(rule.key))
@@ -117,12 +114,11 @@ class CustomListScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aRulesPageExplainsItsShortName() =
-        inEveryLanguage { language, _ ->
+        inEveryLanguage { _, _ ->
             val expected =
                 listOf(shortRuleTitle(DURING_THE_ONAH), ruleTitle(DURING_THE_ONAH)) +
                     SettingsCodec.rule(DURING_THE_ONAH).options.map(::optionLabel)
-            val missing = expected.map(::string) - textsOn(Card.Rule(DURING_THE_ONAH)).toSet()
-            assertEquals(emptyList(), missing, "missing from the rule's page in $language")
+            model.assertShown(expected.map(::string), Card.Rule(DURING_THE_ONAH))
         }
 
     /** Dawn has no short name in any language; the other's repeats the full one in Hebrew. */
@@ -131,7 +127,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
         inEveryLanguage { language, _ ->
             listOf("time.dawn", "vestos.in-pregnancy").forEach { key ->
                 val name = string(ruleTitle(key))
-                assertEquals(1, textsOn(Card.Rule(key)).count { it == name }, "times $key is named in $language")
+                assertEquals(1, model.textsOn(Card.Rule(key)).count { it == name }, "times $key is named in $language")
             }
         }
 

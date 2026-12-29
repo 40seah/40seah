@@ -55,20 +55,7 @@ class SavedPagesTest {
         }
 
     @Test
-    fun aCardUnderAnotherKeepsItsScroll() =
-        drawingApp(model) {
-            settingsUnder(CardKind.MINHAG, CardKind.CUSTOM)
-            model.pages.open(Card.Rule("vestos.during-the-onah"))
-            render()
-            back()
-            assertEquals(200f, pageScroll(), 1f)
-            back()
-            back()
-            assertEquals(300f, pageScroll(), 1f)
-        }
-
-    @Test
-    fun backFromAHalachaComesBackToWhereSheWas() {
+    fun backFromAHalachaComesBackToWhereSheWasOnEachPage() {
         model.settings.choosePreset(PresetId.CUSTOM)
         val rule = Card.Rule("vestos.during-the-onah")
         drawingApp(model) {
@@ -84,6 +71,8 @@ class SavedPagesTest {
             assertEquals(200f, pageScroll(), 1f)
             back()
             assertEquals(Page.Setting(CardKind.MINHAG), model.pages.stack.last())
+            back()
+            assertEquals(300f, pageScroll(), 1f)
         }
     }
 

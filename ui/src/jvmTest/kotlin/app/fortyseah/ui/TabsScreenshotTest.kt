@@ -218,7 +218,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("settings-auto-save-$suffix", rtl) { SettingCard(CardKind.AUTO_SAVE, model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(CardKind.MINHAG, model, platform) }
         val title = string(Res.string.testing_notice_title)
-        assertTrue(title in textsDrawn { SettingCard(CardKind.MINHAG, model, platform) }, "notice on Minhag card")
+        assertTrue(title in model.textsOn(CardKind.MINHAG, platform), "notice on Minhag card")
         ravShots(suffix, rtl)
         dayEntryShots(suffix, rtl)
         model.settings.choosePreset(PresetId.CUSTOM)

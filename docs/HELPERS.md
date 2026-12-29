@@ -475,8 +475,8 @@ its page.
 
 ## Text
 
-All on-screen text comes from the resource files, in English, Hebrew and Yiddish. Build text with these, never by
-hand.
+All on-screen text comes from the resource files, in the languages `docs/rules/text.md` says. Build text with these,
+never by hand.
 
 A text lives in the lowest module that shows it, once (`StringsTest`). A file that shows another module's text
 imports that module's `Res` under an alias, `DesignRes`, `CalendarRes`, `ZmanimRes`, `DiagnosticsRes` or `ShellRes`,
@@ -1090,7 +1090,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
   card and the first run's Minhag step show the same.
 - `CardRow`: the row to a setting's card, with the card's own title and icon.
-- `CardRows`: a section of such rows, each opening its card, such as the list of the FAQ.
+- `CardRows`: such rows, each opening its card, in a section of their own or beside other rows.
+- `FullRuleName`: a rule's full name under a page titled with its short one, where it says more.
 - `RulesByTopic`, `RuleRow`: rules under their topics' headings, and one with its value, both in their short names, on
   Custom's page and on a minhag's page of Mekoros.
 
@@ -1634,7 +1635,7 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
 - `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
-  `cell` gives a preset's own cell or its root's, `ruledBy` whose cell that is, `values` a preset's value of every
+  `cell` gives a preset's own cell or its root's, `ruledBy` whose ruling that is, `values` a preset's value of every
   rule, and `leftToRav` the questions and lines its cells leave to her rav.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
@@ -2376,6 +2377,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 - `tourDriver`: opens the tour's database in memory, as a real phone does; give it to a `ReminderPhone` for the tour.
 - `lockAfterAway`: locks the app as she would, by leaving it long enough.
+- `textsOn`, `assertShown`: every text on a setting card's page, and a check that it shows some.
 - `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
 - `startedLater`: the app as it starts on a phone in use a minute after the last save, as after an update.

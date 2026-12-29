@@ -173,13 +173,20 @@ internal fun CardRow(
     onClick: (() -> Unit)?,
 ) = ListRow(stringResource(card.title), icon = card.icon, detail = detail, value = value, onClick = onClick)
 
-/** A [Section] of rows, each opening one of [cards]. */
+/** Rows that each open one of [cards], in the [Section] around them. */
+@Composable
+internal fun CardRows(
+    model: AppModel,
+    cards: List<Card>,
+) = cards.forEach { CardRow(it) { model.pages.open(it) } }
+
+/** A [Section] of nothing but [CardRows]. */
 @Composable
 internal fun CardRows(
     model: AppModel,
     title: String?,
     cards: List<Card>,
-) = Section(title) { cards.forEach { CardRow(it) { model.pages.open(it) } } }
+) = Section(title) { CardRows(model, cards) }
 
 /** The rules row, naming the preset; [onClick] opens it. */
 @Composable
@@ -600,10 +607,16 @@ private fun RuleEditor(
 ) {
     val settings = model.rememberHalachic()
     val rule = SettingsCodec.rule(key)
+    FullRuleName(key)
+    Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.settings.setRule(key, it) }
+}
+
+/** A rule's full name, under a page's title that is its short one; nothing where they are the same. */
+@Composable
+internal fun FullRuleName(key: String) {
     // The texts are compared, not their keys: a short name may repeat the full one in some languages.
     val name = stringResource(ruleTitle(key))
     if (name != stringResource(shortRuleTitle(key))) Note(name)
-    Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.settings.setRule(key, it) }
 }
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */

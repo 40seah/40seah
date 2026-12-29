@@ -23,11 +23,11 @@ import app.fortyseah.ui.res.mekoros_as
 import app.fortyseah.ui.res.mekoros_by_halacha
 import app.fortyseah.ui.res.mekoros_by_minhag
 import app.fortyseah.ui.res.mekoros_other
+import app.fortyseah.ui.res.mekoros_source
 import app.fortyseah.ui.res.mekoros_what
 import app.fortyseah.ui.res.mekoros_yours
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_sources
-import app.fortyseah.ui.res.source_label
 import app.fortyseah.zmanim.MinhagGroup
 import org.jetbrains.compose.resources.stringResource
 
@@ -84,14 +84,15 @@ internal fun HalachaPage(
 ) {
     val settings = model.rememberHalachic()
     val rule = SettingsCodec.rule(key)
+    FullRuleName(key)
     mekorosText(key, "what")?.let { TitledNote(stringResource(Res.string.mekoros_what), it, isHeading = true) }
     psakim(rule, settings).forEach { psak ->
         val label = stringResource(optionLabel(psak.option))
         Section(if (psak.isHers) stringResource(Res.string.mekoros_yours, label) else label) {
             psak.holders.forEach { HolderRow(key, it) }
-            // Hers alone: her rav's answer, or what she set under Custom.
-            if (psak.holders.isEmpty()) {
-                RowFrame(ravChangedMark(rule.question, settings) ?: stringResource(Res.string.settings_custom))
+            if (psak.isHers) {
+                val custom = stringResource(Res.string.settings_custom).takeIf { psak.holders.isEmpty() }
+                (ravChangedMark(rule.question, settings) ?: custom)?.let { RowFrame(it) }
             }
         }
     }
@@ -106,7 +107,7 @@ private fun HolderRow(
 ) = FoldingRow(
     presetName(holder.preset),
     if (holder.ruledBy == holder.preset) null else stringResource(Res.string.mekoros_as, presetName(holder.ruledBy)),
-    stringResource(Res.string.source_label),
+    stringResource(Res.string.mekoros_source),
     mekorosText(key, holder.ruledBy.key).orEmpty(),
 )
 

@@ -827,7 +827,6 @@
     <string name="status_for_rav">%1$s · ask your rav</string>
     <string name="status_check_before_mikvah">%1$s · check before the mikvah</string>
     <string name="bedikah_after_sunset">%1$s · after sunset</string>
-    <string name="source_label">Source</string>
 
     <!-- Zmanim and the minhag -->
     <string name="zman_nightfall_note">The calendar counts the mikvah night and the end of the seven clean days from it. Shabbos ends at nightfall too, or later in some minhagim. Ask your rav before changing it.</string>

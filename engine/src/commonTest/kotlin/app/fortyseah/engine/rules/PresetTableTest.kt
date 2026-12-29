@@ -112,6 +112,13 @@ class PresetTableTest {
     }
 
     @Test
+    fun aCellThatOpensAsTheRootLeavesTheRulingToTheRoot() {
+        val missing30th = SettingsCodec.rule("vestos.missing-30th")
+        assertEquals(PresetId.SHULCHAN_ARUCH, Presets.table.ruledBy(missing30th, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.MORDECHAI_ELIYAHU, Presets.table.ruledBy(missing30th, PresetId.MORDECHAI_ELIYAHU))
+    }
+
+    @Test
     fun aRootWithoutACellForARuleIsRefused() {
         assertFailsWith<IllegalArgumentException> { PresetTable.parse(withoutCell(longCycles, PresetId.CHASSIDISH)) }
     }

@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import app.fortyseah.design.text.ENGLISH as ENGLISH_CODE
 
-/** Every text exists in English, Hebrew and Yiddish, in one module, in ADR 0066's words. */
+/** Every text exists in English and Hebrew, and all but those of Mekoros in Yiddish, in one module, in ADR 0066's words. */
 class StringsTest {
     /** Every resource file of [language] in every module with text, strings.xml and any others beside it. */
     private fun files(language: String): List<File> =
@@ -27,7 +27,9 @@ class StringsTest {
         }
 
     /** All of [language]'s text, every file joined. */
-    private fun text(language: String): String = files(language).joinToString("\n") { it.readText() }
+    private fun text(language: String): String = text(files(language))
+
+    private fun text(files: List<File>): String = files.joinToString("\n") { it.readText() }
 
     /** The English files [language] has to have too: Mekoros has no Yiddish, as the build shows its Hebrew there. */
     private fun translatedTo(language: String): List<File> =
@@ -40,13 +42,15 @@ class StringsTest {
     /** Each text of [files] with its key, a plural's or a list's items together, in file order. */
     private fun entries(files: List<File>): List<Pair<String, String>> =
         Regex("""<(string|plurals|string-array) name="([^"]+)">([\s\S]*?)</\1>""")
-            .findAll(files.joinToString("\n") { it.readText() })
+            .findAll(text(files))
             .map { it.groupValues[2] to it.groupValues[3] }
             .toList()
 
     private fun entries(language: String): List<Pair<String, String>> = entries(files(language))
 
-    private fun keys(language: String): List<String> = entries(language).map { it.first }
+    private fun keys(files: List<File>): List<String> = entries(files).map { it.first }
+
+    private fun keys(language: String): List<String> = keys(files(language))
 
     private fun texts(language: String): Map<String, String> = entries(language).toMap()
 
@@ -58,7 +62,7 @@ class StringsTest {
     @Test
     fun theSameKeysInEveryLanguage() {
         TRANSLATIONS.forEach { language ->
-            val english = entries(translatedTo(language)).map { it.first }.toSet()
+            val english = keys(translatedTo(language)).toSet()
             assertEquals(english, keys(language).toSet(), language)
         }
     }
@@ -68,8 +72,8 @@ class StringsTest {
     fun everyMekorosTextIsInItsOwnFileAndNoneInYiddish() {
         val (mekoros, others) = files(ENGLISH).partition { it.name == MEKOROS }
         assertEquals(1, mekoros.size)
-        assertTrue(entries(mekoros).all { it.first.startsWith("mekoros_") })
-        assertEquals(emptyList(), entries(others).map { it.first }.filter { it.startsWith("mekoros_") })
+        assertTrue(keys(mekoros).all { it.startsWith("mekoros_") })
+        assertEquals(emptyList(), keys(others).filter { it.startsWith("mekoros_") })
         assertTrue(files(YIDDISH).none { it.name == MEKOROS })
     }
 

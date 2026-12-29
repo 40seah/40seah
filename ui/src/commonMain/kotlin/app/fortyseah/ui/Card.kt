@@ -35,7 +35,6 @@ import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.HowTo
 import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.presetTitle
-import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.shortRuleTitle
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.ui.res.tab_zmanim
@@ -102,7 +101,7 @@ sealed interface Card : SettingTarget {
     data class Halacha(
         val key: String,
     ) : Card {
-        override val title get() = ruleTitle(key)
+        override val title get() = shortRuleTitle(key)
         override val under get() = CardKind.SOURCES
     }
 
@@ -119,8 +118,9 @@ sealed interface Card : SettingTarget {
 val Card.mekoros: Card?
     get() =
         when (this) {
-            CardKind.MINHAG, is Card.SearchedRule, CardKind.CUSTOM -> CardKind.SOURCES
+            CardKind.MINHAG, CardKind.CUSTOM -> CardKind.SOURCES
             is Card.Rule -> Card.Halacha(key)
+            is Card.SearchedRule -> Card.Halacha(key)
             else -> null
         }
 

@@ -1,11 +1,13 @@
 package app.fortyseah.ui
 
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.string
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
-import app.fortyseah.ui.settings.textNamed
+import app.fortyseah.ui.settings.textNamedOrNull
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -31,7 +33,17 @@ class MekorosTextTest : ScreenshotTests() {
         hebrew.forEach { (key, text) -> assertNotEquals(english[key], text, key) }
     }
 
+    /** A text is left out where its name is not found, so one with a wrong name would never be seen. */
     @Test
-    fun everyMinhagSaysWhomItFollows() =
-        PresetId.bases.forEach { assertTrue(string(textNamed("mekoros_minhag_${it.key}")).isNotBlank(), it.key) }
+    fun everyMekorosTextIsOneThatAPageShows() {
+        val words = setOf("by_minhag", "by_halacha", "what", "other", "yours", "as", "source")
+        val minhagim = PresetId.bases.map { "minhag_${it.key}" }
+        val halachos =
+            SettingsCodec.rules.flatMap { rule ->
+                val minhagim = PresetId.bases.map { Presets.table.ruledBy(rule, it).key }
+                (minhagim + "what" + "other").map { "${rule.key}_$it" }
+            }
+        val shown = (minhagim + halachos).mapNotNull { textNamedOrNull("mekoros_$it")?.key }
+        assertEquals(emptySet(), shownIn("en").keys - shown.toSet() - words.map { "mekoros_$it" }.toSet())
+    }
 }

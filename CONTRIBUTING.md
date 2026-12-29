@@ -132,7 +132,7 @@ boilerplate or DRY is fixed in the same pull request.
 5. **No needless comments.** Every comment says something the code cannot, in at most two lines.
 6. **One design.** Screens use the shared tokens and pieces (above).
 7. **Text, privacy and security.** The rules below hold, and every new line of on-screen text is in English, Hebrew
-   and Yiddish.
+   and Yiddish, as [docs/rules/text.md](docs/rules/text.md) says.
 8. **Decisions are recorded.** A change to the architecture, privacy or rules has a new file in `docs/adr/`.
 9. **Easy to review.** The description says where the real changes are: which files hold the logic.
 

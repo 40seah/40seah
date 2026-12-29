@@ -10,6 +10,7 @@
     <string name="mekoros_other">Other opinions</string>
     <string name="mekoros_yours">%1$s (yours)</string>
     <string name="mekoros_as">As %1$s</string>
+    <string name="mekoros_source">Source</string>
 
     <!-- Whom each minhag follows -->
     <string name="mekoros_minhag_general_ashkenazi">Follows R. Shmuel HaLevi Wosner, in his sefer Shiurei Shevet Halevi. Where he does not rule, the app keeps the stricter side.</string>

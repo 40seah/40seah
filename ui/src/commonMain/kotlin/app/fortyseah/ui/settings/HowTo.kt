@@ -140,7 +140,7 @@ internal fun HowToPage(
                 onClick = { model.pages.selectTab(tab) },
             )
         }
-        topic.cards.filter(model::offers).forEach { CardRow(it) { model.pages.open(it) } }
+        CardRows(model, topic.cards.filter(model::offers))
     }
 }
 

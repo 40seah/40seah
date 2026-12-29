@@ -825,7 +825,6 @@
     <string name="status_for_rav">%1$s · יש לשאול רב</string>
     <string name="status_check_before_mikvah">%1$s · יש לבדוק לפני הטבילה</string>
     <string name="bedikah_after_sunset">%1$s · אחרי השקיעה</string>
-    <string name="source_label">מקור</string>
 
     <string name="zman_nightfall_note">לוח השנה מחשב לפיו את ליל הטבילה ואת סוף שבעה נקיים. גם השבת יוצאת בצאת הכוכבים, ולפי חלק מהמנהגים מאוחר יותר. כדאי לשאול את הרב לפני שינוי.</string>
     <string name="zman_candle_lighting_note">לפני שבת ויום טוב עושים את הפסק הטהרה עד זמן זה, והתזכורת לשבת נקבעת לפיו. כדאי לשאול את הרב לפני שינוי.</string>

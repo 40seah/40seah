@@ -9,16 +9,19 @@ import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.headingsDrawn
+import app.fortyseah.screenkit.middleOf
 import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.textsOf
 import app.fortyseah.ui.model.psakim
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.mekoros_as
 import app.fortyseah.ui.res.mekoros_other
+import app.fortyseah.ui.res.mekoros_source
 import app.fortyseah.ui.res.mekoros_yours
+import app.fortyseah.ui.res.rav_changed
+import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_sources
-import app.fortyseah.ui.res.source_label
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.optionLabel
@@ -41,12 +44,19 @@ class MekorosTest : ScreenshotTests() {
     private val duringTheOnah = Card.Halacha("vestos.during-the-onah")
     private val rule = Card.Rule(duringTheOnah.key)
 
-    private fun textsOn(card: Card): List<String> = textsDrawn { SettingCard(card, model, NoPlatform) }
+    /** A halacha with no text written yet. */
+    private val untold =
+        Card.Halacha(
+            SettingsCodec.rules
+                .first { rule ->
+                    PresetId.bases.map { it.key }.plus(listOf("what", "other")).all {
+                        textNamedOrNull("mekoros_${rule.key}_$it") == null
+                    }
+                }.key,
+        )
 
-    private fun assertShown(
-        names: List<String>,
-        card: Card,
-    ) = assertEquals(emptyList(), names - textsOn(card).toSet(), "missing on $card")
+    /** The one with the longest name. */
+    private val longest = Card.Halacha(SettingsCodec.rules.maxBy { string(ruleTitle(it.key)).length }.key)
 
     @Test
     fun everyMinhagIsUnderItsOwnRulingOnce() =
@@ -67,16 +77,22 @@ class MekorosTest : ScreenshotTests() {
         assertEquals(emptyList(), holders)
         model.settings.choosePreset(PresetId.CUSTOM)
         assertTrue(model.settings.setRule(kavua.key, option))
-        assertShown(listOf(string(Res.string.mekoros_yours, string(optionLabel(option)))), Card.Halacha(kavua.key))
+        model.assertShown(
+            listOf(string(Res.string.mekoros_yours, string(optionLabel(option))), string(Res.string.settings_custom)),
+            Card.Halacha(kavua.key),
+        )
     }
 
     @Test
-    fun aRulingHerRavAnsweredIsHers() {
+    fun aRulingHerRavAnsweredIsHersAndSaysSoBesideTheMinhagimThatHoldIt() {
         val rule = checkNotNull(SettingsCodec.ruleFor(RavQuestion.SIGHTING_AFTER_SUNSET))
         model.settings.choosePreset(PresetId.SHULCHAN_ARUCH)
         val answer = rule.options.first { it != rule.value(model.settings.halachic()) }
         model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, answer)
-        assertEquals(answer, psakim(rule, model.settings.halachic()).single { it.isHers }.option)
+        val hers = psakim(rule, model.settings.halachic()).single { it.isHers }
+        assertEquals(answer, hers.option)
+        assertTrue(hers.holders.isNotEmpty())
+        model.assertShown(listOf(string(Res.string.rav_changed)), Card.Halacha(rule.key))
     }
 
     @Test
@@ -88,7 +104,7 @@ class MekorosTest : ScreenshotTests() {
                 psakim(SettingsCodec.rule(duringTheOnah.key), model.settings.halachic())
                     .flatMap { it.holders }
                     .count { textNamedOrNull("mekoros_${duringTheOnah.key}_${it.ruledBy.key}") != null }
-            assertEquals(written, texts().count { it == string(Res.string.source_label) })
+            assertEquals(written, texts().count { it == string(Res.string.mekoros_source) })
             val source = string(textNamed("mekoros_vestos_during_the_onah_ovadia_yosef"))
             assertTrue(source !in texts())
             tap(string(presetTitle(PresetId.OVADIA_YOSEF)))
@@ -97,7 +113,7 @@ class MekorosTest : ScreenshotTests() {
 
     @Test
     fun aRulingAMinhagTakesFromItsRootSaysSo() =
-        assertShown(
+        model.assertShown(
             listOf(string(Res.string.mekoros_as, string(presetTitle(PresetId.GENERAL_ASHKENAZI)))),
             duringTheOnah,
         )
@@ -106,50 +122,43 @@ class MekorosTest : ScreenshotTests() {
     fun aHalachaWithNoTextsShowsOnlyWhoHoldsWhat() {
         val written = headingsDrawn { SettingCard(duringTheOnah, model, NoPlatform) }
         assertTrue(string(Res.string.mekoros_other) in written)
-        val rule =
-            SettingsCodec.rules.first { rule ->
-                PresetId.bases.map { it.key }.plus(listOf("what", "other")).all {
-                    textNamedOrNull("mekoros_${rule.key}_$it") == null
-                }
-            }
         val rulings =
-            psakim(rule, model.settings.halachic()).map {
+            psakim(SettingsCodec.rule(untold.key), model.settings.halachic()).map {
                 val label = string(optionLabel(it.option))
                 if (it.isHers) string(Res.string.mekoros_yours, label) else label
             }
-        val card = Card.Halacha(rule.key)
         assertEquals(
-            listOf(string(ruleTitle(rule.key))) + rulings,
-            headingsDrawn { SettingCard(card, model, NoPlatform) },
+            listOf(string(untold.title)) + rulings,
+            headingsDrawn { SettingCard(untold, model, NoPlatform) },
         )
-        assertTrue(string(Res.string.source_label) !in textsOn(card))
+        assertTrue(string(Res.string.mekoros_source) !in model.textsOn(untold))
     }
 
     @Test
     fun everyHalachaIsReachedFromTheFrontPageBothWays() {
-        assertShown(
+        model.assertShown(
             (MinhagGroup.entries.map { it.title } + RuleGroup.entries.map(::groupTitle)).map { string(it) },
             CardKind.SOURCES,
         )
         MinhagGroup.entries.forEach { group ->
             val minhagim = PresetId.bases.filter { it.group == group }
-            assertShown(minhagim.map { string(presetTitle(it)) }, Card.MekorosGroup(group))
+            model.assertShown(minhagim.map { string(presetTitle(it)) }, Card.MekorosGroup(group))
         }
         PresetId.bases.forEach { preset ->
             val settings = Presets.of(preset)
             val rules =
                 SettingsCodec.rules.flatMap { listOf(shortRuleTitle(it.key), shortOptionLabel(it.value(settings))) }
             val shown = listOf(textNamed("mekoros_minhag_${preset.key}")) + rules + RuleGroup.entries.map(::groupTitle)
-            assertShown(shown.map { string(it) }, Card.MekorosMinhag(preset))
+            model.assertShown(shown.map { string(it) }, Card.MekorosMinhag(preset))
         }
         RuleGroup.entries.forEach { topic ->
             val rules = SettingsCodec.rules.filter { it.group == topic }
-            assertShown(rules.map { string(ruleTitle(it.key)) }, Card.MekorosTopic(topic))
+            model.assertShown(rules.map { string(shortRuleTitle(it.key)) }, Card.MekorosTopic(topic))
         }
         val halacha = SettingsCodec.rules.first { it.group == RuleGroup.entries.first() }.key
         listOf(
             listOf(MinhagGroup.SEPHARDI.title, presetTitle(PresetId.OVADIA_YOSEF), shortRuleTitle(halacha)),
-            listOf(groupTitle(RuleGroup.entries.first()), ruleTitle(halacha)),
+            listOf(groupTitle(RuleGroup.entries.first()), shortRuleTitle(halacha)),
         ).forEach { way ->
             drawingApp(model) {
                 model.pages.open(CardKind.SOURCES)
@@ -162,8 +171,12 @@ class MekorosTest : ScreenshotTests() {
     }
 
     @Test
-    fun everyRuleOfCustomLeadsToItsOwnHalacha() =
-        SettingsCodec.rules.forEach { assertEquals(Card.Halacha(it.key), Card.Rule(it.key).mekoros) }
+    fun everyRuleLeadsToItsOwnHalachaUnderCustomAndFromTheSearch() =
+        SettingsCodec.rules.forEach { rule ->
+            listOf(Card.Rule(rule.key), Card.SearchedRule(rule.key)).forEach {
+                assertEquals(Card.Halacha(rule.key), it.mekoros)
+            }
+        }
 
     @Test
     fun onlyPagesWithSourcesHaveAQuestionMark() {
@@ -185,6 +198,8 @@ class MekorosTest : ScreenshotTests() {
             "minhag" to Card.MekorosMinhag(PresetId.OVADIA_YOSEF),
             "topic" to Card.MekorosTopic(RuleGroup.ONAH_BEINONIS),
             "halacha" to duringTheOnah,
+            "untold" to untold,
+            "longest" to longest,
             "rule" to rule,
         ).mapValues { (_, card) -> @Composable { SettingCard(card, model, NoPlatform) } }
 
@@ -195,5 +210,8 @@ class MekorosTest : ScreenshotTests() {
     fun everyPageInLightAndDark() =
         inEveryLanguage { language, rtl ->
             pages.forEach { (name, page) -> lightAndDark("mekoros-$name-$language", rtl, content = page) }
+            val halacha = pages.getValue("halacha")
+            val source = middleOf(rtl, halacha) { string(presetTitle(PresetId.OVADIA_YOSEF)) in textsOf(it) }
+            lightAndDark("mekoros-opened-$language", rtl, tap = source, content = halacha)
         }
 }
