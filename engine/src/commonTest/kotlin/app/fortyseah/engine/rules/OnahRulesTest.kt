@@ -5,6 +5,7 @@ import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.askedEachTime
+import app.fortyseah.testing.byDay
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
@@ -214,7 +215,7 @@ class OnahRulesTest {
         // Bneh Beisecha, p. 91: seen on 30 Nissan with a 29-day Iyar, she keeps 29 Iyar, 1 Sivan and 30 Sivan, even
         // after another period in the middle of Iyar. The other readings are settings.
         val d = thirtiethBeforeAShortMonth(LocalDate(2027, 1, 1))
-        val h = History().apply { sightings("10:00", "$d", "${d.plusDays(15)}") }
+        val h = byDay(d, d.plusDays(15))
         val next30th = hebrewDay(30, d.plusDays(31))
 
         fun kept(rule: MissingMonthDay) =

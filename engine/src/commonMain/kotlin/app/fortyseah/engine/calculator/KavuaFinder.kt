@@ -79,7 +79,7 @@ internal class KavuaFinder(
             inEffect.filter { k.takesIn(it) }.forEach { it.giveWay(k.setSlot, by = k) }
             set += k
             pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
-            // Once changes ended it, no pass is left to ask of.
+            // Once it is over for good, no pass is left to ask of.
             if (!k.isGone) {
                 for (onah in k.unchecked) {
                     flags += Flag.ask(RavQuestion.UPROOTING_WITHOUT_BEDIKAH, windows.of(onah).end)
@@ -221,10 +221,14 @@ internal class KavuaFinder(
                 var expected = p.value + p.step * (p.sightingIds.size - 1)
                 var last = kavuaSources[start]
 
-                /** Expects it after the period on [slot]; whether a step down left any interval, or it is over. */
+                /**
+                 * Expects it after the period on [slot]; whether a step down left any interval, or it is over. In days, 1
+                 * is the day of the period itself; in onahs, the first after its hefsek.
+                 */
                 fun goesOnAfter(slot: OnahSlot): Boolean {
-                    if (expected > 0) k.expect(slot, expected) else k.endForGood(slot.plusOnahs(1))
-                    return expected > 0
+                    val isLeft = expected > if (flows.inOnahs) 0 else 1
+                    if (isLeft) k.expect(slot, expected) else k.endForGood(slot.plusOnahs(1))
+                    return isLeft
                 }
                 if (!goesOnAfter(k.setSlot)) return
                 for (j in start + 1 until kavuaSources.size) {

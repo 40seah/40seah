@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
+import app.fortyseah.testing.byDay
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
@@ -158,7 +159,7 @@ class FixedRulesTest {
         val dates = (0..2).map { first.plusHebrewMonths(it * 3) }
         val everyThird = fixed { it.copy(sirugMonths = 3) }
 
-        fun history(vararg more: LocalDate) = History().apply { sightings("10:00", (dates + more).sorted()) }
+        fun history(vararg more: LocalDate) = byDay((dates + more).sorted())
 
         fun History.sirug(settings: HalachicSettings) =
             timeline("$first", "${dates.last()}", settings)

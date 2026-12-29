@@ -48,7 +48,7 @@ the app, and the page, the questions and all behind them go.
   a period comes on it alone (TK 24:78 to 79 and 24:94), as a weekday vest is.
 - **An interval that steps goes on stepping when its onah passed with no period on it** (TK 24:92 to 93, and Chayei
   Halevi 189 n. 47): once 24 days passed, 25 is next, whenever she saw. One that gets shorter is over when no day is
-  left of it.
+  left of it, which is inferred: she has no onah of it to keep.
 - **Gone:** the Vest kavua page and its words in the search of Settings; Accept, Ignore, "Stop keeping it" and the onah
   beinonis switch; the line on Today that sent her there; the rule `vestos.kavua-activation`; and Chabad's question for
   a rav on patterns that step, which Taharah Kehalachah rules on. Whether onah beinonis is kept beside a vest kavua is

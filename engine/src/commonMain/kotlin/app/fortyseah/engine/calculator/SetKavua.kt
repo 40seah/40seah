@@ -37,7 +37,7 @@ internal class SetKavua(
     /** Whether a period on [slot] came on it while it was a vest kavua in full. */
     fun cameInFullOn(slot: OnahSlot): Boolean = slot in hits && inFullAt(slot)
 
-    /** In order, where misses, changes or another kavua set it aside, each until a period on it brought it back, if any. */
+    /** In order, where it was set aside, each until a period on it brought it back, if any. */
     private val aside = mutableListOf<Stretch>()
 
     /** Set by sightings in the months after a birth: kept in them too. */

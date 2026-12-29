@@ -309,15 +309,18 @@ class KavuaTest {
 
     @Test
     fun anIntervalThatStepsDownToNothingIsOver() {
-        // 40, 32 and 24 days, so 16 is next, and 8 after it; then none is left, though every period came after 28 days.
-        val steps = listOf(40, 32, 24, 28, 28, 28, 28)
-        val dates = steps.runningFold(LocalDate(2027, 1, 3)) { date, days -> date.plusDays(days - 1) }
-        val h = byDay(dates)
-        val t = h.timeline("${dates[4]}", "${dates.last().plusDays(60)}")
-        val kept = t.onahs.filter { onah -> onah.reasons.any { it is Reason.Kavua && it.pattern.step == -8 } }
-        assertEquals(listOf(dates[4].plusDays(7)), kept.map { it.slot.dayDate })
-        val step = t.kavuahs.single { it.pattern.kind == KavuaKind.DILUG_HAFLAGAH }
-        assertTrue(step.uprootedBy(h.at(morningAfter(dates[5]))))
+        // 41, 31 and 21 days: 11 is next, and then 1, the day of the period itself. 43, 29 and 15 days: that at once. She
+        // saw after 28 days from there on.
+        for ((steps, daysLater) in listOf(listOf(41, 31, 21) to listOf(10), listOf(43, 29, 15) to emptyList())) {
+            val dates =
+                (steps + List(3) { 28 }).runningFold(LocalDate(2027, 1, 3)) { date, days -> date.plusDays(days - 1) }
+            val h = byDay(dates)
+            val t = h.timeline("${dates[3]}", "${dates.last().plusDays(60)}")
+            val step = t.kavuahs.single { it.pattern.kind == KavuaKind.DILUG_HAFLAGAH }
+            val kept = t.onahs.filter { onah -> onah.reasons.any { it is Reason.Kavua && it.pattern == step.pattern } }
+            assertEquals(daysLater.map { dates[3].plusDays(it) }, kept.map { it.slot.dayDate }, "$steps")
+            assertTrue(step.uprootedBy(h.at(morningAfter(dates[4]))), "$steps")
+        }
     }
 
     @Test
