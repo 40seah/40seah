@@ -150,7 +150,7 @@ class TodayViewTest {
     }
 
     @Test
-    fun aHefsekAfterSunsetIsSaidUntilMikvahNightAndThenWhatIsAboutThatNight() {
+    fun aHefsekAfterSunsetHidesNothingAboutMikvahNightAndNoEarlyMikvah() {
         // Synthetic, General Ashkenazi: made on 30 January after sunset, so mikvah night is the night of day 30, 7 February.
         val general = Presets.of(PresetId.GENERAL_ASHKENAZI)
         val h = History().apply { sighting("2027-01-09T21:00") }
@@ -162,9 +162,11 @@ class TodayViewTest {
                 .lines
                 .filterIsInstance<StatusLine.Cautioned>()
                 .map { it.caution }
-        assertEquals(listOf(Caution.HEFSEK_LATE), cautionAt("2027-01-30T20:00"))
-        assertEquals(listOf(Caution.HEFSEK_LATE), cautionAt("2027-02-03T12:00"))
-        assertEquals(listOf(Caution.VEST_ON_MIKVAH_NIGHT), cautionAt("2027-02-07T21:00"))
+        listOf("2027-01-30T20:00", "2027-02-07T21:00", "2027-02-08T01:00").forEach {
+            assertEquals(listOf(Caution.VEST_ON_MIKVAH_NIGHT), cautionAt(it), it)
+        }
+        h.mikvah("2027-02-06T20:00")
+        assertEquals(listOf(Caution.MIKVAH_EARLY), cautionAt("2027-02-07T12:00"))
     }
 
     @Test
