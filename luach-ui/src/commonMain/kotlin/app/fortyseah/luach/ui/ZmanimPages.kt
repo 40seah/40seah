@@ -238,7 +238,7 @@ private fun askToReplace(
     confirm: String,
 ): (ZmanimPreset) -> Unit =
     askFirst(
-        title,
+        { title },
         confirm,
         lines = { picked ->
             listOf(stringResource(Res.string.preset_replace_text, authorityText(picked.authority))) +

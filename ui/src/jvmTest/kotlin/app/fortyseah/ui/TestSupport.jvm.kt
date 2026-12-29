@@ -9,11 +9,13 @@ import app.fortyseah.data.sync.Sharing
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
+import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.type
 import app.fortyseah.store.openDriver
@@ -29,9 +31,12 @@ import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PastPeriod
 import app.fortyseah.ui.settings.SettingCard
+import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.ui.text.title
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -118,6 +123,20 @@ val AppModel.line: SharingLine get() = shares.status().line
 
 /** The one entry saved and waiting to be confirmed. */
 val AppModel.waiting: StoredEntry get() = saves.confirming.single()
+
+/** Opens the group of [preset], on a page that lists the groups, and taps it there. */
+fun AppScene.pickMinhag(preset: PresetId) {
+    tap(string(checkNotNull(preset.group).title))
+    tap(string(presetTitle(preset)))
+}
+
+/** [this] model on Custom, with a rule and a nightfall of 50 minutes that she set herself. */
+fun AppModel.withCustomOfHerOwn() =
+    apply {
+        settings.choosePreset(PresetId.CUSTOM)
+        assertTrue(settings.setRule("separation.mikvah-night-after-rest-day", "next-night"))
+        settings.setCalendarTimes(settings.halachic().time.copy(nightfall = TwilightRule.MinutesAfterSunset(50)))
+    }
 
 /** Presses the round button, which opens an entry that counts down until it is saved. */
 fun AppModel.press() = entry.press(checkNotNull(calendar.today()).view.action)

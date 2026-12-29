@@ -50,7 +50,7 @@ fun BedikosChoices(
     val plan = model.rememberHalachic().bedikos
     val leaveOut =
         askFirst<BedikahPlan>(
-            stringResource(Res.string.bedikos_required),
+            { stringResource(Res.string.bedikos_required) },
             stringResource(Res.string.bedikos_leave_out),
             { listOf(stringResource(Res.string.bedikos_required_note)) },
             cancel = stringResource(Res.string.bedikos_keep),

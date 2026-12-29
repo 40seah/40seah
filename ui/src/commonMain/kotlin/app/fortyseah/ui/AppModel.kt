@@ -201,7 +201,7 @@ class AppModel(
 
             CardKind.DELETED -> canEdit
 
-            CardKind.CUSTOM -> settings.halachic().isEditable
+            CardKind.CUSTOM, CardKind.BASED_ON -> settings.halachic().isEditable
 
             // Only for a phone that holds an answer from an earlier version (ADR 0162).
             CardKind.RAV -> settings.halachic().ravAnswers.isNotEmpty()

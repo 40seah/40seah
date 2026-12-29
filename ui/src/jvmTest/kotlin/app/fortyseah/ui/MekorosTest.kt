@@ -204,7 +204,16 @@ class MekorosTest : ScreenshotTests() {
     @Test
     fun onlyPagesWithSourcesHaveAQuestionMark() {
         model.settings.choosePreset(PresetId.CUSTOM)
-        val withOne = listOf(CardKind.MINHAG, CardKind.CUSTOM, Card.SearchedRule(duringTheOnah.key), rule)
+        val group = Card.Minhagim(MinhagGroup.SEPHARDI)
+        val withOne =
+            listOf(
+                CardKind.MINHAG,
+                group,
+                CardKind.CUSTOM,
+                CardKind.BASED_ON,
+                Card.SearchedRule(duringTheOnah.key),
+                rule,
+            )
         val without = listOf(CardKind.SOURCES, CardKind.HOW_TO, CardKind.BEDIKOS, duringTheOnah)
         val mark = string(Res.string.settings_sources)
         (withOne + without).forEach { card ->

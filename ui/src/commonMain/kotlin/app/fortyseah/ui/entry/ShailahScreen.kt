@@ -121,7 +121,7 @@ internal fun askAnswer(
     here: Place,
 ): (StoredEntry) -> Unit =
     askFirst(
-        answerName(outcome),
+        { answerName(outcome) },
         stringResource(Res.string.answer_confirm),
         { shailah ->
             listOf(shortDateText(shailah.at, shailah.place.timeZone)) +

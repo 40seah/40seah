@@ -6,14 +6,11 @@ import androidx.compose.ui.Modifier
 import app.fortyseah.calendar.ui.CalendarChoices
 import app.fortyseah.calendar.ui.calendarName
 import app.fortyseah.data.OFFERED_SHITOS
-import app.fortyseah.design.parts.ActionRow
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.Choices
-import app.fortyseah.design.parts.GroupedChoices
 import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.Section
-import app.fortyseah.design.parts.SectionTitle
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.onOff
@@ -25,8 +22,6 @@ import app.fortyseah.diagnostics.ReportTexts
 import app.fortyseah.diagnostics.ReportedApp
 import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.PresetId
-import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.places.PlaceLookup
@@ -34,7 +29,6 @@ import app.fortyseah.shell.LanguageChoices
 import app.fortyseah.shell.SettingsPage
 import app.fortyseah.shell.languageName
 import app.fortyseah.shell.res.section_help
-import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
@@ -43,12 +37,6 @@ import app.fortyseah.ui.extras.AboutCard
 import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.ReminderKind
-import app.fortyseah.ui.model.editedFromBase
-import app.fortyseah.ui.model.hasOwnTimes
-import app.fortyseah.ui.model.ownCard
-import app.fortyseah.ui.model.setByRav
-import app.fortyseah.ui.model.timesDiffer
-import app.fortyseah.ui.parts.TestingNotice
 import app.fortyseah.ui.rememberCalendarView
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
@@ -59,21 +47,9 @@ import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
-import app.fortyseah.ui.res.custom_base
-import app.fortyseah.ui.res.custom_base_note
-import app.fortyseah.ui.res.custom_based_on
-import app.fortyseah.ui.res.custom_reset
-import app.fortyseah.ui.res.custom_reset_confirm
-import app.fortyseah.ui.res.custom_reset_text
-import app.fortyseah.ui.res.custom_reset_title
-import app.fortyseah.ui.res.group_times
 import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
-import app.fortyseah.ui.res.minhag_rule_searched
-import app.fortyseah.ui.res.minhag_times_line
-import app.fortyseah.ui.res.minhag_times_text
-import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.past_count
 import app.fortyseah.ui.res.report_ai_end
 import app.fortyseah.ui.res.report_mail_end
@@ -84,17 +60,14 @@ import app.fortyseah.ui.res.section_halacha
 import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
-import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
 import app.fortyseah.ui.tour.Tour
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.TimeRules
-import app.fortyseah.zmanim.ui.CalendarTimeRows
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.ZmanimSettingsPage
-import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.title
 import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.shell.res.Res as ShellRes
@@ -219,8 +192,9 @@ fun SettingCard(
     platform: Platform,
 ) {
     val back = { model.pages.closeCard(card) }
-    // Past periods has its own Save button, an entry's place its own title, the tour its steps: each draws its page.
+    // Each of these draws its page: two have a button at the foot, an entry's place its own title, the tour its steps.
     if (card == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
+    if (card is Card.MinhagChanges) return MinhagChangesPage(model, card, onBack = back)
     if (card == CardKind.ENTRY_PLACE) return EntryPlacePage(model, onBack = back)
     if (card == CardKind.TOUR) return Tour(model, onClose = back)
     CardPage(stringResource(card.title), back, end = { MekorosMark(model, card) }) {
@@ -230,15 +204,23 @@ fun SettingCard(
             }
 
             CardKind.MINHAG -> {
-                MinhagCard(model)
+                MinhagPage(model)
             }
 
             is Card.SearchedRule -> {
-                MinhagCard(model, card.key)
+                MinhagPage(model, card.key)
+            }
+
+            is Card.Minhagim -> {
+                MinhagGroupPage(model, card)
             }
 
             CardKind.CUSTOM -> {
                 CustomPage(model)
+            }
+
+            CardKind.BASED_ON -> {
+                BasedOnPage(model)
             }
 
             is Card.Rule -> {
@@ -417,124 +399,6 @@ private fun autoSaveText(seconds: Int): String =
         stringResource(Res.string.auto_save_seconds, seconds.toString())
     }
 
-/**
- * The Minhag card: the [MinhagChoices] and, under Custom, a row to its page, the only one with the rules. Under a named
- * preset it says where the rule searched for ([rule]) is changed, to her who can change it.
- */
-@Composable
-private fun MinhagCard(
-    model: AppModel,
-    rule: String? = null,
-) {
-    val custom = { model.pages.open(CardKind.CUSTOM) }
-    val editable = model.rememberHalachic().isEditable
-    if (rule != null && !editable && model.canEdit) {
-        Note(stringResource(Res.string.minhag_rule_searched, stringResource(ruleTitle(rule))))
-    }
-    MinhagChoices(model, custom)
-    if (editable) {
-        Section(null) { ListRow(stringResource(Res.string.settings_custom), onClick = custom) }
-    }
-}
-
-/**
- * The testing notice and the presets under their groups (ADR 0143), [onCustom] called once she picks Custom. A named
- * preset with other times, when she set some herself, first lists those it replaces and asks (ADR 0042).
- */
-@Composable
-fun MinhagChoices(
-    model: AppModel,
-    onCustom: () -> Unit = {},
-) {
-    TestingNotice()
-    val settings = model.rememberHalachic()
-    val replace =
-        askFirst<PresetId>(
-            stringResource(Res.string.minhag_times_title),
-            stringResource(ShellRes.string.settings_replace),
-            { preset ->
-                listOf(stringResource(Res.string.minhag_times_text)) +
-                    timeChanges(settings.time, Presets.of(preset).time)
-            },
-            onConfirm = model.settings::choosePreset,
-        )
-    PresetChoices(
-        PresetId.entries,
-        settings.preset,
-        note = { preset ->
-            stringResource(Res.string.custom_based_on, presetName(settings.base))
-                .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
-        },
-    ) { preset ->
-        if (preset != PresetId.CUSTOM && settings.hasOwnTimes && timesDiffer(Presets.of(preset).time, settings.time)) {
-            replace(preset)
-        } else {
-            model.settings.choosePreset(preset)
-            if (preset == PresetId.CUSTOM && !model.refused) onCustom()
-        }
-    }
-}
-
-/** The [presets], each under its group's heading; Custom has none. */
-@Composable
-private fun PresetChoices(
-    presets: List<PresetId>,
-    selected: PresetId,
-    note: @Composable (PresetId) -> String? = { null },
-    onPick: (PresetId) -> Unit,
-) = GroupedChoices(
-    presets,
-    selected,
-    { presetName(it) },
-    { preset -> preset.group?.let { stringResource(it.title) } },
-    note,
-    onPick,
-)
-
-/**
- * Custom's page: the named preset it starts from, then every rule under its topic, each opening its own card, and a
- * row that resets every rule and time to the base. Both ask first when she has changed anything.
- */
-@Composable
-private fun CustomPage(model: AppModel) {
-    val settings = model.rememberHalachic()
-    val restart =
-        askFirst<PresetId>(
-            stringResource(Res.string.custom_reset_title),
-            stringResource(Res.string.custom_reset_confirm),
-            { listOf(stringResource(Res.string.custom_reset_text, presetName(it))) },
-            onConfirm = model.settings::startCustomFrom,
-        )
-    val changed = settings.editedFromBase()
-    SectionTitle(stringResource(Res.string.custom_base))
-    Note(stringResource(Res.string.custom_base_note))
-    PresetChoices(PresetId.bases, settings.base) { base ->
-        if (base != settings.base) {
-            if (changed) restart(base) else model.settings.startCustomFrom(base)
-        }
-    }
-    RuleSections(model, settings)
-    ActionRow(stringResource(Res.string.custom_reset, presetName(settings.base))) { restart(settings.base) }
-}
-
-/**
- * Custom's rules, under each topic's heading, listed from the engine's rules so a new rule appears with no change
- * here; each opens its card.
- */
-@Composable
-private fun RuleSections(
-    model: AppModel,
-    settings: HalachicSettings,
-) {
-    Section(stringResource(Res.string.group_times)) {
-        CalendarTimeRows(settings.time) { model.pages.open(Card.Zman(it)) }
-    }
-    // A rule her rav answered is changed only on the questions page (ADR 0162).
-    RulesByTopic(SettingsCodec.rules.filter { !it.setByRav(settings) }) { rule ->
-        RuleRow(settings, rule, onClick = rule.ownCard(settings)?.let { { model.pages.open(it) } })
-    }
-}
-
 /** [rules] under each topic's heading, each drawn as its [row]. */
 @Composable
 internal fun RulesByTopic(
@@ -556,21 +420,6 @@ internal fun RuleRow(
     onClick = onClick,
 )
 
-/** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */
-@Composable
-private fun timeChanges(
-    from: TimeRules,
-    to: TimeRules,
-): List<String> =
-    CalendarTime.entries.filter { it.stored(from) != it.stored(to) }.map { time ->
-        stringResource(
-            Res.string.minhag_times_line,
-            stringResource(time.title),
-            measureText(time.measure(to)),
-            measureText(time.measure(from)),
-        )
-    }
-
 /**
  * A card of the Zmanim settings page, with what a calendar time means here (`zman_<time>_note`). Changing one under
  * a named minhag first asks to make it Custom, starting from that minhag.
@@ -583,7 +432,7 @@ private fun ZmanCard(
     val settings = model.rememberHalachic()
     val makeCustom =
         askFirst<TimeRules>(
-            stringResource(Res.string.zman_custom_title),
+            { stringResource(Res.string.zman_custom_title) },
             stringResource(Res.string.zman_custom_confirm),
             { listOf(stringResource(Res.string.zman_custom_text, presetName(settings.preset))) },
             onConfirm = model.settings::setCalendarTimes,

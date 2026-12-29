@@ -149,7 +149,7 @@
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">מותאם אישית</string>
     <string name="preset_general_ashkenazi">אשכנזי כללי</string>
-    <string name="preset_chassidish">חסידי</string>
+    <string name="preset_chassidish">חסידי כללי</string>
     <string name="preset_chabad">חב״ד</string>
     <string name="preset_mordechai_willig">הרב מרדכי וויליג</string>
     <string name="preset_shulchan_aruch">ספרדי כללי</string>
@@ -159,8 +159,8 @@
     <string name="testing_notice_title">גרסת ניסוי</string>
     <string name="testing_notice_body">הגדרות המנהג עדיין לא נבדקו על ידי רב. כדאי לשאול את הרב לפני שמסתמכים עליהן.</string>
     <string name="minhag_rule_searched">את "%1$s" אפשר לשנות תחת מותאם אישית.</string>
-    <string name="custom_base">נקודת התחלה</string>
-    <string name="custom_base_note">ההגדרות המותאמות אישית מתחילות מהערכים של המנהג המסומן כאן. כדאי לשאול את הרב לפני שמשנים כלל.</string>
+    <string name="custom_base">על בסיס</string>
+    <string name="custom_base_note">ההגדרות המותאמות אישית זהות למנהג הזה, חוץ ממה שמשנים. כדאי לשאול את הרב לפני שמשנים כלל.</string>
     <string name="custom_based_on">על בסיס מנהג %1$s</string>
     <string name="custom_reset">איפוס למנהג %1$s</string>
     <string name="custom_reset_title">לאפס את ההגדרות המותאמות אישית?</string>
@@ -829,9 +829,18 @@
     <string name="zman_custom_title">לעבור למותאם אישית?</string>
     <string name="zman_custom_text">המנהג שלך יעבור למותאם אישית על בסיס מנהג %1$s, ורק הזמן הזה ישתנה. כדאי לשאול את הרב קודם.</string>
     <string name="zman_custom_confirm">מעבר למותאם אישית</string>
-    <string name="minhag_times_title">להחליף את הזמנים שלך?</string>
     <string name="minhag_times_text">למנהג הזה יש זמנים משלו. בחירה בו מחליפה את אלה, והזמנים שלך לא יחזרו:</string>
-    <string name="minhag_times_line">%1$s: %2$s במקום %3$s</string>
+    <string name="minhag_switch_title">לעבור למנהג %1$s?</string>
+    <plurals name="minhag_switch_rules">
+        <item quantity="one">כלל אחד ישתנה.</item>
+        <item quantity="two">שני כללים ישתנו.</item>
+        <item quantity="other">%1$d כללים ישתנו.</item>
+    </plurals>
+    <string name="minhag_switch_more">לרשימה</string>
+    <string name="minhag_switch_kept">הכללים ששינית נשמרים תחת מותאם אישית, אם תרצי לחזור אליו.</string>
+    <string name="minhag_switch_confirm">מעבר</string>
+    <string name="minhag_changes">מה משתנה</string>
+    <string name="minhag_change">%1$s במקום %2$s</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">מצב האישה מתחילת הווסת ועד הטבילה ב[מקווה](mikvah). כל הזמן הזה בני הזוג אסורים זה לזה ושומרים את ההרחקות. בלוח, האדום מסמן את הימים עד סוף היום הראשון שאפשר לעשות בו [הפסק טהרה](hefsek), ומסגרת אדומה מסמנת את הימים שאחריו, עד שעושים אותו. גם ב[שבעה נקיים](seven_clean_days) היא עדיין נדה.</string>
     <string name="term_sighting">ראיית דם שמתחילה את הווסת. מרגע זה היא [נדה](niddah), והאפליקציה סופרת ממנה את הימים ואת [הווסתות](vestos), ולכן רושמים אותה עם השעה שבה נראתה.</string>

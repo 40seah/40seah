@@ -139,7 +139,7 @@ private fun AskedRow(
     onConfirm: () -> Unit,
 ) {
     val name = stringResource(title)
-    val ask = askFirst<Unit>(name, name, { listOf(stringResource(says)) }) { onConfirm() }
+    val ask = askFirst<Unit>({ name }, name, { listOf(stringResource(says)) }) { onConfirm() }
     ActionRow(name) { ask(Unit) }
 }
 

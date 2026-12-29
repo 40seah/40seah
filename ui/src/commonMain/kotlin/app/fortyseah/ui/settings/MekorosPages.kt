@@ -53,7 +53,7 @@ internal fun MekorosFront(model: AppModel) {
 internal fun MekorosGroupPage(
     model: AppModel,
     group: MinhagGroup,
-) = CardRows(model, null, PresetId.bases.filter { it.group == group }.map(Card::MekorosMinhag))
+) = CardRows(model, null, PresetId.under(group).map(Card::MekorosMinhag))
 
 /** The halachos of a [topic]. */
 @Composable

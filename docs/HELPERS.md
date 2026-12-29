@@ -369,7 +369,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   Back goes back one page.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
-- `GroupedChoices`: `Choices` under a heading for each group, such as the minhagim; an option of no group has none.
+- `GroupedChoices`: `Choices` under a heading for each group, such as the zmanim app's presets; an option of no group
+  has none.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
   rows. `ChoiceRow` takes an `end` of its own after the radio button, such as to remove the option.
 - `SwitchCard`: a switch alone in a card, with what belongs to it shown while it is on.
@@ -421,8 +422,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `TextDialog`: a line of text to type.
 - `askFirst`: asks before a step that changes much, such as resetting Custom or answering a shailah Niddah from
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
-  value until she confirms, and its Cancel can say something else. Lines that can be
-  many scroll with `scrolls`. Every confirmation uses it, never a sheet of its own.
+  value until she confirms, and its Cancel can say something else. A button under the lines (`more`) can open a page
+  that says more of it. Every confirmation uses it, never a sheet of its own.
 - `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
   pressed, and a double tap on the window before does not answer it. It takes an optional `LineIcon` in the palette's
   `warning` color beside its title. All of it scrolls, so its buttons can be reached at the largest text on a short
@@ -968,8 +969,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Minhag.kt`
 
-- `timesDiffer`, `hasOwnTimes`, `editedFromBase`: whether the calendar's times differ, whether she set any herself, and
-  whether Custom has her own edits, all leaving out her rav's answers.
+- `editedFromBase`: whether Custom has her own edits, her rav's answers left out.
+- `MinhagChange`: the times and rules that differ between two settings, such as before and after a switch of minhag,
+  with her own times that are lost and whether her rules are kept under Custom.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Mekoros.kt`
 
@@ -1090,13 +1092,17 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/SettingsScreen.kt` _(selected)_
 
-- `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
-  card and the first run's Minhag step show the same.
 - `CardRow`: the row to a setting's card, with the card's own title and icon.
 - `CardRows`: such rows, each opening its card, in a section of their own or beside other rows.
 - `FullRuleName`: a rule's full name under a page titled with its short one, where it says more.
 - `RulesByTopic`, `RuleRow`: rules under their topics' headings, and one with its value, both in their short names, on
   Custom's page and on a minhag's page of Mekoros.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/MinhagPages.kt` _(selected)_
+
+- `MinhagChoices`: the testing notice, a row for each group of minhagim and Custom; the Minhag page and the first run's
+  Minhag step show the same.
+- `MinhagimOf`: the minhagim of one group to pick from, for hers, for the one Custom is based on, and in setup.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DayCard.kt` _(selected)_
 
@@ -2398,6 +2404,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `lockAfterAway`: locks the app as she would, by leaving it long enough.
 - `textsOn`, `assertShown`: every text on a setting card's page, and a check that it shows some.
 - `nextStep`: goes on from the setup question on screen, as its button does.
+- `pickMinhag`: opens a minhag's group and taps it there, in Settings or in setup.
+- `withCustomOfHerOwn`: a model on Custom, with a rule and a nightfall she set herself.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
 - `startedLater`: the app as it starts on a phone in use a minute after the last save, as after an update.
 - `appOn`: the app on a `SharingTestPhone`, past its first run unless told not, whose syncs and waits run in virtual

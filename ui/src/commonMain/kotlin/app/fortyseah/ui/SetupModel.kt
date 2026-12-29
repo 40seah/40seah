@@ -11,6 +11,7 @@ import app.fortyseah.shell.release
 import app.fortyseah.shell.updateSince
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PhoneValue
+import app.fortyseah.zmanim.MinhagGroup
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -29,6 +30,9 @@ enum class SetupStep(
     WELCOME(1, asks = false),
     LANGUAGE(1),
     MINHAG(1),
+
+    /** The minhagim of the group she opened ([SetupModel.minhagGroup]). */
+    MINHAG_GROUP(1, over = MINHAG),
     WHERE(1),
     ANOTHER_CITY(1, over = WHERE),
 
@@ -120,8 +124,8 @@ class SetupModel internal constructor(
 
             SetupStep.MINHAG -> !fromAnotherPhone
 
-            // Never a step of its own: [changeCity] opens it.
-            SetupStep.ANOTHER_CITY -> false
+            // Never steps of their own: [openMinhagGroup] and [changeCity] open them.
+            SetupStep.MINHAG_GROUP, SetupStep.ANOTHER_CITY -> false
 
             SetupStep.CODE -> fromAnotherPhone
 
@@ -156,6 +160,17 @@ class SetupModel internal constructor(
     fun stepBack(step: SetupStep? = current): (() -> Unit)? {
         val before = step?.let(::before) ?: return null
         return { if (current == step) current = before }
+    }
+
+    /** The group whose minhagim [SetupStep.MINHAG_GROUP] lists. */
+    var minhagGroup: MinhagGroup by mutableStateOf(MinhagGroup.entries.first())
+        private set
+
+    /** Opens the minhagim of [group] over the minhag question; Back closes them, and so does picking one. */
+    fun openMinhagGroup(group: MinhagGroup) {
+        if (current != SetupStep.MINHAG) return
+        minhagGroup = group
+        current = SetupStep.MINHAG_GROUP
     }
 
     /** Opens the search for another city over "Where are you?"; Back closes it, and so does picking one. */

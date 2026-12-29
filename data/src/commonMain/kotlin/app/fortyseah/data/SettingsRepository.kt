@@ -50,12 +50,11 @@ class SettingsRepository internal constructor(
     fun halachic(): HalachicSettings = halachic
 
     /** Read from some sixty rows, and asked for with every answer of the engine. */
-    private val halachic by store.kept {
-        SettingsCodec.withRavAnswers(
-            minhagRules().copy(bedikos = bedikahPlan()),
-            ravAnswers(),
-        )
-    }
+    private val halachic by store.kept { withHers(minhagRules()) }
+
+    /** The rules of [minhag], hers or one she may pick, with her bedikos and her rav's answers. */
+    fun withHers(minhag: HalachicSettings): HalachicSettings =
+        SettingsCodec.withRavAnswers(minhag.copy(bedikos = bedikahPlan()), ravAnswers())
 
     /** The bedikos of the seven days she is reminded of, a shared row; none until she turns them on (ADR 0103). */
     fun bedikahPlan(): BedikahPlan =

@@ -1,6 +1,7 @@
 # 0144. One set of groups and one Baal HaTanya for both apps
 
-- Status: Accepted
+- Status: Accepted, amended by
+  [0161](0161-the-minhagim-open-by-group-and-a-switch-says-what-it-changes.md)
 - Date: 2026-12-28
 - Amends: [0122](0122-the-chabad-presets-own-times.md) (where Chabad's times are written),
   [0126](0126-every-zman-and-its-strict-minute.md) (which times 40seah offers),

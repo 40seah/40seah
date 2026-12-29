@@ -146,7 +146,7 @@
     <string name="settings_minhag">מנהג</string>
     <string name="settings_custom">אייגענע</string>
     <string name="preset_general_ashkenazi">אשכנזיש (אלגעמיין)</string>
-    <string name="preset_chassidish">חסידיש</string>
+    <string name="preset_chassidish">חסידיש (אלגעמיין)</string>
     <string name="preset_chabad">חב״ד</string>
     <string name="preset_mordechai_willig">ר׳ מרדכי וויליג</string>
     <string name="preset_shulchan_aruch">ספרדיש (אלגעמיין)</string>
@@ -156,8 +156,8 @@
     <string name="testing_notice_title">טעסט ווערסיע</string>
     <string name="testing_notice_body">די מנהג־סעטינגס זענען נאכנישט איבערגעקוקט געווארן דורך א רב. פרעגט אייער רב איידער איר פארלאזט זיך אויף זיי.</string>
     <string name="minhag_rule_searched">"%1$s" קען מען טוישן ביי אייגענע.</string>
-    <string name="custom_base">אנהייבן פון</string>
-    <string name="custom_base_note">אייגענע הייבט אן פון די סעטינגס פון דעם מנהג וואס איז דא אנגעצייכנט. פרעגט אייער רב פאר איר טוישט א כלל.</string>
+    <string name="custom_base">באזירט אויף</string>
+    <string name="custom_base_note">אייגענע איז אזוי ווי דער מנהג, חוץ פון וואס איר טוישט. פרעגט אייער רב פאר איר טוישט א כלל.</string>
     <string name="custom_based_on">באזירט אויף %1$s</string>
     <string name="custom_reset">צוריקשטעלן אויף %1$s</string>
     <string name="custom_reset_title">צוריקשטעלן אייגענע?</string>
@@ -823,9 +823,17 @@
     <string name="zman_custom_title">איבערגיין צו אייגענע?</string>
     <string name="zman_custom_text">אייער מנהג ווערט אייגענע, נאכאמאל פון %1$s, און נאר דער זמן טוישט זיך. פרעגט אייער רב פריער.</string>
     <string name="zman_custom_confirm">איבערגיין צו אייגענע</string>
-    <string name="minhag_times_title">אויסטוישן אייערע זמנים?</string>
     <string name="minhag_times_text">דער מנהג האט זיינע אייגענע זמנים. ווען איר קלויבט אים, ווערן די דא געטוישט, און אייערע קומען נישט צוריק:</string>
-    <string name="minhag_times_line">%1$s: %2$s אנשטאט %3$s</string>
+    <string name="minhag_switch_title">טוישן צו %1$s?</string>
+    <plurals name="minhag_switch_rules">
+        <item quantity="one">איין כלל וועט זיין אנדערש.</item>
+        <item quantity="other">%1$d כללים וועלן זיין אנדערש.</item>
+    </plurals>
+    <string name="minhag_switch_more">זעט וועלכע</string>
+    <string name="minhag_switch_kept">די כללים וואס איר האט געטוישט בלייבן ביי אייגענע, אויב איר גייט צוריק צו דעם.</string>
+    <string name="minhag_switch_confirm">טוישן</string>
+    <string name="minhag_changes">וואס טוישט זיך</string>
+    <string name="minhag_change">%1$s אנשטאט %2$s</string>
     <!-- Explanations: what a tapped term means (ADR 0068) -->
     <string name="term_niddah">דער מצב פון א פרוי פון אנהייב וסת ביז זי טובלט זיך אין [מקוה](mikvah). די גאנצע צייט זענען מאן און ווייב אפגעשיידט און היטן די הרחקות. אינעם קאלענדאר צייכנט דער רויטער קאליר די טעג ביזן סוף פון ערשטן טאג וואס מען קען מאכן א [הפסק טהרה](hefsek), און א רויטע ליניע די טעג נאכדעם, ביז מען מאכט עס. אויך אין [די זיבן ריינע טעג](seven_clean_days) איז זי נאך א נדה.</string>
     <string name="term_sighting">ווען זי זעהט בלוט וואס הייבט אן א וסת. פון דעמאלט אן איז זי א [נדה](niddah), און די עפ ציילט דערפון די טעג און די [וסתות](vestos), דערפאר פארשרייבט מען עס מיט דער צייט ווען זי האט געזעהן.</string>
