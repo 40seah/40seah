@@ -5,8 +5,9 @@
 - Amends: [0082](0082-the-open-cycle-follows-where-she-is-now.md) and
   [0091](0091-one-location-and-every-entry-confirmed.md) (the caution on the seven clean days is to go, on Today and in
   the travel window), [0084](0084-a-vest-onah-after-travel-east-asks-a-rav.md) (what Shiurei Shevet HaLevi says, and
-  the onah of the trip itself) and [0147](0147-each-minhag-follows-its-own-sefer.md) (the line on that onah, and the one
-  on the seven clean days for General Sephardi and R. Ovadia Yosef)
+  how long an onah lasts after a trip; its mark and its note are to go) and
+  [0147](0147-each-minhag-follows-its-own-sefer.md) (its lines on travel are to go, also where a sefer sends her to a
+  rav or does not rule)
 
 ## Context
 
@@ -37,16 +38,19 @@ were found to rule on the seven clean days too, where the table had said that no
   is R. Ovadia Yosef's own. His pages, in the edition read, do not name onah beinonis. Two sefarim that bring him put
   it with the vest kavua: Kovetz HaEzer, p. 43 [194165:42], and Otzar HaTaharah (R. Ben David), p. יב [659497:28].
 - **The missing hours are not counted.** R. Wosner's reason is that she can see in the hours that are day for her at
-  home (Shevet HaLevi 4:98:3). So the sefarim that bring him end the onah when it ends in the place she left: Shiurim
-  B'Hilchos Taharah 2:16, p. ז [163089:9] ("עד סוף שעות יום הוסת לפי שעון ארה"ב"), and Dor HaMelaktim 22, p. 79
-  [649581:79]. It is one calculation with "ended in both places".
-- **For General Ashkenazi, an onah she has whole in the new place goes by Chayei Halevi** 184:23, p. נח [637248:60], as
-  the owner decided on 29 December 2026. SSH speaks only of an onah "שהיתה קצרה", and she has it whole where she comes
-  to the new place before it begins there. Chayei Halevi speaks of a woman who saw in one country and is in another when
-  her vest day comes, and follows Migdalos Merkachim YD 35, p. קמד [28094:148]: a date goes by the place where she is,
-  and an interval is kept by both places, the one where she saw and the one where she is. So the interval is kept by
-  both until her next period, not only on the day of the trip. He does not name onah beinonis, and it goes by the place
-  where she is.
+  home (Shevet HaLevi 4:98:3). Two sefarim say when those hours end for him, with the day in the place she left: Shiurim
+  B'Hilchos Taharah 2:16, p. ז [163089:9] ("עד סוף שעות יום הוסת לפי שעון ארה"ב"), and Dor HaMelaktim on 184:4, item
+  22, p. 79 [649581:79] ("להמתין עד סוף שעות היום של המקום שיצאו משם"). The app is to go by these two, so it is one
+  calculation with "ended in both places". Others keep his own words on the hours: Chayei Halevi 184:23, Kovetz HaEzer,
+  p. 43, and Otzar HaTaharah, p. יב. From New York to Jerusalem, hours counted by the clock would end some 45 minutes
+  sooner in June, and a few minutes later in December.
+- **For General Ashkenazi, and R. Willig under it, an onah she has whole in the new place goes by Chayei Halevi**
+  184:23, p. נח [637248:60], as the owner decided on 29 December 2026. SSH speaks only of a trip after which "עונת הוסת
+  היתה קצרה", and she has the onah whole where she comes to the new place before it begins there. Chayei Halevi speaks
+  of a woman who saw in one country and is in another when her vest day comes, and follows Migdalos Merkachim YD 35,
+  p. קמד [28094:148]: a date goes by the place where she is, and an interval is kept by both places, the one where she
+  saw and the one where she is. So the interval is kept by both until her next period, not only on the day of the trip.
+  He does not name onah beinonis, and it goes by the place where she is.
 - **For every other minhag only the onah in which she travels gets longer,** as in the plan of 28 December. The sefarim
   in the table speak of that onah, and Nitei Gavriel does not ask whether it was short. Every other onah goes by the
   place where she is.
