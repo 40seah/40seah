@@ -350,10 +350,10 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("setup-reminders-asks-$suffix", rtl) {
             FirstRun(SetupStep.REMINDERS, model, ReminderPhone(false), now)
         }
-        val listed = sampleModel(now).apply { setFlag(Flag.NEVER_SLEEPING, true) }
+        model.setFlag(Flag.NEVER_SLEEPING, true)
         lightAndDark("setup-reminders-done-$suffix", rtl) {
             val phone = ReminderPhone(pausesWhenUnused = false, hasNeverSleepingList = true)
-            FirstRun(SetupStep.REMINDERS, listed, phone, now)
+            FirstRun(SetupStep.REMINDERS, model, phone, now)
         }
         // Location turned off after a trip: the last known location, then the places of her entries.
         val traveled =
