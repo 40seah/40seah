@@ -1,6 +1,7 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.ActionRow
@@ -27,6 +28,8 @@ import app.fortyseah.luach.ui.model.how
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.chanukah_lead
+import app.fortyseah.luach.ui.res.height_note
+import app.fortyseah.luach.ui.res.netz_and_shkiah
 import app.fortyseah.luach.ui.res.preset_changed
 import app.fortyseah.luach.ui.res.preset_question
 import app.fortyseah.luach.ui.res.preset_replace_text
@@ -36,6 +39,7 @@ import app.fortyseah.luach.ui.res.tzeis_shabbos
 import app.fortyseah.luach.ui.res.undo
 import app.fortyseah.luach.ui.res.zman_changed
 import app.fortyseah.luach.ui.res.zmanim_lead
+import app.fortyseah.luach.ui.text.namedTimeText
 import app.fortyseah.places.Place
 import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.zmanim.CalendarTime
@@ -50,6 +54,8 @@ import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.ui.OtherShitos
 import app.fortyseah.zmanim.ui.ZmanimCard
 import app.fortyseah.zmanim.ui.model.How
+import app.fortyseah.zmanim.ui.model.howOf
+import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.res.zman_yours
 import app.fortyseah.zmanim.ui.text.aboutText
 import app.fortyseah.zmanim.ui.text.authorityText
@@ -166,7 +172,38 @@ internal fun ZmanimPage(
             onClick = { model.pages.push(LuachPage.Card.CHANUKAH) },
         )
     }
+    NetzAndShkiah(model, place, today)
     HelpRow(model, HelpTopic.ROUNDING)
+}
+
+/** Whether netz and shkiah are at sea level or from the height of his town, each with its times [today]. */
+@Composable
+private fun NetzAndShkiah(
+    model: LuachModel,
+    place: Place,
+    today: LocalDate,
+) {
+    val shitos = model.shitos
+    LaunchedEffect(place) { model.learnHeight(place) }
+    val clocks = remember(model.revision) { listOf(false, true).associateWith(shitos::clock) }
+    // Where the height changes nothing there is nothing to pick.
+    if (clocks.getValue(true).heightOf(place) == null) return
+    Choices(
+        clocks.keys.toList(),
+        remember(model.revision) { shitos.byHeight },
+        { howText(checkNotNull(howOf(Zman.SUNRISE, null, clocks.getValue(it), place))) },
+        title = stringResource(Res.string.netz_and_shkiah),
+        note = {
+            val times = remember(clocks, place, today) { clocks.getValue(it).sunDay(today, place).times }
+            listOf(Zman.SUNRISE, Zman.SUNSET)
+                .mapNotNull { zman ->
+                    zman.on(times)?.let { at -> namedTimeText(zman.title, timeText(at, place.timeZone)) }
+                }.joinToString("\n")
+        },
+        onPick = { shitos.byHeight = it },
+    )
+    Note(stringResource(Res.string.height_note))
+    HelpRow(model, HelpTopic.HEIGHT)
 }
 
 /** What the zman with zmanim table [key] goes by: its shita, told by [shitaName], its minutes, or "Off". */

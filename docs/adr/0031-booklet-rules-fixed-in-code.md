@@ -8,7 +8,8 @@
   a vest kavua settings, and by [0088](0088-the-bedikos-she-keeps-are-her-ravs-instruction.md), which lets her keep
   fewer bedikos, as her rav tells her, by [0122](0122-the-chabad-presets-own-times.md), where Shabbos may end
   after nightfall, and by [0145](0145-a-preset-by-rav-willig-under-general-ashkenazi.md), which makes
-  an early period, one return and a reminder bedikah settings
+  an early period, one return and a reminder bedikah settings, and by
+  [0156](0156-netz-and-shkiah-as-seen-from-a-height.md), whose heights the zmanim app uses
 - Date: 2026-12-14
 
 ## Context

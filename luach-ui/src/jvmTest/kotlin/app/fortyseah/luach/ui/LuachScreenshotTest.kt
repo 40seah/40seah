@@ -22,6 +22,7 @@ import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.nearThePole
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
@@ -33,6 +34,7 @@ import app.fortyseah.zmanim.common
 import app.fortyseah.zmanim.ui.res.shita_ateret_torah
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zmanim_options
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
@@ -71,6 +73,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                 app("chanukah-$day-$suffix", rtl, evening, height = WHOLE_PAGE)
             }
             app("card-zmanim-changed-$suffix", rtl, changed(), height = WHOLE_PAGE)
+            app("card-zmanim-height-$suffix", rtl, onAMountain(), height = WHOLE_PAGE + WHOLE_PAGE)
             app("place-of-the-phone-$suffix", rtl, model(LuachPage.Card.PLACE, followsPhone = true))
             val day = model(LuachPage.Home(LuachTab.LUACH)).apply { luachDay = LocalDate(2027, 4, 21) }
             app("day-card-$suffix", rtl, day, height = WHOLE_PAGE)
@@ -122,6 +125,13 @@ class LuachScreenshotTest : LuachScreenshots() {
         model(LuachPage.Card.ZMANIM).apply {
             goBy("50-minutes")
             goBy("66-seasonal-minutes", LuachZman.MISHEYAKIR)
+        }
+
+    /** Settings, Zmanim, in a town where he can go by its height, and does. */
+    private fun onAMountain() =
+        model(LuachPage.Card.ZMANIM, place = tzfat).apply {
+            runBlocking { learnHeight(tzfat) }
+            shitos.byHeight = true
         }
 
     /** The first run, once it knows his place. */
@@ -197,7 +207,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                     "place" to named(model()) { PlacePage(it, onBack = {}) },
                 ) +
                 listOf(LuachPage.Card.ZMANIM, LuachPage.Card.CHANUKAH, LuachPage.Card.HELP).associate { card ->
-                    "$card".lowercase() to named(model()) { CardOf(card, it, brooklyn, it.now()) }
+                    "$card".lowercase() to named(onAMountain()) { CardOf(card, it, tzfat, it.now()) }
                 } +
                 alertPages().mapValues { (_, model) ->
                     named(model) {

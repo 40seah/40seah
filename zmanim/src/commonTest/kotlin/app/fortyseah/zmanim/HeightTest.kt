@@ -10,7 +10,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 
-/** Netz and shkiah as seen from a height, beside the level ones that all else is counted from (ADR 0155). */
+/** Netz and shkiah as seen from a height, beside the level ones that all else is counted from (ADR 0156). */
 class HeightTest {
     private val days = listOf(3 to 21, 6 to 21, 9 to 21, 12 to 11).map { (month, day) -> LocalDate(2027, month, day) }
 

@@ -1,6 +1,6 @@
 # The zmanim app's own rules
 
-Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139, 0148 and 0149, PRIVACY.md "Zmanim & Jewish Calendar".
+Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139, 0148, 0149 and 0156, PRIVACY.md "Zmanim & Jewish Calendar".
 `SharedModulesTest`, `PermissionsTest`, `LuachPaletteTest` and `ZmanNamesTest` check part of this.
 
 Zmanim & Jewish Calendar, "Zmanim" under its icon, shows the zmanim of a day and the Hebrew calendar. Its user is "he" in
@@ -19,6 +19,8 @@ code comments, documents and texts.
   shita and the minute it is told to are all worked out in `zmanim`. A screen puts the answers in order and gives them
   words.
 - Whose shitos he goes by is `ShitosKeeper`'s to say (ADR 0135). Every list of times takes its `clock` and `shitos`.
+- Only netz and shkiah, and what is told as shkiah itself, may go by his town's height: `DayZmanim`'s `seenSunrise` and
+  `seenSunset`. Every other time is counted from the level ones (ADR 0156).
 - Everything on Today, the cards of its banner, which one leads and each tile's fact, is in what `HalachicClock.today`
   gives, and a zman's sheet in `zmanSheet` (ADR 0139). A new card or tile starts there, with its case in `TodayTest`.
 - When an alert rings is what `HalachicClock.rings` gives, for the page, New alert and the phone's alarms, and none is

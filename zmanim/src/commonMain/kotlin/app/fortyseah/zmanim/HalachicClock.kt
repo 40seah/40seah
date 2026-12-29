@@ -70,7 +70,7 @@ data class PlaceHeight(
  */
 class HalachicClock(
     val rules: TimeRules = TimeRules(),
-    /** The height [sunDay] shows netz and shkiah from, the zmanim app's alone; null for sea level (ADR 0155). */
+    /** The height [sunDay] shows netz and shkiah from, the zmanim app's alone; null for sea level (ADR 0156). */
     private val seenFrom: PlaceHeight? = null,
 ) {
     /**

@@ -45,6 +45,7 @@ import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.testing.at
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CalendarTime
@@ -66,9 +67,12 @@ import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
 import app.fortyseah.zmanim.ui.res.zman_yours
+import app.fortyseah.zmanim.ui.res.zmanim_from_height
 import app.fortyseah.zmanim.ui.res.zmanim_options
+import app.fortyseah.zmanim.ui.res.zmanim_sea_level
 import app.fortyseah.zmanim.ui.text.title
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
@@ -541,6 +545,26 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) { assertTrue("120 minutes after shkiah · Only l’chumra" in texts(), "${texts()}") }
         model.pages.push(LuachPage.Card.ZMANIM)
         onScreen(model) { assertTrue("120 minutes · Only l’chumra · Changed" in texts(), "${texts()}") }
+    }
+
+    @Test
+    fun inATownOnAMountainHePicksWhetherNetzAndShkiahGoByItsHeight() {
+        val model = app.openAt(tzfat)
+        runBlocking { model.learnHeight(tzfat) }
+        model.pages.push(LuachPage.Card.ZMANIM)
+        val bySea = string(ZmanimRes.string.zmanim_sea_level)
+        val byHeight = string(ZmanimRes.string.zmanim_from_height, "779")
+        onScreen(model) {
+            assertTrue(isChosen(bySea), "${texts()}")
+            scrollToFoot()
+            tap(byHeight)
+            assertTrue(isChosen(byHeight))
+        }
+        val times = onScreen(model) { texts().filter { "Shkiah: " in it } }
+        assertEquals(2, times.toSet().size, "each choice has its own times: $times")
+        assertTrue(app.open().shitos.byHeight)
+        model.pickPlace(brooklyn)
+        onScreen(model) { assertFalse(bySea in texts(), "there is nothing to pick there: ${texts()}") }
     }
 
     @Test
