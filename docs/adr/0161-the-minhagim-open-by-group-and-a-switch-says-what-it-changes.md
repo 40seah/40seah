@@ -32,12 +32,11 @@ page that works as most apps' settings do, and approved the design on 29 Decembe
 - **A switch says what it changes.** Before a pick in Settings that changes any rule or time, a pop-up says how many.
   "See which" opens them as a page, each with its value now and after, and a button that switches; Back from it changes
   nothing. The end of Shabbos and Yom Tov is one of them where the minhag sets it apart from nightfall. A rule that
-  another decides in both minhagim is left out, and where that is so in one, the page says so. The notes
-  on a trip (ADR 0154) are no rule and are not counted. From a Custom of her own the pop-up also names the times she
-  set, which do not come back (ADR 0042), and says that the rules she changed are kept there. A time changed under a
-  named minhag starts Custom again (ADR 0042), so its pop-up says when such rules are lost. A pick that changes nothing
-  does not ask, nor does setup, nor a phone that shows another's calendar, where no pick is possible. It takes the place
-  of "Replace your times?".
+  another decides in both minhagim is left out, and where that is so in one, the page says so. From a Custom of her own
+  the pop-up also names the times she set, which do not come back (ADR 0042), and says that the rules she changed are
+  kept there. A time changed under a named minhag starts Custom again (ADR 0042), so its pop-up says when such rules are
+  lost. A pick that changes nothing does not ask, nor does setup, nor a phone that shows another's calendar, where no
+  pick is possible. It takes the place of "Replace your times?".
 - **What is said is what is saved.** `SettingsModel.afterChoosing` gives her settings as they would be, her rav's
   answers in them, and `choosePreset` saves that same answer. `MinhagChange` compares the two.
 - **The search finds a minhag** by its name, each of them listed from `PresetId`, and opens its group. It never

@@ -351,9 +351,10 @@ object SettingsCodec {
         val base = Presets.of(settings.base)
         // A rule her rav answered has no row of Custom's: his answer is stored apart, so taking it back leaves the base.
         val his = withRavAnswers(base, settings.ravAnswers)
-        val notHers =
-            rules.filter { it.answered(settings) != null || it.value(settings) in listOf(it.value(base), it.value(his)) }
-        return encode(settings) + notHers.associate { it.key to null }
+
+        fun notHers(rule: Rule) =
+            rule.answered(settings) != null || rule.value(settings) in setOf(rule.value(base), rule.value(his))
+        return encode(settings) + rules.filter(::notHers).associate { it.key to null }
     }
 
     /** The rules whose value in [settings] is not the one in [other]. */
