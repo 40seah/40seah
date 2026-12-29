@@ -35,7 +35,6 @@ import app.fortyseah.zmanim.common
 import app.fortyseah.zmanim.ui.res.shita_ateret_torah
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zmanim_options
-import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
@@ -137,10 +136,7 @@ class LuachScreenshotTest : LuachScreenshots() {
     private fun onAMountain(
         page: LuachPage = LuachPage.Card.ZMANIM,
         now: String = "2026-12-28T11:20",
-    ) = model(page, now, tzfat).apply {
-        runBlocking { learnHeight(tzfat) }
-        shitos.byHeight = true
-    }
+    ) = model(page, now).apply { goByHeightOf(tzfat) }
 
     /** The day's zmanim there, with candle lighting and a tzeis that are some minutes from the level shkiah. */
     private fun erevShabbosOnAMountain() =

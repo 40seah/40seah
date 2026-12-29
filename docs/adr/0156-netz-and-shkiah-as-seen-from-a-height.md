@@ -30,7 +30,7 @@ Yisroel only.
   as it is seen (`seenSunrise`, `seenSunset`) beside the level one, which every other time is still counted from: alos,
   the hours of the day, candle lighting and tzeis, and what day it is.
 - **A time some minutes from the level shkiah says so,** "18 minutes before shkiah · At sea level", since the shkiah
-  listed beside it is another.
+  listed beside it is another. Help says it of every time that is counted by shkiah.
 - **KosherKotlin works out the height,** from the same calculator with the town's elevation. It takes the land around to
   lie at the sea's level, and does not know of hills that hide the sun, which Help says.
 - **The height belongs to the clock, not to the rules.** `HalachicClock` takes a `PlaceHeight`, a height with the one
@@ -47,8 +47,9 @@ Yisroel only.
 - 40seah is as it was: its clock has no height.
 - The city list takes about 700 KB more memory while it is open.
 - A luach by the highest place of a town can still differ, by seconds in Yerushalayim and by more than a minute in a town
-  on a slope, such as Haifa, whose neighborhoods the list has at 8 to 364 meters.
+  on a slope, such as Haifa, whose neighborhoods the list has at 4 to 364 meters.
 - An alert for shkiah can fall out on Erev Shabbos where at sea level it still came before candle lighting (ADR 0148).
-- A height is read once for a place. If a later city list has another for it, he gets it after a move there and back.
+- A height is read once for a place. If a later city list has another for it, he gets it once he has gone by
+  another place in Eretz Yisroel.
 - Left for later: heights outside Eretz Yisroel, where a high plain is not seen as a mountain is, and the sun as it is
   seen over hills.

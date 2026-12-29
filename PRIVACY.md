@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: December 28, 2026
+Last updated: December 29, 2026
 
 This policy covers the 40seah app for Android and iPhone (`app.fortyseah`), published by the 40seah project
 (<https://github.com/40seah>). The app is free and open source, so what it does can be checked against the code in this
@@ -13,10 +13,10 @@ next section. Everything after that is about 40seah, except Changes and Contact,
 
 - The app cannot send anything: it does not have Android's permission to use the internet. It has no accounts, no ads
   and no analytics.
-- It keeps your place, the last town in Eretz Yisroel whose height it looked up, the cities you saved, your settings, the
-  alerts you set, how you arranged the Today page and which of its cards you were shown on your phone, in storage that
-  other apps cannot read, and leaves them out of the phone's backup and of what is copied to a new phone. Uninstalling
-  the app or clearing its storage deletes them.
+- It keeps your place, the last place of yours in Eretz Yisroel that it looked up the height of, with that height, the
+  cities you saved, your settings, the alerts you set, how you arranged the Today page and which of its cards you were
+  shown on your phone, in storage that other apps cannot read, and leaves them out of the phone's backup and of what is
+  copied to a new phone. Uninstalling the app or clearing its storage deletes them.
 - For the alerts it asks the phone for three things: to show notifications, which the phone asks you about when you save
   your first alert, to ring at the exact minute, and to set the alerts again after the phone restarts. Your phone works
   them out by itself, and nothing about them leaves it. An alert shows whole also on a locked phone: the zman and its
