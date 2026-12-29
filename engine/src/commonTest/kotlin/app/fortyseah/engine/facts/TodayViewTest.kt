@@ -6,6 +6,8 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MissingBedikah
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.EVERY_BEDIKAH
@@ -114,6 +116,22 @@ class TodayViewTest {
         assertNotNull(Caution.of(h.status("2027-01-10T12:00").warnings), "the caution stands")
         val lines = h.todayView("2027-01-10T12:00", REMINDED).lines
         assertTrue(lines.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$lines")
+    }
+
+    @Test
+    fun aLineThatSendsHerToHerRavOutranksOneThatOnlyTells() {
+        // Synthetic: mikvah night moves off the night of day 30 after a period by day, which is asked, then of day 31.
+        val moved = History().apply { sighting("2027-01-10T10:00") }
+        moved.hefsek("2027-01-31T15:00")
+        val chassidish = moved.status("2027-02-03T12:00").warnings
+        assertTrue(chassidish.any { it.kind == FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH }, "$chassidish")
+        assertEquals(Caution.MOVED_FOR_ONAH_ASK_RAV, Caution.of(chassidish))
+        // R. Mordechai Eliyahu: a hefsek after sunset, and mikvah night on the night of day 30, after a period by night.
+        val late = History().apply { sighting("2027-01-09T21:00") }
+        late.hefsek("2027-01-30T19:00")
+        val rme = late.status("2027-02-03T12:00", Presets.of(PresetId.MORDECHAI_ELIYAHU)).warnings
+        assertTrue(rme.any { it.kind == FlagKind.HEFSEK_AFTER_SUNSET }, "$rme")
+        assertEquals(Caution.VEST_ON_MIKVAH_NIGHT_ASK_RAV, Caution.of(rme))
     }
 
     @Test
@@ -350,6 +368,16 @@ class TodayViewTest {
         val v = History().apply { add(EntryType.PREGNANCY, "2026-11-29T10:00") }.todayView("2026-11-29T11:00")
         assertEquals(Ring.Countdown(1f), v.ring)
         assertEquals(listOf(StatusLine.PredictionsPaused(EntryType.PREGNANCY)), v.lines)
+    }
+
+    @Test
+    fun aBirthAndAMiscarriageEachSayWhatPausedPredictions() {
+        listOf(EntryType.BIRTH, EntryType.MISCARRIAGE).forEach { type ->
+            val h = History().apply { add(type, "2026-11-29T10:00") }
+            h.hefsek("2026-12-10T15:00")
+            h.mikvah("2026-12-17T21:00")
+            assertEquals(listOf(StatusLine.PredictionsPaused(type)), h.todayView("2026-12-20T11:00").lines)
+        }
     }
 
     @Test

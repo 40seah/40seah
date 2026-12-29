@@ -307,7 +307,7 @@ enum class VestOnahOnMikvahNight(
     val note: FlagKind,
     val kavuaOnly: Boolean = false,
 ) {
-    /** It moves to the next night without one, with a note that a rav can be asked. */
+    /** It moves to the next night without one, with a note. */
     MOVES(FlagKind.VEST_ON_MIKVAH_NIGHT),
 
     /** She immerses, and they stay apart that night. */
