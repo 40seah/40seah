@@ -54,7 +54,8 @@ class MinhagChangeTest : ScreenshotTests() {
 
         fun counts() = rule in MinhagChange(model.settings.halachic(), model.settings.afterChoosing(differing)).rules
         assertTrue(counts())
-        model.settings.answerRav(question, rule.options.first())
+        // Not the other minhag's own ruling, which would differ in nothing even without his answer kept.
+        model.settings.answerRav(question, rule.options.first { it != rule.value(Presets.of(differing)) })
         assertFalse(counts())
     }
 
