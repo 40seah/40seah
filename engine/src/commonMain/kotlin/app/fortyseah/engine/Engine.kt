@@ -211,7 +211,7 @@ object Engine {
             nextOnah = nextOnah,
             next = next,
             mikvahTonight = mikvahTonight,
-            vestosPausedBy = timeline.vestosPaused?.takeIf { it.from <= now }?.by,
+            vestosPausedBy = timeline.vestosPaused?.takeIf { it.from <= now && nextOnah == null }?.by,
             nursing = timeline.nursing?.contains(now) == true,
             bedikahNeeded =
                 timeline.onahsAwaitingBedikah

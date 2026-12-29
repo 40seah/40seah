@@ -43,7 +43,6 @@
     <string name="status_next_onah">קומענדיגע [עונה](onah) · %1$s</string>
     <string name="onah_when_day">%1$s בייטאג</string>
     <string name="status_shailah_pending">שאלה פון %1$s ווארט אויף א תשובה</string>
-    <string name="status_vestos_paused_miscarriage">[וסתות אפגעשטעלט](vestos_paused) · פרעגט א [רב](rav)</string>
     <string name="status_vestos_paused_pregnancy">[וסתות אפגעשטעלט](vestos_paused) ביי א הריון</string>
     <string name="status_vestos_paused_birth">[וסתות אפגעשטעלט](vestos_paused) ביז דער קומענדיגער ראיה</string>
     <string name="status_caution_mikvah_early">א [טבילה](mikvah) פאר [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>
@@ -321,6 +320,12 @@
     <string name="option_leap_month_counted_short">פון די כ״ד</string>
     <string name="option_leap_month_added">דער חודש העיבור קומט צו צו די כ״ד</string>
     <string name="option_leap_month_added_short">קומט צו</string>
+    <string name="rule_vestos_after_a_miscarriage">א וסת קבוע נאך א הפלה</string>
+    <string name="rule_vestos_after_a_miscarriage_short">וסת קבוע נאך א הפלה</string>
+    <string name="option_kavua_at_once">א וסת פון א דאטום היט מען אפ גלייך, און אן אנדערן פון דער קומענדיגער ראיה</string>
+    <string name="option_kavua_at_once_short">מען היט אפ גלייך</string>
+    <string name="option_like_a_birth_after_40_days">מען היט אפ גלייך; נאך טאג 40 פון הריון, ווי נאך א לידה</string>
+    <string name="option_like_a_birth_after_40_days_short">לויט די 40 טעג</string>
     <string name="option_no_kavua">מען שטעלט נישט קיין וסת אין זיי</string>
     <string name="option_no_kavua_short">קיין וסת קבוע</string>
     <string name="rule_vestos_findings_set_a_vest">בלוט אויף א בדיקה דריי מאל אויף איין טאג אדער הפלגה</string>
@@ -844,7 +849,7 @@
     <string name="term_or_zarua">די [עונה](onah) פאר א וסת עונה, וואס מען היט אויך אפ, לויטן אור זרוע (א ראשון). אויב די וסת איז ביים טאג, היט מען אויך אפ די נאכט פארדעם. צי מען היט עס אפ, און פאר וועלכע וסתות, גייט לויט אייער [מנהג](minhag).</string>
     <string name="term_bedikah_onah">ווען ביי [בדיקות](bedikah) האט מען געפונען בלוט א געוויסע צייט פאר די וסת, דריי מאל, היטן טייל פוסקים אויך אפ די [עונה](onah) אזוי פיל פאר יעדן וסת. די עפ ווייזט עס נאר ווען אייער [מנהג](minhag) היט עס אפ.</string>
     <string name="term_bein_hashmashos">די צייט נאך שקיעה, ווען ס׳איז א ספק צי ס׳איז נאך טאג אדער שוין נאכט. וועלכע מינוטן רעכענען זיך בין השמשות, גייט לויט אייער [מנהג](minhag). ווען [זי האט געזעהן](sighting) דעמאלט, ווערט עס גערעכנט ווי ביינאכט; וואו דער מנהג לאזט עס איבער פארן רב, זאגט די עפ צו פרעגן א [רב](rav).</string>
-    <string name="term_vestos_paused">נאך א לידה אדער א הפלה, און ביי א הריון פון ווען אייער מנהג זאגט, הערט די עפ אויף צו רעכענען [וסתות](vestos) ביז דער קומענדיגער [ראיה](sighting). נאך א הפלה פרעגט א [רב](rav) וואס אפצוהיטן ביז דעמאלט.</string>
+    <string name="term_vestos_paused">נאך א לידה אדער א הפלה, און ביי א הריון פון ווען אייער מנהג זאגט, הערט די עפ אויף צו רעכענען [וסתות](vestos) ביז דער קומענדיגער [ראיה](sighting). לויט אייער מנהג קען א וסת קבוע פון א דאטום זיך אנהייבן פריער.</string>
     <string name="term_zmanim">די הלכה׳דיגע צייטן פון טאג, ווי [עלות השחר](dawn), שקיעה און [צאת הכוכבים](nightfall), לויט אייער ארט. דער קאלענדאר רעכנט לויט זיי די [עונות](onah), דעם [הפסק טהרה](hefsek) און [ליל טבילה](mikvah_night).</string>
     <string name="term_nightfall">ווען דריי שטערן ווייזן זיך ארויס, דער אנהייב פון נאכט על פי הלכה. [ליל טבילה](mikvah_night) און דער סוף פון [די זיבן ריינע טעג](seven_clean_days) רעכענען זיך דערפון. ווי לאנג נאך שקיעה, גייט לויט אייער [מנהג](minhag); מען קען עס טוישן אין די סעטינגס, אונטער זמנים.</string>
     <string name="term_candle_lighting">די צייט ווען מען צינדט ליכט שבת און יום טוב, פאר שקיעה. אום די ערבים מאכט מען פאר דעם [הפסק טהרה](hefsek), און אויך די הכנה צו [טבילה](mikvah).</string>
@@ -941,7 +946,7 @@
     <string name="how_to_pregnancy">פארשרייבן א הריון אדער א לידה</string>
     <string name="how_to_pregnancy_1">דריקט "מער…" און קלויבט "הריון", "לידה" אדער "הפלה"</string>
     <string name="how_to_pregnancy_2">קוקט איבער דעם טאג און די צייט, און דריקט "סעיוו"</string>
-    <string name="how_to_pregnancy_note">נאך א לידה אדער א הפלה הערט די עפ אויף צו רעכענען [וסתות](vestos); ביי א הריון הערט עס אויף ווען אייער מנהג זאגט. עס הייבט זיך צוריק אן מיט דער קומענדיגער ראיה. נאך א הפלה פרעגט דעם [רב](rav) וואס מען דארף אפהיטן ביז דעמאלט.</string>
+    <string name="how_to_pregnancy_note">נאך א לידה אדער א הפלה הערט די עפ אויף צו רעכענען [וסתות](vestos); ביי א הריון הערט עס אויף ווען אייער מנהג זאגט. עס הייבט זיך צוריק אן מיט דער קומענדיגער ראיה. לויט אייער מנהג קען א וסת קבוע פון א דאטום זיך אנהייבן פריער.</string>
 
     <string name="how_to_calendar">וואס מען זעהט אינעם קאלענדאר</string>
     <string name="how_to_colors">קאלירן</string>

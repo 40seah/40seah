@@ -254,6 +254,11 @@ object SettingsCodec {
                 RavQuestion.MONTHS_AFTER_A_BIRTH,
                 { MonthsAfterBirth.LEAP_MONTH_COUNTED },
             ),
+            life.choice<AfterMiscarriage>(
+                "after-a-miscarriage",
+                { it.afterMiscarriage },
+                { r, v -> r.copy(afterMiscarriage = v) },
+            ),
             life.choice<KavuaWithin24Months>(
                 "kavua-within-24-months",
                 { it.kavuaWithin24Months },

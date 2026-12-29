@@ -44,7 +44,6 @@
     <string name="status_next_onah">[העונה](onah) הבאה · %1$s</string>
     <string name="onah_when_day">%1$s ביום</string>
     <string name="status_shailah_pending">שאלה מ־%1$s ממתינה לתשובה</string>
-    <string name="status_vestos_paused_miscarriage">[חישוב הווסתות מושהה](vestos_paused) · יש לשאול [רב](rav)</string>
     <string name="status_vestos_paused_pregnancy">[חישוב הווסתות מושהה](vestos_paused) בזמן ההריון</string>
     <string name="status_vestos_paused_birth">[חישוב הווסתות מושהה](vestos_paused) עד הראייה הבאה</string>
     <string name="status_caution_mikvah_early">[טבילה](mikvah) לפני [ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>
@@ -325,6 +324,12 @@
     <string name="option_leap_month_counted_short">מהכ״ד</string>
     <string name="option_leap_month_added">חודש העיבור נוסף על הכ״ד</string>
     <string name="option_leap_month_added_short">נוסף עליהם</string>
+    <string name="rule_vestos_after_a_miscarriage">וסת קבוע אחר הפלה</string>
+    <string name="rule_vestos_after_a_miscarriage_short">וסת קבוע אחר הפלה</string>
+    <string name="option_kavua_at_once">על וסת של תאריך חוששים מיד, ועל אחר מהראייה הבאה</string>
+    <string name="option_kavua_at_once_short">חוששים מיד</string>
+    <string name="option_like_a_birth_after_40_days">חוששים מיד; אחרי יום 40 להריון, כמו אחר לידה</string>
+    <string name="option_like_a_birth_after_40_days_short">לפי ארבעים יום</string>
     <string name="option_no_kavua">אינה קובעת וסת בתוכם</string>
     <string name="option_no_kavua_short">אין וסת קבוע</string>
     <string name="rule_vestos_findings_set_a_vest">דם על עד הבדיקה ג׳ פעמים באותו יום או באותה הפלגה</string>
@@ -848,7 +853,7 @@
     <string name="term_or_zarua">[העונה](onah) שלפני עונת וסת, שחוששים לה גם כן, לשיטת האור זרוע (מהראשונים). אם הווסת ביום, חוששים גם ללילה שלפניו. האם חוששים לה, ולפני אילו וסתות, תלוי ב[מנהג](minhag).</string>
     <string name="term_bedikah_onah">כש[בבדיקות](bedikah) נמצא דם זמן קבוע לפני הווסת, שלוש פעמים, יש פוסקים שחוששים גם ל[עונה](onah) שבאותו מרחק לפני כל וסת. האפליקציה מראה אותה רק כש[המנהג](minhag) חושש לה.</string>
     <string name="term_bein_hashmashos">הזמן שאחרי השקיעה, שבו ספק אם עדיין יום או כבר לילה. אילו דקות נחשבות בין השמשות תלוי ב[מנהג](minhag). [ראייה](sighting) בזמן זה נחשבת כראייה בלילה; כשהמנהג משאיר זאת לרב, האפליקציה כותבת לשאול [רב](rav).</string>
-    <string name="term_vestos_paused">אחרי רישום לידה או הפלה, ובהריון מהזמן שלפי המנהג שלכם, האפליקציה מפסיקה לחשב [וסתות](vestos) עד [הראייה](sighting) הבאה. אחרי הפלה יש לשאול [רב](rav) למה לחשוש עד אז.</string>
+    <string name="term_vestos_paused">אחרי רישום לידה או הפלה, ובהריון מהזמן שלפי המנהג שלכם, האפליקציה מפסיקה לחשב [וסתות](vestos) עד [הראייה](sighting) הבאה. לפי המנהג שלכם, וסת קבוע של תאריך יכול לחזור קודם.</string>
     <string name="term_zmanim">זמני היום ההלכתיים, כמו [עלות השחר](dawn), שקיעה ו[צאת הכוכבים](nightfall), לפי המיקום. הלוח מחשב לפיהם את [העונות](onah), [הפסק הטהרה](hefsek) ו[ליל הטבילה](mikvah_night).</string>
     <string name="term_nightfall">הזמן שבו יוצאים שלושה כוכבים, תחילת הלילה להלכה. [ליל הטבילה](mikvah_night) וסוף [שבעה נקיים](seven_clean_days) נקבעים לפיו. כמה זמן אחרי השקיעה תלוי ב[מנהג](minhag), ואפשר לשנות זאת בהגדרות, תחת זמנים.</string>
     <string name="term_candle_lighting">זמן הדלקת נרות שבת ויום טוב, לפני השקיעה. בערבים אלה עושים לפניו את [הפסק הטהרה](hefsek), וגם את ההכנה ל[טבילה](mikvah).</string>
@@ -945,7 +950,7 @@
     <string name="how_to_pregnancy">רישום הריון או לידה</string>
     <string name="how_to_pregnancy_1">הקישו על "עוד…" ובחרו "הריון", "לידה" או "הפלה"</string>
     <string name="how_to_pregnancy_2">בדקו את היום והשעה, והקישו על "שמירה"</string>
-    <string name="how_to_pregnancy_note">אחרי לידה או הפלה האפליקציה מפסיקה לחשב [וסתות](vestos); בהריון היא מפסיקה בזמן שלפי המנהג שלכם. החישוב חוזר עם הראייה הבאה. אחרי הפלה, שאלו את ה[רב](rav) למה לחשוש עד אז.</string>
+    <string name="how_to_pregnancy_note">אחרי לידה או הפלה האפליקציה מפסיקה לחשב [וסתות](vestos); בהריון היא מפסיקה בזמן שלפי המנהג שלכם. החישוב חוזר עם הראייה הבאה. לפי המנהג שלכם, וסת קבוע של תאריך יכול לחזור קודם.</string>
 
     <string name="how_to_calendar">איך קוראים את לוח השנה</string>
     <string name="how_to_colors">צבעים</string>

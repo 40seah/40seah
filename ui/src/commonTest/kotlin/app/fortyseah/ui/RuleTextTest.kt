@@ -54,10 +54,9 @@ class RuleTextTest {
     }
 
     @Test
-    fun everyCautionPauseAndOnahReasonHasItsText() {
+    fun everyCautionAndOnahReasonHasItsText() {
         // Each is found by name, so a new entry with no text fails here rather than on Today.
         Caution.entries.forEach { assertNotNull(it.text) }
-        listOf("pregnancy", "birth", "miscarriage").forEach { textNamed("status_vestos_paused_$it") }
         OnahReason.entries.forEach { assertNotNull(it.text) }
     }
 

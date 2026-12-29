@@ -174,6 +174,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -702,6 +703,22 @@ enum class MonthsAfterBirth(
     LEAP_MONTH_ADDED({ it.plusHebrewYears(2) }),
 }
 
+/** What of vestos she keeps after a miscarriage, until her next period. */
+enum class AfterMiscarriage(
+    /** After this many days, from the night of her last period's mikvah as day 1, it is like a birth ([AfterBirth]). */
+    private val likeABirthAfterDays: Int?,
+) {
+    /** A vest kavua of a date from before it, at once: she soon sees again (SSH p. 38; Heichalei Deah pp. 60 to 61). */
+    KAVUA_AT_ONCE(null),
+
+    /** The same, but after forty days it is like a birth (NG Niddah 112:5; TK 24:101). */
+    LIKE_A_BIRTH_AFTER_40_DAYS(40),
+    ;
+
+    /** Whether one on day [day] of the pregnancy is like a birth; not one on a day that is not known. */
+    fun isLikeABirth(day: Int?): Boolean = day != null && likeABirthAfterDays != null && day > likeABirthAfterDays
+}
+
 /** The date of an earlier flow, once a new flow has come. */
 enum class YomHachodeshAfterNewFlow {
     /** It is still kept, once. */
@@ -797,6 +814,7 @@ data class VestosRules(
     val pregnancyStops: PregnancyStops,
     val afterBirth: AfterBirth,
     val monthsAfterBirth: MonthsAfterBirth,
+    val afterMiscarriage: AfterMiscarriage,
     /** How a vest kavua is set; patterns it does not set by itself are always offered to accept or ignore. */
     val kavuaActivation: KavuaActivation,
     val yomHachodeshAfterNewFlow: YomHachodeshAfterNewFlow,

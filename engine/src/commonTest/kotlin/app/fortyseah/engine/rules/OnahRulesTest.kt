@@ -1019,13 +1019,147 @@ class OnahRulesTest {
         assertFalse(asks(LocalDate(2027, 3, 10)))
     }
 
-    /** Synthetic: a kavua on the 1st (1 Sivan, 1 Tammuz and 1 Av 5787), a pregnancy, and a birth on 5 Iyar 5788. */
+    /** Synthetic: a kavua on the 1st (1 Sivan, 1 Tammuz and 1 Av 5787). */
+    private fun kavuaOfThe1st() = History().apply { sightings("10:00", "2027-06-06", "2027-07-06", "2027-08-04") }
+
+    /** Then a pregnancy, and a birth on 5 Iyar 5788. */
     private fun kavuaOfThe1stThenABirth() =
-        History().apply {
-            sightings("10:00", "2027-06-06", "2027-07-06", "2027-08-04")
+        kavuaOfThe1st().apply {
             add(EntryType.PREGNANCY, "2027-08-20T12:00")
             add(EntryType.BIRTH, "2028-05-01T10:00")
         }
+
+    /** Whether the kavua of the 1st is kept on 1 Cheshvan 5788. */
+    private fun History.keepsTheFirstOfCheshvan(preset: PresetId): Boolean =
+        "kavua-hachodesh1" in timeline("2027-11-01", "2027-11-01", Presets.of(preset)).kinds("day of 2027-11-01")
+
+    @Test
+    fun aKavuaOfADateIsKeptAtOnceAfterAMiscarriage() {
+        // No mikvah is entered, so how long the pregnancy was is not known (SSH p. 38; Heichalei Deah pp. 60 to 61).
+        val h = kavuaOfThe1st().apply { add(EntryType.PREGNANCY, "2027-08-20T12:00") }
+        PresetId.bases.forEach { assertFalse(h.keepsTheFirstOfCheshvan(it), "${it.key}, in the pregnancy") }
+        h.add(EntryType.MISCARRIAGE, "2027-10-10T10:00")
+        PresetId.bases.forEach { assertTrue(h.keepsTheFirstOfCheshvan(it), it.key) }
+        assertEquals(listOf("day of 2027-11-01"), h.timeline("2027-10-10", "2027-11-20").vestSlots(), "nothing else")
+        // Today names the onah before it, and does not say that vestos are paused.
+        val today = h.status("2027-10-28T12:00")
+        assertEquals("night of 2027-10-31", today.nextOnah?.slot.toString())
+        assertNull(today.vestosPausedBy)
+    }
+
+    @Test
+    fun aPregnancyWithNoPeriodSinceTheMiscarriageStopsAKavuaOfADateAgain() {
+        val h = kavuaOfThe1st().apply { add(EntryType.MISCARRIAGE, "2027-10-10T10:00") }
+        val kislev = "day of 2027-12-01"
+        assertEquals(listOf("kavua-hachodesh1"), h.timeline("2027-12-01", "2027-12-01").kinds(kislev))
+        h.add(EntryType.PREGNANCY, "2027-11-10T10:00")
+        PresetId.bases.forEach {
+            assertTrue(h.keepsTheFirstOfCheshvan(it), it.key)
+            assertTrue(h.timeline("2027-12-01", "2027-12-01", Presets.of(it)).kinds(kislev).isEmpty(), it.key)
+        }
+    }
+
+    @Test
+    fun aMiscarriageInTheMonthsAfterABirthDoesNotEndThem() {
+        // NG Niddah 112:6: even before day 40.
+        val h = kavuaOfThe1stThenABirth().apply { add(EntryType.MISCARRIAGE, "2029-05-02T10:00") }
+        PresetId.bases.forEach {
+            val t = h.timeline("2029-05-02", "2030-04-05", Presets.of(it))
+            assertTrue(t.vestSlots().isEmpty(), "${it.key}: ${t.vestSlots()}")
+        }
+    }
+
+    /** A kavua of the 1st, whose last mikvah is on the night of 13 Av 5787 (16 August 2027), its day 1. */
+    private fun kavuaOfThe1stAndHerMikvah() =
+        kavuaOfThe1st().apply {
+            hefsek("2027-08-08T18:00")
+            mikvah("2027-08-15T22:30")
+        }
+
+    private val likeABirth = listOf(PresetId.CHASSIDISH, PresetId.CHABAD)
+
+    @Test
+    fun aMiscarriageAfterDay40IsLikeABirthForTheChassidishAndChabad() {
+        // NG Niddah 112:5; TK 24:101, counted from the night of the mikvah.
+        fun miscarriage(date: String) =
+            kavuaOfThe1stAndHerMikvah().apply { add(EntryType.MISCARRIAGE, "${date}T10:00") }
+        for (preset in PresetId.bases) {
+            assertTrue(miscarriage("2027-09-24").keepsTheFirstOfCheshvan(preset), "${preset.key}, on day 40")
+            val after = miscarriage("2027-09-25")
+            assertEquals(preset !in likeABirth, after.keepsTheFirstOfCheshvan(preset), "${preset.key}, on day 41")
+        }
+        for (preset in likeABirth.map(Presets::of)) {
+            // 24 months from 23 Elul 5787: 1 Elul 5789 is not kept, and 1 Tishrei is.
+            val h = miscarriage("2027-09-25")
+            assertEquals(listOf("day of 2029-09-10"), h.timeline("2029-08-01", "2029-09-30", preset).vestSlots())
+            // A period in them is irregular.
+            h.sighting("2028-01-02T10:00")
+            assertTrue("beinonis30" in h.timeline("2028-01-02", "2028-02-29", preset).kinds("day of 2028-01-31"))
+            h.sightings("10:00", "2028-01-22", "2028-02-11", "2028-03-02")
+            val set = h.timeline("2028-03-02", "2028-03-31", preset).kavuahs.filterNot { it.pattern.lechumra }
+            assertEquals(listOf(KavuaKind.YOM_HACHODESH), set.map { it.pattern.kind }, "only the one from before it")
+        }
+    }
+
+    @Test
+    fun theDaysToAMiscarriageCountFromTheMikvahOfHerLastPeriod() {
+        fun likeABirth(
+            days: String,
+            h: History,
+        ) = likeABirth.forEach { preset ->
+            h.add(EntryType.MISCARRIAGE, "2027-10-03T10:00")
+            assertFalse(h.keepsTheFirstOfCheshvan(preset), "$days, ${preset.key}")
+        }
+        // Not from that of a stain after it (TK 24 n. 162).
+        val stain =
+            kavuaOfThe1stAndHerMikvah().apply {
+                shailah("2027-08-30T10:00", ShailahOutcome.NIDDAH)
+                hefsek("2027-09-03T18:00")
+                mikvah("2027-09-10T22:30")
+            }
+        likeABirth("a stain", stain)
+        // Nor from one after bleeding in the pregnancy.
+        val bled =
+            kavuaOfThe1stAndHerMikvah().apply {
+                add(EntryType.PREGNANCY, "2027-09-12T12:00")
+                sighting("2027-09-14T10:00")
+                hefsek("2027-09-18T18:00")
+                mikvah("2027-09-26T22:30")
+            }
+        likeABirth("bleeding in the pregnancy", bled)
+    }
+
+    @Test
+    fun theDaysToAnotherMiscarriageCountFromTheMikvahAfterTheOneBefore() {
+        // The first, in a pregnancy, on day 40; the second on day 44 from its mikvah, with no period between.
+        val h =
+            kavuaOfThe1stAndHerMikvah().apply {
+                add(EntryType.PREGNANCY, "2027-09-20T12:00")
+                add(EntryType.MISCARRIAGE, "2027-09-24T10:00")
+                hefsek("2027-09-30T17:00")
+                mikvah("2027-10-07T21:00")
+            }
+        likeABirth.forEach { assertTrue(h.keepsTheFirstOfCheshvan(it), it.key) }
+        h.add(EntryType.MISCARRIAGE, "2027-11-20T10:00")
+        likeABirth.forEach {
+            assertTrue(h.timeline("2027-11-20", "2028-01-10", Presets.of(it)).vestSlots().isEmpty(), it.key)
+        }
+    }
+
+    @Test
+    fun noDaysToAMiscarriageCountFromAMikvahBeforeABirth() {
+        // A birth, with no mikvah entered after it; a period on 1 Sivan 5790, a pregnancy, and a miscarriage.
+        val h = kavuaOfThe1stAndHerMikvah().apply { add(EntryType.BIRTH, "2028-05-01T10:00") }
+        h.sighting("2030-06-02T10:00")
+        h.add(EntryType.PREGNANCY, "2030-07-01T12:00")
+        h.add(EntryType.MISCARRIAGE, "2030-07-20T10:00")
+        likeABirth.forEach {
+            assertEquals(
+                listOf("day of 2030-07-31"),
+                h.timeline("2030-07-20", "2030-08-10", Presets.of(it)).vestSlots(),
+            )
+        }
+    }
 
     @Test
     fun aKavuaOfADateIsKeptAgainWhenThe24MonthsEnd() {

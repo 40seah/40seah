@@ -89,6 +89,8 @@ import app.fortyseah.ui.res.status_prepare_yomtov
 import app.fortyseah.ui.res.status_separated_day
 import app.fortyseah.ui.res.status_seven_days_begin
 import app.fortyseah.ui.res.status_shailah_pending
+import app.fortyseah.ui.res.status_vestos_paused_birth
+import app.fortyseah.ui.res.status_vestos_paused_pregnancy
 import app.fortyseah.ui.res.type_bedikah
 import app.fortyseah.ui.res.type_birth
 import app.fortyseah.ui.res.type_hefsek
@@ -353,7 +355,13 @@ fun statusText(
         }
 
         is StatusLine.PredictionsPaused -> {
-            stringResource(textNamed("status_vestos_paused_${line.by.name.lowercase()}"))
+            stringResource(
+                if (line.by == EntryType.PREGNANCY) {
+                    Res.string.status_vestos_paused_pregnancy
+                } else {
+                    Res.string.status_vestos_paused_birth
+                },
+            )
         }
 
         StatusLine.BedikahNeeded -> {

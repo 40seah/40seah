@@ -105,6 +105,10 @@ internal class SeparationWalk(
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
 
+    /** The mikvah of her last period since a birth or a miscarriage, not of a stain alone or in a pregnancy (TK 24:101). */
+    private var periodsMikvahDate: LocalDate? = null
+    private var isPregnant = false
+
     /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
     val mikvahsAt: Map<String, Place>
         field = mutableMapOf()
@@ -120,12 +124,15 @@ internal class SeparationWalk(
 
             EntryType.BIRTH, EntryType.MISCARRIAGE -> {
                 flags += Flag(FlagKind.LIFE_EVENT, e.at, e.id)
-                record.birth(item)
+                record.birth(item, periodsMikvahDate)
+                periodsMikvahDate = null
+                isPregnant = false
                 sighting(item, setsVestos = false)
             }
 
             EntryType.PREGNANCY -> {
                 record.pregnancy(item, lastMikvahDate)
+                isPregnant = true
             }
 
             EntryType.STOPPED_NURSING -> {
@@ -556,6 +563,7 @@ internal class SeparationWalk(
         if (current.pendingShailahIds.isNotEmpty()) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate
+        if (!isPregnant && record.isMoreThanAStain(checkNotNull(periodFrom))) periodsMikvahDate = lastMikvahDate
         cycles +=
             current.copy(
                 mikvahId = e.id,

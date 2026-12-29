@@ -48,7 +48,6 @@
     <string name="status_next_onah">Next [onah](onah) · %1$s</string>
     <string name="onah_when_day">%1$s daytime</string>
     <string name="status_shailah_pending">Shailah from %1$s waiting for an answer</string>
-    <string name="status_vestos_paused_miscarriage">[Vestos paused](vestos_paused) · ask your [rav](rav)</string>
     <string name="status_vestos_paused_pregnancy">[Vestos paused](vestos_paused) during the pregnancy</string>
     <string name="status_vestos_paused_birth">[Vestos paused](vestos_paused) until your next period</string>
     <string name="status_caution_mikvah_early">A [mikvah](mikvah) before [mikvah night](mikvah_night) · ask your [rav](rav)</string>
@@ -328,7 +327,13 @@
     <string name="option_leap_month_counted">The leap month is one of the 24</string>
     <string name="option_leap_month_counted_short">One of the 24</string>
     <string name="option_leap_month_added">The leap month is added to the 24</string>
-    <string name="option_leap_month_added_short">Added to them</string>
+    <string name="option_leap_month_added_short">Added</string>
+    <string name="rule_vestos_after_a_miscarriage">A vest kavua after a miscarriage</string>
+    <string name="rule_vestos_after_a_miscarriage_short">After a miscarriage</string>
+    <string name="option_kavua_at_once">One of a date is kept right away, any other from the next period</string>
+    <string name="option_kavua_at_once_short">Kept right away</string>
+    <string name="option_like_a_birth_after_40_days">Kept right away; after day 40 of the pregnancy, as after a birth</string>
+    <string name="option_like_a_birth_after_40_days_short">By the 40 days</string>
     <string name="option_no_kavua">No vest kavua within them</string>
     <string name="option_no_kavua_short">None</string>
     <string name="rule_vestos_findings_set_a_vest">Blood found on a bedikah three times on one date or interval</string>
@@ -853,7 +858,7 @@
     <string name="term_or_zarua">The [onah](onah) just before an expected onah, kept as well, following the Or Zarua, one of the Rishonim. If a vest falls by day, the night before it is kept too. Whether it is kept, and before which vestos, follows your [minhag](minhag).</string>
     <string name="term_bedikah_onah">When [bedikos](bedikah) found blood a set time before her periods, three times, some poskim keep the [onah](onah) that long before each vest as well. The app shows it only when your [minhag](minhag) keeps it.</string>
     <string name="term_bein_hashmashos">Twilight after sunset, when it is unclear whether it is still day or already night. Which minutes count as bein hashmashos follows your [minhag](minhag). A [sighting](sighting) then counts as a night sighting; where your minhag leaves it to a [rav](rav), the app says to ask yours.</string>
-    <string name="term_vestos_paused">After a birth or miscarriage entry, and in a pregnancy from when your minhag says, the app stops working out [vestos](vestos) until your next [period](sighting). After a miscarriage, ask your [rav](rav) what to keep until then.</string>
+    <string name="term_vestos_paused">After a birth or miscarriage entry, and in a pregnancy from when your minhag says, the app stops working out [vestos](vestos) until your next [period](sighting). By your minhag, a vest kavua of a date can begin again sooner.</string>
     <string name="term_zmanim">The halachic times of the day, such as [dawn](dawn), sunset and [nightfall](nightfall), worked out for your location. The calendar counts the [onahs](onah), the [hefsek](hefsek) and [mikvah night](mikvah_night) by them.</string>
     <string name="term_nightfall">Tzeis hakochavim, when three stars appear: the start of night in halacha. [Mikvah night](mikvah_night) and the end of the [seven clean days](seven_clean_days) count from it. How long after sunset follows your [minhag](minhag), and can be changed under Zmanim in Settings.</string>
     <string name="term_candle_lighting">The time Shabbos and Yom Tov candles are lit, before sunset. On those eves the [hefsek](hefsek), and preparing for the [mikvah](mikvah), are done before it.</string>
@@ -951,7 +956,7 @@
     <string name="how_to_pregnancy">Record a pregnancy or birth</string>
     <string name="how_to_pregnancy_1">Tap More… and pick Pregnancy, Birth or Miscarriage</string>
     <string name="how_to_pregnancy_2">Check the day and the time, and tap Submit</string>
-    <string name="how_to_pregnancy_note">After a birth or miscarriage the app stops working out [vestos](vestos); in a pregnancy it stops when your minhag says. They begin again with your next period. After a miscarriage, ask your [rav](rav) what to keep until then.</string>
+    <string name="how_to_pregnancy_note">After a birth or miscarriage the app stops working out [vestos](vestos); in a pregnancy it stops when your minhag says. They begin again with your next period. By your minhag, a vest kavua of a date can begin again sooner.</string>
 
     <string name="how_to_calendar">Read the calendar</string>
     <string name="how_to_colors">Colors</string>

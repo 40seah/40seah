@@ -27,6 +27,7 @@ class GeneralAshkenaziPresetTest {
                 "vestos.kavua-past-a-short-month" to "lechumra",
                 "separation.moved-onto-yom-tov" to "moves",
                 "vestos.months-after-a-birth" to "leap-month-added",
+                "vestos.after-a-miscarriage" to "kavua-at-once",
             ),
             general.rulesUnlike(Presets.of(PresetId.CHASSIDISH)),
         )
