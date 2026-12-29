@@ -252,10 +252,10 @@ fun SeparationRules.withoutBedikahOn(
     }
 }
 
-/** She checked after [date], a last day she missed, before the night after it was over or on the day after. */
+/** She checked after [date], a last day she missed, in the night after it or on the day after, until its sunset. */
 @EngineOnly
 fun Collection<BedikahDate>.madeUpFor(date: LocalDate): Boolean =
-    any { it.date == date.plusDays(1) || (it.date == date && it.afterSunset) }
+    any { it.date == (if (it.afterSunset) date else date.plusDays(1)) }
 
 /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
 @EngineOnly

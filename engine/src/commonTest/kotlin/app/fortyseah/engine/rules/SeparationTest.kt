@@ -828,6 +828,14 @@ class SeparationTest {
         assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))
         h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
         assertEquals(LocalDate(2027, 1, 22), lastDayOf(h))
+        // One made after the sunset of the 16th is too late to make up for it.
+        val late = h.bedikah("2027-01-16T20:00")
+        assertEquals(LocalDate(2027, 1, 22), lastDayOf(h))
+        h.entries -= late
+        // Nor does one on day 7 that was too early take her answer back.
+        val early = h.bedikah("2027-01-15T04:00")
+        assertEquals(LocalDate(2027, 1, 22), lastDayOf(h))
+        h.entries -= early
         // One she did make that night, entered after her answer, leaves it as it was.
         h.bedikah("2027-01-15T19:00")
         assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))

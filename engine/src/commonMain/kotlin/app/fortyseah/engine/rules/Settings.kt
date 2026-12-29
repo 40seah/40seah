@@ -408,7 +408,7 @@ enum class BedikahFrom {
 enum class MissedBedikahDay(
     /** She is asked whether she checked; until she answers it is taken as done. */
     val asksHer: Boolean = true,
-    /** With a bedikah at most so many days before the night after the last day, missing that day changes nothing. */
+    /** With a bedikah at most so many days before the night after the last day, one that night makes up for that day. */
     val withinDays: Int?,
     /** What missing the last day does hangs on the bedikos of other days. */
     val byOtherDays: Boolean = withinDays != null,

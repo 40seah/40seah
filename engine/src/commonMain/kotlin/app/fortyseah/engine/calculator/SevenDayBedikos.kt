@@ -40,9 +40,12 @@ internal class SevenDayBedikos(
             emptySet()
         }
 
-    /** Days of the seven days she said she did not check on, with [overUncounted], where the setting asks her. */
-    val missedDays: Set<LocalDate> =
-        if (sep.missedBedikahDay.asksHer) clock.missedBedikahDates(entries) + overUncounted else emptySet()
+    /** Days of the seven days she said she did not check on, where the setting asks her. */
+    val saidMissed: Set<LocalDate> =
+        if (sep.missedBedikahDay.asksHer) clock.missedBedikahDates(entries) else emptySet()
+
+    /** The days that count as missed: [saidMissed] and [overUncounted]. */
+    val missedDays: Set<LocalDate> = saidMissed + overUncounted
 
     /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting. */
     fun flagBeforeSunrise(cycles: List<Cycle>) {

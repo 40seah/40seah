@@ -390,10 +390,10 @@ internal class SeparationWalk(
                     last = last.plusDays(1)
                 }
             }
-            // One not in its time leaves the night too: she is told, and only her answer that she missed it moves it.
+            // Only her answer that she missed it moves such a night: of one not in its time she is told, and no more.
             val stays =
                 missed == WithoutBedikah.NIGHT_STAYS &&
-                    (last in bedikos.overUncounted || bedikos.dates.values.madeUpFor(last))
+                    (last !in bedikos.saidMissed || bedikos.dates.values.madeUpFor(last))
             if (stays || last !in bedikos.missedDays) break
             skip(last, fixed.cleanDays)
             first = last.plusDays(1)

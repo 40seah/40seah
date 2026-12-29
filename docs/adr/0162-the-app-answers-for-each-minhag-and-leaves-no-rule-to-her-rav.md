@@ -45,8 +45,9 @@ app does not step in. Each ruling, with its page, is in its cell of `docs/preset
     night (Berachas Yehudah 5:20, p. צז).
   - For R. Ovadia Yosef onah beinonis is kept again after a birth, also by one whose long cycles had set it aside.
   - R. Mordechai Eliyahu's mikvah night stays where day 7 was missed within five days of a bedikah, if she checks that
-    night or the next day. When that day is over with none recorded she is asked about day 7, as in every preset, and
-    if she missed it the seven days start again (`MissedBedikahDay.RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS`).
+    night or the next day. When that day is over with none recorded, and no mikvah entered, she is asked about day 7, as
+    in every preset, and if she missed it the seven days start again
+    (`MissedBedikahDay.RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS`). Of a bedikah of day 7 not in its time she is only told.
   - Yom Tov that is kept in one of the two places only, for a visitor: each preset's own value.
 - **An answer her rav gave stays in force.** Each `RavQuestion` keeps its name, as it is the stored key of an answer.
   Settings has the row "Questions for your rav" only while there is an answer (`AppModel.offers`). Its page lists what he

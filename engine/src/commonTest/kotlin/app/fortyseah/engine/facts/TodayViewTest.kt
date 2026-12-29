@@ -137,6 +137,15 @@ class TodayViewTest {
         )
         // A second hefsek, made after sunset: that it counts only for the next day says more than that there was one.
         assertEquals(Caution.HEFSEK_LATE, first(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET))
+        // Neither hides what she has to do on mikvah night.
+        assertEquals(
+            Caution.OR_ZARUA_BEDIKAH,
+            first(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET, FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH),
+        )
+        assertEquals(
+            Caution.VEST_ON_MIKVAH_NIGHT,
+            first(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET, FlagKind.VEST_ON_MIKVAH_NIGHT),
+        )
         assertEquals(
             Caution.HEFSEK_TOO_EARLY,
             first(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, FlagKind.HEFSEK_TOO_EARLY),
