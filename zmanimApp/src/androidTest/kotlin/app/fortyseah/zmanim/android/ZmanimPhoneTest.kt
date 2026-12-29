@@ -1,0 +1,69 @@
+package app.fortyseah.zmanim.android
+
+import android.content.ComponentCallbacks
+import android.content.res.Configuration
+import app.fortyseah.design.phone.AndroidLanguage
+import app.fortyseah.design.text.appLanguageOf
+import app.fortyseah.testing.PhoneTest
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.Assume.assumeTrue
+import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
+import kotlin.time.Duration.Companion.seconds
+
+/** A test of the zmanim app on an Android phone. The phone is in English. */
+abstract class ZmanimPhoneTest : PhoneTest() {
+    protected val app = context.applicationContext as ZmanimApplication
+
+    /** Changes what he set, and waits until the app, which nothing here tells to, has planned ahead again. */
+    protected fun change(what: suspend ZmanimApplication.() -> Unit) {
+        val before = app.planning
+        onMain { app.what() }
+        val planning = assertNotNull(app.planning)
+        assertNotSame(before, planning)
+        runBlocking { planning.join() }
+    }
+
+    /** Runs [test] with the app in each of its languages, on a phone that can choose one (Android 13). */
+    protected fun inEveryLanguage(test: (language: String) -> Unit) {
+        val phone = AndroidLanguage(context)
+        assumeTrue(phone.canChooseLanguage)
+        val before = phone.language
+        try {
+            for (language in listOf("en", "he", "yi")) {
+                phone.choose(language)
+                test(language)
+            }
+        } finally {
+            phone.choose(before)
+        }
+    }
+
+    /** Chooses the app's language, null for the phone's own, and waits until the phone has told the app. */
+    private fun AndroidLanguage.choose(tag: String?) {
+        if (tag == language) return
+        val told = CompletableDeferred<Unit>()
+        val listener =
+            object : ComponentCallbacks {
+                override fun onConfigurationChanged(newConfig: Configuration) {
+                    // It may still be told of a change before this one.
+                    if (tag == null || appLanguageOf(newConfig.locales[0].language) == tag) told.complete(Unit)
+                }
+
+                @Deprecated("Deprecated in Java")
+                override fun onLowMemory() = Unit
+            }
+        context.registerComponentCallbacks(listener)
+        chooseLanguage(tag)
+        val wasTold = runBlocking { withTimeoutOrNull(LIMIT) { told.await() } }
+        context.unregisterComponentCallbacks(listener)
+        assertNotNull(wasTold, "the phone did not tell the app of its language, $tag, in $LIMIT")
+    }
+
+    protected companion object {
+        /** How long the phone may take to answer. */
+        val LIMIT = 30.seconds
+    }
+}

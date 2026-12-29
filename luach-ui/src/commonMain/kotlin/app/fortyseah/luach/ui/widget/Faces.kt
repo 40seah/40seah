@@ -9,6 +9,7 @@ import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.shabbos_ends_name
 import app.fortyseah.luach.ui.res.tile_coming_day
+import app.fortyseah.luach.ui.res.tile_over
 import app.fortyseah.luach.ui.res.widget_no_place
 import app.fortyseah.luach.ui.res.yom_tov_ends_name
 import app.fortyseah.luach.ui.text.OwnZmanNames
@@ -106,6 +107,8 @@ class Faces(
     val next: NextFace,
     val day: DayFace,
     val rest: RestFace,
+    /** What a screen reader says of a time struck through, as over by his shita alone. */
+    val over: String,
 )
 
 /** Every widget's words, with the app's own names of the zmanim; null before he chose a city. */
@@ -121,13 +124,19 @@ fun faces(
             nextFace(glance, place, chanukah),
             dayFace(glance, place.timeZone),
             restFace(glance.rest, place.timeZone),
+            over = stringResource(Res.string.tile_over),
         )
     }
 }
 
-/** What a widget says before he chose a city. */
+/** What every widget says before he chose a city, on the sky of sunset. */
+class NoPlaceFace(
+    val text: String,
+    val ink: SkyInk,
+)
+
 @Composable
-fun noPlaceText(): String = stringResource(Res.string.widget_no_place)
+fun noPlaceFace() = NoPlaceFace(stringResource(Res.string.widget_no_place), SKY.getValue(Sky.SUNSET).inks())
 
 @Composable
 private fun nextFace(

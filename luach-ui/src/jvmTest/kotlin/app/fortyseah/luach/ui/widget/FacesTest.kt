@@ -12,6 +12,7 @@ import app.fortyseah.luach.ui.named
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.card_over
 import app.fortyseah.luach.ui.res.shabbos_ends_name
+import app.fortyseah.luach.ui.res.tile_over
 import app.fortyseah.luach.ui.res.widget_no_place
 import app.fortyseah.luach.ui.res.yom_tov_ends_name
 import app.fortyseah.luach.ui.theme.CAUTION_CHIP
@@ -24,17 +25,14 @@ import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.testing.LEADING_MATTERS
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.AtAGlance
 import app.fortyseah.zmanim.Candles
 import app.fortyseah.zmanim.Chametz
-import app.fortyseah.zmanim.Chanukah
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.ComingRest
-import app.fortyseah.zmanim.Fast
-import app.fortyseah.zmanim.KiddushLevana
-import app.fortyseah.zmanim.NextZman
 import app.fortyseah.zmanim.OmerCount
 import app.fortyseah.zmanim.Sky
 import app.fortyseah.zmanim.ui.res.zman_none
@@ -87,7 +85,7 @@ class FacesTest : ScreenshotTests(::luachPalette) {
     @Test
     fun theNextFaceSaysWhatTheBannerSays() =
         inEveryLanguage { language, _ ->
-            for ((now, matter) in LEADS) {
+            for ((now, matter) in LEADING_MATTERS) {
                 val model = model(now)
                 val at = "$now in $language"
                 val today = model.glance().today
@@ -117,6 +115,7 @@ class FacesTest : ScreenshotTests(::luachPalette) {
             assertTrue(face.isOver, language)
             assertTrue(face.line in card, "${face.line} in $card in $language")
             assertEquals(CAUTION_CHIP, face.ink.chip and RGB, language)
+            assertEquals(string(Res.string.tile_over), model.faces().over, language)
         }
     }
 
@@ -240,7 +239,7 @@ class FacesTest : ScreenshotTests(::luachPalette) {
     fun beforeHeChoseACityThereIsOnlyWhatToDo() =
         inEveryLanguage { language, _ ->
             assertNull(read { faces(null, null, ChanukahLighting.NIGHTFALL) }, language)
-            assertEquals(string(Res.string.widget_no_place), read { noPlaceText() }, language)
+            assertEquals(string(Res.string.widget_no_place), read { noPlaceFace() }.text, language)
         }
 
     private companion object {
@@ -248,20 +247,5 @@ class FacesTest : ScreenshotTests(::luachPalette) {
 
         const val OVER = "2026-12-29T09:20"
         const val LAST_DAYS = "2027-04-26T12:00"
-
-        val LEADS =
-            mapOf(
-                "2026-12-29T08:40" to NextZman::class,
-                "2026-12-29T13:00" to NextZman::class,
-                "2026-12-29T17:30" to NextZman::class,
-                "2026-12-29T23:00" to NextZman::class,
-                "2027-01-01T13:09" to Candles::class,
-                "2027-04-21T09:20" to Chametz::class,
-                "2027-05-16T21:40" to OmerCount::class,
-                "2027-03-21T21:15" to Fast::class,
-                "2027-03-22T11:00" to Fast::class,
-                "2026-12-07T18:30" to Chanukah::class,
-                "2027-01-21T18:40" to KiddushLevana::class,
-            )
     }
 }

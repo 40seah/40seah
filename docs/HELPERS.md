@@ -1284,7 +1284,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `faces`, `Faces`: all that the zmanim app's home screen widgets say at a moment, from an `AtAGlance`, with the app's
   own names of the zmanim. It draws nothing, so it can be read with no screen open.
 - `NextFace`, `DayFace`, `DayRow`, `RestFace`, `ZmanLine`: what each of them says, in their parts.
-- `noPlaceText`: what a widget says before he chose a city.
+- `noPlaceFace`, `NoPlaceFace`: what every widget says before he chose a city.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/widget/FacePictures.kt`
 
@@ -2056,6 +2056,8 @@ multiplatform module has (root `build.gradle.kts`).
   class, as its manifest and its alarms go by the class's name.
 - `AlarmApp`: what an app's `Application` gives it: whether any may show now, which only 40seah asks, the channel's name,
   the button, and `planAhead`.
+- `BroadcastReceiver.finishLater`: does what a broadcast asks for off the main thread, and has the phone keep the app
+  awake until it is done.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidReminders.kt`
 
@@ -2145,6 +2147,7 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 - `everyShita`: every luach time with all its shitos on.
 - `offeredShitos`: a made-up choice of luach times with their shitos, as an app has that does not offer them all.
 - `startingShitos`: every luach time with those of them on at first.
+- `LEADING_MATTERS`: moments in Brooklyn and what leads the zmanim app's banner at each, everything that ever does.
 - `EARLY_TZEIS`: a moment on Shabbos after the Baal HaTanya's tzeis, before Shabbos is out.
 
 ### `testing/src/commonMain/kotlin/app/fortyseah/testing/Clocks.kt`
@@ -2270,9 +2273,10 @@ For a test that needs an Android phone, run by `docker/dev.sh devicetest`. The r
 every such test.
 
 - `PhoneTest`: a test on a phone that lets the app notify. It reads the alarms the phone holds for the app and what the
-  phone shows, has an alarm or a button go off, one from before an update too (`goOffFromBefore`), and waits until the
-  app is done with it, checks that one shows only until it is over, and runs a step on the main thread.
-- `HeldAlarm`: when an alarm goes, and for how long after it may.
+  phone shows, asks its `shell`, has an alarm or a button go off, one from before an update too (`goOffFromBefore`),
+  and waits until the app is done with it, checks that one shows only until it is over, and runs a step on the main
+  thread.
+- `HeldAlarm`: when an alarm goes, for how long after it may, and whether it wakes the phone.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 

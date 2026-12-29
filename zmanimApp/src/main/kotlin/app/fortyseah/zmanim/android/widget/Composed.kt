@@ -17,8 +17,8 @@ import app.fortyseah.design.text.LocalUses24HourClock
 import kotlinx.coroutines.Dispatchers
 
 /**
- * What [content] gives, composed once with no screen open, so that every text of the app can be used. On the main
- * thread.
+ * What [content] gives, composed once on the main thread with no screen open, so that every text of the app can be used.
+ * [context] is the app's or a receiver's: the language of the texts is the process's own.
  */
 internal fun <T> composed(
     context: Context,

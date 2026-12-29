@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See values/widgets.xml. -->
+<resources>
+    <string name="widget_next">הזמן הבא</string>
+    <string name="widget_next_about">הזמן הבא וכמה זמן נשאר</string>
+</resources>

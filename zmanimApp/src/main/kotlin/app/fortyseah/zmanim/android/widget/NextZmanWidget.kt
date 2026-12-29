@@ -1,0 +1,241 @@
+package app.fortyseah.zmanim.android.widget
+
+import android.util.SizeF
+import android.view.View
+import android.widget.RemoteViews
+import androidx.annotation.DimenRes
+import androidx.annotation.IdRes
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
+import androidx.core.widget.RemoteViewsCompat.setTextViewMaxWidth
+import app.fortyseah.luach.ui.widget.NextFace
+import app.fortyseah.zmanim.android.R
+
+/** The next zman: one row at first, and more of the day the larger he makes it. */
+class NextZmanWidget : HomeWidget() {
+    override fun views(
+        drawing: Drawing,
+        size: SizeF,
+    ): RemoteViews {
+        val face = drawing.faces?.next ?: return drawing.message(size)
+        return when {
+            size.height < ONE_ROW -> drawing.row(face, size)
+            size.width < NARROW -> drawing.square(face, size)
+            else -> drawing.large(face, size)
+        }
+    }
+
+    /** The zman, and in a wide one also the zman after it. */
+    private fun Drawing.row(
+        face: NextFace,
+        size: SizeF,
+    ): RemoteViews {
+        val views = layout(R.layout.widget_next_row)
+        val gap = pixels(R.dimen.widget_gap)
+        val (all, height) = setInside(views, size)
+        val after = addAfterBeside(views, face, size, height)
+        val room = if (after == 0) all else all - after - 2 * gap - pixels(R.dimen.widget_line)
+
+        val isUnder = size.width < CHIP_BESIDE && size.height >= CHIP_UNDER
+        val (holder, other) =
+            listOf(R.id.widget_chip_under, R.id.widget_chip_beside).run { if (isUnder) this else reversed() }
+        views.setViewVisibility(other, View.GONE)
+        val chip = addChip(views, holder, face, if (isUnder) room else room / 2)
+        val width = if (isUnder || chip == 0) room else room - chip - gap
+        val words =
+            listOfNotNull(
+                Words(R.id.widget_name, face.short, lines = NAME_LINES),
+                figure(face, R.dimen.widget_figure_row),
+                chipUnder(face).takeIf { isUnder && chip > 0 },
+            )
+        stack(views, words, face.ink.text, width, height, isCentered = true)
+        return frame(size, views)
+    }
+
+    /** The zman after this one at the end of a row. Gives how many pixels wide it is, none without one. */
+    private fun Drawing.addAfterBeside(
+        views: RemoteViews,
+        face: NextFace,
+        size: SizeF,
+        height: Int,
+    ): Int {
+        val after = face.after?.takeIf { size.width >= WIDE }
+        if (after == null) {
+            views.setViewVisibility(R.id.widget_after, View.GONE)
+            return 0
+        }
+        val time =
+            Words(
+                R.id.widget_after_time,
+                struckText(after.time, face.afterIsOver),
+                R.dimen.widget_text_time,
+                isBold = true,
+                said = saidOfOver(after.time, face.afterIsOver),
+            )
+        val words = listOf(Words(R.id.widget_after_name, after.name, lines = 2), time)
+        val width = words.maxOf(::wide).coerceAtMost(pixels(size.width * AFTER_SHARE))
+        words.forEach { views.setTextViewMaxWidth(it.view, width) }
+        stack(views, words, face.ink.text, width, height, isCentered = true)
+        views.setImageViewColorFilter(R.id.widget_divider, face.ink.text)
+        return width
+    }
+
+    /** The zman with its picture, and at the foot the one after it. */
+    private fun Drawing.square(
+        face: NextFace,
+        size: SizeF,
+    ): RemoteViews {
+        val views = layout(R.layout.widget_next_square)
+        val (width, height) = setInside(views, size)
+        views.setIcon(R.id.widget_icon, face.icon, face.ink.text)
+        val picture = pixels(R.dimen.widget_icon) + pixels(R.dimen.widget_gap_small)
+        val name =
+            Words(
+                R.id.widget_name,
+                face.short,
+                R.dimen.widget_text_name,
+                lines = NAME_LINES,
+                start = if (face.icon == null) 0 else picture,
+                beside = listOf(R.id.widget_icon),
+            )
+        val hasChip = addChip(views, R.id.widget_chip_under, face, width) > 0
+        val words = listOfNotNull(name, figure(face, R.dimen.widget_figure_square), chipUnder(face).takeIf { hasChip })
+        val after =
+            after(face)?.copy(
+                lines = 3,
+                start = picture,
+                more = pixels(R.dimen.widget_gap_small),
+                beside = listOf(R.id.widget_after_icon),
+            )
+        views.setIcon(R.id.widget_after_icon, face.after?.icon, face.ink.text)
+        stack(views, words, face.ink.text, width, height, last = after)
+        return frame(size, views)
+    }
+
+    /** The zman in full, over the one that has passed and the one after it, with the day's arc where it has room. */
+    private fun Drawing.large(
+        face: NextFace,
+        size: SizeF,
+    ): RemoteViews {
+        val views = layout(R.layout.widget_next_large)
+        val (width, height) = setInside(views, size)
+        val gap = pixels(R.dimen.widget_gap)
+        val chip = addChip(views, R.id.widget_chip_beside, face, width / 2)
+        val name = Words(R.id.widget_name, face.words, R.dimen.widget_text_title, lines = NAME_LINES)
+        val others =
+            listOfNotNull(
+                figure(face, R.dimen.widget_figure_large)
+                    .copy(
+                        least = R.dimen.widget_figure_least,
+                        end = if (chip == 0) 0 else chip + gap,
+                        beside = listOf(R.id.widget_chip_beside),
+                    ),
+                face.line?.let { Words(R.id.widget_line, it, lines = 2) },
+            )
+        if (face.line == null) views.setViewVisibility(R.id.widget_line, View.GONE)
+        val foot = addFoot(views, face, size)
+
+        val free = height - foot - (others + name).sumOf { high(it, width) }
+        val arc = pixels(R.dimen.widget_arc_height)
+        val isAcross = free >= arc + gap
+        val isBeside = !isAcross && size.width >= ARC_BESIDE && size.height >= Drawing.TALL
+        val wide = if (isBeside) pixels(R.dimen.widget_arc_width) else width
+        val words = listOf(if (isBeside) name.copy(end = wide + gap) else name) + others
+        stack(views, words, face.ink.text, width, height, under = if (isAcross) foot + free else foot)
+
+        val side = pixels(R.dimen.widget_side)
+        val top = (pixels(size.height) - height) / 2
+        val place =
+            when {
+                isAcross -> {
+                    val high = (free - gap).coerceAtMost(pixels(R.dimen.widget_arc_most))
+                    IntRect(IntOffset(side, top + height - foot - (free + high) / 2), IntSize(wide, high))
+                }
+
+                isBeside -> {
+                    IntRect(IntOffset(if (isRtl) side else side + width - wide, top), IntSize(wide, arc))
+                }
+
+                else -> {
+                    null
+                }
+            }
+        return frame(size, views, place)
+    }
+
+    /** The zman that has passed and the one after it, each in its half. Gives how high the foot is, with its line. */
+    private fun Drawing.addFoot(
+        views: RemoteViews,
+        face: NextFace,
+        size: SizeF,
+    ): Int {
+        val color = face.ink.text
+        val passed = face.passed?.takeIf { size.width >= WIDE }
+        val after = after(face)
+        views.setImageViewColorFilter(R.id.widget_divider, color)
+        views.setIcon(R.id.widget_passed_icon, passed?.icon, color)
+        views.setIcon(R.id.widget_after_icon, face.after?.icon, color)
+        if (passed == null) views.setViewVisibility(R.id.widget_passed, View.GONE)
+        if (after == null) views.setViewVisibility(R.id.widget_after, View.GONE)
+        val words = listOfNotNull(passed?.let { Words(R.id.widget_passed_name, zmanText(it), lines = 2) }, after)
+        words.forEach { views.write(it, color) }
+        return pixels(R.dimen.widget_foot) + pixels(R.dimen.widget_line)
+    }
+
+    private fun Drawing.figure(
+        face: NextFace,
+        @DimenRes size: Int,
+    ) = Words(
+        R.id.widget_figure,
+        figureText(face.figure, face.isOver),
+        size,
+        isBold = true,
+        said = saidOfOver(face.figure, face.isOver),
+    )
+
+    private fun Drawing.after(face: NextFace): Words? =
+        face.after?.let {
+            Words(
+                R.id.widget_after_name,
+                zmanText(it, face.afterIsOver),
+                lines = 2,
+                said = saidOfOver("${it.name} ${it.time}", face.afterIsOver),
+            )
+        }
+
+    /** How long is left, in [holder]. Gives how many pixels wide it is, at most [most]; none where it does not say. */
+    private fun Drawing.addChip(
+        views: RemoteViews,
+        @IdRes holder: Int,
+        face: NextFace,
+        most: Int,
+    ): Int {
+        val text = face.chip?.takeIf { showsTimeLeft }
+        if (text == null) views.setViewVisibility(holder, View.GONE)
+        return text?.let { views.addChip(holder, it, face.ink, most, warns = face.isOver) } ?: 0
+    }
+
+    /** The chip as one of the texts under each other, where it [has][addChip] one. */
+    private fun Drawing.chipUnder(face: NextFace) =
+        Words(R.id.widget_chip_under, face.chip.orEmpty(), more = 3 * pixels(R.dimen.widget_chip_edge), isChip = true)
+
+    /** In dp, what a home screen gives a widget: which layout has room for its texts, and for what of them. */
+    private companion object {
+        const val NAME_LINES = 3
+
+        const val ONE_ROW = 110f
+
+        /** Of three cells, whose half is too little for a zman and its time. */
+        const val NARROW = 250f
+
+        /** For the zman after it in a row, and the one before it at the foot. */
+        const val WIDE = 272f
+
+        const val CHIP_UNDER = 70f
+        const val CHIP_BESIDE = 330f
+        const val AFTER_SHARE = 0.3f
+        const val ARC_BESIDE = 340f
+    }
+}

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The sizes of the home screen widgets' layouts, which cannot read Tokens.kt. A text has its size here where there is
+     room, and gets smaller until it fits. Its least is in dp: with the phone's largest text 12 sp is twice as high, and
+     would be cut in the smallest widgets. -->
+<resources>
+    <dimen name="widget_side">16dp</dimen>
+    <dimen name="widget_side_slim">12dp</dimen>
+    <dimen name="widget_edge">14dp</dimen>
+    <dimen name="widget_edge_low">6dp</dimen>
+    <dimen name="widget_gap">12dp</dimen>
+    <dimen name="widget_gap_small">6dp</dimen>
+    <dimen name="widget_chip_side">10dp</dimen>
+    <dimen name="widget_chip_edge">4dp</dimen>
+    <dimen name="widget_line">1dp</dimen>
+    <dimen name="widget_foot">38dp</dimen>
+    <dimen name="widget_icon">16dp</dimen>
+    <!-- The day's arc: small beside a name, or across the widget, as high as there is room up to the last. -->
+    <dimen name="widget_arc_width">124dp</dimen>
+    <dimen name="widget_arc_height">42dp</dimen>
+    <dimen name="widget_arc_most">112dp</dimen>
+    <dimen name="widget_corner">0dp</dimen>
+
+    <dimen name="widget_text_least">12dp</dimen>
+    <!-- Only for Android, which takes no least size over the size itself, as 13 sp is with the phone's smallest text. -->
+    <dimen name="widget_text_floor">8dp</dimen>
+    <dimen name="widget_text_step">1dp</dimen>
+    <dimen name="widget_text">13sp</dimen>
+    <dimen name="widget_text_name">15sp</dimen>
+    <dimen name="widget_text_title">19sp</dimen>
+    <dimen name="widget_text_time">16sp</dimen>
+    <!-- So that the chip beside it has room. -->
+    <dimen name="widget_figure_least">22dp</dimen>
+    <dimen name="widget_figure_row">29sp</dimen>
+    <dimen name="widget_figure_square">34sp</dimen>
+    <dimen name="widget_figure_large">44sp</dimen>
+</resources>

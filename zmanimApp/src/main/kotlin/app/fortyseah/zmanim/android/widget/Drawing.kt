@@ -1,0 +1,163 @@
+package app.fortyseah.zmanim.android.widget
+
+import android.app.PendingIntent
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
+import android.os.Build
+import android.util.SizeF
+import android.view.View
+import android.widget.RemoteViews
+import androidx.annotation.DimenRes
+import androidx.annotation.IdRes
+import androidx.annotation.LayoutRes
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.core.widget.RemoteViewsCompat.setImageViewColorFilter
+import androidx.core.widget.RemoteViewsCompat.setTextViewMaxWidth
+import app.fortyseah.design.theme.Corner
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.luach.ui.theme.SkyInk
+import app.fortyseah.luach.ui.widget.Faces
+import app.fortyseah.luach.ui.widget.NoPlaceFace
+import app.fortyseah.luach.ui.widget.iconPicture
+import app.fortyseah.luach.ui.widget.skyPicture
+import app.fortyseah.zmanim.AtAGlance
+import app.fortyseah.zmanim.android.MainActivity
+import app.fortyseah.zmanim.android.R
+
+/** What one redraw draws from, and the pieces every widget is built of. [faces] is null before he chose a city. */
+internal class Drawing(
+    private val context: Context,
+    private val glance: AtAGlance?,
+    val faces: Faces?,
+    private val noPlace: NoPlaceFace,
+    val isRtl: Boolean,
+    /** Off where the phone may tell the next minute late, as "in 42 min" would then be wrong. */
+    val showsTimeLeft: Boolean,
+) {
+    private val density = Density(context)
+
+    fun pixels(dp: Float): Int = with(density) { dp.dp.roundToPx() }
+
+    fun pixels(
+        @DimenRes size: Int,
+    ): Int = context.resources.getDimensionPixelSize(size)
+
+    fun layout(
+        @LayoutRes layout: Int,
+    ) = RemoteViews(context.packageName, layout)
+
+    /** Sets the edges of what [views], a widget's content, says in [size]. Gives the pixels inside them. */
+    fun setInside(
+        views: RemoteViews,
+        size: SizeF,
+    ): IntSize {
+        val side = pixels(if (size.width < SLIM) R.dimen.widget_side_slim else R.dimen.widget_side)
+        val edge = pixels(if (size.height < TALL) R.dimen.widget_edge_low else R.dimen.widget_edge)
+        views.setViewPadding(R.id.widget_all, side, edge, side, edge)
+        return IntSize(pixels(size.width) - 2 * side, pixels(size.height) - 2 * edge)
+    }
+
+    /** A widget of [size]: the sky, with the day's arc in [arc], and [content] over it. A tap opens Today. */
+    fun frame(
+        size: SizeF,
+        content: RemoteViews,
+        arc: IntRect? = null,
+    ): RemoteViews {
+        // A home screen may give no size before it has drawn the widget.
+        val room = IntSize(pixels(size.width).coerceAtLeast(1), pixels(size.height).coerceAtLeast(1))
+        val sky = skyPicture(glance?.today, room, arc, density, isRtl).asAndroidBitmap()
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) sky.cutCorners(with(density) { Corner.Banner.toPx() })
+        return layout(R.layout.widget_frame).apply {
+            val direction = if (isRtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
+            setInt(android.R.id.background, "setLayoutDirection", direction)
+            setImageViewBitmap(R.id.widget_sky, sky)
+            removeAllViews(R.id.widget_content)
+            addView(R.id.widget_content, content)
+            setOnClickPendingIntent(android.R.id.background, openToday)
+        }
+    }
+
+    private val openToday: PendingIntent by lazy {
+        PendingIntent.getActivity(context, 0, MainActivity.onToday(context), PendingIntent.FLAG_IMMUTABLE)
+    }
+
+    /** What every widget of [size] says before he chose a city. */
+    fun message(size: SizeF): RemoteViews {
+        val views = layout(R.layout.widget_message)
+        val (width, height) = setInside(views, size)
+        val words = Words(R.id.widget_message, noPlace.text, R.dimen.widget_text_time, isBold = true, lines = 4)
+        stack(views, listOf(words), noPlace.ink.text, width, height, isCentered = true)
+        return frame(size, views)
+    }
+
+    /** Shows [icon] in [color], or no picture without one. */
+    fun RemoteViews.setIcon(
+        @IdRes view: Int,
+        icon: LineIcon?,
+        color: Int,
+    ) {
+        if (icon == null) return setViewVisibility(view, View.GONE)
+        setImageViewBitmap(view, iconPicture(icon, pixels(R.dimen.widget_icon), isRtl).asAndroidBitmap())
+        setImageViewColorFilter(view, color)
+    }
+
+    /**
+     * Puts a chip with [text] into [holder], with a mark if it [warns] and has room for one. Gives its width: what it
+     * wants, but at most [most] pixels.
+     */
+    fun RemoteViews.addChip(
+        @IdRes holder: Int,
+        text: String,
+        ink: SkyInk,
+        most: Int,
+        warns: Boolean,
+    ): Int {
+        val words = Words(holder, text)
+        val edges = 2 * pixels(R.dimen.widget_chip_side)
+        val mark = pixels(R.dimen.widget_icon) + pixels(R.dimen.widget_gap_small)
+        val hasMark = warns && wide(words, least = true) + edges + mark <= most
+        val beside = if (hasMark) edges + mark else edges
+        val width = (wide(words) + beside).coerceAtMost(most)
+        val chip = layout(R.layout.widget_chip)
+        chip.setImageViewColorFilter(R.id.widget_pill, ink.chip)
+        chip.setIcon(R.id.widget_warning, LineIcon.WARNING.takeIf { hasMark }, ink.onChip)
+        chip.setTextViewText(R.id.widget_left, text)
+        chip.setTextColor(R.id.widget_left, ink.onChip)
+        chip.setTextViewMaxWidth(R.id.widget_left, width - beside)
+        addView(holder, chip)
+        return width
+    }
+
+    /** What a screen reader says of a time that [isOver], as it does not say that it is struck through; else null. */
+    fun saidOfOver(
+        time: String,
+        isOver: Boolean,
+    ): String? = faces?.takeIf { isOver }?.let { "$time, ${it.over}" }
+
+    companion object {
+        /** In dp, how high and how wide a widget has room for wide edges. */
+        const val TALL = 150f
+        const val SLIM = 150f
+    }
+}
+
+/** Clears what is outside of corners of [radius] pixels. */
+internal fun Bitmap.cutCorners(radius: Float) {
+    val outside =
+        Path().apply {
+            addRoundRect(RectF(0f, 0f, width.toFloat(), height.toFloat()), radius, radius, Path.Direction.CW)
+            toggleInverseFillType()
+        }
+    val clear = Paint(Paint.ANTI_ALIAS_FLAG).apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
+    Canvas(this).drawPath(outside, clear)
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the phone's list of widgets says of each, in the phone's language. -->
+<resources>
+    <string name="widget_next">Next zman</string>
+    <string name="widget_next_about">The next zman, and how long is left</string>
+</resources>

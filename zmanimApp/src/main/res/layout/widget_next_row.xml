@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The texts under each other fill the same room, and the app's code gives each its own place in it. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_all"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:baselineAligned="false"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1">
+
+        <TextView
+            android:id="@+id/widget_name"
+            style="@style/WidgetText" />
+
+        <TextView
+            android:id="@+id/widget_figure"
+            style="@style/WidgetText.Row" />
+
+        <LinearLayout
+            android:id="@+id/widget_chip_under"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="bottom"
+            android:orientation="horizontal" />
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/widget_chip_beside"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/widget_gap" />
+
+    <LinearLayout
+        android:id="@+id/widget_after"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:layout_marginStart="@dimen/widget_gap"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/widget_divider"
+            android:layout_width="@dimen/widget_line"
+            android:layout_height="@dimen/widget_foot"
+            android:layout_marginEnd="@dimen/widget_gap"
+            android:alpha="0.25"
+            android:importantForAccessibility="no"
+            android:src="@android:color/white" />
+
+        <FrameLayout
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent">
+
+            <TextView
+                android:id="@+id/widget_after_name"
+                style="@style/WidgetText"
+                android:layout_width="wrap_content" />
+
+            <TextView
+                android:id="@+id/widget_after_time"
+                style="@style/WidgetText.Time"
+                android:layout_width="wrap_content" />
+        </FrameLayout>
+    </LinearLayout>
+</LinearLayout>

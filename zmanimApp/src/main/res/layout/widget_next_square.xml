@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See widget_next_row.xml. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_all"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_icon"
+        android:layout_width="@dimen/widget_icon"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="center" />
+
+    <TextView
+        android:id="@+id/widget_name"
+        style="@style/WidgetText.Name" />
+
+    <TextView
+        android:id="@+id/widget_figure"
+        style="@style/WidgetText.Square" />
+
+    <LinearLayout
+        android:id="@+id/widget_chip_under"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="bottom"
+        android:orientation="horizontal" />
+
+    <ImageView
+        android:id="@+id/widget_after_icon"
+        android:layout_width="@dimen/widget_icon"
+        android:layout_height="match_parent"
+        android:importantForAccessibility="no"
+        android:scaleType="center" />
+
+    <TextView
+        android:id="@+id/widget_after_name"
+        style="@style/WidgetText" />
+</FrameLayout>

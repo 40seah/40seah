@@ -4,7 +4,6 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Intent
 import app.fortyseah.testing.HeldAlarm
-import app.fortyseah.testing.PhoneTest
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
@@ -16,7 +15,6 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
@@ -28,8 +26,7 @@ import kotlin.time.Duration.Companion.minutes
  * What the phone is given of synthetic alerts. The names that an update has to find again on his phone are written out
  * here, never read from the code.
  */
-class AlertDeliveryTest : PhoneTest() {
-    private val app = context.applicationContext as ZmanimApplication
+class AlertDeliveryTest : ZmanimPhoneTest() {
     private val show = Intent(SHOW).setClassName(context, RECEIVER)
     private val shema = Alert("synthetic-a", AlertOf.OfZman(LuachZman.LATEST_SHEMA), 20)
     private val sunset = Alert("synthetic-b", AlertOf.OfZman(Zman.SUNSET), 0)
@@ -44,15 +41,6 @@ class AlertDeliveryTest : PhoneTest() {
 
     @AfterTest
     fun forget() = change { model.alerts.run { alerts.forEach(::remove) } }
-
-    /** Changes what he set, and waits until the app, which nothing here tells to, has set his alerts again. */
-    private fun change(what: ZmanimApplication.() -> Unit) {
-        val before = app.planning
-        onMain { app.what() }
-        val planning = assertNotNull(app.planning)
-        assertNotSame(before, planning)
-        runBlocking { planning.join() }
-    }
 
     private fun rings() = onMain { app.model.ringsAhead() }
 

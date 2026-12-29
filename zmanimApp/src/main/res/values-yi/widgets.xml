@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- See values/widgets.xml. -->
+<resources>
+    <string name="widget_next">קומענדיגער זמן</string>
+    <string name="widget_next_about">דער קומענדיגער זמן, און וויפיל צייט ס׳איז נאך דא</string>
+</resources>
