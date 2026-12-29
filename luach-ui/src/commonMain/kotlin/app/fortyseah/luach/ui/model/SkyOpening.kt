@@ -5,13 +5,13 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
 /**
- * How the sun or the moon comes to its place on the banner, this long [after] the page opened. Each part of it goes from
+ * How the sun or the moon comes to its place on the banner, this long [after] it began. Each part of it goes from
  * 0 to 1, and all are over once it [LASTS].
  */
 internal class SkyOpening(
     private val after: Duration,
 ) {
-    /** How much of its way it has come, slowing as it arrives. */
+    /** How much of its way it has come, slowing as it arrives; no `Easing`, which cannot say when a share is reached. */
     val way: Float get() = 1 - (1 - part(WAITS, TRAVELS)).pow(SLOWING)
 
     /** A zman's dot [share] of that way along, which lights as it is passed. */

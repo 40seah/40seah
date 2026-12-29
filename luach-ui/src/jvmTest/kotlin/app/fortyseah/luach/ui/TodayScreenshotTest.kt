@@ -127,7 +127,7 @@ class TodayScreenshotTest : LuachScreenshots() {
 
                 whole("hint", model(DAYS.getValue("omer"))) {
                     val opened = it.settle(0)
-                    waits.advance(2.seconds)
+                    waits.advance(4.seconds)
                     // The cards slide to both sides and back.
                     it.settle(it.settle(opened))
                 }

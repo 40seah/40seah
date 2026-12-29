@@ -8,7 +8,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString
@@ -129,7 +132,7 @@ internal fun TodayBanner(
     opens: @Composable (Matter) -> Pair<String, () -> Unit>?,
 ) {
     val sky = SKY.getValue(today.sky)
-    val opening = skyOpening(opened)
+    val played = rememberSaveable { mutableStateOf<Long?>(null) }
     Banner(
         today.cards.map {
             BannerPage(it.coming, matterName(it.matter), it.level == CardLevel.ANNOUNCED, opens(it.matter))
@@ -146,7 +149,7 @@ internal fun TodayBanner(
                 val matter = today.cards[i].matter
                 Words(matter)
                 Spacer(Modifier.weight(1f))
-                Picture(matter, opening, isNaming)
+                Picture(matter, opened, played, isNaming)
             }
         }
     }
@@ -333,7 +336,8 @@ private class Card(
     @Composable
     fun Picture(
         matter: Matter,
-        opening: () -> SkyOpening,
+        opened: Instant,
+        played: MutableState<Long?>,
         isNaming: Boolean,
     ) {
         when (matter) {
@@ -358,7 +362,8 @@ private class Card(
 
             else -> {
                 today.arc?.let {
-                    DayPicture(it, (matter as? Fast)?.takeIf { fast -> !fast.hasBegun }?.at, opening, isNaming)
+                    val begins = (matter as? Fast)?.takeIf { fast -> !fast.hasBegun }?.at
+                    DayPicture(it, begins, skyOpening(opened, played), isNaming)
                 }
             }
         }

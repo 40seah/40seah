@@ -2370,9 +2370,10 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `goesByMagenAvraham`: has it go by the Magen Avraham where the Gra's is later, for a zman over by his shita alone.
 - `goBy`: has it go by one shita of a zman, by its key.
 - `onScreen`: that app on screen while a test works it.
-- `named`: draws a page with the app's own names of the zmanim, as every one of its screens has.
-- `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, on a `WHOLE_PAGE` if asked;
-  `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its row.
+- `named`: draws a page with the app's own names of the zmanim, as every one of its screens has, nothing moving.
+- `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`
+  if asked; `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its
+  row.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/checks/SourceScan.kt`
 

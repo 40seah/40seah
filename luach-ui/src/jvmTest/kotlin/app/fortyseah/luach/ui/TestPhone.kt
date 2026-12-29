@@ -159,7 +159,10 @@ abstract class LuachScreenshots : ScreenshotTests(::luachPalette) {
     }
 }
 
-/** [page] of [model] in this app's colors and with its names of the zmanim, as [LuachApp] draws it, nothing moving. */
+/**
+ * [page] of [model] in this app's colors and with its names of the zmanim, as [LuachApp] draws it, nothing moving. Not in
+ * `AppTheme`, whose clock is the phone's: a sweep has Hebrew on the 24 hour clock.
+ */
 internal fun named(
     model: LuachModel,
     page: @Composable (LuachModel) -> Unit,

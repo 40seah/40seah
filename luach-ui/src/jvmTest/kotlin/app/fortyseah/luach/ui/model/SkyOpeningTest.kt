@@ -1,5 +1,7 @@
 package app.fortyseah.luach.ui.model
 
+import app.fortyseah.luach.ui.today.STARS
+import app.fortyseah.luach.ui.today.TWINKLING
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -9,9 +11,11 @@ import kotlin.time.Duration.Companion.milliseconds
 class SkyOpeningTest {
     private val moments = (0L..SkyOpening.LASTS.inWholeMilliseconds).map { it.milliseconds }
 
-    /** Every part of the opening [after] so long, with the most stars and twinkles the picture has. */
+    /** Every part of the opening [after] so long, with every star and twinkle of the picture. */
     private fun parts(after: Duration) =
-        with(SkyOpening(after)) { listOf(way, lit(1f), glow) + (0..7).map(::out) + (0..2).map(::twinkle) }
+        with(SkyOpening(after)) {
+            listOf(way, lit(1f), glow) + STARS.indices.map(::out) + (0..<TWINKLING).map(::twinkle)
+        }
 
     @Test
     fun everyPartStartsFromNothingAndIsOverAtTheEnd() {

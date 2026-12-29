@@ -10,11 +10,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -116,16 +113,21 @@ private fun DrawScope.drawWay(
     drawLine(quiet, Offset(0f, y), Offset(size.width, y), unit)
 }
 
-/** The opening of the sky, which plays once each time the app is [opened], not as he comes back from another page. */
+/**
+ * The opening of the sky, which plays the first time he sees it whole after the app is [opened]. [played] keeps the
+ * opening of the app that it last played for, across the banner's cards and the app's pages.
+ */
 @Composable
-internal fun skyOpening(opened: Instant): () -> SkyOpening {
+internal fun skyOpening(
+    opened: Instant,
+    played: MutableState<Long?>,
+): () -> SkyOpening {
     val opening = opened.toEpochMilliseconds()
     val still = LocalReduceMotion.current
-    var played by rememberSaveable { mutableStateOf<Long?>(null) }
-    val passed = remember(opening) { Animatable(if (still || played == opening) 1f else 0f) }
+    val passed = remember(opening) { Animatable(if (still || played.value == opening) 1f else 0f) }
     LaunchedEffect(passed) {
-        played = opening
         if (passed.value < 1) passed.animateTo(1f, playing(SkyOpening.LASTS))
+        played.value = opening
     }
     return { SkyOpening(SkyOpening.LASTS * passed.value.toDouble()) }
 }
@@ -355,7 +357,7 @@ private const val CANDLE_FOOT = 74f
 private const val MENORAH_WIDTH = (NIGHTS + 1) * CANDLE_GAP
 
 /** A few stars, in the order they come out: how far across the sky, how far down it, and how large. */
-private val STARS =
+internal val STARS =
     listOf(
         Triple(0.33f, 34f, 0.9f),
         Triple(0.77f, 52f, 0.9f),
@@ -368,5 +370,5 @@ private val STARS =
     )
 
 /** How many of them twinkle, the last and largest, and how far their light then reaches. */
-private const val TWINKLING = 3
+internal const val TWINKLING = 3
 private const val RAY = 8f

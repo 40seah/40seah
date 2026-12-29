@@ -263,7 +263,8 @@ fun PassedBar(
 /** The margins of a banner's card. */
 val BannerPadding = Space.Large
 
-private const val HINT_AFTER = 1500L
+/** Once what opens on the cards, such as the sun on its way, has come to rest. */
+private const val HINT_AFTER = 3500L
 private const val STILL_HINT_AFTER = 400L
 private const val HINT_LASTS = 3800L
 

@@ -640,9 +640,10 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         }
     }
 
-    /** How far across the page the sun stands, in px: nothing else on it is as gold and as far along. */
+    /** How far across the page its last gold is, in px: the sun, unless a zman past it is lit. */
     private fun AppScene.sun(): Int = pixels { page -> page.pixelsOf(SkyLight.SUN).maxOf { it.x } }
 
+    /** At 11:20 what is still ahead, from chatzos on, stands past the middle of the page and is not lit. */
     @Test
     fun theSunComesAcrossAsTheAppOpensAndStandsInItsPlaceAsHeComesBackToThePage() {
         val app = TestApp()
@@ -650,6 +651,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         onToday(model) {
             render()
             val there = sun()
+            assertTrue(there < TestWindow.PHONE.width / 2, "$there")
             model.selectTab(LuachTab.ZMANIM)
             render()
             model.selectTab(LuachTab.TODAY)
@@ -666,13 +668,29 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     @Test
     fun withLessMotionTheSunIsInItsPlaceAtOnce() {
         val app = TestApp().apply { phone.reduceMotion = true }
-        drawingApp(content = { LuachApp(app.openAt()) }) {
+        val model = app.openAt()
+        drawingApp(content = { LuachApp(model) }) {
             render(frames = 0)
             val first = sun()
             render()
             assertEquals(sun(), first)
         }
     }
+
+    @Test
+    fun whereAnotherPictureLeadsTheSkyOpensOnceHeGoesToTheArc() =
+        onToday(TestApp("2027-01-21T18:40").openAt()) {
+            act(string(Res.string.kiddush_levana_last), "Chatzos halaylah")
+
+            fun besideTheMoon() =
+                pixels { page ->
+                    val edge = page.pixelsOf(SkyLight.MOON).maxBy { it.x }
+                    page.getColor(edge.x + IN_THE_GLOW, edge.y)
+                }
+            val glowing = besideTheMoon()
+            render()
+            assertNotEquals(besideTheMoon(), glowing, "it had come to rest before he saw it")
+        }
 
     @Test
     fun theScreenStaysOnOnlyUntilHeLeavesThePage() =
@@ -739,13 +757,13 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         val levana = string(Res.string.kiddush_levana)
         onToday(app.openAt()) {
             assertFalse(levana in texts(), "${texts()}")
-            after(seconds = 1.6)
+            after(seconds = 3.6)
             assertTrue(levana in texts(), "${texts()}")
             after(seconds = 4.0)
             assertFalse(levana in texts(), "it goes once it was read")
         }
         onToday(app.open()) {
-            after(seconds = 1.6)
+            after(seconds = 3.6)
             assertFalse(levana in texts(), "${texts()}")
         }
     }
@@ -773,6 +791,9 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         /** In px: clear of the pin and the bin, and over the bar of tabs. */
         const val EDGE = 30f
         const val PAST_THE_TABS = 100f
+
+        /** In px from the moon's edge, where its glow is still strong. */
+        const val IN_THE_GLOW = 6
 
         /** Of the tiles he starts with, those still ahead at 11:20 and the first of those that passed. */
         val TILES = listOf("Plag", "Shkiah", "Tzeis", "Tefillah")
