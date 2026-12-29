@@ -2,9 +2,9 @@ package app.fortyseah.ui
 
 import app.fortyseah.design.phone.IosDisplay
 import app.fortyseah.design.phone.openSettings
+import app.fortyseah.shell.PhoneNotification
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.ReminderSpan
-import app.fortyseah.ui.text.ScheduledNotification
 import app.fortyseah.ui.text.backupReminders
 import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.reminderDoneLabel
@@ -131,7 +131,7 @@ internal object IosReminders {
                                 seconds,
                                 repeats = false,
                             )
-                        it to trigger
+                        it.notification to trigger
                     }
             // By the phone's own clock, so in another time zone too none comes on Shabbos.
             val backups =
@@ -145,9 +145,9 @@ internal object IosReminders {
                             calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian)
                         }
                     val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(time, repeats = false)
-                    backup to trigger
+                    backup.notification to trigger
                 }
-            val upcoming: List<Pair<ScheduledNotification, UNNotificationTrigger>> = reminders + backups
+            val upcoming: List<Pair<PhoneNotification, UNNotificationTrigger>> = reminders + backups
             val done =
                 UNNotificationAction.actionWithIdentifier(
                     DONE,
@@ -157,7 +157,7 @@ internal object IosReminders {
             // Locked, iOS shows only the app's name and the category's placeholder, unless previews are set to Always.
             val categories =
                 upcoming.map { it.first }.distinctBy { it.category }.map {
-                    val actions = if (it.done == null) emptyList() else listOf(done)
+                    val actions = if (it.button == null) emptyList() else listOf(done)
                     UNNotificationCategory.categoryWithIdentifier(
                         it.category,
                         actions,
@@ -175,7 +175,7 @@ internal object IosReminders {
                         setBody(notification.text.body)
                         setSound(UNNotificationSound.defaultSound)
                         setCategoryIdentifier(notification.category)
-                        notification.done?.let { setUserInfo(it.toMap<Any?, Any?>()) }
+                        notification.button?.let { setUserInfo(it.toMap<Any?, Any?>()) }
                     }
                 center.addNotificationRequest(
                     UNNotificationRequest.requestWithIdentifier(notification.key, content, trigger),
@@ -185,8 +185,8 @@ internal object IosReminders {
         }
 
     /** One for each lock-screen word ("Reminder", "Shabbos", "Yom Tov"), and for each with Done. */
-    private val ScheduledNotification.category: String
-        get() = (if (done == null) "reminder:" else "bedikah:") + text.public
+    private val PhoneNotification.category: String
+        get() = (if (button == null) "reminder:" else "bedikah:") + text.public
 
     /** The notification center's calls: a reminder comes with the app open, Done or the link in Settings is tapped. */
     private class NotificationEvents :

@@ -595,14 +595,12 @@ beside its own.
 
 These are for a notification's wording, outside any screen, and for Today's notifications card.
 
-- `NotificationText`, `title`, `body`: a notification's locked and unlocked faces, and its unlocked text split
-  into a title and a body for phones that show them apart.
 - `reminderText`: a reminder's words, each time with its city where one is given ("5:17 PM - Brooklyn").
 - `reminderChannelName`: the channel's name.
 - `reminderDoneLabel`: the Done action that checks a bedikah off from its reminder.
-- `ScheduledNotification`: what both kinds below give a phone's scheduler: a key, the text and what Done checks off.
 - `ScheduledReminder`, `scheduledReminders`: the reminder schedule in words, read from the model, for each phone's
-  scheduler, with what a bedikah's Done checks off; over as many days as the phone needs set ahead.
+  scheduler, with what a bedikah's Done checks off; over as many days as the phone needs set ahead. `notification`, of
+  these and of the backups, is what `shell` is handed.
 - `ScheduledBackup`, `backupReminders`: the reminders to open the app, for a phone that may stop the others while it
   goes unopened.
 - `RecentNotifications`, `recentNotifications`, `CardNotification`: Today's notifications card in words, the next
@@ -1901,6 +1899,14 @@ multiplatform module has (root `build.gradle.kts`).
 - `PhoneApp`, `appVersion`: what the phone says of the app that runs on it; an app's `Platform` is one.
 - `release`: the app's version without the `+` build CI adds to a test build, as the changelogs name it.
 
+### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneNotification.kt`
+
+- `PhoneNotification`: what an app hands either phone to show: its words, when, until when, how exact, and its button.
+- `NotificationText`, `title`, `body`: a notification's locked and unlocked faces, and its unlocked text split
+  into a title and a body for phones that show them apart.
+- `NotificationTime`: a moment (`At`), or a time on the phone's own clock wherever it is (`OnPhoneClock`).
+- `NotificationTiming`, `window`: how near its time one has to come, and between when a phone may show it.
+
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/WhatsNew.kt`
 
 - `WhatsNew`, `notes`: an update from the version last shown to the one running, and the sections of a changelog it
@@ -1940,6 +1946,20 @@ multiplatform module has (root `build.gradle.kts`).
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidApp.kt`
 
 - `AndroidApp`: `PhoneApp` on Android, which an app's own phone delegates to.
+
+### `shell/src/androidMain/kotlin/app/fortyseah/shell/PhoneAlarms.kt`
+
+- `PhoneAlarms`, `replace`, `show`, `exactAllowed`: an app's alarms, set in place of the last ones, and the notifications
+  they show. One that came before its moment is not set again.
+- `AlarmStyle`: an app's own names for its alarms, and its notifications' icon, color and privacy. 40seah's is
+  `REMINDERS`, beside `ReminderReceiver`.
+
+### `shell/src/androidMain/kotlin/app/fortyseah/shell/AlarmReceiver.kt`
+
+- `AlarmReceiver`: what the phone wakes for an alarm, a notification's button and a restart. An app's own is an empty
+  class, as its manifest and its alarms go by the class's name.
+- `AlarmApp`: what an app's `Application` gives it: whether one may still show, the channel's name, the button, and
+  `planAhead`.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AppActivity.kt`
 

@@ -84,7 +84,7 @@ class AndroidPlatform(
     override val notificationsAllowed: Boolean
         get() {
             val manager = activity.getSystemService(NotificationManager::class.java)
-            val channel = manager.getNotificationChannel(ReminderScheduler.CHANNEL)
+            val channel = manager.getNotificationChannel(REMINDERS.channel)
             return manager.areNotificationsEnabled() && channel?.importance != NotificationManager.IMPORTANCE_NONE
         }
 

@@ -361,7 +361,8 @@ set_date() {
 # The tests that need a phone, on a morning of :testkit's sample histories, a Sunday.
 device_tests() {
   set_date "2026-12-06 13:00"
-  ./gradlew :data:connectedAndroidDeviceTest :androidApp:connectedDebugAndroidTest "$@"
+  ./gradlew :data:connectedAndroidDeviceTest :shell:connectedAndroidDeviceTest \
+    :androidApp:connectedDebugAndroidTest "$@"
 }
 
 # phone_lockscreen <show notifications> <show their text>, each 1 or 0.

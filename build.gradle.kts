@@ -90,7 +90,23 @@ subprojects {
         }
 
         // The multiplatform Android plugin has no lint of its own; an app's lint reads what this one finds.
-        pluginManager.withPlugin("com.android.kotlin.multiplatform.library") { apply(plugin = "com.android.lint") }
+        pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
+            apply(plugin = "com.android.lint")
+            if (file("src/androidDeviceTest").isDirectory) {
+                configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
+                    targets
+                        .withType<com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget>()
+                        .configureEach { withDeviceTest { instrumentationRunner = phoneTestRunner } }
+                    sourceSets.named("androidDeviceTest") {
+                        kotlin.srcDir(phoneTests)
+                        dependencies {
+                            implementation(project(":testkit"))
+                            phoneTestLibraries.forEach { implementation(it) }
+                        }
+                    }
+                }
+            }
+        }
 
         // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. Each
         // module with text gets values-he and values-yi copied under each old code, and an app's own its changelogs.
