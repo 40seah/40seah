@@ -24,11 +24,11 @@ enum class RavLine : LeftToRav {
 }
 
 /**
- * A question for her rav whose stricter side is a default until he answers (ADRs 0086, 0087). Its name is the stored
- * key of his answer: never rename one once released, nor drop one that a phone may hold an answer to.
+ * A question a minhag may leave to her rav, its stricter side kept until he answers (ADRs 0086, 0087 and 0147). Its
+ * name is the stored key of his answer: never rename a released one, nor drop one a phone may hold an answer to.
  */
 enum class RavQuestion : LeftToRav {
-    /** A weekday vest is found at three periods, kept lechumra until the fourth (BB 30:1). */
+    /** Whether three periods on one weekday set a vest (TK 24:77 to 78). */
     WEEKDAY_VEST,
 
     /** A vest kavua's onah that passes with no bedikah does not count toward uprooting it. */

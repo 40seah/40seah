@@ -155,6 +155,19 @@ class RemindersTest {
     }
 
     @Test
+    fun aMorningBedikahIsRemindedOfFromSunriseThoughOneFromDawnCounts() {
+        // SSH 196:4:1 and BB 16:1 n. ב: best after sunrise. A reminder set for 4:00 AM, on Sunday, December 6, day 3.
+        val early = everyReminderOn.copy(bedikahTime = LocalTime(4, 0))
+        val at =
+            schedule(separation, Instant.parse("2026-12-06T05:00:00Z"), early)
+                .ahead
+                .bedikos()
+                .first()
+                .at
+        assertEquals(clock.boundaries(LocalDate(2026, 12, 6), brooklyn).sunrise, at)
+    }
+
+    @Test
     fun aBedikahBestMadeADayLaterIsRemindedThatMorningOrAroundShabbosAndYomTov() {
         /** When she is reminded of the bedikah of day 30 after a period at [onset], five days before it. */
         fun reminded(

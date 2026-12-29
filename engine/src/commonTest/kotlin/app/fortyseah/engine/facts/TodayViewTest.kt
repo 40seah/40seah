@@ -135,6 +135,31 @@ class TodayViewTest {
     }
 
     @Test
+    fun ofTwoLinesTheOneThatAsksComesFirstButAHefsekThatDidNotCountBeforeBoth() {
+        fun first(vararg kinds: FlagKind) = Caution.of(kinds.map { Flag(it, flaggedAt) })
+        assertEquals(
+            Caution.HEFSEK_LATE_ASK_RAV,
+            first(FlagKind.HEFSEK_AGAIN, FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV),
+        )
+        assertEquals(
+            Caution.BEIN_HASHMASHOS_ASK_RAV,
+            first(FlagKind.HEFSEK_AFTER_SUNSET, FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV),
+        )
+        assertEquals(
+            Caution.VEST_ON_MIKVAH_NIGHT_ASK_RAV,
+            first(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV),
+        )
+        assertEquals(
+            Caution.HEFSEK_TOO_EARLY,
+            first(FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV, FlagKind.HEFSEK_TOO_EARLY),
+        )
+        assertEquals(
+            Caution.HEFSEK_NOT_CLEAN,
+            first(FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV, FlagKind.HEFSEK_NOT_CLEAN),
+        )
+    }
+
+    @Test
     fun aQuestionForHerRavIsAMarkThatNeverHidesALine() {
         // Synthetic: a night sighting in Shevat 5787, whose day 29 is asked about each time.
         val h = History().apply { sighting("2027-01-09T21:00") }
@@ -248,7 +273,12 @@ class TodayViewTest {
         // Moved for an onah onto the night of day 31: one line says both.
         val moved = Flag(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, at)
         assertEquals(Caution.MOVED_FOR_ONAH, Caution.of(listOf(moved)))
-        assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(moved, Flag(FlagKind.DAY_31_ON_MIKVAH_NIGHT, at))))
+        val day31 = Flag(FlagKind.DAY_31_ON_MIKVAH_NIGHT, at)
+        assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(moved, day31)))
+        assertEquals(Caution.DAY_31_ON_MIKVAH_NIGHT, Caution.of(listOf(day31)))
+        // The same where the first move is itself asked.
+        val movedAsked = Flag(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV, at)
+        assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(movedAsked, day31)))
         // A second hefsek after travel: the question for her rav comes before "another hefsek".
         assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.of(soonerAfterTravel))
     }

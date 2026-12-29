@@ -32,14 +32,14 @@ class Rule internal constructor(
     private val write: (HalachicSettings, String) -> HalachicSettings,
     /** The question a minhag may leave to her rav, if any: there only his answer sets the rule (ADR 0087). */
     val question: RavQuestion? = null,
-    /** What stands while he is to be asked each time, where a minhag that left it to him now follows its sefer. */
-    private val whileAsked: String? = null,
+    /** What stands in any minhag while he is to be asked each time: the stricter side, or null for the value it has. */
+    private val whileAsked: (HalachicSettings) -> String? = { null },
 ) {
     fun value(settings: HalachicSettings): String = read(settings)
 
     /** The option her rav's answer in [settings] sets, or null where he gave none, or leaves the rule as it is. */
     fun answered(settings: HalachicSettings): String? =
-        settings.ravAnswers[question]?.let { if (it == RAV_EACH_TIME) whileAsked else it }
+        settings.ravAnswers[question]?.let { if (it == RAV_EACH_TIME) whileAsked(settings) else it }
 
     /** [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit. */
     fun with(
@@ -73,7 +73,7 @@ object SettingsCodec {
             noinline read: (T) -> E,
             noinline write: (T, E) -> T,
             question: RavQuestion? = null,
-            whileAsked: E? = null,
+            noinline whileAsked: (E) -> E? = { null },
         ) = Rule(
             "$prefix.$name",
             group,
@@ -81,7 +81,7 @@ object SettingsCodec {
             { optionKey(read(get(it))) },
             { s, v -> put(s, write(get(s), enumValueOf<E>(v.uppercase().replace('-', '_')))) },
             question,
-            whileAsked?.let { optionKey(it) },
+            { s -> whileAsked(read(get(s)))?.let { optionKey(it) } },
         )
     }
 
@@ -119,7 +119,7 @@ object SettingsCodec {
             }, { r, v -> r.copy(sightingAfterSunset = v) }, RavQuestion.SIGHTING_AFTER_SUNSET),
             hefsek.choice<BedikahFrom>("bedikah-from", {
                 it.bedikahFrom
-            }, { r, v -> r.copy(bedikahFrom = v) }, RavQuestion.BEDIKAH_BEFORE_SUNRISE, BedikahFrom.SUNRISE),
+            }, { r, v -> r.copy(bedikahFrom = v) }, RavQuestion.BEDIKAH_BEFORE_SUNRISE, { BedikahFrom.SUNRISE }),
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
             }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY),
@@ -134,20 +134,26 @@ object SettingsCodec {
             }, { r, v -> r.copy(day31OnMikvahNight = v) }, RavQuestion.DAY_31_ON_MIKVAH_NIGHT),
             sep.choice<MovedOntoYomTov>("moved-onto-yom-tov", {
                 it.movedOntoYomTov
-            }, { r, v -> r.copy(movedOntoYomTov = v) }, RavQuestion.MOVED_ONTO_YOM_TOV, MovedOntoYomTov.MOVES),
+            }, { r, v -> r.copy(movedOntoYomTov = v) }, RavQuestion.MOVED_ONTO_YOM_TOV, { MovedOntoYomTov.MOVES }),
             sep.choice<TishaBavPutOff>("tisha-bav-put-off", {
                 it.tishaBavPutOff
             }, { r, v -> r.copy(tishaBavPutOff = v) }, RavQuestion.TISHA_BAV_PUT_OFF),
             onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
             onahTimes.choice<Kept>("twelve-hours", { it.twelveHours }, { r, v -> r.copy(twelveHours = v) }),
-            zmanim.choice<Dawn>("dawn", { it.dawn }, { r, v -> r.copy(dawn = v) }, RavQuestion.EARLY_DAWN),
+            zmanim.choice<Dawn>("dawn", {
+                it.dawn
+            }, { r, v -> r.copy(dawn = v) }, RavQuestion.EARLY_DAWN, { Dawn.DEGREES_19_8 }),
             onah.choice<BeinHashmashosSighting>("bein-hashmashos-onset", {
                 it.beinHashmashosSighting
             }, { r, v -> r.copy(beinHashmashosSighting = v) }),
             onah.choice<BedikahBlood>("bedikah-blood", { it.bedikahBlood }, { r, v -> r.copy(bedikahBlood = v) }),
             onah.choice<FindingsSetAVest>("findings-set-a-vest", {
                 it.findingsSetAVest
-            }, { r, v -> r.copy(findingsSetAVest = v) }, RavQuestion.FINDINGS_SET_A_VEST, FindingsSetAVest.LECHUMRA),
+            }, { r, v ->
+                r.copy(
+                    findingsSetAVest = v,
+                )
+            }, RavQuestion.FINDINGS_SET_A_VEST, { FindingsSetAVest.LECHUMRA }),
             onah.choice<OnahRestriction>("during-the-onah", {
                 it.onahRestriction
             }, { r, v -> r.copy(onahRestriction = v) }),
@@ -178,7 +184,8 @@ object SettingsCodec {
                 { it.orZaruaBeforeBeinonis },
                 { r, v -> r.copy(orZaruaBeforeBeinonis = v) },
                 RavQuestion.ONAH_BEFORE_BEINONIS,
-                OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET,
+                // After every onset is stricter still.
+                { own -> OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET.takeUnless { own == OrZaruaBeforeBeinonis.ALWAYS } },
             ),
             orZarua.choice<Kept>("or-zarua-carried-over", {
                 it.orZaruaCarriedOver
@@ -195,7 +202,7 @@ object SettingsCodec {
                 { it.kavuaPastShortMonth },
                 { r, v -> r.copy(kavuaPastShortMonth = v) },
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
-                KavuaPastShortMonth.LECHUMRA,
+                { KavuaPastShortMonth.LECHUMRA },
             ),
             hachodesh.choice<YomHachodeshAfterNewFlow>("yom-hachodesh-after-new-flow", {
                 it.yomHachodeshAfterNewFlow
@@ -224,7 +231,7 @@ object SettingsCodec {
             }, { r, v -> r.copy(kavuaAfterChanges = v) }),
             ves.choice<WeekdayVest>("weekday-vest", {
                 it.weekdayVest
-            }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST, WeekdayVest.THREE_PERIODS),
+            }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST, { WeekdayVest.THREE_PERIODS }),
             life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),
@@ -237,7 +244,7 @@ object SettingsCodec {
                 { it.kavuaWithin24Months },
                 { r, v -> r.copy(kavuaWithin24Months = v) },
                 RavQuestion.KAVUA_WITHIN_24_MONTHS,
-                KavuaWithin24Months.LECHUMRA,
+                { KavuaWithin24Months.LECHUMRA },
             ),
         )
 

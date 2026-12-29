@@ -22,7 +22,7 @@ import kotlinx.datetime.plus
 internal class KavuaFinder(
     private val ves: VestosRules,
     private val fixed: FixedRules,
-    /** Her answers, with her rav, to the patterns suggested. */
+    /** Her answers to the patterns suggested. */
     private val decided: List<KavuaDecision>,
     private val flags: MutableSet<Flag>,
     private val record: VestRecord,

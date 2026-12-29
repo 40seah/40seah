@@ -262,7 +262,7 @@ class TabsScreenshotTest : ScreenshotTests() {
     ) {
         val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T16:55") }) }
         val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
-        themed("settings-rav-none-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
+        lightAndDark("settings-rav-none-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
         model.settings.choosePreset(PresetId.SHULCHAN_ARUCH)
         assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }

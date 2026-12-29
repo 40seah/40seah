@@ -1,5 +1,6 @@
 package app.fortyseah.engine.calculator
 
+import app.fortyseah.engine.rules.BeinHashmashosSighting
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryDay
@@ -208,8 +209,12 @@ internal class SeparationWalk(
                 sep.sightingAfterSunset == SightingAfterSunset.EARLIER_DAY ||
                     RavQuestion.SIGHTING_AFTER_SUNSET in openForRav
             val kind =
-                if (asks) FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV else FlagKind.BEIN_HASHMASHOS_SIGHTING
-            flags += Flag(kind, e.at, e.id)
+                when {
+                    asks -> FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV
+                    ves.beinHashmashosSighting == BeinHashmashosSighting.NIGHT_ONLY -> FlagKind.BEIN_HASHMASHOS_SIGHTING
+                    else -> null
+                }
+            kind?.let { flags += Flag(it, e.at, e.id) }
         }
         // Only where the options part: a first sighting before Rabbeinu Tam's bein hashmashos (BB 14:3 to 4).
         val parts = state == PeriodKind.PERMITTED && !item.moment.isRabbeinuTamBeinHashmashos
@@ -337,14 +342,14 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.HEFSEK_NOT_CLEAN, e.at, e.id)
             return
         }
+        if (tooEarly) {
+            flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
+            return
+        }
         if (item.moment.onah == Onah.NIGHT) {
             // After the night began, at sunset: it is already the next Hebrew day.
             val asks = RavLine.HEFSEK_AFTER_SUNSET in openForRav
             flags += Flag(if (asks) FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV else FlagKind.HEFSEK_AFTER_SUNSET, e.at, e.id)
-        }
-        if (tooEarly) {
-            flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
-            return
         }
         entryDays[e.id] = EntryDay(day)
         // Another hefsek after the first: she counts anew from it (Code of Jewish Family Purity, p. 33).

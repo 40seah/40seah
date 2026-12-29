@@ -177,7 +177,7 @@ class AppModelTest {
 
     @Test
     fun herRavsAnswerEndsItsQuestionAndCanBeTakenBack() {
-        // Synthetic: a sighting a few minutes after sunset counts for the next day by the stricter default.
+        // Synthetic: a sighting a few minutes after sunset counts for the next day until he answers.
         model.settings.choosePreset(PresetId.SHULCHAN_ARUCH)
         store.add(History(brooklyn).apply { sighting("2026-11-29T16:45") })
         now = Instant.parse("2026-11-30T15:00:00Z")

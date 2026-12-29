@@ -8,10 +8,10 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.bedikahDeadline
-import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.cycleAt
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.keptOn
+import app.fortyseah.engine.rules.morningBedikahFrom
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.places.Place
@@ -149,7 +149,7 @@ internal fun occasions(
                         cycle.bedikahDayNumber(it),
                         deadline.roundedEarlier(),
                         deadline,
-                        clock.bedikahStart(it, place, settings.separation.bedikahFrom),
+                        clock.morningBedikahFrom(it, place),
                         times,
                     )
             }

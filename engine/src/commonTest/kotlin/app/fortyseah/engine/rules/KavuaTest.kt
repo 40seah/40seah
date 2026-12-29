@@ -751,16 +751,11 @@ class KavuaTest {
         // Two sooner periods, 19 April with no bedikah, and one later.
         val h = every20Days().apply { sightings("10:00", "2027-03-15", "2027-03-31", "2027-04-25") }
 
-        val each = mapOf(RavQuestion.UPROOTING_WITHOUT_BEDIKAH to RAV_EACH_TIME)
-
-        fun asked(changes: KavuaAfterChanges) =
-            RavQuestion.UPROOTING_WITHOUT_BEDIKAH in
-                h
-                    .timeline(
-                        "2027-04-01",
-                        "2027-04-30",
-                        goneNeedingABedikah { it.copy(kavuaAfterChanges = changes) }.copy(ravAnswers = each),
-                    ).ravQuestions()
+        fun asked(changes: KavuaAfterChanges): Boolean {
+            val uprooting = RavQuestion.UPROOTING_WITHOUT_BEDIKAH
+            val settings = askedEachTime(uprooting, goneNeedingABedikah { it.copy(kavuaAfterChanges = changes) })
+            return uprooting in h.timeline("2027-04-01", "2027-04-30", settings).ravQuestions()
+        }
         assertTrue(asked(KavuaAfterChanges.COMES_BACK))
         assertFalse(asked(KavuaAfterChanges.GONE))
     }

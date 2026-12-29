@@ -320,6 +320,20 @@ class HalachicClockTest {
     }
 
     @Test
+    fun whatIsDoneByDayGoesByTheLaterDawnOnlyWhereTheEarlierIsUsed() {
+        // Yisroel Vehazmanim 1:6, p. ב. In Helsinki's June the sun reaches neither, so 72 minutes stand for 90.
+        fun clock(dawn: Dawn) = HalachicClock(TimeRules(dawn = dawn))
+        listOf(LocalDate(2027, 1, 8) to brooklyn, LocalDate(2027, 6, 21) to TestPlaces.helsinki).forEach { (date, at) ->
+            val later = clock(Dawn.DEGREES_16_1).boundaries(date, at).dawn
+            assertTrue(clock(Dawn.DEGREES_19_8).boundaries(date, at).dawn < later, at.label)
+            assertEquals(later, clock(Dawn.DEGREES_19_8).dawnForTheDay(date, at), at.label)
+            (Dawn.entries - Dawn.DEGREES_19_8).map(::clock).forEach {
+                assertEquals(it.boundaries(date, at).dawn, it.dawnForTheDay(date, at), "${it.rules.dawn}, ${at.label}")
+            }
+        }
+    }
+
+    @Test
     fun configurableTwilightRules() {
         val rules =
             TimeRules(

@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.testing.askedEachTime
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -24,15 +25,13 @@ class RavQuestionsTest {
         val sunset = SettingsCodec.ruleFor(RavQuestion.SIGHTING_AFTER_SUNSET)!!
         assertTrue(sunset.setByRav(sephardi))
         assertFalse(sunset.setByRav(chassidish))
-        val answers = mapOf(RavQuestion.SIGHTING_AFTER_SUNSET to RAV_EACH_TIME)
-        assertTrue(sunset.setByRav(SettingsCodec.withRavAnswers(chassidish, answers)))
+        assertTrue(sunset.setByRav(askedEachTime(RavQuestion.SIGHTING_AFTER_SUNSET)))
     }
 
     @Test
     fun thePageListsWhatIsRaisedThenTheOtherOpenRulesThenHisAnswers() {
-        val rme = Presets.of(PresetId.MORDECHAI_ELIYAHU)
-        val answered = SettingsCodec.withRavAnswers(rme, mapOf(RavQuestion.MISSED_BEDIKAH_DAY to RAV_EACH_TIME))
-        val page = ravPage(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), answered)
+        val rme = askedEachTime(RavQuestion.MISSED_BEDIKAH_DAY, PresetId.MORDECHAI_ELIYAHU)
+        val page = ravPage(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), rme)
         assertEquals(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), page.raised)
         assertEquals(listOf(RavQuestion.FINDINGS_SET_A_VEST), page.others)
         assertEquals(mapOf(RavQuestion.MISSED_BEDIKAH_DAY to RAV_EACH_TIME), page.answered)
@@ -52,16 +51,11 @@ class RavQuestionsTest {
         fun answered(answer: String) = SettingsCodec.withRavAnswers(chassidish, mapOf(day29 to answer))
         assertTrue(changedByRav(day29, answered("always")))
         assertFalse(changedByRav(day29, answered("never")), "the preset's own value")
-        assertFalse(changedByRav(day29, answered(RAV_EACH_TIME)))
-        assertFalse(
-            changedByRav(
-                RavQuestion.MONTHS_AFTER_A_BIRTH,
-                SettingsCodec.withRavAnswers(
-                    chassidish,
-                    mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to RAV_NOTED),
-                ),
-            ),
-        )
+        // Asked each time the stricter side stands, which is not Chassidish's own but is General Ashkenazi's.
+        assertTrue(changedByRav(day29, askedEachTime(day29)))
+        assertFalse(changedByRav(day29, askedEachTime(day29, PresetId.GENERAL_ASHKENAZI)))
+        val months = RavQuestion.MONTHS_AFTER_A_BIRTH
+        assertFalse(changedByRav(months, SettingsCodec.withRavAnswers(chassidish, mapOf(months to RAV_NOTED))))
         assertEquals("always", answerInForce(day29, answered("always")))
         assertEquals("never", answerInForce(day29, chassidish))
     }

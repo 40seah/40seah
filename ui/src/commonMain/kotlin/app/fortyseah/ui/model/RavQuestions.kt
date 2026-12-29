@@ -39,14 +39,13 @@ fun answerInForce(
     settings: HalachicSettings,
 ): String = settings.ravAnswers[question] ?: SettingsCodec.ruleFor(question)?.value(settings) ?: RAV_NOTED
 
-/** Whether his answer to [question] changed a rule from what her preset has. */
+/** Whether his answer to [question], also that he is asked each time, changed a rule from what her preset has. */
 fun changedByRav(
     question: RavQuestion,
     settings: HalachicSettings,
 ): Boolean {
     val rule = SettingsCodec.ruleFor(question) ?: return false
-    val answer = settings.ravAnswers[question] ?: return false
-    return answer in rule.options && answer != rule.value(Presets.of(settings.base))
+    return rule.answered(settings)?.let { it != rule.value(Presets.of(settings.base)) } == true
 }
 
 /** Whether her rav, not Custom's page, sets this rule for [settings]: her preset leaves it to him, or he answered. */

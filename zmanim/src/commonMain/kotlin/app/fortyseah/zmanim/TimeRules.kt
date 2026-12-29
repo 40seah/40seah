@@ -115,7 +115,7 @@ enum class Dawn(
     SEASONAL_MINUTES_72(DAWN_MINUTES, { SEASONAL_DAWN.time(it).momentOfOccurrence }),
 }
 
-// The fallback of the earlier dawn, like 19.8° itself: no sefer read yet (ADR 0086).
+// The minutes 19.8° stands for (Yisroel Vehazmanim 1:4).
 private const val EARLY_DAWN_MINUTES = 90
 private const val DAWN_MINUTES = 72
 

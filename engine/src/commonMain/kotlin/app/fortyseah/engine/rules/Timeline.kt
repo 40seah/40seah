@@ -135,7 +135,18 @@ fun HalachicClock.bedikahStart(
     date: LocalDate,
     place: Place,
     from: BedikahFrom,
-): Instant = from.start(boundaries(date, place))
+): Instant =
+    when (from) {
+        BedikahFrom.SUNRISE -> boundaries(date, place).sunrise
+        BedikahFrom.DAWN -> dawnForTheDay(date, place)
+    }
+
+/** When the morning bedikah of [date] is best done, also where one from dawn counts (BB 16:1 n. ב; SSH 196:4:1). */
+@EngineOnly
+fun HalachicClock.morningBedikahFrom(
+    date: LocalDate,
+    place: Place,
+): Instant = boundaries(date, place).sunrise
 
 /**
  * Whether the count hangs on a bedikah on [date]: day 1, the last, or one counted as missed. On a day between, bedieved
@@ -615,10 +626,10 @@ enum class FlagKind {
     /** A sighting long after a period began with no hefsek or mikvah entered; it starts a new period. */
     MISSING_ENTRIES,
 
-    /** Pregnancy, birth or miscarriage: vestos are paused. Ask a rav. */
+    /** Pregnancy, birth or miscarriage: vestos are paused. */
     PREDICTIONS_PAUSED,
 
-    /** A birth or miscarriage begins a period whose rules come later. Ask a rav. */
+    /** A birth, or a miscarriage, of which a rav is asked, begins a period whose rules come later. */
     LIFE_EVENT,
 
     /** A shailah is waiting for an answer. */

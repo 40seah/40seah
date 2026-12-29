@@ -53,7 +53,7 @@ class SavesModel internal constructor(
                     chosen.date,
                     checkNotNull(slot?.ofDay) { "Chosen only for a bedikah with a usual time" },
                     snapshot.bedikahDeadline(chosen.date),
-                    snapshot.bedikahStart(chosen.date),
+                    snapshot.morningBedikahFrom(chosen.date),
                     snapshot.place.timeZone,
                 )
             }

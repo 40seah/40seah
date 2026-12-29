@@ -1,6 +1,5 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
@@ -11,7 +10,6 @@ import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Instant
 
 /**
  * Every rule the engine counts by, with no defaults: the rules where poskim differ (ADR 0041), each preset's value
@@ -332,15 +330,12 @@ enum class HefsekEarliestDay(
 }
 
 /** From when a bedikah counts for its day of the seven days; one at night counts for none (SA 196:4). */
-enum class BedikahFrom(
-    /** Its start among a day's zmanim. */
-    val start: (DayBoundaries) -> Instant,
-) {
+enum class BedikahFrom {
     /** From sunrise: one before it counts for no day. */
-    SUNRISE({ it.sunrise }),
+    SUNRISE,
 
     /** From dawn. */
-    DAWN({ it.dawn }),
+    DAWN,
 }
 
 /** Day 1 or 7 of the seven days with no bedikah recorded. */
@@ -465,7 +460,7 @@ enum class KavuaActivation {
      */
     AUTOMATIC_SIMPLE,
 
-    /** Every pattern, the simple ones too, is only a suggestion until the user accepts it with her rav. */
+    /** Every pattern, the simple ones too, is only a suggestion until the user accepts it. */
     CONFIRM_ALL,
 }
 

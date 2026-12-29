@@ -182,6 +182,8 @@ internal class VestRecord(
     /** A birth or a miscarriage: vestos stop from it, and its months are counted by the setting. */
     fun birth(item: EntryMoment) {
         val e = item.entry
+        // A pregnancy that has not stopped them yet never will.
+        openPause?.takeIf { it.from > item.slot }?.let(pauses::remove)
         // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
         if (openPause == null) {
             pause(item, item.slot)

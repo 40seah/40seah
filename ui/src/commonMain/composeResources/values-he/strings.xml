@@ -50,7 +50,7 @@
     <string name="status_caution_mikvah_early">[טבילה](mikvah) לפני [ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>
     <string name="status_caution_hefsek_too_early">[הפסק טהרה](hefsek) לפני היום המוקדם ביותר אינו נחשב</string>
     <string name="status_caution_hefsek_not_clean">[בדיקה](bedikah) ביום ההפסק לא הייתה נקייה · צריך [הפסק טהרה](hefsek) חדש</string>
-    <string name="status_caution_hefsek_late">[הפסק הטהרה](hefsek) היה אחרי השקיעה · הוא אינו נחשב לאותו יום</string>
+    <string name="status_caution_hefsek_late">[הפסק הטהרה](hefsek) היה אחרי השקיעה · הוא נחשב רק ליום הבא</string>
     <string name="status_caution_hefsek_late_ask_rav">[הפסק הטהרה](hefsek) היה אחרי השקיעה · יש לשאול [רב](rav)</string>
     <string name="status_caution_seven_days_end_sooner_here">[שבעה נקיים](seven_clean_days) מסתיימים כאן מוקדם יותר מאשר במקום שבו נעשה [הפסק הטהרה](hefsek) · יש לשאול [רב](rav)</string>
     <string name="status_caution_hefsek_again">[הפסק טהרה](hefsek) נוסף · [שבעה נקיים](seven_clean_days) נספרים מהאחרון</string>
@@ -62,7 +62,7 @@
     <string name="status_caution_vest_on_mikvah_night">[עונה](onah) חלה ב[ליל הטבילה](mikvah_night) · פורשים באותו לילה</string>
     <string name="status_caution_vest_on_mikvah_night_ask_rav">[עונה](onah) חלה ב[ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>
     <string name="status_caution_tisha_bav_on_mikvah_night">[ליל הטבילה](mikvah_night) חל ב[תשעה באב נדחה](tisha_bav_postponed) · יש לשאול [רב](rav)</string>
-    <string name="status_caution_moved_for_onah">[ליל הטבילה](mikvah_night) נדחה ללילה הבא בגלל [עונה](onah)</string>
+    <string name="status_caution_moved_for_onah">[ליל הטבילה](mikvah_night) נדחה ללילה מאוחר יותר בגלל [עונה](onah)</string>
     <string name="status_caution_moved_for_onah_ask_rav">[ליל הטבילה](mikvah_night) נדחה בגלל ליל [יום ל׳](onah_beinonis) · יש לשאול [רב](rav)</string>
     <string name="status_caution_moved_onto_day_31">[ליל הטבילה](mikvah_night) נדחה בגלל [עונה](onah), לליל [יום ל״א](onah_beinonis) · יש לשאול [רב](rav)</string>
     <string name="status_caution_missing_entries">ייתכן שחסר [הפסק טהרה](hefsek) או [טבילה](mikvah) לפני [ראייה](sighting) זו</string>
@@ -340,7 +340,7 @@
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
     <string name="option_recount">שואלים אותך; אם לא בדקת, חוזרים וסופרים</string>
     <string name="option_recount_short">חוזרים וסופרים</string>
-    <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ</string>
+    <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ. בדיקה נחשבת רק מ־16.1°.</string>
     <string name="option_degrees_19_8_short">19.8°</string>
     <string name="option_degrees_16_9">16.9°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־72 דקות לפני הנץ</string>
     <string name="option_degrees_16_9_short">16.9°</string>
@@ -359,7 +359,7 @@
     <string name="status_ask_rav">שאלה לרב</string>
     <string name="settings_rav">שאלות לרב</string>
     <string name="rav_open">לשאול</string>
-    <string name="rav_none">אין כעת מה לשאול. כשהרישומים יעלו שאלה, היא תופיע כאן.</string>
+    <string name="rav_none">אין כעת תשובה לשמור. כשהרישומים יעלו שאלה שהאפליקציה יכולה לשמור את תשובתה, היא תופיע כאן.</string>
     <string name="rav_answered">תשובות הרב</string>
     <string name="rav_note">עד שהרב יענה, האפליקציה ממשיכה לפי ההגדרה הנוכחית. שאלו אותו, ובחרו את מה שאמר.</string>
     <string name="rav_changed">שונה לפי תשובת הרב</string>
@@ -743,7 +743,7 @@
     <string name="settings_kavua">וסת קבוע</string>
     <string name="settings_kavua_to_review">%1$s לבדיקה</string>
     <string name="kavua_explain_ask_rav">דפוסים ברישומים שייתכן שהם וסת קבוע. יש לשאול רב לפני שמאשרים; דפוס שנדחה לא יוצע שוב.</string>
-    <string name="kavua_explain">דפוסים ברישומים שייתכן שהם וסת קבוע. חוששים לדפוס רק אחרי שמאשרים אותו; דפוס שנדחה לא יוצע שוב.</string>
+    <string name="kavua_explain">דפוסים ברישומים שייתכן שהם וסת קבוע. הדפוסים לבדיקה ממתינים לאישור שלכם; דפוס שנדחה לא יוצע שוב.</string>
     <string name="kavua_suggested">לבדיקה</string>
     <string name="kavua_in_effect">בתוקף</string>
     <string name="kavua_none">עדיין לא נמצאו דפוסים.</string>
@@ -853,7 +853,7 @@
     <string name="term_candle_lighting">זמן הדלקת נרות שבת ויום טוב, לפני השקיעה. בערבים אלה עושים לפניו את [הפסק הטהרה](hefsek), וגם את ההכנה ל[טבילה](mikvah).</string>
     <string name="term_havdalah">סוף השבת או יום טוב, כשמותר להבדיל.</string>
     <string name="term_midday">חצות, אמצע היום.</string>
-    <string name="term_tisha_bav_postponed">כשתשעה באב חל בשבת, הצום נדחה ליום ראשון. אם הולכים ל[מקווה](mikvah) בליל הצום הנדחה, תלוי ב[מנהג](minhag).</string>
+    <string name="term_tisha_bav_postponed">כשתשעה באב חל בשבת, הצום נדחה ליום ראשון. גם [ליל הטבילה](mikvah_night) שחל אז נדחה, אלא אם ה[מנהג](minhag) משאיר זאת ל[רב](rav).</string>
     <string name="term_taharas_hamishpacha">דיני [נדה](niddah), [שבעה נקיים](seven_clean_days) ו[טבילה](mikvah), שהאפליקציה עוזרת לעקוב אחריהם.</string>
     <string name="term_minhag">המנהג שהקהילה נוהגת בו כשהפוסקים חלוקים. הכללים באפליקציה הולכים לפי המנהג שנבחר בהגדרות.</string>
     <string name="term_forty_seah">שיעור המים הקטן ביותר ש[מקווה](mikvah) כשר צריך להכיל, בערך 330 עד 575 ליטר לפי השיעורים המקובלים. שם האפליקציה בא ממנו.</string>

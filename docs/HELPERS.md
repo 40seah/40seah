@@ -1278,6 +1278,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   candles are lit before sunset on an evening, and the Shabbos or Yom Tov that ends on it; `yomTovOnOneSideOnly`,
   whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date; `restTimeOn`,
   the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it; `sunDay`, below.
+- `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier (ADR 0147).
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
   `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and `isRabbeinuTamBeinHashmashos`.
 
@@ -1327,8 +1328,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `TimeRules.candleLighting`: the time of candle lighting for a sunset.
 - `TimeRules.havdalah`: the end of Shabbos and Yom Tov where a preset has one after nightfall; its time is
   `DayBoundaries.havdalah`, `RestWindow.end` or `restTimeOn`, never `nightfall`.
-- `Dawn`: dawn by the sun's depression, with its fallback minutes, as `TimeRules.dawn`; set by each preset, not by
-  the zmanim table.
+- `Dawn`: dawn by the sun's depression or as a part of the day, with its fallback minutes, as `TimeRules.dawn`; set by
+  each preset, not by the zmanim table.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Luach.kt`
 
@@ -1439,7 +1440,9 @@ keep the exact moment.
   entry's day by id, the days they count for or not, and a day's deadline. The calculator alone calls `bedikahDates`;
   everything else reads its result as `Timeline.bedikahDates`.
 - `missedBedikahDates`: the days she said she did not check on.
-- `bedikahStart`: when a day's bedikah may begin, sunrise or dawn by the setting.
+- `bedikahStart`: from when a day's bedikah counts, sunrise or dawn by the setting.
+- `morningBedikahFrom`: from when the morning bedikah is best done, sunrise in every minhag: its reminder and the time of
+  one checked off are never sooner.
 - `ravQuestions`: the questions for her rav that a timeline's notices raise, each once, up to a moment.
 - `dayOf`, `dayInDoubt`: the Hebrew day a moment counts as in the days before the hefsek of a cycle (after a first
   sighting, the day before in early bein hashmashos, by the setting), the cycle's first day and Today's day then;
@@ -1486,8 +1489,8 @@ keep the exact moment.
     begin; and whether a day's sunset is past, when one checked off is saved at its usual time that day.
     `SevenDay.isToday`: whether an entry made now is still of that day.
   - `entryDate`, `meantDate`, `usualTime`, `bedikahDayOf`, `bedikahCounts`, `bedikahDeadline`,
-    `bedikahStart`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when a
-    day's bedikah may begin and is due, and a time that counts for a day's bedikah.
+    `morningBedikahFrom`, `bedikahTimeOf`: an entry's day and usual time, a bedikah's day, whether it counts for it, when
+    a day's bedikah is due and its morning one best done from, and a time that counts for a day's bedikah.
   - `timeInPlace`: when an entry with no time she gave, a hefsek, a mikvah or one still waiting for its time, is saved
     in another place: on its own day there, in its order among the other entries, a mikvah never before nightfall.
   - `mikvahNights`, `MikvahNights`: the nights a mikvah entered now can be of, which of them is tonight, the
@@ -1564,7 +1567,7 @@ keep the exact moment.
 - `LeftToRav`: what a preset may leave to her rav: a `RavQuestion`, whose answer is saved, or a `RavLine`, which only a
   line says, as what to do depends on what happened to her (ADR 0147).
 - `openForRav`: what settings leave to her rav now, their preset's own cells (`HalachicSettings.leftToRav`) and the
-  questions he answered with "each time". The engine asks only these.
+  questions he answered with "each time". Beside these the engine asks only where the ruling itself is to ask (ADR 0147).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
@@ -1623,8 +1626,7 @@ keep the exact moment.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/BeinonisCount.kt` _(selected)_
 
-- `BeinonisCount`: the `days` of onah beinonis after a sighting, and whether one `isDay30`, `isDay31` or its
-  `isSecondDay`.
+- `BeinonisCount`: the `days` of onah beinonis after a sighting, and whether one `isDay30` or its `isSecondDay`.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
 
@@ -2104,7 +2106,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   Chassidish and Chabad presets' times, and with nightfall at 8.5°.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
-- `askedEachTime`: a preset whose rav is to be asked a question each time, so its stricter side stands.
+- `askedEachTime`: settings, or a preset, whose rav is to be asked a question each time, so its stricter side stands.
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 - `rulesUnlike`: the rules in which one preset's or Custom's settings differ from another's.

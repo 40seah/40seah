@@ -594,8 +594,7 @@ class OnahRulesTest {
         val onah = h.timeline("2027-02-05", "2027-02-15").onahs.single { "haflagah20" in it.kinds() }
         assertEquals(BedikahOnOnah.REMINDER_ONLY, onah.bedikah)
         assertTrue(onah.awaitsBedikah(onah.end))
-        // With nothing felt the vest lapses (p. 69): by the stricter default, at the later of a day after and the end
-        // of the second onah after.
+        // With nothing felt the vest lapses (p. 69), at the later of a day after and the end of the second onah after.
         val until = assertNotNull(onah.bedikahAwaitedUntil)
         assertTrue(until >= onah.end + 1.days)
         assertFalse(onah.awaitsBedikah(until))
@@ -761,7 +760,7 @@ class OnahRulesTest {
     }
 
     @Test
-    fun mikvahNightMovesOffTheNightsOfDays30And31ByTheStricterDefault() {
+    fun mikvahNightMovesOffTheNightsOfDays30And31() {
         // A long flow: mikvah night falls on the night of day 30 of its own period (Bneh Beisecha 18:5, 18:6).
         val h = History()
         h.sighting("2027-01-03T10:00")
@@ -830,7 +829,7 @@ class OnahRulesTest {
     }
 
     @Test
-    fun day31AloneKeepsEveryRuleOfOnahBeinonisByTheStricterDefault() {
+    fun day31AloneKeepsEveryRuleOfOnahBeinonis() {
         // Onah beinonis on day 31 only; mikvah night falls on its night. With `DAY_31_ON_MIKVAH_NIGHT` left
         // to her rav, only the setting on day 31 alone decides whether it moves.
         val h = History()
@@ -935,6 +934,32 @@ class OnahRulesTest {
         val paused = chassidishClock.classify(pause.from, h.place)
         assertEquals(OnahSlot(mikvahDay.plusHebrewMonths(3), Onah.NIGHT), OnahSlot(paused.dayDate, paused.onah))
         assertEquals(EntryType.PREGNANCY, h.status("2027-05-01T12:00").vestosPausedBy)
+    }
+
+    @Test
+    fun aMiscarriageOrABirthBeforeAPregnancyStoppedVestosStopsThemItself() {
+        // Synthetic: a pregnancy entered in February, whose pause would begin three months after the mikvah.
+        listOf(EntryType.MISCARRIAGE, EntryType.BIRTH).forEach { end ->
+            val h = History()
+            h.cycle("2027-01-03T10:00")
+            h.add(EntryType.PREGNANCY, "2027-02-10T12:00")
+            h.add(end, "2027-02-20T10:00")
+            val pause = assertNotNull(h.timeline("2027-02-20", "2027-02-28").vestosPaused, end.name)
+            assertEquals(end to h.at("2027-02-20T10:00"), pause.by to pause.from)
+            assertEquals(end, h.status("2027-02-21T12:00").vestosPausedBy)
+        }
+    }
+
+    @Test
+    fun afterAnEarlyMiscarriageThePregnancyNoLongerStopsVestosLater() {
+        // Synthetic, as above. The first period after it, on 1 April, resumes vestos for good.
+        val h = History()
+        h.cycle("2027-01-03T10:00")
+        h.add(EntryType.PREGNANCY, "2027-02-10T12:00")
+        h.add(EntryType.MISCARRIAGE, "2027-02-20T10:00")
+        h.cycle("2027-04-01T10:00")
+        assertNull(h.timeline("2027-04-01", "2027-05-31").vestosPaused)
+        assertTrue("beinonis30" in h.timeline("2027-04-01", "2027-05-31").kinds("day of 2027-04-30"))
     }
 
     @Test

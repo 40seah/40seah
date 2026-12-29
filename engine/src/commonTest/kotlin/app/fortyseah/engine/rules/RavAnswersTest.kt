@@ -105,12 +105,47 @@ class RavAnswersTest {
     }
 
     @Test
-    fun askedEachTimeRulesOverAValueOfHerOwnOnCustomWhichIsNotStoredThen() {
-        val always = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS) }
+    fun askedEachTimeTheStricterSideOfEveryQuestionStandsInEveryMinhag() {
+        // The side the app kept until he answered, before each minhag followed its own sefer (ADR 0147).
+        val stricter =
+            mapOf(
+                RavQuestion.BEDIKAH_BEFORE_SUNRISE to "sunrise",
+                RavQuestion.MOVED_ONTO_YOM_TOV to "moves",
+                RavQuestion.EARLY_DAWN to "degrees-19-8",
+                RavQuestion.FINDINGS_SET_A_VEST to "lechumra",
+                RavQuestion.ONAH_BEFORE_BEINONIS to "after-night-onset",
+                RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH to "lechumra",
+                RavQuestion.WEEKDAY_VEST to "three-periods",
+                RavQuestion.KAVUA_WITHIN_24_MONTHS to "lechumra",
+            )
+        for (base in PresetId.bases) {
+            for (rule in SettingsCodec.rules) {
+                val question = rule.question ?: continue
+                val own = rule.value(Presets.of(base))
+                // R. Mordechai Eliyahu keeps the onah before day 30 after every onset, which is stricter still.
+                val stands = stricter[question].takeUnless { own == "always" } ?: own
+                assertEquals(stands, rule.value(askedEachTime(question, base)), "${base.key}, $question")
+            }
+        }
+    }
+
+    @Test
+    fun askedEachTimeRulesOverAMoreLenientValueOfHerOwnOnCustomWhichIsNotStoredThen() {
+        fun custom(own: OrZaruaBeforeBeinonis) =
+            customVestos(PresetId.MORDECHAI_ELIYAHU) { it.copy(orZaruaBeforeBeinonis = own) }
         val key = "vestos.onah-before-beinonis"
-        assertEquals("always", SettingsCodec.rows(always)[key])
-        val each = SettingsCodec.withRavAnswers(always, mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to RAV_EACH_TIME))
+        val never = custom(OrZaruaBeforeBeinonis.NEVER)
+        assertEquals("never", SettingsCodec.rows(never)[key])
+        val each = askedEachTime(RavQuestion.ONAH_BEFORE_BEINONIS, never)
         assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, each.vestos.orZaruaBeforeBeinonis)
         assertNull(SettingsCodec.rows(each)[key])
+    }
+
+    @Test
+    fun askedEachTimeAStricterValueOfHerOwnOnCustomStandsAndStaysStored() {
+        val always = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS) }
+        val each = askedEachTime(RavQuestion.ONAH_BEFORE_BEINONIS, always)
+        assertEquals(OrZaruaBeforeBeinonis.ALWAYS, each.vestos.orZaruaBeforeBeinonis)
+        assertEquals("always", SettingsCodec.rows(each)["vestos.onah-before-beinonis"])
     }
 }

@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.zmanim.Dawn
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import kotlin.test.Test
@@ -104,7 +105,7 @@ class SettingsTest {
         )
     }
 
-    private val sephardi = setOf(PresetId.SHULCHAN_ARUCH, PresetId.OVADIA_YOSEF, PresetId.MORDECHAI_ELIYAHU)
+    private val sephardi = PresetId.bases.filter { it.group == MinhagGroup.SEPHARDI }
 
     @Test
     fun theChabadPresetHasTheBaalHaTanyasTimes() {
@@ -119,7 +120,13 @@ class SettingsTest {
         )
         // Every other minhag counts by Chassidish's, but for the Sephardi dawn.
         val chassidish = Presets.of(PresetId.CHASSIDISH).time
-        (PresetId.bases - PresetId.CHABAD - sephardi).forEach { assertEquals(chassidish, Presets.of(it).time, it.key) }
+        (PresetId.bases - PresetId.CHABAD - sephardi.toSet()).forEach {
+            assertEquals(
+                chassidish,
+                Presets.of(it).time,
+                it.key,
+            )
+        }
     }
 
     @Test
