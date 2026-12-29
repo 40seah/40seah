@@ -64,7 +64,7 @@ class PlacesLeftTest {
     }
 
     @Test
-    fun aCityPickedByMistakeLeavesNothingBehind() {
+    fun aCityPickedByMistakeMakesNoOnahLonger() {
         val model = AppModel(store, clock = clock).pastFirstRun()
         val until = model.dayOnah().end
         model.locations.chooseDefaultPlace(losAngeles)

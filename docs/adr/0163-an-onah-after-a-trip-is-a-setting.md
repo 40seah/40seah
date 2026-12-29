@@ -87,7 +87,7 @@ by the place where she is, with a note to ask her rav where it began sooner ther
 - Known limits:
   - The app learns of a move when it next finds her or she says where she is, so the time she left is that moment.
   - A city picked by mistake and put right only after an hour counts as a place she was in, and can make the onah of
-    that day longer.
+    that day longer. So does one on the clock of the city she was really in, when she flies before it is put right.
   - His phone knows of her trip by her entries, so it can show it later than hers, and in the meantime end the onah
     sooner.
   - Whether a vest kavua passed with a bedikah goes by the times of the place where the bedikah was made, as it did.

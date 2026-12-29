@@ -420,11 +420,13 @@ class OnahAfterTravelTest {
     fun aPlaceLeftIsRememberedForTwoDays() {
         val home = PlaceLeft(brooklyn, brooklyn.at("2026-12-01T12:00"))
         val stop = PlaceLeft(london, home.at + 6.hours)
-        val flightBack = PlaceLeft(jerusalem, home.at + 14.days)
+        val lastMinute = PlaceLeft(jerusalem, home.at + 2.days - 1.minutes)
+        val twoDays = PlaceLeft(jerusalem, home.at + 2.days)
         val outbound = emptyList<PlaceLeft>().afterMove(brooklyn, london, home.at).afterMove(london, jerusalem, stop.at)
         assertEquals(listOf(home, stop), outbound)
         assertEquals(outbound, outbound.afterMove(jerusalem, helsinki, stop.at + 1.days))
-        assertEquals(listOf(flightBack), outbound.afterMove(jerusalem, brooklyn, flightBack.at))
+        assertEquals(listOf(home, stop, lastMinute), outbound.afterMove(jerusalem, brooklyn, lastMinute.at))
+        assertEquals(listOf(stop, twoDays), outbound.afterMove(jerusalem, brooklyn, twoDays.at))
     }
 
     /** Picked and put right twice, 50 minutes apart: soon after she landed, later that day, and with no trip. */
@@ -435,7 +437,7 @@ class OnahAfterTravelTest {
             where: Place,
         ) = sampleSighting().dayOnah(day30, PresetId.CHASSIDISH, where, *left.toTypedArray()).end
         for (trip in listOf(emptyList(), listOf(landed))) {
-            for (at in listOf(landed.at + 10.minutes, landed.at + 4.hours)) {
+            for (at in listOf(landed.at + 5.minutes, landed.at + 4.hours)) {
                 // Miami is on the clock of the place she left.
                 for (mistake in listOf(losAngeles, miami)) {
                     val left =
