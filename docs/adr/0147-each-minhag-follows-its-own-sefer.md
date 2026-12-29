@@ -1,8 +1,9 @@
 # 0147. Each minhag follows its own sefer, and a rav is asked only where it sends her to one
 
 - Status: Accepted, amended by [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md),
-  [0152](0152-the-app-sets-every-vest-kavua-by-itself.md) and
-  [0154](0154-an-onah-a-trip-made-shorter-goes-by-her-minhags-sefer.md)
+  [0152](0152-the-app-sets-every-vest-kavua-by-itself.md),
+  [0154](0154-an-onah-a-trip-made-shorter-goes-by-her-minhags-sefer.md) and
+  [0156](0156-the-app-answers-for-each-minhag-and-asks-nothing-of-her.md)
 - Date: 2026-12-28
 - Amends: [0028](0028-chassidish-preset.md) (its question on equal intervals in mixed onahs is gone),
   [0044](0044-shulchan-aruch-and-sephardi-presets.md) (the Sephardi values and dawn),

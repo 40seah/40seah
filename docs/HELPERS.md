@@ -859,7 +859,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
-- `RavQuestionsPage`: the questions for her rav and his answers (ADR 0087); its lists come from `ravPage`.
+- `RavQuestionsPage`: her rav's answers, and above them the questions he is asked each time that have come up. Settings
+  has it only while there is an answer (ADR 0156).
 - `ravChangedMark`: "Changed by your rav's answer", where his answer changed a question's rule.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
@@ -957,10 +958,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
-- `RavPage`, `ravPage`: the questions page's lists: raised now, the others still open for her preset, and his answers.
 - `ownCard`: the card that changes a rule, null outside Custom and for a rule `setByRav`.
-- `answerInForce`, `changedByRav`, `setByRav`: what is in force for a question, whether his answer changed its
-  rule, and whether he, not Custom's page, sets a rule.
+- `changedByRav`, `setByRav`: whether his answer to a question changed its rule, and whether an answer of his, not
+  Custom's page, sets a rule.
 - `askedAbout`: the day a line on Today asks her whether she checked on, which a tap opens the question for.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Minhag.kt`
@@ -1460,7 +1460,7 @@ keep the exact moment.
 - `EntryDay`: what an entry counts for, its date and its onah if it has one.
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
-- `Flag.ask`: a notice that the stricter side of a question for her rav decided something (ADR 0086).
+- `Flag.ask`: a notice that raises a question for her rav, shown where he is asked it each time (ADR 0156).
 - `Reason.Kavua`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
@@ -1605,14 +1605,12 @@ keep the exact moment.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/RavQuestion.kt` _(selected)_
 
-- `RavQuestion`: a question for her rav whose stricter side is a default (ADRs 0086, 0087), named on a rule as
-  `Rule.question` or carried by a `STRICTER_DEFAULT` flag.
-- `RAV_NOTED`, `RAV_EACH_TIME`, `settled`: his answer to a question that has no rule or had none then, that he is to be
-  asked each time, and the questions a set of answers settles.
-- `LeftToRav`: what a preset may leave to her rav: a `RavQuestion`, whose answer is saved, or a `RavLine`, which only a
-  line says, as what to do depends on what happened to her (ADR 0147).
-- `openForRav`: what settings leave to her rav now, their preset's own cells (`HalachicSettings.leftToRav`) and the
-  questions he answered with "each time". Beside these the engine asks only where the ruling itself is to ask (ADR 0147).
+- `RavQuestion`: a question an earlier version left to her rav, whose answer still sets its rule (ADRs 0087 and 0156),
+  named on a rule as `Rule.question` or carried by a `STRICTER_DEFAULT` flag. Never add one: a rule has an answer.
+- `RAV_NOTED`, `RAV_EACH_TIME`: his answer to a question that has no rule or had none then, and that he is to be asked
+  each time.
+- `askedEachTime`: the questions he is to be asked each time, the only ones the engine raises.
+- `RavLine`: what a preset's cell leaves to her rav, by a line with no answer to save: only after a trip (ADR 0154).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
@@ -1628,7 +1626,7 @@ keep the exact moment.
 
 - `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
   `cell` gives a preset's own cell or its root's, `values` a preset's value of every rule, and `leftToRav` the
-  questions and lines its cells leave to her rav.
+  lines its cells send her to her rav by.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 

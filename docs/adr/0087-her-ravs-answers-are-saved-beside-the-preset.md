@@ -1,8 +1,9 @@
 # 0087. Her rav's answers are saved beside the preset
 
 - Status: Accepted; amended by [0091](0091-one-location-and-every-entry-confirmed.md),
-  [0147](0147-each-minhag-follows-its-own-sefer.md) and
-  [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md)
+  [0147](0147-each-minhag-follows-its-own-sefer.md),
+  [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md) and
+  [0156](0156-the-app-answers-for-each-minhag-and-asks-nothing-of-her.md)
 - Date: 2026-12-20
 - Amends: [0083](0083-every-preset-in-one-table.md) and [0086](0086-the-stricter-side-until-her-rav-answers.md)
 
