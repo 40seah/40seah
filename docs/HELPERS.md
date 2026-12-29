@@ -2113,6 +2113,16 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `thorough`: whether the long loops run in full (on the JVM) or trimmed (on the iPhone simulator).
 
+### `testkit/src/phoneTest/kotlin/app/fortyseah/testing/PhoneTest.kt`
+
+For a test that needs an Android phone, run by `docker/dev.sh devicetest`. The root `build.gradle.kts` adds this folder to
+every such test.
+
+- `PhoneTest`: a test on a phone that lets the app notify. It reads the alarms the phone holds for the app and what the
+  phone shows, has an alarm or a button go off and waits until the app is done with it, and runs a step on the main
+  thread.
+- `HeldAlarm`: when an alarm goes, and for how long after it may.
+
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
 
 - `VersionedPhone`: a phone running an app version, which a test can change as an update would.
