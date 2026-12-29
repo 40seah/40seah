@@ -50,6 +50,7 @@ import app.fortyseah.ui.res.kavua_rosh_chodesh
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
 import app.fortyseah.ui.res.motzei_yom_tov
+import app.fortyseah.ui.res.onah_bedikah_alone
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.shailah_kind_bedikah
@@ -62,6 +63,7 @@ import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_awaiting_hefsek
 import app.fortyseah.ui.res.status_bedikah_best_on
 import app.fortyseah.ui.res.status_bedikah_counted_as_missed
+import app.fortyseah.ui.res.status_bedikah_first
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_missing_asked
 import app.fortyseah.ui.res.status_bedikah_needed
@@ -250,6 +252,7 @@ private val StatusLine.namesCity: Boolean
             is StatusLine.ShailahPending,
             is StatusLine.PredictionsPaused,
             StatusLine.BedikahNeeded,
+            StatusLine.BedikahFirst,
             is StatusLine.BedikahBestOn,
             is StatusLine.BedikahMissing,
             StatusLine.KavuaSuggested,
@@ -370,6 +373,10 @@ fun statusText(
             stringResource(Res.string.status_bedikah_needed)
         }
 
+        StatusLine.BedikahFirst -> {
+            stringResource(Res.string.status_bedikah_first)
+        }
+
         is StatusLine.BedikahBestOn -> {
             stringResource(Res.string.status_bedikah_best_on, shortDateText(line.date))
         }
@@ -462,6 +469,23 @@ fun kavuaText(pattern: KavuaPattern): String {
 fun onahName(onah: Onah): String =
     stringResource(if (onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah)
 
+/** An onah's name on the day card and in Today's Why. */
+@Composable
+fun onahName(onah: OnahDetail): String {
+    val name = onahName(onah.onah)
+    if (!onah.bedikahAlone) return name
+    return stringResource(Res.string.kavua_line, name, stringResource(Res.string.onah_bedikah_alone))
+}
+
+/** How much a vest kavua that is not one in full asks for; null for one in full. */
+@Composable
+fun askedOnly(pattern: KavuaPattern): String? =
+    when {
+        pattern.bedikahAlone -> stringResource(Res.string.onah_bedikah_alone)
+        pattern.lechumra -> stringResource(Res.string.option_lechumra)
+        else -> null
+    }
+
 /** An onah's times and reasons for Today's Why, which names no city either. */
 @Composable
 fun onahText(
@@ -532,8 +556,7 @@ private fun whyText(line: WhyLine): String =
 
         is WhyLine.OfKavua -> {
             val text = kavuaWhy(line)
-            val lechumra = stringResource(Res.string.option_lechumra)
-            if (line.pattern.lechumra) stringResource(Res.string.kavua_line, text, lechumra) else text
+            askedOnly(line.pattern)?.let { stringResource(Res.string.kavua_line, text, it) } ?: text
         }
 
         is WhyLine.OrZarua -> {
@@ -545,7 +568,7 @@ private fun whyText(line: WhyLine): String =
         }
     }
 
-/** The why of a vest kavua's own onah, before any mark that it is kept only lechumra. */
+/** The why of a vest kavua's own onah, before what [askedOnly] adds. */
 @Composable
 private fun kavuaWhy(line: WhyLine.OfKavua): String {
     val p = line.pattern

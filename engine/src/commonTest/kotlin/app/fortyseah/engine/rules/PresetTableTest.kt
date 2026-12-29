@@ -82,7 +82,6 @@ class PresetTableTest {
                         RavQuestion.SIGHTING_AFTER_SUNSET,
                         RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
                         RavQuestion.MISSED_BEDIKAH_DAY,
-                        RavQuestion.FINDINGS_SET_A_VEST,
                     ),
             ),
             PresetId.bases.associateWith { Presets.table.leftToRav(it) },

@@ -122,6 +122,7 @@ internal class MikvahNightOnahs(
         val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot ?: return emptyMap()
         return projection
             .project(ahead.dayDate, ahead.dayDate.plusDays(MAX_MOVE_DAYS), kavuahs)
+            .onahs
             .filterKeys { it.onah == Onah.NIGHT }
             .mapValues { (_, reasons) -> reasons.filter(::blocksMikvahNight) }
             .filterValues { it.isNotEmpty() }

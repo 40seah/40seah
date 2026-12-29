@@ -1,5 +1,6 @@
 package app.fortyseah.engine.calculator
 
+import app.fortyseah.engine.rules.FindingsSetAVest
 import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPastShortMonth
@@ -34,6 +35,7 @@ internal class KavuaPatterns(
             val onah = set.last().slot.onah
             val why = set.firstNotNullOfOrNull { it.lechumraBy } ?: lechumraBy
             val ids = set.map { it.id }
+            val fromFindings = set.any { it.fromFindings }
             val p =
                 KavuaPattern(
                     kind,
@@ -43,7 +45,8 @@ internal class KavuaPatterns(
                     ids,
                     flows.inOnahs && kind.byInterval,
                     why,
-                    set.any { it.fromFindings },
+                    fromFindings,
+                    bedikahAlone = fromFindings && ves.findingsSetAVest == FindingsSetAVest.BEDIKAH_THAT_DAY,
                 )
             if (p.key !in found) found[p.key] = p to set.last()
         }

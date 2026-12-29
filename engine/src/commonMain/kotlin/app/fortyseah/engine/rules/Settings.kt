@@ -268,6 +268,9 @@ enum class FindingsSetAVest {
     /** It sets a vest kavua like any other (TH 1, 8:37; THK 16:7). */
     FULL,
 
+    /** It asks for a bedikah on its day and no more: when that is clean she is permitted (DT p. כח). */
+    BEDIKAH_THAT_DAY,
+
     /** It sets no vest. */
     NO_VEST,
 }

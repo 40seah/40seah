@@ -136,6 +136,14 @@ class ScheduledRemindersTest {
             val reminder = Reminder(ReminderKind.REST_STATUS, span.start, status, span.endExclusive)
             val text = reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
             assertEquals("Apart from Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn", text.text)
+            val bedikah = ReminderText.RestStatus(false, RestState.AllPermitted, hefsekDue = false, bedikahIn = span)
+            assertEquals(
+                "Bedikah needed between Friday 4:12\u00A0PM and Shabbos 7:15\u00A0AM - Brooklyn",
+                reminderText(reminder.copy(text = bedikah), NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
+                    .text
+                    .lines()
+                    .last(),
+            )
         }
 
     @Test

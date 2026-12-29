@@ -90,6 +90,7 @@ object Engine {
             listOf(
                 "Period" to timeline.periods,
                 "Onah" to timeline.onahs,
+                "Bedikah alone" to timeline.checks,
                 "Cycle" to timeline.cycles,
                 "Flag" to timeline.flags,
                 "Vest kavua" to timeline.kavuahs,
@@ -224,6 +225,7 @@ object Engine {
                             { it.start },
                         ),
                     ),
+            bedikahFirst = timeline.checksAsked.firstOrNull { it.start <= now && now < it.end },
             missingBedikah =
                 cycle?.takeIf { inCycle }?.let { missingBedikah(it, timeline, settings, moment.dayDate) },
             ravQuestions = timeline.ravQuestions(until = now),

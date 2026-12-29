@@ -137,18 +137,17 @@ internal class TimelineCalculator(
             val blocked = onMikvahNight.blockedNights(cycles, projection, kavuahs)
             if (cycles.lastOrNull()?.mikvahNightSlot in blocked) return again(blocked, openFrom, mikvahPlaces)
         }
-        onMikvahNight.flag(cycles, vestos)
+        onMikvahNight.flag(cycles, vestos.onahs)
         bedikos.flagBeforeSunrise(cycles)
-        val onahs =
-            OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis, openForRav)
-                .build(onMikvahNight.withoutSetAside(cycles, vestos), rangeStart, rangeEnd)
+        val builder = OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis, openForRav)
 
         val pendingShailahs =
             walk.pendingShailahs.map { pending(it, cycles) }
 
         return Timeline(
             periods = walk.periods.filter { it.start < rangeEnd && (it.end == null || it.end > rangeStart) },
-            onahs = onahs,
+            onahs = builder.build(onMikvahNight.withoutSetAside(cycles, vestos.onahs), rangeStart, rangeEnd),
+            checks = builder.build(vestos.checks, rangeStart, rangeEnd),
             cycles =
                 cycles
                     .mapIndexed { i, c -> c.copy(mikvahHeld = mikvahHeld(c, cycleEnd(cycles, i), pendingShailahs)) }

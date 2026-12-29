@@ -324,6 +324,8 @@
     <string name="option_lechumra_short">Only lechumra</string>
     <string name="option_full">A vest kavua like any other</string>
     <string name="option_full_short">Like any other</string>
+    <string name="option_bedikah_that_day">Only asks for a bedikah on that day</string>
+    <string name="option_bedikah_that_day_short">Only a bedikah</string>
     <string name="option_months_in_a_row">Set only by three months in a row, each with a 30th</string>
     <string name="option_months_in_a_row_short">Months in a row</string>
     <string name="rule_vestos_kavua_within_24_months">A vest kavua from sightings within the 24 months after a birth</string>
@@ -604,6 +606,7 @@
     <string name="notify_separated_shabbos">Apart all Shabbos</string>
     <string name="notify_separated_yomtov">Apart all Yom Tov</string>
     <string name="notify_separated_part">Apart from %1$s to %2$s</string>
+    <string name="notify_bedikah_in_part">Bedikah needed between %1$s and %2$s</string>
     <string name="notify_hefsek_before_candles">Hefsek before candle lighting</string>
     <string name="yomtov">Yom Tov</string>
     <string name="motzei_yom_tov">Motzei Yom Tov</string>
@@ -747,6 +750,8 @@
     <string name="why_yom_hachodesh_carried">[Yom hachodesh](yom_hachodesh): the [sighting](sighting) on %1$s, kept again because its date fell during a later flow</string>
     <string name="why_kavua">[Vest kavua](vest_kavua): %1$s</string>
     <string name="status_bedikah_needed">Bedikah needed after the onah</string>
+    <string name="status_bedikah_first">Bedikah needed during the onah · permitted once it is clean</string>
+    <string name="onah_bedikah_alone">only a bedikah</string>
     <string name="status_bedikah_best_on">Bedikah needed after the onah · any time now, best on %1$s in the daytime</string>
     <string name="status_kavua_suggested">A pattern may be a vest kavua · see Settings</string>
     <string name="kavua_line">%1$s · %2$s</string>
@@ -786,6 +791,7 @@
     <string name="notif_bedikah_lead">Bedikah before sunset</string>
     <string name="notify_bedikah_sunset">Bedikah before sunset, %2$s · day %1$s of 7</string>
     <string name="notify_bedikah_after_onah">Bedikah after the onah</string>
+    <string name="notify_bedikah_in_onah">Bedikah during the onah</string>
     <string name="notify_prepare_mikvah">Mikvah night is %1$s. Prepare before candle lighting and check the mikvah’s hours.</string>
     <string name="notify_done">Done</string>
     <string name="bedikah_week">This week</string>

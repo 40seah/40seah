@@ -312,8 +312,13 @@ sealed interface Reason {
     /** A vest kavua's own onah, or one kept before it. */
     val ofKavua: Boolean get() = this is KavuaOnah || (this is Before && of is KavuaOnah)
 
-    /** A vest kavua's own onah. */
-    sealed interface KavuaOnah : Reason
+    /** The day of a vest kavua that asks only for a bedikah on it. */
+    val asksOnlyForABedikah: Boolean get() = this is KavuaOnah && pattern.bedikahAlone
+
+    /** A vest kavua's own onah, of its [pattern]. */
+    sealed interface KavuaOnah : Reason {
+        val pattern: KavuaPattern
+    }
 
     /** An onah kept before the vest that [of] explains. */
     sealed interface Before : Reason {
@@ -365,17 +370,17 @@ sealed interface Reason {
     data class KavuaHaflagah(
         val interval: Int,
         val from: OnahSlot,
-        val pattern: KavuaPattern,
+        override val pattern: KavuaPattern,
     ) : KavuaOnah
 
     /** A fixed day of the Hebrew month, the vest kavua [pattern]'s value. */
     data class KavuaHachodesh(
-        val pattern: KavuaPattern,
+        override val pattern: KavuaPattern,
     ) : KavuaOnah
 
     /** Any other vest kavua: a day of the week, sirug, or dilug. */
     data class Kavua(
-        val pattern: KavuaPattern,
+        override val pattern: KavuaPattern,
     ) : KavuaOnah
 
     /** The onah before the vest that [of] explains. */
@@ -701,6 +706,11 @@ data class Timeline(
     /** Since when vestos are paused, and by what; null when they are not. */
     val vestosPaused: VestosPause?,
     /**
+     * Onahs overlapping the range that ask only for a bedikah in them ([KavuaPattern.bedikahAlone]), in order: when it
+     * is clean she is permitted.
+     */
+    val checks: List<VesesOnah> = emptyList(),
+    /**
      * Under [AfterBirth.WHILE_NURSING], from the latest birth until its [MonthsAfterBirth] end or "stopped nursing".
      */
     val nursing: OpenEndRange<Instant>? = null,
@@ -775,6 +785,9 @@ data class Timeline(
             onah.bedikahMissing && period?.kind == PeriodKind.PERMITTED && periodAt(onah.end) == period
         }
     }
+
+    /** The onahs of [checks] with no bedikah in them yet. */
+    val checksAsked: List<VesesOnah> by lazy { checks.filter { it.bedikahMissing } }
 }
 
 /**

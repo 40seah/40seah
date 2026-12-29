@@ -1149,6 +1149,25 @@ class AppModelTest {
     }
 
     @Test
+    fun aBedikahAloneIsCheckedOffInItsOnah() {
+        // Under R. Mordechai Eliyahu, blood on a bedikah on 10 Shevat, 10 Adar I and 10 Adar II asks for one on 10 Nissan.
+        model.settings.choosePreset(PresetId.MORDECHAI_ELIYAHU)
+        val history = History()
+        listOf(LocalDate(2027, 1, 18), LocalDate(2027, 2, 17), LocalDate(2027, 3, 19)).forEach { d ->
+            history.bloodOnBedikah("${d}T10:00")
+            history.hefsek("${d.plusDays(5)}T13:00")
+            history.mikvah("${d.plusDays(12)}T23:30")
+        }
+        store.add(history)
+        now = history.at("2027-04-17T10:00")
+
+        fun lines() = assertNotNull(model.calendar.today(now)).view.lines
+        assertTrue(StatusLine.BedikahFirst in lines())
+        model.bedikos.tapBedikah(todayTicks().single())
+        assertTrue(StatusLine.BedikahFirst !in lines() && todayTicks().isEmpty())
+    }
+
+    @Test
     fun stoppedNursingIsOfferedAfterABirthUnderROvadiaYosef() {
         store.entries.add(EntryType.BIRTH, Instant.parse("2026-11-20T15:00:00Z"), brooklyn)
 

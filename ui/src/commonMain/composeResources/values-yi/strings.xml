@@ -316,6 +316,8 @@
     <string name="option_lechumra_short">נאר לחומרא</string>
     <string name="option_full">א וסת קבוע ווי יעדער</string>
     <string name="option_full_short">ווי יעדער וסת קבוע</string>
+    <string name="option_bedikah_that_day">נאר א בדיקה אין יענעם טאג</string>
+    <string name="option_bedikah_that_day_short">נאר א בדיקה</string>
     <string name="option_months_in_a_row">ווערט באשטימט נאר מיט דריי חדשים נאכאנאנד וואס האבן א ל׳</string>
     <string name="option_months_in_a_row_short">חדשים נאכאנאנד</string>
     <string name="rule_vestos_kavua_within_24_months">א וסת קבוע פון ראיות אין די כ״ד חדשים נאך א לידה</string>
@@ -596,6 +598,7 @@
     <string name="notify_separated_shabbos">אפגעשיידט גאנץ שבת</string>
     <string name="notify_separated_yomtov">אפגעשיידט גאנץ יום טוב</string>
     <string name="notify_separated_part">אפגעשיידט פון %1$s ביז %2$s</string>
+    <string name="notify_bedikah_in_part">מ׳דארף א בדיקה צווישן %1$s און %2$s</string>
     <string name="notify_hefsek_before_candles">הפסק טהרה פאר ליכט צינדן</string>
     <string name="yomtov">יום טוב</string>
     <string name="motzei_yom_tov">מוצאי יום טוב</string>
@@ -739,6 +742,8 @@
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): די [ראיה](sighting) %1$s, נאכאמאל געהאלטן ווייל דער דאטום איז געפאלן בעת א שפעטערער ראיה</string>
     <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s</string>
     <string name="status_bedikah_needed">מ׳דארף א בדיקה נאך דער עונה</string>
+    <string name="status_bedikah_first">מ׳דארף א בדיקה אין דער עונה · אויב ס׳איז ריין, מותר</string>
+    <string name="onah_bedikah_alone">נאר א בדיקה</string>
     <string name="status_bedikah_best_on">מ׳דארף א בדיקה נאך דער עונה · מען קען שוין יעצט, בעסער %1$s, בייטאג</string>
     <string name="status_kavua_suggested">א סדר קען זיין א וסת קבוע · זעהט אין סעטינגס</string>
     <string name="kavua_line">%1$s · %2$s</string>
@@ -778,6 +783,7 @@
     <string name="notif_bedikah_lead">בדיקה פאר שקיעה</string>
     <string name="notify_bedikah_sunset">בדיקה פאר שקיעה, %2$s · טאג %1$s פון 7</string>
     <string name="notify_bedikah_after_onah">בדיקה נאך דער עונה</string>
+    <string name="notify_bedikah_in_onah">בדיקה אין דער עונה</string>
     <string name="notify_prepare_mikvah">ליל טבילה: %1$s. גרייט זיך צו פאר ליכט צינדן און זעהט נאך די מקוה׳ס שעות.</string>
     <string name="notify_done">געטון</string>
     <string name="bedikah_week">די וואך</string>

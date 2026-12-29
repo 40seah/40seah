@@ -21,6 +21,14 @@ import app.fortyseah.zmanim.dayNumbered
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 
+/** Onahs with their reasons, in the order the reasons were found. */
+internal class Vestos(
+    /** Those she keeps. */
+    val onahs: Map<OnahSlot, List<Reason>>,
+    /** Those that ask only for a bedikah, where no other vest is kept. */
+    val checks: Map<OnahSlot, List<Reason>>,
+)
+
 /** Works out the onahs she keeps from her periods and vest kavuas, each with its reasons. */
 internal class VestosProjection(
     private val ves: VestosRules,
@@ -32,13 +40,13 @@ internal class VestosProjection(
     private val months: MonthDates,
     private val beinonis: BeinonisCount,
 ) {
-    /** Onah slots with their reasons, in the order the reasons were found. */
     fun project(
         from: LocalDate,
         to: LocalDate,
         kavuahs: KavuaResult,
-    ): Map<OnahSlot, List<Reason>> {
+    ): Vestos {
         val found = LinkedHashMap<OnahSlot, MutableList<Reason>>()
+        val checks = LinkedHashMap<OnahSlot, MutableList<Reason>>()
         val last = OnahSlot(to.plusDays(PROJECTION_MARGIN_DAYS), Onah.DAY)
         // An onah since the last period that still awaits its required bedikah keeps her separated into the range.
         val held = cycles.lastOrNull()?.startSlot
@@ -48,7 +56,8 @@ internal class VestosProjection(
             at: OnahSlot,
             why: Reason,
         ) {
-            if (at in first..last) found.getOrPut(at) { mutableListOf() } += why
+            if (at !in first..last) return
+            (if (why.asksOnlyForABedikah) checks else found).getOrPut(at) { mutableListOf() } += why
         }
 
         val leads = bedikahLeads()
@@ -67,6 +76,7 @@ internal class VestosProjection(
         ) {
             if (paused(slot)) return
             put(slot, reason)
+            if (reason.asksOnlyForABedikah) return
             for (n in 1..lead) slot.plusOnahs(-n).takeUnless(paused)?.let { put(it, Reason.BedikahOnah(reason)) }
             if (before == null || paused(before) || !hasOrZarua(reason, carriedOver)) return
             put(before, Reason.OrZarua(reason))
@@ -270,7 +280,7 @@ internal class VestosProjection(
                 flags += Flag.ask(RavQuestion.ONAH_BEFORE_BEINONIS, s.at, s.id)
             }
         }
-        return found
+        return Vestos(found, checks - found.keys)
     }
 
     /**

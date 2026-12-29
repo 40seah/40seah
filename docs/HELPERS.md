@@ -573,7 +573,7 @@ beside its own.
 - `answerName`: a shailah's answer as a choice.
 - `answerState`: a shailah's state on a line of its own, that it waits or its answer.
 - `shailahState`: what a shailah is about with that state, under it on the day card.
-- `onahName`: "Night onah" or "Day onah".
+- `onahName`: "Night onah" or "Day onah", and for an `OnahDetail` whether it asks only for a bedikah.
 - `onahWhen`: a day already in words with its onah, "Wednesday night".
 - `onahOf`: a date's onah by its weekday, "Wednesday night", and the night after Shabbos "Motzei Shabbos".
 - `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
@@ -582,6 +582,7 @@ beside its own.
 - `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
   "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
 - `kavuaText`: a kavua pattern in words.
+- `askedOnly`: that a pattern is kept only lechumra, or asks only for a bedikah; null for a vest kavua in full.
 - `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM"; its day alone for a type with no time of its own, and
   "Thursday night, Dec 17" for a mikvah.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
@@ -1494,6 +1495,8 @@ keep the exact moment.
   what separates her at a moment. The calendar's tints, Today's ring and the Shabbos status all read it.
 - `onahsWhilePermitted`, `onahsAwaitingBedikah`, `bedikahMissing`: the onahs that separate her while permitted, and
   those that wait for their bedikah within one permitted period (Today and the reminders).
+- `checks`, `checksAsked`: the onahs that ask only for a bedikah in them and are not kept, and those with none in them
+  yet.
 - `DayCounts`, `dayCounts`: the day since the last period that set vestos, and the intervals before it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/EntriesNow.kt`

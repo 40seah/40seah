@@ -72,6 +72,8 @@ data class OnahDetail(
     val approximate: Boolean,
     /** On another clock, it begins sooner here than where her latest period was: ask a rav. */
     val startsSoonerHere: Boolean,
+    /** It is not kept, and asks only for a bedikah in it. */
+    val bedikahAlone: Boolean,
 )
 
 /** Turns the engine's reasons into "Why" lines, naming each sighting by its civil date. */
@@ -141,5 +143,6 @@ internal fun onahsOn(
                 whyLines(it, entryDate),
                 it.isApproximate,
                 it.startsSoonerHere,
+                it.reasons.all(Reason::asksOnlyForABedikah),
             )
         }

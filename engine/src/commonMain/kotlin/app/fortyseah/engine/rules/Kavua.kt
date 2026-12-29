@@ -67,6 +67,8 @@ data class KavuaPattern(
     val lechumraBy: RavQuestion? = null,
     /** Set by blood found on bedikahs, not by sightings (BB 10:7; TH 1, 8:37). */
     val fromFindings: Boolean = false,
+    /** Its onahs are not kept, and ask only for a bedikah in them ([FindingsSetAVest.BEDIKAH_THAT_DAY]). */
+    val bedikahAlone: Boolean = false,
 ) {
     val lechumra: Boolean get() = kind.lechumra || lechumraBy != null
 

@@ -315,7 +315,7 @@ private fun whyPage(
         val lines = state.view.lines.map { statusText(it, state.place.timeZone) }
         val parts =
             listOf(lines.joinToString("\n")) +
-                onahs.map { onahName(it.onah) + "\n" + onahText(it, state.place.timeZone) } +
+                onahs.map { onahName(it) + "\n" + onahText(it, state.place.timeZone) } +
                 stringResource(term.about)
         Explanation(term.shownTitle, parts.filter { it.isNotEmpty() }.joinToString("\n\n"))
     }

@@ -92,7 +92,7 @@ internal fun DayCardContent(
                 // Keyed by the day too: a night onah that crosses midnight is on both days, and opens folded on each.
                 day.onahs.forEach { onah ->
                     key(day.date, onah.start) {
-                        FoldingRow(onahName(onah.onah), onahTimes(onah, day.place), why, onahReasons(onah))
+                        FoldingRow(onahName(onah), onahTimes(onah, day.place), why, onahReasons(onah))
                     }
                 }
             }

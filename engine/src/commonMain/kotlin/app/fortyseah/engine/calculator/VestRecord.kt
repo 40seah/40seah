@@ -373,9 +373,7 @@ internal class VestRecord(
                     keptOnce = false,
                     place = e.place,
                     lechumraBy =
-                        RavQuestion.FINDINGS_SET_A_VEST.takeIf {
-                            ves.findingsSetAVest == FindingsSetAVest.LECHUMRA
-                        },
+                        RavQuestion.FINDINGS_SET_A_VEST.takeIf { ves.findingsSetAVest != FindingsSetAVest.FULL },
                     fromFindings = true,
                 )
         }

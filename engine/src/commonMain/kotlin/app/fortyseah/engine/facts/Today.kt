@@ -255,6 +255,9 @@ sealed interface StatusLine {
         override val date: LocalDate,
     ) : Dated
 
+    /** The day asks for a bedikah: when it is clean, she is permitted. */
+    data object BedikahFirst : StatusLine
+
     /** Mikvah night is on Shabbos or Yom Tov, or after one: today is the day to prepare for it. */
     data class PrepareMikvah(
         val preparation: MikvahPreparation,
@@ -419,6 +422,7 @@ internal fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
+    if (status.separatedBy == null && status.bedikahFirst != null) second(StatusLine.BedikahFirst)
     // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
     // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else the bedikah.
     val caution = Caution.of(status.warnings)

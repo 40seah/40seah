@@ -4,7 +4,7 @@ preset/chabad 12 a60667665b454b52e78ab2c2c17b0bf827a4d9ed82a15a24a3d84ee4f30a741
 preset/mordechai-willig 12 14fb427741b50bd0c0099fdff88ed0f3e2dfe9468be5d3481ff2a2c4941d30cc
 preset/shulchan-aruch 12 261b12ee25ab886056829fbcc995b13fb550e15ac0d5c82bad97626eae63fb98
 preset/ovadia-yosef 12 d27b7eb2e989346c0ee3f0be03c0689aaf81dfdaf3f42d5be779bda8360752ff
-preset/mordechai-eliyahu 12 f813570a521d387c440bc0aa9db35ba7066559a085e96e792dc4a8454459f780
+preset/mordechai-eliyahu 12 1fdc91817210e6c83254bf625671178838f902debca7bb70c4b35f472f19205f
 preset/custom 12 7543dde872e05258cc600c3b32be04929fa9f1e2efadefc2eae223c0d696d32f
 fixture/01-one-cycle 1 fdee8cc8680dcc2900c652070f3d79ae7a31dbc2c91f4587ee1d2b95e6f9e65e
 fixture/02-friday-hefsek-and-restart 1 fda62aaa2e0a485b070861d8ea226424e4a29f0f7a9de980d942764cbe63d807
@@ -131,3 +131,4 @@ fixture/122-chabad-a-miscarriage-on-day-40-is-not-like-a-birth 12 f3ef8f6efce183
 fixture/123-general-ashkenazi-equal-intervals-in-onahs-are-kept-lechumra 12 8bcd8a81e7e6fd8b365ac7661b4aeea53c978586e9e2b40b003a40cf66bdd07d
 fixture/124-general-ashkenazi-three-rosh-chodesh-set-a-vest-of-rosh-chodesh 12 1f979fac086800b12ea1dc68ab81ffb4d16cbd152e27e05b781618ab8320014a
 fixture/125-chabad-a-weekday-vest-is-kept-again-beside-the-interval 12 fbb852d9fe888a7258d35c5397c84d9bf6498e292fb8a8ce7d0838e2e92a701e
+fixture/126-mordechai-eliyahu-three-findings-ask-only-for-a-bedikah 12 5d823b67a2cb98b00e78eb19f1155859f1a4a78030ad069496ccf091b6259cc0

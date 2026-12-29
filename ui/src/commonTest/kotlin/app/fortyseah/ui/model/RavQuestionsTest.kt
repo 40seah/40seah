@@ -33,7 +33,8 @@ class RavQuestionsTest {
         val rme = askedEachTime(RavQuestion.MISSED_BEDIKAH_DAY, PresetId.MORDECHAI_ELIYAHU)
         val page = ravPage(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), rme)
         assertEquals(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), page.raised)
-        assertEquals(listOf(RavQuestion.FINDINGS_SET_A_VEST), page.others)
+        assertEquals(emptyList(), page.others)
+        assertEquals(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), ravPage(emptyList(), rme).others)
         assertEquals(mapOf(RavQuestion.MISSED_BEDIKAH_DAY to RAV_EACH_TIME), page.answered)
         assertFalse(page.isEmpty)
     }
