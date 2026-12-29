@@ -111,14 +111,13 @@ internal class KavuaFinder(
                 twins.any { !it.pattern.lechumra || pattern.lechumra } -> {}
 
                 kept(pattern, decision) -> {
+                    twins.forEach { it.giveWay(setSource.slot) }
                     // A weekday vest is a fixed interval alone from its own fourth period (BB 30:2; SSH 189:6:3).
-                    val madeAnInterval =
-                        if (pattern.lechumra) {
-                            emptyList()
-                        } else {
-                            inEffect { pattern.keepsTheDaysOf(it) }.filter { setSource.slot in it.hits }
-                        }
-                    (twins + madeAnInterval).forEach { it.giveWay(setSource.slot) }
+                    if (!pattern.lechumra) {
+                        inEffect { pattern.keepsTheDaysOf(it) }
+                            .filter { setSource.slot in it.hits }
+                            .forEach { it.giveWay(setSource.slot, interval = k) }
+                    }
                     set += k
                     pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
                     // Once changes ended it, no pass is left to ask of.

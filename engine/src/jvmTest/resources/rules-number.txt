@@ -130,3 +130,4 @@ fixture/121-chassidish-a-miscarriage-after-day-40-is-like-a-birth 12 cd31ea065fa
 fixture/122-chabad-a-miscarriage-on-day-40-is-not-like-a-birth 12 f3ef8f6efce183719b568d612dda3539212c55d707e36bee898e0ffcfb025a57
 fixture/123-general-ashkenazi-equal-intervals-in-onahs-are-kept-lechumra 12 8bcd8a81e7e6fd8b365ac7661b4aeea53c978586e9e2b40b003a40cf66bdd07d
 fixture/124-general-ashkenazi-three-rosh-chodesh-set-a-vest-of-rosh-chodesh 12 1f979fac086800b12ea1dc68ab81ffb4d16cbd152e27e05b781618ab8320014a
+fixture/125-chabad-a-weekday-vest-is-kept-again-beside-the-interval 12 fbb852d9fe888a7258d35c5397c84d9bf6498e292fb8a8ce7d0838e2e92a701e

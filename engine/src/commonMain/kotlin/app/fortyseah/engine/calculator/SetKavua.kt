@@ -31,7 +31,7 @@ internal class SetKavua(
     val hits: Set<OnahSlot>
         field = mutableSetOf(setSlot)
 
-    /** Where misses, changes or another kavua set it aside, each until a period on it brought it back, if one did. */
+    /** In order, where misses, changes or another kavua set it aside, each until a period on it brought it back, if any. */
     private val aside = mutableListOf<Stretch>()
 
     /** Set by sightings in the months after a birth: kept in them too. */
@@ -110,12 +110,25 @@ internal class SetKavua(
         isGone = true
     }
 
-    /** It gives way from [from] to another vest kavua of the same days: the same in full, or a fixed interval. */
+    /** It gave way to another vest kavua of the same days, and no period since brought it back. */
     private var gaveWay = false
 
-    fun giveWay(from: OnahSlot) {
-        setAside(from)
-        gaveWay = true
+    /**
+     * It gives way from [from] to another vest kavua of the same days: the same in full, or a fixed interval; one kept
+     * lechumra comes back beside the [interval], from doubt, with a period on it alone (TK 24:79).
+     */
+    fun giveWay(
+        from: OnahSlot,
+        interval: SetKavua? = null,
+    ) {
+        val back = interval?.takeIf { pattern.lechumra }?.let { hits.firstOrNull { it > from && it !in interval.hits } }
+        if (back == null) {
+            setAside(from)
+            gaveWay = true
+        } else {
+            // What follow found since then comes after it.
+            aside.add(0, Stretch(from).also { it.until = back })
+        }
     }
 
     /** A period came on it [at]: it counts among [hits], and brings it back where it was set aside. */

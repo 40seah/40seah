@@ -115,6 +115,46 @@ class KavuaTest {
     }
 
     @Test
+    fun forChabadTheWeekdayVestIsKeptAgainBesideTheIntervalOnceAPeriodComesOnTheWeekdayAlone() {
+        // "תחשוש מספק הן לווסת ההפלגה והן לווסת הסירוג" (TK 24:79, p. תרמב). The fourth flow was two days longer, so the
+        // fifth Sunday, 25 April, was not onah 46 from it.
+        val chabad = Presets.of(PresetId.CHABAD)
+        val h = sundaysWithAHefsekAfter(5, 5, 5, 7, 6)
+        val t = h.timeline("2027-05-01", "2027-05-31", chabad)
+        val weekday = t.kavuahs.single { it.pattern.kind == KavuaKind.DAY_OF_WEEK }
+        assertTrue(weekday.pattern.lechumra && !weekday.gaveWay && !weekday.uprootedBy(h.at("2027-05-23T10:00")))
+        // From then three passes set it aside, as any other.
+        assertTrue(weekday.uprootedBy(h.at("2027-07-19T10:00")))
+        assertTrue("kavua-weekday" in t.kinds("day of 2027-05-23"), "${t.vestSlots()}")
+        assertTrue("kavua-haflagah46-onahs" in t.kinds("day of 2027-05-24"), "${t.vestSlots()}")
+        // Between the two it was not kept, nor after a period on both of them, or on neither.
+        val before = sundaysWithAHefsekAfter(5, 5, 5, 7).timeline("2027-04-10", "2027-04-30", chabad)
+        assertTrue("kavua-weekday" !in before.kinds("day of 2027-04-25"))
+        val onBoth = sundaysWithAHefsekAfter(5, 5, 5, 5, 6).timeline("2027-05-01", "2027-05-31", chabad)
+        assertEquals(emptyList(), onBoth.kinds("day of 2027-05-23"))
+        val onNeither = sundaysWithAHefsekAfter(5, 5, 5, 5).apply { sighting("2027-04-28T10:00") }
+        assertTrue(
+            "kavua-weekday" !in onNeither.timeline("2027-05-01", "2027-05-31", chabad).kinds("day of 2027-05-23"),
+        )
+    }
+
+    @Test
+    fun aWeekdayVestInFullIsNotKeptAgainBesideTheInterval() {
+        // "ואין לה שוב וסת השבוע" (BB 30:2): even after a period on the weekday that one between left off the interval.
+        val h = sundaysWithAHefsekAfter(5, 5, 5, 5)
+        val three = sundaysWithAHefsekAfter(5, 5, 5).timeline("2027-03-05", "2027-03-31")
+        h.decide(three.suggestion(KavuaKind.DAY_OF_WEEK), KavuaChoice.ACCEPTED)
+        h.mikvah("2027-04-09T22:00")
+        h.sighting("2027-04-11T10:00")
+        h.hefsek("2027-04-15T15:00")
+        h.mikvah("2027-04-22T22:00")
+        h.sighting("2027-04-25T10:00")
+        val t = h.timeline("2027-05-01", "2027-05-31")
+        assertTrue(t.kavuahs.single { it.pattern.kind == KavuaKind.DAY_OF_WEEK }.gaveWay)
+        assertTrue("kavua-weekday" !in t.kinds("day of 2027-05-23"))
+    }
+
+    @Test
     fun byTheOptionOfFourAWeekdayVestIsOfferedOnlyFromTheFourthPeriod() {
         val four =
             customVestos {

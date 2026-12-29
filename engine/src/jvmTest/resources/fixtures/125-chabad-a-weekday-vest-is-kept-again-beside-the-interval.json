@@ -1,0 +1,40 @@
+{
+  "name": "Chabad: a weekday vest is kept again beside the interval it became",
+  "notes": "Synthetic. Five Sundays by day, four weeks apart. The hefseks of the first three were on the sixth day, so the fourth Sunday, 46 onahs from the last of them, set a fixed interval of 46 onahs, which took the place of the weekday vest of the first three. The fourth hefsek was two days later, so the fifth Sunday, 25 April, was 42 onahs from it: on the weekday but off the interval. From then both are kept, from doubt (Taharah Kehalachah 24:79, p. 642): the next fourth Sunday, 23 May, and onah 46 from the hefsek of 1 May, 24 May. Beside them are the vestos of 25 April itself: onah 42, 22 May, and 18 Iyar, 25 May; not day 30, as the interval is still a vest kavua (Kitzur Dinei Taharah 8:11). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-05-21", "2027-05-26"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-08T15:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "hefsek", "at": "2027-02-05T15:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" },
+    { "type": "hefsek", "at": "2027-03-05T15:00" },
+    { "type": "sighting", "at": "2027-03-28T10:00" },
+    { "type": "hefsek", "at": "2027-04-04T15:00" },
+    { "type": "sighting", "at": "2027-04-25T10:00" },
+    { "type": "hefsek", "at": "2027-05-01T15:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-05-22": [
+        "haflagah42-onahs"
+      ],
+      "day of 2027-05-23": [
+        "kavua-weekday"
+      ],
+      "day of 2027-05-24": [
+        "kavua-haflagah46-onahs"
+      ],
+      "day of 2027-05-25": [
+        "hachodesh"
+      ]
+    },
+    "kavuahs": [
+      "weekday:4:0:day:1:lechumra",
+      "haflagah:46:0:day:1:onahs"
+    ],
+    "questions": []
+  }
+}
