@@ -55,6 +55,7 @@ import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.place.BundledPlaces
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.sun_no_time
@@ -557,8 +558,9 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
 
     @Test
     fun inATownOnAMountainHePicksWhetherNetzAndShkiahGoByItsHeight() {
+        // Read once a process, off the screen's thread; from here on the page reads a height from it by itself.
+        runBlocking { BundledPlaces.service() }
         val model = app.openAt(tzfat)
-        runBlocking { model.learnHeight(tzfat) }
         model.pages.push(LuachPage.Card.ZMANIM)
         val bySea = string(ZmanimRes.string.zmanim_sea_level)
         val byHeight = string(ZmanimRes.string.zmanim_from_height, "779")
@@ -573,6 +575,35 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         assertTrue(app.open().shitos.byHeight)
         model.pickPlace(brooklyn)
         onScreen(model) { assertFalse(bySea in texts(), "there is nothing to pick there: ${texts()}") }
+    }
+
+    @Test
+    fun whileHeGoesByTheHeightTheNextTownsIsReadAsHeComesThere() {
+        runBlocking { BundledPlaces.service() }
+        val model = app.openAt(tzfat).apply { shitos.byHeight = true }
+        onScreen(model) {
+            assertNotNull(model.shitos.clock.heightOf(tzfat))
+            model.pickPlace(jerusalem)
+            render()
+            assertNotNull(model.shitos.clock.heightOf(jerusalem))
+        }
+    }
+
+    @Test
+    fun byHeightATimeSomeMinutesFromShkiahSaysThatItIsBySeaLevel() {
+        val model = TestApp("2026-12-11T08:00").openAt(tzfat).apply { goBy("120-minutes") }
+
+        fun lines() = onScreen(model.onZmanim()) { texts().filter { "before shkiah" in it || "after shkiah" in it } }
+        val level = lines()
+        assertTrue(level.any { "before" in it } && level.any { "after" in it }, "$level")
+        assertTrue(level.none { "sea level" in it }, "$level")
+        runBlocking { model.learnHeight(tzfat) }
+        model.shitos.byHeight = true
+        val high = lines()
+        assertEquals(level.map { it.replace("shkiah", "shkiah · At sea level") }, high)
+        model.openZman = Zman.SUNSET to LocalDate(2026, 12, 11)
+        val seen = string(ZmanimRes.string.zmanim_from_height, "779")
+        onScreen(model) { assertTrue(texts().count { it == seen } > 2, "netz, shkiah and its sheet: ${texts()}") }
     }
 
     @Test

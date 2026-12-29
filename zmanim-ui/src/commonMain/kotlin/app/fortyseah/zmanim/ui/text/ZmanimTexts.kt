@@ -140,16 +140,21 @@ fun howText(how: How): String =
         }
 
         is How.AfterSunset -> {
-            val measure = how.rule.measure
-            val degrees = measure is Measure.Degrees
-            val rule = if (degrees) Res.string.zmanim_rule_degrees else Res.string.zmanim_rule_minutes
-            // A name is not a measure "after sunset".
-            val said = if (measure is Measure.By) measureText(measure) else zmanText(rule, measureText(measure))
+            val measured = measureText(how.rule.measure)
+            val said =
+                when (how.rule.measure) {
+                    is Measure.Degrees -> zmanText(Res.string.zmanim_rule_degrees, measured)
+
+                    // A name is not a measure "after sunset".
+                    is Measure.By -> measured
+
+                    else -> fromSunsetText(zmanText(Res.string.zmanim_rule_minutes, measured), how.bySeaLevel)
+                }
             dateLineText(listOfNotNull(said, warningText(how.rule.warning)))
         }
 
         is How.BeforeSunset -> {
-            zmanText(Res.string.zmanim_before_sunset, minutesText(how.minutes))
+            fromSunsetText(zmanText(Res.string.zmanim_before_sunset, minutesText(how.minutes)), how.bySeaLevel)
         }
 
         is How.InWords -> {
@@ -160,6 +165,13 @@ fun howText(how: How): String =
             dateLineText(listOfNotNull(shitaText(how.shita), warningText(how.shita.warning)))
         }
     }
+
+/** [said] of a time counted from sunset, and from which one where two are told. */
+@Composable
+private fun fromSunsetText(
+    said: String,
+    bySeaLevel: Boolean,
+): String = if (bySeaLevel) dateLineText(said, stringResource(Res.string.zmanim_sea_level)) else said
 
 /** Why a day on which the sun does [sun] does not have one of the times. */
 @Composable

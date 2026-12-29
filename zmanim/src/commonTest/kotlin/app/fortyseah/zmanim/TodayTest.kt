@@ -12,6 +12,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -614,6 +615,20 @@ class TodayTest {
         assertEquals(SunriseToTheSecond(exact(LocalDate(2026, 12, 29)), isOfAnotherDay = false), before)
         val after = today("2026-12-29T08:10", tile(Widget.SUNRISE_TO_THE_SECOND)).fact<SunriseToTheSecond>()
         assertEquals(SunriseToTheSecond(exact(LocalDate(2026, 12, 30)), isOfAnotherDay = true), after)
+    }
+
+    @Test
+    fun byHeightNetzToTheSecondAndTheDaysBarAreOfTheNetzAndShkiahSeen() {
+        val jerusalem = TestPlaces.jerusalem
+        val high = HalachicClock(gra.rules, PlaceHeight(jerusalem, 786))
+        val times = high.sunDay(LocalDate(2026, 12, 29), jerusalem).times
+        assertNotEquals(times.sunrise, times.seenSunrise)
+        val tiles = listOf(Widget.SUNRISE_TO_THE_SECOND, Widget.DAY_BAR).map { PlacedTile(it, isPinned = true) }
+        val page = high.today(jerusalem.at("2026-12-29T06:00"), jerusalem, his.copy(tiles = tiles))
+        assertEquals(times.seenSunrise, page.fact<SunriseToTheSecond>().at)
+        val windows = page.fact<DayBar>().windows.associateBy { it.tefillah }
+        assertEquals(Zman.SUNRISE.on(times), windows.getValue(DayTefillah.SHACHARIS).start)
+        assertEquals(Zman.SUNSET.on(times), windows.getValue(DayTefillah.MINCHA).end)
     }
 
     @Test

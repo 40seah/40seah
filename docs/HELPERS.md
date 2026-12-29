@@ -1307,7 +1307,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date; `restTimeOn`,
   the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it; `sunDay`, below.
 - `PlaceHeight`, `heightOf`: the height of the one place that a clock shows netz and shkiah from, the zmanim app's alone
-  (ADR 0156). `DayZmanim`'s `seenSunrise` and `seenSunset` are as they are told; count from `sunrise` and `sunset`.
+  (ADR 0156), and `mayGoByHeight`, whether a place may at all. `DayZmanim`'s `seenSunrise` and `seenSunset` are as they
+  are told; a zman is counted from `sunrise` and `sunset`.
 - `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier (ADR 0147).
 - `threeQuartersOfAMilAfterSunset`: the end of 13.5 seasonal minutes after sunset; null where the sun does not set.
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and

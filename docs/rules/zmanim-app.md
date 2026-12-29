@@ -19,8 +19,9 @@ code comments, documents and texts.
   shita and the minute it is told to are all worked out in `zmanim`. A screen puts the answers in order and gives them
   words.
 - Whose shitos he goes by is `ShitosKeeper`'s to say (ADR 0135). Every list of times takes its `clock` and `shitos`.
-- Only netz and shkiah, and what is told as shkiah itself, may go by his town's height: `DayZmanim`'s `seenSunrise` and
-  `seenSunset`. Every other time is counted from the level ones (ADR 0156).
+- Only netz and shkiah, and what is told as either, may go by his town's height: `DayZmanim`'s `seenSunrise` and
+  `seenSunset`. Every other time is counted from the level ones, but for Chanukah candles 20 minutes after shkiah, and
+  one some minutes from shkiah says that it is by sea level (ADR 0156).
 - Everything on Today, the cards of its banner, which one leads and each tile's fact, is in what `HalachicClock.today`
   gives, and a zman's sheet in `zmanSheet` (ADR 0139). A new card or tile starts there, with its case in `TodayTest`.
 - When an alert rings is what `HalachicClock.rings` gives, for the page, New alert and the phone's alarms, and none is

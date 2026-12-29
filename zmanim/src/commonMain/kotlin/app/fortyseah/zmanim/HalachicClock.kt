@@ -65,6 +65,12 @@ data class PlaceHeight(
 )
 
 /**
+ * Whether netz and shkiah may go by a height at this place at all: not abroad, where a town can be high on a plain that
+ * hides the last of the sun (ADR 0156).
+ */
+val Place.mayGoByHeight: Boolean get() = inIsrael
+
+/**
  * Not thread-safe (it caches zmanim). Where the sun never gets there, fallbacks, flagged but for havdalah: 06:00 for
  * sunrise, 18:00 for sunset, which candles go by, and [middleOfNightAfter] for nightfall and havdalah.
  */
@@ -75,9 +81,10 @@ class HalachicClock(
 ) {
     /**
      * The meters above the sea that netz and shkiah are shown from at [place], or null for sea level: anywhere the
-     * height is not of, below the sea, and abroad, where a town can be high on a plain that hides the last of the sun.
+     * height is not of, below the sea, and where [mayGoByHeight] says no.
      */
-    fun heightOf(place: Place): Int? = seenFrom?.takeIf { it.place == place && place.inIsrael && it.meters > 0 }?.meters
+    fun heightOf(place: Place): Int? =
+        seenFrom?.takeIf { it.place == place && place.mayGoByHeight && it.meters > 0 }?.meters
 
     /** KosherKotlin with the same [rules], cached. */
     private val zmanim: Zmanim = CachedZmanim(KosherZmanim(rules))

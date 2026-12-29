@@ -67,12 +67,16 @@ sealed interface How {
         val meters: Int,
     ) : How
 
+    /** [bySeaLevel] when the shkiah told beside it is another, from a height. */
     data class AfterSunset(
         val rule: TwilightRule,
+        val bySeaLevel: Boolean = false,
     ) : How
 
+    /** As [AfterSunset]. */
     data class BeforeSunset(
         val minutes: Int,
+        val bySeaLevel: Boolean = false,
     ) : How
 
     data class ByShita(
@@ -91,14 +95,16 @@ fun howOf(
     shita: Shita?,
     clock: HalachicClock,
     place: Place,
-): How? =
-    when (zman) {
-        Zman.SUNRISE, Zman.SUNSET -> clock.heightOf(place)?.let(How::FromHeight) ?: How.SeaLevel
-        Zman.CANDLE_LIGHTING -> How.BeforeSunset(clock.rules.candleLightingMinutes)
-        Zman.NIGHTFALL -> How.AfterSunset(clock.rules.nightfall)
-        Zman.HAVDALAH -> How.AfterSunset(clock.rules.havdalahRule)
+): How? {
+    val height = clock.heightOf(place)
+    return when (zman) {
+        Zman.SUNRISE, Zman.SUNSET -> height?.let(How::FromHeight) ?: How.SeaLevel
+        Zman.CANDLE_LIGHTING -> How.BeforeSunset(clock.rules.candleLightingMinutes, bySeaLevel = height != null)
+        Zman.NIGHTFALL -> How.AfterSunset(clock.rules.nightfall, bySeaLevel = height != null)
+        Zman.HAVDALAH -> How.AfterSunset(clock.rules.havdalahRule, bySeaLevel = height != null)
         is LuachZman -> shita?.takeIf { zman.only == null }?.let(How::ByShita)
     }
+}
 
 /** One row of the Zmanim tab: a time to the minute, or null where the sun does not reach that position that day. */
 data class ZmanRow(

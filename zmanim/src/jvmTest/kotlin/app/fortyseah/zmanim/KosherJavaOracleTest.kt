@@ -22,6 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaInstant
 import kotlin.time.toKotlinInstant
 import java.time.Instant as JavaInstant
@@ -416,12 +417,32 @@ class KosherJavaOracleTest {
         return pairs.size
     }
 
-    /** KosherJava's calendar of [date] at [place], at sea level. */
+    @Test
+    fun netzAndShkiahFromAHeightAreKosherJavas() {
+        val place = TestPlaces.jerusalem
+        val clock = HalachicClock(seenFrom = PlaceHeight(place, 786))
+        for (month in 1..12) {
+            val date = LocalDate(2027, month, 21)
+            val theirs = calendarAt(place, date, meters = 786.0)
+            val ours = clock.sunDay(date, place).times
+            for ((our, their) in listOf(
+                ours.seenSunrise to theirs.sunrise,
+                ours.seenSunset to theirs.sunset,
+                ours.sunset to theirs.seaLevelSunset,
+            )) {
+                val apart = checkNotNull(our) - checkNotNull(their).toKotlinInstant()
+                assertTrue(apart.absoluteValue <= 1.seconds, "$date: ours $our, KosherJava $their")
+            }
+        }
+    }
+
+    /** KosherJava's calendar of [date] at [place], at sea level or so many [meters] above it. */
     private fun calendarAt(
         place: Place,
         date: LocalDate,
+        meters: Double = 0.0,
     ): ComprehensiveZmanimCalendar {
-        val location = GeoLocation(place.label, place.latitude, place.longitude, 0.0, ZoneId.of(place.tzId))
+        val location = GeoLocation(place.label, place.latitude, place.longitude, meters, ZoneId.of(place.tzId))
         return ComprehensiveZmanimCalendar(location).apply {
             localDate = date.toJavaLocalDate()
             if (place.inIsrael) ateretTorahSunsetOffset = 25.0

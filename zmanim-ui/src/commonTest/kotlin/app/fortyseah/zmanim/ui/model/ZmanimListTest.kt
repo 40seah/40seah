@@ -126,13 +126,17 @@ class ZmanimListTest {
 
     @Test
     fun netzAndShkiahSaySoWhenTheyAreSeenFromAHeight() {
-        val high = HalachicClock(seenFrom = PlaceHeight(jerusalem, 786))
+        val by72 = TwilightRule.MinutesAfterSunset(72)
+        val high = HalachicClock(TimeRules(nightfall = by72), PlaceHeight(jerusalem, 786))
         val date = LocalDate(2026, 12, 11)
         val sun = high.sunDay(date, jerusalem)
         val rows = zmanimDay(date, jerusalem, high, emptyMap(), sun).rows.associateBy { it.title }
         for (zman in listOf(Zman.SUNRISE, Zman.SUNSET)) {
             assertEquals(zman.on(sun.times) to How.FromHeight(786), rows.getValue(zman.title).let { it.at to it.how })
         }
+        // These are counted from another shkiah than the one listed.
+        assertEquals(How.BeforeSunset(40, bySeaLevel = true), rows.getValue(Zman.CANDLE_LIGHTING.title).how)
+        assertEquals(How.AfterSunset(by72, bySeaLevel = true), rows.getValue(Zman.NIGHTFALL.title).how)
     }
 
     @Test
