@@ -576,7 +576,7 @@ beside its own.
 - `onahName`: "Night onah" or "Day onah", and for an `OnahDetail` whether it asks only for a bedikah.
 - `onahWhen`: a day already in words with its onah, "Wednesday night".
 - `onahOf`: a date's onah by its weekday, "Wednesday night", and the night after Shabbos "Motzei Shabbos".
-- `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
+- `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah", and for a tick also "During onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
 - `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or

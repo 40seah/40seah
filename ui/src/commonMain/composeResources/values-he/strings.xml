@@ -770,7 +770,7 @@
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">כל %1$s ימים</string>
     <string name="kavua_haflagah_onahs">כל %1$s עונות</string>
-    <string name="kavua_equal_onahs">כל %1$s עונות, פעם ביום ופעם בלילה</string>
+    <string name="kavua_day_and_night">פעם ביום ופעם בלילה</string>
     <string name="kavua_hachodesh">יום %1$s בכל חודש עברי</string>
     <string name="kavua_rosh_chodesh">כל ראש חודש, בשני הימים כשיש שניים</string>
     <string name="kavua_weekday">אותו יום בשבוע כל %1$s שבועות</string>
@@ -802,6 +802,7 @@
     <string name="morning_bedikah">בדיקת הבוקר</string>
     <string name="slot_before_sunset">לפני השקיעה</string>
     <string name="slot_after_onah">אחרי העונה</string>
+    <string name="slot_in_onah">בתוך העונה</string>
     <string name="notif_bedikah_lead">בדיקה לפני השקיעה</string>
     <string name="notify_bedikah_sunset">בדיקה לפני השקיעה, %2$s · יום %1$s מתוך 7</string>
     <string name="notify_bedikah_after_onah">בדיקה אחרי העונה</string>

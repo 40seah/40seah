@@ -25,6 +25,8 @@ data class BedikahTick(
     val entry: StoredEntry? = null,
     /** When checked off after that day's sunset or before its bedikah may begin: a quiet hint, to fix the time. */
     val fact: BedikahFact? = null,
+    /** Done in its onah, not after it: that is all the onah asks for. */
+    val inOnah: Boolean = false,
 )
 
 /** One day of the seven days on the week page: its [number], 1 to 7, and its bedikos. */

@@ -72,10 +72,11 @@ data class SevenDay(
     val isToday: Boolean,
 )
 
-/** The [count] bedikos an onah calls for after it, or in one that asks for no more, from the entries since [since]. */
+/** The [count] bedikos an onah calls for after it, or [inOnah] where it asks for no more, from the entries since [since]. */
 data class BedikahAfterOnah(
     val count: Int,
     val since: Instant,
+    val inOnah: Boolean,
 )
 
 /** What Today shows at the snapshot's moment. */
@@ -196,7 +197,10 @@ class Snapshot internal constructor(
             kind = status.kind,
             dayName = dayName(now, place, clock),
             hebrewDate = clock.classify(now, place).hebrewDate,
-            afterOnah = (status.bedikahNeeded ?: status.bedikahFirst)?.let { BedikahAfterOnah(it.bedikos, it.start) },
+            afterOnah =
+                (status.bedikahNeeded ?: status.bedikahFirst)?.let {
+                    BedikahAfterOnah(it.bedikos, it.start, inOnah = it == status.bedikahFirst)
+                },
             sevenDay = sevenDaysNow?.takeUnless { settings.bedikos.keepsNone }?.let { sevenDay(it, bedikahDay) },
             nursing = status.nursing,
             mikvahEnteredId = current.waiting?.id.takeIf { entered != null },

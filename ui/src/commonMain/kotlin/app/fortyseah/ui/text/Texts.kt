@@ -31,6 +31,7 @@ import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
+import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
@@ -38,10 +39,10 @@ import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.entry_last_night
 import app.fortyseah.ui.res.entry_today
+import app.fortyseah.ui.res.kavua_day_and_night
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
-import app.fortyseah.ui.res.kavua_equal_onahs
 import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
 import app.fortyseah.ui.res.kavua_haflagah_onahs
@@ -58,6 +59,7 @@ import app.fortyseah.ui.res.shailah_kind_other
 import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_before_sunset
+import app.fortyseah.ui.res.slot_in_onah
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_awaiting_hefsek
@@ -173,6 +175,11 @@ fun slotName(slot: BedikahSlot): String =
         slot == BedikahTime.BEFORE_SUNSET.slot -> stringResource(Res.string.slot_before_sunset)
         else -> stringResource(Res.string.slot_morning)
     }
+
+/** The name of the bedikah a tick is for: its slot's, or "During onah". */
+@Composable
+fun slotName(tick: BedikahTick): String =
+    if (tick.inOnah) stringResource(Res.string.slot_in_onah) else slotName(tick.slot)
 
 /** A shailah's answer as a choice: "Ask rav", "OK" or "Niddah". */
 @Composable
@@ -426,17 +433,14 @@ fun statusText(
 @Composable
 fun kavuaText(pattern: KavuaPattern): String {
     val step = if (pattern.step > 0) "+${pattern.step}" else "${pattern.step}"
+    val inTurn = pattern.kind == KavuaKind.EQUAL_ONAHS
     val what =
         when (pattern.kind) {
-            KavuaKind.HAFLAGAH -> {
+            KavuaKind.HAFLAGAH, KavuaKind.EQUAL_ONAHS -> {
                 stringResource(
-                    if (pattern.inOnahs) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah,
+                    if (pattern.inOnahs || inTurn) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah,
                     pattern.value.toString(),
                 )
-            }
-
-            KavuaKind.EQUAL_ONAHS -> {
-                stringResource(Res.string.kavua_equal_onahs, pattern.value.toString())
             }
 
             KavuaKind.YOM_HACHODESH -> {
@@ -467,9 +471,8 @@ fun kavuaText(pattern: KavuaPattern): String {
                 stringResource(Res.string.kavua_dilug_hachodesh, pattern.value.toString(), step)
             }
         }
-    // By day and by night in turn, it has no onah of its own.
-    if (pattern.kind == KavuaKind.EQUAL_ONAHS) return what
-    return stringResource(Res.string.kavua_line, onahName(pattern.onah), what)
+    val onah = if (inTurn) stringResource(Res.string.kavua_day_and_night) else onahName(pattern.onah)
+    return stringResource(Res.string.kavua_line, onah, what)
 }
 
 @Composable

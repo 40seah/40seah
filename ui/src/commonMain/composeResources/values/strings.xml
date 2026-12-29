@@ -513,7 +513,7 @@
     <string name="option_onahs_from_end_of_flow_short">Onahs, from hefsek</string>
     <string name="rule_vestos_longer_interval">A longer interval after a shorter one</string>
     <string name="rule_vestos_longer_interval_short">Longer interval</string>
-    <string name="rule_vestos_equal_onahs">Equal in onahs, not in days</string>
+    <string name="rule_vestos_equal_onahs">Intervals equal in onahs, not in days</string>
     <string name="rule_vestos_equal_onahs_short">Equal in onahs</string>
     <string name="option_until_passed">Kept until a later interval is as long or longer</string>
     <string name="option_until_passed_short">Until passed</string>
@@ -774,7 +774,7 @@
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">every %1$s days</string>
     <string name="kavua_haflagah_onahs">every %1$s onahs</string>
-    <string name="kavua_equal_onahs">every %1$s onahs, by day and by night in turn</string>
+    <string name="kavua_day_and_night">Day and night in turn</string>
     <string name="kavua_hachodesh">day %1$s of each Hebrew month</string>
     <string name="kavua_rosh_chodesh">every Rosh Chodesh, both days when there are two</string>
     <string name="kavua_weekday">the same weekday every %1$s weeks</string>
@@ -806,6 +806,7 @@
     <string name="morning_bedikah">Morning bedikah</string>
     <string name="slot_before_sunset">Before sunset</string>
     <string name="slot_after_onah">After onah</string>
+    <string name="slot_in_onah">During onah</string>
     <string name="notif_bedikah_lead">Bedikah before sunset</string>
     <string name="notify_bedikah_sunset">Bedikah before sunset, %2$s · day %1$s of 7</string>
     <string name="notify_bedikah_after_onah">Bedikah after the onah</string>

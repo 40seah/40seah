@@ -18,6 +18,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
@@ -1163,6 +1164,7 @@ class AppModelTest {
 
         fun lines() = assertNotNull(model.calendar.today(now)).view.lines
         assertTrue(StatusLine.BedikahFirst in lines())
+        assertTrue("During onah" in textsDrawn { TodayShot(assertNotNull(model.calendar.today(now))) })
         model.bedikos.tapBedikah(todayTicks().single())
         assertTrue(StatusLine.BedikahFirst !in lines() && todayTicks().isEmpty())
     }

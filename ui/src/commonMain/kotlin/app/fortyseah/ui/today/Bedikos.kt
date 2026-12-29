@@ -49,7 +49,7 @@ fun BedikahChip(
 ) {
     val p = LocalPalette.current
     Chip(
-        text = dateLineText(listOfNotNull(slotName(tick.slot), tickValue(tick))),
+        text = dateLineText(listOfNotNull(slotName(tick), tickValue(tick))),
         onClick = onClick,
         filled = tick.state == TickState.DONE,
         tint = color(p.status.shailah),

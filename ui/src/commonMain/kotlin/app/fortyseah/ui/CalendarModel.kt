@@ -188,6 +188,7 @@ class CalendarModel internal constructor(
         if (afterOnah != null) {
             val since = stored.filter { it.at >= afterOnah.since }
             return bedikahTicks(List(afterOnah.count) { BedikahSlot.AfterOnah }, since)
+                .map { it.copy(inOnah = afterOnah.inOnah) }
         }
         if (sevenDay == null) return emptyList()
         return dayTicks(sevenDay, stored)

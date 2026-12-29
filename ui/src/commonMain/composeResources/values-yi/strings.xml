@@ -766,7 +766,7 @@
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">יעדע %1$s טעג</string>
     <string name="kavua_haflagah_onahs">יעדע %1$s עונות</string>
-    <string name="kavua_equal_onahs">יעדע %1$s עונות, איין מאל בייטאג און איין מאל ביינאכט</string>
+    <string name="kavua_day_and_night">איין מאל בייטאג און איין מאל ביינאכט</string>
     <string name="kavua_hachodesh">טאג %1$s פון יעדן אידישן חודש</string>
     <string name="kavua_rosh_chodesh">יעדן ראש חודש, ביידע טעג ווען עס זענען דא צוויי</string>
     <string name="kavua_weekday">דער זעלבער וואכנטאג יעדע %1$s וואכן</string>
@@ -798,6 +798,7 @@
     <string name="morning_bedikah">בדיקה אינדערפרי</string>
     <string name="slot_before_sunset">פאר שקיעה</string>
     <string name="slot_after_onah">נאך דער עונה</string>
+    <string name="slot_in_onah">אין דער עונה</string>
     <string name="notif_bedikah_lead">בדיקה פאר שקיעה</string>
     <string name="notify_bedikah_sunset">בדיקה פאר שקיעה, %2$s · טאג %1$s פון 7</string>
     <string name="notify_bedikah_after_onah">בדיקה נאך דער עונה</string>
