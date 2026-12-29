@@ -75,7 +75,7 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 internal class MatterWords(
     val eyebrow: String,
     val title: String,
-    /** Its short name, for the hint beside the banner's dots and a small widget. */
+    /** Its short name, for the hint beside the banner's dots and, but for [Chametz], a small widget. */
     val short: String,
     /** The one thing to read: a time, or else the words of [figure]; neither where the sun gives no time. */
     val at: Instant? = null,

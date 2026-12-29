@@ -65,6 +65,8 @@ data class NextFace(
     val line: String?,
     val passed: ZmanLine?,
     val after: ZmanLine?,
+    /** [after] is over by his shita alone, so its time has passed. */
+    val afterIsOver: Boolean,
     val ink: SkyInk,
 )
 
@@ -138,7 +140,8 @@ private fun nextFace(
     val words = matterWords(matter, today, place, chanukah)
     return NextFace(
         words = words.title,
-        short = words.short,
+        // The banner has both deadlines beside its hint; here the time is of the one alone.
+        short = if (matter is Chametz) words.title else words.short,
         icon = matter.icon,
         figure = words.figure ?: timeOrDash(words.at, place.timeZone),
         chip = words.chip,
@@ -146,6 +149,7 @@ private fun nextFace(
         line = words.stillOpen ?: words.lines.firstOrNull(),
         passed = glance.passed?.let { zmanLine(it, place.timeZone) },
         after = glance.after?.let { zmanLine(it, place.timeZone) },
+        afterIsOver = glance.after?.state == ZmanState.CAUTION,
         ink = SKY.getValue(today.sky).inks(words.isOver),
     )
 }

@@ -126,10 +126,23 @@ class FacesTest : ScreenshotTests(::luachPalette) {
             listOf("09:20", "10:35", "11:00").map { time ->
                 val model = model("2027-04-21T$time").apply { goesByMagenAvraham() }
                 assertIs<Chametz>(model.glance().today.run { cards[leader].matter })
-                model.faces().next.run { words to isOver }
+                model.faces().next.run { Triple(words, short, isOver) }
             }
         val (eating, burning) = "Sof zman achilas chametz" to "Sof zman biur chametz"
-        assertEquals(listOf(eating to false, eating to true, burning to false), names)
+        val expected = listOf(eating to false, eating to true, burning to false)
+        assertEquals(expected.map { (name, isOver) -> Triple(name, name, isOver) }, names)
+    }
+
+    @Test
+    fun theZmanAfterTheCandlesSaysWhenItIsOverByHisShita() {
+        val model = model("2027-01-01T09:20")
+        assertIs<Candles>(model.glance().today.run { cards[leader].matter })
+        val open = model.faces().next
+        assertFalse(open.afterIsOver, "$open")
+        model.goesByMagenAvraham()
+        val over = model.faces().next
+        assertEquals(assertNotNull(open.after).name, over.after?.name)
+        assertTrue(over.afterIsOver, "$over")
     }
 
     @Test
