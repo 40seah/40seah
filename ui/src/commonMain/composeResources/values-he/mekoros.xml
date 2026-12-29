@@ -11,7 +11,7 @@
     <string name="mekoros_source">מקור</string>
 
     <!-- Whom each minhag follows -->
-    <string name="mekoros_minhag_general_ashkenazi">לפי הרב שמואל הלוי ואזנר, בספרו שיעורי שבט הלוי. במקום שאינו פוסק, לפי הרב יוחנן ואזנר ממונטריאול, בספרו חיי הלוי, ואם גם הוא אינו פוסק, כמנהג החסידי.</string>
+    <string name="mekoros_minhag_general_ashkenazi">לפי הרב שמואל הלוי ואזנר, בספרו שיעורי שבט הלוי. במקום שאינו פוסק, לפי הרב יוחנן ואזנר ממונטריאול, בספרו חיי הלוי, ואם גם הוא אינו פוסק, כמו חסידי כללי.</string>
     <string name="mekoros_minhag_mordechai_willig">לפי הרב מרדכי וויליג, בספרו עם מרדכי. במקום שאינו פוסק, כמו אשכנזי כללי.</string>
     <string name="mekoros_minhag_chassidish">לפי הספר בנה ביתך, ובמקום שאינו פוסק לפי נטעי גבריאל.</string>
     <string name="mekoros_minhag_chabad">לפי שולחן ערוך הרב, כפי שנפסק למעשה בקיצור דיני טהרה.</string>

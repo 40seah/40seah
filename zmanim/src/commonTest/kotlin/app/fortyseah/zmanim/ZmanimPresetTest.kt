@@ -79,7 +79,7 @@ class ZmanimPresetTest {
         assertEquals(
             mapOf(
                 Authority.GRA to MinhagGroup.ASHKENAZI,
-                Authority.BAAL_HATANYA to MinhagGroup.ASHKENAZI,
+                Authority.BAAL_HATANYA to MinhagGroup.CHASSIDISH,
                 Authority.ATERET_TORAH to MinhagGroup.SEPHARDI,
             ),
             groups,

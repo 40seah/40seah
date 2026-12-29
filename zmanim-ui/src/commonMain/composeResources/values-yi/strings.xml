@@ -102,6 +102,7 @@
 
     <string name="zmanim_calendar_uses">דער קאלענדאר רעכנט לויט</string>
     <string name="minhag_group_ashkenazi">אשכנזיש</string>
+    <string name="minhag_group_chassidish">חסידיש</string>
     <string name="minhag_group_sephardi">ספרדיש</string>
 
     <!-- Asking for a place -->

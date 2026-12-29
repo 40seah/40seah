@@ -213,7 +213,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) {
             tap("Gra")
             val headings = MinhagGroup.entries.map { string(it.title) }
-            val list = listOf(headings[0], "Gra", "Ba’al HaTanya", headings[1], "Ateret Torah")
+            val list = listOf(headings[0], "Gra", headings[1], "Ba’al HaTanya", headings[2], "Ateret Torah")
             assertEquals(list, texts().filter { it in list }.distinct(), "${texts()}")
             tap("Ateret Torah")
         }

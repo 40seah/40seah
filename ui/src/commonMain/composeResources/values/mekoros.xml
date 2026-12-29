@@ -14,7 +14,7 @@
     <string name="mekoros_source">Source</string>
 
     <!-- Whom each minhag follows -->
-    <string name="mekoros_minhag_general_ashkenazi">Follows R. Shmuel HaLevi Wosner, in his sefer Shiurei Shevet Halevi. Where he does not rule, it follows R. Yochanan Wosner of Montreal, in his sefer Chayei Halevi, or else it is as Chassidish.</string>
+    <string name="mekoros_minhag_general_ashkenazi">Follows R. Shmuel HaLevi Wosner, in his sefer Shiurei Shevet Halevi. Where he does not rule, it follows R. Yochanan Wosner of Montreal, in his sefer Chayei Halevi, or else it is as General Chassidish.</string>
     <string name="mekoros_minhag_mordechai_willig">Follows R. Mordechai Willig, in his sefer Am Mordechai. Where he does not rule, it is as General Ashkenazi.</string>
     <string name="mekoros_minhag_chassidish">Follows the sefer Bneh Beisecha, and Nitei Gavriel where it does not rule.</string>
     <string name="mekoros_minhag_chabad">Follows the Shulchan Aruch Harav, as Kitzur Dinei Taharah rules it in practice.</string>
