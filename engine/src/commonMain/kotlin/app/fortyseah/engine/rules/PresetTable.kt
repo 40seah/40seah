@@ -24,10 +24,14 @@ class PresetTable private constructor(
         val notes: Map<PresetId, List<String>>,
     )
 
-    /** A rule's row, or one of a ruling fixed in code when [rule] is null; [cells] holds only the cells written. */
+    /**
+     * A rule's row, or one of a ruling fixed in code when [rule] is null; [cells] holds only the cells written, and
+     * [leaves] is what a cell of it may leave to her rav: its rule's question, or what the heading of a fixed row names.
+     */
     class Row(
         val label: String,
         val rule: Rule?,
+        val leaves: LeftToRav?,
         val cells: Map<PresetId, Cell>,
     )
 
@@ -45,18 +49,15 @@ class PresetTable private constructor(
         preset: PresetId,
     ): Cell? = row.cells[preset] ?: preset.root?.let { cell(row, it) }
 
-    /**
-     * The questions whose rule [preset]'s cell leaves to her rav ([LEFT_TO_HER_RAV]), taking the stricter side until he
-     * answers (ADR 0087); one its own posek settles, by an option the app has, is not among them.
-     */
-    fun leftToRav(preset: PresetId): Set<RavQuestion> = left.getValue(preset)
+    /** What [preset]'s cells leave to her rav ([LEFT_TO_HER_RAV]); what its own sefer settles is not among it. */
+    fun leftToRav(preset: PresetId): Set<LeftToRav> = left.getValue(preset)
 
-    private val left: Map<PresetId, Set<RavQuestion>> by lazy {
+    private val left: Map<PresetId, Set<LeftToRav>> by lazy {
         PresetId.entries.associateWith { preset ->
             topics
                 .flatMap { it.rows }
                 .filter { row -> cell(row, preset)?.value?.contains(LEFT_TO_HER_RAV) == true }
-                .mapNotNull { it.rule?.question }
+                .mapNotNull { it.leaves }
                 .toSet()
         }
     }
@@ -71,14 +72,16 @@ class PresetTable private constructor(
     companion object {
         private val presetHeading = Regex("## Preset `([a-z-]+)`: (.+)")
         private val ruleRow = Regex("### `([a-z0-9.-]+)`: (.+)")
-        private const val FIXED_ROW = "### Fixed in code: "
+
+        /** A fixed ruling's row; the key at its end, in backticks, names what its cells may leave to her rav. */
+        private val fixedRow = Regex("### Fixed in code: (.+?)(?: \\(`([a-z0-9-]+)`\\))?")
         private val note = Regex("### Note: `([a-z-]+)`")
         private val cellStart = Regex("- `([a-z-]+)`: (.+)")
         private const val TITLE = "Title: "
         private const val HOLDS = "  - Who holds it:"
         private const val OTHERWISE = "  - Who holds otherwise:"
 
-        /** A cell's words for a ruling left to her rav, its stricter side kept meanwhile (ADR 0086). */
+        /** A cell's words for a ruling left to her rav, the stricter side kept meanwhile where it is a question. */
         internal const val LEFT_TO_HER_RAV = "left to her rav"
 
         /** An option as the code names it, in backticks: `DAY_30`. */
@@ -89,6 +92,12 @@ class PresetTable private constructor(
 
         private fun preset(key: String): PresetId =
             PresetId.of(key).also { require(it != PresetId.CUSTOM) { "Custom has no column" } }
+
+        /** The question or the line a fixed row names by [key]. */
+        private fun leftToRav(key: String): LeftToRav =
+            requireNotNull((RavQuestion.entries + RavLine.entries).find { SettingsCodec.optionKey(it.name) == key }) {
+                "Nothing is left to her rav as $key"
+            }
 
         /** The one option of [rule] that [value] names; every code it names must be one of the rule's options. */
         private fun option(
@@ -149,12 +158,14 @@ class PresetTable private constructor(
             val line = skipBlank() ?: return null
             val keyed = ruleRow.matchEntire(line)
             val rule = keyed?.let { SettingsCodec.rule(it.groupValues[1]) }
-            val label = keyed?.groupValues?.get(2) ?: line.takeIf { it.startsWith(FIXED_ROW) } ?: return null
+            val fixed = fixedRow.matchEntire(line)
+            val label = (keyed?.groupValues?.get(2) ?: fixed?.groupValues?.get(1)) ?: return null
+            val leaves = rule?.question ?: fixed?.groupValues?.get(2)?.ifEmpty { null }?.let(::leftToRav)
             at++
             val cells = generateSequence { cell(rule) }.toList()
             require(cells.isNotEmpty()) { "No cells: $line" }
             require(cells.map { it.first }.distinct().size == cells.size) { "A preset with two cells: $line" }
-            return Row(label.removePrefix(FIXED_ROW), rule, cells.toMap())
+            return Row(label, rule, leaves, cells.toMap())
         }
 
         private fun cell(rule: Rule?): Pair<PresetId, Cell>? {

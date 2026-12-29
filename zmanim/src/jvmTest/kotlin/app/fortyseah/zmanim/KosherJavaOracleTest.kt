@@ -384,6 +384,7 @@ class KosherJavaOracleTest {
                     Triple(Dawn.DEGREES_19_8, theirs.alos19Point8Degrees, theirs.alos90Minutes),
                     Triple(Dawn.DEGREES_16_9, theirs.alosBaalHatanya, theirs.alos72Minutes),
                     Triple(Dawn.DEGREES_16_1, theirs.alos16Point1Degrees, theirs.alos72Minutes),
+                    Triple(Dawn.SEASONAL_MINUTES_72, theirs.alos72Zmanis, theirs.alos72Minutes),
                 ).map { (dawn, at, minutes) ->
                     val expected = at ?: listOfNotNull(theirs.alos16Point1Degrees, minutes).minOrNull()
                     Triple(dawn.name, clocks.getValue(dawn).boundaries(date, place).dawn, expected)

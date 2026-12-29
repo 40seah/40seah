@@ -15,7 +15,8 @@ is written once.
 - **It is checked.** A row whose key the app lacks, a cell that does not name one of its rule's options, or a root
   preset with no cell for a rule fails `PresetTableTest`, and the app refuses to start.
 - **"Left to her rav" is read.** A cell whose value says so leaves its rule to her own rav for that preset: the app
-  tells her to ask him and hides the rule from Custom (ADR 0087). Write the words only to mean that.
+  tells her to ask him and hides the rule from Custom (ADR 0087). In a "Fixed in code" row it leaves to him what the
+  row's heading names in brackets, a `RavQuestion` or a `RavLine` (ADR 0146). Write the words only to mean that.
 - **The preset files are views of it.** One file per preset, named by its key (`chassidish.md` and the rest), is
   written from this file by `docker/dev.sh gradle :ui:presetDocs`. `PresetDocsTest` fails until they match it.
 - **A "Fixed in code" row** is a ruling kept in the engine rather than as a setting: one nobody disputes (ADR 0075),
@@ -37,8 +38,10 @@ once all presets are done. Decided in [ADR 0041](../adr/0041-presets-as-layers-b
 Sources were read from the page images in Otzar HaChochma unless marked (OCR only). Abbreviations: BB = בנה ביתך; SA =
 Shulchan Aruch YD; SAH = Shulchan Aruch Harav YD; OH = Oitzer Halachos (R. A. Tz. Friedman); Agurah = Agurah
 B'ohalecha (R. Y. Y. Neiman, Belz Montreal); Sugah = Sugah Bashoshanim (Belz); Megged = Megged Chadash, Taharah (Belz);
-Chayei Halevi = R. Y. Wosner (Skver); ROY = R. Ovadia Yosef, Taharas Habayis; RME = R. Mordechai Eliyahu, Darchei
-Taharah.
+Chayei Halevi = R. Y. Wosner (Skver); NG = Nitei Gavriel, its volumes on niddah and on Yom Tov; SSH = Shiurei Shevet
+Halevi; TK = Taharah Kehalachah; ROY = R. Ovadia Yosef, Taharas Habayis; RME = R. Mordechai Eliyahu, Darchei Taharah
+(DT). Where BB is silent or says to ask a rav and NG rules, the preset follows NG
+([ADR 0146](../adr/0146-each-minhag-follows-its-own-sefer.md)).
 
 ## Preset `general-ashkenazi`: General Ashkenazi
 
@@ -185,7 +188,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 
 ### `vestos.day-31-alone`: Day 31 when it is her only day of onah beinonis
 
-- `chassidish`: Every rule of onah beinonis, as day 30 would have (`FULL_RULES`); moot, as day 30 is kept too, so her rav is not asked **(owner's decision, ADR 0086)**
+- `chassidish`: Every rule of onah beinonis, as day 30 would have (`FULL_RULES`); moot, as day 30 is kept too **(owner's decision, ADR 0086)**
   - Who holds it: BB 18:6 and 11:1 give the second day's leniency only to day 31 beside day 30; alone, it is the day itself
   - Who holds otherwise: A second day's lighter rules (`LIKE_A_SECOND_DAY`): the app before this setting; no sefer read for it yet
 - `general-ashkenazi`: Every rule of onah beinonis (`FULL_RULES`); moot, as day 30 is kept too, so her rav is not asked
@@ -224,12 +227,12 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 
 ### `vestos.onah-before-beinonis`: The onah before onah beinonis
 
-- `chassidish`: Kept after a night onset (`AFTER_NIGHT_ONSET`): the stricter side, left to her rav **(owner's decision, ADR 0086)**. Before this change the Chassidish preset did not keep it when day 30 is not also the date (BB 9:8, "כשאינו ביום החודש"); when it is, the date vest's own Or Zarua onah (BB 9:5, `vestos.or-zarua-vestos`) falls on that day
-  - Who holds it: Taharas Yisrael 189:6 and the Pupa Rav's glosses on Keren Ledavid 178 (both in BB 9 n. 10); OH 184:4 n. 21 (OCR only); Sugah 31:3
-  - Who holds otherwise: Not kept: BB 9:8 (as "י"א"); R. Y. C. M. Friedman, Satmar dayan (BB 9 n. 10); Klausenburg (Divrei Yatziv YD 72; Nitei Gavriel 92 n. 37). Kept after any onset ("ה' עונות"): Agurah 189:1, from his teachers. BB 9:8 gives only the lenient view in the text, as "י"א"; the stringent one is in n. 10, as "יש סוברים". He does not decide in so many words. N. 10 adds that the practical difference is small, since relations by day are forbidden anyway ("שהרי ביום בלא"ה אסור לשמש")
+- `chassidish`: Not kept (`NEVER`) **(ADR 0146)**. When day 30 is also the date, the date vest's own Or Zarua onah (BB 9:5, `vestos.or-zarua-vestos`) falls on that day
+  - Who holds it: BB 9:8 ("כשאינו ביום החודש", as "י"א"); NG Niddah 91:7, p. תתכ [52834:276] ("למעשה נתפשט ההוראה להקל"); R. Y. C. M. Friedman, Satmar dayan (BB 9 n. 10); Klausenburg (Divrei Yatziv YD 72; NG Niddah 92 n. 37)
+  - Who holds otherwise: Kept after a night onset (`AFTER_NIGHT_ONSET`): Taharas Yisrael 189:6 and the Pupa Rav's glosses on Keren Ledavid 178 (both in BB 9 n. 10, as "יש סוברים"); OH 184 n. כא, p. כו [176959:30]; Sugah 31:3. Kept after any onset ("ה' עונות"): Agurah 189:1, from his teachers. N. 10 adds that the practical difference is small, since relations by day are forbidden anyway ("שהרי ביום בלא"ה אסור לשמש")
 - `general-ashkenazi`: Kept after a night onset (`AFTER_NIGHT_ONSET`)
   - Who holds it: SSH 184:2:3, p. שפ [387] ("ואשה שוסתה הי' בעונת לילה יש לפרוש גם עונת או"ז ביום כ"ט, אך בעונת יום אין מחמירים לפרוש גם ביום כ"ט"); 189:1:5, p. שצג [400]
-  - Who holds otherwise: as Chassidish
+  - Who holds otherwise: Not kept (`NEVER`): as Chassidish
 - `chabad`: Not kept (`NEVER`)
   - Who holds it: Hendel p. 173 [85199:169]: some keep an Or Zarua onah, but the Alter Rebbe neither rules so nor mentions it; KDT keeps one onah for a vest and the 24 hours of day 30 for onah beinonis, and never names an Or Zarua onah (searched "אור זרוע", none; OCR only); TK 24:29, p. תריא [26966:253]: for those who follow the SAH, the 24 hours of day 30 and no more, with the Or Zarua as other communities' custom (n. 57)
   - Who holds otherwise: Kept: RME DT p. ס. After a night onset: the Pupa Rav (BB 9 n. 10); Sugah 31:3
@@ -266,9 +269,21 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 - `ovadia-yosef`: After three periods in a row that began on day 31 or later, day 30 is not kept (`AFTER_THREE_PAST_30`)
   - Who holds it: YT 189:1 note א, p. רי [214] (R. Yitzchak Yosef's words, in brackets: "ואשה שהוחזקה ג' פעמים רצופות שאינה רואה דם אלא לאחר ל' יום, וכגון שרואה מ-31 יום ומעלה, אינה צריכה לחוש ליום ה-30"); TH 1, 3:8 note, p. קנט [209], his own, gives no number: after first requiring day 30 he relies on the Ritva where she always sees after day 30 and "הוחזקה שלא לראות", "וכן נראה עיקר למעשה. והמחמיר תע"ב"; YT 184:36, p. קיח [122] ("אינה צריכה לחוש לעונה בינונית, והמחמיר בזה תבוא עליו ברכה"); THK 2:3, p. כח [27]; 16:14, p. רלט [238] (no bedikah either; "והמחמיר בזה לענין פרישה, תבוא עליו ברכה")
   - Who holds otherwise: Always kept: SA 189:1; BB 8:15. Two days from day 30, with the date too: RME DT p. סז
-- `mordechai-eliyahu`: Set three times that she does not see before day 32, or not after day 28: onah beinonis and yom hachodesh are not kept, only the haflagah; one sighting inside ends it; the exemption from onah beinonis survives a pregnancy and birth (DTH 7:95 Q&A לד, p. 130 [128], posthumous edition only) (`THREE_AWAY_HAFLAGAH_ONLY`). The app ends the exemption across any pregnancy, birth or miscarriage, the stricter side, a notice to ask her rav **(owner's decision until it becomes a setting, ADR 0086: the app's stricter rule, against his own posek)**
+- `mordechai-eliyahu`: Set three times that she does not see before day 32, or not after day 28: onah beinonis and yom hachodesh are not kept, only the haflagah; one sighting inside ends it (`THREE_AWAY_HAFLAGAH_ONLY`)
   - Who holds it: DT p. סז [76] ("כל מספר ימים שנקבע לאשה בג' פעמים, שאינה רואה לפניו או אחריו, הרי הם כוסת חצי קבוע ... ודוקא עד 28 ומ־32 אבל הרואה עד 29 או מ־31 וכ"ש מ־30, חוששת לג' התאריכים"); DTH 7:17 to 7:19, pp. 104 to 105 [102 to 103]; DT p. עז [86] and DTH 7:55, p. 117 [115] (applied to a rising dilug of 35, 36, 37: onah beinonis stops from the fourth sighting, "כי אשה זו כבר הוחזקה שאינה רואה ביום ה־30"; that list still names "ימי החודש")
   - Who holds otherwise: Always kept: SA 189:1; BB 8:15. After three cycles over 30 days, onah beinonis only: ROY (YT 189:1)
+
+### Fixed in code: Long cycles, across a pregnancy, a birth or a miscarriage (`long-cycles-after-a-pause`)
+
+- `mordechai-willig`: Not ended by one: the exemption is held as a vest kavua is **(inferred)**
+  - Who holds it: as for `vestos.long-cycles`
+  - Who holds otherwise: Ended: ROY's cell below, the app's stricter side
+- `ovadia-yosef`: Ended, so she keeps day 30 again: the stricter side, left to her rav **(owner's decision, ADR 0086)**
+  - Who holds it: The app's stricter side; no ruling of his found
+  - Who holds otherwise: Not ended: RME, Darchei Taharah Hashalem 7:95 Q&A לד, p. 130 [642878:128]
+- `mordechai-eliyahu`: Ended, so she keeps day 30 again: the stricter side, left to her rav **(owner's decision until it becomes a setting, ADR 0086: against his own posek)**
+  - Who holds it: The app's stricter side
+  - Who holds otherwise: Not ended by a pregnancy and birth: DTH 7:95 Q&A לד, p. 130 [128] (posthumous edition only)
 
 ### `vestos.beinonis-bedikah-days`: Bedikah: which days
 
@@ -317,19 +332,19 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 
 ### `vestos.reminder-bedikah-until`: Until when a reminder bedikah after an onah is asked for
 
-- `chassidish`: The later of a day after the onah and the end of the second onah after it (`SECOND_ONAH_OR_A_DAY`): the stricter side, left to her rav **(owner's decision, ADR 0086)**. Only the reminder changes; no halachic result does
-  - Who holds it: the app's own reading: Code of Jewish Family Purity, p. 69, gives a day after the onah, after which the vest lapses; counted in onahs, the second onah after can end later than a day, so the later of the two is kept. No sefer read gives the second onah
+- `chassidish`: The later of a day after the onah and the end of the second onah after it (`SECOND_ONAH_OR_A_DAY`) **(owner's decision, ADRs 0086 and 0146)**. Only a reminder, never a ruling: whether a late bedikah is needed is in `vestos.beinonis-bedikah` and `vestos.kavua-uprooting`
+  - Who holds it: the app's own reading: Code of Jewish Family Purity, p. 69, gives a day after the onah, after which the vest lapses; counted in onahs, the second onah after can end later than a day, so the later of the two is kept. No sefer gives the second onah. A bedikah after the day: BB 11:9 n. כ
   - Who holds otherwise: A day after the onah (`A_DAY`): Code of Jewish Family Purity, p. 69; the app before this setting
-- `general-ashkenazi`: As Chassidish (`SECOND_ONAH_OR_A_DAY`): the stricter side, left to her rav **(ADR 0086: SSH does not rule on it, not found)**
+- `general-ashkenazi`: As Chassidish (`SECOND_ONAH_OR_A_DAY`), only a reminder **(ADRs 0086 and 0146)**
   - Who holds it: as Chassidish. Related: a vest that is not kavua that passed with no bedikah leaves her permitted, though some ask for a wiping (SSH 184:9:8, p. שפג [390])
   - Who holds otherwise: as Chassidish
-- `chabad`: As Chassidish (`SECOND_ONAH_OR_A_DAY`), left to her rav **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
-  - Who holds it: as Chassidish
+- `chabad`: As Chassidish (`SECOND_ONAH_OR_A_DAY`), only a reminder **(owner's decision, ADRs 0086 and 0146)**
+  - Who holds it: as Chassidish. Related: a late bedikah, KDT 9:8, p. לה [181658:51]; SAH 184:29, p. מא [27194:45]
   - Who holds otherwise: as Chassidish
 - `mordechai-willig`: None is asked for (`NOT_ASKED`)
   - Who holds it: AM p. קכב [121] ("ע"כ א"צ בדיקה לכתחילה בשעת וסת שא"ק") and p. קכג [122] ("אבל א"צ לבדוק בוסת שא"ק"), as the Rashba; he first notes that the proof can be put off ("ויש לדחות")
   - Who holds otherwise: A day after the onah (`A_DAY`): Code of Jewish Family Purity, p. 69
-- `shulchan-aruch`: As Chassidish (`SECOND_ONAH_OR_A_DAY`), left to her rav **(owner's decision, ADR 0086)**
+- `shulchan-aruch`: As Chassidish (`SECOND_ONAH_OR_A_DAY`), only a reminder **(owner's decision, ADRs 0086 and 0146)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 
@@ -391,9 +406,9 @@ For an Or Zarua onah no bedikah is needed (DTH 6:2, p. 91 [89], and DT p. נט [
 
 ### `vestos.or-zarua-on-mikvah-night`: On mikvah night
 
-- `chassidish`: Kept like the vest itself, so mikvah night moves by the vest's setting (`KEPT`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: BB 11:13, p. קטז [136]: where the rav requires separation, "לא תטבול באותו הלילה ... אלא תמתין עד יום המחרת"; Agurah (pos 67, "וכן המנהג להחמיר")
-  - Who holds otherwise: Ask a rav, the date kept (`ASK_RAV`): BB 18:6, 11:13 ("תעשה שאלת חכם"); OH 184:4 (a rav may permit). Waived: Megged 184:2 ("שפיר מקילין"). Maharsham 6:37 lenient; Chasam Sofer YD 179 stringent even for a vest that is not kavua (lenient only where there is no other way, "וכדי שלא תתגרש"); in practice "תלוי לפי ראות עיני המורה, ובפרט ברגילה לראות תמיד ביום" (BB 18 n. יז, p. ריט [239])
+- `chassidish`: Kept like the vest itself, so mikvah night moves by the vest's setting (`KEPT`) **(ADR 0146)**
+  - Who holds it: NG Niddah 91:8, pp. תתכ to תתכא [52834:276 to 277]: some permit it through a rav, but the later poskim forbid it ("וכן נתפשט ההוראה"). BB 11:13, p. קטז [136]: where the rav requires separation, "לא תטבול באותו הלילה ... אלא תמתין עד יום המחרת"; Agurah (pos 67, "וכן המנהג להחמיר")
+  - Who holds otherwise: Ask a rav, the date kept (`ASK_RAV`): BB 18:6, 11:13 ("תעשה שאלת חכם"); OH 184:4 n. כ, p. כו [176959:30], and Berachas Yehudah 5:5, p. פח [658554:88] (a rav may permit, with a bedikah first). Waived: Megged 184:2 ("שפיר מקילין"). Maharsham 6:37 lenient; Chasam Sofer YD 179 stringent even for a vest that is not kavua (lenient only where there is no other way, "וכדי שלא תתגרש"); in practice "תלוי לפי ראות עיני המורה, ובפרט ברגילה לראות תמיד ביום" (BB 18 n. יז, p. ריט [239])
 - `general-ashkenazi`: Waived, with a bedikah before (`WAIVED_AFTER_BEDIKAH`); kept when she immerses on a night that was not planned, as no note told her of the bedikah **(cautious default)**
   - Who holds it: SSH 184:2:2, p. שפ [387] ("ובליל טבילה ... מותרת בעונה זו בלי התרה, אם עדיין אין לה הרגשה של סימני הגוף, ותבדוק קודם תשמיש"); p. כב [29]
   - Who holds otherwise: as Chassidish
@@ -449,7 +464,7 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### `separation.vest-onah-on-mikvah-night`: The vest's own onah, or day 30
 
-- `chassidish`: Mikvah night moves, with a note that a rav can be asked (`MOVES`)
+- `chassidish`: Mikvah night moves (`MOVES`)
   - Who holds it: BB 18:5, pp. ריח-ריט [238-239] ("לא תלך לטבילה, ואע"פ שיתנהגו בפרישות"); n. טו: the night of day 30 is stringent "כשראיית וסתה היתה בלילה", and "ואם ראיית וסתה היתה ביום תעשה ש"ח אי יכולה לטבול בליל ל'"; BB 11:13, p. קטז [136] ("תעשה שאלת חכם"); Chavas Daas biurim 184:13; Sidrei Taharah 184:14; Binas Adam; Chasam Sofer YD 170, 179; Chochmas Adam 108:7
   - Who holds otherwise: Permitted: Knesses Yechezkel 33
 - `general-ashkenazi`: She immerses, and they stay apart that night (`STAYS_APART`) **(inferred)**
@@ -468,11 +483,17 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
   - Who holds it: DTH 6:19, p. 98 [96] ("יש המתירים אותה לבעלה ויש האוסרים, לכן במקרה כזה תשאל האשה שאלת חכם"); DT p. סב [71] ("יש המתירים אותה לבעלה ויש האוסרים, ולכן תשאל האשה שאלת חכם במקרה כזה"); for every woman, not only a bride (DTH Q&A יב, p. 98 [96]: "ברור שהוא הדין לכל אשה"). He records the dispute and sends her to a chacham. He gives no default while she asks and does not name day 30 ("סמוך לוסתה"); keeping the night with the question shown is the app's choice. KDH 155 n. ג, p. תקצז [619], speaks only of a bride: "גם כלה שליל חתנתה הוא סמוך לוסתה תשאל חכם"
   - Who holds otherwise: Moves: SA 184:2 (the root's choice); BB 18:5. Immerses and stays apart on a vest kavua, stays on others: ROY
 
+### Fixed in code: The night of day 30 on mikvah night, after a period that began by day (`day-30-after-a-day-onset`)
+
+- `chassidish`: Mikvah night moves, as after a night onset, with a note: left to her rav
+  - Who holds it: BB 18 n. טו, pp. ריח to ריט [238 to 239] ("ואם ראיית וסתה היתה ביום תעשה ש"ח אי יכולה לטבול בליל ל'")
+  - Who holds otherwise: As after a night onset, with no question: the presets whose sefer does not set the two apart
+
 ### `separation.day-31-on-mikvah-night`: The night of day 31
 
-- `chassidish`: Kept like day 30, so mikvah night moves (`KEPT`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: BB 18:6, p. ריט [239], leaves it to a rav ("תעשה שאלת חכם"); the stricter side keeps day 31 as day 30 (BB 18:5)
-  - Who holds otherwise: Ask a rav, mikvah night stays (`ASK_RAV`): BB 18:6; n. טו, pp. ריח-ריט [238-239]: the case where day 31 is not also the date ("[ולא הוי ביום החודש]"), even when the vest was seen at night; for a pregnant or nursing woman "יש להקל" (Pischa Zuta 29, with the Sidrei Taharah; Taharas Yisrael). Megged: lenient more widely. Agurah, lenient only in great need, otherwise keeps it
+- `chassidish`: Kept like day 30, so mikvah night moves (`KEPT`) **(ADR 0146)**
+  - Who holds it: NG Niddah ch. 92, p. תתכו [52834:282]: day 31 is always kept, and only in need is a rav asked; BB 18:6, p. ריט [239], leaves it to a rav ("תעשה שאלת חכם"), and keeps day 30 (BB 18:5)
+  - Who holds otherwise: Ask a rav, mikvah night stays (`ASK_RAV`): BB 18:6; n. טו, pp. ריח-ריט [238-239]: the case where day 31 is not also the date ("[ולא הוי ביום החודש]"), even when the vest was seen at night; for a pregnant or nursing woman "יש להקל" (Pischa Zuta 29, with the Sidrei Taharah; Taharas Yisrael). Megged: lenient more widely. Agurah, lenient only in great need, otherwise keeps it. Set aside for a woman who always sees after day 30: NG 92:6, pp. תתכט to תתלא [52834:285 to 287], with no option for it. After a day onset: Berachas Yehudah 5:20, p. צז [658554:97]; not so OH p. עח [176959:82]
 - `general-ashkenazi`: After a sighting by night, kept like day 30; after one by day, set aside (`KEPT_AFTER_NIGHT_ONSET`)
   - Who holds it: SSH 189:1:5, p. שצג [400] (after a day onset: "אך בליל ל"א כשחל ליל טבילה, מותר"; after a night one: "אין מקילים בין בליל ל' ובין בליל ל"א", but in great need on the night of day 31 when it is not the date); p. קה [112]
   - Who holds otherwise: As Chassidish
@@ -494,35 +515,35 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### `separation.moved-onto-yom-tov`: A mikvah night moved onto Yom Tov night
 
-- `chassidish`: Moves past Yom Tov (`MOVES`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: BB 18 n. יב, pp. ריז-ריח [237-238]: "ולענין טבילה שלא בזמנה ביו"ט תעשה ש"ח", with Chut Hashani stringent lechatchilah, and worse when Yom Tov follows Shabbos
-  - Who holds otherwise: She immerses on Yom Tov night (`STAYS`): Toras Shelamim, Sidrei Taharah, Chochmas Adam 118:8, the Gra in Daas Torah, Taharas Yisrael (BB 18 n. יב); the app before this setting (ADR 0043)
-- `general-ashkenazi`: Moves past Yom Tov (`MOVES`); moot, as no onah moves mikvah night here, so her rav is not asked
-  - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish
-- `chabad`: Moves past Yom Tov (`MOVES`), as the Chassidish preset: left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish. Related: Taharah Kehalachah 24:109 with Hendel ch. 5, 1:ד: a vest onah on mikvah night moves it to the next night, but she immerses that night after all if the next night is Friday night or if moving it would push it off further
-  - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: Moves past Yom Tov (`MOVES`), as the Chassidish preset: left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish; SA and Rema 197:2 name only Friday night
-  - Who holds otherwise: She immerses on Yom Tov night (`STAYS`): Beis Yosef 197 ("לעולם יכולה לטבול בשבת"), as for Shabbos
+- `chassidish`: She immerses on Yom Tov night (`STAYS`) **(ADR 0146)**
+  - Who holds it: NG Yom Tov 32:15, pp. רמה to רמו [52820:245 to 246]: one whom something kept from immersing sooner immerses on Yom Tov night, "לכו"ע". His example is a woman weak after a birth; that an onah counts as such is **(inferred)**. Toras Shelamim, Sidrei Taharah, Chochmas Adam 118:8, the Gra in Daas Torah and Taharas Yisrael (BB 18 n. יב); the app before ADR 0086 (ADR 0043)
+  - Who holds otherwise: Ask a rav: BB 18 n. יב, pp. ריז to ריח [237 to 238] ("ולענין טבילה שלא בזמנה ביו"ט תעשה ש"ח"), with Chut Hashani stringent lechatchilah, and worse when Yom Tov follows Shabbos; Berachas Yehudah 18:11, p. רחצ [658554:298]. Moves past Yom Tov (`MOVES`): the custom where nothing kept her from immersing sooner, Chayei Halevi 197 n. ז, p. תיד [637248:416]
+- `general-ashkenazi`: Moves past Yom Tov (`MOVES`); moot, as no onah moves mikvah night here
+  - Who holds it: The stricter side: the custom in Chayei Halevi 197 n. ז, as in the Chassidish cell
+  - Who holds otherwise: She immerses on Yom Tov night (`STAYS`): as Chassidish
+- `chabad`: Moves past Yom Tov (`MOVES`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
+  - Who holds it: Hendel ch. 5, 1:ו, p. 148 [85199:146]: where she could have immersed sooner, not on Yom Tov night unless a rav permits it. Related: TK 24:109, p. תרסד [26966:306], with Hendel ch. 5, 1:ד: a vest onah on mikvah night moves it to the next night, but she immerses that night after all if the next night is Friday night or if moving it would push it off further
+  - Who holds otherwise: She immerses on Yom Tov night (`STAYS`): as Chassidish
+- `shulchan-aruch`: She immerses on Yom Tov night (`STAYS`) **(ADR 0146)**
+  - Who holds it: TH 3, p. רמג [655322:273], as the custom of the Sephardim; Beis Yosef 197 ("לעולם יכולה לטבול בשבת"), of Shabbos. SA and Rema 197:2 name only Friday night
+  - Who holds otherwise: Moves past Yom Tov (`MOVES`): Chayei Halevi 197 n. ז, as in the Chassidish cell
 
 ### `separation.tisha-bav-put-off`: The night of a Tisha B'Av put off from Shabbos to Sunday
 
 - `chassidish`: Moves to the next night, as on any Tisha B'Av (`MOVES`)
   - Who holds it: BB 18:8, p. רכ [240] ("מלבד ליל יוהכ"פ, וליל ט"ב"), with no distinction for a fast put off (n. יט, "בט' באב שחל בשבת טובלת ומשמשת", is about the Shabbos itself); YT 195 n. רט, p. תלד [438] ("דוחים את הטבילה למוצאי כפור ות"ב")
   - Who holds otherwise: Disputed, with the practice lenient for childless couples: RME DT p. קעא [180] ("יש מתירים לטבול ולשמש, ויש אוסרים, ונוהגים להקל בזוגות חשוכי ילדים"); the sentence does not name the night, and by his cross-reference, pp. רא to רב, it is about the Friday night (see [mordechai-eliyahu.md](mordechai-eliyahu.md); ADR 0046)
-- `general-ashkenazi`: Moves to the next night, as on any Tisha B'Av (`MOVES`): the stricter side, left to her rav **(ADR 0086: SSH does not rule on it, not found)**
-  - Who holds it: as Chassidish. SSH 197:2:15 and p. שג [310] speak only of the Friday night, when the 9th is Shabbos: one may rely on the lenient view
+- `general-ashkenazi`: Moves to the next night, as on any Tisha B'Av (`MOVES`) **(ADR 0146)**
+  - Who holds it: Naharos Eitan 1, p. שיא [143824:314]: relations are forbidden that night. SSH 197:2:15 and p. שג [310] speak only of the Friday night, when the 9th is Shabbos: one may rely on the lenient view
   - Who holds otherwise: as Chassidish
 - `chabad`: Moves to the next night (`MOVES`)
   - Who holds it: Hendel ch. 5, 1:ז, p. 148 [85199:146] ("הטבילה מותרת בליל שבת ואסורה במוצאי שבת, ליל י' באב"); KDT 5:14, p. יח [181658:34] (not on Yom Kippur or Tisha B'Av, "שאסורה לטבול בהם"), which does not name a fast put off
   - Who holds otherwise: Disputed, with the practice lenient for childless couples: RME DT p. קעא, about the Friday night by his cross-reference
-- `shulchan-aruch`: Moves to the next night, as on any Tisha B'Av (`MOVES`, the app's behaviour before this setting), left to her rav **(choice)**
-  - Who holds it: SA OC 554:1, p. ש [332 in OC vol. ח], forbids relations on Tisha B'Av, and 554:8, p. שד [336], has her not immerse on it ("הילכך לא תטבול בו וכן נהגו"), with no exception for a fast put off. SA OC 559:9, pp. שיח to שכ [350, 352], eases a put-off fast only for a ba'al bris. (When the 9th itself is Shabbos, 554:19, p. שו [338], permits relations that Shabbos; Rema: "ויש אוסרים תשמיש המטה וכן נוהגין".) YT 195 n. רט, p. תלד [438], moves mikvah night from "ליל ת"ב" without distinction
+- `shulchan-aruch`: Moves to the next night, as on any Tisha B'Av (`MOVES`) **(ADR 0146)**
+  - Who holds it: SA OC 554:1, p. ש [332 in OC vol. ח], forbids relations on Tisha B'Av, and 554:8, p. שד [336], has her not immerse on it ("הילכך לא תטבול בו וכן נהגו"), with no exception for a fast put off. SA OC 559:9, pp. שיח to שכ [350, 352], eases a put-off fast only for a ba'al bris. Pischei Taharah p. תקס [642562:575], with no exception either. (When the 9th itself is Shabbos, 554:19, p. שו [338], permits relations that Shabbos; Rema: "ויש אוסרים תשמיש המטה וכן נוהגין".) YT 195 n. רט, p. תלד [438], moves mikvah night from "ליל ת"ב" without distinction
   - Who holds otherwise: Ask a rav (Custom; no source found for the night of the fast itself, ADR 0046). RME DT p. קעא [180] records a dispute ("יש מתירים לטבול ולשמש, ויש אוסרים, ונוהגים להקל בזוגות חשוכי ילדים"); the sentence does not say which night, and YT p. תתסד [868], item ק, reads the parallel in Darchei Taharah as about the Shabbos itself (SA OC 554:19); by his own cross-reference, pp. רא to רב, it is about the Friday night (see [mordechai-eliyahu.md](mordechai-eliyahu.md); ADR 0046)
-- `ovadia-yosef`: Moves to the next night (`MOVES`), as the root, left to her rav **(inferred)**
-  - Who holds it: YT 195, note רט, p. תלד [438] ("ואם חל ליל טבילתה בליל יוהכ"פ או בליל ת"ב דוחים את הטבילה למוצאי כפור ות"ב"), which says nothing of a fast put off; no passage in TH, THK or YT speaks to its Saturday night. Friday night, when Tisha B'Av is on Shabbos, stays, with relations: THK 14:6, p. ריט [218] ("ומתרת אף בתשמיש המטה באותו לילה"); TH 2, 14:3 note, pp. תעח to תעט [506 to 507] ("המורם מכל האמור שהעיקר כהשל"ה ורוב האחרונים להקל, להתיר לה לטבול בליל שבת ומותרים להזדווג בתשמיש המטה"); YT 195:211, p. תלד [438] ("ואפילו למנהגם, אם חל ליל טבילה בליל שבת, מותר בתשמיש המטה, ואין להחמיר")
+- `ovadia-yosef`: Moves to the next night (`MOVES`), as the root **(ADR 0146)**
+  - Who holds it: YT 195, note רט, p. תלד [438] ("ואם חל ליל טבילתה בליל יוהכ"פ או בליל ת"ב דוחים את הטבילה למוצאי כפור ות"ב"), with no exception for a fast put off; Chazon Ovadia, Taaniyos p. דש [655352:321], permits only the Friday night. Friday night, when Tisha B'Av is on Shabbos, stays, with relations: THK 14:6, p. ריט [218] ("ומתרת אף בתשמיש המטה באותו לילה"); TH 2, 14:3 note, pp. תעח to תעט [506 to 507] ("המורם מכל האמור שהעיקר כהשל"ה ורוב האחרונים להקל, להתיר לה לטבול בליל שבת ומותרים להזדווג בתשמיש המטה"); YT 195:211, p. תלד [438] ("ואפילו למנהגם, אם חל ליל טבילה בליל שבת, מותר בתשמיש המטה, ואין להחמיר")
   - Who holds otherwise: Stays, with a note (`ASK_RAV`), for Custom; no source found for the night of the fast itself (ADR 0046). RME DT p. קעא [180] reports a dispute ("ט' באב, שחל בשבת ונדחה ליום ראשון, יש מתירים לטבול ולשמש, ויש אוסרים, ונוהגים להקל בזוגות חשוכי ילדים") without naming the night; by his cross-reference, pp. רא-רב [210-211], it is about Friday night ("אשה שהגיעה טבילתה בליל שבת זה, תטבול ותשמש"; see [mordechai-eliyahu.md](mordechai-eliyahu.md))
 - `mordechai-eliyahu`: Moves to the next night, as on any Tisha B'Av (`MOVES`), as the root **(owner's decision, ADR 0046)**
   - Who holds it: DT p. קעא [180] and DTH 17:כד, p. 236 [232] ("אין לאשה לטבול בליל תשעה באב ... שהרי אינה יכולה לשמש בהם"), with no exception for a fast put off to Sunday. The dispute he records for a Tisha B'Av put off from Shabbos ("ט' באב, שחל בשבת ונדחה ליום ראשון, יש מתירים לטבול ולשמש, ויש אוסרים, ונוהגים להקל בזוגות חשוכי ילדים", DT p. קעא [180]) is about the Friday night (DT p. קעא refers to pp. רא to רב; DTH 17:כה: "בליל שבת"). There, on mikvah night, she immerses: DT pp. רא to רב [210 to 211] ("יש אוסרים תשמיש בשבת זו, ונוהגים כמותם. אשה שהגיעה טבילתה בליל שבת זה, תטבול ותשמש"); DTH 17:25, p. 236 [232] ("יש מתירים לטבל ולשמש בליל שבת"); DTH 22:יט, p. 274 [269]; Kitzur 125:ב with KDH n. ג, p. תעג [495]
@@ -530,53 +551,101 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### Fixed in code: Times after travel
 
-- `chassidish`: The open cycle's hefsek deadline, the end of the seven days and mikvah night go by where she is now; a mikvah by nightfall where she immersed; "ask your rav" when, in another time zone, the seven days end sooner there than where the hefsek was, or an onah after her latest period begins sooner there than where that period was **(owner's decision, ADRs 0082 and 0084)**
-  - Who holds it: BB 18:10, pp. רכא to רכב [241 to 242], on travel east during the seven days ("תעשה ש"ח אי צריכה להמתין בטבילתה כדי להשלים השעות החסרים לה"), and siman 9 after n. יא, pp. צו to צז [116 to 117], on onahs: both ask a rav; RME DT p. פז, each day by its own sunset and sunrise; an onah by sunrise and sunset where she is: Chut Shani, Niddah p. מ [47]; Shiurei Shevet HaLevi 184:2. The hefsek deadline, travel west, a mikvah judged where she immersed, leaving out moves inside one time zone (read as one UTC offset), and for onahs her latest period's place and the note on the day card only, have no source: the owner's choice; BB sets no such limit
-  - Who holds otherwise: Wait out the missing hours before the mikvah: Kinyan Torah (BB 18 n. כא; Shevet HaLevi lenient there). Keep both places' onah: Migdalos Merkachim (BB siman 9 after n. יא); keep the night after until a full onah's hours pass: Shevet HaLevi 4:98:3; in doubt: Mishpatecha L'Yaakov CM 6, p. קלו [149]. To become a setting with these as options
+- `chassidish`: The open cycle's hefsek deadline, the end of the seven days and mikvah night go by where she is now; a mikvah by nightfall where she immersed, the same for every preset **(owner's decision, ADRs 0082 and 0084)**
+  - Who holds it: RME DT p. פז [96], each day by its own sunset and sunrise; an onah by sunrise and sunset where she is: Chut Shani, Niddah p. מ [47]; SSH 184:2. The hefsek deadline, travel west, a mikvah judged where she immersed, leaving out moves inside one time zone (read as one UTC offset), and for onahs her latest period's place and the note on the day card only, have no source: the owner's choice
+  - Who holds otherwise: As in the two rows below, for days and onahs a flight made shorter
 - `general-ashkenazi`: The same as Chassidish **(owner's decision, ADRs 0082 and 0084)**
   - Who holds it: as Chassidish
-  - Who holds otherwise: As Chassidish. SSH 184:2:7, p. שפ [387]: where travel made the onah of the vest shorter, she completes the missing hours; 196:11:3, p. תכט [436]: those who wait five days complete none
-- `chabad`: The same as Chassidish, as the code does for every preset **(owner's decision, ADRs 0082 and 0084; not searched in the Chabad sefarim)**
-  - Who holds it: As Chassidish; not searched in the Chabad sefarim
-  - Who holds otherwise: As Chassidish
+  - Who holds otherwise: as Chassidish
+- `chabad`: The same as Chassidish **(owner's decision, ADRs 0082 and 0084)**
+  - Who holds it: as Chassidish; TK 17:28, p. שכא [26965:340], for the seven days
+  - Who holds otherwise: as Chassidish
 - `shulchan-aruch`: The same as Chassidish **(owner's decision, ADRs 0082 and 0084)**
   - Who holds it: As Chassidish; SA itself says nothing on travel
-  - Who holds otherwise: As Chassidish
+  - Who holds otherwise: as Chassidish
 - `mordechai-eliyahu`: The same as Chassidish **(owner's decision, ADRs 0082 and 0084)**
   - Who holds it: DT p. פז, each day by its own sunset and sunrise
-  - Who holds otherwise: As Chassidish
+  - Who holds otherwise: as Chassidish
 
-### Fixed in code: Yom Tov near mikvah night for a visitor between Eretz Yisrael and abroad
+### Fixed in code: Seven clean days that end sooner after a flight (`seven-days-end-sooner`)
 
-- `chassidish`: Yom Tov is taken where mikvah night is; when her hefsek and mikvah night are on different sides and Yom Tov is kept on one side only, a notice to ask her rav, the same for every preset **(owner's decision until it becomes a setting, ADR 0086; no sefer read yet)**
-  - Who holds it: No sefer read yet
-  - Who holds otherwise: Yom Tov where her home is: no sefer read yet
-- `general-ashkenazi`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086)**
+- `chassidish`: She goes by the place where she is, with no hours to make up **(ADR 0146)**
+  - Who holds it: NG Niddah 59:13, p. תצג [52833:493], from Minchas Yitzchak, Shevet Halevi, Mishneh Halachos and the Papa Rebbe; a whole day lost at the date line she does make up, which the app does not do
+  - Who holds otherwise: Ask a rav: BB 18:10, pp. רכא to רכב [241 to 242] ("תעשה ש"ח אי צריכה להמתין בטבילתה כדי להשלים השעות החסרים לה"). Wait out the missing hours before the mikvah: Kinyan Torah (BB 18 n. כא)
+- `general-ashkenazi`: She goes by the place where she is **(ADR 0146)**
+  - Who holds it: SSH 196:11:3, p. תכט [436]: those who wait five days complete none
+  - Who holds otherwise: Wait out the missing hours: Kinyan Torah, as in the Chassidish cell
+- `chabad`: She goes by the place where she is **(ADR 0146)**
+  - Who holds it: TK 17:28, p. שכא [26965:340]; a whole day lost at the date line does not count, 17:29, p. שכב [341], which the app does not do
+  - Who holds otherwise: Wait out the missing hours: Kinyan Torah, as in the Chassidish cell
+- `shulchan-aruch`: She goes by the place where she is; with a note where they end sooner there than where the hefsek was: left to her rav **(owner's decision, ADR 0084)**
+  - Who holds it: No ruling found on hours; only on a whole day lost at the date line, for which she counts seven full days of her own: Minchas Shaul, pp. קיג to קיד [629877:146 to 147]
+  - Who holds otherwise: Wait out the missing hours: Kinyan Torah, as in the Chassidish cell
+- `ovadia-yosef`: As the root: left to her rav
+  - Who holds it: No ruling found on hours; for a day lost at the date line, YT 184:26, p. קיא [115]
+  - Who holds otherwise: as the root
+- `mordechai-eliyahu`: She goes by the place where she is **(ADR 0146)**
+  - Who holds it: DT p. פז [96]: each day by its own sunset and sunrise
+  - Who holds otherwise: as the root
+
+### Fixed in code: An onah that begins sooner after a flight (`onah-begins-sooner`)
+
+- `chassidish`: It is kept by the place where she is, with a note where it begins sooner there than where her latest period was: left to her rav **(owner's decision, ADR 0084)**
+  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]
+  - Who holds otherwise: Kept until it has ended in both places: NG Niddah 85:7, p. תשמט [52834:205], where a rav may be lenient in need; Migdalos Merkachim (BB siman 9 after n. יא). Keep the night after until a full onah's hours pass: Shevet HaLevi 4:98:3. In doubt: Mishpatecha L'Yaakov CM 6, p. קלו [149]
+- `general-ashkenazi`: As Chassidish: left to her rav **(owner's decision, ADR 0084)**
   - Who holds it: as Chassidish
+  - Who holds otherwise: She completes the missing hours: SSH 184:2:7, p. שפ [387]
+- `chabad`: As Chassidish: left to her rav **(owner's decision, ADR 0084)**
+  - Who holds it: as Chassidish. Hendel ch. 3, ו, p. 121 [85199:120], speaks only of a whole day lost at the date line
   - Who holds otherwise: as Chassidish
-- `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086; not searched in the Chabad sefarim)**
+- `shulchan-aruch`: As Chassidish: left to her rav **(owner's decision, ADR 0084)**
   - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086)**
+  - Who holds otherwise: Kept until it has ended in both places: Divrei Benayahu siman 5, p. לו [148338:62], from ROY
+- `ovadia-yosef`: As Chassidish: left to her rav **(owner's decision, ADR 0084)**
   - Who holds it: as Chassidish
+  - Who holds otherwise: Kept until it has ended in both places: THK 2:23, p. לח [37]; for a vest that is not kavua, YT 184:25, p. קיא [115], is lenient when she flew east
+- `mordechai-eliyahu`: It is kept by the place where she is **(ADR 0146)**
+  - Who holds it: DT p. פז [96]: by the sunset and sunrise where she is
+  - Who holds otherwise: as the root
+
+### Fixed in code: Yom Tov near mikvah night for a visitor between Eretz Yisrael and abroad (`yom-tov-for-a-visitor`)
+
+- `chassidish`: Yom Tov is taken where mikvah night is; when her hefsek and mikvah night are on different sides and Yom Tov is kept on one side only, a notice: left to her rav **(owner's decision until it becomes a setting, ADR 0086)**
+  - Who holds it: The owner's decision. On cutting the nails alone, which she does on chol hamoed: NG Yom Tov 32:10 n. כב, p. רמד [52820:244]
+  - Who holds otherwise: She prepares by the place she came from: the R. Ovadia Yosef cell
+- `general-ashkenazi`: Yom Tov is taken where mikvah night is, so abroad she prepares before the first day **(ADR 0146)**
+  - Who holds it: Yom Tov Sheni Kehilchaso 3:31, pp. קנג to קנד [199382:190 to 191], from R. Shlomo Zalman Auerbach, of a woman from Eretz Yisrael abroad; 1:23 n. עח, p. מה [82], of a woman from abroad, who prepares before Yom Tov, and on Friday when the second day is Monday
+  - Who holds otherwise: She prepares by the place she came from: the R. Ovadia Yosef cell
+- `chabad`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0086)**
+  - Who holds it: The owner's decision; nothing found in the Chabad sefarim
   - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0086)**
+  - Who holds it: The owner's decision; nothing found in SA or its commentaries
+  - Who holds otherwise: as Chassidish
+- `ovadia-yosef`: As the root: left to her rav **(owner's decision until it becomes a setting, ADR 0086)**
+  - Who holds it: The owner's decision
+  - Who holds otherwise: A woman from Eretz Yisrael abroad prepares privately at home on the second night itself: YT pp. תרה to תרו [687329:609 to 610]
+- `mordechai-eliyahu`: Yom Tov is taken where mikvah night is, so abroad she prepares before the first day **(ADR 0146)**
+  - Who holds it: Maamar Mordechai, Moadim 66:36 to 37, p. 524 [643103:509], unless she is sure she can prepare privately on the second day; for Sephardim and Ashkenazim
+  - Who holds otherwise: as the root
 
 ### Note: `chassidish`
 
-A mikvah night moved for an onah may fall on Friday night (ADR 0043); one that would fall on Yom Tov night moves past it,
-by `separation.moved-onto-yom-tov` (ADR 0086). Friday night:
+A mikvah night moved for an onah may fall on Friday night (ADR 0043), and on Yom Tov night, by
+`separation.moved-onto-yom-tov` (ADR 0146). Friday night:
 she could not immerse earlier (BB 18:5), and BB 18:4, p. ריז [237], forbids Shabbos only to one put off without a
 reason ("טבילה שנדחה בלא סיבה אין טובלין בשבת"), with n. יא* (Sidrei Taharah: "כל זמן שלא פשעה בהמתנתה מותרת לטבול
 בליל שבת"); Rema YD 197:2, pp. קעח-קפב [147781:201-205] ("ומותרת לטבול בליל שבת אם לא יכלה לטבול קודם לכן"). Yom Tov
-night is less clear: BB 18 n. יב, pp. ריז-ריח [237-238]: "ולענין טבילה שלא בזמנה ביו"ט תעשה ש"ח" (Chut Hashani
+night BB leaves to a rav: BB 18 n. יב, pp. ריז-ריח [237-238]: "ולענין טבילה שלא בזמנה ביו"ט תעשה ש"ח" (Chut Hashani
 stringent lechatchilah; Toras Shelamim, Sidrei Taharah, Chochmas Adam 118:8, the Gra in Daas Torah, Taharas Yisrael
-lenient), and worse when Yom Tov follows Shabbos; the Rema YD 197:2 speaks of Friday night only. So the app moves it
-past Yom Tov night, the stricter side, with a notice to ask her rav.
+lenient), and worse when Yom Tov follows Shabbos; the Rema YD 197:2 speaks of Friday night only. The app follows NG Yom
+Tov 32:15, by which one whom something kept from immersing sooner immerses then.
 
 ### Note: `shulchan-aruch`
 
-A mikvah night moved for an onah may fall on Friday night (ADR 0043); Yom Tov night it moves past, by
-`separation.moved-onto-yom-tov`, the stricter side (ADR 0086). For this preset the source is
+A mikvah night moved for an onah may fall on Friday night (ADR 0043), and on Yom Tov night, by
+`separation.moved-onto-yom-tov` (ADR 0146). For this preset the source is
 the Beis Yosef 197, Tur p. קעב [207]: "אין חילוק בין נדחה יום טבילתה ללא נדחה לעולם יכולה לטבול בשבת וכן עמא דבר"
 (so Shach 197:3, p. קפ [203]). The Rema 197:2, pp. קעח to קפ [201, 203], permits Friday night when she could not
 immerse earlier; where she could have, "יש אומרים שאסורה לטבול וכן נהגו במקצת מקומות אבל במקום שאין מנהג אין
@@ -653,18 +722,21 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 ### `time.dawn`: Dawn, for a day onah or a bedikah from dawn and the end of mikvah night
 
-- `chassidish`: The sun 19.8° below the horizon; where it never gets so low, the earlier of 16.1° and 90 minutes before sunrise (`DEGREES_19_8`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: no sefer read yet. The earlier dawn is stricter for a day onah from dawn, which begins sooner, and for mikvah night, which ends sooner; for a bedikah from dawn, the lenient option of `separation.bedikah-from`, it lets one count sooner. Where the sun never reaches 19.8° but reaches 16.1°, the earlier of 16.1° and 90 minutes, so it is never later than the old dawn
-  - Who holds otherwise: 16.1°, or 72 minutes (`DEGREES_16_1`): the luach's first dawn, which the app used before this setting; no sefer read for it yet either. 16.9° (`DEGREES_16_9`): the Baal HaTanya, as in the Chabad cell
-- `general-ashkenazi`: As Chassidish (`DEGREES_19_8`): the stricter side for mikvah night, left to her rav **(ADR 0086: SSH gives no measure of dawn, not found)**. For a bedikah before sunrise, which counts here (`separation.bedikah-from`), it is the lenient side
+- `chassidish`: The sun 19.8° below the horizon; where it never gets so low, the earlier of 16.1° and 90 minutes before sunrise (`DEGREES_19_8`): the earliest dawn **(ADR 0146)**
+  - Who holds it: Yisroel Vehazmanim 1:2 to 7, pp. א to ג [52590:29 to 31], brings the measures and does not decide between them: in a Torah matter one is stringent both ways. No vest depends on it, as the day onah begins at sunrise (BB 9:2). The earlier dawn is stricter for mikvah night, which ends sooner; for a bedikah, by `separation.bedikah-from`, it lets one count sooner. Where the sun never reaches 19.8° but reaches 16.1°, the earlier of 16.1° and 90 minutes, so it is never later than the old dawn
+  - Who holds otherwise: 16.1°, or 72 minutes (`DEGREES_16_1`): the luach's first dawn, which the app used before ADR 0086. 16.9° (`DEGREES_16_9`): the Baal HaTanya, as in the Chabad cell. 72 seasonal minutes (`SEASONAL_MINUTES_72`): the Shulchan Aruch cell
+- `general-ashkenazi`: As Chassidish (`DEGREES_19_8`) **(ADR 0146: SSH gives no measure of dawn, not found)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 - `chabad`: The Baal HaTanya's dawn, the sun 16.9° below the horizon; where it never gets so low, the earlier of 16.1° and 72 minutes before sunrise (`DEGREES_16_9`) **(owner's decision of 27 December 2026, ADR 0122)**
   - Who holds it: the Baal HaTanya, as KosherKotlin gives him (`alosBaalHatanya`): 72 minutes, four mil of 18 minutes, before his sunrise, near the equinox in Jerusalem. The Chabad sefarim here give no depth. Where the sun never reaches 16.9°, the app's own fallback, as for 16.1°
   - Who holds otherwise: 19.8° (`DEGREES_19_8`) and 16.1° (`DEGREES_16_1`), as in the Chassidish cell
-- `shulchan-aruch`: As Chassidish (`DEGREES_19_8`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: A tenth of the day, 72 seasonal minutes, before sunrise (`SEASONAL_MINUTES_72`) **(ADR 0146)**
+  - Who holds it: Or LeTzion 2, 6:1, p. נ [11377:68], said of Krias Shema. No vest depends on it, as the day onah begins at sunrise (SA 184:4 to 5, p. י [33])
+  - Who holds otherwise: 19.8° (`DEGREES_19_8`), 16.1° (`DEGREES_16_1`) and 16.9° (`DEGREES_16_9`), as in the Chassidish cell
+- `ovadia-yosef`: 72 seasonal minutes before sunrise (`SEASONAL_MINUTES_72`), as the root **(ADR 0146)**
+  - Who holds it: Chazon Ovadia, Yom Tov, p. שיב [655364:320], said of brachos
+  - Who holds otherwise: as the root
 
 ### Fixed in code: Nightfall, the end of Shabbos and Yom Tov, and candle lighting
 
@@ -795,23 +867,23 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 ### `vestos.kavua-past-a-short-month`: A vest kavua on the 30th past a month with no 30th
 
-- `chassidish`: Kept only lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: BB 10:9 and n. יא, p. קג [123]: a vest set only lechumra "צריכה ג"כ ג' עקירות חוץ ממה שצריכה לחוש ליום החודש, ולהפלגה, ולעונה בינונית"; BB 10:5 n. ג on the next 30th; ADR 0076
-  - Who holds otherwise: A vest kavua like any other (`FULL`): the app before this setting; no sefer read for it yet
-- `general-ashkenazi`: As Chassidish (`LECHUMRA`): the stricter side, left to her rav **(ADR 0086: SSH does not rule on it, not found)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish
-- `chabad`: As Chassidish (`LECHUMRA`): the stricter side, left to her rav **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
-  - Who holds it: as Chassidish. Related, for a date that is not kavua: Chabad keeps nothing that month (TK 24:35, from the Tzemach Tzedek; Hendel p. 174; `vestos.missing-30th` is `SKIP` here); no Chabad source on a kavua
-  - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish (`LECHUMRA`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish
+- `chassidish`: A vest kavua like any other (`FULL`) **(ADR 0146)**
+  - Who holds it: NG Niddah 94:5, pp. תתנג to תתנד [52834:309 to 310]: a month with no 30th does not end the vest, and she keeps it in the next; Chayei Halevi 189 n. כה, p. קנ [637248:152], and Shiurei Taharah ch. 30, p. תרלד [145355:649]: three sightings on the 30th set it even with short months between. In the short month itself: NG 94:3, pp. תתנ to תתנא [52834:306 to 307], and `vestos.missing-30th`. BB does not rule on it
+  - Who holds otherwise: Kept only lechumra (`LECHUMRA`): the app before ADR 0146. None is set but by months in a row (`MONTHS_IN_A_ROW`): the Chabad cell
+- `general-ashkenazi`: Kept only lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side, left to her rav **(ADR 0086)**
+  - Who holds it: As a vest set only lechumra is kept, BB 10:9 and n. יא, p. קג [123]: "צריכה ג"כ ג' עקירות חוץ ממה שצריכה לחוש ליום החודש, ולהפלגה, ולעונה בינונית" (ADR 0076). SSH does not rule on it. Related, of a vest already set: such a month has no date to keep and does not begin to end the vest, Shevet Halevi in TK 24:35 n. 70 [26966:257], and Chut Shani pp. קכ to קכא [194103:127 to 128]
+  - Who holds otherwise: A vest kavua like any other (`FULL`): as Chassidish
+- `chabad`: None is set: only three months in a row, each with its 30th, set one (`MONTHS_IN_A_ROW`) **(ADR 0146)**
+  - Who holds it: TK 24:35 to 36, pp. תריד to תרטו [26966:256 to 257]: only months in a row set a vest of the date, and a sighting on the 30th is not kept as a date when the next month has none
+  - Who holds otherwise: A vest kavua like any other (`FULL`): as Chassidish. Kept only lechumra (`LECHUMRA`): as General Ashkenazi
+- `shulchan-aruch`: Kept only lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`) **(owner's decision of 28 December 2026, ADR 0146)**
+  - Who holds it: Avnei Shoham 189:6, pp. רמח to רמט [608248:291 to 292], is not sure that the 30th can become a vest kavua at all
+  - Who holds otherwise: A vest kavua like any other (`FULL`): as Chassidish
 
 ### `vestos.missing-30th`: A sighting on the 30th, then a 29-day month
 
 - `chassidish`: The 29th, the 1st, and the next 30th (`BOTH_AND_NEXT_30TH`)
-  - Who holds it: BB 10:5 (as "י"א"; n. ג: "דבר זה לא נתבאר כ"כ בפוסקים"); the next 30th past more than one month of 29 days (30 Tishrei to 30 Shevat in a short year) is the app's reading (ADR 0076)
+  - Who holds it: BB 10:5 (as "י"א"; n. ג: "דבר זה לא נתבאר כ"כ בפוסקים"); NG Niddah 94:3 and 94:5, pp. תתנ to תתנד [52834:306 to 310]
   - Who holds otherwise: The 29th (as day thirty) and the 1st: the Bach on the Tur 189 (quoted in [shulchan-aruch.md](shulchan-aruch.md)), as R. M. Estreicher brings it (המאור 487). The 1st only: Yoatzot Halacha (website). Not the later 30th: Maharai Steif 271 (as BB 10:5 n. ג brings it, "שדעתו שא"צ לחוש ליום ל' סיון"). Left צ"ע: Levushei Mordechai YD Tinyana 78; Pri Deah 189 (both as BB 10:5 n. ג brings them)
 - `general-ashkenazi`: The 1st, Rosh Chodesh (`FIRST_OF_FOLLOWING_MONTH`)
   - Who holds it: SSH 189:6:5, p. שצד [401] ("ראתה בל' בחדש אינה חוששת לכ"ט הבא ... ומ"מ חוששת ליום כ"ט משום עו"ב, ולא' הבא משום יום החדש"); 189:13:13, p. שצו [403]; p. קיב [119]
@@ -819,15 +891,21 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 - `chabad`: No yom hachodesh that month (`SKIP`)
   - Who holds it: TK 24:35, pp. תריד to תרטו [26966:256 to 257], from the Tzemach Tzedek ("חשש 'יום החודש' כאילו אינו קיים אצלה", in later months with a 30th as well; n. 69: Piskei Dinim Tzemach Tzedek 189); Hendel p. 174 [85199:170] ("ראתה ביום ל' בחודש ובחודש הבא אין ל' - אינה חוששת ליום אחר בחודש")
   - Who holds otherwise: The 29th, the 1st and the next 30th: BB 10:5. The 1st, Rosh Chodesh: the Bach on the Tur 189; RME DTH 7:11 Q&A ד
-- `shulchan-aruch`: The 1st, Rosh Chodesh (`FIRST_OF_FOLLOWING_MONTH`) **(choice)**
-  - Who holds it: Not addressed by the Mechaber or the BY (not found). The Bach on the Tur 189, p. נד [149282:89], where she saw on Rosh Chodesh Nissan and on the first day of Rosh Chodesh Iyar (the 30th), with a 29-day Iyar: the 29th as day thirty ("פשיטא דחוששת ליום כ"ט באייר שהוא יום שלשים לראייתה") and, if she did not see then, Rosh Chodesh Sivan, the 1st ("דחוששת לר"ח סיון אע"פ שהוא יום ל"א לראיית יום ראשון דראש חודש ... שמא יום ראש חודש הוא הגורם ראייתה"). Chosen as he and RME rule: DTH 7:11 Q&A ד, p. 103 [642878:101] ("ואפילו אם יחול ראש חודש בא' בחודש חוששת ליום זה")
-  - Who holds otherwise: The 29th, the 1st and the next 30th: BB 10:5
+- `shulchan-aruch`: The 1st, Rosh Chodesh (`FIRST_OF_FOLLOWING_MONTH`) **(owner's decision of 28 December 2026)**
+  - Who holds it: Toras Hataharah p. צא [607124:105]. Not addressed by the Mechaber or the BY (not found). The Bach on the Tur 189, p. נד [149282:89], where she saw on Rosh Chodesh Nissan and on the first day of Rosh Chodesh Iyar (the 30th), with a 29-day Iyar: the 29th as day thirty ("פשיטא דחוששת ליום כ"ט באייר שהוא יום שלשים לראייתה") and, if she did not see then, Rosh Chodesh Sivan, the 1st ("דחוששת לר"ח סיון אע"פ שהוא יום ל"א לראיית יום ראשון דראש חודש ... שמא יום ראש חודש הוא הגורם ראייתה"). Chosen as he and RME rule: DTH 7:11 Q&A ד, p. 103 [642878:101] ("ואפילו אם יחול ראש חודש בא' בחודש חוששת ליום זה")
+  - Who holds otherwise: No date that month: R. Ben Zion Abba Shaul in Avnei Shoham 189:6, pp. רמז and רמט [608248:290 and 292]; Minchas Shaul 11:5, p. שכז [629877:360]. The 29th, the 1st and the next 30th: BB 10:5
 - `ovadia-yosef`: The 1st, Rosh Chodesh (`FIRST_OF_FOLLOWING_MONTH`) **(owner's decision 4)**
   - Who holds it: Not found in his sefarim (searched YT 189, pos 213 to 220, where "בחודש חסר" appears only for onah beinonis; THK 16, pos 233 to 239; TH 1; grep חודש חסר, "ל' לחודש"). Taken from RME DTH 7:11 Q&A ד, p. 103 [101]
   - Who holds otherwise: The 29th, the 1st and the next 30th: BB 10:5
 - `mordechai-eliyahu`: The 1st, Rosh Chodesh (`FIRST_OF_FOLLOWING_MONTH`), the same as the root, which takes it from him
   - Who holds it: DTH 7:11 Q&A ד, p. 103 [101] ("אשה שראתה בל' בחודש, כיון שהוא ראש חודש, תחוש לראש חודש הבא, ואפילו אם יחול ראש חודש בא' בחודש חוששת ליום זה"). DT p. סו [75] and DTH 7:11, p. 103 [101] give the same example without saying how long Cheshvan is ("וכן אם ראתה בל' תשרי (שהוא ר"ח חשון) תחשוש בחודש הבא בא' כסלו (ר"ח כסלו)"); only the posthumous Q&A ד speaks of a 29-day month
   - Who holds otherwise: The 29th, the 1st and the next 30th: BB 10:5
+
+### Fixed in code: The next 30th, when more than one month between has none (`next-thirtieth`)
+
+- `chassidish`: The first 30th that comes is kept, as from 30 Tishrei to 30 Shevat in a short year **(ADR 0146)**
+  - Who holds it: Shiurei Taharah ch. 30, p. תרלד [145355:649], with Cheshvan and Kislev both short; Orchos Taharah p. סה [60652:102]
+  - Who holds otherwise: Not kept: Avnei Shoham 189:6, p. רמז [608248:290]
 
 ## During the onah
 
@@ -868,38 +946,44 @@ line on it.
 
 ### `vestos.kavua-activation`: How a pattern becomes a vest kavua
 
-- `chassidish`: A simple haflagah or date by itself; any other pattern once she accepts it with her rav (`AUTOMATIC_SIMPLE`)
-  - Who holds it: A date or haflagah by itself: BB 8:1, p. עג [93] ("ואם ראתה פעם ג' ביום ה' טבת, כבר נקבע לה וסת החודש"); 8:7 (ה), p. עח [98] ("וסת הפלגה אינו נקבע אלא ע"י ד' ראיות וביניהם ג' הפלגות שוות"); all three in one onah, 8:26, p. פט [109] ("אינה נעשה וסת קבוע רק אם כל הג' ראיות היו בעונה אחת"). Accepting the other patterns with a rav is the app's (ADR 0017), not BB's. The patterns themselves follow the Code of Jewish Family Purity, pp. 72 to 74
+- `chassidish`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`)
+  - Who holds it: A date or haflagah by itself: BB 8:1, p. עג [93] ("ואם ראתה פעם ג' ביום ה' טבת, כבר נקבע לה וסת החודש"); 8:7 (ה), p. עח [98] ("וסת הפלגה אינו נקבע אלא ע"י ד' ראיות וביניהם ג' הפלגות שוות"); all three in one onah, 8:26, p. פט [109] ("אינה נעשה וסת קבוע רק אם כל הג' ראיות היו בעונה אחת"). That she accepts the other patterns is the app's (ADR 0017), not BB's. The patterns themselves follow the Code of Jewish Family Purity, pp. 72 to 74
   - Who holds otherwise: Every pattern only once she accepts it (a choice of the app, not of the poskim). Every pattern by the facts, with no acceptance step: BB, a dilug by three sightings as a stringency and by four fully (29:1, pp. שסה to שסו [385 to 386], "נקבע לה וסת לחומרא"), a sirug by three (29:6, p. שסט [389]), a week vest by three on one weekday with equal weeks between (30:1 to 2, p. שעא [391]); none is kept before it is set (29:2, p. שסו [386]; 30:4, p. שעג [393]). He advises young men to present the vestos reckoning to a moreh hora'ah (siman 8 intro, p. עב [92], "ולכן בכל ספק יתיעץ עם מורה הוראה")
-- `general-ashkenazi`: A simple haflagah or date by itself; any other pattern once she accepts it with her rav (`AUTOMATIC_SIMPLE`) **(the app's decision, ADR 0017)**
-  - Who holds it: The kinds themselves: SSH 189:2:1 to 3, p. שצג [400] (a haflagah by four sightings, a date by three); accepting the others with a rav is the app's, not his
+- `general-ashkenazi`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`) **(the app's decision, ADR 0017)**
+  - Who holds it: The kinds themselves: SSH 189:2:1 to 3, p. שצג [400] (a haflagah by four sightings, a date by three); that she accepts the others is the app's, not his
   - Who holds otherwise: as Chassidish
-- `chabad`: A simple haflagah or date by itself; any other pattern once she accepts it with her rav (`AUTOMATIC_SIMPLE`): the Mivtza guide asks a rav whenever a pattern comes three times
-  - Who holds it: KDT 8:4, p. כח [181658:44], and 8:8, p. כט [181658:45] (a date by three times in a row "באותה העונה"); 8:9, p. ל [181658:46] (a haflagah by "ארבע ראיות בשלש הפלגות שוות"); 8:16, pp. לב to לג [181658:48 to 49] (a dilug, sirug or vest haguf: ask a rav). A rav is asked to uproot a kavua (8:11, p. לא [181658:47]), not to set one. Accepting the other patterns is the app's (ADR 0017)
+- `chabad`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`); the Mivtza guide asks a rav whenever a pattern comes three times
+  - Who holds it: KDT 8:4, p. כח [181658:44], and 8:8, p. כט [181658:45] (a date by three times in a row "באותה העונה"); 8:9, p. ל [181658:46] (a haflagah by "ארבע ראיות בשלש הפלגות שוות"); 8:16, pp. לב to לג [181658:48 to 49] (a dilug, sirug or vest haguf: ask a rav). Accepting the other patterns is the app's (ADR 0017)
   - Who holds otherwise: Every pattern only once she accepts it with her rav: Mivtza ("Any time a pattern is noticed ... and it occurs THREE times, consult your Rav"; website)
-- `shulchan-aruch`: A simple haflagah or date by itself; any other pattern once she accepts it with her rav (`AUTOMATIC_SIMPLE`) **(the app's decision, ADR 0017: the Mechaber sets every kind by the facts, SA 189:2, 189:13)**
-  - Who holds it: SA 189:2, p. סד [87] (every kind is set by the facts, three times: "ולא אמרו שצריך לקובעם שלש פעמים אלא לענין עקירה"; a haflagah by four sightings: "ולכך צריכה ארבע ראיות") and 189:13, p. עב [95] (all in one onah: "אלא אם כן יהיו כולם בעונה אחת ביום או בלילה"). Accepting the complex patterns with a rav is the app's choice (ADR 0017), not the Shulchan Aruch's. YT 189, pp. ריד to רטו [218 to 219], on a woman whose haflagos alternated 27 and 26 days, holds such a repeating pattern a vest kavua by the facts ("לכן כל עוד שלא קבעה וסת אחרת, חוזרת בפעם אחת שתראה כן בדילוג למפרע")
+- `shulchan-aruch`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`) **(the app's decision, ADR 0017: the Mechaber sets every kind by the facts, SA 189:2, 189:13)**
+  - Who holds it: SA 189:2, p. סד [87] (every kind is set by the facts, three times: "ולא אמרו שצריך לקובעם שלש פעמים אלא לענין עקירה"; a haflagah by four sightings: "ולכך צריכה ארבע ראיות") and 189:13, p. עב [95] (all in one onah: "אלא אם כן יהיו כולם בעונה אחת ביום או בלילה"). That she accepts the complex patterns is the app's choice (ADR 0017), not the Shulchan Aruch's. YT 189, pp. ריד to רטו [218 to 219], on a woman whose haflagos alternated 27 and 26 days, holds such a repeating pattern a vest kavua by the facts ("לכן כל עוד שלא קבעה וסת אחרת, חוזרת בפעם אחת שתראה כן בדילוג למפרע")
   - Who holds otherwise: Every pattern only once she accepts it (the app's other option)
-- `ovadia-yosef`: A simple haflagah or date by itself; any other pattern once she accepts it with her rav (`AUTOMATIC_SIMPLE`)
+- `ovadia-yosef`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`)
   - Who holds it: THK 16:2 to 16:7, pp. רלג to רלו [232 to 235]: every kind (haflagah, date, week, dilug, sirug, haguf) is set by the facts, three times in a row ("קביעת הוסת נעשית רק אם ארע כן שלש פעמים ברציפות", 16:5, p. רלה [234]), in the same onah ("קביעת הוסת נעשית דוקא אם ארע כן שלש פעמים ברציפות באותה עונה", 16:6, p. רלו [235]), a haflagah by four sightings (16:5, p. רלו [235]; TH 1, 3:1, p. קלד [184]; YT 189:1, p. רט [213]); only a flow with sensation sets a vest, not a kesem without it, but blood found on a bedikah three times in a row on a fixed date or haflagah does set one (THK 16:7, p. רלו [235]). YT 189:1, p. רט [213]: "שוסת קבוע נקבע על ידי שלש פעמים זהים". None of his sefarim asks for acceptance or refers a dilug or sirug to a rav (YT 189 note, pp. ריד to רטו [218 to 219], rules a dilug chalilah kavua on the facts). The acceptance step for patterns other than a simple haflagah or date is the app's (ADR 0017)
   - Who holds otherwise: Every pattern only once she accepts it
-- `mordechai-eliyahu`: A simple haflagah or date by itself; any other pattern once she accepts it with her rav (`AUTOMATIC_SIMPLE`)
+- `mordechai-eliyahu`: A simple haflagah or date by itself; any other pattern once she accepts it (`AUTOMATIC_SIMPLE`)
   - Who holds it: DT p. עא [80] ("וג' הפלגות יכולות להיות רק ע"י 4 ראיות"); every kind is set by the facts in his text (a chacham only to set a body vest whose sensation varies, DT p. פא [90]: "אלא רק במקרים מיוחדים - ע"פ הוראת חכם"; and when a weekday vest that became a haflagah vest changes, or a recurring dilug haflagah is uprooted, DT pp. עד, עח [83, 87]: "תשאל האשה שאלת חכם"); the acceptance step is the app's (ADR 0017)
   - Who holds otherwise: Every pattern only once she accepts it
 
+### Fixed in code: A pattern that moves by steps, or comes every second month (`stepping-patterns`)
+
+- `chabad`: Found, and a vest kavua once she accepts it: left to her rav **(ADR 0146)**
+  - Who holds it: KDT 8:16, pp. לב to לג [181658:48 to 49]: a dilug or a sirug is asked of a rav
+  - Who holds otherwise: Set by the facts, with no rav, as in every other preset: SA 189:2, p. סד [147781:87]; BB 29:1 and 30:1; THK 16:2 to 16:7
+
 ### `vestos.kavua-uprooting`: What uproots a vest kavua
 
-- `chassidish`: A pass counts only with a bedikah during the onah (`NEEDS_BEDIKAH`); while a pass with none leaves it in doubt, onah beinonis is kept beside the kavua: the stricter side, left to her rav **(owner's decision, ADR 0086)**
+- `chassidish`: A pass counts only with a bedikah during the onah (`NEEDS_BEDIKAH`); while a pass with none leaves it in doubt, onah beinonis is kept beside the kavua **(ADR 0146)**
   - Who holds it: BB 11:9 and n. יח, pp. קיא-קיב [131-132]: Chavos Daas, "וסת קבוע לא נעקר אם לא בדקה באותו היום". A bedikah after the day is a question for a rav (11:9 n. כ), so it does not count here. The app counts only a bedikah within the onah itself, stricter than "that day"
   - Who holds otherwise: A bedikah at least after the day counts: Divrei Chaim and Beis Shlomo (BB 11:9 n. יח), with no option for it. The onah passing is enough (`BY_ITSELF`): the app before this setting; no sefer read for it yet
 - `general-ashkenazi`: A pass counts only with a bedikah during the onah (`NEEDS_BEDIKAH`)
   - Who holds it: SSH 189:4:3, p. שצד [401] ("וסת קבוע אינו נעקר אלא כשבדקה ביום הוסת ולא מצאה דם"). The app counts only a bedikah within the onah itself, as for Chassidish
   - Who holds otherwise: as Chassidish
-- `chabad`: As Chassidish (`NEEDS_BEDIKAH`): the stricter side, left to her rav **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
-  - Who holds it: as Chassidish. Related: KDT 8:11 sends uprooting a vest kavua to a rav
+- `chabad`: As Chassidish (`NEEDS_BEDIKAH`) **(ADR 0146)**
+  - Who holds it: TK 24:62, pp. תרלא to תרלב [26966:273 to 274]; Hendel pp. 181 and 189 [85199:177 and 185], where one in the next onah counts too, if it shows that her period had not begun: the app counts only one within the onah itself, stricter
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish (`NEEDS_BEDIKAH`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish
+- `shulchan-aruch`: As Chassidish (`NEEDS_BEDIKAH`) **(ADR 0146)**
+  - Who holds it: Otzros HaHalacha p. 110 [60448:104], from SA 189:2 and 189:15; Or HaBayis 4:8, p. 50 [50542:65]; Heichalei Deah p. עח [625518:98]
   - Who holds otherwise: as Chassidish
 - `ovadia-yosef`: A pass counts only with a bedikah at its time (`NEEDS_BEDIKAH`), as its own posek rules; while a pass with none leaves it in doubt, the app keeps onah beinonis beside the kavua, stricter than TH 1, 2:6 note, which keeps none beside a kavua not uprooted **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: THK 16:9, p. רלז [236] ("אבל אם לא בדקה עצמה ... לא עקרה"); THK 16:8 and TH 1, 3:1, p. קלד [184], three misses
@@ -910,9 +994,9 @@ line on it.
 
 ### Fixed in code: Uprooting a vest kavua
 
-- `chabad`: Three passes uproot a vest kavua with no rav, as for every preset (`FixedRules.uprootingMisses`, SA 189:2), each counted only as `vestos.kavua-uprooting` allows **(owner's decision until it becomes a setting, ADRs 0085 and 0086)**
-  - Who holds it: SA 189:2; THK 16:8
-  - Who holds otherwise: Uprooted only with a rav: KDT 8:11, p. לא [181658:47] ("במקרה שקבעה וסת, תשאל רב מורה הוראה")
+- `chabad`: Three passes uproot a vest kavua with no rav, as for every preset (`FixedRules.uprootingMisses`, SA 189:2), each counted only as `vestos.kavua-uprooting` allows **(ADR 0146)**
+  - Who holds it: TK 24:62, pp. תרלא to תרלב [26966:273 to 274]; SA 189:2
+  - Who holds otherwise: None found: KDT 8:11, p. לא [181658:47] ("במקרה שקבעה וסת, תשאל רב מורה הוראה"), is said of a woman who has set a vest, not of what uproots one
 
 ### `vestos.kavua-after-changes`: A vest kavua after three periods in a row not on it
 
@@ -923,7 +1007,7 @@ line on it.
   - Who holds it: SSH 189:15:2, p. שצז [404] ("אם חזרה לראות ביום הוסת הראשון, חזרה לקביעותה בפעם אחת וצריך עקירה ג"פ, כיון שעדיין לא קבעה וסת אחר"). Whether three sooner ones uproot a longer vest he leaves open (189:14:7, "וצ"ע"), so it is kept, the stricter side
   - Who holds otherwise: as Chassidish
 - `chabad`: As Chassidish (`COMES_BACK`)
-  - Who holds it: SA 189:15, as Chassidish; not searched in the Chabad sefarim. Related: KDT 8:11 sends uprooting a vest kavua to a rav
+  - Who holds it: SA 189:15, as Chassidish; not searched in the Chabad sefarim
   - Who holds otherwise: as Chassidish
 - `mordechai-willig`: Gone for good, also when they all came sooner (`GONE`). One that passed three times with no other period at all still comes back with one. The three need no bedikah on its day. So for every kind of vest kavua; a period with bleeding again before the seven clean days are over is one, and for an interval the first period after a pause is neither on it nor off it **(inferred)**
   - Who holds it: AM p. קכו [125] ("ובלחם ושמלה פסק כן, דלא כשו"ע, וכן נראה מסברא, דאל"כ תצטרך לזכור וסתה הקבוע עשרות שנים לאחר שנעקר"); for sooner ones, p. קכז [126] ("נראה דוסת קבוע ארוך נעקר ע"י ג' הפלגות קצרות שאינן שוות ... וכ"נ לדינא לפי הלחם ושמלה הנ"ל, ודלא כהראב"ד") and p. קכח [127] ("אם שינתה ג"פ להפלגות קצרות, אע"פ שאינם שוות ... נעקר הוסת הקבוע"), where he brings Shevet Halevi 5:107 as leaning so; for a flow that began before the date and went on until it, p. קכח [127] ("ומסברא (הנ"ל) נראה להקל אף בקבוע"). Of any vest kavua, p. קכט [128] ("כל ששינתה ג"פ נעקר וסת קבוע, גם אם שינוי אחד לפחות וב' ליותר או להיפך"). The Ramban he follows speaks of a bedikah only for one who stopped seeing, p. קכו [125] ("הפסיקה ולא ראתה, משעבר עליה יום כ' ובדקה ולא ראתה")
@@ -934,21 +1018,24 @@ line on it.
 
 ### `vestos.weekday-vest`: How many periods find a weekday vest
 
-- `chassidish`: Three periods on one weekday, a fixed number of weeks apart, set it kept lechumra until a fourth makes it a vest kavua to accept (`THREE_PERIODS`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: BB 30:1, pp. שעא-שעג [391-393]: three sightings on the same weekday, the same weeks apart, set it; 30:2: two haflagos of 22, 29 or 36 days. Kept only lechumra at three, until a fourth, is the owner's departure from BB's vest at three, with no sefer for it
-  - Who holds otherwise: Four, as a fixed interval needs (`FOUR_PERIODS`): the app before this setting; no sefer read for it yet. A dilug's thresholds are unchanged
+- `chassidish`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua to accept, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`) **(ADR 0146)**
+  - Who holds it: BB 30:1, p. שעא [391] ("נקבע לה וסת שבכל יום א' של ד' שבועות יגיע וסתה"); the fourth: 30:2, pp. שעא to שעב [391 to 392] ("נשתנה הוסת לוסת הפלגה קבוע, ואין לה שוב וסת השבוע"), with n. ב (Chavos Daas 189 biurim 4, Sidrei Taharah s.k. 4)
+  - Who holds otherwise: Left in doubt at the fourth: Kreisi uPleisi s.k. 8 and Chochmas Adam 112:16 (BB 30 n. ב). Kept lechumra at three (`THREE_PERIODS`): the Chabad cell. Four, as a fixed interval needs (`FOUR_PERIODS`): the app before ADR 0086, with no sefer for it. A dilug's thresholds are unchanged
 - `general-ashkenazi`: Three periods make it a vest kavua to accept, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`)
   - Who holds it: SSH 189:6:2, p. שצד [401] ("ונקבע בג' ראיות כוסת החדש"); a fourth makes it a haflagah (189:6:3, there: "שראתה ד' פעמים תולין דהוא וסת הפלגה ואינו נידון כוסת השבוע"; p. קיב [119])
-  - Who holds otherwise: Kept lechumra at three (`THREE_PERIODS`): as Chassidish
-- `chabad`: As Chassidish (`THREE_PERIODS`), moot in the app: it looks for a weekday vest only among intervals counted in days, and here the haflagah is counted in onahs, a gap for later work **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish (`THREE_PERIODS`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish
-- `ovadia-yosef`: As the root (`THREE_PERIODS`), left to her rav: his own posek sets every kind of vest, the weekday included, in full at three, but the one option that does so, General Ashkenazi's, also has a fourth turn it into an interval, which was not found in his sefarim
-  - Who holds it: THK 16:2 to 16:7 (every kind, set three times in a row), as cited for `vestos.kavua-activation`
-  - Who holds otherwise: Kept lechumra at three: the root's stricter default
+  - Who holds otherwise: Kept lechumra at three (`THREE_PERIODS`): the Chabad cell
+- `chabad`: Three periods on one weekday, a fixed number of weeks apart, set it kept lechumra; from the fourth it is a fixed interval instead (`THREE_PERIODS`) **(ADR 0146)**
+  - Who holds it: TK 24:73, p. תרלט [26966:281], and 24:77, pp. תרמ to תרמא [282 to 283] ("קבעה ווסת הסירוג רק לחומרא ... וכשיטה זו יש להורות הלכה למעשה"; one who knows that his rabbis rule otherwise follows them); 24:78, pp. תרמא to תרמב [283 to 284], from the fourth ("אינה חוששת לו כווסת הסירוג אלא כווסת ההפלגה בלבד"). SAH 189:22, p. קלב [27194:136], sets it at three, and brings the view that needs four
+  - Who holds otherwise: A vest kavua at three (`THREE_PERIODS_IN_FULL`): as Chassidish
+- `shulchan-aruch`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua to accept, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`) **(ADR 0146)**
+  - Who holds it: SA 189:6, p. סו [89], with Shach 189:14; the fourth: Avnei Shoham 189:6, p. רמה [608248:288], and Minchas Shaul ch. 11, p. שלג [629877:366] ("ואין לחוש רק להפלגה")
+  - Who holds otherwise: Both kept lechumra from the fourth: Chochmas Adam, and Sidrei Taharah s.k. 31, in Toras Hataharah p. צח [607124:112]. Kept lechumra at three (`THREE_PERIODS`): the Chabad cell
+- `ovadia-yosef`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0146)**
+  - Who holds it: THK 16:5, p. רלה [643051:234] ("הרי קבעה לה וסת השבוע"), and a haflagah by three equal intervals, p. רלו [235]. What a fourth on the weekday does he does not say: as the root
+  - Who holds otherwise: as the root
+- `mordechai-eliyahu`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0146)**
+  - Who holds it: DT p. עד [83] ("וסת זה דיניו שווים לוסת החודש, ונקבע הוא בג' ראיות רצופות"; the fourth: "וסת השבוע הופך אחרי 4 פעמים גם לוסת ההפלגה", and when it then changes she asks a chacham); DTH 7:42 to 7:44, p. 113 [642878:111]
+  - Who holds otherwise: as the root
 
 ### `vestos.beside-kavua`: A stray flow beside a vest kavua
 
@@ -976,9 +1063,9 @@ line on it.
 
 ### Note: `chabad`
 
-A vest kavua is uprooted with a rav: "במקרה שקבעה וסת, תשאל רב מורה הוראה" (KDT 8:11, p. לא [181658:47]); the
-rarer kinds are set with one too (8:16). The app uproots a vest kavua by itself after three misses, as for every
-preset (`FixedRules`, SA 189:2).
+KDT 8:11, p. לא [181658:47], sends a woman who has set a vest kavua to a rav ("במקרה שקבעה וסת, תשאל רב מורה הוראה");
+it does not speak of what uproots one, which is three misses, each with a bedikah (TK 24:62). The rarer kinds are set
+with a rav (KDT 8:16).
 
 ### Note: `ovadia-yosef`
 
@@ -999,19 +1086,19 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ## Pregnancy, birth, stains
 
-### Fixed in code: The months after a birth
+### Fixed in code: The months after a birth (`months-after-a-birth`)
 
-- `chassidish`: 24 Hebrew months from the birth's Hebrew date, a leap month counted; a notice to ask her rav where a leap month falls in them, the same for every preset **(owner's decision until it becomes a setting, ADR 0086)**
-  - Who holds it: SA 189:33 ("עשרים וארבעה חודש"), counted in Hebrew months as all halachic dates are in the app
-  - Who holds otherwise: Whether the 24 months are Hebrew months, and how a leap month counts: no sefer read on it yet; TK n. 152 on the months of pregnancy may bear on it
-- `general-ashkenazi`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086)**
-  - Who holds it: SSH 189:33:5, p. תא [408] ("כל כ"ד חדש מהלידה")
-  - Who holds otherwise: Two full years, so 25 months where one is a leap month: Shach 184:18, as SSH pp. לא to לב [38 to 39] explains it ("אלא שתי שנים מלאות, ועם חדש העיבור הו"ל כ"ה חדש"). SSH brings there the Plaisi's question on it, that here all agree the leap month is one of the 24, and the Chasam Sofer's proof for it, and does not decide
-- `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086; not searched in the Chabad sefarim)**
-  - Who holds it: as Chassidish
+- `chassidish`: 24 Hebrew months from the birth's Hebrew date, a leap month counted **(ADR 0146)**
+  - Who holds it: NG Niddah 109:6, p. תתקסד [52834:420] ("וכן נקטינן"); BB 22 n. י, pp. רפד to רפה [304 to 305], from the Kreisi uPleisi; SA 189:33 ("עשרים וארבעה חודש")
+  - Who holds otherwise: A leap month is not counted, so 25 months where there is one: Shach 184:18, as in the General Ashkenazi cell
+- `general-ashkenazi`: As Chassidish, with a notice where a leap month falls in them: left to her rav **(owner's decision until it becomes a setting, ADR 0086: against its own posek)**
+  - Who holds it: The Kreisi uPleisi, whom SSH pp. לא to לב [38 to 39] brings beside the Shach: all agree the leap month is one of the 24. SSH 189:33:5, p. תא [408], says only "כל כ"ד חדש מהלידה"
+  - Who holds otherwise: Two full years, so 25 months where one is a leap month: SSH pp. לא to לב [38 to 39] ("אלא שתי שנים מלאות, ועם חדש העיבור הו"ל כ"ה חדש"), from Shach 184:18; he ends with the Chasam Sofer's proof for the Shach
+- `chabad`: As Chassidish **(ADR 0146)**
+  - Who holds it: SAH 184 s.k. 24, pp. לט to מ [27194:43 to 44] ("ולכולי עלמא חדש העבור עולה למנין כ"ד חדש")
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish **(owner's decision until it becomes a setting, ADR 0086)**
-  - Who holds it: as Chassidish
+- `shulchan-aruch`: As Chassidish **(ADR 0146)**
+  - Who holds it: Toras Hataharah p. כב [607124:36]; Heichalei Deah p. סא [625518:81]; Derech Bas Ami p. נב [50957:68]; Avnei Shoham p. נג [608248:96]; Minchas Shaul p. תו [629877:439]
   - Who holds otherwise: as Chassidish
 
 ### Fixed in code: Months counted from a 30th
@@ -1076,7 +1163,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### `vestos.kavua-after-birth`: After a birth
 
-- `chassidish`: No vest kavua within 24 months; a sighting then counts as an irregular period (`EXEMPT_24_MONTHS`); a pattern of such sightings is still kept lechumra by `vestos.kavua-within-24-months`, the stricter default
+- `chassidish`: No vest kavua within 24 months; a sighting then counts as an irregular period (`EXEMPT_24_MONTHS`); a pattern of such sightings is still kept lechumra by `vestos.kavua-within-24-months`
   - Who holds it: SA 189:33 to 34; BB 22:4 and 22:6, pp. רפד to רפה [304 to 305] ("אינה קובעת בהם וסת, ולכן אע"פ שראתה ג"פ לאותו יום החודש או להפלגה נעקר בפ"א"), nursing or not ("אע"פ שאינה מינקת את בנה"). If the old vest kavua was not uprooted in the first three months of the pregnancy, it returns when she sees after the 24 months (BB 22:8 and s.k. יח to יט, pp. רפו to רפז [306 to 307]; SA 189:34). BB 22:6 adds that a vest she does set in these months is kavua for leniency, so she need not keep the date or onah beinonis beside it ("הרי זה וסת קבוע לקולא והיינו שא"צ לחוש עוד ליום החודש או לעו"ב", p. רפה [305]; s.k. יב*: Sidrei Taharah 189 s.k. 36, Sugah Bashoshanim 10:1). The app does not apply this leniency and keeps them
   - Who holds otherwise: Igros Moshe YD 3:52: today a woman within 24 months sets a vest (simply when not nursing, "it stands to reason" when nursing); until her first sighting after the birth she has no concern, then she keeps onah beinonis, and a haflagah kavua from before the pregnancy is "fit to be concerned for". Kavua for stringency, not leniency, needing three uprootings, since today most women's periods return within 24 months, especially when not nursing: "יש מורין ... ראוי להחמיר", said in the name of the Chazon Ish (BB 22 s.k. יב, p. רפה [305]). No onah beinonis for a sighting in these months: Sidrei Taharah 189 s.k. 36 (against Chavas Daas and SAH 189 s.k. 114; BB 22 s.k. ח, p. רפד [304]). Day 31 not kept: "ויש מקילין ביום ל"א" (BB 22:4 and s.k. ט)
 - `general-ashkenazi`: No full vest kavua within 24 months; a sighting then counts as an irregular period (`EXEMPT_24_MONTHS`)
@@ -1097,24 +1184,24 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### `vestos.kavua-within-24-months`: A vest kavua from sightings within the 24 months after a birth
 
-- `chassidish`: Kept lechumra: its onahs, beside the irregular periods' own, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
+- `chassidish`: Kept lechumra: its onahs, beside the irregular periods' own, cancelling nothing, three misses to uproot (`LECHUMRA`) **(ADR 0146)**
   - Who holds it: "יש מורין ... ראוי להחמיר", in the name of the Chazon Ish, since today most women's periods return within 24 months (BB 22 s.k. יב, p. רפה [305])
-  - Who holds otherwise: No vest kavua within them (`NO_KAVUA`): SA 189:33; BB 22:4 and 22:6 ("אינה קובעת בהם וסת"); the app before this setting. A vest kavua like any other, which the app has no option for: Igros Moshe YD 3:52, as cited for `vestos.kavua-after-birth`
+  - Who holds otherwise: No vest kavua within them (`NO_KAVUA`): SA 189:33; BB 22:4 and 22:6 ("אינה קובעת בהם וסת"). A vest kavua like any other, which the app has no option for: Igros Moshe YD 3:52, as cited for `vestos.kavua-after-birth`
 - `general-ashkenazi`: Kept lechumra (`LECHUMRA`)
   - Who holds it: SSH 184:7:4, p. שפב [389] ("אך אין להקל כוסת קבוע אחר ג"פ לעקור וסת, רק לחוש לחומרא"); 189:33:5, p. תא [408]
   - Who holds otherwise: as Chassidish
-- `chabad`: As Chassidish (`LECHUMRA`): the stricter side, left to her rav **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: No vest kavua for 24 months: KDT 11:1 to 3, p. לז [181658:53]
-- `shulchan-aruch`: As Chassidish (`LECHUMRA`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: No vest kavua: SA 189:33, p. צו [119] ("אינה קובעת וסת")
+- `chabad`: No vest kavua within them (`NO_KAVUA`) **(ADR 0146)**
+  - Who holds it: KDT 11:1 to 3, p. לז [181658:53]; TK 24:98 to 100, pp. תרנד to תרנה [26966:296 to 297]; Hendel p. 185 [85199:181]
+  - Who holds otherwise: Kept lechumra (`LECHUMRA`): as Chassidish
+- `shulchan-aruch`: No vest kavua within them (`NO_KAVUA`) **(ADR 0146)**
+  - Who holds it: SA 189:33, p. צו [119] ("אינה קובעת וסת")
+  - Who holds otherwise: Kept lechumra (`LECHUMRA`): as Chassidish
 - `ovadia-yosef`: No vest kavua while she nurses in practice, as `vestos.kavua-after-birth` has it (`NO_KAVUA`) **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: TH 1, 2:8, p. צא [141] ("שמניקה בפועל") and THK 2:11, p. לב [31], as cited for `vestos.kavua-after-birth`
-  - Who holds otherwise: A vest kavua kept lechumra: BB 22 s.k. יב (Chazon Ish), the root's stricter default
-- `mordechai-eliyahu`: As the root (`LECHUMRA`), moot: by `vestos.kavua-after-birth` a vest kavua is set within the 24 months as at any time, so none is kept only lechumra
+  - Who holds otherwise: A vest kavua kept lechumra: BB 22 s.k. יב (Chazon Ish)
+- `mordechai-eliyahu`: As the root (`NO_KAVUA`), moot: by `vestos.kavua-after-birth` a vest kavua is set within the 24 months as at any time
   - Who holds it: DT p. פה, as cited for `vestos.kavua-after-birth`
-  - Who holds otherwise: A vest kavua kept lechumra: BB 22 s.k. יב (Chazon Ish), the root's stricter default
+  - Who holds otherwise: A vest kavua kept lechumra: BB 22 s.k. יב (Chazon Ish)
 
 ### Fixed in code: A stain, or a shailah not about a bedikah answered niddah
 
@@ -1196,26 +1283,26 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### `vestos.findings-set-a-vest`: Blood found on a bedikah three times on one date or interval
 
-- `chassidish`: Sets a vest kavua kept lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: BB 10:7, p. קב [122]: three findings on the same date, or at equal intervals, set a vest "כמו בראיה גמורה". Kept here only lechumra, as a full vest kavua would also free her of onah beinonis: the owner's departure from BB's full vest, with no sefer for it. The app follows the findings alone: one finding joining later flows (BB 10 s.k. ז) is not built
-  - Who holds otherwise: Sets no vest (`NO_VEST`): Harei Besamim and the Levush (BB 10:7 s.k. ו); the app before this setting
+- `chassidish`: A vest kavua like any other (`FULL`) **(ADR 0146)**
+  - Who holds it: BB 10:7, p. קב [122]: three findings on the same date, or at equal intervals, set a vest "כמו בראיה גמורה"; n. ז brings a doubt. The app follows the findings alone: one finding joining later flows (BB 10 s.k. ז) is not built
+  - Who holds otherwise: Sets no vest (`NO_VEST`): Harei Besamim and the Levush (BB 10:7 s.k. ו). Kept only lechumra (`LECHUMRA`): the app before ADR 0146, with no sefer for it
 - `general-ashkenazi`: A vest kavua like any other (`FULL`), as its own posek rules
   - Who holds it: SSH 190:54:3, p. תיב [419] ("כתמי עד הבדוק הן כראיות לכל דבר, לקבוע וסת ולעקור וסת בג"פ")
-  - Who holds otherwise: Kept only lechumra (`LECHUMRA`): the Chassidish cell. Also as Chassidish
-- `chabad`: As Chassidish (`LECHUMRA`), moot: blood on a bedikah is already a sighting here **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
+  - Who holds otherwise: Sets no vest (`NO_VEST`), or one kept only lechumra (`LECHUMRA`): as Chassidish
+- `chabad`: Kept only lechumra (`LECHUMRA`), moot: blood on a bedikah is already a sighting here
   - Who holds it: KDT 8:17, p. לג [181658:49] ("כראיה ממש לכל דיני וסתות")
   - Who holds otherwise: as Chassidish
 - `mordechai-willig`: A vest kavua like any other (`FULL`)
   - Who holds it: AM p. קטז [115] ("ובוסת קבוע קיי"ל (סי' קצ סנ"ד) דכתמי עד הבדוק לה קובעים וסת, משא"כ באינו קבוע")
-  - Who holds otherwise: Kept only lechumra (`LECHUMRA`): the Chassidish cell
-- `shulchan-aruch`: As Chassidish (`LECHUMRA`), moot: blood on a bedikah is already a sighting here **(owner's decision, ADR 0086)**
+  - Who holds otherwise: Sets no vest (`NO_VEST`), or one kept only lechumra (`LECHUMRA`): as Chassidish
+- `shulchan-aruch`: Kept only lechumra (`LECHUMRA`), moot: blood on a bedikah is already a sighting here
   - Who holds it: SA 190:54, pp. קל to קלא [153-154]
   - Who holds otherwise: as Chassidish
 - `ovadia-yosef`: A vest kavua like any other (`FULL`), as its own posek rules; live here, as blood on a bedikah is not a sighting in this preset **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: TH 1, 8:37, p. תפח [538] ("הרי הן כראיות וסת לכל דבר"); THK 8:46, p. קיד [113]; THK 16:7, p. רלו [235] ("הרי היא קובעת וסת מחמת ראיה זו")
-  - Who holds otherwise: Kept only lechumra (`LECHUMRA`): the root's stricter default, as BB 10:7 would free her of onah beinonis too. Once it sets no vest, and after three periods each with one, the onah before each vest is kept: TH 1, 2:3 note; THK 2:8, p. ל [29] (`vestos.bedikah-blood`)
-- `mordechai-eliyahu`: As Chassidish (`LECHUMRA`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish
+  - Who holds otherwise: Kept only lechumra (`LECHUMRA`): the root's, moot there. Once it sets no vest, and after three periods each with one, the onah before each vest is kept: TH 1, 2:3 note; THK 2:8, p. ל [29] (`vestos.bedikah-blood`)
+- `mordechai-eliyahu`: Sets a vest kavua kept lechumra: its onahs, cancelling nothing, three misses to uproot (`LECHUMRA`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
+  - Who holds it: The app's stricter side
   - Who holds otherwise: Three findings at a fixed day or interval set a vest for a bedikah only: on that day she checks and, if she finds nothing, is permitted (DT pp. כז to כח [36 to 37]); not modelled
 
 ### Note: `chabad`
@@ -1250,49 +1337,52 @@ period, so a flow more than 7 days later does not add its own vestos.
 ### `separation.sighting-after-sunset`: A sighting after sunset, for the days before the hefsek
 
 - `chassidish`: The day before, until Rabbeinu Tam's bein hashmashos; in it, until nightfall, the day after, with a note to ask a rav (`EARLIER_DAY`) **(owner's decision, ADR 0047)**
-  - Who holds it: BB 14:3, pp. קעו to קעז [196 to 197] ("ואם ראתה אחר השקיעה קודם ביה"ש ... מ"מ לענין הה' ימים נחשב כיום שלפניו, וסגי להמתין רק עוד ד' ימים"); n. ו gives the reason, "מפי גדולי הוראה, כיון שמה שצריכה להמתין ה"י ... הוא מחשש שמא תשמש בביה"ש ... ולכן בכה"ג (דלשי' ר"ת עדיין יום הוא) סגי להמתין עוד ד' ימים"; in bein hashmashos itself "תעשה שאלת חכם" (n. ז: Avnei Tzedek 85 is stringent, Sha'arei Tohar 16:1 calls that a misprint, "ולמעשה תעשה ש"ח"). Rabbeinu Tam's bein hashmashos begins 58.5 minutes after sunset at the app's 72-minute nightfall (ADR 0047). For vestos it stays a night onset (BB 9:2)
+  - Who holds it: BB 14:3, pp. קעו to קעז [196 to 197] ("ואם ראתה אחר השקיעה קודם ביה"ש ... מ"מ לענין הה' ימים נחשב כיום שלפניו, וסגי להמתין רק עוד ד' ימים"); n. ו gives the reason, "מפי גדולי הוראה, כיון שמה שצריכה להמתין ה"י ... הוא מחשש שמא תשמש בביה"ש ... ולכן בכה"ג (דלשי' ר"ת עדיין יום הוא) סגי להמתין עוד ד' ימים"; in bein hashmashos itself "תעשה שאלת חכם" (n. ז: Avnei Tzedek 85 is stringent, Sha'arei Tohar 16:1 calls that a misprint, "ולמעשה תעשה ש"ח"); so NG Niddah 43:6, pp. שסד to שסה [52833:364 to 365]. Rabbeinu Tam's bein hashmashos begins 58.5 minutes after sunset at the app's 72-minute nightfall (ADR 0047). For vestos it stays a night onset (BB 9:2)
   - Who holds otherwise: The day after from sunset: "(ויש מחמירין לחשוב אותו הזמן ליום שלאחריו)", BB 14:3; n. ו*: "כ"ה להסוברים כשי' הגאונים בכל מקום לחומרא"; the app's rule before this setting
-- `general-ashkenazi`: The day after, from sunset; in bein hashmashos, until nightfall, with a note to ask a rav (`LATER_DAY`), abroad too **(cautious default)**: he says it of Eretz Yisrael
+- `general-ashkenazi`: The day after, from sunset (`LATER_DAY`), abroad too **(cautious default)**: he says it of Eretz Yisrael
   - Who holds it: SSH 196:11:5, p. תכט [436] ("ראתה בין השמשות נחשב כראי' בלילה, וצריכה להמתין עוד ה' ימים"), in Eretz Yisrael from sunset even for those who keep Rabbeinu Tam
   - Who holds otherwise: as Chassidish
-- `chabad`: The day after, from sunset; in bein hashmashos, until nightfall, with a note to ask a rav (`LATER_DAY`), left to her rav **(cautious default)**: no Chabad sefer read rules on it, and the later day waits longer
-  - Who holds it: TK 15:11, p. רנט [26965:278]: some poskim count it as the next day; in need a rav may be lenient up to 9 minutes after sunset, and for a stain in every case. TK 15:10 (same page, from the Piskei Dinim): before sunset is the same day, even after candle lighting or an early Maariv. KDT is silent
+- `chabad`: The day after, from sunset (`LATER_DAY`) **(ADR 0146)**
+  - Who holds it: TK 15:11, p. רנט [26965:278]: some poskim count it as the next day, and she counts from there; in need a rav may be lenient up to 9 minutes after sunset, and for a stain in every case. TK 15:10 (same page, from the Piskei Dinim): before sunset is the same day, even after candle lighting or an early Maariv. KDT is silent
   - Who holds otherwise: The day before, until Rabbeinu Tam's bein hashmashos: BB 14:3 and n. ו (Chassidish; ADR 0047)
-- `shulchan-aruch`: The day after, from sunset; in bein hashmashos, until nightfall, with a note to ask a rav (`LATER_DAY`), left to her rav **(choice: needs reading in Otzar by the owner; until then the app's rule before this setting)**
-  - Who holds it: Not yet read
-  - Who holds otherwise: The day before, until Rabbeinu Tam's bein hashmashos: BB 14:3 and n. ו (Chassidish; ADR 0047)
-- `ovadia-yosef`: The day after, from sunset (`LATER_DAY`), as the root, left to her rav **(needs reading in Otzar by the owner; until then the app's rule before this setting)**
-  - Who holds it: Not yet read in TH, THK or YT
-  - Who holds otherwise: The day before, until Rabbeinu Tam's bein hashmashos: BB 14:3 and n. ו (Chassidish; ADR 0047)
-- `mordechai-eliyahu`: The day after, from sunset (`LATER_DAY`), as the root, left to her rav **(needs reading in Otzar by the owner; until then the app's rule before this setting)**
-  - Who holds it: Not yet read in DT, DTH or KDH
-  - Who holds otherwise: The day before, until Rabbeinu Tam's bein hashmashos: BB 14:3 and n. ו (Chassidish; ADR 0047)
+- `shulchan-aruch`: The day after, from sunset; in bein hashmashos, until nightfall, with a note (`LATER_DAY`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
+  - Who holds it: The app's stricter side: nothing found on a woman who waits four days
+  - Who holds otherwise: The day before: Toras Hataharah p. רעו [607124:290], of a woman who waits five days. Until Rabbeinu Tam's bein hashmashos: BB 14:3 and n. ו (Chassidish; ADR 0047)
+- `ovadia-yosef`: As the root (`LATER_DAY`), left to her rav **(owner's decision, ADR 0086)**
+  - Who holds it: The app's stricter side: nothing found on a woman who waits four days
+  - Who holds otherwise: The day before, in bein hashmashos: THK 13:60, p. רז [206], of a woman who waits five days
+- `mordechai-eliyahu`: As the root (`LATER_DAY`), left to her rav **(owner's decision, ADR 0086)**
+  - Who holds it: The app's stricter side: no ruling of his found
+  - Who holds otherwise: as the root
 
 ### `separation.bedikah-from`: From when a bedikah counts for its day of the seven days
 
-- `chassidish`: From sunrise; one before it, or at night, counts for no day (`SUNRISE`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: SA 196:4, p. קסד [187]: the bedikos are by day ("אחת שחרית ואחת סמוך לבין השמשות"); from sunrise as the stricter reading, no sefer read yet
-  - Who holds otherwise: From dawn (`DAWN`); not yet read. The app before this setting counted any bedikah of the calendar date before its sunset, even after midnight
+- `chassidish`: From dawn (`DAWN`), after the fact; lechatchilah from sunrise **(ADR 0146)**
+  - Who holds it: BB 16:1 n. ב, p. קצו [216]; NG Niddah 57:1, p. תפב [52833:482]
+  - Who holds otherwise: From sunrise (`SUNRISE`), after the fact too: the app before ADR 0146, as the stricter reading of SA 196:4, p. קסד [187] ("אחת שחרית ואחת סמוך לבין השמשות")
 - `general-ashkenazi`: From dawn (`DAWN`)
   - Who holds it: SSH 196:4:1, p. תכו [433] ("ולכתחילה אחר הנץ החמה ובדיעבד אפילו מעלות השחר"); at night it does not count for day 1 or day 7 (196:4:12, p. תכז [434])
-  - Who holds otherwise: From sunrise (`SUNRISE`): the stricter default of the Chassidish cell; lechatchilah here too
-- `chabad`: As Chassidish (`SUNRISE`): the stricter side, left to her rav **(owner's decision, ADR 0086; KDT read only for when bedikos are done)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: Related: bedieved one on day 1 and one on day 7 "at any time of day", KDT 4:11 to 12, p. יד [181658:30]
-- `shulchan-aruch`: As Chassidish (`SUNRISE`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: as Chassidish
+  - Who holds otherwise: From sunrise (`SUNRISE`), after the fact too: as Chassidish
+- `chabad`: As Chassidish (`DAWN`) **(ADR 0146)**
+  - Who holds it: TK 17:2, pp. ש to שא [26965:319 to 320]. Related: bedieved one on day 1 and one on day 7 "at any time of day", KDT 4:11 to 12, p. יד [181658:30]
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: From dawn (`DAWN`), lechatchilah too **(ADR 0146)**
+  - Who holds it: TH 2, 13:5 note, p. שיט [655321:347]: she need not wait for sunrise. SA 196:4, p. קסד [187], says only "אחת שחרית"
+  - Who holds otherwise: as Chassidish
+- `mordechai-eliyahu`: As the root (`DAWN`) **(ADR 0146)**
+  - Who holds it: DT p. קלד [143]: the morning bedikah is when she gets up; he names no sunrise
   - Who holds otherwise: as Chassidish
 
 ### `separation.missed-bedikah-day`: Day 1 or day 7 of the seven days with no bedikah recorded
 
-- `chassidish`: On a day she ticks (ADR 0103): She is asked whether she checked; until she answers it is taken as done, and if she missed it a day is added: a missed day 1 starts the count a day later, a missed day 7 adds a day at the end, and mikvah night moves (`ADD_A_DAY`): BB's ruling, stricter than a note only, left to her rav **(owner's decision, ADR 0086)**
-  - Who holds it: BB 16:1 to 2, with the repair of n. ד*; SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל")
-  - Who holds otherwise: A note to ask a rav only (`ASK_RAV`): the app before this setting; no sefer read for it yet. Stricter, the seven days start again (`RECOUNT`): ROY and RME, below
+- `chassidish`: On a day she ticks (ADR 0103): She is asked whether she checked; until she answers it is taken as done, and if she missed it a day is added: a missed day 1 starts the count a day later, a missed day 7 adds a day at the end, and mikvah night moves (`ADD_A_DAY`) **(ADR 0146)**
+  - Who holds it: BB 16:1 to 2 (16:2, p. קצז [217]), with the repair of n. ד*; SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל")
+  - Who holds otherwise: A note to ask a rav only (`ASK_RAV`): the app before ADR 0086; when she remembers at night that day 7 alone had none, NG Niddah 56:8 to 56:13, pp. תעה to תעו [52833:475 to 476]. Stricter, the seven days start again (`RECOUNT`): ROY and RME, below
 - `general-ashkenazi`: On a day she ticks (ADR 0103): She is asked whether she checked. If she missed day 1 the count starts a day later. If she missed day 7 a day is added when a bedikah is recorded on a day between; if none is, she counts seven new days (`ADD_A_DAY_IF_CHECKED_BETWEEN`)
   - Who holds it: SSH 196:4:6 to 7, p. תכז [434] ("לא בדקה ביום ראשון לנקיים, תתחיל למנות ז' ימים ממחרת"; "בדקה ביום א' וביום נוסף ואפי' בכל הששה ימים ושכחה לבדוק בשביעי תבדוק ביום ח'"); 196:4:4 to 5, p. תכו [433] ("שאם בדקה רק ביום א' צריכה למנות ז' ימים חדשים"), where he is lenient after the fact once relations followed
   - Who holds otherwise: A day is added either way (`ADD_A_DAY`), or the seven days always start again (`RECOUNT`): as Chassidish
-- `chabad`: On a day she ticks (ADR 0103): She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`): the stricter side, left to her rav **(owner's decision, ADR 0086; not searched in the Chabad sefarim)**
-  - Who holds it: SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל"). Related: KDT 4:11 to 12, p. יד [181658:30] (bedieved one on day 1 and one on day 7)
+- `chabad`: On a day she ticks (ADR 0103): She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`) **(ADR 0146)**
+  - Who holds it: TK 17:8 to 9, pp. שה to שו [26965:324 to 325]; SA 196:4, the second view ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל"). Related: KDT 4:11 to 12, p. יד [181658:30] (bedieved one on day 1 and one on day 7)
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
 - `shulchan-aruch`: On a day she ticks (ADR 0103): She is asked whether she checked, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`), as its own source rules **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: SA 196:4, pp. קסד and קסו [187, 189] ("ויש אומרים שצריך שתבדוק ביום ראשון מהשבעה וביום השביעי ואין להקל"); ROY TH 2, 13:5
@@ -1301,7 +1391,7 @@ period, so a flow more than 7 days later does not add its own vestos.
   - Who holds it: TH 2, 13:5, pp. שיז to שיח [345 to 346] ("אבל אם לא בדקה בראשון או בשביעי, לא עלו לה לשבעה נקיים, וצריכה לחזור ולספור")
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
 - `mordechai-eliyahu`: On a day she ticks (ADR 0103): The seven days start again (`RECOUNT`), as in most cases by his source, which has her ask a chacham: left to her rav **(inferred: his "in most cases")**
-  - Who holds it: DT pp. קלד to קלה [143 to 144]: with no bedikah on the first and last day, ask a chacham, as in most cases she counts again
+  - Who holds it: DT pp. קלד to קלה [143 to 144]: with only one in all seven, or two not on the first and last day, she asks a chacham, as in most cases she counts again
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
 
 ### Fixed in code: Bedikos in the seven days
@@ -1328,17 +1418,26 @@ period, so a flow more than 7 days later does not add its own vestos.
   - Who holds it: DT pp. קלד to קלה [143 to 144]; KDH 159 n. ז, p. תרז [629]
   - Who holds otherwise: A day between with no bedikah that counts is a question for a rav: BB 16:2, p. קצז [217] (Chassidish). Against leaving out day 1 or day 7, DT pp. קלד to קלה [143 to 144] requires them, else ask a chacham
 
-### Fixed in code: Hefsek time and moch dachuk
+### Fixed in code: Hefsek time and moch dachuk (`hefsek-after-sunset`)
 
+- `chassidish`: Before sunset, and on Erev Shabbos before candle lighting; made between candle lighting and sunset, it counts after the fact; made after sunset, it does not count for that day, with a note: left to her rav **(ADR 0146)**
+  - Who holds it: BB 15:12, p. קפו [206] (after candle lighting); 15:2, p. קפ [200], and 15:11, p. קפו [206] (after sunset she makes it, notes how many minutes after it was, and asks)
+  - Who holds otherwise: After sunset it does not count, with no question: Kaneh Bosem [620165:199]; Berachas Yehudah 17:25, p. רעג [658554:273]; NG Niddah 49:1, pp. תיב to תיג [52833:412 to 413], in Eretz Yisrael, and elsewhere a rav may allow a short time in great need
+- `general-ashkenazi`: Before sunset, and on Erev Shabbos before candle lighting; made between candle lighting and sunset, it counts after the fact; made after sunset, it does not count for that day, with a note: left to her rav **(ADR 0146)**
+  - Who holds it: SSH p. תכה [432] (after candle lighting); 196:1:10, p. רעז [284] (at sunset or right after it she asks)
+  - Who holds otherwise: as Chassidish
 - `chabad`: Before sunset and close to it, with no number of minutes; after sunset, even a little, the day is lost; on Erev Shabbos before candle lighting (bedieved, before sunset); moch dachuk from before sunset until after nightfall, a mitzvah min hamuvchar
-  - Who holds it: KDT 4:3 to 5, p. יב [181658:28] ("לפני שקיעת החמה וסמוך לה"; the moch "מלפני שקיעת החמה עד לאחר צאת הכוכבים"), and 4:6 to 7, p. יג [181658:29]; TK 16:32, p. רפח [26965:307] (after sunset is not valid even bedieved; n. 55: Piskei Dinim Tzemach Tzedek 196:1, "סמוך לבין השמשות כל מה דאפשר")
+  - Who holds it: KDT 4:3 to 5, p. יב [181658:28] ("לפני שקיעת החמה וסמוך לה"; the moch "מלפני שקיעת החמה עד לאחר צאת הכוכבים"), and 4:6 to 7, p. יג [181658:29] (after candle lighting); TK 16:32, p. רפח [26965:307] (after sunset is not valid even bedieved; n. 55: Piskei Dinim Tzemach Tzedek 196:1, "סמוך לבין השמשות כל מה דאפשר")
   - Who holds otherwise:
-- `ovadia-yosef`: After mincha ketanah, best near sunset; bedieved from the morning (13:1); a woman who prays arvit does it before arvit, and bedieved, even after arvit or, on Erev Shabbos, after candle lighting, until sunset (13:2); moch dachuk through bein hashmashos (about a quarter hour after sunset) "נכון להחמיר לכתחלה" (13:1)
+- `shulchan-aruch`: Before sunset; made between candle lighting and sunset, it counts after the fact; made after sunset, it does not count for that day **(ADR 0146)**
+  - Who holds it: Pischei Taharah p. תמה [642562:462] (after candle lighting) and p. תלב [449] (after sunset); Toras Hataharah p. רנה [607124:269]
+  - Who holds otherwise: After sunset, for some minutes, after the fact: ROY
+- `ovadia-yosef`: After mincha ketanah, best near sunset; bedieved from the morning (13:1); a woman who prays arvit does it before arvit, and bedieved, even after arvit or, on Erev Shabbos, after candle lighting, until sunset (13:2); moch dachuk through bein hashmashos (about a quarter hour after sunset) "נכון להחמיר לכתחלה" (13:1); made after sunset, it does not count for that day, the stricter side, with a note: left to her rav **(until it becomes a setting: against his own ruling)**
   - Who holds it: TH 2, 13:1, p. רלח [266]; 13:2, p. רצ [318]
-  - Who holds otherwise: The same in the root and RME
-- `mordechai-eliyahu`: About ten minutes before sunset, not more than half an hour lechatchilah, bedieved from mincha ketanah if the moch dachuk goes in at once; moch dachuk through bein hashmashos (about 18 minutes); with no moch at all, ask a chacham
+  - Who holds otherwise: After the fact it counts up to 13.5 minutes after sunset: TH 2, p. רפז [315]
+- `mordechai-eliyahu`: About ten minutes before sunset, not more than half an hour lechatchilah, bedieved from mincha ketanah if the moch dachuk goes in at once; moch dachuk through bein hashmashos (about 18 minutes); with no moch at all, ask a chacham; made after sunset, it does not count for that day
   - Who holds it: DT pp. קכז, קל, קלא [136, 139, 140]
-  - Who holds otherwise: The same in the root and ROY, with ROY's bedieved margins. KDH 159 n. ב, p. תרו [628]: about half an hour before sunset ("ותבדק עצמה כחצי שעה לפני השקיעה. ואחר כך תניח מוך דחוק באותו מקום עד אחרי צאת הכוכבים")
+  - Who holds otherwise: Up to 6 minutes after sunset, after the fact, reported by word of mouth from him: Orot HaTaharah p. 281 [198570:322]. KDH 159 n. ב, p. תרו [628]: about half an hour before sunset ("ותבדק עצמה כחצי שעה לפני השקיעה. ואחר כך תניח מוך דחוק באותו מקום עד אחרי צאת הכוכבים")
 
 ### Fixed in code: Candle lighting before plag hamincha
 

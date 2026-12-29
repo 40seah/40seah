@@ -4,6 +4,7 @@ import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.askedEachTime
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
@@ -82,6 +83,7 @@ class OnahRulesTest {
             FlagKind.DAY_31_ON_MIKVAH_NIGHT,
             FlagKind.VEST_ON_MIKVAH_NIGHT,
             FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
+            FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV,
         )
 
     private fun Timeline.onahNoteKinds() = flagKinds().filter { it in onahNotes }
@@ -717,7 +719,7 @@ class OnahRulesTest {
     }
 
     @Test
-    fun anOrZaruaOnMikvahNightMovesItByTheStricterDefault() {
+    fun anOrZaruaOnMikvahNightMovesItWithNothingToAsk() {
         // Hefsek so that mikvah night is the night before yom hachodesh's day onah: its Or Zarua falls on it (18:6).
         val h = History()
         h.sighting("2027-01-03T10:00")
@@ -726,12 +728,11 @@ class OnahRulesTest {
 
         fun result(rule: OrZaruaOnMikvahNight) =
             h.timeline("2027-01-30", "2027-02-02", customVestos { it.copy(orZaruaOnMikvahNight = rule) })
-        // The Chassidish default keeps it like the vest: mikvah night moves, and the question is noted
-        // from the hefsek on.
+        // The Chassidish default keeps it like the vest: mikvah night moves (BB 18:6).
         val t = h.timeline("2027-01-24", "2027-02-02")
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH in t.flagKinds())
         assertEquals(LocalDate(2027, 2, 1), t.mikvahNightDate())
-        assertEquals(listOf(RavQuestion.OR_ZARUA_ON_MIKVAH_NIGHT), t.ravQuestions())
+        assertEquals(emptyList(), t.ravQuestions())
         val asked = result(OrZaruaOnMikvahNight.ASK_RAV)
         assertTrue(FlagKind.ONAH_ON_MIKVAH_NIGHT in asked.flagKinds())
         assertNotNull(asked.onah("night of 2027-01-31"))
@@ -744,15 +745,17 @@ class OnahRulesTest {
 
     @Test
     fun aMikvahNightMovedPastYomTovAndThenCancelledLeavesNoNoteOrQuestion() {
-        // Synthetic: as golden fixture 36, mikvah night moved past both nights of Sukkos.
+        // Synthetic: mikvah night moved past both nights of Sukkos, where her rav is asked each time.
         val h = History()
         h.sighting("2027-09-16T10:00")
         h.hefsek("2027-10-07T15:00")
-        val moved = h.timeline("2027-10-06", "2027-10-20")
+        val asked = askedEachTime(RavQuestion.MOVED_ONTO_YOM_TOV)
+        val moved = h.timeline("2027-10-06", "2027-10-20", asked)
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in moved.flagKinds(), "${moved.flagKinds()}")
+        assertTrue(RavQuestion.MOVED_ONTO_YOM_TOV in moved.ravQuestions())
         // A sighting in the seven days cancels that mikvah night: neither its note nor its question is left.
         h.sighting("2027-10-10T10:00")
-        val cancelled = h.timeline("2027-10-06", "2027-10-20")
+        val cancelled = h.timeline("2027-10-06", "2027-10-20", asked)
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED !in cancelled.flagKinds(), "${cancelled.flagKinds()}")
         assertTrue(RavQuestion.MOVED_ONTO_YOM_TOV !in cancelled.ravQuestions())
     }
@@ -770,8 +773,8 @@ class OnahRulesTest {
         val moved = result()
         assertEquals(LocalDate(2027, 2, 2), moved.mikvahNightDate(), "past the night of day 31")
         assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), moved.onahNoteKinds())
-        // Only day 31's question moves a night here: the Or Zarua onah falls on a night day 30 keeps anyway.
-        assertEquals(listOf(RavQuestion.DAY_31_ON_MIKVAH_NIGHT), moved.ravQuestions())
+        // Settled (NG Niddah ch. 92, p. תתכו), so nothing to ask.
+        assertEquals(emptyList(), moved.ravQuestions())
         val asked = result(customSeparation { it.copy(day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV) })
         assertEquals(LocalDate(2027, 2, 1), asked.mikvahNightDate(), "to the night of day 31")
         assertEquals(
@@ -785,6 +788,24 @@ class OnahRulesTest {
         assertEquals(LocalDate(2027, 1, 31), stays.mikvahNightDate())
         assertTrue(FlagKind.VEST_ON_MIKVAH_NIGHT in stays.flagKinds())
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH !in stays.flagKinds())
+    }
+
+    @Test
+    fun offTheNightOfDay30AfterADayOnsetChassidishAsksARav() {
+        // BB 18 n. טו: after a day onset he says to ask whether she may immerse on the night of day 30. Synthetic: seen
+        // in Shevat, which has 30 days, so the date is day 31, and only day 30 keeps its night.
+        fun moved(
+            onset: String,
+            preset: PresetId = PresetId.CHASSIDISH,
+        ): List<FlagKind> {
+            val h = History().apply { sighting(onset).also { hefsek("2027-01-31T15:00") } }
+            return h.timeline("2027-01-31", "2027-02-12", Presets.of(preset)).flagKinds()
+        }
+        val asked = FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV
+        assertTrue(asked in moved("2027-01-10T10:00"))
+        assertTrue(asked !in moved("2027-01-09T21:00"), "after a night onset he says it moves")
+        val others = PresetId.bases - PresetId.CHASSIDISH
+        others.forEach { assertTrue(asked !in moved("2027-01-10T10:00", it), it.key) }
     }
 
     @Test
@@ -811,7 +832,7 @@ class OnahRulesTest {
     @Test
     fun day31AloneKeepsEveryRuleOfOnahBeinonisByTheStricterDefault() {
         // Onah beinonis on day 31 only; mikvah night falls on its night. With `DAY_31_ON_MIKVAH_NIGHT` left
-        // to her rav, only `DAY_31_ALONE` decides whether it moves.
+        // to her rav, only the setting on day 31 alone decides whether it moves.
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-25T15:00")
@@ -827,11 +848,9 @@ class OnahRulesTest {
                     )
                 }.let { it.copy(separation = it.separation.copy(day31OnMikvahNight = Day31OnMikvahNight.ASK_RAV)) },
             )
-        // It keeps her from immersing, as day 30 would. Moot for Custom's base, Chassidish, it is no question raised:
-        // Custom's page sets it.
+        // It keeps her from immersing, as day 30 would.
         val full = result(Day31Alone.FULL_RULES)
         assertEquals(LocalDate(2027, 2, 2), full.mikvahNightDate())
-        assertTrue(RavQuestion.DAY_31_ALONE !in full.ravQuestions())
         // As a second day: mikvah night stays, with day 31's note.
         val second = result(Day31Alone.LIKE_A_SECOND_DAY)
         assertEquals(LocalDate(2027, 2, 1), second.mikvahNightDate())
@@ -853,8 +872,8 @@ class OnahRulesTest {
     }
 
     @Test
-    fun aMikvahNightMovedForAnOnahMovesPastYomTovByTheStricterDefault() {
-        // Day 30 is Friday 15 October 2027, erev Sukkos; the night it moves to is Shabbos and Yom Tov (BB 18 n. יב).
+    fun aMikvahNightMovedForAnOnahStaysOnYomTovNightOrMovesPastIt() {
+        // Day 30 is Friday 15 October 2027, erev Sukkos; the night it moves to is Shabbos and Yom Tov.
         val h = History()
         h.sighting("2027-09-16T10:00")
         h.hefsek("2027-10-07T15:00")
@@ -867,10 +886,14 @@ class OnahRulesTest {
             "2027-10-20",
             customSeparation { it.copy(movedOntoYomTov = ontoYomTov, day31OnMikvahNight = day31) },
         )
-        // Past both nights of Yom Tov, outside Eretz Yisrael.
+        // Past the night of day 31, to the second night of Yom Tov, outside Eretz Yisrael (NG Yom Tov 32:15, p. רמה).
         val t = h.timeline("2027-10-06", "2027-10-20")
-        assertEquals(LocalDate(2027, 10, 17), t.mikvahNightDate())
-        assertTrue(RavQuestion.MOVED_ONTO_YOM_TOV in t.ravQuestions())
+        assertEquals(LocalDate(2027, 10, 16), t.mikvahNightDate())
+        assertEquals(emptyList(), t.ravQuestions())
+        // By the stricter side, past both nights, with the question where her rav is asked each time.
+        val past = h.timeline("2027-10-06", "2027-10-20", askedEachTime(RavQuestion.MOVED_ONTO_YOM_TOV))
+        assertEquals(LocalDate(2027, 10, 17), past.mikvahNightDate())
+        assertEquals(listOf(RavQuestion.MOVED_ONTO_YOM_TOV), past.ravQuestions())
         // On Shabbos and Yom Tov night it may stay (Rema YD 197:2), by the lenient options.
         val stays = result(MovedOntoYomTov.STAYS, Day31OnMikvahNight.ASK_RAV)
         assertEquals(LocalDate(2027, 10, 15), stays.mikvahNightDate())
@@ -907,9 +930,11 @@ class OnahRulesTest {
                 .sevenDays
                 .last()
                 .plusDays(1)
-        val paused = chassidishClock.classify(later.vestosPausedFrom!!, h.place)
+        val pause = later.vestosPaused!!
+        assertEquals(EntryType.PREGNANCY, pause.by)
+        val paused = chassidishClock.classify(pause.from, h.place)
         assertEquals(OnahSlot(mikvahDay.plusHebrewMonths(3), Onah.NIGHT), OnahSlot(paused.dayDate, paused.onah))
-        assertTrue(h.status("2027-05-01T12:00").vestosPaused)
+        assertEquals(EntryType.PREGNANCY, h.status("2027-05-01T12:00").vestosPausedBy)
     }
 
     @Test
@@ -918,18 +943,19 @@ class OnahRulesTest {
         val h = History()
         h.add(EntryType.BIRTH, "2027-01-03T10:00")
         h.sightings("10:00", "2027-06-01", "2027-06-20", "2027-07-09", "2027-07-28") // 20 days apart, nursing
-        val noKavua = customVestos { it.copy(kavuaWithin24Months = KavuaWithin24Months.NO_KAVUA) }
-        val t = h.timeline("2027-07-28", "2027-08-31", noKavua)
+        // SA 189:33 ("אינה קובעת וסת"); KDT 11:1 to 3; TK 24:98 to 100.
+        val t = h.timeline("2027-07-28", "2027-08-31", Presets.of(PresetId.SHULCHAN_ARUCH))
         assertEquals(PeriodKind.NIDDAH, t.periods.first().kind)
         assertTrue("haflagah20" in t.kinds("day of 2027-08-16"))
         assertTrue("beinonis30" in t.kinds("day of 2027-08-26"))
         assertTrue(t.kavuahs.isEmpty() && t.kavuaSuggestions.isEmpty(), "never toward a vest kavua")
-        assertTrue(t.flags.none { it.kind == FlagKind.KAVUA_MIXED_ONAHS })
+        val chabad = h.timeline("2027-07-28", "2027-08-31", Presets.of(PresetId.CHABAD))
+        assertTrue(chabad.kavuahs.isEmpty() && chabad.kavuaSuggestions.isEmpty(), "nor for Chabad")
         // By the Chassidish default, they set a vest kavua kept lechumra, beside onah beinonis (BB 22 s.k. יב).
         val lechumra = h.timeline("2027-07-28", "2027-08-31")
         assertEquals(listOf("kavua-haflagah20"), lechumra.kinds("day of 2027-08-16"))
         assertTrue("beinonis30" in lechumra.kinds("day of 2027-08-26"))
-        assertEquals(listOf(RavQuestion.KAVUA_WITHIN_24_MONTHS), lechumra.ravQuestions())
+        assertEquals(emptyList(), lechumra.ravQuestions())
         // Igros Moshe YD 3:52: a vest kavua can be set within the 24 months.
         val resumed =
             h.timeline(
@@ -942,33 +968,35 @@ class OnahRulesTest {
         assertTrue(resumed.kavuahs.isNotEmpty())
         // Today shows them as any vest, not as paused.
         val now = h.status("2027-08-01T12:00")
-        assertFalse(now.vestosPaused)
+        assertNull(now.vestosPausedBy)
         assertNotNull(now.nextOnah)
     }
 
     @Test
-    fun theMonthsAfterABirthCountTheLeapMonthAndAskTheRav() {
+    fun theMonthsAfterABirthCountTheLeapMonthAndGeneralAshkenaziAsksTheRav() {
         // Synthetic: a birth on 30 Tishrei 5787, a leap year. Its 24 months count Adar I and II and end on 29 Elul
         // 5788, as Elul has no 30th.
-        val birth = LocalDate(2026, 10, 11)
-        assertEquals(LocalDate(2028, 9, 20), birth.plusHebrewMonths(24))
-        val h = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }
-        assertEquals(listOf(RavQuestion.MONTHS_AFTER_A_BIRTH), h.timeline("$birth", "$birth").ravQuestions())
-        // Synthetic: a birth on 1 Nissan 5787; its 24 months end in Nissan 5789 with no leap month in them: no question.
-        val noLeap = History().apply { add(EntryType.BIRTH, "2027-04-08T10:00") }
-        assertEquals(emptyList(), noLeap.timeline("2027-04-08", "2027-04-08").ravQuestions())
-        // Synthetic: a birth on 1 Nissan 5785; the 24 months reach Adar I 5787, a leap year's Adar: the question stands.
-        val toAdarI = History().apply { add(EntryType.BIRTH, "2025-03-30T10:00") }
-        assertEquals(
-            listOf(RavQuestion.MONTHS_AFTER_A_BIRTH),
-            toAdarI.timeline("2025-03-30", "2025-03-30").ravQuestions(),
-        )
-        // Synthetic: a birth on 1 Adar 5785, whose month 24 is Adar I 5787: the question stands.
-        val adar = History().apply { add(EntryType.BIRTH, "2025-03-01T10:00") }
-        assertEquals(listOf(RavQuestion.MONTHS_AFTER_A_BIRTH), adar.timeline("2025-03-01", "2025-03-01").ravQuestions())
-        // Synthetic: a birth on 1 Adar II 5787; no leap year's Adar follows in its months: no question.
-        val adarII = History().apply { add(EntryType.BIRTH, "2027-03-10T10:00") }
-        assertEquals(emptyList(), adarII.timeline("2027-03-10", "2027-03-10").ravQuestions())
+        val tishrei = LocalDate(2026, 10, 11)
+        assertEquals(LocalDate(2028, 9, 20), tishrei.plusHebrewMonths(24))
+
+        fun asks(
+            birth: LocalDate,
+            preset: PresetId = PresetId.GENERAL_ASHKENAZI,
+        ) = History()
+            .apply { add(EntryType.BIRTH, "${birth}T10:00") }
+            .timeline(Presets.of(preset), birth, birth)
+            .ravQuestions() == listOf(RavQuestion.MONTHS_AFTER_A_BIRTH)
+        assertTrue(asks(tishrei))
+        // The others' own sefarim count the leap month as one of the 24 (NG Niddah 109:6; SAH 184 s.k. 24).
+        val settled = PresetId.bases - setOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_WILLIG)
+        settled.forEach { assertFalse(asks(tishrei, it), it.key) }
+        // 1 Nissan 5787: the 24 months end in Nissan 5789 with no leap month in them, so no question.
+        assertFalse(asks(LocalDate(2027, 4, 8)))
+        // 1 Nissan 5785: they reach Adar I 5787, a leap year's Adar. So do those from 1 Adar 5785, as month 24.
+        assertTrue(asks(LocalDate(2025, 3, 30)))
+        assertTrue(asks(LocalDate(2025, 3, 1)))
+        // 1 Adar II 5787: no leap year's Adar follows in its months.
+        assertFalse(asks(LocalDate(2027, 3, 10)))
     }
 
     @Test

@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.countNeedsBedikah
@@ -20,6 +21,7 @@ import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
+import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
 import app.fortyseah.engine.rules.recountsWithout
@@ -30,9 +32,9 @@ import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.plusDays
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
-import kotlin.time.Instant
 
 /** The halachic engine: pure functions from the user's entries and settings to everything else. */
 object Engine {
@@ -40,7 +42,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 10
+    const val RULES_NUMBER: Int = 11
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -99,7 +101,7 @@ object Engine {
             ).flatMap { (name, list) -> list.map { "$name: $it" } }
         val apart =
             listOf(
-                "Vestos paused from: ${timeline.vestosPausedFrom}",
+                "Vestos paused: ${timeline.vestosPaused}",
                 "Nursing: ${timeline.nursing}",
                 "Mikvah entered ahead: ${current.waiting?.at}",
             )
@@ -209,7 +211,7 @@ object Engine {
             nextOnah = nextOnah,
             next = next,
             mikvahTonight = mikvahTonight,
-            vestosPaused = timeline.vestosPausedFrom != null && timeline.vestosPausedFrom <= now,
+            vestosPausedBy = timeline.vestosPaused?.takeIf { it.from <= now }?.by,
             nursing = timeline.nursing?.contains(now) == true,
             bedikahNeeded =
                 timeline.onahsAwaitingBedikah
@@ -251,11 +253,12 @@ object Engine {
                 .filter { it in uncounted || cycle.keptOn(it, settings.bedikos).isNotEmpty() }
                 .map { date ->
                     val missed = date in cycle.countedAsMissed
-                    // Where the count needs it: asked while none is recorded; one that does not count is for her rav.
+                    // Where the count needs it: asked while none is recorded, by the setting; else said, or for her rav.
                     val needed = cycle.countNeedsBedikah(date)
                     val asks = settings.separation.missedBedikahDay.asksHer
                     val asked = needed && asks && !missed && date !in uncounted
-                    val forRav = needed && !asked
+                    val forRav =
+                        needed && !asked && (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.openForRav)
                     val startsAgain =
                         asked && settings.separation.recountsWithout(date, cycle.sevenDays.first(), dates)
                     val number = cycle.bedikahDayNumber(date)

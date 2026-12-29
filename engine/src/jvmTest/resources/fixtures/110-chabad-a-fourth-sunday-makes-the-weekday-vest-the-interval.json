@@ -1,0 +1,23 @@
+{
+  "name": "Chabad: a fourth Sunday makes the weekday vest a fixed interval",
+  "notes": "Synthetic. As fixture 32 with a fourth Sunday, 28 March, and its hefsek on 2 April: from the fourth it is a vest of the interval alone (Taharah Kehalachah 24:78), 46 onahs from the end of the flow, next on 25 April. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-04-24", "2027-04-28"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-08T15:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "hefsek", "at": "2027-02-05T15:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" },
+    { "type": "hefsek", "at": "2027-03-05T15:00" },
+    { "type": "sighting", "at": "2027-03-28T10:00" },
+    { "type": "hefsek", "at": "2027-04-02T15:00" }
+  ],
+  "expect": {
+    "onahs": { "day of 2027-04-25": ["kavua-haflagah46-onahs"] },
+    "onahsComplete": true,
+    "kavuahs": ["weekday:4:0:day:1:lechumra", "haflagah:46:0:day:1:onahs"],
+    "questions": []
+  }
+}

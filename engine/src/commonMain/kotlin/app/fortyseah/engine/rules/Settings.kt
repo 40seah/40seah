@@ -44,8 +44,8 @@ data class HalachicSettings(
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
     }
 
-    /** The questions with a rule that its base leaves to her rav ([PresetTable.leftToRav]). */
-    val leftToRav: Set<RavQuestion> get() = Presets.table.leftToRav(base)
+    /** What its base leaves to her rav ([PresetTable.leftToRav]). */
+    val leftToRav: Set<LeftToRav> get() = Presets.table.leftToRav(base)
 
     /** Only Custom can be edited; a named preset is fixed so that it means the same on every phone. */
     val isEditable: Boolean get() = preset == PresetId.CUSTOM
@@ -217,10 +217,10 @@ enum class WeekdayVest(
     /** Those set it like any other vest kavua; if not, it is kept only lechumra until a fixed interval's periods. */
     val inFull: Boolean,
 ) {
-    /** Three periods, kept lechumra until the fourth (BB 30:1). */
+    /** Three periods, kept lechumra until the fourth, from which it is a fixed interval instead (TK 24:77 to 78). */
     THREE_PERIODS(intervals = 2, inFull = false),
 
-    /** Three set it in full, and from the fourth it is a fixed interval instead (SSH 189:6:2 to 3). */
+    /** Three set it in full, and from the fourth it is a fixed interval instead (BB 30:1 to 2; SSH 189:6:2 to 3). */
     THREE_PERIODS_IN_FULL(intervals = 2, inFull = true),
 
     /** Four, as a fixed interval needs ([FixedRules.kavuaTimes]). */
@@ -232,8 +232,11 @@ enum class KavuaPastShortMonth {
     /** Kept only lechumra: its onahs, cancelling nothing (BB 10:9 n. יא). */
     LECHUMRA,
 
-    /** A vest kavua like any other. */
+    /** A vest kavua like any other (NG 94:5). */
     FULL,
+
+    /** None: only months in a row, each with a 30th, set one (TK 24:35 to 36). */
+    MONTHS_IN_A_ROW,
 }
 
 /** A vest kavua from sightings within the months after a birth, while they are exempt from vestos. */

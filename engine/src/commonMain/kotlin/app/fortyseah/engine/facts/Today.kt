@@ -52,10 +52,8 @@ enum class Caution(
         onlyWhenFlaggedTonight = true,
     ),
     HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
-    HEFSEK_LATE(
-        FlagKind.HEFSEK_AFTER_DEADLINE,
-        FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING,
-    ),
+    HEFSEK_LATE(FlagKind.HEFSEK_AFTER_SUNSET),
+    HEFSEK_LATE_ASK_RAV(FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV),
     MOVED_ONTO_DAY_31(
         FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
         FlagKind.DAY_31_ON_MIKVAH_NIGHT,
@@ -69,8 +67,10 @@ enum class Caution(
     VEST_ON_MIKVAH_NIGHT_ASK_RAV(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, onMikvahNight = true),
     TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, onMikvahNight = true),
     MOVED_FOR_ONAH(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
+    MOVED_FOR_ONAH_ASK_RAV(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV),
     HEFSEK_TOO_EARLY(FlagKind.HEFSEK_TOO_EARLY),
     BEIN_HASHMASHOS(FlagKind.BEIN_HASHMASHOS_SIGHTING),
+    BEIN_HASHMASHOS_ASK_RAV(FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV),
     MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
     ;
 
@@ -240,8 +240,10 @@ sealed interface StatusLine {
         val date: LocalDate,
     ) : StatusLine
 
-    /** Pregnancy, birth or miscarriage: predictions are paused; ask a rav. */
-    data object PredictionsPaused : StatusLine
+    /** Vestos are paused [by] a pregnancy, a birth or a miscarriage. */
+    data class PredictionsPaused(
+        val by: EntryType,
+    ) : StatusLine
 
     /** An onah that needs a bedikah ended with none recorded: separated until one is. */
     data object BedikahNeeded : StatusLine
@@ -370,9 +372,9 @@ internal fun todayView(
                     lines += listOfNotNull(shailah)
                 }
 
-                status.vestosPaused || next == null || onahDate == null -> {
+                status.vestosPausedBy != null || next == null || onahDate == null -> {
                     ring = Ring.Countdown(1f)
-                    if (status.vestosPaused) lines += StatusLine.PredictionsPaused
+                    status.vestosPausedBy?.let { lines += StatusLine.PredictionsPaused(it) }
                 }
 
                 else -> {

@@ -18,6 +18,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 class HalachicClockTest {
@@ -303,6 +304,19 @@ class HalachicClockTest {
         // In Helsinki's June the sun never sinks 8.5 degrees, but it does set.
         assertNotNull(degreesClock.restTimeOn(LocalDate(2026, 6, 19), TestPlaces.helsinki))
         assertNull(degreesClock.restTimeOn(LocalDate(2026, 6, 20), TestPlaces.helsinki))
+    }
+
+    @Test
+    fun theSeasonalDawnIsATenthOfTheDayBeforeSunrise() {
+        // Or LeTzion 2, 6:1: 72 minutes of a day whose hours are a twelfth of it, in winter and in summer.
+        val seasonal = HalachicClock(TimeRules(dawn = Dawn.SEASONAL_MINUTES_72))
+        listOf(LocalDate(2026, 12, 21), LocalDate(2027, 6, 21)).forEach { date ->
+            listOf(brooklyn, TestPlaces.jerusalem).forEach { place ->
+                val day = seasonal.boundaries(date, place)
+                val tenth = (day.sunset - day.sunrise) / 10
+                assertTrue((day.sunrise - tenth - day.dawn).absoluteValue < 1.seconds, "$date ${place.label}")
+            }
+        }
     }
 
     @Test

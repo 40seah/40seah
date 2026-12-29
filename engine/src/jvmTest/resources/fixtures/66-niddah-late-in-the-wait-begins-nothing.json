@@ -9,7 +9,7 @@
   ],
   "expect": {
     "cycles": [{ "restart": false }],
-    "flags": ["life_event", "predictions_paused", "stricter_default"],
+    "flags": ["life_event", "predictions_paused"],
     "pendingShailahs": []
   }
 }

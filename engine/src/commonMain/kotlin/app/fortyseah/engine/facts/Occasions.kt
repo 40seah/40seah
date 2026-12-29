@@ -131,7 +131,7 @@ internal fun occasions(
     if (next is NextEntry.Mikvah && !held && ahead === timeline) {
         out += Occasion.Mikvah(next.night.roundedLater(), next.until)
     }
-    if (!status.vestosPaused) {
+    if (status.vestosPausedBy == null) {
         ahead.onahsWhilePermitted
             .filter { it.end > now }
             .forEach { out += Occasion.OnahStart(it.slot.onah, it.told.start, it.end) }

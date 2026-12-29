@@ -44,6 +44,9 @@ class Shita internal constructor(
 /** The luach's first dawn, which [Dawn.DEGREES_16_1] reads too. */
 internal val FIRST_DAWN = Shita("16.1-degrees") { it.alos16Point1Degrees }
 
+/** A tenth of the day before sunrise, which [Dawn.SEASONAL_MINUTES_72] reads too. */
+internal val SEASONAL_DAWN = Shita("72-seasonal-minutes") { it.alos72Zmanis }
+
 /**
  * The luach times, in the order of the day, each with the side it is rounded to and its shitos: only shown, so choosing
  * one changes nothing a calendar counts. The only list (ADR 0042); the times every list shows are [Zman]s.
@@ -62,7 +65,7 @@ enum class LuachZman(
         FIRST_DAWN,
         Shita("72-minutes") { it.alos72Minutes },
         Shita("90-minutes") { it.alos90Minutes },
-        Shita("72-seasonal-minutes") { it.alos72Zmanis },
+        SEASONAL_DAWN,
     ),
     MISHEYAKIR(
         "misheyakir",

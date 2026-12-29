@@ -1,0 +1,17 @@
+{
+  "name": "Chabad: three sightings on the 30th of months in a row set a vest kavua",
+  "notes": "Synthetic. Sightings on 30 Tishrei, 30 Cheshvan and 30 Kislev 5785 (1 November, 1 December and 31 December 2024), months in a row that each have a 30th (Taharah Kehalachah 24:35 to 36). Teves has none, so the next is 30 Shevat, 28 February 2025. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2025-02-27", "2025-03-01"],
+  "entries": [
+    { "type": "sighting", "at": "2024-11-01T10:00" },
+    { "type": "sighting", "at": "2024-12-01T10:00" },
+    { "type": "sighting", "at": "2024-12-31T10:00" }
+  ],
+  "expect": {
+    "onahs": { "day of 2025-02-28": ["kavua-hachodesh30"] },
+    "onahsComplete": true,
+    "kavuahs": ["hachodesh:30:0:day:1"]
+  }
+}

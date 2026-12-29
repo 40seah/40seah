@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.KavuaWithin24Months
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.VestosPause
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
@@ -17,9 +18,9 @@ import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.plusHebrewMonths
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
+import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
-import kotlin.time.Instant
 
 /** A flow, which the vestos go by. A period can have more than one ([SeparationWalk.bleeding]). */
 internal class Flow(
@@ -151,7 +152,7 @@ internal class VestRecord(
     val pauses: List<Pause>
         field = mutableListOf()
     private var segment = 0
-    var pausedFromInstant: Instant? = null
+    var paused: VestosPause? = null
         private set
     private var awaitingResume = false
     val pregnancies: List<OnahSlot>
@@ -182,7 +183,12 @@ internal class VestRecord(
     fun birth(item: EntryMoment) {
         val e = item.entry
         // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
-        if (openPause == null) pause(item, item.slot) else segment++
+        if (openPause == null) {
+            pause(item, item.slot)
+        } else {
+            segment++
+            paused = paused?.copy(by = e.type)
+        }
         awaitingResume = true
         // The months after a birth: exempt, or a vest kavua set in them ends with them.
         val months = ves.afterBirth.months
@@ -226,8 +232,8 @@ internal class VestRecord(
         from: OnahSlot,
     ) {
         if (openPause == null) {
-            pausedFromInstant =
-                if (from == item.slot) item.entry.at else windows.of(from).start
+            paused =
+                VestosPause(if (from == item.slot) item.entry.at else windows.of(from).start, item.entry.type)
             pauses += Pause(from)
             segment++
             flags += Flag(FlagKind.PREDICTIONS_PAUSED, item.entry.at, item.entry.id)
@@ -280,12 +286,12 @@ internal class VestRecord(
         val stopped = pause != null && (!awaitingResume || pause.exemptUntil.let { it != null && onset.slot < it })
         if (stopped) {
             // Its vestos are kept, so they are not shown as paused.
-            pausedFromInstant = null
+            paused = null
         } else if (pause != null) {
             // The first period after a birth or miscarriage resumes vestos; its interval from a sighting while
             // they were stopped counts, as that one was an irregular period (Code of Jewish Family Purity, p. 75).
             pause.until = onset.slot
-            pausedFromInstant = null
+            paused = null
             awaitingResume = false
         }
         val origins = mutableListOf(onset.slot)

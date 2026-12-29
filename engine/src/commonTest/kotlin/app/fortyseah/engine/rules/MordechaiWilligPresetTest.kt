@@ -30,8 +30,4 @@ class MordechaiWilligPresetTest {
             willig.rulesUnlike(root),
         )
     }
-
-    @Test
-    fun itLeavesToHerRavWhatGeneralAshkenaziDoesButTheBedikahHeRulesOn() =
-        assertEquals(root.leftToRav - RavQuestion.REMINDER_BEDIKAH, willig.leftToRav)
 }

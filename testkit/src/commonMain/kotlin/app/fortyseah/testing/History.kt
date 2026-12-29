@@ -18,6 +18,8 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RAV_EACH_TIME
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.engine.rules.SettingsCodec
@@ -339,6 +341,12 @@ fun customSeparation(
     base: PresetId = PresetId.UNSTORED,
     change: (SeparationRules) -> SeparationRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(separation = change(it.separation)) }
+
+/** [preset] for a woman whose rav is asked [question] each time (ADR 0087): the stricter side stands meanwhile. */
+fun askedEachTime(
+    question: RavQuestion,
+    preset: PresetId = PresetId.CHASSIDISH,
+): HalachicSettings = SettingsCodec.withRavAnswers(Presets.of(preset), mapOf(question to RAV_EACH_TIME))
 
 /** Onah slots as readable strings, such as "night of 2027-01-31" or "day of 2027-02-01". */
 fun Timeline.slots(): List<String> = onahs.map { it.slot.toString() }

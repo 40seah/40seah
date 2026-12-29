@@ -1,7 +1,10 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
+import app.fortyseah.testing.askedEachTime
 import app.fortyseah.testing.customVestos
+import app.fortyseah.zmanim.plusDays
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -10,6 +13,7 @@ import kotlin.test.assertTrue
 /** Her rav's answers to the questions left to him (ADR 0087). Synthetic histories. */
 class RavAnswersTest {
     private val chassidish = Presets.of(PresetId.CHASSIDISH)
+    private val generalSephardi = Presets.of(PresetId.SHULCHAN_ARUCH)
 
     /** Synthetic: the night of 2 Shevat 5787, in a month of 30 days. */
     private val nightInShevat = "2027-01-09T21:00"
@@ -24,32 +28,52 @@ class RavAnswersTest {
 
     @Test
     fun anAnswerSetsItsRuleOverANamedPresetAndEndsItsNotice() {
-        // A night sighting keeps the day onah of day 29 by the stricter default. Shevat has 30 days, so
-        // no Or Zarua of yom hachodesh keeps it anyway: day 29 is 7 February, yom hachodesh 9 February.
-        val h = History().apply { sighting(nightInShevat) }
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in h.status("2027-02-07T12:00").ravQuestions)
-        val never = SettingsCodec.withRavAnswers(chassidish, mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to "never"))
-        assertEquals(PresetId.CHASSIDISH, never.preset)
-        assertEquals(OrZaruaBeforeBeinonis.NEVER, never.vestos.orZaruaBeforeBeinonis)
-        assertEquals(emptyList(), h.timeline("2027-01-09", "2027-03-31", never).ravQuestions())
+        // Synthetic: seen ten minutes after sunset. No Sephardi sefer says which day it counts for.
+        val seen = LocalDate(2027, 1, 3)
+        val h = History().apply { sightingAfterSunset(seen, 10) }
+
+        fun answered(value: String) =
+            SettingsCodec.withRavAnswers(generalSephardi, mapOf(RavQuestion.SIGHTING_AFTER_SUNSET to value))
+
+        fun earliestHefsek(settings: HalachicSettings) =
+            h.timeline(settings, seen, seen.plusDays(7)).run { cycles.single().earliestHefsekDate to ravQuestions() }
+        val question = listOf(RavQuestion.SIGHTING_AFTER_SUNSET)
+        assertEquals(LocalDate(2027, 1, 7) to question, earliestHefsek(generalSephardi))
+        val earlier = answered("earlier-day")
+        assertEquals(PresetId.SHULCHAN_ARUCH, earlier.preset)
+        assertEquals(SightingAfterSunset.EARLIER_DAY, earlier.separation.sightingAfterSunset)
+        assertEquals(LocalDate(2027, 1, 6) to emptyList(), earliestHefsek(earlier))
         // Kept: the stricter side stands, and only the notice ends.
+        val kept = answered("later-day")
+        assertEquals(generalSephardi.separation, kept.separation)
+        assertEquals(LocalDate(2027, 1, 7) to emptyList(), earliestHefsek(kept))
+    }
+
+    @Test
+    fun hisAnswerStaysWhereTheMinhagNowRulesOnItsOwn() {
+        // The question is settled in the Chassidish preset now; an answer she entered before still sets its rule.
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS !in chassidish.leftToRav)
         val kept =
             SettingsCodec.withRavAnswers(
                 chassidish,
                 mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to "after-night-onset"),
             )
-        assertEquals(chassidish.vestos, kept.vestos)
-        assertEquals(emptyList(), h.timeline("2027-01-09", "2027-03-31", kept).ravQuestions())
+        assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, kept.vestos.orZaruaBeforeBeinonis)
+        assertEquals(chassidish, SettingsCodec.withRavAnswers(kept, emptyMap()).copy(vestos = chassidish.vestos))
     }
 
     @Test
     fun aNoticeWithNoRuleEndsWhenNoted() {
         // A birth raises the question of the 24 Hebrew months (28); noted, it is not raised again.
+        val general = Presets.of(PresetId.GENERAL_ASHKENAZI)
         val h = History().apply { add(EntryType.BIRTH, "2027-01-10T10:00") }
-        assertEquals(listOf(RavQuestion.MONTHS_AFTER_A_BIRTH), h.timeline("2027-01-10", "2027-01-10").ravQuestions())
+        assertEquals(
+            listOf(RavQuestion.MONTHS_AFTER_A_BIRTH),
+            h.timeline("2027-01-10", "2027-01-10", general).ravQuestions(),
+        )
         assertNull(SettingsCodec.ruleFor(RavQuestion.MONTHS_AFTER_A_BIRTH))
-        val noted = SettingsCodec.withRavAnswers(chassidish, mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to RAV_NOTED))
-        assertEquals(chassidish.vestos, noted.vestos)
+        val noted = SettingsCodec.withRavAnswers(general, mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to RAV_NOTED))
+        assertEquals(general.vestos, noted.vestos)
         assertEquals(emptyList(), h.timeline("2027-01-10", "2027-01-10", noted).ravQuestions())
     }
 
@@ -62,22 +86,31 @@ class RavAnswersTest {
 
     @Test
     fun askedEachTimeTheStricterSideStandsAndTheQuestionIsRaisedAgain() {
+        // Asked before the minhag followed its own sefer on it: the stricter side of then stands, not the minhag's.
+        // Shevat has 30 days, so no Or Zarua of yom hachodesh keeps day 29 anyway.
         val h = History().apply { sighting(nightInShevat) }
-        val eachTime =
-            SettingsCodec.withRavAnswers(
-                chassidish,
-                mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to RAV_EACH_TIME),
-            )
-        assertEquals(chassidish.vestos, eachTime.vestos)
+        val eachTime = askedEachTime(RavQuestion.ONAH_BEFORE_BEINONIS)
+        assertEquals(
+            chassidish.vestos.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET),
+            eachTime.vestos,
+        )
         assertEquals(
             listOf(RavQuestion.ONAH_BEFORE_BEINONIS),
             h.timeline("2027-01-09", "2027-03-31", eachTime).ravQuestions(),
         )
-        // Asked each time, it settles nothing: a value of her own on Custom is still stored.
-        val never = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.NEVER) }
-        assertEquals(
-            "never",
-            SettingsCodec.rows(never.copy(ravAnswers = eachTime.ravAnswers))["vestos.onah-before-beinonis"],
-        )
+        assertEquals(emptyList(), h.timeline("2027-01-09", "2027-03-31").ravQuestions())
+        // Where the minhag still leaves it to him, its own value stands.
+        val open = askedEachTime(RavQuestion.SIGHTING_AFTER_SUNSET, PresetId.SHULCHAN_ARUCH)
+        assertEquals(generalSephardi.separation, open.separation)
+    }
+
+    @Test
+    fun askedEachTimeRulesOverAValueOfHerOwnOnCustomWhichIsNotStoredThen() {
+        val always = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS) }
+        val key = "vestos.onah-before-beinonis"
+        assertEquals("always", SettingsCodec.rows(always)[key])
+        val each = SettingsCodec.withRavAnswers(always, mapOf(RavQuestion.ONAH_BEFORE_BEINONIS to RAV_EACH_TIME))
+        assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, each.vestos.orZaruaBeforeBeinonis)
+        assertNull(SettingsCodec.rows(each)[key])
     }
 }

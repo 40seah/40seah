@@ -1,0 +1,29 @@
+{
+  "name": "Chabad: equal intervals within the 24 months after a birth set no vest kavua",
+  "notes": "Synthetic. As fixture 114, each period with its hefsek five days later, so the intervals are of 28 onahs: within the 24 months they set no vest kavua (Kitzur Dinei Taharah 11:1 to 3; Taharah Kehalachah 24:98 to 100). Day 30 is kept by night and by day. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-08-14", "2027-08-28"],
+  "entries": [
+    { "type": "birth", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-06-01T10:00" },
+    { "type": "hefsek", "at": "2027-06-06T15:00" },
+    { "type": "sighting", "at": "2027-06-20T10:00" },
+    { "type": "hefsek", "at": "2027-06-25T15:00" },
+    { "type": "sighting", "at": "2027-07-09T10:00" },
+    { "type": "hefsek", "at": "2027-07-14T15:00" },
+    { "type": "sighting", "at": "2027-07-28T10:00" },
+    { "type": "hefsek", "at": "2027-08-02T15:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-08-16": ["haflagah28-onahs"],
+      "night of 2027-08-25": ["beinonis30"],
+      "day of 2027-08-26": ["beinonis30", "hachodesh"]
+    },
+    "onahsComplete": true,
+    "kavuahs": [],
+    "kavuaSuggestions": [],
+    "questions": []
+  }
+}

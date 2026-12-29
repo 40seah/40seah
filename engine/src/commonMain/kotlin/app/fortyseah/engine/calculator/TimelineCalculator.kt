@@ -8,7 +8,6 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.PendingShailah
-import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Timeline
@@ -17,9 +16,8 @@ import app.fortyseah.engine.rules.VestStart
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.isBedikah
-import app.fortyseah.engine.rules.leavesToRav
+import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.meantDate
-import app.fortyseah.engine.rules.settled
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
@@ -51,13 +49,14 @@ internal class TimelineCalculator(
         val sep = settings.separation
         val ves = settings.vestos
         val fixed = settings.fixed
+        val openForRav = settings.openForRav
         // In the order raised; the same flag raised twice is kept once.
         val flags = LinkedHashSet<Flag>()
         val windows = OnahWindows(clock, settings.onahTimes, place)
         val months = MonthDates(clock)
         val beinonis = BeinonisCount(ves, fixed, clock, months)
         val record = VestRecord(ves, clock, windows, flags)
-        val onMikvahNight = MikvahNightOnahs(sep, ves, beinonis, flags)
+        val onMikvahNight = MikvahNightOnahs(sep, ves, beinonis, openForRav, flags)
 
         /** Starts over, with what this pass found: the nights blocked, the open cycle's start, the mikvahs' places. */
         fun again(
@@ -97,6 +96,7 @@ internal class TimelineCalculator(
                 openFrom,
                 mikvahPlaces,
                 blockedNights,
+                openForRav,
                 flags,
                 record,
                 onMikvahNight,
@@ -115,7 +115,7 @@ internal class TimelineCalculator(
 
         val (rangeStart, rangeEnd) = from.civilDays(place.timeZone, to)
         val flows = Flows(ves, record.flows)
-        val patterns = KavuaPatterns(ves, fixed, clock, flags, flows, months)
+        val patterns = KavuaPatterns(ves, fixed, clock, flows, months)
         val kavuahs =
             KavuaFinder(
                 ves,
@@ -140,17 +140,12 @@ internal class TimelineCalculator(
         onMikvahNight.flag(cycles, vestos)
         bedikos.flagBeforeSunrise(cycles)
         val onahs =
-            OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis)
+            OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis, openForRav)
                 .build(onMikvahNight.withoutSetAside(cycles, vestos), rangeStart, rangeEnd)
 
         val pendingShailahs =
             walk.pendingShailahs.map { pending(it, cycles) }
 
-        // A question is raised only where her preset leaves it to her rav, and until he answers (ADRs 0086, 0087).
-        val answered = settled(settings.ravAnswers)
-
-        fun raised(question: RavQuestion?) =
-            question == null || (question !in answered && settings.leavesToRav(question))
         return Timeline(
             periods = walk.periods.filter { it.start < rangeEnd && (it.end == null || it.end > rangeStart) },
             onahs = onahs,
@@ -160,9 +155,11 @@ internal class TimelineCalculator(
                     .filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(cycles, i) > rangeStart },
             flags =
                 flags
-                    .filter { it.at >= rangeStart && it.at < rangeEnd && raised(it.question) }
+                    // A question only where her minhag leaves it to her rav, and until he answers (ADRs 0086, 0087).
+                    .filter { it.question == null || it.question in openForRav }
+                    .filter { it.at >= rangeStart && it.at < rangeEnd }
                     .sortedBy { it.at },
-            vestosPausedFrom = record.pausedFromInstant,
+            vestosPaused = record.paused,
             nursing = record.nursing?.run { windows.of(start).start..<windows.of(endExclusive).start },
             pendingShailahs = pendingShailahs,
             kavuaSuggestions = kavuahs.suggestions,

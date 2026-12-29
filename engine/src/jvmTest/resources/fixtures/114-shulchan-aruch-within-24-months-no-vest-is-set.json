@@ -1,0 +1,21 @@
+{
+  "name": "General Sephardi: four equal intervals within the 24 months after a birth set no vest kavua",
+  "notes": "Synthetic. A birth on 3 January 2027, then periods 20 days apart, both days counted: within the 24 months they set no vest kavua (SA 189:33), and only the irregular ones are kept, the interval on 16 August and day 30 with the date, 23 Av, on 26 August. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "shulchan-aruch" },
+  "range": ["2027-08-14", "2027-08-28"],
+  "entries": [
+    { "type": "birth", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-06-01T10:00" },
+    { "type": "sighting", "at": "2027-06-20T10:00" },
+    { "type": "sighting", "at": "2027-07-09T10:00" },
+    { "type": "sighting", "at": "2027-07-28T10:00" }
+  ],
+  "expect": {
+    "onahs": { "day of 2027-08-16": ["haflagah20"], "day of 2027-08-26": ["beinonis30", "hachodesh"] },
+    "onahsComplete": true,
+    "kavuahs": [],
+    "kavuaSuggestions": [],
+    "questions": []
+  }
+}

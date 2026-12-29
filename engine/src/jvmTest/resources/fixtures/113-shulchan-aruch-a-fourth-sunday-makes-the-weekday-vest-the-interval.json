@@ -1,0 +1,19 @@
+{
+  "name": "General Sephardi: a fourth Sunday makes the weekday vest a fixed interval",
+  "notes": "Synthetic. The Sundays of fixture 112. Three set the weekday vest (SA 189:6), and from the fourth only the interval of 29 days is kept (Avnei Shoham 189:6; Minchas Shaul ch. 11), on 25 April. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "shulchan-aruch" },
+  "range": ["2027-04-24", "2027-04-28"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" },
+    { "type": "sighting", "at": "2027-03-28T10:00" }
+  ],
+  "kavuaDecisions": [{ "key": "weekday:4:0:day:1", "choice": "accepted" }],
+  "expect": {
+    "onahs": { "day of 2027-04-25": ["kavua-haflagah29"] },
+    "onahsComplete": true,
+    "kavuahs": ["weekday:4:0:day:1", "haflagah:29:0:day:1"]
+  }
+}

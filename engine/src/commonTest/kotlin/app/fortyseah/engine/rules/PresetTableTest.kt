@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 /** docs/presets/presets.md, built in as [PRESET_TABLE]: every preset's values, and what the table may not hold. */
 class PresetTableTest {
@@ -30,24 +29,72 @@ class PresetTableTest {
     }
 
     @Test
-    fun aCellLeavesARuleToHerRavOnlyWhereTheRuleNamesItsQuestion() {
-        // A cell's "left to her rav" raises its question (ADR 0087): its rule must name one, and a rule that names one
-        // must be left to her rav by some preset, unless every root finds it moot.
+    fun oneRowNamesEachQuestionAndLineAndOnlySuchARowLeavesOneToHerRav() {
         val rows = Presets.table.topics.flatMap { it.rows }
+        val named = rows.mapNotNull { it.leaves }
+        assertEquals((RavQuestion.entries + RavLine.entries).toSet(), named.toSet())
+        assertEquals(named.distinct(), named)
         rows.filter { row -> row.cells.values.any { PresetTable.LEFT_TO_HER_RAV in it.value } }.forEach { row ->
-            assertNotNull(row.rule?.question, row.label)
+            assertNotNull(row.leaves, row.label)
         }
-        rows.mapNotNull { it.rule }.filter { it.question != null }.forEach { rule ->
-            val row = rows.single { it.rule == rule }
-            val moot =
-                PresetId.bases.all {
-                    "moot" in
-                        Presets.table
-                            .cell(row, it)
-                            ?.value
-                            .orEmpty()
-                }
-            assertTrue(moot || PresetId.bases.any { rule.question in Presets.table.leftToRav(it) }, rule.key)
+    }
+
+    @Test
+    fun eachPresetLeavesToHerRavOnlyWhatItsOwnSeferDoesNotSettle() {
+        // ADR 0146: its sefer sends her to a rav, or has no ruling. A child leaves what its root does, but in a cell
+        // of its own.
+        val generalAshkenazi =
+            setOf(
+                RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
+                RavQuestion.MONTHS_AFTER_A_BIRTH,
+                RavLine.HEFSEK_AFTER_SUNSET,
+                RavLine.ONAH_BEGINS_SOONER,
+            )
+        val shulchanAruch =
+            setOf(
+                RavQuestion.YOM_TOV_FOR_A_VISITOR,
+                RavQuestion.SIGHTING_AFTER_SUNSET,
+                RavLine.SEVEN_DAYS_END_SOONER,
+                RavLine.ONAH_BEGINS_SOONER,
+            )
+        assertEquals(
+            mapOf(
+                PresetId.CHASSIDISH to
+                    setOf(
+                        RavQuestion.YOM_TOV_FOR_A_VISITOR,
+                        RavLine.HEFSEK_AFTER_SUNSET,
+                        RavLine.DAY_30_AFTER_A_DAY_ONSET,
+                        RavLine.ONAH_BEGINS_SOONER,
+                    ),
+                PresetId.GENERAL_ASHKENAZI to generalAshkenazi,
+                PresetId.MORDECHAI_WILLIG to generalAshkenazi,
+                PresetId.CHABAD to
+                    setOf(
+                        RavQuestion.MOVED_ONTO_YOM_TOV,
+                        RavQuestion.YOM_TOV_FOR_A_VISITOR,
+                        RavLine.ONAH_BEGINS_SOONER,
+                        RavLine.STEPPING_PATTERNS,
+                    ),
+                PresetId.SHULCHAN_ARUCH to shulchanAruch,
+                PresetId.OVADIA_YOSEF to
+                    shulchanAruch + RavQuestion.LONG_CYCLES_AFTER_A_PAUSE + RavLine.HEFSEK_AFTER_SUNSET,
+                PresetId.MORDECHAI_ELIYAHU to
+                    setOf(
+                        RavQuestion.SIGHTING_AFTER_SUNSET,
+                        RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
+                        RavQuestion.MISSED_BEDIKAH_DAY,
+                        RavQuestion.FINDINGS_SET_A_VEST,
+                    ),
+            ),
+            PresetId.bases.associateWith { Presets.table.leftToRav(it) },
+        )
+    }
+
+    @Test
+    fun aFixedRowThatNamesNoQuestionOrLineTheAppHasIsRefused() {
+        val heading = PRESET_TABLE.single { it.endsWith(" (`stepping-patterns`)") }
+        assertFailsWith<IllegalArgumentException> {
+            PresetTable.parse(edited(heading) { it.replace("stepping-patterns", "stepping-pattern") })
         }
     }
 

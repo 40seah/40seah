@@ -30,10 +30,16 @@ class Rule internal constructor(
     val options: List<String>,
     private val read: (HalachicSettings) -> String,
     private val write: (HalachicSettings, String) -> HalachicSettings,
-    /** The question it leaves to her rav, if any: set only by his answer, and off the Custom page (ADR 0087). */
+    /** The question a minhag may leave to her rav, if any: there only his answer sets the rule (ADR 0087). */
     val question: RavQuestion? = null,
+    /** What stands while he is to be asked each time, where a minhag that left it to him now follows its sefer. */
+    private val whileAsked: String? = null,
 ) {
     fun value(settings: HalachicSettings): String = read(settings)
+
+    /** The option her rav's answer in [settings] sets, or null where he gave none, or leaves the rule as it is. */
+    fun answered(settings: HalachicSettings): String? =
+        settings.ravAnswers[question]?.let { if (it == RAV_EACH_TIME) whileAsked else it }
 
     /** [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit. */
     fun with(
@@ -67,6 +73,7 @@ object SettingsCodec {
             noinline read: (T) -> E,
             noinline write: (T, E) -> T,
             question: RavQuestion? = null,
+            whileAsked: E? = null,
         ) = Rule(
             "$prefix.$name",
             group,
@@ -74,6 +81,7 @@ object SettingsCodec {
             { optionKey(read(get(it))) },
             { s, v -> put(s, write(get(s), enumValueOf<E>(v.uppercase().replace('-', '_')))) },
             question,
+            whileAsked?.let { optionKey(it) },
         )
     }
 
@@ -111,7 +119,7 @@ object SettingsCodec {
             }, { r, v -> r.copy(sightingAfterSunset = v) }, RavQuestion.SIGHTING_AFTER_SUNSET),
             hefsek.choice<BedikahFrom>("bedikah-from", {
                 it.bedikahFrom
-            }, { r, v -> r.copy(bedikahFrom = v) }, RavQuestion.BEDIKAH_BEFORE_SUNRISE),
+            }, { r, v -> r.copy(bedikahFrom = v) }, RavQuestion.BEDIKAH_BEFORE_SUNRISE, BedikahFrom.SUNRISE),
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
             }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY),
@@ -126,7 +134,7 @@ object SettingsCodec {
             }, { r, v -> r.copy(day31OnMikvahNight = v) }, RavQuestion.DAY_31_ON_MIKVAH_NIGHT),
             sep.choice<MovedOntoYomTov>("moved-onto-yom-tov", {
                 it.movedOntoYomTov
-            }, { r, v -> r.copy(movedOntoYomTov = v) }, RavQuestion.MOVED_ONTO_YOM_TOV),
+            }, { r, v -> r.copy(movedOntoYomTov = v) }, RavQuestion.MOVED_ONTO_YOM_TOV, MovedOntoYomTov.MOVES),
             sep.choice<TishaBavPutOff>("tisha-bav-put-off", {
                 it.tishaBavPutOff
             }, { r, v -> r.copy(tishaBavPutOff = v) }, RavQuestion.TISHA_BAV_PUT_OFF),
@@ -139,7 +147,7 @@ object SettingsCodec {
             onah.choice<BedikahBlood>("bedikah-blood", { it.bedikahBlood }, { r, v -> r.copy(bedikahBlood = v) }),
             onah.choice<FindingsSetAVest>("findings-set-a-vest", {
                 it.findingsSetAVest
-            }, { r, v -> r.copy(findingsSetAVest = v) }, RavQuestion.FINDINGS_SET_A_VEST),
+            }, { r, v -> r.copy(findingsSetAVest = v) }, RavQuestion.FINDINGS_SET_A_VEST, FindingsSetAVest.LECHUMRA),
             onah.choice<OnahRestriction>("during-the-onah", {
                 it.onahRestriction
             }, { r, v -> r.copy(onahRestriction = v) }),
@@ -148,7 +156,7 @@ object SettingsCodec {
             }, { r, v -> r.copy(onahBeinonisDays = v) }),
             beinonis.choice<Day31Alone>("day-31-alone", {
                 it.day31Alone
-            }, { r, v -> r.copy(day31Alone = v) }, RavQuestion.DAY_31_ALONE),
+            }, { r, v -> r.copy(day31Alone = v) }),
             beinonis.choice<VestSpan>("onah-beinonis-length", {
                 it.onahBeinonisSpan
             }, { r, v -> r.copy(onahBeinonisSpan = v) }),
@@ -165,9 +173,13 @@ object SettingsCodec {
                 it.reminderBedikahUntil
             }, { r, v -> r.copy(reminderBedikahUntil = v) }, RavQuestion.REMINDER_BEDIKAH),
             orZarua.choice<OrZaruaFor>("or-zarua-vestos", { it.orZaruaFor }, { r, v -> r.copy(orZaruaFor = v) }),
-            orZarua.choice<OrZaruaBeforeBeinonis>("onah-before-beinonis", {
-                it.orZaruaBeforeBeinonis
-            }, { r, v -> r.copy(orZaruaBeforeBeinonis = v) }, RavQuestion.ONAH_BEFORE_BEINONIS),
+            orZarua.choice<OrZaruaBeforeBeinonis>(
+                "onah-before-beinonis",
+                { it.orZaruaBeforeBeinonis },
+                { r, v -> r.copy(orZaruaBeforeBeinonis = v) },
+                RavQuestion.ONAH_BEFORE_BEINONIS,
+                OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET,
+            ),
             orZarua.choice<Kept>("or-zarua-carried-over", {
                 it.orZaruaCarriedOver
             }, { r, v -> r.copy(orZaruaCarriedOver = v) }),
@@ -178,9 +190,13 @@ object SettingsCodec {
                 it.haflagahCount
             }, { r, v -> r.copy(haflagahCount = v) }),
             haflagah.choice<HaflagahKept>("longer-interval", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
-            hachodesh.choice<KavuaPastShortMonth>("kavua-past-a-short-month", {
-                it.kavuaPastShortMonth
-            }, { r, v -> r.copy(kavuaPastShortMonth = v) }, RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH),
+            hachodesh.choice<KavuaPastShortMonth>(
+                "kavua-past-a-short-month",
+                { it.kavuaPastShortMonth },
+                { r, v -> r.copy(kavuaPastShortMonth = v) },
+                RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
+                KavuaPastShortMonth.LECHUMRA,
+            ),
             hachodesh.choice<YomHachodeshAfterNewFlow>("yom-hachodesh-after-new-flow", {
                 it.yomHachodeshAfterNewFlow
             }, { r, v -> r.copy(yomHachodeshAfterNewFlow = v) }),
@@ -208,7 +224,7 @@ object SettingsCodec {
             }, { r, v -> r.copy(kavuaAfterChanges = v) }),
             ves.choice<WeekdayVest>("weekday-vest", {
                 it.weekdayVest
-            }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST),
+            }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST, WeekdayVest.THREE_PERIODS),
             life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),
@@ -216,28 +232,28 @@ object SettingsCodec {
                 it.beinonisInEarlyPregnancy
             }, { r, v -> r.copy(beinonisInEarlyPregnancy = v) }),
             life.choice<AfterBirth>("kavua-after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
-            life.choice<KavuaWithin24Months>("kavua-within-24-months", {
-                it.kavuaWithin24Months
-            }, { r, v -> r.copy(kavuaWithin24Months = v) }, RavQuestion.KAVUA_WITHIN_24_MONTHS),
+            life.choice<KavuaWithin24Months>(
+                "kavua-within-24-months",
+                { it.kavuaWithin24Months },
+                { r, v -> r.copy(kavuaWithin24Months = v) },
+                RavQuestion.KAVUA_WITHIN_24_MONTHS,
+                KavuaWithin24Months.LECHUMRA,
+            ),
         )
 
     /** The rule whose default awaits [question], if it has one. */
     fun ruleFor(question: RavQuestion): Rule? = rules.firstOrNull { it.question == question }
 
     /**
-     * [settings] with her rav's [answers] (ADR 0087): each settled one sets its question's rule. An answer that does not
-     * fit its question, such as one a later version dropped, is left out, so the question is raised again.
+     * [settings] with her rav's [answers] (ADR 0087), each setting its question's rule ([Rule.answered]) whatever the
+     * minhag's own. One that does not fit its question, such as one a later version dropped, is left out.
      */
     fun withRavAnswers(
         settings: HalachicSettings,
         answers: Map<RavQuestion, String>,
     ): HalachicSettings {
-        val fitting = fitting(answers)
-        val done = settled(fitting)
-        val settledAnswers = fitting.filterKeys { it in done }
-        return settledAnswers.entries.fold(settings.copy(ravAnswers = fitting)) { s, (question, value) ->
-            ruleFor(question)?.with(s, value) ?: s
-        }
+        val answered = settings.copy(ravAnswers = fitting(answers))
+        return withValues(answered) { it.answered(answered) }
     }
 
     /** The [answers] that still fit their question ([answersTo]): one that no longer does is left out. */
@@ -278,10 +294,7 @@ object SettingsCodec {
         if (!settings.isEditable) return mapOf(PRESET to settings.preset.key)
         val base = encode(Presets.of(settings.base))
         // A rule her rav answered has no row of Custom's: his answer is stored apart, so taking it back leaves the base.
-        val answered =
-            settled(settings.ravAnswers).let { q ->
-                rules.filter { it.question in q }.map { it.key }.toSet()
-            }
+        val answered = rules.filter { it.answered(settings) != null }.map { it.key }.toSet()
         return encode(settings).mapValues { (key, value) ->
             value.takeIf { key == PRESET || key == BASE || (key !in answered && base[key] != value) }
         }

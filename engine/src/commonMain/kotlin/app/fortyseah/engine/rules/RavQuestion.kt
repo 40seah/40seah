@@ -1,10 +1,33 @@
 package app.fortyseah.engine.rules
 
+/** What a cell of [PresetTable] may leave to her rav, where her minhag's own sefer settles nothing (ADR 0146). */
+sealed interface LeftToRav {
+    val name: String
+}
+
+/** What only a line sends her to her rav for, as it depends on what happened to her: it has no answer to save. */
+enum class RavLine : LeftToRav {
+    /** Whether a hefsek made after sunset counts for the day that ended. */
+    HEFSEK_AFTER_SUNSET,
+
+    /** Whether the night of day 30, after a period that began by day, moves mikvah night (BB 18 n. טו). */
+    DAY_30_AFTER_A_DAY_ONSET,
+
+    /** Whether seven clean days that a flight made shorter are enough. */
+    SEVEN_DAYS_END_SOONER,
+
+    /** Which place's times an onah has that a flight made begin sooner. */
+    ONAH_BEGINS_SOONER,
+
+    /** Whether a pattern that moves by steps, or comes every second month, is a vest kavua. */
+    STEPPING_PATTERNS,
+}
+
 /**
  * A question for her rav whose stricter side is a default until he answers (ADRs 0086, 0087). Its name is the stored
- * key of his answer: never rename one once released.
+ * key of his answer: never rename one once released, nor drop one that a phone may hold an answer to.
  */
-enum class RavQuestion {
+enum class RavQuestion : LeftToRav {
     /** A weekday vest is found at three periods, kept lechumra until the fourth (BB 30:1). */
     WEEKDAY_VEST,
 
@@ -47,9 +70,6 @@ enum class RavQuestion {
     /** Blood found on a bedikah three times on one date or interval sets a vest kept lechumra. */
     FINDINGS_SET_A_VEST,
 
-    /** Day 31 as her only day of onah beinonis keeps every rule of it. */
-    DAY_31_ALONE,
-
     /** Exemption from onah beinonis for long cycles is lost across a pregnancy, birth or miscarriage. */
     LONG_CYCLES_AFTER_A_PAUSE,
 
@@ -75,6 +95,6 @@ const val RAV_EACH_TIME = "each-time"
 /** The questions [answers] settle: all but those he is to be asked each time, which are raised again. */
 fun settled(answers: Map<RavQuestion, String>): Set<RavQuestion> = answers.filterValues { it != RAV_EACH_TIME }.keys
 
-/** Whether these settings leave [question] to her rav: one with no rule always, one with a rule where its cell does. */
-fun HalachicSettings.leavesToRav(question: RavQuestion): Boolean =
-    SettingsCodec.ruleFor(question) == null || question in leftToRav
+/** What is open for her rav now: what her base leaves to him, until he settles it, and what he is asked each time. */
+val HalachicSettings.openForRav: Set<LeftToRav>
+    get() = leftToRav + ravAnswers.keys - settled(ravAnswers)
