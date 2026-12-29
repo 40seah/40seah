@@ -21,6 +21,9 @@ kotlin {
             api(project(":store"))
             implementation(libs.kotlinx.coroutines.core)
         }
+        commonTest.dependencies {
+            implementation(project(":testkit"))
+        }
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
         }

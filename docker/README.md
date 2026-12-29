@@ -26,8 +26,8 @@ Dockerfile changed and starts this worktree's container. Compose recreates the c
 | `up` / `down` | starts (or brings up to date) or removes this worktree's container |
 | `shell` | opens a shell in the container (the default with no command) |
 | `gradle <args>` | runs `./gradlew <args>` in the worktree |
-| `quick` | `./gradlew quick`: ktlint and the JVM tests. Run it before every push |
-| `ci` | what CI's four Linux jobs run together: JVM, each Android app and iOS code (see `.github/workflows/ci.yml`) |
+| `quick` | `./gradlew quick`: ktlint and the JVM tests, while you work |
+| `ci` | what CI's Linux jobs run on a branch, together: JVM, each Android app with its lint and license check, iOS code and the relay's tests (see `.github/workflows/ci.yml`). Run it before every push; the pre-push hook does too |
 | `screenshots` | every module's JVM screenshot tests; images land in each module's `build/screenshots/` (for some, `gradle :<module>:jvmTest --tests ...`) |
 | `selftest` | shellcheck on these scripts and the Python tests of `ui.py` |
 | `emulator start` / `stop` / `wipe` | boots the emulator headless and waits for it; stops it; deletes the phone |
@@ -132,7 +132,8 @@ them. Nothing is published on host ports.
 A worktree's container may use 16 GB of memory and no swap. Past that the kernel kills a process in it, normally the
 largest: a build then fails with "Gradle build daemon disappeared unexpectedly", or the emulator is gone. The limit is
 for each container, not for all of them together, so on a 64 GB machine run heavy builds in at most three worktrees at
-once. A Gradle daemon idle for 15 minutes stops and gives its memory back.
+once. A Gradle daemon idle for one minute stops and gives its memory back. `quick`, `ci` and `screenshots` take turns
+over all worktrees: a second one waits for the first to end. `gradle <args>` does not wait.
 
 The one adb server runs in `fortyseah-net`, so removing a worktree's container never cuts off another's phone.
 `fortyseah-net` keeps the image it started on, since recreating it would cut every worktree off the network. After
@@ -140,9 +141,9 @@ a change to the platform-tools pin, run `down` in every worktree, then `docker r
 
 ## The relay
 
-The sync server ([relay/README.md](../relay/README.md)) is run with `docker compose` itself. Its tests are
-`docker compose -f relay/compose.yaml run --rm test`. To put it where the dev containers reach it, at
-`http://127.0.0.1:8787` inside them, run `docker/dev.sh up` first, then:
+The sync server ([relay/README.md](../relay/README.md)) is run with `docker compose` itself. Its tests, which
+`docker/dev.sh ci` runs too, are `docker compose -f relay/compose.yaml run --rm test`. To put it where the dev
+containers reach it, at `http://127.0.0.1:8787` inside them, run `docker/dev.sh up` first, then:
 
 ```sh
 docker compose -f relay/compose.yaml -f relay/compose.dev.yaml up -d --build relay

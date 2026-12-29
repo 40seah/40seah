@@ -23,8 +23,8 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestSetting
 import app.fortyseah.testing.add
 import app.fortyseah.testing.addEveryKind
-import app.fortyseah.testing.emptyDriver
 import app.fortyseah.testing.fileThatSets
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.homePlace
 import app.fortyseah.testing.restoreFrom
@@ -63,7 +63,7 @@ class SharedCalendarTest {
 
     @Test
     fun aStateThatCannotBeReadIsNotQuoted() {
-        val driver = emptyDriver().also { FortyseahDatabase.Schema.create(it) }
+        val driver = freshDriver()
         FortyseahDatabase(driver).metaQueries.put(LocalStore.SHARING_KEY, """{"pairing": "a synthetic secret"}""")
         val error = assertFailsWith<IllegalStateException> { LocalStore(driver, clock) }
         assertFalse("secret" in error.stackTraceToString(), error.stackTraceToString())
@@ -436,7 +436,7 @@ class SharedCalendarTest {
 
     @Test
     fun theStateIsKeptBetweenRuns() {
-        val driver = emptyDriver().also { FortyseahDatabase.Schema.create(it) }
+        val driver = freshDriver()
         val note = WaitingNote("", "box", "sealed", Note.STOPPED, CountedDays(days = 2, counted = 3))
         for (pairing in listOf(sending, sending.copy(silentSince = 2), showing, null)) {
             val state = ShareState(pairing, listOf(note), "https://sync.example", 15, endedThere = true, "status 503")

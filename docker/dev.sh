@@ -48,7 +48,13 @@ for volume in fortyseah-gradle fortyseah-sdk-images; do docker volume create "$v
 # Compose recreates the container only when its image or settings changed, which also stops its emulator.
 dev --progress quiet up -d dev
 
+# CI's fifth Linux job, the relay's own tests, runs in the relay's container.
+if [ "$cmd" = ci ]; then docker compose --progress quiet -f "$WORKTREE/relay/compose.yaml" run --rm test; fi
+
+# A terminal only where the input is one: the pre-push hook's is not.
+terminal=()
+[ -t 0 ] || terminal=(-T)
 case $cmd in
   up | image) ;;
-  *) dev exec ${APP:+-e "APP=$APP"} dev "$here/tools/inside.sh" "$cmd" "$@" ;;
+  *) dev exec "${terminal[@]}" ${APP:+-e "APP=$APP"} dev "$here/tools/inside.sh" "$cmd" "$@" ;;
 esac
