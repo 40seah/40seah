@@ -49,7 +49,7 @@ class PresetTable private constructor(
         preset: PresetId,
     ): Cell? = row.cells[preset] ?: preset.root?.let { cell(row, it) }
 
-    /** What [preset]'s cells leave to her rav ([LEFT_TO_HER_RAV]); what its own sefer settles is not among it. */
+    /** What [preset]'s cells leave to her rav ([LEFT_TO_HER_RAV]). */
     fun leftToRav(preset: PresetId): Set<LeftToRav> = left.getValue(preset)
 
     private val left: Map<PresetId, Set<LeftToRav>> by lazy {

@@ -612,10 +612,10 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
   - Who holds it: TK 17:28, p. שכא [26965:340]; a whole day lost at the date line does not count, 17:29, p. שכב [341], which the app does not do
   - Who holds otherwise: Wait out the missing hours: Kinyan Torah, as in the Chassidish cell
 - `shulchan-aruch`: She goes by the place where she is; with a note where they end sooner there than where the hefsek was: left to her rav **(owner's decision until it becomes a setting, ADR 0084; the note is still to go, ADR 0154)**
-  - Who holds it: She goes by the place where she is, though hours are missing: Minchas Shaul, p. קנב [629877:185] ("אפ"ה עלו לה ספירת נקיים ... דאין לך אלא מקומו ושעתו"); so no sefer found asks for the note. A whole day lost at the date line she does make up, p. קנג [186] and pp. קיג to קיד [146 to 147], which the app does not do
+  - Who holds it: The place where she is, though hours are missing: Minchas Shaul, p. קנב [629877:185] ("אפ"ה עלו לה ספירת נקיים ... דאין לך אלא מקומו ושעתו"). The note: BB 18:10, pp. רכא to רכב [241 to 242]; not the preset's own sefer, which rules without it. A whole day lost at the date line she does make up, p. קנג [186] and pp. קיג to קיד [146 to 147], which the app does not do
   - Who holds otherwise: Wait out the missing hours: Kinyan Torah, as in the Chassidish cell
 - `ovadia-yosef`: As the root: left to her rav **(owner's decision until it becomes a setting, ADR 0084; the note is still to go, ADR 0154)**
-  - Who holds it: She goes by the place where she is: TH 2, 13:2 note, p. רצו [655321:324] ("מותר לאשה לטבול ולשמש בליל שמיני לפי האופק שבארץ ישראל ... שאין לדון בזה אלא אחר מקומה ושעתה"); so he does not ask for the note. For a day lost at the date line, YT 184:26, p. קיא [115]
+  - Who holds it: The place where she is: TH 2, 13:2 note, p. רצו [655321:324] ("מותר לאשה לטבול ולשמש בליל שמיני לפי האופק שבארץ ישראל ... שאין לדון בזה אלא אחר מקומה ושעתה"). The note: BB 18:10, pp. רכא to רכב [241 to 242]; not his own sefarim, which rule without it. For a day lost at the date line, YT 184:26, p. קיא [115]
   - Who holds otherwise: as the root
 - `mordechai-eliyahu`: She goes by the place where she is **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: DT p. פז [96]: each day by its own sunset and sunrise
@@ -625,19 +625,19 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 - `chassidish`: It is kept by the place where she is, with a note where it begins sooner there than where her latest period was: left to her rav **(owner's decision until it becomes a setting, ADR 0084; its sefer's ruling is still to be built, ADR 0154)**
   - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]
-  - Who holds otherwise: Kept until it has ended in both places: NG Niddah 85:7, p. תשמט [52834:205], where a rav may be lenient in need, and which the preset follows where BB says to ask; Migdalos Merkachim (BB siman 9 after n. יא). Kept after nightfall for the hours the trip took from it: Shevet HaLevi 4:98:3, p. קלב [106851:139]. In doubt: Mishpatecha L'Yaakov CM 6, p. קלו [149]
+  - Who holds otherwise: Kept until it has ended in both places: NG Niddah 85:7, p. תשמט [52834:205], where a rav may be lenient in need, and which the preset follows where BB says to ask; Migdalos Merkachim (BB siman 9 after n. יא). Kept on into the night after for the hours that complete a whole onah: Shevet HaLevi 4:98:3, p. קלב [106851:139] ("כשיעור שעות משלימות עונה שלמה"), who writes it as a doubt and leans to it. In doubt: Mishpatecha L'Yaakov CM 6, p. קלו [149]
 - `general-ashkenazi`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084; its sefer's ruling is still to be built, ADR 0154)**
-  - Who holds it: BB, as for Chassidish; not SSH, which the preset follows, and whose ruling is beside this
-  - Who holds otherwise: Where the trip made the onah short, she makes up the hours it took: SSH 184:2:7, p. שפ [387] ("יש לחוש להחמיר להשלים הפרש השעות"), and p. יז [24], 184:2 n. ו
+  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]; not SSH, which the preset follows, and whose ruling is beside this
+  - Who holds otherwise: Where the trip made the onah short, she completes the hours: SSH 184:2:7, p. שפ [387] ("יש לחוש להחמיר להשלים הפרש השעות"), and p. יז [24], 184:2 n. ו ("כשיעור הבדל השעות להשלים עונה שלמה"), from Shevet HaLevi 4:98:3, p. קלב [106851:139]
 - `chabad`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084)**
-  - Who holds it: BB, as for Chassidish; no clear ruling found in a Chabad sefer. Hendel ch. 3, ו, p. 121 [85199:120], speaks only of a whole day lost at the date line
+  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]; no clear ruling found in a Chabad sefer. Hendel ch. 3, ו, p. 121 [85199:120], speaks only of a whole day lost at the date line
   - Who holds otherwise: By the place where she is alone, it seems ("לכאו'"): an article in Kovetz Divrei Torah 3, p. 61 [27740:60], from SAH 184 s.k. 12. The others as for Chassidish
 - `shulchan-aruch`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084; its sefer's ruling is still to be built, ADR 0154)**
-  - Who holds it: BB, as for Chassidish; not the preset's own sefarim, whose ruling is beside this
-  - Who holds otherwise: Kept until it has ended in both places, east or west: its own sefarim, Minchas Shaul, p. רפח [629877:321], and Divrei Benayahu siman 5, p. לו [148338:62], both from ROY; going east, the second has it only for a vest kavua, as ROY does
+  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]; not the preset's own sefarim, whose ruling is beside this
+  - Who holds otherwise: Kept until it has ended in both places, east or west: its own sefarim, Minchas Shaul, p. רפח [629877:321], and Divrei Benayahu siman 5, p. לו [148338:62], both from ROY; the first names no limit, and the second quotes ROY's, that going east it is only for a vest kavua
 - `ovadia-yosef`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084; its sefer's ruling is still to be built, ADR 0154)**
-  - Who holds it: BB, as for Chassidish; not his own sefarim, whose ruling is beside this
-  - Who holds otherwise: Kept until it has ended in both places: his own sefarim, TH 1, 2:19, p. קכז [655320:177]; THK 2:23, p. לח [37]. For a vest that is not kavua he is lenient when she went east: YT 184:25, p. קיא [115]
+  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]; not his own sefarim, whose ruling is beside this
+  - Who holds otherwise: Kept until it has ended in both places: his own sefarim, TH 1, 2:19 and its note, pp. קכז to קכט [655320:177 to 179]; THK 2:23, p. לח [37]. For a vest that is not kavua he is lenient when she went east: YT 184:25, p. קיא [115]
 - `mordechai-eliyahu`: It is kept by the place where she is **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: DT p. פז [96]: by the sunset and sunrise where she is
   - Who holds otherwise: as the root

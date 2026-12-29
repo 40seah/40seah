@@ -48,8 +48,9 @@ class TravelTest {
     private fun Timeline.soonerFlags() = flags.filter { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE }
 
     @Test
-    fun theOpenCycleTakesTheTimesOfWhereSheIsAndAsksARavOnlyWhereNoSeferRules() {
-        // The days end where she is: NG Niddah 59:13, p. תצג; SSH 196:11:3; TK 17:28; DT p. פז.
+    fun theOpenCycleTakesTheTimesOfWhereSheIsAndTwoMinhagimAskARav() {
+        // The days end where she is: NG Niddah 59:13, p. תצג; SSH p. רעט; TK 17:28; DT p. פז. So hold the two Sephardi
+        // minhagim that ask as well: Minchas Shaul, p. קנב; TH 2, 13:2 note. Their line is still to go (ADR 0154).
         PresetId.bases.forEach { preset ->
             val timeline = sampleSeparation().timelineAt(TestPlaces.jerusalem, preset)
             val clock = HalachicClock(Presets.of(preset).time)
