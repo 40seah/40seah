@@ -5,6 +5,7 @@ package app.fortyseah.data.sync
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.alloc
+import kotlinx.cinterop.cValue
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
@@ -74,7 +75,6 @@ internal class LocalServer(
             while (isActive) {
                 if (!hasCaller()) continue
                 val socket = accept(listener, null, null)
-                if (socket < 0) break
                 serve(socket)
                 close(socket)
             }
@@ -90,15 +90,14 @@ internal class LocalServer(
     fun stop() = serving.cancel()
 
     /** Waits for one only briefly, so that the loop sees when it is to stop. */
-    private fun hasCaller(): Boolean =
-        memScoped {
-            val asked =
-                alloc<pollfd> {
-                    fd = listener
-                    events = POLLIN.convert()
-                }
-            poll(asked.ptr, 1u, 50) > 0
-        }
+    private fun hasCaller(): Boolean {
+        val asked =
+            cValue<pollfd> {
+                fd = listener
+                events = POLLIN.convert()
+            }
+        return poll(asked, 1u, 50) > 0
+    }
 
     /** On a free port, which it gives. */
     private fun listen(): Int =
