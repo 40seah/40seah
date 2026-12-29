@@ -108,7 +108,10 @@ internal class SeparationWalk(
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
 
-    /** The mikvah of her last period since a birth or a miscarriage, not of a stain alone or in a pregnancy (TK 24:101). */
+    /**
+     * The mikvah of her last period since a birth or a miscarriage, not of a stain alone or in a pregnancy (TK 24:101);
+     * null where it was not entered.
+     */
     private var periodsMikvahDate: LocalDate? = null
     private var isPregnant = false
 
@@ -127,14 +130,16 @@ internal class SeparationWalk(
 
             EntryType.BIRTH, EntryType.MISCARRIAGE -> {
                 flags += Flag(FlagKind.LIFE_EVENT, e.at, e.id)
+                sighting(item, setsVestos = false)
                 record.birth(item, periodsMikvahDate)
                 periodsMikvahDate = null
                 isPregnant = false
-                sighting(item, setsVestos = false)
             }
 
             EntryType.PREGNANCY -> {
                 record.pregnancy(item, lastMikvahDate)
+                // Bleeding shortly before it was already in the pregnancy.
+                if (periodFrom?.let { isWeeksAfter(it, item) } == true) endPeriodWithNoMikvah()
                 isPregnant = true
             }
 
@@ -308,12 +313,20 @@ internal class SeparationWalk(
         isRestart: Boolean,
     ): LocalDate = sep.dayOf(item.moment, item.entry.type, isRestart)
 
+    /** The period still open, if there is one, is over: no mikvah of it was entered. */
+    private fun endPeriodWithNoMikvah() {
+        if (cycle != null && !isPregnant && record.isMoreThanAStain(checkNotNull(periodFrom))) periodsMikvahDate = null
+    }
+
     private fun startCycle(
         item: EntryMoment,
         isRestart: Boolean,
     ) {
         val e = item.entry
-        if (!isRestart || e.at >= checkNotNull(cycle?.sevenDaysEnd)) periodFrom = item.slot
+        if (!isRestart || e.at >= checkNotNull(cycle?.sevenDaysEnd)) {
+            endPeriodWithNoMikvah()
+            periodFrom = item.slot
+        }
         cycle?.let { cycles += it }
         val firstDay = firstDayOf(item, isRestart)
         val earliest = earliestHefsek(firstDay, isRestart)
@@ -337,11 +350,11 @@ internal class SeparationWalk(
     private fun hefsek(item: EntryMoment) {
         val e = item.entry
         val current = cycle
-        val day = clock.hefsekDate(item.moment, sep)
         if (state == PeriodKind.PERMITTED || current == null) {
             flags += Flag(FlagKind.HEFSEK_NOT_EXPECTED, e.at, e.id)
             return
         }
+        val day = clock.hefsekDate(item.moment, sep) { current.earliestHefsekDate }
         val tooEarly = day < current.earliestHefsekDate
         record.flows.last().hefsekMade(day, counts = !tooEarly)
         // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).

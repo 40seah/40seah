@@ -505,8 +505,9 @@ internal fun fractionRemaining(
     return (left.toFloat() / total).coerceIn(0f, 1f)
 }
 
-/** The reason to name on the Today screen, the first of [OnahReason]'s order. */
-private fun mainReason(onah: VesesOnah): OnahReason? = onah.reasons.minOfOrNull { kindOf(it) }
+/** The reason to name on the Today screen, the first of [OnahReason]'s order among those that keep the onah. */
+private fun mainReason(onah: VesesOnah): OnahReason? =
+    onah.reasons.filterNot(Reason::asksOnlyForABedikah).minOfOrNull(::kindOf)
 
 private fun kindOf(reason: Reason): OnahReason =
     when (reason) {

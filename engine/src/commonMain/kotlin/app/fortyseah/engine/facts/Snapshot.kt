@@ -21,6 +21,7 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.bedikahDate
 import app.fortyseah.engine.rules.bedikahDeadline
+import app.fortyseah.engine.rules.cycleAt
 import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.deadlines
@@ -265,7 +266,10 @@ class Snapshot internal constructor(
         type: EntryType,
         at: Instant,
         where: Place,
-    ): LocalDate = clock.entryDate(type, at, where, settings.separation)
+    ): LocalDate =
+        clock.entryDate(type, at, where, settings.separation) {
+            reaching(at, timeline, entries).cycleAt(at)?.earliestHefsekDate
+        }
 
     /** The civil date she most likely means by an entry of [type] at [at] in [where] ([HalachicClock.meantDate]). */
     fun meantDate(

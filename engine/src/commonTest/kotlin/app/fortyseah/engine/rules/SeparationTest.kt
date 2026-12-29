@@ -178,7 +178,8 @@ class SeparationTest {
             h.entries += Entry("h", EntryType.HEFSEK, at, brooklyn)
             val snapshot = Engine.snapshot(h.entries, settings, brooklyn, at)
             val t = h.timeline("2027-01-01", "2027-01-20", settings)
-            assertEquals(t.cycles.single().hefsekDate, snapshot.entryDate(EntryType.HEFSEK, at, brooklyn), "$at")
+            val counts = t.cycles.single().hefsekDate
+            if (counts != null) assertEquals(counts, snapshot.entryDate(EntryType.HEFSEK, at, brooklyn), "$at")
             return t
         }
 
@@ -192,6 +193,12 @@ class SeparationTest {
         assertEquals(LocalDate(2027, 1, 9), late.dayOne())
         assertEquals(listOf(FlagKind.HEFSEK_AFTER_SUNSET), late.flagKinds(), "with nothing to ask")
         assertEquals(LocalDate(2027, 1, 9), madeAt(last, Presets.of(PresetId.SHULCHAN_ARUCH)).dayOne())
+        // Of the day before the earliest it would be too early, though a little later it is of the earliest: so it is.
+        val onTheEarliest = madeAt(sunset(LocalDate(2027, 1, 5)) + 5.minutes)
+        assertEquals(LocalDate(2027, 1, 7), onTheEarliest.dayOne())
+        assertEquals(listOf(FlagKind.HEFSEK_AFTER_SUNSET), onTheEarliest.flagKinds())
+        val tooEarly = madeAt(sunset(LocalDate(2027, 1, 4)) + 5.minutes)
+        assertEquals(listOf(FlagKind.HEFSEK_TOO_EARLY), tooEarly.flagKinds())
     }
 
     @Test

@@ -147,12 +147,15 @@ internal class KavuaPatterns(
 
         fun dayOfMonth(s: Source): Int = clock.hebrewDate(s.slot.dayDate).dayOfMonth
 
-        /** Each chain of periods that [next] makes, [m] long, from its first period only. */
-        fun chains(next: (Source) -> Source?): List<List<Source>> {
+        /** Of each chain of periods that [next] makes, the first [m] in a row that [fit]. */
+        fun chains(
+            fit: (List<Source>) -> Boolean = { true },
+            next: (Source) -> Source?,
+        ): List<List<Source>> {
             val following = ks.associateWith(next)
-            return (ks - following.values.toSet())
-                .map { first -> generateSequence(first) { following[it] }.take(m).toList() }
-                .filter { it.size == m }
+            return (ks - following.values.toSet()).mapNotNull { first ->
+                generateSequence(first) { following[it] }.windowed(m).firstOrNull(fit)
+            }
         }
 
         // Past a month that has no such day, kept only lechumra by the setting.
@@ -174,12 +177,14 @@ internal class KavuaPatterns(
         }.forEach { record(KavuaKind.YOM_HACHODESH, dayOfMonth(it.first()), 0, it, pastAShortMonth(it)) }
         // Rosh Chodesh, not one date: on the 30th in one month and on the 1st in another (SSH 189:6:4; DTH 7:39).
         if (ves.roshChodeshVest != RoshChodeshVest.NOT_KEPT) {
-            chains { s -> months.nextRoshChodesh(s.slot.dayDate)?.firstNotNullOfOrNull { periodOn(it, like = s) } }
-                .filter { set ->
-                    val days = set.map(::dayOfMonth)
-                    days.distinct().size > 1 &&
-                        (ves.roshChodeshVest == RoshChodeshVest.EITHER_DAY || (days.first() == 1 && days.last() == 1))
-                }.forEach { record(KavuaKind.ROSH_CHODESH, 0, 0, it) }
+            fun fits(set: List<Source>): Boolean {
+                val days = set.map(::dayOfMonth)
+                return days.distinct().size > 1 &&
+                    (ves.roshChodeshVest == RoshChodeshVest.EITHER_DAY || (days.first() == 1 && days.last() == 1))
+            }
+            chains(::fits) { s ->
+                months.nextRoshChodesh(s.slot.dayDate)?.firstNotNullOfOrNull { periodOn(it, like = s) }
+            }.forEach { record(KavuaKind.ROSH_CHODESH, 0, 0, it) }
         }
         // Sirug: the same day every few months, with no period on it in the months between.
         chains { s ->

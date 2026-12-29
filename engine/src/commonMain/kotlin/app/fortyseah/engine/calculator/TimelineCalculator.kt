@@ -139,13 +139,17 @@ internal class TimelineCalculator(
         bedikos.flagBeforeSunrise(cycles)
         val builder = OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis, openForRav)
 
+        val kept = onMikvahNight.withoutSetAside(cycles, vestos.onahs)
+        // A bedikah that alone is asked for on a day is asked for on an onah she keeps then too.
+        val withChecks = kept.mapValues { (slot, reasons) -> reasons + vestos.checks[slot].orEmpty() }
+
         val pendingShailahs =
             walk.pendingShailahs.map { pending(it, cycles) }
 
         return Timeline(
             periods = walk.periods.filter { it.start < rangeEnd && (it.end == null || it.end > rangeStart) },
-            onahs = builder.build(onMikvahNight.withoutSetAside(cycles, vestos.onahs), rangeStart, rangeEnd),
-            checks = builder.build(vestos.checks, rangeStart, rangeEnd),
+            onahs = builder.build(withChecks, rangeStart, rangeEnd),
+            checks = builder.build(vestos.checks - kept.keys, rangeStart, rangeEnd),
             cycles =
                 cycles
                     .mapIndexed { i, c -> c.copy(mikvahHeld = mikvahHeld(c, cycleEnd(cycles, i), pendingShailahs)) }

@@ -415,9 +415,12 @@ class OnahRulesTest {
         }
 
     /** The vestos kept in the 40 days after a period on [date], after which nothing is entered. */
-    private fun History.keptAfter(date: String): Set<String> {
+    private fun History.keptAfter(
+        date: String,
+        settings: HalachicSettings = byHerCycles,
+    ): Set<String> {
         val from = LocalDate.parse(date)
-        val onahs = timeline("$from", "${from.plusDays(40)}", byHerCycles).onahs
+        val onahs = timeline("$from", "${from.plusDays(40)}", settings).onahs
         return onahs.flatMap { it.kinds() }.toSet() intersect setOf("beinonis30", "hachodesh")
     }
 
@@ -429,6 +432,39 @@ class OnahRulesTest {
         assertEquals(emptySet(), h.keptAfter("2027-07-01"))
         val all = h.timeline("2027-01-01", "2027-07-31", byHerCycles)
         assertFalse(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in all.ravQuestions())
+    }
+
+    @Test
+    fun whatHerCyclesSetEndsAtAPauseAloneWhereItIsKeptAgainAfterOne() {
+        // R. Willig's cycles over R. Ovadia Yosef's preset, which leaves the pause to her rav.
+        val roy = Presets.of(PresetId.OVADIA_YOSEF)
+        val overRoy =
+            customVestos(PresetId.OVADIA_YOSEF) {
+                it.copy(onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30_OR_BY_29)
+            }
+        assertEquals(LongCyclesAfterAPause.KEPT_AGAIN, roy.vestos.longCyclesAfterAPause)
+
+        fun History.asksOfAPause() =
+            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in timeline("2027-01-01", "2027-07-31", overRoy).ravQuestions()
+        // Bleeding again in the same period, and a period that sets no vest kavua.
+        val again = pastDay31().apply { hefsek("2027-05-12T15:00") }
+        again.sighting("2027-05-19T10:00")
+        val setsNone = pastDay31().apply { sighting("2027-05-25T10:00") }
+        setsNone.entries[4] = setsNone.entries[4].copy(countsForKavua = false)
+        for ((date, h) in listOf("2027-05-19" to again, "2027-05-25" to setsNone)) {
+            assertFalse("beinonis30" in h.keptAfter(date, overRoy), date)
+            assertFalse(h.asksOfAPause(), date)
+        }
+        val paused = pastDay31().apply { add(EntryType.MISCARRIAGE, "2027-05-20T10:00") }
+        paused.sighting("2027-07-01T10:00")
+        assertTrue("beinonis30" in paused.keptAfter("2027-07-01", overRoy))
+        assertTrue(paused.asksOfAPause())
+        // Noted, the way of the app when he answered: kept again, with nothing to ask.
+        val noted = SettingsCodec.withRavAnswers(overRoy, mapOf(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE to RAV_NOTED))
+        assertTrue("beinonis30" in paused.keptAfter("2027-07-01", noted))
+        assertFalse(
+            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in paused.timeline("2027-01-01", "2027-07-31", noted).ravQuestions(),
+        )
     }
 
     @Test
@@ -1137,6 +1173,8 @@ class OnahRulesTest {
         val kislev = "day of 2027-12-01"
         assertEquals(listOf("kavua-hachodesh1"), h.timeline("2027-12-01", "2027-12-01").kinds(kislev))
         h.add(EntryType.PREGNANCY, "2027-11-10T10:00")
+        // Entered once more, it stops them no later.
+        h.add(EntryType.PREGNANCY, "2027-12-05T10:00")
         PresetId.bases.forEach {
             assertTrue(h.keepsTheFirstOfCheshvan(it), it.key)
             assertTrue(h.timeline("2027-12-01", "2027-12-01", Presets.of(it)).kinds(kislev).isEmpty(), it.key)
@@ -1202,6 +1240,9 @@ class OnahRulesTest {
                 mikvah("2027-09-10T22:30")
             }
         likeABirth("a stain", stain)
+        // Nor does a stain with no mikvah after it leave them unknown.
+        val stainAlone = kavuaOfThe1stAndHerMikvah().apply { shailah("2027-08-30T10:00", ShailahOutcome.NIDDAH) }
+        likeABirth("a stain with no mikvah", stainAlone)
         // Nor from one after bleeding in the pregnancy.
         val bled =
             kavuaOfThe1stAndHerMikvah().apply {
@@ -1211,23 +1252,72 @@ class OnahRulesTest {
                 mikvah("2027-09-26T22:30")
             }
         likeABirth("bleeding in the pregnancy", bled)
+        // Nor does bleeding in it with no mikvah, also when it was entered only after that.
+        val bledSince =
+            kavuaOfThe1stAndHerMikvah().apply {
+                add(EntryType.PREGNANCY, "2027-09-12T12:00")
+                sighting("2027-09-14T10:00")
+            }
+        likeABirth("bleeding with no mikvah", bledSince)
+        val enteredAfter =
+            kavuaOfThe1stAndHerMikvah().apply {
+                sighting("2027-09-14T10:00")
+                add(EntryType.PREGNANCY, "2027-09-17T12:00")
+            }
+        likeABirth("bleeding just before it was entered", enteredAfter)
+    }
+
+    @Test
+    fun theDaysToAMiscarriageAreNotKnownWhereTheMikvahOfHerLastPeriodWasNotEntered() {
+        // A period on 10 September with no mikvah: from that of the one before it, it would be day 56.
+        val h = kavuaOfThe1stAndHerMikvah().apply { sighting("2027-09-10T10:00") }
+        val pregnant = kavuaOfThe1stAndHerMikvah().apply { sighting("2027-09-10T10:00") }
+        pregnant.add(EntryType.PREGNANCY, "2027-09-30T12:00")
+        // Two periods with none.
+        val two = kavuaOfThe1stAndHerMikvah().apply { sightings("10:00", "2027-08-31", "2027-09-24") }
+        listOf(h, pregnant, two).forEachIndexed { i, history ->
+            history.add(EntryType.MISCARRIAGE, "2027-10-10T10:00")
+            likeABirth.forEach { assertTrue(history.keepsTheFirstOfCheshvan(it), "$i, ${it.key}") }
+        }
+        // The bleeding of the miscarriage itself is no such period.
+        val itsOwn = kavuaOfThe1stAndHerMikvah().apply { sighting("2027-10-08T10:00") }
+        itsOwn.add(EntryType.MISCARRIAGE, "2027-10-10T10:00")
+        likeABirth.forEach { assertFalse(itsOwn.keepsTheFirstOfCheshvan(it), it.key) }
     }
 
     @Test
     fun theDaysToAnotherMiscarriageCountFromTheMikvahAfterTheOneBefore() {
-        // The first, in a pregnancy, on day 40; the second on day 44 from its mikvah, with no period between.
-        val h =
-            kavuaOfThe1stAndHerMikvah().apply {
-                add(EntryType.PREGNANCY, "2027-09-20T12:00")
-                add(EntryType.MISCARRIAGE, "2027-09-24T10:00")
-                hefsek("2027-09-30T17:00")
-                mikvah("2027-10-07T21:00")
+        // The first, in a pregnancy, on day 40, with a stain the day before it or none; the second on day 44 from its
+        // mikvah, with no period between, its pregnancy entered or not.
+        for (stain in listOf(false, true)) {
+            for (pregnancy in listOf(false, true)) {
+                val h =
+                    kavuaOfThe1stAndHerMikvah().apply {
+                        add(EntryType.PREGNANCY, "2027-09-20T12:00")
+                        if (stain) shailah("2027-09-23T10:00", ShailahOutcome.NIDDAH)
+                        add(EntryType.MISCARRIAGE, "2027-09-24T10:00")
+                        hefsek("2027-09-30T17:00")
+                        mikvah("2027-10-07T21:00")
+                    }
+                val case = "stain $stain, pregnancy $pregnancy"
+                likeABirth.forEach { assertTrue(h.keepsTheFirstOfCheshvan(it), "$case, ${it.key}") }
+                if (pregnancy) h.add(EntryType.PREGNANCY, "2027-11-10T12:00")
+                h.add(EntryType.MISCARRIAGE, "2027-11-20T10:00")
+                likeABirth.forEach {
+                    val kept = h.timeline("2027-11-20", "2028-01-10", Presets.of(it)).vestSlots()
+                    assertEquals(emptyList(), kept, "$case, ${it.key}")
+                }
             }
-        likeABirth.forEach { assertTrue(h.keepsTheFirstOfCheshvan(it), it.key) }
-        h.add(EntryType.MISCARRIAGE, "2027-11-20T10:00")
-        likeABirth.forEach {
-            assertTrue(h.timeline("2027-11-20", "2028-01-10", Presets.of(it)).vestSlots().isEmpty(), it.key)
         }
+    }
+
+    @Test
+    fun bleedingOfABirthThatAStainBeganIsNoPeriodAfterIt() {
+        val h = kavuaOfThe1st().apply { add(EntryType.PREGNANCY, "2027-08-20T12:00") }
+        h.shailah("2028-04-30T10:00", ShailahOutcome.NIDDAH)
+        h.add(EntryType.BIRTH, "2028-05-01T10:00")
+        h.sighting("2028-05-03T10:00")
+        assertEquals(emptyList(), h.timeline("2028-05-03", "2028-07-10").vestSlots())
     }
 
     @Test

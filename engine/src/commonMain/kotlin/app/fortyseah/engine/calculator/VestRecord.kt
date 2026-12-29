@@ -26,11 +26,12 @@ internal class Flow(
     val start: OnahSlot,
     /** Where the period it is in began: bleeding again before its seven clean days are over is still of it. */
     val period: OnahSlot,
-    /** A birth or miscarriage began it. */
-    val ofBirth: Boolean,
     /** The first day a hefsek could end it. */
     private val earliestHefsek: LocalDate,
 ) {
+    /** Of a birth or a miscarriage, which began it or came in it. */
+    var ofBirth: Boolean = false
+
     /** The day of the hefsek that ended it, also one that did not count for the period. */
     var hefsek: LocalDate? = null
         private set
@@ -110,8 +111,9 @@ internal class Pause(
         datesKept += Stretch(from)
     }
 
+    /** From [from], or sooner where a pregnancy was to stop them sooner. */
     fun stopDates(from: OnahSlot) {
-        datesKept.lastOrNull()?.takeIf { it.isOpen }?.until = from
+        datesKept.lastOrNull()?.run { until = until?.coerceAtMost(from) ?: from }
     }
 
     /** Whether a vest kavua of a date is stopped on [slot]. */
@@ -194,14 +196,15 @@ internal class VestRecord(
     fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
 
     /**
-     * A birth or a miscarriage: vestos stop from it, and the months after it are counted by the setting. A miscarriage
-     * is on a day of the pregnancy counted from [mikvahDay], that of her last period, if it is known.
+     * A birth or a miscarriage, in the flow in progress: vestos stop from it, and the months after it are counted by the
+     * setting. A miscarriage is on a day of the pregnancy counted from [mikvahDay], that of her last period, if known.
      */
     fun birth(
         item: EntryMoment,
         mikvahDay: LocalDate?,
     ) {
         val e = item.entry
+        flows.last().ofBirth = true
         // A pregnancy that has not stopped them yet never will.
         openPause?.takeIf { it.from > item.slot }?.let(pauses::remove)
         // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
@@ -278,8 +281,7 @@ internal class VestRecord(
         period: OnahSlot,
         earliestHefsek: LocalDate,
     ) {
-        val type = onset.entry.type
-        flows += Flow(onset.slot, period, type == EntryType.BIRTH || type == EntryType.MISCARRIAGE, earliestHefsek)
+        flows += Flow(onset.slot, period, earliestHefsek)
     }
 
     /** Sets vestos from [onset], the start of the bleeding of the flow in progress, unless it sets none. */

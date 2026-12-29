@@ -45,8 +45,8 @@ fun HalachicClock.dayInProgress(
 ): LocalDate = classify(at, place).takeIf { it.onah == Onah.DAY }?.dayDate ?: place.dateOf(at)
 
 /**
- * The civil date an entry of [type] at [at] is for: a hefsek, the day it counts for by [sep]; a mikvah, the evening its
- * night began; any other, its own date, where the day's card lists it (what day a bedikah is for: [bedikahDate]).
+ * The civil date an entry of [type] at [at] is for: a hefsek, the day it counts for ([hefsekDate]); a mikvah, the evening
+ * its night began; any other, its own date, where the day's card lists it (what day a bedikah is for: [bedikahDate]).
  */
 @EngineOnly
 fun HalachicClock.entryDate(
@@ -54,21 +54,29 @@ fun HalachicClock.entryDate(
     at: Instant,
     place: Place,
     sep: SeparationRules,
-): LocalDate = if (type == EntryType.HEFSEK) hefsekDate(classify(at, place), sep) else meantDate(type, at, place)
+    earliestHefsek: () -> LocalDate?,
+): LocalDate =
+    if (type == EntryType.HEFSEK) hefsekDate(classify(at, place), sep, earliestHefsek) else meantDate(type, at, place)
 
-/** The civil date of the day a hefsek at [moment] counts for, by [sep]. */
+/**
+ * The civil date of the day a hefsek at [moment] counts for, by [sep]: just after sunset the day that ended, unless it
+ * is before the [earliest] she can make one, for which it would be no hefsek at all.
+ */
 @EngineOnly
 fun HalachicClock.hefsekDate(
     moment: HalachicMoment,
     sep: SeparationRules,
+    earliest: () -> LocalDate?,
 ): LocalDate {
     val meant = moment.meantDate(EntryType.HEFSEK)
+    if (meant == moment.dayDate) return meant
     val until =
         when (sep.hefsekAfterSunset) {
             HefsekAfterSunset.LATER_DAY -> null
             HefsekAfterSunset.EARLIER_DAY_13_AND_A_HALF_MINUTES -> threeQuartersOfAMilAfterSunset(meant, moment.place)
         }
-    return if (until != null && moment.instant <= until) meant else moment.dayDate
+    val countsForMeant = until != null && moment.instant <= until && earliest().let { it == null || meant >= it }
+    return if (countsForMeant) meant else moment.dayDate
 }
 
 /**

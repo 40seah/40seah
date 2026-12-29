@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
+import app.fortyseah.testing.at
 import app.fortyseah.testing.askedEachTime
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.hebrewDay
@@ -1008,6 +1009,54 @@ class KavuaTest {
         val twoOnahs =
             byDay(roshChodeshNissan, thirtiethOfNissan).apply { sighting("2027-06-05T22:00") }
         assertEquals(emptyList(), kinds(twoOnahs))
+    }
+
+    @Test
+    fun threeRoshChodeshThatFitSetAVestThoughOneThatDoesNotCameJustBefore() {
+        fun setOn(
+            preset: PresetId,
+            vararg dates: LocalDate,
+        ): List<LocalDate> {
+            val t = byDay(*dates).timeline("2027-08-05", "2027-12-31", Presets.of(preset))
+            val set = t.kavuahs.filter { it.pattern.kind == KavuaKind.ROSH_CHODESH }.map { it.setAt }
+            return dates.filter { it.at(10) in set }
+        }
+        val firstOfIyar = LocalDate(2027, 5, 8)
+        val thirtiethOfSivan = LocalDate(2027, 7, 5)
+        val firstOfAv = LocalDate(2027, 8, 4)
+        // Chassidish asks for the 1st, the 30th and the 1st: here after another 1st, and after a 30th.
+        assertEquals(
+            listOf(roshChodeshSivan),
+            setOn(
+                PresetId.CHASSIDISH,
+                LocalDate(2027, 3, 10),
+                roshChodeshNissan,
+                thirtiethOfNissan,
+                roshChodeshSivan,
+            ),
+        )
+        assertEquals(
+            listOf(firstOfAv),
+            setOn(PresetId.CHASSIDISH, thirtiethOfNissan, roshChodeshSivan, thirtiethOfSivan, firstOfAv),
+        )
+        // The others any three on both days: here after three on the 1st, a vest of that date.
+        (PresetId.bases - PresetId.CHABAD - PresetId.CHASSIDISH).forEach {
+            assertEquals(
+                listOf(thirtiethOfSivan),
+                setOn(it, roshChodeshNissan, firstOfIyar, roshChodeshSivan, thirtiethOfSivan),
+                it.key,
+            )
+        }
+    }
+
+    @Test
+    fun aVestOfRoshChodeshSetAsideComesBackWithAPeriodOnTheFirstOfItsTwoDays() {
+        val rules = Presets.of(PresetId.CHASSIDISH).uprootedByPasses()
+        val h = byDay(roshChodeshNissan, thirtiethOfNissan, roshChodeshSivan)
+        // Tammuz, Av and Elul passed; then 30 Tishrei, with Kislev and Teves of two days next.
+        h.sighting("2027-10-31T10:00")
+        val kept = h.timeline("2027-11-01", "2027-12-31", rules).keptForRoshChodesh()
+        assertEquals(listOf("2027-11-30", "2027-12-01", "2027-12-30", "2027-12-31").map { "day of $it" }, kept)
     }
 
     @Test

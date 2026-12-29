@@ -63,8 +63,8 @@ internal class OnahBuilder(
                     } else {
                         ONE_BEDIKAH
                     }
-                // An onah kept before a vest that is also a vest of its own lists that vest first.
-                val ordered = reasons.sortedBy { it is Reason.Before }
+                // An onah kept before a vest that is also a vest of its own lists that vest first; last what keeps none.
+                val ordered = reasons.sortedWith(compareBy({ it.asksOnlyForABedikah }, { it is Reason.Before }))
                 VesesOnah(
                     slot = slot,
                     hebrewDate = clock.hebrewDate(slot.dayDate),

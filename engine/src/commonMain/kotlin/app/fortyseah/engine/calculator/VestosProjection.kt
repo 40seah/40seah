@@ -26,7 +26,7 @@ import kotlinx.datetime.LocalDate
 internal class Vestos(
     /** Those she keeps. */
     val onahs: Map<OnahSlot, List<Reason>>,
-    /** Those that ask only for a bedikah, where no other vest is kept. */
+    /** Those that ask only for a bedikah, also where another vest is kept. */
     val checks: Map<OnahSlot, List<Reason>>,
 )
 
@@ -281,7 +281,7 @@ internal class VestosProjection(
                 flags += Flag.ask(RavQuestion.ONAH_BEFORE_BEINONIS, s.at, s.id)
             }
         }
-        return Vestos(found, checks - found.keys)
+        return Vestos(found, checks)
     }
 
     /**
@@ -436,19 +436,27 @@ internal class VestosProjection(
             val asAVestKavua = ves.onahBeinonisLongCycles.asAVestKavua
             val s = record.sources[i]
             waits = asAVestKavua && s.whileStopped
-            if (s.segment != segment) recent.clear()
-            segment = s.segment
-            val days = if (asAVestKavua) record.sources.cycleForKavuaAt(i) else record.sources.daysAt(i)
-            // With none after a pause, her cycles start again, and by the setting what they set aside.
-            if (days == null) {
+            if (s.segment != segment) {
+                // After a pause her cycles start again, and by the setting what they set aside.
+                segment = s.segment
+                recent.clear()
                 fromBeforeAPause = true
-                val ended = side != null && ves.longCyclesAfterAPause == LongCyclesAfterAPause.KEPT_AGAIN
-                if (ended) side = null
-                return ended
+                if (side != null && ves.longCyclesAfterAPause == LongCyclesAfterAPause.KEPT_AGAIN) {
+                    side = null
+                    return true
+                }
             }
+            val days =
+                (if (asAVestKavua) record.sources.cycleForKavuaAt(i) else record.sources.daysAt(i)) ?: return false
             recent.addLast(days)
             if (recent.size > inARow) recent.removeFirst()
-            off = if (side?.invoke(days) == true) 0 else off + 1
+            off =
+                when {
+                    side?.invoke(days) == true -> 0
+                    // Bleeding again in a pregnancy is no cycle that ends what was set before it (inferred).
+                    s.whileStopped && fromBeforeAPause -> off
+                    else -> off + 1
+                }
             // Set aside until as many come off that side; where days from day 30 decide, until one does.
             val until = if (ves.onahBeinonisLongCycles.daysAway == null) inARow else 1
             val set = sides.firstOrNull { recent.size == inARow && recent.all(it) }

@@ -278,7 +278,7 @@ internal class KavuaFinder(
                     when {
                         k.uprootedAt != null -> {
                             // Nothing after the last entry can bring it back.
-                            if (slot > record.known) return
+                            if (due.first() > record.known) return
                             if (on != null && comesBack(on)) hit(on) else return@repeat
                         }
 
