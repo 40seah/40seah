@@ -191,6 +191,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                 mapOf(
                     "zmanim-changed" to named(changed()) { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) },
                     "help-chanukah" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.CHANUKAH) } },
+                    "help-alerts" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.ALERTS) } },
                     "help-rounding" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.ROUNDING) } },
                     "preset" to named(model()) { PresetQuestion(it, it.progress(SetupStep.PRESET), onBack = {}) },
                 ),

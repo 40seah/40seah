@@ -90,6 +90,7 @@ internal fun AlertsPage(
         Modifier.fillMaxWidth().padding(top = Space.Large),
     )
     if (alerts.isNotEmpty() && !isHeldBack) Permissions(model, isExact)
+    HelpRow(model, HelpTopic.ALERTS)
 }
 
 @Composable
@@ -160,7 +161,7 @@ internal fun AlertsOfZman(
     model: LuachModel,
     zman: DayZman,
 ) {
-    val his = remember(zman, model.revision) { model.alerts.alerts.filter { it.of.isOf(zman) } }
+    val his = remember(zman, model.revision) { model.alerts.of(zman) }
     val set = his.map { dateLineText(listOfNotNull(wordsText(it.how), if (it.isOn) null else onOff(false))) }
     ListRow(
         stringResource(Res.string.alert_for_zman),
@@ -177,8 +178,6 @@ internal fun AlertsOfZman(
         },
     )
 }
-
-private fun AlertOf.isOf(zman: DayZman) = this is AlertOf.OfZman && this.zman == zman
 
 /** The next [count] times [alert] rings. */
 @Composable

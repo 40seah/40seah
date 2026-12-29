@@ -1,6 +1,6 @@
 # 0139. The zmanim app's Today: a banner of cards over tiles he arranges
 
-- Status: Accepted
+- Status: Accepted, amended by [0147](0147-alerts-before-a-zman.md)
 - Date: 2026-12-28
 - Amends: [0126](0126-every-zman-and-its-strict-minute.md), [0132](0132-the-zmanim-app.md)
 
