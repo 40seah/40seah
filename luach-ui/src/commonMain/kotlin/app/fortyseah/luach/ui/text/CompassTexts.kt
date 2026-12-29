@@ -2,12 +2,12 @@ package app.fortyseah.luach.ui.text
 
 import androidx.compose.runtime.Composable
 import app.fortyseah.design.text.dateLineText
+import app.fortyseah.design.text.named
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.allStringResources
 import app.fortyseah.luach.ui.res.compass_mizrach
 import app.fortyseah.luach.ui.res.compass_unknown
 import app.fortyseah.luach.ui.res.compass_yerushalayim_mark
-import app.fortyseah.design.text.named
 import app.fortyseah.zmanim.Mark
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.compassPoint

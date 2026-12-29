@@ -54,6 +54,7 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
+  - `Dial`: the widest the compass is drawn.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
   - `DatePicker`: how wide Material's date picker always is, so a narrower window draws it smaller.
   - `ClockWindow`: the shortest window with room for the clock `TimeDialog` shows.
@@ -651,6 +652,11 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `moladText`: a molad as it is announced, "Thursday night, 11:55 PM and 5 chalakim".
 - `shareText`: a day's times as a text to send.
 - `namedTimeText`: a zman's name and its time, "Shkiah: 4:36 PM".
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/CompassTexts.kt`
+
+- `markName`: what the compass points out, Yerushalayim or mizrach.
+- `directionText`: "Southeast · 127°", or that the direction is not known.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/AlertTexts.kt`
 
@@ -1407,6 +1413,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `Place.facing`, `Facing`: which way one faces for davening there, by the user's `FacingChoice` (ADR 0157): what there
   is to point out, `marks`, and the direction of each, `degreesOf`.
+- `Line`, `Mark`, `Whereabouts`: how Yerushalayim's direction is worked out, what the compass points out, and whether a
+  place is abroad, in Eretz Yisroel or in Yerushalayim.
 - `CompassPoint`, `compassPoint`: the nearest of the eight directions, for so many degrees.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Limud.kt`
