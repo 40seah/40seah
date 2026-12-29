@@ -13,10 +13,10 @@ enum class RavLine : LeftToRav {
     /** Whether the night of day 30, after a period that began by day, moves mikvah night (BB 18 n. טו). */
     DAY_30_AFTER_A_DAY_ONSET,
 
-    /** Whether seven clean days that a flight made shorter are enough. */
+    /** Whether seven clean days that a trip made shorter are enough. */
     SEVEN_DAYS_END_SOONER,
 
-    /** Which place's times an onah has that a flight made begin sooner. */
+    /** Which place's times an onah has that a trip made begin sooner. */
     ONAH_BEGINS_SOONER,
 
     /** Whether a pattern that moves by steps, or comes every second month, is a vest kavua. */
