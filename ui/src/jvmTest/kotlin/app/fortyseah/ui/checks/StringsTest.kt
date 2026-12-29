@@ -63,7 +63,7 @@ class StringsTest {
         }
     }
 
-    /** One written in strings.xml would need a Yiddish text, and one in Yiddish would replace the Hebrew (ADR 0155). */
+    /** One written in strings.xml would need a Yiddish text, and one in Yiddish would replace the Hebrew (ADR 0158). */
     @Test
     fun everyMekorosTextIsInItsOwnFileAndNoneInYiddish() {
         val (mekoros, others) = files(ENGLISH).partition { it.name == MEKOROS }

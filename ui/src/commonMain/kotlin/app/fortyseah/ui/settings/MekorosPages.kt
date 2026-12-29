@@ -2,16 +2,19 @@ package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
 import app.fortyseah.design.parts.FoldingRow
+import app.fortyseah.design.parts.IconAction
 import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.RowFrame
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.TitledNote
+import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
+import app.fortyseah.ui.mekoros
 import app.fortyseah.ui.model.Holder
 import app.fortyseah.ui.model.psakim
 import app.fortyseah.ui.rememberHalachic
@@ -23,9 +26,19 @@ import app.fortyseah.ui.res.mekoros_other
 import app.fortyseah.ui.res.mekoros_what
 import app.fortyseah.ui.res.mekoros_yours
 import app.fortyseah.ui.res.settings_custom
+import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.source_label
 import app.fortyseah.zmanim.MinhagGroup
 import org.jetbrains.compose.resources.stringResource
+
+/** The question mark at the top of [card]'s page, which opens its sources; nothing on a card with none. */
+@Composable
+internal fun MekorosMark(
+    model: AppModel,
+    card: Card,
+) = card.mekoros?.let { sources ->
+    IconAction(LineIcon.QUESTION, stringResource(Res.string.settings_sources), { model.pages.open(sources) })
+}
 
 /** Help, Mekoros: the groups of minhagim, then the topics of the halachos. */
 @Composable

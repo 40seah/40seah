@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Help, Mekoros: every text of it and only those. Hebrew is in values-he, and the build copies it for Yiddish (ADR 0155).
+  Help, Mekoros: every text of it and only those. Hebrew is in values-he, and the build copies it for Yiddish (ADR 0158).
   A halacha's are mekoros_<rule>_what, _<preset> and _other; one that is not written yet is simply not shown.
 -->
 <resources>

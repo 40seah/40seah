@@ -214,7 +214,7 @@ fun SettingCard(
     if (card == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
     if (card == CardKind.ENTRY_PLACE) return EntryPlacePage(model, onBack = back)
     if (card == CardKind.TOUR) return Tour(model, onClose = back)
-    CardPage(stringResource(card.title), back) {
+    CardPage(stringResource(card.title), back, end = { MekorosMark(model, card) }) {
         when (card) {
             CardKind.LANGUAGE -> {
                 LanguageChoices(platform)

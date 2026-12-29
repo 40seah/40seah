@@ -7,7 +7,8 @@ part of this.
   with the formatters in docs/HELPERS.md "Text" (`timeText`, `shortDateText` and the rest), never by hand.
 - Every new key goes in `values`, `values-he` and `values-yi` in the same change, with the same key. Write the
   Hebrew and Yiddish yourself and say in the pull request that a native speaker must check them. Never leave
-  English in the Hebrew or Yiddish file as a stand-in.
+  English in the Hebrew or Yiddish file as a stand-in. Only 40seah's `mekoros.xml` has no Yiddish: a phone in Yiddish
+  shows its Hebrew, which the build copies (ADR 0158).
 - Android's `iw` and `ji` folders are copied by the build. Never edit or add them by hand.
 - A key lives in the lowest module that shows it, once. Never write the same text under two keys.
 - English spells שבת "Shabbos" and "Motzei Shabbos", never "Shabbat", as KosherKotlin does (ADR 0121, `StringsTest`);

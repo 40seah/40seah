@@ -1,12 +1,15 @@
 package app.fortyseah.ui
 
+import androidx.compose.runtime.Composable
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.headingsDrawn
+import app.fortyseah.screenkit.nodesDrawn
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.ui.model.psakim
@@ -14,6 +17,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.mekoros_as
 import app.fortyseah.ui.res.mekoros_other
 import app.fortyseah.ui.res.mekoros_yours
+import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.source_label
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.groupTitle
@@ -35,6 +39,7 @@ import kotlin.time.Instant
 class MekorosTest : ScreenshotTests() {
     private val model = sampleModel(Instant.parse("2026-12-11T17:00:00Z"))
     private val duringTheOnah = Card.Halacha("vestos.during-the-onah")
+    private val rule = Card.Rule(duringTheOnah.key)
 
     private fun textsOn(card: Card): List<String> = textsDrawn { SettingCard(card, model, NoPlatform) }
 
@@ -155,4 +160,40 @@ class MekorosTest : ScreenshotTests() {
             }
         }
     }
+
+    @Test
+    fun everyRuleOfCustomLeadsToItsOwnHalacha() =
+        SettingsCodec.rules.forEach { assertEquals(Card.Halacha(it.key), Card.Rule(it.key).mekoros) }
+
+    @Test
+    fun onlyPagesWithSourcesHaveAQuestionMark() {
+        model.settings.choosePreset(PresetId.CUSTOM)
+        val withOne = listOf(CardKind.MINHAG, CardKind.CUSTOM, Card.SearchedRule(duringTheOnah.key), rule)
+        val without = listOf(CardKind.SOURCES, CardKind.HOW_TO, CardKind.BEDIKOS, duringTheOnah)
+        val mark = string(Res.string.settings_sources)
+        (withOne + without).forEach { card ->
+            val icons = nodesDrawn(content = { SettingCard(card, model, NoPlatform) }, read = ::descriptionsOf)
+            assertEquals(card in withOne, mark in icons, "$card")
+        }
+    }
+
+    /** One of each kind of page, and a rule's under Custom for its question mark. */
+    private val pages =
+        mapOf(
+            "front" to CardKind.SOURCES,
+            "group" to Card.MekorosGroup(MinhagGroup.SEPHARDI),
+            "minhag" to Card.MekorosMinhag(PresetId.OVADIA_YOSEF),
+            "topic" to Card.MekorosTopic(RuleGroup.ONAH_BEINONIS),
+            "halacha" to duringTheOnah,
+            "rule" to rule,
+        ).mapValues { (_, card) -> @Composable { SettingCard(card, model, NoPlatform) } }
+
+    @Test
+    fun everyPageIsWholeOrAScrollAwayInEveryWindow() = wholeInEveryWindow("mekoros", pages)
+
+    @Test
+    fun everyPageInLightAndDark() =
+        inEveryLanguage { language, rtl ->
+            pages.forEach { (name, page) -> lightAndDark("mekoros-$name-$language", rtl, content = page) }
+        }
 }

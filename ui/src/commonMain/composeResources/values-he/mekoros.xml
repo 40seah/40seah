@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Help, Mekoros, in Hebrew, which one whose app is in Yiddish sees too (ADR 0155). -->
+<!-- Help, Mekoros, in Hebrew, which one whose app is in Yiddish sees too (ADR 0158). -->
 <resources>
     <string name="mekoros_by_minhag">לפי מנהג</string>
     <string name="mekoros_by_halacha">לפי הלכה</string>

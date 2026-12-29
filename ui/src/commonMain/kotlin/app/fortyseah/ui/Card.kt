@@ -115,6 +115,15 @@ sealed interface Card : SettingTarget {
     }
 }
 
+/** The page of Mekoros on what this card sets, which its question mark opens; null for a card with no sources. */
+val Card.mekoros: Card?
+    get() =
+        when (this) {
+            CardKind.MINHAG, is Card.SearchedRule, CardKind.CUSTOM -> CardKind.SOURCES
+            is Card.Rule -> Card.Halacha(key)
+            else -> null
+        }
+
 /** Each card that there is only one of, with the [icon] on its Settings row, or the card its row is [under]. */
 enum class CardKind(
     override val title: StringResource,
@@ -171,7 +180,7 @@ enum class CardKind(
     /** Help: the tour of the main screens. */
     TOUR(Res.string.settings_tour, LineIcon.PLAY),
 
-    /** Help: who rules what and where it is written, by minhag and by halacha (ADR 0155). */
+    /** Help: who rules what and where it is written, by minhag and by halacha (ADR 0158). */
     SOURCES(Res.string.settings_sources, LineIcon.BOOK),
 
     /** Help: every term the app explains, each opening its explanation. */
