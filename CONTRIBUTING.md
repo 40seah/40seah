@@ -48,8 +48,8 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
    Then the owner opens a pull request from `develop` to `main` and squashes it. For each app whose version has no tag
    yet, one or both, CI tags the commit, `v<versionName>` for 40seah and `zmanim-v<versionName>` for the zmanim app, and
    publishes a GitHub release with the signed APK, the Play bundle and the changelog section as its notes (ADRs 0050,
-   0054 and 0153). It never changes a version. If neither app has a new one, CI fails and publishes nothing; if an app's
-   changelog section is missing, that app's release fails.
+   0054 and 0153). It never changes a version. Nothing is published if neither app has a new one, if a changelog section
+   is missing, or if a build or a test of either app fails.
 
 ## What runs where
 
@@ -143,8 +143,8 @@ boilerplate or DRY is fixed in the same pull request.
 
 - No analytics, crash reporting, advertising or other third-party SDKs that send data off the phone.
 - No new permission without a stated reason in the pull request.
-- No secrets or release signing keys in the repository, ever. The upload key lives only in the GitHub
-  environment `release`, which only `main` may use, and signs outside the Gradle build (ADR 0050). The only
+- No secrets or release signing keys in the repository, ever. Each app's upload key lives only in the GitHub
+  environment `release`, which only `main` may use, and signs outside the Gradle build (ADRs 0050 and 0153). The only
   keystore allowed in the repository is the public Android debug key, which signs test builds and nothing users
   install.
 - New dependencies must be under a license compatible with GPL-3.0 (the license check enforces an allow-list).

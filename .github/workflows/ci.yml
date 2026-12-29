@@ -107,7 +107,7 @@ jobs:
           relay_paths='^relay/|^\.github/workflows/ci\.yml$'
           # Adds an app to the releases when its version has no tag yet.
           release_if_new() {
-            local platform=$1 module=$2 changelog=$3 tag=$4 file=$5 title=$6 secrets=$7 version
+            local platform=$1 changelog=$2 tag=$3 file=$4 title=$5 secrets=$6 module="$1App" version
             version=$(sed -nE 's/^ *versionName = "(.+)"$/\1/p' "$module/build.gradle.kts")
             tag+=${version:?$module has no versionName}
             if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then return; fi
@@ -128,8 +128,8 @@ jobs:
             if touches "$zmanim_paths"; then oracle=full; fi
             if touches "$relay_paths"; then relay=true; fi
             if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then
-              release_if_new android androidApp CHANGELOG.md v 40seah 40seah RELEASE
-              release_if_new zmanim zmanimApp zmanimApp/CHANGELOG.md zmanim-v zmanim "Zmanim & Jewish Calendar" ZMANIM_RELEASE
+              release_if_new android CHANGELOG.md v 40seah 40seah RELEASE
+              release_if_new zmanim zmanimApp/CHANGELOG.md zmanim-v zmanim "Zmanim & Jewish Calendar" ZMANIM_RELEASE
               if [ "$releases" = '[]' ]; then
                 echo "::error title=Release::Every app's version is already released. Bump versionName and versionCode on develop first."
                 exit 1
@@ -180,7 +180,7 @@ jobs:
         run: |
           docker compose -f relay/compose.yaml up -d --build relay
           curl --silent --output /dev/null --retry 30 --retry-delay 1 --retry-all-errors http://127.0.0.1:8787/
-      # The three task lists together are `check` and the app build. The release build (R8) takes about a minute and
+      # The jobs' tasks together are `check` and both apps' builds. The release build (R8) takes about a minute and
       # rarely breaks alone, so branches skip it: it runs on merges, by hand, and on pull requests from forks.
       - name: Build and check
         env:
@@ -194,14 +194,11 @@ jobs:
         run: |
           case "$PLATFORM" in
             jvm) tasks=(quick :desktopApp:check -Pfortyseah.relay=http://127.0.0.1:8787) ;;
-            android)
-              tasks=(:androidApp:check :androidApp:assembleDebug)
-              if [ "$RELEASE" = "true" ]; then tasks+=(:androidApp:assembleRelease); fi
-              if [ "$PUBLISH" = "true" ]; then tasks+=(:androidApp:bundleRelease); fi ;;
-            zmanim)
-              tasks=(:zmanimApp:check :zmanimApp:assembleDebug)
-              if [ "$RELEASE" = "true" ]; then tasks+=(:zmanimApp:assembleRelease); fi
-              if [ "$PUBLISH" = "true" ]; then tasks+=(:zmanimApp:bundleRelease); fi ;;
+            android|zmanim)
+              app=":${PLATFORM}App"
+              tasks=("$app:check" "$app:assembleDebug")
+              if [ "$RELEASE" = "true" ]; then tasks+=("$app:assembleRelease"); fi
+              if [ "$PUBLISH" = "true" ]; then tasks+=("$app:bundleRelease"); fi ;;
             ios) tasks=(compileKotlinIosSimulatorArm64 compileTestKotlinIosSimulatorArm64) ;;
           esac
           ./gradlew "${tasks[@]}" --continue
@@ -213,7 +210,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ matrix.platform == 'zmanim' && 'zmanim' || '40seah' }}-debug-${{ github.run_number }}
-          path: ${{ matrix.platform == 'zmanim' && 'zmanimApp' || 'androidApp' }}/build/outputs/apk/debug/*.apk
+          path: ${{ matrix.platform }}App/build/outputs/apk/debug/*.apk
           retention-days: 14
       - name: Upload the unsigned release for the release job
         if: contains(fromJSON(needs.changes.outputs.releases).*.platform, matrix.platform)
@@ -386,7 +383,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAGS: ${{ join(fromJSON(needs.changes.outputs.releases).*.tag, ' and ') }}
         run: |
-          fail() { echo "::error title=Release::$TAGS published, but develop was not updated: $1"; exit 1; }
+          fail() { echo "::error title=Release::Published $TAGS, but develop was not updated: $1"; exit 1; }
           merged='map(select(.merge_commit_sha == env.GITHUB_SHA))[0]'
           read -r repo ref head < <(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
             --jq "$merged | \"\\(.head.repo.full_name) \\(.head.ref) \\(.head.sha)\"")
