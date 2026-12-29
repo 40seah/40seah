@@ -28,8 +28,6 @@ import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
-import app.fortyseah.zmanim.TimeRules
-import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
@@ -281,23 +279,8 @@ fun LocalStore.mikvahNightStart(
         .single()
         .at
 
-/** A clock by the starting rules, for a test that works a time or a date out itself. */
-val startingClock = HalachicClock()
-
 /** A clock with the Chassidish preset's times, for a test that works one out itself. */
 val chassidishClock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
-
-/** A clock with the Chabad preset's times: nightfall at 6°, Shabbos ending at 8.5° and dawn at 16.9°. */
-val chabadClock = HalachicClock(Presets.of(PresetId.CHABAD).time)
-
-/** A clock with nightfall at 8.5°. */
-val degreesClock = HalachicClock(TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5)))
-
-/** When the Shabbos or Yom Tov whose daytime is [date] ends at [place]. */
-fun HalachicClock.restEnd(
-    date: LocalDate,
-    place: Place = TestPlaces.brooklyn,
-): Instant = restWindows(date, date, place).single().end
 
 /** The Shabbos and Yom Tov occasions of the next [days]. */
 fun Snapshot.rests(days: Int = 7): List<Occasion.Rest> = occasions(days).filterIsInstance<Occasion.Rest>()

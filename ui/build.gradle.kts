@@ -45,6 +45,9 @@ kotlin {
             // A countdown pauses while Back is held (ADR 0065).
             implementation(libs.navigationevent.compose)
         }
+        commonTest.dependencies {
+            implementation(project(":testkit"))
+        }
         jvmTest.dependencies {
             // Reads the QR code back from the drawn page.
             implementation(libs.zxing.core)
@@ -64,10 +67,6 @@ tasks.named<Sync>("aliasLanguageResources") {
         into("drawable")
     }
 }
-
-// Most of its time is drawing screens on one thread. Four processes take about 3 GB in all, and Gradle runs fewer on a
-// machine with fewer processors.
-tasks.named<Test>("jvmTest") { maxParallelForks = 4 }
 
 tasks.named("quick") { dependsOn("jvmChecksTest") }
 

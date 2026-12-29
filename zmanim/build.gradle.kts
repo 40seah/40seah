@@ -23,8 +23,8 @@ kotlin {
     }
 }
 
-// The KosherJava comparison runs in full when FORTYSEAH_ORACLE=full (CI, when zmanim code changes), and as a
-// sample otherwise. The value is a test input, so the build cache keeps the two results apart.
+// The KosherJava comparison runs in full when FORTYSEAH_ORACLE=full (`docker/dev.sh ci`, and CI when zmanim code
+// changes), and as a sample otherwise. The value is a test input, so the build cache keeps the two results apart.
 tasks.withType<Test>().configureEach {
     systemProperty("fortyseah.oracle", providers.environmentVariable("FORTYSEAH_ORACLE").getOrElse("sample"))
 }

@@ -2093,10 +2093,11 @@ tester saves and sends (ADR 0049), shared by every app on this base. It holds no
 
 Fixtures are synthetic and say so. Never commit a real history.
 
-### `testkit/src/commonMain/kotlin/app/fortyseah/testing/Fixtures.kt`
+### `testing/src/commonMain/kotlin/app/fortyseah/testing/Fixtures.kt`
 
-The `:testkit` module holds the fixtures every module's tests share. Every multiplatform module's `commonTest`
-depends on it (root `build.gradle.kts`), and nothing else does, so it never ships.
+The `:testing` module holds the fixtures every module's tests share, of either app. Every multiplatform module's
+`commonTest` depends on it (root `build.gradle.kts`), and nothing that ships does. 40seah's own fixtures are in
+`:testkit`.
 
 - `TestPlaces`: places used across the tests.
 - `brooklyn`, `jerusalem`, `melbourne`, `helsinki`, `tromso`, `london`, `boston`, `miami`: each a city of `TestPlaces`.
@@ -2112,16 +2113,27 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `pagoPago`: farthest west of Yerushalayim, where the month's first night can be its first time of Kiddush Levana.
 - `at`: the moment a place's clocks show a local date and time written as text.
 - `TestClock`: a clock the test moves by hand. `beforeRead` can stop the app at a look at the time.
-- `freshStore`: a store on an in-memory database of its own, with the current schema.
-- `restoreFrom`: restores in a store the backup file another store writes.
-- `emptyDriver`: an empty in-memory database with no tables, on each platform (`TestDriver.jvm.kt`,
-  `TestDriver.ios.kt`), for the migration tests.
-- `noteOnAnswer`: gives a stored shailah a note on its answer, as one was saved before ADR 0069.
+- `emptyStore`, `settingsIn`: the shared store on an in-memory database of its own, and the settings kept in one, for the
+  tests of shared modules and the zmanim app. 40seah's is `freshStore`.
+- `freshDriver`: a new in-memory database with the current schema.
+- `emptyDriver`: one with no tables, on each platform (`TestDriver.jvm.kt`, `TestDriver.ios.kt`), for the migration tests.
 - `TestSetting`, `homePlace`: a made-up setting, the phone's own unless told otherwise, and the one a place is kept in.
 - `everyShita`: every luach time with all its shitos on.
-- `offeredShitos`: those 40seah's Zmanim page can have, all on.
-- `startingShitos`: every luach time's starting shitos, what a phone shows before any is chosen.
+- `offeredShitos`: a made-up choice of luach times with their shitos, as an app has that does not offer them all.
+- `startingShitos`: every luach time with those of them on at first.
 - `EARLY_TZEIS`: a moment on Shabbos after the Baal HaTanya's tzeis, before Shabbos is out.
+
+### `testing/src/commonMain/kotlin/app/fortyseah/testing/Clocks.kt`
+
+- `startingClock`, `chabadClock`, `degreesClock`: a `HalachicClock` by the starting rules, with the Baal HaTanya's times,
+  and with nightfall at 8.5°.
+- `restEnd`: when a Shabbos or Yom Tov ends.
+
+### `testkit/src/commonMain/kotlin/app/fortyseah/testing/Stores.kt`
+
+- `freshStore`: 40seah's store on an in-memory database of its own, with the current schema.
+- `restoreFrom`: restores in a store the backup file another store writes.
+- `noteOnAnswer`: gives a stored shailah a note on its answer, as one was saved before ADR 0069.
 
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/SharingFixtures.kt`
 
@@ -2163,14 +2175,13 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `postponedSeparation`: a history whose mikvah night Yom Kippur puts off by a day.
 - `LocalDate.at`: a time of a day as an instant, in Brooklyn or at another place.
 - `mikvahNightStart`: when the one mikvah night of the next two weeks begins, by a store's entries.
-- `restEnd`, `rests`: when a Shabbos or Yom Tov ends, and the ones in a snapshot's next days.
+- `rests`: the Shabbosos and Yamim Tovim in a snapshot's next days.
 - `sunset`: sunset to the second, in Brooklyn or at another place.
 - `nightfall`: when a night begins, by the Chassidish preset, in Brooklyn or at another place.
 - `mikvahAhead`: a mikvah entered before its night, as the app saves it, at its nightfall.
 - `EVERY_BEDIKAH`, `REMINDED`, `days147`: the bedikos of every day of the seven, the Chassidish preset with them, and
   those of days 1, 4 and 7 at one time, a plan a rav may give (ADR 0088). A preset by itself has none (ADR 0103).
-- `startingClock`, `chassidishClock`, `chabadClock`, `degreesClock`: a `HalachicClock` by the starting rules, with the
-  Chassidish and Chabad presets' times, and with nightfall at 8.5°.
+- `chassidishClock`: a `HalachicClock` with the Chassidish preset's times.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
 - `askedEachTime`: settings, or a preset, whose rav is to be asked a question each time, so its rule's stricter side stands.
@@ -2181,9 +2192,9 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.
 
-### `testkit/src/jvmMain/kotlin/app/fortyseah/testing/CpuTime.kt`
+### `testing/src/jvmMain/kotlin/app/fortyseah/testing/CpuTime.kt`
 
-In `:testkit` so the engine's and the zmanim module's speed tests share it.
+In `:testing` so the engine's and the zmanim module's speed tests share it.
 
 - `fastestCpuTime`: the speed tests' only timer.
 - `scaledBudget`: a budget scaled to this machine.
@@ -2225,11 +2236,11 @@ In `:testkit` so the engine's and the zmanim module's speed tests share it.
 
 - `goldenFixtures`: the golden fixtures' files, by name.
 
-### `testkit/src/commonMain/kotlin/app/fortyseah/testing/Thorough.kt`
+### `testing/src/commonMain/kotlin/app/fortyseah/testing/Thorough.kt`
 
 - `thorough`: whether the long loops run in full (on the JVM) or trimmed (on the iPhone simulator).
 
-### `testkit/src/phoneTest/kotlin/app/fortyseah/testing/PhoneTest.kt`
+### `testing/src/phoneTest/kotlin/app/fortyseah/testing/PhoneTest.kt`
 
 For a test that needs an Android phone, run by `docker/dev.sh devicetest`. The root `build.gradle.kts` adds this folder to
 every such test.

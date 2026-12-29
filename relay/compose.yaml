@@ -1,4 +1,5 @@
-# The relay runs apart from docker/dev.sh; README.md says how. The fixed name keeps "down" to these containers.
+# The relay runs apart from docker/dev.sh, whose `ci` runs only its tests; README.md says how.
+# The fixed name keeps "down" to these containers.
 name: fortyseah-relay
 services:
   relay:

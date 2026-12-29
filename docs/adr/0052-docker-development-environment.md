@@ -1,6 +1,7 @@
 # 0052. Gradle and the app run only in Docker, through docker/dev.sh
 
-- Status: Accepted, amended by [0055](0055-iphone-builds-on-a-mac.md)
+- Status: Accepted, amended by [0055](0055-iphone-builds-on-a-mac.md),
+  amended by [0159](0159-the-checks-run-before-a-push-and-shared-fixtures-stand-alone.md)
 - Date: 2026-12-16
 
 ## Context
