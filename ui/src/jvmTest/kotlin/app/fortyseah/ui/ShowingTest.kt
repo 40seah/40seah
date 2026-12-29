@@ -732,8 +732,7 @@ class ShowingTest {
         assertNull(hisModel.setup.current)
         runBlocking { hisModel.shares.stop() }
         assertEquals(
-            SetupStep.entries -
-                setOf(SetupStep.LANGUAGE, SetupStep.MINHAG_GROUP, SetupStep.ANOTHER_CITY, SetupStep.CODE),
+            SetupStep.entries.filter { it.over == null } - setOf(SetupStep.LANGUAGE, SetupStep.CODE),
             generateSequence(hisModel.setup.current) { hisModel.run { nextStep().let { setup.current } } }.toList(),
         )
     }

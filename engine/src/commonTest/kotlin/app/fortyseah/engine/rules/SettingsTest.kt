@@ -115,7 +115,7 @@ class SettingsTest {
         )
     }
 
-    private val sephardi = PresetId.bases.filter { it.group == MinhagGroup.SEPHARDI }
+    private val sephardi = PresetId.under(MinhagGroup.SEPHARDI)
 
     @Test
     fun theChabadPresetHasTheBaalHaTanyasTimes() {

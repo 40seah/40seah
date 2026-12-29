@@ -13,6 +13,7 @@ import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.res.two_parts
+import app.fortyseah.design.res.zman_havdalah
 import app.fortyseah.design.text.title
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
@@ -22,6 +23,7 @@ import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.model.MinhagChange
 import app.fortyseah.ui.model.editedFromBase
+import app.fortyseah.ui.model.isMoot
 import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.parts.TestingNotice
@@ -35,19 +37,26 @@ import app.fortyseah.ui.res.custom_reset_text
 import app.fortyseah.ui.res.custom_reset_title
 import app.fortyseah.ui.res.group_times
 import app.fortyseah.ui.res.minhag_change
+import app.fortyseah.ui.res.minhag_change_moot
+import app.fortyseah.ui.res.minhag_change_now
+import app.fortyseah.ui.res.minhag_change_then
 import app.fortyseah.ui.res.minhag_rule_searched
 import app.fortyseah.ui.res.minhag_switch_confirm
 import app.fortyseah.ui.res.minhag_switch_kept
 import app.fortyseah.ui.res.minhag_switch_more
 import app.fortyseah.ui.res.minhag_switch_rules
 import app.fortyseah.ui.res.minhag_switch_title
+import app.fortyseah.ui.res.minhag_switch_to
 import app.fortyseah.ui.res.minhag_times_text
+import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_title
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.MinhagGroup
+import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.ui.CalendarTimeRows
 import app.fortyseah.zmanim.ui.text.measureText
 import app.fortyseah.zmanim.ui.text.title
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.design.res.Res as DesignRes
@@ -181,7 +190,19 @@ private fun switchLines(change: MinhagChange): List<String> =
 private fun MinhagChange.of(time: CalendarTime): String =
     stringResource(Res.string.minhag_change, measureText(time.measure(to.time)), measureText(time.measure(from.time)))
 
-/** What changes: each time and rule that differs with its new value and the old one, and the button to switch. */
+/** A time or rule by its [title], with its [value] before the switch and after it on lines of their own. */
+@Composable
+private fun MinhagChange.Row(
+    title: StringResource,
+    value: @Composable (HalachicSettings) -> String,
+) = ListRow(
+    stringResource(title),
+    detail =
+        stringResource(Res.string.minhag_change_now, value(from)) + "\n" +
+            stringResource(Res.string.minhag_change_then, value(to)),
+)
+
+/** What changes: each time and rule that differs, with its value now and after it, and the button to switch. */
 @Composable
 internal fun MinhagChangesPage(
     model: AppModel,
@@ -194,23 +215,30 @@ internal fun MinhagChangesPage(
         stringResource(card.title),
         onBack,
         bottom = {
-            MainButton(stringResource(Res.string.minhag_switch_confirm), {
+            val label =
+                if (card.to == PresetId.CUSTOM) {
+                    stringResource(Res.string.zman_custom_confirm)
+                } else {
+                    stringResource(Res.string.minhag_switch_to, presetName(card.to))
+                }
+            MainButton(label, {
                 onBack()
                 model.switchTo(card.to)
             })
         },
     ) {
-        if (change.times.isNotEmpty()) {
+        if (change.times.isNotEmpty() || change.changesHavdalah) {
             Section(stringResource(Res.string.group_times)) {
-                change.times.forEach { ListRow(stringResource(it.title), detail = change.of(it)) }
+                change.times.forEach { time -> change.Row(time.title) { measureText(time.measure(it.time)) } }
+                if (change.changesHavdalah) {
+                    change.Row(DesignRes.string.zman_havdalah) { measureText(it.time.havdalahRule.measure) }
+                }
             }
         }
         RulesByTopic(change.rules) { rule ->
-            val (new, old) = listOf(change.to, change.from).map { stringResource(shortOptionLabel(rule.value(it))) }
-            ListRow(
-                stringResource(shortRuleTitle(rule.key)),
-                detail = stringResource(Res.string.minhag_change, new, old),
-            )
+            change.Row(shortRuleTitle(rule.key)) {
+                stringResource(if (it.isMoot(rule)) Res.string.minhag_change_moot else shortOptionLabel(rule.value(it)))
+            }
         }
     }
 }

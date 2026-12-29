@@ -61,6 +61,7 @@ import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.zman_custom_confirm
+import app.fortyseah.ui.res.zman_custom_lost
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
 import app.fortyseah.ui.tour.Tour
@@ -434,7 +435,12 @@ private fun ZmanCard(
         askFirst<TimeRules>(
             { stringResource(Res.string.zman_custom_title) },
             stringResource(Res.string.zman_custom_confirm),
-            { listOf(stringResource(Res.string.zman_custom_text, presetName(settings.preset))) },
+            {
+                listOfNotNull(
+                    stringResource(Res.string.zman_custom_text, presetName(settings.preset)),
+                    stringResource(Res.string.zman_custom_lost).takeIf { model.settings.keepsCustomRules() },
+                )
+            },
             onConfirm = model.settings::setCalendarTimes,
         )
     ZmanimCard(

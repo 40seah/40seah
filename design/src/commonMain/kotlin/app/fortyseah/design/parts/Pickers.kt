@@ -294,7 +294,7 @@ fun TextDialog(
 
 /**
  * Asks with [lines] before a step that changes much: [onConfirm] gets the value only on [confirm]. A turn of the phone
- * closes it unanswered, as [more] under the lines does, which opens what says more ([onMore]).
+ * closes it unanswered, as [more] under the first line does, which opens what says more of it ([onMore]).
  */
 @Composable
 fun <T : Any> askFirst(
@@ -314,12 +314,14 @@ fun <T : Any> askFirst(
         }, { pending = null }, cancel) {
             // A term shows as its plain words: its explanation would open under the dialog.
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(Space.Small)) {
-                lines(value).forEach { Text(plainTerms(it)) }
-                more?.let {
-                    QuietButton(it, {
-                        pending = null
-                        onMore(value)
-                    })
+                lines(value).forEachIndexed { index, line ->
+                    Text(plainTerms(line))
+                    if (index == 0 && more != null) {
+                        QuietButton(more, {
+                            pending = null
+                            onMore(value)
+                        }, atEdge = true)
+                    }
                 }
             }
         }

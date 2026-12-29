@@ -122,10 +122,7 @@ fun FirstRun(
             val group = model.setup.minhagGroup
             Question(step, model, stringResource(group.title), line = null, picture = null, button = null) {
                 MinhagimOf(group, model.rememberHalachic().preset) {
-                    if (model.setup.current == step) {
-                        model.settings.choosePreset(it)
-                        model.setup.stepBack(step)?.invoke()
-                    }
+                    model.setup.answered(step) { model.settings.choosePreset(it) }
                 }
             }
         }
@@ -206,12 +203,7 @@ private fun CitySearch(
     step: SetupStep,
     model: AppModel,
 ) = PlaceQuestion(model.setup.progress(step), model.setup.stepBack(step)) {
-    WhereChoices(model) {
-        if (model.setup.current == step) {
-            model.locations.chooseDefaultPlace(it)
-            if (step.over != null) model.setup.stepBack(step)?.invoke()
-        }
-    }
+    WhereChoices(model) { model.setup.answered(step) { model.locations.chooseDefaultPlace(it) } }
 }
 
 /** The page of [step], with its bar, the ways back and on, and [instead] a button that leaves out what follows. */

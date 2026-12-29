@@ -148,6 +148,7 @@
     <string name="zman_changed">Changed</string>
     <string name="preset_replace_title">Replace your changes?</string>
     <string name="preset_replace_text">“%1$s” will take the place of what you changed:</string>
+    <string name="preset_replace_confirm">Replace</string>
     <string name="tzeis_shabbos">Shabbos and Yom Tov end at %1$s, or at your tzeis if it is later.</string>
     <string name="netz_and_shkiah">Netz and shkiah</string>
     <string name="height_note">From higher up, the sun is seen earlier in the morning and later in the evening.</string>

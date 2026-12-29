@@ -189,7 +189,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   whether it was saved, such as an export or a problem report, with an optional step once it is, such as clearing a
   passphrase.
 - `QuietButton`: an action in words, in the text color or a given tint, such as dialog buttons and "All times". It can
-  be off, as Cancel is while what it would stop cannot be.
+  be off, as Cancel is while what it would stop cannot be, and `atEdge` lines it up with a text over it.
 - `OutlineButton`: an outlined action on its own line, such as Unlock.
 - `StepButton`: − or + beside a number.
 - `IconAction`: a `LineIcon` alone as a button, such as Back and Close; `filled` sets it on a muted disc, and `dot`
@@ -369,8 +369,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
   Back goes back one page.
 - `Choices`: one of a few options, each a row with a radio button and an optional note. Use it for any pick-one
   list.
-- `GroupedChoices`: `Choices` under a heading for each group, such as the zmanim app's presets; an option of no group
-  has none.
+- `GroupedChoices`: `Choices` under a heading for each group, such as the zmanim app's presets.
 - `ChoiceSection`, `ChoiceRow`: the section and the row `Choices` is made of, for the rare list that needs its own
   rows. `ChoiceRow` takes an `end` of its own after the radio button, such as to remove the option.
 - `SwitchCard`: a switch alone in a card, with what belongs to it shown while it is on.
@@ -422,8 +421,8 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `TextDialog`: a line of text to type.
 - `askFirst`: asks before a step that changes much, such as resetting Custom or answering a shailah Niddah from
   the open-shailos list, in lines of text such as what the step would change; the call it gives holds the step's
-  value until she confirms, and its Cancel can say something else. A button under the lines (`more`) can open a page
-  that says more of it. Every confirmation uses it, never a sheet of its own.
+  value until she confirms, and its Cancel can say something else. A button under the first line (`more`) can open a page
+  that says more of that line. Every confirmation uses it, never a sheet of its own.
 - `NoticeDialog`: something she has to answer, such as `SavedDialog`: it stays until one of its one or two buttons is
   pressed, and a double tap on the window before does not answer it. It takes an optional `LineIcon` in the palette's
   `warning` color beside its title. All of it scrolls, so its buttons can be reached at the largest text on a short
@@ -554,7 +553,7 @@ beside its own.
   stars come out").
 - `authorityText`: whose shitos they are, by the name each has in the shitos' texts (`shita_gra`).
 - `warningText`: what the library warns of in a shita, "Only to be stricter".
-- `MinhagGroup.title`: the heading over a `MinhagGroup`'s minhagim, "Ashkenazi".
+- `MinhagGroup.title`: a `MinhagGroup`'s name, "Ashkenazi": the heading over its minhagim, or its row and its page.
 - `aboutText`: what a luach time is, and on which days it comes (`zman_dawn_about`), in the app's own words.
 - `howText`: the quiet line under a row of the Zmanim page, "72 minutes after sunset".
 - `timeNote`: what is said beside a time: why it has none, or the date of one that is not on the day's own.
@@ -758,6 +757,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   shows.
 - `MekorosGroup`, `MekorosMinhag`, `MekorosTopic`, `Halacha`: the pages of Help, Mekoros: a group's minhagim, a minhag,
   a topic's halachos and a halacha (ADR 0158).
+- `Minhagim`, `MinhagChanges`: a group's minhagim to pick from, for her or as Custom's base, and what a switch to a
+  minhag changes (ADR 0161).
 - `mekoros`: the page of Mekoros that a card's question mark opens. A card with sources of its own gets a line here.
 - `CardKind`, `icon`: every other card, one of each, with the icon on its Settings row, or the card that has its row.
   `AppModel.offers` says whether this phone can open one.
@@ -766,6 +767,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `SettingsModel`, `halachic`: her minhag and its rules, her rav's answers and her decisions, and what the phone keeps
   for itself; every change to them is made here.
+- `afterChoosing`, `keepsCustomRules`: her settings as a pick of a minhag would leave them, which `choosePreset` saves,
+  and whether Custom has rules she changed, in use or waiting.
 - `calendarView`, `changeCalendarView`: what the calendar shows (`CalendarView`), kept on the phone. A screen hands over
   the change, not its result, so two quick taps both count.
 
@@ -816,7 +819,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `whatsNew`, `sawWhatsNew`: what Today shows once after an update, which setup's questions wait for.
 - `SetupModel`, `current`, `nextStep`, `stepBack`, `endSetup`, `progress`: the step on screen, on to the next, back, or
   out of the rest for good, only from the one on screen, and a question's place in the bar. `changeCity` opens the
-  search over the city found. From Welcome, `nextStep` may go on to a calendar from another phone, which asks less.
+  search over the city found, and `openMinhagGroup` a group's minhagim over the minhag question; `answered` runs what
+  she answers on a step and closes one that is over another. From Welcome, `nextStep` may go on to a calendar from
+  another phone, which asks less.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/SyncModel.kt` _(selected)_
 
@@ -970,8 +975,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Minhag.kt`
 
 - `editedFromBase`: whether Custom has her own edits, her rav's answers left out.
+- `isMoot`: whether a rule does nothing under a minhag, as another decides there.
 - `MinhagChange`: the times and rules that differ between two settings, such as before and after a switch of minhag,
-  with her own times that are lost and whether her rules are kept under Custom.
+  with her own times that are lost and whether her rules are kept under Custom. A moot rule is left out.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Mekoros.kt`
 
@@ -1466,6 +1472,7 @@ keep the exact moment.
 - `ZmanimTable`: where each time's choice is stored, one row per time under `zman.`, and only when it differs from
   the starting value, for the calendar's times her minhag's.
 - `timeRules`, `rows`: the calendar's times from their rows over her minhag's, and back.
+- `unlike`: the calendar's times that two have differently.
 - `key`, `zmanOf`, `shitos`: a luach time's row, and the shitos it holds.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/KosherZmanim.kt` _(selected)_
@@ -1638,6 +1645,7 @@ keep the exact moment.
 
 - `PresetId`: the presets, each in its `MinhagGroup` with the general one first, and what a new phone starts on
   (`NEW_PHONE`) or settings with none stored mean (`UNSTORED`), which are not the same (ADR 0143).
+- `PresetId.under`: a group's presets, in their order.
 - `Presets.of`, `Presets.custom`: a preset's settings, their rules read from `Presets.table`; never build one by hand.
 - `BedikahPlan`, `START`, `of`, `on`, `keeping`, `keepsNone`, `leavesOutARequiredDay`, `BedikahTime`, `BedikahTime.of`:
   the bedikos of the seven days she is reminded of, none until she asks (ADRs 0088 and 0103), read as
@@ -1667,6 +1675,7 @@ keep the exact moment.
   beside each too long for one line of the Custom list (docs/rules/40seah.md), and its row in docs/presets/presets.md,
   with a cell for every root preset; a new topic also needs a `group_` string. A time is not a rule: it goes in the
   zmanim table.
+- `unlike`: the rules that two settings have differently.
 - `rows`: the rows that store settings; Custom keeps only the rules that differ from its base, never one her rav set.
 - `ruleFor`, `answersTo`, `fitting`, `withRavAnswers`: the rule a question sets, what her rav may answer to
   it, the answers that still fit, and settings with his answers applied (ADR 0087).
@@ -1792,6 +1801,7 @@ keep the exact moment.
 - `halachic`, `storedRules`: the stored halachic rule values, with the calendar's times, `halachic` read once until the
   next write; `minhagRules` leaves out her own answers, for a calendar that is not hers.
 - `startOnNewPhonesPreset`: a new phone's preset, stored so that a pick made anywhere replaces it (ADR 0143).
+- `withHers`: a minhag's rules with her own bedikos and her rav's answers.
 - `saveHalachic`: the rules and the calendar's times, in one transaction; a named preset always counts by its own
   times.
 - `ravAnswers`, `answerRav`: her rav's answers, one shared row each (ADR 0087).
@@ -2195,7 +2205,7 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
 - `slots`, `onah`, `code`, `kinds`, `KavuaKind.key`: readable timelines, reasons and vest kavuas, as the golden fixtures
   write them.
-- `rulesUnlike`: the rules in which one preset's or Custom's settings differ from another's.
+- `rulesUnlike`: the values of the rules in which one preset's or Custom's settings differ from another's.
 - `flagKinds`, `mikvahNightDate`: a timeline's flags, and the civil date of its last mikvah night.
 - `vestSlots`: the onahs kept for a vest of their own, without those kept only as an Or Zarua onah.
 

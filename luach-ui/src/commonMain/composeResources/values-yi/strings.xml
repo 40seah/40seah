@@ -144,6 +144,7 @@
     <string name="zman_changed">געטוישט</string>
     <string name="preset_replace_title">אויסטוישן וואס איר האט געטוישט?</string>
     <string name="preset_replace_text">וואס איר האט געטוישט וועט ווערן לויט די שיטה פון %1$s:</string>
+    <string name="preset_replace_confirm">אויסטוישן</string>
     <string name="tzeis_shabbos">שבת און יום טוב ענדיגן זיך לויט %1$s, אדער ביי אייער צאת הכוכבים אויב דאס איז שפעטער.</string>
     <string name="netz_and_shkiah">נץ און שקיעה</string>
     <string name="height_note">פון העכער זעהט מען די זון פריער אינדערפרי און שפעטער פארנאכט.</string>

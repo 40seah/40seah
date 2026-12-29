@@ -74,7 +74,7 @@ fun minutesText(minutes: Number): String = wordsText(minutesWords(minutes))
 /** As [minutesText]. */
 fun minutesWords(minutes: Number): Words = Words(Res.string.twilight_minutes_value, amountText(minutes))
 
-/** The heading over a group's minhagim: "Ashkenazi". */
+/** A group's name, over its minhagim or on a row or page of its own: "Ashkenazi". */
 val MinhagGroup.title: StringResource get() = Res.allStringResources.named("minhag_group_${name.lowercase()}")
 
 /** "72", "58.5" or "7.65". */

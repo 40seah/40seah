@@ -148,6 +148,7 @@
     <string name="zman_changed">שונה</string>
     <string name="preset_replace_title">להחליף את השינויים?</string>
     <string name="preset_replace_text">מה ששיניתם יוחלף, ויהיה לפי שיטת %1$s:</string>
+    <string name="preset_replace_confirm">החלפה</string>
     <string name="tzeis_shabbos">שבת ויום טוב יוצאים לפי %1$s, או בצאת הכוכבים שבחרתם אם הוא מאוחר יותר.</string>
     <string name="netz_and_shkiah">נץ ושקיעה</string>
     <string name="height_note">ממקום גבוה רואים את השמש מוקדם יותר בבוקר ומאוחר יותר בערב.</string>

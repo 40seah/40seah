@@ -129,7 +129,8 @@ object SettingsCodec {
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
             }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY, { own ->
-                MissedBedikahDay.RECOUNT.takeIf { own.withinDays != null }
+                // Also once it stands, so that a rule he answered still counts as his.
+                MissedBedikahDay.RECOUNT.takeIf { own == it || own.withinDays != null }
             }),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
@@ -352,6 +353,12 @@ object SettingsCodec {
             value.takeIf { key == PRESET || key == BASE || (key !in answered && base[key] != value) }
         }
     }
+
+    /** The rules whose value in [settings] is not the one in [other]. */
+    fun unlike(
+        settings: HalachicSettings,
+        other: HalachicSettings,
+    ): List<Rule> = rules.filter { it.value(settings) != it.value(other) }
 
     /** Every setting key, preset and base first. */
     val names: List<String> = listOf(PRESET, BASE) + rules.map { it.key }

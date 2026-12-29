@@ -5,15 +5,11 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.zmanim.CalendarTime
-import app.fortyseah.zmanim.TimeRules
-
-/** The calendar's times that differ between the two; dawn, a rule of the preset or of her rav, is not one. */
-private fun TimeRules.timesUnlike(other: TimeRules): List<CalendarTime> =
-    CalendarTime.entries.filter { it.stored(this) != it.stored(other) }
+import app.fortyseah.zmanim.ZmanimTable
 
 /** The times of the calendar she set herself: those that differ from her minhag's. */
 private val HalachicSettings.ownTimes: List<CalendarTime>
-    get() = time.timesUnlike(Presets.of(base).time)
+    get() = ZmanimTable.unlike(time, Presets.of(base).time)
 
 /** Whether she changed a rule of Custom, her rav's answers aside. */
 private val HalachicSettings.hasOwnRules: Boolean
@@ -24,18 +20,27 @@ private val HalachicSettings.hasOwnRules: Boolean
 /** Whether Custom differs from its base by her own edits: a rule or a time, not her rav's answers. */
 fun HalachicSettings.editedFromBase(): Boolean = hasOwnRules || ownTimes.isNotEmpty()
 
-/** What another minhag changes: the calendar's times and the rules whose value in [to] is not the one in [from]. */
+/** Whether [rule] does nothing here, as another decides (ADR 0158); a rule she changed may make it count again. */
+fun HalachicSettings.isMoot(rule: Rule): Boolean = Presets.table.ruledBy(rule, base) == null && !hasOwnRules
+
+/**
+ * What another minhag changes: the times and the rules whose value in [to] is not the one in [from], but for a rule that
+ * does nothing in either ([isMoot]).
+ */
 class MinhagChange(
     val from: HalachicSettings,
     val to: HalachicSettings,
 ) {
-    val times: List<CalendarTime> = from.time.timesUnlike(to.time)
-    val rules: List<Rule> = SettingsCodec.rules.filter { it.value(from) != it.value(to) }
-    val size: Int get() = times.size + rules.size
+    val times: List<CalendarTime> = ZmanimTable.unlike(from.time, to.time)
+
+    /** Whether Shabbos and Yom Tov end by another rule, and not only as nightfall changes. */
+    val changesHavdalah: Boolean = from.time.havdalah != to.time.havdalah
+    val rules: List<Rule> = SettingsCodec.unlike(from, to).filterNot { from.isMoot(it) && to.isMoot(it) }
+    val size: Int = times.size + rules.size + if (changesHavdalah) 1 else 0
 
     /** Those of [times] she set herself, which do not come back (ADR 0042). */
     val lostTimes: List<CalendarTime> get() = times.filter { it in from.ownTimes }
 
     /** Whether rules she changed wait under Custom, for her to go back to. */
-    val keepsRules: Boolean get() = from.hasOwnRules && !to.isEditable
+    val keepsRules: Boolean get() = from.hasOwnRules
 }

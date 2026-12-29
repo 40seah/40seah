@@ -50,6 +50,18 @@ class RavAnswersTest {
     }
 
     @Test
+    fun aRuleHeAnsweredNeverCountsAsOneSheChanged() {
+        for (question in RavQuestion.entries) {
+            for ((base, answer) in PresetId.bases.flatMap { b -> SettingsCodec.answersTo(question).map { b to it } }) {
+                val once = SettingsCodec.withRavAnswers(Presets.custom(base), mapOf(question to answer))
+                assertEquals(once, SettingsCodec.withRavAnswers(once, once.ravAnswers))
+                val rows = SettingsCodec.rows(once) - SettingsCodec.PRESET - SettingsCodec.BASE
+                assertEquals(emptyMap(), rows.filterValues { it != null }, "$question, $answer, over $base")
+            }
+        }
+    }
+
+    @Test
     fun hisAnswerStaysWhereTheMinhagNowRulesOnItsOwn() {
         // An answer she entered while the question was open still sets its rule.
         val kept =

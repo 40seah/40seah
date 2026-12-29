@@ -18,41 +18,55 @@ class MinhagPagesScreenshotTest : ScreenshotTests() {
     private val now = Instant.parse("2026-12-11T17:00:00Z")
     private val named = sampleModel(now)
     private val custom = sampleModel(now).withCustomOfHerOwn()
+    private val customWaits =
+        sampleModel(now).withCustomOfHerOwn().apply { settings.choosePreset(PresetId.CHASSIDISH) }
 
     private fun shown(
         card: Card,
         model: AppModel = named,
     ): @Composable () -> Unit = { SettingCard(card, model, NoPlatform) }
 
+    /** Custom's own page is drawn in every window by [CustomListScreenshotTest]. */
     private val pages =
         mapOf(
             "front" to shown(CardKind.MINHAG),
             "front-custom" to shown(CardKind.MINHAG, custom),
             "group" to shown(Card.Minhagim(MinhagGroup.CHASSIDISH)),
             "based-on" to shown(CardKind.BASED_ON, custom),
-            "custom" to shown(CardKind.CUSTOM, custom),
             "changes" to shown(Card.MinhagChanges(PresetId.OVADIA_YOSEF)),
+            "changes-times" to shown(Card.MinhagChanges(PresetId.CHABAD)),
         )
 
-    /** The page where a tap on R. Ovadia Yosef asks with every line there is: a time she loses and rules kept. */
-    private val asks = shown(Card.Minhagim(MinhagGroup.SEPHARDI), custom)
-
-    private fun ovadia() = string(presetTitle(PresetId.OVADIA_YOSEF))
+    /** Each page where a tap on the minhag beside it asks: "asks" says every line there is. */
+    private val asks =
+        mapOf(
+            "asks" to (shown(Card.Minhagim(MinhagGroup.SEPHARDI), custom) to PresetId.OVADIA_YOSEF),
+            "asks-named" to (shown(Card.Minhagim(MinhagGroup.SEPHARDI)) to PresetId.OVADIA_YOSEF),
+            "asks-custom" to (shown(CardKind.MINHAG, customWaits) to PresetId.CUSTOM),
+        )
 
     @Test
     fun everyPageIsWholeOrAScrollAwayInEveryWindow() = wholeInEveryWindow("minhag", pages)
 
     @Test
-    fun thePopUpIsWholeOrAScrollAwayInEveryWindow() =
-        inEveryWindow("minhag", mapOf("asks" to asks)) { name, window, fontScale, rtl, page ->
-            drawnWhole(name, window, rtl, fontScale, open = { it.tapText(ovadia(), 0) }, content = page)
+    fun thePopUpIsWholeOrAScrollAwayInEveryWindow() {
+        val (page, minhag) = asks.getValue("asks")
+        inEveryWindow("minhag", mapOf("asks" to page)) { name, window, fontScale, rtl, content ->
+            val row = string(presetTitle(minhag))
+            drawnWhole(name, window, rtl, fontScale, open = { it.tapText(row, 0) }, content = content)
         }
+    }
 
     @Test
     fun everyPageAndThePopUpInLightAndDark() =
         inEveryLanguage { language, rtl ->
-            pages.forEach { (name, page) -> lightAndDark("minhag-$name-$language", rtl, content = page) }
-            val tap = middleOf(rtl, asks) { ovadia() in textsOf(it) }
-            lightAndDark("minhag-asks-$language", rtl, tap = tap, content = asks)
+            (pages + ("custom" to shown(CardKind.CUSTOM, custom))).forEach { (name, page) ->
+                lightAndDark("minhag-$name-$language", rtl, content = page)
+            }
+            asks.forEach { (name, asked) ->
+                val (page, minhag) = asked
+                val tap = middleOf(rtl, page) { string(presetTitle(minhag)) in textsOf(it) }
+                lightAndDark("minhag-$name-$language", rtl, tap = tap, content = page)
+            }
         }
 }

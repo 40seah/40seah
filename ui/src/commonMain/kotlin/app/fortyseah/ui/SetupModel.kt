@@ -118,14 +118,9 @@ class SetupModel internal constructor(
 
     private fun applies(step: SetupStep): Boolean =
         when (step) {
-            SetupStep.WELCOME, SetupStep.WHERE -> true
-
             SetupStep.LANGUAGE -> offers(CardKind.LANGUAGE)
 
             SetupStep.MINHAG -> !fromAnotherPhone
-
-            // Never steps of their own: [openMinhagGroup] and [changeCity] open them.
-            SetupStep.MINHAG_GROUP, SetupStep.ANOTHER_CITY -> false
 
             SetupStep.CODE -> fromAnotherPhone
 
@@ -134,6 +129,9 @@ class SetupModel internal constructor(
             SetupStep.FINISH -> askedBefore == 0 && offers(CardKind.TOUR)
 
             SetupStep.TOUR -> offers(CardKind.TOUR)
+
+            // One over another is never a step of its own: [openMinhagGroup] and [changeCity] open them.
+            else -> step.over == null
         }
 
     /** Reminders come here now, but not once Android pauses the app. */
@@ -160,6 +158,16 @@ class SetupModel internal constructor(
     fun stepBack(step: SetupStep? = current): (() -> Unit)? {
         val before = step?.let(::before) ?: return null
         return { if (current == step) current = before }
+    }
+
+    /** Runs [answer], given on [step], if it is still on screen, and closes a step that is over another. */
+    fun answered(
+        step: SetupStep,
+        answer: () -> Unit,
+    ) {
+        if (step != current) return
+        answer()
+        if (step.over != null) stepBack(step)?.invoke()
     }
 
     /** The group whose minhagim [SetupStep.MINHAG_GROUP] lists. */

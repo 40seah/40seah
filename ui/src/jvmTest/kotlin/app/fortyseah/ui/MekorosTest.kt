@@ -160,7 +160,7 @@ class MekorosTest : ScreenshotTests() {
             CardKind.SOURCES,
         )
         MinhagGroup.entries.forEach { group ->
-            val minhagim = PresetId.bases.filter { it.group == group }
+            val minhagim = PresetId.under(group)
             model.assertShown(minhagim.map { string(presetTitle(it)) }, Card.MekorosGroup(group))
         }
         PresetId.bases.forEach { preset ->

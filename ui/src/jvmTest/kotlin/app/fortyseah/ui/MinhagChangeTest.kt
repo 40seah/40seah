@@ -1,14 +1,19 @@
 package app.fortyseah.ui
 
+import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
+import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.model.MinhagChange
+import app.fortyseah.ui.model.isMoot
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.zmanim.CalendarTime
 import kotlin.test.Test
@@ -27,14 +32,55 @@ class MinhagChangeTest : ScreenshotTests() {
     private val switches =
         PresetId.bases.flatMap { from -> PresetId.bases.map { MinhagChange(Presets.of(from), Presets.of(it)) } }
 
+    /** [MinhagChange.from] with all that the change lists, and what does nothing in either minhag, as in the other. */
+    private fun MinhagChange.done(): HalachicSettings {
+        val moot = SettingsCodec.rules.filter { from.isMoot(it) && to.isMoot(it) }
+        val rules = (rules + moot).fold(from) { settings, rule -> rule.with(settings, rule.value(to)) }
+        val times = times.fold(rules.time) { time, one -> one.read(time, one.stored(to.time)) }
+        return rules.copy(
+            preset = to.preset,
+            base = to.base,
+            time = if (changesHavdalah) times.copy(havdalah = to.time.havdalah) else times,
+        )
+    }
+
     @Test
-    fun everyRuleThatDiffersIsCountedOnceAndNoOther() =
+    fun whatIsListedIsAllThatDiffersAndNothingElse() =
         switches.forEach { change ->
-            val differ = SettingsCodec.rules.filter { it.value(change.from) != it.value(change.to) }
-            assertEquals(differ, change.rules)
-            assertEquals(differ.size + change.times.size, change.size)
-            assertEquals(change.from.preset == change.to.preset, change.size == 0, "${change.from.preset}")
+            val names = "${change.from.preset} to ${change.to.preset}"
+            // The whole of the settings, so a time or a rule that no list has is missed here.
+            assertEquals(change.to, change.done(), names)
+            assertEquals(change.from.preset == change.to.preset, change.size == 0, names)
         }
+
+    @Test
+    fun aSwitchToChabadOrFromItTellsWhenShabbosEnds() {
+        val chabad = Presets.of(PresetId.CHABAD)
+        val others = (PresetId.bases - PresetId.CHABAD).map(Presets::of)
+        others.forEach {
+            assertTrue(MinhagChange(it, chabad).changesHavdalah)
+            assertTrue(MinhagChange(chabad, it).changesHavdalah)
+        }
+        assertFalse(MinhagChange(others.first(), others.last()).changesHavdalah)
+        val model = model()
+        val drawn = model.textsOn(Card.MinhagChanges(PresetId.CHABAD))
+        assertTrue("Now: 72 minutes\nWill be: 8.5°" in drawn, "$drawn")
+        assertTrue(drawn.any { it.endsWith("Will be: Decided by another rule") }, "she keeps no Or Zarua onah there")
+    }
+
+    @Test
+    fun aRuleThatDoesNothingInEitherMinhagIsNotCounted() {
+        val rule = SettingsCodec.rule("separation.moved-onto-yom-tov")
+        val (general, sephardi) = listOf(PresetId.GENERAL_ASHKENAZI, PresetId.SHULCHAN_ARUCH).map(Presets::of)
+        assertTrue(rule in SettingsCodec.unlike(general, sephardi))
+        assertFalse(rule in MinhagChange(general, sephardi).rules)
+        // In a Custom of her own it may count again, by a rule she changed.
+        val hers =
+            customSeparation(
+                PresetId.GENERAL_ASHKENAZI,
+            ) { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES) }
+        assertTrue(rule in MinhagChange(hers, sephardi).rules)
+    }
 
     @Test
     fun aNightfallOfAnotherMinhagIsCountedButIsNotHersToLose() {
@@ -60,12 +106,26 @@ class MinhagChangeTest : ScreenshotTests() {
     }
 
     @Test
+    fun anAnswerOfHerRavIsNotARuleOfHerOwn() {
+        val model = model()
+        model.settings.answerRav(RavQuestion.MISSED_BEDIKAH_DAY, RAV_EACH_TIME)
+        model.settings.choosePreset(PresetId.MORDECHAI_ELIYAHU)
+        model.settings.choosePreset(PresetId.CUSTOM)
+        assertFalse(model.settings.keepsCustomRules())
+        assertFalse(MinhagChange(model.settings.halachic(), Presets.of(PresetId.CHABAD)).keepsRules)
+        model.settings.choosePreset(PresetId.GENERAL_ASHKENAZI)
+        model.settings.choosePreset(PresetId.CUSTOM)
+        assertEquals(PresetId.GENERAL_ASHKENAZI, model.settings.halachic().base)
+    }
+
+    @Test
     fun whatIsShownIsWhatIsSaved() {
         // From each minhag, from a Custom of her own, and from a minhag she picked after it.
         val starts = PresetId.bases.map { false to it } + listOf(true to PresetId.CUSTOM, true to PresetId.CHABAD)
         for ((hersFirst, start) in starts) {
             PresetId.entries.forEach { pick ->
                 val model = model()
+                model.settings.answerRav(RavQuestion.MISSED_BEDIKAH_DAY, RAV_EACH_TIME)
                 if (hersFirst) model.withCustomOfHerOwn()
                 model.settings.choosePreset(start)
                 val shown = model.settings.afterChoosing(pick)

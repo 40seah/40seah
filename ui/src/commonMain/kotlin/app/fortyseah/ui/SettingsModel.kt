@@ -43,13 +43,22 @@ class SettingsModel internal constructor(
         if (current.isEditable) return current
         val stored = store.settings.storedRules()
         return store.settings.withHers(
-            if (SettingsCodec.rules.any { it.key in stored }) {
+            if (keepsCustomRules()) {
                 SettingsCodec.decode(stored + (SettingsCodec.PRESET to PresetId.CUSTOM.key))
             } else {
                 Presets.custom(current.base)
             },
         )
     }
+
+    /** Whether Custom has rules she changed, in use or waiting for her to go back to it. */
+    fun keepsCustomRules(): Boolean =
+        store.settings.storedRules().let { rows ->
+            SettingsCodec.rules.any {
+                it.key in
+                    rows
+            }
+        }
 
     /** Picks a preset: her settings are what [afterChoosing] says. */
     fun choosePreset(id: PresetId) {

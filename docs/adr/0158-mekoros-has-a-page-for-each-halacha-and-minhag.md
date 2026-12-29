@@ -1,6 +1,6 @@
 # 0158. Mekoros has a page for each halacha and each minhag
 
-- Status: Accepted
+- Status: Accepted, amended by [0161](0161-the-minhagim-open-by-group-and-a-switch-says-what-it-changes.md)
 - Date: 2026-12-29
 - Amends: [0014](0014-screens-theme-and-languages.md), [0031](0031-booklet-rules-fixed-in-code.md),
   [0044](0044-shulchan-aruch-and-sephardi-presets.md), [0083](0083-every-preset-in-one-table.md),

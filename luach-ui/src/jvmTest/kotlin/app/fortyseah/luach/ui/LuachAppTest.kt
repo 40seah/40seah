@@ -19,6 +19,7 @@ import app.fortyseah.luach.ui.res.help_rounding
 import app.fortyseah.luach.ui.res.help_rounding_sides
 import app.fortyseah.luach.ui.res.place_remove
 import app.fortyseah.luach.ui.res.places_saved
+import app.fortyseah.luach.ui.res.preset_replace_confirm
 import app.fortyseah.luach.ui.res.preset_undo
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.siddur_soon
@@ -39,7 +40,6 @@ import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.shell.res.section_help
-import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.shell.res.whats_new_in
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
@@ -192,7 +192,7 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
             tap(string(DesignRes.string.cancel))
             assertTrue(isChosen("Ateret Torah, 1 changed"))
             tap("Ba’al HaTanya")
-            tap(string(ShellRes.string.settings_replace))
+            tap(string(Res.string.preset_replace_confirm))
         }
         assertEquals("baal-hatanya", model.shitos.preset.authority.key)
         assertEquals(emptyList(), model.shitos.changed())

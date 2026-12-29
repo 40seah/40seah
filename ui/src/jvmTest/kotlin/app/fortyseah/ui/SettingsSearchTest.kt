@@ -258,7 +258,11 @@ class SettingsSearchTest : ScreenshotTests() {
             mapOf("found" to { Found(stringResource(groupTitle(SettingsCodec.rules.first().group))) }),
         )
         listOf("en" to "vest", "he" to "וסת", "yi" to "וסת").forEach { (language, query) ->
-            inLanguage(language) { suffix, rtl -> lightAndDark("settings-search-$suffix", rtl) { Found(query) } }
+            inLanguage(language) { suffix, rtl ->
+                lightAndDark("settings-search-$suffix", rtl) { Found(query) }
+                val minhag = string(presetTitle(PresetId.OVADIA_YOSEF))
+                lightAndDark("settings-search-minhag-$suffix", rtl) { Found(minhag) }
+            }
         }
     }
 }
