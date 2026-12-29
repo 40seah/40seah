@@ -83,18 +83,32 @@ class KavuaTest {
         assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-04-21"))
     }
 
+    private val notKept = customVestos { it.copy(vestKavua = VestKavua.KAVUA_NOT_KEPT) }
+
+    /** An interval, a weekday, an interval that steps and a date, each a vest kavua where one is kept. */
+    private fun ofEachKind() =
+        listOf(every28Days(), everyFourWeeks(times = 3), byDay(longerIntervals), onThe10th(0, 1, 2))
+
+    private fun History.onahs(settings: HalachicSettings) = timeline("2027-01-01", "2027-08-01", settings).onahs
+
     @Test
     fun withNoVestKavuaKeptEachPeriodKeepsOnlyItsOwnVestos() {
-        fun History.onahs(settings: HalachicSettings) = timeline("2027-01-01", "2027-08-01", settings).onahs
         val kept = Presets.custom()
-        val notKept = customVestos { it.copy(vestKavua = VestKavua.KAVUA_NOT_KEPT) }
-        // Of an interval, a weekday, an interval that steps and a date.
-        listOf(every28Days(), everyFourWeeks(times = 3), byDay(longerIntervals), onThe10th(0, 1, 2)).forEach { h ->
+        ofEachKind().forEach { h ->
             val countingNone = History().apply { entries += h.entries.map { it.copy(countsForKavua = false) } }
             assertEquals(countingNone.onahs(kept), h.onahs(notKept))
             assertNotEquals(h.onahs(kept), h.onahs(notKept))
         }
     }
+
+    @Test
+    fun withNoVestKavuaKeptTheOtherRulesOfOneDoNothing() =
+        SettingsCodec.rules.filter { it.group == RuleGroup.KAVUA && it.key != "vestos.vest-kavua" }.forEach { rule ->
+            for (option in rule.options) {
+                val changed = rule.with(notKept, option)
+                ofEachKind().forEach { assertEquals(it.onahs(notKept), it.onahs(changed), "${rule.key} $option") }
+            }
+        }
 
     @Test
     fun withNoVestKavuaKeptBloodFoundOnBedikosSetsNoneEither() {

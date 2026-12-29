@@ -39,7 +39,8 @@ the app, and the page, the questions and all behind them go.
 - **Custom can leave it out,** by `vestos.vest-kavua`: with `KAVUA_NOT_KEPT` the app sets no vest kavua, by periods or
   by blood found on bedikos. Each period keeps its own vestos and onah beinonis, and rules that set one of those aside
   for another reason, such as `vestos.long-cycles`, go on. The owner decided it on 29 December 2026, for Custom alone:
-  no sefer read for this holds so, and every preset keeps a vest kavua, as the rule's name says.
+  no sefer read for this holds so, and every preset keeps a vest kavua, as the rule's name says. The other rules under
+  "Vest kavua" stay on Custom's list, do nothing then, and count again once it is on.
 - **The rest is fixed in code,** as no preset differs and no choice was asked for. All of it is in
   `docs/presets/presets.md`, with who holds what.
 - **A period on a vest kavua she had is not the first of a pattern that steps, of a weekday or of every second month,**

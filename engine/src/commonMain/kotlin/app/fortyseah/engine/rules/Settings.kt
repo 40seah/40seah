@@ -799,7 +799,7 @@ enum class YomHachodeshAfterNewFlow {
 enum class VestKavua {
     KAVUA_KEPT,
 
-    /** None is set, by periods or by blood found on bedikos, and no other rule of one has an effect (ADR 0152). */
+    /** None is set, by periods or by blood found on bedikos, and no other rule of [RuleGroup.KAVUA] has an effect. */
     KAVUA_NOT_KEPT,
 }
 

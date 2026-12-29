@@ -293,7 +293,7 @@
     <string name="rule_vestos_vest_kavua">A vest kavua, which every minhag in the app keeps</string>
     <string name="rule_vestos_vest_kavua_short">Vest kavua</string>
     <string name="option_kavua_kept">Kept</string>
-    <string name="option_kavua_not_kept">Not kept: only each sighting’s own vestos are, and the other rules of a vest kavua do nothing</string>
+    <string name="option_kavua_not_kept">Not kept: only each sighting’s own vestos are, and the other rules under “Vest kavua” do nothing</string>
     <string name="option_kavua_not_kept_short">Not kept</string>
     <string name="rule_vestos_kavua_uprooting">What uproots a vest kavua</string>
     <string name="rule_vestos_kavua_uprooting_short">What uproots it</string>

@@ -289,7 +289,7 @@
     <string name="rule_vestos_vest_kavua">וסת קבוע, שחוששים לו בכל המנהגים באפליקציה</string>
     <string name="rule_vestos_vest_kavua_short">וסת קבוע</string>
     <string name="option_kavua_kept">חוששים לו</string>
-    <string name="option_kavua_not_kept">לא חוששים לו: חוששים רק לווסתות של כל ראייה לעצמה, ושאר הכללים של וסת קבוע אינם פועלים</string>
+    <string name="option_kavua_not_kept">לא חוששים לו: חוששים רק לווסתות של כל ראייה לעצמה, ושאר הכללים תחת "וסת קבוע" אינם פועלים</string>
     <string name="option_kavua_not_kept_short">לא חוששים לו</string>
     <string name="rule_vestos_kavua_uprooting">מה עוקר וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting_short">מה עוקר</string>

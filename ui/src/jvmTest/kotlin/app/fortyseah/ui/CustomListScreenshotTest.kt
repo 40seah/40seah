@@ -34,11 +34,11 @@ class CustomListScreenshotTest : ScreenshotTests() {
     private val model =
         sampleModel(Instant.parse("2026-12-11T17:00:00Z")).also { it.settings.choosePreset(PresetId.CUSTOM) }
 
-    /** Rules whose options each take a sentence to tell apart. */
+    /** Rules whose options each take a sentence to tell apart, the longest page first, for the sweep of windows. */
     private val explained =
         listOf(
-            "vestos.vest-kavua",
             "vestos.kavua-after-changes",
+            "vestos.vest-kavua",
             "vestos.outside-her-cycles",
             "vestos.long-cycles",
             "vestos.beinonis-bedikah-days",

@@ -285,7 +285,7 @@
     <string name="rule_vestos_vest_kavua">א וסת קבוע, וואס מען היט אפ ביי אלע מנהגים אין די עפ</string>
     <string name="rule_vestos_vest_kavua_short">וסת קבוע</string>
     <string name="option_kavua_kept">מען היט אפ</string>
-    <string name="option_kavua_not_kept">מען היט נישט אפ: נאר די וסתות פון יעדער ראיה אליין, און די אנדערע כללים פון א וסת קבוע טוען גארנישט</string>
+    <string name="option_kavua_not_kept">מען היט נישט אפ: נאר די וסתות פון יעדער ראיה אליין, און די אנדערע כללים ביי "וסת קבוע" טוען גארנישט</string>
     <string name="option_kavua_not_kept_short">מען היט נישט אפ</string>
     <string name="rule_vestos_kavua_uprooting">וואס רייסט אפ א וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting_short">וואס רייסט אפ</string>
