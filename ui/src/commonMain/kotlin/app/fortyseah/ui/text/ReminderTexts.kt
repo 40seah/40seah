@@ -165,19 +165,7 @@ data class ScheduledReminder(
     val reminder: Reminder,
     val text: NotificationText,
     val done: Map<String, String>?,
-) {
-    /** What each phone is handed. */
-    val notification: PhoneNotification
-        get() =
-            PhoneNotification(
-                reminder.key,
-                text,
-                NotificationTime.At(reminder.at),
-                reminder.ends,
-                if (reminder.exact) NotificationTiming.EXACT else NotificationTiming.ABOUT,
-                done,
-            )
-}
+)
 
 /**
  * The reminders over [span] in the user's language. Main thread only: the model's zmanim cache is not thread-safe.
@@ -204,10 +192,7 @@ suspend fun scheduledReminders(
 data class ScheduledBackup(
     val at: LocalDateTime,
     val text: NotificationText,
-) {
-    val notification: PhoneNotification
-        get() = PhoneNotification("BACKUP-$at", text, NotificationTime.OnPhoneClock(at))
-}
+)
 
 /** The reminders to open the app that a phone needs for [which]. Main thread only, as [scheduledReminders]. */
 suspend fun backupReminders(
@@ -218,6 +203,21 @@ suspend fun backupReminders(
     val text = model.settings.notificationPrefs().notification(words, getString(Res.string.notify_public))
     return model.reminders.backups(which).map { ScheduledBackup(it, text) }
 }
+
+/** All that a phone is handed: the reminders over [span], and those of [backups]. Main thread only, as they are. */
+suspend fun phoneNotifications(
+    model: AppModel,
+    uses24HourClock: Boolean,
+    span: ReminderSpan,
+    backups: Set<BackupReminders>,
+): List<PhoneNotification> =
+    scheduledReminders(model, uses24HourClock, span).map { (reminder, text, done) ->
+        val timing = if (reminder.exact) NotificationTiming.EXACT else NotificationTiming.ABOUT
+        PhoneNotification(reminder.key, text, NotificationTime.At(reminder.at), reminder.ends, timing, done)
+    } +
+        backupReminders(model, backups).map { (at, text) ->
+            PhoneNotification("BACKUP-$at", text, NotificationTime.OnPhoneClock(at))
+        }
 
 /** A notification on Today's card, and the weekday and time it goes or went, such as "Friday 3:11 PM". */
 data class CardNotification(

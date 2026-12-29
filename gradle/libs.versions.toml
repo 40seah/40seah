@@ -62,10 +62,10 @@ kotlinx-io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.re
 navigationevent-compose = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "navigationevent" }
 navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "navigation3" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
-# Runs data's device test on the emulator (Apache-2.0); never shipped.
+# Runs the phone tests on the emulator (Apache-2.0); never shipped.
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "androidx-test-runner" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
-# kotlin.test on JUnit 4, as Kotlin gives test code, for :screenkit's shared test base class.
+# kotlin.test on JUnit 4, as Kotlin gives test code, for :screenkit's shared test base class and the phone tests.
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 
 [plugins]

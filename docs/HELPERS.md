@@ -599,10 +599,10 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `reminderChannelName`: the channel's name.
 - `reminderDoneLabel`: the Done action that checks a bedikah off from its reminder.
 - `ScheduledReminder`, `scheduledReminders`: the reminder schedule in words, read from the model, for each phone's
-  scheduler, with what a bedikah's Done checks off; over as many days as the phone needs set ahead. `notification`, of
-  these and of the backups, is what `shell` is handed.
+  scheduler, with what a bedikah's Done checks off; over as many days as the phone needs set ahead.
 - `ScheduledBackup`, `backupReminders`: the reminders to open the app, for a phone that may stop the others while it
   goes unopened.
+- `phoneNotifications`: both of these as `shell` is handed them, on either phone.
 - `RecentNotifications`, `recentNotifications`, `CardNotification`: Today's notifications card in words, the next
   notification and those already due that still matter, each with when it goes or went, in full words even with
   Hide notification details on.
@@ -1901,12 +1901,12 @@ multiplatform module has (root `build.gradle.kts`).
 - `NotificationText`, `title`, `body`: a notification's locked and unlocked faces, and its unlocked text split
   into a title and a body for phones that show them apart.
 - `NotificationTime`: a moment (`At`), or a time on the phone's own clock wherever it is (`OnPhoneClock`).
-- `NotificationTiming`, `window`: how near its time one has to come, and between when a phone may show it.
+- `NotificationTiming`, `window`: how near its time one has to come, and how long after it a phone may show it.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneReminders.kt`
 
 - `PhoneReminders`: whether the phone lets an app's reminders come and keep coming, and its pages where they are
-  allowed; `AndroidReminders` fills it in on Android.
+  allowed; `AndroidReminders` and `IosNotifications` fill it in.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/ReminderPermissions.kt`
 
@@ -1957,8 +1957,8 @@ multiplatform module has (root `build.gradle.kts`).
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/PhoneAlarms.kt`
 
 - `PhoneAlarms`, `replace`, `show`, `exactAllowed`: an app's alarms, set in place of the last ones, and the notifications
-  they show. One that came before its moment is not set again.
-- `AlarmStyle`: an app's own names for its alarms, and its notifications' icon, color and privacy. 40seah's is
+  they show.
+- `AlarmStyle`: an app's own names for its alarms, and its notifications' icon and color. 40seah's is
   `REMINDERS`, beside `ReminderReceiver`.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AlarmReceiver.kt`
@@ -1970,7 +1970,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidReminders.kt`
 
-- `AndroidReminders`: `PhoneReminders` on Android, for the notifications of one channel.
+- `AndroidReminders`: `PhoneReminders` on Android, for an `AlarmApp`.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/PhonePauses.kt`
 
@@ -1979,8 +1979,9 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `shell/src/iosMain/kotlin/app/fortyseah/shell/IosNotifications.kt`
 
-- `IosNotifications`, `start`, `replace`, `allowed`, `refreshAllowed`, `request`: the same on the iPhone: whether iOS lets
+- `IosNotifications`, `start`, `replace`, `refreshAllowed`: the same on the iPhone, with `PhoneReminders`: whether iOS lets
   the app notify, its prompt for it, the notifications set ahead, and their button. 40seah's is in `IosReminders`.
+- `request`: what iOS is given for a `PhoneNotification`, null for one less than a second away.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AppActivity.kt`
 

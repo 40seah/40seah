@@ -45,10 +45,8 @@ class AndroidPlatform(
     PhoneApp by AndroidApp(activity),
     PhoneReminders by AndroidReminders(
         activity,
-        REMINDERS.channel,
         wasAsked = { model.flag(Flag.NOTIFICATIONS_ASKED) },
         onAsking = { model.setFlag(Flag.NOTIFICATIONS_ASKED, true) },
-        onAllowed = { (activity.application as FortySeahApplication).planAhead() },
     ) {
     private val app get() = activity.application as FortySeahApplication
 

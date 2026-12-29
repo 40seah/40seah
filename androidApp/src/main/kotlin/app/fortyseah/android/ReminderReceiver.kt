@@ -3,7 +3,7 @@ package app.fortyseah.android
 import app.fortyseah.shell.AlarmReceiver
 import app.fortyseah.shell.AlarmStyle
 
-/** The reminders, and when the phone restarts, the app is updated, or the time, time zone or language changes. */
+/** What Android wakes for a reminder, and for what the manifest lists. */
 class ReminderReceiver : AlarmReceiver()
 
 /** The reminders' alarms and notifications: a locked phone says only "Reminder", "Shabbos" or "Yom Tov". */
@@ -16,6 +16,5 @@ internal val REMINDERS =
         channel = "reminders",
         icon = R.drawable.ic_stat_reminder,
         color = R.color.notification,
-        isPrivate = true,
         open = { it.toFront() },
     )

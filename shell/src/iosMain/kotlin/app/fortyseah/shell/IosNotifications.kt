@@ -48,13 +48,15 @@ class IosNotifications(
     private val buttonId: String,
     /** One for each [NotificationText.public], and for each with a button. */
     private val category: (PhoneNotification) -> String,
-    /** iOS answered whether the app may notify. */
-    private val onAllowed: () -> Unit,
+    /** iOS said whether the app may notify, as [notificationsAllowed] now has it. */
+    private val onChecked: () -> Unit,
+    /** The user answered the prompt, either way. */
+    private val onAnswered: () -> Unit,
     /** The button was pressed, with its [PhoneNotification.button]; iOS may suspend the app once this returns. */
     private val onButton: suspend (Map<Any?, *>) -> Unit,
     /** The link to the app's own settings was tapped, in Settings or under a notification. */
     private val onSettings: () -> Unit,
-) {
+) : PhoneReminders {
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()
     private val scope = MainScope()
     private val lock = Mutex()
@@ -62,8 +64,8 @@ class IosNotifications(
     // iOS holds its delegate weakly.
     private val events = Events()
 
-    /** Whether iOS lets the app notify, null until it answers; read again whenever the app comes to the front. */
-    var allowed: Boolean? = null
+    /** Read again whenever the app comes to the front. */
+    override var notificationsAllowed: Boolean? = null
         private set
 
     /** Before launch ends, so a button pressed while the app was closed reaches [Events]. */
@@ -82,8 +84,8 @@ class IosNotifications(
             // Allowed before the link to the app's settings was asked for: asking again shows no prompt.
             if (lets && settings.providesAppNotificationSettings == false) authorize {}
             scope.launch {
-                allowed = lets
-                onAllowed()
+                notificationsAllowed = lets
+                onChecked()
             }
         }
     }
@@ -96,14 +98,14 @@ class IosNotifications(
         ) { _, _ -> onAnswer() }
 
     /** The phone's prompt the first time; after a refusal, only the app's page in Settings can allow them. */
-    fun request(onAnswer: () -> Unit) {
+    override fun requestNotifications() {
         center.getNotificationSettingsWithCompletionHandler { settings ->
             when (settings?.authorizationStatus) {
                 UNAuthorizationStatusNotDetermined -> {
                     authorize {
                         scope.launch {
                             refreshAllowed()
-                            onAnswer()
+                            onAnswered()
                         }
                     }
                 }

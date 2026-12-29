@@ -1,6 +1,7 @@
 package app.fortyseah.shell
 
 import kotlinx.datetime.LocalDateTime
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -35,22 +36,10 @@ enum class NotificationTiming {
 
     /** At its time, or a little later on a phone that does not allow that. */
     EXACT,
-
-    /** At its time, or a little earlier on such a phone, for one that is no use late. */
-    EXACT_OR_EARLIER,
     ;
 
-    /** Between when the phone may show one that is due [at]; null for the exact moment. */
-    fun window(
-        at: Instant,
-        exactAllowed: Boolean,
-    ): OpenEndRange<Instant>? =
-        when {
-            this == ABOUT -> at..<at + WINDOW
-            exactAllowed -> null
-            this == EXACT -> at..<at + WINDOW
-            else -> at - WINDOW..<at
-        }
+    /** For how long after its time the phone may still show one; null for the exact moment. */
+    internal fun window(exactAllowed: Boolean): Duration? = WINDOW.takeUnless { this == EXACT && exactAllowed }
 
     private companion object {
         /** The shortest that Android keeps to. */

@@ -11,11 +11,10 @@ import app.fortyseah.shell.pausesWhenUnused
 import app.fortyseah.store.openDriver
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.ReminderSpan
-import app.fortyseah.ui.text.backupReminders
 import app.fortyseah.ui.text.checkOffReminder
+import app.fortyseah.ui.text.phoneNotifications
 import app.fortyseah.ui.text.reminderChannelName
 import app.fortyseah.ui.text.reminderDoneLabel
-import app.fortyseah.ui.text.scheduledReminders
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -60,9 +59,8 @@ class FortySeahApplication :
         scope.launch {
             alarms.replace {
                 val uses24HourClock = AndroidDisplay(this@FortySeahApplication).uses24HourClock
-                scheduledReminders(model, uses24HourClock, ReminderSpan.ANDROID).map { it.notification } +
-                    backupReminders(model, model.reminders.backupsNeeded(pausesWhenUnused(), isSamsung))
-                        .map { it.notification }
+                val backups = model.reminders.backupsNeeded(pausesWhenUnused(), isSamsung)
+                phoneNotifications(model, uses24HourClock, ReminderSpan.ANDROID, backups)
             }
             // Last, as it may end the job that keeps the app running. The store is main-thread only.
             withContext(Dispatchers.Main) { model.sharing?.let { SyncJob.plan(this@FortySeahApplication, it.plan()) } }

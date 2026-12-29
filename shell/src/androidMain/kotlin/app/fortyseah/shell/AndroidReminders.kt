@@ -10,17 +10,14 @@ import app.fortyseah.design.phone.PermissionPrompt
 import app.fortyseah.design.phone.appPage
 import app.fortyseah.design.phone.openFirst
 
-/**
- * What Android has to allow for the notifications of one [channel]. [wasAsked] and [onAsking] read and keep whether the
- * app asked before.
- */
+/** What Android has to allow for an [AlarmApp]. [wasAsked] and [onAsking] read and keep whether it asked before. */
 class AndroidReminders(
     private val activity: ComponentActivity,
-    private val channel: String,
     wasAsked: () -> Boolean,
     onAsking: () -> Unit,
-    onAllowed: () -> Unit,
 ) : PhoneReminders {
+    private val app get() = activity.application as AlarmApp
+
     /** Null where notifications need no permission. */
     private val prompt =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -29,7 +26,7 @@ class AndroidReminders(
                 Manifest.permission.POST_NOTIFICATIONS,
                 wasAsked,
                 onAsking,
-                onAllowed,
+                onAllowed = { app.planAhead() },
                 settings = ::openNotificationPage,
             )
         } else {
@@ -48,7 +45,7 @@ class AndroidReminders(
     override val notificationsAllowed: Boolean
         get() {
             val manager = activity.getSystemService(NotificationManager::class.java)
-            val importance = manager.getNotificationChannel(channel)?.importance
+            val importance = manager.getNotificationChannel(app.alarms.style.channel)?.importance
             return manager.areNotificationsEnabled() && importance != NotificationManager.IMPORTANCE_NONE
         }
 

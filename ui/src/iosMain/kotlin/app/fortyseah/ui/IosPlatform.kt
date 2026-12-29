@@ -6,6 +6,7 @@ import app.fortyseah.design.phone.IosDisplay
 import app.fortyseah.design.phone.IosLanguage
 import app.fortyseah.design.phone.PhoneDisplay
 import app.fortyseah.design.phone.PhoneLanguage
+import app.fortyseah.shell.PhoneReminders
 import app.fortyseah.store.openMemoryDriver
 import app.fortyseah.zmanim.ui.place.IosLocator
 import app.fortyseah.zmanim.ui.place.PhoneLocator
@@ -27,7 +28,8 @@ internal class IosPlatform private constructor(
     PhoneDisplay by IosDisplay,
     PhoneLanguage by IosLanguage(recreate),
     PhoneFiles by IosFiles(host, scope),
-    PhoneLock by IosLock(scope) {
+    PhoneLock by IosLock(scope),
+    PhoneReminders by IosReminders.notifications {
     constructor(
         host: UIViewController,
         model: AppModel,
@@ -63,10 +65,6 @@ internal class IosPlatform private constructor(
     override fun finishAfterLeaving(job: Job) {
         job.finishedInBackground()
     }
-
-    override val notificationsAllowed: Boolean? get() = IosReminders.notifications.allowed
-
-    override fun requestNotifications() = IosReminders.notifications.request { planAhead() }
 }
 
 /** What the app's `Info.plist` says for [key], or "" where it says nothing. */

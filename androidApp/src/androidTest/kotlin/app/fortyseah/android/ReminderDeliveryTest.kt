@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import app.fortyseah.design.phone.AndroidDisplay
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.testing.EVERY_BEDIKAH
@@ -39,7 +40,7 @@ import kotlin.time.Instant
 
 /**
  * What the phone is given of the synthetic samples' reminders. The names that an update has to find again on her phone
- * are written out here, never read from the code.
+ * are written out here, never read from the code. The samples are of the day that `devicetest` sets the phone to.
  */
 class ReminderDeliveryTest : PhoneTest() {
     private val app = context.applicationContext as FortySeahApplication
@@ -155,18 +156,21 @@ class ReminderDeliveryTest : PhoneTest() {
         assertNull(notification.actions)
     }
 
+    /** Has [alarm] go off as an alarm or a button that the version before an update left on her phone. */
+    private fun goOffFromBefore(alarm: Intent) {
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        goOff(PendingIntent.getBroadcast(context, SYNTHETIC, alarm.putExtra("id", SYNTHETIC), flags))
+    }
+
     @Test
     fun aReminderThatIsOverShowsNothing() {
-        fun goOffEnding(ends: Instant) {
-            val alarm =
+        fun goOffEnding(ends: Instant) =
+            goOffFromBefore(
                 Intent(show)
                     .putExtra("text", "Synthetic")
                     .putExtra("public", "Reminder")
-                    .putExtra("id", SYNTHETIC)
-                    .putExtra("ends", ends.toEpochMilliseconds())
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            goOff(PendingIntent.getBroadcast(context, SYNTHETIC, alarm, flags))
-        }
+                    .putExtra("ends", ends.toEpochMilliseconds()),
+            )
         goOffEnding(Clock.System.now() - 1.hours)
         assertEquals(emptyList(), showing())
         goOffEnding(Clock.System.now() + 1.hours)
@@ -186,6 +190,29 @@ class ReminderDeliveryTest : PhoneTest() {
         val added = onMain { app.store.entries.active() } - before.toSet()
         assertEquals(EntryType.BEDIKAH, added.single().type)
         assertTrue(scheduled().none { it.code == reminder.code })
+    }
+
+    @Test
+    fun aReminderFromBeforeAnUpdateKeepsItsDone() {
+        val reminder = planned(sampleSeparation()).first(ReminderKind.BEDIKAH)
+        val alarm =
+            Intent(show)
+                .putExtra("text", "Synthetic")
+                .putExtra("public", "Reminder")
+                .putExtra("done", Bundle().apply { assertNotNull(reminder.done).forEach(::putString) })
+        goOffFromBefore(alarm)
+        assertEquals(
+            1,
+            showing()
+                .single()
+                .notification.actions
+                ?.size,
+        )
+        val before = onMain { app.store.entries.active() }
+        goOffFromBefore(alarm.setAction("app.fortyseah.action.BEDIKAH_DONE"))
+        assertEquals(emptyList(), showing())
+        val added = onMain { app.store.entries.active() } - before.toSet()
+        assertEquals(EntryType.BEDIKAH, added.single().type)
     }
 
     private companion object {

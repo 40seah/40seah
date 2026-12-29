@@ -4,29 +4,15 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 
 /** What an app hands the phone to show. */
 class PhoneNotificationTest {
-    private val at = Instant.parse("2026-12-29T14:18:00Z")
-
     @Test
-    fun anExactOneHasNoWindow() {
-        assertNull(NotificationTiming.EXACT.window(at, exactAllowed = true))
-        assertNull(NotificationTiming.EXACT_OR_EARLIER.window(at, exactAllowed = true))
-    }
-
-    @Test
-    fun withoutThePermissionAnExactOneComesUpToTenMinutesAfter() {
-        val after = at..<at + 10.minutes
-        assertEquals(after, NotificationTiming.EXACT.window(at, exactAllowed = false))
-        assertEquals(after, NotificationTiming.ABOUT.window(at, exactAllowed = false))
-        assertEquals(after, NotificationTiming.ABOUT.window(at, exactAllowed = true))
-    }
-
-    @Test
-    fun oneThatMayNotBeLateComesUpToTenMinutesBefore() {
-        assertEquals(at - 10.minutes..<at, NotificationTiming.EXACT_OR_EARLIER.window(at, exactAllowed = false))
+    fun onlyAnExactOneThatThePhoneAllowsHasNoWindow() {
+        assertNull(NotificationTiming.EXACT.window(exactAllowed = true))
+        assertEquals(10.minutes, NotificationTiming.EXACT.window(exactAllowed = false))
+        assertEquals(10.minutes, NotificationTiming.ABOUT.window(exactAllowed = false))
+        assertEquals(10.minutes, NotificationTiming.ABOUT.window(exactAllowed = true))
     }
 
     @Test

@@ -14,7 +14,7 @@ fun Context.pausesWhenUnused(): Boolean? =
 val isSamsung: Boolean get() = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
 
 /** Samsung's list of apps that never sleep: an action of its own, which its own pages name but the SDK does not. */
-val neverSleepingList: Intent get() =
+internal val neverSleepingList: Intent get() =
     Intent("com.samsung.android.sm.ACTION_OPEN_CHECKABLE_LISTACTIVITY")
         .setPackage("com.samsung.android.lool")
         .putExtra("activity_type", 2)
