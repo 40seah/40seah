@@ -34,10 +34,9 @@ import app.fortyseah.luach.ui.res.help_rounding_sides_title
 import app.fortyseah.luach.ui.res.help_rounding_sources
 import app.fortyseah.luach.ui.res.help_rounding_why
 import app.fortyseah.luach.ui.res.help_rounding_why_title
-import app.fortyseah.shell.res.settings_sources
+import app.fortyseah.luach.ui.res.help_sources
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import app.fortyseah.shell.res.Res as ShellRes
 
 /** A subject of Help: its questions, each with its answer, any sources last. */
 enum class HelpTopic(
@@ -50,7 +49,7 @@ enum class HelpTopic(
         Res.string.help_rounding_sides_title to Res.string.help_rounding_sides,
         Res.string.help_rounding_passed_title to Res.string.help_rounding_passed,
         Res.string.help_rounding_last_minute_title to Res.string.help_rounding_last_minute,
-        ShellRes.string.settings_sources to Res.string.help_rounding_sources,
+        Res.string.help_sources to Res.string.help_rounding_sources,
     ),
     ALERTS(
         Res.string.help_alerts,
@@ -65,7 +64,7 @@ enum class HelpTopic(
         Res.string.help_chanukah_shitos_title to Res.string.help_chanukah_shitos,
         Res.string.help_chanukah_tzeis_title to Res.string.help_chanukah_tzeis,
         Res.string.help_chanukah_shabbos_title to Res.string.help_chanukah_shabbos,
-        ShellRes.string.settings_sources to Res.string.help_chanukah_sources,
+        Res.string.help_sources to Res.string.help_chanukah_sources,
     ),
 }
 

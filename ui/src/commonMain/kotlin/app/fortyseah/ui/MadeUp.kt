@@ -7,7 +7,7 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import kotlin.time.Instant
 
-/** Where and when made-up entries are: the tour's, those in How to's pictures, and the desktop app's city. */
+/** Where and when made-up entries are: the tour's, those in the FAQ's pictures, and the desktop app's city. */
 object MadeUp {
     val CITY = Place(40.6501, -73.9496, "America/New_York", label = "Brooklyn, NY")
 

@@ -46,7 +46,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 
-/** Help, How to: its list, its pages, and where they lead (ADR 0096). */
+/** Help, FAQ: its list, its pages, and where they lead (ADR 0096). */
 class HowToScreenshotTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
 
