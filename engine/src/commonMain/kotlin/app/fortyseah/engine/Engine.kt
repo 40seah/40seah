@@ -13,6 +13,7 @@ import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.WithoutBedikah
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.cycleAt
@@ -21,11 +22,12 @@ import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
+import app.fortyseah.engine.rules.madeUpFor
 import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
-import app.fortyseah.engine.rules.recountsWithout
 import app.fortyseah.engine.rules.uncountedDays
+import app.fortyseah.engine.rules.without
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.EngineOnly
 import app.fortyseah.zmanim.HalachicClock
@@ -253,20 +255,26 @@ object Engine {
                 .filter { it < today && it !in counted }
                 // Raised where she is reminded of one, or one was recorded that does not count.
                 .filter { it in uncounted || cycle.keptOn(it, settings.bedikos).isNotEmpty() }
-                .map { date ->
+                .mapNotNull { date ->
                     val missed = date in cycle.countedAsMissed
                     // Where the count needs it: asked while none is recorded, by the setting; else said, or for her rav.
                     val needed = cycle.countNeedsBedikah(date)
                     val asks = settings.separation.missedBedikahDay.asksHer
-                    val asked = needed && asks && !missed && date !in uncounted
+                    val without = settings.separation.without(date, cycle.sevenDays.first(), dates)
+                    val stays = needed && !missed && without == WithoutBedikah.NIGHT_STAYS
+                    val asked = needed && asks && !missed && date !in uncounted && !stays
+                    // That night or the day after it, and no later.
+                    val checkFirst = stays && today == date.plusDays(1)
                     val forRav =
-                        needed && !asked && (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.openForRav)
-                    val startsAgain =
-                        asked && settings.separation.recountsWithout(date, cycle.sevenDays.first(), dates)
+                        needed && !asked && !checkFirst &&
+                            (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.openForRav)
+                    val startsAgain = asked && without == WithoutBedikah.STARTS_AGAIN
                     val number = cycle.bedikahDayNumber(date)
-                    MissingBedikah(number, asked, date, date in uncounted, missed, forRav, startsAgain)
+                    MissingBedikah(number, asked, date, date in uncounted, missed, forRav, startsAgain, checkFirst)
+                        .takeUnless { stays && dates.madeUpFor(date) }
                 }
-        return missing.firstOrNull { it.asked } ?: missing.lastOrNull { it.countedAsMissed }
+        return missing.firstOrNull { it.asked } ?: missing.firstOrNull { it.checkFirst }
+            ?: missing.lastOrNull { it.countedAsMissed }
             ?: missing.lastOrNull { it.forRav } ?: missing.lastOrNull()
     }
 }

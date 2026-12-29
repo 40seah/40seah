@@ -202,29 +202,46 @@ fun SeparationRules.dayInDoubt(moment: HalachicMoment): Boolean =
         moment.isBeinHashmashos
     }
 
+/** What a missed day 1 or last of the seven days does to them. */
+enum class WithoutBedikah {
+    ADDS_A_DAY,
+    STARTS_AGAIN,
+
+    /** Nothing: mikvah night stays, and she checks before it. */
+    NIGHT_STAYS,
+}
+
 /**
- * Whether the seven days from [first] start again when she missed [date], their day 1 or last, by the setting and the
- * days her [bedikos] count for; if not, a day is added.
+ * What it does to the seven days from [first] when she missed [date], their day 1 or last, by the setting and the days
+ * her [bedikos] count for.
  */
 @EngineOnly
-fun SeparationRules.recountsWithout(
+fun SeparationRules.without(
     date: LocalDate,
     first: LocalDate,
     bedikos: Collection<BedikahDate>,
-): Boolean =
-    when (missedBedikahDay) {
+): WithoutBedikah {
+    val between = bedikos.countedDays.filter { it > first && it < date }
+    return when (missedBedikahDay) {
         MissedBedikahDay.ADD_A_DAY -> {
-            false
+            WithoutBedikah.ADDS_A_DAY
         }
 
         MissedBedikahDay.ADD_A_DAY_IF_CHECKED_BETWEEN -> {
-            date != first && bedikos.countedDays.none { it > first && it < date }
+            if (date == first || between.isNotEmpty()) WithoutBedikah.ADDS_A_DAY else WithoutBedikah.STARTS_AGAIN
         }
 
-        MissedBedikahDay.RECOUNT, MissedBedikahDay.ASK_RAV -> {
-            true
+        MissedBedikahDay.RECOUNT, MissedBedikahDay.RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS, MissedBedikahDay.ASK_RAV -> {
+            val since = date.plusDays(1 - missedBedikahDay.withinDays)
+            if (between.any { it >= since }) WithoutBedikah.NIGHT_STAYS else WithoutBedikah.STARTS_AGAIN
         }
     }
+}
+
+/** She checked after [date], a last day she missed, before the night after it was over or on the day after. */
+@EngineOnly
+fun Collection<BedikahDate>.madeUpFor(date: LocalDate): Boolean =
+    any { it.date == date.plusDays(1) || (it.date == date && it.afterSunset) }
 
 /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
 @EngineOnly

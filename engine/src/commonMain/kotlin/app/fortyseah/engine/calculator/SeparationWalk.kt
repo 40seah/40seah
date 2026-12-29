@@ -24,6 +24,7 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.SightingAfterSunset
 import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestosRules
+import app.fortyseah.engine.rules.WithoutBedikah
 import app.fortyseah.engine.rules.YomTovForAVisitor
 import app.fortyseah.engine.rules.dayInDoubt
 import app.fortyseah.engine.rules.dayInProgress
@@ -33,9 +34,9 @@ import app.fortyseah.engine.rules.fastsOn
 import app.fortyseah.engine.rules.hefsekDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.meantDate
-import app.fortyseah.engine.rules.recountsWithout
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.rules.tishaBavStays
+import app.fortyseah.engine.rules.without
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.HalachicClock
@@ -381,13 +382,14 @@ internal class SeparationWalk(
                 first = first.plusDays(1)
             }
             last = first.plusDays(fixed.cleanDays - 1)
-            if (!sep.recountsWithout(last, first, bedikos.dates.values)) {
+            val missed = sep.without(last, first, bedikos.dates.values)
+            if (missed == WithoutBedikah.ADDS_A_DAY) {
                 while (last in bedikos.missedDays) {
                     skip(last, fixed.cleanDays)
                     last = last.plusDays(1)
                 }
             }
-            if (last !in bedikos.missedDays) break
+            if (missed == WithoutBedikah.NIGHT_STAYS || last !in bedikos.missedDays) break
             skip(last, fixed.cleanDays)
             first = last.plusDays(1)
         }

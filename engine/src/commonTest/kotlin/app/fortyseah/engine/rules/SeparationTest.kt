@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
@@ -788,6 +789,89 @@ class SeparationTest {
             }
         val recount = h.timeline(Presets.of(PresetId.OVADIA_YOSEF), LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
         assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 15)).toList(), recount.cycles.single().sevenDays)
+    }
+
+    /** R. Mordechai Eliyahu's, for a woman reminded of day 7 alone, as a day between is said after it. */
+    private val rme =
+        Presets.of(PresetId.MORDECHAI_ELIYAHU).copy(bedikos = BedikahPlan(mapOf(7 to setOf(BedikahTime.MORNING))))
+
+    /** Synthetic: a hefsek on 8 January 2027, day 1 the 9th and day 7 the 15th, with bedikos on the [checked] days. */
+    private fun checkedOn(
+        vararg checked: String,
+        hefsekAt: String = "15:00",
+    ) = History().apply {
+        sighting("2027-01-03T10:00")
+        hefsek("2027-01-08T$hefsekAt")
+        checked.forEach { bedikah("${it}T09:00") }
+    }
+
+    private fun Timeline.lastOfSeven() =
+        cycles
+            .single()
+            .sevenDays
+            .last()
+
+    /** "כיון שלא עבר בין בדיקה לבדיקה יותר מחמישה ימים": DTH 14, question א, p. 191 [187]. */
+    @Test
+    fun forRMordechaiEliyahuAMissedDaySevenIsMadeUpThatNightWhenSheCheckedWithinFiveDays() {
+        val h = checkedOn("2027-01-09", "2027-01-11")
+
+        fun missing(at: String) = h.status(at, rme).missingBedikah
+        val checkFirst = MissingBedikah(7, asked = false, LocalDate(2027, 1, 15), checkFirst = true)
+        assertEquals(checkFirst, missing("2027-01-15T20:00"))
+        assertTrue(StatusLine.BedikahMissing(checkFirst) in h.todayView("2027-01-15T20:00", rme).lines)
+        // It outranks a caution for the whole cycle, of a hefsek after sunset, which put day 7 a day later.
+        val cautioned = checkedOn("2027-01-10", "2027-01-12", hefsekAt = "19:00").todayView("2027-01-17T12:00", rme)
+        assertTrue(cautioned.lines.any { it is StatusLine.BedikahMissing && it.missing.checkFirst }, "$cautioned")
+        // She has not made it by the end of the day after: more than he permits, so she asks.
+        assertEquals(checkFirst.copy(checkFirst = false, forRav = true), missing("2027-01-16T20:00"))
+        // Said or not, mikvah night stays.
+        h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
+        assertEquals(LocalDate(2027, 1, 15), h.timeline("2027-01-01", "2027-01-31", rme).lastOfSeven())
+        assertEquals(checkFirst, missing("2027-01-15T20:00"))
+        // Made that night, before midnight or after it, nothing is missing.
+        listOf("2027-01-15T19:00", "2027-01-16T01:00").forEach { night ->
+            val made = h.bedikah(night)
+            assertNull(missing("2027-01-16T02:00"), night)
+            assertEquals(LocalDate(2027, 1, 15), h.timeline("2027-01-01", "2027-01-31", rme).lastOfSeven())
+            h.entries -= made
+        }
+    }
+
+    @Test
+    fun theCheckBeforeTheMikvahIsSaidBeforeADayOneCountedAsMissedAndBesideACautionAboutTheNight() {
+        // Synthetic: day 1's bedikah came before dawn, so the seven days began a day later, and day 7 is the 16th.
+        val early = checkedOn("2027-01-10", "2027-01-12").apply { bedikah("2027-01-09T03:00") }
+        val dayOneToo =
+            rme.copy(bedikos = BedikahPlan(listOf(1, 7).associateWith { setOf(BedikahTime.MORNING) }))
+        assertEquals(
+            MissingBedikah(7, asked = false, LocalDate(2027, 1, 16), checkFirst = true),
+            early.status("2027-01-16T20:00", dayOneToo).missingBedikah,
+        )
+        // Tisha B'Av 5789 is put off to the night after Shabbos, 21 July 2029; by this option mikvah night stays.
+        val stays = rme.copy(separation = rme.separation.copy(tishaBavPutOff = TishaBavPutOff.ASK_RAV))
+        val fast =
+            History().apply {
+                sighting("2029-07-09T10:00")
+                hefsek("2029-07-14T15:00")
+                listOf("2029-07-15", "2029-07-17").forEach { bedikah("${it}T09:00") }
+            }
+        val (first, second) = fast.todayView("2029-07-21T22:00", stays).lines
+        assertTrue((first as StatusLine.BedikahMissing).missing.checkFirst)
+        assertTrue((second as StatusLine.Cautioned).caution.onMikvahNight)
+    }
+
+    @Test
+    fun forRMordechaiEliyahuTheSevenDaysStartAgainAfterALongerGapOrAMissedDayOne() {
+        val sixDays = checkedOn("2027-01-09", "2027-01-10")
+        assertEquals(
+            MissingBedikah(7, asked = true, LocalDate(2027, 1, 15), startsAgain = true),
+            sixDays.status("2027-01-15T20:00", rme).missingBedikah,
+        )
+        sixDays.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
+        assertEquals(LocalDate(2027, 1, 22), sixDays.timeline("2027-01-01", "2027-01-31", rme).lastOfSeven())
+        val dayOne = checkedOn("2027-01-11").apply { add(EntryType.MISSED_BEDIKAH, "2027-01-09T12:00") }
+        assertEquals(LocalDate(2027, 1, 16), dayOne.timeline("2027-01-01", "2027-01-31", rme).lastOfSeven())
     }
 
     @Test

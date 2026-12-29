@@ -117,4 +117,6 @@ data class MissingBedikah(
     val forRav: Boolean = false,
     /** Where she is [asked]: without one the seven days start again; if not, mikvah night only moves. */
     val startsAgain: Boolean = false,
+    /** Mikvah night stays without one, and she checks before it ([WithoutBedikah.NIGHT_STAYS]). */
+    val checkFirst: Boolean = false,
 )

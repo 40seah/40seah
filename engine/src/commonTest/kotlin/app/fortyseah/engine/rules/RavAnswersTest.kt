@@ -126,7 +126,12 @@ class RavAnswersTest {
                 val own = rule.value(Presets.of(base))
                 // Stricter still: R. Mordechai Eliyahu's onah before day 30, and the later dawn of the Sephardim,
                 // from which a bedikah counts.
-                val stands = stricter[question].takeUnless { own == "always" || own == "seasonal-minutes-72" } ?: own
+                val stands =
+                    if (own == "recount-unless-checked-within-5-days") {
+                        "recount"
+                    } else {
+                        stricter[question].takeUnless { own == "always" || own == "seasonal-minutes-72" } ?: own
+                    }
                 assertEquals(stands, rule.value(askedEachTime(question, base)), "${base.key}, $question")
             }
         }

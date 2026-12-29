@@ -366,6 +366,8 @@
     <string name="type_missed_bedikah">בדיקה שלא נעשתה</string>
     <string name="option_recount">שואלים אותך; אם לא בדקת, חוזרים וסופרים</string>
     <string name="option_recount_short">חוזרים וסופרים</string>
+    <string name="option_recount_unless_checked_within_5_days">שואלים אותך; אם לא בדקת, חוזרים וסופרים. ביום ז׳, אם נרשמה בדיקה בחמשת הימים שלפני הלילה הבא, בודקים באותו לילה וליל הטבילה נשאר</string>
+    <string name="option_recount_unless_checked_within_5_days_short">נבדקה תוך 5 ימים</string>
     <string name="option_degrees_19_8">19.8°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־90 דקות לפני הנץ. בדיקה אינה נחשבת לפני 16.1°.</string>
     <string name="option_degrees_19_8_short">19.8°</string>
     <string name="option_degrees_16_9">16.9°, ובמקום שהשמש אינה יורדת כל כך, המוקדם מבין 16.1° ו־72 דקות לפני הנץ</string>
@@ -822,6 +824,7 @@
     <string name="status_prepare_after_yomtov">ליל הטבילה במוצאי יום טוב: יש להכין לפני הדלקת נרות ולבדוק את שעות המקווה</string>
     <string name="status_bedikah_missing">לא נרשמה בדיקה ביום %1$s מתוך 7</string>
     <string name="status_for_rav">%1$s · יש לשאול רב</string>
+    <string name="status_check_before_mikvah">%1$s · יש לבדוק לפני הטבילה</string>
     <string name="bedikah_after_sunset">%1$s · אחרי השקיעה</string>
     <string name="source_label">מקור</string>
     <string name="source_missing_30th">ראתה ביום ל׳, והחודש שאחריו חסר</string>

@@ -435,13 +435,13 @@ internal fun todayView(
             if (standing != shailah) second(shailah)
         }
 
-        missing?.asked == true && tonight != null -> {
+        (missing?.asked == true || missing?.checkFirst == true) && tonight != null -> {
             lines.clear()
             lines += StatusLine.BedikahMissing(missing)
             lines += StatusLine.Cautioned(tonight)
         }
 
-        missing?.asked == true -> {
+        missing?.asked == true || missing?.checkFirst == true -> {
             second(StatusLine.BedikahMissing(missing))
         }
 

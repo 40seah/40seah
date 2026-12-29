@@ -384,6 +384,8 @@ enum class BedikahFrom {
 enum class MissedBedikahDay(
     /** She is asked whether she checked; until she answers it is taken as done. */
     val asksHer: Boolean = true,
+    /** With a bedikah at most so many days before the night after the last day, a missed last day changes nothing. */
+    val withinDays: Int = 0,
 ) {
     /** If she missed it, a day is added (BB 16:1 to 2). */
     ADD_A_DAY,
@@ -393,6 +395,9 @@ enum class MissedBedikahDay(
 
     /** If she missed it, the seven days start again after it (TH 2, 13:5). */
     RECOUNT,
+
+    /** As [RECOUNT], but for day 7 [withinDays] of a bedikah: she checks that night, before the mikvah (DTH 14 n. א). */
+    RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS(withinDays = 5),
 
     /** A note to ask a rav. */
     ASK_RAV(asksHer = false),

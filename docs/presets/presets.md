@@ -1471,8 +1471,8 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `ovadia-yosef`: On a day she ticks (ADR 0103): She is asked whether she checked; until she answers it is taken as done, and if she missed day 1 or 7 the seven days start again after it (`RECOUNT`), as the root
   - Who holds it: TH 2, 13:5, pp. שיז to שיח [345 to 346] ("אבל אם לא בדקה בראשון או בשביעי, לא עלו לה לשבעה נקיים, וצריכה לחזור ולספור")
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
-- `mordechai-eliyahu`: On a day she ticks (ADR 0103): The seven days start again (`RECOUNT`), as in most cases by his source, which has her ask a chacham: left to her rav **(inferred: his "in most cases")**
-  - Who holds it: DT pp. קלד to קלה [143 to 144]: with only one in all seven, or two not on the first and last day, she asks a chacham, as in most cases she counts again
+- `mordechai-eliyahu`: On a day she ticks (ADR 0103): If she missed day 7, and a bedikah on a day between is no more than five days before the night after it, mikvah night stays: she checks that night, before she goes (`RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS`) **(ADR 0150)**. Otherwise the seven days start again, as in most cases by his source, which has her ask a chacham: left to her rav **(inferred: his "in most cases")**
+  - Who holds it: DTH 14 question א, p. 191 [642878:187], of a woman who checked on days 1 and 3 and forgot day 7, whether she may check on the night of day 8 and immerse: "כן, כיון שלא עבר בין בדיקה לבדיקה יותר מחמישה ימים"; the posthumous edition only. DT pp. קלד to קלה [161506:143 to 144], and DTH 14:7: with only one in all seven, or two not on the first and last day, she asks a chacham, as in most cases she counts again; one on day 8 is not one of them
   - Who holds otherwise: A day is added: BB 16:1 to 2 (Chassidish)
 
 ### Fixed in code: Bedikos in the seven days
