@@ -348,13 +348,18 @@ object SettingsCodec {
      */
     fun rows(settings: HalachicSettings): Map<String, String?> {
         if (!settings.isEditable) return mapOf(PRESET to settings.preset.key)
-        val base = Presets.of(settings.base)
         // A rule her rav answered has no row of Custom's: his answer is stored apart, so taking it back leaves the base.
-        val his = withRavAnswers(base, settings.ravAnswers)
+        return encode(settings) + rules.filterNot { isHers(it, settings) }.associate { it.key to null }
+    }
 
-        fun notHers(rule: Rule) =
-            rule.answered(settings) != null || rule.value(settings) in setOf(rule.value(base), rule.value(his))
-        return encode(settings) + rules.filter(::notHers).associate { it.key to null }
+    /** Whether [rule] stands in [settings] as she set it on Custom, not as its base or her rav's answer has it. */
+    fun isHers(
+        rule: Rule,
+        settings: HalachicSettings,
+    ): Boolean {
+        val base = Presets.of(settings.base)
+        val his = withRavAnswers(base, settings.ravAnswers)
+        return rule.answered(settings) == null && rule.value(settings) !in setOf(rule.value(base), rule.value(his))
     }
 
     /** The rules whose value in [settings] is not the one in [other]. */

@@ -36,6 +36,9 @@ class RavQuestionsTest {
         assertTrue(changedByRav(day29, askedEachTime(day29)))
         val always = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS) }
         assertFalse(changedByRav(day29, askedEachTime(day29, always)), "a stricter value of her own")
+        val never =
+            customVestos(PresetId.MORDECHAI_ELIYAHU) { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.NEVER) }
+        assertTrue(changedByRav(day29, askedEachTime(day29, never)), "over a more lenient value of her own")
         assertFalse(changedByRav(day29, askedEachTime(day29, PresetId.GENERAL_ASHKENAZI)))
         val missed = RavQuestion.MISSED_BEDIKAH_DAY
         assertTrue(changedByRav(missed, askedEachTime(missed, PresetId.MORDECHAI_ELIYAHU)))
