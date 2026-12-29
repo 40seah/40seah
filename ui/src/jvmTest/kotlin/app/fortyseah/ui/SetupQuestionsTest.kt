@@ -378,7 +378,7 @@ class SetupQuestionsTest {
     fun theMinhagimStandUnderTheirGroupsWithCustomLastUnderNone() {
         val groups = MinhagGroup.entries.map { string(it.title) }
         val names = PresetId.entries.map { string(presetTitle(it)) }
-        val drawn = textsDrawn { SettingCard(CardKind.MINHAG, opened(), phone) }.filter { it in groups + names }
+        val drawn = opened().textsOn(CardKind.MINHAG, phone).filter { it in groups + names }
         val (ashkenazi, sephardi) = PresetId.bases.partition { it.group == MinhagGroup.ASHKENAZI }
         val expected =
             listOf(groups[0]) + ashkenazi.map { string(presetTitle(it)) } +

@@ -314,7 +314,7 @@ private fun RowValue(
 @Composable
 fun FoldingRow(
     title: String,
-    detail: String,
+    detail: String?,
     label: String,
     more: String,
 ) {

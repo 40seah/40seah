@@ -56,17 +56,18 @@ import app.fortyseah.design.theme.color
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A place gone into, such as a setting card or a list: a title with Back, a scrolling body, and a [bottom] row that
- * scrolls after the body while the keyboard is open.
+ * A place gone into, such as a setting card or a list: a title with Back and what stands at its [end], a scrolling body,
+ * and a [bottom] row that scrolls after the body while the keyboard is open.
  */
 @Composable
 fun CardPage(
     title: String,
     onBack: (() -> Unit)?,
     bottom: (@Composable () -> Unit)? = null,
+    end: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    PageFrame(top = { PageHeader(title, onBack) }, bottom) { content() }
+    PageFrame(top = { PageHeader(title, onBack, end = end) }, bottom) { content() }
 }
 
 /** The height a page's body shows at once, for what has to be seen whole; none outside a page. */
@@ -114,7 +115,7 @@ internal fun PageFoot(row: @Composable () -> Unit) =
     Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { row() }
 
 /**
- * The top row of a page: Back and a large [title] at the start, or on a [sheet] Close on a disc and a small centered
+ * The top row of a page: Back, a large [title] and its [end], or on a [sheet] Close on a disc and a small centered
  * title, or Back where it [closes] nothing. With no [onClose] the title stands alone; the phone's Back is the app's.
  */
 @Composable
@@ -123,6 +124,7 @@ fun PageHeader(
     onClose: (() -> Unit)?,
     sheet: Boolean = false,
     closes: Boolean = sheet,
+    end: @Composable () -> Unit = {},
 ) {
     val type = MaterialTheme.typography
     HeaderRow(onClose, sheet, closes) {
@@ -133,7 +135,7 @@ fun PageHeader(
             textAlign = if (sheet) TextAlign.Center else null,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        if (sheet) Spacer(Modifier.width(Sizes.Touch))
+        if (sheet) Spacer(Modifier.width(Sizes.Touch)) else end()
     }
 }
 

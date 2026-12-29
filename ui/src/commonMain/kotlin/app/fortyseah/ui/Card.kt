@@ -3,6 +3,8 @@ package app.fortyseah.ui
 import app.fortyseah.calendar.ui.res.tab_calendar
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.diagnostics.res.report_problem
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.shell.SettingTarget
 import app.fortyseah.shell.res.settings_about
 import app.fortyseah.shell.res.settings_language
@@ -31,11 +33,14 @@ import app.fortyseah.ui.res.sharing_share
 import app.fortyseah.ui.res.sharing_show
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.HowTo
-import app.fortyseah.ui.settings.Source
+import app.fortyseah.ui.settings.groupTitle
+import app.fortyseah.ui.settings.presetTitle
 import app.fortyseah.ui.settings.shortRuleTitle
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.ui.res.tab_zmanim
 import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zmanim_other_city
+import app.fortyseah.zmanim.ui.text.title
 import app.fortyseah.zmanim.ui.zmanimCardTitle
 import org.jetbrains.compose.resources.StringResource
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
@@ -68,11 +73,35 @@ sealed interface Card : SettingTarget {
         override val under get() = CardKind.ZMANIM
     }
 
-    /** A ruling and where it comes from. */
-    data class Ruling(
-        val source: Source,
+    /** The minhagim of a [group], under Mekoros. */
+    data class MekorosGroup(
+        val group: MinhagGroup,
     ) : Card {
-        override val title get() = source.title
+        override val title get() = group.title
+        override val under get() = CardKind.SOURCES
+    }
+
+    /** What a minhag does, under Mekoros. */
+    data class MekorosMinhag(
+        val preset: PresetId,
+    ) : Card {
+        override val title get() = presetTitle(preset)
+        override val under get() = CardKind.SOURCES
+    }
+
+    /** The halachos of a [topic], under Mekoros. */
+    data class MekorosTopic(
+        val topic: RuleGroup,
+    ) : Card {
+        override val title get() = groupTitle(topic)
+        override val under get() = CardKind.SOURCES
+    }
+
+    /** The halacha of the rule [key], under Mekoros: every ruling on it and where each comes from. */
+    data class Halacha(
+        val key: String,
+    ) : Card {
+        override val title get() = shortRuleTitle(key)
         override val under get() = CardKind.SOURCES
     }
 
@@ -84,6 +113,16 @@ sealed interface Card : SettingTarget {
         override val under get() = CardKind.HOW_TO
     }
 }
+
+/** The page of Mekoros on what this card sets, which its question mark opens; null for a card with no sources. */
+val Card.mekoros: Card?
+    get() =
+        when (this) {
+            CardKind.MINHAG, CardKind.CUSTOM -> CardKind.SOURCES
+            is Card.Rule -> Card.Halacha(key)
+            is Card.SearchedRule -> Card.Halacha(key)
+            else -> null
+        }
 
 /** Each card that there is only one of, with the [icon] on its Settings row, or the card its row is [under]. */
 enum class CardKind(
@@ -141,7 +180,7 @@ enum class CardKind(
     /** Help: the tour of the main screens. */
     TOUR(Res.string.settings_tour, LineIcon.PLAY),
 
-    /** Help: the sources of rulings, each opening its own card. */
+    /** Help: who rules what and where it is written, by minhag and by halacha (ADR 0158). */
     SOURCES(Res.string.settings_sources, LineIcon.BOOK),
 
     /** Help: every term the app explains, each opening its explanation. */
