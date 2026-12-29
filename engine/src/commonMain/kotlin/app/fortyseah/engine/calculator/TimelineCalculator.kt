@@ -16,8 +16,8 @@ import app.fortyseah.engine.rules.VestStart
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.isBedikah
-import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.meantDate
+import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock

@@ -160,7 +160,8 @@ class PresetTable private constructor(
             val rule = keyed?.let { SettingsCodec.rule(it.groupValues[1]) }
             val fixed = fixedRow.matchEntire(line)
             val label = (keyed?.groupValues?.get(2) ?: fixed?.groupValues?.get(1)) ?: return null
-            val leaves = rule?.question ?: fixed?.groupValues?.get(2)?.ifEmpty { null }?.let(::leftToRav)
+            val named = fixed?.run { groupValues[2] }.orEmpty()
+            val leaves = rule?.question ?: named.ifEmpty { null }?.let(::leftToRav)
             at++
             val cells = generateSequence { cell(rule) }.toList()
             require(cells.isNotEmpty()) { "No cells: $line" }

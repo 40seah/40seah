@@ -40,9 +40,9 @@ import app.fortyseah.zmanim.HalachicMoment
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.dayNumbered
 import app.fortyseah.zmanim.plusDays
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import kotlin.time.Instant
 
 /** An entry, with the halachic moment it was made at. */
 internal class EntryMoment(

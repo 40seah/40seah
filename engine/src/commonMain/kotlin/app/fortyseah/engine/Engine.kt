@@ -32,9 +32,9 @@ import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.plusDays
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import kotlin.time.Instant
 
 /** The halachic engine: pure functions from the user's entries and settings to everything else. */
 object Engine {

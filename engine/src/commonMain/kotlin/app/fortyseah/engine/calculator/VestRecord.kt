@@ -18,9 +18,9 @@ import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.plusHebrewMonths
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
-import kotlin.time.Instant
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
+import kotlin.time.Instant
 
 /** A flow, which the vestos go by. A period can have more than one ([SeparationWalk.bleeding]). */
 internal class Flow(

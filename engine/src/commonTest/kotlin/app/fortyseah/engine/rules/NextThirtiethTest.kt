@@ -90,7 +90,11 @@ class NextThirtiethTest {
         val next = date(5785, HebrewMonth.SHEVAT, 30)
         val t = h.timeline(Presets.of(PresetId.CHABAD), next, next)
         assertTrue("kavua-hachodesh30" in t.kinds("day of $next"), "${t.kavuahs}")
-        assertNull(t.kavuahs.single { it.pattern.kind == KavuaKind.YOM_HACHODESH }.pattern.lechumraBy)
+        assertNull(
+            t.kavuahs
+                .single { it.pattern.kind == KavuaKind.YOM_HACHODESH }
+                .pattern.lechumraBy,
+        )
     }
 
     @Test

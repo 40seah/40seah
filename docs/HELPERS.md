@@ -1340,7 +1340,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   `STARTING_SHITOS` in 40seah, a `ZmanimPreset` in the zmanim app).
 - `ShitaWarning`: what the library warns of in a shita, or in a twilight by one (`TwilightRule.warning`).
 - `Measure`: degrees, minutes, whose day it goes by and the rest, for a shita's label.
-- `FIRST_DAWN`: the luach's first dawn, 16.1°, which `Dawn.DEGREES_16_1` reads too.
+- `FIRST_DAWN`, `SEASONAL_DAWN`: the luach's dawns of 16.1° and of a tenth of the day before sunrise, which
+  `Dawn.DEGREES_16_1` and `Dawn.SEASONAL_MINUTES_72` read too.
 - `LuachTime`: one luach time on a day, to the minute; `HalachicClock.luach` gives them, and leaves out one that does not
   come that day, such as the last time to eat chametz.
 
@@ -1580,7 +1581,7 @@ keep the exact moment.
 
 - `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
   `cell` gives a preset's own cell or its root's, `values` a preset's value of every rule, and `leftToRav` the
-  questions its cells leave to her rav.
+  questions and lines its cells leave to her rav.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 

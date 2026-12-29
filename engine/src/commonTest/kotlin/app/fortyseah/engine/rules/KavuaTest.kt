@@ -3,7 +3,6 @@ package app.fortyseah.engine.rules
 import app.fortyseah.testing.History
 import app.fortyseah.testing.askedEachTime
 import app.fortyseah.testing.customVestos
-import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.onah
@@ -117,7 +116,13 @@ class KavuaTest {
 
     @Test
     fun byTheOptionOfFourAWeekdayVestIsOfferedOnlyFromTheFourthPeriod() {
-        val four = customVestos { it.copy(weekdayVest = WeekdayVest.FOUR_PERIODS, kavuaActivation = KavuaActivation.CONFIRM_ALL) }
+        val four =
+            customVestos {
+                it.copy(
+                    weekdayVest = WeekdayVest.FOUR_PERIODS,
+                    kavuaActivation = KavuaActivation.CONFIRM_ALL,
+                )
+            }
 
         fun offered(times: Int) =
             everyFourWeeks(times).timeline("2027-03-28", "2027-04-30", four).kavuaSuggestions.map { it.kind }

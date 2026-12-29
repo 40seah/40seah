@@ -118,7 +118,14 @@ class SeparationTest {
         PresetId.bases.forEach { preset ->
             val t = h.timeline("2027-01-01", "2027-01-20", Presets.of(preset))
             assertEquals(emptyList(), t.flagKinds(), preset.key)
-            assertEquals(LocalDate(2027, 1, 9), t.cycles.single().sevenDays.first(), preset.key)
+            assertEquals(
+                LocalDate(2027, 1, 9),
+                t.cycles
+                    .single()
+                    .sevenDays
+                    .first(),
+                preset.key,
+            )
         }
     }
 
@@ -139,7 +146,14 @@ class SeparationTest {
             val t = h.timeline("2027-01-01", "2027-01-20", Presets.of(preset))
             val flag = if (preset in asked) FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV else FlagKind.HEFSEK_AFTER_SUNSET
             assertEquals(listOf(flag), t.flagKinds(), preset.key)
-            assertEquals(LocalDate(2027, 1, 9), t.cycles.single().sevenDays.first(), preset.key)
+            assertEquals(
+                LocalDate(2027, 1, 9),
+                t.cycles
+                    .single()
+                    .sevenDays
+                    .first(),
+                preset.key,
+            )
         }
     }
 
@@ -527,7 +541,12 @@ class SeparationTest {
             }
         PresetId.bases.map { Presets.of(it).copy(bedikos = EVERY_BEDIKAH) }.forEach { settings ->
             assertNull(h.status("2027-01-08T12:00", settings).missingBedikah, settings.preset.key)
-            val day1 = h.timeline(settings, LocalDate(2027, 1, 1), LocalDate(2027, 1, 31)).cycles.single().sevenDays
+            val day1 =
+                h
+                    .timeline(settings, LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
+                    .cycles
+                    .single()
+                    .sevenDays
             assertEquals(LocalDate(2027, 1, 8), day1.first(), settings.preset.key)
             val missing = assertNotNull(night.status("2027-01-09T12:00", settings).missingBedikah, settings.preset.key)
             assertEquals(1, missing.day)
