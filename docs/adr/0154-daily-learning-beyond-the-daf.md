@@ -23,7 +23,8 @@ perek or by three a day. KosherKotlin has none of these.
   English words only ("Vows 6"), and they stay so.
 - **The learning moves on at nightfall,** with the Hebrew day, as the daf's tile does.
 - **No tile is there at first.** The user adds one from the sheet's Learning group.
-- **Hebcal is credited in About,** with the license's own text, which it asks for.
+- **Hebcal is credited in About,** and the license's text ships inside the app (`META-INF/limudim-kotlin/LICENSE`), as the
+  license asks.
 
 ## Consequences
 
