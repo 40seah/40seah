@@ -312,7 +312,7 @@
     <string name="rule_vestos_sirug_vest">How many periods set a vest on the same date every second month</string>
     <string name="rule_vestos_sirug_vest_short">Date every 2nd month</string>
     <string name="rule_vestos_step_past_the_month">A date that moves every month, once it comes to the end of the month</string>
-    <string name="rule_vestos_step_past_the_month_short">A date that moves</string>
+    <string name="rule_vestos_step_past_the_month_short">Date past month end</string>
     <string name="option_ends">It ends</string>
     <string name="rule_vestos_kavua_past_a_short_month">A vest kavua on the 30th past a month with no 30th</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">Vest kavua on a 30th</string>

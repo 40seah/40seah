@@ -194,6 +194,11 @@ fun sampleSeparation(
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
 
+/** Synthetic: a period by day, at 10 AM, on each of [dates]. */
+fun byDay(dates: List<LocalDate>) = History().apply { sightings("10:00", dates) }
+
+fun byDay(vararg dates: LocalDate) = byDay(dates.toList())
+
 /** Synthetic: a mikvah due on [night], after a sighting twelve days before it and a hefsek seven, at [place]. */
 fun mikvahDue(
     night: LocalDate,

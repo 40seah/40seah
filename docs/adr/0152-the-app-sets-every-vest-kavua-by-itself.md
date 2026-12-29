@@ -4,7 +4,7 @@
 - Date: 2026-12-29
 - Amends: [0017](0017-onah-settings-and-kavua-suggestions.md) (patterns she accepts or ignores, and a switch for onah
   beinonis on each vest kavua), [0031](0031-booklet-rules-fixed-in-code.md) (how a vest kavua is set as a setting, and
-  patterns always suggested), [0076](0076-the-next-30th-is-searched-until-it-is-found.md) (how far a date that steps is
+  patterns always suggested), [0076](0076-the-next-30th-is-searched-until-found.md) (how far a date that steps is
   searched for), [0085](0085-the-chabad-preset.md) (Chabad's `AUTOMATIC_SIMPLE`),
   [0086](0086-the-stricter-side-until-her-rav-answers.md) (from when a pattern that steps, a date of every second month
   and a weekday vest are kept), [0102](0102-her-calendar-on-his-phone-read-only.md) (vest kavua decisions in what is
@@ -47,7 +47,8 @@ the app, and the page, the questions and all behind them go.
   lechumra also gives way to such an interval. What gave way while only lechumra is kept again beside the interval once
   a period comes on it alone (TK 24:78 to 79 and 24:94), as a weekday vest is.
 - **An interval that steps goes on stepping when its onah passed with no period on it** (TK 24:92 to 93, and Chayei
-  Halevi 189 n. 47).
+  Halevi 189 n. 47): once 24 days passed, 25 is next, whenever she saw. One that gets shorter is over when no day is
+  left of it.
 - **Gone:** the Vest kavua page and its words in the search of Settings; Accept, Ignore, "Stop keeping it" and the onah
   beinonis switch; the line on Today that sent her there; the rule `vestos.kavua-activation`; and Chabad's question for
   a rav on patterns that step, which Taharah Kehalachah rules on. Whether onah beinonis is kept beside a vest kavua is
@@ -69,5 +70,6 @@ the app, and the page, the questions and all behind them go.
 - Three dates that step by the same number of days are common where cycles are close to regular. Each such pattern adds
   onahs until three of them pass, with a bedikah where her minhag asks for one, or a fourth period sets it. Where no
   bedikah is recorded on them they do not end, as in the sefarim (BB 10:9; SSH 189:4:3; TK 24:87). An onah kept only
-  lechumra counts for all that an onah does, so it can also move mikvah night.
+  lechumra counts for all that an onah does, so it can also move mikvah night. An interval that gets shorter goes on
+  doing so meanwhile, and can come to that night.
 - Whoever was told by her rav not to keep a pattern marks one of its periods as not counting toward a vest kavua.

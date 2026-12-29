@@ -1,7 +1,7 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.testing.History
 import app.fortyseah.testing.askedEachTime
+import app.fortyseah.testing.byDay
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.uprootedByPasses
@@ -40,7 +40,7 @@ class NextThirtiethTest {
 
     @Test
     fun aKavuaOfThe30thSetThroughTishreiIsKeptOn30ShevatAndCanNowBeUprooted() {
-        val h = History().apply { sightings("10:00", "$sivan30", "$av30", "$tishrei30") }
+        val h = byDay(sivan30, av30, tishrei30)
         assertTrue("kavua-hachodesh30" in h.timeline("$shevat30", "$shevat30").kinds("day of $shevat30"))
         // 30 Shevat, 30 Adar I and 30 Nissan pass with no period: set aside from the night after 30 Nissan.
         val passes = Presets.of(PresetId.CHASSIDISH).uprootedByPasses()
@@ -58,7 +58,7 @@ class NextThirtiethTest {
     @Test
     fun aKavuaOfThe30thPastAShortMonthIsAsEachMinhagsSeferSays() {
         // Through Tammuz, which has no 30th.
-        val h = History().apply { sightings("10:00", "$sivan30", "$av30", "$tishrei30") }
+        val h = byDay(sivan30, av30, tishrei30)
 
         fun kavuahs(preset: PresetId) =
             h.timeline(Presets.of(preset), shevat30, shevat30).kavuahs.filter {
@@ -83,7 +83,7 @@ class NextThirtiethTest {
                 HebrewMonth.CHESHVAN,
                 HebrewMonth.KISLEV,
             ).map { hebrewDay(5785, it, 30) }
-        val h = History().apply { sightings("10:00", inARow) }
+        val h = byDay(inARow)
         val next = hebrewDay(5785, HebrewMonth.SHEVAT, 30)
         val t = h.timeline(Presets.of(PresetId.CHABAD), next, next)
         assertTrue("kavua-hachodesh30" in t.kinds("day of $next"), "${t.kavuahs}")
@@ -98,26 +98,26 @@ class NextThirtiethTest {
     fun aSightingOnThe30thBeforeTwoShortMonthsIsKeptOnTheFirst30thThatComes() {
         // 30 Tishrei 5784, then Cheshvan, Kislev and Teves of 29 days: the next 30th is 30 Shevat (Shiurei Taharah
         // ch. 30, p. תרלד; Orchos Taharah p. סה), with nothing to ask.
-        val h = History().apply { sightings("10:00", "$tishrei30") }
+        val h = byDay(tishrei30)
         val t = h.timeline("$tishrei30", "$shevat30")
         assertTrue("hachodesh" in t.kinds("day of $shevat30"))
         assertEquals(emptyList(), t.ravQuestions())
         // Where her rav is asked each time, only past more than one such month.
         val asked = askedEachTime(RavQuestion.NEXT_THIRTIETH)
         assertEquals(listOf(RavQuestion.NEXT_THIRTIETH), h.timeline("$tishrei30", "$shevat30", asked).ravQuestions())
-        val av = History().apply { sightings("10:00", "$av30") }
+        val av = byDay(av30)
         assertEquals(emptyList(), av.timeline("$av30", "$tishrei30", asked).ravQuestions())
     }
 
     @Test
     fun aDateOrASirugOfThe30thIsFoundThroughTishrei() {
-        val chain = History().apply { sightings("10:00", "$av30", "$tishrei30", "$shevat30") }
+        val chain = byDay(av30, tishrei30, shevat30)
         assertTrue(
             chain.timeline("$av30", "$shevat30").kavuahs.any {
                 it.pattern.kind == KavuaKind.YOM_HACHODESH && it.pattern.value == 30
             },
         )
-        val sirug = History().apply { sightings("10:00", "$sivan30", "$tishrei30", "$adarI30") }
+        val sirug = byDay(sivan30, tishrei30, adarI30)
         val found = sirug.timeline("$sivan30", "$adarI30").kavuahs.map { it.pattern.kind to it.pattern.value }
         assertTrue(KavuaKind.SIRUG to 30 in found, "$found")
     }
@@ -125,7 +125,7 @@ class NextThirtiethTest {
     @Test
     fun a30thOfEverySecondMonthPastAShortMonthIsAsEachMinhagKeepsA30th() {
         // 30 Sivan, 30 Tishrei and 30 Adar I: each two months on, by the months that have a 30th.
-        val h = History().apply { sightings("10:00", "$sivan30", "$tishrei30", "$adarI30") }
+        val h = byDay(sivan30, tishrei30, adarI30)
 
         fun sirugim(settings: HalachicSettings) =
             h

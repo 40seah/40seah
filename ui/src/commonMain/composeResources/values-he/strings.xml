@@ -308,7 +308,7 @@
     <string name="rule_vestos_sirug_vest">כמה ראיות קובעות וסת לתאריך אחד כל חודשיים</string>
     <string name="rule_vestos_sirug_vest_short">תאריך כל חודשיים</string>
     <string name="rule_vestos_step_past_the_month">וסת של תאריך שזז בכל חודש, כשהוא מגיע לסוף החודש</string>
-    <string name="rule_vestos_step_past_the_month_short">תאריך שזז בכל חודש</string>
+    <string name="rule_vestos_step_past_the_month_short">תאריך שזז, בסוף החודש</string>
     <string name="option_ends">מתבטל</string>
     <string name="rule_vestos_kavua_past_a_short_month">וסת קבוע ביום ל׳, אחרי חודש שאין בו ל׳</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">וסת קבוע ביום ל׳</string>

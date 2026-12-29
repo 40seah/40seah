@@ -1,6 +1,6 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.testing.History
+import app.fortyseah.testing.byDay
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
@@ -45,10 +45,7 @@ class StepPastTheMonthTest {
     private fun after(
         dates: List<LocalDate>,
         settings: HalachicSettings,
-    ): Timeline =
-        History()
-            .apply { sightings("10:00", dates) }
-            .timeline(settings, dates.last().plusDays(1), day(HebrewMonth.TISHREI, 20, year = 5788))
+    ): Timeline = byDay(dates).timeline(settings, dates.last().plusDays(1), day(HebrewMonth.TISHREI, 20, year = 5788))
 
     /** The days kept for the step, each with whether it is kept only lechumra. */
     private fun Timeline.stepDays(): List<Pair<LocalDate, Boolean>> =
@@ -153,18 +150,36 @@ class StepPastTheMonthTest {
         )
         assertTrue(after(dates.take(5), chassidish).kavuahs.all { it.pattern.lechumra || it.uprootedFrom != null })
         val next = day(HebrewMonth.CHESHVAN, 25, year = 5788)
-        val t = History().apply { sightings("10:00", dates) }.timeline(chassidish, next, next)
+        val t = byDay(dates).timeline(chassidish, next, next)
         assertEquals(listOf(next to false), t.stepDays())
         // For Chabad 2 Sivan and 1 Tammuz ended there, so those after it are the first three.
         val chabad = Presets.of(PresetId.CHABAD)
         assertEquals(emptyList(), after(dates.take(4), chabad).stepDays())
         assertEquals(
             lechumraOn(day(HebrewMonth.TISHREI, 26, year = 5788)),
-            History()
-                .apply { sightings("10:00", dates.take(5)) }
-                .timeline(chabad, dates[4].plusDays(1), next.plusDays(-5))
-                .stepDays(),
+            byDay(dates.take(5)).timeline(chabad, dates[4].plusDays(1), next.plusDays(-5)).stepDays(),
         )
+    }
+
+    @Test
+    fun aStepPastTheEndOfTheMonthThatBeganOnAVestKavuaIsKeptFromItsOwnThree() {
+        // 27 Adar I, Adar II and Nissan set a date, so of 27 Nissan, 28 Iyar, 29 Sivan and 1 Av the last three are its own.
+        val dates =
+            listOf(
+                day(HebrewMonth.ADAR, 27),
+                day(HebrewMonth.ADAR_II, 27),
+                day(HebrewMonth.NISSAN, 27),
+                day(HebrewMonth.IYAR, 28),
+                day(HebrewMonth.SIVAN, 29),
+                day(HebrewMonth.AV, 1),
+            )
+        for (settings in goesOn) {
+            assertEquals(
+                lechumraOn(day(HebrewMonth.ELUL, 2), day(HebrewMonth.TISHREI, 3, year = 5788)),
+                after(dates, settings).stepDays(),
+                settings.preset.key,
+            )
+        }
     }
 
     @Test
@@ -176,12 +191,7 @@ class StepPastTheMonthTest {
                 day(HebrewMonth.SHEVAT, 29, year = 5784),
                 day(HebrewMonth.ADAR, 28, year = 5784),
             )
-        val h = History().apply { sightings("10:00", apart) }
-        assertFalse(
-            h.timeline("${apart[0]}", "${apart[2]}").kavuahs.any {
-                it.pattern.kind ==
-                    KavuaKind.DILUG_YOM_HACHODESH
-            },
-        )
+        val t = byDay(apart).timeline("${apart[0]}", "${apart[2]}")
+        assertFalse(t.kavuahs.any { it.pattern.kind == KavuaKind.DILUG_YOM_HACHODESH })
     }
 }

@@ -220,7 +220,13 @@ internal class KavuaFinder(
                 // sooner leaves it (TK 24:92 to 93).
                 var expected = p.value + p.step * (p.sightingIds.size - 1)
                 var last = kavuaSources[start]
-                k.expect(k.setSlot, expected)
+
+                /** Expects it after the period on [slot]; whether a step down left any interval, or it is over. */
+                fun goesOnAfter(slot: OnahSlot): Boolean {
+                    if (expected > 0) k.expect(slot, expected) else k.endForGood(slot.plusOnahs(1))
+                    return expected > 0
+                }
+                if (!goesOnAfter(k.setSlot)) return
                 for (j in start + 1 until kavuaSources.size) {
                     val s = kavuaSources[j]
                     if (k.waitsAt(s.slot)) continue
@@ -248,7 +254,7 @@ internal class KavuaFinder(
                     }
                     if (k.uprootedAt != null) continue
                     if (due != null && s.slot >= due) expected += p.step
-                    if (expected > 0) k.expect(s.slot, expected)
+                    if (!goesOnAfter(s.slot)) return
                     last = s
                 }
                 // Its next onah, passed with no period entered: with no bedikah in it, in doubt now; else,

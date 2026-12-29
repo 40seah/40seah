@@ -1116,11 +1116,11 @@ line on it.
 
 - `chassidish`: It goes on into the next month, kept only lechumra beside the vestos of any period: after 29 Sivan 1 Av and then 2 Elul, and going back after 1 Tammuz 29 Tammuz and then 28 Av (`LECHUMRA`) **(ADR 0152)**
   - Who holds it: BB 29:5, pp. שסח to שסט [611015:388 to 389] ("וטוב לחוש לאלו הימים לחומרא (כל זמן שלא נעקרה ג' פעמים)"), with n. יב (the other vestos beside it; Pri Deah leans to it, and he ruled so) and n. יג (one whose own three periods went past it is no more than lechumra)
-  - Who holds otherwise: It ends (`ENDS`): the Chazon Ish, in the name of Imrei Avraham, and Sugah Bashoshanim leans to it (n. יב); the Chabad cell
+  - Who holds otherwise: It ends (`ENDS`): the Chazon Ish, in the name of Imrei Avraham, and Sugah Bashoshanim leans to it (BB 29 n. יב); the Chabad cell
 - `general-ashkenazi`: As Chassidish (`LECHUMRA`) **(ADR 0152)**
   - Who holds it: SSH 189:7:3, p. שצד [401] ("הוי ספק אם בחדש הבא חוששת לא' או אינו המשך הוסת"), and p. קיג [120]; for practice, Chayei Halevi in his name, YD 189 n. 48, p. קנט [637248:161] ("דלמעשה יש לחוש למ"ש הפרי דעה דיש לחוש לתחילת החודש")
   - Who holds otherwise: as Chassidish
-- `chabad`: It ends once she saw on the last day of a month, the 29th or the 30th, or going back on the 1st, and onah beinonis is kept again from that period (`ENDS`) **(ADR 0152)**
+- `chabad`: It ends once she saw on the last day of a month, the 29th or the 30th, or going back on the 1st, and onah beinonis is kept again from that period (`ENDS`) **(ADR 0152)**. So it does when that day passed with no period, and when the next month has no such date, as after 29 Sivan **(inferred)**
   - Who holds it: TK 24:91, p. תרמט [26966:291] ("נפקע ממנה כליל חשש זה ... וחוששת לעונה בינונית מראייתה האחרונה")
   - Who holds otherwise: It goes on (`LECHUMRA`): Pri Deah and SSH, which he brings there (n. 146)
 - `shulchan-aruch`: As Chassidish (`LECHUMRA`) **(ADR 0152)**

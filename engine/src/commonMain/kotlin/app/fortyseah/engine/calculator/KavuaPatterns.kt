@@ -241,9 +241,10 @@ internal class KavuaPatterns(
             // Three set it lechumra, though the first steps from none, and a fourth in full (SA 189:7; Shach 18 to 19).
             val run = ks.subList(sinceMonthsEnd, j + 1)
             recordFrom(m, run, KavuaKind.DILUG_YOM_HACHODESH, dayOfMonth(run.first()), step)
-            // Three that went past the end of a month between them set it no more than lechumra (BB 29 n. יג).
+            // Three that went past the end of a month between them set it no more than lechumra (BB 29 n. יג); with one
+            // more it is told too, as in recordFrom.
             val whole = ks.subList(stepStart, j + 1)
-            if (whole.size == m && run.size < m) {
+            if (whole.size in m..m + 1 && run.size < m) {
                 record(KavuaKind.DILUG_YOM_HACHODESH, dayOfMonth(whole.first()), step, whole, fromDoubt = true)
             }
         }

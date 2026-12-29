@@ -3,6 +3,7 @@ package app.fortyseah.engine.rules
 import app.fortyseah.testing.History
 import app.fortyseah.testing.askedEachTime
 import app.fortyseah.testing.at
+import app.fortyseah.testing.byDay
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.findings
 import app.fortyseah.testing.hebrewDay
@@ -26,11 +27,6 @@ import kotlin.time.Instant
 
 /** Every kind of vest kavua: when it is set, lechumra or in full, what it gives way to and what ends it. */
 class KavuaTest {
-    /** Synthetic: a period by day on each of [dates]. */
-    private fun byDay(dates: List<LocalDate>) = History().apply { sightings("10:00", dates) }
-
-    private fun byDay(vararg dates: LocalDate) = byDay(dates.toList())
-
     /** A period by day on [date], and its hefsek so many days [later]. */
     private fun History.periodWithHefsek(
         date: LocalDate,
@@ -312,6 +308,19 @@ class KavuaTest {
     }
 
     @Test
+    fun anIntervalThatStepsDownToNothingIsOver() {
+        // 40, 32 and 24 days, so 16 is next, and 8 after it; then none is left, though every period came after 28 days.
+        val steps = listOf(40, 32, 24, 28, 28, 28, 28)
+        val dates = steps.runningFold(LocalDate(2027, 1, 3)) { date, days -> date.plusDays(days - 1) }
+        val h = byDay(dates)
+        val t = h.timeline("${dates[4]}", "${dates.last().plusDays(60)}")
+        val kept = t.onahs.filter { onah -> onah.reasons.any { it is Reason.Kavua && it.pattern.step == -8 } }
+        assertEquals(listOf(dates[4].plusDays(7)), kept.map { it.slot.dayDate })
+        val step = t.kavuahs.single { it.pattern.kind == KavuaKind.DILUG_HAFLAGAH }
+        assertTrue(step.uprootedBy(h.at(morningAfter(dates[5]))))
+    }
+
+    @Test
     fun forChabadAnIntervalOfOnahsThatStepsIsKeptLechumraAndThenInFull() {
         val chabad = Presets.of(PresetId.CHABAD)
 
@@ -476,7 +485,7 @@ class KavuaTest {
 
     @Test
     fun aPatternThatIsNoVestOfItsOwnKeepsNoOtherSetAside() {
-        // The 10th of Iyar, Sivan and Tammuz are a vest of that date, and then 20 days from Av to Tishrei. The 10th of
+        // The 10th of Iyar, Sivan and Tammuz are a vest of that date, and then 20 days from Tammuz to Elul. The 10th of
         // Cheshvan, Teves and Adar are no vest of every second month, as the first of them is on the date's.
         val h = onThe10th(5, 6, 7)
         h.sightings("10:00", "2027-08-01", "2027-08-20", "2027-09-08", "2027-09-27")

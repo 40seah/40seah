@@ -303,8 +303,8 @@
     <string name="option_four_periods">פיר מאל</string>
     <string name="rule_vestos_sirug_vest">וויפיל מאל שטעלן א וסת אויף איין דאטום יעדן צווייטן חודש</string>
     <string name="rule_vestos_sirug_vest_short">דאטום יעדן צווייטן חודש</string>
-    <string name="rule_vestos_step_past_the_month">א וסת אויף א דאטום וואס רוקט זיך יעדן חודש, ווען עס קומט צום סוף חודש</string>
-    <string name="rule_vestos_step_past_the_month_short">דאטום וואס רוקט זיך</string>
+    <string name="rule_vestos_step_past_the_month">א וסת אויף א דאטום וואס רוקט זיך יעדן חודש, ווען ער קומט צום סוף חודש</string>
+    <string name="rule_vestos_step_past_the_month_short">דאטום רוקט זיך, סוף חודש</string>
     <string name="option_ends">עס ענדיגט זיך</string>
     <string name="rule_vestos_kavua_past_a_short_month">א וסת קבוע אויף ל׳ וואס האט איבערגעשפרונגען א חודש אן ל׳</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">וסת קבוע אויף ל׳</string>

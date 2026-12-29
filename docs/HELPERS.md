@@ -2134,6 +2134,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
+- `byDay`: a history of periods by day, on the dates given.
 - `mikvahDue`: a history whose mikvah is due on a night, in Brooklyn or at another place, for what is asked on certain
   days.
 - `sevenDaysCheckedOn`: seven days from 9 January 2027 with a bedikah on the days given, for what a missed one does.

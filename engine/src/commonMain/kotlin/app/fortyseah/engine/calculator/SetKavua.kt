@@ -117,7 +117,7 @@ internal class SetKavua(
         aside += Stretch(from)
     }
 
-    /** Changes ended it, or the end of the month did, each by its setting: nothing brings it back. */
+    /** Changes or the end of the month ended it, each by its setting, or a step down to nothing: it never comes back. */
     var isGone = false
         private set
 

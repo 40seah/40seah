@@ -82,8 +82,8 @@ data class Kavua(
     /** The sighting that completed the pattern. */
     val setAt: Instant,
     /**
-     * When it was set aside, by passes with no sighting, by changes ([KavuaAfterChanges]) or for another vest kavua; null
-     * while in effect. It can be later than the last entry: the onah that would be its last miss.
+     * When it was set aside: by passes with no sighting, by changes ([KavuaAfterChanges]), for another vest kavua, or as
+     * a step came to its end; null while in effect. It can be after the last entry: the onah that would be its last miss.
      */
     val uprootedFrom: Instant?,
 )

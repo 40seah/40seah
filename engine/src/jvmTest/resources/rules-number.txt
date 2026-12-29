@@ -146,4 +146,4 @@ fixture/137-chassidish-a-date-that-steps-is-a-vest-kavua-from-the-fourth-period 
 fixture/138-general-ashkenazi-a-date-every-second-month-is-a-vest-kavua 13 8deda90207f186072f3325eb81ca4d00ce15f115e4dd1458256610c32dc351b9
 fixture/139-chabad-a-date-every-second-month-is-kept-lechumra 13 34c2da91d1a8238c20f8a7f8646c1f7f3557346a73073fe3801fd81e60fb1a60
 fixture/140-chassidish-a-date-that-steps-past-the-end-of-the-month-is-kept-lechumra 13 f9baa3b253477c1b2ec96110e4151979d58492464dda7cb671dd7b20afbfeb88
-fixture/141-chabad-a-date-that-steps-ends-with-the-month 13 fd76474e185cb6d6c26ee53ad31fc050743847983b4567f6a91d06111c24622b
+fixture/141-chabad-a-date-that-steps-ends-with-the-month 13 2d0e32abe51e64cd87510bdd5659d8856131f6bcda4f6e39515122eb04ea6bde
