@@ -20,7 +20,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A ruling where the poskim differ, under Help, Sources: `source_<name>`, `_ruling` and `_citation` as Chassidish has
+ * A ruling where the poskim differ, under Help, Mekoros: `source_<name>`, `_ruling` and `_citation` as Chassidish has
  * it, or an option's own `source_<name>_<option>_ruling` and `_citation`. [rule] sets it, on Custom or by her rav.
  */
 enum class Source(
@@ -73,7 +73,7 @@ enum class Source(
     }
 }
 
-/** Help, Sources: one row per source that has its ruling under the current settings, each opening its own card. */
+/** Help, Mekoros: one row per source that has its ruling under the current settings, each opening its own card. */
 @Composable
 fun SourcesList(model: AppModel) {
     val settings = model.rememberHalachic()

@@ -906,10 +906,11 @@
     <string name="term_title_tisha_bav_postponed">אפגעשטופטער תשעה באב</string>
     <string name="term_title_taharas_hamishpacha">טהרת המשפחה</string>
     <string name="term_title_forty_seah">40 סאה</string>
+    <string name="settings_sources">מקורות</string>
     <string name="settings_terms">ווערטער</string>
     <string name="terms_hint">דריקט אויף אן אונטערגעשטראכן ווארט צו זעהן וואס עס מיינט</string>
 
-    <!-- Help, How to (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
+    <!-- Help, FAQ (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">א טור</string>
     <string name="tour_offer_title">אלעס איז גרייט</string>
@@ -926,7 +927,7 @@
     <string name="tour_calendar_line">אינעם קאלענדאר, דריקט אויף א טאג צו עפענען זיין קארטל. דריקט אויף "פארוואס" צו זעהן די סיבה.</string>
     <string name="tour_words_title">וואס מיינט א ווארט</string>
     <string name="tour_words_line">דריקט אויף אן אונטערגעשטראכן ווארט ערגעץ אין דער עפ צו ליינען וואס עס מיינט.</string>
-    <string name="settings_how_to">ווי אזוי</string>
+    <string name="settings_how_to">פראגעס און ענטפערס</string>
     <string name="how_to_every_day">יעדן טאג</string>
     <string name="how_to_setting_up">איינשטעלן די עפ</string>
     <string name="how_to_your_phone">פריוואטקייט און אייער פאון</string>
@@ -1085,7 +1086,7 @@
     <string name="search_sharing">מאן ווייב סינק צווייטער פאון אויפהערן סערווער</string>
     <string name="search_export">סעיוו פייל קאפיע פאסווארט נייער פאון אימפארט</string>
     <string name="search_deleted">מעקן צוריקברענגען אויסמעקן</string>
-    <string name="search_how_to">הילף אינסטראקציעס</string>
+    <string name="search_how_to">הילף ווי אזוי אינסטראקציעס</string>
     <string name="search_tour">הילף</string>
     <string name="search_sources">הילף ספרים פוסקים</string>
     <string name="search_terms">הילף טייטש</string>

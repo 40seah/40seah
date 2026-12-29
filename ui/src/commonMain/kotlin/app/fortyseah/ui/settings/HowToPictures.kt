@@ -61,7 +61,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 
-// The pictures on How to's pages: the app's own pieces, drawn from what the engine says of made-up entries. They are
+// The pictures on the FAQ's pages: the app's own pieces, drawn from what the engine says of made-up entries. They are
 // silent to a screen reader, as the rows under them say what they show.
 
 /**

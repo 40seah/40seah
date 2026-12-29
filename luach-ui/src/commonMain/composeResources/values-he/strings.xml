@@ -155,6 +155,7 @@
     <string name="chanukah_after_shabbos">אחרי צאת השבת</string>
 
     <!-- Help, a page a subject. ADR 0135 has where each of its answers is from -->
+    <string name="help_sources">מקורות</string>
     <string name="help_rounding">עיגול הזמנים</string>
     <string name="help_rounding_why_title">למה זמן כאן שונה בדקה מהלוח שלי?</string>
     <string name="help_rounding_why">זמן נופל רק לעיתים רחוקות בדיוק על הדקה. השקיעה יכולה להיות ב־4:37 ו־35 שניות. לוח שמעגל לדקה הקרובה מדפיס 4:38, וזה כבר אחרי השקיעה. האפליקציה תמיד מעגלת לחומרא, ולכן היא מראה 4:37.</string>

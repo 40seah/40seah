@@ -910,10 +910,11 @@
     <string name="term_title_tisha_bav_postponed">תשעה באב נדחה</string>
     <string name="term_title_taharas_hamishpacha">טהרת המשפחה</string>
     <string name="term_title_forty_seah">40 סאה</string>
+    <string name="settings_sources">מקורות</string>
     <string name="settings_terms">מונחים</string>
     <string name="terms_hint">הקישו על מילה עם קו תחתון כדי לראות מה פירושה</string>
 
-    <!-- Help, How to (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
+    <!-- Help, FAQ (ADR 0096): how_to_<topic>, its steps _1 and on with a _detail each if any, its _note, and _parts
          over the steps where the page has other sections; how_to_tint_<name> is what a calendar color means -->
     <string name="settings_tour">סיור באפליקציה</string>
     <string name="tour_offer_title">הכול מוכן</string>
@@ -930,7 +931,7 @@
     <string name="tour_calendar_line">בלוח השנה, הקישו על יום כדי לפתוח את הכרטיס שלו. הקישו על "למה" כדי לראות את הסיבה.</string>
     <string name="tour_words_title">מה פירוש המילה</string>
     <string name="tour_words_line">הקישו על מילה עם קו תחתון בכל מקום באפליקציה כדי לקרוא מה פירושה.</string>
-    <string name="settings_how_to">מדריך שימוש</string>
+    <string name="settings_how_to">שאלות נפוצות</string>
     <string name="how_to_every_day">בכל יום</string>
     <string name="how_to_setting_up">הגדרה ראשונית</string>
     <string name="how_to_your_phone">פרטיות והטלפון שלך</string>
@@ -1089,7 +1090,7 @@
     <string name="search_sharing">בעל בעלי סנכרון טלפון שני הפסקה שרת</string>
     <string name="search_export">שמירה קובץ עותק סיסמה טלפון חדש ייבוא יבוא</string>
     <string name="search_deleted">פח אשפה מחיקה שחזור</string>
-    <string name="search_how_to">עזרה הוראות הסבר</string>
+    <string name="search_how_to">עזרה מדריך שימוש הוראות הסבר</string>
     <string name="search_tour">עזרה היכרות הדרכה</string>
     <string name="search_sources">עזרה ספרים פוסקים</string>
     <string name="search_terms">עזרה מילון מילים פירוש</string>

@@ -24,7 +24,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.calendar.ui.res.Res as CalendarRes
 
-/** The headings of Help, How to, in order. */
+/** The headings of Help, FAQ, in order. */
 enum class HowToGroup(
     val title: StringResource,
 ) {
@@ -35,7 +35,7 @@ enum class HowToGroup(
 }
 
 /**
- * A page of Help, How to (ADR 0096): `how_to_<name>`, its steps `_1` and on, each with a `_detail` if any, its `_note`,
+ * A page of Help, FAQ (ADR 0096): `how_to_<name>`, its steps `_1` and on, each with a `_detail` if any, its `_note`,
  * and `_parts` over the steps where it has other sections. It ends with rows to its [tab] and [cards].
  */
 enum class HowTo(
@@ -94,7 +94,7 @@ enum class HowTo(
     val heading: StringResource? get() = textNamedOrNull("${key}_parts")
 }
 
-/** Help, How to: every page this phone has a use for, under its heading. */
+/** Help, FAQ: every page this phone has a use for, under its heading. */
 @Composable
 internal fun HowToList(model: AppModel) {
     HowTo.entries
@@ -119,7 +119,7 @@ internal fun ShownRow(
     start: (@Composable () -> Unit)?,
 ) = RowFrame(title, Modifier.semantics(mergeDescendants = true) {}, detail = detail, start = start)
 
-/** One page of How to: its picture if any, its steps, and a row to each place it speaks of. */
+/** One page of the FAQ: its picture if any, its steps, and a row to each place it speaks of. */
 @Composable
 internal fun HowToPage(
     model: AppModel,

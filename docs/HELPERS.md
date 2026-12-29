@@ -237,7 +237,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 - `RoundButton`: the round main button on Today, its fill and outline the next action (a cookie of nine, four or
   twelve lobes that morphs on a spring), with an optional ring whose tone can quiet the fill (ADR 0071). At any size
   from the small to the full one it is the full one scaled, and its label fits its face. With no tap it is a picture
-  of one, such as How to's.
+  of one, such as the FAQ's.
 - `StatusRing`: the ring around it, in segments for the status.
 - `INNER_SHARE`: the share of a ringed button's width its face takes, for tests that find the button by its face.
 
@@ -753,8 +753,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Card.kt`
 
 - `Card`, `title`, `under`: a setting card, which `PagesModel.open` opens.
-- `Rule`, `SearchedRule`, `Zman`, `Ruling`, `Topic`: the cards that show a rule, a time, a ruling or a page of How to, each
-  with what it shows.
+- `Rule`, `SearchedRule`, `Zman`, `Ruling`, `Topic`: the cards that show a rule, a time, a ruling or a page of the FAQ,
+  each with what it shows.
 - `CardKind`, `icon`: every other card, one of each, with the icon on its Settings row, or the card that has its row.
   `AppModel.offers` says whether this phone can open one.
 
@@ -866,7 +866,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
-- `Source`, `ofRule`: a ruling under Help, Sources, with its title, the ruling, its source and the rule that sets
+- `Source`, `ofRule`: a ruling under Help, Mekoros, with its title, the ruling, its source and the rule that sets
   it (on Custom's page, or by her rav's answer for a rule left to him). A new source is one entry here, naming
   its rule, and its three `source_<name>` strings.
 - `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
@@ -876,7 +876,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/HowTo.kt`
 
-- `HowToGroup`, `HowTo`: the pages under Help, How to, and their headings, each with the tab and the cards it leads
+- `HowToGroup`, `HowTo`: the pages under Help, FAQ, and their headings, each with the tab and the cards it leads
   to. A new page is one entry and its strings, found by name (ADR 0096).
 - `HowToList`, `HowToPage`: the list of the pages, and one page.
 - `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.

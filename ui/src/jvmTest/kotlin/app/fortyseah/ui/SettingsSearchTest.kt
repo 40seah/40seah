@@ -25,7 +25,9 @@ import app.fortyseah.ui.res.settings_auto_save
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_deleted
 import app.fortyseah.ui.res.settings_export
+import app.fortyseah.ui.res.settings_how_to
 import app.fortyseah.ui.res.settings_shabbos
+import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.groupTitle
@@ -183,6 +185,9 @@ class SettingsSearchTest : ScreenshotTests() {
                     "Shabbos" to Res.string.settings_shabbos,
                     "Shabbat" to Res.string.settings_shabbos,
                     "PIN" to Res.string.settings_app_lock,
+                    "how to" to Res.string.settings_how_to,
+                    "questions" to Res.string.settings_how_to,
+                    "sources" to Res.string.settings_sources,
                 ),
             "he" to
                 listOf(
@@ -190,6 +195,7 @@ class SettingsSearchTest : ScreenshotTests() {
                     "ייבוא" to Res.string.settings_export,
                     "איפוס" to Res.string.settings_custom,
                     "סיסמה" to Res.string.settings_app_lock,
+                    "מדריך שימוש" to Res.string.settings_how_to,
                 ),
             "yi" to
                 listOf(
@@ -198,6 +204,7 @@ class SettingsSearchTest : ScreenshotTests() {
                     "אימפארט" to Res.string.settings_export,
                     "ריסעט" to Res.string.settings_custom,
                     "פאסווארט" to Res.string.settings_app_lock,
+                    "ווי אזוי" to Res.string.settings_how_to,
                 ),
         ).forEach { (language, words) ->
             inLanguage(language) { _, _ ->
