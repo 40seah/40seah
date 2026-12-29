@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 
 /** docs/presets/presets.md, built in as [PRESET_TABLE]: every preset's values, and what the table may not hold. */
 class PresetTableTest {
@@ -78,6 +79,30 @@ class PresetTableTest {
         val ovadiaYosef = PresetTable.parse(withoutCell(longCycles, PresetId.OVADIA_YOSEF))
         assertEquals("always-kept", ovadiaYosef.values(PresetId.OVADIA_YOSEF).getValue(longCycles))
         assertEquals("after-three-past-30", Presets.table.values(PresetId.OVADIA_YOSEF).getValue(longCycles))
+    }
+
+    @Test
+    fun aChildWithNoCellOfItsOwnIsRuledByItsRoot() {
+        val without = PresetTable.parse(withoutCell(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.SHULCHAN_ARUCH, without.ruledBy(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.OVADIA_YOSEF, Presets.table.ruledBy(longCycles, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.SHULCHAN_ARUCH, Presets.table.ruledBy(longCycles, PresetId.SHULCHAN_ARUCH))
+    }
+
+    @Test
+    fun aCellThatOpensAsTheRootLeavesTheRulingToTheRoot() {
+        val missing30th = SettingsCodec.rule("vestos.missing-30th")
+        assertEquals(PresetId.SHULCHAN_ARUCH, Presets.table.ruledBy(missing30th, PresetId.OVADIA_YOSEF))
+        assertEquals(PresetId.MORDECHAI_ELIYAHU, Presets.table.ruledBy(missing30th, PresetId.MORDECHAI_ELIYAHU))
+    }
+
+    @Test
+    fun aMootValueIsNobodysRulingAlsoWhereItIsTheRoots() {
+        val afterABirth = SettingsCodec.rule("vestos.kavua-within-24-months")
+        assertNull(Presets.table.ruledBy(afterABirth, PresetId.MORDECHAI_ELIYAHU))
+        assertEquals(PresetId.SHULCHAN_ARUCH, Presets.table.ruledBy(afterABirth, PresetId.SHULCHAN_ARUCH))
+        val day31Alone = SettingsCodec.rule("vestos.day-31-alone")
+        assertNull(Presets.table.ruledBy(day31Alone, PresetId.OVADIA_YOSEF))
     }
 
     @Test

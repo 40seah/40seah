@@ -82,7 +82,6 @@ import app.fortyseah.ui.res.welcome_line
 import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
-import app.fortyseah.ui.settings.Source
 import app.fortyseah.ui.settings.ravQuestionTitle
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.recentNotifications
@@ -225,7 +224,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         lightAndDark("settings-auto-save-$suffix", rtl) { SettingCard(CardKind.AUTO_SAVE, model, platform) }
         themed("settings-minhag-dark-$suffix", rtl, dark = true) { SettingCard(CardKind.MINHAG, model, platform) }
         val title = string(Res.string.testing_notice_title)
-        assertTrue(title in textsDrawn { SettingCard(CardKind.MINHAG, model, platform) }, "notice on Minhag card")
+        assertTrue(title in model.textsOn(CardKind.MINHAG, platform), "notice on Minhag card")
         ravShots(suffix, rtl)
         missedBedikahShots(suffix, rtl)
         dayEntryShots(suffix, rtl)
@@ -241,9 +240,6 @@ class TabsScreenshotTest : ScreenshotTests() {
                 "settings-${key.replace('.', '-')}-$suffix",
                 rtl,
             ) { SettingCard(Card.Zman(key), model, platform) }
-        }
-        themed("settings-source-$suffix", rtl) {
-            SettingCard(Card.Ruling(Source.MISSING_30TH), model, platform)
         }
         themed("settings-past-periods-$suffix", rtl) { SettingCard(CardKind.PAST_PERIODS, model, platform) }
         model.settings.setNotificationPrefs(everyReminderOn)

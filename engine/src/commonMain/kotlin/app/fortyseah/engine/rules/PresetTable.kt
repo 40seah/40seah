@@ -49,13 +49,27 @@ class PresetTable private constructor(
         preset: PresetId,
     ): Cell? = row.cells[preset] ?: preset.root?.let { cell(row, it) }
 
+    private val rows = topics.flatMap { it.rows }
+
+    /**
+     * Whose ruling [preset] has on [rule]: its own, or its root's where it has no cell or one that [AS_THE_ROOT] opens;
+     * null where its value is [MOOT].
+     */
+    fun ruledBy(
+        rule: Rule,
+        preset: PresetId,
+    ): PresetId? {
+        val row = rows.first { it.rule == rule }
+        if (MOOT in checkNotNull(cell(row, preset)).value) return null
+        return generateSequence(preset) { it.root }.first { row.cells[it]?.value?.startsWith(AS_THE_ROOT) == false }
+    }
+
     /** What [preset]'s cells leave to her rav ([LEFT_TO_HER_RAV]). */
     fun leftToRav(preset: PresetId): Set<RavLine> = left.getValue(preset)
 
     private val left: Map<PresetId, Set<RavLine>> by lazy {
         PresetId.entries.associateWith { preset ->
-            topics
-                .flatMap { it.rows }
+            rows
                 .filter { row -> cell(row, preset)?.value?.contains(LEFT_TO_HER_RAV) == true }
                 .mapNotNull { it.leaves }
                 .toSet()
@@ -64,8 +78,7 @@ class PresetTable private constructor(
 
     /** [preset]'s value of every rule, by [SettingsCodec.rules]' stored names. */
     fun values(preset: PresetId): Map<Rule, String> =
-        topics
-            .flatMap { it.rows }
+        rows
             .mapNotNull { row -> row.rule?.let { it to checkNotNull(cell(row, preset)?.option) } }
             .toMap()
 
@@ -83,6 +96,12 @@ class PresetTable private constructor(
 
         /** A cell's words for a ruling left to her rav. */
         internal const val LEFT_TO_HER_RAV = "left to her rav"
+
+        /** How a child's cell opens that has no ruling of its own, only a note, such as of a search that found none. */
+        private const val AS_THE_ROOT = "As the root"
+
+        /** A cell's word for a value that does nothing in its preset, where another rule decides. */
+        private const val MOOT = "moot"
 
         /** An option as the code names it, in backticks: `DAY_30`. */
         private val optionCode = Regex("`([A-Z][A-Z0-9_]*)`")

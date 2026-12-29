@@ -73,7 +73,7 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
   the author's reasoning: follow the `review-pr` skill, which runs one for each kind of fault side by side, and fix
   every finding.
 - A commit's subject is under 100 characters, and nothing names an AI tool as author.
-- All on-screen text goes in the resource files, in English, Hebrew and Yiddish.
+- All on-screen text goes in the resource files, in English, Hebrew and Yiddish, as `docs/rules/text.md` says.
 - Use common parlance for halachic terms (ADR 0066), and in English text write "Shabbos", never "Shabbat" (ADR 0121).
 - Record decisions that affect architecture, privacy or halachic rules in `docs/adr/`.
 
