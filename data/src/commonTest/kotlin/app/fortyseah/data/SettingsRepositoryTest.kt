@@ -233,7 +233,7 @@ class SettingsRepositoryTest {
 
     @Test
     fun anAnswerSavedBeforeHerMinhagRuledStaysInForce() {
-        // Saved while the question was left to her rav (ADR 0087); Chassidish has its own ruling since ADR 0146.
+        // Saved while the question was left to her rav (ADR 0087); Chassidish has its own ruling since ADR 0147.
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, RAV_EACH_TIME)
         assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
         assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in settings.halachic().openForRav)

@@ -5,7 +5,7 @@
   keeps, and by [0103](0103-the-app-speaks-of-the-seven-days-bedikos-only-when-asked.md),
   [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md),
   [0122](0122-the-chabad-presets-own-times.md) (Chabad's dawn) and
-  [0146](0146-each-minhag-follows-its-own-sefer.md)
+  [0147](0147-each-minhag-follows-its-own-sefer.md)
 - Date: 2026-12-20
 - Amends: [0017](0017-onah-settings-and-kavua-suggestions.md) (a vest kavua kept lechumra needs no acceptance),
   [0031](0031-booklet-rules-fixed-in-code.md) (a missing bedikah on day 1 or 7, and uprooting a vest kavua, become

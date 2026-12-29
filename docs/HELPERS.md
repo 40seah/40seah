@@ -1562,7 +1562,7 @@ keep the exact moment.
 - `RAV_NOTED`, `RAV_EACH_TIME`, `settled`: his answer to a question with no rule, that he is to be asked each time,
   and the questions a set of answers settles.
 - `LeftToRav`: what a preset may leave to her rav: a `RavQuestion`, whose answer is saved, or a `RavLine`, which only a
-  line says, as what to do depends on what happened to her (ADR 0146).
+  line says, as what to do depends on what happened to her (ADR 0147).
 - `openForRav`: what settings leave to her rav now, their preset's own cells (`HalachicSettings.leftToRav`) and the
   questions he answered with "each time". The engine asks only these.
 

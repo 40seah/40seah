@@ -1,6 +1,6 @@
 # 0084. A vest onah after travel east asks a rav
 
-- Status: Accepted, amended by [0146](0146-each-minhag-follows-its-own-sefer.md)
+- Status: Accepted, amended by [0147](0147-each-minhag-follows-its-own-sefer.md)
 - Date: 2026-12-20
 - Amends: [0082](0082-the-open-cycle-follows-where-she-is-now.md)
 

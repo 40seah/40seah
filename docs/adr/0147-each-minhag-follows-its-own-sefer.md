@@ -1,4 +1,4 @@
-# 0146. Each minhag follows its own sefer, and a rav is asked only where it sends her to one
+# 0147. Each minhag follows its own sefer, and a rav is asked only where it sends her to one
 
 - Status: Accepted
 - Date: 2026-12-28

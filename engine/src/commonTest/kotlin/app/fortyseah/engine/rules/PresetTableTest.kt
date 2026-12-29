@@ -41,7 +41,7 @@ class PresetTableTest {
 
     @Test
     fun eachPresetLeavesToHerRavOnlyWhatItsOwnSeferDoesNotSettle() {
-        // ADR 0146: its sefer sends her to a rav, or has no ruling. A child leaves what its root does, but in a cell
+        // ADR 0147: its sefer sends her to a rav, or has no ruling. A child leaves what its root does, but in a cell
         // of its own.
         val generalAshkenazi =
             setOf(

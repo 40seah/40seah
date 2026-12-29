@@ -3,7 +3,7 @@
 - Status: Accepted; amends [0041](0041-presets-as-layers-bneh-beisecha.md); amended by
   [0048](0048-two-presets-offered-for-now.md), [0083](0083-every-preset-in-one-table.md),
   [0085](0085-the-chabad-preset.md), [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md) and
-  [0146](0146-each-minhag-follows-its-own-sefer.md)
+  [0147](0147-each-minhag-follows-its-own-sefer.md)
 - Date: 2026-12-15
 
 ## Context

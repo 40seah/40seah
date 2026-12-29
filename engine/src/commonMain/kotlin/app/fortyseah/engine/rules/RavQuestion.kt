@@ -1,6 +1,6 @@
 package app.fortyseah.engine.rules
 
-/** What a cell of [PresetTable] may leave to her rav, where her minhag's own sefer settles nothing (ADR 0146). */
+/** What a cell of [PresetTable] may leave to her rav, where her minhag's own sefer settles nothing (ADR 0147). */
 sealed interface LeftToRav {
     val name: String
 }
