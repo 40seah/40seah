@@ -646,6 +646,11 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `moladText`: a molad as it is announced, "Thursday night, 11:55 PM and 5 chalakim".
 - `shareText`: a day's times as a text to send.
 
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/AlertTexts.kt`
+
+- `alertText`: what an alert before a zman says when it rings.
+- `alertNotifications`: all that the phone is handed for his alerts.
+
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/SettingsTab.kt` _(selected)_
 
 - `LuachCard`: a settings page of the zmanim app over the tab he came from, with its title and the way back.
@@ -689,6 +694,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `TodayKeeper`: the part of `LuachModel` that keeps his tiles, how they look, which zmanim may take the banner and the
   cards he was shown.
 - `TileShows`: what names a tile, its short name, its whole name or its icon.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/AlertsKeeper.kt`
+
+- `AlertsKeeper`: the part of `LuachModel` that keeps his alerts before a zman: `save`, `remove`, `of` a zman.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/model/TileOrder.kt`
 
@@ -1388,6 +1397,12 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `has`: whether a day has a zman, such as candle lighting or havdalah.
 - `firstToEnd`: the first of some things to be over, such as cards by their deadline.
 
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Alerts.kt`
+
+- `HalachicClock.rings`: every time one alert rings from a moment on, or all of them until another: the only place
+  that works it out, with Shabbos and Yom Tov left out.
+- `Alert`, `AlertOf`, `ZMANIM`, `Ring`: an alert the user set, what it can be of, and one time it rings.
+
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanSheet.kt` _(selected)_
 
 - `ZmanSheet`, `zmanSheet`: a zman by the user's shita and by the others, in the order the sheet lists them.
@@ -1907,7 +1922,7 @@ multiplatform module has (root `build.gradle.kts`).
 - `NotificationText`, `title`, `body`: a notification's locked and unlocked faces, and its unlocked text split
   into a title and a body for phones that show them apart.
 - `NotificationTime`: a moment (`At`), or a time on the phone's own clock wherever it is (`OnPhoneClock`).
-- `NotificationTiming`, `window`: how near its time one has to come, and how long after it a phone may show it.
+- `NotificationTiming`, `window`: how near its time one has to come, and between when a phone may show it.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneReminders.kt`
 

@@ -24,11 +24,14 @@ import app.fortyseah.shell.res.tab_settings
 import app.fortyseah.shell.updateSince
 import app.fortyseah.store.PhoneSetting
 import app.fortyseah.store.Store
+import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.Ring
 import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayChoices
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanSheet
+import app.fortyseah.zmanim.rings
 import app.fortyseah.zmanim.today
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.zmanimDay
@@ -42,6 +45,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
@@ -117,6 +121,9 @@ internal enum class LuachSetting(
     TILES_REARRANGE("today-tiles-rearrange"),
     MAY_LEAD("today-may-lead"),
     SEEN_CARDS("today-seen-cards"),
+    ALERTS("alerts"),
+    NOTIFICATIONS_ASKED("alerts-asked"),
+    ON_NEVER_SLEEPING_LIST("alerts-never-sleeping"),
 }
 
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
@@ -130,6 +137,8 @@ class LuachModel(
 
     /** His tiles, and what else Today goes by. */
     val todays = TodayKeeper(store, settings)
+
+    val alerts = AlertsKeeper(store, settings)
 
     /** The activity sets it, and restores [NoPhone] when destroyed. */
     var phone: LuachPhone = NoPhone
@@ -271,6 +280,27 @@ class LuachModel(
         now: Instant,
     ): ZmanSheet = shitos.clock.zmanSheet(zman, date, place, now, shitos.shitos)
 
+    /** The next [count] times [alert] rings, by the city and the shitos he has now; none before he chose a city. */
+    fun nextRings(
+        alert: Alert,
+        count: Int,
+    ): List<Ring> {
+        val place = locations.place ?: return emptyList()
+        return shitos.clock
+            .rings(alert, now(), place, shitos.shitos)
+            .take(count)
+            .toList()
+    }
+
+    /** Every time his alerts ring in the days that the phone is set ahead, as [nextRings] has them. */
+    fun ringsAhead(): List<Ring> {
+        val place = locations.place ?: return emptyList()
+        return shitos.clock.rings(alerts.alerts, now(), now() + SET_AHEAD, place, shitos.shitos)
+    }
+
+    /** Whether an alert that is of no use from [until] on may show now. */
+    fun mayShow(until: Instant): Boolean = now() < until
+
     /** The month running over [days] at [place]. */
     fun month(
         days: ClosedRange<LocalDate>,
@@ -286,5 +316,10 @@ class LuachModel(
             restTime = { clock.restTimeOn(it, place, clock.sunDay(it, place).times) },
             own = {},
         )
+    }
+
+    private companion object {
+        /** The phone wakes the app every day to set more; the rest is for days it was off. */
+        val SET_AHEAD = 8.days
     }
 }

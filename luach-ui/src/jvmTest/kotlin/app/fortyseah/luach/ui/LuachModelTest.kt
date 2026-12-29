@@ -50,7 +50,8 @@ class LuachModelTest {
             listOf("setup-done", "whats-new-seen", "saved-places", "calendar-strip-hinted", "zmanim-strip-hinted") +
                 listOf("today-strip-hinted", "zmanim-preset", "chanukah-lighting", "today-tiles") +
                 listOf("today-tiles-pinned", "today-tile-size", "today-tile-shows", "today-tiles-fade") +
-                listOf("today-tiles-lift", "today-tiles-rearrange", "today-may-lead", "today-seen-cards"),
+                listOf("today-tiles-lift", "today-tiles-rearrange", "today-may-lead", "today-seen-cards") +
+                listOf("alerts", "alerts-asked", "alerts-never-sleeping"),
             LuachSetting.entries.map { it.key },
         )
 

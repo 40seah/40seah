@@ -15,6 +15,11 @@ sealed interface AlertOf {
 
     /** The counting of the Omer. */
     data object OfOmer : AlertOf
+
+    companion object {
+        /** Every zman an alert can be of, in the order they are offered in. */
+        val ZMANIM: List<DayZman> = TileGroup.DAY_ZMANIM + (LuachZman.entries - TileGroup.DAY_ZMANIM.toSet())
+    }
 }
 
 /** An alert the user set, for every day that has what it is [of]. */

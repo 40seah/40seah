@@ -48,10 +48,16 @@ class AlertsTest {
     ): List<LocalDate> = take(count).map { place.dateOf(it.told) }.toList()
 
     @Test
+    fun everyZmanIsOfferedOnce() {
+        assertEquals((Zman.entries + LuachZman.entries).toSet(), AlertOf.ZMANIM.toSet())
+        assertEquals(AlertOf.ZMANIM.distinctBy { it.key }, AlertOf.ZMANIM)
+    }
+
+    @Test
     fun itCountsBackFromTheMinuteShown() {
         val day = LocalDate(2026, 12, 29)
         val facts = clock.zmanFacts(brooklyn, brooklyn.at("2026-12-29T00:00"), his)
-        val coming = (Zman.entries + LuachZman.entries).filter { facts(it, day).at != null }
+        val coming = AlertOf.ZMANIM.filter { facts(it, day).at != null }
         assertTrue(coming.size > TileGroup.DAY_ZMANIM.size / 2, "$coming")
         for (zman in coming) {
             val ring = rings(alert(zman), "2026-12-29T00:00").first()

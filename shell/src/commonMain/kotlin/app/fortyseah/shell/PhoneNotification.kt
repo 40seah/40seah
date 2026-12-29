@@ -1,14 +1,13 @@
 package app.fortyseah.shell
 
 import kotlinx.datetime.LocalDateTime
-import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** A notification's two faces: [text] once the phone is unlocked, [public] on the lock screen. */
+/** A notification's two faces: [text] once the phone is unlocked, [public] on the lock screen, the same if not private. */
 data class NotificationText(
     val text: String,
-    val public: String,
+    val public: String = text,
 ) {
     /** The first line, the notification's title. */
     val title: String get() = text.substringBefore('\n')
@@ -36,10 +35,22 @@ enum class NotificationTiming {
 
     /** At its time, or a little later on a phone that does not allow that. */
     EXACT,
+
+    /** At its time, or a little earlier on such a phone: one that is no use late. */
+    EXACT_OR_EARLIER,
     ;
 
-    /** For how long after its time the phone may still show one; null for the exact moment. */
-    internal fun window(exactAllowed: Boolean): Duration? = WINDOW.takeUnless { this == EXACT && exactAllowed }
+    /** Between when the phone may show one due [at], as set [now]; null for the exact moment. */
+    internal fun window(
+        at: Instant,
+        now: Instant,
+        exactAllowed: Boolean,
+    ): OpenEndRange<Instant>? =
+        when {
+            this != ABOUT && exactAllowed -> null
+            this == EXACT_OR_EARLIER -> maxOf(at - WINDOW, now)..<at
+            else -> at..<at + WINDOW
+        }
 
     private companion object {
         /** The shortest that Android keeps to. */

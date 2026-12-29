@@ -20,6 +20,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZoneContext
+import kotlin.time.Clock
 
 /**
  * An app's own names for its alarms, and the look of its notifications. The names of a released app never change: an
@@ -81,12 +82,13 @@ class PhoneAlarms(
                 is NotificationTime.OnPhoneClock -> time.time.instantIn(TimeZoneContext.System.currentTimeZone())
             }
         val operation = broadcast(notification.code, alarm(notification))
-        val moment = at.toEpochMilliseconds()
-        val window = notification.timing.window(exactAllowed)
+        val window = notification.timing.window(at, Clock.System.now(), exactAllowed)
         if (window == null) {
-            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, moment, operation)
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilliseconds(), operation)
         } else {
-            manager.setWindow(AlarmManager.RTC_WAKEUP, moment, window.inWholeMilliseconds, operation)
+            // Android takes a window of no length for an exact moment, which it does not allow here.
+            val length = (window.endExclusive - window.start).inWholeMilliseconds.coerceAtLeast(1)
+            manager.setWindow(AlarmManager.RTC_WAKEUP, window.start.toEpochMilliseconds(), length, operation)
         }
     }
 

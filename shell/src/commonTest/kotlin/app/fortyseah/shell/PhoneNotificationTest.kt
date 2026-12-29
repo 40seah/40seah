@@ -3,16 +3,31 @@ package app.fortyseah.shell
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
 
 /** What an app hands the phone to show. */
 class PhoneNotificationTest {
+    private val now = Instant.parse("2026-12-29T14:18:00Z")
+    private val at = now + 1.hours
+
     @Test
     fun onlyAnExactOneThatThePhoneAllowsHasNoWindow() {
-        assertNull(NotificationTiming.EXACT.window(exactAllowed = true))
-        assertEquals(10.minutes, NotificationTiming.EXACT.window(exactAllowed = false))
-        assertEquals(10.minutes, NotificationTiming.ABOUT.window(exactAllowed = false))
-        assertEquals(10.minutes, NotificationTiming.ABOUT.window(exactAllowed = true))
+        val after = at..<at + 10.minutes
+        assertNull(NotificationTiming.EXACT.window(at, now, exactAllowed = true))
+        assertEquals(after, NotificationTiming.EXACT.window(at, now, exactAllowed = false))
+        assertEquals(after, NotificationTiming.ABOUT.window(at, now, exactAllowed = false))
+        assertEquals(after, NotificationTiming.ABOUT.window(at, now, exactAllowed = true))
+    }
+
+    @Test
+    fun oneThatIsNoUseLateComesEarlierOnAPhoneThatDoesNotAllowIt() {
+        val timing = NotificationTiming.EXACT_OR_EARLIER
+        assertNull(timing.window(at, now, exactAllowed = true))
+        assertEquals(at - 10.minutes..<at, timing.window(at, now, exactAllowed = false))
+        val near = now + 4.minutes
+        assertEquals(now..<near, timing.window(near, now, exactAllowed = false), "never after its time")
     }
 
     @Test
