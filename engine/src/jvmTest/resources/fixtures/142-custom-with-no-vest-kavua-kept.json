@@ -1,8 +1,8 @@
 {
   "name": "Custom, no vest kavua kept: four periods at one interval keep only the last one's own vestos",
-  "notes": "Synthetic. By any minhag these four set a vest kavua of 28 days, kept alone on 21 April. Here onah beinonis, the interval, 16 Nissan (23 April) and 19 Nissan, carried from the third period, are kept. Checked by hand.",
+  "notes": "Synthetic. By the Chassidish preset, which this Custom starts from, these four set a vest kavua of 28 days, kept alone on 21 April (fixture 05). Here onah beinonis, the interval, 16 Nissan (23 April) and 19 Nissan, carried from the third period, are kept. Checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
-  "settings": { "preset": "custom", "vestos.vest-kavua": "not-kept" },
+  "settings": { "preset": "custom", "vestos.vest-kavua": "kavua-not-kept" },
   "range": ["2027-04-01", "2027-04-30"],
   "entries": [
     { "type": "sighting", "at": "2027-01-03T10:00" },

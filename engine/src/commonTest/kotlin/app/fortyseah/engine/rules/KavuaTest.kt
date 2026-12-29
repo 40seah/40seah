@@ -87,7 +87,7 @@ class KavuaTest {
     fun withNoVestKavuaKeptEachPeriodKeepsOnlyItsOwnVestos() {
         fun History.onahs(settings: HalachicSettings) = timeline("2027-01-01", "2027-08-01", settings).onahs
         val kept = Presets.custom()
-        val notKept = customVestos { it.copy(vestKavua = Kept.NOT_KEPT) }
+        val notKept = customVestos { it.copy(vestKavua = VestKavua.KAVUA_NOT_KEPT) }
         // Of an interval, a weekday, an interval that steps and a date.
         listOf(every28Days(), everyFourWeeks(times = 3), byDay(longerIntervals), onThe10th(0, 1, 2)).forEach { h ->
             val countingNone = History().apply { entries += h.entries.map { it.copy(countsForKavua = false) } }
@@ -95,6 +95,20 @@ class KavuaTest {
             assertNotEquals(h.onahs(kept), h.onahs(notKept))
         }
     }
+
+    @Test
+    fun withNoVestKavuaKeptBloodFoundOnBedikosSetsNoneEither() {
+        val base = PresetId.MORDECHAI_ELIYAHU
+
+        fun checks(settings: HalachicSettings) =
+            findings(tenthsFromShevat(3)).timeline("2027-01-01", "2027-08-01", settings).checks
+        assertTrue(checks(Presets.custom(base)).isNotEmpty())
+        assertEquals(emptyList(), checks(customVestos(base) { it.copy(vestKavua = VestKavua.KAVUA_NOT_KEPT) }))
+    }
+
+    @Test
+    fun everyMinhagKeepsAVestKavuaAsTheRulesNameSays() =
+        PresetId.bases.forEach { assertEquals(VestKavua.KAVUA_KEPT, Presets.of(it).vestos.vestKavua, it.key) }
 
     @Test
     fun threePeriodsOnOneWeekdayAreAVestKavuaAndAFourthMakesItTheIntervalAlone() {

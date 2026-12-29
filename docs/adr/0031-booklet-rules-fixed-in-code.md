@@ -10,6 +10,7 @@
   after nightfall, and by [0145](0145-a-preset-by-rav-willig-under-general-ashkenazi.md), which makes
   an early period, one return and a reminder bedikah settings, and by
   [0152](0152-the-app-sets-every-vest-kavua-by-itself.md), where every vest kavua is set by itself
+  and Custom can leave it out
 - Date: 2026-12-14
 
 ## Context

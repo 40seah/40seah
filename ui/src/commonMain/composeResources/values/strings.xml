@@ -290,8 +290,11 @@
     <string name="option_full_rules_short">Every rule</string>
     <string name="option_like_a_second_day">A second day’s lighter rules</string>
     <string name="option_like_a_second_day_short">Lighter rules</string>
-    <string name="rule_vestos_vest_kavua">Whether a vest kavua is kept. Every minhag here keeps it; without it, each sighting keeps only its own vestos</string>
+    <string name="rule_vestos_vest_kavua">A vest kavua, which every minhag in the app keeps</string>
     <string name="rule_vestos_vest_kavua_short">Vest kavua</string>
+    <string name="option_kavua_kept">Kept</string>
+    <string name="option_kavua_not_kept">Not kept: only each sighting’s own vestos are, and the other rules of a vest kavua do nothing</string>
+    <string name="option_kavua_not_kept_short">Not kept</string>
     <string name="rule_vestos_kavua_uprooting">What uproots a vest kavua</string>
     <string name="rule_vestos_kavua_uprooting_short">What uproots it</string>
     <string name="option_needs_bedikah">A pass counts only with a bedikah during the onah</string>
@@ -885,7 +888,7 @@
     <string name="term_onah_beinonis">The usual cycle: the 30th day from the [sighting](sighting), counting the day of the sighting as day 1, kept even with no pattern at all. Some also keep day 31; which days, and how much of each, follows your [minhag](minhag).</string>
     <string name="term_haflagah">The interval: as many days as there were between her last two [sightings](sighting), counted again from the latest one. If that interval was 28 days, the [onah](onah) is on day 28 from the latest sighting.</string>
     <string name="term_yom_hachodesh">The same Hebrew date as the last [sighting](sighting), in the next Hebrew month, in the same [onah](onah), night or day. A sighting on the night of 5 Kislev gives the night of 5 Teves.</string>
-    <string name="term_vest_kavua">A fixed pattern: periods that came three times by the same rule, such as the same Hebrew date or the same interval. Then she keeps that [onah](onah); which other vestos she keeps with it follows your [minhag](minhag). The app sets a vest kavua by itself. Some patterns need one more period; until it comes, the app keeps them only lechumra.</string>
+    <string name="term_vest_kavua">A fixed pattern: periods that came three times by the same rule, such as the same Hebrew date or the same interval. Then she keeps that [onah](onah); which other vestos she keeps with it follows your [minhag](minhag). The app sets a vest kavua by itself, unless you turned it off under Custom. Some patterns need one more period; until it comes, the app keeps them only lechumra.</string>
     <string name="term_or_zarua">The [onah](onah) just before an expected onah, kept as well, following the Or Zarua, one of the Rishonim. If a vest falls by day, the night before it is kept too. Whether it is kept, and before which vestos, follows your [minhag](minhag).</string>
     <string name="term_bedikah_onah">When [bedikos](bedikah) found blood a set time before her periods, three times, some poskim keep the [onah](onah) that long before each vest as well. The app shows it only when your [minhag](minhag) keeps it.</string>
     <string name="term_bein_hashmashos">Twilight after sunset, when it is unclear whether it is still day or already night. Which minutes count as bein hashmashos follows your [minhag](minhag). A [sighting](sighting) then counts as a night sighting; where your minhag leaves it to a [rav](rav), the app says to ask yours.</string>

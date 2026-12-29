@@ -795,6 +795,14 @@ enum class YomHachodeshAfterNewFlow {
     LATEST_ONLY,
 }
 
+/** Whether a vest kavua is kept at all. */
+enum class VestKavua {
+    KAVUA_KEPT,
+
+    /** None is set, by periods or by blood found on bedikos, and no other rule of one has an effect (ADR 0152). */
+    KAVUA_NOT_KEPT,
+}
+
 /** A flow off a vest kavua, while the kavua stands. */
 enum class BesideKavua {
     /** Its date and haflagah are kept beside the kavua; onah beinonis is not. */
@@ -885,8 +893,7 @@ data class VestosRules(
     val monthsAfterBirth: MonthsAfterBirth,
     val afterMiscarriage: AfterMiscarriage,
     val yomHachodeshAfterNewFlow: YomHachodeshAfterNewFlow,
-    /** Whether any vest kavua is set, as in every preset: without one, each flow keeps only its own vestos. */
-    val vestKavua: Kept,
+    val vestKavua: VestKavua,
     val besideKavua: BesideKavua,
     val bedikahBlood: BedikahBlood,
     val beinonisInEarlyPregnancy: EarlyPregnancyBeinonis,

@@ -991,17 +991,17 @@ line on it.
 
 ### `vestos.vest-kavua`: Whether a vest kavua is kept
 
-- `chassidish`: Kept (`KEPT`) **(ADR 0152)**
-  - Who holds it: The sources of the next row
-  - Who holds otherwise: None found. Not kept (`NOT_KEPT`): the owner's decision of 29 December 2026, for Custom alone
-- `general-ashkenazi`: Kept (`KEPT`) **(ADR 0152)**
-  - Who holds it: The sources of the next row
+- `chassidish`: Kept (`KAVUA_KEPT`) **(ADR 0152)**
+  - Who holds it: BB 8:1, p. עג [93] ("כבר נקבע לה וסת החודש"), and 8:15 (onah beinonis "כל זמן שלא קבעה לה וסת קבוע")
+  - Who holds otherwise: None found. Not kept (`KAVUA_NOT_KEPT`): the owner's decision of 29 December 2026, for Custom alone
+- `general-ashkenazi`: Kept (`KAVUA_KEPT`) **(ADR 0152)**
+  - Who holds it: SSH 189:2:1 to 3, p. שצג [400], and 189:14:1, p. שצז [404]
   - Who holds otherwise: as Chassidish
-- `chabad`: Kept (`KEPT`) **(ADR 0152)**
-  - Who holds it: The sources of the next row
+- `chabad`: Kept (`KAVUA_KEPT`) **(ADR 0152)**
+  - Who holds it: KDT 8:4, p. כח [181658:44], and 8:11, pp. ל to לא [181658:46 to 47]
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: Kept (`KEPT`) **(ADR 0152)**
-  - Who holds it: The sources of the next row
+- `shulchan-aruch`: Kept (`KAVUA_KEPT`) **(ADR 0152)**
+  - Who holds it: SA 189:1, p. סד [87] ("ואם יש לה וסת קבוע ... חוששת לזמן הידוע")
   - Who holds otherwise: as Chassidish
 
 ### Fixed in code: What sets a vest kavua

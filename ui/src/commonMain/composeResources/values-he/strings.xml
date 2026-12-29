@@ -286,8 +286,11 @@
     <string name="option_full_rules_short">כל הדינים</string>
     <string name="option_like_a_second_day">הדינים הקלים של היום השני</string>
     <string name="option_like_a_second_day_short">הדינים הקלים</string>
-    <string name="rule_vestos_vest_kavua">האם חוששים לווסת קבוע. בכל המנהגים כאן חוששים לו; בלעדיו חוששים רק לווסתות של כל ראייה לעצמה</string>
+    <string name="rule_vestos_vest_kavua">וסת קבוע, שחוששים לו בכל המנהגים באפליקציה</string>
     <string name="rule_vestos_vest_kavua_short">וסת קבוע</string>
+    <string name="option_kavua_kept">חוששים לו</string>
+    <string name="option_kavua_not_kept">לא חוששים לו: חוששים רק לווסתות של כל ראייה לעצמה, ושאר הכללים של וסת קבוע אינם פועלים</string>
+    <string name="option_kavua_not_kept_short">לא חוששים לו</string>
     <string name="rule_vestos_kavua_uprooting">מה עוקר וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting_short">מה עוקר</string>
     <string name="option_needs_bedikah">עונה שעברה נחשבת רק אם בדקה בתוך העונה</string>
@@ -882,7 +885,7 @@
     <string name="term_onah_beinonis">יום ל׳ מ[הראייה](sighting) (יום הראייה הוא יום א׳), שחוששים לו גם בלי שום דפוס. יש שחוששים גם ליום ל״א; אילו ימים, וכמה מכל יום, תלוי ב[מנהג](minhag).</string>
     <string name="term_haflagah">מספר הימים שבין שתי [הראיות](sighting) האחרונות, נספר שוב מהראייה האחרונה. אם ההפלגה הייתה 28 יום, [העונה](onah) היא ביום ה־28 מהראייה האחרונה.</string>
     <string name="term_yom_hachodesh">אותו תאריך עברי של [הראייה](sighting) האחרונה, בחודש הבא, באותה [עונה](onah), לילה או יום. ראייה בליל ה׳ כסלו נותנת את ליל ה׳ טבת.</string>
-    <string name="term_vest_kavua">כשהווסת הגיעה שלוש פעמים לפי אותו כלל, כמו אותו תאריך או אותה הפלגה. אז חוששים ל[עונה](onah) זו, ולאילו וסתות עוד חוששים תלוי ב[מנהג](minhag). האפליקציה קובעת וסת קבוע מעצמה. יש דפוסים שצריכים עוד ראייה אחת; עד אז חוששים להם רק לחומרא.</string>
+    <string name="term_vest_kavua">כשהווסת הגיעה שלוש פעמים לפי אותו כלל, כמו אותו תאריך או אותה הפלגה. אז חוששים ל[עונה](onah) זו, ולאילו וסתות עוד חוששים תלוי ב[מנהג](minhag). האפליקציה קובעת וסת קבוע מעצמה, אלא אם ביטלתם אותו תחת מותאם אישית. יש דפוסים שצריכים עוד ראייה אחת; עד אז חוששים להם רק לחומרא.</string>
     <string name="term_or_zarua">[העונה](onah) שלפני עונת וסת, שחוששים לה גם כן, לשיטת האור זרוע (מהראשונים). אם הווסת ביום, חוששים גם ללילה שלפניו. האם חוששים לה, ולפני אילו וסתות, תלוי ב[מנהג](minhag).</string>
     <string name="term_bedikah_onah">כש[בבדיקות](bedikah) נמצא דם זמן קבוע לפני הווסת, שלוש פעמים, יש פוסקים שחוששים גם ל[עונה](onah) שבאותו מרחק לפני כל וסת. האפליקציה מראה אותה רק כש[המנהג](minhag) חושש לה.</string>
     <string name="term_bein_hashmashos">הזמן שאחרי השקיעה, שבו ספק אם עדיין יום או כבר לילה. אילו דקות נחשבות בין השמשות תלוי ב[מנהג](minhag). [ראייה](sighting) בזמן זה נחשבת כראייה בלילה; כשהמנהג משאיר זאת לרב, האפליקציה כותבת לשאול [רב](rav).</string>

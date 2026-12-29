@@ -37,6 +37,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
     /** Rules whose options each take a sentence to tell apart. */
     private val explained =
         listOf(
+            "vestos.vest-kavua",
             "vestos.kavua-after-changes",
             "vestos.outside-her-cycles",
             "vestos.long-cycles",

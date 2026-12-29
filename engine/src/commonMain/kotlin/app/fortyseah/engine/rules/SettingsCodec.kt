@@ -245,7 +245,7 @@ object SettingsCodec {
             hachodesh.choice<MissingMonthDay>("missing-30th", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
-            ves.choice<Kept>("vest-kavua", { it.vestKavua }, { r, v -> r.copy(vestKavua = v) }),
+            ves.choice<VestKavua>("vest-kavua", { it.vestKavua }, { r, v -> r.copy(vestKavua = v) }),
             ves.choice<BesideKavua>("beside-kavua", { it.besideKavua }, { r, v -> r.copy(besideKavua = v) }),
             ves.choice<KavuaUprooting>(
                 "kavua-uprooting",

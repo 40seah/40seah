@@ -3,9 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-29
 - Amends: [0017](0017-onah-settings-and-kavua-suggestions.md) (patterns she accepts or ignores, and a switch for onah
-  beinonis on each vest kavua), [0031](0031-booklet-rules-fixed-in-code.md) (how a vest kavua is set as a setting, and
-  patterns always suggested), [0076](0076-the-next-30th-is-searched-until-found.md) (how far a date that steps is
-  searched for), [0085](0085-the-chabad-preset.md) (Chabad's `AUTOMATIC_SIMPLE`),
+  beinonis on each vest kavua), [0031](0031-booklet-rules-fixed-in-code.md) (how a vest kavua is set as a setting,
+  patterns always suggested, and no way to turn one off), [0076](0076-the-next-30th-is-searched-until-found.md) (how far
+  a date that steps is searched for), [0085](0085-the-chabad-preset.md) (Chabad's `AUTOMATIC_SIMPLE`),
   [0086](0086-the-stricter-side-until-her-rav-answers.md) (from when a pattern that steps, a date of every second month
   and a weekday vest are kept), [0102](0102-her-calendar-on-his-phone-read-only.md) (vest kavua decisions in what is
   shared), [0116](0116-the-calculator-is-a-class-for-each-step.md) (what `KavuaFinder` keeps) and
@@ -36,10 +36,12 @@ the app, and the page, the questions and all behind them go.
   month with no 30th, it goes by `vestos.kavua-past-a-short-month`, as a date of every month does.
 - **A date that steps past the end of the month is a setting too,** `vestos.step-past-the-month`: it goes on into the
   next month, only lechumra from there on (BB 29:5; SSH 189:7:3), or it ends there (TK 24:91).
-- **Custom can leave it out,** by `vestos.vest-kavua`: with `NOT_KEPT` the app sets no vest kavua, and each period keeps
-  only its own vestos and onah beinonis. The owner decided it on 29 December 2026. Every preset has `KEPT`, as no sefer
-  read for this holds otherwise, and the rule's page says that every minhag keeps it.
-- **The rest is fixed in code,** as no preset differs. All of it is in `docs/presets/presets.md`, with who holds what.
+- **Custom can leave it out,** by `vestos.vest-kavua`: with `KAVUA_NOT_KEPT` the app sets no vest kavua, by periods or
+  by blood found on bedikos. Each period keeps its own vestos and onah beinonis, and rules that set one of those aside
+  for another reason, such as `vestos.long-cycles`, go on. The owner decided it on 29 December 2026, for Custom alone:
+  no sefer read for this holds so, and every preset keeps a vest kavua, as the rule's name says.
+- **The rest is fixed in code,** as no preset differs and no choice was asked for. All of it is in
+  `docs/presets/presets.md`, with who holds what.
 - **A period on a vest kavua she had is not the first of a pattern that steps, of a weekday or of every second month,**
   not even lechumra (Shach 189:18, 24 and 26; SSH 189:7; TK 24:77, 24:81 and 24:89). Of an interval that steps it is the
   first interval that does not count. A fixed interval or date is set whatever came before it, as none of these sefarim
@@ -62,7 +64,7 @@ the app, and the page, the questions and all behind them go.
   Custom rule stay among the settings, are still sent to a phone she shares with, and do nothing. `PRIVACY.md` says so.
 
 `KavuaFinder` and `KavuaPatterns` hold it. `KavuaTest`, `StepPastTheMonthTest`, `NextThirtiethTest`,
-`SettingsRepositoryTest` and the golden fixtures 06 and 135 to 141 test it.
+`SettingsRepositoryTest` and the golden fixtures 06 and 135 to 142 test it.
 
 ## Consequences
 
