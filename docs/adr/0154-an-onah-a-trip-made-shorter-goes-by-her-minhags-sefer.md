@@ -26,22 +26,33 @@ were found to rule on the seven clean days too, where the table had said that no
 
   | Minhag | The onah | Source |
   |---|---|---|
-  | General Ashkenazi, and R. Willig under it | Where the trip made it short, she keeps on into the next onah for as long as the difference in hours, to complete a whole one ("כשיעור הבדל השעות להשלים עונה שלמה") | SSH 184:2:7, p. שפ [50386:387], and p. יז [24]; Shevet HaLevi 4:98:3, p. קלב [106851:139] |
+  | General Ashkenazi, and R. Willig under it | Where the trip made it short, until it has ended in both places ("כשיעור הבדל השעות להשלים עונה שלמה"). Where she has it whole in the new place, by Chayei Halevi, below | SSH 184:2:7, p. שפ [50386:387], and p. יז [24]; Shevet HaLevi 4:98:3, p. קלב [106851:139] |
   | Chassidish | Until it has ended in both places | NG Niddah 85:7, p. תשמט [52834:205] |
   | General Sephardi | The same, whatever the vest | Minchas Shaul, p. רפח [629877:321], who names no limit; Divrei Benayahu 5, p. לו [148338:62], who quotes R. Ovadia Yosef with his limit |
-  | R. Ovadia Yosef | The same; going east, only for a vest kavua | TH 1, 2:19 and its note, pp. קכז to קכט [655320:177 to 179]; YT 184:25, p. קיא [687329:115] |
+  | R. Ovadia Yosef | The same; going east, only for a vest kavua and onah beinonis | TH 1, 2:19 and its note, pp. קכז to קכט [655320:177 to 179]; YT 184:25, p. קיא [687329:115] |
   | R. Mordechai Eliyahu | Only by the place where she is, as now | DT p. פז [161506:96] |
-  | Chabad | As now: by the place where she is, with the line that says to ask on every onah ADR 0084 marks | No clear ruling found |
+  | Chabad | Only by the place where she is, as now | No clear ruling found |
 
 - **General Sephardi takes no limit,** as in the plan the owner approved on 28 December 2026: the limit to a vest kavua
-  is R. Ovadia Yosef's own. His pages speak of a vest, kavua or not, and do not name onah beinonis.
-- **The two rules are not one.** Completing the hours adds nothing where the onah was not cut short; "ended in both
-  places" does not ask whether it was.
-- **Only the onah in which she travels gets longer,** as in the same plan. The sefarim in the table speak of that onah.
-  The mark of ADR 0084 compares with the place of her latest period, so it is set on every onah until her next period:
-  no onah is to be made longer by it. Every other onah goes by the place where she is. Migdalos Merkachim YD 35, p. קמד
-  [28094:148], speaks of a later onah kept in another place, and has her keep an interval by both; the preset table has
-  him as another view.
+  is R. Ovadia Yosef's own. His pages, in the edition read, do not name onah beinonis. Two sefarim that bring him put
+  it with the vest kavua: Kovetz HaEzer, p. 43 [194165:42], and Otzar HaTaharah (R. Ben David), p. יב [659497:28].
+- **The missing hours are not counted.** R. Wosner's reason is that she can see in the hours that are day for her at
+  home (Shevet HaLevi 4:98:3). So the sefarim that bring him end the onah when it ends in the place she left: Shiurim
+  B'Hilchos Taharah 2:16, p. ז [163089:9] ("עד סוף שעות יום הוסת לפי שעון ארה"ב"), and Dor HaMelaktim 22, p. 79
+  [649581:79]. It is one calculation with "ended in both places".
+- **For General Ashkenazi, an onah she has whole in the new place goes by Chayei Halevi** 184:23, p. נח [637248:60], as
+  the owner decided on 29 December 2026. SSH speaks only of an onah "שהיתה קצרה", and she has it whole where she comes
+  to the new place before it begins there. Chayei Halevi speaks of a woman who saw in one country and is in another when
+  her vest day comes, and follows Migdalos Merkachim YD 35, p. קמד [28094:148]: a date goes by the place where she is,
+  and an interval is kept by both places, the one where she saw and the one where she is. So the interval is kept by
+  both until her next period, not only on the day of the trip. He does not name onah beinonis, and it goes by the place
+  where she is.
+- **For every other minhag only the onah in which she travels gets longer,** as in the plan of 28 December. The sefarim
+  in the table speak of that onah, and Nitei Gavriel does not ask whether it was short. Every other onah goes by the
+  place where she is.
+- **The line that says to ask her rav goes, for every minhag.** On 29 December 2026 the owner decided that in the rare
+  cases of travel she asks by herself, and the app does not step in. An onah for which this record has no ruling goes
+  by the place where she is, and the app says nothing of it.
 - **A trip is a trip,** by car as by plane, and it counts only where it changes the clock, as the owner decided on 20
   December 2026 (ADR 0084). No sefer found names a smallest distance or number of hours, or draws the line at a time
   zone, so none is to be added or cited for it.
@@ -55,9 +66,8 @@ were found to rule on the seven clean days too, where the table had said that no
 ## Consequences
 
 - Nothing the app does changes with this record.
-- When it is built, the app has to remember the place she left and when. The onah of the trip then no longer has
-  `RavLine.ONAH_BEGINS_SOONER`, but for Chabad. On every other onah this record leaves that line as ADRs 0084 and 0147
-  have it.
+- When it is built, the app has to remember the place she left and when. `RavLine.ONAH_BEGINS_SOONER` goes then, with
+  the mark of ADR 0084 and its text.
 - `RavLine.SEVEN_DAYS_END_SOONER` goes, with its flag, its caution, its texts and what the travel window says of it.
 - ADR 0082 wanted the policy as a setting with the strict views as its options. That is still for later.
 - A whole day lost at the date line is not part of this: some of the sefarim have her make it up, and the app does not
