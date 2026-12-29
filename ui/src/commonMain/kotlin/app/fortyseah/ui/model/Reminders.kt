@@ -6,11 +6,12 @@ import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.BedikahTime
+import app.fortyseah.shell.DAYS_SET_AHEAD
+import app.fortyseah.shell.res.how_long_before
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notif_bedikah_lead
 import app.fortyseah.ui.res.notif_hefsek
-import app.fortyseah.ui.res.notif_lead
 import app.fortyseah.ui.res.notif_mikvah
 import app.fortyseah.ui.res.notif_mikvah_lead
 import app.fortyseah.ui.res.notif_onah
@@ -30,6 +31,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import app.fortyseah.shell.res.Res as ShellRes
 
 /**
  * [key] and [leadKey] name it in the stored settings. A bedikah's lead is before sunset; the others go at clock
@@ -44,10 +46,10 @@ enum class ReminderKind(
     val startsOn: Boolean = true,
     val card: CardKind = CardKind.NOTIFICATIONS,
 ) {
-    HEFSEK("hefsek", "hefsek-lead", 1.hours, Res.string.notif_hefsek, Res.string.notif_lead),
+    HEFSEK("hefsek", "hefsek-lead", 1.hours, Res.string.notif_hefsek, ShellRes.string.how_long_before),
 
     /** An onah's start, and the bedikah it calls for as it ends. */
-    ONAH("onah", "onah-lead", 1.hours, Res.string.notif_onah, Res.string.notif_lead),
+    ONAH("onah", "onah-lead", 1.hours, Res.string.notif_onah, ShellRes.string.how_long_before),
 
     /** The bedikos of the seven days, on the Bedikos page (ADR 0103). */
     BEDIKAH(
@@ -170,7 +172,7 @@ enum class ReminderSpan(
     val max: Int,
 ) {
     /** Android wakes the app each day to roll them forward, and holds them all. */
-    ANDROID(8, Int.MAX_VALUE),
+    ANDROID(DAYS_SET_AHEAD, Int.MAX_VALUE),
 
     /** An iPhone wakes the app for nothing. It keeps 64 set ahead, its [BackupReminders] among them. */
     IPHONE(60, 64 - BackupReminders.IPHONE.after.size),

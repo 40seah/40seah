@@ -149,7 +149,7 @@
     <!-- Chanukah candles -->
     <string name="chanukah_candles">Chanukah candles</string>
     <string name="chanukah_lead">When you light on a weekday. On Erev Shabbos it is before the Shabbos candles, and on Motzei Shabbos never before Shabbos ends.</string>
-    <string name="chanukah_nightfall">At tzeis</string>
+    <string name="at_tzeis">At tzeis</string>
     <string name="chanukah_sunset">At shkiah</string>
     <string name="chanukah_before_shabbos">Before the Shabbos candles</string>
     <string name="chanukah_after_shabbos">After Shabbos</string>
@@ -166,9 +166,9 @@
     <string name="help_rounding_last_minute">It is better not to. Rounding covers only the seconds. Yisroel Vehazmanim (ישראל והזמנים) writes not to cut it close where a Torah law depends on it, and to wait some minutes past the printed 72 on Motzei Shabbos. Ask your rav how much to leave.</string>
     <string name="help_rounding_sources">All from ישראל והזמנים, by Rav Yisroel Dovid Harfenes:\n\nVol. 2, ch. 7, siman 2, item 10, p. 919: printed luchos round to whole minutes, so shkiah can be shown late and tzeis early by about half a minute.\n\nVol. 2, ch. 7, siman 2, pp. 919-920, and vol. 1, siman 7, ch. 3, p. 64: not to cut it close.\n\nVol. 1, siman 34, ch. 2, p. 468: Motzei Shabbos.\n\nThe sefer points out the problem but gives no rule for which way to round. Rounding every time to the careful side is this app’s choice.</string>
     <string name="help_alerts">How alerts work</string>
-    <string name="help_alerts_rest_title">When does none ring?</string>
-    <string name="help_alerts_rest">On Shabbos and Yom Tov, from candle lighting until havdalah. An alert that falls then is left out, and the next one comes after havdalah. None rings either on a day that does not have the zman, or while the zman is turned off.</string>
-    <string name="help_alerts_omer_title">How does Sefiras HaOmer ring?</string>
+    <string name="help_alerts_rest_title">When is there no alert?</string>
+    <string name="help_alerts_rest">On Shabbos and Yom Tov, from candle lighting until havdalah. An alert that falls then is left out, and the next one comes after havdalah. There is also none on a day that does not have the zman, or while the zman is turned off.</string>
+    <string name="help_alerts_omer_title">How does the alert for Sefiras HaOmer come?</string>
     <string name="help_alerts_omer">Each night of the Omer, at tzeis or as long after it as you pick, with the day to count. On Motzei Shabbos and Motzei Yom Tov it waits for havdalah, and on the nights of Shabbos and Yom Tov it does not ring.</string>
     <string name="help_alerts_change_title">What if I travel or change a shita?</string>
     <string name="help_alerts_change">The alerts go by the place and the shitos the app has now, and move as soon as you change them. An alert you set by another shita keeps that one. The app sees where you are only while it is open, so open it when you arrive.</string>
@@ -193,21 +193,24 @@
 
     <!-- Alerts before a zman, and what each says -->
     <string name="alerts">Alerts</string>
-    <string name="alerts_silent">None rings on Shabbos or Yom Tov.</string>
+    <string name="alerts_silent">Alerts do not ring on Shabbos or Yom Tov.</string>
     <string name="alerts_on">%1$s on</string>
     <string name="alert_new">New alert</string>
+    <string name="alert_edit">Edit alert</string>
+    <string name="alert_delete">Delete this alert?</string>
+    <string name="alert_is_off">This alert is off. Saving it turns it on.</string>
     <string name="alert_at_the_time">At the time</string>
     <string name="alert_after_tzeis">%1$s after tzeis</string>
     <string name="alert_next">Next: %1$s</string>
     <string name="alert_none_coming">None in the coming year</string>
     <string name="alert_zman_off">This zman is off, so it does not ring</string>
+    <string name="alert_pick_shita">This zman is off in your list. Pick a shita for this alert.</string>
     <string name="alert_zman">Zman</string>
     <string name="alert_shita">By which shita</string>
     <string name="alert_your_shita">Your shita</string>
     <string name="alert_your_shita_note">%1$s. If you change it, the alert moves with it</string>
     <string name="alert_another_shita">Another shita</string>
     <string name="alert_another_shita_note">For this alert alone</string>
-    <string name="alert_how_long">How long before</string>
     <string name="alert_how_long_omer">How long after tzeis</string>
     <string name="alert_will_ring">It will ring</string>
     <string name="alert_allow">Allow alerts</string>

@@ -381,8 +381,8 @@ fun Stepper(
 }
 
 /**
- * As [Stepper], for a value of words, which wrap or step down in size rather than push + off a small phone. It does not
- * grow with the phone's text, as its own buttons would cut off − and +.
+ * As [Stepper], for a value of words, which wrap or step down in size rather than push + off a small phone, and which a
+ * screen reader says as they change. It does not grow with the phone's text, as its own buttons would cut off − and +.
  */
 @Composable
 fun WordsStepper(
@@ -395,7 +395,7 @@ fun WordsStepper(
     Stepper(canDown, canUp, onDown, onUp) {
         val ink = color(LocalPalette.current.text)
         val style = MaterialTheme.typography.headlineMedium
-        WholeWords(value, style, ink, Modifier.weight(1f, fill = false).padding(horizontal = Space.Large))
+        WholeWords(value, style, ink, Modifier.weight(1f, fill = false).padding(horizontal = Space.Large).sayChanges())
     }
 }
 

@@ -1,7 +1,7 @@
 # The zmanim app's own rules
 
-Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139 and 0147, PRIVACY.md "Zmanim & Jewish Calendar". `SharedModulesTest`,
-`PermissionsTest`, `LuachPaletteTest` and `ZmanNamesTest` check part of this.
+Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139, 0147 and 0148, PRIVACY.md "Zmanim & Jewish Calendar".
+`SharedModulesTest`, `PermissionsTest`, `LuachPaletteTest` and `ZmanNamesTest` check part of this.
 
 Zmanim & Jewish Calendar, "Zmanim" under its icon, shows the zmanim of a day and the Hebrew calendar. Its user is "he" in
 code comments, documents and texts.

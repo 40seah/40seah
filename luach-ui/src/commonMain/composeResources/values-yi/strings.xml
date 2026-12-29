@@ -145,7 +145,7 @@
     <!-- Chanukah candles -->
     <string name="chanukah_candles">חנוכה ליכט</string>
     <string name="chanukah_lead">ווען מען צינדט אינדערוואכן. ערב שבת איז עס פאר די שבת ליכט, און מוצאי שבת קיינמאל נישט איידער שבת ענדיגט זיך.</string>
-    <string name="chanukah_nightfall">ביי צאת הכוכבים</string>
+    <string name="at_tzeis">ביי צאת הכוכבים</string>
     <string name="chanukah_sunset">ביי שקיעה</string>
     <string name="chanukah_before_shabbos">פאר די שבת ליכט</string>
     <string name="chanukah_after_shabbos">נאך שבת</string>
@@ -169,7 +169,7 @@
     <string name="help_alerts_change_title">וואס אויב איך פאר ערגעץ אדער טויש א שיטה?</string>
     <string name="help_alerts_change">די דערמאנונגען גייען לויט דעם ארט און די שיטות וואס די עפ האט יעצט, און טוישן זיך גלייך ווען איר טוישט זיי. א דערמאנונג וואס איר האט געשטעלט לויט אן אנדערע שיטה בלייבט אזוי. די עפ זעט וואו איר זענט נאר ווען זי איז אפן, דערפאר עפנט זי ווען איר קומט אן.</string>
     <string name="help_alerts_missing_title">א דערמאנונג איז נישט געקומען. פארוואס?</string>
-    <string name="help_alerts_missing">קוקט אז ביי “ערלויבן דערמאנונגען” אויפן בלאט פון די דערמאנונגען זאל זיין א צייכן. געוויסע פאונס שטעלן אפ אן עפ וואס מען האט נישט געעפנט א לאנגע צייט, אדער לייגן זיי עס שלאפן צו שפארן די בעטערי. די שורות אונטער דעם עפענען די סעטינגס פון פאון דערפאר. אויב איר שטעלט אפ די עפ מיט “Force stop”, קומט גארנישט ביז איר עפנט עס נאכאמאל.</string>
+    <string name="help_alerts_missing">קוקט אז ביי “ערלויבן דערמאנונגען” אויפן בלאט פון די דערמאנונגען זאל זיין א צייכן. געוויסע פאונס שטעלן אפ אן עפ וואס מען האט נישט געעפנט א לאנגע צייט, אדער לייגן זי שלאפן צו שפארן די בעטערי. די שורות אונטער דעם עפענען די סעטינגס פון פאון דערפאר. אויב איר שטעלט אפ די עפ מיט “Force stop”, קומט גארנישט ביז איר עפנט זי נאכאמאל.</string>
     <string name="help_chanukah">ווען מען צינדט חנוכה ליכט</string>
     <string name="help_chanukah_app_title">וואס ווייזט די עפ?</string>
     <string name="help_chanukah_app">צאת הכוכבים, לויט די שיטה וואס איר האט אויסגעקליבן דערפאר, חוץ אויב איר קלויבט אן אנדערע צייט אין סעטינגס, אונטער זמנים. עס ווערט גערונדעט שפעטער, און ווער עס קלויבט שקיעה זעט דערפאר דעם מינוט נאך די שקיעה אויף די רשימה.</string>
@@ -192,18 +192,21 @@
     <string name="alerts_silent">שבת און יום טוב קומען נישט קיין דערמאנונגען.</string>
     <string name="alerts_on">%1$s אן</string>
     <string name="alert_new">נייע דערמאנונג</string>
+    <string name="alert_edit">טוישן די דערמאנונג</string>
+    <string name="alert_delete">אויסמעקן די דערמאנונג?</string>
+    <string name="alert_is_off">די דערמאנונג איז אויסגעלאשן. אז איר סעיווט, איז זי נאכאמאל אן.</string>
     <string name="alert_at_the_time">פונקטליך צום זמן</string>
     <string name="alert_after_tzeis">%1$s נאך צאת</string>
     <string name="alert_next">קומענדיגע: %1$s</string>
-    <string name="alert_none_coming">נישט דאס קומענדיגע יאר</string>
+    <string name="alert_none_coming">דאס קומענדיגע יאר קומט נישט קיין דערמאנונג</string>
     <string name="alert_zman_off">דער זמן איז אויסגעלאשן, ממילא קומט נישט קיין דערמאנונג</string>
+    <string name="alert_pick_shita">דער זמן איז אויסגעלאשן אין אייער רשימה. קלויבט אויס א שיטה פאר די דערמאנונג.</string>
     <string name="alert_zman">זמן</string>
     <string name="alert_shita">לויט וועלכע שיטה</string>
     <string name="alert_your_shita">אייער שיטה</string>
     <string name="alert_your_shita_note">%1$s. אויב איר טוישט עס, טוישט זיך די דערמאנונג אויך</string>
     <string name="alert_another_shita">אן אנדערע שיטה</string>
-    <string name="alert_another_shita_note">נאר פאר די דערמאנונג</string>
-    <string name="alert_how_long">וויפיל פריער</string>
+    <string name="alert_another_shita_note">נאר פאר די איינע דערמאנונג</string>
     <string name="alert_how_long_omer">וויפיל נאך צאת</string>
     <string name="alert_will_ring">עס וועט קומען</string>
     <string name="alert_allow">ערלויבן דערמאנונגען</string>

@@ -19,7 +19,7 @@ import app.fortyseah.luach.ui.res.alert_before
 import app.fortyseah.luach.ui.res.alert_omer_day
 import app.fortyseah.luach.ui.res.alert_zman_at
 import app.fortyseah.luach.ui.res.alerts
-import app.fortyseah.luach.ui.res.chanukah_nightfall
+import app.fortyseah.luach.ui.res.at_tzeis
 import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.places.Place
 import app.fortyseah.shell.NotificationText
@@ -53,7 +53,7 @@ val Alert.before: Words
     get() {
         val isOmer = of == AlertOf.OfOmer
         return if (minutes == 0) {
-            Words(if (isOmer) Res.string.chanukah_nightfall else Res.string.alert_at_the_time)
+            Words(if (isOmer) Res.string.at_tzeis else Res.string.alert_at_the_time)
         } else {
             Words(if (isOmer) Res.string.alert_after_tzeis else Res.string.alert_before, minutesWords(minutes))
         }
@@ -129,6 +129,7 @@ suspend fun alertNotifications(
             text = alertText(ring, place, language, uses24HourClock),
             at = NotificationTime.At(ring.at),
             until = ring.until,
+            notBefore = ring.notBefore,
             timing = NotificationTiming.EXACT_OR_EARLIER,
         )
     }

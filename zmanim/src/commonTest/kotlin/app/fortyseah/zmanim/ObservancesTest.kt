@@ -104,9 +104,11 @@ class ObservancesTest {
     @Test
     fun theCountNeverEndsBeforeItBeginsInTheFarNorth() {
         // On 24 May 2027 Naryan-Mar's sun rises less than 72 minutes after midnight.
-        val short = clock.omerCountedOn(LocalDate(2027, 5, 24), TestPlaces.naryanMar, dawn)!!
+        val evening = LocalDate(2027, 5, 24)
+        val short = clock.omerCountedOn(evening, TestPlaces.naryanMar, dawn)!!
         assertNotNull(short.from)
-        assertNull(short.until)
+        val netz = clock.sunDay(evening.dayOfNightAfter(), TestPlaces.naryanMar).times.sunrise
+        assertEquals(netz?.roundedLater(), short.until, "netz, where alos is before nightfall")
         for (place in listOf(TestPlaces.naryanMar, TestPlaces.fairbanks, TestPlaces.tromso)) {
             for (evening in LocalDate(2027, 4, 22)..LocalDate(2027, 6, 9)) {
                 for (shita in listOf(dawn, byMinutes)) {

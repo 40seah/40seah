@@ -20,6 +20,7 @@ import app.fortyseah.design.parts.OutlineButton
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.WordsStepper
+import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.res.delete
 import app.fortyseah.design.res.save
 import app.fortyseah.design.res.two_parts
@@ -35,15 +36,17 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_allow
 import app.fortyseah.luach.ui.res.alert_another_shita
 import app.fortyseah.luach.ui.res.alert_another_shita_note
+import app.fortyseah.luach.ui.res.alert_delete
 import app.fortyseah.luach.ui.res.alert_exact
 import app.fortyseah.luach.ui.res.alert_exact_note
 import app.fortyseah.luach.ui.res.alert_for_zman
-import app.fortyseah.luach.ui.res.alert_how_long
 import app.fortyseah.luach.ui.res.alert_how_long_omer
+import app.fortyseah.luach.ui.res.alert_is_off
 import app.fortyseah.luach.ui.res.alert_new
 import app.fortyseah.luach.ui.res.alert_next
 import app.fortyseah.luach.ui.res.alert_none_coming
 import app.fortyseah.luach.ui.res.alert_not_allowed
+import app.fortyseah.luach.ui.res.alert_pick_shita
 import app.fortyseah.luach.ui.res.alert_shita
 import app.fortyseah.luach.ui.res.alert_will_ring
 import app.fortyseah.luach.ui.res.alert_your_shita
@@ -60,6 +63,7 @@ import app.fortyseah.shell.PermissionRow
 import app.fortyseah.shell.ReminderPermissions
 import app.fortyseah.shell.rememberFromPhone
 import app.fortyseah.shell.rememberNotificationsAllowed
+import app.fortyseah.shell.res.how_long_before
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.DayZman
@@ -70,6 +74,7 @@ import app.fortyseah.zmanim.ui.text.shitaText
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** His alerts, each with its switch and when it rings next, and what the phone has to allow for them. */
 @Composable
@@ -207,7 +212,10 @@ internal fun AlertPage(
         mutableStateOf(choice != null && (of?.shita != null || choice.chosen == null))
     }
     val isReady = !isByAnother || of?.shita != null
-    if (!page.isNew && model.shitos.isOff(alert.of)) Note(stringResource(Res.string.alert_zman_off))
+    if (!page.alert.isOn) Note(stringResource(Res.string.alert_is_off))
+    if (model.shitos.isOff(alert.of)) {
+        Note(stringResource(if (choice == null) Res.string.alert_zman_off else Res.string.alert_pick_shita))
+    }
     Section(null) {
         ListRow(
             stringResource(Res.string.alert_zman),
@@ -244,7 +252,7 @@ internal fun AlertPage(
             }
         }
     }
-    Section(stringResource(if (of == null) Res.string.alert_how_long_omer else Res.string.alert_how_long)) {
+    Section(stringResource(if (of == null) Res.string.alert_how_long_omer else ShellRes.string.how_long_before)) {
         val minutes = alert.minutes
         WordsStepper(
             value = if (minutes == 0) wordsText(alert.before) else minutesText(minutes),
@@ -260,23 +268,34 @@ internal fun AlertPage(
         {
             model.setAlert(alert)
             model.pages.closeOnTop(page)
+            // Also from a zman's sheet: it says when the alert rings next, and what the phone does not allow.
+            model.pages.push(LuachPage.Card.ALERTS)
         },
         enabled = isReady,
         afterFields = true,
     )
     if (!page.isNew) {
+        val delete =
+            askFirst<Alert>(
+                stringResource(Res.string.alert_delete),
+                stringResource(DesignRes.string.delete),
+                lines = { listOf(zmanName(it.of.title), wordsText(it.how)) },
+            ) {
+                model.alerts.remove(it)
+                model.pages.closeOnTop(page)
+            }
         QuietButton(
             stringResource(DesignRes.string.delete),
-            {
-                model.alerts.remove(page.alert)
-                model.pages.closeOnTop(page)
-            },
+            { delete(page.alert) },
             Modifier.fillMaxWidth(),
             tint = color(LocalPalette.current.textMuted),
         )
     }
     if (isPicking) {
-        PickWhat(alert.of, onClose = { isPicking = false }) { alert = alert.copy(of = it) }
+        PickWhat(alert.of, onClose = { isPicking = false }) {
+            val isAsItStarts = alert.minutes == Alert.firstMinutes(alert.of)
+            alert = alert.copy(of = it, minutes = if (isAsItStarts) Alert.firstMinutes(it) else alert.minutes)
+        }
     }
 }
 
@@ -288,7 +307,11 @@ private fun NextRings(
     now: Instant,
 ) = Section(stringResource(Res.string.alert_will_ring)) {
     val rings = rememberRings(model, alert, now, SHOWN_AHEAD)
-    if (rings.isEmpty()) ListRow(stringResource(Res.string.alert_none_coming))
+    if (rings.isEmpty()) {
+        // As before havdalah, unless it is that the zman is off, which the page says above.
+        val why = Res.string.alerts_silent.takeUnless { model.shitos.isOff(alert.of) }
+        ListRow(stringResource(Res.string.alert_none_coming), detail = why?.let { stringResource(it) })
+    }
     rings.forEach {
         ListRow(ringDayText(it, place, now), value = timeText(it.at, place.timeZone), valueAtEnd = true)
     }

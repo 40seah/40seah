@@ -231,7 +231,6 @@
     <string name="past_already">Already saved</string>
     <string name="past_went">Went</string>
     <string name="past_not_yet">Not yet</string>
-    <string name="past_save">Save</string>
     <string name="past_count">%1$s saved</string>
     <string name="settings_auto_save">Entry auto-save</string>
     <string name="auto_save_off">Off</string>
@@ -591,7 +590,6 @@
     <string name="notif_onah">Onah start</string>
     <string name="notif_onah_note">Also the reminder of the bedikah after the onah.</string>
     <string name="notif_mikvah">Mikvah night</string>
-    <string name="notif_lead">How long before</string>
     <string name="notif_mikvah_lead">How long before nightfall</string>
     <string name="notif_allow">Allow reminders</string>
     <string name="notif_locked">Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov".</string>

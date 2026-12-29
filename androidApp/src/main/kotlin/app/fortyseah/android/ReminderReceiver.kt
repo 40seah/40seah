@@ -18,5 +18,6 @@ internal val REMINDERS =
         icon = R.drawable.ic_stat_reminder,
         color = R.color.notification,
         isPrivate = true,
+        leavesWhenOver = false,
         open = { it.toFront(MainActivity::class.java) },
     )

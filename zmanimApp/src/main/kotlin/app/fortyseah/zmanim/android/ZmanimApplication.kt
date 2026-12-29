@@ -16,7 +16,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.util.Locale
-import kotlin.time.Instant
 
 /** Holds the database and the screens' model for the app's whole life; the model's phone is the open activity's. */
 class ZmanimApplication :
@@ -28,15 +27,15 @@ class ZmanimApplication :
 
     override val alarms by lazy { PhoneAlarms(this, ALERTS) }
 
-    override fun mayShow(until: Instant): Boolean = model.mayShow(until)
-
     override suspend fun channelName(): String = alertChannelName()
 
     /** What the phone should hold now. Called on the main thread. */
     internal suspend fun notifications(): List<PhoneNotification> =
         alertNotifications(model, Locale.getDefault().language, AndroidDisplay(this).uses24HourClock)
 
-    private var planning: Job? = null
+    /** The last time his alerts were set again. */
+    internal var planning: Job? = null
+        private set
 
     /** Sets his alerts again. One still at it gives way: whatever changed since would be set twice. */
     @Synchronized

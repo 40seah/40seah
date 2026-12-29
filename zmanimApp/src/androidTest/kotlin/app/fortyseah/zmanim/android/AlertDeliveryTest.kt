@@ -16,12 +16,13 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Instant
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.minutes
 
 /**
  * What the phone is given of synthetic alerts. The names that an update has to find again on his phone are written out
@@ -35,20 +36,23 @@ class AlertDeliveryTest : PhoneTest() {
 
     @BeforeTest
     fun start() {
-        onMain {
-            app.model.pickPlace(brooklyn)
-            listOf(shema, sunset).forEach(app.model.alerts::save)
+        change {
+            model.pickPlace(brooklyn)
+            listOf(shema, sunset).forEach(model.alerts::save)
         }
-        plan()
     }
 
     @AfterTest
-    fun forget() {
-        onMain { app.model.alerts.run { alerts.forEach(::remove) } }
-        plan()
-    }
+    fun forget() = change { model.alerts.run { alerts.forEach(::remove) } }
 
-    private fun plan() = runBlocking { app.planAhead().join() }
+    /** Changes what he set, and waits until the app, which nothing here tells to, has set his alerts again. */
+    private fun change(what: ZmanimApplication.() -> Unit) {
+        val before = app.planning
+        onMain { app.what() }
+        val planning = assertNotNull(app.planning)
+        assertNotSame(before, planning)
+        runBlocking { planning.join() }
+    }
 
     private fun rings() = onMain { app.model.ringsAhead() }
 
@@ -63,12 +67,10 @@ class AlertDeliveryTest : PhoneTest() {
 
     @Test
     fun oneTurnedOffOrDeletedHasNone() {
-        onMain { app.model.alerts.save(shema.copy(isOn = false)) }
-        plan()
+        change { model.alerts.save(shema.copy(isOn = false)) }
         assertEquals(setOf(sunset), rings().map { it.alert }.toSet())
         assertEquals(expected(), alarms(SHOW))
-        onMain { app.model.alerts.remove(sunset) }
-        plan()
+        change { model.alerts.remove(sunset) }
         assertEquals(emptyList(), alarms(SHOW))
     }
 
@@ -92,15 +94,12 @@ class AlertDeliveryTest : PhoneTest() {
 
     @Test
     fun oneThatComesAfterTheZmanShowsNothing() {
-        fun goOffEnding(ends: Instant) {
-            val alarm = Intent(show).putExtra("text", "Synthetic").putExtra("ends", ends.toEpochMilliseconds())
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            goOff(PendingIntent.getBroadcast(context, SYNTHETIC, alarm.putExtra("id", SYNTHETIC), flags))
-        }
-        goOffEnding(Clock.System.now() - 1.hours)
-        assertEquals(emptyList(), showing())
-        goOffEnding(Clock.System.now() + 1.hours)
-        assertEquals(SYNTHETIC, showing().single().id)
+        assertShowsOnlyUntilItIsOver(show)
+        val stays =
+            showing()
+                .single()
+                .notification.timeoutAfter.milliseconds
+        assertTrue(stays in 59.minutes..1.hours, "it leaves by itself once it is over: $stays")
     }
 
     /** Only the phone itself may send what [WAKES] has, so this asks who gets each, then wakes the app as its own does. */
@@ -124,9 +123,6 @@ class AlertDeliveryTest : PhoneTest() {
     private companion object {
         const val RECEIVER = "app.fortyseah.zmanim.android.AlertReceiver"
         const val SHOW = "app.fortyseah.zmanim.action.SHOW_ALERT"
-
-        /** The code of an alert that he does not have. */
-        const val SYNTHETIC = 2
 
         val WAKES =
             listOf(

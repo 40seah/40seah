@@ -1,10 +1,10 @@
 package app.fortyseah.luach.ui.model
 
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.at_tzeis
 import app.fortyseah.luach.ui.res.chanukah_after_shabbos
 import app.fortyseah.luach.ui.res.chanukah_before_shabbos
 import app.fortyseah.luach.ui.res.chanukah_candles
-import app.fortyseah.luach.ui.res.chanukah_nightfall
 import app.fortyseah.luach.ui.res.chanukah_sunset
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.CHAZON_ISH_MINUTES
@@ -22,7 +22,7 @@ import kotlinx.datetime.LocalDate
 internal val ChanukahLighting.how: How
     get() =
         when (this) {
-            ChanukahLighting.NIGHTFALL -> How.InWords(Res.string.chanukah_nightfall)
+            ChanukahLighting.NIGHTFALL -> How.InWords(Res.string.at_tzeis)
             ChanukahLighting.TWENTY_MINUTES_AFTER_SUNSET -> How.AfterSunset(MinutesAfterSunset(CHAZON_ISH_MINUTES))
             ChanukahLighting.SUNSET -> How.InWords(Res.string.chanukah_sunset)
         }

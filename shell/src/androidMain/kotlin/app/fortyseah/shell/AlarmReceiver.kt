@@ -4,20 +4,21 @@ import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import app.fortyseah.shell.PhoneAlarms.Companion.until
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.time.Instant
+import kotlin.time.Clock
 
 /** What an app with alarms is, for [AlarmReceiver] to work with. Its model is for the main thread alone. */
 interface AlarmApp {
     val alarms: PhoneAlarms
 
-    /** Whether a notification about something over at [until] may show now. Called on the main thread. */
-    fun mayShow(until: Instant): Boolean
+    /** Whether a notification may show now that its alarm went off. Called on the main thread. */
+    fun mayShow(): Boolean = true
 
     /** The name of the notifications' channel in the phone's settings. */
     suspend fun channelName(): String
@@ -60,8 +61,8 @@ abstract class AlarmReceiver : BroadcastReceiver() {
         app: AlarmApp,
         alarm: Intent,
     ) {
-        val until = Instant.fromEpochMilliseconds(alarm.getLongExtra(PhoneAlarms.EXTRA_UNTIL, Long.MAX_VALUE))
-        if (withContext(Dispatchers.Main) { app.mayShow(until) }) {
+        val isOver = alarm.until?.let { Clock.System.now() >= it } == true
+        if (!isOver && withContext(Dispatchers.Main) { app.mayShow() }) {
             app.alarms.show(alarm, app.channelName(), app.buttonLabel())
         }
     }

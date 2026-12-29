@@ -4,16 +4,18 @@ import app.fortyseah.design.model.Progress
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.luach.ui.model.ZmanChoice
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.at_tzeis
 import app.fortyseah.luach.ui.res.chanukah_after_shabbos
 import app.fortyseah.luach.ui.res.chanukah_before_shabbos
 import app.fortyseah.luach.ui.res.chanukah_candles
-import app.fortyseah.luach.ui.res.chanukah_nightfall
 import app.fortyseah.luach.ui.res.chanukah_sunset
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.zmanim.Alert
+import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
 import app.fortyseah.zmanim.LuachZman
@@ -39,6 +41,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class LuachModelTest {
     private val app = TestApp()
@@ -54,6 +57,23 @@ class LuachModelTest {
                 listOf("alerts", "alerts-asked", "alerts-never-sleeping"),
             LuachSetting.entries.map { it.key },
         )
+
+    @Test
+    fun whateverMovesHisAlertsHasThePhoneSetThemAgain() {
+        var times = 0
+        val model = app.open(onSaved = { times++ })
+        val alert = Alert("synthetic", AlertOf.OfZman(LuachZman.LATEST_SHEMA), 20)
+
+        fun sets(change: LuachModel.() -> Unit) {
+            val before = times
+            model.change()
+            assertTrue(times > before)
+        }
+        sets { pickPlace(brooklyn) }
+        sets { setAlert(alert) }
+        sets { goBy("mga-72-minutes", LuachZman.LATEST_SHEMA) }
+        sets { alerts.remove(alert) }
+    }
 
     /** The values stored under them, of which the same holds. */
     @Test
@@ -280,7 +300,7 @@ class LuachModelTest {
         assertEquals(How.InWords(Res.string.chanukah_after_shabbos), lit(friday.plusDays(1)).single().value.how)
 
         val sunday = friday.plusDays(2)
-        assertEquals(How.InWords(Res.string.chanukah_nightfall), lit(sunday).single().value.how)
+        assertEquals(How.InWords(Res.string.at_tzeis), lit(sunday).single().value.how)
         model.shitos.chanukah = ChanukahLighting.SUNSET
         val rows = app.open().zmanim(sunday, brooklyn).rows
         assertEquals(

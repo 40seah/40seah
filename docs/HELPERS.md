@@ -547,8 +547,8 @@ beside its own.
 
 - `minutesText`, `minutesWords`: "18 minutes" or "58.5 minutes".
 - `measureText`, `Measure.words`: how a time is measured, as a setting's value: "16.1°" or "Magen Avraham, 72 minutes".
-- `shitaText`, `Shita.words`: a shita's label: its measure, or a text by its key where the library gives none ("When two stars come
-  out").
+- `shitaText`, `Shita.words`: a shita's label: its measure, or a text by its key where the library gives none ("When two
+  stars come out").
 - `authorityText`: whose shitos they are, by the name each has in the shitos' texts (`shita_gra`).
 - `warningText`: what the library warns of in a shita, "Only to be stricter".
 - `MinhagGroup.title`: the heading over a `MinhagGroup`'s minhagim, "Ashkenazi".
@@ -1318,7 +1318,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `HalachicClock.monthOfKiddushLevana`, `kiddushLevanaAt`: the Hebrew month whose Kiddush Levana begins or ends on a day
   by one shita, and when that is by another, which can be on another day.
 - `HalachicClock.dawnOn`: dawn on a day by the shita given, when a fast begins.
-- `HalachicClock.morningOf`: when a night ends by that dawn, also where the sun does not rise and it has no time.
+- `HalachicClock.nightEndOf`: when a night ends: at dawn, or at sunrise where dawn is before nightfall.
+- `HalachicClock.morningOf`: that dawn by the shita given, also where the sun does not rise and it has no time.
 - `tzeisBySun`: tzeis on a day by any one of `TZEIS_SHITOS`, as `luachBySun` has the luach times.
 - `ToldSpan`: such a span, each end to the minute on its strict side.
 - `ChanukahLighting`: the times the candles can be lit by on a weekday.
@@ -1920,11 +1921,13 @@ multiplatform module has (root `build.gradle.kts`).
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneNotification.kt`
 
-- `PhoneNotification`: what an app hands either phone to show: its words, when, until when, how exact, and its button.
+- `PhoneNotification`: what an app hands either phone to show: its words, when, not before and until when, how exact, and
+  its button.
 - `NotificationText`, `title`, `body`: a notification's locked and unlocked faces, and its unlocked text split
   into a title and a body for phones that show them apart.
 - `NotificationTime`: a moment (`At`), or a time on the phone's own clock wherever it is (`OnPhoneClock`).
 - `NotificationTiming`, `window`: how near its time one has to come, and between when a phone may show it.
+- `DAYS_SET_AHEAD`: how many days ahead Android is given an app's notifications.
 
 ### `shell/src/commonMain/kotlin/app/fortyseah/shell/PhoneReminders.kt`
 
@@ -1982,15 +1985,16 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `PhoneAlarms`, `replace`, `show`, `exactAllowed`: an app's alarms, set in place of the last ones, and the notifications
   they show.
-- `AlarmStyle`: an app's own names for its alarms, and its notifications' icon and color. 40seah's is
-  `REMINDERS`, beside `ReminderReceiver`.
+- `AlarmStyle`: an app's own names for its alarms, its notifications' icon and color, whether a locked phone hides their
+  words, and whether one leaves by itself once it is over. 40seah's is `REMINDERS`, beside `ReminderReceiver`, and the
+  zmanim app's `ALERTS`, beside `AlertReceiver`.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AlarmReceiver.kt`
 
 - `AlarmReceiver`: what the phone wakes for an alarm, a notification's button and a restart. An app's own is an empty
   class, as its manifest and its alarms go by the class's name.
-- `AlarmApp`: what an app's `Application` gives it: whether one may still show, the channel's name, the button, and
-  `planAhead`.
+- `AlarmApp`: what an app's `Application` gives it: whether any may show now, which only 40seah asks, the channel's name,
+  the button, and `planAhead`.
 
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AndroidReminders.kt`
 
@@ -2186,8 +2190,8 @@ For a test that needs an Android phone, run by `docker/dev.sh devicetest`. The r
 every such test.
 
 - `PhoneTest`: a test on a phone that lets the app notify. It reads the alarms the phone holds for the app and what the
-  phone shows, has an alarm or a button go off and waits until the app is done with it, and runs a step on the main
-  thread.
+  phone shows, has an alarm or a button go off, one from before an update too (`goOffFromBefore`), and waits until the
+  app is done with it, checks that one shows only until it is over, and runs a step on the main thread.
 - `HeldAlarm`: when an alarm goes, and for how long after it may.
 
 ### `ui/src/commonTest/kotlin/app/fortyseah/ui/VersionedPhone.kt`
@@ -2227,11 +2231,11 @@ every such test.
 
 - `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws frames,
   reads its pixels and where a text stands, presses Back and lets it settle (`goBack`), holds it part way or lets it go,
-  taps a text once, or twice as a double tap, or an icon by its name, holds a piece and drags it onto another, or moves it
-  about with a check at each step (`holding`), puts two fingers down, does what a screen reader calls by name, turns to a pager's next page, types in a field, says if a
-  button is off, a switch on, a choice the one chosen or the phone's screen kept on, reads the texts and the icons'
-  names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
-  recreation.
+  taps a text once, or twice as a double tap, or an icon by its name, holds a piece and drags it onto another, or moves
+  it about with a check at each step (`holding`), puts two fingers down, does what a screen reader calls by name, turns
+  to a pager's next page, types in a field, says if a button is off, a switch on, a choice the one chosen or the phone's
+  screen kept on, reads the texts and the icons' names on screen, scrolls the page on top and reads its scroll, and
+  saves its state to draw it again as after a recreation.
 
 ### `design/src/jvmTest/kotlin/app/fortyseah/design/DuskGlossary.kt`
 
@@ -2359,7 +2363,8 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `goBy`: has it go by one shita of a zman, by its key.
 - `onScreen`: that app on screen while a test works it.
 - `named`: draws a page with the app's own names of the zmanim, as every one of its screens has.
-- `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, on a `WHOLE_PAGE` if asked.
+- `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, on a `WHOLE_PAGE` if asked;
+  `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its row.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/checks/SourceScan.kt`
 

@@ -149,7 +149,7 @@
     <!-- Chanukah candles -->
     <string name="chanukah_candles">נרות חנוכה</string>
     <string name="chanukah_lead">מתי מדליקים ביום חול. בערב שבת זה לפני נרות שבת, ובמוצאי שבת לעולם לא לפני צאת השבת.</string>
-    <string name="chanukah_nightfall">בצאת הכוכבים</string>
+    <string name="at_tzeis">בצאת הכוכבים</string>
     <string name="chanukah_sunset">בשקיעה</string>
     <string name="chanukah_before_shabbos">לפני נרות שבת</string>
     <string name="chanukah_after_shabbos">אחרי צאת השבת</string>
@@ -168,7 +168,7 @@
     <string name="help_alerts">איך ההתראות פועלות</string>
     <string name="help_alerts_rest_title">מתי אין התראה?</string>
     <string name="help_alerts_rest">בשבת וביום טוב, מהדלקת נרות ועד הבדלה. התראה שחלה אז אינה מגיעה, והבאה אחריה מגיעה לאחר ההבדלה. אין התראה גם ביום שאין בו הזמן, או כשהזמן כבוי.</string>
-    <string name="help_alerts_omer_title">איך מגיעה התזכורת לספירת העומר?</string>
+    <string name="help_alerts_omer_title">איך מגיעה ההתראה לספירת העומר?</string>
     <string name="help_alerts_omer">בכל לילה מלילות הספירה, בצאת הכוכבים או כמה זמן אחריו שתבחרו, עם היום שסופרים. במוצאי שבת ובמוצאי יום טוב היא מגיעה אחרי ההבדלה, ובלילות שבת ויום טוב היא אינה מגיעה.</string>
     <string name="help_alerts_change_title">ומה אם אני נוסע או משנה שיטה?</string>
     <string name="help_alerts_change">ההתראות הן לפי המקום והשיטות שבאפליקציה עכשיו, ומשתנות מיד כשתשנו אותם. התראה שקבעתם לפי שיטה אחרת נשארת לפיה. האפליקציה רואה היכן אתם רק כשהיא פתוחה, לכן פתחו אותה כשתגיעו.</string>
@@ -196,18 +196,21 @@
     <string name="alerts_silent">בשבת וביום טוב אין התראות.</string>
     <string name="alerts_on">%1$s פעילות</string>
     <string name="alert_new">התראה חדשה</string>
+    <string name="alert_edit">עריכת התראה</string>
+    <string name="alert_delete">למחוק את ההתראה?</string>
+    <string name="alert_is_off">ההתראה כבויה. שמירה תפעיל אותה.</string>
     <string name="alert_at_the_time">בזמן עצמו</string>
     <string name="alert_after_tzeis">%1$s אחרי צאת</string>
     <string name="alert_next">הבאה: %1$s</string>
     <string name="alert_none_coming">אין התראה בשנה הקרובה</string>
     <string name="alert_zman_off">הזמן כבוי, ולכן אין התראה</string>
+    <string name="alert_pick_shita">הזמן כבוי ברשימה שלכם. בחרו שיטה להתראה זו.</string>
     <string name="alert_zman">זמן</string>
     <string name="alert_shita">לפי איזו שיטה</string>
     <string name="alert_your_shita">השיטה שלכם</string>
     <string name="alert_your_shita_note">%1$s. אם תשנו אותה, ההתראה תשתנה איתה</string>
     <string name="alert_another_shita">שיטה אחרת</string>
     <string name="alert_another_shita_note">רק להתראה זו</string>
-    <string name="alert_how_long">כמה זמן לפני</string>
     <string name="alert_how_long_omer">כמה זמן אחרי צאת</string>
     <string name="alert_will_ring">מועדי ההתראה</string>
     <string name="alert_allow">אישור התראות</string>

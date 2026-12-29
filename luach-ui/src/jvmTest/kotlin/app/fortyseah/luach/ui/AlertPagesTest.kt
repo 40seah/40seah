@@ -1,5 +1,6 @@
 package app.fortyseah.luach.ui
 
+import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.decrease
 import app.fortyseah.design.res.delete
 import app.fortyseah.design.res.increase
@@ -13,16 +14,20 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_allow
 import app.fortyseah.luach.ui.res.alert_another_shita
 import app.fortyseah.luach.ui.res.alert_at_the_time
+import app.fortyseah.luach.ui.res.alert_edit
 import app.fortyseah.luach.ui.res.alert_exact
+import app.fortyseah.luach.ui.res.alert_is_off
 import app.fortyseah.luach.ui.res.alert_new
 import app.fortyseah.luach.ui.res.alert_none_coming
 import app.fortyseah.luach.ui.res.alert_not_allowed
+import app.fortyseah.luach.ui.res.alert_pick_shita
 import app.fortyseah.luach.ui.res.alert_shita
 import app.fortyseah.luach.ui.res.alert_will_ring
 import app.fortyseah.luach.ui.res.alert_your_shita
 import app.fortyseah.luach.ui.res.alert_zman
 import app.fortyseah.luach.ui.res.alert_zman_off
 import app.fortyseah.luach.ui.res.alerts
+import app.fortyseah.luach.ui.res.alerts_silent
 import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.luach.ui.text.ownZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
@@ -69,7 +74,7 @@ class AlertPagesTest : ScreenshotTests(::luachPalette) {
         of: AlertOf,
         model: LuachModel = app.openAt(),
         act: AppScene.(LuachModel) -> Unit,
-    ) = on(LuachPage.OfAlert(Alert("new", of, Alert.FIRST_MINUTES), isNew = true), model = model, act = act)
+    ) = on(LuachPage.OfAlert(model.newAlert(of), isNew = true), model = model, act = act)
 
     /** Save is at the foot of the page. */
     private fun AppScene.saves() {
@@ -143,12 +148,20 @@ class AlertPagesTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
-    fun anAlertThatNeverRingsSaysSo() =
+    fun havdalahStartsAtItsTimeAndBeforeItSaysWhyItNeverRings() {
+        val never = listOf(string(Res.string.alert_none_coming), string(Res.string.alerts_silent))
         onNew(AlertOf.OfZman(Zman.HAVDALAH)) {
-            assertTrue(string(Res.string.alert_none_coming) in texts(), "${texts()}")
-            repeat(4) { tapIcon(less) }
             assertTrue("Motzei Shabbos" in texts(), "${texts()}")
+            tapIcon(more)
+            assertTrue(texts().containsAll(never), "${texts()}")
         }
+        onNew(AlertOf.OfZman(Zman.HAVDALAH)) {
+            assertTrue(string(Res.string.alert_at_the_time) in texts(), "${texts()}")
+            tap(string(Res.string.alert_zman))
+            tap(nameOf(Zman.SUNRISE))
+            assertTrue("20 minutes" in texts(), "minutes he did not change start again: ${texts()}")
+        }
+    }
 
     @Test
     fun theStepperGoesFromAtTheTimeToTwoHoursByFives() =
@@ -197,11 +210,32 @@ class AlertPagesTest : ScreenshotTests(::luachPalette) {
             )
         }
         val off = string(Res.string.alert_zman_off)
-        val older = shema.copy(of = misheyakir)
-        on(LuachPage.Card.ALERTS, older) {
+        val pick = string(Res.string.alert_pick_shita)
+        onNew(misheyakir) {
+            assertTrue(pick in texts(), "${texts()}")
+            tap("11°")
+            assertFalse(pick in texts(), "${texts()}")
+        }
+        on(LuachPage.Card.ALERTS, shema.copy(of = misheyakir)) {
             assertTrue(texts().any { it.endsWith("\n$off") }, "${texts()}")
             tap(nameOf(LuachZman.MISHEYAKIR))
+            assertTrue(pick in texts(), "${texts()}")
+        }
+        // Chatzos has one shita alone, so there is none to pick.
+        val noChatzos = app.openAt().apply { goBy(null, LuachZman.MIDDAY) }
+        onNew(AlertOf.OfZman(LuachZman.MIDDAY), noChatzos) {
             assertTrue(off in texts(), "${texts()}")
+            assertFalse(string(Res.string.alerts_silent) in texts(), "${texts()}")
+        }
+    }
+
+    @Test
+    fun oneThatIsOffSaysSoAndThatSavingTurnsItOn() {
+        val says = string(Res.string.alert_is_off)
+        on(LuachPage.OfAlert(shema, isNew = false)) { assertFalse(says in texts()) }
+        on(LuachPage.OfAlert(shema.copy(isOn = false), isNew = false)) {
+            assertTrue(string(Res.string.alert_edit) in texts(), "${texts()}")
+            assertTrue(says in texts(), "${texts()}")
         }
     }
 
@@ -247,6 +281,11 @@ class AlertPagesTest : ScreenshotTests(::luachPalette) {
             assertEquals(shema.copy(minutes = 25), model.alerts.alerts.first(), "what he saves is on")
             tap(string(Res.string.omer_count))
             scrollToFoot()
+            tap(string(DesignRes.string.delete))
+            assertTrue("20 minutes after tzeis" in texts(), "it asks, and names it: ${texts()}")
+            tap(string(DesignRes.string.cancel))
+            assertEquals(2, model.alerts.alerts.size)
+            tap(string(DesignRes.string.delete))
             tap(string(DesignRes.string.delete))
             assertEquals(listOf("a"), model.alerts.alerts.map { it.id })
             assertTrue(string(Res.string.alert_new) in texts(), "back on Alerts: ${texts()}")

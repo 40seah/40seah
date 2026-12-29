@@ -11,6 +11,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
@@ -64,7 +65,7 @@ class AlertsTest {
             val ring = rings(alert(zman), "2026-12-29T00:00").first()
             assertEquals(facts(zman, day).at, ring.told, zman.key)
             assertEquals(ring.told - 20.minutes, ring.at, zman.key)
-            assertEquals(facts(zman, day).shita, ring.shita, zman.key)
+            assertEquals(facts(zman, day).run { shita.takeIf { hasChoice } }, ring.shita, zman.key)
             assertNull(ring.omer)
         }
     }
@@ -149,6 +150,33 @@ class AlertsTest {
                 assertTrue(rings.all { it.at <= lit }, "${zman.key} $minutes")
             }
         }
+    }
+
+    @Test
+    fun whereTheSunNeverRisesShabbosBeginsByNightfall() {
+        val tromso = TestPlaces.tromso
+        val friday = LocalDate(2027, 1, 1)
+        val facts = clock.zmanFacts(tromso, tromso.at("2027-01-01T00:00"), his)
+        val tzeis = facts(Zman.NIGHTFALL, friday)
+        assertTrue(tzeis.isReached)
+        assertNull(facts(Zman.CANDLE_LIGHTING, friday).at)
+        val dark = assertNotNull(tzeis.at)
+        val over = assertNotNull(facts(Zman.HAVDALAH, friday.dayOfNightAfter()).at)
+        // By a deeper tzeis it is dark later, when it is Shabbos already.
+        val later = alert(Zman.NIGHTFALL, 0, checkNotNull(TZEIS_SHITOS.of("16.1-degrees")))
+        assertTrue(rings(later, "2027-01-01T12:00", tromso).first().at > over)
+        assertEquals(dark, rings(alert(Zman.NIGHTFALL, 0), "2027-01-01T12:00", tromso).first().at)
+    }
+
+    @Test
+    fun aTzeisOfItsOwnRingsWhereHisIsNotReached() {
+        val helsinki = TestPlaces.helsinki
+        val from = "2027-06-14T12:00"
+        val day = LocalDate(2027, 6, 14)
+        assertFalse(clock.zmanFacts(helsinki, helsinki.at(from), his)(Zman.NIGHTFALL, day).isReached)
+        val shita = checkNotNull(TZEIS_SHITOS.of("72-minutes"))
+        val ring = rings(alert(Zman.NIGHTFALL, shita = shita), from, helsinki).first()
+        assertEquals(tzeisBySun(shita, day, helsinki), ring.told)
     }
 
     @Test
@@ -268,6 +296,37 @@ class AlertsTest {
     }
 
     @Test
+    fun noneMayShowBeforeShabbosIsOverOrTheOmersNightBegins() {
+        val shabbos = "2027-01-09T12:00"
+        val havdalah = rings(alert(Zman.HAVDALAH, 0), shabbos).first().told
+        assertEquals(havdalah, rings(alert(LuachZman.MIDNIGHT, 120), shabbos).first().notBefore)
+        assertNull(rings(alert(LuachZman.LATEST_SHEMA), "2027-01-12T00:00").first().notBefore)
+        val omer = rings(omer(20), "2027-05-17T12:00").first()
+        assertEquals(omer.told, omer.notBefore)
+        // On Motzei Yom Tov its night is not begun until havdalah, which for the Baal HaTanya is after tzeis.
+        val early = HalachicClock(ZmanimPreset.BAAL_HATANYA.rules)
+        val waits = rings(omer(120), "2027-04-29T12:00", clock = early).first()
+        assertEquals(rings(omer(0), "2027-04-29T12:00", clock = early).first().at, waits.notBefore)
+    }
+
+    @Test
+    fun theListHasOneThatIsDueUntilItIsOver() {
+        val shema = alert(LuachZman.LATEST_SHEMA)
+        val ring = rings(shema, "2026-12-29T00:00").first()
+
+        fun listed(from: Instant) = clock.rings(listOf(shema), from, from + 5.minutes, brooklyn, his)
+        assertEquals(listOf(ring), listed(ring.at + 1.minutes))
+        assertEquals(listOf(ring), listed(ring.until - 1.seconds))
+        assertEquals(emptyList(), listed(ring.until))
+        // The Omer's of last night, after 12 AM.
+        val omer = rings(omer(0), "2027-05-17T12:00").first()
+        assertEquals(
+            listOf(omer),
+            clock.rings(listOf(omer(0)), omer.told + 5.hours, omer.told + 6.hours, brooklyn, his),
+        )
+    }
+
+    @Test
     fun theOmersLastMinuteIsNetzWhereAlosIsBeforeTzeis() {
         val kemi = TestPlaces.kemi
         val late = TwilightRule.ByShita(checkNotNull(TZEIS_SHITOS.of("120-minutes")))
@@ -276,17 +335,17 @@ class AlertsTest {
         val from = kemi.at("2027-05-24T12:00")
         val evening = kemi.dateOf(from)
         val span = assertNotNull(clock.omerCountedOn(evening, kemi, shitos.getValue(LuachZman.DAWN).first()))
-        assertNull(span.until)
+        assertEquals(clock.zmanFacts(kemi, from, shitos)(Zman.SUNRISE, evening.dayOfNightAfter()).at, span.until)
         val ring = clock.rings(omer(0), from, kemi, shitos).first()
-        assertEquals(span.from, ring.told)
-        assertEquals(clock.zmanFacts(kemi, from, shitos)(Zman.SUNRISE, evening.dayOfNightAfter()).at, ring.until)
+        assertEquals(span, ToldSpan(ring.told, ring.until))
         // Two hours more are past netz, so it does not ring that night at all.
         assertNotEquals(ring.told, clock.rings(omer(120), from, kemi, shitos).firstOrNull()?.told)
     }
 
     @Test
     fun theListHasWhatEachAlertHasAloneInOrder() {
-        val from = brooklyn.at("2027-04-25T00:00")
+        // When none is due: the Omer's of the night before is over.
+        val from = brooklyn.at("2027-04-25T12:00")
         val until = brooklyn.at("2027-05-09T00:00")
         val alerts =
             listOf(

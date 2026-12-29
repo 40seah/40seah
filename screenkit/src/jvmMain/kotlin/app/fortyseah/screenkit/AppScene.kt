@@ -148,14 +148,14 @@ class AppScene internal constructor(
         var at = at
             private set
 
-        /** Moves [to] a point in px and draws [frames], by default until what that moves has settled. */
+        /** Moves [to] a point in px and draws [frames], by default until what that moves has settled; none for 0. */
         fun moveTo(
             to: Offset,
             frames: Int = SETTLING_FRAMES,
         ) {
             at = to
             scene.finger(PointerEventType.Move, to, time)
-            render(frames)
+            if (frames > 0) render(frames)
         }
     }
 

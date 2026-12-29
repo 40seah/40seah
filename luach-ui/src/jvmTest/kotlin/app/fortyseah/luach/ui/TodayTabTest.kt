@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
+import app.fortyseah.design.res.save
 import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.luach.ui.model.pinned
 import app.fortyseah.luach.ui.res.Res
@@ -307,6 +308,14 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertEquals(place, down("Plag") to across("Plag"))
         }
 
+    @Test
+    fun aFingerThatMovesAndLiftsAtOnceDropsTheTileWhereItLifted() =
+        onSettledToday {
+            val place = down("Tzeis") to across("Tzeis")
+            holding("Plag", { waits.advance(HELD) }) { moveTo(middle("Tzeis"), frames = 0) }
+            assertEquals(place, down("Plag") to across("Plag"))
+        }
+
     /** Shkiah is still on its way out of the second place, and Tzeis on its way in, when his finger comes there. */
     @Test
     fun aTileOnItsWayCountsWhereItIsGoing() =
@@ -527,6 +536,15 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertTrue(page.isNew)
             assertEquals(AlertOf.OfZman(Zman.SUNRISE), page.alert.of)
             assertNull(model.openZman, "the sheet does not lie over it")
+            scrollToFoot()
+            tap(string(DesignRes.string.save))
+            assertEquals(
+                LuachPage.Card.ALERTS,
+                model.pages.pages.last(),
+                "where he sees it, and if the phone allows it",
+            )
+            goBack()
+            assertEquals<LuachPage>(LuachPage.Home(LuachTab.TODAY), model.pages.pages.last())
         }
     }
 

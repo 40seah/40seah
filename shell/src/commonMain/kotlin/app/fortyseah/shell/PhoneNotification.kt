@@ -16,6 +16,9 @@ data class NotificationText(
     val body: String get() = text.substringAfter('\n', "").replace('\n', ' ')
 }
 
+/** How many days ahead Android is given an app's notifications: it wakes the app each day to give it more. */
+const val DAYS_SET_AHEAD = 8
+
 /** When a notification comes. */
 sealed interface NotificationTime {
     data class At(
@@ -36,19 +39,20 @@ enum class NotificationTiming {
     /** At its time, or a little later on a phone that does not allow that. */
     EXACT,
 
-    /** At its time, or a little earlier on such a phone: one that is no use late. */
+    /** At its time, or a little earlier on such a phone: one that is no use late. It comes once, also after a restart. */
     EXACT_OR_EARLIER,
     ;
 
-    /** Between when the phone may show one due [at], as set [now]; null for the exact moment. */
+    /** Between when the phone may show one due [at], as set [now], and [notBefore]; null for the exact moment. */
     internal fun window(
         at: Instant,
         now: Instant,
         exactAllowed: Boolean,
+        notBefore: Instant? = null,
     ): OpenEndRange<Instant>? =
         when {
             this != ABOUT && exactAllowed -> null
-            this == EXACT_OR_EARLIER -> maxOf(at - WINDOW, now)..<at
+            this == EXACT_OR_EARLIER -> listOfNotNull(at - WINDOW, now, notBefore).max()..<at
             else -> at..<at + WINDOW
         }
 
@@ -69,4 +73,6 @@ data class PhoneNotification(
     val timing: NotificationTiming = NotificationTiming.ABOUT,
     /** What its button hands back to the app; null for one without. */
     val button: Map<String, String>? = null,
+    /** Before this it may not show, where [timing] lets it come early. */
+    val notBefore: Instant? = null,
 )

@@ -204,6 +204,8 @@ class TileDrag internal constructor(
 
     internal fun drop(key: String) {
         if (key != held) return
+        // The finger may have moved since the last frame looked.
+        look()
         val on = over
         letGo(key)
         if (on != null) onDrop(key, on)

@@ -13,11 +13,14 @@ import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.model.chanukahRow
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alert_edit
+import app.fortyseah.luach.ui.res.alert_new
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
 import app.fortyseah.places.Place
 import app.fortyseah.shell.AppState
 import app.fortyseah.shell.BackStack
+import app.fortyseah.shell.DAYS_SET_AHEAD
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.release
 import app.fortyseah.shell.res.tab_settings
@@ -95,7 +98,9 @@ sealed interface LuachPage {
     data class OfAlert(
         val alert: Alert,
         val isNew: Boolean,
-    ) : LuachPage
+    ) : LuachPage {
+        val title: StringResource get() = if (isNew) Res.string.alert_new else Res.string.alert_edit
+    }
 
     data class Help(
         val topic: HelpTopic,
@@ -301,7 +306,7 @@ class LuachModel(
 
     /** An alert to start a new one from: [of] what it is, and not saved yet. */
     fun newAlert(of: AlertOf = AlertOf.OfZman(LuachZman.LATEST_SHEMA)) =
-        Alert(Uuid.random().toString(), of, Alert.FIRST_MINUTES)
+        Alert(Uuid.random().toString(), of, Alert.firstMinutes(of))
 
     /** Saves [alert], which is then on. The first time, it asks the phone to let them show. */
     fun setAlert(alert: Alert) {
@@ -323,14 +328,11 @@ class LuachModel(
             .toList()
     }
 
-    /** Every time his alerts ring in the days that the phone is set ahead, as [nextRings] has them. */
+    /** Every time his alerts ring in the days that the phone is set ahead, with any now due that is not over. */
     fun ringsAhead(): List<Ring> {
         val place = locations.place ?: return emptyList()
-        return shitos.clock.rings(alerts.alerts, now(), now() + SET_AHEAD, place, shitos.shitos)
+        return shitos.clock.rings(alerts.alerts, now(), now() + DAYS_SET_AHEAD.days, place, shitos.shitos)
     }
-
-    /** Whether an alert that is of no use from [until] on may show now. */
-    fun mayShow(until: Instant): Boolean = now() < until
 
     /** The month running over [days] at [place]. */
     fun month(
@@ -347,10 +349,5 @@ class LuachModel(
             restTime = { clock.restTimeOn(it, place, clock.sunDay(it, place).times) },
             own = {},
         )
-    }
-
-    private companion object {
-        /** The phone wakes the app every day to set more; the rest is for days it was off. */
-        val SET_AHEAD = 8.days
     }
 }

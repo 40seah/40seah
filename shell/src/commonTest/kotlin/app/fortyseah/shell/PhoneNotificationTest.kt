@@ -28,6 +28,10 @@ class PhoneNotificationTest {
         assertEquals(at - 10.minutes..<at, timing.window(at, now, exactAllowed = false))
         val near = now + 4.minutes
         assertEquals(now..<near, timing.window(near, now, exactAllowed = false), "never after its time")
+
+        fun notBefore(least: Instant) = timing.window(at, now, exactAllowed = false, notBefore = least)?.start
+        assertEquals(at - 3.minutes, notBefore(at - 3.minutes))
+        assertEquals(at - 10.minutes, notBefore(at - 1.hours))
     }
 
     @Test

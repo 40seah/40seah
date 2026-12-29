@@ -44,6 +44,7 @@ class AlertsKeeper(
 
 private const val OF_OMER = "omer"
 
+/** Written by hand: the store's own JSON and `readAs` are `StoreParts`, which no app's screens may use. */
 private fun json(alert: Alert): JsonObject =
     buildJsonObject {
         put("id", alert.id)

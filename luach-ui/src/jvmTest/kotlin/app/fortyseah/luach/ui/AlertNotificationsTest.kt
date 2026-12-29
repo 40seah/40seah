@@ -1,6 +1,7 @@
 package app.fortyseah.luach.ui
 
 import app.fortyseah.luach.ui.text.alertNotifications
+import app.fortyseah.luach.ui.text.alertText
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.shell.NotificationText
@@ -122,6 +123,7 @@ class AlertNotificationsTest : ScreenshotTests() {
             val first = handed.first { it.key.startsWith(alert.id) }
             assertEquals(NotificationTime.At(next.at), first.at)
             assertEquals(next.until, first.until)
+            assertEquals(next.notBefore, first.notBefore)
             assertEquals(NotificationTiming.EXACT_OR_EARLIER, first.timing)
         }
         model.alerts.alerts.forEach { model.alerts.save(it.copy(isOn = false)) }
@@ -168,9 +170,31 @@ class AlertNotificationsTest : ScreenshotTests() {
     }
 
     @Test
-    fun oneMayShowUntilItsZman() {
-        val model = with(shema to 20)
-        assertTrue(model.mayShow(model.now() + 1.days))
-        assertEquals(false, model.mayShow(model.now()))
+    fun everyZmanAndTheOmerHaveWordsInEachLanguage() {
+        // A few days before Pesach, when even the last times for chametz are ahead.
+        val app = TestApp("2027-04-19T12:00")
+        for (of in AlertOf.ZMANIM.map { AlertOf.OfZman(it) } + AlertOf.OfOmer) {
+            val model = with(of to 0, app = app)
+            model.goBy(
+                LuachZman.MISHEYAKIR.shitos
+                    .first()
+                    .key,
+                LuachZman.MISHEYAKIR,
+            )
+            model.goBy(
+                LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS.shitos
+                    .first()
+                    .key,
+                LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS,
+            )
+            // Of the moon's, whichever comes sooner is within days or a month away.
+            val rings = model.nextRings(model.alerts.alerts.single(), 1)
+            for (language in listOf("en", "he", "yi")) {
+                inLanguage(language) { _, _ ->
+                    val text = runBlocking { alertText(rings.single(), brooklyn, language, uses24HourClock = false) }
+                    assertTrue(text.title.isNotBlank(), "$of $language")
+                }
+            }
+        }
     }
 }

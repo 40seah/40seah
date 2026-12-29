@@ -21,14 +21,17 @@ approved the design of the alerts on 28 December 2026, with the permissions they
   for the zman. The Alerts page, New alert and the phone's alarms all read it. A zman the day does not have, or whose
   time the sun did not give (ADR 0127), does not ring.
 - **None on Shabbos and Yom Tov,** from candle lighting to havdalah as the app shows them. The one for the Omer waits
-  for havdalah on Motzei Shabbos and Motzei Yom Tov.
+  for havdalah on Motzei Shabbos and Motzei Yom Tov, and comes only while the Omer may still be counted.
 - **At the exact minute, and never late.** Android gives a calendar app `USE_EXACT_ALARM`. On Android 12 the user can
   refuse it, and there an alert comes up to ten minutes early (`NotificationTiming.EXACT_OR_EARLIER`), once, and the
-  Alerts page says so. An alert whose zman has passed no longer shows.
+  Alerts page says so, but never before Shabbos is over or before the night of the Omer it is for begins
+  (`Ring.notBefore`). One that came due while the phone was off comes when it is on again, unless its zman has passed.
+  One that shows leaves by itself then (`AlarmStyle.leavesWhenOver`).
 - **Four permissions more:** for notifications, for exact alarms, twice, by the version of Android, and for starting
   after a restart, which clears every alarm. The phone asks about notifications when he saves his first alert.
   There is still no internet permission. `PermissionsTest` lists them.
-- **It shows whole on a locked phone.** Nothing in this app has to be discreet. 40seah's notifications stay private
+- **It shows whole on a locked phone:** the zman, its time, how long before it the alert is, the shita it goes by,
+  and the name of the place. Nothing in this app has to be discreet. 40seah's notifications stay private
   (`AlarmStyle.isPrivate`), as they were.
 - **Where they are.** A bell in the pull-down of Today, alone on the side where a line begins, a row in Settings, and a
   row on a zman's sheet that opens a new alert for it, or the one he has. The owner chose the bell's place.
@@ -37,8 +40,9 @@ approved the design of the alerts on 28 December 2026, with the permissions they
 
 ## Consequences
 
-- Alarms for the days ahead are set again when the app is opened, once a day, and after a restart, an update, and a
-  change of the time zone, the clock or the language. A phone that he takes elsewhere goes by the old place until he
+- Alarms for the days ahead are set again when the app is opened, whenever an alert, a shita or the place changes, once a
+  day, and after a restart, an update, and a change of the time zone, the clock, the language or the permission for
+  exact alarms. A phone that he takes elsewhere goes by the old place until he
   opens the app, as it reads the location only then.
 - The words of an alert are read with no screen open, so the texts it uses, the names of the zmanim among them, are
   `Words`, which a screen and a notification both read.

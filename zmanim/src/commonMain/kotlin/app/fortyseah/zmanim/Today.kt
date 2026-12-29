@@ -162,7 +162,7 @@ data class ZmanFact(
     val sun: SunKind,
 ) : TileFact {
     /** It is by one of several shitos. */
-    val hasChoice: Boolean get() = shita != null && (zman as? LuachZman)?.only == null
+    val hasChoice: Boolean get() = shita != null && zman.only == null
 
     /** Until when it can still be made; null once it is over, or without a time. */
     val openUntil: Instant? get() = if (state == ZmanState.AHEAD) at else openBy?.until

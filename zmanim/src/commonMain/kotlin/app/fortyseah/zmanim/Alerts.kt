@@ -35,8 +35,10 @@ data class Alert(
         /** What can be chosen (the owner, 28 December 2026). */
         val MINUTES: IntProgression = 0..120 step 5
 
-        /** What a new one starts with. */
         const val FIRST_MINUTES = 20
+
+        /** What a new one [of] this starts with: before havdalah it is still Shabbos or Yom Tov, so none would ring. */
+        fun firstMinutes(of: AlertOf): Int = if (of == AlertOf.OfZman(Zman.HAVDALAH)) 0 else FIRST_MINUTES
     }
 }
 
@@ -48,10 +50,12 @@ data class Ring(
     val told: Instant,
     /** When it may no longer show. */
     val until: Instant,
-    /** Null where the zman has one way to work it out, and for the Omer. */
+    /** Null where the zman has one way to work it out, as [LuachZman.only] says, and for the Omer. */
     val shita: Shita?,
     /** What is counted that night, for the Omer's alone. */
     val omer: Omer?,
+    /** When Shabbos or Yom Tov before it is over, or the Omer's night begins: it never shows sooner. Null for others. */
+    val notBefore: Instant? = null,
     /** Whether it rings after Shabbos, before 12 AM. */
     val isMotzeiShabbos: Boolean = false,
 )
@@ -66,28 +70,40 @@ fun HalachicClock.rings(
     place: Place,
     shitos: Map<LuachZman, List<Shita>>,
 ): Sequence<Ring> {
-    val own = (alert.of as? AlertOf.OfZman)?.let { of -> (of.zman as? LuachZman)?.let { it to of.shita } }
-    val chosen = own?.let { (zman, shita) -> shita?.let { shitos + (zman to listOf(it)) } } ?: shitos
-    val calculator = AlertCalculator(ZmanTimes(this, place, from, chosen), dawnOf(shitos))
-    val first = place.dateOf(from).eveningBefore()
-    return (first..first.plusDays(DAYS_AHEAD))
-        .asSequence()
-        .mapNotNull { calculator.ringOn(it, alert) }
-        .filter { it.at > from }
+    val last = place.dateOf(from).plusDays(DAYS_AHEAD)
+    return ringsUntil(last, alert, from, place, shitos).filter { it.at > from }
 }
 
-/** The rings of the [alerts] that are on, after [from] and before [until], in order. */
+/** The rings of the [alerts] that are on, before [until], in order: those after [from], and any due that is not over. */
 fun HalachicClock.rings(
     alerts: List<Alert>,
     from: Instant,
     until: Instant,
     place: Place,
     shitos: Map<LuachZman, List<Shita>>,
-): List<Ring> =
-    alerts
+): List<Ring> {
+    // An alert before a zman of the next day can ring the evening before.
+    val last = place.dateOf(until).dayOfNightAfter()
+    return alerts
         .filter { it.isOn }
-        .flatMap { alert -> rings(alert, from, place, shitos).takeWhile { it.at < until } }
+        .flatMap { ringsUntil(last, it, from, place, shitos) }
+        .filter { it.until > from && it.at < until }
         .sortedBy { it.at }
+}
+
+/** The rings of [alert] for the zmanim from the evening before [from] to the date [last]. */
+private fun HalachicClock.ringsUntil(
+    last: LocalDate,
+    alert: Alert,
+    from: Instant,
+    place: Place,
+    shitos: Map<LuachZman, List<Shita>>,
+): Sequence<Ring> {
+    val own = (alert.of as? AlertOf.OfZman)?.let { of -> (of.zman as? LuachZman)?.let { it to of.shita } }
+    val chosen = own?.let { (zman, shita) -> shita?.let { shitos + (zman to listOf(it)) } } ?: shitos
+    val calculator = AlertCalculator(ZmanTimes(this, place, from, chosen), dawnOf(shitos))
+    return (place.dateOf(from).eveningBefore()..last).asSequence().mapNotNull { calculator.ringOn(it, alert) }
+}
 
 /** Over a year: the Omer or the chametz of Erev Pesach can be 13 Hebrew months away. */
 private const val DAYS_AHEAD = 400
@@ -117,16 +133,16 @@ private class AlertCalculator(
         alert: Alert,
         of: AlertOf.OfZman,
     ): Ring? {
-        if (!times.isReached(of.zman, date)) return null
         val at =
             if (of.shita == null) {
-                times.timeOf(of.zman, date)
+                times.timeOf(of.zman, date).takeIf { times.isReached(of.zman, date) }
             } else {
                 times.timesOf(of.zman, date, listOf(of.shita))[of.shita]
             }
         return at?.let {
             val until = if (alert.minutes == 0) it + AT_THE_TIME else it
-            Ring(alert, it - alert.minutes.minutes, it, until, of.shita ?: times.shitaOf(of.zman), omer = null)
+            val shita = (of.shita ?: times.shitaOf(of.zman)).takeIf { of.zman.only == null }
+            Ring(alert, it - alert.minutes.minutes, it, until, shita, omer = null)
         }
     }
 
@@ -137,19 +153,22 @@ private class AlertCalculator(
         val counted = clock.omerCountedOn(evening, place, alos) ?: return null
         val nightfall = counted.from?.takeIf { times.isReached(Zman.NIGHTFALL, evening) } ?: return null
         val day = evening.dayOfNightAfter()
-        val until = counted.until ?: times.timeOf(Zman.SUNRISE, day) ?: return null
-        val at = nightfall + alert.minutes.minutes
+        val begins = times.timeOf(Zman.HAVDALAH, evening)?.coerceAtLeast(nightfall) ?: nightfall
         return Ring(
             alert,
-            at = times.timeOf(Zman.HAVDALAH, evening)?.coerceAtLeast(at) ?: at,
+            at = (nightfall + alert.minutes.minutes).coerceAtLeast(begins),
             told = nightfall,
-            until = until,
+            until = counted.until ?: return null,
             shita = null,
             omer = clock.calendarDay(day, place).omer,
+            notBefore = begins,
         )
     }
 
-    /** This ring, over by the minute after the next candle lighting; null on Shabbos and Yom Tov, or once it is over. */
+    /**
+     * This ring, not before havdalah and over by the minute after the next candle lighting; null on Shabbos and Yom Tov,
+     * or once it is over.
+     */
     private fun Ring.outsideOfRest(): Ring? {
         val date = place.dateOf(at)
         val (over, coming) =
@@ -159,14 +178,20 @@ private class AlertCalculator(
         val last = coming.firstOrNull()?.let { shown(it).start + 1.minutes }
         return copy(
             until = listOfNotNull(until, last).min(),
+            notBefore = listOfNotNull(notBefore, over.lastOrNull()?.let { shown(it).endExclusive }).maxOrNull(),
             isMotzeiShabbos = date.dayOfWeek == DayOfWeek.SATURDAY && over.any { it.last == date },
         ).takeIf { at < it.until }
     }
 
-    /** When [window] begins and ends by the times the app shows, which where the sun never sets are not the window's. */
+    /**
+     * When [window] begins and ends by the times the app shows, which in the far north are not the window's. Where the
+     * sun never rises there is no candle lighting, and it begins by nightfall at the latest.
+     */
     private fun shown(window: RestWindow): OpenEndRange<Instant> {
         val told = window.span.rounded()
-        val lit = times.timeOf(Zman.CANDLE_LIGHTING, window.eve) ?: told.start
+        val lit =
+            times.timeOf(Zman.CANDLE_LIGHTING, window.eve)
+                ?: listOfNotNull(told.start, times.timeOf(Zman.NIGHTFALL, window.eve)).min()
         val over = times.timeOf(Zman.HAVDALAH, window.last) ?: told.endExclusive
         return lit..<over
     }

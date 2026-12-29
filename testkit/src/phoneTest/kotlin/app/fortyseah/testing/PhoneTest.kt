@@ -21,7 +21,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
+import kotlin.test.assertEquals
+import kotlin.time.Clock
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
 /** An alarm the phone holds: when it goes, and for how long after it may; none for the exact moment. */
@@ -66,6 +69,13 @@ abstract class PhoneTest {
             .toList()
     }
 
+    /** The codes of the alarms that the app set last, as it stores them. */
+    protected fun codes(): Set<String> =
+        context
+            .getSharedPreferences("alarms", Context.MODE_PRIVATE)
+            .getStringSet("codes", emptySet())
+            .orEmpty()
+
     /** What the phone keeps for [intent] under [code], such as an alarm's; null when it keeps nothing. */
     protected fun kept(
         intent: Intent,
@@ -80,4 +90,30 @@ abstract class PhoneTest {
             operation.send(context, 0, null, { _, _, _, _, _ -> done.complete(Unit) }, Handler(Looper.getMainLooper()))
             done.await()
         }
+
+    /** Has [alarm] go off as an alarm or a button that the version before an update left on the phone. */
+    protected fun goOffFromBefore(alarm: Intent) {
+        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        goOff(PendingIntent.getBroadcast(context, SYNTHETIC, alarm.putExtra("id", SYNTHETIC), flags))
+    }
+
+    /** Has the alarm [show] go off once what it is about is over, which shows nothing, and then before that. */
+    protected fun assertShowsOnlyUntilItIsOver(show: Intent) {
+        fun goOffEnding(ends: Instant) =
+            goOffFromBefore(
+                Intent(show)
+                    .putExtra("text", "Synthetic")
+                    .putExtra("public", "Synthetic")
+                    .putExtra("ends", ends.toEpochMilliseconds()),
+            )
+        goOffEnding(Clock.System.now() - 1.hours)
+        assertEquals(emptyList(), showing())
+        goOffEnding(Clock.System.now() + 1.hours)
+        assertEquals(SYNTHETIC, showing().single().id)
+    }
+
+    protected companion object {
+        /** The code of an alarm that no app plans. */
+        const val SYNTHETIC = 2
+    }
 }

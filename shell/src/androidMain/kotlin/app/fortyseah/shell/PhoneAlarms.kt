@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZoneContext
 import kotlin.time.Clock
+import kotlin.time.Instant
 
 /**
  * An app's own names for its alarms, and the look of its notifications. The names of a released app never change: an
@@ -37,6 +38,8 @@ class AlarmStyle(
     @param:ColorRes val color: Int,
     /** A locked phone shows only [NotificationText.public]; else it shows them whole. */
     val isPrivate: Boolean,
+    /** One goes from the phone by itself when what it is about is over, and not only when it is opened or swiped away. */
+    val leavesWhenOver: Boolean,
     /** What a tap opens. */
     val open: (Context) -> Intent,
 )
@@ -65,19 +68,24 @@ class PhoneAlarms(
             return notifications.areNotificationsEnabled() && importance != NotificationManager.IMPORTANCE_NONE
         }
 
-    /** Sets [ahead], asked on the main thread, in place of the last alarms; a daily alarm keeps it rolling. */
+    /**
+     * Sets [ahead], asked on the main thread, in place of the last alarms; a daily alarm keeps it rolling. One already
+     * due comes now if its alarm was lost, as when the phone was off, but not if it is new or has shown.
+     */
     suspend fun replace(ahead: suspend () -> List<PhoneNotification>) =
         lock.withLock {
+            val now = Clock.System.now()
             val planned = withContext(Dispatchers.Main) { ahead() }.associateBy { "${it.code}" }
             withContext(Dispatchers.IO) {
-                codes(CODES).forEach { code -> held(code.toInt())?.let { manager.cancel(it) } }
-                val rangEarly = codes(RANG_EARLY) intersect planned.keys
-                val toSet = planned - rangEarly
+                val before = codes(CODES)
+                before.forEach { code -> held(code.toInt())?.let { manager.cancel(it) } }
+                val shown = codes(SHOWN) intersect planned.keys
+                val toSet = (planned - shown).filter { (code, one) -> one.moment > now || code in before }
                 val exactAllowed = exactAllowed
                 toSet.values.forEach { set(it, exactAllowed) }
                 prefs.edit {
                     putStringSet(CODES, toSet.keys)
-                    putStringSet(RANG_EARLY, rangEarly.ifEmpty { null })
+                    putStringSet(SHOWN, shown.ifEmpty { null })
                 }
 
                 // Roll the schedule forward once a day.
@@ -90,13 +98,9 @@ class PhoneAlarms(
         notification: PhoneNotification,
         exactAllowed: Boolean,
     ) {
-        val at =
-            when (val time = notification.at) {
-                is NotificationTime.At -> time.instant
-                is NotificationTime.OnPhoneClock -> time.time.instantIn(TimeZoneContext.System.currentTimeZone())
-            }
+        val at = notification.moment
         val operation = broadcast(notification.code, alarm(notification))
-        val window = notification.timing.window(at, Clock.System.now(), exactAllowed)
+        val window = notification.timing.window(at, Clock.System.now(), exactAllowed, notification.notBefore)
         if (window == null) {
             manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at.toEpochMilliseconds(), operation)
         } else {
@@ -118,7 +122,7 @@ class PhoneAlarms(
                     // By hand: androidx's bundleOf is deprecated in favor of this.
                     putExtra(EXTRA_BUTTON, Bundle().apply { values.forEach(::putString) })
                 }
-                if (notification.timing == NotificationTiming.EXACT_OR_EARLIER) putExtra(EXTRA_MAY_BE_EARLY, true)
+                if (notification.timing == NotificationTiming.EXACT_OR_EARLIER) putExtra(EXTRA_ONCE, true)
             }
 
     /** Posts the notification of an [alarm] that went off. */
@@ -128,9 +132,9 @@ class PhoneAlarms(
         buttonLabel: String?,
     ) {
         val id = alarm.getIntExtra(EXTRA_ID, 0)
-        // Or [replace] would set one that came before its time again.
-        if (alarm.getBooleanExtra(EXTRA_MAY_BE_EARLY, false)) {
-            lock.withLock { prefs.edit { putStringSet(RANG_EARLY, codes(RANG_EARLY) + "$id") } }
+        // Or [replace] would set it again, before its time or until it is over.
+        if (alarm.getBooleanExtra(EXTRA_ONCE, false)) {
+            lock.withLock { prefs.edit { putStringSet(SHOWN, codes(SHOWN) + "$id") } }
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
@@ -148,6 +152,7 @@ class PhoneAlarms(
             },
         )
         val open = PendingIntent.getActivity(context, 0, style.open(context), PendingIntent.FLAG_IMMUTABLE)
+        val leaves = alarm.until?.takeIf { style.leavesWhenOver }
         val notification =
             withAppIcon()
                 .setContentTitle(words.title)
@@ -159,6 +164,7 @@ class PhoneAlarms(
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(true)
+                .apply { leaves?.let { setTimeoutAfter(it.fromNow()) } }
                 .apply { if (alarm.hasExtra(EXTRA_BUTTON)) addAction(button(alarm, id, buttonLabel)) }
                 .build()
         notifications.notify(id, notification)
@@ -181,6 +187,16 @@ class PhoneAlarms(
     }
 
     private val PhoneNotification.code: Int get() = key.hashCode()
+
+    private val PhoneNotification.moment: Instant
+        get() =
+            when (val time = at) {
+                is NotificationTime.At -> time.instant
+                is NotificationTime.OnPhoneClock -> time.time.instantIn(TimeZoneContext.System.currentTimeZone())
+            }
+
+    /** In milliseconds, and never none, which Android takes for no end. */
+    private fun Instant.fromNow(): Long = (this - Clock.System.now()).inWholeMilliseconds.coerceAtLeast(1)
 
     private fun codes(kept: String): Set<String> = prefs.getStringSet(kept, null).orEmpty()
 
@@ -210,14 +226,18 @@ class PhoneAlarms(
     internal companion object {
         const val EXTRA_BUTTON = "done"
         const val EXTRA_ID = "id"
-        const val EXTRA_UNTIL = "ends"
+        private const val EXTRA_UNTIL = "ends"
         private const val EXTRA_TEXT = "text"
         private const val EXTRA_PUBLIC = "public"
-        private const val EXTRA_MAY_BE_EARLY = "may-be-early"
+        private const val EXTRA_ONCE = "once"
 
         private const val PREFS = "alarms"
         private const val CODES = "codes"
-        private const val RANG_EARLY = "rang-early"
+        private const val SHOWN = "shown"
         private const val RENEW_CODE = 1
+
+        /** When what an alarm is about is over; null for one that is never too late. */
+        val Intent.until: Instant?
+            get() = if (hasExtra(EXTRA_UNTIL)) Instant.fromEpochMilliseconds(getLongExtra(EXTRA_UNTIL, 0)) else null
     }
 }

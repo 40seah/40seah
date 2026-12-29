@@ -2,6 +2,7 @@ package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.text.OwnZmanNames
@@ -13,6 +14,9 @@ import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
+import app.fortyseah.screenkit.nodesThatCan
+import app.fortyseah.screenkit.perform
+import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.startingALine
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -73,7 +77,7 @@ internal class TestApp(
     val clock = TestClock(brooklyn.at(now))
     private val store = freshStore(clock)
 
-    fun open() = LuachModel(store, clock).also { it.phone = phone }
+    fun open(onSaved: () -> Unit = {}) = LuachModel(store, clock, onSaved).also { it.phone = phone }
 
     /** The app past its first run, going by [place] and, if given, [by] an authority's preset. */
     fun openAt(
@@ -121,6 +125,17 @@ abstract class LuachScreenshots : ScreenshotTests(::luachPalette) {
         height: Int = TestWindow.PHONE.height,
     ) = lightAndDark(name, rtl, height = height, frames = SETTLING_FRAMES) {
         LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
+    }
+
+    /** The sheet that came up on [scene], raised whole from [time] on; hands back the time once it is. */
+    protected fun risen(
+        scene: ImageComposeScene,
+        time: Long,
+    ): Long {
+        // Only a sheet's handle can also send it away. A short sheet is whole as it is.
+        val handle = scene.nodesThatCan(SemanticsActions.Dismiss).single()
+        if (SemanticsActions.Expand in handle.config) handle.perform(SemanticsActions.Expand)
+        return scene.settle(time)
     }
 
     /** Fails on a time that is not at the end of its row, beside its name, on the drawing called [name]. */

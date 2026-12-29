@@ -33,6 +33,7 @@ class PhoneAlarmsTest : PhoneTest() {
                 icon = android.R.drawable.ic_popup_reminder,
                 color = android.R.color.black,
                 isPrivate = false,
+                leavesWhenOver = false,
                 open = { Intent(Intent.ACTION_MAIN) },
             ),
         )
@@ -74,6 +75,21 @@ class PhoneAlarmsTest : PhoneTest() {
             replace(early, tomorrow)
             assertEquals(listOf(HeldAlarm(at + 1.days - 10.minutes, window = 10.minutes)), alarms(SHOW))
         }
+    }
+
+    @Test
+    fun oneWhoseAlarmWasLostComesNowUntilItHasShown() {
+        val once = notification("synthetic", at, NotificationTiming.EXACT_OR_EARLIER)
+        val due = once.copy(at = NotificationTime.At(Clock.System.now() - 1.minutes))
+        replace(due)
+        assertEquals(emptyList(), alarms(SHOW), "it was due before he set it")
+        // The phone is off when it is due, so nothing shows it.
+        replace(once)
+        replace(due)
+        assertEquals(setOf("${due.key.hashCode()}"), codes(), "the phone lets it go at once")
+        runBlocking { alarms.show(alarms.alarm(due), "Synthetic", buttonLabel = null) }
+        replace(due)
+        assertEquals(emptySet(), codes())
     }
 
     @Test

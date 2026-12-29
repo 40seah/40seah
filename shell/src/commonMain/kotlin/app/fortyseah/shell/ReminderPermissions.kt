@@ -21,8 +21,8 @@ import app.fortyseah.shell.res.notif_never_sleeping_added
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * What the phone has to allow for reminders to keep coming, each line opening its page there until it is done, or he
- * says so ([isOnList]) where no app can read it. [allow] and [why] are the first's words, [more] this app's own lines.
+ * What the phone has to allow for reminders to keep coming, each line opening its page there until it is done, or the
+ * user says so ([isOnList]) where no app can read it. [allow] and [why] are the first's words, [more] this app's own lines.
  */
 @Composable
 fun AppState.ReminderPermissions(
