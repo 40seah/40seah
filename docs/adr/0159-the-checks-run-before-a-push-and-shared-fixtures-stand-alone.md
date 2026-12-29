@@ -22,6 +22,8 @@ with (ADR 0052). The owner decided on 29 December 2026 to rely more on the check
   documents too, as tests read some of them.
 - **Full runs take turns** over every worktree of a machine (`quick`, `ci` and `screenshots`), and an idle Gradle daemon
   ends after a minute: several at once used up a machine's memory.
+- **All worktrees' containers are in one slice,** `fortyseah.slice`, beside the 16 GB each may use. It has no limit
+  until someone sets one, as docker/README.md says how; the owner chose 40 GB for a machine with 64.
 - **Fixtures of either app are in `:testing`,** which depends on `:store` and holds no word of 40seah's: `TestPlaces`,
   `TestClock`, `emptyStore`, `settingsIn`, the clocks, `PhoneTest` and the timers. `:testkit` keeps what needs 40seah's
   types: `History`, `Couple`, `freshStore`. Only `engine`, `data`, `ui` and `androidApp` test with it.

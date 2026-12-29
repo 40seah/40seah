@@ -130,10 +130,19 @@ container, `fortyseah-net`, so the emulators pick free ports on their own and Gr
 them. Nothing is published on host ports.
 
 A worktree's container may use 16 GB of memory and no swap. Past that the kernel kills a process in it, normally the
-largest: a build then fails with "Gradle build daemon disappeared unexpectedly", or the emulator is gone. The limit is
-for each container, not for all of them together, so on a 64 GB machine run heavy builds in at most three worktrees at
-once. A Gradle daemon idle for one minute stops and gives its memory back. `quick`, `ci` and `screenshots` take turns
-over all worktrees: a second one waits for the first to end. `gradle <args>` does not wait.
+largest: a build then fails with "Gradle build daemon disappeared unexpectedly", or the emulator is gone. A Gradle
+daemon idle for one minute stops and gives its memory back. `quick`, `ci` and `screenshots` take turns over all
+worktrees: a second one waits for the first to end. `gradle <args>` does not wait.
+
+That limit is for each container. To set one for all of them together, on a machine whose Docker uses systemd's cgroups
+(`docker info` says `Cgroup Driver: systemd`), run this once. It holds after a restart too; `sudo systemctl revert
+fortyseah.slice` takes it away.
+
+```sh
+sudo systemctl set-property fortyseah.slice MemoryMax=40G
+```
+
+Past it, too, the kernel kills a process in one of them.
 
 The one adb server runs in `fortyseah-net`, so removing a worktree's container never cuts off another's phone.
 `fortyseah-net` keeps the image it started on, since recreating it would cut every worktree off the network. After

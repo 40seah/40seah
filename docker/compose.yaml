@@ -22,6 +22,8 @@ services:
     # with swap keeps it from swapping, which would freeze the machine just as well.
     mem_limit: 16g
     memswap_limit: 16g
+    # All worktrees' containers, for a limit on them together (docker/README.md).
+    cgroup_parent: fortyseah.slice
     command: sleep infinity
     working_dir: ${WORKTREE}
     environment:
