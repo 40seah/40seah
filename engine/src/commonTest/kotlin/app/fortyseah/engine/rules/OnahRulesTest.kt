@@ -490,13 +490,13 @@ class OnahRulesTest {
 
     @Test
     fun cyclesBeforeAPauseAreNotCountedWithThoseAfterIt() {
-        // As for a vest kavua: intervals of 36 and 36 days, a miscarriage, and two more of 36.
-        val h = one().apply { sightings("10:00", "2027-02-07", "2027-03-14") }
+        // As for a vest kavua: intervals of 36 and 37 days, a miscarriage, and then 36 and 37 again.
+        val h = one().apply { sightings("10:00", "2027-02-07", "2027-03-15") }
         h.add(EntryType.MISCARRIAGE, "2027-04-01T10:00")
-        h.sightings("10:00", "2027-05-10", "2027-06-14", "2027-07-19")
-        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-19"))
-        h.sighting("2027-08-23T10:00")
-        assertEquals(emptySet(), h.keptAfter("2027-08-23"))
+        h.sightings("10:00", "2027-05-10", "2027-06-14", "2027-07-20")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-20"))
+        h.sighting("2027-08-24T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-08-24"))
     }
 
     @Test

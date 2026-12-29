@@ -1,6 +1,6 @@
 {
   "name": "General Ashkenazi: an interval found on another weekday does not put the weekday vest away",
-  "notes": "Synthetic. As fixture 79, then four Wednesdays four weeks apart, from 31 March to 23 June 2027: they set an interval of 29 days, and the Sunday vest, whose own days passed with no bedikah, is kept beside it on 18 July (Shiurei Shevet Halevi 189:6:3 has it give way only to its own fourth period). Checked by hand.",
+  "notes": "Synthetic. As fixture 79, then four Wednesdays four weeks apart, from 31 March to 23 June 2027: the first three set a Wednesday vest too, the fourth an interval of 29 days in its place, and the Sunday vest, whose own days passed with no bedikah, is kept beside it on 18 July (Shiurei Shevet Halevi 189:6:3 has it give way only to its own fourth period). Checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "settings": { "preset": "general-ashkenazi" },
   "range": ["2027-07-16", "2027-07-22"],
@@ -24,6 +24,6 @@
       "night of 2027-07-22": ["beinonis31"]
     },
     "onahsComplete": true,
-    "kavuahs": ["weekday:4:0:day:1", "haflagah:29:0:day:4"]
+    "kavuahs": ["weekday:4:0:day:1", "weekday:4:0:day:4", "haflagah:29:0:day:4"]
   }
 }

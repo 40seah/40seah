@@ -175,6 +175,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -274,6 +275,15 @@ enum class KavuaPastShortMonth {
 
     /** None: only months in a row, each with a 30th, set one (TK 24:35 to 36). */
     MONTHS_IN_A_ROW,
+}
+
+/** A vest kavua of a date that moves by a step each month, once it comes to the end of the month (dilug). */
+enum class StepPastTheMonth {
+    /** It goes on in the next month, kept only lechumra (BB 29:5, "וטוב לחוש לאלו הימים לחומרא"; SSH 189:7:3). */
+    LECHUMRA,
+
+    /** It ends with the last day of a month, or going back with a 1st: "נפקע ממנה כליל חשש זה" (TK 24:91). */
+    ENDS,
 }
 
 /** A vest kavua from sightings within the months after a birth, while they are exempt from vestos. */
@@ -881,6 +891,7 @@ data class VestosRules(
     val kavuaUprooting: KavuaUprooting,
     val weekdayVest: WeekdayVest,
     val sirugVest: SirugVest,
+    val stepPastTheMonth: StepPastTheMonth,
     val kavuaPastShortMonth: KavuaPastShortMonth,
     val roshChodeshVest: RoshChodeshVest,
     val kavuaWithin24Months: KavuaWithin24Months,

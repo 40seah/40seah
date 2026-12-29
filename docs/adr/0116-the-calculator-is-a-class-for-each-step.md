@@ -1,6 +1,7 @@
 # 0116. The calculator is a class for each step
 
-- Status: Accepted
+- Status: Accepted; amended by [0152](0152-the-app-sets-every-vest-kavua-by-itself.md), where `KavuaFinder` keeps
+  every pattern found and none is accepted
 - Date: 2026-12-27
 - Amends: [0080](0080-the-number-guard-covers-the-zmanim-time-folder.md),
   [0081](0081-the-number-guard-covers-the-engines-timeline-and-facts.md)

@@ -259,6 +259,9 @@ object SettingsCodec {
                 it.weekdayVest
             }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST, { WeekdayVest.THREE_PERIODS }),
             ves.choice<SirugVest>("sirug-vest", { it.sirugVest }, { r, v -> r.copy(sirugVest = v) }),
+            ves.choice<StepPastTheMonth>("step-past-the-month", {
+                it.stepPastTheMonth
+            }, { r, v -> r.copy(stepPastTheMonth = v) }),
             life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),

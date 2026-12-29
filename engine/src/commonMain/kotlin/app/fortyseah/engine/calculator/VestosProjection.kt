@@ -85,11 +85,7 @@ internal class VestosProjection(
 
         // A period on a vest kavua in effect, or the one that set it, ends the yom hachodesh and haflagah still due
         // from earlier periods (Code of Jewish Family Purity, pp. 72, 74 and 81).
-        val onKavua =
-            kavuahs
-                .filterNot { it.pattern.lechumra }
-                .flatMap { it.hits.filter(it::inEffectAt) }
-                .toSet()
+        val onKavua = kavuahs.flatMap { it.hits.filter(it::inFullAt) }.toSet()
         val intervals = HaflagahIntervals()
         val longCycles = LongCycleTracker()
         // The onahs before onah beinonis that `ONAH_BEFORE_BEINONIS` keeps, with the period that set each.
@@ -118,8 +114,8 @@ internal class VestosProjection(
             // keeps its onahs from them alone, below; in full, it is like any other (TH 1, 8:37).
             val here = kavuahs.filter { it.inEffectAt(s.slot) && (!s.whileStopped || it.withinBirthMonths) }
             val inEffect = here.filterNot { it.pattern.fromFindings && it.pattern.lechumra }
-            val cancelling = here.filterNot { it.pattern.lechumra }
-            val hitKavuahs = inEffect.filter { !it.pattern.lechumra && s.slot in it.hits }
+            val cancelling = here.filter { it.inFullAt(s.slot) }
+            val hitKavuahs = cancelling.filter { s.slot in it.hits }
 
             /**
              * Whether its own yom hachodesh or haflagah is kept on [slot]: not while a kavua it came on lasts, nor,
@@ -127,7 +123,7 @@ internal class VestosProjection(
              */
             fun ownVest(slot: OnahSlot) =
                 if (hitKavuahs.isNotEmpty()) {
-                    hitKavuahs.none { it.inEffectAt(slot) }
+                    hitKavuahs.none { it.inFullAt(slot) }
                 } else {
                     ves.besideKavua != BesideKavua.KAVUA_ONLY || cancelling.none { it.cancelsAt(slot) }
                 }
@@ -211,7 +207,7 @@ internal class VestosProjection(
             for (k in inEffect) {
                 val n = k.nextInterval[s.slot] ?: continue
                 val slot = k.after(s, n) ?: continue
-                if (keep(slot) && k.inEffectAt(slot)) add(slot, k.reason(n, s.slot), paused, lead)
+                if (keep(slot) && k.inEffectAt(slot)) add(slot, k.reasonOn(slot), paused, lead)
             }
 
             // Yom hachodesh: kept whether or not another period comes first, by the setting, unless one comes on a
@@ -259,7 +255,7 @@ internal class VestosProjection(
                 if ((until == null || slot <= until) &&
                     k.inEffectAt(slot)
                 ) {
-                    add(slot, k.reason(n, f.slot), record::isPaused, 0)
+                    add(slot, k.reasonOn(slot), record::isPaused, 0)
                 }
             }
         }
@@ -272,7 +268,7 @@ internal class VestosProjection(
                 // Not while it waits for the months after a birth to end, nor after them if set within them, nor in
                 // them unless set there.
                 val paused = { at: OnahSlot -> k.datesPausedAt(at) || !k.inEffectAt(at) }
-                add(slot, k.reason(0, slot), paused, lead)
+                add(slot, k.reasonOn(slot), paused, lead)
             }
         }
         // The question only where its answer changes something: no other vest keeps that onah.
@@ -343,7 +339,7 @@ internal class VestosProjection(
         return reason is Reason.OnahBeinonis ||
             when (ves.orZaruaFor) {
                 OrZaruaFor.EVERY_VEST -> true
-                OrZaruaFor.KAVUA_ONLY -> reason is Reason.KavuaOnah
+                OrZaruaFor.KAVUA_ONLY -> reason is Reason.Kavua
                 OrZaruaFor.NONE -> false
             }
     }

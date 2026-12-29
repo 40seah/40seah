@@ -246,7 +246,7 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun whatAnEarlierVersionSavedAboutAVestKavuaChangesNothing() {
+    fun whatAnEarlierVersionSavedAboutAVestKavuaChangesNothingButIsStillShared() {
         // Until ADR 0152 she accepted or ignored a pattern, and Custom had a rule for it.
         settings.saveHalachic(Presets.custom())
         settings.put(CalendarSetting("vestos.kavua-activation"), JsonPrimitive("confirm-all"))
@@ -255,5 +255,8 @@ class SettingsRepositoryTest {
             recordJson.parseToJsonElement("""{"choice":"ignored"}"""),
         )
         assertEquals(Presets.custom(), settings.halachic())
+        // As PRIVACY.md says.
+        val shared = store.changeLog.current().map { it.rowId }
+        assertTrue("kavua.haflagah:28:0:day:a" in shared && "vestos.kavua-activation" in shared, "$shared")
     }
 }

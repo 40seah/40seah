@@ -95,6 +95,7 @@ class SettingsTest {
                 "vestos.kavua-after-changes" to "comes-back",
                 "vestos.weekday-vest" to "three-periods-in-full",
                 "vestos.sirug-vest" to "three-periods-in-full",
+                "vestos.step-past-the-month" to "lechumra",
                 "vestos.in-pregnancy" to "at-three-months",
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
                 "vestos.kavua-after-birth" to "exempt-24-months",

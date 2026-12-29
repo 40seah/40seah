@@ -508,7 +508,7 @@ private fun mainReason(onah: VesesOnah): OnahReason? =
 
 private fun kindOf(reason: Reason): OnahReason =
     when (reason) {
-        is Reason.KavuaOnah -> OnahReason.VESES_KAVUA
+        is Reason.Kavua -> OnahReason.VESES_KAVUA
 
         is Reason.OnahBeinonis -> OnahReason.ONAH_BEINONIS
 

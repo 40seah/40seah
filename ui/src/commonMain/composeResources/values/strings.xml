@@ -146,13 +146,7 @@
     <string name="why_haflagah">[Haflagah](haflagah): %1$s days from the [sighting](sighting) on %2$s</string>
     <string name="why_yom_hachodesh">[Yom hachodesh](yom_hachodesh): the Hebrew date of the [sighting](sighting) on %1$s</string>
     <string name="why_yom_hachodesh_moved">[Yom hachodesh](yom_hachodesh): the [sighting](sighting) on %1$s was on the 30th, which this month lacks</string>
-    <string name="why_kavua_interval">[Vest kavua](vest_kavua): every %1$s days, set by %2$s [sightings](sighting)</string>
     <string name="why_haflagah_onahs">[Haflagah](haflagah): %1$s onahs from the [hefsek](hefsek) after the [sighting](sighting) on %2$s</string>
-    <string name="why_kavua_interval_onahs">[Vest kavua](vest_kavua): every %1$s onahs, set by %2$s [sightings](sighting)</string>
-    <string name="why_kavua_date">[Vest kavua](vest_kavua): day %1$s of the Hebrew month, set by %2$s [sightings](sighting)</string>
-    <string name="why_kavua_date_findings">[Vest kavua](vest_kavua): day %1$s of the Hebrew month, set by blood found on %2$s bedikos</string>
-    <string name="why_kavua_interval_findings">[Vest kavua](vest_kavua): every %1$s days, set by blood found on %2$s bedikos</string>
-    <string name="why_kavua_interval_onahs_findings">[Vest kavua](vest_kavua): every %1$s onahs, set by blood found on %2$s bedikos</string>
     <string name="why_or_zarua">[Or Zarua](or_zarua), the onah before · %1$s</string>
     <string name="why_bedikah_onah">[The onah before](bedikah_onah), as bedikos found blood that long before her periods · %1$s</string>
     <string name="why_earlier_entry">an earlier entry</string>
@@ -315,8 +309,11 @@
     <string name="option_three_periods_in_full">Three periods, like any other vest kavua</string>
     <string name="option_three_periods_in_full_short">Three, in full</string>
     <string name="option_four_periods">Four periods</string>
-    <string name="rule_vestos_sirug_vest">How many periods set a vest of one date every second month</string>
-    <string name="rule_vestos_sirug_vest_short">Every second month</string>
+    <string name="rule_vestos_sirug_vest">How many periods set a vest on the same date every second month</string>
+    <string name="rule_vestos_sirug_vest_short">Date every 2nd month</string>
+    <string name="rule_vestos_step_past_the_month">A date that moves every month, once it comes to the end of the month</string>
+    <string name="rule_vestos_step_past_the_month_short">A date that moves</string>
+    <string name="option_ends">It ends</string>
     <string name="rule_vestos_kavua_past_a_short_month">A vest kavua on the 30th past a month with no 30th</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">Vest kavua on a 30th</string>
     <string name="rule_vestos_rosh_chodesh">Three periods on Rosh Chodesh, some on the 30th and some on the 1st</string>
@@ -761,21 +758,33 @@
 
     <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">[Yom hachodesh](yom_hachodesh): the [sighting](sighting) on %1$s, kept again because its date fell during a later flow</string>
-    <string name="why_kavua">[Vest kavua](vest_kavua): %1$s</string>
+    <string name="why_kavua">[Vest kavua](vest_kavua): %1$s, %2$s</string>
     <string name="status_bedikah_needed">Bedikah needed after the onah</string>
     <string name="status_bedikah_first">Bedikah needed during the onah</string>
     <string name="onah_bedikah_alone">only a bedikah</string>
     <string name="status_bedikah_best_on">Bedikah needed after the onah · any time now, best on %1$s in the daytime</string>
     <string name="kavua_line">%1$s · %2$s</string>
+    <string name="kavua_set_by">set by %1$s [sightings](sighting)</string>
+    <string name="kavua_set_by_findings">set by blood found on %1$s bedikos</string>
+    <string name="kavua_haflagah">every %1$s days</string>
     <string name="kavua_haflagah_onahs">every %1$s onahs</string>
-    <string name="kavua_day_and_night">Day and night in turn</string>
+    <string name="kavua_equal_onahs">every %1$s onahs, by day and by night in turn</string>
+    <string name="kavua_hachodesh">day %1$s of the Hebrew month</string>
     <string name="kavua_rosh_chodesh">every Rosh Chodesh, both days when there are two</string>
     <string name="kavua_weekday">the same weekday every %1$s weeks</string>
     <string name="kavua_sirug">day %1$s of every second Hebrew month</string>
-    <string name="kavua_dilug_haflagah">intervals from %1$s days, changing by %2$s each time</string>
-    <string name="kavua_dilug_haflagah_onahs">intervals from %1$s onahs, changing by %2$s each time</string>
-    <string name="kavua_dilug_hachodesh">from day %1$s of the month, moving %2$s days each month</string>
-    <string name="settings_kavua">Vest kavua</string>
+    <plurals name="kavua_days">
+        <item quantity="one">a day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <plurals name="kavua_onahs">
+        <item quantity="one">an onah</item>
+        <item quantity="other">%1$s onahs</item>
+    </plurals>
+    <string name="kavua_dilug_longer">intervals from %1$s, each %2$s longer</string>
+    <string name="kavua_dilug_shorter">intervals from %1$s, each %2$s shorter</string>
+    <string name="kavua_dilug_later">from day %1$s of the Hebrew month, each month %2$s later</string>
+    <string name="kavua_dilug_earlier">from day %1$s of the Hebrew month, each month %2$s earlier</string>
     <string name="entry_counts_for_vestos">Counts for vestos</string>
     <string name="entry_counts_for_kavua">Counts toward a vest kavua</string>
     <string name="entry_counts_explain">Turn off only if your rav said so, for example for a sighting from a medical cause.</string>
@@ -874,7 +883,7 @@
     <string name="term_onah_beinonis">The usual cycle: the 30th day from the [sighting](sighting), counting the day of the sighting as day 1, kept even with no pattern at all. Some also keep day 31; which days, and how much of each, follows your [minhag](minhag).</string>
     <string name="term_haflagah">The interval: as many days as there were between her last two [sightings](sighting), counted again from the latest one. If that interval was 28 days, the [onah](onah) is on day 28 from the latest sighting.</string>
     <string name="term_yom_hachodesh">The same Hebrew date as the last [sighting](sighting), in the next Hebrew month, in the same [onah](onah), night or day. A sighting on the night of 5 Kislev gives the night of 5 Teves.</string>
-    <string name="term_vest_kavua">A fixed pattern: periods that came three times by the same rule, such as the same Hebrew date or the same interval. Then she keeps that [onah](onah); which other vestos she keeps with it follows your [minhag](minhag). The app sets it by itself. When one more period is needed, it is first kept only lechumra.</string>
+    <string name="term_vest_kavua">A fixed pattern: periods that came three times by the same rule, such as the same Hebrew date or the same interval. Then she keeps that [onah](onah); which other vestos she keeps with it follows your [minhag](minhag). The app sets a vest kavua by itself. Some patterns need one more period; until it comes, the app keeps them only lechumra.</string>
     <string name="term_or_zarua">The [onah](onah) just before an expected onah, kept as well, following the Or Zarua, one of the Rishonim. If a vest falls by day, the night before it is kept too. Whether it is kept, and before which vestos, follows your [minhag](minhag).</string>
     <string name="term_bedikah_onah">When [bedikos](bedikah) found blood a set time before her periods, three times, some poskim keep the [onah](onah) that long before each vest as well. The app shows it only when your [minhag](minhag) keeps it.</string>
     <string name="term_bein_hashmashos">Twilight after sunset, when it is unclear whether it is still day or already night. Which minutes count as bein hashmashos follows your [minhag](minhag). A [sighting](sighting) then counts as a night sighting; where your minhag leaves it to a [rav](rav), the app says to ask yours.</string>

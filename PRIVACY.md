@@ -89,6 +89,7 @@ nothing.
 
   - your entries, with their dates, times, time zones, places, answers and notes,
   - your rule settings, your rav's answers and the bedikos you ticked for reminders,
+  - what you answered about a vest kavua in versions up to 0.1.5, which the app no longer asks or uses,
   - for each entry, a random number of its own, when you made it, and that the wife made it,
   - for each entry and setting, when you last changed it, and a random number that stands for your phone,
   - the number of the copy, when it was sent, and which versions of the rules and of the file's form your app uses.

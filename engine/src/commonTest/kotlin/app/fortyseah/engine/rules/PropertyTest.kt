@@ -103,6 +103,7 @@ class PropertyTest {
             custom.vestos.copy(
                 yomHachodeshMissingDay = MissingMonthDay.SKIP,
                 sirugVest = SirugVest.THREE_PERIODS,
+                stepPastTheMonth = StepPastTheMonth.ENDS,
             )
         assertEquals(base, h.timeline(from, to, custom.copy(vestos = vestos)).periods)
     }

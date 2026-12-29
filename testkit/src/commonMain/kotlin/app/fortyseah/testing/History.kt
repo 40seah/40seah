@@ -12,6 +12,7 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
@@ -33,6 +34,8 @@ import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlin.time.Duration.Companion.minutes
@@ -309,6 +312,13 @@ fun nightfall(
 /** The mikvah of [night] entered before it, which the app saves at its nightfall. */
 fun History.mikvahAhead(night: LocalDate) = apply { add(EntryType.MIKVAH, nightfall(night)) }
 
+/** The civil date whose daytime is day [day] of [month] in the Hebrew [year]. */
+fun hebrewDay(
+    year: Int,
+    month: HebrewMonth,
+    day: Int,
+): LocalDate = HebrewLocalDate(year, month, day).toLocalDateGregorian()
+
 /** The first civil date from [from] on whose daytime is day [day] of a Hebrew month. */
 fun hebrewDay(
     day: Int,
@@ -366,6 +376,20 @@ fun Timeline.slots(): List<String> = onahs.map { it.slot.toString() }
 
 fun Timeline.onah(slot: String): VesesOnah? = onahs.firstOrNull { it.slot.toString() == slot }
 
+/** A vest kavua's kind as the golden fixtures name it. */
+val KavuaKind.key: String
+    get() =
+        when (this) {
+            KavuaKind.HAFLAGAH -> "haflagah"
+            KavuaKind.EQUAL_ONAHS -> "equal-onahs"
+            KavuaKind.YOM_HACHODESH -> "hachodesh"
+            KavuaKind.ROSH_CHODESH -> "rosh-chodesh"
+            KavuaKind.DAY_OF_WEEK -> "weekday"
+            KavuaKind.SIRUG -> "sirug"
+            KavuaKind.DILUG_HAFLAGAH -> "dilug-haflagah"
+            KavuaKind.DILUG_YOM_HACHODESH -> "dilug-hachodesh"
+        }
+
 /** A short code for a reason, as the golden fixtures write it: "beinonis30", "haflagah26", "or-zarua" and so on. */
 fun Reason.code(): String =
     when (this) {
@@ -385,16 +409,13 @@ fun Reason.code(): String =
             }
         }
 
-        is Reason.KavuaHaflagah -> {
-            "kavua-haflagah$interval" + if (pattern.inOnahs) "-onahs" else ""
-        }
-
         is Reason.Kavua -> {
-            "kavua-${pattern.kind.key}"
-        }
-
-        is Reason.KavuaHachodesh -> {
-            "kavua-hachodesh${pattern.value}"
+            "kavua-${pattern.kind.key}" +
+                when (pattern.kind) {
+                    KavuaKind.HAFLAGAH -> "${pattern.value}" + if (pattern.inOnahs) "-onahs" else ""
+                    KavuaKind.YOM_HACHODESH -> "${pattern.value}"
+                    else -> ""
+                }
         }
 
         is Reason.OrZarua -> {

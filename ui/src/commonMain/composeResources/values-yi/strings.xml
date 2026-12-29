@@ -137,13 +137,7 @@
     <string name="why_haflagah">[הפלגה](haflagah): %1$s טעג פון דער [ראיה](sighting) %2$s</string>
     <string name="why_yom_hachodesh">[יום החודש](yom_hachodesh): דער אידישער דאטום פון דער [ראיה](sighting) %1$s</string>
     <string name="why_yom_hachodesh_moved">[יום החודש](yom_hachodesh): די [ראיה](sighting) %1$s איז געווען אום ל׳, וואס דער חודש האט נישט</string>
-    <string name="why_kavua_interval">[וסת קבוע](vest_kavua): יעדע %1$s טעג, באשטימט דורך %2$s [ראיות](sighting)</string>
     <string name="why_haflagah_onahs">[הפלגה](haflagah): %1$s עונות פונעם [הפסק טהרה](hefsek) נאך דער [ראיה](sighting) %2$s</string>
-    <string name="why_kavua_interval_onahs">[וסת קבוע](vest_kavua): יעדע %1$s עונות, באשטימט דורך %2$s [ראיות](sighting)</string>
-    <string name="why_kavua_date">[וסת קבוע](vest_kavua): טאג %1$s אין אידישן חודש, באשטימט דורך %2$s [ראיות](sighting)</string>
-    <string name="why_kavua_date_findings">[וסת קבוע](vest_kavua): טאג %1$s אין אידישן חודש, באשטימט דורך בלוט וואס איז געפונען געווארן אויף %2$s בדיקות</string>
-    <string name="why_kavua_interval_findings">[וסת קבוע](vest_kavua): יעדע %1$s טעג, באשטימט דורך בלוט וואס איז געפונען געווארן אויף %2$s בדיקות</string>
-    <string name="why_kavua_interval_onahs_findings">[וסת קבוע](vest_kavua): יעדע %1$s עונות, באשטימט דורך בלוט וואס איז געפונען געווארן אויף %2$s בדיקות</string>
     <string name="why_or_zarua">[אור זרוע](or_zarua), די עונה פריער · %1$s</string>
     <string name="why_bedikah_onah">[די עונה פריער](bedikah_onah), ווייל בדיקות האבן געפונען בלוט אזוי פיל צייט פאר די ראיות · %1$s</string>
     <string name="why_earlier_entry">א פריערדיגע רעקארד</string>
@@ -309,6 +303,9 @@
     <string name="option_four_periods">פיר מאל</string>
     <string name="rule_vestos_sirug_vest">וויפיל מאל שטעלן א וסת אויף איין דאטום יעדן צווייטן חודש</string>
     <string name="rule_vestos_sirug_vest_short">דאטום יעדן צווייטן חודש</string>
+    <string name="rule_vestos_step_past_the_month">א וסת אויף א דאטום וואס רוקט זיך יעדן חודש, ווען עס קומט צום סוף חודש</string>
+    <string name="rule_vestos_step_past_the_month_short">דאטום וואס רוקט זיך</string>
+    <string name="option_ends">עס ענדיגט זיך</string>
     <string name="rule_vestos_kavua_past_a_short_month">א וסת קבוע אויף ל׳ וואס האט איבערגעשפרונגען א חודש אן ל׳</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">וסת קבוע אויף ל׳</string>
     <string name="rule_vestos_rosh_chodesh">דריי ראיות אום ראש חודש, טייל אויף ל׳ און טייל אויף א׳</string>
@@ -753,21 +750,33 @@
 
     <!-- Vestos: why lines, statuses, and sightings that do not count -->
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): די [ראיה](sighting) %1$s, נאכאמאל געהאלטן ווייל דער דאטום איז געפאלן בעת א שפעטערער ראיה</string>
-    <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s</string>
+    <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s, %2$s</string>
     <string name="status_bedikah_needed">מ׳דארף א בדיקה נאך דער עונה</string>
     <string name="status_bedikah_first">מ׳דארף א בדיקה אין דער עונה</string>
     <string name="onah_bedikah_alone">נאר א בדיקה</string>
     <string name="status_bedikah_best_on">מ׳דארף א בדיקה נאך דער עונה · מען קען שוין יעצט, בעסער %1$s, בייטאג</string>
     <string name="kavua_line">%1$s · %2$s</string>
+    <string name="kavua_set_by">באשטימט דורך %1$s [ראיות](sighting)</string>
+    <string name="kavua_set_by_findings">באשטימט דורך בלוט וואס איז געפונען געווארן אויף %1$s בדיקות</string>
+    <string name="kavua_haflagah">יעדע %1$s טעג</string>
     <string name="kavua_haflagah_onahs">יעדע %1$s עונות</string>
-    <string name="kavua_day_and_night">לסירוגין בייטאג און ביינאכט</string>
+    <string name="kavua_equal_onahs">יעדע %1$s עונות, לסירוגין בייטאג און ביינאכט</string>
+    <string name="kavua_hachodesh">טאג %1$s אין אידישן חודש</string>
     <string name="kavua_rosh_chodesh">יעדן ראש חודש, ביידע טעג ווען עס זענען דא צוויי</string>
     <string name="kavua_weekday">דער זעלבער וואכנטאג יעדע %1$s וואכן</string>
     <string name="kavua_sirug">טאג %1$s פון יעדן צווייטן אידישן חודש</string>
-    <string name="kavua_dilug_haflagah">הפלגות פון %1$s טעג, טוישן זיך מיט %2$s יעדעס מאל</string>
-    <string name="kavua_dilug_haflagah_onahs">הפלגות פון %1$s עונות, טוישן זיך מיט %2$s יעדעס מאל</string>
-    <string name="kavua_dilug_hachodesh">פון טאג %1$s פונעם חודש, רוקט זיך %2$s טעג יעדן חודש</string>
-    <string name="settings_kavua">וסת קבוע</string>
+    <plurals name="kavua_days">
+        <item quantity="one">א טאג</item>
+        <item quantity="other">%1$s טעג</item>
+    </plurals>
+    <plurals name="kavua_onahs">
+        <item quantity="one">אן עונה</item>
+        <item quantity="other">%1$s עונות</item>
+    </plurals>
+    <string name="kavua_dilug_longer">הפלגות פון %1$s, יעדעס מאל %2$s מער</string>
+    <string name="kavua_dilug_shorter">הפלגות פון %1$s, יעדעס מאל %2$s ווייניגער</string>
+    <string name="kavua_dilug_later">פון טאג %1$s אין אידישן חודש, יעדן חודש %2$s שפעטער</string>
+    <string name="kavua_dilug_earlier">פון טאג %1$s אין אידישן חודש, יעדן חודש %2$s פריער</string>
     <string name="entry_counts_for_vestos">ציילט פאר וסתות</string>
     <string name="entry_counts_for_kavua">ציילט צו א וסת קבוע</string>
     <string name="entry_counts_explain">אויסלעשן נאר אויב דער רב האט געזאגט, למשל ווען זי זעהט בלוט פון א מעדיצינישער סיבה.</string>
@@ -865,7 +874,7 @@
     <string name="term_onah_beinonis">טאג ל׳ פון דער [ראיה](sighting) (דער טאג פון דער ראיה איז טאג א׳), וואס מען היט אפ אפילו אן קיין סדר. טייל היטן אויך טאג ל״א; וועלכע טעג, און וויפיל פון יעדן, גייט לויט אייער [מנהג](minhag).</string>
     <string name="term_haflagah">אזויפיל טעג ווי עס איז געווען צווישן די לעצטע צוויי [ראיות](sighting), נאכאמאל געציילט פון דער לעצטער. אויב די הפלגה איז געווען 28 טעג, איז די [עונה](onah) טאג 28 פון דער לעצטער ראיה.</string>
     <string name="term_yom_hachodesh">דער זעלבער אידישער דאטום פון דער לעצטער [ראיה](sighting), אינעם קומענדיגן חודש, אין דער זעלבער [עונה](onah), נאכט אדער טאג. א ראיה ביינאכט ה׳ כסלו גיט די נאכט פון ה׳ טבת.</string>
-    <string name="term_vest_kavua">ווען די וסת איז געקומען דריי מאל לויט דעם זעלבן כלל, ווי דער זעלבער דאטום אדער די זעלבע הפלגה. דעמאלט היט מען אפ יענע [עונה](onah); וועלכע וסתות מען היט נאך, גייט לויט אייער [מנהג](minhag). די עפ באשטימט אים פון זיך אליין. ווען מען דארף נאך א ראיה, היט מען אים פריער אפ נאר לחומרא.</string>
+    <string name="term_vest_kavua">ווען די וסת איז געקומען דריי מאל לויט דעם זעלבן כלל, ווי דער זעלבער דאטום אדער די זעלבע הפלגה. דעמאלט היט מען אפ יענע [עונה](onah); וועלכע וסתות מען היט נאך, גייט לויט אייער [מנהג](minhag). די עפ באשטימט א וסת קבוע פון זיך אליין. טייל סדרים דארפן נאך א ראיה; ביז דעמאלט היט מען זיי אפ נאר לחומרא.</string>
     <string name="term_or_zarua">די [עונה](onah) פאר א וסת עונה, וואס מען היט אויך אפ, לויטן אור זרוע (א ראשון). אויב די וסת איז ביים טאג, היט מען אויך אפ די נאכט פארדעם. צי מען היט עס אפ, און פאר וועלכע וסתות, גייט לויט אייער [מנהג](minhag).</string>
     <string name="term_bedikah_onah">ווען ביי [בדיקות](bedikah) האט מען געפונען בלוט א געוויסע צייט פאר די וסת, דריי מאל, היטן טייל פוסקים אויך אפ די [עונה](onah) אזוי פיל פאר יעדן וסת. די עפ ווייזט עס נאר ווען אייער [מנהג](minhag) היט עס אפ.</string>
     <string name="term_bein_hashmashos">די צייט נאך שקיעה, ווען ס׳איז א ספק צי ס׳איז נאך טאג אדער שוין נאכט. וועלכע מינוטן רעכענען זיך בין השמשות, גייט לויט אייער [מנהג](minhag). ווען [זי האט געזעהן](sighting) דעמאלט, ווערט עס גערעכנט ווי ביינאכט; וואו דער מנהג לאזט עס איבער פארן רב, זאגט די עפ צו פרעגן א [רב](rav).</string>

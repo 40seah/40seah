@@ -2,12 +2,12 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
 import app.fortyseah.testing.askedEachTime
+import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.zmanim.hebrewDate
 import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
@@ -23,17 +23,11 @@ import kotlin.test.assertTrue
  * months on; golden fixture 27 keeps it after one sighting. Histories are synthetic, in Brooklyn, by day.
  */
 class NextThirtiethTest {
-    private fun date(
-        year: Int,
-        month: HebrewMonth,
-        day: Int,
-    ): LocalDate = HebrewLocalDate(year, month, day).toLocalDateGregorian()
-
-    private val sivan30 = date(5783, HebrewMonth.SIVAN, 30)
-    private val av30 = date(5783, HebrewMonth.AV, 30)
-    private val tishrei30 = date(5784, HebrewMonth.TISHREI, 30)
-    private val shevat30 = date(5784, HebrewMonth.SHEVAT, 30)
-    private val adarI30 = date(5784, HebrewMonth.ADAR, 30)
+    private val sivan30 = hebrewDay(5783, HebrewMonth.SIVAN, 30)
+    private val av30 = hebrewDay(5783, HebrewMonth.AV, 30)
+    private val tishrei30 = hebrewDay(5784, HebrewMonth.TISHREI, 30)
+    private val shevat30 = hebrewDay(5784, HebrewMonth.SHEVAT, 30)
+    private val adarI30 = hebrewDay(5784, HebrewMonth.ADAR, 30)
 
     @Test
     fun cheshvanKislevAndTeves5784AllHave29Days() {
@@ -56,7 +50,7 @@ class NextThirtiethTest {
                     KavuaKind.YOM_HACHODESH
             }
         assertEquals(
-            date(5784, HebrewMonth.NISSAN, 30),
+            hebrewDay(5784, HebrewMonth.NISSAN, 30),
             assertNotNull(kavua.uprootedFrom).toLocalDateTime(h.place.timeZone).date,
         )
     }
@@ -83,9 +77,14 @@ class NextThirtiethTest {
     @Test
     fun forChabadThree30thsInMonthsInARowSetAVestKavua() {
         // Synthetic: in 5785 Tishrei, Cheshvan and Kislev all have a 30th.
-        val inARow = listOf(HebrewMonth.TISHREI, HebrewMonth.CHESHVAN, HebrewMonth.KISLEV).map { date(5785, it, 30) }
+        val inARow =
+            listOf(
+                HebrewMonth.TISHREI,
+                HebrewMonth.CHESHVAN,
+                HebrewMonth.KISLEV,
+            ).map { hebrewDay(5785, it, 30) }
         val h = History().apply { sightings("10:00", inARow) }
-        val next = date(5785, HebrewMonth.SHEVAT, 30)
+        val next = hebrewDay(5785, HebrewMonth.SHEVAT, 30)
         val t = h.timeline(Presets.of(PresetId.CHABAD), next, next)
         assertTrue("kavua-hachodesh30" in t.kinds("day of $next"), "${t.kavuahs}")
         assertNull(
@@ -124,23 +123,21 @@ class NextThirtiethTest {
     }
 
     @Test
-    fun aDilugOfTheDateStillLooksOnlyThreeMonthsAheadUntilItTakesTheVeryNextMonth() {
-        // Pinned as before ADR 0076, to be changed on purpose when the dilug takes the very next month.
-        val shevat29 = date(5784, HebrewMonth.SHEVAT, 29)
-        val adarI28 = date(5784, HebrewMonth.ADAR, 28)
-        // 30 Tishrei, 29 Shevat, 28 Adar I: Shevat is past the three months the dilug still searches, so no dilug.
-        val far = History().apply { sightings("10:00", "$tishrei30", "$shevat29", "$adarI28") }
-        val found = far.timeline("$tishrei30", "$adarI28").kavuahs
-        assertTrue(found.none { it.pattern.kind == KavuaKind.DILUG_YOM_HACHODESH })
-        // 27 Tammuz, 28 Av, 29 Elul: the next is due on 30 Tishrei, and nothing is due after it.
-        val tammuz27 = date(5783, HebrewMonth.TAMMUZ, 27)
-        val elul29 = date(5783, HebrewMonth.ELUL, 29)
-        val dilug = History().apply { sightings("10:00", "$tammuz27", "${date(5783, HebrewMonth.AV, 28)}", "$elul29") }
-        val t = dilug.timeline("2023-10-01", "2024-06-30")
+    fun a30thOfEverySecondMonthPastAShortMonthIsAsEachMinhagKeepsA30th() {
+        // 30 Sivan, 30 Tishrei and 30 Adar I: each two months on, by the months that have a 30th.
+        val h = History().apply { sightings("10:00", "$sivan30", "$tishrei30", "$adarI30") }
+
+        fun sirugim(settings: HalachicSettings) =
+            h
+                .timeline(settings, adarI30, adarI30)
+                .kavuahs
+                .map { it.pattern }
+                .filter { it.kind == KavuaKind.SIRUG }
+        assertFalse(sirugim(Presets.of(PresetId.CHASSIDISH)).single().lechumra)
         assertEquals(
-            listOf("day of $tishrei30"),
-            t.onahs.filter { "kavua-dilug-hachodesh" in it.kinds() }.map { "${it.slot}" },
+            RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
+            sirugim(Presets.of(PresetId.GENERAL_ASHKENAZI)).single().lechumraBy,
         )
-        assertNull(t.kavuahs.single { it.pattern.kind == KavuaKind.DILUG_YOM_HACHODESH }.uprootedFrom)
+        assertTrue(sirugim(Presets.of(PresetId.CHABAD)).isEmpty())
     }
 }
