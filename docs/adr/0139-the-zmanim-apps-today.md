@@ -1,7 +1,8 @@
 # 0139. The zmanim app's Today: a banner of cards over tiles he arranges
 
 - Status: Accepted, amended by [0148](0148-alerts-before-a-zman.md),
-  [0149](0149-tiles-make-way-while-one-is-held.md), [0155](0155-daily-learning-beyond-the-daf.md)
+  [0149](0149-tiles-make-way-while-one-is-held.md), [0155](0155-daily-learning-beyond-the-daf.md),
+  [0156](0156-netz-and-shkiah-as-seen-from-a-height.md)
 - Date: 2026-12-28
 - Amends: [0126](0126-every-zman-and-its-strict-minute.md), [0132](0132-the-zmanim-app.md)
 
@@ -61,8 +62,8 @@ December 2026: a banner of one height with a row of cards, and under it tiles th
   "Tonight", "Add" and "Day 5" moved to `:design`.
 - The app opens on Today. His tiles, their look and the cards he was shown are kept on this phone alone.
 - A new card is a `Matter` and its card; a new tile is an entry of `Widget`. Both are worked out in `:zmanim` first.
-- Netz to the second is the one time that is not rounded (ADR 0126), for who davens by it. It is by the sea's level, as
-  every netz of the app is, until the height of his town can be chosen.
+- Netz to the second is the one time that is not rounded (ADR 0126), for who davens by it. It goes by the sea's
+  level or by the height of his town, as every netz of the app does (ADR 0156).
 - A fast says dawn's shita only where the sun reaches it. Elsewhere its dawn is the clock's own (ADR 0127).
 - By icons alone, a tile still has its name where another of his has the same icon, and the next zman always has.
 - Alerts, the home screen widget and the compass come later, and the bell and the compass's tile with them.

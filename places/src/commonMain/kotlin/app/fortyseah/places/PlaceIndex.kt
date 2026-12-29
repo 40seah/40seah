@@ -24,6 +24,7 @@ class PlaceIndex internal constructor(
     private val admin1Names: List<String>,
     private val lat: IntArray,
     private val lng: IntArray,
+    private val height: IntArray,
     private val tz: IntArray,
     private val country: IntArray,
     private val admin1: IntArray,
@@ -70,18 +71,34 @@ class PlaceIndex internal constructor(
 
     /**
      * The given coordinates named after the nearest town, with that town's time zone. The label
-     * is left out when the nearest town is farther than [labelWithinKm].
+     * is left out when the nearest town is farther than [NAMED_WITHIN_KM].
      */
     fun placeAt(
         latitude: Double,
         longitude: Double,
-        labelWithinKm: Double = 50.0,
     ): Place? {
         val i = nearest(latitude, longitude)
         if (i < 0 || !knownZone[tz[i]]) return null
-        val far = distanceKm(latitude, longitude, lat[i] / PlaceFile.SCALE, lng[i] / PlaceFile.SCALE) > labelWithinKm
-        return Place(latitude, longitude, timeZones[tz[i]], if (far) null else label(i))
+        return Place(
+            latitude,
+            longitude,
+            timeZones[tz[i]],
+            if (isNamedAfter(i, latitude, longitude)) label(i) else null,
+        )
     }
+
+    /** The meters above the sea, or below it, of the town that [placeAt] names the coordinates after; null for none. */
+    fun heightAt(
+        latitude: Double,
+        longitude: Double,
+    ): Int? = nearest(latitude, longitude).takeIf { it >= 0 && isNamedAfter(it, latitude, longitude) }?.let(height::get)
+
+    private fun isNamedAfter(
+        town: Int,
+        latitude: Double,
+        longitude: Double,
+    ): Boolean =
+        distanceKm(latitude, longitude, lat[town] / PlaceFile.SCALE, lng[town] / PlaceFile.SCALE) <= NAMED_WITHIN_KM
 
     /**
      * Names match from their start. Text after a comma, or a last word naming a state or country, narrows ("springfield
@@ -234,6 +251,9 @@ class PlaceIndex internal constructor(
     private companion object {
         /** Most search keys looked at for one query; a one-letter query stops here. */
         const val MAX_SCAN = 50_000
+
+        /** How far a place can be from a town and still be named after it. */
+        const val NAMED_WITHIN_KM = 50.0
     }
 }
 

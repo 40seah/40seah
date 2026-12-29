@@ -37,6 +37,7 @@ data class DayZmanim(
     val dawn: Instant?,
     /** Not by that rule, as the sun stays above it or it is dark all day: a shallower dawn it reaches, or null. */
     val dawnIsFallback: Boolean,
+    /** At sea level, as [sunset] is: every other zman is counted from the two. */
     val sunrise: Instant?,
     val sunset: Instant?,
     /** By [TimeRules.nightfall]. */
@@ -45,7 +46,15 @@ data class DayZmanim(
     val havdalah: Instant?,
     /** By [TimeRules.candleLighting]; given for every day. */
     val candleLighting: Instant?,
+    private val sunriseFromHeight: Instant? = null,
+    private val sunsetFromHeight: Instant? = null,
 ) {
+    /** Netz as it is told: from the height, where [HalachicClock.heightOf] has one. No zman is counted from it. */
+    val seenSunrise: Instant? get() = sunriseFromHeight ?: sunrise
+
+    /** Shkiah, as [seenSunrise]. Only [ChanukahLighting] counts from it. */
+    val seenSunset: Instant? get() = sunsetFromHeight ?: sunset
+
     init {
         require(dawn != null || dawnIsFallback) { "A missing dawn is a fallback" }
     }

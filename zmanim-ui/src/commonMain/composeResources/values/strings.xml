@@ -57,6 +57,7 @@
     <!-- Zmanim settings -->
     <string name="zmanim_before_sunset">%1$s before sunset</string>
     <string name="zmanim_sea_level">At sea level</string>
+    <string name="zmanim_from_height">As seen from %1$s meters above the sea</string>
     <string name="zmanim_settings_open">Zmanim settings</string>
     <string name="zmanim_on_page">On the Zmanim page</string>
     <string name="zmanim_sea_level_note">Sunrise and sunset are at sea level, as printed luchos give them.</string>

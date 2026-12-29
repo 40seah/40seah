@@ -1,7 +1,8 @@
 # 0135. Whose shitos he goes by: presets of KosherKotlin's own times
 
 - Status: Accepted, amended by [0144](0144-one-set-of-groups-and-one-baal-hatanya-for-both-apps.md),
-  [0151](0151-helps-pages-are-named-faq-and-mekoros.md)
+  [0151](0151-helps-pages-are-named-faq-and-mekoros.md),
+  [0156](0156-netz-and-shkiah-as-seen-from-a-height.md)
 - Date: 2026-12-28
 - Amends: [0042](0042-the-zmanim-table.md), [0121](0121-kosherkotlin-first.md),
   [0126](0126-every-zman-and-its-strict-minute.md), [0132](0132-the-zmanim-app.md)

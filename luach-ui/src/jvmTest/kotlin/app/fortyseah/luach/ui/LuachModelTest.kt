@@ -13,7 +13,9 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.tiberias
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
@@ -35,6 +37,7 @@ import app.fortyseah.zmanim.ui.model.How
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.zmanimCardTitle
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
@@ -43,6 +46,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Instant
 
 class LuachModelTest {
     private val app = TestApp()
@@ -55,7 +59,8 @@ class LuachModelTest {
                 listOf("today-strip-hinted", "zmanim-preset", "chanukah-lighting", "today-tiles") +
                 listOf("today-tiles-pinned", "today-tile-size", "today-tile-shows", "today-tiles-fade") +
                 listOf("today-tiles-lift", "today-tiles-rearrange", "today-may-lead", "today-seen-cards") +
-                listOf("alerts", "alerts-asked", "alerts-never-sleeping"),
+                listOf("alerts", "alerts-asked", "alerts-never-sleeping") +
+                listOf("netz-by-height", "place-of-height", "height"),
             LuachSetting.entries.map { it.key },
         )
 
@@ -124,6 +129,43 @@ class LuachModelTest {
         model.removePlace(london)
         assertEquals(listOf(brooklyn), app.open().savedPlaces())
     }
+
+    /** Shkiah today and its alert's next ring, by the place he goes by now. */
+    private fun LuachModel.shkiah(): Pair<Instant?, Instant> {
+        val place = checkNotNull(locations.place)
+        val row = zmanim(place.dateOf(now()), place).rows.single { it.title == Zman.SUNSET.title }
+        return row.at to nextRings(Alert("synthetic", AlertOf.OfZman(Zman.SUNSET), 0), 1).single().at
+    }
+
+    @Test
+    fun byHeightShkiahAndItsAlertAreLaterUntilHeGoesToTheNextPlace() =
+        runBlocking {
+            val model = app.openAt(tzfat)
+            val level = model.shkiah()
+            model.shitos.byHeight = true
+            assertEquals(level, model.shkiah(), "before the height is known")
+            model.learnHeight(tzfat)
+            val high = model.shkiah()
+            assertTrue(checkNotNull(high.first) > checkNotNull(level.first) && high.second > level.second, "$high")
+            assertEquals(high, app.open().shkiah(), "the height is kept")
+
+            model.pickPlace(jerusalem)
+            assertNull(model.shitos.clock.heightOf(jerusalem), "another town's height is not this one's")
+            model.learnHeight(jerusalem)
+            assertNotNull(model.shitos.clock.heightOf(jerusalem))
+            model.shitos.pick(ZmanimPreset.ALL.last())
+            assertTrue(model.shitos.byHeight, "a preset is of shitos, and leaves the height")
+        }
+
+    @Test
+    fun outsideEretzYisroelAndBelowTheSeaNoHeightIsOffered() =
+        runBlocking {
+            for (place in listOf(brooklyn, tiberias)) {
+                val model = app.openAt(place)
+                model.learnHeight(place)
+                assertNull(model.shitos.clock(byHeight = true).heightOf(place), "$place")
+            }
+        }
 
     @Test
     fun aCityHePickedStaysWhenThePhoneFindsHimElsewhere() {

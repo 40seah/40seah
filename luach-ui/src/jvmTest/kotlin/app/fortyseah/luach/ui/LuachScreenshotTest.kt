@@ -12,6 +12,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FONT_SCALES
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.scrollToFoot
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapInPullDown
@@ -22,6 +23,7 @@ import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.nearThePole
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
@@ -60,7 +62,9 @@ class LuachScreenshotTest : LuachScreenshots() {
                 app("${name.lowercase()}-$suffix", rtl, model(page))
             }
             alertPages().forEach { (name, open) -> app("$name-$suffix", rtl, open, height = WHOLE_PAGE) }
-            HelpTopic.entries.forEach { app("help-${it.name.lowercase()}-$suffix", rtl, model(LuachPage.Help(it))) }
+            HelpTopic.entries.forEach { topic ->
+                app("help-${topic.name.lowercase()}-$suffix", rtl, model(LuachPage.Help(topic)), height = WHOLE_PAGE)
+            }
             val zmanim = listOf(LuachZman.DAWN, LuachZman.MISHEYAKIR, LuachZman.LATEST_EATING_CHAMETZ)
             (zmanim.map(ZmanimTable::key) + CalendarTime.entries.map { it.key }).forEach { key ->
                 app("${key.replace('.', '-')}-$suffix", rtl, model(LuachPage.OfZman(key)))
@@ -71,6 +75,10 @@ class LuachScreenshotTest : LuachScreenshots() {
                 app("chanukah-$day-$suffix", rtl, evening, height = WHOLE_PAGE)
             }
             app("card-zmanim-changed-$suffix", rtl, changed(), height = WHOLE_PAGE)
+            app("card-zmanim-height-$suffix", rtl, onAMountain(), height = WHOLE_PAGE + WHOLE_PAGE)
+            app("tab-zmanim-height-$suffix", rtl, erevShabbosOnAMountain(), height = WHOLE_PAGE)
+            val sheet = erevShabbosOnAMountain().apply { openZman = Zman.SUNSET to LocalDate(2027, 1, 1) }
+            app("sheet-height-$suffix", rtl, sheet)
             app("place-of-the-phone-$suffix", rtl, model(LuachPage.Card.PLACE, followsPhone = true))
             val day = model(LuachPage.Home(LuachTab.LUACH)).apply { luachDay = LocalDate(2027, 4, 21) }
             app("day-card-$suffix", rtl, day, height = WHOLE_PAGE)
@@ -124,6 +132,16 @@ class LuachScreenshotTest : LuachScreenshots() {
             goBy("66-seasonal-minutes", LuachZman.MISHEYAKIR)
         }
 
+    /** Settings, Zmanim, or another [page] in a town where he can go by its height, and does. */
+    private fun onAMountain(
+        page: LuachPage = LuachPage.Card.ZMANIM,
+        now: String = "2026-12-28T11:20",
+    ) = model(page, now).apply { goByHeightOf(tzfat) }
+
+    /** The day's zmanim there, with candle lighting and a tzeis that are some minutes from the level shkiah. */
+    private fun erevShabbosOnAMountain() =
+        onAMountain(LuachPage.Home(LuachTab.ZMANIM), "2027-01-01T03:00").apply { goBy("120-minutes") }
+
     /** The first run, once it knows his place. */
     private fun answered() =
         TestApp().open().apply {
@@ -158,6 +176,11 @@ class LuachScreenshotTest : LuachScreenshots() {
                 val newAlert = LuachPage.OfAlert(ALERTS.first(), isNew = true)
                 whole("alert-picker", model(), page = { AlertCard(it, newAlert) }) {
                     risen(it, it.tapText(string(Res.string.alert_zman), it.settle(0)))
+                }
+                whole("height", onAMountain(), page = { CardOf(LuachPage.Card.ZMANIM, it, tzfat, it.now()) }) {
+                    val opened = it.settle(0)
+                    it.scrollToFoot()
+                    it.settle(opened)
                 }
                 whole("passed", model()) { it.tapText(string(Res.string.zmanim_passed, "4"), it.settle(0)) }
                 whole("answer", answered())
@@ -197,7 +220,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                     "place" to named(model()) { PlacePage(it, onBack = {}) },
                 ) +
                 listOf(LuachPage.Card.ZMANIM, LuachPage.Card.CHANUKAH, LuachPage.Card.HELP).associate { card ->
-                    "$card".lowercase() to named(model()) { CardOf(card, it, brooklyn, it.now()) }
+                    "$card".lowercase() to named(onAMountain()) { CardOf(card, it, tzfat, it.now()) }
                 } +
                 alertPages().mapValues { (_, model) ->
                     named(model) {
@@ -214,11 +237,12 @@ class LuachScreenshotTest : LuachScreenshots() {
                 } +
                 mapOf(
                     "zmanim-changed" to named(changed()) { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) },
-                    "help-chanukah" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.CHANUKAH) } },
-                    "help-alerts" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.ALERTS) } },
-                    "help-rounding" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.ROUNDING) } },
+                    "by-height" to named(erevShabbosOnAMountain()) { ZmanimTab(it, tzfat, it.now(), Modifier) },
                     "preset" to named(model()) { PresetQuestion(it, it.progress(SetupStep.PRESET), onBack = {}) },
-                ),
+                ) +
+                HelpTopic.entries.associate { topic ->
+                    "help-${topic.name.lowercase()}" to named(model()) { CardPage("", {}) { HelpPage(topic) } }
+                },
         ) { name, window, fontScale, scene ->
             // The largest text on the smallest phone leaves some words no room beside a time.
             val hasRoom = window != TestWindow.TINY || fontScale < LARGEST_FONT
