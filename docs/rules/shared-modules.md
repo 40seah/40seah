@@ -2,7 +2,7 @@
 
 Both apps are built on these, so a change here reaches both.
 
-Source: ADRs 0039, 0107, 0110, 0112, 0115 and 0132, CONTRIBUTING.md "Shared helpers before boilerplate".
+Source: ADRs 0039, 0107, 0110, 0112, 0115, 0132 and 0146, CONTRIBUTING.md "Shared helpers before boilerplate".
 `SharedModulesTest` and `StringsTest` check part of this.
 
 - `places` (a place, the city list and its search), `zmanim` (times, Hebrew dates, the minhag groups), `store` (the database, the change
@@ -10,10 +10,11 @@ Source: ADRs 0039, 0107, 0110, 0112, 0115 and 0132, CONTRIBUTING.md "Shared help
   language), `calendar-ui` (the month calendar, with what an app adds to a day passed in), `zmanim-ui` (the zmanim page,
   and the user's place: finding, keeping and picking it), `diagnostics` (Report a problem and debug mode), `shell` (an
   app's frame: its theme, how its pages move, its back stack, what its model knows of being on screen, its clock, What's
-  new, Settings' frame with its search, the language card and the app's version) and the test-only `screenkit` (drawing
-  support for screen tests) are the shared modules. They hold no niddah rule and no niddah text, in code, names,
-  comments or strings: not niddah, hefsek, mikvah, bedikah, shailah, vest, kavua, sighting, stain, spotting, tevilah
-  or their plurals, and not inside a name such as `hefsekDeadline`. "Onah" is the one word allowed.
+  new, Settings' frame with its search, the language card, the app's version, and setting and showing its notifications)
+  and the test-only `screenkit` (drawing support for screen tests) are the shared modules. They hold no niddah rule and no
+  niddah text, in code, names, comments or strings: not niddah, hefsek, mikvah, bedikah, shailah, vest, kavua, sighting,
+  stain, spotting, tevilah or their plurals, and not inside a name such as `hefsekDeadline`. "Onah" is the one word
+  allowed.
 - Nor do they hold either app's own words or colors. An app passes them in, as the zmanim app passes its palette to
   `AppTheme` and its names of the zmanim through `LocalZmanNames`. What is left from before the second app is 40seah's
   `Palette.of` in `design`, which a theme given no palette takes, and the full report's words in `diagnostics`, which

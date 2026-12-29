@@ -43,7 +43,7 @@ abstract class AppState(
 /** What [read] asks the phone, asked again on the way back from its prompt or its settings, or once [found] changes. */
 @Composable
 fun <T> AppState.rememberFromPhone(
-    found: Any?,
+    found: Any? = null,
     read: () -> T,
 ): T {
     val focused = LocalWindowInfo.current.isWindowFocused

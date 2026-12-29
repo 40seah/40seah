@@ -47,3 +47,8 @@ class PermissionPrompt(
 /** The app's page in the phone's Settings: its permissions, and whether Android may pause it. */
 fun Context.appPage(): Intent =
     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null))
+
+/** Opens the first of [pages] this phone has. */
+fun Context.openFirst(vararg pages: Intent) {
+    for (page in pages) if (runCatching { startActivity(page) }.isSuccess) return
+}

@@ -23,4 +23,10 @@
     <string name="about_source">קוד המקור ב־GitHub</string>
     <string name="about_privacy">מדיניות פרטיות</string>
     <string name="about_license">חינמי וקוד פתוח ברישיון GPL-3.0. שמות המקומות מ־GeoNames (geonames.org), ברישיון CC BY 4.0.</string>
+
+    <!-- What the phone must allow for reminders -->
+    <string name="notif_keep">להמשיך לקבל אותן גם אם לא אפתח את האפליקציה זמן מה</string>
+    <string name="notif_keep_how">בדף הבא, כבו את המתג של אפליקציות שלא בשימוש.</string>
+    <string name="notif_never_sleeping">סמסונג: הוספה לאפליקציות שלא נכנסות למצב שינה</string>
+    <string name="notif_never_sleeping_added">הוספתי</string>
 </resources>

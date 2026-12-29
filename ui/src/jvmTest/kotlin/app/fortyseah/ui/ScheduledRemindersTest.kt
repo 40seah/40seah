@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.string
+import app.fortyseah.shell.NotificationText
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
@@ -23,7 +24,6 @@ import app.fortyseah.ui.model.ReminderText
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notify_backup
 import app.fortyseah.ui.res.notify_public
-import app.fortyseah.ui.text.NotificationText
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.text.ScheduledReminder
 import app.fortyseah.ui.text.backupReminders
@@ -230,14 +230,6 @@ class ScheduledRemindersTest {
         assertEquals(setOf(BackupReminders.SAMSUNG), model.reminders.backupsNeeded(false, hasNeverSleepingList = true))
         model.setFlag(Flag.NEVER_SLEEPING, true)
         assertEquals(setOf(BackupReminders.PAUSED), model.reminders.backupsNeeded(true, hasNeverSleepingList = true))
-    }
-
-    @Test
-    fun theFirstLineIsTheTitle() {
-        val text = NotificationText("Shabbos\nApart from 4 PM\nHefsek before candles", "Shabbos")
-        assertEquals("Shabbos", text.title)
-        assertEquals("Apart from 4 PM Hefsek before candles", text.body)
-        assertEquals("", NotificationText("Reminder", "Reminder").body)
     }
 
     private companion object {

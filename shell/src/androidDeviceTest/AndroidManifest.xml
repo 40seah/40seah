@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- To show the tests' own notifications. With no permission for exact alarms, each may come early or late. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+</manifest>

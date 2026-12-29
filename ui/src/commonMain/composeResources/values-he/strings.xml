@@ -592,10 +592,6 @@
     <string name="notif_allow">אישור תזכורות</string>
     <string name="notif_locked">כשהטלפון נעול, כל התראה מציגה רק "תזכורת", "שבת" או "יום טוב".</string>
     <string name="notif_about">תזכורות להפסק טהרה, לעונה ולליל טבילה.</string>
-    <string name="notif_keep">להמשיך לקבל אותן גם אם לא אפתח את האפליקציה זמן מה</string>
-    <string name="notif_keep_how">בדף הבא, כבו את המתג של אפליקציות שלא בשימוש.</string>
-    <string name="notif_never_sleeping">סמסונג: הוספה לאפליקציות שלא נכנסות למצב שינה</string>
-    <string name="notif_never_sleeping_added">הוספתי</string>
     <string name="lead_15m">15 דקות</string>
     <string name="lead_30m">30 דקות</string>
     <string name="lead_1h">שעה</string>

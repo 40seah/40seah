@@ -35,6 +35,12 @@ tasks.register("quick") {
 
 val kotlinTest = libs.kotlin.test
 
+// Tests that need an Android phone share `PhoneTest`, a folder of :testkit's that each compiles for itself: :testkit has no
+// Android build of its own.
+val phoneTests = rootDir.resolve("testkit/src/phoneTest/kotlin")
+val phoneTestRunner = "androidx.test.runner.AndroidJUnitRunner"
+val phoneTestLibraries = listOf(libs.kotlin.test.junit, libs.androidx.test.runner)
+
 // What's new reads each language's changelog, copied from the app's folder among its files (ADR 0073).
 val changelogFolders = mapOf(":ui" to rootDir, ":luach-ui" to rootDir.resolve("zmanimApp"))
 val calculators = providers.gradleProperty("fortyseah.calculators").get().split(',')
@@ -84,7 +90,23 @@ subprojects {
         }
 
         // The multiplatform Android plugin has no lint of its own; an app's lint reads what this one finds.
-        pluginManager.withPlugin("com.android.kotlin.multiplatform.library") { apply(plugin = "com.android.lint") }
+        pluginManager.withPlugin("com.android.kotlin.multiplatform.library") {
+            apply(plugin = "com.android.lint")
+            if (file("src/androidDeviceTest").isDirectory) {
+                configure<org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension> {
+                    targets
+                        .withType<com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget>()
+                        .configureEach { withDeviceTest { instrumentationRunner = phoneTestRunner } }
+                    sourceSets.named("androidDeviceTest") {
+                        kotlin.srcDir(phoneTests)
+                        dependencies {
+                            implementation(project(":testkit"))
+                            phoneTestLibraries.forEach { implementation(it) }
+                        }
+                    }
+                }
+            }
+        }
 
         // Android names Hebrew and Yiddish by their old codes (iw, ji), while the JVM and iOS use he and yi. Each
         // module with text gets values-he and values-yi copied under each old code, and an app's own its changelogs.
@@ -147,6 +169,10 @@ subprojects {
                 }
             }
 
+            // Its tests on a phone (`docker/dev.sh devicetest`), with what every module's share.
+            defaultConfig.testInstrumentationRunner = phoneTestRunner
+            sourceSets.named("androidTest") { kotlin.directories.add(phoneTests.path) }
+
             // What Android compiles ahead of time on install, the same for both apps.
             sourceSets.named("main") { baselineProfiles.directories.add(rootDir.resolve("gradle/baseline").path) }
 
@@ -167,6 +193,11 @@ subprojects {
                 // `check` already runs lint on the debug build; a second pass in the release build finds nothing new.
                 checkReleaseBuilds = false
             }
+        }
+
+        dependencies {
+            phoneTestLibraries.forEach { "androidTestImplementation"(it) }
+            "androidTestImplementation"(project(":testkit"))
         }
 
         // CI's debug builds are named for their pull request and run (0.1.0+pr71.57), or before one exists for their

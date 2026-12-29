@@ -9,7 +9,6 @@ plugins {
 kotlin {
     android {
         namespace = "app.fortyseah.data"
-        withDeviceTest { instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     }
     // The entries, the replay of records and sharing write rows of their own.
     compilerOptions { optIn.add("app.fortyseah.store.StoreParts") }
@@ -21,10 +20,6 @@ kotlin {
             api(project(":engine"))
             api(project(":store"))
             implementation(libs.kotlinx.coroutines.core)
-        }
-        getByName("androidDeviceTest").dependencies {
-            implementation(libs.kotlin.test.junit)
-            implementation(libs.androidx.test.runner)
         }
         jvmTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)

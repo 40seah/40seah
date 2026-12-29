@@ -1,0 +1,197 @@
+package app.fortyseah.shell
+
+import android.Manifest
+import android.app.AlarmManager
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.annotation.ColorRes
+import androidx.annotation.DrawableRes
+import androidx.core.content.edit
+import app.fortyseah.zmanim.instantIn
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.TimeZoneContext
+
+/**
+ * An app's own names for its alarms, and the look of its notifications. The names of a released app never change: an
+ * update finds by them the alarms that the version before it set.
+ */
+class AlarmStyle(
+    val receiver: Class<out AlarmReceiver>,
+    /** The action that shows a notification, the one that plans ahead again, and its button's. */
+    val show: String,
+    val renew: String,
+    val button: String,
+    val channel: String,
+    @param:DrawableRes val icon: Int,
+    @param:ColorRes val color: Int,
+    /** What a tap opens. */
+    val open: (Context) -> Intent,
+)
+
+/**
+ * An app's alarms and the notifications they show. Only request codes are stored: each notification's words ride in its
+ * alarm, so nothing about the user is written.
+ */
+class PhoneAlarms(
+    private val context: Context,
+    internal val style: AlarmStyle,
+) {
+    private val manager = context.getSystemService(AlarmManager::class.java)
+    private val prefs by lazy { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
+    private val lock = Mutex()
+
+    /** Whether the phone lets the app set an alarm for an exact moment. */
+    internal val exactAllowed: Boolean
+        get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
+
+    /** Sets [ahead], asked on the main thread, in place of the last alarms; a daily alarm keeps it rolling. */
+    suspend fun replace(ahead: suspend () -> List<PhoneNotification>) =
+        lock.withLock {
+            val notifications = withContext(Dispatchers.Main) { ahead() }.associateBy { it.code }
+            withContext(Dispatchers.IO) {
+                val set = prefs.getStringSet(CODES, emptySet()).orEmpty()
+                set.forEach { code -> held(code.toInt())?.let { manager.cancel(it) } }
+                val exactAllowed = exactAllowed
+                notifications.values.forEach { set(it, exactAllowed) }
+                prefs.edit { putStringSet(CODES, notifications.keys.map { it.toString() }.toSet()) }
+
+                // Roll the schedule forward once a day.
+                val again = broadcast(RENEW_CODE, receiver(style.renew))
+                manager.set(AlarmManager.RTC, System.currentTimeMillis() + AlarmManager.INTERVAL_DAY, again)
+            }
+        }
+
+    private fun set(
+        notification: PhoneNotification,
+        exactAllowed: Boolean,
+    ) {
+        val at =
+            when (val time = notification.at) {
+                is NotificationTime.At -> time.instant
+                is NotificationTime.OnPhoneClock -> time.time.instantIn(TimeZoneContext.System.currentTimeZone())
+            }
+        val operation = broadcast(notification.code, alarm(notification))
+        val moment = at.toEpochMilliseconds()
+        val window = notification.timing.window(exactAllowed)
+        if (window == null) {
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, moment, operation)
+        } else {
+            manager.setWindow(AlarmManager.RTC_WAKEUP, moment, window.inWholeMilliseconds, operation)
+        }
+    }
+
+    /** What the alarm of [notification] hands [AlarmReceiver], and it to [show]. */
+    internal fun alarm(notification: PhoneNotification): Intent =
+        receiver(style.show)
+            .putExtra(EXTRA_TEXT, notification.text.text)
+            .putExtra(EXTRA_PUBLIC, notification.text.public)
+            .putExtra(EXTRA_ID, notification.code)
+            .apply {
+                notification.until?.let { putExtra(EXTRA_UNTIL, it.toEpochMilliseconds()) }
+                notification.button?.let { values ->
+                    // By hand: androidx's bundleOf is deprecated in favor of this.
+                    putExtra(EXTRA_BUTTON, Bundle().apply { values.forEach(::putString) })
+                }
+            }
+
+    /** Posts the notification of an [alarm] that went off; a locked phone shows only [NotificationText.public]. */
+    internal fun show(
+        alarm: Intent,
+        channelName: String,
+        buttonLabel: String,
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+        val id = alarm.getIntExtra(EXTRA_ID, 0)
+        val words =
+            NotificationText(alarm.getStringExtra(EXTRA_TEXT).orEmpty(), alarm.getStringExtra(EXTRA_PUBLIC).orEmpty())
+        val notifications = context.getSystemService(NotificationManager::class.java)
+        notifications.createNotificationChannel(
+            NotificationChannel(style.channel, channelName, NotificationManager.IMPORTANCE_DEFAULT).apply {
+                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+                setShowBadge(false)
+            },
+        )
+        val open = PendingIntent.getActivity(context, 0, style.open(context), PendingIntent.FLAG_IMMUTABLE)
+        val notification =
+            withAppIcon()
+                .setContentTitle(words.title)
+                .apply { if (words.body.isNotEmpty()) setContentText(words.body) }
+                // Opened, the whole text without the title, which would repeat it and which Android may cut short.
+                .setStyle(Notification.BigTextStyle().setBigContentTitle("").bigText(words.text))
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setPublicVersion(withAppIcon().setContentTitle(words.public).build())
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .apply { if (alarm.hasExtra(EXTRA_BUTTON)) addAction(button(alarm, id, buttonLabel)) }
+                .build()
+        notifications.notify(id, notification)
+    }
+
+    private fun withAppIcon() =
+        Notification
+            .Builder(context, style.channel)
+            .setSmallIcon(style.icon)
+            .setColor(context.getColor(style.color))
+
+    /** The notification's button: the [alarm]'s own values and notification, back to [AlarmReceiver]. */
+    private fun button(
+        alarm: Intent,
+        id: Int,
+        label: String,
+    ): Notification.Action {
+        val pressed = broadcast(id, Intent(alarm).setAction(style.button))
+        return Notification.Action.Builder(null, label, pressed).build()
+    }
+
+    private val PhoneNotification.code: Int get() = key.hashCode()
+
+    private fun receiver(action: String) = Intent(context, style.receiver).setAction(action)
+
+    private fun broadcast(
+        code: Int,
+        intent: Intent,
+    ): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            code,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    /** The alarm set earlier with [code], if any. */
+    private fun held(code: Int): PendingIntent? =
+        PendingIntent.getBroadcast(
+            context,
+            code,
+            receiver(style.show),
+            PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE,
+        )
+
+    /** Released under these names: an alarm set by the version before an update still has them. */
+    internal companion object {
+        const val EXTRA_BUTTON = "done"
+        const val EXTRA_ID = "id"
+        const val EXTRA_UNTIL = "ends"
+        private const val EXTRA_TEXT = "text"
+        private const val EXTRA_PUBLIC = "public"
+
+        private const val PREFS = "alarms"
+        private const val CODES = "codes"
+        private const val RENEW_CODE = 1
+    }
+}
