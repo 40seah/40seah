@@ -389,7 +389,7 @@
     <string name="rav_answer_noted">כפי שהאפליקציה נוהגת</string>
     <string name="rav_take_back_title">לבטל את תשובת הרב?</string>
     <string name="rav_take_back_confirm">לבטל</string>
-    <string name="rav_take_back_text">האפליקציה תחזור לדרך המנהג שנבחר. לא תוכלו להחזיר כאן את תשובת הרב.</string>
+    <string name="rav_take_back_text">האפליקציה תחזור לדרך המנהג שנבחר, ולא תוכלו לבחור כאן שוב את תשובת הרב.</string>
     <string name="missing_bedikah_title">יום %1$s: נעשתה בדיקה?</string>
     <string name="missing_bedikah_checked">כן, בדקתי</string>
     <string name="missing_bedikah_missed">לא, לא בדקתי</string>

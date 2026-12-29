@@ -1,0 +1,16 @@
+{
+  "name": "Custom over General Sephardi: a mikvah night moved for an onah onto Yom Tov night stays on it",
+  "notes": "Synthetic. A sighting on the night of 15 September 2027 and a hefsek on 7 October put mikvah night on the evening of Thursday 14 October, the night of day 30. By this option it moves to Friday evening, the first night of Sukkos, and she immerses then (Taharas Habayis 3, p. רמג). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "custom", "custom-base": "shulchan-aruch", "separation.vest-onah-on-mikvah-night": "moves" },
+  "range": ["2027-10-06", "2027-10-20"],
+  "entries": [
+    { "type": "sighting", "at": "2027-09-15T21:00" },
+    { "type": "hefsek", "at": "2027-10-07T15:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-10-15",
+    "flags": ["mikvah-night-moved-for-onah"],
+    "questions": []
+  }
+}

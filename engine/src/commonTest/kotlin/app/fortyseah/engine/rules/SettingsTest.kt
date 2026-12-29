@@ -57,7 +57,7 @@ class SettingsTest {
                 "separation.hefsek-after-sunset" to "later-day",
                 "separation.sighting-after-sunset" to "earlier-day",
                 "separation.bedikah-from" to "dawn",
-                "separation.missed-bedikah-day" to "add-a-day",
+                "separation.missed-bedikah-day" to "add-a-day-if-checked-between",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "separation.yom-tov-for-a-visitor" to "where-she-is",
                 "separation.vest-onah-on-mikvah-night" to "moves",

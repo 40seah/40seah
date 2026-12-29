@@ -10,7 +10,7 @@ import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.SirugVest
-import app.fortyseah.engine.rules.openForRav
+import app.fortyseah.engine.rules.askedEachTime
 import app.fortyseah.store.recordJson
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
@@ -219,7 +219,7 @@ class SettingsRepositoryTest {
         // Saved while the question was left to her rav (ADR 0087); Chassidish has its own ruling since ADR 0147.
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, RAV_EACH_TIME)
         assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in settings.halachic().openForRav)
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in settings.halachic().askedEachTime)
         settings.saveHalachic(settings.minhagRules())
         assertEquals(RAV_EACH_TIME, settings.ravAnswers()[RavQuestion.ONAH_BEFORE_BEINONIS])
     }

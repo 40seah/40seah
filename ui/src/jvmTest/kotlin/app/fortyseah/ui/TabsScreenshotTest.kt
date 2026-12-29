@@ -27,6 +27,7 @@ import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.color
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.SETTLING_FRAMES
@@ -266,15 +267,15 @@ class TabsScreenshotTest : ScreenshotTests() {
         firstRunShots(suffix, rtl)
     }
 
-    /** The questions for her rav (ADR 0087): one raised by a sighting after sunset, then answered; and none at all. */
+    /** The questions her rav is asked each time (ADR 0156): one raised by a sighting after sunset, then answered. */
     private fun ravShots(
         suffix: String,
         rtl: Boolean,
     ) {
         val store = freshStore(clock).also { it.add(History(brooklyn).apply { sighting("2026-11-10T16:55") }) }
         val model = AppModel(store, platform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
-        lightAndDark("settings-rav-none-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
         model.settings.choosePreset(PresetId.SHULCHAN_ARUCH)
+        model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, RAV_EACH_TIME)
         assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
         model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, "earlier-day")

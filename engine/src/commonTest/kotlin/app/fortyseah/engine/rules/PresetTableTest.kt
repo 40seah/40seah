@@ -29,63 +29,40 @@ class PresetTableTest {
     }
 
     @Test
-    fun oneRowNamesEachQuestionAndLineAndOnlySuchARowLeavesOneToHerRav() {
+    fun oneRowNamesEachLineAndOnlySuchARowLeavesOneToHerRav() {
+        // So no rule is left to him: every minhag has an answer to each (ADR 0156).
         val rows = Presets.table.topics.flatMap { it.rows }
-        val named = rows.mapNotNull { it.leaves }
-        assertEquals((RavQuestion.entries + RavLine.entries).toSet(), named.toSet())
-        assertEquals(named.distinct(), named)
+        assertEquals(RavLine.entries, rows.mapNotNull { it.leaves })
         rows.filter { row -> row.cells.values.any { PresetTable.LEFT_TO_HER_RAV in it.value } }.forEach { row ->
             assertNotNull(row.leaves, row.label)
         }
     }
 
     @Test
-    fun eachPresetLeavesTheseToHerRav() {
-        // Its sefer sends her to a rav or has no ruling (ADR 0147), or the app does not follow it yet (ADR 0154). A child
-        // leaves what its root does, but in a cell of its own.
-        val generalAshkenazi =
-            setOf(
-                RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
-                RavLine.HEFSEK_AFTER_SUNSET,
-                RavLine.ONAH_BEGINS_SOONER,
-            )
-        val shulchanAruch =
-            setOf(
-                RavQuestion.YOM_TOV_FOR_A_VISITOR,
-                RavQuestion.SIGHTING_AFTER_SUNSET,
-                RavLine.SEVEN_DAYS_END_SOONER,
-                RavLine.ONAH_BEGINS_SOONER,
-            )
+    fun onlyATripLeavesAnythingToHerRavInAnyPreset() {
+        // Where the app does not follow her minhag's own sefer yet (ADR 0154). A child leaves what its root does, but
+        // in a cell of its own.
+        val onah = setOf(RavLine.ONAH_BEGINS_SOONER)
+        val both = onah + RavLine.SEVEN_DAYS_END_SOONER
         assertEquals(
             mapOf(
-                PresetId.CHASSIDISH to
-                    setOf(
-                        RavQuestion.YOM_TOV_FOR_A_VISITOR,
-                        RavLine.HEFSEK_AFTER_SUNSET,
-                        RavLine.DAY_30_AFTER_A_DAY_ONSET,
-                        RavLine.ONAH_BEGINS_SOONER,
-                    ),
-                PresetId.GENERAL_ASHKENAZI to generalAshkenazi,
-                PresetId.MORDECHAI_WILLIG to generalAshkenazi,
-                PresetId.CHABAD to setOf(RavQuestion.YOM_TOV_FOR_A_VISITOR, RavLine.ONAH_BEGINS_SOONER),
-                PresetId.SHULCHAN_ARUCH to shulchanAruch,
-                PresetId.OVADIA_YOSEF to
-                    shulchanAruch + RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
-                PresetId.MORDECHAI_ELIYAHU to
-                    setOf(
-                        RavQuestion.SIGHTING_AFTER_SUNSET,
-                        RavQuestion.MISSED_BEDIKAH_DAY,
-                    ),
+                PresetId.CHASSIDISH to onah,
+                PresetId.GENERAL_ASHKENAZI to onah,
+                PresetId.MORDECHAI_WILLIG to onah,
+                PresetId.CHABAD to onah,
+                PresetId.SHULCHAN_ARUCH to both,
+                PresetId.OVADIA_YOSEF to both,
+                PresetId.MORDECHAI_ELIYAHU to emptySet(),
             ),
             PresetId.bases.associateWith { Presets.table.leftToRav(it) },
         )
     }
 
     @Test
-    fun aFixedRowThatNamesNoQuestionOrLineTheAppHasIsRefused() {
-        val heading = PRESET_TABLE.single { it.endsWith(" (`next-thirtieth`)") }
+    fun aFixedRowThatNamesNoLineTheAppHasIsRefused() {
+        val heading = PRESET_TABLE.single { it.endsWith(" (`onah-begins-sooner`)") }
         assertFailsWith<IllegalArgumentException> {
-            PresetTable.parse(edited(heading) { it.replace("next-thirtieth", "next-thirtieths") })
+            PresetTable.parse(edited(heading) { it.replace("onah-begins-sooner", "onah-begins-later") })
         }
     }
 

@@ -385,7 +385,7 @@
     <string name="rav_answer_noted">ווי די עפ טוט עס</string>
     <string name="rav_take_back_title">צוריקנעמען דעם רב׳ס תשובה?</string>
     <string name="rav_take_back_confirm">צוריקנעמען</string>
-    <string name="rav_take_back_text">די עפ גייט צוריק צום מנהג וואס איר האט אויסגעקליבן. איר וועט דא נישט קענען צוריקברענגען זיין תשובה.</string>
+    <string name="rav_take_back_text">די עפ גייט צוריק צום מנהג וואס איר האט אויסגעקליבן, און איר וועט דא נישט קענען נאכאמאל אויסקלויבן זיין תשובה.</string>
     <string name="missing_bedikah_title">טאג %1$s: זענט איר בודק געווען?</string>
     <string name="missing_bedikah_checked">יא, איך בין בודק געווען</string>
     <string name="missing_bedikah_missed">ניין, איך בין נישט בודק געווען</string>

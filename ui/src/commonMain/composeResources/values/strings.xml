@@ -393,7 +393,7 @@
     <string name="rav_answer_noted">As the app does it</string>
     <string name="rav_take_back_title">Take back your rav’s answer?</string>
     <string name="rav_take_back_confirm">Take back</string>
-    <string name="rav_take_back_text">The app goes back to your preset’s way. You can’t bring his answer back here.</string>
+    <string name="rav_take_back_text">The app goes back to your preset’s way, and you won’t be able to choose his answer here again.</string>
     <string name="missing_bedikah_title">Day %1$s: did you check?</string>
     <string name="missing_bedikah_checked">Yes, I checked</string>
     <string name="missing_bedikah_missed">No, I missed it</string>

@@ -44,21 +44,23 @@ internal fun RavQuestionsPage(model: AppModel) {
             { listOf(stringResource(Res.string.rav_take_back_text)) },
         ) {
             model.settings.answerRav(it, null)
-            if (!model.offers(CardKind.RAV)) model.pages.back()
+            if (!model.offers(CardKind.RAV)) model.pages.closeCard(CardKind.RAV)
         }
     if (raised.isNotEmpty()) {
         Section(stringResource(Res.string.rav_open)) {
             raised.forEach { q -> ListRow(questionTitle(q), onClick = { asking = q }) }
         }
     }
-    Section(stringResource(Res.string.rav_answered)) {
-        answers.forEach { (q, answer) ->
-            ListRow(
-                questionTitle(q),
-                detail = ravChangedMark(q, settings),
-                value = answerLabel(answer),
-                onClick = { takeBack(q) },
-            )
+    if (answers.isNotEmpty()) {
+        Section(stringResource(Res.string.rav_answered)) {
+            answers.forEach { (q, answer) ->
+                ListRow(
+                    questionTitle(q),
+                    detail = ravChangedMark(q, settings),
+                    value = answerLabel(answer),
+                    onClick = { takeBack(q) },
+                )
+            }
         }
     }
     asking?.let { q ->

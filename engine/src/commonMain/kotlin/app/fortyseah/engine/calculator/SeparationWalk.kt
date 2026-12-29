@@ -425,9 +425,7 @@ internal class SeparationWalk(
         val visitor = e.place.inIsrael != timesAt.inIsrael
         val secondNightAtHome =
             visitor && e.place.inIsrael && sep.yomTovForAVisitor == YomTovForAVisitor.SECOND_NIGHT_AT_HOME
-        if (visitor && !secondNightAtHome &&
-            listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)
-        ) {
+        if (visitor && listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)) {
             flags += Flag.ask(RavQuestion.YOM_TOV_FOR_A_VISITOR, e.at, e.id)
         }
         val dayEnd = daySeven(sevenDays, timesAt)
