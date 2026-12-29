@@ -591,7 +591,8 @@ beside its own.
   time zone, without, as Today shows it. Never for a notification.
 - `dayNameText`: what people call the day, for Today's date line.
 - `text`: a caution's line and an onah's rule on Today, found by name (`status_caution_<name>`, `reason_<name>`).
-- `onahText`: what Today's Why says of an onah under its name, its times then every reason, one to a line.
+- `onahText`: what Today's Why says of an onah under its name, its times then every reason, one to a line, the place
+  a trip makes it begin or end by among them.
 - `onahTimes`, `onahReasons`: the two apart, the times with their city, for the day card's folding rows.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/text/Term.kt`
@@ -776,8 +777,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   bedikos can be checked off.
 - `snapshot`, `snapshotOf`: the engine's answer for the calendar's place, kept while nothing it depends on changes, and
   one for another place or other entries. Every part asks the engine through these, never with a run of its own.
-- `place`: where the calendar's times are worked out for: where this phone is (`locations.place`), or while it shows
-  another phone's calendar, the city of its latest entry.
+- `place`, `placesLeft`: where the calendar's times are worked out for: where this phone is (`locations.place`), or
+  while it shows another phone's calendar, the city of its latest entry; and the places left on the way there, kept as
+  this phone moves (`left`), for an onah of that trip (ADR 0163).
 - `usualTime`, `entryDay`: the time a hefsek or mikvah of a day is saved at (they have no time row), and the engine's
   `entryDate` of an entry, wherever its day is named (a mikvah entered the morning after is last night's). The first
   is the entry part's and the tests', so it is `internal` and not fenced.
@@ -958,6 +960,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `KeptDays`: the day each entry counts for by one version's answers, and the changed ones that wait.
 - `KeptDaysCodec`, `encode`, `decode`: their stored row.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/PlacesLeftCodec.kt`
+
+- `PlacesLeftCodec`, `encode`, `decode`: the stored row of the places she left.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/RavQuestions.kt` _(selected)_
 
@@ -1192,10 +1198,6 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `BedikahWeekScreen`: the seven days' bedikos, to check off a missed one or ask about one.
 - `MissingBedikahDialog`: asks whether she checked on a day of the seven days with no bedikah recorded.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/today/TravelCaution.kt`
-
-- `TravelCaution`: what 40seah adds to `TravelDialog` when the seven days end sooner where she moved to.
-
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/ZmanimScreen.kt` _(selected)_
 
 - `ZmanRows`, `ZmanLine`: a list of named times, the next one in full ink, and one row of it, for an app that puts
@@ -1240,8 +1242,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `foundPlace`, `chooseDefaultPlace`: the phone found her, or she picked a place. `timesFound` counts the phone's
   reports and `lastFound` is the last, even one not taken.
 - `travel`, `checkTravel`, `stayedInPlace`, `sawTravel`: what the travel window shows, and her answers to it: asks
-  where she is when the phone's clock is another than her place's, or tells her that a found place is on another clock
-  or calls for a caution.
+  where she is when the phone's clock is another than her place's, or tells her that a found place is on another clock.
 - `placeLookup`, `search`: which service searches places, and a search through it with the city list behind it.
 - `askedPhone`: whether the phone's prompt for location was shown before.
 
@@ -1257,12 +1258,11 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/Travel.kt`
 
 - `Travel`, `Ask`, `Moved`: what the travel window says, a question or news.
-- `onAnotherClock`: whether a time zone and a place show another time at a moment.
 - `zoneCity`: the city a time zone is named for, "New York".
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/TravelDialog.kt`
 
-- `TravelDialog`: the window for a `Travel`, with the `caution` its app draws in it.
+- `TravelDialog`: the window for a `Travel`.
 - `CheckTravel`: when to ask: after the phone had time to find her, and as places come in.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/place/BundledPlaces.kt`
@@ -1298,6 +1298,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `dateOf`: the calendar date an instant falls on at a place, such as the date an entry was made on where it was
   made. Use it rather than converting the instant by hand.
+- `onAnotherClock`: whether a time zone and a place show another time at a moment, which makes a move a trip.
 - `inIsrael`: whether a place is in Israel, for one-day Yom Tov and Ateret Torah's zmanim.
 - `LATITUDES`, `LONGITUDES` (internal to places): the degrees a place's coordinates lie in, for `Place`, the city
   list's file and its grid.
@@ -1535,8 +1536,7 @@ keep the exact moment.
 - `Snapshot`: the engine's one answer about the entries at a place and moment (`Engine.snapshot`). Every screen,
   notification and card reads it and only formats it; a missing fact is added here, never worked out beside it.
   - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now, one before the mikvah
-    among them (`beforeMikvah`, `BedikahBeforeMikvah`, also once it is made); `sevenDaysEndSooner`: the caution after
-    travel, even when Today shows something else in its place.
+    among them (`beforeMikvah`, `BedikahBeforeMikvah`, also once it is made).
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `calendarDay`, `restTime`: what kind of day a date
     is, and when Shabbos or Yom Tov begins or ends on it. `occasions`: what reminders can be about.
   - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
@@ -1582,7 +1582,7 @@ keep the exact moment.
   once she entered the mikvah, which keeps her separated until it is answered.
 - `day`, `StatusLine.Dated`: the day a status line names, for opening it in the calendar, carried on the line.
 - `Caution`, `of`, `aboutTonight`: the engine flag Today names, the most pressing first, and the first about mikvah
-  night at a given night.
+  night.
 - `DayName`: what people call the day: the calendar's weekday, or Shabbos, Yom Tov and the night after them.
 - `restEndedBefore`: the last stretch of Shabbos and Yom Tov to end, today or yesterday, on a `HalachicClock`: the day's
   name and what she is asked after it go by it.
@@ -1626,7 +1626,11 @@ keep the exact moment.
 - `RAV_NOTED`, `RAV_EACH_TIME`: his answer to a question that has no rule or had none then, and that he is to be asked
   each time.
 - `askedEachTime`: the questions he is to be asked each time, the only ones the engine raises.
-- `RavLine`: what a preset's cell leaves to her rav, by a line with no answer to save: only after a trip (ADR 0154).
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PlaceLeft.kt`
+
+- `PlaceLeft`, `afterMove`: a place she left for one on another clock and when, and the places left on one trip once
+  she moved again. A move on the same clock, or one put right within the hour, adds none.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
@@ -1641,8 +1645,8 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
 - `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
-  `cell` gives a preset's own cell or its root's, `ruledBy` whose ruling that is or that it is moot, `values` a
-  preset's value of every rule, and `leftToRav` the lines its cells send her to her rav by.
+  `cell` gives a preset's own cell or its root's, `ruledBy` whose ruling that is or that it is moot, and `values` a
+  preset's value of every rule.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 
@@ -1683,7 +1687,11 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/OnahWindows.kt` _(selected)_
 
 - `OnahWindows`: `of` gives an onah's times at a place, widened by the settings.
-- `soonerOnAnotherClock`: whether a time here comes before the same one there on another clock, the case to ask a rav.
+
+### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/OnahsAfterTravel.kt` _(selected)_
+
+- `OnahsAfterTravel`, `KeptWindow`: `of` gives the times an onah is kept where she is, by the setting made longer by a
+  place she left or saw in, which place it begins and ends by, and the onah it begins in (ADR 0163).
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/BeinonisCount.kt` _(selected)_
 
@@ -1752,7 +1760,8 @@ keep the exact moment.
 - `putStart`, `isAtStart`: a shared setting's first value, older than any change so any other replaces it, and whether
   it still has it.
 - `place`, `putPlace`: a place kept for a setting; `putPlace` can remove another in the same transaction.
-- `places`, `putPlaces`: a list of places kept for a setting, such as the cities he saved.
+- `places`, `putPlaces`: a list of places kept for a setting, such as the cities he saved. `StoredPlace` is a place in
+  a row that holds more.
 - `shitos`, `saveShitos`, `resetShitos`: the luach list, kept on the phone, over the starting list its app gives.
 - `all`: every setting kept, for a problem report: this phone's own, and the shared ones too unless it is told not to.
 
@@ -2161,9 +2170,9 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 ### `testkit/src/commonMain/kotlin/app/fortyseah/testing/History.kt`
 
 - `History`: builds entries one line each, in local time at a place, or at an instant recorded at another place;
-  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah, `spotting` one about a spot;
-  `timeline` works it out where she is now; `todayView` is what Today shows at a local time; `snapshot` is the
-  engine's snapshot at an instant, where she is then.
+  `sightingAfterSunset` places one by sunset; `bloodOnBedikah` adds a shailah about a bedikah answered niddah,
+  `spotting` one about a spot; `timeline` works it out where she is now, having `left` other places for it;
+  `todayView` is what Today shows at a local time; `snapshot` is the engine's snapshot at an instant, where she is then.
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.

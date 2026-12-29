@@ -14,8 +14,6 @@ is written once.
   in the engine.
 - **It is checked.** A row whose key the app lacks, a cell that does not name one of its rule's options, or a root
   preset with no cell for a rule fails `PresetTableTest`, and the app refuses to start.
-- **"Left to her rav" is read,** only in a "Fixed in code" row whose heading names a `RavLine` in brackets: a cell
-  whose value says so has the app tell her to ask him about that. No rule is left to him (ADR 0162).
 - **"As the root" is read** where a child's cell opens with it: the ruling is its root's, and Mekoros in the app says so
   and shows the root's source (ADR 0158). A child that rules the same from its own sefer says what it rules first.
 - **"Moot" is read** in a value that does nothing in that preset, where another rule decides or the case never comes. Its
@@ -580,23 +578,23 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 
 ### Fixed in code: Times after travel
 
-- `chassidish`: The open cycle's hefsek deadline, the end of the seven days and mikvah night go by where she is now; a mikvah by nightfall where she immersed, the same for every preset **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
-  - Who holds it: RME DT p. פז [96], each day by its own sunset and sunrise; an onah by sunrise and sunset where she is: Chut Shani, Niddah p. מ [47]. Travel west, she waits for nightfall where she is: for the seven days SSH p. רעט [50386:286], for an onah NG Niddah 85:7. The hefsek deadline, a mikvah judged where she immersed, leaving out moves inside one time zone (read as one UTC offset), and for onahs her latest period's place and the note on the day card only, have no source: the owner's choice
-  - Who holds otherwise: As in the two rows below, for days and onahs a trip made shorter
-- `general-ashkenazi`: The same as Chassidish **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
+- `chassidish`: The open cycle's hefsek deadline, the end of the seven days and mikvah night go by where she is now; a mikvah by nightfall where she immersed, the same for every preset **(owner's decision until it becomes a setting, ADR 0082)**
+  - Who holds it: RME DT p. פז [96], each day by its own sunset and sunrise. Travel west, she waits for nightfall where she is: SSH p. רעט [50386:286]. The hefsek deadline and a mikvah judged where she immersed have no source: the owner's choice
+  - Who holds otherwise: As in the row below for the seven days, and `vestos.onah-after-travel` for an onah on the day of the trip
+- `general-ashkenazi`: The same as Chassidish **(owner's decision until it becomes a setting, ADR 0082)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
-- `chabad`: The same as Chassidish **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
+- `chabad`: The same as Chassidish **(owner's decision until it becomes a setting, ADR 0082)**
   - Who holds it: as Chassidish; TK 17:28, p. שכא [26965:340], for the seven days
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: The same as Chassidish **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
+- `shulchan-aruch`: The same as Chassidish **(owner's decision until it becomes a setting, ADR 0082)**
   - Who holds it: As Chassidish; SA itself says nothing on travel
   - Who holds otherwise: as Chassidish
-- `mordechai-eliyahu`: The same as Chassidish **(owner's decision until it becomes a setting, ADRs 0082 and 0084)**
+- `mordechai-eliyahu`: The same as Chassidish **(owner's decision until it becomes a setting, ADR 0082)**
   - Who holds it: DT p. פז, each day by its own sunset and sunrise
   - Who holds otherwise: as Chassidish
 
-### Fixed in code: Seven clean days that end sooner after a trip (`seven-days-end-sooner`)
+### Fixed in code: Seven clean days that end sooner after a trip
 
 - `chassidish`: She goes by the place where she is, with no hours to make up **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: NG Niddah 59:13, p. תצג [52833:493], from Minchas Yitzchak, Shevet Halevi, Mishneh Halachos and the Papa Rebbe; a whole day lost at the date line she does make up, which the app does not do
@@ -607,35 +605,14 @@ p. סב [71]; KSA 155:2 in KDH, p. תקצז [619], with n. ג). Not modelled.
 - `chabad`: She goes by the place where she is **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: TK 17:28, p. שכא [26965:340]; a whole day lost at the date line does not count, 17:29, p. שכב [341], which the app does not do
   - Who holds otherwise: Wait out the missing hours: Kinyan Torah, as in the Chassidish cell
-- `shulchan-aruch`: She goes by the place where she is; with a note where they end sooner there than where the hefsek was: left to her rav **(owner's decision until it becomes a setting, ADR 0084; the note is still to go, ADR 0154)**
-  - Who holds it: The place where she is, though hours are missing: Minchas Shaul, p. קנב [629877:185] ("אפ"ה עלו לה ספירת נקיים ... דאין לך אלא מקומו ושעתו"). The note: BB 18:10, pp. רכא to רכב [241 to 242]; not the preset's own sefer, which rules without it. A whole day lost at the date line she does make up, p. קנג [186] and pp. קיג to קיד [146 to 147], which the app does not do
+- `shulchan-aruch`: She goes by the place where she is **(owner's decision until it becomes a setting, ADR 0154)**
+  - Who holds it: The place where she is, though hours are missing: Minchas Shaul, p. קנב [629877:185] ("אפ"ה עלו לה ספירת נקיים ... דאין לך אלא מקומו ושעתו"). A whole day lost at the date line she does make up, p. קנג [186] and pp. קיג to קיד [146 to 147], which the app does not do
   - Who holds otherwise: Wait out the missing hours: Kinyan Torah, as in the Chassidish cell
-- `ovadia-yosef`: As the root: left to her rav **(owner's decision until it becomes a setting, ADR 0084; the note is still to go, ADR 0154)**
-  - Who holds it: The place where she is: TH 2, 13:2 note, p. רצו [655321:324] ("מותר לאשה לטבול ולשמש בליל שמיני לפי האופק שבארץ ישראל ... שאין לדון בזה אלא אחר מקומה ושעתה"). The note: BB 18:10, pp. רכא to רכב [241 to 242]; not his own sefarim, which rule without it. For a day lost at the date line, YT 184:26, p. קיא [115]
+- `ovadia-yosef`: As the root **(owner's decision until it becomes a setting, ADR 0154)**
+  - Who holds it: The place where she is: TH 2, 13:2 note, p. רצו [655321:324] ("מותר לאשה לטבול ולשמש בליל שמיני לפי האופק שבארץ ישראל ... שאין לדון בזה אלא אחר מקומה ושעתה"). For a day lost at the date line, YT 184:26, p. קיא [115]
   - Who holds otherwise: as the root
 - `mordechai-eliyahu`: She goes by the place where she is **(owner's decision until it becomes a setting, ADR 0147)**
   - Who holds it: DT p. פז [96]: each day by its own sunset and sunrise
-  - Who holds otherwise: as the root
-
-### Fixed in code: An onah that begins sooner after a trip (`onah-begins-sooner`)
-
-- `chassidish`: It is kept by the place where she is, with a note where it begins sooner there than where her latest period was: left to her rav **(owner's decision until it becomes a setting, ADR 0084; its sefer's ruling is still to be built, ADR 0154)**
-  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]
-  - Who holds otherwise: Kept until it has ended in both places: NG Niddah 85:7, p. תשמט [52834:205], where a rav may be lenient in need, and which the preset follows where BB says to ask. An interval by both places, and a date by the place where she is: Migdalos Merkachim YD 35, p. קמד [28094:148]. Kept on into the night after for the hours that complete a whole onah: Shevet HaLevi 4:98:3, p. קלב [106851:139] ("כשיעור שעות משלימות עונה שלמה"), who writes it as a doubt and leans to it. In doubt: Mishpatecha L'Yaakov CM 6, p. קלו [149]
-- `general-ashkenazi`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084; its sefer's ruling is still to be built, ADR 0154)**
-  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]; not SSH, which the preset follows, and whose ruling is beside this
-  - Who holds otherwise: Where the trip made the onah short, she keeps on to complete a whole onah: SSH 184:2:7, p. שפ [387] ("יש לחוש להחמיר להשלים הפרש השעות"), and p. יז [24], 184:2 n. ו ("כשיעור הבדל השעות להשלים עונה שלמה"), from Shevet HaLevi 4:98:3, p. קלב [106851:139]. That is until it has ended in the place she left too: Shiurim B'Hilchos Taharah 2:16, p. ז [163089:9]. When her vest day comes in another country, a date by the place where she is, and an interval by both places: Chayei Halevi 184:23, p. נח [637248:60], from Migdalos Merkachim YD 35, which the preset is to follow for an onah she has whole there, by the owner's decision (ADR 0154)
-- `chabad`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084; the note is still to go, ADR 0154)**
-  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]; no clear ruling found in a Chabad sefer. Hendel ch. 3, ו, p. 121 [85199:120], speaks only of a whole day lost at the date line
-  - Who holds otherwise: By the place where she is alone, it seems ("לכאו'"): an article in Kovetz Divrei Torah 3, p. 61 [27740:60], from SAH 184 s.k. 12. Kept until it has ended in both places: NG Niddah 85:7, p. תשמט [52834:205], where a rav may be lenient in need. An interval by both places, and a date by the place where she is: Migdalos Merkachim YD 35, p. קמד [28094:148]. Kept on into the night after for the hours that complete a whole onah: Shevet HaLevi 4:98:3, p. קלב [106851:139] ("כשיעור שעות משלימות עונה שלמה"), who writes it as a doubt and leans to it. In doubt: Mishpatecha L'Yaakov CM 6, p. קלו [149]
-- `shulchan-aruch`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084; its sefer's ruling is still to be built, ADR 0154)**
-  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]; not the preset's own sefarim, whose ruling is beside this
-  - Who holds otherwise: Kept until it has ended in both places, east or west: its own sefarim, Minchas Shaul, p. רפח [629877:321], and Divrei Benayahu siman 5, p. לו [148338:62], both from ROY; the first names no limit, and the second quotes ROY's, that going east it is only for a vest kavua
-- `ovadia-yosef`: As Chassidish: left to her rav **(owner's decision until it becomes a setting, ADR 0084; its sefer's ruling is still to be built, ADR 0154)**
-  - Who holds it: Ask a rav: BB siman 9 after n. יא, pp. צו to צז [116 to 117]; not his own sefarim, whose ruling is beside this
-  - Who holds otherwise: Kept until it has ended in both places: his own sefarim, TH 1, 2:19 and its note, pp. קכז to קכט [655320:177 to 179]; THK 2:23, p. לח [37]. For a vest that is not kavua he is lenient when she went east: YT 184:25, p. קיא [115]; not for onah beinonis, as Kovetz HaEzer, p. 43 [194165:42], brings him
-- `mordechai-eliyahu`: It is kept by the place where she is **(owner's decision until it becomes a setting, ADR 0147)**
-  - Who holds it: DT p. פז [96]: by the sunset and sunrise where she is
   - Who holds otherwise: as the root
 
 ### Note: `chassidish`
@@ -727,6 +704,27 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 - `mordechai-eliyahu`: Not followed (`NOT_KEPT`) **(owner's decision 7)**
   - Who holds it: Not discussed (searched "י"ב שעות", "12 שעות", "שתים עשרה שעות", "אביאסף": none on this). His onah is the whole day or night, "אף אם יש לה שעה קבועה לראיה" (DT p. נח [67]; DTH 6:1, p. 90 [88]). KSA 155:1, which KDH leaves without a note on this: "אסורה כל היום עד הלילה"; BY 184
   - Who holds otherwise: Bach; Shach 184:7
+
+### `vestos.onah-after-travel`: An onah and a trip to another time zone
+
+- `chassidish`: It lasts until it has ended in both places, the one she left and the one where she is (`ENDED_IN_BOTH_PLACES`). In this and every other cell a trip counts only where it changes the clock (one UTC offset is one clock), and hours are not counted
+  - Who holds it: NG Niddah 85:7, p. תשמט [52834:205], where a rav may be lenient in need, and who has her wait for nightfall where she is after travel west; the preset follows it as BB siman 9 after n. יא, pp. צו to צז [116 to 117], says to ask a rav (ADR 0154). An onah goes by sunrise and sunset where she is: Chut Shani, Niddah p. מ [47]. That a move on one clock is no trip has no source: the owner's choice (ADR 0154)
+  - Who holds otherwise: Only by the place where she is, it seems ("לכאו'"): an article in Kovetz Divrei Torah 3, p. 61 [27740:60], from SAH 184 s.k. 12. An interval by both places, and a date by the place where she is: Migdalos Merkachim YD 35, p. קמד [28094:148]. Kept on into the night after for the hours that complete a whole onah: Shevet HaLevi 4:98:3, p. קלב [106851:139] ("כשיעור שעות משלימות עונה שלמה"), who writes it as a doubt and leans to it. In doubt: Mishpatecha L'Yaakov CM 6, p. קלו [149]
+- `general-ashkenazi`: Where the trip cut it short, it lasts until it has ended in both places. One she has whole where she is goes by that place, and an interval by the place where she saw too, until her next period (`CUT_SHORT_OR_INTERVAL`)
+  - Who holds it: SSH 184:2:7, p. שפ [387] ("יש לחוש להחמיר להשלים הפרש השעות"), and p. יז [24], 184:2 n. ו ("כשיעור הבדל השעות להשלים עונה שלמה"), from Shevet HaLevi 4:98:3, p. קלב [106851:139]. That is until it has ended in the place she left too: Shiurim B'Hilchos Taharah 2:16, p. ז [163089:9]. When her vest day comes in another country, a date by the place where she is, and an interval by both places: Chayei Halevi 184:23, p. נח [637248:60], from Migdalos Merkachim YD 35, by the owner's decision (ADR 0154)
+  - Who holds otherwise: as Chassidish; until it has ended in both places, whether or not it was short: NG Niddah 85:7
+- `chabad`: It goes by the place where she is (`ONLY_WHERE_SHE_IS`) **(owner's decision, ADR 0154)**
+  - Who holds it: No clear ruling found in a Chabad sefer. It seems so ("לכאו'") from SAH 184 s.k. 12, in an article in Kovetz Divrei Torah 3, p. 61 [27740:60]. Hendel ch. 3, ו, p. 121 [85199:120], speaks only of a whole day lost at the date line
+  - Who holds otherwise: Until it has ended in both places: NG Niddah 85:7, p. תשמט [52834:205]. The rest as Chassidish
+- `shulchan-aruch`: It lasts until it has ended in both places, whatever the vest (`ENDED_IN_BOTH_PLACES`)
+  - Who holds it: Minchas Shaul, p. רפח [629877:321], and Divrei Benayahu siman 5, p. לו [148338:62], both from ROY; the first names no limit, and the second quotes ROY's, that it is only for a vest kavua
+  - Who holds otherwise: as Chassidish
+- `ovadia-yosef`: It lasts until it has ended in both places, for a vest kavua and onah beinonis only (`ENDED_IN_BOTH_KAVUA_AND_BEINONIS`)
+  - Who holds it: TH 1, 2:19 and its note, pp. קכז to קכט [655320:177 to 179]; THK 2:23, p. לח [37]. For a vest that is not kavua he is lenient about waiting past sunset where she is, wherever the sun sets sooner than in the place she left: YT 184:25, p. קיא [687329:115] ("ומיהו בוסת שאינו קבוע, נראה שיש להקל"); not for onah beinonis, as Kovetz HaEzer, p. 43 [194165:42], brings him
+  - Who holds otherwise: as the root
+- `mordechai-eliyahu`: It goes by the place where she is (`ONLY_WHERE_SHE_IS`)
+  - Who holds it: DT p. פז [96]: by the sunset and sunrise where she is
+  - Who holds otherwise: as the root
 
 ### `time.dawn`: Dawn, for a day onah or a bedikah from dawn and the end of mikvah night
 

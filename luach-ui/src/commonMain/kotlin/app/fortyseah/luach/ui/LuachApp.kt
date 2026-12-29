@@ -121,7 +121,6 @@ private fun Pages(
     if (travel != null && open != LuachPage.Card.PLACE) {
         TravelDialog(
             travel,
-            caution = {},
             onUpdate = { model.pages.push(LuachPage.Card.PLACE) },
             onStayed = model.locations::stayedInPlace,
             onSeen = model.locations::sawTravel,

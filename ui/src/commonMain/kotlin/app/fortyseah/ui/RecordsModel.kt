@@ -134,7 +134,9 @@ class RecordsModel internal constructor(
 
     /** A full problem report as of now (ADR 0049), with exact places and times. */
     suspend fun report(): Report =
-        core.now().let { Report(reportedApp, problemSections(store, sharing, calendar.place(), it), made = it) }
+        core.now().let {
+            Report(reportedApp, problemSections(store, sharing, calendar.place(), calendar.placesLeft(), it), made = it)
+        }
 
     /** A name for the export that says nothing about what the app is for. */
     fun exportName(): String = "$APP_NAME-${core.now().utcDate()}.$APP_NAME"

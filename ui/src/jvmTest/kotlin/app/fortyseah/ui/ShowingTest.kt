@@ -748,7 +748,7 @@ class ShowingTest {
 
     @Test
     fun whatHisPhoneKeptAboutACalendarGoesWithEachChangeOfIt() {
-        val ofTheCalendar = listOf(PhoneValue.TO_CONFIRM, PhoneValue.ENTRY_DAYS)
+        val ofTheCalendar = listOf(PhoneValue.TO_CONFIRM, PhoneValue.ENTRY_DAYS, PhoneValue.PLACES_LEFT)
 
         fun keepAll() {
             ofTheCalendar.forEach { his.settings.put(it, JsonPrimitive("any")) }

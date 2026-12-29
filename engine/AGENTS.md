@@ -22,8 +22,8 @@ Source: CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048, 0
 - Every question (the day of a moment, a count, a deadline, a period's end, when she is separated) has exactly one
   function, and everything else is derived from it. Before writing a calculation, find the one that answers it; a
   second way to the same answer, even a matching one, is a bug.
-- `Engine.computeTimeline` stays one pure function of entries, settings and place: no clock, no I/O, no platform
-  call, no stored result. A rule change recalculates history; it never migrates stored results.
+- `Engine.computeTimeline` stays one pure function of entries, settings, her place and the places she left: no
+  clock, no I/O, no platform call, no stored result. A rule change recalculates history; it never migrates stored results.
 - The engine flags a case it cannot decide (a pending shailah, bein hashmashos, a missing entry). It never guesses.
 - Every preset's values are read from `docs/presets/presets.md`, never written in code, but for what
   the owner fixed there until it becomes a setting (ADRs 0082 and 0122). Rule classes have no
@@ -40,10 +40,10 @@ Source: CONTRIBUTING.md "Before you start", ADRs 0011, 0031, 0041, 0044, 0048, 0
   entries one by one: niddah, the seven days, before the mikvah, permitted, and each period's cycle. What of them sets
   vestos it hands to `VestRecord`. `KavuaPatterns` and `KavuaFinder` find the vest kavuas and follow each as a
   `SetKavua`, `VestosProjection` works out the onahs with their reasons, `MikvahNightOnahs` what an onah does on mikvah
-  night, and `OnahBuilder` the onahs of the timeline. `Flows`, `MonthDates`, `BeinonisCount` and `OnahWindows` answer
-  what several steps ask. A new rule goes into the step it belongs to; a question two steps ask gets one function, in
-  the class both read. A step reads another's lists and never writes them: show a list as `List`, `Set` or `Map`
-  over a field only its class can change.
+  night, and `OnahBuilder` the onahs of the timeline, each as long as `OnahsAfterTravel` says after a trip. `Flows`,
+  `MonthDates`, `BeinonisCount` and `OnahWindows` answer what several steps ask. A new rule goes into the step it
+  belongs to; a question two steps ask gets one function, in the class both read. A step reads another's lists and
+  never writes them: show a list as `List`, `Set` or `Map` over a field only its class can change.
 - The flags are one set, kept in the order the steps raise them, and the timeline sorts them by their time. So the
   order of the steps decides which of two notes at the same moment comes first: keep it.
 - A fact tells a time to the minute: a deadline or a start by `roundedEarlier`, what permits by `roundedLater`, an onah

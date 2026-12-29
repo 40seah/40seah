@@ -130,6 +130,9 @@ class TodayViewTest {
         assertEquals(Caution.VEST_ON_MIKVAH_NIGHT_ASK_RAV, Caution.of(warnings))
     }
 
+    /** Synthetic: when flags came up, where the time does not matter. */
+    private val flaggedAt = Instant.parse("2026-12-06T02:00:00Z")
+
     @Test
     fun ofTwoLinesTheOneThatAsksComesFirstButAHefsekThatDidNotCountBeforeBoth() {
         fun first(vararg kinds: FlagKind) = Caution.of(kinds.map { Flag(it, flaggedAt) })
@@ -274,11 +277,6 @@ class TodayViewTest {
         assertTrue(later.lines.none { it is StatusLine.Cautioned })
     }
 
-    /** Synthetic: flags of a second hefsek after travel. */
-    private val flaggedAt = Instant.parse("2026-12-06T02:00:00Z")
-    private val soonerAfterTravel =
-        listOf(Flag(FlagKind.HEFSEK_AGAIN, flaggedAt), Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, flaggedAt))
-
     @Test
     fun theCautionMostNeedingARavIsNamedWhateverItsTime() {
         val at = flaggedAt
@@ -291,14 +289,6 @@ class TodayViewTest {
         val day31 = Flag(FlagKind.DAY_31_ON_MIKVAH_NIGHT, at)
         assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(moved, day31)))
         assertEquals(Caution.DAY_31_ON_MIKVAH_NIGHT, Caution.of(listOf(day31)))
-        // A second hefsek after travel: the question for her rav comes before "another hefsek".
-        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.of(soonerAfterTravel))
-    }
-
-    @Test
-    fun theSevenDaysEndingSoonerIsAboutMikvahNightOnlyWhereItWasNotMoved() {
-        assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.aboutTonight(soonerAfterTravel, night = flaggedAt))
-        assertNull(Caution.aboutTonight(soonerAfterTravel, night = flaggedAt + 1.days))
     }
 
     @Test

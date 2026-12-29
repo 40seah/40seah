@@ -1,0 +1,22 @@
+{
+  "name": "R. Mordechai Eliyahu: onah beinonis on the day of a flight goes by the place where she is",
+  "notes": "Synthetic. The day of 28 December, day 30, ends at about 16:40 in Jerusalem, when it is 9:40 in Brooklyn, and at about 16:35 in Brooklyn. DT p. 87. Her two bedikos are made in it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-eliyahu" },
+  "movedTo": {
+    "place": { "lat": 31.7683, "lng": 35.2137, "tz": "Asia/Jerusalem", "label": "Jerusalem" },
+    "at": "2026-12-28T03:00"
+  },
+  "range": ["2026-12-28", "2026-12-28"],
+  "entries": [
+    { "type": "sighting", "at": "2026-11-29T10:00" },
+    { "type": "hefsek", "at": "2026-12-03T15:00" },
+    { "type": "mikvah", "at": "2026-12-10T20:00" },
+    { "type": "bedikah", "at": "2026-12-28T08:00" },
+    { "type": "bedikah", "at": "2026-12-28T09:15" }
+  ],
+  "expect": {
+    "onahs": { "day of 2026-12-28": ["beinonis30"] },
+    "separatedBy": { "2026-12-28T09:30": "onah", "2026-12-28T10:30": null, "2026-12-28T16:00": null }
+  }
+}

@@ -51,7 +51,6 @@
     <string name="status_caution_hefsek_too_early">[הפסק טהרה](hefsek) לפני היום המוקדם ביותר אינו נחשב</string>
     <string name="status_caution_hefsek_not_clean">[בדיקה](bedikah) ביום ההפסק לא הייתה נקייה · צריך [הפסק טהרה](hefsek) חדש</string>
     <string name="status_caution_hefsek_late">[הפסק הטהרה](hefsek) היה אחרי השקיעה · הוא נחשב רק ליום הבא</string>
-    <string name="status_caution_seven_days_end_sooner_here">[שבעה נקיים](seven_clean_days) מסתיימים כאן מוקדם יותר מאשר במקום שבו נעשה [הפסק הטהרה](hefsek) · יש לשאול [רב](rav)</string>
     <string name="status_caution_hefsek_again">[הפסק טהרה](hefsek) נוסף · [שבעה נקיים](seven_clean_days) נספרים מהאחרון</string>
     <string name="status_caution_bein_hashmashos">[הראייה](sighting) הייתה ב[בין השמשות](bein_hashmashos) · היא נחשבת כראייה בלילה</string>
     <string name="status_caution_onah_on_mikvah_night">עונת [אור זרוע](or_zarua) חלה ב[ליל הטבילה](mikvah_night) · יש לשאול [רב](rav)</string>
@@ -128,7 +127,6 @@
 
     <string name="day_entries">רישומים</string>
     <string name="day_times">זמנים</string>
-    <string name="onah_sooner_here">[עונה](onah) מתחילה כאן מוקדם יותר מאשר במקום שבו הייתה [הראייה](sighting) האחרונה שלך · יש לשאול [רב](rav)</string>
     <string name="times_approximate">הזמנים כאן משוערים: השמש אינה מגיעה לכל הזוויות הנדרשות.</string>
     <string name="day_counts">יום %1$s מהראייה ב־%2$s</string>
     <string name="day_intervals">הפלגות קודמות, מהאחרונה: %1$s ימים</string>
@@ -140,6 +138,8 @@
     <string name="why_haflagah_onahs">[הפלגה](haflagah): %1$s עונות מ[ההפסק](hefsek) שאחרי [הראייה](sighting) ב־%2$s</string>
     <string name="why_or_zarua">[אור זרוע](or_zarua), העונה שלפני · %1$s</string>
     <string name="why_bedikah_onah">[העונה שלפני](bedikah_onah), כי בבדיקות נמצא דם באותו מרחק זמן לפני הראיות · %1$s</string>
+    <string name="why_begins_by_place">מתחילה לפי הזמנים של %1$s, בגלל נסיעה</string>
+    <string name="why_ends_by_place">נמשכת עד שהסתיימה גם לפי הזמנים של %1$s, בגלל נסיעה</string>
     <string name="why_earlier_entry">רישום קודם</string>
     <string name="calendar_key_niddah">נדה</string>
     <string name="calendar_key_seven_days">שבעה נקיים</string>
@@ -424,6 +424,16 @@
     <string name="rule_time_twelve_hours_short">הרחבה לשתים עשרה שעות</string>
     <string name="option_kept">נוהגים</string>
     <string name="option_not_kept">לא נוהגים</string>
+    <string name="rule_vestos_onah_after_travel">עונה ונסיעה לאזור זמן אחר</string>
+    <string name="rule_vestos_onah_after_travel_short">נסיעה</string>
+    <string name="option_only_where_she_is">לפי המקום שבו את נמצאת</string>
+    <string name="option_only_where_she_is_short">לפי המקום</string>
+    <string name="option_ended_in_both_places">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות</string>
+    <string name="option_ended_in_both_places_short">עד הסוף בשני המקומות</string>
+    <string name="option_ended_in_both_kavua_and_beinonis">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות, רק לוסת קבוע ולעונה בינונית</string>
+    <string name="option_ended_in_both_kavua_and_beinonis_short">רק קבוע ובינונית</string>
+    <string name="option_cut_short_or_interval">עונה שהתקצרה בגלל הנסיעה נמשכת עד שהסתיימה בשני המקומות, והפלגה היא גם לפי מקום הראייה האחרונה</string>
+    <string name="option_cut_short_or_interval_short">אם התקצרה, והפלגה</string>
     <string name="rule_vestos_bein_hashmashos_onset">ראייה בין השקיעה לצאת הכוכבים</string>
     <string name="rule_vestos_bein_hashmashos_onset_short">ראייה בין השמשות</string>
     <string name="option_night_only">ראייה בלילה</string>
