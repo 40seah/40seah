@@ -2,7 +2,7 @@ package app.fortyseah.engine.rules
 
 /**
  * What a cell of [PresetTable] may leave to her rav: what her minhag's own sefer does not settle (ADR 0147), or where
- * the app cannot follow it yet (ADR 0154).
+ * the app does not follow it yet (ADR 0154).
  */
 sealed interface LeftToRav {
     val name: String
