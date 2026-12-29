@@ -52,7 +52,7 @@ internal class IosPlatform private constructor(
     /** Updates the place if location was already allowed, and whether notifications are. */
     override fun onReturn() {
         locator.onReturn()
-        IosReminders.refreshAllowed()
+        IosReminders.notifications.refreshAllowed()
     }
 
     // Entries or settings may have changed: the reminders follow.
@@ -64,9 +64,9 @@ internal class IosPlatform private constructor(
         job.finishedInBackground()
     }
 
-    override val notificationsAllowed: Boolean? get() = IosReminders.allowed
+    override val notificationsAllowed: Boolean? get() = IosReminders.notifications.allowed
 
-    override fun requestNotifications() = IosReminders.request()
+    override fun requestNotifications() = IosReminders.notifications.request { planAhead() }
 }
 
 /** What the app's `Info.plist` says for [key], or "" where it says nothing. */

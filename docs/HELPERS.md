@@ -1961,6 +1961,11 @@ multiplatform module has (root `build.gradle.kts`).
 - `AlarmApp`: what an app's `Application` gives it: whether one may still show, the channel's name, the button, and
   `planAhead`.
 
+### `shell/src/iosMain/kotlin/app/fortyseah/shell/IosNotifications.kt`
+
+- `IosNotifications`, `start`, `replace`, `allowed`, `refreshAllowed`, `request`: the same on the iPhone: whether iOS lets
+  the app notify, its prompt for it, the notifications set ahead, and their button. 40seah's is in `IosReminders`.
+
 ### `shell/src/androidMain/kotlin/app/fortyseah/shell/AppActivity.kt`
 
 - `AppActivity`: an app's one activity: draws its screens edge to edge, gives its model the phone while it is open, and
