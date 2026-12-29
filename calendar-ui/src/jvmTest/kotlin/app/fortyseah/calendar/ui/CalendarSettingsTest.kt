@@ -4,7 +4,7 @@ import app.fortyseah.calendar.ui.model.CalendarView
 import app.fortyseah.calendar.ui.model.CalendarViewSetting
 import app.fortyseah.calendar.ui.model.HolidayLevel
 import app.fortyseah.calendar.ui.model.calendarView
-import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.settingsIn
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
@@ -12,7 +12,7 @@ import kotlin.test.assertEquals
 
 /** What the calendar shows, kept on the phone. */
 class CalendarSettingsTest {
-    private val settings = freshStore().settings
+    private val settings = settingsIn()
 
     @Test
     fun whatTheCalendarShowsIsKept() {

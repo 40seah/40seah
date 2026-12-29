@@ -4,8 +4,9 @@ import app.fortyseah.places.Place
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.london
 import app.fortyseah.testing.TestSetting
-import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.emptyStore
 import app.fortyseah.testing.homePlace
+import app.fortyseah.testing.settingsIn
 import app.fortyseah.testing.startingShitos
 import app.fortyseah.zmanim.LuachZman
 import kotlinx.serialization.json.JsonArray
@@ -19,8 +20,8 @@ import kotlin.test.assertNull
 import kotlin.time.Instant
 
 class StoredSettingsTest {
-    private val store = freshStore()
-    private val settings: StoredSettings = store.settings
+    private val store = emptyStore()
+    private val settings = settingsIn(store)
 
     @Test
     fun perPhoneSettingsAreStoredButNotLogged() {

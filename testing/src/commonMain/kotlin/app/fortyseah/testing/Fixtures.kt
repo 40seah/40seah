@@ -1,22 +1,16 @@
 package app.fortyseah.testing
 
 import app.cash.sqldelight.db.SqlDriver
-import app.fortyseah.data.LocalStore
-import app.fortyseah.data.OFFERED_SHITOS
-import app.fortyseah.data.RecordsFile
-import app.fortyseah.data.STARTING_SHITOS
 import app.fortyseah.places.Place
 import app.fortyseah.store.Setting
 import app.fortyseah.store.SettingScope
+import app.fortyseah.store.Store
+import app.fortyseah.store.StoredSettings
 import app.fortyseah.store.db.FortyseahDatabase
-import app.fortyseah.store.recordJson
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
 import app.fortyseah.zmanim.instantIn
 import kotlinx.datetime.LocalDateTime
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.jsonObject
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -81,22 +75,14 @@ class TestClock(
 /** An empty in-memory database with no tables, on each platform. */
 expect fun emptyDriver(): SqlDriver
 
-/** A store on an in-memory database of its own, with the current schema. */
-fun freshStore(clock: Clock = TestClock()): LocalStore =
-    LocalStore(emptyDriver().also { FortyseahDatabase.Schema.create(it) }, clock)
+/** A new database in memory, with the current schema. */
+fun freshDriver(): SqlDriver = emptyDriver().also { FortyseahDatabase.Schema.create(it) }
 
-/** Restores here the backup file [from] writes. */
-fun LocalStore.restoreFrom(from: LocalStore) = RecordsFile.apply(this, RecordsFile.write(from))
+/** The shared store of an app of no kind, on an in-memory database of its own. */
+fun emptyStore(clock: Clock = TestClock()): Store = Store(freshDriver(), clock)
 
-/** Puts [note] on the answer of the shailah [id], beside the shailah's own note, as one was saved before ADR 0069. */
-fun LocalStore.noteOnAnswer(
-    id: String,
-    note: String,
-) = transaction {
-    val row = db.entriesQueries.byId(id).executeAsOne()
-    val extras = recordJson.parseToJsonElement(row.payload).jsonObject + ("answer-note" to JsonPrimitive(note))
-    db.entriesQueries.upsert(row.copy(payload = JsonObject(extras).toString()))
-}
+/** The settings kept in [store], whose luach starts with [startingShitos]. */
+fun settingsIn(store: Store = emptyStore()): StoredSettings = StoredSettings(store) { startingShitos }
 
 /** A made-up setting, one of the phone's own unless [scope] says otherwise. */
 class TestSetting(
@@ -110,11 +96,13 @@ val homePlace = TestSetting("home-place")
 /** Every luach time with all its shitos on. */
 val everyShita: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { it.shitos }
 
-/** 40seah's [OFFERED_SHITOS], for the tests of shared modules, which cannot see its `app.fortyseah.data`. */
-val offeredShitos: Map<LuachZman, List<Shita>> = OFFERED_SHITOS
+/** A made-up choice of luach times with their shitos, as an app has that does not offer them all. */
+val offeredShitos: Map<LuachZman, List<Shita>> =
+    listOf(LuachZman.DAWN, LuachZman.MIDDAY, LuachZman.PLAG_HAMINCHA).associateWith { it.shitos }
 
-/** Every luach time's starting shitos: what a phone shows before any is chosen. */
-val startingShitos: Map<LuachZman, List<Shita>> = LuachZman.entries.associateWith { STARTING_SHITOS[it].orEmpty() }
+/** Every luach time with those on at first: the first shita of each of [offeredShitos], and none of the others. */
+val startingShitos: Map<LuachZman, List<Shita>> =
+    LuachZman.entries.associateWith { offeredShitos[it].orEmpty().take(1) }
 
 /** On a Shabbos in Brooklyn after the Baal HaTanya's tzeis, before Shabbos is out. */
 const val EARLY_TZEIS = "2027-01-02T17:15"

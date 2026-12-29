@@ -14,7 +14,6 @@ import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
-import app.fortyseah.testing.startingShitos
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.PastPeriod
@@ -463,11 +462,12 @@ class SettingsModelJvmTest {
     @Test
     fun theLuachListNeverTouchesTheMinhag() {
         val model = model()
+        val atFirst = model.settings.shitos()
         model.settings.setShitos(LuachZman.MIDDAY, emptyList())
         model.settings.setShitos(LuachZman.DAWN, LuachZman.DAWN.shitos)
         assertEquals(Presets.of(PresetId.NEW_PHONE), model.settings.halachic())
         assertEquals(emptyList(), model.settings.shitos().getValue(LuachZman.MIDDAY))
         model.settings.resetShitos()
-        assertEquals(startingShitos, model.settings.shitos())
+        assertEquals(atFirst, model.settings.shitos())
     }
 }

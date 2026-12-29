@@ -14,7 +14,7 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
   it can be merged. The CLA text and the bot that collects signatures will be set up before the first outside
   pull request is accepted.
 - **Halachic rules** change only with a source and with test cases, as [AGENTS.md](AGENTS.md#halachic-rules) says.
-- **Speed tests** measure CPU time with `fastestCpuTime` (in `testkit/src/jvmMain`), never wall-clock time or a
+- **Speed tests** measure CPU time with `fastestCpuTime` (in `testing/src/jvmMain`), never wall-clock time or a
   fixed number of samples: CI runs many Gradle tasks at once, which only ever slows a run down, so the test passes
   as soon as one run fits the budget and fails only when none does. Budgets go through `scaledBudget`, which
   scales them by how much slower the machine runs a fixed reference workload than the machine the budgets were
@@ -28,14 +28,14 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
    (AGENTS.md). Nothing is pushed or merged to `main` except releases.
 2. Run Gradle and the app only through `docker/dev.sh`, never on the host (see
    [docker/README.md](docker/README.md)); the iPhone app is the exception and builds on a Mac (README.md). Run
-   `docker/dev.sh quick` before each push: ktlint and every test that runs on the JVM (zmanim and place lookup,
-   the engine, storage and the screens). `docker/dev.sh gradle ktlintFormat` fixes most style problems.
-   `docker/dev.sh gradle check` adds Android lint and the license check.
-   The pre-push hook (turn it on once per clone with `git config core.hooksPath .githooks`) still runs
-   `./gradlew quick` on the host; skip it with `git push --no-verify` after `docker/dev.sh quick` has passed.
-3. CI is the gate, and it stays short by not repeating work (see "What runs where" below). Push a finished piece
-   of work in one push: every push to a branch starts a run and cancels the one before it (except on `develop`
-   and `main`).
+   `docker/dev.sh ci` before each push: what CI's Linux jobs check on a branch (see "What runs where" below). What
+   has not changed since it last passed is not run again. The pre-push hook runs it too, in seconds when it has just
+   passed; turn it on once per clone with `git config core.hooksPath .githooks`.
+   While you work, `docker/dev.sh quick` runs ktlint and the JVM tests alone, and
+   `docker/dev.sh gradle ktlintFormat` fixes most style problems.
+3. CI checks every pull request again, and it stays short by not repeating work (see "What runs where" below). Push a
+   finished piece of work in one push: every push to a branch starts a run and cancels the one before it (except on
+   `develop` and `main`).
 4. Record any decision that affects the architecture, privacy or rules as a new file in `docs/adr/`.
 5. To release 40seah, bump `versionName` and `versionCode` in `androidApp/build.gradle.kts`, `MARKETING_VERSION` (equal to
    `versionName`) and `CURRENT_PROJECT_VERSION` in `iosApp/project.yml`, and add the version's section to
@@ -50,16 +50,16 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
 
 ## What runs where
 
-| Check | Before a push (`quick`) | CI, every push | CI, merges to `develop` and `main` |
+| Check | Before a push (`docker/dev.sh ci`) | CI, every push | CI, merges to `develop` and `main` |
 | --- | --- | --- | --- |
 | ktlint | yes | yes | yes |
 | JVM tests (places, zmanim, store, engine, data, design, calendar-ui, zmanim-ui, diagnostics, shell, ui, luach-ui, city list tool) | yes | yes | yes |
 | Two phones syncing over the relay itself (`RealRelayTest`) | by hand ([docker/README.md](docker/README.md#the-relay)) | yes | yes |
-| KosherJava comparison | sample | sample, full when zmanim code changes | the same |
+| KosherJava comparison | full | sample, full when zmanim code changes | the same |
 | Database migration check | yes | yes | yes |
-| Relay tests (Deno, in a container) | | when `relay/` or `ci.yml` changes | the same |
-| Android lint, license check | | yes | yes |
-| Debug app build, iOS code compiles | | when their code changes | when their code changes |
+| Relay tests (Deno, in a container) | yes | when `relay/` or `ci.yml` changes | the same |
+| Android lint, license check | yes | yes | yes |
+| Debug app build, iOS code compiles | yes | when their code changes | when their code changes |
 | Release build with R8 | | | yes |
 | Pull request into `main` comes from `develop` (required) | | pull requests into `main` | |
 | Signed release, tag and GitHub release, then the release recorded in `develop` | | | merges to `main` only |
