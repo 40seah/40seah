@@ -102,7 +102,7 @@ class PropertyTest {
         val vestos =
             custom.vestos.copy(
                 yomHachodeshMissingDay = MissingMonthDay.SKIP,
-                kavuaActivation = KavuaActivation.CONFIRM_ALL,
+                sirugVest = SirugVest.THREE_PERIODS,
             )
         assertEquals(base, h.timeline(from, to, custom.copy(vestos = vestos)).periods)
     }

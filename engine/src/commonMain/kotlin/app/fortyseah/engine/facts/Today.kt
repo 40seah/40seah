@@ -268,9 +268,6 @@ sealed interface StatusLine {
         val missing: MissingBedikah,
     ) : StatusLine
 
-    /** A pattern looks like a vest kavua and waits for her answer, in Settings. */
-    data object KavuaSuggested : StatusLine
-
     /** Something in the entries of this period she may need to fix or ask about. */
     data class Cautioned(
         val caution: Caution,
@@ -419,10 +416,6 @@ internal fun todayView(
         }
         if (lines.size > 1) lines.subList(1, lines.size).clear()
         lines += line
-    }
-    if (status.kind == PeriodKind.PERMITTED && status.kavuaSuggestions.isNotEmpty()) {
-        // Her answer is needed before the onahs can be right.
-        second(StatusLine.KavuaSuggested)
     }
     val afterBedikah = status.separatedBy == null && status.bedikahFirst != null
     if (afterBedikah) second(StatusLine.BedikahFirst)

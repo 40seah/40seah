@@ -1,0 +1,22 @@
+{
+  "name": "Chassidish: a date that steps is a vest kavua in full from the fourth period",
+  "notes": "Synthetic. The periods of fixture 136 and a fourth, on 18 Tammuz, 23 July (Bneh Beisecha 29:1). Only the next step is kept, 19 Av, 22 August, with the onah before it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chassidish" },
+  "range": ["2027-07-28", "2027-09-10"],
+  "entries": [
+    { "type": "sighting", "at": "2027-04-22T10:00" },
+    { "type": "sighting", "at": "2027-05-23T10:00" },
+    { "type": "sighting", "at": "2027-06-22T10:00" },
+    { "type": "sighting", "at": "2027-07-23T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-08-21": ["or-zarua"],
+      "day of 2027-08-22": ["kavua-dilug-hachodesh"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["dilug-hachodesh:15:1:day:1:lechumra", "dilug-hachodesh:15:1:day:1"],
+    "questions": []
+  }
+}

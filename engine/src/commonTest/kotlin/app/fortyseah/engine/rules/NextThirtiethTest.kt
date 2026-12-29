@@ -72,12 +72,10 @@ class NextThirtiethTest {
             }
         // Like any other (NG Niddah 94:5, p. תתנג); its fourth 30th came with no period since.
         val full = kavuahs(PresetId.CHASSIDISH).single()
-        assertNull(full.pattern.lechumraBy)
-        assertTrue(full.cancelsOnahBeinonis)
+        assertFalse(full.pattern.lechumra)
         // Only lechumra (as BB 10:9 n. יא keeps one).
         val lechumra = kavuahs(PresetId.GENERAL_ASHKENAZI).single()
         assertEquals(RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH, lechumra.pattern.lechumraBy)
-        assertFalse(lechumra.cancelsOnahBeinonis)
         // None, as only months in a row set one (TK 24:35 to 36, pp. תריד to תרטו).
         assertTrue(kavuahs(PresetId.CHABAD).isEmpty())
     }
@@ -121,14 +119,8 @@ class NextThirtiethTest {
             },
         )
         val sirug = History().apply { sightings("10:00", "$sivan30", "$tishrei30", "$adarI30") }
-        assertTrue(
-            sirug
-                .timeline(
-                    "$sivan30",
-                    "$adarI30",
-                ).kavuaSuggestions
-                .any { it.kind == KavuaKind.SIRUG && it.value == 30 },
-        )
+        val found = sirug.timeline("$sivan30", "$adarI30").kavuahs.map { it.pattern.kind to it.pattern.value }
+        assertTrue(KavuaKind.SIRUG to 30 in found, "$found")
     }
 
     @Test
@@ -138,13 +130,12 @@ class NextThirtiethTest {
         val adarI28 = date(5784, HebrewMonth.ADAR, 28)
         // 30 Tishrei, 29 Shevat, 28 Adar I: Shevat is past the three months the dilug still searches, so no dilug.
         val far = History().apply { sightings("10:00", "$tishrei30", "$shevat29", "$adarI28") }
-        val suggested = far.timeline("$tishrei30", "$adarI28").kavuaSuggestions
-        assertTrue(suggested.none { it.kind == KavuaKind.DILUG_YOM_HACHODESH })
+        val found = far.timeline("$tishrei30", "$adarI28").kavuahs
+        assertTrue(found.none { it.pattern.kind == KavuaKind.DILUG_YOM_HACHODESH })
         // 27 Tammuz, 28 Av, 29 Elul: the next is due on 30 Tishrei, and nothing is due after it.
         val tammuz27 = date(5783, HebrewMonth.TAMMUZ, 27)
         val elul29 = date(5783, HebrewMonth.ELUL, 29)
         val dilug = History().apply { sightings("10:00", "$tammuz27", "${date(5783, HebrewMonth.AV, 28)}", "$elul29") }
-        dilug.decide(dilug.timeline("$tammuz27", "$elul29").kavuaSuggestions.single(), KavuaChoice.ACCEPTED)
         val t = dilug.timeline("2023-10-01", "2024-06-30")
         assertEquals(
             listOf("day of $tishrei30"),

@@ -65,19 +65,8 @@ class GoldenFixtureTest {
                     aboutSpotting = o["aboutSpotting"]?.jsonPrimitive?.boolean ?: false,
                 )
             }
-        val decisions =
-            json["kavuaDecisions"]
-                ?.jsonArray
-                ?.map { d ->
-                    val o = d.jsonObject
-                    KavuaDecision(
-                        o.str("key"),
-                        KavuaChoice.valueOf(o.str("choice").uppercase()),
-                        o["cancelsOnahBeinonis"]?.jsonPrimitive?.boolean,
-                    )
-                }.orEmpty()
         val range = json.getValue("range").jsonArray.map { LocalDate.parse(it.jsonPrimitive.content) }
-        val t = Engine.computeTimeline(entries, settings.copy(kavuaDecisions = decisions), place, range[0], range[1])
+        val t = Engine.computeTimeline(entries, settings, place, range[0], range[1])
         val expect = json.getValue("expect").jsonObject
 
         expect["cycles"]?.jsonArray?.let { cycles ->
@@ -134,20 +123,16 @@ class GoldenFixtureTest {
             val at = place.at(time)
             assertEquals(by.jsonPrimitive.contentOrNull?.uppercase(), t.separatedBy(at)?.name, "separated at $time")
         }
-        expect["kavuaSuggestions"]?.let {
-            assertEquals(
-                it.list(),
-                t.kavuaSuggestions.map { k ->
-                    k.key
-                },
-                "suggestions",
-            )
-        }
-        expect["kavuahs"]?.let { assertEquals(it.list(), t.kavuahs.map { k -> k.pattern.key }, "kavuahs") }
+        expect["kavuahs"]?.let { assertEquals(it.list(), t.kavuahs.map { k -> k.pattern.name() }, "kavuahs") }
         expect["mikvahNight"]?.let {
             assertEquals(it.jsonPrimitive.content, t.mikvahNightDate()?.toString(), "mikvah night")
         }
     }
+
+    /** A pattern as a fixture names it: its kind, value, step and onah, and the first sighting that set it. */
+    private fun KavuaPattern.name(): String =
+        listOf(kind.key, value, step, onah.name.lowercase(), sightingIds.first()).joinToString(":") +
+            (if (inOnahs) ":onahs" else "") + if (lechumra) ":lechumra" else ""
 
     private fun JsonObject.num(key: String) = getValue(key).jsonPrimitive.double
 

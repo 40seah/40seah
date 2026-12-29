@@ -13,7 +13,6 @@
     { "type": "sighting", "at": "2027-05-26T10:00" },
     { "type": "sighting", "at": "2027-06-23T10:00" }
   ],
-  "kavuaDecisions": [{ "key": "weekday:4:0:day:1", "choice": "accepted" }],
   "expect": {
     "onahs": {
       "night of 2027-07-17": ["or-zarua"],

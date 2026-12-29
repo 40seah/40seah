@@ -58,7 +58,11 @@ class SephardiPresetsTest {
         assertEquals(emptyList(), t.slots())
         assertEquals("day of $fourth" to true, t.checks.single().run { slot.toString() to bedikahMissing })
         assertEquals(emptyList(), t.ravQuestions())
-        assertTrue(t.kavuahs.single().run { pattern.bedikahAlone && !cancelsOnahBeinonis })
+        assertTrue(
+            t.kavuahs
+                .single()
+                .pattern.bedikahAlone,
+        )
 
         fun lines(at: String) = h.todayView("${fourth}T$at", rme).lines
         assertNull(h.status("${fourth}T10:00", rme).separatedBy)
@@ -588,10 +592,10 @@ class SephardiPresetsTest {
 
     @Test
     fun threeCyclesOf32OrMoreDropDay30AndTheDateButKeepTheHaflagah() {
-        val h = History().apply { sightings("10:00", "2027-01-01", "2027-02-01", "2027-03-05", "2027-04-07") }
-        val t = h.timeline("2027-04-08", "2027-05-12", rme)
-        assertEquals(listOf("day of 2027-05-10"), t.slots())
-        assertEquals(listOf("haflagah34"), t.kinds("day of 2027-05-10"))
+        val h = History().apply { sightings("10:00", "2027-01-01", "2027-02-03", "2027-03-07", "2027-04-10") }
+        val t = h.timeline("2027-04-11", "2027-05-16", rme)
+        assertEquals(listOf("day of 2027-05-14"), t.slots())
+        assertEquals(listOf("haflagah35"), t.kinds("day of 2027-05-14"))
         // Day 31 is inside the range he keeps all three dates for (DT p. 76).
         val inside = History().apply { sightings("10:00", "2027-01-01", "2027-01-31", "2027-03-04", "2027-04-04") }
         assertTrue("beinonis30" in inside.timeline("2027-04-05", "2027-05-10", rme).kinds("day of 2027-05-03"))

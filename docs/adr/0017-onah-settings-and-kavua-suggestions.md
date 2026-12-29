@@ -3,7 +3,8 @@
 - Status: Accepted; the defaults are Chassidish since [0028](0028-chassidish-preset.md); most of its settings, the onah
   edges and the suggest-patterns switch among them, are fixed in code since [0031](0031-booklet-rules-fixed-in-code.md);
   amended by [0086](0086-the-stricter-side-until-her-rav-answers.md), which keeps a vest kavua kept only lechumra
-  with no acceptance
+  with no acceptance, and by [0152](0152-the-app-sets-every-vest-kavua-by-itself.md), where no
+  pattern is hers to accept
 - Date: 2026-12-13
 
 ## Context

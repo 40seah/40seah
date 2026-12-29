@@ -1,0 +1,22 @@
+{
+  "name": "General Sephardi: a date that steps is kept lechumra from the third period",
+  "notes": "Synthetic. The example of Shulchan Aruch 189:7: 15 Nissan, 16 Iyar and 17 Sivan 5787. Some say that three set it, and he keeps their view lechumra, so 18 Tammuz, 23 July, is kept. Beside it are the vestos of the last period: day 30 on 21 July, and the haflagah of 31 days with 17 Tammuz on 22 July. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "shulchan-aruch" },
+  "range": ["2027-07-10", "2027-07-31"],
+  "entries": [
+    { "type": "sighting", "at": "2027-04-22T10:00" },
+    { "type": "sighting", "at": "2027-05-23T10:00" },
+    { "type": "sighting", "at": "2027-06-22T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-07-21": ["beinonis30"],
+      "day of 2027-07-22": ["haflagah31", "hachodesh"],
+      "day of 2027-07-23": ["kavua-dilug-hachodesh"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["dilug-hachodesh:15:1:day:1:lechumra"],
+    "questions": []
+  }
+}

@@ -1083,9 +1083,9 @@ class OnahRulesTest {
         assertEquals(PeriodKind.NIDDAH, t.periods.first().kind)
         assertTrue("haflagah20" in t.kinds("day of 2027-08-16"))
         assertTrue("beinonis30" in t.kinds("day of 2027-08-26"))
-        assertTrue(t.kavuahs.isEmpty() && t.kavuaSuggestions.isEmpty(), "never toward a vest kavua")
+        assertTrue(t.kavuahs.isEmpty(), "never toward a vest kavua")
         val chabad = h.timeline("2027-07-28", "2027-08-31", Presets.of(PresetId.CHABAD))
-        assertTrue(chabad.kavuahs.isEmpty() && chabad.kavuaSuggestions.isEmpty(), "nor for Chabad")
+        assertTrue(chabad.kavuahs.isEmpty(), "nor for Chabad")
         // By the Chassidish default, they set a vest kavua kept lechumra, beside onah beinonis (BB 22 s.k. יב).
         val lechumra = h.timeline("2027-07-28", "2027-08-31")
         assertEquals(listOf("kavua-haflagah20"), lechumra.kinds("day of 2027-08-16"))

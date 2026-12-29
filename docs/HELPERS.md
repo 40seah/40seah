@@ -582,8 +582,6 @@ beside its own.
   for any other night.
 - `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
   "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
-- `kavuaText`: a kavua pattern in words.
-- `askedOnly`: that a pattern is kept only lechumra, or asks only for a bedikah; null for a vest kavua in full.
 - `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM"; its day alone for a type with no time of its own, and
   "Thursday night, Dec 17" for a mikvah.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
@@ -1727,7 +1725,6 @@ keep the exact moment.
 - `hint`: a one-time hint's "shown" call, null once shown. In a screen, `rememberHint` reads it.
 - `text`: the text a setting holds, or null when it holds none. `readAs` reads any other value, null when it cannot.
 - `time`, `putTime`: a moment kept for a setting, to the millisecond.
-- `under`: every setting whose key starts with a prefix, by the rest of its key.
 - `putAll`: saves several settings in one transaction.
 - `putOrRemove`: saves a value, or removes the row when it is null; `saveRows` does so for a whole table, such as the
   zmanim's.
@@ -2120,7 +2117,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `MemoryRelay`: a relay in memory that a test can make fail, forget a box, lose a request or its answer, or hold one
   (`before`, `after`, `holdRequests`), or do late what a phone gave up (`landLate`, `loseGivenUp`); its `calls`.
 - `AppStopped`: thrown where `MemoryRelay.stopBefore` closes the app.
-- `addEveryKind`, `DELETED_ENTRY`, `SAMPLE_KAVUA`: fills a store with every kind of change, and with what is never shared.
+- `addEveryKind`, `DELETED_ENTRY`: fills a store with every kind of change, and with what is never shared.
 - `withUnknownType`, `withUnknownField`, `inANewerFormat`: a record or a sealed file as a later version might write it.
 - `fileThatSets`: a records file that sets one of the phone's own settings, as a false calendar or a false file might.
 - `workings`: all that the engine works out from a store, as text, to compare two phones.

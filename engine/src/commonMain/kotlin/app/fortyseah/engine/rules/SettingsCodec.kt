@@ -245,9 +245,6 @@ object SettingsCodec {
             hachodesh.choice<MissingMonthDay>("missing-30th", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
-            ves.choice<KavuaActivation>("kavua-activation", {
-                it.kavuaActivation
-            }, { r, v -> r.copy(kavuaActivation = v) }),
             ves.choice<BesideKavua>("beside-kavua", { it.besideKavua }, { r, v -> r.copy(besideKavua = v) }),
             ves.choice<KavuaUprooting>(
                 "kavua-uprooting",
@@ -261,6 +258,7 @@ object SettingsCodec {
             ves.choice<WeekdayVest>("weekday-vest", {
                 it.weekdayVest
             }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST, { WeekdayVest.THREE_PERIODS }),
+            ves.choice<SirugVest>("sirug-vest", { it.sirugVest }, { r, v -> r.copy(sirugVest = v) }),
             life.choice<PregnancyStops>("in-pregnancy", {
                 it.pregnancyStops
             }, { r, v -> r.copy(pregnancyStops = v) }),

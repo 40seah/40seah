@@ -12,9 +12,6 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaDecision
-import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
@@ -48,9 +45,6 @@ class History(
     val entries = mutableListOf<Entry>()
 
     fun at(localDateTime: String): Instant = place.at(localDateTime)
-
-    /** The user's answers to suggested kavua patterns, passed to every calculation. */
-    val kavuaDecisions = mutableListOf<KavuaDecision>()
 
     fun add(
         type: EntryType,
@@ -108,15 +102,6 @@ class History(
         dates: List<LocalDate>,
     ) = dates.forEach { sighting("${it}T$time") }
 
-    /** Answers a suggested pattern, as the user does. */
-    fun decide(
-        pattern: KavuaPattern,
-        choice: KavuaChoice,
-        cancelsOnahBeinonis: Boolean? = null,
-    ) {
-        kavuaDecisions += KavuaDecision(pattern.key, choice, cancelsOnahBeinonis)
-    }
-
     fun hefsek(t: String) = add(EntryType.HEFSEK, t)
 
     fun bedikah(t: String) = add(EntryType.BEDIKAH, t)
@@ -152,7 +137,7 @@ class History(
         from: LocalDate,
         to: LocalDate,
         where: Place = place,
-    ): Timeline = Engine.computeTimeline(entries, withDecisions(settings), where, from, to)
+    ): Timeline = Engine.computeTimeline(entries, settings, where, from, to)
 
     fun timeline(
         from: String,
@@ -168,7 +153,7 @@ class History(
     fun status(
         now: Instant,
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
-    ): Status = Engine.status(entries, withDecisions(settings), place, now)
+    ): Status = Engine.status(entries, settings, place, now)
 
     /** What Today shows at [now], a local time in its place. */
     fun todayView(
@@ -181,13 +166,7 @@ class History(
         now: Instant,
         settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH),
         where: Place = place,
-    ): Snapshot = Engine.snapshot(entries, withDecisions(settings), where, now)
-
-    private fun withDecisions(settings: HalachicSettings) =
-        settings.copy(
-            kavuaDecisions =
-                settings.kavuaDecisions + kavuaDecisions,
-        )
+    ): Snapshot = Engine.snapshot(entries, settings, where, now)
 }
 
 /** Saves [history] in this store as she would enter it: the type, time and place of each entry, and a shailah's own. */

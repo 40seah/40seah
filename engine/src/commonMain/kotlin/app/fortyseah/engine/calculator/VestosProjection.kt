@@ -44,7 +44,7 @@ internal class VestosProjection(
     fun project(
         from: LocalDate,
         to: LocalDate,
-        kavuahs: KavuaResult,
+        kavuahs: List<SetKavua>,
     ): Vestos {
         val found = LinkedHashMap<OnahSlot, MutableList<Reason>>()
         val checks = LinkedHashMap<OnahSlot, MutableList<Reason>>()
@@ -86,7 +86,7 @@ internal class VestosProjection(
         // A period on a vest kavua in effect, or the one that set it, ends the yom hachodesh and haflagah still due
         // from earlier periods (Code of Jewish Family Purity, pp. 72, 74 and 81).
         val onKavua =
-            kavuahs.set
+            kavuahs
                 .filterNot { it.pattern.lechumra }
                 .flatMap { it.hits.filter(it::inEffectAt) }
                 .toSet()
@@ -116,9 +116,9 @@ internal class VestosProjection(
             }
             // While vestos are stopped, only a kavua set in the months after a birth. One from bedikahs kept lechumra
             // keeps its onahs from them alone, below; in full, it is like any other (TH 1, 8:37).
-            val here = kavuahs.set.filter { it.inEffectAt(s.slot) && (!s.whileStopped || it.withinBirthMonths) }
+            val here = kavuahs.filter { it.inEffectAt(s.slot) && (!s.whileStopped || it.withinBirthMonths) }
             val inEffect = here.filterNot { it.pattern.fromFindings && it.pattern.lechumra }
-            val cancelling = here.filter { it.cancelsOnahBeinonis }
+            val cancelling = here.filterNot { it.pattern.lechumra }
             val hitKavuahs = inEffect.filter { !it.pattern.lechumra && s.slot in it.hits }
 
             /**
@@ -251,7 +251,7 @@ internal class VestosProjection(
         // A vest kavua set by blood found on bedikahs: each interval from a finding (BB 10:7), until the next one, or
         // in full the next period too.
         for (f in record.findings) {
-            for (k in kavuahs.set.filter { it.pattern.fromFindings }) {
+            for (k in kavuahs.filter { it.pattern.fromFindings }) {
                 val later = if (k.pattern.lechumra) record.findings else record.findings + record.afterFindings
                 val until = later.filter { it.slot > f.slot }.minOfOrNull { it.slot }
                 val n = k.nextInterval[f.slot] ?: continue
@@ -265,7 +265,7 @@ internal class VestosProjection(
         }
 
         // Kavuahs that repeat on the calendar: every expected date from the one that set them until uprooted.
-        for (k in kavuahs.set) {
+        for (k in kavuahs) {
             for (slot in k.repeats) {
                 if (slot > last) break
                 val lead = leads.getOrElse(record.sources.indexOfLast { it.slot < slot }) { 0 }

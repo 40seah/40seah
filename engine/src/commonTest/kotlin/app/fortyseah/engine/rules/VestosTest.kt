@@ -121,7 +121,6 @@ class VestosTest {
         assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah }, "still in effect")
         // While whether it still stands is in doubt, onah beinonis is kept beside it, as are both sides.
         assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis }, "beinonis kept too")
-        assertTrue(unchecked.kavuahs.single().inDoubt)
         // It is a question only where her rav is asked each time.
         assertEquals(emptyList(), unchecked.ravQuestions())
         assertEquals(
@@ -140,7 +139,6 @@ class VestosTest {
         listOf("2027-01-03", "2027-01-30", "2027-02-26", "2027-03-25").forEach { h.sighting("${it}T10:00") }
         h.bedikah("2027-04-21T21:00")
         val t = h.timeline("2027-04-21", "2027-04-30")
-        assertTrue(t.kavuahs.single().inDoubt)
         assertTrue("beinonis30" in t.kinds("day of 2027-04-23"), "onah beinonis is kept beside it")
     }
 
@@ -246,7 +244,7 @@ class VestosTest {
         val before = History().apply { entries += h.entries }
         before.sightings("10:00", "2029-07-22", "2029-08-11", "2029-08-31", "2029-09-19")
         val stopped = before.timeline("2029-09-19", "2029-10-31")
-        assertTrue(stopped.kavuahs.isEmpty() && stopped.kavuaSuggestions.isEmpty())
+        assertTrue(stopped.kavuahs.isEmpty())
 
         // Back after them.
         h.sighting("2029-10-01T10:00")

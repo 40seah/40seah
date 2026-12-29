@@ -18,7 +18,6 @@ import app.fortyseah.store.ChangeRecord
 import app.fortyseah.store.Hlc
 import app.fortyseah.store.Store
 import app.fortyseah.store.db.FortyseahDatabase
-import app.fortyseah.testing.SAMPLE_KAVUA
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestSetting
@@ -275,7 +274,6 @@ class SharedCalendarTest {
                 "answerRav" to { his.settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null) },
                 "saveHalachic" to { his.settings.saveHalachic(Presets.custom()) },
                 "saveBedikahPlan" to { his.settings.saveBedikahPlan(BedikahPlan.START) },
-                "decideKavua" to { his.settings.decideKavua(SAMPLE_KAVUA, null) },
                 "a file" to { RecordsFile.apply(his, file) },
             )
         writes.forEach { (name, write) ->
