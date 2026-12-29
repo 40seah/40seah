@@ -7,6 +7,7 @@ import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.PointerType
@@ -123,18 +124,43 @@ class AppScene internal constructor(
         text: String,
         target: String,
         held: () -> Unit,
+    ) = holding(text, held) { moveTo(middle(target)) }
+
+    /** Holds [text] until [held] has let the clock of delays pass, and lets go after [act] has moved the finger. */
+    fun holding(
+        text: String,
+        held: () -> Unit,
+        act: HeldFinger.() -> Unit,
     ) {
-        val from = scene.topmost(text)!!.boundsInRoot.center
-        scene.finger(PointerEventType.Press, from, time)
+        val finger = HeldFinger(middle(text))
+        scene.finger(PointerEventType.Press, finger.at, time)
         held()
         render()
-        // Only a held piece brings up what it can be dropped on.
-        val to = scene.topmost(target)!!.boundsInRoot.center
-        scene.finger(PointerEventType.Move, to, time)
-        render()
-        scene.finger(PointerEventType.Release, to, time)
+        finger.act()
+        scene.finger(PointerEventType.Release, finger.at, time)
         render()
     }
+
+    /** A finger down on the page, [at] a point in px. */
+    inner class HeldFinger internal constructor(
+        at: Offset,
+    ) {
+        var at = at
+            private set
+
+        /** Moves [to] a point in px and draws [frames], by default until what that moves has settled. */
+        fun moveTo(
+            to: Offset,
+            frames: Int = SETTLING_FRAMES,
+        ) {
+            at = to
+            scene.finger(PointerEventType.Move, to, time)
+            render(frames)
+        }
+    }
+
+    /** The middle of [text], in px, on the topmost layer that shows it. */
+    fun middle(text: String): Offset = scene.topmost(text)!!.boundsInRoot.center
 
     /** A finger goes down on [first] and, after [between], another on [second]; then the later and the earlier lift. */
     @OptIn(InternalComposeUiApi::class, ExperimentalComposeUiApi::class)
@@ -144,7 +170,7 @@ class AppScene internal constructor(
         between: () -> Unit = {},
         both: () -> Unit = {},
     ) {
-        val at = listOf(first, second).map { scene.topmost(it)!!.boundsInRoot.center }
+        val at = listOf(first, second).map(::middle)
 
         fun fingers(
             does: PointerEventType,

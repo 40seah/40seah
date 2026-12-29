@@ -327,7 +327,7 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/Tiles.kt`
 
 - `TileGrid`: tiles side by side in Compose's own `Grid`, as many as fit, each glided to its place when the order
-  changes.
+  changes, and held by a `TileDrag`.
 - `Tile`: one fact on a card of its own.
 - `TileText`, `TileMarks`: what it says, and its marks, each with the words a screen reader has for it.
 - `TileTone`: how a tile stands out: lifted, faded once it is over, or a caution. Its colors are worked out here.
@@ -335,8 +335,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/TileDrag.kt`
 
-- `TileDrag`, `rememberTileDrag`: the tile held and what is under the finger; `onDrop` gets the `Drop`.
-- `Drop`: where it is let go: on another tile, on the pin or on the bin.
+- `TileDrag`, `rememberTileDrag`: the tile held and what it would be dropped on (`over`), for the page to show the order
+  of that drop while it is held; `onDrop` gets the `Drop`.
+- `Drop`: where it is let go: in the place of another tile, on the pin or on the bin.
 - `Modifier.heldBy`: lets a tile be held and dragged.
 - `Modifier.scrollsFor`: scrolls the page while a tile is held at its edge, and lets no other finger touch it.
 - `DropTargets`: the two places that rise while a tile is held: the pin, a clock for one that is pinned, and the bin.
@@ -697,7 +698,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/TodayKeeper.kt`
 
 - `TodayKeeper`: the part of `LuachModel` that keeps his tiles, how they look, which zmanim may take the banner and the
-  cards he was shown.
+  cards he was shown; `dropped` is his tiles after a drop, which the page shows before he lets go too.
 - `TileShows`: what names a tile, its short name, its whole name or its icon.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/AlertsKeeper.kt`
@@ -2226,8 +2227,8 @@ every such test.
 
 - `drawingApp`, `AppScene`: an app kept on screen, a phone's unless given a window, while a test works it: draws frames,
   reads its pixels and where a text stands, presses Back and lets it settle (`goBack`), holds it part way or lets it go,
-  taps a text once, or twice as a double tap, or an icon by its name, holds a piece and drags it onto another, puts two
-  fingers down, does what a screen reader calls by name, turns to a pager's next page, types in a field, says if a
+  taps a text once, or twice as a double tap, or an icon by its name, holds a piece and drags it onto another, or moves it
+  about with a check at each step (`holding`), puts two fingers down, does what a screen reader calls by name, turns to a pager's next page, types in a field, says if a
   button is off, a switch on, a choice the one chosen or the phone's screen kept on, reads the texts and the icons'
   names on screen, scrolls the page on top and reads its scroll, and saves its state to draw it again as after a
   recreation.
