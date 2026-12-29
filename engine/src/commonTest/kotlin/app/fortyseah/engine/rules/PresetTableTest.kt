@@ -46,7 +46,6 @@ class PresetTableTest {
         val generalAshkenazi =
             setOf(
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
-                RavQuestion.MONTHS_AFTER_A_BIRTH,
                 RavLine.HEFSEK_AFTER_SUNSET,
                 RavLine.ONAH_BEGINS_SOONER,
             )

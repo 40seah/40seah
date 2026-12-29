@@ -319,6 +319,12 @@
     <string name="option_months_in_a_row_short">חודשים רצופים</string>
     <string name="rule_vestos_kavua_within_24_months">וסת קבוע מראיות בתוך כ״ד חודש אחר לידה</string>
     <string name="rule_vestos_kavua_within_24_months_short">מראיות אחר לידה</string>
+    <string name="rule_vestos_months_after_a_birth">כ״ד חודש אחר לידה, כשיש בהם חודש העיבור</string>
+    <string name="rule_vestos_months_after_a_birth_short">חודש העיבור אחר לידה</string>
+    <string name="option_leap_month_counted">חודש העיבור הוא מהכ״ד</string>
+    <string name="option_leap_month_counted_short">מהכ״ד</string>
+    <string name="option_leap_month_added">חודש העיבור נוסף על הכ״ד</string>
+    <string name="option_leap_month_added_short">נוסף עליהם</string>
     <string name="option_no_kavua">אינה קובעת וסת בתוכם</string>
     <string name="option_no_kavua_short">אין וסת קבוע</string>
     <string name="rule_vestos_findings_set_a_vest">דם על עד הבדיקה ג׳ פעמים באותו יום או באותה הפלגה</string>
@@ -376,7 +382,6 @@
     <string name="missing_bedikah_recount">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
     <string name="rav_question_long_cycles_after_a_pause">מחזורים ארוכים או קצרים, אחרי הריון, לידה או הפלה</string>
-    <string name="rav_question_months_after_a_birth">כ״ד חודש אחר לידה, וחודש העיבור נמנה</string>
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב שנוהג רק בארץ ישראל או רק בחו״ל</string>
     <string name="rav_answer_each_time">הרב רוצה שישאלו אותו בכל פעם</string>
     <string name="rav_other">שאלות אחרות</string>

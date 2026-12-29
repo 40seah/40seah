@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.FindingsSetAVest
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.KavuaWithin24Months
+import app.fortyseah.engine.rules.MonthsAfterBirth
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.VestosPause
@@ -16,8 +17,6 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.dayNumberOn
-import app.fortyseah.zmanim.plusHebrewMonths
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlin.time.Instant
@@ -192,21 +191,18 @@ internal class VestRecord(
             paused = paused?.copy(by = e.type)
         }
         awaitingResume = true
-        // The months after a birth: exempt, or a vest kavua set in them ends with them.
-        val months = ves.afterBirth.months
-        if (e.type == EntryType.BIRTH && months != null) {
-            // Only where they reach a leap year's Adar does the leap month matter. Adar I is just before
-            // Adar II, so an Adar II up to a month past them stands for either; one in the birth's month not.
-            val leap =
-                (1..months + 1).any {
-                    clock.hebrewDate(item.slot.dayDate.plusHebrewMonths(it)).month == HebrewMonth.ADAR_II
-                }
-            if (leap) flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, e.at, e.id)
-            val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(months), item.slot.onah)
-            if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
-            nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
-            if (ves.afterBirth == AfterBirth.KAVUA_WITHIN_24_MONTHS) pauses.last().kavuaUntil = end
-        }
+        if (e.type == EntryType.BIRTH && ves.afterBirth.hasMonths) nursingMonths(item)
+    }
+
+    /** The months after the birth [item] is: exempt, or a vest kavua set in them ends with them. */
+    private fun nursingMonths(item: EntryMoment) {
+        // Its question is only of a leap month, with which the two ways end them in different months.
+        val ends = MonthsAfterBirth.entries.map { clock.hebrewDate(it.end(item.slot.dayDate)).month }
+        if (ends.distinct().size > 1) flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, item.entry.at, item.entry.id)
+        val end = OnahSlot(ves.monthsAfterBirth.end(item.slot.dayDate), item.slot.onah)
+        if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
+        nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
+        if (ves.afterBirth == AfterBirth.KAVUA_WITHIN_24_MONTHS) pauses.last().kavuaUntil = end
     }
 
     /** A pregnancy: vestos stop from it, or by the setting from some time after [lastMikvahDate]. */

@@ -996,25 +996,22 @@ class OnahRulesTest {
     }
 
     @Test
-    fun theMonthsAfterABirthCountTheLeapMonthAndGeneralAshkenaziAsksTheRav() {
-        // Synthetic: a birth on 30 Tishrei 5787, a leap year. Its 24 months count Adar I and II and end on 29 Elul
-        // 5788, as Elul has no 30th.
-        val tishrei = LocalDate(2026, 10, 11)
-        assertEquals(LocalDate(2028, 9, 20), tishrei.plusHebrewMonths(24))
-
+    fun aLeapMonthInTheMonthsAfterABirthIsRaisedOnlyWhereHerRavIsAskedAboutItEachTime() {
         fun asks(
             birth: LocalDate,
-            preset: PresetId = PresetId.GENERAL_ASHKENAZI,
+            settings: HalachicSettings = askedEachTime(RavQuestion.MONTHS_AFTER_A_BIRTH, PresetId.GENERAL_ASHKENAZI),
         ) = History()
             .apply { add(EntryType.BIRTH, "${birth}T10:00") }
-            .timeline(Presets.of(preset), birth, birth)
+            .timeline(settings, birth, birth)
             .ravQuestions() == listOf(RavQuestion.MONTHS_AFTER_A_BIRTH)
+        // Synthetic: a birth on 30 Tishrei 5787, a leap year.
+        val tishrei = LocalDate(2026, 10, 11)
         assertTrue(asks(tishrei))
-        // The others' own sefarim count the leap month as one of the 24 (NG Niddah 109:6; SAH 184 s.k. 24).
-        val settled = PresetId.bases - setOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_WILLIG)
-        settled.forEach { assertFalse(asks(tishrei, it), it.key) }
+        PresetId.bases.forEach { assertFalse(asks(tishrei, Presets.of(it)), it.key) }
         // 1 Nissan 5787: the 24 months end in Nissan 5789 with no leap month in them, so no question.
         assertFalse(asks(LocalDate(2027, 4, 8)))
+        // 30 Kislev 5788: no leap month either, though 24 months count from the 29th once a month has no 30th.
+        assertFalse(asks(LocalDate(2027, 12, 30)))
         // 1 Nissan 5785: they reach Adar I 5787, a leap year's Adar. So do those from 1 Adar 5785, as month 24.
         assertTrue(asks(LocalDate(2025, 3, 30)))
         assertTrue(asks(LocalDate(2025, 3, 1)))
@@ -1022,19 +1019,42 @@ class OnahRulesTest {
         assertFalse(asks(LocalDate(2027, 3, 10)))
     }
 
+    /** Synthetic: a kavua on the 1st (1 Sivan, 1 Tammuz and 1 Av 5787), a pregnancy, and a birth on 5 Iyar 5788. */
+    private fun kavuaOfThe1stThenABirth() =
+        History().apply {
+            sightings("10:00", "2027-06-06", "2027-07-06", "2027-08-04")
+            add(EntryType.PREGNANCY, "2027-08-20T12:00")
+            add(EntryType.BIRTH, "2028-05-01T10:00")
+        }
+
     @Test
     fun aKavuaOfADateIsKeptAgainWhenThe24MonthsEnd() {
-        // A kavua on the 1st of the month (1 Sivan, 1 Tammuz and 1 Av 5787), then a pregnancy and a birth. With no
-        // mikvah entered, vestos stop from the pregnancy entry, so no date passes before it (pp. 75 to 76).
-        val h = History()
-        h.sightings("10:00", "2027-06-06", "2027-07-06", "2027-08-04")
-        h.add(EntryType.PREGNANCY, "2027-08-20T12:00")
-        h.add(EntryType.BIRTH, "2028-05-01T10:00")
+        // With no mikvah entered, vestos stop from the pregnancy entry, so no date passes before it (pp. 75 to 76).
         // The 24 Hebrew months end on 5 Nissan 5790 (8 April 2030): 1 Nissan is not kept, 1 Iyar is, with no period yet.
-        val t = h.timeline("2030-04-01", "2030-05-10")
+        val t = kavuaOfThe1stThenABirth().timeline("2030-04-01", "2030-05-10")
         assertEquals(listOf("kavua-hachodesh1"), t.kinds("day of 2030-05-04"))
         assertTrue(t.kinds("day of 2030-04-04").isEmpty())
         assertEquals(listOf("day of 2030-05-04"), t.vestSlots())
+    }
+
+    @Test
+    fun aLeapMonthIsAddedToThe24MonthsForRavWosnerAndIsOneOfThemForTheOthers() {
+        // Two full years end on 5 Iyar 5790, after 1 Iyar (SSH pp. 38 to 39; Shach 184:18). A leap month counted, the
+        // months end on 5 Nissan, before it (NG Niddah 109:6; SAH 184 s.k. 24).
+        val h = kavuaOfThe1stThenABirth()
+
+        fun firstKept(settings: HalachicSettings) = h.timeline("2030-04-01", "2030-06-10", settings).vestSlots().first()
+        val added = setOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_WILLIG)
+        PresetId.bases.forEach {
+            val day = if (it in added) "day of 2030-06-02" else "day of 2030-05-04"
+            assertEquals(day, firstKept(Presets.of(it)), it.key)
+        }
+        // Her rav's answer from before the minhag's sefer was followed stays: the app's way of then.
+        for (answer in listOf(RAV_NOTED, RAV_EACH_TIME)) {
+            val general = Presets.of(PresetId.GENERAL_ASHKENAZI)
+            val answered = SettingsCodec.withRavAnswers(general, mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to answer))
+            assertEquals("day of 2030-05-04", firstKept(answered), answer)
+        }
     }
 
     @Test

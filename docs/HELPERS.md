@@ -1275,8 +1275,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   evening on which a Hebrew day's night begins.
 - `dayNumberOn`, `dayNumbered`: the number a date has in a count that starts with this day as day 1, and the date
   that has a number. Halacha counts both days: count forward with these, never with a +1 or -1 of your own.
-- `plusHebrewMonths`: the same Hebrew day some Hebrew months later, a 30th on the 29th once a month had none. Halacha
-  never counts civil months.
+- `plusHebrewMonths`, `plusHebrewYears`: the same Hebrew day some Hebrew months later, a 30th on the 29th once a month
+  had none, or some full years later. Halacha never counts civil months.
 - `civilDays`: the span of one or more civil days. For the start of one day, use `atStartOfDayIn` from
   kotlinx-datetime.
 - `hebrewMonthDays`: the civil days of the Hebrew month a date falls in.

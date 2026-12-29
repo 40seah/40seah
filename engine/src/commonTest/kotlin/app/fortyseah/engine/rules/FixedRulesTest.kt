@@ -49,7 +49,12 @@ class FixedRulesTest {
             listOf(LocalDate(2024, 12, 15), LocalDate(2024, 12, 16), null),
             PregnancyStops.entries.map { it.from?.invoke(lastMikvah) },
         )
-        assertEquals(listOf(24, null, 24, 24), AfterBirth.entries.map { it.months })
+        // 14 Elul 5786, and two years after it with their leap month, or 24 months.
+        val birth = LocalDate(2026, 8, 27)
+        assertEquals(
+            listOf(LocalDate(2028, 8, 6), LocalDate(2028, 9, 5)),
+            MonthsAfterBirth.entries.map { it.end(birth) },
+        )
         assertEquals(listOf(null, 3, 3, 3, 3, 3), LongCycles.entries.map { it.cycles })
         assertEquals(listOf(null, null, null, null, 2, 2), LongCycles.entries.map { it.daysAway })
         assertEquals(listOf(null, 3, null), HaflagahKept.entries.map { it.shorter })

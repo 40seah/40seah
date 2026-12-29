@@ -323,6 +323,12 @@
     <string name="option_months_in_a_row_short">Months in a row</string>
     <string name="rule_vestos_kavua_within_24_months">A vest kavua from sightings within the 24 months after a birth</string>
     <string name="rule_vestos_kavua_within_24_months_short">Set after a birth</string>
+    <string name="rule_vestos_months_after_a_birth">The 24 months after a birth, where they hold a leap month</string>
+    <string name="rule_vestos_months_after_a_birth_short">Leap month after birth</string>
+    <string name="option_leap_month_counted">The leap month is one of the 24</string>
+    <string name="option_leap_month_counted_short">One of the 24</string>
+    <string name="option_leap_month_added">The leap month is added to the 24</string>
+    <string name="option_leap_month_added_short">Added to them</string>
     <string name="option_no_kavua">No vest kavua within them</string>
     <string name="option_no_kavua_short">None</string>
     <string name="rule_vestos_findings_set_a_vest">Blood found on a bedikah three times on one date or interval</string>
@@ -380,7 +386,6 @@
     <string name="missing_bedikah_recount">If you missed it, the seven clean days start again.</string>
     <string name="rav_question_next_thirtieth">The next 30th, past more than one month without a 30th</string>
     <string name="rav_question_long_cycles_after_a_pause">Long or short cycles, after a pregnancy, birth or miscarriage</string>
-    <string name="rav_question_months_after_a_birth">The 24 months after a birth, a leap month counted</string>
     <string name="rav_question_yom_tov_for_a_visitor">Yom Tov kept in Israel or abroad only</string>
     <string name="rav_answer_each_time">He wants to be asked each time</string>
     <string name="rav_other">Other questions</string>

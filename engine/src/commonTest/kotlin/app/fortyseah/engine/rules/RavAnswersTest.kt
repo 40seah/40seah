@@ -63,18 +63,17 @@ class RavAnswersTest {
     }
 
     @Test
-    fun aNoticeWithNoRuleEndsWhenNoted() {
-        // A birth raises the question of the 24 Hebrew months (28); noted, it is not raised again.
-        val general = Presets.of(PresetId.GENERAL_ASHKENAZI)
-        val h = History().apply { add(EntryType.BIRTH, "2027-01-10T10:00") }
-        assertEquals(
-            listOf(RavQuestion.MONTHS_AFTER_A_BIRTH),
-            h.timeline("2027-01-10", "2027-01-10", general).ravQuestions(),
-        )
-        assertNull(SettingsCodec.ruleFor(RavQuestion.MONTHS_AFTER_A_BIRTH))
-        val noted = SettingsCodec.withRavAnswers(general, mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to RAV_NOTED))
-        assertEquals(general.vestos, noted.vestos)
-        assertEquals(emptyList(), h.timeline("2027-01-10", "2027-01-10", noted).ravQuestions())
+    fun theAppsWayThatHeNotedStaysWhereTheQuestionHasARuleNow() {
+        // No rule set these before ADR 0148, and the way the app had then is no longer every minhag's.
+        val then = mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted")
+        for ((question, way) in then) {
+            assertTrue(RAV_NOTED !in SettingsCodec.answersTo(question))
+            for (base in PresetId.bases) {
+                val noted = SettingsCodec.withRavAnswers(Presets.of(base), mapOf(question to RAV_NOTED))
+                assertEquals(way, SettingsCodec.ruleFor(question)!!.value(noted), "${base.key}, $question")
+                assertTrue(question !in noted.openForRav)
+            }
+        }
     }
 
     @Test
@@ -106,7 +105,7 @@ class RavAnswersTest {
 
     @Test
     fun askedEachTimeARuleWithAStricterSideKeepsItInEveryMinhagAndAnyOtherIsHerMinhags() {
-        // The side the app kept until he answered, of the rules that ADR 0147 gave a minhag another value for.
+        // The side the app kept until he answered, of the rules that ADRs 0147 and 0148 gave a minhag another value for.
         val stricter =
             mapOf(
                 RavQuestion.BEDIKAH_BEFORE_SUNRISE to "sunrise",
@@ -117,6 +116,7 @@ class RavAnswersTest {
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH to "lechumra",
                 RavQuestion.WEEKDAY_VEST to "three-periods",
                 RavQuestion.KAVUA_WITHIN_24_MONTHS to "lechumra",
+                RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted",
             )
         for (base in PresetId.bases) {
             for (rule in SettingsCodec.rules) {

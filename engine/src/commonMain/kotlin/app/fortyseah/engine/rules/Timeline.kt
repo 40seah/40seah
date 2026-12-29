@@ -701,7 +701,7 @@ data class Timeline(
     /** Since when vestos are paused, and by what; null when they are not. */
     val vestosPaused: VestosPause?,
     /**
-     * Under [AfterBirth.WHILE_NURSING], from the latest birth until its [AfterBirth.months] end or "stopped nursing".
+     * Under [AfterBirth.WHILE_NURSING], from the latest birth until its [MonthsAfterBirth] end or "stopped nursing".
      */
     val nursing: OpenEndRange<Instant>? = null,
     /** Every shailah still waiting for an answer, oldest first, whatever the range. */

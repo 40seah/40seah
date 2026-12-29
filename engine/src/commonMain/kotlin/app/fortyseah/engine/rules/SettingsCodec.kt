@@ -32,14 +32,17 @@ class Rule internal constructor(
     private val write: (HalachicSettings, String) -> HalachicSettings,
     /** The question a minhag may leave to her rav, if any: there only his answer sets the rule (ADR 0087). */
     val question: RavQuestion? = null,
-    /** What stands in any minhag while he is to be asked each time: the stricter side, or null for the value it has. */
+    /**
+     * What stands in any minhag while he is to be asked each time, or where he noted the app's way before this rule was
+     * there: the stricter side, or the app's way of then; null for the value it has.
+     */
     private val whileAsked: (HalachicSettings) -> String? = { null },
 ) {
     fun value(settings: HalachicSettings): String = read(settings)
 
     /** The option her rav's answer in [settings] sets, or null where he gave none, or leaves the rule as it is. */
     fun answered(settings: HalachicSettings): String? =
-        settings.ravAnswers[question]?.let { if (it == RAV_EACH_TIME) whileAsked(settings) else it }
+        settings.ravAnswers[question]?.let { if (it == RAV_EACH_TIME || it == RAV_NOTED) whileAsked(settings) else it }
 
     /** [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit. */
     fun with(
@@ -244,6 +247,13 @@ object SettingsCodec {
                 it.beinonisInEarlyPregnancy
             }, { r, v -> r.copy(beinonisInEarlyPregnancy = v) }),
             life.choice<AfterBirth>("kavua-after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
+            life.choice<MonthsAfterBirth>(
+                "months-after-a-birth",
+                { it.monthsAfterBirth },
+                { r, v -> r.copy(monthsAfterBirth = v) },
+                RavQuestion.MONTHS_AFTER_A_BIRTH,
+                { MonthsAfterBirth.LEAP_MONTH_COUNTED },
+            ),
             life.choice<KavuaWithin24Months>(
                 "kavua-within-24-months",
                 { it.kavuaWithin24Months },
@@ -268,9 +278,12 @@ object SettingsCodec {
         return withValues(answered) { it.answered(answered) }
     }
 
-    /** The [answers] that still fit their question ([answersTo]): one that no longer does is left out. */
+    /**
+     * The [answers] that still fit their question ([answersTo]): one that no longer does is left out. That the app's way
+     * stands fits any, as its question may have had no rule then.
+     */
     fun fitting(answers: Map<RavQuestion, String>): Map<RavQuestion, String> =
-        answers.filter { (question, value) -> value in answersTo(question) }
+        answers.filter { (question, value) -> value == RAV_NOTED || value in answersTo(question) }
 
     /** What her rav may answer to [question]: an option of its rule, or that the app's way stands, or each time. */
     fun answersTo(question: RavQuestion): List<String> =

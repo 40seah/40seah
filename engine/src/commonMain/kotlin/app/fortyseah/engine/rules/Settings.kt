@@ -8,6 +8,7 @@ import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
+import app.fortyseah.zmanim.plusHebrewYears
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.hours
 
@@ -141,6 +142,7 @@ object Presets {
                 ),
             vestos =
                 VestosRules(
+                    first(),
                     first(),
                     first(),
                     first(),
@@ -670,26 +672,35 @@ enum class PregnancyStops(
 
 /** Vestos after a birth. */
 enum class AfterBirth(
-    /** A sighting in its [months] counts as an irregular period, and sets no vest kavua. */
+    /** A sighting in its months counts as an irregular period, and sets no vest kavua. */
     val exempt: Boolean = false,
-    /** The Hebrew months after a birth that this option keeps apart; null when it keeps none. */
-    val months: Int?,
+    /** It keeps the [MonthsAfterBirth] apart from other times. */
+    val hasMonths: Boolean = true,
 ) {
     /** No full vest kavua for 24 months, a sighting then irregular; see [KavuaWithin24Months] for one kept lechumra. */
-    EXEMPT_24_MONTHS(exempt = true, months = NURSING_MONTHS),
+    EXEMPT_24_MONTHS(exempt = true),
 
     /** They resume with the first period after the birth. */
-    RESUME_WITH_FIRST_PERIOD(months = null),
+    RESUME_WITH_FIRST_PERIOD(hasMonths = false),
 
     /** As [EXEMPT_24_MONTHS] while she nurses; from a "stopped nursing" entry, ordinary vestos. */
-    WHILE_NURSING(exempt = true, months = NURSING_MONTHS),
+    WHILE_NURSING(exempt = true),
 
     /** For 24 months a vest kavua can be set that holds only within them; then her vest from before returns. */
-    KAVUA_WITHIN_24_MONTHS(months = NURSING_MONTHS),
+    KAVUA_WITHIN_24_MONTHS,
 }
 
-/** The 24 Hebrew months of nursing after a birth, for [AfterBirth] (SA 189:33). */
-private const val NURSING_MONTHS = 24
+/** The months of nursing after a birth, for [AfterBirth] (SA 189:33). */
+enum class MonthsAfterBirth(
+    /** The day they end, by the day of the birth. */
+    val end: (LocalDate) -> LocalDate,
+) {
+    /** 24 Hebrew months, a leap month one of them (NG Niddah 109:6; SAH 184 s.k. 24). */
+    LEAP_MONTH_COUNTED({ it.plusHebrewMonths(24) }),
+
+    /** Two full years, so 25 months where one of them is a leap month (Shach 184:18; SSH pp. 38 to 39). */
+    LEAP_MONTH_ADDED({ it.plusHebrewYears(2) }),
+}
 
 /** The date of an earlier flow, once a new flow has come. */
 enum class YomHachodeshAfterNewFlow {
@@ -785,6 +796,7 @@ data class VestosRules(
     val onahRestriction: OnahRestriction,
     val pregnancyStops: PregnancyStops,
     val afterBirth: AfterBirth,
+    val monthsAfterBirth: MonthsAfterBirth,
     /** How a vest kavua is set; patterns it does not set by itself are always offered to accept or ignore. */
     val kavuaActivation: KavuaActivation,
     val yomHachodeshAfterNewFlow: YomHachodeshAfterNewFlow,

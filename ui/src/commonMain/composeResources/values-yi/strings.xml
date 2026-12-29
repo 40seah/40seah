@@ -315,6 +315,12 @@
     <string name="option_months_in_a_row_short">חדשים נאכאנאנד</string>
     <string name="rule_vestos_kavua_within_24_months">א וסת קבוע פון ראיות אין די כ״ד חדשים נאך א לידה</string>
     <string name="rule_vestos_kavua_within_24_months_short">פון ראיות נאך א לידה</string>
+    <string name="rule_vestos_months_after_a_birth">די כ״ד חדשים נאך א לידה, ווען עס איז דא אין זיי א חודש העיבור</string>
+    <string name="rule_vestos_months_after_a_birth_short">חודש העיבור נאך א לידה</string>
+    <string name="option_leap_month_counted">דער חודש העיבור איז איינער פון די כ״ד</string>
+    <string name="option_leap_month_counted_short">פון די כ״ד</string>
+    <string name="option_leap_month_added">דער חודש העיבור קומט צו צו די כ״ד</string>
+    <string name="option_leap_month_added_short">קומט צו</string>
     <string name="option_no_kavua">מען שטעלט נישט קיין וסת אין זיי</string>
     <string name="option_no_kavua_short">קיין וסת קבוע</string>
     <string name="rule_vestos_findings_set_a_vest">בלוט אויף א בדיקה דריי מאל אויף איין טאג אדער הפלגה</string>
@@ -372,7 +378,6 @@
     <string name="missing_bedikah_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="rav_question_next_thirtieth">דער קומענדיגער ל׳, נאך מער ווי איין חודש אן ל׳</string>
     <string name="rav_question_long_cycles_after_a_pause">לאנגע אדער קורצע וועגן, נאך א הריון, לידה אדער מפלה</string>
-    <string name="rav_question_months_after_a_birth">די כ״ד חדשים נאך א לידה, מיט א חודש העיבור מיטגערעכנט</string>
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב וואס מען האלט נאר אין ארץ ישראל אדער נאר אין חו״ל</string>
     <string name="rav_answer_each_time">דער רב וויל מען זאל אים פרעגן יעדעס מאל</string>
     <string name="rav_other">אנדערע שאלות</string>

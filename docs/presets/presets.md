@@ -1086,29 +1086,29 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ## Pregnancy, birth, stains
 
-### Fixed in code: The months after a birth (`months-after-a-birth`)
+### `vestos.months-after-a-birth`: The 24 months after a birth, where they hold a leap month
 
-- `chassidish`: 24 Hebrew months from the birth's Hebrew date, a leap month counted **(owner's decision until it becomes a setting, ADR 0147)**
+- `chassidish`: The leap month is one of the 24, counted from the birth's Hebrew date (`LEAP_MONTH_COUNTED`)
   - Who holds it: NG Niddah 109:6, p. תתקסד [52834:420] ("וכן נקטינן"); BB 22 n. י, pp. רפד to רפה [304 to 305], from the Kreisi uPleisi; SA 189:33 ("עשרים וארבעה חודש")
-  - Who holds otherwise: A leap month is not counted, so 25 months where there is one: Shach 184:18, as in the General Ashkenazi cell
-- `general-ashkenazi`: As Chassidish, with a notice where a leap month falls in them: left to her rav **(owner's decision until it becomes a setting, ADR 0086: against its own posek)**
-  - Who holds it: The Kreisi uPleisi, whom SSH pp. לא to לב [38 to 39] brings beside the Shach: all agree the leap month is one of the 24. SSH 189:33:5, p. תא [408], says only "כל כ"ד חדש מהלידה"
-  - Who holds otherwise: Two full years, so 25 months where one is a leap month: SSH pp. לא to לב [38 to 39] ("אלא שתי שנים מלאות, ועם חדש העיבור הו"ל כ"ה חדש"), from Shach 184:18; he ends with the Chasam Sofer's proof for the Shach
-- `chabad`: As Chassidish **(owner's decision until it becomes a setting, ADR 0147)**
+  - Who holds otherwise: A leap month is added to them: Shach 184:18, as in the General Ashkenazi cell
+- `general-ashkenazi`: Two full years from the birth's Hebrew date, so 25 months where one of them is a leap month (`LEAP_MONTH_ADDED`) **(ADR 0148)**
+  - Who holds it: SSH pp. לא to לב [38 to 39] ("אלא שתי שנים מלאות, ועם חדש העיבור הו"ל כ"ה חדש"), from Shach 184:18; he ends with the Chasam Sofer's proof for the Shach
+  - Who holds otherwise: The leap month is one of the 24 (`LEAP_MONTH_COUNTED`): the Kreisi uPleisi, whom he brings there beside the Shach; as Chassidish. SSH 189:33:5, p. תא [408], says only "כל כ"ד חדש מהלידה"
+- `chabad`: As Chassidish (`LEAP_MONTH_COUNTED`)
   - Who holds it: SAH 184 s.k. 24, pp. לט to מ [27194:43 to 44] ("ולכולי עלמא חדש העבור עולה למנין כ"ד חדש")
   - Who holds otherwise: as Chassidish
-- `shulchan-aruch`: As Chassidish **(owner's decision until it becomes a setting, ADR 0147)**
+- `shulchan-aruch`: As Chassidish (`LEAP_MONTH_COUNTED`)
   - Who holds it: Toras Hataharah p. כב [607124:36]; Heichalei Deah p. סא [625518:81]; Derech Bas Ami p. נב [50957:68]; Avnei Shoham p. נג [608248:96]; Minchas Shaul p. תו [629877:439]
   - Who holds otherwise: as Chassidish
 
 ### Fixed in code: Months counted from a 30th
 
-- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for every preset **(kept as it was, ADR 0105)**
+- `chassidish`: The months after a birth, and the three months of a pregnancy, are counted month by month, so from a 30th they end on the 29th once a month of 29 days came between, even where the last month has a 30th; the same for every preset but General Ashkenazi **(kept as it was, ADR 0105)**
   - Who holds it: No sefer found on a count from a 30th. After a birth, ending sooner cuts both ways: an older vest returns sooner, but a sighting on that day can already set a full vest kavua, which drops onah beinonis. In a pregnancy it is the lenient side, as vestos stop sooner
   - Who holds otherwise: Whether they end on the 30th where the last month has one: no sefer found on it
-- `general-ashkenazi`: As Chassidish **(ADR 0105)**
-  - Who holds it: as Chassidish
-  - Who holds otherwise: as Chassidish. A pregnancy is counted in days here, not months (`vestos.in-pregnancy`)
+- `general-ashkenazi`: Two full years after a birth end on the same Hebrew date, on the 30th where that month has one **(ADR 0148)**; a pregnancy is counted in days, not months (`vestos.in-pregnancy`)
+  - Who holds it: as `vestos.months-after-a-birth`: "שתי שנים מלאות"
+  - Who holds otherwise: as Chassidish
 - `chabad`: As Chassidish **(ADR 0105; not searched in the Chabad sefarim)**
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
