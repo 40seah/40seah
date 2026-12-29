@@ -517,7 +517,7 @@ beside its own.
   - `hebrewMonthName`: a month's name, with Adar of a leap year as Adar I.
   - `holidayText`: a day's holiday or fast and its Rosh Chodesh, or null.
   - `parshaText`: a parsha's name.
-  - `dafYomiBavliText`, `dafYomiYerushalmiText`: the day's daf, or null on a day that has none.
+- `readingText`: the day's piece of a `Limud`, by the names of the library it is from, or null before its cycle began.
 - `appLanguageOf`: the app's language ("en", "he" or "yi") for a phone's language code, old or new.
 - `ENGLISH`, `APP_LANGUAGES`: English's code, the default and the language text is first written in, and the app's
   three languages, English first. Never write the codes out.
@@ -2391,6 +2391,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 - `LuachScreenshots`: the tests that draw this app, `app` for a model in every look, nothing moving, on a `WHOLE_PAGE`
   if asked; `risen` raises a sheet whole, and `timesAtTheEnd` checks that every time on a page stands at the end of its
   row.
+- `LONG_LEARNING`: a day whose three perakim of the Rambam have as long a name as they ever do.
 
 ### `ui/src/jvmTest/kotlin/app/fortyseah/ui/checks/SourceScan.kt`
 

@@ -92,7 +92,7 @@ private fun Palette.tile(tone: TileTone): TileColors =
 /** What a [Tile] says. */
 class TileText(
     val name: String,
-    /** The one thing to read, such as a time; null where the note says it all. */
+    /** The one thing to read, such as a time; null where the note says it all. A long one goes under a wide tile's name. */
     val fact: String? = null,
     /** The quiet line, such as the time left. */
     val note: String? = null,
@@ -134,6 +134,8 @@ fun Tile(
             // On a narrow phone, or with larger text, the note goes from between the two to under the name.
             val room = LocalWindowInfo.current.containerDpSize.width
             val isUnder = isWide || room < Sizes.RoomForNote * LocalDensity.current.fontScale
+            val fact = style.copy(fontWeight = FontWeight.SemiBold)
+            val long = text.fact?.takeIf { isWide && it.length > LONG_FACT }
             Column(frame.fillMaxWidth(), Arrangement.spacedBy(Space.Small)) {
                 Row(
                     Modifier.heightIn(min = Sizes.Icon * 2),
@@ -145,12 +147,12 @@ fun Tile(
                         if (isNamed) {
                             WholeWords(text.name, type.labelLarge, color(colors.ink), textAlign = TextAlign.Start)
                         }
+                        long?.let { WholeWords(it, fact, color(colors.ink), textAlign = TextAlign.Start) }
                         if (isUnder) text.note?.let { Note(it, colors) }
                     }
                     if (!isUnder) text.note?.let { Note(it, colors, Modifier.weight(1f), TextAlign.End) }
-                    val fact = style.copy(fontWeight = FontWeight.SemiBold)
                     when {
-                        text.fact == null -> Unit
+                        text.fact == null || long != null -> Unit
                         isUnder -> WholeWords(text.fact, fact, color(colors.ink), Modifier.weight(1f), TextAlign.End)
                         else -> Text(text.fact, color = color(colors.ink), style = fact)
                     }
@@ -271,3 +273,6 @@ private val TileGap = Space.Medium
 
 /** The longest name, in letters, that leaves room for the icon on a small tile. */
 private const val SHORT_WORD = 8
+
+/** The longest fact, in letters, that is beside the name of a wide tile; a longer one has the lines under it. */
+private const val LONG_FACT = 30

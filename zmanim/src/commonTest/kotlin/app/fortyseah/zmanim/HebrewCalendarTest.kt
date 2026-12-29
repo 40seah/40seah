@@ -200,7 +200,10 @@ class HebrewCalendarTest {
         val yerushalmi = abroad(LocalDate(2022, 11, 14))
         assertEquals("Berachos 1", yerushalmi.reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = false))
         assertEquals("ברכות א׳", yerushalmi.reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = true))
-        assertEquals("No Daf Today", abroad(LocalDate(2026, 9, 21)).reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = false))
+        assertEquals(
+            "No Daf Today",
+            abroad(LocalDate(2026, 9, 21)).reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = false),
+        )
         assertNull(abroad(LocalDate(1923, 9, 10)).reading(Limud.DAF_YOMI_BAVLI, inHebrew = false))
         assertNull(abroad(LocalDate(1980, 2, 1)).reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = false))
     }

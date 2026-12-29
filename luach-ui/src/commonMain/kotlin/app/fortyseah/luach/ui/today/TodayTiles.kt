@@ -31,12 +31,11 @@ import app.fortyseah.design.parts.TileTone
 import app.fortyseah.design.res.day_number
 import app.fortyseah.design.res.span_two
 import app.fortyseah.design.text.countdownText
-import app.fortyseah.design.text.dafYomiBavliText
-import app.fortyseah.design.text.dafYomiYerushalmiText
 import app.fortyseah.design.text.exactTimeText
 import app.fortyseah.design.text.hebrewMonthName
 import app.fortyseah.design.text.nightDateText
 import app.fortyseah.design.text.parshaText
+import app.fortyseah.design.text.readingText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.weekdayText
 import app.fortyseah.design.theme.LineIcon
@@ -63,10 +62,12 @@ import app.fortyseah.luach.ui.text.untilText
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.ComingMolad
 import app.fortyseah.zmanim.ComingParsha
-import app.fortyseah.zmanim.DafYomi
+import app.fortyseah.zmanim.DailyReading
 import app.fortyseah.zmanim.DayBar
 import app.fortyseah.zmanim.DayTefillah
+import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.KiddushLevana
+import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.NextZman
 import app.fortyseah.zmanim.NoTime
@@ -132,7 +133,7 @@ internal fun TodaysTile(
             (LineIcon.WARNING to Res.string.tile_over).takeIf { warns },
         )
     Tile(
-        textOf(tile.placed.tile, fact, name, place, isShort = look.size != TileSize.LARGE, clock),
+        textOf(fact, name, place, isShort = look.size != TileSize.LARGE, clock),
         TileMarks(tile.placed.tile.icon, marks.map { (icon, words) -> icon to stringResource(words) }),
         tone,
         look.size,
@@ -144,12 +145,11 @@ internal fun TodaysTile(
 }
 
 internal fun isWide(tile: TodayTile): Boolean =
-    tile.placed.tile is Widget && tile.placed.tile != Widget.NEXT_ZMAN &&
+    tile.placed.tile !is DayZman && tile.placed.tile != Widget.NEXT_ZMAN &&
         tile.placed.tile != Widget.SUNRISE_TO_THE_SECOND
 
 @Composable
 private fun textOf(
-    tile: TileKind,
     fact: TileFact,
     name: String,
     place: Place,
@@ -206,12 +206,8 @@ private fun textOf(
             )
         }
 
-        is DafYomi -> {
-            val isBavli = tile == Widget.DAF_YOMI_BAVLI
-            TileText(
-                name,
-                (if (isBavli) dafYomiBavliText(fact.day) else dafYomiYerushalmiText(fact.day)) ?: timeOrDash(null, tz),
-            )
+        is DailyReading -> {
+            TileText(name, readingText(fact.day, fact.limud) ?: timeOrDash(null, tz))
         }
 
         is NoTime -> {
@@ -357,7 +353,7 @@ internal val TileKind.icon: LineIcon
 
             Widget.OMER -> LineIcon.CALENDAR
 
-            Widget.DAF_YOMI_BAVLI, Widget.DAF_YOMI_YERUSHALMI -> LineIcon.BOOK
+            is Limud -> LineIcon.BOOK
 
             LuachZman.MIDNIGHT, LuachZman.EARLIEST_KIDDUSH_LEVANA, LuachZman.LATEST_KIDDUSH_LEVANA,
             Widget.MOLAD, Widget.KIDDUSH_LEVANA,

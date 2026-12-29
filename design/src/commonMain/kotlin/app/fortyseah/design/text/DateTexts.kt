@@ -25,6 +25,7 @@ import app.fortyseah.design.res.weekdays
 import app.fortyseah.design.res.weekdays_short
 import app.fortyseah.design.theme.SmallMark
 import app.fortyseah.zmanim.CalendarDay
+import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.hebrewNumeral
 import app.fortyseah.zmanim.monthName
 import app.fortyseah.zmanim.parshaName
@@ -294,13 +295,12 @@ private fun writesHebrew(): Boolean = stringResource(Res.string.hebrew_numerals)
 @Composable
 fun holidayText(day: CalendarDay): String? = dateLineOrNull(day.names(writesHebrew()))
 
-/** The [day]'s daf of the Bavli by KosherKotlin's names; null before Daf Yomi began. */
+/** The [day]'s piece of the [limud] by its library's names (ADR 0154); null before its cycle began. */
 @Composable
-fun dafYomiBavliText(day: CalendarDay): String? = day.dafYomiBavli(writesHebrew())
-
-/** The Yerushalmi's; null before it began. */
-@Composable
-fun dafYomiYerushalmiText(day: CalendarDay): String? = day.dafYomiYerushalmi(writesHebrew())
+fun readingText(
+    day: CalendarDay,
+    limud: Limud,
+): String? = day.reading(limud, writesHebrew())
 
 /** A parsha's name, KosherKotlin's own. */
 @Composable

@@ -23,18 +23,23 @@ import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.luach.ui.res.omer_days
 import app.fortyseah.luach.ui.res.omer_weeks
 import app.fortyseah.luach.ui.res.shabbos_ends
+import app.fortyseah.luach.ui.res.tile_amud_yomi
 import app.fortyseah.luach.ui.res.tile_daf_bavli
 import app.fortyseah.luach.ui.res.tile_daf_yerushalmi
 import app.fortyseah.luach.ui.res.tile_day_bar
+import app.fortyseah.luach.ui.res.tile_mishna_yomis
 import app.fortyseah.luach.ui.res.tile_molad
 import app.fortyseah.luach.ui.res.tile_next_zman
 import app.fortyseah.luach.ui.res.tile_parsha
+import app.fortyseah.luach.ui.res.tile_rambam_one
+import app.fortyseah.luach.ui.res.tile_rambam_three
 import app.fortyseah.luach.ui.res.tile_sunrise_second
 import app.fortyseah.luach.ui.res.yom_tov_ends
 import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayTefillah
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.KiddushLevana
+import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.Molad
 import app.fortyseah.zmanim.Omer
 import app.fortyseah.zmanim.OpenShita
@@ -119,8 +124,12 @@ internal fun tileName(
         Widget.MOLAD -> stringResource(Res.string.tile_molad)
         Widget.KIDDUSH_LEVANA -> stringResource(Res.string.kiddush_levana)
         Widget.OMER -> stringResource(Res.string.omer_count)
-        Widget.DAF_YOMI_BAVLI -> stringResource(Res.string.tile_daf_bavli)
-        Widget.DAF_YOMI_YERUSHALMI -> stringResource(Res.string.tile_daf_yerushalmi)
+        Limud.DAF_YOMI_BAVLI -> stringResource(Res.string.tile_daf_bavli)
+        Limud.DAF_YOMI_YERUSHALMI -> stringResource(Res.string.tile_daf_yerushalmi)
+        Limud.AMUD_YOMI -> stringResource(Res.string.tile_amud_yomi)
+        Limud.MISHNA_YOMIS -> stringResource(Res.string.tile_mishna_yomis)
+        Limud.RAMBAM_ONE_PEREK -> stringResource(Res.string.tile_rambam_one)
+        Limud.RAMBAM_THREE_PERAKIM -> stringResource(Res.string.tile_rambam_three)
     }
 
 @Composable

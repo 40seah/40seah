@@ -43,6 +43,7 @@ import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CardLevel
 import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Matter
 import app.fortyseah.zmanim.PlacedTile
@@ -97,6 +98,12 @@ class TodayScreenshotTest : LuachScreenshots() {
             TileSize.entries.associate { size ->
                 size.key to named(everything(size, TileShows.FULL_NAME)) { TodayTab(it, brooklyn, it.now(), Modifier) }
             } +
+                mapOf(
+                    "long-learning" to
+                        named(model(LONG_LEARNING).apply { todays.put(Limud.entries.reversed().map(::PlacedTile)) }) {
+                            TodayTab(it, brooklyn, it.now(), Modifier)
+                        },
+                ) +
                 listOf(LuachPage.Card.HOME_PAGE, LuachPage.Card.ADVANCED).associate { card ->
                     "$card".lowercase() to named(model()) { CardOf(card, it, brooklyn, it.now()) }
                 },
@@ -269,6 +276,7 @@ class TodayScreenshotTest : LuachScreenshots() {
                 PlacedTile(Widget.DAY_BAR, isPinned = true),
                 PlacedTile(LuachZman.MINCHA_GEDOLAH, isPinned = true),
             ) + StartingToday.TILES +
-                (Widget.entries - Widget.DAY_BAR + Zman.CANDLE_LIGHTING + LuachZman.MISHEYAKIR).map(::PlacedTile)
+                (Widget.entries - Widget.DAY_BAR + Limud.entries + Zman.CANDLE_LIGHTING + LuachZman.MISHEYAKIR)
+                    .map(::PlacedTile)
     }
 }

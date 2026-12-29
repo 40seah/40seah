@@ -9,6 +9,7 @@ import app.fortyseah.calendar.ui.calendarName
 import app.fortyseah.calendar.ui.res.tab_calendar
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.PageTitle
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.scrollingPage
@@ -22,6 +23,7 @@ import app.fortyseah.diagnostics.reportPrompt
 import app.fortyseah.diagnostics.res.report_problem
 import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.about_learning
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.alerts_on
 import app.fortyseah.luach.ui.res.chanukah_candles
@@ -176,6 +178,7 @@ internal fun CardOf(
                             onClick = { model.pages.push(LuachPage.Card.REPORT) },
                         )
                     },
+                    more = { Note(stringResource(Res.string.about_learning)) },
                 )
             }
         }

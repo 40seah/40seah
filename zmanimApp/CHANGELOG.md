@@ -14,3 +14,4 @@ language, one line per item, so every section is here and under the same heading
 - Save the cities you go between, and switch from one to another.
 - Pick whose shitos you go by, the Gra, Ba’al HaTanya or Ateret Torah, and change any one zman to another shita.
 - On Chanukah the day’s list has the time to light.
+- Add tiles to Today for the daf, Amud Yomi, Mishna Yomis, and the Rambam by one perek or three a day.

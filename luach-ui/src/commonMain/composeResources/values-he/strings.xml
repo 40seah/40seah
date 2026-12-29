@@ -76,6 +76,10 @@
     <string name="tile_molad_of">מולד %1$s</string>
     <string name="tile_daf_bavli">דף היומי</string>
     <string name="tile_daf_yerushalmi">דף היומי ירושלמי</string>
+    <string name="tile_amud_yomi">עמוד היומי (דרשו)</string>
+    <string name="tile_mishna_yomis">משנה יומית</string>
+    <string name="tile_rambam_one">רמב״ם, פרק ליום</string>
+    <string name="tile_rambam_three">רמב״ם, ג׳ פרקים ליום</string>
     <string name="day_shema">קריאת שמע</string>
     <string name="day_shacharis">שחרית</string>
     <string name="day_mincha">מנחה</string>
@@ -222,4 +226,7 @@
     <string name="alert_before">%1$s לפני</string>
     <string name="alert_zman_at">%1$s בשעה %2$s</string>
     <string name="alert_omer_day">%1$s, יום %2$s</string>
+
+    <!-- Settings: About -->
+    <string name="about_learning">לוחות הלימוד היומי מ־Hebcal‏ (hebcal.com), ברישיון BSD.</string>
 </resources>
