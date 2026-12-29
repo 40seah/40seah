@@ -1,5 +1,7 @@
 package app.fortyseah.shell
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Intent
 import app.fortyseah.testing.HeldAlarm
 import app.fortyseah.testing.PhoneTest
@@ -8,7 +10,9 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
@@ -17,20 +21,32 @@ import kotlin.time.Instant
 class PhoneAlarmsTest : PhoneTest() {
     private class Receiver : AlarmReceiver()
 
-    private val alarms =
+    private fun alarmsOn(channel: String) =
         PhoneAlarms(
             context,
             AlarmStyle(
                 receiver = Receiver::class.java,
                 show = SHOW,
                 renew = "app.fortyseah.shell.test.RENEW",
-                button = "app.fortyseah.shell.test.BUTTON",
-                channel = "synthetic",
+                button = null,
+                channel = channel,
                 icon = android.R.drawable.ic_popup_reminder,
                 color = android.R.color.black,
+                isPrivate = false,
                 open = { Intent(Intent.ACTION_MAIN) },
             ),
         )
+
+    private val alarms = alarmsOn(channel = "synthetic")
+
+    // Android keeps whole milliseconds.
+    private val at = Instant.fromEpochMilliseconds((Clock.System.now() + 1.hours).toEpochMilliseconds())
+
+    private fun notification(
+        key: String,
+        at: Instant,
+        timing: NotificationTiming,
+    ) = PhoneNotification(key, NotificationText("Synthetic"), NotificationTime.At(at), timing = timing)
 
     private fun replace(vararg notifications: PhoneNotification) =
         runBlocking { alarms.replace { notifications.toList() } }
@@ -41,11 +57,33 @@ class PhoneAlarmsTest : PhoneTest() {
     @Test
     fun anExactOneMayThenComeUpToTenMinutesLate() {
         assertFalse(alarms.exactAllowed)
-        // Android keeps whole milliseconds.
-        val at = Instant.fromEpochMilliseconds((Clock.System.now() + 1.hours).toEpochMilliseconds())
-        val text = NotificationText("Synthetic", "Synthetic")
-        replace(PhoneNotification("synthetic", text, NotificationTime.At(at), timing = NotificationTiming.EXACT))
+        replace(notification("synthetic", at, NotificationTiming.EXACT))
         assertEquals(listOf(HeldAlarm(at, window = 10.minutes)), alarms(SHOW))
+    }
+
+    @Test
+    fun oneThatIsNoUseLateMayThenComeUpToTenMinutesEarlyOnce() {
+        val early = notification("synthetic", at, NotificationTiming.EXACT_OR_EARLIER)
+        replace(early)
+        assertEquals(listOf(HeldAlarm(at - 10.minutes, window = 10.minutes)), alarms(SHOW))
+
+        runBlocking { alarms.show(alarms.alarm(early), "Synthetic", buttonLabel = null) }
+        assertEquals(1, showing().size)
+        val tomorrow = notification("synthetic again", at + 1.days, NotificationTiming.EXACT_OR_EARLIER)
+        repeat(2) {
+            replace(early, tomorrow)
+            assertEquals(listOf(HeldAlarm(at + 1.days - 10.minutes, window = 10.minutes)), alarms(SHOW))
+        }
+    }
+
+    @Test
+    fun withItsChannelOffThePhoneDoesNotAllowThem() {
+        assertTrue(alarms.mayNotify)
+        val off = "synthetic off"
+        context
+            .getSystemService(NotificationManager::class.java)
+            .createNotificationChannel(NotificationChannel(off, "Synthetic", NotificationManager.IMPORTANCE_NONE))
+        assertFalse(alarmsOn(off).mayNotify)
     }
 
     private companion object {

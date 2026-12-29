@@ -22,10 +22,11 @@ interface AlarmApp {
     /** The name of the notifications' channel in the phone's settings. */
     suspend fun channelName(): String
 
-    suspend fun buttonLabel(): String
+    /** What its notifications' button says; null where they have none. */
+    suspend fun buttonLabel(): String? = null
 
     /** A notification's button was pressed, with its [PhoneNotification.button]. Called on the main thread. */
-    fun onButton(values: Map<String, String?>)
+    fun onButton(values: Map<String, String?>) {}
 
     /** Sets again what the phone does while the app is closed. */
     fun planAhead(): Job

@@ -14,6 +14,7 @@ import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.library
 import kotlinx.coroutines.runBlocking
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -28,7 +29,7 @@ class AlertNotificationsTest : ScreenshotTests() {
     private fun handed(
         model: LuachModel,
         uses24HourClock: Boolean = false,
-    ) = runBlocking { alertNotifications(model, uses24HourClock) }
+    ) = runBlocking { alertNotifications(model, Locale.getDefault().language, uses24HourClock) }
 
     /** The app in [place] with an alert for each of [alerts], of these minutes. */
     private fun with(

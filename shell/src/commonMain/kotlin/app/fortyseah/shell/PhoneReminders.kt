@@ -8,6 +8,12 @@ interface PhoneReminders {
     /** Asks for permission to post notifications: the phone's prompt, or its settings once it no longer prompts. */
     fun requestNotifications() {}
 
+    /** Whether the phone lets this app set a notification for an exact moment. */
+    val exactAlarmsAllowed: Boolean get() = true
+
+    /** Opens the phone's page with the switch behind [exactAlarmsAllowed]. */
+    fun openExactAlarmSetting() {}
+
     /** Whether the phone may stop this app, reminders and all, when it is left unopened; null where phones never do. */
     val pausesWhenUnused: Boolean? get() = null
 

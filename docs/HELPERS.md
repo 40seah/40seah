@@ -649,7 +649,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/AlertTexts.kt`
 
 - `alertText`: what an alert before a zman says when it rings.
-- `alertNotifications`: all that the phone is handed for his alerts.
+- `alertNotifications`, `alertChannelName`: all that the phone is handed for his alerts, and their name in its settings.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/SettingsTab.kt` _(selected)_
 
@@ -1874,10 +1874,6 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `infoString`: a text of the iPhone app's `Info.plist`, such as its version or name.
 
-### `androidApp/src/main/kotlin/app/fortyseah/android/MainActivity.kt` _(selected)_
-
-- `toFront`: the intent that brings the app to the front as its icon does, for a notification or a link.
-
 ## An app's frame
 
 `shell` holds what every app on this base needs apart from its features (ADR 0115).
@@ -2008,6 +2004,7 @@ multiplatform module has (root `build.gradle.kts`).
 
 - `AppActivity`: an app's one activity: draws its screens edge to edge, gives its model the phone while it is open, and
   tells the model when the app comes to the front and leaves.
+- `toFront`: the intent that brings an app to the front as its icon does, for a notification or a link.
 
 ## Bug reports
 

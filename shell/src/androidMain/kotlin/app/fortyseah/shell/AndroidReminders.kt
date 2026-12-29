@@ -1,8 +1,8 @@
 package app.fortyseah.shell
 
 import android.Manifest
-import android.app.NotificationManager
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -41,17 +41,20 @@ class AndroidReminders(
             ),
         )
 
-    /** The app's notifications and its one channel are both on. */
-    override val notificationsAllowed: Boolean
-        get() {
-            val manager = activity.getSystemService(NotificationManager::class.java)
-            val importance = manager.getNotificationChannel(app.alarms.style.channel)?.importance
-            return manager.areNotificationsEnabled() && importance != NotificationManager.IMPORTANCE_NONE
-        }
+    override val notificationsAllowed: Boolean get() = app.alarms.mayNotify
 
     /** The phone's page for them too where the permission is not what is missing. */
     override fun requestNotifications() {
         if (prompt?.allowed == false) prompt.ask() else openNotificationPage()
+    }
+
+    override val exactAlarmsAllowed: Boolean get() = app.alarms.exactAllowed
+
+    override fun openExactAlarmSetting() {
+        // Older phones allow every app them, and have no page for it.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
+        val ours = Uri.fromParts("package", activity.packageName, null)
+        activity.openFirst(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, ours), activity.appPage())
     }
 
     override val pausesWhenUnused: Boolean? get() = activity.pausesWhenUnused()

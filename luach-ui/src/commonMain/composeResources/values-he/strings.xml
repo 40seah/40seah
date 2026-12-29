@@ -183,6 +183,7 @@
     <string name="luach_report_prompt_end">דברו איתי בשפה שבה אני כותב. אם לא כתבתי, שאלו אותי על איזה תאריך, איזו עיר ואיזה זמן מדובר. אל תגידו לי מה ההלכה. על זה שואלים את הרב.</string>
 
     <!-- Alerts before a zman, and what each says -->
+    <string name="alerts">התראות</string>
     <string name="alert_before">%1$s לפני</string>
     <string name="alert_zman_at">%1$s בשעה %2$s</string>
     <string name="alert_omer_day">%1$s, יום %2$s</string>

@@ -179,6 +179,7 @@
     <string name="luach_report_prompt_end">רעדט צו מיר אין דער שפראך וואס איך שרייב. אויב איך האב נישט געזאגט, פרעגט מיר וועלכער דאטום, וועלכע שטאט און וועלכער זמן. זאגט מיר נישט וואס די הלכה איז. דאס פרעג איך מיין רב.</string>
 
     <!-- Alerts before a zman, and what each says -->
+    <string name="alerts">דערמאנונגען</string>
     <string name="alert_before">%1$s פריער</string>
     <string name="alert_zman_at">%1$s %2$s</string>
     <string name="alert_omer_day">%1$s, טאג %2$s</string>

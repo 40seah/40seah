@@ -362,7 +362,7 @@ set_date() {
 device_tests() {
   set_date "2026-12-06 13:00"
   ./gradlew :data:connectedAndroidDeviceTest :shell:connectedAndroidDeviceTest \
-    :androidApp:connectedDebugAndroidTest "$@"
+    :androidApp:connectedDebugAndroidTest :zmanimApp:connectedDebugAndroidTest "$@"
 }
 
 # phone_lockscreen <show notifications> <show their text>, each 1 or 0.
@@ -442,8 +442,7 @@ case $cmd in
       reset:en | reset:he | reset:yi)
         adb shell pm clear "$APP_ID" >/dev/null
         adb shell cmd locale set-app-locales "$APP_ID" --locales "$2" >/dev/null
-        # The zmanim app sends no notifications.
-        [ "$APP_MODULE" = zmanimApp ] || adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
+        adb shell pm grant "$APP_ID" android.permission.POST_NOTIFICATIONS ;;
       restart:) restart_app ;;
       pid:) app_pid ;;
       *) usage "app reset en|he|yi | app restart | app pid" ;;

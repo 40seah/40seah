@@ -28,13 +28,15 @@ import kotlin.time.Clock
  */
 class AlarmStyle(
     val receiver: Class<out AlarmReceiver>,
-    /** The action that shows a notification, the one that plans ahead again, and its button's. */
+    /** The action that shows a notification, the one that plans ahead again, and its button's; null without one. */
     val show: String,
     val renew: String,
-    val button: String,
+    val button: String?,
     val channel: String,
     @param:DrawableRes val icon: Int,
     @param:ColorRes val color: Int,
+    /** A locked phone shows only [NotificationText.public]; else it shows them whole. */
+    val isPrivate: Boolean,
     /** What a tap opens. */
     val open: (Context) -> Intent,
 )
@@ -48,6 +50,7 @@ class PhoneAlarms(
     internal val style: AlarmStyle,
 ) {
     private val manager = context.getSystemService(AlarmManager::class.java)
+    private val notifications = context.getSystemService(NotificationManager::class.java)
     private val prefs by lazy { context.getSharedPreferences(PREFS, Context.MODE_PRIVATE) }
     private val lock = Mutex()
 
@@ -55,16 +58,27 @@ class PhoneAlarms(
     internal val exactAllowed: Boolean
         get() = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
 
+    /** The app's notifications and its one channel are both on. */
+    internal val mayNotify: Boolean
+        get() {
+            val importance = notifications.getNotificationChannel(style.channel)?.importance
+            return notifications.areNotificationsEnabled() && importance != NotificationManager.IMPORTANCE_NONE
+        }
+
     /** Sets [ahead], asked on the main thread, in place of the last alarms; a daily alarm keeps it rolling. */
     suspend fun replace(ahead: suspend () -> List<PhoneNotification>) =
         lock.withLock {
-            val notifications = withContext(Dispatchers.Main) { ahead() }.associateBy { it.code }
+            val planned = withContext(Dispatchers.Main) { ahead() }.associateBy { "${it.code}" }
             withContext(Dispatchers.IO) {
-                val set = prefs.getStringSet(CODES, emptySet()).orEmpty()
-                set.forEach { code -> held(code.toInt())?.let { manager.cancel(it) } }
+                codes(CODES).forEach { code -> held(code.toInt())?.let { manager.cancel(it) } }
+                val rangEarly = codes(RANG_EARLY) intersect planned.keys
+                val toSet = planned - rangEarly
                 val exactAllowed = exactAllowed
-                notifications.values.forEach { set(it, exactAllowed) }
-                prefs.edit { putStringSet(CODES, notifications.keys.map { it.toString() }.toSet()) }
+                toSet.values.forEach { set(it, exactAllowed) }
+                prefs.edit {
+                    putStringSet(CODES, toSet.keys)
+                    putStringSet(RANG_EARLY, rangEarly.ifEmpty { null })
+                }
 
                 // Roll the schedule forward once a day.
                 val again = broadcast(RENEW_CODE, receiver(style.renew))
@@ -104,26 +118,32 @@ class PhoneAlarms(
                     // By hand: androidx's bundleOf is deprecated in favor of this.
                     putExtra(EXTRA_BUTTON, Bundle().apply { values.forEach(::putString) })
                 }
+                if (notification.timing == NotificationTiming.EXACT_OR_EARLIER) putExtra(EXTRA_MAY_BE_EARLY, true)
             }
 
-    /** Posts the notification of an [alarm] that went off; a locked phone shows only [NotificationText.public]. */
-    internal fun show(
+    /** Posts the notification of an [alarm] that went off. */
+    internal suspend fun show(
         alarm: Intent,
         channelName: String,
-        buttonLabel: String,
+        buttonLabel: String?,
     ) {
+        val id = alarm.getIntExtra(EXTRA_ID, 0)
+        // Or [replace] would set one that came before its time again.
+        if (alarm.getBooleanExtra(EXTRA_MAY_BE_EARLY, false)) {
+            lock.withLock { prefs.edit { putStringSet(RANG_EARLY, codes(RANG_EARLY) + "$id") } }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             return
         }
-        val id = alarm.getIntExtra(EXTRA_ID, 0)
         val words =
             NotificationText(alarm.getStringExtra(EXTRA_TEXT).orEmpty(), alarm.getStringExtra(EXTRA_PUBLIC).orEmpty())
-        val notifications = context.getSystemService(NotificationManager::class.java)
+        val isPrivate = style.isPrivate
+        val visibility = if (isPrivate) Notification.VISIBILITY_PRIVATE else Notification.VISIBILITY_PUBLIC
         notifications.createNotificationChannel(
             NotificationChannel(style.channel, channelName, NotificationManager.IMPORTANCE_DEFAULT).apply {
-                lockscreenVisibility = Notification.VISIBILITY_PRIVATE
+                lockscreenVisibility = visibility
                 setShowBadge(false)
             },
         )
@@ -134,8 +154,8 @@ class PhoneAlarms(
                 .apply { if (words.body.isNotEmpty()) setContentText(words.body) }
                 // Opened, the whole text without the title, which would repeat it and which Android may cut short.
                 .setStyle(Notification.BigTextStyle().setBigContentTitle("").bigText(words.text))
-                .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .setPublicVersion(withAppIcon().setContentTitle(words.public).build())
+                .setVisibility(visibility)
+                .apply { if (isPrivate) setPublicVersion(withAppIcon().setContentTitle(words.public).build()) }
                 .setCategory(Notification.CATEGORY_REMINDER)
                 .setContentIntent(open)
                 .setAutoCancel(true)
@@ -154,13 +174,15 @@ class PhoneAlarms(
     private fun button(
         alarm: Intent,
         id: Int,
-        label: String,
+        label: String?,
     ): Notification.Action {
         val pressed = broadcast(id, Intent(alarm).setAction(style.button))
         return Notification.Action.Builder(null, label, pressed).build()
     }
 
     private val PhoneNotification.code: Int get() = key.hashCode()
+
+    private fun codes(kept: String): Set<String> = prefs.getStringSet(kept, null).orEmpty()
 
     private fun receiver(action: String) = Intent(context, style.receiver).setAction(action)
 
@@ -191,9 +213,11 @@ class PhoneAlarms(
         const val EXTRA_UNTIL = "ends"
         private const val EXTRA_TEXT = "text"
         private const val EXTRA_PUBLIC = "public"
+        private const val EXTRA_MAY_BE_EARLY = "may-be-early"
 
         private const val PREFS = "alarms"
         private const val CODES = "codes"
+        private const val RANG_EARLY = "rang-early"
         private const val RENEW_CODE = 1
     }
 }

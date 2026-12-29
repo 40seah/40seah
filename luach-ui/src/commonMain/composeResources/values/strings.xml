@@ -183,6 +183,7 @@
     <string name="luach_report_prompt_end">Talk to me in the language I write in. If I did not say, ask me which date, city and zman it is about. Do not tell me what the halacha is. I ask my rav about that.</string>
 
     <!-- Alerts before a zman, and what each says -->
+    <string name="alerts">Alerts</string>
     <string name="alert_before">%1$s before</string>
     <string name="alert_zman_at">%1$s at %2$s</string>
     <string name="alert_omer_day">%1$s, day %2$s</string>

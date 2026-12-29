@@ -130,6 +130,8 @@ internal enum class LuachSetting(
 class LuachModel(
     private val store: Store,
     clock: Clock = Clock.System,
+    /** Whatever he saves may change when his alerts ring. */
+    onSaved: () -> Unit = {},
 ) : AppState(clock) {
     val shitos = ShitosKeeper(store)
 
@@ -144,7 +146,10 @@ class LuachModel(
     var phone: LuachPhone = NoPhone
 
     init {
-        store.onSaved = ::changed
+        store.onSaved = {
+            changed()
+            onSaved()
+        }
     }
 
     override fun returnToApp() {
@@ -279,6 +284,10 @@ class LuachModel(
         place: Place,
         now: Instant,
     ): ZmanSheet = shitos.clock.zmanSheet(zman, date, place, now, shitos.shitos)
+
+    /** Whether the phone was asked to let the alerts show, and whether he put the app on a list that no app can read. */
+    var notificationsAsked: Boolean by settings.switch(LuachSetting.NOTIFICATIONS_ASKED, atFirst = false)
+    var onNeverSleepingList: Boolean by settings.switch(LuachSetting.ON_NEVER_SLEEPING_LIST, atFirst = false)
 
     /** The next [count] times [alert] rings, by the city and the shitos he has now; none before he chose a city. */
     fun nextRings(

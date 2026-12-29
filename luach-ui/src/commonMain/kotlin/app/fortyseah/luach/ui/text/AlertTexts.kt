@@ -1,6 +1,5 @@
 package app.fortyseah.luach.ui.text
 
-import androidx.compose.ui.text.intl.Locale
 import app.fortyseah.design.res.date_line
 import app.fortyseah.design.res.tonight
 import app.fortyseah.design.text.Words
@@ -11,6 +10,7 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_before
 import app.fortyseah.luach.ui.res.alert_omer_day
 import app.fortyseah.luach.ui.res.alert_zman_at
+import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.omer_count
 import app.fortyseah.places.Place
 import app.fortyseah.shell.NotificationText
@@ -22,12 +22,14 @@ import app.fortyseah.zmanim.Ring
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.text.minutesWords
 import app.fortyseah.zmanim.ui.text.words
+import org.jetbrains.compose.resources.getString
 import app.fortyseah.design.res.Res as DesignRes
 
-/** What a [ring] says, whole on a locked phone too: the zman, its time and the [place], then how it was set. */
+/** What a [ring] says in the phone's [language], whole when it is locked too: the zman, its time, and how it was set. */
 suspend fun alertText(
     ring: Ring,
     place: Place,
+    language: String,
     uses24HourClock: Boolean,
 ): NotificationText {
     val alert = ring.alert
@@ -35,7 +37,7 @@ suspend fun alertText(
     /** With the city it is for, if that has a name. */
     fun there(words: String) = listOfNotNull(words, place.label).joinToString()
 
-    suspend fun Words.read(): String = read(ownZmanNames(Locale.current.language))
+    suspend fun Words.read(): String = read(ownZmanNames(language))
     val lines =
         when (val of = alert.of) {
             is AlertOf.OfZman -> {
@@ -59,22 +61,26 @@ suspend fun alertText(
     return NotificationText(lines.joinToString("\n"))
 }
 
-/** All that the phone is handed for his alerts. Main thread only, as the model is. */
+/** All that the phone is handed for his alerts, in its [language]. Main thread only, as the model is. */
 suspend fun alertNotifications(
     model: LuachModel,
+    language: String,
     uses24HourClock: Boolean,
 ): List<PhoneNotification> {
     val place = model.locations.place ?: return emptyList()
     return model.ringsAhead().take(MAX_HELD).map { ring ->
         PhoneNotification(
             key = "${ring.alert.id} ${ring.at.epochSeconds}",
-            text = alertText(ring, place, uses24HourClock),
+            text = alertText(ring, place, language, uses24HourClock),
             at = NotificationTime.At(ring.at),
             until = ring.until,
             timing = NotificationTiming.EXACT_OR_EARLIER,
         )
     }
 }
+
+/** The name of the alerts' channel in the phone's settings. */
+suspend fun alertChannelName(): String = getString(Res.string.alerts)
 
 /** Android holds 500 alarms of an app at most. */
 private const val MAX_HELD = 400

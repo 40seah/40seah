@@ -15,6 +15,12 @@ class MainActivity : AppActivity<AndroidPhone>() {
         if (model.phone === phone) model.phone = NoPhone
     }
 
+    override fun onStart() {
+        super.onStart()
+        // The phone may have held back what sets his alerts ahead each day.
+        (application as ZmanimApplication).planAhead()
+    }
+
     @Composable
     override fun Screens() = LuachApp(model)
 }

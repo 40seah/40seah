@@ -3,10 +3,23 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!-- City-level position while the app is open, for his place's zmanim. Asked only when he taps "Allow location", and
-         never required. This is the app's one permission: without INTERNET it cannot send anything anywhere. -->
+         never required. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- Taken out also if a library asks for it. -->
+    <!-- To show the alerts he sets before a zman. Asked when he saves his first. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- To ring at the exact minute, as an alert after the zman is no use. The first is Android's for calendar apps; on
+         Android 12 only the second does it, and he can turn it off. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
+
+    <!-- To set his alerts again after a restart, which clears them. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Without it the app cannot send anything anywhere. Taken out also if a library asks for it. -->
     <uses-permission
         android:name="android.permission.INTERNET"
         tools:node="remove" />
@@ -33,5 +46,19 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Not exported: only the app's own alarms and the system broadcasts below reach it. A change to a 24 hour clock
+             comes as TIME_SET. -->
+        <receiver
+            android:name=".AlertReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>
