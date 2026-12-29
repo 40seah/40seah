@@ -19,8 +19,8 @@ upload key of its own, but nothing released it (ADR 0133). The owner approved th
 - **One release job for each app on the list.** What differs between the apps is in that list, `releases` in `ci.yml`:
   the module, the changelog the notes are read from, the names of the files, the tag and the title, and the start of the
   secrets' names. The zmanim app's key is in the same `release` environment as 40seah's, in secrets that begin with
-  `ZMANIM_RELEASE_`. Every build and test of both apps passes before either is signed. After that, one app's failure does
-  not stop the other, and its job is run again by hand.
+  `ZMANIM_RELEASE_`. Every Linux build and test of both apps passes before either is signed. After that, one app's
+  failure does not stop the other, and its job is run again by hand.
 - **The release is recorded in `develop` once,** after every app on the list is published, under all their tags.
 - **An app's own job builds its release,** also when none of its files changed in the merge.
 

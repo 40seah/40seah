@@ -49,7 +49,7 @@ for one app leaves the other as it was. Read them first. Each app's own rules ar
    yet, one or both, CI tags the commit, `v<versionName>` for 40seah and `zmanim-v<versionName>` for the zmanim app, and
    publishes a GitHub release with the signed APK, the Play bundle and the changelog section as its notes (ADRs 0050,
    0054 and 0153). It never changes a version. Nothing is published if neither app has a new one, if a changelog section
-   is missing, or if a build or a test of either app fails.
+   is missing, or if a Linux build or test of either app fails.
 
 ## What runs where
 
