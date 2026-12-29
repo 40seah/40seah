@@ -1,11 +1,11 @@
 package app.fortyseah.engine.calculator
 
+import app.fortyseah.engine.rules.EqualOnahs
 import app.fortyseah.engine.rules.FindingsSetAVest
 import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPastShortMonth
 import app.fortyseah.engine.rules.KavuaPattern
-import app.fortyseah.engine.rules.Kept
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RoshChodeshVest
 import app.fortyseah.engine.rules.VestosRules
@@ -70,7 +70,7 @@ internal class KavuaPatterns(
             intervals.add(j, n.takeIf { flows.inOnahs || linked(j) })
             if (intervals.length >= m) record(KavuaKind.HAFLAGAH, intervals.value, 0, intervals.first(m, ks))
             // Equal in onahs and not in days, by day and by night in turn (SSH 189:13 n. א, p. קיט).
-            if (ves.equalOnahs == Kept.KEPT) {
+            if (ves.equalOnahs == EqualOnahs.LECHUMRA) {
                 onahs.add(
                     j,
                     ks

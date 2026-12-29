@@ -10,16 +10,19 @@ import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.at
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.flagKinds
+import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
@@ -193,15 +196,6 @@ class TravelTest {
         assertEquals(true, visiting.preparation?.after)
     }
 
-    /** Mikvah night is the evening of [daySeven], from a hefsek and a sighting at [from]. */
-    private fun mikvahDue(
-        daySeven: LocalDate,
-        from: Place,
-    ) = History(from).apply {
-        sighting("${daySeven.plusDays(-13)}T10:00")
-        hefsek("${daySeven.plusDays(-7)}T15:00")
-    }
-
     private fun Timeline.asksAsAVisitor() = RavQuestion.YOM_TOV_FOR_A_VISITOR in ravQuestions()
 
     /** The night of the last day of Pesach 5787, a Thursday, is Yom Tov abroad only (YT 200 n. כז, pp. תרה to תרו). */
@@ -214,12 +208,20 @@ class TravelTest {
         val roy = abroad(PresetId.OVADIA_YOSEF)
         assertEquals(beforeYomTov.copy(thatNight = true), roy.cycles.last().preparation)
         assertFalse(roy.asksAsAVisitor())
-        // The note before Yom Tov is of what to do before candle lighting.
-        listOf(PresetId.OVADIA_YOSEF to false, PresetId.MORDECHAI_ELIYAHU to true).forEach { (preset, prepares) ->
+        // The note before Yom Tov names the night by either, and says when she prepares.
+        listOf(PresetId.OVADIA_YOSEF to true, PresetId.MORDECHAI_ELIYAHU to false).forEach { (preset, thatNight) ->
             val eve = TestPlaces.brooklyn.at("2027-04-27T12:00")
             val snapshot = fromIsrael.snapshot(eve, Presets.of(preset), TestPlaces.brooklyn)
             val rest = snapshot.occasions(days = 1).filterIsInstance<Occasion.Rest>().first()
-            assertEquals(prepares, rest.mikvahNight != null, preset.key)
+            assertEquals(
+                abroad(preset)
+                    .cycles
+                    .last()
+                    .mikvahNight
+                    ?.roundedLater(),
+                assertNotNull(rest.mikvahNight),
+            )
+            assertEquals(thatNight, rest.preparesThatNight, preset.key)
             assertTrue(
                 snapshot.today.view.lines
                     .any { it is StatusLine.PrepareMikvah },
@@ -255,7 +257,7 @@ class TravelTest {
             }
         // He writes of a visit abroad only.
         val fromAbroad =
-            mikvahDue(LocalDate(2027, 4, 28), TestPlaces.brooklyn)
+            mikvahDue(LocalDate(2027, 4, 28))
                 .timelineAt(TestPlaces.jerusalem, PresetId.OVADIA_YOSEF)
         assertNull(fromAbroad.cycles.last().preparation)
         assertTrue(fromAbroad.asksAsAVisitor())

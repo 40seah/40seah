@@ -4,9 +4,11 @@ import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.Tone
 import app.fortyseah.testing.History
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
+import app.fortyseah.testing.findings
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
@@ -14,6 +16,7 @@ import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
 import app.fortyseah.testing.rulesUnlike
 import app.fortyseah.testing.slots
+import app.fortyseah.testing.tenthsFromShevat
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
 import app.fortyseah.zmanim.plusDays
@@ -46,23 +49,11 @@ class SephardiPresetsTest {
         assertEquals(FindingsSetAVest.FULL, roy.vestos.findingsSetAVest)
     }
 
-    /** Synthetic: blood on a bedikah on 10 Shevat, 10 Adar I and 10 Adar II 5787 at [time], each with its mikvah. */
-    private fun threeFindingsOnOneDate(time: String = "10:00") =
-        History().apply {
-            findingsDates(3).forEach { d ->
-                bloodOnBedikah("${d}T$time")
-                hefsek("${d.plusDays(5)}T13:00")
-                mikvah("${d.plusDays(12)}T23:30")
-            }
-        }
-
-    private fun findingsDates(months: Int) = (0..<months).map { LocalDate(2027, 1, 18).plusHebrewMonths(it) }
-
     @Test
     fun forRMordechaiEliyahuThreeFindingsAskOnlyForABedikahOnThatDay() {
         // "צריכה לבדוק את עצמה כשיבוא שוב אותו היום, ואם תהיה נקיה תהא מותרת" (DT p. כח).
-        val h = threeFindingsOnOneDate()
-        val fourth = findingsDates(4).last()
+        val h = findings(tenthsFromShevat(3))
+        val fourth = tenthsFromShevat(4).last()
         val t = h.timeline("$fourth", "$fourth", rme)
         assertEquals(emptyList(), t.slots())
         assertEquals("day of $fourth" to true, t.checks.single().run { slot.toString() to bedikahMissing })
@@ -73,6 +64,11 @@ class SephardiPresetsTest {
         assertNull(h.status("${fourth}T10:00", rme).separatedBy)
         assertTrue(StatusLine.BedikahFirst in lines("10:00"))
         assertTrue(StatusLine.BedikahFirst !in lines("22:00"), "its onah is over")
+
+        // She is permitted only once it is clean, so no days are counted under the word.
+        fun word(at: String) = h.todayView("${fourth}T$at", rme).run { Triple(tone, afterBedikah, permittedDays) }
+        assertEquals(Triple(Tone.PERMITTED, true, null), word("10:00"))
+        assertFalse(word("22:00").second)
         val snapshot = h.snapshot(h.at("${fourth.plusDays(-1)}T12:00"), rme)
         val occasions = snapshot.occasions(days = 9)
         val asked = occasions.filterIsInstance<Occasion.BedikahAfterOnah>().first()
@@ -88,7 +84,7 @@ class SephardiPresetsTest {
         // While a shailah waits, a clean bedikah would not make her permitted.
         assertTrue(
             StatusLine.BedikahFirst !in
-                threeFindingsOnOneDate().run {
+                findings(tenthsFromShevat(3)).run {
                     shailah("${fourth}T09:00")
                     todayView("${fourth}T10:00", rme).lines
                 },
@@ -101,13 +97,13 @@ class SephardiPresetsTest {
 
     @Test
     fun aBedikahOnThatDayIsAskedOnlyOnceSheIsPermitted() {
-        val fourth = findingsDates(4).last()
+        val fourth = tenthsFromShevat(4).last()
 
         fun asked(
             findingsAt: String = "10:00",
             at: String = findingsAt,
             more: History.() -> Unit = {},
-        ) = threeFindingsOnOneDate(findingsAt).apply(more).run {
+        ) = findings(tenthsFromShevat(3), findingsAt).apply(more).run {
             val snapshot = snapshot(at("${fourth}T$at"), rme)
             val bedikah = snapshot.occasions(days = 1).filterIsInstance<Occasion.BedikahAfterOnah>().firstOrNull()
             (snapshot.today.afterOnah != null) to bedikah?.takeIf { it.inOnah && it.at < at("${fourth}T23:59") }?.bestOn
@@ -136,8 +132,8 @@ class SephardiPresetsTest {
     @Test
     fun aDayThatAsksOnlyForABedikahIsOnlyThatWhereNoOtherVestIsKept() {
         // A period on 10 Nissan, with 10 Iyar its yom hachodesh: that onah is kept, and its own bedikah asked after it.
-        val h = threeFindingsOnOneDate()
-        val (_, _, _, fourth, fifth) = findingsDates(5)
+        val h = findings(tenthsFromShevat(3))
+        val (_, _, _, fourth, fifth) = tenthsFromShevat(5)
         h.sighting("${fourth}T10:00")
         h.hefsek("${fourth.plusDays(5)}T13:00")
         h.mikvah("${fourth.plusDays(12)}T23:30")
@@ -149,8 +145,8 @@ class SephardiPresetsTest {
     @Test
     fun aBedikahOnThatDayIsAskedForTooWhereAnotherOnahIsKept() {
         // The flow of the third finding begins that night, so 10 Nissan is the onah before its day 30.
-        val (_, _, third, fourth) = findingsDates(4)
-        val h = threeFindingsOnOneDate().apply { sighting("${third}T22:00") }
+        val (_, _, third, fourth) = tenthsFromShevat(4)
+        val h = findings(tenthsFromShevat(3)).apply { sighting("${third}T22:00") }
 
         fun onah() = h.timeline("$fourth", "$fourth", rme).onah("day of $fourth")!!
         assertEquals(listOf("or-zarua", DATE_KAVUA), onah().kinds())
@@ -163,7 +159,7 @@ class SephardiPresetsTest {
         assertNotNull(onah().bedikahAt)
         // The night before day 30 is her mikvah night, which that onah does not take, and the third finding's date.
         val onMikvahNight =
-            threeFindingsOnOneDate("23:00").apply {
+            findings(tenthsFromShevat(3), "23:00").apply {
                 sighting("${third.plusDays(1)}T10:00")
                 sighting("${fourth.plusDays(-12)}T09:00", countsForVestos = false)
                 hefsek("${fourth.plusDays(-7)}T13:00")

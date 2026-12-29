@@ -129,7 +129,7 @@ object SettingsCodec {
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
             }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY, { own ->
-                MissedBedikahDay.RECOUNT.takeIf { own.withinDays > 0 }
+                MissedBedikahDay.RECOUNT.takeIf { own.withinDays != null }
             }),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
@@ -222,7 +222,7 @@ object SettingsCodec {
                 it.haflagahCount
             }, { r, v -> r.copy(haflagahCount = v) }),
             haflagah.choice<HaflagahKept>("longer-interval", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
-            haflagah.choice<Kept>("equal-onahs", { it.equalOnahs }, { r, v -> r.copy(equalOnahs = v) }),
+            haflagah.choice<EqualOnahs>("equal-onahs", { it.equalOnahs }, { r, v -> r.copy(equalOnahs = v) }),
             hachodesh.choice<KavuaPastShortMonth>(
                 "kavua-past-a-short-month",
                 { it.kavuaPastShortMonth },

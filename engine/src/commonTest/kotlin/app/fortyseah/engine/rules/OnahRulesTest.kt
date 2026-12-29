@@ -826,6 +826,12 @@ class OnahRulesTest {
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH !in stays.flagKinds())
     }
 
+    private fun SeparationRules.movesOneNight() =
+        copy(
+            vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES_ONE_NIGHT,
+            day31OnMikvahNight = Day31OnMikvahNight.WAIVED,
+        )
+
     /** Mikvah night, with its notes, where a vest's onah moves it one night: day 30's night is 28 days after [onset]. */
     private fun movedOneNight(
         onset: String,
@@ -836,13 +842,7 @@ class OnahRulesTest {
         val h = History().apply { sighting("${onset}T10:00").also { hefsek("${first.plusDays(hefsekAfter)}T15:00") } }
         val oneNight =
             customSeparation {
-                settings(
-                    it.copy(
-                        vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES_ONE_NIGHT,
-                        day31OnMikvahNight = Day31OnMikvahNight.WAIVED,
-                        movedOntoYomTov = MovedOntoYomTov.MOVES,
-                    ),
-                )
+                settings(it.movesOneNight().copy(movedOntoYomTov = MovedOntoYomTov.MOVES))
             }
         val t = h.timeline("${first.plusDays(21)}", "${first.plusDays(33)}", oneNight)
         return t.mikvahNightDate() to t.flagKinds().filter { it == FlagKind.MIKVAH_NIGHT_MOVED || it in onahNotes }
@@ -895,15 +895,7 @@ class OnahRulesTest {
         // The next night is Yom Tov, kept from her until he answers. Synthetic.
         val h = History().apply { sighting("2027-03-23T10:00").also { hefsek("2027-04-13T15:00") } }
         val asked =
-            askedEachTime(RavQuestion.MOVED_ONTO_YOM_TOV).let {
-                it.copy(
-                    separation =
-                        it.separation.copy(
-                            vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES_ONE_NIGHT,
-                            day31OnMikvahNight = Day31OnMikvahNight.WAIVED,
-                        ),
-                )
-            }
+            askedEachTime(RavQuestion.MOVED_ONTO_YOM_TOV).run { copy(separation = separation.movesOneNight()) }
         val t = h.timeline("2027-04-13", "2027-04-25", asked)
         assertEquals(LocalDate(2027, 4, 20), t.mikvahNightDate())
         assertEquals(listOf(RavQuestion.MOVED_ONTO_YOM_TOV), t.ravQuestions())
@@ -1225,7 +1217,7 @@ class OnahRulesTest {
 
     @Test
     fun theDaysToAMiscarriageCountFromTheMikvahOfHerLastPeriod() {
-        fun likeABirth(
+        fun assertLikeABirth(
             days: String,
             h: History,
         ) = likeABirth.forEach { preset ->
@@ -1239,10 +1231,10 @@ class OnahRulesTest {
                 hefsek("2027-09-03T18:00")
                 mikvah("2027-09-10T22:30")
             }
-        likeABirth("a stain", stain)
+        assertLikeABirth("a stain", stain)
         // Nor does a stain with no mikvah after it leave them unknown.
         val stainAlone = kavuaOfThe1stAndHerMikvah().apply { shailah("2027-08-30T10:00", ShailahOutcome.NIDDAH) }
-        likeABirth("a stain with no mikvah", stainAlone)
+        assertLikeABirth("a stain with no mikvah", stainAlone)
         // Nor from one after bleeding in the pregnancy.
         val bled =
             kavuaOfThe1stAndHerMikvah().apply {
@@ -1251,20 +1243,20 @@ class OnahRulesTest {
                 hefsek("2027-09-18T18:00")
                 mikvah("2027-09-26T22:30")
             }
-        likeABirth("bleeding in the pregnancy", bled)
+        assertLikeABirth("bleeding in the pregnancy", bled)
         // Nor does bleeding in it with no mikvah, also when it was entered only after that.
         val bledSince =
             kavuaOfThe1stAndHerMikvah().apply {
                 add(EntryType.PREGNANCY, "2027-09-12T12:00")
                 sighting("2027-09-14T10:00")
             }
-        likeABirth("bleeding with no mikvah", bledSince)
+        assertLikeABirth("bleeding with no mikvah", bledSince)
         val enteredAfter =
             kavuaOfThe1stAndHerMikvah().apply {
                 sighting("2027-09-14T10:00")
                 add(EntryType.PREGNANCY, "2027-09-17T12:00")
             }
-        likeABirth("bleeding just before it was entered", enteredAfter)
+        assertLikeABirth("bleeding just before it was entered", enteredAfter)
     }
 
     @Test

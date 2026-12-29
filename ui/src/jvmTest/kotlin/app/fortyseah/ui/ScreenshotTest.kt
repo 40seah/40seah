@@ -124,6 +124,13 @@ class ScreenshotTest : ScreenshotTests() {
                     listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24))),
                     permittedDays = 3,
                 ),
+            "1b-after-a-bedikah" to
+                TodayView(
+                    Action.SIGHTING,
+                    Ring.Countdown(3f / 14f),
+                    listOf(StatusLine.NextOnah(Onah.NIGHT, LocalDate(2026, 12, 24)), StatusLine.BedikahFirst),
+                    afterBedikah = true,
+                ),
             "2-onah" to
                 TodayView(
                     Action.SIGHTING,
@@ -187,6 +194,7 @@ class ScreenshotTest : ScreenshotTests() {
 
     private val thursday = LocalDate(2026, 12, 17)
     private val longOnah = StatusLine.OnahTimes(night, night + (14 * 3600).seconds, OnahReason.BEDIKAH_ONAH)
+    private val checkFirst = StatusLine.BedikahMissing(MissingBedikah(7, asked = false, thursday, checkFirst = true))
     private val prepare = StatusLine.PrepareMikvah(MikvahPreparation(thursday, yomTov = true, thatNight = true))
 
     /** The night after Shabbos has its own name, and its day and the night before it are Shabbos's and Friday's. */
@@ -235,9 +243,11 @@ class ScreenshotTest : ScreenshotTests() {
             shailahPending,
             StatusLine.PredictionsPaused(EntryType.BIRTH),
             StatusLine.BedikahNeeded,
+            StatusLine.BedikahFirst,
             StatusLine.BedikahBestOn(thursday),
             StatusLine.KavuaSuggested,
             StatusLine.BedikahMissing(MissingBedikah(1, asked = true, thursday)),
+            checkFirst,
             StatusLine.Cautioned(Caution.MIKVAH_EARLY),
         )
 
@@ -459,9 +469,9 @@ class ScreenshotTest : ScreenshotTests() {
     }
 
     @Test
-    fun aBedikahBestOnTheNextDayInLightAndDark() =
+    fun eachBedikahAskedForInLightAndDark() =
         inEveryLanguage { tag, rtl ->
-            lightAndDark("today-bedikah-best-on-$tag", rtl) { todays.getValue("bedikah-best-on")() }
+            for ((name, today) in todays) if ("bedikah" in name) lightAndDark("today-$name-$tag", rtl) { today() }
         }
 
     @Test
@@ -506,12 +516,21 @@ class ScreenshotTest : ScreenshotTests() {
     private fun offered(offer: Offer) = @Composable { OfferCard(offer, {}, {}) }
 
     /**
-     * Today plain, with the longest line that names no city, and as full as it gets: the offer, open shailos and the
-     * seven days' bedikos under the status.
+     * Today plain, with each bedikah an onah or a missed day 7 asks for, and as full as it gets: the offer, open
+     * shailos and the seven days' bedikos under the status.
      */
     private val todays: Map<String, @Composable () -> Unit> =
         mapOf(
             "plain" to { TodayShot(today(states.getValue("1-permitted"))) },
+            "bedikah-in-onah" to {
+                val ticks = listOf(BedikahTick(BedikahSlot.AfterOnah, TickState.OPEN, inOnah = true))
+                TodayShot(today(states.getValue("1b-after-a-bedikah")).copy(ticks = ticks))
+            },
+            "bedikah-before-mikvah" to {
+                val ticks = listOf(BedikahTick(BedikahSlot.BeforeMikvah, TickState.OPEN))
+                val view = states.getValue("6-mikvah-night").run { copy(lines = listOf(checkFirst, lines.last())) }
+                TodayShot(today(view).copy(ticks = ticks, inSevenDays = true))
+            },
             "bedikah-best-on" to {
                 val ticks = listOf(BedikahTick(BedikahSlot.AfterOnah, TickState.OPEN))
                 val view = states.getValue("2-onah").copy(lines = listOf(StatusLine.BedikahBestOn(thursday)))

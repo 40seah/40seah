@@ -11,6 +11,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.Kavua
 import app.fortyseah.engine.rules.KavuaPattern
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.RavQuestion
@@ -92,6 +93,8 @@ data class Today(
     val afterOnah: BedikahAfterOnah?,
     /** The bedikos of [Snapshot.bedikahDay], a day of the seven days, while she is reminded of any. */
     val sevenDay: SevenDay?,
+    /** A bedikah now makes up for the last of them, missed ([MissingBedikah.checkFirst]). */
+    val checksBeforeMikvah: Boolean,
     /** In the 24 months after a birth, still counted as nursing. */
     val nursing: Boolean,
     /** The mikvah she entered ahead for tonight, while its nightfall is still ahead. */
@@ -203,6 +206,7 @@ class Snapshot internal constructor(
                     BedikahAfterOnah(it.bedikos, it.start, inOnah = it == status.bedikahFirst)
                 },
             sevenDay = sevenDaysNow?.takeUnless { settings.bedikos.keepsNone }?.let { sevenDay(it, bedikahDay) },
+            checksBeforeMikvah = status.missingBedikah?.checkFirst == true,
             nursing = status.nursing,
             mikvahEnteredId = current.waiting?.id.takeIf { entered != null },
             sevenDaysEndSooner = Caution.SEVEN_DAYS_END_SOONER_HERE.calledFor(status.warnings),
@@ -354,9 +358,11 @@ class Snapshot internal constructor(
             EntryType.PREGNANCY, EntryType.STOPPED_NURSING, EntryType.MISSED_BEDIKAH -> WhenWasIt.Known
         }
 
-    /** In the seven days, once the sunset of [bedikahDay] is past: a bedikah now would be too late for it. */
-    private fun timeOfBedikah() =
-        if (sevenDaysNow != null && bedikahOver(bedikahDay)) WhenWasIt.TimeOf(bedikahDay) else nowOrKnown()
+    /** In the seven days, once the sunset of [bedikahDay] is past: a bedikah now is too late for it, or makes up for it. */
+    private fun timeOfBedikah(): WhenWasIt {
+        val tooLate = sevenDaysNow != null && bedikahOver(bedikahDay) && !today.checksBeforeMikvah
+        return if (tooLate) WhenWasIt.TimeOf(bedikahDay) else nowOrKnown()
+    }
 
     private fun nowOrKnown() = if (restJustOver != null) WhenWasIt.NowOrEarlier else WhenWasIt.Known
 

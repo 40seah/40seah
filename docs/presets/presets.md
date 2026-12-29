@@ -293,7 +293,7 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 - `ovadia-yosef`: Kept again, so she keeps day 30 until her cycles set it aside anew (`KEPT_AGAIN`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: The app's stricter side; no ruling of his found
   - Who holds otherwise: Set aside still: RME, Darchei Taharah Hashalem 7:95 Q&A לד, p. 130 [642878:128]
-- `mordechai-eliyahu`: Set aside still (`STAYS_SET_ASIDE`) **(ADR 0150)**. Only onah beinonis: she keeps yom hachodesh again until her cycles set it aside anew **(inferred: he answers of onah beinonis alone, and 7:95 has her begin like one with no vest)**
+- `mordechai-eliyahu`: Set aside still (`STAYS_SET_ASIDE`) **(ADR 0150)**. Only onah beinonis: she keeps yom hachodesh again until her cycles set it aside anew **(inferred: he answers of onah beinonis alone, and 7:95 has her begin like one with no vest)**. Bleeding while the other vestos are stopped does not end it **(inferred: it is of the pregnancy or the birth, not one of her cycles)**
   - Who holds it: DTH 7:95 Q&A לד, p. 130 [642878:128] (one who always sees after 40 days, after a birth: "האם נשאר לה דינה כבעלת וסת חצי קבוע לענין שפטורה לפרוש ביום עונה בינונית? ת: כן"; posthumous edition only)
   - Who holds otherwise: Kept again: the app's stricter side, as for ROY
 
@@ -793,7 +793,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 - `chassidish`: No vest kavua (`NOT_KEPT`) **(ADR 0150)**
   - Who holds it: NG Niddah 95:1, pp. תתס to תתסא [52834:316 to 317]: by days, and every sighting in one onah ("ונתקבל הוראה כשיטה השניה", and its n. ד: "כן נתפשט הוראה בבי מדרשא", the Noda BiYehuda, the Chazon Ish and the Rav of Papa); BB 8:7 n. יא ("ולמעשה נוהגין לחשוב מספר הימים ולא העונות")
   - Who holds otherwise: A vest kavua: R. David Tevele (in Noda BiYehuda Tinyana YD 83) and the Tiferes LeMoshe, in NG 95:1 n. א, p. תתנז [313]; lechumra: SSH, as in the General Ashkenazi cell
-- `general-ashkenazi`: Kept lechumra from four periods with three equal numbers of onahs between them, by day and by night in turn, beside the ordinary vestos; never kept before that (`KEPT`) **(ADR 0150)**
+- `general-ashkenazi`: Kept lechumra from four periods with three equal numbers of onahs between them, by day and by night in turn, beside the ordinary vestos; never kept before that (`LECHUMRA`) **(ADR 0150)**
   - Who holds it: SSH 189:13 n. א, pp. קיח to קיט [50386:125 to 126] ("אם כבר ראתה ג"פ למנין עונות שוה - כגון נ"ח עונות - הוי וסת קבוע"; "וכן נראה למעשה דכשרואים שנקבע במספר עונות שוה הוי וסת לעונות לחומרא"), from the Tiferes LeMoshe; both the first onah and the last are counted, from onset to onset (there: by day, and after 29 days by night, is 56 onahs)
   - Who holds otherwise: No vest kavua: the Pri Deah, from the Noda BiYehuda (there); NG, as in the Chassidish cell
 - `chabad`: Not needed: every interval is counted in onahs, from the hefsek, and three equal ones set the ordinary vest kavua in full, whichever onah the first period was in (`NOT_KEPT`) **(ADR 0150)**
@@ -909,19 +909,19 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 
 ### `vestos.rosh-chodesh`: Three periods on Rosh Chodesh, some on the 30th and some on the 1st
 
-- `chassidish`: A vest kavua of Rosh Chodesh, on both its days where it has two, set only by the 1st, the 30th and the 1st (`BETWEEN_TWO_FIRSTS`) **(ADR 0150)**
+- `chassidish`: A vest kavua of Rosh Chodesh, on both its days where it has two, set only by the 1st, the 30th and the 1st (`BETWEEN_TWO_FIRSTS`) **(ADR 0150)**. Where it has two days, a month without it is one in which both passed **(inferred: it is one vest, of Rosh Chodesh)**
   - Who holds it: NG Niddah 94:4, pp. תתנא to תתנג [52834:307 to 309] ("ראתה א' ניסן ובל' ניסן ... וכ"ש אם ראתה גם בר"ח סיון דקבעה לה וסת וצריכה לחוש לשני ימי ראש חודש"), its first opinion, from the Bach, whose words in n. י put onah beinonis off for it; n. י: "דוקא בראיית א' ל' א', אבל אם ראתה ל' ניסן א' סיון א' תמוז לא קובעת וסת". BB does not rule on it
   - Who holds otherwise: No vest kavua (`NOT_KEPT`): NG's second opinion there ("כיון שיום ל' אינו נקרא ר"ח"), from SA 189:12, the Tehillah LeDovid and the Shaarei Tohar (n. יא). Whichever of its days each was on (`EITHER_DAY`): as General Ashkenazi
-- `general-ashkenazi`: A vest kavua of Rosh Chodesh, on both its days where it has two, whichever of them each period was on (`EITHER_DAY`) **(ADR 0150)**
+- `general-ashkenazi`: A vest kavua of Rosh Chodesh, on both its days where it has two, whichever of them each period was on (`EITHER_DAY`) **(ADR 0150)**. Where it has two days, a month without it is one in which both passed **(inferred: it is one vest, of Rosh Chodesh)**
   - Who holds it: SSH 189:6:4, p. שצד [50386:401] ("כגון ראתה א' ניסן ול' ניסן וא' סיון, קבעה וסת לר"ח לחוש לב' ימי ר"ח"); 189:6 n. ד, p. קיב [119] ("דשם ר"ח גורם"), and on Taz s.k. 17, p. קכא [128], from the Bach
   - Who holds otherwise: No vest kavua (`NOT_KEPT`): as Chabad. Only the 1st, the 30th and the 1st (`BETWEEN_TWO_FIRSTS`): as Chassidish
 - `chabad`: No vest kavua (`NOT_KEPT`) **(ADR 0150)**
   - Who holds it: TK 24:35, pp. תריד to תרטו [26966:256 to 257]: by the Tzemach Tzedek a sighting on the 30th has no date in a month without one, and the vest of Rosh Chodesh stands only among the other poskim; n. 69 there, of the Bach: "ש"שום אחד מהאחרונים לא הזכיר כדברי הב"ח כלל"" (from the Sugah Bashoshanim), "שדברי הב"ח הם חידוש גדול ואף אחד לא הביאו" (from the Tehillah LeDovid)
   - Who holds otherwise: A vest kavua: the Bach, and Shevet Halevi (TK there, n. 70)
-- `shulchan-aruch`: A vest kavua of Rosh Chodesh, on both its days where it has two, whichever of them each period was on (`EITHER_DAY`) **(ADR 0150)**
+- `shulchan-aruch`: A vest kavua of Rosh Chodesh, on both its days where it has two, whichever of them each period was on (`EITHER_DAY`) **(ADR 0150)**. Where it has two days, a month without it is one in which both passed **(inferred: it is one vest, of Rosh Chodesh)**
   - Who holds it: Minchas Shaul 11:6, p. שכז [629877:360] ("ראתה ביום א' אב שהוא ר"ח אב, ל' אב שהוא ר"ח אלול, וא' תשרי שהוא ר"ח תשרי, כתב הב"ח שבאופן זה קבעה וסת לר"ח, וחוששת כל ר"ח, בין חסר ובין מלא, וכן כתוב בספר שיעורי שבט הלוי בדעת השו"ע"); whichever of its days: RME, below
   - Who holds otherwise: as General Ashkenazi
-- `mordechai-eliyahu`: The same as the root (`EITHER_DAY`) **(ADR 0150)**
+- `mordechai-eliyahu`: The same as the root (`EITHER_DAY`) **(ADR 0150)**. Where it has two days, a month without it is one in which both passed **(inferred: it is one vest, of Rosh Chodesh)**
   - Who holds it: DT p. עג [161506:82] and DTH 7:39, p. 112 [642878:110] ("אשה שראתה בראש חודש שלשה חדשים רצופים, קבעה וסת לראש חודש, אף על פי שבחודש אחד ראש חודש בא' בחודש, ובחודש אחר הוא גם בל' בחודש"); n. יא there: on 30 Nissan, 29 Iyar and 30 Sivan none is set, and on the 1st each time the vest is of that date
   - Who holds otherwise: as General Ashkenazi
 

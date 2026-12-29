@@ -1,7 +1,7 @@
-preset/general-ashkenazi 12 c04a71b50594ea2701744a286a9e0cb0402c315fb9c2dfd7de7259c6ab574ad5
+preset/general-ashkenazi 12 786662766e256dcab67b3174e1b62fe46269ec9ee4440e7c2c54b6a76d5dce61
 preset/chassidish 12 3ec6a25c1907e6fabadaf19384d3a662d7404014dbc5be26bcb4297ef7d5136b
 preset/chabad 12 19f27128e1ced6f01907af29c92063b99ab436fbb3e476a302c3df54ab28f8f3
-preset/mordechai-willig 12 472a234d79026d4d7376e2c354c0cb97e5a6d23a91b6aeab9fc621152bf4e6d1
+preset/mordechai-willig 12 b20fb4d962711eaad651a7621e3416bfd174018ec14471816d43d9612f666547
 preset/shulchan-aruch 12 368047b7b50bd126589b3ca5a26b5c55a4dd62d09d46b048590d5b44813b6410
 preset/ovadia-yosef 12 9105138ee5dbf345b0fd11c5bfdc998850d3b8d4f5d5ebd733e481da2b2bcc9e
 preset/mordechai-eliyahu 12 65d8480516be55cad752d47de5e5904ccd99af3d01c07ad72e13e14565413747
@@ -138,3 +138,5 @@ fixture/129-chabad-mikvah-night-is-postponed-one-night 12 c99d083278f6d2f330907b
 fixture/130-ovadia-yosef-a-hefsek-just-after-sunset 12 687d9e07a6c493c80bfdbd77b8b5967396efc746877568684bd906994a1a6dd4
 fixture/131-mordechai-eliyahu-a-forgotten-day-7-checked-on-day-3 12 7cace44f1ccc1aed8a094bccc2bd2ec4fdc47bb3f28be3c69727adf9fbe85a97
 fixture/132-mordechai-eliyahu-a-forgotten-day-7-checked-on-day-2 12 87ce0a97dde068b5b37df240bffd13fbb3065f8d66cc7cd88f8ba920b52ab81f
+fixture/133-chassidish-rosh-chodesh-on-the-30th-the-1st-and-the-30th-sets-no-vest 12 3bf4553ab4aa59ca5a59cb45ba062dd4a2c24cc2df3f64544cf4627a18d6ec97
+fixture/134-chabad-equal-intervals-in-onahs-though-the-first-period-was-by-night 12 21feec8f284ed3712889687b204747df5d5afb9c9099b56b9653af360d60cca2

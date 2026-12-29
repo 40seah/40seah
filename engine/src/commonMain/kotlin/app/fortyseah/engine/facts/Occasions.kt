@@ -98,6 +98,8 @@ sealed interface Occasion {
         val hefsekDue: Boolean,
         /** When she can go to the mikvah, that night or once it [ends]: she prepares before candle lighting. */
         val mikvahNight: Instant?,
+        /** On [mikvahNight] itself instead ([MikvahPreparation.thatNight]). */
+        val preparesThatNight: Boolean = false,
         /** An onah in it that asks only for a bedikah ([Timeline.checksAsked]). */
         val bedikahIn: OpenEndRange<Instant>? = null,
     ) : Occasion {
@@ -161,6 +163,7 @@ internal fun occasions(
     (ahead.onahsAwaitingBedikah.map { it.bedikahAfter(restWindows) } + ahead.checksAsked.map { it.bedikahIn() })
         .filterTo(out) { it.at > from.atStartOfDayIn(place.timeZone) }
     restWindows.forEach { window ->
+        val mikvah = timeline.cycles.firstOrNull { it.mikvahNightAhead && it.preparation?.date == window.eve }
         out +=
             Occasion.Rest(
                 window.start,
@@ -169,12 +172,8 @@ internal fun occasions(
                 state = restState(ahead, window),
                 hefsekDue = hefsekDueBefore(timeline, window),
                 mikvahNight =
-                    timeline.cycles
-                        .firstOrNull {
-                            it.mikvahNightAhead &&
-                                it.preparation?.run { date == window.eve && !thatNight } == true
-                        }?.run { if (preparation?.after == true) window.end else mikvahNight }
-                        ?.roundedLater(),
+                    mikvah?.run { if (preparation?.after == true) window.end else mikvahNight }?.roundedLater(),
+                preparesThatNight = mikvah?.preparation?.thatNight == true,
                 bedikahIn = ahead.checksAsked.firstOrNull { it.start in window }?.told,
             )
     }

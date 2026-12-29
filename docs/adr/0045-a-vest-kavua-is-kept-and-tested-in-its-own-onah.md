@@ -1,6 +1,6 @@
 # 0045. A vest kavua is kept and tested in its own onah, and gives way to its periods' own vestos when it ends
 
-- Status: Accepted
+- Status: Accepted, amended by [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md)
 - Date: 2026-12-15
 
 ## Context

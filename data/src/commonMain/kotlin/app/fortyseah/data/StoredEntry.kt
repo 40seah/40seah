@@ -161,9 +161,15 @@ sealed interface BedikahSlot {
         override val key: String = "after-onah"
     }
 
+    /** That makes up for the last of the seven days, missed. */
+    data object BeforeMikvah : BedikahSlot {
+        override val key: String = "before-mikvah"
+    }
+
     companion object {
         fun of(key: String): BedikahSlot? =
-            if (key == AfterOnah.key) AfterOnah else key.toIntOrNull()?.takeIf { it > 0 }?.let(::OfDay)
+            listOf(AfterOnah, BeforeMikvah).firstOrNull { it.key == key }
+                ?: key.toIntOrNull()?.takeIf { it > 0 }?.let(::OfDay)
     }
 }
 

@@ -43,9 +43,11 @@ internal fun RavQuestionsPage(model: AppModel) {
             stringResource(Res.string.rav_take_back_confirm),
             { listOf(stringResource(Res.string.rav_take_back_text)) },
         ) { model.settings.answerRav(it, null) }
-    listOf(Res.string.rav_open to page.raised, Res.string.rav_other to page.others).forEach { (title, questions) ->
+    // Alone on the page they are the only questions, not the other ones.
+    val other = Res.string.rav_other.takeUnless { page.raised.isEmpty() && page.answered.isEmpty() }
+    listOf(Res.string.rav_open to page.raised, other to page.others).forEach { (title, questions) ->
         if (questions.isNotEmpty()) {
-            Section(stringResource(title)) {
+            Section(title?.let { stringResource(it) }) {
                 questions.forEach { q -> ListRow(questionTitle(q), onClick = { asking = q }) }
             }
         }

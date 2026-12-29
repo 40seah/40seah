@@ -102,6 +102,7 @@ class BedikosModel internal constructor(
         val open =
             when (slot) {
                 BedikahSlot.AfterOnah -> snapshot.today.afterOnah != null
+                BedikahSlot.BeforeMikvah -> snapshot.today.checksBeforeMikvah
                 is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active(), snapshot)
             }
         if (!open) return

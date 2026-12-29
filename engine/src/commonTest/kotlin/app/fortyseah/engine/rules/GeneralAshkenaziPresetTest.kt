@@ -27,7 +27,7 @@ class GeneralAshkenaziPresetTest {
                 "vestos.kavua-past-a-short-month" to "lechumra",
                 "separation.moved-onto-yom-tov" to "moves",
                 "vestos.months-after-a-birth" to "leap-month-added",
-                "vestos.equal-onahs" to "kept",
+                "vestos.equal-onahs" to "lechumra",
                 "vestos.rosh-chodesh" to "either-day",
                 "vestos.after-a-miscarriage" to "kavua-at-once",
             ),

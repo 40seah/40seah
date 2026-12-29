@@ -511,7 +511,7 @@ class EntryModel internal constructor(
         if (!d.aboutBedikah) return null
         val then = calendar.snapshotOf(d.place, d.at)
         return calendar
-            .ticksAt(then.today.afterOnah, then.sevenDayInProgress)
+            .ticksAt(then, then.sevenDayInProgress)
             .firstOrNull { it.state == TickState.OPEN }
             ?.slot
     }

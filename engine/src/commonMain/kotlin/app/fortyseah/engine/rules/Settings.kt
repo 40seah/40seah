@@ -203,6 +203,12 @@ enum class RoshChodeshVest {
     NOT_KEPT,
 }
 
+/** Three equal intervals in onahs, by day and by night in turn, so not equal in days. */
+enum class EqualOnahs {
+    LECHUMRA,
+    NOT_KEPT,
+}
+
 /** The night of day 31 on mikvah night, when day 31 is the second day of onah beinonis. */
 enum class Day31OnMikvahNight {
     /** Kept like day 30: on mikvah night it goes by [SeparationRules.vestOnahOnMikvahNight]. */
@@ -384,23 +390,23 @@ enum class BedikahFrom {
 enum class MissedBedikahDay(
     /** She is asked whether she checked; until she answers it is taken as done. */
     val asksHer: Boolean = true,
-    /** With a bedikah at most so many days before the night after the last day, a missed last day changes nothing. */
-    val withinDays: Int = 0,
+    /** With a bedikah at most so many days before the night after the last day, missing that day changes nothing. */
+    val withinDays: Int?,
 ) {
     /** If she missed it, a day is added (BB 16:1 to 2). */
-    ADD_A_DAY,
+    ADD_A_DAY(withinDays = null),
 
     /** As [ADD_A_DAY], but day 7 only with a bedikah on a day between; if not, as [RECOUNT] (SSH 196:4:5 to 7). */
-    ADD_A_DAY_IF_CHECKED_BETWEEN,
+    ADD_A_DAY_IF_CHECKED_BETWEEN(withinDays = null),
 
     /** If she missed it, the seven days start again after it (TH 2, 13:5). */
-    RECOUNT,
+    RECOUNT(withinDays = null),
 
     /** As [RECOUNT], but for day 7 [withinDays] of a bedikah: she checks that night, before the mikvah (DTH 14 n. א). */
     RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS(withinDays = 5),
 
     /** A note to ask a rav. */
-    ASK_RAV(asksHer = false),
+    ASK_RAV(asksHer = false, withinDays = null),
 }
 
 /** A bedikah of a day of the seven clean days, by the [number] its check-off is saved under. */
@@ -863,8 +869,7 @@ data class VestosRules(
     val beinHashmashosSighting: BeinHashmashosSighting,
     val haflagahCount: HaflagahCount,
     val haflagahKept: HaflagahKept,
-    /** Three equal intervals in onahs, by day and by night in turn, so not equal in days: kept lechumra. */
-    val equalOnahs: Kept,
+    val equalOnahs: EqualOnahs,
     /** A yom hachodesh that fell during a later flow, carried a month. */
     val yomHachodeshDuringFlow: Kept,
     val yomHachodeshMissingDay: MissingMonthDay,

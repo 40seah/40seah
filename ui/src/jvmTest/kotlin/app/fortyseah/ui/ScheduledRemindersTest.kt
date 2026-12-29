@@ -1,6 +1,7 @@
 package app.fortyseah.ui
 
 import app.fortyseah.engine.facts.RestState
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.string
 import app.fortyseah.shell.NotificationText
@@ -8,9 +9,11 @@ import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.add
 import app.fortyseah.testing.at
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
@@ -33,6 +36,7 @@ import app.fortyseah.ui.text.reminderText
 import app.fortyseah.ui.text.scheduledReminders
 import app.fortyseah.zmanim.plusDays
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -138,12 +142,32 @@ class ScheduledRemindersTest {
             assertEquals("Apart from Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn", text.text)
             val bedikah = ReminderText.RestStatus(false, RestState.AllPermitted, hefsekDue = false, bedikahIn = span)
             assertEquals(
-                "Bedikah needed between Friday 4:12\u00A0PM and Shabbos 7:15\u00A0AM - Brooklyn",
+                "Permitted only after a clean bedikah, from Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn",
                 reminderText(reminder.copy(text = bedikah), NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
                     .text
                     .lines()
                     .last(),
             )
+        }
+
+    @Test
+    fun theNoteBeforeYomTovHasAVisitorOfROvadiaYosefPrepareOnMikvahNightItself() =
+        runBlocking {
+            // Synthetic, from Eretz Yisrael: mikvah night is the second night of the last days of Pesach 5787.
+            store.add(mikvahDue(LocalDate(2027, 4, 28), jerusalem))
+            clock.time = Instant.parse("2027-04-27T12:00:00Z")
+            val ways =
+                listOf(PresetId.OVADIA_YOSEF, PresetId.MORDECHAI_ELIYAHU).map { preset ->
+                    model.settings.choosePreset(preset)
+                    val note = schedule().first { it.reminder.kind == ReminderKind.REST_STATUS }
+                    note.text.text
+                        .lines()
+                        .last()
+                }
+            val night = "Mikvah night is Wednesday"
+            assertTrue(ways.all { it.startsWith(night) }, "$ways")
+            assertEquals(listOf(true, false), ways.map { "Prepare that night" in it }, "$ways")
+            assertEquals(listOf(false, true), ways.map { "before candle lighting" in it }, "$ways")
         }
 
     @Test

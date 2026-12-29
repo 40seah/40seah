@@ -453,8 +453,10 @@ internal class VestosProjection(
             off =
                 when {
                     side?.invoke(days) == true -> 0
+
                     // Bleeding again in a pregnancy is no cycle that ends what was set before it (inferred).
                     s.whileStopped && fromBeforeAPause -> off
+
                     else -> off + 1
                 }
             // Set aside until as many come off that side; where days from day 30 decide, until one does.

@@ -32,6 +32,7 @@ import app.fortyseah.ui.res.notify_onah_night
 import app.fortyseah.ui.res.notify_permitted_shabbos
 import app.fortyseah.ui.res.notify_permitted_yomtov
 import app.fortyseah.ui.res.notify_prepare_mikvah
+import app.fortyseah.ui.res.notify_prepare_mikvah_that_night
 import app.fortyseah.ui.res.notify_public
 import app.fortyseah.ui.res.notify_separated_part
 import app.fortyseah.ui.res.notify_separated_shabbos
@@ -154,8 +155,9 @@ suspend fun reminderText(
                     text.bedikahIn?.let { fromTo(Res.string.notify_bedikah_in_part, it) },
                     if (text.hefsekDue) getString(Res.string.notify_hefsek_before_candles) else null,
                     text.mikvahNight?.let {
+                        val thatNight = Res.string.notify_prepare_mikvah_that_night
                         getString(
-                            Res.string.notify_prepare_mikvah,
+                            if (text.preparesThatNight) thatNight else Res.string.notify_prepare_mikvah,
                             there(dayAndTime(it, tz, uses24HourClock)),
                         )
                     },

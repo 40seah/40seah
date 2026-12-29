@@ -288,6 +288,8 @@ data class TodayView(
     val lines: List<StatusLine>,
     /** Days left until the next onah, under the word "Permitted"; null when separated or none is due. */
     val permittedDays: Int? = null,
+    /** Permitted only once the bedikah that an onah asks for is clean ([Status.bedikahFirst]), said under the word. */
+    val afterBedikah: Boolean = false,
     /** Where things stand, before a note took its place: the day card's line. */
     val standing: StatusLine? = lines.firstOrNull(),
     /** The app took the stricter side of a question her rav has not answered (ADR 0087): a mark asks her to ask him. */
@@ -422,7 +424,8 @@ internal fun todayView(
         // Her answer is needed before the onahs can be right.
         second(StatusLine.KavuaSuggested)
     }
-    if (status.separatedBy == null && status.bedikahFirst != null) second(StatusLine.BedikahFirst)
+    val afterBedikah = status.separatedBy == null && status.bedikahFirst != null
+    if (afterBedikah) second(StatusLine.BedikahFirst)
     // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
     // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else the bedikah.
     val caution = Caution.of(status.warnings)
@@ -461,7 +464,8 @@ internal fun todayView(
         action,
         ring,
         lines.take(MAX_LINES),
-        permittedDays,
+        permittedDays.takeUnless { afterBedikah },
+        afterBedikah,
         standing,
         askRav = status.ravQuestions.isNotEmpty(),
     )

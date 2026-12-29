@@ -62,11 +62,18 @@ class RavAnswersTest {
         assertEquals(chassidish, SettingsCodec.withRavAnswers(kept, emptyMap()).copy(vestos = chassidish.vestos))
     }
 
+    /** The questions that had only a notice before ADR 0150, with the way the app had then. */
+    private val withoutARuleThen =
+        mapOf(
+            RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted",
+            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE to "kept-again",
+            RavQuestion.YOM_TOV_FOR_A_VISITOR to "where-she-is",
+        )
+
     @Test
     fun theAppsWayThatHeNotedStaysWhereTheQuestionHasARuleNow() {
-        // No rule set these before ADR 0150, and the way the app had then is no longer every minhag's.
-        val then = mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted")
-        for ((question, way) in then) {
+        // That way is no longer every minhag's.
+        for ((question, way) in withoutARuleThen) {
             assertTrue(RAV_NOTED !in SettingsCodec.answersTo(question))
             for (base in PresetId.bases) {
                 val noted = SettingsCodec.withRavAnswers(Presets.of(base), mapOf(question to RAV_NOTED))
@@ -116,10 +123,7 @@ class RavAnswersTest {
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH to "lechumra",
                 RavQuestion.WEEKDAY_VEST to "three-periods",
                 RavQuestion.KAVUA_WITHIN_24_MONTHS to "lechumra",
-                RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted",
-                RavQuestion.LONG_CYCLES_AFTER_A_PAUSE to "kept-again",
-                RavQuestion.YOM_TOV_FOR_A_VISITOR to "where-she-is",
-            )
+            ) + withoutARuleThen
         for (base in PresetId.bases) {
             for (rule in SettingsCodec.rules) {
                 val question = rule.question ?: continue

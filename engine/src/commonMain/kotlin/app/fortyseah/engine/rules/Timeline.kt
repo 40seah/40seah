@@ -240,8 +240,14 @@ fun SeparationRules.withoutBedikahOn(
         }
 
         MissedBedikahDay.RECOUNT, MissedBedikahDay.RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS, MissedBedikahDay.ASK_RAV -> {
-            val since = date.plusDays(1 - missedBedikahDay.withinDays)
-            if (between.any { it >= since }) WithoutBedikah.NIGHT_STAYS else WithoutBedikah.STARTS_AGAIN
+            val since = missedBedikahDay.withinDays?.let { date.plusDays(1 - it) }
+            if (since != null &&
+                between.any { it >= since }
+            ) {
+                WithoutBedikah.NIGHT_STAYS
+            } else {
+                WithoutBedikah.STARTS_AGAIN
+            }
         }
     }
 }
@@ -672,7 +678,7 @@ enum class FlagKind {
     /** Pregnancy, birth or miscarriage: vestos are paused. */
     PREDICTIONS_PAUSED,
 
-    /** A birth, or a miscarriage, of which a rav is asked, begins a period whose rules come later. */
+    /** A birth or a miscarriage begins a period. */
     LIFE_EVENT,
 
     /** A shailah is waiting for an answer. */

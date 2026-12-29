@@ -115,6 +115,8 @@ sealed interface ReminderText {
         val hefsekDue: Boolean,
         /** When she can go to the mikvah, that night or once it ends: she prepares before candle lighting. */
         val mikvahNight: Instant? = null,
+        /** On [mikvahNight] itself instead. */
+        val preparesThatNight: Boolean = false,
         /** An onah in it that asks only for a bedikah. */
         val bedikahIn: OpenEndRange<Instant>? = null,
     ) : ReminderText
@@ -322,6 +324,7 @@ object Reminders {
                                     o.state,
                                     o.hefsekDue,
                                     o.mikvahNight,
+                                    o.preparesThatNight,
                                     o.bedikahIn,
                                 )
                             listOf(before(ReminderKind.REST_STATUS, o.at, text, o.ends)).filter { o.ends > now }

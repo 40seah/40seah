@@ -58,6 +58,7 @@ import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
 import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.slot_after_onah
+import app.fortyseah.ui.res.slot_before_mikvah
 import app.fortyseah.ui.res.slot_before_sunset
 import app.fortyseah.ui.res.slot_in_onah
 import app.fortyseah.ui.res.slot_morning
@@ -167,14 +168,17 @@ fun kindName(kind: ShailahKind): String =
         },
     )
 
-/** A bedikah's name: "Morning", "Before sunset" or "After onah". */
+/** A bedikah's name: "Morning", "Before sunset", "After onah" or "Before the mikvah". */
 @Composable
 fun slotName(slot: BedikahSlot): String =
-    when {
-        slot !is BedikahSlot.OfDay -> stringResource(Res.string.slot_after_onah)
-        slot == BedikahTime.BEFORE_SUNSET.slot -> stringResource(Res.string.slot_before_sunset)
-        else -> stringResource(Res.string.slot_morning)
-    }
+    stringResource(
+        when (slot) {
+            BedikahSlot.AfterOnah -> Res.string.slot_after_onah
+            BedikahSlot.BeforeMikvah -> Res.string.slot_before_mikvah
+            BedikahTime.BEFORE_SUNSET.slot -> Res.string.slot_before_sunset
+            is BedikahSlot.OfDay -> Res.string.slot_morning
+        },
+    )
 
 /** The name of the bedikah a tick is for: its slot's, or "During onah". */
 @Composable
@@ -487,11 +491,11 @@ fun onahName(onah: OnahDetail): String {
     return stringResource(Res.string.kavua_line, name, stringResource(Res.string.onah_bedikah_alone))
 }
 
-/** How much a vest kavua that is not one in full asks for; null for one in full. */
+/** How much a vest kavua that is not one in full asks for, on a line of its own; null for one in full. */
 @Composable
 fun askedOnly(pattern: KavuaPattern): String? =
     when {
-        pattern.bedikahAlone -> stringResource(Res.string.onah_bedikah_alone)
+        pattern.bedikahAlone -> stringResource(Res.string.onah_bedikah_alone).replaceFirstChar { it.titlecase() }
         pattern.lechumra -> stringResource(Res.string.option_lechumra)
         else -> null
     }

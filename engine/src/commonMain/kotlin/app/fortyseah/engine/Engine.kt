@@ -239,7 +239,7 @@ object Engine {
 
     /**
      * A day of the seven before today with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33): the first
-     * she is asked about, then the latest counted as missed, for her rav, or between.
+     * she is asked about or checks for before the mikvah, then the latest counted as missed, for her rav, or between.
      */
     private fun missingBedikah(
         cycle: Cycle,

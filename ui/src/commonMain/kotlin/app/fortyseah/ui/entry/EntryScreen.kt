@@ -231,7 +231,8 @@ fun EntryScreen(
             // Which bedikah: so a check-off filled in later, or a shailah about one, lands in its place.
             if (draft.aboutBedikah) {
                 ChipsBlock(stringResource(Res.string.entry_which_bedikah)) {
-                    (DAY_SLOTS + BedikahSlot.AfterOnah).forEach { slot ->
+                    val slots = DAY_SLOTS + BedikahSlot.AfterOnah + listOfNotNull(draft.editing?.bedikahSlot)
+                    slots.distinct().forEach { slot ->
                         Chip(slotName(slot), { actions.pickSlot(slot) }, selected = slot == draft.slot)
                     }
                 }

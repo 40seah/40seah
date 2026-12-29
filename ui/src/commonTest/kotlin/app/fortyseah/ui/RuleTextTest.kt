@@ -89,8 +89,15 @@ class RuleTextTest {
     }
 
     @Test
-    fun chabadHasOnlyWhatAnOnahForbidsUnderSources() {
-        assertEquals(listOf(Source.DURING_THE_ONAH), Source.entries.filter { it.shown(Presets.of(PresetId.CHABAD)) })
+    fun chabadHasOnlyWhatAnOnahForbidsAndItsOwnMikvahNightOnAnOnahUnderSources() {
+        val chabad = Presets.of(PresetId.CHABAD)
+        assertEquals(
+            setOf(Source.DURING_THE_ONAH, Source.MIKVAH_NIGHT_ONAH),
+            Source.entries
+                .filter {
+                    it.shown(chabad)
+                }.toSet(),
+        )
     }
 
     /** Custom from [base] with this source's rule set to [option]. */
