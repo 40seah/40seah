@@ -3,7 +3,8 @@ package app.fortyseah.zmanim.ui.place
 import app.fortyseah.places.Place
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
-import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.emptyStore
+import app.fortyseah.testing.settingsIn
 import kotlinx.datetime.TimeZone
 
 /** A phone in Brooklyn that lets the app read its location. */
@@ -39,7 +40,7 @@ internal class TestLocations {
     val phone = TestLocator()
     val rules = TestRules()
     private val clock = TestClock()
-    private val store = freshStore(clock)
+    private val store = emptyStore(clock)
 
-    fun keeper() = LocationKeeper(store, store.settings, clock, rules) { phone }
+    fun keeper() = LocationKeeper(store, settingsIn(store), clock, rules) { phone }
 }

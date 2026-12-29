@@ -32,16 +32,19 @@ import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.AtAGlance
 import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.PlaceHeight
 import app.fortyseah.zmanim.Ring
 import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayChoices
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanSheet
 import app.fortyseah.zmanim.atAGlance
+import app.fortyseah.zmanim.mayGoByHeight
 import app.fortyseah.zmanim.rings
 import app.fortyseah.zmanim.today
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.zmanimDay
+import app.fortyseah.zmanim.ui.place.BundledPlaces
 import app.fortyseah.zmanim.ui.place.LocationKeeper
 import app.fortyseah.zmanim.ui.place.LocationRules
 import app.fortyseah.zmanim.ui.place.LocationSource
@@ -141,6 +144,9 @@ internal enum class LuachSetting(
     ALERTS("alerts"),
     NOTIFICATIONS_ASKED("alerts-asked"),
     ON_NEVER_SLEEPING_LIST("alerts-never-sleeping"),
+    BY_HEIGHT("netz-by-height"),
+    PLACE_OF_HEIGHT("place-of-height"),
+    HEIGHT("height"),
 }
 
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
@@ -207,6 +213,16 @@ class LuachModel(
 
     /** Goes by wherever the phone is from now on, [place] at the moment. It needs no saving. */
     fun followPhone(place: Place) = locations.chooseDefaultPlace(place, LocationSource.PHONE)
+
+    /**
+     * Reads the height of [place] from the city list, for netz and shkiah as they are seen there, unless it is kept
+     * already or no height is gone by there.
+     */
+    suspend fun learnHeight(place: Place) {
+        if (!place.mayGoByHeight || shitos.height?.place == place) return
+        val meters = BundledPlaces.service().heightAt(place.latitude, place.longitude) ?: return
+        shitos.keepHeight(PlaceHeight(place, meters))
+    }
 
     fun removePlace(place: Place) = settings.putPlaces(LuachSetting.SAVED_PLACES, savedPlaces() - place)
 

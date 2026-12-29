@@ -42,13 +42,15 @@ class KosherZmanim(
         return nightfall to nightfall?.let { at(rules.havdalahRule)?.coerceAtLeast(it) }
     }
 
-    /** [HalachicClock.sunDay]. */
+    /** [HalachicClock.sunDay], with netz and shkiah as seen from [meters] above the sea, if any. */
     internal fun sunDay(
         date: LocalDate,
         place: Place,
+        meters: Int?,
     ): SunDay {
         val calendar = calendarFor(date, place)
-        val times = day(date, place)
+        val high = meters?.let { calendarFor(date, place, it) }
+        val times = day(date, place).copy(sunriseFromHeight = high?.sunrise, sunsetFromHeight = high?.sunset)
         if (times.havdalah != null) return SunDay(SunKind.ORDINARY, times)
         val midnight = calendar.chatzosHalayla.momentOfOccurrence
         val neverSets = times.sunset == null && midnight != null && calendar.sunIsUpAt(midnight)
@@ -159,13 +161,17 @@ class KosherZmanim(
             }
         }
 
-    /** The library's calendar of [date] at [place], at sea level, with Ateret Torah's minutes there. */
+    /**
+     * The library's calendar of [date] at [place], with Ateret Torah's minutes there. At [meters] above the sea only its
+     * own `sunrise` and `sunset` are seen from there.
+     */
     internal fun calendarFor(
         date: LocalDate,
         place: Place,
+        meters: Int = 0,
     ): ComprehensiveZmanimCalendar =
         ComprehensiveZmanimCalendar(
-            GeoLocation(place.label.orEmpty(), place.latitude, place.longitude, 0.0, place.timeZone),
+            GeoLocation(place.label.orEmpty(), place.latitude, place.longitude, meters.toDouble(), place.timeZone),
             date,
         ).apply { if (place.inIsrael) ateretTorahSunsetOffset = ATERET_TORAH_MINUTES_IN_ISRAEL }
 }

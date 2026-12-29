@@ -52,6 +52,7 @@ import app.fortyseah.zmanim.ui.text.noTimeText
 import app.fortyseah.zmanim.ui.text.shitaText
 import app.fortyseah.zmanim.ui.text.timeOrDash
 import kotlinx.datetime.TimeZone
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.days
@@ -159,6 +160,13 @@ internal fun tefillahName(tefillah: DayTefillah): String =
         },
     )
 
+/** "Shkiah: 4:36 PM". */
+@Composable
+internal fun namedTimeText(
+    zman: StringResource,
+    time: String,
+): String = "${zmanName(zman)}: $time"
+
 /**
  * The times of [day] as a text to send: its date and place, what the sun does where that is out of the ordinary, then a
  * line for each with how it is found, or with why it has no time.
@@ -179,7 +187,7 @@ internal fun shareText(day: ZmanimDay): String {
                     else -> dateTimeText(at, day.place.timeZone)
                 }
             dateLineText(
-                listOfNotNull("${zmanName(row.title)}: $time", row.how?.takeIf { at != null }?.let { howText(it) }),
+                listOfNotNull(namedTimeText(row.title, time), row.how?.takeIf { at != null }?.let { howText(it) }),
             )
         }
     return (listOfNotNull(dateLineText(head), sunLine(day)) + lines).joinToString("\n")

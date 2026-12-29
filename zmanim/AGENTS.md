@@ -21,8 +21,9 @@ zmanim app is an entry of `ALL`, with its `Authority` where there is none yet an
 shita in a preset, or another time that an app starts with, needs its source and says in the pull request who will see
 other times. `LibraryShitosTest`, `ZmanimPresetTest` and `KosherJavaOracleTest` check part of this.
 
-CI runs the full KosherJava comparison (`FORTYSEAH_ORACLE=full`) when code of `zmanim` or `Place.kt` changes. A
-change to how a time is worked out names, in the pull request, the zmanim whose values moved and why.
+`docker/dev.sh ci` runs the full KosherJava comparison (`FORTYSEAH_ORACLE=full`), and CI does when code
+of `zmanim` or `Place.kt` changes. A change to how a time is worked out names, in the pull request, the zmanim whose
+values moved and why.
 
 A time is shown to the minute on its strict side, and only `Rounding.kt` rounds (ADR 0126). Netz to the
 second is the one that is not rounded (ADR 0139). A new time says its side

@@ -1,9 +1,10 @@
-# testkit: fixtures every module's tests share
+# testkit: 40seah's own fixtures
 
-These rules add to the root AGENTS.md, which applies here too. Read the file below before you change a file here.
+These rules add to the root AGENTS.md, which applies here too. Read each file below before you change a file here.
 
+- @../docs/rules/40seah.md
 - @../docs/rules/tests.md
 
-Nothing here ships. A fixture that two tests need is added here once, with its line in docs/HELPERS.md; one that draws
-screens goes in `screenkit` instead. `docs/rules/shared-modules.md` does not hold for it: it depends on `data`
-and has fixtures of 40seah's, such as `History` and `sampleCycle`.
+Nothing here ships. It adds to `testing`, in the same package, the fixtures that need 40seah's types, such as `History`,
+`sampleCycle` and `freshStore`, for the tests of `engine`, `data`, `ui` and `androidApp` alone. A fixture that needs none
+goes in `testing`, so give a file here a name that `testing` does not have.

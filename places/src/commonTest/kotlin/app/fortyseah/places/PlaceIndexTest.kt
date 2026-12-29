@@ -108,6 +108,15 @@ class PlaceIndexTest {
     }
 
     @Test
+    fun theHeightIsThatOfTheTownThePlaceIsNamedAfter() {
+        assertEquals(786, index.heightAt(31.78, 35.2))
+        assertEquals(-400, index.heightAt(31.2, 35.4))
+        assertEquals(0, index.heightAt(69.65, 18.96))
+        // Too far from any town to be named after it.
+        assertNull(index.heightAt(36.0, -60.0))
+    }
+
+    @Test
     fun timeZoneComesFromTheNearestTown() {
         assertEquals("America/New_York", index.timeZoneAt(40.7, -74.0))
         assertEquals("America/Chicago", index.timeZoneAt(39.0, -90.0))

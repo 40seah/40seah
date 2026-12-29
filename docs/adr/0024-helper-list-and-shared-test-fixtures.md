@@ -1,6 +1,7 @@
 # 0024. One list of shared helpers, and test fixtures written once
 
-- Status: Accepted
+- Status: Accepted,
+  amended by [0159](0159-the-checks-run-before-a-push-and-shared-fixtures-stand-alone.md)
 - Date: 2026-12-13
 
 ## Context

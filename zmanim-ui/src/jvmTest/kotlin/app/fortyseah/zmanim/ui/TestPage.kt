@@ -14,7 +14,7 @@ import kotlin.time.Instant
 internal val fridayNoon = Instant.parse("2026-12-11T17:00:00Z")
 internal val friday = LocalDate(2026, 12, 11)
 
-/** The Zmanim page of [day] in Brooklyn by [clock], with every time 40seah has when [full]; no tap does anything. */
+/** The Zmanim page of [day] in Brooklyn by [clock], with [offeredShitos] too when [full]; no tap does anything. */
 @Composable
 internal fun Page(
     day: LocalDate,

@@ -42,7 +42,8 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 | `luach-ui` | The screens of the zmanim app, Zmanim & Jewish Calendar, built on the shared modules alone (ADR 0132). |
 | `zmanimApp` | That app for Android (`app.fortyseah.zmanim`), as thin as `androidApp`. Not released yet. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
-| `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
+| `testing` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
+| `testkit` | 40seah's own fixtures, on top of `testing`: made-up histories and pairs of phones. Not shipped. |
 | `screenkit` | What screen tests share to draw off screen, 40seah's and the zmanim app's. Not shipped. |
 | `tools/placelist` | Builds the city list that ships in the app from GeoNames data (the tool is not shipped). |
 | `iosApp` | The SwiftUI shell for iPhone, generated with XcodeGen from `iosApp/project.yml`. |
@@ -58,7 +59,8 @@ every command.
 
 ```sh
 docker/dev.sh gradle check              # unit tests, Android lint, ktlint, dependency license check
-docker/dev.sh quick                     # ktlint and the JVM tests; run before every push
+docker/dev.sh ci                        # what CI's Linux jobs check; run before every push
+docker/dev.sh quick                     # ktlint and the JVM tests alone, while you work
 docker/dev.sh emulator start            # boot a headless phone
 docker/dev.sh install                   # build and install on that phone, and start the app
 docker/dev.sh screenshots               # screen tests; images land in each module's build/screenshots
