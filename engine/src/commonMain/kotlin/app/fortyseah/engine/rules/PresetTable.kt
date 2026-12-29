@@ -51,13 +51,17 @@ class PresetTable private constructor(
 
     private val rows = topics.flatMap { it.rows }
 
-    /** Whose ruling [preset] has on [rule]: its own, or its root's where it has no cell or one that [AS_THE_ROOT] opens. */
+    /**
+     * Whose ruling [preset] has on [rule]: its own, or its root's where it has no cell or one that [AS_THE_ROOT] opens;
+     * null where its value is [MOOT].
+     */
     fun ruledBy(
         rule: Rule,
         preset: PresetId,
-    ): PresetId {
-        val cells = rows.first { it.rule == rule }.cells
-        return generateSequence(preset) { it.root }.first { cells[it]?.value?.startsWith(AS_THE_ROOT) == false }
+    ): PresetId? {
+        val row = rows.first { it.rule == rule }
+        if (MOOT in checkNotNull(cell(row, preset)).value) return null
+        return generateSequence(preset) { it.root }.first { row.cells[it]?.value?.startsWith(AS_THE_ROOT) == false }
     }
 
     /** What [preset]'s cells leave to her rav ([LEFT_TO_HER_RAV]). */
@@ -95,6 +99,9 @@ class PresetTable private constructor(
 
         /** How a child's cell opens that has no ruling of its own, only a note, such as of a search that found none. */
         private const val AS_THE_ROOT = "As the root"
+
+        /** A cell's word for a value that never comes up in its preset, by another rule there. */
+        private const val MOOT = "moot"
 
         /** An option as the code names it, in backticks: `DAY_30`. */
         private val optionCode = Regex("`([A-Z][A-Z0-9_]*)`")

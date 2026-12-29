@@ -22,6 +22,7 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.mekoros_as
 import app.fortyseah.ui.res.mekoros_by_halacha
 import app.fortyseah.ui.res.mekoros_by_minhag
+import app.fortyseah.ui.res.mekoros_moot
 import app.fortyseah.ui.res.mekoros_other
 import app.fortyseah.ui.res.mekoros_source
 import app.fortyseah.ui.res.mekoros_what
@@ -99,16 +100,20 @@ internal fun HalachaPage(
     mekorosText(key, "other")?.let { TitledNote(stringResource(Res.string.mekoros_other), it, isHeading = true) }
 }
 
-/** A minhag's name, and whose ruling it takes if not its own; a tap opens where that is written. */
+/** A minhag's name, and whose ruling it takes or that it never comes up; a tap opens where the ruling is written. */
 @Composable
 private fun HolderRow(
     key: String,
     holder: Holder,
 ) = FoldingRow(
     presetName(holder.preset),
-    if (holder.ruledBy == holder.preset) null else stringResource(Res.string.mekoros_as, presetName(holder.ruledBy)),
+    when (val ruler = holder.ruledBy) {
+        null -> stringResource(Res.string.mekoros_moot)
+        holder.preset -> null
+        else -> stringResource(Res.string.mekoros_as, presetName(ruler))
+    },
     stringResource(Res.string.mekoros_source),
-    mekorosText(key, holder.ruledBy.key).orEmpty(),
+    holder.ruledBy?.let { mekorosText(key, it.key) }.orEmpty(),
 )
 
 /** A [part] of the texts on the halacha of the rule [key], `mekoros_<rule>_<part>`, or null for one not written. */

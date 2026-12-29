@@ -1635,8 +1635,8 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
 - `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
-  `cell` gives a preset's own cell or its root's, `ruledBy` whose ruling that is, `values` a preset's value of every
-  rule, and `leftToRav` the questions and lines its cells leave to her rav.
+  `cell` gives a preset's own cell or its root's, `ruledBy` whose ruling that is or that it is moot, `values` a
+  preset's value of every rule, and `leftToRav` the questions and lines its cells leave to her rav.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 

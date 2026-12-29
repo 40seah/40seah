@@ -16,6 +16,7 @@ import app.fortyseah.screenkit.textsOf
 import app.fortyseah.ui.model.psakim
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.mekoros_as
+import app.fortyseah.ui.res.mekoros_moot
 import app.fortyseah.ui.res.mekoros_other
 import app.fortyseah.ui.res.mekoros_source
 import app.fortyseah.ui.res.mekoros_yours
@@ -81,6 +82,7 @@ class MekorosTest : ScreenshotTests() {
             listOf(string(Res.string.mekoros_yours, string(optionLabel(option))), string(Res.string.settings_custom)),
             Card.Halacha(kavua.key),
         )
+        lightAndDark("mekoros-custom") { SettingCard(Card.Halacha(kavua.key), model, NoPlatform) }
     }
 
     @Test
@@ -93,6 +95,17 @@ class MekorosTest : ScreenshotTests() {
         assertEquals(answer, hers.option)
         assertTrue(hers.holders.isNotEmpty())
         model.assertShown(listOf(string(Res.string.rav_changed)), Card.Halacha(rule.key))
+        lightAndDark("mekoros-answered") { SettingCard(Card.Halacha(rule.key), model, NoPlatform) }
+    }
+
+    @Test
+    fun aValueThatNeverComesUpInAMinhagIsNotCalledItsRuling() {
+        val onMikvahNight = Card.Halacha("vestos.or-zarua-on-mikvah-night")
+        model.assertShown(listOf(string(Res.string.mekoros_moot)), onMikvahNight)
+        assertTrue(string(Res.string.mekoros_moot) !in model.textsOn(duringTheOnah))
+        inEveryLanguage { language, rtl ->
+            lightAndDark("mekoros-moot-$language", rtl) { SettingCard(onMikvahNight, model, NoPlatform) }
+        }
     }
 
     @Test
@@ -103,7 +116,7 @@ class MekorosTest : ScreenshotTests() {
             val written =
                 psakim(SettingsCodec.rule(duringTheOnah.key), model.settings.halachic())
                     .flatMap { it.holders }
-                    .count { textNamedOrNull("mekoros_${duringTheOnah.key}_${it.ruledBy.key}") != null }
+                    .count { textNamedOrNull("mekoros_${duringTheOnah.key}_${it.ruledBy?.key}") != null }
             assertEquals(written, texts().count { it == string(Res.string.mekoros_source) })
             val source = string(textNamed("mekoros_vestos_during_the_onah_ovadia_yosef"))
             assertTrue(source !in texts())
@@ -131,6 +144,7 @@ class MekorosTest : ScreenshotTests() {
             listOf(string(untold.title)) + rulings,
             headingsDrawn { SettingCard(untold, model, NoPlatform) },
         )
+        model.assertShown(listOf(string(ruleTitle(untold.key))), untold)
         assertTrue(string(Res.string.mekoros_source) !in model.textsOn(untold))
     }
 

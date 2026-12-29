@@ -3,9 +3,9 @@
 - Status: Accepted
 - Date: 2026-12-29
 - Amends: [0014](0014-screens-theme-and-languages.md), [0031](0031-booklet-rules-fixed-in-code.md),
-  [0044](0044-shulchan-aruch-and-sephardi-presets.md), [0085](0085-the-chabad-preset.md),
-  [0096](0096-help-shows-how-to-use-the-app.md), [0118](0118-a-card-holds-what-it-shows.md),
-  [0151](0151-helps-pages-are-named-faq-and-mekoros.md)
+  [0044](0044-shulchan-aruch-and-sephardi-presets.md), [0083](0083-every-preset-in-one-table.md),
+  [0085](0085-the-chabad-preset.md), [0096](0096-help-shows-how-to-use-the-app.md),
+  [0118](0118-a-card-holds-what-it-shows.md), [0151](0151-helps-pages-are-named-faq-and-mekoros.md)
 
 ## Context
 
@@ -21,7 +21,8 @@ a new design on 29 December 2026, as one part of a redesign of the settings.
   of a halacha (`Card.Halacha`).
 - **Who holds what comes from the presets.** `psakim` reads it from `Presets`, so no list of it is kept and a new rule
   or preset is there by itself. A minhag that takes a ruling from its general one, with no cell in the table or one
-  that opens "As the root", says so (`PresetTable.ruledBy`) and opens that one's source.
+  that opens "As the root", says so (`PresetTable.ruledBy`) and opens that one's source. Where the
+  table calls a minhag's value moot, as no such case comes up there, the page says that instead and shows no source.
 - **Hers is marked.** The ruling in force for her has "(yours)" after its name, also one no minhag holds. Under it
   stands "Changed by your rav's answer" where that is so (ADR 0087), or "Custom" for one she alone has.
 - **A text is one entry.** The texts are in a file of their own, `mekoros.xml`, and are found by name:

@@ -36,12 +36,12 @@ class MekorosTextTest : ScreenshotTests() {
     /** A text is left out where its name is not found, so one with a wrong name would never be seen. */
     @Test
     fun everyMekorosTextIsOneThatAPageShows() {
-        val words = setOf("by_minhag", "by_halacha", "what", "other", "yours", "as", "source")
+        val words = setOf("by_minhag", "by_halacha", "what", "other", "yours", "as", "moot", "source")
         val minhagim = PresetId.bases.map { "minhag_${it.key}" }
         val halachos =
             SettingsCodec.rules.flatMap { rule ->
-                val minhagim = PresetId.bases.map { Presets.table.ruledBy(rule, it).key }
-                (minhagim + "what" + "other").map { "${rule.key}_$it" }
+                val rulers = PresetId.bases.mapNotNull { Presets.table.ruledBy(rule, it)?.key }
+                (rulers + "what" + "other").map { "${rule.key}_$it" }
             }
         val shown = (minhagim + halachos).mapNotNull { textNamedOrNull("mekoros_$it")?.key }
         assertEquals(emptySet(), shownIn("en").keys - shown.toSet() - words.map { "mekoros_$it" }.toSet())

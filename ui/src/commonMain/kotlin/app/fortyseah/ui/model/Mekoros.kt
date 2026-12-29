@@ -5,10 +5,10 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Rule
 
-/** A minhag that holds a ruling, and the one whose ruling it is there: its own, or its general one's. */
+/** A minhag under a ruling, and whose it is: its own, its general one's, or null where it never comes up there. */
 data class Holder(
     val preset: PresetId,
-    val ruledBy: PresetId,
+    val ruledBy: PresetId?,
 )
 
 /** One ruling on a halacha: the minhagim that hold it, and whether it is the one in force for her. */

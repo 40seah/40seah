@@ -19,6 +19,8 @@ is written once.
   row's heading names in brackets, a `RavQuestion` or a `RavLine` (ADR 0147). Write the words only to mean that.
 - **"As the root" is read** where a child's cell opens with it: the ruling is its root's, and Mekoros in the app says so
   and shows the root's source (ADR 0158). A child that rules the same from its own sefer says what it rules first.
+- **"Moot" is read** in a value that never comes up in that preset, by another rule there. Its option is only there for
+  Custom to start from, and Mekoros says that it does not come up and shows no source (ADR 0158).
 - **The preset files are views of it.** One file per preset, named by its key (`chassidish.md` and the rest), is
   written from this file by `docker/dev.sh gradle :ui:presetDocs`. `PresetDocsTest` fails until they match it.
 - **A "Fixed in code" row** is a ruling kept in the engine rather than as a setting: one nobody disputes (ADR 0075),
