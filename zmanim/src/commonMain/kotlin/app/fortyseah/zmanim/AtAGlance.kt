@@ -1,0 +1,25 @@
+package app.fortyseah.zmanim
+
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
+
+/** What the zmanim app's home screen widgets show at one moment: [HalachicClock.atAGlance]'s answer. */
+data class AtAGlance(
+    val today: Today,
+    /** The last to pass of the zmanim that the banner's next one is of; one still open by a later shita has not. */
+    val passed: ZmanFact?,
+    /** The first of them to come after what leads the banner. */
+    val after: ZmanFact?,
+    /** The zmanim of the user's tiles in the order of the day; one with no time last. */
+    val zmanim: List<ZmanFact>,
+    val rest: ComingRest,
+)
+
+/** The Shabbos or Yom Tov that is on, or that comes first; days in a row are one. */
+data class ComingRest(
+    val days: List<CalendarDay>,
+    /** The candles that are lit before the first of [days]. */
+    val candles: ZmanFact,
+    val ends: RestEnd,
+    /** Null where none of [days] is a Shabbos with one. */
+    val parsha: JewishCalendar.Parsha?,
+)

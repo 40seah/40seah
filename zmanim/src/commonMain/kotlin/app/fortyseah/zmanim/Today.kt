@@ -179,7 +179,10 @@ data class NextZman(
 /** The last times for chametz on Erev Pesach, each with how much of the day until it has passed. */
 data class Chametz(
     val deadlines: List<Pair<ZmanFact, Stretch>>,
-) : Matter
+) : Matter {
+    /** The one that is over first; null once none is open. */
+    val soonest: ZmanFact? get() = deadlines.map { (zman, _) -> zman }.firstToEnd { it.openUntil }
+}
 
 /** A fast that is on, or that comes next. */
 data class Fast(

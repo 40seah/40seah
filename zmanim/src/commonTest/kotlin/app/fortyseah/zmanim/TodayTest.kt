@@ -25,14 +25,7 @@ class TodayTest {
     private val brooklyn = TestPlaces.brooklyn
     private val gra = ZmanimPreset.GRA
     private val clock = HalachicClock(gra.rules)
-    private val his =
-        TodayChoices(
-            gra.chosen,
-            ChanukahLighting.NIGHTFALL,
-            StartingToday.MAY_LEAD,
-            StartingToday.TILES,
-            seen = emptySet(),
-        )
+    private val his = startingChoices
     private val tanya = ZmanimPreset.BAAL_HATANYA
 
     private fun today(
@@ -42,10 +35,6 @@ class TodayTest {
     ) = clock.today(place.at(at), place, choices)
 
     private fun Today.kinds(): List<KClass<out Matter>> = cards.map { it.matter::class }
-
-    private val Today.leads: Matter get() = cards[leader].matter
-
-    private inline fun <reified M : Matter> Today.card(): M = assertIs<M>(cards.first { it.matter is M }.matter)
 
     private inline fun <reified F : TileFact> Today.fact(): F = assertIs<F>(tiles.first { it.fact is F }.fact)
 

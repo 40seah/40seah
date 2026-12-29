@@ -1410,6 +1410,12 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   then which `OpenShita` it is still open by. `HalachicClock.zmanFacts` has any zman's.
 - `Stretch`: a stretch of time and how much of it has passed. `placeOf` is where a moment stands in it.
 
+### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/AtAGlance.kt`
+
+- `AtAGlance`, `ComingRest`: what the zmanim app's home screen widgets show at a moment, from `HalachicClock.atAGlance`:
+  Today's own answer, the zmanim before and after the one that leads, those of the user's tiles in the order of the day,
+  and the Shabbos or Yom Tov that is on or comes first. A widget only draws it.
+
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanTimes.kt` _(selected)_
 
 - `timesOf`: when a zman is on a day by each of some shitos, Kiddush Levana's too.
