@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
@@ -128,11 +132,11 @@ enum class LineIcon(
     /** The icon as a vector, stroked in the current color. */
     val vector: ImageVector by lazy {
         ImageVector
-            .Builder(name.lowercase(), 24.dp, 24.dp, 24f, 24f, autoMirror = mirrored)
+            .Builder(name.lowercase(), GRID.dp, GRID.dp, GRID, GRID, autoMirror = mirrored)
             .addPath(
                 PathParser().parsePathString(path).toNodes(),
                 stroke = SolidColor(Color.Black),
-                strokeLineWidth = 1.8f,
+                strokeLineWidth = WEIGHT,
                 strokeLineCap = StrokeCap.Round,
                 strokeLineJoin = StrokeJoin.Round,
             ).build()
@@ -149,6 +153,21 @@ fun LineIconView(
 ) {
     Icon(icon.vector, contentDescription = null, tint = tint, modifier = modifier.size(size))
 }
+
+/** [icon] in [ink] over all of this drawing, for a picture no screen shows; a mirrored one is flipped if it [isRtl]. */
+fun DrawScope.drawLineIcon(
+    icon: LineIcon,
+    ink: Color,
+    isRtl: Boolean,
+) = scale(if (icon.mirrored && isRtl) -1f else 1f, 1f) {
+    scale(size.width / GRID, size.height / GRID, Offset.Zero) {
+        val stroke = Stroke(WEIGHT, cap = StrokeCap.Round, join = StrokeJoin.Round)
+        drawPath(PathParser().parsePathString(icon.path).toPath(), ink, style = stroke)
+    }
+}
+
+private const val GRID = 24f
+private const val WEIGHT = 1.8f
 
 /** A circle as path commands, for icons drawn on the same stroke as the rest. */
 private fun circle(

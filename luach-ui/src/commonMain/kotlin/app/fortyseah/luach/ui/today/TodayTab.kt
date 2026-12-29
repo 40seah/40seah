@@ -47,9 +47,6 @@ import app.fortyseah.design.res.show
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.hebrewDateText
 import app.fortyseah.design.text.holidayText
-import app.fortyseah.design.text.nightText
-import app.fortyseah.design.text.timeText
-import app.fortyseah.design.text.weekdayDateText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.LocalReduceMotion
@@ -79,7 +76,7 @@ import app.fortyseah.luach.ui.res.today_shitos
 import app.fortyseah.luach.ui.res.today_stay_on
 import app.fortyseah.luach.ui.res.today_your_zmanim
 import app.fortyseah.luach.ui.res.undo
-import app.fortyseah.luach.ui.text.restEndText
+import app.fortyseah.luach.ui.text.dayText
 import app.fortyseah.luach.ui.text.shareText
 import app.fortyseah.luach.ui.text.sunLine
 import app.fortyseah.luach.ui.text.tileName
@@ -244,8 +241,7 @@ private fun DateLine(
     place: Place,
     onPlace: () -> Unit,
 ) = PageHeading(
-    today.stillOn?.let { restEndText(it.day, timeText(checkNotNull(it.at), place.timeZone)) }
-        ?: if (today.isNight) nightText(today.evening) else weekdayDateText(today.day.date),
+    dayText(today, place.timeZone),
     dateLineText(listOfNotNull(hebrewDateText(today.day.hebrewDate), holidayText(today.day), placeName(place))),
     Modifier.padding(bottom = Space.Medium),
 ) { IconAction(LineIcon.PIN, stringResource(Res.string.settings_place), onPlace, filled = true) }

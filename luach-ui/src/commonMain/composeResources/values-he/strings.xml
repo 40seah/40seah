@@ -111,6 +111,11 @@
     <string name="tile_added">נוסף למעלה: %1$s</string>
     <string name="undo">ביטול הפעולה</string>
 
+    <!-- The home screen widgets: before he chose a city, and the end of a Shabbos or Yom Tov as a row’s name -->
+    <string name="widget_no_place">בחרו עיר באפליקציה</string>
+    <string name="shabbos_ends_name">צאת השבת</string>
+    <string name="yom_tov_ends_name">צאת יום טוב</string>
+
     <!-- Settings: the home page, and Advanced -->
     <string name="settings_home">דף הבית</string>
     <string name="tile_size">גודל המשבצות</string>

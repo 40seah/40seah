@@ -1,6 +1,16 @@
 package app.fortyseah.luach.ui.theme
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import app.fortyseah.design.theme.color
 import app.fortyseah.zmanim.Sky
+
+/** What is written on a sky, and on a chip on it: each a whole color, as Android takes them. */
+data class SkyInk(
+    val text: Int,
+    val chip: Int,
+    val onChip: Int,
+)
 
 /** The banner's colors at one part of the day, the same on a light phone and a dark one. */
 internal class SkyColors(
@@ -12,6 +22,18 @@ internal class SkyColors(
 ) {
     /** The ground of a chip of [ink] on it. */
     val chip: Int = if (ink == PAPER) NIGHT_INK else PAPER
+
+    val ground: List<Color> get() = listOf(color(top), color(foot))
+
+    /** The inks of what is told on it, or of a zman that [isOver] by his shita alone. */
+    fun inks(isOver: Boolean = false): SkyInk =
+        if (isOver) skyInk(caution, CAUTION_CHIP, ON_CAUTION_CHIP) else skyInk(ink, chip, ink)
+
+    private fun skyInk(
+        text: Int,
+        chip: Int,
+        onChip: Int,
+    ) = SkyInk(color(text).toArgb(), color(chip).toArgb(), color(onChip).toArgb())
 }
 
 private const val PAPER = 0xFFFFFF

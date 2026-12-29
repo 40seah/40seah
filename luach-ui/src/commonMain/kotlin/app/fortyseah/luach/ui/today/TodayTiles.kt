@@ -53,6 +53,7 @@ import app.fortyseah.luach.ui.res.tile_molad_of
 import app.fortyseah.luach.ui.res.tile_over
 import app.fortyseah.luach.ui.res.tile_stays
 import app.fortyseah.luach.ui.text.fromText
+import app.fortyseah.luach.ui.text.isDaysAway
 import app.fortyseah.luach.ui.text.moladText
 import app.fortyseah.luach.ui.text.nightsLeftText
 import app.fortyseah.luach.ui.text.omerText
@@ -87,7 +88,6 @@ import app.fortyseah.zmanim.ui.text.timeOrDash
 import kotlinx.coroutines.delay
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import app.fortyseah.design.res.Res as DesignRes
@@ -226,7 +226,7 @@ private fun zmanText(
     val note =
         when {
             zman.at == null -> noTimeText(zman.sun)
-            zman.zman.isOccasional && zman.away?.let { it >= 1.days } == true -> weekdayText(zman.date.dayOfWeek)
+            zman.isDaysAway -> weekdayText(zman.date.dayOfWeek)
             else -> awayText(zman, isShort)
         }
     return TileText(name, timeOrDash(zman.at, place.timeZone), note)

@@ -9,6 +9,7 @@ import app.fortyseah.design.text.nightText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.text.weekdayDateText
 import app.fortyseah.design.text.weekdayText
+import app.fortyseah.design.text.weekdayTimeText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.allStringResources
@@ -40,16 +41,30 @@ import app.fortyseah.zmanim.Molad
 import app.fortyseah.zmanim.Omer
 import app.fortyseah.zmanim.OpenShita
 import app.fortyseah.zmanim.Tile
+import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.Widget
+import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.title
 import app.fortyseah.zmanim.ui.place.placeName
 import app.fortyseah.zmanim.ui.text.howText
 import app.fortyseah.zmanim.ui.text.noTimeText
 import app.fortyseah.zmanim.ui.text.shitaText
+import app.fortyseah.zmanim.ui.text.timeOrDash
 import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+
+/** The day it is: "Monday, Dec 28"; at night "Monday night", or while a rest is still on, when it ends. */
+@Composable
+internal fun dayText(
+    today: Today,
+    tz: TimeZone,
+): String =
+    today.stillOn?.let { restEndText(it.day, timeText(checkNotNull(it.at), tz)) }
+        ?: if (today.isNight) nightText(today.evening) else weekdayDateText(today.day.date)
 
 /** "3 weeks and 4 days". */
 @Composable
@@ -68,6 +83,17 @@ internal fun restEndText(
     day: CalendarDay,
     at: String,
 ): String = stringResource(if (day.isShabbos) Res.string.shabbos_ends else Res.string.yom_tov_ends, at)
+
+/** When a Shabbos or Yom Tov begins or ends: "4:21 PM", and "Wed 4:21 PM" unless it is a [plainShabbos]. */
+@Composable
+internal fun restTimeText(
+    at: Instant?,
+    plainShabbos: Boolean,
+    tz: TimeZone,
+): String = if (at == null || plainShabbos) timeOrDash(at, tz) else weekdayTimeText(at, tz)
+
+/** It is of some days only and comes a day from now or later, so its time needs its day. */
+internal val ZmanFact.isDaysAway: Boolean get() = zman.isOccasional && away?.let { it >= 1.days } == true
 
 /** What a time that is over by his shita alone is still open by: "Until 9:36 AM · Ba'al HaTanya". */
 @Composable

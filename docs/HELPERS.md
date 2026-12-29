@@ -103,6 +103,7 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
   `FORWARD`/`BACK` (mirrored in Hebrew and Yiddish) and `CLOSE`, and the holidays' pictures. Add an icon here, never a
   `Canvas` of your own.
 - `LineIconView`: shows a `LineIcon` in a tint, at `Sizes.Icon` unless a size is given.
+- `drawLineIcon`: a `LineIcon` over a whole drawing, for a picture that no screen shows, such as a widget's.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/theme/HolidayPicture.kt`
 
@@ -636,7 +637,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `ZMAN_NAMES`, `ZmanName`: the zmanim app's own names of the zmanim in each language, whole and short (ADR 0132).
 - `shortZmanName`: a zman's short name, for a tile or a card's dots.
 - `OwnZmanNames`, `ownZmanNames`: the zmanim app's words for the zmanim, given over a screen as `LocalZmanNames`, or
-  read by `Words.read` with none open.
+  read by `Words.read` with none open. It also hands back what is read in it.
 - `sunLine`: what the zmanim app says over the times of a far northern day.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/TodayTexts.kt`
@@ -645,11 +646,20 @@ These are for a notification's wording, outside any screen, and for Today's noti
 - `tefillahName`: the tefillah of one of the day bar's windows.
 - `omerText`: "3 weeks and 4 days".
 - `restEndText`: when Shabbos or Yom Tov is over, "Shabbos ends: 8:42 PM".
+- `restTimeText`: when a rest begins or ends, with its weekday unless it is a plain Shabbos.
+- `dayText`: the day it is, over Today: "Monday, Dec 28", "Monday night", or when a Shabbos still on ends.
+- `isDaysAway`: whether a zman of some days only comes a day from now or later, so that its time needs its day.
 - `openText`: what a time over by his shita alone is still open by, "Until 9:36 AM · Ba'al HaTanya".
 - `fromText`, `untilText`, `nightsLeftText`: when a month's Kiddush Levana begins and ends, and how many nights are
   left.
 - `moladText`: a molad as it is announced, "Thursday night, 11:55 PM and 5 chalakim".
 - `shareText`: a day's times as a text to send.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/MatterTexts.kt`
+
+- `matterWords`, `MatterWords`: all that a card of the banner says of its `Matter`: its names, its time or words, how
+  far it is, and the lines under it. The banner and the widget of the next zman both read it.
+- `chipText`: how long until a `ZmanFact`, or since it: "in 42 min".
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/AlertTexts.kt`
 
@@ -1065,6 +1075,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/theme/SkyColors.kt`
 
 - `SKY`, `SkyColors`: the banner's ground, text and caution at each part of the day.
+- `SkyInk`: the colors of what is written on a sky and on its chip, from `SkyColors.inks`.
 - `SkyLight`: what shines alike by day and by night.
   - `SUN`, `MOON`, `MOON_SHADE`, `STAR`, `FLAME`: its colors.
 - `CAUTION_CHIP`, `ON_CAUTION_CHIP`: the chip of a zman that is over by his shita alone, on any sky.
@@ -1263,6 +1274,18 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 - `FindingLocator`: what `AndroidLocator` and `IosLocator` do alike: `requestLocation`, the time zone, and `onReturn`,
   which an app calls when it comes to the front. Each adds how it finds her and asks for the permission.
 - `publish`: turns a location fix into a place, the latest fix winning; a fix near the known place reports it again.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/widget/Faces.kt`
+
+- `faces`, `Faces`: all that the zmanim app's home screen widgets say at a moment, from an `AtAGlance`, with the app's
+  own names of the zmanim. It draws nothing, so it can be read with no screen open.
+- `NextFace`, `DayFace`, `DayRow`, `RestFace`, `RestLine`, `ZmanLine`: what each of them says, in their parts.
+- `noPlaceText`: what a widget says before he chose a city.
+
+### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/widget/FacePictures.kt`
+
+- `skyPicture`: the sky of a `Today`, with the banner's arc if it has a place, as a picture for a widget.
+- `iconPicture`: a `LineIcon` in white as a picture, to be tinted where it is shown.
 
 ## Places, zmanim, engine and storage
 

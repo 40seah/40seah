@@ -111,6 +111,11 @@
     <string name="tile_added">%1$s added at the top</string>
     <string name="undo">Undo</string>
 
+    <!-- The home screen widgets: before he chose a city, and the end of a Shabbos or Yom Tov as a row’s name -->
+    <string name="widget_no_place">Choose your city in the app</string>
+    <string name="shabbos_ends_name">Shabbos ends</string>
+    <string name="yom_tov_ends_name">Yom Tov ends</string>
+
     <!-- Settings: the home page, and Advanced -->
     <string name="settings_home">Home page</string>
     <string name="tile_size">How large the tiles are</string>
