@@ -25,7 +25,7 @@
       "night of 2027-04-16": ["kavua-hachodesh10"]
     },
     "onahsComplete": true,
-    "flags": ["kavua-off-pattern", "vest-on-mikvah-night"],
+    "flags": ["vest-on-mikvah-night"],
     "kavuahs": ["hachodesh:10:0:night:1"],
     "mikvahNight": "2027-04-16"
   }

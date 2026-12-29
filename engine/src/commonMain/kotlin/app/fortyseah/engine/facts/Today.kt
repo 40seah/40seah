@@ -35,48 +35,50 @@ enum class Action(
 }
 
 /**
- * An engine flag of the period in progress that Today names, the most pressing first, with its flags; [together] when
- * it needs them all; [onMikvahNight] when about that night itself, or [onlyWhenFlaggedTonight] at its flag's time.
+ * What Today names of the period in progress, by any of its [flags] and by [with] too if it has one: first a mikvah too
+ * early or a hefsek that was none, then what a rav is asked, then the rest.
  */
 enum class Caution(
     vararg val flags: FlagKind,
-    val together: Boolean = false,
+    private val with: FlagKind? = null,
+    /** It is about mikvah night itself. */
     val onMikvahNight: Boolean = false,
+    /** Said that night only once its flag's time has come. */
     val onlyWhenFlaggedTonight: Boolean = false,
 ) {
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
     HEFSEK_NOT_CLEAN(FlagKind.HEFSEK_NOT_CLEAN),
+    HEFSEK_TOO_EARLY(FlagKind.HEFSEK_TOO_EARLY),
     SEVEN_DAYS_END_SOONER_HERE(
         FlagKind.SEVEN_DAYS_END_SOONER_HERE,
         onMikvahNight = true,
         onlyWhenFlaggedTonight = true,
     ),
-    HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
-    HEFSEK_LATE(
-        FlagKind.HEFSEK_AFTER_DEADLINE,
-        FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING,
-    ),
+    HEFSEK_LATE_ASK_RAV(FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV),
     MOVED_ONTO_DAY_31(
         FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
-        FlagKind.DAY_31_ON_MIKVAH_NIGHT,
-        together = true,
+        FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV,
+        with = FlagKind.DAY_31_ON_MIKVAH_NIGHT,
         onMikvahNight = true,
     ),
     DAY_31_ON_MIKVAH_NIGHT(FlagKind.DAY_31_ON_MIKVAH_NIGHT, onMikvahNight = true),
     ONAH_ON_MIKVAH_NIGHT(FlagKind.ONAH_ON_MIKVAH_NIGHT, onMikvahNight = true),
-    OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, onMikvahNight = true),
-    VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, onMikvahNight = true),
     VEST_ON_MIKVAH_NIGHT_ASK_RAV(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, onMikvahNight = true),
     TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, onMikvahNight = true),
+    MOVED_FOR_ONAH_ASK_RAV(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV),
+    BEIN_HASHMASHOS_ASK_RAV(FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV),
+    HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
+    OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, onMikvahNight = true),
+    VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, onMikvahNight = true),
+    HEFSEK_LATE(FlagKind.HEFSEK_AFTER_SUNSET),
     MOVED_FOR_ONAH(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
-    HEFSEK_TOO_EARLY(FlagKind.HEFSEK_TOO_EARLY),
     BEIN_HASHMASHOS(FlagKind.BEIN_HASHMASHOS_SIGHTING),
     MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
     ;
 
     internal fun calledFor(flags: List<Flag>): Boolean {
         val kinds = flags.map { it.kind }
-        return if (together) this.flags.all(kinds::contains) else this.flags.any(kinds::contains)
+        return this.flags.any(kinds::contains) && (with == null || with in kinds)
     }
 
     companion object {
@@ -240,8 +242,10 @@ sealed interface StatusLine {
         val date: LocalDate,
     ) : StatusLine
 
-    /** Pregnancy, birth or miscarriage: predictions are paused; ask a rav. */
-    data object PredictionsPaused : StatusLine
+    /** Vestos are paused [by] a pregnancy, a birth or a miscarriage. */
+    data class PredictionsPaused(
+        val by: EntryType,
+    ) : StatusLine
 
     /** An onah that needs a bedikah ended with none recorded: separated until one is. */
     data object BedikahNeeded : StatusLine
@@ -370,9 +374,9 @@ internal fun todayView(
                     lines += listOfNotNull(shailah)
                 }
 
-                status.vestosPaused || next == null || onahDate == null -> {
+                status.vestosPausedBy != null || next == null || onahDate == null -> {
                     ring = Ring.Countdown(1f)
-                    if (status.vestosPaused) lines += StatusLine.PredictionsPaused
+                    status.vestosPausedBy?.let { lines += StatusLine.PredictionsPaused(it) }
                 }
 
                 else -> {

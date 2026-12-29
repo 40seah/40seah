@@ -1,7 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
-import app.fortyseah.testing.customVestos
+import app.fortyseah.testing.askedEachTime
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.zmanim.hebrewDate
@@ -62,27 +62,54 @@ class NextThirtiethTest {
     }
 
     @Test
-    fun aKavuaOfThe30thPastAShortMonthIsKeptOnlyLechumraByTheStricterDefault() {
-        // Through Tammuz, which has no 30th (BB 10:9 n. יא).
+    fun aKavuaOfThe30thPastAShortMonthIsAsEachMinhagsSeferSays() {
+        // Through Tammuz, which has no 30th.
         val h = History().apply { sightings("10:00", "$sivan30", "$av30", "$tishrei30") }
 
-        fun kavua(settings: HalachicSettings) =
-            h.timeline(settings, shevat30, shevat30).kavuahs.single { it.pattern.kind == KavuaKind.YOM_HACHODESH }
-        val lechumra = kavua(Presets.of(PresetId.CHASSIDISH))
-        assertEquals(RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH, lechumra.pattern.lechumraBy)
-        assertFalse(lechumra.cancelsOnahBeinonis)
-        val full = kavua(customVestos { it.copy(kavuaPastShortMonth = KavuaPastShortMonth.FULL) })
+        fun kavuahs(preset: PresetId) =
+            h.timeline(Presets.of(preset), shevat30, shevat30).kavuahs.filter {
+                it.pattern.kind == KavuaKind.YOM_HACHODESH
+            }
+        // Like any other (NG Niddah 94:5, p. תתנג); its fourth 30th came with no period since.
+        val full = kavuahs(PresetId.CHASSIDISH).single()
         assertNull(full.pattern.lechumraBy)
         assertTrue(full.cancelsOnahBeinonis)
+        // Only lechumra (as BB 10:9 n. יא keeps one).
+        val lechumra = kavuahs(PresetId.GENERAL_ASHKENAZI).single()
+        assertEquals(RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH, lechumra.pattern.lechumraBy)
+        assertFalse(lechumra.cancelsOnahBeinonis)
+        // None, as only months in a row set one (TK 24:35 to 36, pp. תריד to תרטו).
+        assertTrue(kavuahs(PresetId.CHABAD).isEmpty())
     }
 
     @Test
-    fun aSightingOnThe30thBeforeTwoShortMonthsAsksAboutTheNext30th() {
-        // 30 Tishrei 5784, then Cheshvan, Kislev and Teves of 29 days: the next 30th is 30 Shevat.
+    fun forChabadThree30thsInMonthsInARowSetAVestKavua() {
+        // Synthetic: in 5785 Tishrei, Cheshvan and Kislev all have a 30th.
+        val inARow = listOf(HebrewMonth.TISHREI, HebrewMonth.CHESHVAN, HebrewMonth.KISLEV).map { date(5785, it, 30) }
+        val h = History().apply { sightings("10:00", inARow) }
+        val next = date(5785, HebrewMonth.SHEVAT, 30)
+        val t = h.timeline(Presets.of(PresetId.CHABAD), next, next)
+        assertTrue("kavua-hachodesh30" in t.kinds("day of $next"), "${t.kavuahs}")
+        assertNull(
+            t.kavuahs
+                .single { it.pattern.kind == KavuaKind.YOM_HACHODESH }
+                .pattern.lechumraBy,
+        )
+    }
+
+    @Test
+    fun aSightingOnThe30thBeforeTwoShortMonthsIsKeptOnTheFirst30thThatComes() {
+        // 30 Tishrei 5784, then Cheshvan, Kislev and Teves of 29 days: the next 30th is 30 Shevat (Shiurei Taharah
+        // ch. 30, p. תרלד; Orchos Taharah p. סה), with nothing to ask.
         val h = History().apply { sightings("10:00", "$tishrei30") }
-        assertTrue(RavQuestion.NEXT_THIRTIETH in h.timeline("$tishrei30", "$shevat30").ravQuestions())
+        val t = h.timeline("$tishrei30", "$shevat30")
+        assertTrue("hachodesh" in t.kinds("day of $shevat30"))
+        assertEquals(emptyList(), t.ravQuestions())
+        // Where her rav is asked each time, only past more than one such month.
+        val asked = askedEachTime(RavQuestion.NEXT_THIRTIETH)
+        assertEquals(listOf(RavQuestion.NEXT_THIRTIETH), h.timeline("$tishrei30", "$shevat30", asked).ravQuestions())
         val av = History().apply { sightings("10:00", "$av30") }
-        assertTrue(RavQuestion.NEXT_THIRTIETH !in av.timeline("$av30", "$tishrei30").ravQuestions())
+        assertEquals(emptyList(), av.timeline("$av30", "$tishrei30", asked).ravQuestions())
     }
 
     @Test

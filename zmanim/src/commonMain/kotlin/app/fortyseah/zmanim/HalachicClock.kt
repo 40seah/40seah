@@ -68,6 +68,17 @@ class HalachicClock(
     /** KosherKotlin with the same [rules], cached. */
     private val zmanim: Zmanim = CachedZmanim(KosherZmanim(rules))
 
+    private val withLaterDawn by lazy { HalachicClock(rules.copy(dawn = Dawn.DEGREES_16_1)) }
+
+    /**
+     * Dawn for what has to be done by day: the later one where [rules] have the earlier, the stricter end of a night
+     * alone (Yisroel Vehazmanim 1:6, p. ב).
+     */
+    fun dawnForTheDay(
+        date: LocalDate,
+        place: Place,
+    ): Instant = (if (rules.dawn == Dawn.DEGREES_19_8) withLaterDawn else this).boundaries(date, place).dawn
+
     /** The times of [date] at [place], with fallbacks filled in. */
     fun boundaries(
         date: LocalDate,

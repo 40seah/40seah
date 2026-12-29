@@ -2,6 +2,7 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.askedEachTime
 import app.fortyseah.testing.at
 import app.fortyseah.testing.customVestos
 import app.fortyseah.testing.flagKinds
@@ -60,13 +61,12 @@ class VestosTest {
             ),
             t.slots(),
         )
-        // Yom hachodesh's, and day 29's by the stricter default after a night onset, which asks
-        // nothing here: yom hachodesh's Or Zarua keeps that onah anyway.
-        assertEquals(listOf("or-zarua", "or-zarua"), t.kinds("day of 2027-02-01"))
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS !in h.timeline("2027-01-03", "2027-02-28").ravQuestions())
-        val never = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.NEVER) }
-        val yomHachodeshOnly = h.timeline(never, LocalDate(2027, 1, 4), LocalDate(2027, 2, 28))
-        assertEquals(listOf("or-zarua"), yomHachodeshOnly.kinds("day of 2027-02-01"), "yom hachodesh's, not day 29")
+        // Yom hachodesh's Or Zarua, and not day 29's (NG Niddah 91:7, p. תתכ). Asked of her rav each time, day 29's
+        // too, with no question here: yom hachodesh's keeps that onah anyway.
+        assertEquals(listOf("or-zarua"), t.kinds("day of 2027-02-01"))
+        val asked = h.timeline("2027-01-03", "2027-02-28", askedEachTime(RavQuestion.ONAH_BEFORE_BEINONIS))
+        assertEquals(listOf("or-zarua", "or-zarua"), asked.kinds("day of 2027-02-01"))
+        assertEquals(emptyList(), asked.ravQuestions())
         assertEquals(listOf("beinonis30", "hachodesh"), t.kinds("night of 2027-02-01"))
         assertEquals(listOf("beinonis31"), t.kinds("day of 2027-02-03"))
     }
@@ -121,8 +121,16 @@ class VestosTest {
         assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah }, "still in effect")
         // While whether it still stands is in doubt, onah beinonis is kept beside it, as are both sides.
         assertTrue(unchecked.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis }, "beinonis kept too")
-        assertTrue(RavQuestion.UPROOTING_WITHOUT_BEDIKAH in unchecked.ravQuestions())
         assertTrue(unchecked.kavuahs.single().inDoubt)
+        // It is a question only where her rav is asked each time.
+        assertEquals(emptyList(), unchecked.ravQuestions())
+        assertEquals(
+            setOf(RavQuestion.UPROOTING_WITHOUT_BEDIKAH),
+            h
+                .timeline("2027-04-01", "2027-08-31", askedEachTime(RavQuestion.UPROOTING_WITHOUT_BEDIKAH))
+                .ravQuestions()
+                .toSet(),
+        )
     }
 
     @Test
@@ -134,7 +142,6 @@ class VestosTest {
         val t = h.timeline("2027-04-21", "2027-04-30")
         assertTrue(t.kavuahs.single().inDoubt)
         assertTrue("beinonis30" in t.kinds("day of 2027-04-23"), "onah beinonis is kept beside it")
-        assertTrue(RavQuestion.UPROOTING_WITHOUT_BEDIKAH in t.ravQuestions())
     }
 
     @Test
@@ -174,12 +181,11 @@ class VestosTest {
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { h.bedikah("${it}T12:00") }
         val t = h.timeline("2027-06-28", "2027-08-31")
         assertTrue(t.onahs.flatMap { it.reasons }.none { it is Reason.KavuaHaflagah })
-        // A bedikah only after each onah, that night, does not count: it is a question for her rav (BB 11:9 n. כ).
+        // A bedikah only after each onah, that night, does not count (BB 11:9 n. כ).
         val after = haflagahOf28ThenThreeMisses()
         listOf("2027-04-21", "2027-05-22", "2027-06-22").forEach { after.bedikah("${it}T21:00") }
         val late = after.timeline("2027-04-01", "2027-08-31")
         assertTrue(late.onahs.flatMap { it.reasons }.any { it is Reason.KavuaHaflagah })
-        assertTrue(RavQuestion.UPROOTING_WITHOUT_BEDIKAH in late.ravQuestions())
     }
 
     @Test
@@ -220,11 +226,13 @@ class VestosTest {
         h.add(EntryType.PREGNANCY, "2027-01-20T10:00")
         val paused = h.timeline("2027-01-20", "2027-03-31")
         assertTrue(paused.onahs.isEmpty())
-        assertNotNull(paused.vestosPausedFrom)
-        assertTrue(h.status("2027-02-01T12:00").vestosPaused)
+        assertEquals(EntryType.PREGNANCY, paused.vestosPaused?.by)
+        assertEquals(EntryType.PREGNANCY, h.status("2027-02-01T12:00").vestosPausedBy)
 
         h.add(EntryType.BIRTH, "2027-09-20T10:00")
-        assertTrue(h.timeline("2027-09-20", "2027-12-31").onahs.isEmpty())
+        val afterBirth = h.timeline("2027-09-20", "2027-12-31")
+        assertTrue(afterBirth.onahs.isEmpty())
+        assertEquals(EntryType.BIRTH, afterBirth.vestosPaused?.by)
         assertEquals(
             PeriodKind.NIDDAH,
             h
@@ -243,7 +251,7 @@ class VestosTest {
         // Back after them.
         h.sighting("2029-10-01T10:00")
         val resumed = h.timeline("2029-10-02", "2029-11-30")
-        assertNull(resumed.vestosPausedFrom)
+        assertNull(resumed.vestosPaused)
         assertTrue(
             resumed.onahs.flatMap { it.reasons }.any { it is Reason.OnahBeinonis && it.sightingId == "sighting-4" },
         )

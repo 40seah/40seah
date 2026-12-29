@@ -8,10 +8,10 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.bedikahDeadline
-import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.cycleAt
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.keptOn
+import app.fortyseah.engine.rules.morningBedikahFrom
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.places.Place
@@ -65,8 +65,8 @@ sealed interface Occasion {
     ) : Occasion
 
     /**
-     * Day [day] of the seven days falls on [date], with the bedikos she is reminded of on it, at [times]; they count from [from]
-     * and are due by [at], its sunset.
+     * Day [day] of the seven days falls on [date], with the bedikos she is reminded of on it, at [times]: the
+     * morning one from [from], and all due by [at], its sunset.
      */
     data class BedikahDay(
         val date: LocalDate,
@@ -131,7 +131,7 @@ internal fun occasions(
     if (next is NextEntry.Mikvah && !held && ahead === timeline) {
         out += Occasion.Mikvah(next.night.roundedLater(), next.until)
     }
-    if (!status.vestosPaused) {
+    if (status.vestosPausedBy == null) {
         ahead.onahsWhilePermitted
             .filter { it.end > now }
             .forEach { out += Occasion.OnahStart(it.slot.onah, it.told.start, it.end) }
@@ -149,7 +149,7 @@ internal fun occasions(
                         cycle.bedikahDayNumber(it),
                         deadline.roundedEarlier(),
                         deadline,
-                        clock.bedikahStart(it, place, settings.separation.bedikahFrom),
+                        clock.morningBedikahFrom(it, place),
                         times,
                     )
             }

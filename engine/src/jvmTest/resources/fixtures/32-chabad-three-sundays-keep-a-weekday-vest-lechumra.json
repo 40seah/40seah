@@ -1,0 +1,25 @@
+{
+  "name": "Chabad: three Sundays four weeks apart set a weekday vest kept only lechumra",
+  "notes": "Synthetic. Each Sunday, 3 and 31 January and 28 February 2027, has its hefsek on the Friday after. The weekday vest is kept lechumra (Taharah Kehalachah 24:77), so the interval of 46 onahs from the end of the flow and onah beinonis on day 30 stay beside it, with nothing to ask. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-03-28", "2027-03-29"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-08T15:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "hefsek", "at": "2027-02-05T15:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" },
+    { "type": "hefsek", "at": "2027-03-05T15:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-03-28": ["haflagah46-onahs", "kavua-weekday"],
+      "night of 2027-03-28": ["beinonis30"],
+      "day of 2027-03-29": ["beinonis30"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["weekday:4:0:day:1:lechumra"],
+    "questions": []
+  }
+}

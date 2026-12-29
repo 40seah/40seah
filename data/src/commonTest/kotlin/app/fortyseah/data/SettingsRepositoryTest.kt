@@ -8,9 +8,11 @@ import app.fortyseah.engine.rules.KavuaDecision
 import app.fortyseah.engine.rules.OrZaruaBeforeBeinonis
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.store.recordJson
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
@@ -204,12 +206,12 @@ class SettingsRepositoryTest {
 
     @Test
     fun herRavsAnswersAreSharedRowsAppliedOverThePreset() {
-        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "always")
         settings.answerRav(RavQuestion.YOM_TOV_FOR_A_VISITOR, RAV_NOTED)
         assertEquals(2L, store.changeLog.size(), "logged, so they back up and sync")
         val answered = settings.halachic()
         assertEquals(PresetId.CHASSIDISH, answered.preset)
-        assertEquals(OrZaruaBeforeBeinonis.NEVER, answered.vestos.orZaruaBeforeBeinonis)
+        assertEquals(OrZaruaBeforeBeinonis.ALWAYS, answered.vestos.orZaruaBeforeBeinonis)
         assertEquals(
             setOf(RavQuestion.ONAH_BEFORE_BEINONIS, RavQuestion.YOM_TOV_FOR_A_VISITOR),
             answered.ravAnswers.keys,
@@ -217,16 +219,26 @@ class SettingsRepositoryTest {
         // Under Custom an answered rule is not stored as hers: taking his answer back restores the base.
         settings.saveHalachic(Presets.custom().copy(ravAnswers = answered.ravAnswers))
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
-        assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
+        assertEquals(OrZaruaBeforeBeinonis.NEVER, settings.halachic().vestos.orZaruaBeforeBeinonis)
         // A value she set on Custom before he answered goes too, with no other save between.
         val own =
             Presets.custom().let {
-                it.copy(vestos = it.vestos.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS))
+                it.copy(vestos = it.vestos.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET))
             }
         settings.saveHalachic(own)
-        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "never")
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, "always")
         settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, null)
+        assertEquals(OrZaruaBeforeBeinonis.NEVER, settings.halachic().vestos.orZaruaBeforeBeinonis)
+    }
+
+    @Test
+    fun anAnswerSavedBeforeHerMinhagRuledStaysInForce() {
+        // Saved while the question was left to her rav (ADR 0087); Chassidish has its own ruling since ADR 0147.
+        settings.answerRav(RavQuestion.ONAH_BEFORE_BEINONIS, RAV_EACH_TIME)
         assertEquals(OrZaruaBeforeBeinonis.AFTER_NIGHT_ONSET, settings.halachic().vestos.orZaruaBeforeBeinonis)
+        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS in settings.halachic().openForRav)
+        settings.saveHalachic(settings.minhagRules())
+        assertEquals(RAV_EACH_TIME, settings.ravAnswers()[RavQuestion.ONAH_BEFORE_BEINONIS])
     }
 
     @Test

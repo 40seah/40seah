@@ -18,6 +18,8 @@ import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.engine.rules.RAV_EACH_TIME
+import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.engine.rules.SettingsCodec
@@ -105,7 +107,7 @@ class History(
         dates: List<LocalDate>,
     ) = dates.forEach { sighting("${it}T$time") }
 
-    /** Answers a suggested pattern, as the user does with her rav. */
+    /** Answers a suggested pattern, as the user does. */
     fun decide(
         pattern: KavuaPattern,
         choice: KavuaChoice,
@@ -339,6 +341,18 @@ fun customSeparation(
     base: PresetId = PresetId.UNSTORED,
     change: (SeparationRules) -> SeparationRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(separation = change(it.separation)) }
+
+/** [settings] for a woman whose rav is asked [question] each time (ADR 0087), whose rule may have a stricter side. */
+fun askedEachTime(
+    question: RavQuestion,
+    settings: HalachicSettings,
+): HalachicSettings = SettingsCodec.withRavAnswers(settings, mapOf(question to RAV_EACH_TIME))
+
+/** [preset] with [question] asked each time. */
+fun askedEachTime(
+    question: RavQuestion,
+    preset: PresetId = PresetId.CHASSIDISH,
+): HalachicSettings = askedEachTime(question, Presets.of(preset))
 
 /** Onah slots as readable strings, such as "night of 2027-01-31" or "day of 2027-02-01". */
 fun Timeline.slots(): List<String> = onahs.map { it.slot.toString() }

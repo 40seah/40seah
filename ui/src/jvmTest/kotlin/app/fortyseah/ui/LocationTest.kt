@@ -8,6 +8,8 @@ import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.ok
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.LARGEST_FONT
@@ -93,7 +95,9 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 @OptIn(ExperimentalCoroutinesApi::class)
 class LocationTest : ScreenshotTests() {
     private val clock = TestClock()
-    private val store = freshStore(clock)
+
+    // General Sephardi, one of those who leave seven days that end sooner after travel to her rav.
+    private val store = freshStore(clock).also { it.settings.saveHalachic(Presets.of(PresetId.SHULCHAN_ARUCH)) }
     private val platform = LocationPhone()
 
     private fun model() = AppModel(store, platform, clock)

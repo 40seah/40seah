@@ -135,7 +135,18 @@ fun HalachicClock.bedikahStart(
     date: LocalDate,
     place: Place,
     from: BedikahFrom,
-): Instant = from.start(boundaries(date, place))
+): Instant =
+    when (from) {
+        BedikahFrom.SUNRISE -> boundaries(date, place).sunrise
+        BedikahFrom.DAWN -> dawnForTheDay(date, place)
+    }
+
+/** From when the app reminds of the morning bedikah of [date], in every minhag (BB 16:1 n. ב; SSH 196:4:1). */
+@EngineOnly
+fun HalachicClock.morningBedikahFrom(
+    date: LocalDate,
+    place: Place,
+): Instant = boundaries(date, place).sunrise
 
 /**
  * Whether the count hangs on a bedikah on [date]: day 1, the last, or one counted as missed. On a day between, bedieved
@@ -552,8 +563,11 @@ data class MikvahPreparation(
 
 /** Something the engine does not decide, shown to the user as a question for a rav or a note. */
 enum class FlagKind {
-    /** A sighting in the bein hashmashos that [SightingAfterSunset] asks a rav about. */
+    /** A sighting in the bein hashmashos that [dayInDoubt] tells, which counts as the night. */
     BEIN_HASHMASHOS_SIGHTING,
+
+    /** The same, counted as the night until her rav says (BB 14:3 n. ז). */
+    BEIN_HASHMASHOS_SIGHTING_ASK_RAV,
 
     /** A hefsek before the minimum days; the seven days do not start from it. */
     HEFSEK_TOO_EARLY,
@@ -561,11 +575,11 @@ enum class FlagKind {
     /** A hefsek with a bedikah later that day, or that evening, that was not clean: it does not count (ADR 0129). */
     HEFSEK_NOT_CLEAN,
 
-    /** A hefsek after candle lighting on the eve of Shabbos or Yom Tov, but before sunset. */
-    HEFSEK_AFTER_CANDLE_LIGHTING,
+    /** A hefsek after sunset: it does not count for the day that ended, but for the next. */
+    HEFSEK_AFTER_SUNSET,
 
-    /** A hefsek after the deadline; it counts for the next day. */
-    HEFSEK_AFTER_DEADLINE,
+    /** The same, unless her rav lets it count for the day that ended ([RavLine.HEFSEK_AFTER_SUNSET]). */
+    HEFSEK_AFTER_SUNSET_ASK_RAV,
 
     /** A hefsek with no sighting before it. It changes nothing. */
     HEFSEK_NOT_EXPECTED,
@@ -600,19 +614,22 @@ enum class FlagKind {
     /** Mikvah night falls on a Tisha B'Av put off from Shabbos, and stays: ask a rav (DT p. קעא). */
     TISHA_BAV_ON_MIKVAH_NIGHT,
 
-    /** In another UTC offset, nightfall ending day 7 comes sooner where her times are than at the hefsek's place. */
+    /** On another clock, day 7 ends sooner where her times are than at the hefsek's place: ask a rav (BB 18:10). */
     SEVEN_DAYS_END_SOONER_HERE,
 
-    /** Mikvah night moved off a vest's own onah or the night of day 30; a rav can be asked (Bneh Beisecha 18:5). */
+    /** Mikvah night moved off a vest's own onah or the night of day 30 (Bneh Beisecha 18:5). */
     MIKVAH_NIGHT_MOVED_FOR_ONAH,
+
+    /** The same, off the night of day 30 alone after a day onset ([RavLine.DAY_30_AFTER_A_DAY_ONSET]). */
+    MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV,
 
     /** A sighting long after a period began with no hefsek or mikvah entered; it starts a new period. */
     MISSING_ENTRIES,
 
-    /** Pregnancy, birth or miscarriage: vestos are paused. Ask a rav. */
+    /** Pregnancy, birth or miscarriage: vestos are paused. */
     PREDICTIONS_PAUSED,
 
-    /** A birth or miscarriage begins a period whose rules come later. Ask a rav. */
+    /** A birth, or a miscarriage, of which a rav is asked, begins a period whose rules come later. */
     LIFE_EVENT,
 
     /** A shailah is waiting for an answer. */
@@ -629,18 +646,6 @@ enum class FlagKind {
 
     /** The app took the stricter side of a question for her rav, [Flag.question]: ask your rav (ADR 0086). */
     STRICTER_DEFAULT,
-
-    /**
-     * A sighting fell outside a vest kavua that cancels onah beinonis: the user is offered to keep onah beinonis
-     * again for it.
-     */
-    KAVUA_OFF_PATTERN,
-
-    /**
-     * Equal intervals in mixed onahs: no vest kavua is set, but some of its stringencies may apply. Ask a rav (Code of
-     * Jewish Family Purity, pp. 67 to 68 and 80).
-     */
-    KAVUA_MIXED_ONAHS,
 }
 
 data class Flag(
@@ -673,6 +678,12 @@ data class EntryDay(
     val onah: Onah? = null,
 )
 
+/** Vestos are paused [from] here [by] a pregnancy, a birth or a miscarriage. */
+data class VestosPause(
+    val from: Instant,
+    val by: EntryType,
+)
+
 /** Everything the engine calculates for a range of dates. */
 @EngineOnly
 data class Timeline(
@@ -687,8 +698,8 @@ data class Timeline(
     val cycles: List<Cycle>,
     /** Flags at instants inside the range, in order. */
     val flags: List<Flag>,
-    /** Vestos are paused from this instant (pregnancy, birth, miscarriage), or null. */
-    val vestosPausedFrom: Instant?,
+    /** Since when vestos are paused, and by what; null when they are not. */
+    val vestosPaused: VestosPause?,
     /**
      * Under [AfterBirth.WHILE_NURSING], from the latest birth until its [AfterBirth.months] end or "stopped nursing".
      */

@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.zmanim.Dawn
+import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.TwilightRule
 import kotlin.test.Test
@@ -54,19 +55,19 @@ class SettingsTest {
                 "custom-base" to "chassidish",
                 "separation.hefsek-earliest-day" to "day-5",
                 "separation.sighting-after-sunset" to "earlier-day",
-                "separation.bedikah-from" to "sunrise",
+                "separation.bedikah-from" to "dawn",
                 "separation.missed-bedikah-day" to "add-a-day",
                 "separation.mikvah-night-after-rest-day" to "prepare-before",
                 "separation.vest-onah-on-mikvah-night" to "moves",
                 "separation.day-31-on-mikvah-night" to "kept",
-                "separation.moved-onto-yom-tov" to "moves",
+                "separation.moved-onto-yom-tov" to "stays",
                 "separation.tisha-bav-put-off" to "moves",
                 "time.onah-edges" to "sunrise-and-sunset",
                 "time.twelve-hours" to "not-kept",
                 "time.dawn" to "degrees-19-8",
                 "vestos.bein-hashmashos-onset" to "night-only",
                 "vestos.bedikah-blood" to "no-vest",
-                "vestos.findings-set-a-vest" to "lechumra",
+                "vestos.findings-set-a-vest" to "full",
                 "vestos.during-the-onah" to "affection-a-stringency",
                 "vestos.onah-beinonis-days" to "days-30-and-31",
                 "vestos.day-31-alone" to "full-rules",
@@ -76,7 +77,7 @@ class SettingsTest {
                 "vestos.beinonis-bedikah" to "once-in-day-onah",
                 "vestos.reminder-bedikah-until" to "second-onah-or-a-day",
                 "vestos.or-zarua-vestos" to "every-vest",
-                "vestos.onah-before-beinonis" to "after-night-onset",
+                "vestos.onah-before-beinonis" to "never",
                 "vestos.or-zarua-carried-over" to "kept",
                 "vestos.or-zarua-on-mikvah-night" to "kept",
                 "vestos.haflagah-counted" to "days-onset-to-onset",
@@ -85,12 +86,12 @@ class SettingsTest {
                 "vestos.yom-hachodesh-carried" to "kept",
                 "vestos.outside-her-cycles" to "kept",
                 "vestos.missing-30th" to "both-and-next-30th",
-                "vestos.kavua-past-a-short-month" to "lechumra",
+                "vestos.kavua-past-a-short-month" to "full",
                 "vestos.kavua-activation" to "automatic-simple",
                 "vestos.beside-kavua" to "stray-kept",
                 "vestos.kavua-uprooting" to "needs-bedikah",
                 "vestos.kavua-after-changes" to "comes-back",
-                "vestos.weekday-vest" to "three-periods",
+                "vestos.weekday-vest" to "three-periods-in-full",
                 "vestos.in-pregnancy" to "at-three-months",
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
                 "vestos.kavua-after-birth" to "exempt-24-months",
@@ -104,6 +105,8 @@ class SettingsTest {
         )
     }
 
+    private val sephardi = PresetId.bases.filter { it.group == MinhagGroup.SEPHARDI }
+
     @Test
     fun theChabadPresetHasTheBaalHaTanyasTimes() {
         assertEquals(
@@ -115,10 +118,22 @@ class SettingsTest {
             ),
             Presets.of(PresetId.CHABAD).time,
         )
-        // Every other minhag still counts by Chassidish's.
-        (PresetId.bases - PresetId.CHABAD).forEach {
-            assertEquals(Presets.of(PresetId.CHASSIDISH).time, Presets.of(it).time, it.key)
+        // Every other minhag counts by Chassidish's, but for the Sephardi dawn.
+        val chassidish = Presets.of(PresetId.CHASSIDISH).time
+        (PresetId.bases - PresetId.CHABAD - sephardi.toSet()).forEach {
+            assertEquals(
+                chassidish,
+                Presets.of(it).time,
+                it.key,
+            )
         }
+    }
+
+    @Test
+    fun theSephardiPresetsHaveDawnATenthOfTheDayBeforeSunrise() {
+        // 72 seasonal minutes: Chazon Ovadia, Yom Tov, p. שיב; Or LeTzion 2, 6:1, p. נ.
+        val times = Presets.of(PresetId.CHASSIDISH).time.copy(dawn = Dawn.SEASONAL_MINUTES_72)
+        sephardi.forEach { assertEquals(times, Presets.of(it).time, it.key) }
     }
 
     @Test

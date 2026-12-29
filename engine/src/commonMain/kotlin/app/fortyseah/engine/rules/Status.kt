@@ -60,8 +60,8 @@ data class Status(
     val next: NextEntry,
     /** Mikvah night is on [today]'s evening, or its nightfall, after 12 AM, is still ahead. */
     val mikvahTonight: Boolean,
-    /** Vestos are paused (pregnancy, birth, miscarriage). */
-    val vestosPaused: Boolean,
+    /** What paused vestos, a pregnancy, a birth or a miscarriage; null when they are not paused. */
+    val vestosPausedBy: EntryType?,
     /** In the 24 months after a birth, under [AfterBirth.WHILE_NURSING], with no "stopped nursing" entered yet. */
     val nursing: Boolean = false,
     /**

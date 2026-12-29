@@ -22,8 +22,8 @@ import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.status_permitted
-import app.fortyseah.ui.res.status_predictions_paused
 import app.fortyseah.ui.res.status_separated
+import app.fortyseah.ui.res.status_vestos_paused_birth
 import app.fortyseah.ui.res.type_bedikah
 import app.fortyseah.ui.res.type_hefsek
 import app.fortyseah.ui.res.type_mikvah
@@ -68,7 +68,7 @@ enum class Term(
     OR_ZARUA(Res.string.group_or_zarua),
     BEDIKAH_ONAH(Res.string.reason_bedikah_onah),
     BEIN_HASHMASHOS,
-    VESTOS_PAUSED(Res.string.status_predictions_paused),
+    VESTOS_PAUSED(Res.string.status_vestos_paused_birth),
     ZMANIM(ZmanimRes.string.tab_zmanim),
     NIGHTFALL(DesignRes.string.zman_nightfall),
     CANDLE_LIGHTING(DesignRes.string.zman_candle_lighting),

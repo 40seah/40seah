@@ -3,7 +3,6 @@ package app.fortyseah.engine.calculator
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.Flag
-import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.KavuaActivation
 import app.fortyseah.engine.rules.KavuaAfterChanges
 import app.fortyseah.engine.rules.KavuaChoice
@@ -14,7 +13,6 @@ import app.fortyseah.engine.rules.KavuaUprooting
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.VestosRules
-import app.fortyseah.engine.rules.WeekdayVest
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -24,7 +22,7 @@ import kotlinx.datetime.plus
 internal class KavuaFinder(
     private val ves: VestosRules,
     private val fixed: FixedRules,
-    /** Her answers, with her rav, to the patterns suggested. */
+    /** Her answers to the patterns suggested. */
     private val decided: List<KavuaDecision>,
     private val flags: MutableSet<Flag>,
     private val record: VestRecord,
@@ -49,10 +47,7 @@ internal class KavuaFinder(
             }
         val patterns =
             (
-                kavuaPatterns.find(
-                    kavuaSources,
-                    notify = true,
-                ) + withinMonths + kavuaPatterns.find(record.findings)
+                kavuaPatterns.find(kavuaSources) + withinMonths + kavuaPatterns.find(record.findings)
             ).sortedBy { it.second.slot }
         val decisions = decided.associateBy { it.key }
         val set = mutableListOf<SetKavua>()
@@ -116,20 +111,15 @@ internal class KavuaFinder(
                 twins.any { !it.pattern.lechumra || pattern.lechumra } -> {}
 
                 kept(pattern, decision) -> {
-                    // A weekday vest set by three is a fixed interval alone from its own fourth period (SSH 189:6:3).
+                    // A weekday vest is a fixed interval alone from its own fourth period (BB 30:2; SSH 189:6:3).
                     val madeAnInterval =
-                        if (ves.weekdayVest == WeekdayVest.THREE_PERIODS_IN_FULL && !pattern.lechumra) {
-                            inEffect { pattern.keepsTheDaysOf(it) }.filter { setSource.slot in it.hits }
-                        } else {
+                        if (pattern.lechumra) {
                             emptyList()
+                        } else {
+                            inEffect { pattern.keepsTheDaysOf(it) }.filter { setSource.slot in it.hits }
                         }
                     (twins + madeAnInterval).forEach { it.giveWay(setSource.slot) }
                     set += k
-                    // A flow a finding began, or was in, is that finding's, not a period off the pattern.
-                    flagOffPattern(
-                        k,
-                        if (pattern.fromFindings) record.kavuaAfterFindings else kavuaSources,
-                    )
                     pattern.lechumraBy?.let { flags += Flag.ask(it, k.setAt) }
                     // Once changes ended it, no pass is left to ask of.
                     if (!k.isGone) {
@@ -153,9 +143,13 @@ internal class KavuaFinder(
         return KavuaResult(set, shown)
     }
 
-    /** A fixed haflagah of the same weeks, in the same onah, as the day-of-week pattern [weekday]. */
+    /**
+     * A fixed haflagah of the same weeks, in the same onah, as the day-of-week pattern [weekday]; counted in onahs, one
+     * its own periods set.
+     */
     private fun KavuaPattern.keepsTheDaysOf(weekday: KavuaPattern): Boolean =
-        kind == KavuaKind.HAFLAGAH && weeksApart(value) == weekday.value && onah == weekday.onah
+        kind == KavuaKind.HAFLAGAH && weekday.kind == KavuaKind.DAY_OF_WEEK && onah == weekday.onah &&
+            if (inOnahs) sightingIds.containsAll(weekday.sightingIds) else weeksApart(value) == weekday.value
 
     private fun KavuaPattern.sameVesesAs(other: KavuaPattern): Boolean =
         kind == other.kind && value == other.value && step == other.step && onah == other.onah &&
@@ -365,21 +359,6 @@ internal class KavuaFinder(
                 null
             }
         }
-
-    /** A sighting that falls outside a kavua that cancels onah beinonis is flagged, so the user can review it. */
-    private fun flagOffPattern(
-        k: SetKavua,
-        kavuaSources: List<Source>,
-    ) {
-        if (!k.cancelsOnahBeinonis) return
-        val p = k.pattern
-        for ((j, s) in kavuaSources.withIndex()) {
-            if (!(s.slot > k.setSlot) || !k.inEffectAt(s.slot)) continue
-            // The first period after a pause has no interval to be off by.
-            val afterPause = p.kind.byInterval && kavuaSources.getOrNull(j - 1)?.segment != s.segment
-            if (s.slot !in k.hits && !afterPause) flags += Flag(FlagKind.KAVUA_OFF_PATTERN, s.at, s.id)
-        }
-    }
 
     private companion object {
         /** The most dates a kavua of the calendar is followed for, a bound should [REPEAT_AHEAD_DAYS] not end it. */

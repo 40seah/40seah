@@ -21,7 +21,6 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.bedikahDate
 import app.fortyseah.engine.rules.bedikahDeadline
-import app.fortyseah.engine.rules.bedikahStart
 import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.deadlines
@@ -31,6 +30,7 @@ import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.meantDate
+import app.fortyseah.engine.rules.morningBedikahFrom
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.sevenDaysOn
 import app.fortyseah.places.Place
@@ -240,8 +240,8 @@ class Snapshot internal constructor(
     /** A time a bedikah counts for [date] at [place], for one she says she did without saying when: its midday. */
     fun bedikahTimeOf(date: LocalDate): Instant = clock.boundaries(date, place).midday
 
-    /** When a bedikah of [date] may begin at [place], by the setting: sunrise or dawn. */
-    fun bedikahStart(date: LocalDate): Instant = clock.bedikahStart(date, place, settings.separation.bedikahFrom)
+    /** From when the app reminds of the morning bedikah of [date] at [place]: its sunrise. */
+    fun morningBedikahFrom(date: LocalDate): Instant = clock.morningBedikahFrom(date, place)
 
     /** When [date]'s bedikah is due by at [place]: its sunset. */
     fun bedikahDeadline(date: LocalDate): Instant = clock.bedikahDeadline(date, place)

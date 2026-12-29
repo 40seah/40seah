@@ -59,16 +59,14 @@ internal class BeinonisCount(
     /** Day 30 of onah beinonis, its first day by count. */
     fun isDay30(reason: Reason.OnahBeinonis): Boolean = !reason.byDate && reason.day == fixed.beinonisDay
 
-    /** Day 31 of onah beinonis by count, not by date. */
-    fun isDay31(reason: Reason.OnahBeinonis): Boolean = !reason.byDate && reason.day == fixed.beinonisSecondDay
-
     /**
      * The second day of onah beinonis by count, which needs less than its first day or the date: on mikvah night (BB
      * 18:6) and for its bedikah by the setting (BB 11:1). Day 31 alone is one only by the setting.
      */
     fun isSecondDay(reason: Reason.OnahBeinonis): Boolean {
+        val isDay31 = !reason.byDate && reason.day == fixed.beinonisSecondDay
         val beside30 = days(reason.sightingId, reason.from).any(::isDay30)
-        return isDay31(reason) && (beside30 || ves.day31Alone == Day31Alone.LIKE_A_SECOND_DAY)
+        return isDay31 && (beside30 || ves.day31Alone == Day31Alone.LIKE_A_SECOND_DAY)
     }
 
     private companion object {

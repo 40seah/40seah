@@ -1,0 +1,23 @@
+{
+  "name": "A fourth Sunday makes the weekday vest a fixed interval",
+  "notes": "Synthetic. As fixture 111 with a fourth Sunday, 28 March, then a period off it on 28 April: only the interval of 29 days is kept from then on, and no Sunday (BB 30:2). 23 May, a Sunday four weeks after 25 April, has no onah. The interval passed on 25 April with no bedikah, so it is in doubt and onah beinonis is kept beside it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-05-22", "2027-05-26"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" },
+    { "type": "sighting", "at": "2027-03-28T10:00" },
+    { "type": "sighting", "at": "2027-04-28T10:00" }
+  ],
+  "kavuaDecisions": [{ "key": "weekday:4:0:day:1", "choice": "accepted" }],
+  "expect": {
+    "onahs": {
+      "night of 2027-05-25": ["or-zarua"],
+      "day of 2027-05-26": ["kavua-haflagah29"],
+      "night of 2027-05-26": ["beinonis30"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["weekday:4:0:day:1", "haflagah:29:0:day:1"]
+  }
+}

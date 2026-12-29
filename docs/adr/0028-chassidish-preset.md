@@ -3,8 +3,9 @@
 - Status: Accepted; the settings it adds are fixed in code by [0031](0031-booklet-rules-fixed-in-code.md);
   amended by [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md) and
   [0041](0041-presets-as-layers-bneh-beisecha.md), with the sources in
-  [docs/presets/chassidish.md](../presets/chassidish.md), and by
-  [0145](0145-a-preset-by-rav-willig-under-general-ashkenazi.md), which makes whether a vest kavua comes back a setting
+  [docs/presets/chassidish.md](../presets/chassidish.md), by
+  [0145](0145-a-preset-by-rav-willig-under-general-ashkenazi.md), which makes whether a vest kavua comes back a setting,
+  and by [0147](0147-each-minhag-follows-its-own-sefer.md), which drops the question in behaviour 5
 - Date: 2026-12-13
 
 ## Context

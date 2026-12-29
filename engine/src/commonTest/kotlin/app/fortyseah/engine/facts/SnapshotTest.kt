@@ -167,13 +167,13 @@ class SnapshotTest {
 
     @Test
     fun todaysBedikosAreOfTheDayThatEndedUntilTheNextDaysMayBegin() {
-        // Synthetic: day 1 is Friday Dec 4 and day 7 Thursday Dec 10; the sun rises at about 7:10 AM.
+        // Synthetic: day 1 is Friday Dec 4 and day 7 Thursday Dec 10; dawn is at about 5:20 AM.
         val history = sampleSeparation()
 
         fun sevenDay(at: String) = history.snapshot(history.at(at), REMINDED).today.sevenDay
 
         fun day(at: String) = sevenDay(at)?.day
-        assertEquals(listOf(5, 5, 6), listOf("08T21:00", "09T06:00", "09T08:00").map { day("2026-12-$it") })
+        assertEquals(listOf(5, 5, 6), listOf("08T21:00", "09T05:00", "09T06:00").map { day("2026-12-$it") })
         assertNull(day("2026-12-04T00:30"), "before day 1's")
         assertEquals(7, day("2026-12-11T00:30"))
         assertNull(day("2026-12-11T08:00"))

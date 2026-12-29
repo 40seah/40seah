@@ -1,0 +1,19 @@
+{
+  "name": "Three Sundays four weeks apart set a weekday vest in full",
+  "notes": "Synthetic. Once accepted it is kept like any other vest kavua (BB 30:1), with its Or Zarua onah and no onah beinonis. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2027-03-26", "2027-04-01"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-31T10:00" },
+    { "type": "sighting", "at": "2027-02-28T10:00" }
+  ],
+  "kavuaDecisions": [{ "key": "weekday:4:0:day:1", "choice": "accepted" }],
+  "expect": {
+    "onahs": { "night of 2027-03-27": ["or-zarua"], "day of 2027-03-28": ["kavua-weekday"] },
+    "onahsComplete": true,
+    "kavuahs": ["weekday:4:0:day:1"],
+    "kavuaSuggestions": [],
+    "questions": []
+  }
+}

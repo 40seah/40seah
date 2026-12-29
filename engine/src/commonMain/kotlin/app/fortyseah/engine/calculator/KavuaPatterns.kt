@@ -1,8 +1,6 @@
 package app.fortyseah.engine.calculator
 
 import app.fortyseah.engine.rules.FixedRules
-import app.fortyseah.engine.rules.Flag
-import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPastShortMonth
 import app.fortyseah.engine.rules.KavuaPattern
@@ -17,18 +15,11 @@ internal class KavuaPatterns(
     private val ves: VestosRules,
     private val fixed: FixedRules,
     private val clock: HalachicClock,
-    private val flags: MutableSet<Flag>,
     private val flows: Flows,
     private val months: MonthDates,
 ) {
-    /**
-     * Every pattern in [ks], each with the source that completed it; with [notify], the notices they raise too, which
-     * only the periods' own may.
-     */
-    fun find(
-        ks: List<Source>,
-        notify: Boolean = false,
-    ): List<Pair<KavuaPattern, Source>> {
+    /** Every pattern in [ks], each with the source that completed it. */
+    fun find(ks: List<Source>): List<Pair<KavuaPattern, Source>> {
         val found = LinkedHashMap<String, Pair<KavuaPattern, Source>>()
 
         fun record(
@@ -59,52 +50,34 @@ internal class KavuaPatterns(
         // Each period of a kavua, the first one too, in the same onah (Code of Jewish Family Purity, pp. 67 and 80).
         fun linked(j: Int) = ks[j].slot.onah == ks[j - 1].slot.onah
 
-        // Fixed interval, and a whole number of weeks; dilug of the interval.
-        var runStart = 0
-        var runLength = 0
-        var runValue = 0
+        // Fixed interval, and one of days alone, for a whole number of weeks; dilug of the interval.
+        val intervals = Run()
+        val days = Run()
         var dilugStart = 0
         var dilugLength = 0
         var dilugFirst = 0
         var dilugStep = 0
         var lastInterval = 0
-        // The same run with the onahs left out, to flag equal intervals in mixed onahs.
-        var looseLength = 0
         for (j in 1 until ks.size) {
             val n = flows.intervalAt(ks, j)
-            if (n == null) {
-                runLength = 0
-                dilugLength = 0
-                looseLength = 0
-                continue
-            }
-            looseLength = if (looseLength > 0 && n == lastInterval) looseLength + 1 else 1
-            if (runLength > 0 && n == runValue && linked(j)) {
-                runLength++
-            } else if (linked(j)) {
-                runStart = j - 1
-                runValue = n
-                runLength = 1
-            } else {
-                runLength = 0
-            }
-            if (runLength >= m) record(KavuaKind.HAFLAGAH, runValue, 0, ks.subList(runStart, runStart + m + 1))
+            intervals.add(j, n.takeIf { linked(j) })
+            if (intervals.length >= m) record(KavuaKind.HAFLAGAH, intervals.value, 0, intervals.first(m, ks))
             // A weekday vest: from four periods; by the setting from three, in full or lechumra until the fourth.
             val weekdays = ves.weekdayVest.intervals ?: m
-            weeksApart(runValue)?.takeIf { !flows.inOnahs }?.let { weeks ->
+            days.add(j, ks.daysAt(j).takeIf { linked(j) })
+            weeksApart(days.value)?.let { weeks ->
                 fun weekday(
-                    intervals: Int,
+                    times: Int,
                     lechumraBy: RavQuestion? = null,
-                ) = record(KavuaKind.DAY_OF_WEEK, weeks, 0, ks.subList(runStart, runStart + intervals + 1), lechumraBy)
-                if (runLength >= weekdays && weekdays < m) {
+                ) = record(KavuaKind.DAY_OF_WEEK, weeks, 0, days.first(times, ks), lechumraBy)
+                if (days.length >= weekdays && weekdays < m) {
                     weekday(weekdays, RavQuestion.WEEKDAY_VEST.takeUnless { ves.weekdayVest.inFull })
                 }
-                if (runLength >= m) weekday(m)
+                if (days.length >= m) weekday(m)
             }
-            // Equal intervals in mixed onahs set no kavua but carry some of its stringencies: ask a rav (Code of
-            // Jewish Family Purity, pp. 67 to 68 and 80).
-            if (notify && looseLength == m && runLength < m) {
-                flags += Flag(FlagKind.KAVUA_MIXED_ONAHS, ks[j].at, ks[j].id)
+            if (n == null) {
+                dilugLength = 0
+                continue
             }
 
             if (dilugLength >= 1 && linked(j)) {
@@ -177,13 +150,16 @@ internal class KavuaPatterns(
                     chain.dropLast(1).any { months.dateNextMonth(it.slot.dayDate) == null }
             }
 
-        // Day of the month: the same day in each next month that has it; a period on another day between changes
-        // nothing (Code of Jewish Family Purity, pp. 71 and 82; past a month without it, ADR 0076).
-        chains(
-            KavuaKind.YOM_HACHODESH,
-            0,
-            ::pastAShortMonth,
-        ) { periodOn(months.nextMonthDate(it.slot.dayDate), like = it) }
+        // Day of the month: the same day in each next month that has it, or by the setting in the very next alone; a
+        // period on another day between changes nothing (Code of Jewish Family Purity, pp. 71 and 82; ADR 0076).
+        chains(KavuaKind.YOM_HACHODESH, 0, ::pastAShortMonth) { s ->
+            val next =
+                when (ves.kavuaPastShortMonth) {
+                    KavuaPastShortMonth.MONTHS_IN_A_ROW -> months.dateNextMonth(s.slot.dayDate)
+                    KavuaPastShortMonth.LECHUMRA, KavuaPastShortMonth.FULL -> months.nextMonthDate(s.slot.dayDate)
+                }
+            next?.let { periodOn(it, like = s) }
+        }
         // Sirug: the same day every few months, with no period on it in the months between.
         chains(KavuaKind.SIRUG, fixed.sirugMonths) { s ->
             val dates =
@@ -236,6 +212,43 @@ internal class KavuaPatterns(
         return found.values.filterNot { (p, _) ->
             p.kind == KavuaKind.DILUG_YOM_HACHODESH && haflagahs.any { it.containsAll(p.sightingIds) }
         }
+    }
+
+    /** A run of equal intervals between periods, each of them in the same onah. */
+    private class Run {
+        var value = 0
+            private set
+        var length = 0
+            private set
+        private var start = 0
+
+        /** Adds the interval before the [j]th period; null, one unknown or between two onahs, ends the run. */
+        fun add(
+            j: Int,
+            interval: Int?,
+        ) {
+            when {
+                interval == null -> {
+                    length = 0
+                }
+
+                length > 0 && interval == value -> {
+                    length++
+                }
+
+                else -> {
+                    start = j - 1
+                    value = interval
+                    length = 1
+                }
+            }
+        }
+
+        /** The periods of [ks] around its first [times] intervals. */
+        fun first(
+            times: Int,
+            ks: List<Source>,
+        ): List<Source> = ks.subList(start, start + times + 1)
     }
 
     private companion object {

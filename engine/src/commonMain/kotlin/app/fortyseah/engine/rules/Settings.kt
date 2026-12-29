@@ -1,6 +1,5 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
@@ -11,7 +10,6 @@ import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Instant
 
 /**
  * Every rule the engine counts by, with no defaults: the rules where poskim differ (ADR 0041), each preset's value
@@ -44,8 +42,8 @@ data class HalachicSettings(
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
     }
 
-    /** The questions with a rule that its base leaves to her rav ([PresetTable.leftToRav]). */
-    val leftToRav: Set<RavQuestion> get() = Presets.table.leftToRav(base)
+    /** What its base leaves to her rav ([PresetTable.leftToRav]). */
+    val leftToRav: Set<LeftToRav> get() = Presets.table.leftToRav(base)
 
     /** Only Custom can be edited; a named preset is fixed so that it means the same on every phone. */
     val isEditable: Boolean get() = preset == PresetId.CUSTOM
@@ -217,10 +215,10 @@ enum class WeekdayVest(
     /** Those set it like any other vest kavua; if not, it is kept only lechumra until a fixed interval's periods. */
     val inFull: Boolean,
 ) {
-    /** Three periods, kept lechumra until the fourth (BB 30:1). */
+    /** Three periods, kept lechumra until the fourth, from which it is a fixed interval instead (TK 24:77 to 78). */
     THREE_PERIODS(intervals = 2, inFull = false),
 
-    /** Three set it in full, and from the fourth it is a fixed interval instead (SSH 189:6:2 to 3). */
+    /** Three set it in full, and from the fourth it is a fixed interval instead (BB 30:1 to 2; SSH 189:6:2 to 3). */
     THREE_PERIODS_IN_FULL(intervals = 2, inFull = true),
 
     /** Four, as a fixed interval needs ([FixedRules.kavuaTimes]). */
@@ -232,8 +230,11 @@ enum class KavuaPastShortMonth {
     /** Kept only lechumra: its onahs, cancelling nothing (BB 10:9 n. יא). */
     LECHUMRA,
 
-    /** A vest kavua like any other. */
+    /** A vest kavua like any other (NG 94:5). */
     FULL,
+
+    /** None: only months in a row, each with a 30th, set one (TK 24:35 to 36). */
+    MONTHS_IN_A_ROW,
 }
 
 /** A vest kavua from sightings within the months after a birth, while they are exempt from vestos. */
@@ -304,7 +305,7 @@ enum class VestOnahOnMikvahNight(
     val note: FlagKind,
     val kavuaOnly: Boolean = false,
 ) {
-    /** It moves to the next night without one, with a note that a rav can be asked. */
+    /** It moves to the next night without one, with a note. */
     MOVES(FlagKind.VEST_ON_MIKVAH_NIGHT),
 
     /** She immerses, and they stay apart that night. */
@@ -329,15 +330,12 @@ enum class HefsekEarliestDay(
 }
 
 /** From when a bedikah counts for its day of the seven days; one at night counts for none (SA 196:4). */
-enum class BedikahFrom(
-    /** Its start among a day's zmanim. */
-    val start: (DayBoundaries) -> Instant,
-) {
+enum class BedikahFrom {
     /** From sunrise: one before it counts for no day. */
-    SUNRISE({ it.sunrise }),
+    SUNRISE,
 
     /** From dawn. */
-    DAWN({ it.dawn }),
+    DAWN,
 }
 
 /** Day 1 or 7 of the seven days with no bedikah recorded. */
@@ -462,7 +460,7 @@ enum class KavuaActivation {
      */
     AUTOMATIC_SIMPLE,
 
-    /** Every pattern, the simple ones too, is only a suggestion until the user accepts it with her rav. */
+    /** Every pattern, the simple ones too, is only a suggestion until the user accepts it. */
     CONFIRM_ALL,
 }
 

@@ -1,5 +1,6 @@
 package app.fortyseah.engine.calculator
 
+import app.fortyseah.engine.rules.BeinHashmashosSighting
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryDay
@@ -8,12 +9,14 @@ import app.fortyseah.engine.rules.FailedTry
 import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
+import app.fortyseah.engine.rules.LeftToRav
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MovedOntoYomTov
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.Period
 import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.rules.RavLine
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
@@ -67,6 +70,7 @@ internal class SeparationWalk(
     private val openFrom: Instant?,
     private val mikvahPlaces: Map<String, Place>?,
     private val blockedNights: Map<OnahSlot, List<Reason>>?,
+    private val openForRav: Set<LeftToRav>,
     private val flags: MutableSet<Flag>,
     private val record: VestRecord,
     private val onMikvahNight: MikvahNightOnahs,
@@ -199,7 +203,19 @@ internal class SeparationWalk(
         val e = item.entry
         entryDays[e.id] = item.day
         val inDoubt = e.type == EntryType.SIGHTING && sep.dayInDoubt(item.moment)
-        if (inDoubt) flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
+        if (inDoubt) {
+            // In Rabbeinu Tam's bein hashmashos a rav is asked (BB 14:3 n. ז), as where the day itself is open.
+            val asks =
+                sep.sightingAfterSunset == SightingAfterSunset.EARLIER_DAY ||
+                    RavQuestion.SIGHTING_AFTER_SUNSET in openForRav
+            val kind =
+                when {
+                    asks -> FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV
+                    ves.beinHashmashosSighting == BeinHashmashosSighting.NIGHT_ONLY -> FlagKind.BEIN_HASHMASHOS_SIGHTING
+                    else -> null
+                }
+            kind?.let { flags += Flag(it, e.at, e.id) }
+        }
         // Only where the options part: a first sighting before Rabbeinu Tam's bein hashmashos (BB 14:3 to 4).
         val parts = state == PeriodKind.PERMITTED && !item.moment.isRabbeinuTamBeinHashmashos
         if (inDoubt && parts && sep.sightingAfterSunset == SightingAfterSunset.LATER_DAY) {
@@ -326,16 +342,14 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.HEFSEK_NOT_CLEAN, e.at, e.id)
             return
         }
-        if (item.moment.onah == Onah.NIGHT) {
-            // After the night began: it is already the next Hebrew day, and after that day's deadline.
-            flags += Flag(FlagKind.HEFSEK_AFTER_DEADLINE, e.at, e.id)
-        } else if (e.at > clock.hefsekDeadline(day, e.place)) {
-            // The day onah ends at sunset, so this is between candle lighting and sunset.
-            flags += Flag(FlagKind.HEFSEK_AFTER_CANDLE_LIGHTING, e.at, e.id)
-        }
         if (tooEarly) {
             flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
             return
+        }
+        if (item.moment.onah == Onah.NIGHT) {
+            // After the night began, at sunset: it is already the next Hebrew day.
+            val asks = RavLine.HEFSEK_AFTER_SUNSET in openForRav
+            flags += Flag(if (asks) FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV else FlagKind.HEFSEK_AFTER_SUNSET, e.at, e.id)
         }
         entryDays[e.id] = EntryDay(day)
         // Another hefsek after the first: she counts anew from it (Code of Jewish Family Purity, p. 33).
@@ -400,11 +414,13 @@ internal class SeparationWalk(
         val dayEnd = daySeven(sevenDays, timesAt)
         val sevenDaysEnd = dayEnd.nightfall
         dropMikvahNightQuestions(current)
-        // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place: ask a rav (BB 18:10).
-        val atHefsek = daySeven(sevenDays, e.place)
-        val approximate = dayEnd.isApproximate || atHefsek.isApproximate
-        if (soonerOnAnotherClock(timesAt, sevenDaysEnd, e.place, atHefsek.nightfall, approximate)) {
-            flags += Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, sevenDaysEnd, e.id)
+        // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place.
+        if (RavLine.SEVEN_DAYS_END_SOONER in openForRav) {
+            val atHefsek = daySeven(sevenDays, e.place)
+            val approximate = dayEnd.isApproximate || atHefsek.isApproximate
+            if (soonerOnAnotherClock(timesAt, sevenDaysEnd, e.place, atHefsek.nightfall, approximate)) {
+                flags += Flag(FlagKind.SEVEN_DAYS_END_SOONER_HERE, sevenDaysEnd, e.id)
+            }
         }
         // The wait for a first hefsek ended where it was made; one made again changes nothing of it.
         val waitedAt = e.place.takeIf { state == PeriodKind.NIDDAH }
@@ -458,7 +474,7 @@ internal class SeparationWalk(
 
             // A Yom Tov night a vest's onah keeps her from anyway asks no question of its own.
             blocking != null -> {
-                FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH to onMikvahNight.blockingQuestions(blocking)
+                onMikvahNight.moveNote(blocking) to onMikvahNight.blockingQuestions(blocking)
             }
 
             ontoYomTov -> {

@@ -1,0 +1,19 @@
+{
+  "name": "Chabad: three sightings on the 30th past months with no 30th set no vest kavua",
+  "notes": "Synthetic. The sightings of fixture 34. Only months in a row set a vest of the date (Taharah Kehalachah 24:35 to 36), so there is none, and 30 Shevat, 9 February 2024, has no onah. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2024-02-07", "2024-02-10"],
+  "entries": [
+    { "type": "sighting", "at": "2023-06-19T10:00" },
+    { "type": "sighting", "at": "2023-08-17T10:00" },
+    { "type": "sighting", "at": "2023-10-15T10:00" }
+  ],
+  "expect": {
+    "onahs": {},
+    "onahsComplete": true,
+    "kavuahs": [],
+    "kavuaSuggestions": [],
+    "questions": []
+  }
+}
