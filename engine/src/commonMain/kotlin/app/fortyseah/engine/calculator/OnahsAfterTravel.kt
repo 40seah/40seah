@@ -5,6 +5,7 @@ import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.PlaceLeft
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.slot
+import app.fortyseah.engine.rules.withoutMistakes
 import app.fortyseah.places.Place
 import app.fortyseah.places.onAnotherClock
 import app.fortyseah.zmanim.HalachicClock
@@ -56,7 +57,7 @@ internal class OnahsAfterTravel(
     ): List<Times> {
         val limited = rule.onlyKavuaAndBeinonis && vests.none { it is Reason.Kavua || it is Reason.OnahBeinonis }
         if (!rule.untilEndedInBoth || limited || vests.isEmpty()) return emptyList()
-        return left.mapNotNull { (from, at) ->
+        return left.withoutMistakes().mapNotNull { (from, at) ->
             elsewhere(slot, here, from)
                 ?.takeIf { (_, there) ->
                     val begins = if (rule.onlyCutShort) here.start else minOf(here.start, there.start)

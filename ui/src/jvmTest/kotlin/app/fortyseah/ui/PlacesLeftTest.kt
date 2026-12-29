@@ -47,7 +47,7 @@ class PlacesLeftTest {
     }
 
     @Test
-    fun onlyAPlaceOnAnotherClockIsKeptAndOnlyForThatTrip() {
+    fun onlyAPlaceOnAnotherClockIsKeptAndGoneByALaterTrip() {
         val model = AppModel(store, clock = clock).pastFirstRun()
         model.locations.chooseDefaultPlace(miami)
         assertEquals(emptyList(), model.calendar.placesLeft())

@@ -1629,8 +1629,8 @@ keep the exact moment.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PlaceLeft.kt`
 
-- `PlaceLeft`, `afterMove`: a place she left for one on another clock and when, and the places left lately once she
-  moved again. A move on the same clock, or one put right within the hour, adds none.
+- `PlaceLeft`, `afterMove`, `withoutMistakes`: a place she left for one on another clock and when; the places left
+  lately once she moved again, where a move on the same clock adds none; and those without a city picked by mistake.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 

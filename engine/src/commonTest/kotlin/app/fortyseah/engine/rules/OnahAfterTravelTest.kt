@@ -417,7 +417,7 @@ class OnahAfterTravelTest {
     }
 
     @Test
-    fun onlyThePlacesOfOneTripAreRemembered() {
+    fun aPlaceLeftIsRememberedForTwoDays() {
         val home = PlaceLeft(brooklyn, brooklyn.at("2026-12-01T12:00"))
         val stop = PlaceLeft(london, home.at + 6.hours)
         val flightBack = PlaceLeft(jerusalem, home.at + 14.days)
@@ -427,21 +427,29 @@ class OnahAfterTravelTest {
         assertEquals(listOf(flightBack), outbound.afterMove(jerusalem, brooklyn, flightBack.at))
     }
 
+    /** Picked and put right twice, 50 minutes apart: soon after she landed, later that day, and with no trip. */
     @Test
     fun aCityPickedByMistakeAndPutRightWithinTheHourIsNoPlaceSheLeft() {
+        fun until(
+            left: List<PlaceLeft>,
+            where: Place,
+        ) = sampleSighting().dayOnah(day30, PresetId.CHASSIDISH, where, *left.toTypedArray()).end
         for (trip in listOf(emptyList(), listOf(landed))) {
-            fun until(left: List<PlaceLeft>) =
-                sampleSighting().dayOnah(day30, PresetId.CHASSIDISH, jerusalem, *left.toTypedArray()).end
-            for (at in listOf(landed.at + 30.minutes, landed.at + 4.hours)) {
+            for (at in listOf(landed.at + 10.minutes, landed.at + 4.hours)) {
                 // Miami is on the clock of the place she left.
                 for (mistake in listOf(losAngeles, miami)) {
-                    val putRight = trip.afterMove(jerusalem, mistake, at).afterMove(mistake, jerusalem, at + 5.minutes)
-                    assertEquals(until(trip), until(putRight), "$mistake $at")
+                    val left =
+                        listOf(at, at + 50.minutes).fold(trip) { left, picked ->
+                            left
+                                .afterMove(jerusalem, mistake, picked)
+                                .afterMove(mistake, jerusalem, picked + 15.minutes)
+                        }
+                    assertEquals(until(trip, jerusalem), until(left, jerusalem), "$mistake $at")
                 }
             }
             val at = landed.at + 4.hours
             val movedOn = trip.afterMove(jerusalem, losAngeles, at).afterMove(losAngeles, london, at + 5.minutes)
-            assertEquals(trip + PlaceLeft(jerusalem, at), movedOn, "on to another place")
+            assertEquals(until(trip, london), until(movedOn, london), "on to another place")
         }
     }
 }

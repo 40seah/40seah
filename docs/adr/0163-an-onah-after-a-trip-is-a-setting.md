@@ -54,9 +54,9 @@ by the place where she is, with a note to ask her rav where it began sooner ther
   from New York to Jerusalem with a night in London, the onah of the day she flies on lasts until it has ended in
   Jerusalem and in London, and New York no longer counts. With a change of planes during the onah she left both while it
   was on, and both count. No sefer found speaks of a stop by name.
-- **A city left again within the hour was picked by mistake** (`afterMove`), and is not kept. The hour is the app's own
-  number, on what a mistake is and not on an onah: no trip reaches another clock and leaves it in less. Places are
-  remembered for two days, more than an onah lasts at any two places, so none is dropped while it counts.
+- **A city left again within the hour was picked by mistake** (`withoutMistakes`), and never counts. The hour is the
+  app's own number, on what a mistake is and not on an onah: no trip reaches another clock and leaves it in less.
+  Places are remembered for two days, more than an onah lasts at any two places, so none is dropped while it counts.
 - **Where two onahs overlap, Today names the one that ends last,** as until then she is apart. An onah that begins
   sooner by another place is counted down to, and said as by day or at night, by when it begins where she is
   (`VesesOnah.beginsIn`). The card of the evening it is named by lists it also when it begins after midnight, with its
