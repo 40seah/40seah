@@ -94,6 +94,7 @@ by the place where she is, with a note to ask her rav where it began sooner ther
     Vestos Behalacha, p. רסז, has setting and uprooting a vest go by the place where she is. So a bedikah made only in
     the added hours does not count for that.
   - An onah made longer that runs into mikvah night does not move the mikvah or say anything of it.
-  - Where the two places are so far apart that an interval's onah ends in one before it begins in the other, the hours
-    between are kept too.
+  - Where the two places are so far apart that an interval's onah ends in one before it begins in the other, such as New
+    York and Melbourne, the hours between are kept too: the owner's decision (2026-12-29), so that it stays one onah.
+    Migdalos Merkachim says to keep both ("לחוש לשתיהם"), and nothing of the hours between.
 - A whole day lost at the date line is still for later (ADR 0154).
