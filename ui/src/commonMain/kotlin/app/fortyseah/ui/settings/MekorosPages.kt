@@ -70,7 +70,13 @@ internal fun MekorosMinhagPage(
 ) {
     Note(stringResource(textNamed("mekoros_minhag_${preset.key}")))
     RulesByTopic(SettingsCodec.rules) { rule ->
-        RuleRow(Presets.of(preset), rule) { model.pages.open(Card.Halacha(rule.key)) }
+        val card = Card.Halacha(rule.key)
+        val open = { model.pages.open(card) }
+        if (Presets.table.ruledBy(rule, preset) == null) {
+            CardRow(card, detail = stringResource(Res.string.mekoros_moot), onClick = open)
+        } else {
+            RuleRow(Presets.of(preset), rule, open)
+        }
     }
 }
 
@@ -100,7 +106,7 @@ internal fun HalachaPage(
     mekorosText(key, "other")?.let { TitledNote(stringResource(Res.string.mekoros_other), it, isHeading = true) }
 }
 
-/** A minhag's name, and whose ruling it takes or that it never comes up; a tap opens where the ruling is written. */
+/** A minhag's name, and whose ruling it takes or that another rule decides; a tap opens where the ruling is written. */
 @Composable
 private fun HolderRow(
     key: String,

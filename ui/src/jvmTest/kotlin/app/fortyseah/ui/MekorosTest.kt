@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.headingsDrawn
 import app.fortyseah.screenkit.middleOf
@@ -99,12 +100,16 @@ class MekorosTest : ScreenshotTests() {
     }
 
     @Test
-    fun aValueThatNeverComesUpInAMinhagIsNotCalledItsRuling() {
-        val onMikvahNight = Card.Halacha("vestos.or-zarua-on-mikvah-night")
-        model.assertShown(listOf(string(Res.string.mekoros_moot)), onMikvahNight)
+    fun aValueThatAnotherRuleDecidesIsNotCalledTheMinhagsRuling() {
+        val afterABirth = Card.Halacha("vestos.kavua-within-24-months")
+        val minhag = Card.MekorosMinhag(PresetId.MORDECHAI_ELIYAHU)
+        listOf(afterABirth, minhag).forEach { model.assertShown(listOf(string(Res.string.mekoros_moot)), it) }
         assertTrue(string(Res.string.mekoros_moot) !in model.textsOn(duringTheOnah))
         inEveryLanguage { language, rtl ->
-            lightAndDark("mekoros-moot-$language", rtl) { SettingCard(onMikvahNight, model, NoPlatform) }
+            lightAndDark("mekoros-moot-$language", rtl) { SettingCard(afterABirth, model, NoPlatform) }
+            lightAndDark("mekoros-moot-minhag-$language", rtl, height = 3 * TestWindow.PHONE.height) {
+                SettingCard(minhag, model, NoPlatform)
+            }
         }
     }
 

@@ -100,7 +100,7 @@ class PresetTable private constructor(
         /** How a child's cell opens that has no ruling of its own, only a note, such as of a search that found none. */
         private const val AS_THE_ROOT = "As the root"
 
-        /** A cell's word for a value that never comes up in its preset, by another rule there. */
+        /** A cell's word for a value that does nothing in its preset, where another rule decides. */
         private const val MOOT = "moot"
 
         /** An option as the code names it, in backticks: `DAY_30`. */

@@ -5,7 +5,7 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Rule
 
-/** A minhag under a ruling, and whose it is: its own, its general one's, or null where it never comes up there. */
+/** A minhag under a ruling, and whose it is: its own, its general one's, or null where another rule there decides. */
 data class Holder(
     val preset: PresetId,
     val ruledBy: PresetId?,

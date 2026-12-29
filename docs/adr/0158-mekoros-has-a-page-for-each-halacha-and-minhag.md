@@ -22,7 +22,7 @@ a new design on 29 December 2026, as one part of a redesign of the settings.
 - **Who holds what comes from the presets.** `psakim` reads it from `Presets`, so no list of it is kept and a new rule
   or preset is there by itself. A minhag that takes a ruling from its general one, with no cell in the table or one
   that opens "As the root", says so (`PresetTable.ruledBy`) and opens that one's source. Where the
-  table calls a minhag's value moot, as no such case comes up there, the page says that instead and shows no source.
+  table calls a minhag's value moot, since another rule decides there, this page and the minhag's own say that instead.
 - **Hers is marked.** The ruling in force for her has "(yours)" after its name, also one no minhag holds. Under it
   stands "Changed by your rav's answer" where that is so (ADR 0087), or "Custom" for one she alone has.
 - **A text is one entry.** The texts are in a file of their own, `mekoros.xml`, and are found by name:

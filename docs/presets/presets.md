@@ -19,8 +19,8 @@ is written once.
   row's heading names in brackets, a `RavQuestion` or a `RavLine` (ADR 0147). Write the words only to mean that.
 - **"As the root" is read** where a child's cell opens with it: the ruling is its root's, and Mekoros in the app says so
   and shows the root's source (ADR 0158). A child that rules the same from its own sefer says what it rules first.
-- **"Moot" is read** in a value that never comes up in that preset, by another rule there. Its option is only there for
-  Custom to start from, and Mekoros says that it does not come up and shows no source (ADR 0158).
+- **"Moot" is read** in a value that does nothing in that preset, where another rule decides or the case never comes. Its
+  option is only there for Custom to start from, and Mekoros says that another rule decides (ADR 0158).
 - **The preset files are views of it.** One file per preset, named by its key (`chassidish.md` and the rest), is
   written from this file by `docker/dev.sh gradle :ui:presetDocs`. `PresetDocsTest` fails until they match it.
 - **A "Fixed in code" row** is a ruling kept in the engine rather than as a setting: one nobody disputes (ADR 0075),
@@ -279,19 +279,19 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 
 ### `vestos.long-cycles-after-a-pause`: Long or short cycles, after a pregnancy, birth or miscarriage
 
-- `chassidish`: Kept again (`KEPT_AGAIN`), the app's stricter side; it matters only on Custom, as nothing sets onah beinonis aside here
+- `chassidish`: Kept again (`KEPT_AGAIN`), the app's stricter side; moot, as nothing sets onah beinonis aside here
   - Who holds it: as `vestos.long-cycles`: always kept
   - Who holds otherwise: Set aside still (`STAYS_SET_ASIDE`): RME
-- `general-ashkenazi`: As Chassidish (`KEPT_AGAIN`)
+- `general-ashkenazi`: As Chassidish (`KEPT_AGAIN`); moot
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish; R. Mordechai Willig
-- `chabad`: As Chassidish (`KEPT_AGAIN`)
+- `chabad`: As Chassidish (`KEPT_AGAIN`); moot
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 - `mordechai-willig`: Set aside still: the exemption is held as a vest kavua is (`STAYS_SET_ASIDE`) **(inferred, ADR 0147)**
   - Who holds it: as for `vestos.long-cycles`: AM p. קל [129] ("יש דין וסת קבוע")
   - Who holds otherwise: Kept again: ROY's cell below, the app's stricter side
-- `shulchan-aruch`: As Chassidish (`KEPT_AGAIN`)
+- `shulchan-aruch`: As Chassidish (`KEPT_AGAIN`); moot
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 - `ovadia-yosef`: Kept again, so she keeps day 30 until her cycles set it aside anew (`KEPT_AGAIN`): the stricter side, left to her rav **(owner's decision, ADR 0086)**

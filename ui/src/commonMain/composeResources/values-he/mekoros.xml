@@ -7,7 +7,7 @@
     <string name="mekoros_other">דעות אחרות</string>
     <string name="mekoros_yours">%1$s (אצלך)</string>
     <string name="mekoros_as">כמו %1$s</string>
-    <string name="mekoros_moot">אינו נוגע למעשה במנהג זה</string>
+    <string name="mekoros_moot">נקבע לפי כלל אחר במנהג זה</string>
     <string name="mekoros_source">מקור</string>
 
     <!-- Whom each minhag follows -->
