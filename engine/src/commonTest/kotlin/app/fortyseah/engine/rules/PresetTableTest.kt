@@ -80,7 +80,6 @@ class PresetTableTest {
                 PresetId.MORDECHAI_ELIYAHU to
                     setOf(
                         RavQuestion.SIGHTING_AFTER_SUNSET,
-                        RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
                         RavQuestion.MISSED_BEDIKAH_DAY,
                     ),
             ),

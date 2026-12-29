@@ -394,7 +394,6 @@
     <string name="missing_bedikah_moves">אם לא נעשתה בדיקה, ליל הטבילה נדחה.</string>
     <string name="missing_bedikah_recount">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="rav_question_next_thirtieth">יום ל׳ הבא, אחרי יותר מחודש אחד בלי ל׳</string>
-    <string name="rav_question_long_cycles_after_a_pause">מחזורים ארוכים או קצרים, אחרי הריון, לידה או הפלה</string>
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב שנוהג רק בארץ ישראל או רק בחו״ל</string>
     <string name="rav_answer_each_time">הרב רוצה שישאלו אותו בכל פעם</string>
     <string name="rav_other">שאלות אחרות</string>
@@ -458,6 +457,12 @@
     <string name="rule_vestos_long_cycles_short">אורך המחזור</string>
     <string name="option_always_kept">תמיד נוהגת; רק וסת קבוע עוקר אותה</string>
     <string name="option_always_kept_short">תמיד נוהגת</string>
+    <string name="rule_vestos_long_cycles_after_a_pause">מחזורים ארוכים או קצרים, אחרי הריון, לידה או הפלה</string>
+    <string name="rule_vestos_long_cycles_after_a_pause_short">מחזורים אחרי לידה</string>
+    <string name="option_kept_again">שוב חוששת לעונה בינונית</string>
+    <string name="option_kept_again_short">שוב חוששת</string>
+    <string name="option_stays_set_aside">עדיין פטורה מעונה בינונית</string>
+    <string name="option_stays_set_aside_short">עדיין פטורה</string>
     <string name="option_after_three_long">לא אחרי שלושה מחזורים ארוכים מל״א יום</string>
     <string name="option_after_three_long_short">עד שלושה ארוכים מל״א</string>
     <string name="option_two_days_away">לא אחרי שלושה מחזורים שסטו ביומיים או יותר מיום ל׳</string>

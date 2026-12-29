@@ -117,6 +117,7 @@ class RavAnswersTest {
                 RavQuestion.WEEKDAY_VEST to "three-periods",
                 RavQuestion.KAVUA_WITHIN_24_MONTHS to "lechumra",
                 RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted",
+                RavQuestion.LONG_CYCLES_AFTER_A_PAUSE to "kept-again",
             )
         for (base in PresetId.bases) {
             for (rule in SettingsCodec.rules) {

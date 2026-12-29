@@ -398,7 +398,6 @@
     <string name="missing_bedikah_moves">If you missed it, mikvah night moves.</string>
     <string name="missing_bedikah_recount">If you missed it, the seven clean days start again.</string>
     <string name="rav_question_next_thirtieth">The next 30th, past more than one month without a 30th</string>
-    <string name="rav_question_long_cycles_after_a_pause">Long or short cycles, after a pregnancy, birth or miscarriage</string>
     <string name="rav_question_yom_tov_for_a_visitor">Yom Tov kept in Israel or abroad only</string>
     <string name="rav_answer_each_time">He wants to be asked each time</string>
     <string name="rav_other">Other questions</string>
@@ -462,6 +461,12 @@
     <string name="rule_vestos_long_cycles_short">Cycle length</string>
     <string name="option_always_kept">Always kept; only a vest kavua ends it</string>
     <string name="option_always_kept_short">Always kept</string>
+    <string name="rule_vestos_long_cycles_after_a_pause">Long or short cycles, after a pregnancy, birth or miscarriage</string>
+    <string name="rule_vestos_long_cycles_after_a_pause_short">Cycles after a birth</string>
+    <string name="option_kept_again">Onah beinonis is kept again</string>
+    <string name="option_kept_again_short">Kept again</string>
+    <string name="option_stays_set_aside">Onah beinonis stays set aside</string>
+    <string name="option_stays_set_aside_short">Stays set aside</string>
     <string name="option_after_three_long">Not after three cycles longer than 31 days</string>
     <string name="option_after_three_long_short">Until three past 31</string>
     <string name="option_two_days_away">Not after three cycles two days or more from day 30</string>

@@ -166,6 +166,7 @@ class SephardiPresetsTest {
                 "separation.vest-onah-on-mikvah-night",
                 "vestos.onah-before-beinonis",
                 "vestos.long-cycles",
+                "vestos.long-cycles-after-a-pause",
                 "vestos.beinonis-bedikah",
                 "vestos.or-zarua-vestos",
                 "vestos.or-zarua-on-mikvah-night",
@@ -314,6 +315,29 @@ class SephardiPresetsTest {
             RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in
                 h.timeline(roy, LocalDate(2027, 1, 1), LocalDate(2027, 7, 31)).ravQuestions(),
         )
+    }
+
+    @Test
+    fun forRMordechaiEliyahuLongCyclesLastThroughAPregnancyAndABirth() {
+        // Synthetic: three intervals of 35 or 36, then a pregnancy, a birth and a period after it. "האם נשאר לה דינה
+        // כבעלת וסת חצי קבוע לענין שפטורה לפרוש ביום עונה בינונית? ת: כן" (DTH 7:95, Q&A לד, p. 130).
+        val h = History().apply { sightings("10:00", "2027-01-01", "2027-02-05", "2027-03-12", "2027-04-16") }
+        h.add(EntryType.PREGNANCY, "2027-05-20T10:00")
+        h.add(EntryType.BIRTH, "2027-12-20T10:00")
+        h.sighting("2028-02-10T10:00")
+
+        fun kept(settings: HalachicSettings) = h.timeline("2028-02-11", "2028-03-31", settings).onahs
+
+        fun ends(settings: HalachicSettings) =
+            settings.copy(vestos = settings.vestos.copy(longCyclesAfterAPause = LongCyclesAfterAPause.KEPT_AGAIN))
+        // He says so of day 30 alone, and of the rest that she starts anew (7:95), so its date is kept.
+        assertEquals(setOf("hachodesh"), kept(rme).flatMap { it.kinds() }.toSet())
+        assertTrue(kept(ends(rme)).flatMap { it.kinds() }.any { "beinonis" in it })
+        // Three cycles past day 31 since the birth, and only the haflagah is kept again.
+        h.sightings("10:00", "2028-03-16", "2028-04-21", "2028-05-25")
+        val after = h.timeline("2028-05-26", "2028-07-05", rme).onahs.flatMap { it.kinds() }
+        assertTrue(after.any { "haflagah35" in it } && after.none { "beinonis" in it || "hachodesh" in it }, "$after")
+        assertEquals(emptyList(), h.timeline("2027-01-01", "2028-03-31", rme).ravQuestions())
     }
 
     /**

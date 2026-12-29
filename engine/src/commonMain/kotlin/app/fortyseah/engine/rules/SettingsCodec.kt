@@ -177,6 +177,13 @@ object SettingsCodec {
             beinonis.choice<LongCycles>("long-cycles", {
                 it.onahBeinonisLongCycles
             }, { r, v -> r.copy(onahBeinonisLongCycles = v) }),
+            beinonis.choice<LongCyclesAfterAPause>(
+                "long-cycles-after-a-pause",
+                { it.longCyclesAfterAPause },
+                { r, v -> r.copy(longCyclesAfterAPause = v) },
+                RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
+                { LongCyclesAfterAPause.KEPT_AGAIN },
+            ),
             beinonis.choice<BeinonisBedikahDays>("beinonis-bedikah-days", {
                 it.beinonisBedikahDays
             }, { r, v -> r.copy(beinonisBedikahDays = v) }),

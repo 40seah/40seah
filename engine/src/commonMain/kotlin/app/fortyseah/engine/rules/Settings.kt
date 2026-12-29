@@ -177,6 +177,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -550,7 +551,7 @@ enum class LongCycles(
     val cycles: Int?,
     /** The least days from day 30 that each of them began, all on one side; null where a day they pass decides. */
     val daysAway: Int?,
-    /** Held as a vest kavua is: by whole cycles from one period to the next, and on through a pause. */
+    /** Held as a vest kavua is: by whole cycles from one period to the next, and it waits while vestos are stopped. */
     val asAVestKavua: Boolean = false,
 ) {
     /** Always kept; only a vest kavua exempts. */
@@ -577,6 +578,15 @@ private const val IN_A_ROW = 3
 
 /** Two days or more from day 30, for [LongCycles] (DT p. סז). */
 private const val DAYS_FROM_DAY_30 = 2
+
+/** Whether what [LongCycles] set aside stays so across a pregnancy, a birth or a miscarriage. */
+enum class LongCyclesAfterAPause {
+    /** Onah beinonis is kept again, until her cycles set it aside anew. */
+    KEPT_AGAIN,
+
+    /** Onah beinonis stays set aside (DTH 7:95, Q&A 34; Am Mordechai 24, p. 130). */
+    STAYS_SET_ASIDE,
+}
 
 /** Which days of onah beinonis need a bedikah. */
 enum class BeinonisBedikahDays(
@@ -811,6 +821,7 @@ data class VestosRules(
     val onahBeinonisSpan: VestSpan,
     val orZaruaBeforeBeinonis: OrZaruaBeforeBeinonis,
     val onahBeinonisLongCycles: LongCycles,
+    val longCyclesAfterAPause: LongCyclesAfterAPause,
     val beinonisBedikahDays: BeinonisBedikahDays,
     val beinonisBedikah: BeinonisBedikah,
     val reminderBedikahUntil: ReminderBedikahUntil,

@@ -17,6 +17,7 @@ class MordechaiWilligPresetTest {
                 "vestos.onah-beinonis-days" to "day-30",
                 "vestos.onah-beinonis-length" to "sighting-onah",
                 "vestos.long-cycles" to "after-three-past-30-or-by-29",
+                "vestos.long-cycles-after-a-pause" to "stays-set-aside",
                 "vestos.beinonis-bedikah-days" to "day-30-best-on-31",
                 "vestos.reminder-bedikah-until" to "not-asked",
                 "vestos.or-zarua-vestos" to "none",

@@ -73,6 +73,7 @@ class SettingsTest {
                 "vestos.day-31-alone" to "full-rules",
                 "vestos.onah-beinonis-length" to "night-and-day",
                 "vestos.long-cycles" to "always-kept",
+                "vestos.long-cycles-after-a-pause" to "kept-again",
                 "vestos.beinonis-bedikah-days" to "days-30-and-31",
                 "vestos.beinonis-bedikah" to "once-in-day-onah",
                 "vestos.reminder-bedikah-until" to "second-onah-or-a-day",

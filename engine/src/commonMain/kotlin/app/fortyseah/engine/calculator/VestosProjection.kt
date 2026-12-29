@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.HaflagahKept
 import app.fortyseah.engine.rules.Kept
 import app.fortyseah.engine.rules.LongCycles
+import app.fortyseah.engine.rules.LongCyclesAfterAPause
 import app.fortyseah.engine.rules.MissingMonthDay
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.OrZaruaBeforeBeinonis
@@ -414,13 +415,17 @@ internal class VestosProjection(
         /** Held as a vest kavua, it waits, as one does, while vestos are stopped. */
         private var waits = false
 
+        /** Set before a pause, and not anew since: of onah beinonis alone (DTH 7:95, Q&A 34). */
+        private var fromBeforeAPause = false
+
         /** The segment of the last source added. */
         private var segment = 0
 
         val exempt: Boolean get() = side != null && !waits
 
         /** Yom hachodesh is set aside with onah beinonis, leaving the haflagah alone. */
-        val haflagahOnly: Boolean get() = exempt && ves.onahBeinonisLongCycles == LongCycles.THREE_AWAY_HAFLAGAH_ONLY
+        val haflagahOnly: Boolean
+            get() = exempt && !fromBeforeAPause && ves.onahBeinonisLongCycles == LongCycles.THREE_AWAY_HAFLAGAH_ONLY
 
         /**
          * Adds the [i]th source by its interval, or, held as a vest kavua, by its whole cycle; whether a pause before it
@@ -434,9 +439,10 @@ internal class VestosProjection(
             if (s.segment != segment) recent.clear()
             segment = s.segment
             val days = if (asAVestKavua) record.sources.cycleForKavuaAt(i) else record.sources.daysAt(i)
-            // With none after a pause, all starts again, the stricter side; held as a vest kavua, it counts for nothing.
+            // With none after a pause, her cycles start again, and by the setting what they set aside.
             if (days == null) {
-                val ended = !asAVestKavua && side != null
+                fromBeforeAPause = true
+                val ended = side != null && ves.longCyclesAfterAPause == LongCyclesAfterAPause.KEPT_AGAIN
                 if (ended) side = null
                 return ended
             }
@@ -446,7 +452,10 @@ internal class VestosProjection(
             // Set aside until as many come off that side; where days from day 30 decide, until one does.
             val until = if (ves.onahBeinonisLongCycles.daysAway == null) inARow else 1
             val set = sides.firstOrNull { recent.size == inARow && recent.all(it) }
-            if (set != null) off = 0
+            if (set != null) {
+                off = 0
+                fromBeforeAPause = false
+            }
             side = set ?: side?.takeIf { off < until }
             return false
         }

@@ -273,17 +273,29 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
   - Who holds it: DT p. סז [76] ("כל מספר ימים שנקבע לאשה בג' פעמים, שאינה רואה לפניו או אחריו, הרי הם כוסת חצי קבוע ... ודוקא עד 28 ומ־32 אבל הרואה עד 29 או מ־31 וכ"ש מ־30, חוששת לג' התאריכים"); DTH 7:17 to 7:19, pp. 104 to 105 [102 to 103]; DT p. עז [86] and DTH 7:55, p. 117 [115] (applied to a rising dilug of 35, 36, 37: onah beinonis stops from the fourth sighting, "כי אשה זו כבר הוחזקה שאינה רואה ביום ה־30"; that list still names "ימי החודש")
   - Who holds otherwise: Always kept: SA 189:1; BB 8:15. After three cycles over 30 days, onah beinonis only: ROY (YT 189:1)
 
-### Fixed in code: Long cycles, across a pregnancy, a birth or a miscarriage (`long-cycles-after-a-pause`)
+### `vestos.long-cycles-after-a-pause`: Long or short cycles, after a pregnancy, birth or miscarriage
 
-- `mordechai-willig`: Not ended by one: the exemption is held as a vest kavua is **(inferred; owner's decision until it becomes a setting, ADR 0147)**
-  - Who holds it: as for `vestos.long-cycles`
-  - Who holds otherwise: Ended: ROY's cell below, the app's stricter side
-- `ovadia-yosef`: Ended, so she keeps day 30 again: the stricter side, left to her rav **(owner's decision until it becomes a setting, ADR 0086)**
+- `chassidish`: Kept again (`KEPT_AGAIN`), the app's stricter side; it matters only on Custom, as nothing sets onah beinonis aside here
+  - Who holds it: as `vestos.long-cycles`: always kept
+  - Who holds otherwise: Set aside still (`STAYS_SET_ASIDE`): RME
+- `general-ashkenazi`: As Chassidish (`KEPT_AGAIN`)
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish; R. Mordechai Willig
+- `chabad`: As Chassidish (`KEPT_AGAIN`)
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `mordechai-willig`: Set aside still: the exemption is held as a vest kavua is (`STAYS_SET_ASIDE`) **(inferred, ADR 0147)**
+  - Who holds it: as for `vestos.long-cycles`: AM p. קל [129] ("יש דין וסת קבוע")
+  - Who holds otherwise: Kept again: ROY's cell below, the app's stricter side
+- `shulchan-aruch`: As Chassidish (`KEPT_AGAIN`)
+  - Who holds it: as Chassidish
+  - Who holds otherwise: as Chassidish
+- `ovadia-yosef`: Kept again, so she keeps day 30 until her cycles set it aside anew (`KEPT_AGAIN`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
   - Who holds it: The app's stricter side; no ruling of his found
-  - Who holds otherwise: Not ended: RME, Darchei Taharah Hashalem 7:95 Q&A לד, p. 130 [642878:128]
-- `mordechai-eliyahu`: Ended, so she keeps day 30 again: the stricter side, left to her rav **(owner's decision until it becomes a setting, ADR 0086: against his own posek)**
-  - Who holds it: The app's stricter side
-  - Who holds otherwise: Not ended by a pregnancy and birth: DTH 7:95 Q&A לד, p. 130 [128] (posthumous edition only)
+  - Who holds otherwise: Set aside still: RME, Darchei Taharah Hashalem 7:95 Q&A לד, p. 130 [642878:128]
+- `mordechai-eliyahu`: Set aside still (`STAYS_SET_ASIDE`) **(ADR 0148)**. Only onah beinonis: she keeps yom hachodesh again until her cycles set it aside anew **(inferred: he answers of onah beinonis alone, and 7:95 has her begin like one with no vest)**
+  - Who holds it: DTH 7:95 Q&A לד, p. 130 [642878:128] (one who always sees after 40 days, after a birth: "האם נשאר לה דינה כבעלת וסת חצי קבוע לענין שפטורה לפרוש ביום עונה בינונית? ת: כן"; posthumous edition only)
+  - Who holds otherwise: Kept again: the app's stricter side, as for ROY
 
 ### `vestos.beinonis-bedikah-days`: Bedikah: which days
 

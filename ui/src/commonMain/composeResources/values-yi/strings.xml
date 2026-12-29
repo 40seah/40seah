@@ -390,7 +390,6 @@
     <string name="missing_bedikah_moves">אויב נישט, רוקט זיך ליל טבילה.</string>
     <string name="missing_bedikah_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="rav_question_next_thirtieth">דער קומענדיגער ל׳, נאך מער ווי איין חודש אן ל׳</string>
-    <string name="rav_question_long_cycles_after_a_pause">לאנגע אדער קורצע וועגן, נאך א הריון, לידה אדער מפלה</string>
     <string name="rav_question_yom_tov_for_a_visitor">יום טוב וואס מען האלט נאר אין ארץ ישראל אדער נאר אין חו״ל</string>
     <string name="rav_answer_each_time">דער רב וויל מען זאל אים פרעגן יעדעס מאל</string>
     <string name="rav_other">אנדערע שאלות</string>
@@ -454,6 +453,12 @@
     <string name="rule_vestos_long_cycles_short">לענג פון וועג</string>
     <string name="option_always_kept">שטענדיג; נאר א וסת קבוע עוקר׳ט עס</string>
     <string name="option_always_kept_short">שטענדיג</string>
+    <string name="rule_vestos_long_cycles_after_a_pause">לאנגע אדער קורצע וועגן, נאך א הריון, לידה אדער מפלה</string>
+    <string name="rule_vestos_long_cycles_after_a_pause_short">וועגן נאך א לידה</string>
+    <string name="option_kept_again">מען היט נאכאמאל אפ די עונה בינונית</string>
+    <string name="option_kept_again_short">היט נאכאמאל אפ</string>
+    <string name="option_stays_set_aside">מען היט נאכאלץ נישט אפ די עונה בינונית</string>
+    <string name="option_stays_set_aside_short">נאכאלץ נישט</string>
     <string name="option_after_three_long">נישט נאך דריי וועגן לענגער ווי ל״א טעג</string>
     <string name="option_after_three_long_short">ביז דריי לענגער ווי ל״א</string>
     <string name="option_two_days_away">נישט נאך דריי וועגן צוויי טעג אדער מער ווייט פון טאג ל׳</string>

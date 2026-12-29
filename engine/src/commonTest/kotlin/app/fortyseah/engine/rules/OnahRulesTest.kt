@@ -410,6 +410,7 @@ class OnahRulesTest {
             it.copy(
                 outsideHerCycles = Kept.NOT_KEPT,
                 onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30_OR_BY_29,
+                longCyclesAfterAPause = LongCyclesAfterAPause.STAYS_SET_ASIDE,
             )
         }
 
