@@ -13,12 +13,12 @@ import app.fortyseah.ui.res.calendar_key_niddah
 import app.fortyseah.ui.res.calendar_key_onah
 import app.fortyseah.ui.res.calendar_key_seven_days
 import app.fortyseah.ui.res.group_haflagah
+import app.fortyseah.ui.res.group_kavua
 import app.fortyseah.ui.res.group_mikvah_night
 import app.fortyseah.ui.res.group_onah_beinonis
 import app.fortyseah.ui.res.group_or_zarua
 import app.fortyseah.ui.res.group_yom_hachodesh
 import app.fortyseah.ui.res.reason_bedikah_onah
-import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_minhag
 import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.status_permitted
@@ -64,7 +64,7 @@ enum class Term(
     ONAH_BEINONIS(Res.string.group_onah_beinonis),
     HAFLAGAH(Res.string.group_haflagah),
     YOM_HACHODESH(Res.string.group_yom_hachodesh),
-    VEST_KAVUA(Res.string.settings_kavua),
+    VEST_KAVUA(Res.string.group_kavua),
     OR_ZARUA(Res.string.group_or_zarua),
     BEDIKAH_ONAH(Res.string.reason_bedikah_onah),
     BEIN_HASHMASHOS,

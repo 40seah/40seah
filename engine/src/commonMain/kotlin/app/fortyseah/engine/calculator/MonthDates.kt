@@ -35,9 +35,39 @@ internal class MonthDates(
      */
     fun nextMonthDate(date: LocalDate): LocalDate = sameDayInMonthsAfter(date).filterNotNull().first()
 
-    /** [nextMonthDate] for a dilug of the date, kept to [DILUG_MONTHS_SEARCHED] months as before ADR 0076. */
-    fun dilugMonthDate(date: LocalDate): LocalDate? =
-        sameDayInMonthsAfter(date).take(DILUG_MONTHS_SEARCHED).filterNotNull().firstOrNull()
+    /** How many days later in its month than [date] is [next], or null when it is not in the very next month. */
+    fun stepBetween(
+        date: LocalDate,
+        next: LocalDate,
+    ): Int? {
+        if (next !in hebrewMonthDays(nextMonthStart(date))) return null
+        return clock.hebrewDate(next).dayOfMonth - clock.hebrewDate(date).dayOfMonth
+    }
+
+    /**
+     * The day a dilug of [step] days a month comes to after [date], in the very next month. Past that month's end it
+     * counts on from its last day, and back from its first: after 29 Sivan 1 Av, after 1 Tammuz 29 Tammuz (BB 29:5).
+     */
+    fun stepped(
+        date: LocalDate,
+        step: Int,
+    ): LocalDate {
+        val first = nextMonthStart(date)
+        val day = clock.hebrewDate(date).dayOfMonth
+        return first.dayNumbered(step + if (step > 0) minOf(day, clock.hebrewDate(first).monthLength) else day)
+    }
+
+    /** Whether a dilug of [step] days goes out of the month after [date], past its end or before its first day. */
+    fun stepsOutOfTheMonth(
+        date: LocalDate,
+        step: Int,
+    ): Boolean = stepBetween(date, stepped(date, step)) == null
+
+    /** Whether a dilug of [step] days came to the end of the month on [date]: its last day, or going back its 1st. */
+    fun stepsToTheEnd(
+        date: LocalDate,
+        step: Int,
+    ): Boolean = stepsOutOfTheMonth(date, step) || (step > 0 && date == hebrewMonthDays(date).endInclusive)
 
     /**
      * The days of the Rosh Chodesh after the one [date] is on: the 30th, where the month has one, and the 1st. Null when
@@ -65,8 +95,5 @@ internal class MonthDates(
     private companion object {
         /** The day of a full month that is the first of two of Rosh Chodesh. */
         const val THIRTIETH = 30
-
-        /** The months a dilug of the date looks ahead: a stand-in, until it takes the very next month (ADR 0076). */
-        const val DILUG_MONTHS_SEARCHED = 3
     }
 }

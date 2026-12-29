@@ -117,7 +117,7 @@ internal class MikvahNightOnahs(
     fun blockedNights(
         cycles: List<Cycle>,
         projection: VestosProjection,
-        kavuahs: KavuaResult,
+        kavuahs: List<SetKavua>,
     ): Map<OnahSlot, List<Reason>> {
         val ahead = cycles.lastOrNull()?.takeIf { it.mikvahNightAhead }?.mikvahNightSlot ?: return emptyMap()
         return projection

@@ -1,6 +1,7 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
+import app.fortyseah.testing.byDay
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
@@ -158,15 +159,17 @@ class FixedRulesTest {
         val dates = (0..2).map { first.plusHebrewMonths(it * 3) }
         val everyThird = fixed { it.copy(sirugMonths = 3) }
 
-        fun history(vararg more: LocalDate) = History().apply { sightings("10:00", (dates + more).sorted()) }
+        fun history(vararg more: LocalDate) = byDay((dates + more).sorted())
 
         fun History.sirug(settings: HalachicSettings) =
-            timeline("$first", "${dates.last()}", settings).kavuaSuggestions.filter { it.kind == KavuaKind.SIRUG }
+            timeline("$first", "${dates.last()}", settings)
+                .kavuahs
+                .map { it.pattern }
+                .filter { it.kind == KavuaKind.SIRUG }
         val h = history()
         assertTrue(h.sirug(Presets.of(PresetId.CHASSIDISH)).isEmpty())
         val found = h.sirug(everyThird).single()
         assertEquals(10 to 3, found.value to found.step)
-        h.decide(found, KavuaChoice.ACCEPTED)
         val next = dates.last().plusHebrewMonths(3)
         val t = h.timeline("${dates.last()}", "$next", everyThird)
         assertTrue("kavua-sirug" in t.kinds("day of $next"))

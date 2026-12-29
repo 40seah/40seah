@@ -9,8 +9,6 @@ import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryDay
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.Kavua
-import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.RavQuestion
@@ -243,8 +241,6 @@ class Snapshot internal constructor(
         cycle.bedikahDays.filter { it <= bedikahDay }.map { sevenDay(cycle, it) }
     }
 
-    val kavuaSuggestions: List<KavuaPattern> get() = timeline.kavuaSuggestions
-
     /** The ids of the shailahs still waiting for an answer: not a spot from before a hefsek, which is only kept. */
     val openShailahs: Set<String> by lazy { timeline.pendingShailahIds.toSet() }
 
@@ -252,7 +248,6 @@ class Snapshot internal constructor(
     fun awaitedHefsekAt(at: Instant): Boolean = reaching(at).periodAt(at)?.kind == PeriodKind.NIDDAH
 
     val ravQuestions: List<RavQuestion> get() = status.ravQuestions
-    val kavuahs: List<Kavua> get() = timeline.kavuahs
 
     /** A time a bedikah counts for [date] at [place], for one she says she did without saying when: its midday. */
     fun bedikahTimeOf(date: LocalDate): Instant = clock.boundaries(date, place).midday

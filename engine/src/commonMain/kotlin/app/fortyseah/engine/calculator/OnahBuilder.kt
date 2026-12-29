@@ -141,7 +141,7 @@ internal class OnahBuilder(
                 BedikahOnOnah.REMINDER_ONLY.takeIf { ves.reminderBedikahUntil != ReminderBedikahUntil.NOT_ASKED }
             }
 
-            is Reason.KavuaOnah -> {
+            is Reason.Kavua -> {
                 BedikahOnOnah.REQUIRED
             }
 

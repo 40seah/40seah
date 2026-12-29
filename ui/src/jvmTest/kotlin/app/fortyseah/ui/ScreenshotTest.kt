@@ -245,7 +245,6 @@ class ScreenshotTest : ScreenshotTests() {
             StatusLine.BedikahNeeded,
             StatusLine.BedikahFirst,
             StatusLine.BedikahBestOn(thursday),
-            StatusLine.KavuaSuggested,
             StatusLine.BedikahMissing(MissingBedikah(1, asked = true, thursday)),
             checkFirst,
             StatusLine.Cautioned(Caution.MIKVAH_EARLY),

@@ -13,7 +13,7 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   "name": "Short description",
   "notes": "Anything a reader should know, such as who checked the expected results.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
-  "settings": { "preset": "custom", "vestos.kavua-activation": "confirm-all" },
+  "settings": { "preset": "custom", "vestos.weekday-vest": "four-periods" },
   "range": ["2027-01-01", "2027-03-31"],
   "entries": [
     { "type": "sighting", "at": "2027-01-03T10:00" },
@@ -39,10 +39,6 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   `stopped_nursing`, `shailah` (with `outcome` `pending`, `continue` or `niddah`, and `"aboutBedikah": true` for a
   shailah about a bedikah or `"aboutSpotting": true` for one about a spot). An entry's `id` defaults to its position, counting from 1.
 - An entry can carry `"countsForVestos": false` (a sighting a rav said sets no vestos) or `"countsForKavua": false`.
-- `kavuaDecisions` (optional) lists the user's answers to suggested patterns: `{ "key": "<pattern key>", "choice":
-  "accepted" or "ignored", "cancelsOnahBeinonis": true or false }`. A key is `kind:value:step:onah:<id of the first
-  sighting>`, such as `haflagah:28:0:day:1`, with `:onahs` when counted in onahs and `:lechumra` for one kept only
-  lechumra.
 - `range` is the civil dates (inclusive) whose results are checked.
 - Every key under `expect` is optional. `cycles` lists every cycle overlapping the range, with only the fields given
   checked. `onahs` names onahs as `night of <date the night begins>` or `day of <date>`; reason codes are
@@ -52,7 +48,9 @@ leave out names and notes. Mark each file "Synthetic" in `notes`.
   `or-zarua` (one per vest it precedes) and `bedikah-onah` (an onah kept before a vest because bedikos found blood
   then). With `onahsComplete`, no other onah may appear in the range. `checks` lists, in the same way, every onah in the
   range that asks only for a bedikah. `flags` lists every flag in the range, in time order. `questions` lists the
-  questions for her rav raised, by `RavQuestion` name, each once. `kavuahs` and `kavuaSuggestions` list pattern keys;
-  `mikvahNight` is the civil date of the last cycle's mikvah night. `separatedBy` gives, for local clock times, what
-  separates her then: `niddah` until a hefsek or the first deadline for one, `awaiting_hefsek` from that
-  deadline until one, `seven_days`, `onah`, `shailah`, or null while she is permitted.
+  questions for her rav raised, by `RavQuestion` name, each once. `kavuahs` lists every vest kavua that was set, oldest
+  first, as `kind:value:step:onah:<id of the first sighting that set it>`, such as `haflagah:28:0:day:1`, with `:onahs`
+  when counted in onahs and `:lechumra` for one kept only lechumra. `mikvahNight` is the civil date of the last cycle's
+  mikvah night. `separatedBy` gives, for local clock times, what separates her then: `niddah` until a hefsek or the
+  first deadline for one, `awaiting_hefsek` from that deadline until one, `seven_days`, `onah`, `shailah`, or null while
+  she is permitted.

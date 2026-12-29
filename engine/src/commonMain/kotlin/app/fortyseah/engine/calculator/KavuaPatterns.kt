@@ -8,12 +8,13 @@ import app.fortyseah.engine.rules.KavuaPastShortMonth
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RoshChodeshVest
+import app.fortyseah.engine.rules.StepPastTheMonth
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.zmanim.HalachicClock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 
-/** Finds the patterns in a run of periods that could be a vest kavua. */
+/** Finds the patterns in a run of periods that are a vest kavua, in full or only lechumra. */
 internal class KavuaPatterns(
     private val ves: VestosRules,
     private val fixed: FixedRules,
@@ -21,9 +22,9 @@ internal class KavuaPatterns(
     private val flows: Flows,
     private val months: MonthDates,
 ) {
-    /** Every pattern in [ks], each with the source that completed it. */
-    fun find(ks: List<Source>): List<Pair<KavuaPattern, Source>> {
-        val found = LinkedHashMap<String, Pair<KavuaPattern, Source>>()
+    /** Every pattern in [ks], each with the sources that set it, oldest first. */
+    fun find(ks: List<Source>): List<Pair<KavuaPattern, List<Source>>> {
+        val found = LinkedHashMap<KavuaPattern, List<Source>>()
 
         fun record(
             kind: KavuaKind,
@@ -31,9 +32,10 @@ internal class KavuaPatterns(
             step: Int,
             set: List<Source>,
             lechumraBy: RavQuestion? = null,
+            fromDoubt: Boolean = false,
         ) {
             val onah = set.last().slot.onah
-            val why = set.firstNotNullOfOrNull { it.lechumraBy } ?: lechumraBy
+            val why = set.firstNotNullOfOrNull { it.lechumraBy } ?: lechumraBy ?: pastAShortMonth(kind, set)
             val ids = set.map { it.id }
             val fromFindings = set.any { it.fromFindings }
             val p =
@@ -45,10 +47,29 @@ internal class KavuaPatterns(
                     ids,
                     flows.inOnahs && kind.byInterval,
                     why,
+                    fromDoubt,
                     fromFindings,
                     bedikahAlone = fromFindings && ves.findingsSetAVest == FindingsSetAVest.BEDIKAH_THAT_DAY,
                 )
-            if (p.key !in found) found[p.key] = p to set.last()
+            if (p !in found) found[p] = set
+        }
+
+        /**
+         * Records [run], from its first [least] periods on: [inFull] at once, or only lechumra until one more. With one
+         * more it is told too, as the first may be on a vest kavua she had, and no part of this one.
+         */
+        fun recordFrom(
+            least: Int,
+            run: List<Source>,
+            kind: KavuaKind,
+            value: Int,
+            step: Int = 0,
+            inFull: Boolean = false,
+            lechumraBy: RavQuestion? = null,
+        ) {
+            if (run.size < least) return
+            record(kind, value, step, run.take(least), lechumraBy.takeUnless { inFull }, fromDoubt = !inFull)
+            if (run.size > least) record(kind, value, step, run.take(least + 1))
         }
         val m = fixed.kavuaTimes
 
@@ -82,17 +103,16 @@ internal class KavuaPatterns(
                 if (onahs.length >= m) record(KavuaKind.EQUAL_ONAHS, onahs.value, 0, onahs.first(m, ks))
             }
             // A weekday vest: from four periods; by the setting from three, in full or lechumra until the fourth.
-            val weekdays = ves.weekdayVest.intervals ?: m
             days.add(j, ks.daysAt(j).takeIf { linked(j) })
             weeksApart(days.value)?.let { weeks ->
-                fun weekday(
-                    times: Int,
-                    lechumraBy: RavQuestion? = null,
-                ) = record(KavuaKind.DAY_OF_WEEK, weeks, 0, days.first(times, ks), lechumraBy)
-                if (days.length >= weekdays && weekdays < m) {
-                    weekday(weekdays, RavQuestion.WEEKDAY_VEST.takeUnless { ves.weekdayVest.inFull })
-                }
-                if (days.length >= m) weekday(m)
+                recordFrom(
+                    (ves.weekdayVest.intervals ?: m) + 1,
+                    days.first(days.length, ks),
+                    KavuaKind.DAY_OF_WEEK,
+                    weeks,
+                    inFull = ves.weekdayVest.inFull,
+                    lechumraBy = RavQuestion.WEEKDAY_VEST,
+                )
             }
             if (n == null) {
                 dilugLength = 0
@@ -127,13 +147,10 @@ internal class KavuaPatterns(
                 dilugLength = 0
             }
             lastInterval = n
-            if (dilugLength >= m && dilugStep != 0) {
-                record(
-                    KavuaKind.DILUG_HAFLAGAH,
-                    dilugFirst,
-                    dilugStep,
-                    ks.subList(dilugStart, dilugStart + m + 1),
-                )
+            // Three intervals, the first of which steps from none, set it lechumra, and a fourth in full (SSH 189:5:1; BB
+            // 29:1 n. ד; TK 24:86 to 87).
+            if (dilugLength >= TERMS_OF_A_STEP) {
+                recordFrom(m + 1, ks.subList(dilugStart, j + 1), KavuaKind.DILUG_HAFLAGAH, dilugFirst, dilugStep)
             }
         }
 
@@ -147,34 +164,20 @@ internal class KavuaPatterns(
 
         fun dayOfMonth(s: Source): Int = clock.hebrewDate(s.slot.dayDate).dayOfMonth
 
-        /** Of each chain of periods that [next] makes, the first [m] in a row that [fit]. */
-        fun chains(
-            fit: (List<Source>) -> Boolean = { true },
-            next: (Source) -> Source?,
-        ): List<List<Source>> {
+        /** Each chain of periods that [next] makes, from its first. */
+        fun chains(next: (Source) -> Source?): List<Sequence<Source>> {
             val following = ks.associateWith(next)
-            return (ks - following.values.toSet()).mapNotNull { first ->
-                generateSequence(first) { following[it] }.windowed(m).firstOrNull(fit)
-            }
+            return (ks - following.values.toSet()).map { first -> generateSequence(first) { following[it] } }
         }
 
-        // Past a month that has no such day, kept only lechumra by the setting.
-        fun pastAShortMonth(chain: List<Source>) =
-            RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH.takeIf {
-                ves.kavuaPastShortMonth == KavuaPastShortMonth.LECHUMRA &&
-                    chain.dropLast(1).any { months.dateNextMonth(it.slot.dayDate) == null }
-            }
+        /** The first [m] in a row of each chain that [fits]. */
+        fun List<Sequence<Source>>.firstRuns(fits: (List<Source>) -> Boolean = { true }): List<List<Source>> =
+            mapNotNull { it.windowed(m).firstOrNull(fits) }
 
-        // Day of the month: the same day in each next month that has it, or by the setting in the very next alone; a
-        // period on another day between changes nothing (Code of Jewish Family Purity, pp. 71 and 82; ADR 0076).
-        chains { s ->
-            val next =
-                when (ves.kavuaPastShortMonth) {
-                    KavuaPastShortMonth.MONTHS_IN_A_ROW -> months.dateNextMonth(s.slot.dayDate)
-                    KavuaPastShortMonth.LECHUMRA, KavuaPastShortMonth.FULL -> months.nextMonthDate(s.slot.dayDate)
-                }
-            next?.let { periodOn(it, like = s) }
-        }.forEach { record(KavuaKind.YOM_HACHODESH, dayOfMonth(it.first()), 0, it, pastAShortMonth(it)) }
+        // Day of the month: a period on another day between changes nothing (Code of Jewish Family Purity, pp. 71 and 82).
+        chains { s -> sameDate(s.slot.dayDate)?.let { periodOn(it, like = s) } }
+            .firstRuns()
+            .forEach { record(KavuaKind.YOM_HACHODESH, dayOfMonth(it.first()), 0, it) }
         // Rosh Chodesh, not one date: on the 30th in one month and on the 1st in another (SSH 189:6:4; DTH 7:39).
         if (ves.roshChodeshVest != RoshChodeshVest.NOT_KEPT) {
             fun fits(set: List<Source>): Boolean {
@@ -182,63 +185,92 @@ internal class KavuaPatterns(
                 return days.distinct().size > 1 &&
                     (ves.roshChodeshVest == RoshChodeshVest.EITHER_DAY || (days.first() == 1 && days.last() == 1))
             }
-            chains(::fits) { s ->
-                months.nextRoshChodesh(s.slot.dayDate)?.firstNotNullOfOrNull { periodOn(it, like = s) }
-            }.forEach { record(KavuaKind.ROSH_CHODESH, 0, 0, it) }
+            chains { s -> months.nextRoshChodesh(s.slot.dayDate)?.firstNotNullOfOrNull { periodOn(it, like = s) } }
+                .firstRuns(::fits)
+                .forEach { record(KavuaKind.ROSH_CHODESH, 0, 0, it) }
         }
-        // Sirug: the same day every few months, with no period on it in the months between.
+        // Sirug: the same day every few months, with no period on it in the months between; by the setting from three, in
+        // full or lechumra until the fourth.
         chains { s ->
-            val dates =
-                months
-                    .monthDates(s.slot.dayDate)
-                    .drop(1)
-                    .take(fixed.sirugMonths)
-                    .toList()
-            periodOn(dates.last(), like = s)?.takeIf { dates.dropLast(1).none { it in byDay } }
-        }.forEach { record(KavuaKind.SIRUG, dayOfMonth(it.first()), fixed.sirugMonths, it) }
+            val dates = generateSequence(s.slot.dayDate, ::sameDate).drop(1).take(fixed.sirugMonths).toList()
+            dates
+                .getOrNull(fixed.sirugMonths - 1)
+                ?.let { periodOn(it, like = s) }
+                ?.takeIf { dates.dropLast(1).none { it in byDay } }
+        }.map { it.toList() }.forEach {
+            recordFrom(
+                m,
+                it,
+                KavuaKind.SIRUG,
+                dayOfMonth(it.first()),
+                fixed.sirugMonths,
+                inFull = ves.sirugVest.inFull,
+            )
+        }
 
-        // Day of the month that steps, in consecutive months.
-        var stepRun = 0
+        // Day of the month that steps, in consecutive months: from where the run began, and from where it last went past the
+        // end of a month.
         var stepStart = 0
+        var sinceMonthsEnd = 0
         var step = 0
-        for (j in ks.indices) {
-            val day = dayOfMonth(ks[j])
-            val prev = ks.getOrNull(j - 1)?.takeIf { it.segment == ks[j].segment }
-            val prevDay = prev?.let(::dayOfMonth)
-            val sameDayNext = prev?.let { months.dilugMonthDate(it.slot.dayDate) }
-            val nextMonth = sameDayNext?.let { clock.hebrewDate(it) }
-            val here = clock.hebrewDate(ks[j].slot.dayDate)
-            val inNextMonth = nextMonth != null && here.month == nextMonth.month && here.year == nextMonth.year
-            val link = prev != null && linked(j)
-            val diff = if (prevDay != null) day - prevDay else 0
+        for (j in 1 until ks.size) {
+            val prev = ks[j - 1].slot.dayDate
+            val here = ks[j].slot.dayDate
+            val isLinked = linked(j) && ks[j - 1].segment == ks[j].segment
+            val diff = if (isLinked) months.stepBetween(prev, here) else null
+            val goesOn =
+                isLinked && step != 0 && here == months.stepped(prev, step) &&
+                    !(ves.stepPastTheMonth == StepPastTheMonth.ENDS && months.stepsToTheEnd(prev, step))
             when {
-                link && inNextMonth && diff != 0 && stepRun >= TERMS_OF_A_STEP && diff == step -> {
-                    stepRun++
+                goesOn -> {
+                    if (diff == null) sinceMonthsEnd = j
                 }
 
-                link && inNextMonth && diff != 0 -> {
+                diff != null && diff != 0 -> {
                     stepStart = j - 1
+                    sinceMonthsEnd = j - 1
                     step = diff
-                    stepRun = TERMS_OF_A_STEP
                 }
 
                 else -> {
                     stepStart = j
-                    stepRun = 1
+                    sinceMonthsEnd = j
+                    step = 0
                 }
             }
-            if (stepRun >= m) {
-                val set = ks.subList(stepStart, stepStart + m)
-                record(KavuaKind.DILUG_YOM_HACHODESH, dayOfMonth(set.first()), step, set)
+            // Three set it lechumra, though the first steps from none, and a fourth in full (SA 189:7; Shach 18 to 19).
+            val run = ks.subList(sinceMonthsEnd, j + 1)
+            recordFrom(m, run, KavuaKind.DILUG_YOM_HACHODESH, dayOfMonth(run.first()), step)
+            // Three that went past the end of a month between them set it no more than lechumra (BB 29 n. יג); with one
+            // more it is told too, as in recordFrom.
+            val whole = ks.subList(stepStart, j + 1)
+            if (whole.size in m..m + 1 && run.size < m) {
+                record(KavuaKind.DILUG_YOM_HACHODESH, dayOfMonth(whole.first()), step, whole, fromDoubt = true)
             }
         }
-
-        // Dates that step only because the interval is fixed are that haflagah, not a dilug of the date.
-        val haflagahs = found.values.filter { it.first.kind == KavuaKind.HAFLAGAH }.map { it.first.sightingIds }
-        return found.values.filterNot { (p, _) ->
-            p.kind == KavuaKind.DILUG_YOM_HACHODESH && haflagahs.any { it.containsAll(p.sightingIds) }
-        }
+        return found.toList()
     }
+
+    /** The same day in the next month that has it, or by the setting in the very next alone (ADR 0076). */
+    private fun sameDate(date: LocalDate): LocalDate? =
+        when (ves.kavuaPastShortMonth) {
+            KavuaPastShortMonth.MONTHS_IN_A_ROW -> months.dateNextMonth(date)
+            KavuaPastShortMonth.LECHUMRA, KavuaPastShortMonth.FULL -> months.nextMonthDate(date)
+        }
+
+    /** A vest of one date that [set] made past a month without that date is kept only lechumra, by the setting. */
+    private fun pastAShortMonth(
+        kind: KavuaKind,
+        set: List<Source>,
+    ): RavQuestion? =
+        RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH.takeIf {
+            ves.kavuaPastShortMonth == KavuaPastShortMonth.LECHUMRA &&
+                (kind == KavuaKind.YOM_HACHODESH || kind == KavuaKind.SIRUG) &&
+                months
+                    .sameDayInMonthsAfter(set.first().slot.dayDate)
+                    .takeWhile { it != set.last().slot.dayDate }
+                    .any { it == null }
+        }
 
     /** A run of equal intervals between periods. */
     private class Run {

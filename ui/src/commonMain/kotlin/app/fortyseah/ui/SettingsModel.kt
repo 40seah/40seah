@@ -5,9 +5,6 @@ import app.fortyseah.calendar.ui.model.calendarView
 import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.rules.KavuaChoice
-import app.fortyseah.engine.rules.KavuaDecision
-import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
@@ -121,19 +118,6 @@ class SettingsModel internal constructor(
     ) {
         if (!core.mayEdit()) return
         store.settings.answerRav(question, answer)
-    }
-
-    /** Accepts or ignores a pattern, or (with [choice] null) takes the decision back. */
-    fun decideKavua(
-        pattern: KavuaPattern,
-        choice: KavuaChoice?,
-        cancelsOnahBeinonis: Boolean? = null,
-    ) {
-        if (!core.mayEdit()) return
-        store.settings.decideKavua(
-            pattern.key,
-            choice?.let { KavuaDecision(pattern.key, it, cancelsOnahBeinonis) },
-        )
     }
 
     /** The auto-save countdown in whole seconds, 0 for off. */

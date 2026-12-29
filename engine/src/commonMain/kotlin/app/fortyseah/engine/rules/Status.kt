@@ -78,8 +78,6 @@ data class Status(
     val missingBedikos: List<MissingBedikah> = emptyList(),
     /** Questions for her rav, from the notices up to now in the timeline's look-back (ADRs 0086, 0087). */
     val ravQuestions: List<RavQuestion> = emptyList(),
-    /** Patterns that look like a vest kavua, waiting for the user's answer. */
-    val kavuaSuggestions: List<KavuaPattern> = emptyList(),
     /**
      * The latest shailah waiting for the rav's answer. She is separated meanwhile, even when permitted (Code of
      * Jewish Family Purity, p. 24), and mikvah night holds only if it is OK. Entries go on as usual.

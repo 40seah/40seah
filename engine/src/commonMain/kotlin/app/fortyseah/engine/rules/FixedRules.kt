@@ -24,8 +24,8 @@ data class FixedRules(
      */
     val missingEntriesDays: Int,
     /**
-     * Times that set a vest kavua (SA 189:2; BB 8:1, 8:7; ADRs 0075 and 0086): periods for a date, its dilug and a sirug,
-     * else intervals, so one more period. As many intervals show when she sees ([VestosRules.outsideHerCycles]).
+     * Times that set a vest kavua, a step at first lechumra (SA 189:2, 189:7; BB 8:1, 8:7, 29:1; ADR 0152): periods on
+     * a date or a weekday, else intervals, so one more period; and as many for [VestosRules.outsideHerCycles].
      */
     val kavuaTimes: Int,
     /**
