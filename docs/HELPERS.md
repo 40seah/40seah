@@ -484,6 +484,7 @@ beside its own.
     and time zone; without AM or PM where a line has no room for it.
   - `LocalUses24HourClock`: whether the phone shows the 24 hour clock, as its own setting says, whatever the app's
     language. `App` provides it.
+  - `clockTime`: a time with no screen open, as for a notification.
   - `clockText`, `amOrPm`: the one place a clock time is built, and the text that marks it "AM" or "PM".
   - `exactTimeText`: a time to the second, "7:18:04".
   - `largeTimeText`: a time in very large text, its "AM" or "PM" small beside it.
@@ -529,6 +530,8 @@ beside its own.
 - `RestTime.title`: "Candle lighting" or "Havdalah", for when Shabbos or Yom Tov begins or ends.
 - `zmanName`: a zman's name as the app shows it. Any piece that writes a zman's title asks for it here.
 - `zmanText`: a text of how a zman is found, with its value, in the app's own words where it has any.
+- `Words`, `wordsText`, `Words.read`: a shared text with its values, written once and read on a screen, or with none
+  open, as a notification does, by the app's own words.
 - `LocalZmanNames`: an app's own words for some of the zmanim, given over its screens; 40seah gives none.
 
 ### `design/src/commonMain/kotlin/app/fortyseah/design/text/Project.kt`
@@ -539,9 +542,9 @@ beside its own.
 
 ### `zmanim-ui/src/commonMain/kotlin/app/fortyseah/zmanim/ui/text/ZmanimTexts.kt`
 
-- `minutesText`: "18 minutes" or "58.5 minutes".
-- `measureText`: how a time is measured, as a setting's value: "16.1°" or "Magen Avraham, 72 minutes".
-- `shitaText`: a shita's label: its measure, or a text by its key where the library gives none ("When two stars come
+- `minutesText`, `minutesWords`: "18 minutes" or "58.5 minutes".
+- `measureText`, `Measure.words`: how a time is measured, as a setting's value: "16.1°" or "Magen Avraham, 72 minutes".
+- `shitaText`, `Shita.words`: a shita's label: its measure, or a text by its key where the library gives none ("When two stars come
   out").
 - `authorityText`: whose shitos they are, by the name each has in the shitos' texts (`shita_gra`).
 - `warningText`: what the library warns of in a shita, "Only to be stricter".
@@ -627,7 +630,8 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 - `ZMAN_NAMES`, `ZmanName`: the zmanim app's own names of the zmanim in each language, whole and short (ADR 0132).
 - `shortZmanName`: a zman's short name, for a tile or a card's dots.
-- `OwnZmanNames`: draws a screen with the zmanim app's words for the zmanim, as `LocalZmanNames`.
+- `OwnZmanNames`, `ownZmanNames`: the zmanim app's words for the zmanim, given over a screen as `LocalZmanNames`, or
+  read by `Words.read` with none open.
 - `sunLine`: what the zmanim app says over the times of a far northern day.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/TodayTexts.kt`

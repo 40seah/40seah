@@ -3,8 +3,7 @@ package app.fortyseah.ui.text
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.design.res.weekday_time
 import app.fortyseah.design.res.weekdays
-import app.fortyseah.design.text.amOrPm
-import app.fortyseah.design.text.clockText
+import app.fortyseah.design.text.clockTime
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.shell.NotificationText
 import app.fortyseah.shell.NotificationTime
@@ -279,17 +278,6 @@ private const val DONE_DAY = "day"
 suspend fun reminderChannelName(): String = getString(Res.string.notify_channel)
 
 suspend fun reminderDoneLabel(): String = getString(Res.string.notify_done)
-
-/** "4:12 PM", or "16:12" on the 24 hour clock. */
-private suspend fun clockTime(
-    instant: Instant,
-    tz: TimeZone,
-    uses24HourClock: Boolean,
-): String {
-    val time = instant.toLocalDateTime(tz).time
-    val clock = clockText(time, uses24HourClock)
-    return if (uses24HourClock) clock else getString(time.amOrPm, clock)
-}
 
 /** "Friday 4:12 PM". */
 private suspend fun dayAndTime(
