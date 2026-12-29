@@ -1,6 +1,7 @@
 # 0087. Her rav's answers are saved beside the preset
 
-- Status: Accepted; amended by [0091](0091-one-location-and-every-entry-confirmed.md)
+- Status: Accepted; amended by [0091](0091-one-location-and-every-entry-confirmed.md) and
+  [0146](0146-each-minhag-follows-its-own-sefer.md)
 - Date: 2026-12-20
 - Amends: [0083](0083-every-preset-in-one-table.md) and [0086](0086-the-stricter-side-until-her-rav-answers.md)
 

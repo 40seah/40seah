@@ -1561,8 +1561,10 @@ keep the exact moment.
   `Rule.question` or carried by a `STRICTER_DEFAULT` flag.
 - `RAV_NOTED`, `RAV_EACH_TIME`, `settled`: his answer to a question with no rule, that he is to be asked each time,
   and the questions a set of answers settles.
-- `leavesToRav`: whether settings leave a question to her rav: one with no rule always, one with a rule where its
-  preset's cell does (`HalachicSettings.leftToRav`). The engine raises only these.
+- `LeftToRav`: what a preset may leave to her rav: a `RavQuestion`, whose answer is saved, or a `RavLine`, which only a
+  line says, as what to do depends on what happened to her (ADR 0146).
+- `openForRav`: what settings leave to her rav now, their preset's own cells (`HalachicSettings.leftToRav`) and the
+  questions he answered with "each time". The engine asks only these.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Settings.kt` _(selected)_
 
@@ -2059,6 +2061,7 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
   Chassidish and Chabad presets' times, and with nightfall at 8.5°.
 - `hebrewDay`, `thirtiethBeforeAShortMonth`: find dates.
 - `customVestos`, `customSeparation`: a named preset, Chassidish unless given, with one topic changed.
+- `askedEachTime`: a preset whose rav is to be asked a question each time, so its stricter side stands.
 - `uprootedByPasses`: settings whose vest kavua is uprooted by its onahs passing alone, with no bedikah asked for.
 - `slots`, `onah`, `code`, `kinds`: readable timelines and reasons, as the golden fixtures write them.
 - `rulesUnlike`: the rules in which one preset's or Custom's settings differ from another's.
