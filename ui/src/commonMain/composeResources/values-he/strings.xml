@@ -338,9 +338,9 @@
     <string name="option_leap_month_added_short">נוסף עליהם</string>
     <string name="rule_vestos_after_a_miscarriage">וסת קבוע אחר הפלה</string>
     <string name="rule_vestos_after_a_miscarriage_short">וסת קבוע אחר הפלה</string>
-    <string name="option_kavua_at_once">לוסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה</string>
+    <string name="option_kavua_at_once">לווסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה</string>
     <string name="option_kavua_at_once_short">חוששים מיד</string>
-    <string name="option_like_a_birth_after_40_days">עד יום 40 מליל הטבילה, לוסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה; אחר כך, כמו אחר לידה</string>
+    <string name="option_like_a_birth_after_40_days">עד יום 40 מליל הטבילה, לווסת של תאריך או של יום בשבוע חוששים מיד, ולאחר מהראייה הבאה; אחר כך, כמו אחר לידה</string>
     <string name="option_like_a_birth_after_40_days_short">לפי יום 40</string>
     <string name="option_no_kavua">אינה קובעת וסת בתוכם</string>
     <string name="option_no_kavua_short">אין וסת קבוע</string>
@@ -430,7 +430,7 @@
     <string name="option_only_where_she_is_short">לפי המקום</string>
     <string name="option_ended_in_both_places">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות</string>
     <string name="option_ended_in_both_places_short">עד הסוף בשני המקומות</string>
-    <string name="option_ended_in_both_kavua_and_beinonis">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות, רק לוסת קבוע ולעונה בינונית</string>
+    <string name="option_ended_in_both_kavua_and_beinonis">עונה שנוסעים בה נמשכת עד שהסתיימה בשני המקומות, רק לווסת קבוע ולעונה בינונית</string>
     <string name="option_ended_in_both_kavua_and_beinonis_short">רק קבוע ובינונית</string>
     <string name="option_cut_short_or_interval">עונה שהתקצרה בגלל הנסיעה נמשכת עד שהסתיימה בשני המקומות, והפלגה היא גם לפי מקום הראייה האחרונה</string>
     <string name="option_cut_short_or_interval_short">אם התקצרה, והפלגה</string>
