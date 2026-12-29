@@ -50,10 +50,8 @@
     <string name="status_caution_hefsek_too_early">א [הפסק טהרה](hefsek) פארן ערשטן מעגלעכן טאג ציילט נישט</string>
     <string name="status_caution_hefsek_not_clean">א [בדיקה](bedikah) אינעם טאג פון הפסק טהרה איז נישט געווען ריין · מען דארף א נייעם [הפסק טהרה](hefsek)</string>
     <string name="status_caution_hefsek_late">דער [הפסק טהרה](hefsek) איז געווען נאך שקיעה · ער ציילט נאר פארן קומענדיגן טאג</string>
-    <string name="status_caution_hefsek_late_ask_rav">דער [הפסק טהרה](hefsek) איז געווען נאך שקיעה · פרעגט א [רב](rav)</string>
     <string name="status_caution_seven_days_end_sooner_here">[די זיבן ריינע טעג](seven_clean_days) ענדיגן זיך דא פריער ווי וואו דער [הפסק טהרה](hefsek) איז געווען · פרעגט א [רב](rav)</string>
     <string name="status_caution_hefsek_again">נאך א [הפסק טהרה](hefsek) · [די זיבן ריינע טעג](seven_clean_days) ציילן זיך פונעם לעצטן</string>
-    <string name="status_caution_bein_hashmashos_ask_rav">[זי האט געזעהן](sighting) אין [בין השמשות](bein_hashmashos) · פרעגט א [רב](rav)</string>
     <string name="status_caution_bein_hashmashos">[זי האט געזעהן](sighting) אין [בין השמשות](bein_hashmashos) · עס ווערט גערעכנט ווי ביינאכט</string>
     <string name="status_caution_onah_on_mikvah_night">די עונת [אור זרוע](or_zarua) פאלט אויף [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>
     <string name="status_caution_or_zarua_bedikah">די עונת [אור זרוע](or_zarua) פאלט אויף [ליל טבילה](mikvah_night) · א [בדיקה](bedikah) פאר דער טבילה</string>
@@ -62,7 +60,6 @@
     <string name="status_caution_vest_on_mikvah_night_ask_rav">אן [עונה](onah) פאלט אויף [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>
     <string name="status_caution_tisha_bav_on_mikvah_night">[ליל טבילה](mikvah_night) פאלט אויף [אן אפגעשטופטן תשעה באב](tisha_bav_postponed) · פרעגט א [רב](rav)</string>
     <string name="status_caution_moved_for_onah">[ליל טבילה](mikvah_night) איז אפגעשטופט צו א שפעטערע נאכט צוליב אן [עונה](onah)</string>
-    <string name="status_caution_moved_for_onah_ask_rav">[ליל טבילה](mikvah_night) איז אפגעשטופט צוליב דער נאכט פון [טאג ל׳](onah_beinonis) · פרעגט א [רב](rav)</string>
     <string name="status_caution_moved_onto_day_31">[ליל טבילה](mikvah_night) איז אפגעשטופט צוליב אן [עונה](onah), אויף דער נאכט פון [טאג ל״א](onah_beinonis) · פרעגט א [רב](rav)</string>
     <string name="status_caution_missing_entries">עס קען פעלן א [הפסק טהרה](hefsek) אדער [טבילה](mikvah) פאר [זי האט געזעהן](sighting)</string>
     <string name="reason_onah_beinonis">[עונה בינונית](onah_beinonis)</string>
@@ -388,7 +385,7 @@
     <string name="rav_answer_noted">ווי די עפ טוט עס</string>
     <string name="rav_take_back_title">צוריקנעמען דעם רב׳ס תשובה?</string>
     <string name="rav_take_back_confirm">צוריקנעמען</string>
-    <string name="rav_take_back_text">די עפ גייט צוריק צום מנהג וואס איר האט אויסגעקליבן, און פרעגט נאכאמאל ווען עס איז א שאלה, ביז איר קלויבט נאכאמאל אויס זיין תשובה.</string>
+    <string name="rav_take_back_text">די עפ גייט צוריק צום מנהג וואס איר האט אויסגעקליבן. איר וועט דא נישט קענען צוריקברענגען זיין תשובה.</string>
     <string name="missing_bedikah_title">טאג %1$s: זענט איר בודק געווען?</string>
     <string name="missing_bedikah_checked">יא, איך בין בודק געווען</string>
     <string name="missing_bedikah_missed">ניין, איך בין נישט בודק געווען</string>
@@ -399,7 +396,6 @@
     <string name="missing_bedikah_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="rav_question_next_thirtieth">דער קומענדיגער ל׳, נאך מער ווי איין חודש אן ל׳</string>
     <string name="rav_answer_each_time">דער רב וויל מען זאל אים פרעגן יעדעס מאל</string>
-    <string name="rav_other">אנדערע שאלות</string>
     <string name="status_bedikah_not_in_time">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט</string>
     <string name="status_bedikah_counted_as_missed">די בדיקה פון טאג %1$s איז נישט געווען אין איר צייט, ווערט דער טאג גערעכנט ווי נישט בודק געווען</string>
     <string name="option_stays_apart">ליל טבילה בלייבט; מען האלט זיך אפ יענע נאכט</string>
@@ -870,10 +866,10 @@
     <string name="term_seven_clean_days">די זיבן טעג נאכן [הפסק טהרה](hefsek), פונעם פארנאכט נאכדעם. יעדן טאג מאכט מען [בדיקות](bedikah); אויב מען געפינט בלוט פרעגט מען א [רב](rav), ווייל מען קען דארפן א נייעם הפסק טהרה און ציילן פון ניי. מען טובלט זיך אין [מקוה](mikvah) ערשט נאך אלע זיבן.</string>
     <string name="term_bedikah">מען קוקט מיט א ווייס ווייך טיכל אז ס׳איז נישטא קיין בלוט. אין [די זיבן ריינע טעג](seven_clean_days) מאכט מען צוויי מאל א טאג, אינדערפרי און פאר שקיעה, אדער ווי דער רב זאגט. מען מאכט אויך נאך געוויסע [עונות](onah), איידער מען מעג נאכאמאל זיין צוזאמען. דער [הפסק טהרה](hefsek) איז אויך א בדיקה.</string>
     <string name="term_mikvah">א מקוה: כשר׳ע וואסער לויט הלכה, וואו מען טובלט זיך נאך [די זיבן ריינע טעג](seven_clean_days). נאך דער טבילה זענען מאן און ווייב נאכאמאל מותר.</string>
-    <string name="term_mikvah_night">די נאכט נאכן זיבעטן ריינעם טאג, פון [צאת הכוכבים](nightfall), ווען מען גייט אין [מקוה](mikvah). ווען אן [עונה](onah), שבת, יום טוב אדער תשעה באב פאלט דערויף, זאגט די עפ וואס צו טון: אפשטופן, זיך גרייטן פריער, אדער פרעגן א [רב](rav).</string>
+    <string name="term_mikvah_night">די נאכט נאכן זיבעטן ריינעם טאג, פון [צאת הכוכבים](nightfall), ווען מען גייט אין [מקוה](mikvah). ווען אן [עונה](onah), שבת, יום טוב אדער תשעה באב פאלט דערויף, זאגט די עפ וואס צו טון, למשל אפשטופן אדער זיך גרייטן פריער.</string>
     <string name="term_shailah">א שאלה צו א [רב](rav), למשל וועגן א [פלעק](spotting) אדער א בדיקה. די עפ האלט זי אפן ביז מען פארשרייבט די תשובה: טהור, און עס איז ווי מען וואלט נישט געפרעגט; אדער נדה, און מען ציילט די טעג פון [נדה](niddah) דערפון. אויב מען ווארט נאך אויף א [הפסק טהרה](hefsek), הייבט "נדה" נישט אן קיין נייע טעג.</string>
     <string name="term_spotting">א פלעק וואס מען געפינט אויף א בגד, א ליילעך אדער אויפן גוף, נישט ביי א בדיקה. צי ער מאכט א [נדה](niddah) הענגט אפ אין דער גרייס, דעם קאליר און דעם ארט, דערפאר פארשרייבט מען אים ווי א [שאלה](shailah). פארן [הפסק טהרה](hefsek) ווערט ער נאר פארשריבן און טוישט גארנישט. א פלעק מאכט קיינמאל נישט קיין וסת.</string>
-    <string name="term_rav">א רב וואס פסקנט די הלכות. ווען די ספרים פון אייער [מנהג](minhag) זאגן אים צו פרעגן, אדער לאזן איבער אן אפענע שאלה, שרייבט די עפ “פרעגט א רב” און פסקנט נישט אליין.</string>
+    <string name="term_rav">א רב וואס פסקנט די הלכות. ווען א שאלה איז פארן רב, שרייבט די עפ “פרעגט א רב” און פסקנט נישט אליין.</string>
     <string name="term_onah">א האלבע מעת־לעת, די נאכט אדער דער טאג, ווען די קומענדיגע וסת קען קומען, לויט די פריערדיגע [וסתות](vestos). אין אן עונה איז אסור תשמיש; וואס מען היט נאך, גייט לויט אייער [מנהג](minhag). נאך געוויסע עונות דארף מען א [בדיקה](bedikah) איידער מען איז נאכאמאל צוזאמען.</string>
     <string name="term_vestos">א וסת: א צייט ווען מען דארף זיך רעכענען מיט א וסת, לויט די פריערדיגע. יעדער סארט גיט אן [עונה](onah) וואס מען היט אפ: [עונה בינונית](onah_beinonis), [הפלגה](haflagah), [יום החודש](yom_hachodesh), און א [וסת קבוע](vest_kavua) ווען ס׳איז באשטימט א סדר.</string>
     <string name="term_onah_beinonis">טאג ל׳ פון דער [ראיה](sighting) (דער טאג פון דער ראיה איז טאג א׳), וואס מען היט אפ אפילו אן קיין סדר. טייל היטן אויך טאג ל״א; וועלכע טעג, און וויפיל פון יעדן, גייט לויט אייער [מנהג](minhag).</string>
@@ -882,14 +878,14 @@
     <string name="term_vest_kavua">ווען די וסת איז געקומען דריי מאל לויט דעם זעלבן כלל, ווי דער זעלבער דאטום אדער די זעלבע הפלגה. דעמאלט היט מען אפ יענע [עונה](onah); וועלכע וסתות מען היט נאך, גייט לויט אייער [מנהג](minhag). די עפ באשטימט א וסת קבוע פון זיך אליין, חוץ אויב איר האט דאס אויסגעלאשן ביי אייגענע. טייל סדרים דארפן נאך א ראיה; ביז דעמאלט היט מען זיי אפ נאר לחומרא.</string>
     <string name="term_or_zarua">די [עונה](onah) פאר א וסת עונה, וואס מען היט אויך אפ, לויטן אור זרוע (א ראשון). אויב די וסת איז ביים טאג, היט מען אויך אפ די נאכט פארדעם. צי מען היט עס אפ, און פאר וועלכע וסתות, גייט לויט אייער [מנהג](minhag).</string>
     <string name="term_bedikah_onah">ווען ביי [בדיקות](bedikah) האט מען געפונען בלוט א געוויסע צייט פאר די וסת, דריי מאל, היטן טייל פוסקים אויך אפ די [עונה](onah) אזוי פיל פאר יעדן וסת. די עפ ווייזט עס נאר ווען אייער [מנהג](minhag) היט עס אפ.</string>
-    <string name="term_bein_hashmashos">די צייט נאך שקיעה, ווען ס׳איז א ספק צי ס׳איז נאך טאג אדער שוין נאכט. וועלכע מינוטן רעכענען זיך בין השמשות, גייט לויט אייער [מנהג](minhag). ווען [זי האט געזעהן](sighting) דעמאלט, ווערט עס גערעכנט ווי ביינאכט; וואו דער מנהג לאזט עס איבער פארן רב, זאגט די עפ צו פרעגן א [רב](rav).</string>
+    <string name="term_bein_hashmashos">די צייט נאך שקיעה, ווען ס׳איז א ספק צי ס׳איז נאך טאג אדער שוין נאכט. וועלכע מינוטן רעכענען זיך בין השמשות, גייט לויט אייער [מנהג](minhag). ווען [זי האט געזעהן](sighting) דעמאלט, ווערט עס גערעכנט ווי ביינאכט.</string>
     <string name="term_vestos_paused">נאך א לידה אדער א הפלה, און ביי א הריון פון ווען אייער מנהג זאגט, הערט די עפ אויף צו רעכענען [וסתות](vestos) ביז דער קומענדיגער [ראיה](sighting). לויט אייער מנהג קען א וסת קבוע פון א דאטום אדער פון א טאג אין דער וואך זיך אנהייבן פריער.</string>
     <string name="term_zmanim">די הלכה׳דיגע צייטן פון טאג, ווי [עלות השחר](dawn), שקיעה און [צאת הכוכבים](nightfall), לויט אייער ארט. דער קאלענדאר רעכנט לויט זיי די [עונות](onah), דעם [הפסק טהרה](hefsek) און [ליל טבילה](mikvah_night).</string>
     <string name="term_nightfall">ווען דריי שטערן ווייזן זיך ארויס, דער אנהייב פון נאכט על פי הלכה. [ליל טבילה](mikvah_night) און דער סוף פון [די זיבן ריינע טעג](seven_clean_days) רעכענען זיך דערפון. ווי לאנג נאך שקיעה, גייט לויט אייער [מנהג](minhag); מען קען עס טוישן אין די סעטינגס, אונטער זמנים.</string>
     <string name="term_candle_lighting">די צייט ווען מען צינדט ליכט שבת און יום טוב, פאר שקיעה. אום די ערבים מאכט מען פאר דעם [הפסק טהרה](hefsek), און אויך די הכנה צו [טבילה](mikvah).</string>
     <string name="term_havdalah">דער סוף פון שבת אדער יום טוב, ווען מען מעג מאכן הבדלה.</string>
     <string name="term_midday">חצות, די מיטן פון טאג.</string>
-    <string name="term_tisha_bav_postponed">ווען תשעה באב פאלט אויף שבת, ווערט דער תענית אפגעשטופט אויף זונטאג. [ליל טבילה](mikvah_night) וואס פאלט דעמאלט ווערט אויך אפגעשטופט, חוץ אויב אייער [מנהג](minhag) לאזט עס איבער פארן [רב](rav).</string>
+    <string name="term_tisha_bav_postponed">ווען תשעה באב פאלט אויף שבת, ווערט דער תענית אפגעשטופט אויף זונטאג. [ליל טבילה](mikvah_night) וואס פאלט דעמאלט ווערט אויך אפגעשטופט.</string>
     <string name="term_taharas_hamishpacha">די דינים פון [נדה](niddah), [די זיבן ריינע טעג](seven_clean_days) און [טבילה](mikvah), וואס די עפ העלפט נאכפאלגן.</string>
     <string name="term_minhag">דער מנהג וואס א קהילה פירט זיך ווען די פוסקים זענען חולק. די כללים אין דער עפ גייען לויטן מנהג וואס מען קלויבט אויס אין די סעטינגס.</string>
     <string name="term_forty_seah">דער קלענסטער שיעור וואסער וואס א כשר׳ע [מקוה](mikvah) מוז האבן, בערך 330 ביז 575 ליטער לויט די געווענליכע שיעורים. די עפ הייסט נאך דעם.</string>
@@ -938,7 +934,7 @@
     <string name="how_to_today_3_detail">וואס עס קומט יעצט צו פארשרייבן. דריקט דערויף ווען עס פאסירט. א טבילה קען מען פארשרייבן שוין פריער דעם טאג.</string>
     <string name="how_to_today_4">די שורות דערונטער</string>
     <string name="how_to_today_4_detail">וואס עס קומט, און ווען. דריקט אויף א שורה וועגן א טאג צו עפענען יענעם טאג אינעם קאלענדאר, אדער אויף א שורה וועגן א שאלה צו פארשרייבן די תשובה.</string>
-    <string name="how_to_today_note">דאס גלעקל ווייזט די קומענדיגע מעלדונג און די פריערדיגע. א פרעגצייכן נעבן דעם ווארט מיינט אז ס׳איז דא א שאלה פארן [רב](rav). דריקט אויף סיי וועלכן אונטערגעשטראכן ווארט צו זעהן וואס עס מיינט.</string>
+    <string name="how_to_today_note">דאס גלעקל ווייזט די קומענדיגע מעלדונג און די פריערדיגע. דריקט אויף סיי וועלכן אונטערגעשטראכן ווארט צו זעהן וואס עס מיינט.</string>
 
     <string name="how_to_entry">מאכן א רעקארד</string>
     <string name="how_to_entry_1">קוקט איבער דעם סארט</string>
@@ -1015,12 +1011,10 @@
     <string name="how_to_past_periods_3">ביי יעדע קלויבט צי עס האט זיך אנגעהויבן בייטאג אדער ביינאכט</string>
     <string name="how_to_past_periods_4">אויב מען פרעגט אייך וועגן מקוה, ענטפערט, און דריקט "סעיוו"</string>
 
-    <string name="how_to_minhag">איינשטעלן דעם מנהג און דעם רב׳ס תשובות</string>
+    <string name="how_to_minhag">איינשטעלן דעם מנהג</string>
     <string name="how_to_minhag_1">אין סעטינגס, עפנט "מנהג" און קלויבט אייערן</string>
     <string name="how_to_minhag_2">צו טוישן נאר געוויסע כללים, קלויבט "אייגענע: אייערע סעטינגס"</string>
     <string name="how_to_minhag_2_detail">דאס ערשטע מאל הייבט עס אן פונעם מנהג וואס איר האט געהאט. פרעגט דעם [רב](rav) איידער איר טוישט א כלל.</string>
-    <string name="how_to_minhag_3">ווען נעבן "שאלות פארן רב" שטייט א נומער, עפנט עס</string>
-    <string name="how_to_minhag_3_detail">פרעגט אים, און קלויבט וואס ער האט געזאגט. ביז דעמאלט האלט די עפ ווי עס איז יעצט.</string>
 
     <string name="how_to_city">טוישן אייער שטאט</string>
     <string name="how_to_city_1">אין סעטינגס, דריקט אויפן ארט אונטער "ערטער"</string>

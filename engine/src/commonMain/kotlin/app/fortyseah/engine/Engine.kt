@@ -14,6 +14,7 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.WithoutBedikah
+import app.fortyseah.engine.rules.askedEachTime
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.cycleAt
@@ -23,7 +24,6 @@ import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.madeUpFor
-import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
 import app.fortyseah.engine.rules.uncountedDays
@@ -44,7 +44,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 13
+    const val RULES_NUMBER: Int = 14
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -261,7 +261,7 @@ object Engine {
                 val checkFirst = stays && today == date.plusDays(1)
                 val forRav =
                     needed && !asked && !checkFirst &&
-                        (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.openForRav)
+                        (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.askedEachTime)
                 MissingBedikah(
                     cycle.bedikahDayNumber(date),
                     asked,

@@ -1,18 +1,7 @@
 package app.fortyseah.engine.rules
 
-/** What a cell of [PresetTable] may leave to her rav, where her minhag's own sefer settles nothing (ADR 0147). */
-sealed interface LeftToRav {
-    val name: String
-}
-
-/** What only a line sends her to her rav for, as it depends on what happened to her: it has no answer to save. */
-enum class RavLine : LeftToRav {
-    /** Whether a hefsek made after sunset counts for the day that ended. */
-    HEFSEK_AFTER_SUNSET,
-
-    /** Whether the night of day 30, after a period that began by day, moves mikvah night (BB 18 n. טו). */
-    DAY_30_AFTER_A_DAY_ONSET,
-
+/** What a cell of [PresetTable] may leave to her rav: a line of the app's sends her to him, with no answer to save. */
+enum class RavLine {
     /** Whether seven clean days that a flight made shorter are enough. */
     SEVEN_DAYS_END_SOONER,
 
@@ -21,10 +10,10 @@ enum class RavLine : LeftToRav {
 }
 
 /**
- * A question a minhag may leave to her rav, its stricter side kept until he answers (ADRs 0086, 0087 and 0147). Its
- * name is the stored key of his answer: never rename a released one, nor drop one a phone may hold an answer to.
+ * A question an earlier version left to her rav (ADRs 0087 and 0156): his answer that a phone holds stays in force. Its
+ * name is the stored key of that answer: never rename a released one, nor drop one.
  */
-enum class RavQuestion : LeftToRav {
+enum class RavQuestion {
     /** Whether three periods on one weekday set a vest (TK 24:77 to 78). */
     WEEKDAY_VEST,
 
@@ -89,9 +78,6 @@ const val RAV_NOTED = "noted"
 /** Her rav's answer that he is asked each time: the question is raised again, and its stricter side, if any, stands. */
 const val RAV_EACH_TIME = "each-time"
 
-/** The questions [answers] settle: all but those he is to be asked each time, which are raised again. */
-fun settled(answers: Map<RavQuestion, String>): Set<RavQuestion> = answers.filterValues { it != RAV_EACH_TIME }.keys
-
-/** What is open for her rav now: what her base leaves to him, until he settles it, and what he is asked each time. */
-val HalachicSettings.openForRav: Set<LeftToRav>
-    get() = leftToRav + ravAnswers.keys - settled(ravAnswers)
+/** What is raised again each time, by his answer; no other question is raised (ADR 0156). */
+val HalachicSettings.askedEachTime: Set<RavQuestion>
+    get() = ravAnswers.filterValues { it == RAV_EACH_TIME }.keys

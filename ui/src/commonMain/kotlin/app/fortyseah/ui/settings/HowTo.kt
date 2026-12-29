@@ -64,7 +64,7 @@ enum class HowTo(
     ),
     HEBREW_DATES(HowToGroup.CALENDAR, Tab.Calendar, listOf(CardKind.CALENDAR)),
     PAST_PERIODS(HowToGroup.SETTING_UP, cards = listOf(CardKind.PAST_PERIODS), title = Res.string.offer_past_add),
-    MINHAG(HowToGroup.SETTING_UP, cards = listOf(CardKind.MINHAG, CardKind.RAV)),
+    MINHAG(HowToGroup.SETTING_UP, cards = listOf(CardKind.MINHAG)),
     CITY(HowToGroup.SETTING_UP, cards = listOf(CardKind.WHERE)),
     REMINDERS(
         HowToGroup.SETTING_UP,

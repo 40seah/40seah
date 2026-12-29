@@ -27,8 +27,8 @@ data class HalachicSettings(
     /** The values no preset differs on yet, kept off the Custom page and not stored (ADR 0075). */
     val fixed: FixedRules,
     /**
-     * Her rav's answers to the questions left to him (ADR 0087), each one of [SettingsCodec.answersTo]: hers, not the
-     * preset's, so kept whatever the preset, and applied over it by [SettingsCodec.withRavAnswers].
+     * Her rav's answers to the questions once left to him (ADR 0156), each one of [SettingsCodec.answersTo]: hers, not
+     * the preset's, so kept whatever the preset, and applied over it by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
     /** The bedikos of the seven clean days she is reminded of (ADR 0103). Hers, like [ravAnswers]; none until she asks. */
@@ -39,7 +39,7 @@ data class HalachicSettings(
     }
 
     /** What its base leaves to her rav ([PresetTable.leftToRav]). */
-    val leftToRav: Set<LeftToRav> get() = Presets.table.leftToRav(base)
+    val leftToRav: Set<RavLine> get() = Presets.table.leftToRav(base)
 
     /** Only Custom can be edited; a named preset is fixed so that it means the same on every phone. */
     val isEditable: Boolean get() = preset == PresetId.CUSTOM
@@ -493,7 +493,7 @@ data class BedikahPlan(
 
 /** The day a sighting after sunset counts as for the days before the hefsek; vestos count it as night. */
 enum class SightingAfterSunset {
-    /** The day before, until Rabbeinu Tam's bein hashmashos; in it, the day after, with a note to ask a rav. */
+    /** The day before, until Rabbeinu Tam's bein hashmashos; in it, the day after. */
     EARLIER_DAY,
 
     /** The day after. */

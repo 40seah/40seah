@@ -35,11 +35,11 @@ enum class Action(
 }
 
 /**
- * What Today names of the period in progress, by any of its [flags] and by [with] too if it has one: first a mikvah too
+ * What Today names of the period in progress, by its [flag] and by [with] too if it has one: first a mikvah too
  * early or a hefsek that was none, then what a rav is asked, then the rest.
  */
 enum class Caution(
-    vararg val flags: FlagKind,
+    val flag: FlagKind,
     private val with: FlagKind? = null,
     /** It is about mikvah night itself. */
     val onMikvahNight: Boolean = false,
@@ -54,10 +54,8 @@ enum class Caution(
         onMikvahNight = true,
         onlyWhenFlaggedTonight = true,
     ),
-    HEFSEK_LATE_ASK_RAV(FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV),
     MOVED_ONTO_DAY_31(
         FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
-        FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV,
         with = FlagKind.DAY_31_ON_MIKVAH_NIGHT,
         onMikvahNight = true,
     ),
@@ -65,8 +63,6 @@ enum class Caution(
     ONAH_ON_MIKVAH_NIGHT(FlagKind.ONAH_ON_MIKVAH_NIGHT, onMikvahNight = true),
     VEST_ON_MIKVAH_NIGHT_ASK_RAV(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, onMikvahNight = true),
     TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, onMikvahNight = true),
-    MOVED_FOR_ONAH_ASK_RAV(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV),
-    BEIN_HASHMASHOS_ASK_RAV(FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV),
     HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
     OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, onMikvahNight = true),
     VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, onMikvahNight = true),
@@ -78,7 +74,7 @@ enum class Caution(
 
     internal fun calledFor(flags: List<Flag>): Boolean {
         val kinds = flags.map { it.kind }
-        return this.flags.any(kinds::contains) && (with == null || with in kinds)
+        return flag in kinds && (with == null || with in kinds)
     }
 
     companion object {
@@ -289,7 +285,7 @@ data class TodayView(
     val afterBedikah: Boolean = false,
     /** Where things stand, before a note took its place: the day card's line. */
     val standing: StatusLine? = lines.firstOrNull(),
-    /** The app took the stricter side of a question her rav has not answered (ADR 0087): a mark asks her to ask him. */
+    /** A question her rav is to be asked each time came up (ADR 0156): a mark asks her to ask him. */
     val askRav: Boolean = false,
 ) {
     /** The status word and the glow behind the button: permitted, or separated in the color of why. */

@@ -9,7 +9,6 @@ import app.fortyseah.engine.rules.FailedTry
 import app.fortyseah.engine.rules.FixedRules
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
-import app.fortyseah.engine.rules.LeftToRav
 import app.fortyseah.engine.rules.MikvahNightAfterRestDay
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MovedOntoYomTov
@@ -21,7 +20,6 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.engine.rules.SightingAfterSunset
 import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.engine.rules.WithoutBedikah
@@ -73,7 +71,7 @@ internal class SeparationWalk(
     private val openFrom: Instant?,
     private val mikvahPlaces: Map<String, Place>?,
     private val blockedNights: Map<OnahSlot, List<Reason>>?,
-    private val openForRav: Set<LeftToRav>,
+    private val leftToRav: Set<RavLine>,
     private val flags: MutableSet<Flag>,
     private val record: VestRecord,
     private val onMikvahNight: MikvahNightOnahs,
@@ -218,22 +216,11 @@ internal class SeparationWalk(
         val e = item.entry
         entryDays[e.id] = item.day
         val inDoubt = e.type == EntryType.SIGHTING && sep.dayInDoubt(item.moment)
-        if (inDoubt) {
-            // In Rabbeinu Tam's bein hashmashos a rav is asked (BB 14:3 n. ז), as where the day itself is open.
-            val asks =
-                sep.sightingAfterSunset == SightingAfterSunset.EARLIER_DAY ||
-                    RavQuestion.SIGHTING_AFTER_SUNSET in openForRav
-            val kind =
-                when {
-                    asks -> FlagKind.BEIN_HASHMASHOS_SIGHTING_ASK_RAV
-                    ves.beinHashmashosSighting == BeinHashmashosSighting.NIGHT_ONLY -> FlagKind.BEIN_HASHMASHOS_SIGHTING
-                    else -> null
-                }
-            kind?.let { flags += Flag(it, e.at, e.id) }
+        if (inDoubt && ves.beinHashmashosSighting == BeinHashmashosSighting.NIGHT_ONLY) {
+            flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
         }
-        // Only where the options part: a first sighting before Rabbeinu Tam's bein hashmashos (BB 14:3 to 4).
-        val parts = state == PeriodKind.PERMITTED && !item.moment.isRabbeinuTamBeinHashmashos
-        if (inDoubt && parts && sep.sightingAfterSunset == SightingAfterSunset.LATER_DAY) {
+        // Only a first sighting has days before the hefsek (BB 14:4).
+        if (inDoubt && state == PeriodKind.PERMITTED) {
             flags += Flag.ask(RavQuestion.SIGHTING_AFTER_SUNSET, e.at, e.id)
         }
         when (state) {
@@ -371,8 +358,7 @@ internal class SeparationWalk(
         }
         if (day != meant) {
             // After the night began, at sunset, and not counted for the day that ended.
-            val asks = RavLine.HEFSEK_AFTER_SUNSET in openForRav
-            flags += Flag(if (asks) FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV else FlagKind.HEFSEK_AFTER_SUNSET, e.at, e.id)
+            flags += Flag(FlagKind.HEFSEK_AFTER_SUNSET, e.at, e.id)
         }
         entryDays[e.id] = EntryDay(day)
         // Another hefsek after the first: she counts anew from it (Code of Jewish Family Purity, p. 33).
@@ -448,7 +434,7 @@ internal class SeparationWalk(
         val sevenDaysEnd = dayEnd.nightfall
         dropMikvahNightQuestions(current)
         // Nightfall ending day 7 sooner here, in another time zone, than at the hefsek's place.
-        if (RavLine.SEVEN_DAYS_END_SOONER in openForRav) {
+        if (RavLine.SEVEN_DAYS_END_SOONER in leftToRav) {
             val atHefsek = daySeven(sevenDays, e.place)
             val approximate = dayEnd.isApproximate || atHefsek.isApproximate
             if (soonerOnAnotherClock(timesAt, sevenDaysEnd, e.place, atHefsek.nightfall, approximate)) {
@@ -507,7 +493,7 @@ internal class SeparationWalk(
 
             // A Yom Tov night a vest's onah keeps her from anyway asks no question of its own.
             blocking != null -> {
-                onMikvahNight.moveNote(blocking) to onMikvahNight.blockingQuestions(blocking)
+                FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH to onMikvahNight.blockingQuestions(blocking)
             }
 
             ontoYomTov -> {

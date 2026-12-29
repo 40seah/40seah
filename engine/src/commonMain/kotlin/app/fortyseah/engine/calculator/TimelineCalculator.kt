@@ -12,10 +12,10 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VestStart
+import app.fortyseah.engine.rules.askedEachTime
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.rules.meantDate
-import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
@@ -47,14 +47,14 @@ internal class TimelineCalculator(
         val sep = settings.separation
         val ves = settings.vestos
         val fixed = settings.fixed
-        val openForRav = settings.openForRav
+        val askedEachTime = settings.askedEachTime
         // In the order raised; the same flag raised twice is kept once.
         val flags = LinkedHashSet<Flag>()
         val windows = OnahWindows(clock, settings.onahTimes, place)
         val months = MonthDates(clock)
         val beinonis = BeinonisCount(ves, fixed, clock, months)
         val record = VestRecord(ves, clock, windows, flags)
-        val onMikvahNight = MikvahNightOnahs(sep, ves, beinonis, openForRav, flags)
+        val onMikvahNight = MikvahNightOnahs(sep, ves, beinonis, flags)
 
         /** Starts over, with what this pass found: the nights blocked, the open cycle's start, the mikvahs' places. */
         fun again(
@@ -94,7 +94,7 @@ internal class TimelineCalculator(
                 openFrom,
                 mikvahPlaces,
                 blockedNights,
-                openForRav,
+                settings.leftToRav,
                 flags,
                 record,
                 onMikvahNight,
@@ -136,7 +136,8 @@ internal class TimelineCalculator(
         }
         onMikvahNight.flag(cycles, vestos.onahs)
         bedikos.flagBeforeSunrise(cycles)
-        val builder = OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis, openForRav)
+        val builder =
+            OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis, settings.leftToRav)
         val kept = onMikvahNight.withoutSetAside(cycles, vestos.onahs)
         // A bedikah that alone is asked for on a day is asked for on an onah she keeps then too.
         val withChecks = kept.mapValues { (slot, reasons) -> reasons + vestos.checks[slot].orEmpty() }
@@ -154,8 +155,8 @@ internal class TimelineCalculator(
                     .filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(cycles, i) > rangeStart },
             flags =
                 flags
-                    // A question only where her minhag leaves it to her rav, and until he answers (ADRs 0086, 0087).
-                    .filter { it.question == null || it.question in openForRav }
+                    // A question only where her rav answered that he is to be asked each time (ADR 0156).
+                    .filter { it.question == null || it.question in askedEachTime }
                     .filter { it.at >= rangeStart && it.at < rangeEnd }
                     .sortedBy { it.at },
             vestosPaused = record.paused,

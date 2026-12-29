@@ -203,6 +203,9 @@ class AppModel(
 
             CardKind.CUSTOM -> settings.halachic().isEditable
 
+            // Only for a phone that holds an answer from an earlier version (ADR 0156).
+            CardKind.RAV -> settings.halachic().ravAnswers.isNotEmpty()
+
             CardKind.SHARING -> sharing != null
 
             CardKind.SHARE_AGREE -> !viewing && sharing?.goesOn == false
