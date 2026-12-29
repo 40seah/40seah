@@ -147,7 +147,7 @@ enum class CardKind(
     AUTO_SAVE(Res.string.settings_auto_save, LineIcon.TIMER),
     BEDIKOS(Res.string.settings_bedikos, LineIcon.CHECK),
 
-    /** The questions for her rav and his answers (ADR 0087). */
+    /** Her rav's answers, and what he is to be asked each time (ADR 0162). */
     RAV(Res.string.settings_rav, LineIcon.QUESTION),
 
     /** The Zmanim settings page (ADR 0042): its rows open [Card.Zman] cards. */

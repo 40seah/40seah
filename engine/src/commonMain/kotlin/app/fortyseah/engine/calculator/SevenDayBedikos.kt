@@ -30,7 +30,7 @@ internal class SevenDayBedikos(
 
     /**
      * Days already over (an entry was made on a later Hebrew day) whose recorded bedikos all count for no day, too
-     * early or late, where [SeparationRules.missedBedikahDay] asks her: missed too, the stricter side. Only day 1 and the last move it.
+     * early or late, where [SeparationRules.missedBedikahDay] asks her: missed too, but no night that stays moves.
      */
     val overUncounted: Set<LocalDate> =
         if (sep.missedBedikahDay.asksHer) {
@@ -40,9 +40,12 @@ internal class SevenDayBedikos(
             emptySet()
         }
 
-    /** Days of the seven days she said she did not check on, with [overUncounted], where the setting asks her. */
-    val missedDays: Set<LocalDate> =
-        if (sep.missedBedikahDay.asksHer) clock.missedBedikahDates(entries) + overUncounted else emptySet()
+    /** Days of the seven days she said she did not check on, where the setting asks her. */
+    val saidMissed: Set<LocalDate> =
+        if (sep.missedBedikahDay.asksHer) clock.missedBedikahDates(entries) else emptySet()
+
+    /** The days that count as missed: [saidMissed] and [overUncounted]. */
+    val missedDays: Set<LocalDate> = saidMissed + overUncounted
 
     /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting. */
     fun flagBeforeSunrise(cycles: List<Cycle>) {

@@ -128,8 +128,10 @@ fun SettingsScreen(
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))
             Opens(CardKind.ZMANIM)
-            val asks = remember(revision) { model.calendar.ravQuestions().size }
-            Opens(CardKind.RAV, asks.toString().takeIf { asks > 0 })
+            if (model.offers(CardKind.RAV)) {
+                val asks = remember(revision) { model.calendar.ravQuestions().size }
+                Opens(CardKind.RAV, asks.toString().takeIf { asks > 0 })
+            }
             PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
         }
         Section(stringResource(Res.string.section_places)) {
@@ -527,7 +529,7 @@ private fun RuleSections(
     Section(stringResource(Res.string.group_times)) {
         CalendarTimeRows(settings.time) { model.pages.open(Card.Zman(it)) }
     }
-    // A rule this preset leaves to her rav, or that he answered, is changed only on the questions page (ADR 0087).
+    // A rule her rav answered is changed only on the questions page (ADR 0162).
     RulesByTopic(SettingsCodec.rules.filter { !it.setByRav(settings) }) { rule ->
         RuleRow(settings, rule, onClick = rule.ownCard(settings)?.let { { model.pages.open(it) } })
     }

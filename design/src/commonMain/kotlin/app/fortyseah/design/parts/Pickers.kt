@@ -248,7 +248,7 @@ fun <T> ChoiceDialog(
         confirmButton = { CancelButton { onDone(null) } },
         title = { Text(title) },
         text = {
-            Column(Modifier.selectableGroup()) {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 note?.let { Text(plainTerms(it), Modifier.padding(bottom = Space.Small)) }
                 choices.forEach { (value, label) ->
                     val chosen = value == selected

@@ -3,9 +3,10 @@
 - Status: Accepted; amends [0041](0041-presets-as-layers-bneh-beisecha.md); amended by
   [0048](0048-two-presets-offered-for-now.md), [0083](0083-every-preset-in-one-table.md),
   [0085](0085-the-chabad-preset.md), [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md),
-  [0147](0147-each-minhag-follows-its-own-sefer.md) and
-  [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md), and by
-  [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md)
+  [0147](0147-each-minhag-follows-its-own-sefer.md),
+  [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md),
+  [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md) and
+  [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md)
 - Date: 2026-12-15
 
 ## Context

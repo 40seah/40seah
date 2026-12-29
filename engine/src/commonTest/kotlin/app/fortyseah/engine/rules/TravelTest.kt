@@ -9,6 +9,7 @@ import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.at
 import app.fortyseah.testing.chassidishClock
+import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.nightfall
@@ -38,10 +39,19 @@ class TravelTest {
     private fun History.timelineAt(
         where: Place,
         preset: PresetId = PresetId.CHASSIDISH,
-    ): Timeline = timeline(Presets.of(preset), LocalDate(2026, 11, 25), LocalDate(2027, 12, 31), where)
+    ): Timeline = timelineAt(where, Presets.of(preset))
+
+    private fun History.timelineAt(
+        where: Place,
+        settings: HalachicSettings,
+    ): Timeline = timeline(settings, LocalDate(2026, 11, 25), LocalDate(2027, 12, 31), where)
 
     /** The timeline by a preset that leaves seven days that end sooner to her rav. */
     private fun History.askedAt(where: Place) = timelineAt(where, PresetId.SHULCHAN_ARUCH)
+
+    /** As [askedAt], by Custom, where a vest's onah moves mikvah night. */
+    private val askedAndMoves =
+        customSeparation(PresetId.SHULCHAN_ARUCH) { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES) }
 
     private fun nightfall(place: Place) = nightfall(mikvahEvening, place)
 
@@ -116,7 +126,7 @@ class TravelTest {
     fun aHefseksOwnCheckStaysWhereItWasRecorded() {
         // Friday 4 December: after sunset in Brooklyn.
         val h = sampleSighting().apply { hefsek("2026-12-04T16:40") }
-        assertTrue(FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV in h.timelineAt(TestPlaces.jerusalem).flagKinds())
+        assertTrue(FlagKind.HEFSEK_AFTER_SUNSET in h.timelineAt(TestPlaces.jerusalem).flagKinds())
     }
 
     @Test
@@ -197,8 +207,6 @@ class TravelTest {
         assertEquals(true, visiting.preparation?.after)
     }
 
-    private fun Timeline.asksAsAVisitor() = RavQuestion.YOM_TOV_FOR_A_VISITOR in ravQuestions()
-
     /** The night of the last day of Pesach 5787, a Thursday, is Yom Tov abroad only (YT 200 n. כז, pp. תרה to תרו). */
     @Test
     fun aWomanFromEretzYisraelPreparesAbroadOnTheSecondNightItselfForROvadiaYosef() {
@@ -208,7 +216,6 @@ class TravelTest {
         val beforeYomTov = MikvahPreparation(LocalDate(2027, 4, 27), yomTov = true)
         val roy = abroad(PresetId.OVADIA_YOSEF)
         assertEquals(beforeYomTov.copy(thatNight = true), roy.cycles.last().preparation)
-        assertFalse(roy.asksAsAVisitor())
         // The note before Yom Tov names the night by either, and says when she prepares.
         listOf(PresetId.OVADIA_YOSEF to true, PresetId.MORDECHAI_ELIYAHU to false).forEach { (preset, thatNight) ->
             val eve = TestPlaces.brooklyn.at("2027-04-27T12:00")
@@ -232,7 +239,6 @@ class TravelTest {
         // Before Yom Tov, like the women there: Yom Tov Sheni Kehilchaso 3:31; Maamar Mordechai, Moadim 66:36.
         listOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_ELIYAHU).forEach {
             assertEquals(beforeYomTov, abroad(it).cycles.last().preparation, it.key)
-            assertFalse(abroad(it).asksAsAVisitor(), it.key)
         }
         // Her rav's answer that he settled it, from before the rule was a setting, keeps to where she is.
         val noted =
@@ -254,14 +260,12 @@ class TravelTest {
                 val abroad =
                     mikvahDue(daySeven, TestPlaces.jerusalem).timelineAt(TestPlaces.brooklyn, PresetId.OVADIA_YOSEF)
                 assertEquals(MikvahPreparation(eve, yomTov = true), abroad.cycles.last().preparation)
-                assertFalse(abroad.asksAsAVisitor())
             }
         // He writes of a visit abroad only.
         val fromAbroad =
             mikvahDue(LocalDate(2027, 4, 28))
                 .timelineAt(TestPlaces.jerusalem, PresetId.OVADIA_YOSEF)
         assertNull(fromAbroad.cycles.last().preparation)
-        assertTrue(fromAbroad.asksAsAVisitor())
     }
 
     @Test
@@ -324,12 +328,12 @@ class TravelTest {
     @Test
     fun aVestOnahStillMovesMikvahNightAfterTravel() {
         val h = movedByAVestOnah()
-        val timeline = h.askedAt(TestPlaces.jerusalem)
+        val timeline = h.timelineAt(TestPlaces.jerusalem, askedAndMoves)
         val moved = timeline.cycles.last().mikvahNightDate
         assertTrue(moved != null && moved > LocalDate(2026, 12, 27))
         assertEquals(
             h
-                .askedAt(TestPlaces.brooklyn)
+                .timelineAt(TestPlaces.brooklyn, askedAndMoves)
                 .cycles
                 .last()
                 .mikvahNightDate,
@@ -342,9 +346,9 @@ class TravelTest {
     }
 
     /** What Today shows an hour into mikvah night, in Jerusalem, with no bedikah recorded. */
-    private fun History.onMikvahNightInJerusalem(): List<StatusLine> {
-        val night = askedAt(TestPlaces.jerusalem).cycles.last().mikvahNight!!
-        return snapshot(night + 1.hours, askedAndReminded, where = TestPlaces.jerusalem).today.view.lines
+    private fun History.onMikvahNightInJerusalem(settings: HalachicSettings): List<StatusLine> {
+        val night = timelineAt(TestPlaces.jerusalem, settings).cycles.last().mikvahNight!!
+        return snapshot(night + 1.hours, settings, where = TestPlaces.jerusalem).today.view.lines
     }
 
     /** The settings of [askedAt], for a woman reminded of every bedikah. */
@@ -352,10 +356,10 @@ class TravelTest {
 
     @Test
     fun theSevenDaysEndingSoonerStandsBesideTheQuestionOnlyOnAMikvahNightNotMoved() {
-        val kept = sampleSeparation().onMikvahNightInJerusalem()
+        val kept = sampleSeparation().onMikvahNightInJerusalem(askedAndReminded)
         assertTrue(kept[0] is StatusLine.BedikahMissing, "$kept")
         assertEquals(StatusLine.Cautioned(Caution.SEVEN_DAYS_END_SOONER_HERE), kept[1])
-        val moved = movedByAVestOnah().onMikvahNightInJerusalem()
+        val moved = movedByAVestOnah().onMikvahNightInJerusalem(askedAndMoves.copy(bedikos = EVERY_BEDIKAH))
         assertTrue(moved.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$moved")
         assertTrue(moved.none { it is StatusLine.Cautioned }, "$moved")
     }

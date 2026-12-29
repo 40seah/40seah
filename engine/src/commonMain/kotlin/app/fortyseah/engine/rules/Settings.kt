@@ -27,8 +27,8 @@ data class HalachicSettings(
     /** The values no preset differs on yet, kept off the Custom page and not stored (ADR 0075). */
     val fixed: FixedRules,
     /**
-     * Her rav's answers to the questions left to him (ADR 0087), each one of [SettingsCodec.answersTo]: hers, not the
-     * preset's, so kept whatever the preset, and applied over it by [SettingsCodec.withRavAnswers].
+     * Her rav's answers to the questions once left to him (ADR 0162), each one of [SettingsCodec.answersTo]: hers, not
+     * the preset's, so kept whatever the preset, and applied over it by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
     /** The bedikos of the seven clean days she is reminded of (ADR 0103). Hers, like [ravAnswers]; none until she asks. */
@@ -39,7 +39,7 @@ data class HalachicSettings(
     }
 
     /** What its base leaves to her rav ([PresetTable.leftToRav]). */
-    val leftToRav: Set<LeftToRav> get() = Presets.table.leftToRav(base)
+    val leftToRav: Set<RavLine> get() = Presets.table.leftToRav(base)
 
     /** Only Custom can be edited; a named preset is fixed so that it means the same on every phone. */
     val isEditable: Boolean get() = preset == PresetId.CUSTOM
@@ -408,19 +408,27 @@ enum class BedikahFrom {
 enum class MissedBedikahDay(
     /** She is asked whether she checked; until she answers it is taken as done. */
     val asksHer: Boolean = true,
-    /** With a bedikah at most so many days before the night after the last day, missing that day changes nothing. */
+    /** With a bedikah at most so many days before the night after the last day, one after it makes up for it ([madeUpFor]). */
     val withinDays: Int?,
+    /** What missing the last day does hangs on the bedikos of other days. */
+    val byOtherDays: Boolean = withinDays != null,
 ) {
-    /** If she missed it, a day is added (BB 16:1 to 2). */
+    /** If she missed it, a day is added. */
     ADD_A_DAY(withinDays = null),
 
-    /** As [ADD_A_DAY], but day 7 only with a bedikah on a day between; if not, as [RECOUNT] (SSH 196:4:5 to 7). */
-    ADD_A_DAY_IF_CHECKED_BETWEEN(withinDays = null),
+    /**
+     * As [ADD_A_DAY], but day 7 only with a bedikah on a day between; if not, as [RECOUNT] (BB 16, Shaar Habayis
+     * s.k. ד*; SSH 196:4:5 to 7).
+     */
+    ADD_A_DAY_IF_CHECKED_BETWEEN(withinDays = null, byOtherDays = true),
 
     /** If she missed it, the seven days start again after it (TH 2, 13:5). */
     RECOUNT(withinDays = null),
 
-    /** As [RECOUNT], but for day 7 [withinDays] of a bedikah: she checks that night, before the mikvah (DTH 14 n. א). */
+    /**
+     * As [RECOUNT], but for day 7 [withinDays] of a bedikah, where one that night, before the mikvah, or the next
+     * day makes up for it (DTH 14 n. א).
+     */
     RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS(withinDays = 5),
 
     /** A note to ask a rav. */
@@ -493,7 +501,7 @@ data class BedikahPlan(
 
 /** The day a sighting after sunset counts as for the days before the hefsek; vestos count it as night. */
 enum class SightingAfterSunset {
-    /** The day before, until Rabbeinu Tam's bein hashmashos; in it, the day after, with a note to ask a rav. */
+    /** The day before, until Rabbeinu Tam's bein hashmashos; in it, the day after. */
     EARLIER_DAY,
 
     /** The day after. */
