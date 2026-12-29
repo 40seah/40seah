@@ -616,7 +616,7 @@
     <string name="notify_separated_shabbos">אפגעשיידט גאנץ שבת</string>
     <string name="notify_separated_yomtov">אפגעשיידט גאנץ יום טוב</string>
     <string name="notify_separated_part">אפגעשיידט פון %1$s ביז %2$s</string>
-    <string name="notify_bedikah_in_part">מותר נאר אויב די בדיקה איז ריין, פון %1$s ביז %2$s</string>
+    <string name="notify_bedikah_in_part">מותר, אבער נאר אויב די בדיקה איז ריין, פון %1$s ביז %2$s</string>
     <string name="notify_hefsek_before_candles">הפסק טהרה פאר ליכט צינדן</string>
     <string name="yomtov">יום טוב</string>
     <string name="motzei_yom_tov">מוצאי יום טוב</string>

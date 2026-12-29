@@ -42,6 +42,7 @@ import app.fortyseah.testing.sevenDaysCheckedOn
 import app.fortyseah.testing.sunset
 import app.fortyseah.testing.tenthsFromShevat
 import app.fortyseah.ui.model.BedikahTick
+import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.TickState
@@ -1188,12 +1189,24 @@ class AppModelTest {
         model.entry.press(Action.MIKVAH)
         model.entry.pickType(EntryType.BEDIKAH)
         assertEquals(now to WhenWasIt.Known, assertNotNull(model.entry.draft).run { at to asked })
+        val offered = listOf(BedikahSlot.BeforeMikvah, BedikahSlot.AfterOnah)
+        assertEquals(offered, assertNotNull(model.entry.draft).slots)
+        // Moved to day 7 itself, it is one of that day's again.
+        model.entry.pickSlot(BedikahSlot.BeforeMikvah)
+        model.entry.pickClock(LocalTime(10, 0))
+        val moved = assertNotNull(model.entry.draft)
+        assertEquals(DAY_SLOTS + BedikahSlot.AfterOnah to null, moved.slots to moved.slot)
         model.entry.cancel()
         model.bedikos.tapBedikah(open)
         val made = todayTicks().single()
         assertEquals(TickState.DONE, made.state)
         assertEquals(now to BedikahSlot.BeforeMikvah, assertNotNull(made.entry).run { at to bedikahSlot })
         assertTrue(todayLines().none { it is StatusLine.BedikahMissing })
+        model.entry.openEntry(assertNotNull(made.entry).id)
+        assertEquals(offered, assertNotNull(model.entry.draft).slots)
+        val chips = textsDrawn { EntryShot(model) }
+        assertTrue("Before the mikvah" in chips && "Morning" !in chips, "$chips")
+        model.entry.cancel()
         // Done after 12 AM it is of the next day's date, and shows all the same.
         now = history.at("2027-01-16T01:00")
         assertEquals(TickState.DONE, todayTicks().single().state)

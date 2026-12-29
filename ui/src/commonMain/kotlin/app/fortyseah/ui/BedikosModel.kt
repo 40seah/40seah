@@ -130,7 +130,7 @@ class BedikosModel internal constructor(
             )
     }
 
-    /** The choice of bedikah [slot]'s usual time on [day] once it is over; null for one done now, or after an onah. */
+    /** The choice of bedikah [slot]'s usual time on [day] once it is over; null for one done now, or of no day. */
     private fun usualOf(
         slot: BedikahSlot,
         day: LocalDate,

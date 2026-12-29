@@ -769,7 +769,7 @@ enum class AfterMiscarriage(
     /** After this many days, from the night of her last period's mikvah as day 1, it is like a birth ([AfterBirth]). */
     private val likeABirthAfterDays: Int?,
 ) {
-    /** A vest kavua of a date from before it, at once: she soon sees again (SSH p. 38; Heichalei Deah pp. 60 to 61). */
+    /** One of a date or a weekday from before it, at once: she soon sees again (SSH p. 38; Heichalei Deah pp. 60 to 61). */
     KAVUA_AT_ONCE(null),
 
     /** The same, but after forty days it is like a birth (NG Niddah 112:5; TK 24:101). */

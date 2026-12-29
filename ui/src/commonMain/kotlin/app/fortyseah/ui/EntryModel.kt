@@ -17,6 +17,7 @@ import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.Waiting
@@ -63,8 +64,10 @@ data class EntryDraft(
     val outcome: ShailahOutcome = ShailahOutcome.PENDING,
     /** Her own [kind] and [outcome], while its moment allows only spotting, to come back with another moment. */
     val picked: Pair<ShailahKind?, ShailahOutcome>? = null,
-    /** For a bedikah, or a shailah about one: which of the day's it is, or the one after an onah. */
+    /** For a bedikah, or a shailah about one: which of [slots] it is. */
     val slot: BedikahSlot? = null,
+    /** The bedikos one of its moment can be: the day's own or, where one makes up for day 7, the one before the mikvah. */
+    val slots: List<BedikahSlot> = DAY_SLOTS + BedikahSlot.AfterOnah,
     /** The week page opened it for today's bedikah: while it is about one, there is nothing to ask in any city. */
     val forTodaysBedikah: Boolean = false,
     /**
@@ -118,8 +121,17 @@ class EntryModel internal constructor(
         internal set(value) {
             if (held == null && value != null) pages.opened.push(Page.Entry)
             if (held != null && value == null) pages.opened.close(Page.Entry)
-            held = value?.withKinds(held)
+            held = value?.withKinds(held)?.withSlots(held)
         }
+
+    /** This entry with the bedikos one of its moment can be, worked out anew once that is another than [before]'s. */
+    private fun EntryDraft.withSlots(before: EntryDraft?): EntryDraft {
+        if (!aboutBedikah || (before?.aboutBedikah == true && before.at == at && before.place == place)) return this
+        val then = calendar.snapshotOf(place, at, calendar.entriesBut(editing)).today
+        val days = if (then.checksBeforeMikvah) listOf(BedikahSlot.BeforeMikvah) else DAY_SLOTS
+        val offered = (days + BedikahSlot.AfterOnah + listOfNotNull(editing?.bedikahSlot)).distinct()
+        return copy(slots = offered, slot = slot?.takeIf { it in offered })
+    }
 
     /**
      * This entry with what a shailah of its moment can be about, worked out anew once that is another than [before]'s.
@@ -504,8 +516,8 @@ class EntryModel internal constructor(
     }
 
     /**
-     * The bedikah a new [d] most likely fills when none was picked: the one after an onah while it is needed, else
-     * the first of its day still open. Null for other entries.
+     * The bedikah a new [d] most likely fills when none was picked: the one after an onah while it is needed, or
+     * before the mikvah while it is, else the first of its day still open. Null for other entries.
      */
     private fun likelySlot(d: EntryDraft): BedikahSlot? {
         if (!d.aboutBedikah) return null

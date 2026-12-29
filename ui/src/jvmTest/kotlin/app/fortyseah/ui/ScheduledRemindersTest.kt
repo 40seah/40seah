@@ -136,18 +136,17 @@ class ScheduledRemindersTest {
         runBlocking {
             // Friday, December 11, 2026, 4:12 PM to Shabbos 7:15 AM in New York.
             val span = Instant.parse("2026-12-11T21:12:00Z")..<Instant.parse("2026-12-12T12:15:00Z")
-            val status = ReminderText.RestStatus(false, RestState.SeparatedPart(listOf(span)), hefsekDue = false)
-            val reminder = Reminder(ReminderKind.REST_STATUS, span.start, status, span.endExclusive)
-            val text = reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
-            assertEquals("Apart from Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn", text.text)
-            val bedikah = ReminderText.RestStatus(false, RestState.AllPermitted, hefsekDue = false, bedikahIn = span)
-            assertEquals(
-                "Permitted only after a clean bedikah, from Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn",
-                reminderText(reminder.copy(text = bedikah), NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
-                    .text
-                    .lines()
-                    .last(),
-            )
+            val apart = ReminderText.RestStatus(false, RestState.SeparatedPart(listOf(span)), hefsekDue = false)
+
+            suspend fun said(status: ReminderText.RestStatus) =
+                Reminder(ReminderKind.REST_STATUS, span.start, status, span.endExclusive)
+                    .let { reminderText(it, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn").text }
+            val part = "Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn"
+            assertEquals("Apart from $part", said(apart))
+            // A bedikah alone in it leaves no "Permitted all Shabbos" above its line.
+            val checked = "Permitted, but only after a clean bedikah from $part"
+            assertEquals(checked, said(apart.copy(state = RestState.AllPermitted, bedikahIn = span)))
+            assertEquals("Apart from $part\n$checked", said(apart.copy(bedikahIn = span)))
         }
 
     @Test

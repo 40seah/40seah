@@ -57,7 +57,7 @@ data class TodayState(
     val dayName: DayName,
     val hebrewDate: HebrewLocalDate,
     val place: Place,
-    /** The bedikos to check off in the seven days, or the one after an onah; none otherwise. */
+    /** The bedikos to check off in the seven days, after an onah or before the mikvah; none otherwise. */
     val ticks: List<BedikahTick> = emptyList(),
     /** The [ticks] are of a day of the seven days, or it has none: the week page is open to her. */
     val inSevenDays: Boolean = false,

@@ -136,7 +136,9 @@ suspend fun reminderText(
                     when (val state = text.state) {
                         RestState.AllPermitted -> {
                             val yomTov = Res.string.notify_permitted_yomtov
+                            // Not all of it where part waits for a bedikah: that line says both.
                             getString(if (text.yomTov) yomTov else Res.string.notify_permitted_shabbos)
+                                .takeIf { text.bedikahIn == null }
                         }
 
                         RestState.AllSeparated -> {

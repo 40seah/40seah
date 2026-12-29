@@ -1163,10 +1163,10 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 
 ### `vestos.after-a-miscarriage`: A vest kavua after a miscarriage
 
-- `chassidish`: A vest kavua of a date from before it is kept right away, any other from the next period; after day 40 of the pregnancy it is like a birth, and vestos stop for 24 months (`LIKE_A_BIRTH_AFTER_40_DAYS`) **(ADR 0150)**. The days are counted from the mikvah night of her last period before it, that night's day as day 1. With none entered they are not known, and it is not like a birth **(cautious default)**
+- `chassidish`: A vest kavua of a date or a weekday from before it is kept right away, any other from the next period; after day 40 of the pregnancy it is like a birth, and vestos stop for 24 months (`LIKE_A_BIRTH_AFTER_40_DAYS`) **(ADR 0150)**. The days are counted from the mikvah night of her last period before it, that night's day as day 1. With none entered they are not known, and it is not like a birth **(cautious default)**
   - Who holds it: NG Niddah 112:5, p. תתקפב [52834:438] ("המפלת דינה כמינקת לענין דיני ווסתות כל כ"ד חודש. וה"מ שהפילה אחר ארבעים יום, אבל הפילה קודם מ' יום אין דינה כמינקת"), from the Sidrei Taharah, the Kreisi uPleisi and others (n. ה); "מחשבין מליל טבילה האחרונה": 112:3, p. תתקפא [437], where she had a regular vest: its n. ג ("וכן נתפשט ההוראה"); by days, not by hours: there, 112:4 with n. ד, who leaves it in doubt and leans to days. Within the 24 months after a birth, those months go on even after a miscarriage before day 40: 112:6
   - Who holds otherwise: Never like a birth: as General Ashkenazi
-- `general-ashkenazi`: A vest kavua of a date from before it is kept right away, any other from the next period, however long the pregnancy was (`KAVUA_AT_ONCE`) **(ADR 0150)**
+- `general-ashkenazi`: A vest kavua of a date or a weekday from before it is kept right away, any other from the next period, however long the pregnancy was (`KAVUA_AT_ONCE`) **(ADR 0150)**
   - Who holds it: SSH p. לא [38] ("וכ"ש דאין להקל במפלת שממהרת לראות", after a birth today being kept lechumra); that a haflagah has nothing to be counted from before the next period: there, on a pregnancy
   - Who holds otherwise: Like a birth after day 40: as Chassidish
 - `chabad`: As Chassidish (`LIKE_A_BIRTH_AFTER_40_DAYS`) **(ADR 0150)**
@@ -1361,7 +1361,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `ovadia-yosef`: A vest kavua like any other (`FULL`), as its own posek rules; live here, as blood on a bedikah is not a sighting in this preset **(owner's decision, ADR 0086: the preset follows its own posek)**
   - Who holds it: TH 1, 8:37, p. תפח [538] ("הרי הן כראיות וסת לכל דבר"); THK 8:46, p. קיד [113]; THK 16:7, p. רלו [235] ("הרי היא קובעת וסת מחמת ראיה זו")
   - Who holds otherwise: Kept only lechumra (`LECHUMRA`): the root's, moot there. Once it sets no vest, and after three periods each with one, the onah before each vest is kept: TH 1, 2:3 note; THK 2:8, p. ל [29] (`vestos.bedikah-blood`)
-- `mordechai-eliyahu`: Sets a vest for a bedikah alone (`BEDIKAH_THAT_DAY`): on its day she checks, and when that is clean she is permitted, with no onah kept; three times clean, it is over **(ADR 0150)**
+- `mordechai-eliyahu`: Sets a vest for a bedikah alone (`BEDIKAH_THAT_DAY`): on its day she checks, and when that is clean she is permitted, with no onah kept; three times clean, it is over **(ADR 0150)**. On an onah kept for another vest she checks too, and stays apart after it until she has **(inferred)**
   - Who holds it: DT pp. כז to כח [161506:36 to 37] ("אם ראתה ג' פעמים ביום מסוים ע"י בדיקה, צריכה לבדוק את עצמה כשיבוא שוב אותו היום, ואם תהיה נקיה תהא מותרת. (ואינה צריכה להמתין עונה כמו בוסת הקפיצות)"); DTH 7:25, p. 107 [642878:105] ("נקבע לה וסת לבדיקות וימים"), and 7:65, p. 121 [119], that a vest of this kind leaves onah beinonis kept
   - Who holds otherwise: Its onahs kept lechumra (`LECHUMRA`): the app before ADR 0150, with no sefer for it. A vest kavua like any other (`FULL`): ROY
 

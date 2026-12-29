@@ -42,7 +42,6 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
 import app.fortyseah.ui.EntryDraft
-import app.fortyseah.ui.model.DAY_SLOTS
 import app.fortyseah.ui.model.EntryChoices
 import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.res.Res
@@ -231,8 +230,7 @@ fun EntryScreen(
             // Which bedikah: so a check-off filled in later, or a shailah about one, lands in its place.
             if (draft.aboutBedikah) {
                 ChipsBlock(stringResource(Res.string.entry_which_bedikah)) {
-                    val slots = DAY_SLOTS + BedikahSlot.AfterOnah + listOfNotNull(draft.editing?.bedikahSlot)
-                    slots.distinct().forEach { slot ->
+                    draft.slots.forEach { slot ->
                         Chip(slotName(slot), { actions.pickSlot(slot) }, selected = slot == draft.slot)
                     }
                 }

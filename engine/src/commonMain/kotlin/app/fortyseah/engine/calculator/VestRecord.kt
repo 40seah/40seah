@@ -104,7 +104,7 @@ internal class Pause(
     /** From when a vest kavua of a date is expected again, if not from the first period after it. */
     val datesFrom: OnahSlot? get() = exemptUntil ?: kavuaUntil
 
-    /** Where a vest kavua of a date is kept all the same: from a miscarriage, until another pregnancy stops it. */
+    /** Where one of a date or a weekday is kept all the same: from a miscarriage, until another pregnancy stops it. */
     private val datesKept = mutableListOf<Stretch>()
 
     fun keepDates(from: OnahSlot) {
@@ -116,7 +116,7 @@ internal class Pause(
         datesKept.lastOrNull()?.run { until = until?.coerceAtMost(from) ?: from }
     }
 
-    /** Whether a vest kavua of a date is stopped on [slot]. */
+    /** Whether a vest kavua of a date or a weekday is stopped on [slot]. */
     fun stopsDatesOn(slot: OnahSlot): Boolean =
         slot in this && datesFrom.let { it == null || slot < it } && datesKept.none { slot in it }
 }

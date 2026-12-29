@@ -796,7 +796,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `EntryModel`: the entry on the entry screen, from the press that opens it to its save. It holds the draft, edits,
   ticks and saves it, and keeps its page on the back stack exactly while it is open.
-- `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
+- `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored. `kinds`
+  and `slots` are what a shailah and a bedikah of its moment can be.
 - `asked`: what to ask her about when a new entry was (`WhenWasIt`); while it asks, nothing saves the draft. `saveOn`
   and `saveNow` are her answers that save it, of one of the days or at the press; `pickDate` and `pickClock` answer too.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
@@ -1672,7 +1673,7 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
 
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
-- `Pause.stopsDatesOn`: whether a pause stops a vest kavua of a date on an onah.
+- `Pause.stopsDatesOn`: whether a pause stops a vest kavua of a date or a weekday on an onah.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 - `daysTo`, `onsetOf`, `onsetBefore`, `cycleAt`: the days from a source to an onah, where its period or the one before
   began, and the days from there. `cycleForKavuaAt`: the cycles that count three in a row.

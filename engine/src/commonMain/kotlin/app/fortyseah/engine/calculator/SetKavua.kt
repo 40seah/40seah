@@ -183,8 +183,8 @@ internal class SetKavua(
     fun pausedAt(slot: OnahSlot): Boolean = pauses.any { slot in it && !setWithin(it) }
 
     /**
-     * Whether, a vest kavua of a date, it is stopped on [slot]: it is kept again once the months after a birth end, or
-     * at once after a miscarriage, and one set within those months is not stopped by them.
+     * Whether, a vest kavua of a date or a weekday, it is stopped on [slot]: it is kept again once the months after a
+     * birth end, or at once after a miscarriage, and one set within those months is not stopped by them.
      */
     fun datesPausedAt(slot: OnahSlot): Boolean = pauses.any { it.stopsDatesOn(slot) && !setWithin(it) }
 }
