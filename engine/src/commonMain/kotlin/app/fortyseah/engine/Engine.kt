@@ -256,12 +256,14 @@ object Engine {
                 val asks = settings.separation.missedBedikahDay.asksHer
                 val without = settings.separation.withoutBedikahOn(date, cycle.sevenDays.first(), dates)
                 val stays = needed && !missed && without == WithoutBedikah.NIGHT_STAYS
-                val asked = needed && asks && !missed && date !in uncounted && !stays
-                // That night or the day after it, and no later.
+                val madeUp = stays && dates.madeUpFor(date)
+                // That night or the day after it; once that is over, she is asked as about any other.
                 val checkFirst = stays && today == date.plusDays(1)
+                val asked = needed && asks && !missed && date !in uncounted && !checkFirst && !madeUp
                 val forRav =
                     needed && !asked && !checkFirst &&
                         (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.askedEachTime)
+                val startsAgain = asked && without != WithoutBedikah.ADDS_A_DAY
                 MissingBedikah(
                     cycle.bedikahDayNumber(date),
                     asked,
@@ -269,9 +271,12 @@ object Engine {
                     recorded = date in uncounted,
                     countedAsMissed = missed,
                     forRav = forRav,
-                    startsAgain = asked && without == WithoutBedikah.STARTS_AGAIN,
+                    startsAgain = startsAgain,
+                    byOtherDays =
+                        startsAgain && date != cycle.sevenDays.first() &&
+                            settings.separation.missedBedikahDay.byOtherDays,
                     checkFirst = checkFirst,
-                    madeUp = stays && dates.madeUpFor(date),
+                    madeUp = madeUp,
                 )
             }
     }

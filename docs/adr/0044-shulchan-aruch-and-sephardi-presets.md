@@ -5,7 +5,7 @@
   [0085](0085-the-chabad-preset.md), [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md),
   [0147](0147-each-minhag-follows-its-own-sefer.md),
   [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md) and
-  [0156](0156-the-app-answers-for-each-minhag-and-asks-nothing-of-her.md)
+  [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md)
 - Date: 2026-12-15
 
 ## Context

@@ -30,7 +30,7 @@ class PresetTableTest {
 
     @Test
     fun oneRowNamesEachLineAndOnlySuchARowLeavesOneToHerRav() {
-        // So no rule is left to him: every minhag has an answer to each (ADR 0156).
+        // So no rule is left to him: every minhag has an answer to each (ADR 0162).
         val rows = Presets.table.topics.flatMap { it.rows }
         assertEquals(RavLine.entries, rows.mapNotNull { it.leaves })
         rows.filter { row -> row.cells.values.any { PresetTable.LEFT_TO_HER_RAV in it.value } }.forEach { row ->

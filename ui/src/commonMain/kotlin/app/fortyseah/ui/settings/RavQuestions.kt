@@ -1,6 +1,7 @@
 package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,7 +30,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * The questions her rav is to be asked each time that the notices raise up to now, each opening the dialog for his
- * answer, then all his answers, each taken back on a tap; with the last of them the page goes too (ADR 0156).
+ * answer, then all his answers, each taken back on a tap; with the last of them the page goes too (ADR 0162).
  */
 @Composable
 internal fun RavQuestionsPage(model: AppModel) {
@@ -42,10 +43,10 @@ internal fun RavQuestionsPage(model: AppModel) {
             stringResource(Res.string.rav_take_back_title),
             stringResource(Res.string.rav_take_back_confirm),
             { listOf(stringResource(Res.string.rav_take_back_text)) },
-        ) {
-            model.settings.answerRav(it, null)
-            if (!model.offers(CardKind.RAV)) model.pages.closeCard(CardKind.RAV)
-        }
+        ) { model.settings.answerRav(it, null) }
+    // The last answer may also be taken back on the other phone of a couple who share.
+    val offered = model.offers(CardKind.RAV)
+    LaunchedEffect(offered) { if (!offered) model.pages.closeCard(CardKind.RAV) }
     if (raised.isNotEmpty()) {
         Section(stringResource(Res.string.rav_open)) {
             raised.forEach { q -> ListRow(questionTitle(q), onClick = { asking = q }) }

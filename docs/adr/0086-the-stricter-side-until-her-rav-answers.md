@@ -8,7 +8,7 @@
   [0147](0147-each-minhag-follows-its-own-sefer.md),
   [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md),
   [0152](0152-the-app-sets-every-vest-kavua-by-itself.md) and
-  [0156](0156-the-app-answers-for-each-minhag-and-asks-nothing-of-her.md)
+  [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md)
 - Date: 2026-12-20
 - Amends: [0017](0017-onah-settings-and-kavua-suggestions.md) (a vest kavua kept lechumra needs no acceptance),
   [0031](0031-booklet-rules-fixed-in-code.md) (a missing bedikah on day 1 or 7, and uprooting a vest kavua, become

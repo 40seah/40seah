@@ -860,13 +860,13 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RavQuestions.kt` _(selected)_
 
 - `RavQuestionsPage`: her rav's answers, and above them the questions he is asked each time that have come up. Settings
-  has it only while there is an answer (ADR 0156).
+  has it only while there is an answer (ADR 0162).
 - `ravChangedMark`: "Changed by your rav's answer", where his answer changed a question's rule.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
 
 - `Source`, `ofRule`: a ruling under Help, Mekoros, with its title, the ruling, its source and the rule that sets
-  it (on Custom's page, or by her rav's answer for a rule left to him). A new source is one entry here, naming
+  it (on Custom's page, or by her rav's answer where a phone holds one). A new source is one entry here, naming
   its rule, and its three `source_<name>` strings.
 - `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
   option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
@@ -1460,7 +1460,7 @@ keep the exact moment.
 - `EntryDay`: what an entry counts for, its date and its onah if it has one.
 - `slot`: the onah a classified moment falls in, as an `OnahSlot` (with its `startDate`, the evening a night onah
   begins, and `OnahSlot.nightAfter` its reverse; `onahNumberOn` and `onahNumbered` count onahs with both ends).
-- `Flag.ask`: a notice that raises a question for her rav, shown where he is asked it each time (ADR 0156).
+- `Flag.ask`: a notice that raises a question for her rav, shown where he is asked it each time (ADR 0162).
 - `Reason.Kavua`, `ofKavua`: a reason that is a vest kavua's own onah, or that one or an onah kept before it
   (`Reason.Before`: Or Zarua and the bedikah's onah, each naming the reason it comes [of]).
 - `enteredAhead`: whether an entry is a mikvah saved before its night, at its nightfall, on a `HalachicClock` (ADR
@@ -1606,7 +1606,7 @@ keep the exact moment.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/RavQuestion.kt` _(selected)_
 
-- `RavQuestion`: a question an earlier version left to her rav, whose answer still sets its rule (ADRs 0087 and 0156),
+- `RavQuestion`: a question an earlier version left to her rav, whose answer still sets its rule (ADRs 0087 and 0162),
   named on a rule as `Rule.question` or carried by a `STRICTER_DEFAULT` flag. Never add one: a rule has an answer.
 - `RAV_NOTED`, `RAV_EACH_TIME`: his answer to a question that has no rule or had none then, and that he is to be asked
   each time.

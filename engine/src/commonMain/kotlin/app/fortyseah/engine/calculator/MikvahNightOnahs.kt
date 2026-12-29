@@ -128,7 +128,7 @@ internal class MikvahNightOnahs(
             val onVest = sep.vestOnahOnMikvahNight.note.takeIf { reasons.any(::blocksMikvahNight) }
             val kinds = if (onVest != null) listOf(onVest) else reasons.mapNotNull(::noteOf)
             flags += kinds.map { Flag(it, night, c.hefsekId) }
-            // A vest's onah that stays apart on mikvah night until her rav answers: his question too.
+            // Where her rav is asked each time about a vest's onah on mikvah night, his question too.
             if (onVest != null) {
                 val at = c.hefsekAt ?: night
                 flags += blockingQuestions(reasons).map { Flag.ask(it, at, c.hefsekId) }

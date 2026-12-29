@@ -13,7 +13,7 @@ enum class RavLine {
 }
 
 /**
- * A question an earlier version left to her rav (ADRs 0087 and 0156): his answer that a phone holds stays in force. Its
+ * A question an earlier version left to her rav (ADRs 0087 and 0162): his answer that a phone holds stays in force. Its
  * name is the stored key of that answer: never rename a released one, nor drop one.
  */
 enum class RavQuestion {
@@ -81,6 +81,6 @@ const val RAV_NOTED = "noted"
 /** Her rav's answer that he is asked each time: the question is raised again, and its stricter side, if any, stands. */
 const val RAV_EACH_TIME = "each-time"
 
-/** What is raised again each time, by his answer; no other question is raised (ADR 0156). */
+/** What is raised again each time, by his answer; no other question is raised (ADR 0162). */
 val HalachicSettings.askedEachTime: Set<RavQuestion>
     get() = ravAnswers.filterValues { it == RAV_EACH_TIME }.keys

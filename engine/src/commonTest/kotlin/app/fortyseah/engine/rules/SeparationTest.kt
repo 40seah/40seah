@@ -140,7 +140,7 @@ class SeparationTest {
     }
 
     @Test
-    fun aHefsekAfterSunsetCountsForTheNextDayInEveryMinhagWithNothingToAsk() {
+    fun aHefsekLongAfterSunsetCountsForTheNextDayInEveryMinhagWithNothingToAsk() {
         // Berachas Yehudah 17:25, p. רעג; SSH 196:1:10; KDT 4:5; Pischei Taharah p. תלב; DT p. קלא.
         val h = History()
         h.sighting("2027-01-03T10:00")
@@ -529,7 +529,7 @@ class SeparationTest {
                 bedikah("2027-01-13T17:05")
             }
         assertEquals(
-            MissingBedikah(7, asked = true, LocalDate(2027, 1, 14), startsAgain = true),
+            MissingBedikah(7, asked = true, LocalDate(2027, 1, 14), startsAgain = true, byOtherDays = true),
             h.status("2027-01-15T12:00", REMINDED).missingBedikah,
         )
     }
@@ -805,19 +805,32 @@ class SeparationTest {
                 hefsekAt = "19:00",
             ).todayView("2027-01-17T12:00", rme)
         assertTrue(cautioned.lines.any { it is StatusLine.BedikahMissing && it.missing.checkFirst }, "$cautioned")
-        // She has not made it by the end of the day after: more than he permits, so it is only said to be missing.
-        assertEquals(checkFirst.copy(checkFirst = false), missing("2027-01-16T20:00"))
-        // Said or not, mikvah night stays.
-        h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
         assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))
-        assertEquals(checkFirst, missing("2027-01-15T20:00"))
-        // Made that night, before midnight or after it, nothing is missing.
+        // Made that night, before midnight or after it, nothing is missing, also after the day after it.
         listOf("2027-01-15T19:00", "2027-01-16T01:00").forEach { night ->
             val made = h.bedikah(night)
             assertNull(missing("2027-01-16T02:00"), night)
+            assertNull(missing("2027-01-16T20:00"), night)
             assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))
             h.entries -= made
         }
+    }
+
+    @Test
+    fun forRMordechaiEliyahuAMissedDaySevenNotMadeUpIsAskedAboutAndStartsTheSevenDaysAgain() {
+        // Synthetic: the day after day 7, 16 January, is over with no bedikah, so it is more than he permits.
+        val h = sevenDaysCheckedOn("2027-01-09", "2027-01-11")
+        assertEquals(
+            MissingBedikah(7, asked = true, LocalDate(2027, 1, 15), startsAgain = true, byOtherDays = true),
+            h.status("2027-01-16T20:00", rme).missingBedikah,
+        )
+        // Until she answers, mikvah night stays.
+        assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))
+        h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
+        assertEquals(LocalDate(2027, 1, 22), lastDayOf(h))
+        // One she did make that night, entered after her answer, leaves it as it was.
+        h.bedikah("2027-01-15T19:00")
+        assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))
     }
 
     @Test
@@ -847,7 +860,7 @@ class SeparationTest {
     fun forRMordechaiEliyahuTheSevenDaysStartAgainAfterALongerGapOrAMissedDayOne() {
         val sixDays = sevenDaysCheckedOn("2027-01-09", "2027-01-10")
         assertEquals(
-            MissingBedikah(7, asked = true, LocalDate(2027, 1, 15), startsAgain = true),
+            MissingBedikah(7, asked = true, LocalDate(2027, 1, 15), startsAgain = true, byOtherDays = true),
             sixDays.status("2027-01-15T20:00", rme).missingBedikah,
         )
         sixDays.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")

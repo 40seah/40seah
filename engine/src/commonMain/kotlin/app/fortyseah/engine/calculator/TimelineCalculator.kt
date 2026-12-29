@@ -155,7 +155,7 @@ internal class TimelineCalculator(
                     .filterIndexed { i, c -> c.start < rangeEnd && cycleEnd(cycles, i) > rangeStart },
             flags =
                 flags
-                    // A question only where her rav answered that he is to be asked each time (ADR 0156).
+                    // A question only where her rav answered that he is to be asked each time (ADR 0162).
                     .filter { it.question == null || it.question in askedEachTime }
                     .filter { it.at >= rangeStart && it.at < rangeEnd }
                     .sortedBy { it.at },

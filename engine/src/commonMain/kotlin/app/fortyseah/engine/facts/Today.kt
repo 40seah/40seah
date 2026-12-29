@@ -63,10 +63,10 @@ enum class Caution(
     ONAH_ON_MIKVAH_NIGHT(FlagKind.ONAH_ON_MIKVAH_NIGHT, onMikvahNight = true),
     VEST_ON_MIKVAH_NIGHT_ASK_RAV(FlagKind.VEST_ON_MIKVAH_NIGHT_ASK_RAV, onMikvahNight = true),
     TISHA_BAV_ON_MIKVAH_NIGHT(FlagKind.TISHA_BAV_ON_MIKVAH_NIGHT, onMikvahNight = true),
+    HEFSEK_LATE(FlagKind.HEFSEK_AFTER_SUNSET),
     HEFSEK_AGAIN(FlagKind.HEFSEK_AGAIN),
     OR_ZARUA_BEDIKAH(FlagKind.OR_ZARUA_ON_MIKVAH_NIGHT_BEDIKAH, onMikvahNight = true),
     VEST_ON_MIKVAH_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, onMikvahNight = true),
-    HEFSEK_LATE(FlagKind.HEFSEK_AFTER_SUNSET),
     MOVED_FOR_ONAH(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH),
     BEIN_HASHMASHOS(FlagKind.BEIN_HASHMASHOS_SIGHTING),
     MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
@@ -259,7 +259,7 @@ sealed interface StatusLine {
         val preparation: MikvahPreparation,
     ) : StatusLine
 
-    /** A day of the seven days with no bedikah that counts: she is asked until she answers, else to ask a rav. */
+    /** A day of the seven days with no bedikah that counts: she is asked until she answers, or told what is so. */
     data class BedikahMissing(
         val missing: MissingBedikah,
     ) : StatusLine
@@ -285,7 +285,7 @@ data class TodayView(
     val afterBedikah: Boolean = false,
     /** Where things stand, before a note took its place: the day card's line. */
     val standing: StatusLine? = lines.firstOrNull(),
-    /** A question her rav is to be asked each time came up (ADR 0156): a mark asks her to ask him. */
+    /** A question her rav is to be asked each time came up (ADR 0162): a mark asks her to ask him. */
     val askRav: Boolean = false,
 ) {
     /** The status word and the glow behind the button: permitted, or separated in the color of why. */

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -26,7 +27,9 @@ import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.color
+import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RAV_EACH_TIME
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.screenkit.LARGEST_FONT
@@ -80,9 +83,11 @@ import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.SettingsScreen
 import app.fortyseah.ui.settings.Source
+import app.fortyseah.ui.settings.ravQuestionTitle
 import app.fortyseah.ui.setup.FirstRun
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.today.BedikahWeekScreen
+import app.fortyseah.ui.today.MissingBedikahDialog
 import app.fortyseah.ui.today.NotificationList
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.LuachZman
@@ -222,6 +227,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         val title = string(Res.string.testing_notice_title)
         assertTrue(title in textsDrawn { SettingCard(CardKind.MINHAG, model, platform) }, "notice on Minhag card")
         ravShots(suffix, rtl)
+        missedBedikahShots(suffix, rtl)
         dayEntryShots(suffix, rtl)
         model.settings.choosePreset(PresetId.CUSTOM)
         model.pages.open(CardKind.CUSTOM)
@@ -267,7 +273,7 @@ class TabsScreenshotTest : ScreenshotTests() {
         firstRunShots(suffix, rtl)
     }
 
-    /** The questions her rav is asked each time (ADR 0156): one raised by a sighting after sunset, then answered. */
+    /** The questions her rav is asked each time (ADR 0162): one raised by a sighting after sunset, then answered. */
     private fun ravShots(
         suffix: String,
         rtl: Boolean,
@@ -278,8 +284,32 @@ class TabsScreenshotTest : ScreenshotTests() {
         model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, RAV_EACH_TIME)
         assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
         lightAndDark("settings-rav-open-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
+        val question = string(ravQuestionTitle(RavQuestion.SIGHTING_AFTER_SUNSET))
+        // Its first row is the question raised, which opens the dialog for his answer.
+        drawnWhole("settings-rav-answer-$suffix", TestWindow.PHONE, rtl, open = { it.tapText(question, 0) }) {
+            SettingCard(CardKind.RAV, model, platform)
+        }
         model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, "earlier-day")
         lightAndDark("settings-rav-answered-$suffix", rtl) { SettingCard(CardKind.RAV, model, platform) }
+        drawnWhole("settings-rav-large-$suffix", TestWindow.TINY, rtl, LARGEST_FONT, asPage = true) {
+            SettingCard(CardKind.RAV, model, platform)
+        }
+        drawnWhole("settings-rav-take-back-$suffix", TestWindow.PHONE, rtl, open = { it.tapText(question, 0) }) {
+            SettingCard(CardKind.RAV, model, platform)
+        }
+    }
+
+    /** The question about a missed day 7, at its longest: the seven days start again but for a bedikah of another day. */
+    private fun missedBedikahShots(
+        suffix: String,
+        rtl: Boolean,
+    ) {
+        val missing =
+            MissingBedikah(7, asked = true, LocalDate(2027, 1, 14), startsAgain = true, byOtherDays = true)
+        val dialog = @Composable { MissingBedikahDialog(missing, Presets.of(PresetId.GENERAL_ASHKENAZI).separation) {} }
+        val opened = { scene: ImageComposeScene -> scene.settle(0) }
+        drawnWhole("missed-bedikah-large-$suffix", TestWindow.TINY, rtl, LARGEST_FONT, open = opened, content = dialog)
+        lightAndDark("missed-bedikah-$suffix", rtl, frames = SETTLING_FRAMES, content = dialog)
     }
 
     /** The cards of a hefsek's day and a mikvah's, which are listed with no time, then every entry deleted. */

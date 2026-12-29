@@ -27,7 +27,7 @@ data class HalachicSettings(
     /** The values no preset differs on yet, kept off the Custom page and not stored (ADR 0075). */
     val fixed: FixedRules,
     /**
-     * Her rav's answers to the questions once left to him (ADR 0156), each one of [SettingsCodec.answersTo]: hers, not
+     * Her rav's answers to the questions once left to him (ADR 0162), each one of [SettingsCodec.answersTo]: hers, not
      * the preset's, so kept whatever the preset, and applied over it by [SettingsCodec.withRavAnswers].
      */
     val ravAnswers: Map<RavQuestion, String> = emptyMap(),
@@ -410,17 +410,25 @@ enum class MissedBedikahDay(
     val asksHer: Boolean = true,
     /** With a bedikah at most so many days before the night after the last day, missing that day changes nothing. */
     val withinDays: Int?,
+    /** What missing the last day does hangs on the bedikos of other days. */
+    val byOtherDays: Boolean = withinDays != null,
 ) {
-    /** If she missed it, a day is added (BB 16:1 to 2). */
+    /** If she missed it, a day is added. */
     ADD_A_DAY(withinDays = null),
 
-    /** As [ADD_A_DAY], but day 7 only with a bedikah on a day between; if not, as [RECOUNT] (SSH 196:4:5 to 7). */
-    ADD_A_DAY_IF_CHECKED_BETWEEN(withinDays = null),
+    /**
+     * As [ADD_A_DAY], but day 7 only with a bedikah on a day between; if not, as [RECOUNT] (BB 16, Shaar Habayis
+     * s.k. ד*; SSH 196:4:5 to 7).
+     */
+    ADD_A_DAY_IF_CHECKED_BETWEEN(withinDays = null, byOtherDays = true),
 
     /** If she missed it, the seven days start again after it (TH 2, 13:5). */
     RECOUNT(withinDays = null),
 
-    /** As [RECOUNT], but for day 7 [withinDays] of a bedikah: she checks that night, before the mikvah (DTH 14 n. א). */
+    /**
+     * As [RECOUNT], but for day 7 [withinDays] of a bedikah, where a bedikah that night, before the mikvah, makes up
+     * for it (DTH 14 n. א).
+     */
     RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS(withinDays = 5),
 
     /** A note to ask a rav. */

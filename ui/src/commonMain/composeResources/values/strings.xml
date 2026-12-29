@@ -388,12 +388,12 @@
     <string name="settings_rav">Questions for your rav</string>
     <string name="rav_open">To ask</string>
     <string name="rav_answered">Your rav’s answers</string>
-    <string name="rav_note">Until your rav answers, the app keeps to the way now in force. Ask him, then choose what he said.</string>
+    <string name="rav_note">Until your rav answers, the app keeps to the way now in force. Ask him, then choose what he said. It holds from then on, unless he wants to be asked each time.</string>
     <string name="rav_changed">Changed by your rav’s answer</string>
     <string name="rav_answer_noted">As the app does it</string>
     <string name="rav_take_back_title">Take back your rav’s answer?</string>
     <string name="rav_take_back_confirm">Take back</string>
-    <string name="rav_take_back_text">The app goes back to your preset’s way, and you won’t be able to choose his answer here again.</string>
+    <string name="rav_take_back_text">The app goes back to your minhag’s way, and you won’t be able to choose his answer here again.</string>
     <string name="missing_bedikah_title">Day %1$s: did you check?</string>
     <string name="missing_bedikah_checked">Yes, I checked</string>
     <string name="missing_bedikah_missed">No, I missed it</string>
@@ -402,6 +402,7 @@
     <string name="missing_bedikah_from_dawn">Answer yes only for a bedikah between dawn and sunset.</string>
     <string name="missing_bedikah_moves">If you missed it, mikvah night moves.</string>
     <string name="missing_bedikah_recount">If you missed it, the seven clean days start again.</string>
+    <string name="missing_bedikah_recount_by_other_days">If you missed it, the seven clean days start again, going by the bedikos entered. If you made one on another day and did not enter it, enter it first, as it may change this.</string>
     <string name="rav_question_next_thirtieth">The next 30th, past more than one month without a 30th</string>
     <string name="rav_answer_each_time">He wants to be asked each time</string>
     <string name="status_bedikah_not_in_time">The bedikah of day %1$s of 7 was not in its time</string>
@@ -840,11 +841,11 @@
     <string name="source_bein_hashmashos_ruling">For counting vestos, a sighting after sunset is a night sighting. This is how Chassidish is set; Custom can keep vestos from both onahs.</string>
     <string name="source_bein_hashmashos_citation">Bneh Beisecha 9:2; Chochmas Adam 108:4.</string>
     <string name="source_sighting_after_sunset">A sighting after sunset, for the days before the hefsek</string>
-    <string name="source_sighting_after_sunset_ruling">For the five days before the hefsek, a sighting after sunset and before Rabbeinu Tam’s bein hashmashos counts as the day before. In his bein hashmashos itself, until nightfall, she asks her rav, and until the rav answers the day after counts. For vestos it is a night sighting. This is how Chassidish is set; Custom can count the day after from sunset, as some are stringent.</string>
-    <string name="source_sighting_after_sunset_citation">Bneh Beisecha 14:3 and notes 6, 6* and 7; Avnei Tzedek 85; Sha’arei Tohar 16:1.</string>
+    <string name="source_sighting_after_sunset_ruling">For the five days before the hefsek, a sighting after sunset and before Rabbeinu Tam’s bein hashmashos counts as the day before. In his bein hashmashos itself, until nightfall, the day after counts. For vestos it is a night sighting. This is how Chassidish is set; Custom can count the day after from sunset, as some are stringent.</string>
+    <string name="source_sighting_after_sunset_citation">Bneh Beisecha 14:3 and notes 6, 6* and 7 (7 asks a rav in Rabbeinu Tam’s bein hashmashos); Berachas Yehudah 16:7 (the day after); Avnei Tzedek 85; Sha’arei Tohar 16:1.</string>
     <string name="source_mikvah_night_onah">Mikvah night on an onah</string>
-    <string name="source_mikvah_night_onah_ruling">When a vest’s own onah, the Or Zarua onah before it, or the night of day 30 or 31 falls on mikvah night, she immerses on the next night that has no such onah. Where only the night of day 30 moves it, after a period that began by day, the app says to ask your rav. This is how Chassidish is set; Custom can keep mikvah night with the couple apart that night. A postponed mikvah night may fall on Friday night or on Yom Tov night, since she could not immerse earlier; she prepares before candle lighting.</string>
-    <string name="source_mikvah_night_onah_citation">Bneh Beisecha 18:5 and 11:13, and 18, note 15 (day 30 after a period by day); Nitei Gavriel, Niddah 91:8 and 92 (Or Zarua, and day 31); Chavas Daas 184, biurim 13; Sidrei Taharah 184, s.k. 14; Binas Adam; Chasam Sofer YD 170 and 179; Chochmas Adam 108:7. Knesses Yechezkel 33 permits immersing that night. On Friday night: Bneh Beisecha 18:4 and note 11*; Rema YD 197:2. On Yom Tov night: Nitei Gavriel, Yom Tov 32:15; Bneh Beisecha 18, note 12, asks a rav.</string>
+    <string name="source_mikvah_night_onah_ruling">When a vest’s own onah, the Or Zarua onah before it, or the night of day 30 or 31 falls on mikvah night, she immerses on the next night that has no such onah. This is so also where only the night of day 30 moves it, after a period that began by day. This is how Chassidish is set; Custom can keep mikvah night with the couple apart that night. A postponed mikvah night may fall on Friday night or on Yom Tov night, since she could not immerse earlier; she prepares before candle lighting.</string>
+    <string name="source_mikvah_night_onah_citation">Bneh Beisecha 18:5 and 11:13; Berachas Yehudah 5:20 (day 30 after a period by day, where Bneh Beisecha 18, note 15, asks a rav); Nitei Gavriel, Niddah 91:8 and 92 (Or Zarua, and day 31); Chavas Daas 184, biurim 13; Sidrei Taharah 184, s.k. 14; Binas Adam; Chasam Sofer YD 170 and 179; Chochmas Adam 108:7. Knesses Yechezkel 33 permits immersing that night. On Friday night: Bneh Beisecha 18:4 and note 11*; Rema YD 197:2. On Yom Tov night: Nitei Gavriel, Yom Tov 32:15; Bneh Beisecha 18, note 12, asks a rav.</string>
     <string name="source_mikvah_night_onah_moves_one_night_ruling">When a vest’s own onah, or the night of day 30, falls on mikvah night, mikvah night is postponed one night only. If the next night is Friday night, or would postpone it again, she immerses in its time, and they stay apart on mikvah night. This is how Chabad is set.</string>
     <string name="source_mikvah_night_onah_moves_one_night_citation">Taharah Kehalachah 24:109.</string>
     <string name="source_during_the_onah">What an onah forbids</string>
@@ -894,7 +895,7 @@
     <string name="term_candle_lighting">The time Shabbos and Yom Tov candles are lit, before sunset. On those eves the [hefsek](hefsek), and preparing for the [mikvah](mikvah), are done before it.</string>
     <string name="term_havdalah">The end of Shabbos or Yom Tov, when havdalah may be made.</string>
     <string name="term_midday">Chatzos, the middle of the day.</string>
-    <string name="term_tisha_bav_postponed">When 9 Av falls on Shabbos, the fast is postponed to Sunday. [Mikvah night](mikvah_night) then is postponed too.</string>
+    <string name="term_tisha_bav_postponed">When 9 Av falls on Shabbos, the fast is postponed to Sunday. [Mikvah night](mikvah_night) then is postponed too, unless Custom is set to keep it.</string>
     <string name="term_taharas_hamishpacha">Family purity: the laws of [niddah](niddah), the [seven clean days](seven_clean_days) and the [mikvah](mikvah), which this app helps keep track of.</string>
     <string name="term_minhag">The custom a community follows where poskim differ. The app’s rules follow the minhag chosen in Settings.</string>
     <string name="term_forty_seah">The least water a kosher [mikvah](mikvah) must hold, roughly 330 to 575 liters by the common shiurim. The app is named after it.</string>

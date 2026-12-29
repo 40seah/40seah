@@ -136,7 +136,7 @@ fixture/127-mordechai-eliyahu-long-cycles-last-through-a-birth 12 d4d6babdcab600
 fixture/128-chabad-mikvah-night-stays-where-the-next-is-friday-night 12 22f71bec0b67bc8eaae2b1e2df9bbe247a1e84ad7aaad23c97866ef4469195f4
 fixture/129-chabad-mikvah-night-is-postponed-one-night 12 c99d083278f6d2f330907be070dc1d337de372b49e1cfc53d539643d6a3db378
 fixture/130-ovadia-yosef-a-hefsek-just-after-sunset 12 687d9e07a6c493c80bfdbd77b8b5967396efc746877568684bd906994a1a6dd4
-fixture/131-mordechai-eliyahu-a-forgotten-day-7-checked-on-day-3 12 7cace44f1ccc1aed8a094bccc2bd2ec4fdc47bb3f28be3c69727adf9fbe85a97
+fixture/131-mordechai-eliyahu-a-forgotten-day-7-checked-on-day-3 14 6761ab0d0f5f1c6a3a0d8028fd2ef571461f870929352deadf4703f02bdd7a38
 fixture/132-mordechai-eliyahu-a-forgotten-day-7-checked-on-day-2 12 87ce0a97dde068b5b37df240bffd13fbb3065f8d66cc7cd88f8ba920b52ab81f
 fixture/133-chassidish-rosh-chodesh-on-the-30th-the-1st-and-the-30th-sets-no-vest 13 0c0555f443b4bcc107e8af220f732b32ac67c5917d2b41f62c5760bd6f3cf788
 fixture/134-chabad-equal-intervals-in-onahs-though-the-first-period-was-by-night 13 5fe60bc79f016f2eb3b2b81e72279acd33968f52d05a67669d617199f4fcf116
@@ -150,3 +150,4 @@ fixture/141-chabad-a-date-that-steps-ends-with-the-month 13 2d0e32abe51e64cd8751
 fixture/142-custom-with-no-vest-kavua-kept 13 3bb078c1a645b82a2e2d9f816717e0d0e33d559ed50566edd7725b637fd3f2ff
 fixture/143-general-ashkenazi-the-30th-past-a-short-month-sets-a-vest 14 b16ba5b22ce5a46b9a18ee0b2fd5f89b31cfe55bb06ddf368cdb835b76640095
 fixture/144-chassidish-missed-day-seven-with-none-between-recounts 14 3312e95705ced2996dbf68c98645c3569faf8f64c7842a7f742d93f2d82b87c8
+fixture/145-mordechai-eliyahu-a-forgotten-day-7-not-made-up 14 34bb81458fa63ebf37d91d4b6d62977705593b0ccb87322dc17a845a400e5fc7

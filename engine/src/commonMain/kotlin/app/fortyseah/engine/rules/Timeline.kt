@@ -215,7 +215,7 @@ enum class WithoutBedikah {
     ADDS_A_DAY,
     STARTS_AGAIN,
 
-    /** Nothing: mikvah night stays, and she checks before it. */
+    /** Mikvah night stays, and she checks before it; if she did not do that either, they start again. */
     NIGHT_STAYS,
 }
 
@@ -667,7 +667,7 @@ enum class FlagKind {
     /** Mikvah night fell on Yom Kippur or Tisha B'Av, or after Shabbos or Yom Tov, and was moved to the next night. */
     MIKVAH_NIGHT_MOVED,
 
-    /** A question her rav is to be asked each time, [Flag.question], decided something (ADR 0156). */
+    /** A question her rav is to be asked each time, [Flag.question], decided something (ADR 0162). */
     STRICTER_DEFAULT,
 }
 
@@ -679,7 +679,7 @@ data class Flag(
     val question: RavQuestion? = null,
 ) {
     companion object {
-        /** A notice that the stricter side of [question] decided something, raised at [at] by [entryId]. */
+        /** A notice that [question], which her rav is asked each time, decided something, raised at [at] by [entryId]. */
         fun ask(
             question: RavQuestion,
             at: Instant,

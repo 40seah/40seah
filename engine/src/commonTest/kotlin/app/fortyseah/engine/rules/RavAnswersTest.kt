@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Her rav's answers to the questions once left to him (ADRs 0087 and 0156). Synthetic histories. */
+/** Her rav's answers to the questions once left to him (ADRs 0087 and 0162). Synthetic histories. */
 class RavAnswersTest {
     private val chassidish = Presets.of(PresetId.CHASSIDISH)
     private val generalSephardi = Presets.of(PresetId.SHULCHAN_ARUCH)

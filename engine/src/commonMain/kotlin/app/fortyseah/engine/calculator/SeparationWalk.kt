@@ -31,6 +31,7 @@ import app.fortyseah.engine.rules.enteredAhead
 import app.fortyseah.engine.rules.fastsOn
 import app.fortyseah.engine.rules.hefsekDate
 import app.fortyseah.engine.rules.hefsekDeadline
+import app.fortyseah.engine.rules.madeUpFor
 import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.rules.tishaBavStays
@@ -219,7 +220,8 @@ internal class SeparationWalk(
         if (inDoubt && ves.beinHashmashosSighting == BeinHashmashosSighting.NIGHT_ONLY) {
             flags += Flag(FlagKind.BEIN_HASHMASHOS_SIGHTING, e.at, e.id)
         }
-        // Only a first sighting has days before the hefsek (BB 14:4).
+        // Only a first sighting has days before the hefsek (BB 14:4). In Rabbeinu Tam's bein hashmashos every option has
+        // the day after, but there too a rav may be asked (BB 14:3 n. ז).
         if (inDoubt && state == PeriodKind.PERMITTED) {
             flags += Flag.ask(RavQuestion.SIGHTING_AFTER_SUNSET, e.at, e.id)
         }
@@ -388,7 +390,11 @@ internal class SeparationWalk(
                     last = last.plusDays(1)
                 }
             }
-            if (missed == WithoutBedikah.NIGHT_STAYS || last !in bedikos.missedDays) break
+            // One not in its time leaves the night too: she is told, and only her answer that she missed it moves it.
+            val stays =
+                missed == WithoutBedikah.NIGHT_STAYS &&
+                    (last in bedikos.overUncounted || bedikos.dates.values.madeUpFor(last))
+            if (stays || last !in bedikos.missedDays) break
             skip(last, fixed.cleanDays)
             first = last.plusDays(1)
         }

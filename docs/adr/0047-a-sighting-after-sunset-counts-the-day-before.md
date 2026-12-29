@@ -2,7 +2,7 @@
 
 - Status: Accepted, amended by [0074](0074-one-source-of-truth-for-every-calculation.md),
   [0105](0105-kosherjava-3-1-is-the-zmanim-reference.md) and
-  [0156](0156-the-app-answers-for-each-minhag-and-asks-nothing-of-her.md)
+  [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md)
 - Date: 2026-12-15
 
 ## Context

@@ -502,7 +502,7 @@ private fun RuleSections(
     Section(stringResource(Res.string.group_times)) {
         CalendarTimeRows(settings.time) { model.pages.open(Card.Zman(it)) }
     }
-    // A rule her rav answered is changed only on the questions page (ADR 0156).
+    // A rule her rav answered is changed only on the questions page (ADR 0162).
     SettingsCodec.rules.filter { !it.setByRav(settings) }.groupBy { it.group }.forEach { (group, rules) ->
         Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it, short = true) } }
     }
