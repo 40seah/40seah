@@ -1,6 +1,6 @@
 # The app shells
 
-Source: ADRs 0050, 0055, 0056, 0073, 0132 and 0146. `VersionsTest` checks part of this.
+Source: ADRs 0050, 0055, 0056, 0073, 0132, 0146 and 0153. `VersionsTest` checks part of this.
 
 - A shell stays a thin wrapper that shows its app's screens: `ui`'s for 40seah, `luach-ui`'s for the zmanim app. It has
   only what the phone's system asks of an app. Logic goes in the shared modules or the app's own.

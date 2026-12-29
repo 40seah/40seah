@@ -61,7 +61,7 @@ jobs:
       linux: ${{ steps.filter.outputs.linux }}
       ios: ${{ steps.filter.outputs.ios }}
       oracle: ${{ steps.filter.outputs.oracle }}
-      publish: ${{ steps.filter.outputs.publish }}
+      releases: ${{ steps.filter.outputs.releases }}
       pr: ${{ steps.filter.outputs.pr }}
       relay: ${{ steps.filter.outputs.relay }}
     steps:
@@ -80,7 +80,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          ios=false; oracle=sample; publish=false; relay=false
+          ios=false; oracle=sample; relay=false; releases='[]'
           # The files the trigger's paths list above leaves out, and the docs that tests read.
           not_built='^docs/|^docker/|\.md$|^\.gitignore$|^LICENSE$|^\.github/(dependabot\.yml|workflows/(places|retry-macos)\.yml)$'
           tested_docs='^docs/(HELPERS\.md|presets/|rules/yiddish\.md)'
@@ -105,6 +105,17 @@ jobs:
           # The relay's tests run in its container. No phone holds it, but the JVM job tests the phones' sync against it
           # (RealRelayTest), so only skip_both and skip_ios leave relay/ out.
           relay_paths='^relay/|^\.github/workflows/ci\.yml$'
+          # Adds an app to the releases when its version has no tag yet.
+          release_if_new() {
+            local platform=$1 module=$2 changelog=$3 tag=$4 file=$5 title=$6 secrets=$7 version
+            version=$(sed -nE 's/^ *versionName = "(.+)"$/\1/p' "$module/build.gradle.kts")
+            tag+=${version:?$module has no versionName}
+            if git rev-parse -q --verify "refs/tags/$tag" > /dev/null; then return; fi
+            releases=$(jq -c '. + [$ARGS.named]' --arg platform "$platform" --arg module "$module" \
+              --arg changelog "$changelog" --arg tag "$tag" --arg file "$file-$version" --arg title "$title $version" \
+              --arg version "$version" --arg secrets "$secrets" <<< "$releases")
+          }
+          releasing() { jq -e --arg platform "$1" 'any(.platform == $platform)' <<< "$releases" > /dev/null; }
           touches() { grep -qE "$1" <<< "$changed"; }
           outside() { grep -qvE "$1" <<< "$changed"; }
           changed=
@@ -116,7 +127,14 @@ jobs:
             changed=$(git diff --name-only "$base" HEAD || true)
             if touches "$zmanim_paths"; then oracle=full; fi
             if touches "$relay_paths"; then relay=true; fi
-            if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then publish=true; fi
+            if [ "$EVENT" = "push" ] && [ "$REF" = "refs/heads/main" ]; then
+              release_if_new android androidApp CHANGELOG.md v 40seah 40seah RELEASE
+              release_if_new zmanim zmanimApp zmanimApp/CHANGELOG.md zmanim-v zmanim "Zmanim & Jewish Calendar" ZMANIM_RELEASE
+              if [ "$releases" = '[]' ]; then
+                echo "::error title=Release::Every app's version is already released. Bump versionName and versionCode on develop first."
+                exit 1
+              fi
+            fi
             if [ "$EVENT" = "push" ] && { [ "$REF" = "refs/heads/develop" ] || [ "$REF" = "refs/heads/main" ]; }; then
               if outside "$skip_ios"; then ios=true; fi
             elif [ "$EVENT" = "pull_request" ] && [ "$DRAFT" != "true" ] && [ "$ACTION" != "synchronize" ]; then
@@ -125,17 +143,17 @@ jobs:
           fi
           platforms=()
           if outside "$skip_jvm" || touches "$tested_docs|$app_docs|$zmanim_app_docs"; then platforms+=('"jvm"'); fi
-          # A release is built by the Android job.
-          if outside "$skip_android" || touches "$app_docs" || [ "$publish" = true ]; then platforms+=('"android"'); fi
+          # An app's own job builds its release.
+          if outside "$skip_android" || touches "$app_docs" || releasing android; then platforms+=('"android"'); fi
           # 40seah's folder also holds the debug key that both apps are signed with.
-          if outside "$skip_zmanim" || touches "$zmanim_app_docs|^androidApp/debug\.keystore$"; then platforms+=('"zmanim"'); fi
+          if outside "$skip_zmanim" || touches "$zmanim_app_docs|^androidApp/debug\.keystore$" || releasing zmanim; then platforms+=('"zmanim"'); fi
           # Also beside macOS on merges: it costs no waiting time, and it keeps develop's cache warm for new branches.
           if outside "$skip_ios|^iosApp/"; then platforms+=('"ios"'); fi
           linux="[$(IFS=,; echo "${platforms[*]}")]"
           # A push carries no pull request number: find the one the commit belongs to, if any (a merge finds its own).
           pr=${PR:-$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' || true)}
-          echo "linux=$linux ios=$ios oracle=$oracle publish=$publish pr=$pr relay=$relay"
-          { echo "linux=$linux"; echo "ios=$ios"; echo "oracle=$oracle"; echo "publish=$publish"; echo "pr=$pr"; echo "relay=$relay"; } >> "$GITHUB_OUTPUT"
+          echo "linux=$linux ios=$ios oracle=$oracle releases=$releases pr=$pr relay=$relay"
+          { echo "linux=$linux"; echo "ios=$ios"; echo "oracle=$oracle"; echo "releases=$releases"; echo "pr=$pr"; echo "relay=$relay"; } >> "$GITHUB_OUTPUT"
 
   linux:
     name: Linux (${{ matrix.platform }})
@@ -155,7 +173,7 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           id: ${{ matrix.platform }}
-          cache: ${{ needs.changes.outputs.publish != 'true' }}
+          cache: ${{ needs.changes.outputs.releases == '[]' }}
       # For RealRelayTest, which is skipped without a relay.
       - name: Start the relay
         if: matrix.platform == 'jvm'
@@ -170,7 +188,7 @@ jobs:
           # "full" when zmanim code changes and by hand; a sample otherwise (KosherJavaOracleTest).
           FORTYSEAH_ORACLE: ${{ needs.changes.outputs.oracle }}
           RELEASE: ${{ github.event_name != 'push' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main' }}
-          PUBLISH: ${{ needs.changes.outputs.publish }}
+          PUBLISH: ${{ contains(fromJSON(needs.changes.outputs.releases).*.platform, matrix.platform) }}
           # Names the debug build (build.gradle.kts).
           FORTYSEAH_PR: ${{ needs.changes.outputs.pr }}
         run: |
@@ -182,7 +200,8 @@ jobs:
               if [ "$PUBLISH" = "true" ]; then tasks+=(:androidApp:bundleRelease); fi ;;
             zmanim)
               tasks=(:zmanimApp:check :zmanimApp:assembleDebug)
-              if [ "$RELEASE" = "true" ]; then tasks+=(:zmanimApp:assembleRelease); fi ;;
+              if [ "$RELEASE" = "true" ]; then tasks+=(:zmanimApp:assembleRelease); fi
+              if [ "$PUBLISH" = "true" ]; then tasks+=(:zmanimApp:bundleRelease); fi ;;
             ios) tasks=(compileKotlinIosSimulatorArm64 compileTestKotlinIosSimulatorArm64) ;;
           esac
           ./gradlew "${tasks[@]}" --continue
@@ -197,14 +216,13 @@ jobs:
           path: ${{ matrix.platform == 'zmanim' && 'zmanimApp' || 'androidApp' }}/build/outputs/apk/debug/*.apk
           retention-days: 14
       - name: Upload the unsigned release for the release job
-        if: matrix.platform == 'android' && needs.changes.outputs.publish == 'true'
+        if: contains(fromJSON(needs.changes.outputs.releases).*.platform, matrix.platform)
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: release-unsigned
+          name: release-unsigned-${{ matrix.platform }}
           path: |
-            androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
-            androidApp/build/outputs/apk/release/output-metadata.json
-            androidApp/build/outputs/bundle/release/androidApp-release.aab
+            */build/outputs/apk/release/*-release-unsigned.apk
+            */build/outputs/bundle/release/*-release.aab
           if-no-files-found: error
           retention-days: 7
       - name: Upload screenshots of the shared screens
@@ -278,79 +296,80 @@ jobs:
         uses: ./.github/actions/save
 
   release:
-    name: Sign and publish the release
+    name: Sign and publish ${{ matrix.title }}
     needs: [changes, linux]
-    if: needs.changes.outputs.publish == 'true'
+    if: needs.changes.outputs.releases != '[]'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    # A push to main signs the release build and publishes it (ADR 0050). The upload key is kept in this
-    # environment, which only main may use, and the job runs none of the repository's code.
+    # A push to main signs the release build of each app with a new version, and publishes it (ADRs 0050 and 0153). The
+    # upload keys are kept in this environment, which only main may use, and the job runs none of the repository's code.
     environment: release
     permissions:
       contents: write
-    outputs:
-      version: ${{ steps.publish.outputs.version }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.releases) }}
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: release-unsigned
+          name: release-unsigned-${{ matrix.platform }}
       - name: Sign, tag and publish
-        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
-          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+          MODULE: ${{ matrix.module }}
+          CHANGELOG: ${{ matrix.changelog }}
+          TAG: ${{ matrix.tag }}
+          FILE: ${{ matrix.file }}
+          TITLE: ${{ matrix.title }}
+          VERSION: ${{ matrix.version }}
+          SECRETS: ${{ matrix.secrets }}
+          RELEASE_KEYSTORE_BASE64: ${{ secrets[format('{0}_KEYSTORE_BASE64', matrix.secrets)] }}
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets[format('{0}_KEYSTORE_PASSWORD', matrix.secrets)] }}
+          RELEASE_KEY_ALIAS: ${{ secrets[format('{0}_KEY_ALIAS', matrix.secrets)] }}
+          RELEASE_KEY_PASSWORD: ${{ secrets[format('{0}_KEY_PASSWORD', matrix.secrets)] }}
         run: |
           for name in ${!RELEASE_@}; do
             if [ -z "${!name}" ]; then
-              echo "::error title=Release::The secret $name is missing from the release environment."
+              echo "::error title=Release::The secret $SECRETS${name#RELEASE} is missing from the release environment."
               missing=true
             fi
           done
           if [ -n "$missing" ]; then exit 1; fi
-          version=$(jq -er '.elements[0].versionName' apk/release/output-metadata.json)
-          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/v" \
-            --jq '.[].ref | ltrimstr("refs/tags/")')
-          if grep -qFx "v$version" <<< "$tags"; then
-            echo "::error title=Release::Tag v$version already exists. Bump versionName and versionCode on develop first."
-            exit 1
-          fi
-          # The release notes are the version's section of CHANGELOG.md at this commit, read without a checkout.
+          # The release notes are the version's section of the app's changelog at this commit, read without a checkout.
           notes="$RUNNER_TEMP/notes.md"
           changelog=$(gh api -H "Accept: application/vnd.github.raw" \
-            "repos/$GITHUB_REPOSITORY/contents/CHANGELOG.md?ref=$GITHUB_SHA")
-          awk -v heading="## $version" '$0 == heading { found = 1; next } /^## / { found = 0 } found' \
+            "repos/$GITHUB_REPOSITORY/contents/$CHANGELOG?ref=$GITHUB_SHA")
+          awk -v heading="## $VERSION" '$0 == heading { found = 1; next } /^## / { found = 0 } found' \
             <<< "$changelog" > "$notes"
           if ! grep -q '[^[:space:]]' "$notes"; then
-            echo "::error title=Release::CHANGELOG.md has no section \"## $version\". Add it on develop first."
+            echo "::error title=Release::$CHANGELOG has no section \"## $VERSION\". Add it on develop first."
             exit 1
           fi
           keystore="$RUNNER_TEMP/upload.keystore"
           echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > "$keystore"
-          apk="40seah-$version.apk"
-          aab="40seah-$version.aab"
+          apk="$FILE.apk"
+          aab="$FILE.aab"
+          unsigned="$MODULE/build/outputs"
           # apksigner (from the runner's newest build tools) for the APK; Google documents jarsigner for app
           # bundles, which apksigner cannot sign.
           build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$build_tools/apksigner" sign --ks "$keystore" --ks-key-alias "$RELEASE_KEY_ALIAS" \
             --ks-pass env:RELEASE_KEYSTORE_PASSWORD --key-pass env:RELEASE_KEY_PASSWORD \
-            --out "$apk" apk/release/androidApp-release-unsigned.apk
+            --out "$apk" "$unsigned/apk/release/$MODULE-release-unsigned.apk"
           jarsigner -signedjar "$aab" -keystore "$keystore" -storepass:env RELEASE_KEYSTORE_PASSWORD \
-            -keypass:env RELEASE_KEY_PASSWORD bundle/release/androidApp-release.aab "$RELEASE_KEY_ALIAS"
+            -keypass:env RELEASE_KEY_PASSWORD "$unsigned/bundle/release/$MODULE-release.aab" "$RELEASE_KEY_ALIAS"
           "$build_tools/apksigner" verify "$apk"
           # jarsigner -verify exits 0 on an unsigned file too, so its verdict line is checked.
           verdict=$(jarsigner -verify "$aab")
           grep -qxF "jar verified." <<< "$verdict"
           # A pre-release until the app is public (ADR 0050).
-          gh release create "v$version" "$apk" "$aab" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "40seah $version" --prerelease --notes-file "$notes"
-          echo "version=$version" >> "$GITHUB_OUTPUT"
+          gh release create "$TAG" "$apk" "$aab" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "$TITLE" --prerelease --notes-file "$notes"
 
   develop-sync:
     name: Record the release in develop
-    needs: release
+    needs: [changes, release]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     # main's squash commit holds only what develop has, so recording it as merged into develop changes no file and
@@ -365,9 +384,9 @@ jobs:
       - name: Check that main holds only develop's work, then record it
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.release.outputs.version }}
+          TAGS: ${{ join(fromJSON(needs.changes.outputs.releases).*.tag, ' and ') }}
         run: |
-          fail() { echo "::error title=Release::v$VERSION is published, but develop was not updated: $1"; exit 1; }
+          fail() { echo "::error title=Release::$TAGS published, but develop was not updated: $1"; exit 1; }
           merged='map(select(.merge_commit_sha == env.GITHUB_SHA))[0]'
           read -r repo ref head < <(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" \
             --jq "$merged | \"\\(.head.repo.full_name) \\(.head.ref) \\(.head.sha)\"")
@@ -380,7 +399,7 @@ jobs:
           for _ in 1 2 3; do
             if ! git fetch origin develop || ! git checkout -B develop origin/develop; then sleep 5; continue; fi
             git merge-base --is-ancestor "$head" develop || fail "develop no longer holds $head."
-            git merge -s ours --no-edit -m "Record release v$VERSION from main in develop" "$GITHUB_SHA" &&
+            git merge -s ours --no-edit -m "Record release $TAGS from main in develop" "$GITHUB_SHA" &&
               git push origin develop && exit 0
             sleep 5
           done

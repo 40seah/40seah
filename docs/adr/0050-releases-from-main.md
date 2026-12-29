@@ -1,6 +1,6 @@
 # 0050. Releases are signed and published by CI on a push to main
 
-- Status: Accepted; builds on [0008](0008-branching.md), amends [0009](0009-ci-and-ios-project.md), amended by [0054](0054-releases-squashed-from-develop.md)
+- Status: Accepted; builds on [0008](0008-branching.md), amends [0009](0009-ci-and-ios-project.md), amended by [0054](0054-releases-squashed-from-develop.md) and [0153](0153-each-app-is-released-when-its-version-is-new.md)
 - Date: 2026-12-16
 
 ## Context
