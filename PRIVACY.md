@@ -13,9 +13,13 @@ next section. Everything after that is about 40seah, except Changes and Contact,
 
 - The app cannot send anything: it does not have Android's permission to use the internet. It has no accounts, no ads
   and no analytics.
-- It keeps your place, the cities you saved, your settings, how you arranged the Today page and which of its cards you
-  were shown on your phone, in storage that other apps cannot read, and leaves them out of the phone's backup and of
-  what is copied to a new phone. Uninstalling the app or clearing its storage deletes them.
+- It keeps your place, the cities you saved, your settings, the alerts you set, how you arranged the Today page and
+  which of its cards you were shown on your phone, in storage that other apps cannot read, and leaves them out of the
+  phone's backup and of what is copied to a new phone. Uninstalling the app or clearing its storage deletes them.
+- For the alerts it asks the phone for three things: to show notifications, which the phone asks you about when you save
+  your first alert, to ring at the exact minute, and to set the alerts again after the phone restarts. Your phone works
+  them out by itself, and nothing about them leaves it. An alert shows whole also on a locked phone: the zman and its
+  time, how long before it the alert is, the shita it goes by, and the name of your place.
 - Share, on the Today page, hands the day's zmanim as text, with the name of your place, to the app you pick in your
   phone's own share sheet. Nothing is shared until you do.
 - It offers to use your approximate (city-level) location, to give the zmanim of where you are. The phone asks for your

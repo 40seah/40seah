@@ -5,10 +5,12 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.parts.CardPage
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alert_zman
 import app.fortyseah.luach.ui.res.zmanim_passed
 import app.fortyseah.luach.ui.res.zmanim_time_left
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.FONT_SCALES
+import app.fortyseah.screenkit.LARGEST_FONT
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
@@ -20,13 +22,19 @@ import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.nearThePole
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.zmanim.Alert
+import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
+import app.fortyseah.zmanim.common
 import app.fortyseah.zmanim.ui.res.shita_ateret_torah
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zmanim_options
 import kotlinx.datetime.LocalDate
+import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
@@ -51,6 +59,7 @@ class LuachScreenshotTest : LuachScreenshots() {
                 val name = if (page is LuachPage.Home) "tab-${page.tab}" else "card-$page"
                 app("${name.lowercase()}-$suffix", rtl, model(page))
             }
+            alertPages().forEach { (name, open) -> app("$name-$suffix", rtl, open, height = WHOLE_PAGE) }
             HelpTopic.entries.forEach { app("help-${it.name.lowercase()}-$suffix", rtl, model(LuachPage.Help(it))) }
             val zmanim = listOf(LuachZman.DAWN, LuachZman.MISHEYAKIR, LuachZman.LATEST_EATING_CHAMETZ)
             (zmanim.map(ZmanimTable::key) + CalendarTime.entries.map { it.key }).forEach { key ->
@@ -71,6 +80,42 @@ class LuachScreenshotTest : LuachScreenshots() {
             }
             app("setup-answer-$suffix", rtl, answered())
         }
+
+    /** Alerts with one of each kind, some asking for the phone's leave, and the page of a new one and of an old one. */
+    private fun alertPages(): Map<String, LuachModel> {
+        fun held(
+            page: LuachPage,
+            isAllowed: Boolean = true,
+            isExact: Boolean = isAllowed,
+        ) = TestApp()
+            .apply {
+                phone.notificationsAllowed = isAllowed
+                phone.exactAlarmsAllowed = isExact
+            }.openAt()
+            .apply {
+                ALERTS.forEach(alerts::save)
+                pages.push(page)
+            }
+        return mapOf(
+            "alerts" to held(LuachPage.Card.ALERTS),
+            "alerts-not-allowed" to held(LuachPage.Card.ALERTS, isAllowed = false),
+            "alerts-not-exact" to held(LuachPage.Card.ALERTS, isExact = false),
+            "alert-new" to held(LuachPage.OfAlert(ALERTS.first(), isNew = true)),
+            "alert-off-zman" to held(LuachPage.OfAlert(of(LuachZman.MISHEYAKIR), isNew = true)),
+            "alert-never" to held(LuachPage.OfAlert(of(Zman.HAVDALAH), isNew = true)),
+            "alert-by-another" to held(LuachPage.OfAlert(ALERTS[1], isNew = false)),
+            "alert-at-the-time" to held(LuachPage.OfAlert(ALERTS[2], isNew = false)),
+            "alert-omer" to held(LuachPage.OfAlert(ALERTS.first { it.of == AlertOf.OfOmer }, isNew = false)),
+        )
+    }
+
+    @Composable
+    private fun AlertCard(
+        model: LuachModel,
+        page: LuachPage.OfAlert,
+    ) = CardPage(stringResource(page.title), {}) { AlertPage(model, page, brooklyn, model.now()) }
+
+    private fun of(zman: DayZman) = ALERTS.first { it.of == AlertOf.OfZman(zman) }
 
     /** Settings, Zmanim, with a tzeis and a misheyakir of his own that the library warns of. */
     private fun changed() =
@@ -103,11 +148,16 @@ class LuachScreenshotTest : LuachScreenshots() {
                     fontScale,
                     asPage = page != null,
                     open = open,
+                    check = { if (page == null) timesAtTheEnd("$name-x$fontScale-$suffix", it) },
                     content = page?.let { named(model, it) } ?: { LuachApp(model, dark = false) },
                 )
                 whole("time-left", model()) {
                     val timeLeft = string(Res.string.zmanim_time_left)
                     it.tapInPullDown(string(ZmanimRes.string.zmanim_options), timeLeft, it.settle(0))
+                }
+                val newAlert = LuachPage.OfAlert(ALERTS.first(), isNew = true)
+                whole("alert-picker", model(), page = { AlertCard(it, newAlert) }) {
+                    risen(it, it.tapText(string(Res.string.alert_zman), it.settle(0)))
                 }
                 whole("passed", model()) { it.tapText(string(Res.string.zmanim_passed, "4"), it.settle(0)) }
                 whole("answer", answered())
@@ -149,17 +199,52 @@ class LuachScreenshotTest : LuachScreenshots() {
                 listOf(LuachPage.Card.ZMANIM, LuachPage.Card.CHANUKAH, LuachPage.Card.HELP).associate { card ->
                     "$card".lowercase() to named(model()) { CardOf(card, it, brooklyn, it.now()) }
                 } +
+                alertPages().mapValues { (_, model) ->
+                    named(model) {
+                        when (val page = it.pages.pages.last()) {
+                            is LuachPage.OfAlert -> {
+                                AlertCard(it, page)
+                            }
+
+                            else -> {
+                                CardOf(page as LuachPage.Card, it, brooklyn, it.now())
+                            }
+                        }
+                    }
+                } +
                 mapOf(
                     "zmanim-changed" to named(changed()) { CardOf(LuachPage.Card.ZMANIM, it, brooklyn, it.now()) },
                     "help-chanukah" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.CHANUKAH) } },
+                    "help-alerts" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.ALERTS) } },
                     "help-rounding" to named(model()) { CardPage("", {}) { HelpPage(HelpTopic.ROUNDING) } },
                     "preset" to named(model()) { PresetQuestion(it, it.progress(SetupStep.PRESET), onBack = {}) },
                 ),
-        )
+        ) { name, window, fontScale, scene ->
+            // The largest text on the smallest phone leaves some words no room beside a time.
+            val hasRoom = window != TestWindow.TINY || fontScale < LARGEST_FONT
+            // A choice has a radio button at its end, and its time in its note.
+            val isChoice = "chanukah" in name || "by-another" in name || "off-zman" in name
+            if (hasRoom && !isChoice) timesAtTheEnd(name, scene)
+        }
     }
 
     private fun zmanim(
         now: String,
         place: Place,
     ) = named(model(now = now, place = place)) { ZmanimTab(it, place, it.now(), Modifier) }
+
+    private companion object {
+        /** One of each kind that Alerts lists: by his shita and by another, off, of a zman that is off, and never ringing. */
+        val ALERTS: List<Alert> =
+            listOf(
+                AlertOf.OfZman(LuachZman.LATEST_SHEMA) to 20,
+                AlertOf.OfZman(LuachZman.LATEST_SHEMA, LuachZman.LATEST_SHEMA.common.last()) to 35,
+                AlertOf.OfZman(Zman.SUNSET) to 0,
+                AlertOf.OfZman(Zman.CANDLE_LIGHTING) to 40,
+                AlertOf.OfZman(LuachZman.MISHEYAKIR) to 10,
+                AlertOf.OfZman(LuachZman.RABBEINU_TAM_BEIN_HASHMASHOS) to 120,
+                AlertOf.OfZman(Zman.HAVDALAH) to 60,
+                AlertOf.OfOmer to 30,
+            ).mapIndexed { i, (of, minutes) -> Alert("$i", of, minutes, isOn = of != AlertOf.OfZman(Zman.SUNSET)) }
+    }
 }

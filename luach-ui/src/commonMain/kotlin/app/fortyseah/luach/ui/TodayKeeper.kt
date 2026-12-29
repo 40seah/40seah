@@ -42,22 +42,20 @@ class TodayKeeper(
         }
 
     /**
-     * Puts [tile] where he dropped it on his [page], whose order is kept with it: one dropped on the pin that is pinned
-     * already follows the day again.
+     * His tiles once [tile] is dropped [on] a place of his [page], whose order is kept with it: one dropped on the pin
+     * that is pinned already follows the day again.
      */
-    fun drop(
+    fun dropped(
         tile: Tile,
         on: Drop,
         page: List<Tile>,
-    ) {
+    ): List<PlacedTile> {
         val stood = tiles.inOrderOf(page)
-        put(
-            when (on) {
-                is Drop.On -> Tile.of(on.key)?.let { stood.placedOn(tile, it) } ?: stood
-                Drop.Pin -> if (isPinned(tile)) stood.following(tile) else stood.pinned(tile)
-                Drop.Remove -> stood.without(tile)
-            },
-        )
+        return when (on) {
+            is Drop.On -> Tile.of(on.key)?.let { stood.placedOn(tile, it) } ?: stood
+            Drop.Pin -> if (isPinned(tile)) stood.following(tile) else stood.pinned(tile)
+            Drop.Remove -> stood.without(tile)
+        }
     }
 
     fun isPinned(tile: Tile): Boolean = tiles.any { it.tile == tile && it.isPinned }

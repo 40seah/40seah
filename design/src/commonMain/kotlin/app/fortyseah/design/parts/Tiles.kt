@@ -18,12 +18,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.LookaheadScope
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
@@ -221,7 +223,7 @@ private fun Marks(
 
 /**
  * [tiles] side by side, as many as [size] has where they fit, each named by [keyOf] and glided to its place when the
- * order changes; one that [isWide] takes a line. [tile] draws each with the modifier it is given.
+ * order changes; one that [isWide] takes a line. [tile] draws each with the modifier it is given, held by [drag].
  */
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
@@ -230,6 +232,7 @@ fun <T> TileGrid(
     keyOf: (T) -> String,
     size: TileSize,
     isWide: (T) -> Boolean,
+    drag: TileDrag,
     tile: @Composable (T, Modifier) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxWidth()) {
     // Of a width of their own: a flexible column of Compose's grid grows with the text of a tile that takes a line.
@@ -237,17 +240,25 @@ fun <T> TileGrid(
     val columns = ((maxWidth + TileGap) / (least + TileGap)).toInt().coerceIn(1, size.across)
     val across = (maxWidth - TileGap * (columns - 1)) / columns
     val gliding = motion(MaterialTheme.motionScheme.slowSpatialSpec<Rect>())
+    SideEffect { drag.order = tiles.map(keyOf) }
     LookaheadScope {
-        Grid({
-            repeat(columns) { column(across) }
-            gap(TileGap)
-        }) {
+        Grid(
+            {
+                repeat(columns) { column(across) }
+                gap(TileGap)
+            },
+            Modifier.onPlaced {
+                drag.grid = it
+                drag.gridAhead = it.toLookaheadCoordinates()
+            },
+        ) {
             tiles.forEach {
                 key(keyOf(it)) {
                     tile(
                         it,
                         Modifier
                             .gridItem(columnSpan = if (isWide(it)) columns else 1)
+                            .onPlaced { place -> drag.places[keyOf(it)] = place.toLookaheadCoordinates() }
                             .animateBounds(this@LookaheadScope, boundsTransform = { _, _ -> gliding }),
                     )
                 }

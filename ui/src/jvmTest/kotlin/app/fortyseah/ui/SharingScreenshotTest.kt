@@ -12,6 +12,7 @@ import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.ok
+import app.fortyseah.design.res.save
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.screenkit.AppScene
@@ -26,7 +27,6 @@ import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.sharing_different
 import app.fortyseah.ui.res.sharing_every
 import app.fortyseah.ui.res.sharing_explain
@@ -280,8 +280,8 @@ class SharingScreenshotTest : ScreenshotTests() {
             type(OWN_SERVER)
             render()
             val held = relay.holdRequests()
-            tap(string(Res.string.entry_save))
-            assertTrue(isOff(string(Res.string.entry_save)))
+            tap(string(DesignRes.string.save))
+            assertTrue(isOff(string(DesignRes.string.save)))
             repeat(2) { tap(STANDARD_RELAY) }
             held.complete(Unit)
             render()
@@ -300,7 +300,7 @@ class SharingScreenshotTest : ScreenshotTests() {
             type(OWN_SERVER)
             render()
             val held = relay.holdRequests()
-            tap(string(Res.string.entry_save))
+            tap(string(DesignRes.string.save))
             pressBack()
             held.complete(Unit)
             render()
@@ -446,11 +446,11 @@ class SharingScreenshotTest : ScreenshotTests() {
             type(OWN_SERVER)
             render()
             relay.down = true
-            tap(string(Res.string.entry_save))
+            tap(string(DesignRes.string.save))
             assertTrue(string(Res.string.sharing_offline) in texts())
             assertEquals("", herModel.shares.server)
             relay.down = false
-            tap(string(Res.string.entry_save))
+            tap(string(DesignRes.string.save))
             assertEquals(OWN_SERVER, herModel.shares.server)
             assertTrue(OWN_SERVER in texts() && string(Res.string.sharing_explain) in texts(), "back on the page")
             tap(string(Res.string.sharing_server))

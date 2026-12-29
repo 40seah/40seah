@@ -24,6 +24,7 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.siddur_soon
 import app.fortyseah.luach.ui.res.zman_may_lead
 import app.fortyseah.luach.ui.text.OwnZmanNames
+import app.fortyseah.luach.ui.text.title
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.luach.ui.today.TodayTab
 import app.fortyseah.places.Place
@@ -102,6 +103,10 @@ private fun Pages(
                     }
                 }
 
+                is LuachPage.OfAlert -> {
+                    LuachCard(model, page, stringResource(page.title)) { AlertPage(model, page, place, now) }
+                }
+
                 is LuachPage.Help -> {
                     LuachCard(model, page, stringResource(page.topic.title)) { HelpPage(page.topic) }
                 }
@@ -135,9 +140,10 @@ private fun SheetOf(
 ) {
     val sheet = remember(zman, date, model.revision, place, now) { model.zmanSheet(zman, date, place, now) }
     ZmanSheetPage(sheet, place, model.shitos.rules, { model.openZman = null }) {
-        if (zman in TileGroup.DAY_ZMANIM) {
-            val may = remember(zman, model.revision) { zman in model.todays.mayLead }
-            Section(null) {
+        Section(null) {
+            AlertsOfZman(model, zman)
+            if (zman in TileGroup.DAY_ZMANIM) {
+                val may = remember(zman, model.revision) { zman in model.todays.mayLead }
                 ToggleRow(stringResource(Res.string.zman_may_lead), may, { model.todays.letLead(zman, it) })
             }
         }

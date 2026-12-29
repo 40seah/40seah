@@ -834,6 +834,26 @@ fun ImageComposeScene.whereDrawn(
     return firsts.map { it.second } to seconds.map { it.second }
 }
 
+/**
+ * The texts [which] picks on the layer on top, such as a sheet, that no other stands before on their line, right to left
+ * too, such as a value that fell to a line under its row's title. Those scrolled out of view count too.
+ */
+fun ImageComposeScene.startingALine(which: (String) -> Boolean): List<String> {
+    val layers = placedNodes().filter { textsOf(it).isNotEmpty() && !it.onAPageAside() }.groupBy { it.layer() }
+    val texts = layers.values.last().map { it to it.drawnBounds() }
+    return texts
+        .filter { (node, at) ->
+            val isRtl = node.layoutInfo.layoutDirection == LayoutDirection.Rtl
+            texts.none { (_, other) ->
+                val isBefore = if (isRtl) other.left >= at.right else other.right <= at.left
+                isBefore && other.top < at.bottom && at.top < other.bottom
+            }
+        }.flatMap { (node, _) -> textsOf(node).filter(which) }
+}
+
+/** The root of the layer this node is on: the page's, or a sheet's or a dialog's over it. */
+private fun SemanticsNode.layer(): Int = generateSequence(this) { it.parent }.last().id
+
 /** Whether this node carries the test tag [tag]. */
 fun SemanticsNode.tagged(tag: String): Boolean = config.getOrNull(SemanticsProperties.TestTag) == tag
 

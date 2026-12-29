@@ -28,6 +28,7 @@
     <string name="about_license">Free and open source under the GPL-3.0 license. Place names from GeoNames (geonames.org), under CC BY 4.0.</string>
 
     <!-- What the phone must allow for reminders -->
+    <string name="how_long_before">How long before</string>
     <string name="notif_keep">Keep them on if I don’t open the app for a while</string>
     <string name="notif_keep_how">On the next page, turn off the switch for unused apps.</string>
     <string name="notif_never_sleeping">Samsung: add to “Never sleeping apps”</string>

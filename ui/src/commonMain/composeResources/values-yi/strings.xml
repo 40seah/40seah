@@ -228,7 +228,6 @@
     <string name="past_already">שוין געסעיווט</string>
     <string name="past_went">געווען</string>
     <string name="past_not_yet">נאכנישט</string>
-    <string name="past_save">סעיוו</string>
     <string name="past_count">%1$s געסעיווט</string>
     <string name="settings_auto_save">אויטאמאטיש סעיוון</string>
     <string name="auto_save_off">אויס</string>
@@ -593,7 +592,6 @@
     <string name="notif_onah">אנהייב פון עונה</string>
     <string name="notif_onah_note">אויך די דערמאנונג פאר די בדיקה נאך דער עונה.</string>
     <string name="notif_mikvah">ליל טבילה</string>
-    <string name="notif_lead">וויפיל פריער</string>
     <string name="notif_mikvah_lead">וויפיל פאר צאת הכוכבים</string>
     <string name="notif_allow">ערלויבן דערמאנונגען</string>
     <string name="notif_locked">ווען דער פאון איז פארשלאסן, זאגט יעדע מעלדונג נאר "דערמאנונג", "שבת" אדער "יום טוב".</string>
@@ -645,8 +643,6 @@
     <string name="entry_today">היינט</string>
     <string name="entry_last_night">נעכטן ביינאכט</string>
     <string name="entry_edit_title">טוישן די רעקארד</string>
-    <string name="entry_save">סעיוו</string>
-    <string name="entry_delete">אויסמעקן</string>
     <string name="delete_title">אויסמעקן די רעקארד?</string>
     <string name="delete_note">מען קען עס צוריקשטעלן פון "לעצטנס אויסגעמעקט" אין סעטינגס.</string>
     <string name="sharing_title">שעירן דעם קאלענדאר</string>

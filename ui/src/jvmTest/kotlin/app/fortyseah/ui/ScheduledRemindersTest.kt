@@ -204,22 +204,18 @@ class ScheduledRemindersTest {
         }
 
     @Test
-    fun aReminderThatComesTooLateDoesNotShow() {
-        fun mayRemind(
-            at: String,
-            ends: String = "2027-02-01T12:00",
-        ): Boolean {
+    fun aReminderThatComesOnShabbosOrYomTovDoesNotShow() {
+        fun mayRemind(at: String): Boolean {
             clock.time = brooklyn.at(at)
-            return model.reminders.mayRemind(brooklyn.at(ends))
+            return model.reminders.mayRemind()
         }
         assertTrue(mayRemind("2027-01-07T12:00"))
-        assertFalse(mayRemind("2027-01-07T12:00", ends = "2027-01-07T12:00"), "what it is about is over")
         // Friday, January 8: candles are lit at about half past four, and Shabbos ends on Saturday evening.
         assertTrue(mayRemind("2027-01-08T15:00"))
         assertFalse(mayRemind("2027-01-08T18:00"), "Shabbos")
         assertFalse(mayRemind("2027-01-09T12:00"), "Shabbos day")
         assertTrue(mayRemind("2027-01-09T21:00"))
-        assertFalse(mayRemind("2027-04-22T12:00", ends = "2027-05-01T12:00"), "Yom Tov")
+        assertFalse(mayRemind("2027-04-22T12:00"), "Yom Tov")
     }
 
     @Test

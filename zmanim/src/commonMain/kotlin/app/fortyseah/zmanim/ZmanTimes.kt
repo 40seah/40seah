@@ -103,6 +103,12 @@ internal class ZmanTimes(
             is Zman -> sun(date).takeIf { it.gives(zman) && clock.has(zman, date, place) }?.let { zman.on(it.times) }
         }
 
+    /** Whether [timeOf] is found by its own measure, and not another's in its place. */
+    fun isReached(
+        zman: DayZman,
+        date: LocalDate,
+    ): Boolean = zman !is Zman || sun(date).reaches(zman)
+
     /** The common shita that closes first of those by which [zman] of [date] is still open; null where none is. */
     private fun openBy(
         zman: DayZman,
@@ -123,7 +129,7 @@ internal class ZmanTimes(
             date = date,
             shita = shitaOf(zman),
             at = at,
-            isReached = zman !is Zman || sun(date).reaches(zman),
+            isReached = isReached(zman, date),
             state =
                 when {
                     at == null || at > now -> ZmanState.AHEAD

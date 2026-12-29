@@ -24,6 +24,7 @@ import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.RowFrame
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.res.remove
+import app.fortyseah.design.res.save
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Space
@@ -40,7 +41,6 @@ import app.fortyseah.ui.res.past_intro
 import app.fortyseah.ui.res.past_mikvah_question
 import app.fortyseah.ui.res.past_night
 import app.fortyseah.ui.res.past_not_yet
-import app.fortyseah.ui.res.past_save
 import app.fortyseah.ui.res.past_went
 import app.fortyseah.ui.res.settings_past_periods
 import app.fortyseah.zmanim.Onah
@@ -85,7 +85,7 @@ fun PastPeriodsCard(
         onBack,
         bottom = {
             MainButton(
-                stringResource(Res.string.past_save),
+                stringResource(DesignRes.string.save),
                 onClick = { if (model.records.savePastPeriods(periods, went == true)) onDone() },
                 enabled = periods.isNotEmpty() && (went != null || !asks),
             )

@@ -13,8 +13,12 @@ import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_pin
+import app.fortyseah.luach.ui.res.today_options
+import app.fortyseah.luach.ui.res.today_share
+import app.fortyseah.luach.ui.res.today_stay_on
 import app.fortyseah.luach.ui.today.TodayBanner
 import app.fortyseah.luach.ui.today.TodayTab
 import app.fortyseah.screenkit.FONT_SCALES
@@ -28,11 +32,14 @@ import app.fortyseah.screenkit.performNamed
 import app.fortyseah.screenkit.scrollPageBy
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapOn
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.texts
 import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.zmanim.Alert
+import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CardLevel
 import app.fortyseah.zmanim.DayZman
@@ -106,6 +113,7 @@ class TodayScreenshotTest : LuachScreenshots() {
                 fun whole(
                     name: String,
                     model: LuachModel = model(),
+                    check: (ImageComposeScene) -> Unit = {},
                     open: (ImageComposeScene) -> Long,
                 ) = drawnWhole(
                     "today-$name-${window.name.lowercase()}-x${fontScale.toInt()}-$suffix",
@@ -114,6 +122,7 @@ class TodayScreenshotTest : LuachScreenshots() {
                     fontScale,
                     waits = waits,
                     open = open,
+                    check = check,
                 ) { LuachApp(model, dark = window == TestWindow.TINY) }
 
                 whole("hint", model(DAYS.getValue("omer"))) {
@@ -122,6 +131,16 @@ class TodayScreenshotTest : LuachScreenshots() {
                     // The cards slide to both sides and back.
                     it.settle(it.settle(opened))
                 }
+                whole(
+                    "pulled-down",
+                    check = { scene ->
+                        fun across(name: StringResource) = scene.nodeNamed(string(name)).positionInRoot.x
+                        val others = listOf(Res.string.today_stay_on, Res.string.today_share).map(::across)
+                        val bell = across(Res.string.alerts)
+                        val isAcross = others.all { if (rtl) bell > it else bell < it }
+                        assertTrue(isAcross, "the bell is across from the other icons in $suffix")
+                    },
+                ) { it.settle(it.tapOn(it.nodeNamed(string(Res.string.today_options)), it.settle(0))) }
                 val pinned = model().apply { todays.put(EVERYTHING.take(2)) }
                 whole("held", pinned) {
                     val opened = it.settle(0)
@@ -144,23 +163,27 @@ class TodayScreenshotTest : LuachScreenshots() {
                     it.settle(opened)
                 }
 
-                fun risen(
-                    scene: ImageComposeScene,
-                    time: Long,
-                ): Long {
-                    // Only a sheet's handle can also send it away. A short sheet is whole as it is.
-                    val handle = scene.nodesThatCan(SemanticsActions.Dismiss).single()
-                    if (SemanticsActions.Expand in handle.config) handle.perform(SemanticsActions.Expand)
-                    return scene.settle(time)
-                }
                 whole("add") { risen(it, it.tapText(string(DesignRes.string.add), it.settle(0))) }
 
-                fun sheet(zman: DayZman) = model().apply { openZman = zman to brooklyn.dateOf(now()) }
-                whole("sheet-caution", sheet(LuachZman.LATEST_SHEMA)) { risen(it, it.settle(0)) }
-                whole("sheet-ahead", sheet(LuachZman.PLAG_HAMINCHA)) { risen(it, it.settle(0)) }
-                whole("sheet-one-way", sheet(Zman.SUNRISE)) { risen(it, it.settle(0)) }
-                whole("sheet-opened", sheet(LuachZman.LATEST_SHACHARIS)) {
-                    val risen = risen(it, it.settle(0))
+                fun sheet(
+                    name: String,
+                    zman: DayZman,
+                    alerts: List<Alert> = emptyList(),
+                    open: (ImageComposeScene, Long) -> Long = { _, risen -> risen },
+                ) = whole(
+                    "sheet-$name",
+                    model().apply {
+                        alerts.forEach(this.alerts::save)
+                        openZman = zman to brooklyn.dateOf(now())
+                    },
+                    check = { timesAtTheEnd("sheet-$name-x$fontScale-$suffix", it) },
+                ) { open(it, risen(it, it.settle(0))) }
+                sheet("caution", LuachZman.LATEST_SHEMA)
+                sheet("ahead", LuachZman.PLAG_HAMINCHA)
+                sheet("one-way", Zman.SUNRISE)
+                val shkiah = Alert("a", AlertOf.OfZman(Zman.SUNSET), 20)
+                sheet("alerts", Zman.SUNSET, listOf(shkiah, shkiah.copy("b", minutes = 0, isOn = false)))
+                sheet("opened", LuachZman.LATEST_SHACHARIS) { it, risen ->
                     it.nodeNamed(string(ZmanimRes.string.zman_earlier_shitos)).perform(SemanticsActions.OnClick)
                     val opened = it.settle(risen)
                     // On the smallest phone the other fold is under what shows of the sheet.

@@ -38,14 +38,15 @@ internal fun List<TodayTile>.arranged(
     rearranged: Boolean,
     settled: Boolean,
 ): List<TodayTile> {
-    val (pinned, following) = partition { it.placed.isPinned }
+    val places = kept.withIndex().filter { it.value.isPinned }.associate { (i, placed) -> placed.tile to i }
+    val (pinned, following) = partition { it.placed.tile in places }
     val day = following.sortedWith(compareBy(nullsLast()) { it.zman?.at })
     val (passed, ahead) = day.partition { rearranged && it.zman?.state == ZmanState.PASSED }
     val latest = passed.reversed()
     return buildList {
         addAll(if (settled) ahead + latest else latest.take(1) + ahead + latest.drop(1))
         pinned
-            .map { it to kept.indexOf(it.placed) }
+            .map { it to places.getValue(it.placed.tile) }
             .sortedBy { (_, place) -> place }
             .forEach { (tile, place) -> add(place.coerceAtMost(size), tile) }
     }

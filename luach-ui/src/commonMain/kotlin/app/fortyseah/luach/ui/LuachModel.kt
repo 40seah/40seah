@@ -13,22 +13,30 @@ import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.luach.ui.model.chanukahRow
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alert_edit
+import app.fortyseah.luach.ui.res.alert_new
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tab_siddur
 import app.fortyseah.places.Place
 import app.fortyseah.shell.AppState
 import app.fortyseah.shell.BackStack
+import app.fortyseah.shell.DAYS_SET_AHEAD
 import app.fortyseah.shell.WhatsNew
 import app.fortyseah.shell.release
 import app.fortyseah.shell.res.tab_settings
 import app.fortyseah.shell.updateSince
 import app.fortyseah.store.PhoneSetting
 import app.fortyseah.store.Store
+import app.fortyseah.zmanim.Alert
+import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Ring
 import app.fortyseah.zmanim.Today
 import app.fortyseah.zmanim.TodayChoices
 import app.fortyseah.zmanim.ZmanFact
 import app.fortyseah.zmanim.ZmanSheet
+import app.fortyseah.zmanim.rings
 import app.fortyseah.zmanim.today
 import app.fortyseah.zmanim.ui.model.ZmanimDay
 import app.fortyseah.zmanim.ui.model.zmanimDay
@@ -42,7 +50,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonPrimitive
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
+import kotlin.uuid.Uuid
 import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.shell.res.Res as ShellRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
@@ -67,6 +77,7 @@ sealed interface LuachPage {
 
     enum class Card : LuachPage {
         ZMANIM,
+        ALERTS,
         PLACE,
         CHANUKAH,
         HOME_PAGE,
@@ -82,6 +93,14 @@ sealed interface LuachPage {
     data class OfZman(
         val key: String,
     ) : LuachPage
+
+    /** The page of an alert to change, or of one still to be saved. */
+    data class OfAlert(
+        val alert: Alert,
+        val isNew: Boolean,
+    ) : LuachPage {
+        val title: StringResource get() = if (isNew) Res.string.alert_new else Res.string.alert_edit
+    }
 
     data class Help(
         val topic: HelpTopic,
@@ -117,12 +136,17 @@ internal enum class LuachSetting(
     TILES_REARRANGE("today-tiles-rearrange"),
     MAY_LEAD("today-may-lead"),
     SEEN_CARDS("today-seen-cards"),
+    ALERTS("alerts"),
+    NOTIFICATIONS_ASKED("alerts-asked"),
+    ON_NEVER_SLEEPING_LIST("alerts-never-sleeping"),
 }
 
 /** The one object the phone holds behind the app's screens. All calls come from the main thread. */
 class LuachModel(
     private val store: Store,
     clock: Clock = Clock.System,
+    /** Whatever he saves may change when his alerts ring. */
+    onSaved: () -> Unit = {},
 ) : AppState(clock) {
     val shitos = ShitosKeeper(store)
 
@@ -131,11 +155,16 @@ class LuachModel(
     /** His tiles, and what else Today goes by. */
     val todays = TodayKeeper(store, settings)
 
+    val alerts = AlertsKeeper(store, settings)
+
     /** The activity sets it, and restores [NoPhone] when destroyed. */
     var phone: LuachPhone = NoPhone
 
     init {
-        store.onSaved = ::changed
+        store.onSaved = {
+            changed()
+            onSaved()
+        }
     }
 
     override fun returnToApp() {
@@ -270,6 +299,40 @@ class LuachModel(
         place: Place,
         now: Instant,
     ): ZmanSheet = shitos.clock.zmanSheet(zman, date, place, now, shitos.shitos)
+
+    /** Whether the phone was asked to let the alerts show, and whether he put the app on a list that no app can read. */
+    var notificationsAsked: Boolean by settings.switch(LuachSetting.NOTIFICATIONS_ASKED, atFirst = false)
+    var onNeverSleepingList: Boolean by settings.switch(LuachSetting.ON_NEVER_SLEEPING_LIST, atFirst = false)
+
+    /** An alert to start a new one from: [of] what it is, and not saved yet. */
+    fun newAlert(of: AlertOf = AlertOf.OfZman(LuachZman.LATEST_SHEMA)) =
+        Alert(Uuid.random().toString(), of, Alert.firstMinutes(of))
+
+    /** Saves [alert], which is then on. The first time, it asks the phone to let them show. */
+    fun setAlert(alert: Alert) {
+        alerts.save(alert.copy(isOn = true))
+        if (notificationsAsked || phone.notificationsAllowed == true) return
+        phone.requestNotifications()
+        notificationsAsked = true
+    }
+
+    /** The next [count] times [alert] rings, by the city and the shitos he has now; none before he chose a city. */
+    fun nextRings(
+        alert: Alert,
+        count: Int,
+    ): List<Ring> {
+        val place = locations.place ?: return emptyList()
+        return shitos.clock
+            .rings(alert, now(), place, shitos.shitos)
+            .take(count)
+            .toList()
+    }
+
+    /** Every time his alerts ring in the days that the phone is set ahead, with any now due that is not over. */
+    fun ringsAhead(): List<Ring> {
+        val place = locations.place ?: return emptyList()
+        return shitos.clock.rings(alerts.alerts, now(), now() + DAYS_SET_AHEAD.days, place, shitos.shitos)
+    }
 
     /** The month running over [days] at [place]. */
     fun month(

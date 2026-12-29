@@ -1,10 +1,12 @@
 package app.fortyseah.zmanim.ui.text
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.text.Words
 import app.fortyseah.design.text.dateLineText
 import app.fortyseah.design.text.named
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.timeText
+import app.fortyseah.design.text.wordsText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.text.zmanText
 import app.fortyseah.places.Place
@@ -66,7 +68,10 @@ import kotlin.time.Instant
 
 /** "18 minutes", "58.5 minutes". */
 @Composable
-fun minutesText(minutes: Number): String = stringResource(Res.string.twilight_minutes_value, amountText(minutes))
+fun minutesText(minutes: Number): String = wordsText(minutesWords(minutes))
+
+/** As [minutesText]. */
+fun minutesWords(minutes: Number): Words = Words(Res.string.twilight_minutes_value, amountText(minutes))
 
 /** The heading over a group's minhagim: "Ashkenazi". */
 val MinhagGroup.title: StringResource get() = Res.allStringResources.named("minhag_group_${name.lowercase()}")
@@ -76,53 +81,35 @@ private fun amountText(amount: Number): String = "$amount".removeSuffix(".0")
 
 /** How a time is measured, as a setting's value: "16.1°", "72 minutes" or "Magen Avraham, 72 minutes". */
 @Composable
-fun measureText(measure: Measure): String =
-    when (measure) {
-        is Measure.Degrees -> {
-            stringResource(Res.string.twilight_degrees_value, amountText(measure.degrees))
-        }
+fun measureText(measure: Measure): String = wordsText(measure.words)
 
-        is Measure.Minutes -> {
-            minutesText(measure.minutes)
+/** As [measureText]. */
+val Measure.words: Words
+    get() =
+        when (this) {
+            is Measure.Degrees -> Words(Res.string.twilight_degrees_value, amountText(degrees))
+            is Measure.Minutes -> minutesWords(minutes)
+            is Measure.SeasonalMinutes -> Words(Res.string.shita_seasonal_minutes, amountText(minutes))
+            is Measure.AfterMidday -> Words(Res.string.shita_after_midday, minutesWords(minutes))
+            is Measure.AfterMolad -> Words(Res.string.shita_after_molad, days)
+            is Measure.By -> Words(authority.title)
+            is Measure.ByFixedMidday -> Words(Res.string.shita_by_fixed_midday, measure.words)
+            is Measure.MagenAvraham -> Words(Res.string.shita_magen_avraham, dawn.words)
+            is Measure.LaterOf -> Words(Res.string.shita_later_of, first.words, second.words)
         }
-
-        is Measure.SeasonalMinutes -> {
-            zmanText(Res.string.shita_seasonal_minutes, amountText(measure.minutes))
-        }
-
-        is Measure.AfterMidday -> {
-            zmanText(Res.string.shita_after_midday, minutesText(measure.minutes))
-        }
-
-        is Measure.AfterMolad -> {
-            stringResource(Res.string.shita_after_molad, "${measure.days}")
-        }
-
-        is Measure.By -> {
-            authorityText(measure.authority)
-        }
-
-        is Measure.ByFixedMidday -> {
-            stringResource(Res.string.shita_by_fixed_midday, measureText(measure.measure))
-        }
-
-        is Measure.MagenAvraham -> {
-            stringResource(Res.string.shita_magen_avraham, measureText(measure.dawn))
-        }
-
-        is Measure.LaterOf -> {
-            stringResource(Res.string.shita_later_of, measureText(measure.first), measureText(measure.second))
-        }
-    }
 
 /** Whose shitos they are, by the name each has in the shitos' texts (`shita_gra`). */
 @Composable
-fun authorityText(authority: Authority): String = stringResource(Res.allStringResources.named("shita.${authority.key}"))
+fun authorityText(authority: Authority): String = stringResource(authority.title)
+
+private val Authority.title: StringResource get() = Res.allStringResources.named("shita.$key")
 
 /** A shita's label: how it is measured, or its own text by its key (`shita_two_stars`) where the library does not say. */
 @Composable
-fun shitaText(shita: Shita): String =
-    shita.measure?.let { measureText(it) } ?: zmanName(Res.allStringResources.named("shita.${shita.key}"))
+fun shitaText(shita: Shita): String = wordsText(shita.words)
+
+/** As [shitaText]. */
+val Shita.words: Words get() = measure?.words ?: Words(Res.allStringResources.named("shita.$key"))
 
 /** What the library warns of, wherever a time by that shita is shown or chosen; null when it warns of nothing. */
 @Composable

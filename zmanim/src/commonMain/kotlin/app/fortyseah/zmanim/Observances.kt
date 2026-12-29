@@ -52,10 +52,7 @@ fun HalachicClock.fastOn(
     )
 }
 
-/**
- * When the Omer is counted on the night that begins on [evening], from nightfall (Orach Chaim 489:1-2) to [dawn]; null
- * on other nights. It has no end on a night so short that dawn by minutes comes before nightfall.
- */
+/** When the Omer is counted on the night that begins on [evening], from nightfall (Orach Chaim 489:1-2); null on others. */
 fun HalachicClock.omerCountedOn(
     evening: LocalDate,
     place: Place,
@@ -64,7 +61,7 @@ fun HalachicClock.omerCountedOn(
     val day = calendarDayOfNightAfter(evening, place)
     if (day.omer == null) return null
     val from = Zman.NIGHTFALL.on(sunDay(evening, place).times)
-    return ToldSpan(from, dawnOn(day.date, place, dawn)?.takeIf { from == null || it > from })
+    return ToldSpan(from, from?.let { nightEndOf(day.date, place, dawn, it) })
 }
 
 /** What an evening of Chanukah's candles go by. */
@@ -250,6 +247,20 @@ internal fun HalachicClock.morningOf(
     place: Place,
     shita: Shita,
 ): Instant? = exactMorningOf(date, place, shita)?.let(LuachZman.DAWN.rounded)
+
+/**
+ * When the night that began at [nightfall], before [date]'s day, ends: at [dawn], or at netz where it is so short that
+ * dawn by minutes comes before nightfall.
+ */
+internal fun HalachicClock.nightEndOf(
+    date: LocalDate,
+    place: Place,
+    dawn: Shita,
+    nightfall: Instant,
+): Instant? {
+    val sunrise = sunDay(date, place).takeIf { it.gives(Zman.SUNRISE) }?.let { Zman.SUNRISE.on(it.times) }
+    return listOf(morningOf(date, place, dawn), sunrise).firstOrNull { it != null && it > nightfall }
+}
 
 private fun HalachicClock.exactMorningOf(
     date: LocalDate,

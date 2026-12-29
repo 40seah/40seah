@@ -15,6 +15,9 @@ sealed interface Tile {
 sealed interface DayZman : Tile {
     /** It comes on some days only, and is not listed on the others. */
     val isOccasional: Boolean
+
+    /** The shita of a time that has one alone; else null. */
+    val only: Shita? get() = null
 }
 
 /** The tiles that are not one zman. */

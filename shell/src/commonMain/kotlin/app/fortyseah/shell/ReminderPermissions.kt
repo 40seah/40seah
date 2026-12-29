@@ -21,8 +21,8 @@ import app.fortyseah.shell.res.notif_never_sleeping_added
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * What the phone has to allow for reminders to come and keep coming, each line opening the phone's own page until it
- * is done, or until the user says so ([isOnList]) where the app cannot read it. [allow] names the first.
+ * What the phone has to allow for reminders to keep coming, each line opening its page there until it is done, or the
+ * user says so ([isOnList]) where no app can read it. [allow] and [why] are the first's words, [more] this app's own lines.
  */
 @Composable
 fun AppState.ReminderPermissions(
@@ -30,10 +30,13 @@ fun AppState.ReminderPermissions(
     allow: String,
     isOnList: Boolean,
     setOnList: (Boolean) -> Unit,
+    why: String? = null,
+    more: @Composable () -> Unit = {},
 ) = Section(null) {
     val allowed = rememberNotificationsAllowed(phone)
-    PermissionRow(allow, allowed, phone::requestNotifications)
+    PermissionRow(allow, allowed, phone::requestNotifications, why)
     if (allowed) {
+        more()
         rememberFromPhone { phone.pausesWhenUnused }?.let { pauses ->
             val how = stringResource(Res.string.notif_keep_how)
             PermissionRow(stringResource(Res.string.notif_keep), !pauses, phone::openPauseSetting, how)

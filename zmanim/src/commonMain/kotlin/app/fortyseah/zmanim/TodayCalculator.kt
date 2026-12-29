@@ -55,10 +55,8 @@ private class TodayCalculator(
         return listOf(civil.eveningBefore(), civil).firstOrNull { instant < endOf(it) } ?: civil.dayOfNightAfter()
     }
 
-    /** When the night before [date]'s daytime ends: at the user's alos, or at netz where alos is before nightfall. */
-    private fun morningOf(date: LocalDate): Instant? =
-        listOf(clock.morningOf(date, place, alos), times.timeOf(Zman.SUNRISE, date))
-            .firstOrNull { it != null && it > endOf(date.eveningBefore()) }
+    /** When the night before [date]'s daytime ends, by the user's alos. */
+    private fun morningOf(date: LocalDate): Instant? = clock.nightEndOf(date, place, alos, endOf(date.eveningBefore()))
 
     /** The Shabbos of the [evening], or the Yom Tov that ends on it, until its own end is over. */
     private fun stillOn(): RestEnd? {
@@ -234,8 +232,7 @@ private class TodayCalculator(
     private fun omer(): OmerCount? {
         val count = day.omer ?: return null
         val (from, until) = clock.omerCountedOn(evening, place, alos) ?: return null
-        // On a night too short for alos to end the counting, the night's own end does.
-        val isCounted = from != null && now >= from && (until?.let { now < it } ?: isNight)
+        val isCounted = from != null && until != null && now >= from && now < until
         val tonight = clock.calendarDay(date.dayOfNightAfter(), place).omer
         return OmerCount(count, isCounted, tonight.takeUnless { isCounted })
     }

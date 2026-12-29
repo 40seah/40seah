@@ -1,5 +1,8 @@
 package app.fortyseah.shell
 
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -8,6 +11,10 @@ import androidx.compose.runtime.Composable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+
+/** Brings an [app] to the front as its icon does, with whatever was open over it, such as a file picker. */
+fun Context.toFront(app: Class<out AppActivity<*>>): Intent =
+    Intent.makeMainActivity(ComponentName(this, app)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
 /** An app's one activity: its [Screens] edge to edge, over a [model] that has this [Phone] while the activity is open. */
 abstract class AppActivity<Phone : Any> : ComponentActivity() {

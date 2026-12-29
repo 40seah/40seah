@@ -1,16 +1,23 @@
 package app.fortyseah.luach.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
 import app.fortyseah.design.theme.FortySeahTheme
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.luach.ui.text.OwnZmanNames
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.CLOCK_TIME
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
+import app.fortyseah.screenkit.nodesThatCan
+import app.fortyseah.screenkit.perform
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.startingALine
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
@@ -27,6 +34,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.TimeZone
 import kotlin.coroutines.CoroutineContext
+import kotlin.test.assertEquals
 
 /** A phone that can find him, once he allows it, and whose language can be chosen. */
 internal class TestPhone : LuachPhone {
@@ -44,6 +52,21 @@ internal class TestPhone : LuachPhone {
     var onRequest = {}
 
     override fun requestLocation() = onRequest()
+
+    override var notificationsAllowed = true
+    override var exactAlarmsAllowed = true
+
+    /** How often the phone was asked to let notifications show, and opened the page of exact alarms. */
+    var notificationRequests = 0
+    var exactAlarmRequests = 0
+
+    override fun requestNotifications() {
+        notificationRequests++
+    }
+
+    override fun openExactAlarmSetting() {
+        exactAlarmRequests++
+    }
 }
 
 /** The app on one phone, whose clock reads [now] in Brooklyn; [open] starts it, and again after it was closed. */
@@ -54,7 +77,7 @@ internal class TestApp(
     val clock = TestClock(brooklyn.at(now))
     private val store = freshStore(clock)
 
-    fun open() = LuachModel(store, clock).also { it.phone = phone }
+    fun open(onSaved: () -> Unit = {}) = LuachModel(store, clock, onSaved).also { it.phone = phone }
 
     /** The app past its first run, going by [place] and, if given, [by] an authority's preset. */
     fun openAt(
@@ -104,7 +127,27 @@ abstract class LuachScreenshots : ScreenshotTests(::luachPalette) {
         LuachApp(model, dark = LocalPalette.current == luachPalette(dark = true))
     }
 
+    /** The sheet that came up on [scene], raised whole from [time] on; hands back the time once it is. */
+    protected fun risen(
+        scene: ImageComposeScene,
+        time: Long,
+    ): Long {
+        // Only a sheet's handle can also send it away. A short sheet is whole as it is.
+        val handle = scene.nodesThatCan(SemanticsActions.Dismiss).single()
+        if (SemanticsActions.Expand in handle.config) handle.perform(SemanticsActions.Expand)
+        return scene.settle(time)
+    }
+
+    /** Fails on a time that is not at the end of its row, beside its name, on the drawing called [name]. */
+    protected fun timesAtTheEnd(
+        name: String,
+        scene: ImageComposeScene,
+    ) = assertEquals(emptyList(), scene.startingALine { TIME_ALONE.matches(it) }, "times under their names in $name")
+
     protected companion object {
+        /** A text that is a time and nothing else, as in a row's value. */
+        private val TIME_ALONE = Regex(CLOCK_TIME.pattern + """\D{0,8}""")
+
         /** Tall enough, in dp, for all the tiles, and for the card of a day with every zman. */
         const val WHOLE_PAGE = 1400
     }

@@ -149,7 +149,7 @@
     <!-- Chanukah candles -->
     <string name="chanukah_candles">נרות חנוכה</string>
     <string name="chanukah_lead">מתי מדליקים ביום חול. בערב שבת זה לפני נרות שבת, ובמוצאי שבת לעולם לא לפני צאת השבת.</string>
-    <string name="chanukah_nightfall">בצאת הכוכבים</string>
+    <string name="at_tzeis">בצאת הכוכבים</string>
     <string name="chanukah_sunset">בשקיעה</string>
     <string name="chanukah_before_shabbos">לפני נרות שבת</string>
     <string name="chanukah_after_shabbos">אחרי צאת השבת</string>
@@ -165,6 +165,15 @@
     <string name="help_rounding_last_minute_title">אפשר לסמוך על הזמן עד הדקה האחרונה?</string>
     <string name="help_rounding_last_minute">עדיף שלא. העיגול מכסה רק את השניות. בספר ישראל והזמנים כתוב לא לצמצם בזמן שתלוי בו דין דאורייתא, ולהמתין כמה דקות אחרי ה־72 המודפסות במוצאי שבת. שאלו את הרב כמה להשאיר.</string>
     <string name="help_rounding_sources">הכול מתוך ישראל והזמנים, מאת הרב ישראל דוד הארפענעס:\n\nחלק ב, פרק ז, סימן ב, אות י, עמ׳ 919: הלוחות המודפסים מעגלים לדקות שלמות, ולכן השקיעה יכולה להופיע מאוחר מדי וצאת הכוכבים מוקדם מדי, בערך בחצי דקה.\n\nחלק ב, פרק ז, סימן ב, עמ׳ 919-920, וחלק א, סימן ז, פרק ג, עמ׳ 64: לא לצמצם בזמן.\n\nחלק א, סימן לד, פרק ב, עמ׳ 468: מוצאי שבת.\n\nהספר מצביע על הבעיה אבל אינו נותן כלל לאיזה צד לעגל. העיגול לחומרא בכל זמן הוא בחירה של האפליקציה.</string>
+    <string name="help_alerts">איך ההתראות פועלות</string>
+    <string name="help_alerts_rest_title">מתי אין התראה?</string>
+    <string name="help_alerts_rest">בשבת וביום טוב, מהדלקת נרות ועד הבדלה. התראה שחלה אז אינה מגיעה, והבאה אחריה מגיעה לאחר ההבדלה. אין התראה גם ביום שאין בו הזמן, או כשהזמן כבוי.</string>
+    <string name="help_alerts_omer_title">איך מגיעה ההתראה לספירת העומר?</string>
+    <string name="help_alerts_omer">בכל לילה מלילות הספירה, בצאת הכוכבים או כמה זמן אחריו שתבחרו, עם היום שסופרים. במוצאי שבת ובמוצאי יום טוב היא מגיעה אחרי ההבדלה, ובלילות שבת ויום טוב היא אינה מגיעה.</string>
+    <string name="help_alerts_change_title">ומה אם אני נוסע או משנה שיטה?</string>
+    <string name="help_alerts_change">ההתראות הן לפי המקום והשיטות שבאפליקציה עכשיו, ומשתנות מיד כשתשנו אותם. התראה שקבעתם לפי שיטה אחרת נשארת לפיה. האפליקציה רואה היכן אתם רק כשהיא פתוחה, לכן פתחו אותה כשתגיעו.</string>
+    <string name="help_alerts_missing_title">התראה לא הגיעה. למה?</string>
+    <string name="help_alerts_missing">בדקו שליד “אישור התראות” בדף ההתראות מופיע סימון. יש טלפונים שעוצרים אפליקציה שלא נפתחה זמן רב, או מרדימים אותה כדי לחסוך בסוללה. השורות שמתחתיו פותחות את הגדרות הטלפון לכך. אם תעצרו את האפליקציה בכוח, לא תגיע אף התראה עד שתפתחו אותה שוב.</string>
     <string name="help_chanukah">מתי מדליקים נרות חנוכה</string>
     <string name="help_chanukah_app_title">מה מראה האפליקציה?</string>
     <string name="help_chanukah_app">את צאת הכוכבים, לפי השיטה שבחרתם לו, אלא אם בחרתם זמן אחר בהגדרות, תחת זמנים. הוא מעוגל למאוחר, ולכן מי שבחר בשקיעה רואה את הדקה שאחרי השקיעה שברשימה.</string>
@@ -181,4 +190,35 @@
     <string name="luach_report_ai_end">הכול מגיע לחברה של אותו AI.</string>
     <string name="luach_report_prompt_app">אפליקציה חינמית בקוד פתוח לזמנים וללוח העברי</string>
     <string name="luach_report_prompt_end">דברו איתי בשפה שבה אני כותב. אם לא כתבתי, שאלו אותי על איזה תאריך, איזו עיר ואיזה זמן מדובר. אל תגידו לי מה ההלכה. על זה שואלים את הרב.</string>
+
+    <!-- Alerts before a zman, and what each says -->
+    <string name="alerts">התראות</string>
+    <string name="alerts_silent">בשבת וביום טוב אין התראות.</string>
+    <string name="alerts_on">%1$s פעילות</string>
+    <string name="alert_new">התראה חדשה</string>
+    <string name="alert_edit">עריכת התראה</string>
+    <string name="alert_delete">למחוק את ההתראה?</string>
+    <string name="alert_is_off">ההתראה כבויה. שמירה תפעיל אותה.</string>
+    <string name="alert_at_the_time">בזמן עצמו</string>
+    <string name="alert_after_tzeis">%1$s אחרי צאת</string>
+    <string name="alert_next">הבאה: %1$s</string>
+    <string name="alert_none_coming">אין התראה בשנה הקרובה</string>
+    <string name="alert_zman_off">הזמן כבוי, ולכן אין התראה</string>
+    <string name="alert_pick_shita">הזמן כבוי ברשימה שלכם. בחרו שיטה להתראה זו.</string>
+    <string name="alert_zman">זמן</string>
+    <string name="alert_shita">לפי איזו שיטה</string>
+    <string name="alert_your_shita">השיטה שלכם</string>
+    <string name="alert_your_shita_note">%1$s. אם תשנו אותה, ההתראה תשתנה איתה</string>
+    <string name="alert_another_shita">שיטה אחרת</string>
+    <string name="alert_another_shita_note">רק להתראה זו</string>
+    <string name="alert_how_long_omer">כמה זמן אחרי צאת</string>
+    <string name="alert_will_ring">מועדי ההתראה</string>
+    <string name="alert_allow">אישור התראות</string>
+    <string name="alert_not_allowed">הטלפון לא מאפשר להציג אותן</string>
+    <string name="alert_exact">אישור התראות בדקה המדויקת</string>
+    <string name="alert_exact_note">עד אז הן עשויות להגיע עד 10 דקות לפני הזמן</string>
+    <string name="alert_for_zman">התראה לפני הזמן</string>
+    <string name="alert_before">%1$s לפני</string>
+    <string name="alert_zman_at">%1$s בשעה %2$s</string>
+    <string name="alert_omer_day">%1$s, יום %2$s</string>
 </resources>

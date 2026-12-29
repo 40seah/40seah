@@ -153,6 +153,7 @@ internal fun ZmanimPage(
             zmanName(zmanimCardTitle(key)),
             detail = dateLineText(listOfNotNull(chosen, isChanged, note)),
             value = at?.let { timeText(it, place.timeZone) },
+            valueAtEnd = true,
             onClick = { model.pages.push(LuachPage.OfZman(key)) },
         )
     }
@@ -215,34 +216,6 @@ internal fun ZmanPage(
         return
     }
     val choice = remember(key, model.revision) { shitos.choice(key) }
-    val today = place.dateOf(now)
-    val times = remember(key, place, today) { shitos.times(choice, choice.common + choice.others, today, place) }
-    // The one he comes with stays at the top while he picks, so that no row moves under his finger.
-    val his = remember(key) { listOfNotNull(choice.chosen) }
-    val sun = model.rememberSun(place, today).kind
-
-    @Composable
-    fun ShitaRow(shita: Shita) {
-        val chosen = shita == choice.chosen
-        val at = times[shita]
-        val said =
-            listOfNotNull(
-                if (chosen) stringResource(ZmanimRes.string.zman_yours) else null,
-                if (at == null && choice.zman.isOccasional) null else timeOrWhyNone(at, today, place, sun),
-                warningText(shita.warning),
-            )
-        ChoiceRow(
-            shitaText(shita),
-            chosen,
-            onClick = { shitos.choose(choice, shita) },
-            note = dateLineOrNull(said),
-        )
-    }
-
-    @Composable
-    fun Rows(rows: List<Shita>) =
-        (rows - his.toSet()).sortedWith(compareBy(nullsLast()) { times[it] }).forEach { ShitaRow(it) }
-
     when (val zman = choice.zman) {
         is Zman -> Note(stringResource(Res.string.tzeis_shabbos, measureText(ZmanimPreset.END_OF_SHABBOS.measure)))
         is LuachZman -> if (zman.isOccasional) Note(aboutText(zman))
@@ -251,10 +224,44 @@ internal fun ZmanPage(
         if (choice.canBeOff) {
             ChoiceRow(onOff(false), selected = choice.chosen == null, onClick = { shitos.choose(choice, null) })
         }
-        his.forEach { ShitaRow(it) }
-        Rows(choice.common)
-        OtherShitos((choice.others - his.toSet()).size) { Rows(choice.others) }
+        ShitaRows(model, choice, choice.chosen, place, place.dateOf(now)) { shitos.choose(choice, it) }
     }
+}
+
+/** The shitos of [choice] to pick from, the [picked] and the common ones first, each with its time [today]. */
+@Composable
+internal fun ShitaRows(
+    model: LuachModel,
+    choice: ZmanChoice,
+    picked: Shita?,
+    place: Place,
+    today: LocalDate,
+    onPick: (Shita) -> Unit,
+) {
+    val times =
+        remember(choice, place, today) { model.shitos.times(choice, choice.common + choice.others, today, place) }
+    // The one he comes with stays at the top while he picks, so that no row moves under his finger.
+    val his = remember(choice.zman) { listOfNotNull(picked) }
+    val sun = model.rememberSun(place, today).kind
+
+    @Composable
+    fun ShitaRow(shita: Shita) {
+        val at = times[shita]
+        val said =
+            listOfNotNull(
+                if (shita == choice.chosen) stringResource(ZmanimRes.string.zman_yours) else null,
+                if (at == null && choice.zman.isOccasional) null else timeOrWhyNone(at, today, place, sun),
+                warningText(shita.warning),
+            )
+        ChoiceRow(shitaText(shita), shita == picked, onClick = { onPick(shita) }, note = dateLineOrNull(said))
+    }
+
+    @Composable
+    fun Rows(rows: List<Shita>) =
+        (rows - his.toSet()).sortedWith(compareBy(nullsLast()) { times[it] }).forEach { ShitaRow(it) }
+    his.forEach { ShitaRow(it) }
+    Rows(choice.common)
+    OtherShitos((choice.others - his.toSet()).size) { Rows(choice.others) }
 }
 
 /** The time [at] and what is said beside it, for a row that has no column of times. */

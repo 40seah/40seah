@@ -145,7 +145,7 @@
     <!-- Chanukah candles -->
     <string name="chanukah_candles">חנוכה ליכט</string>
     <string name="chanukah_lead">ווען מען צינדט אינדערוואכן. ערב שבת איז עס פאר די שבת ליכט, און מוצאי שבת קיינמאל נישט איידער שבת ענדיגט זיך.</string>
-    <string name="chanukah_nightfall">ביי צאת הכוכבים</string>
+    <string name="at_tzeis">ביי צאת הכוכבים</string>
     <string name="chanukah_sunset">ביי שקיעה</string>
     <string name="chanukah_before_shabbos">פאר די שבת ליכט</string>
     <string name="chanukah_after_shabbos">נאך שבת</string>
@@ -161,6 +161,15 @@
     <string name="help_rounding_last_minute_title">קען איך זיך פארלאזן אויף א זמן ביזן לעצטן מינוט?</string>
     <string name="help_rounding_last_minute">בעסער נישט. דאס רונדן דעקט נאר די סעקונדעס. דער ספר ישראל והזמנים שרייבט מען זאל נישט מצמצם זיין אין א זמן וואו עס איז נוגע א דין דאורייתא, און מוצאי שבת זאל מען ווארטן עטליכע מינוט נאך די געדרוקטע 72. פרעגט אייער רב וויפיל צו לאזן.</string>
     <string name="help_rounding_sources">אלעס פון ישראל והזמנים, פון הרב ישראל דוד הארפענעס:\n\nחלק ב, פרק ז, סימן ב, אות י, עמ׳ 919: די געדרוקטע לוחות רונדן צו גאנצע מינוט, און אזוי קען שקיעה שטיין צו שפעט און צאת הכוכבים צו פרי, בערך א האלבע מינוט.\n\nחלק ב, פרק ז, סימן ב, עמ׳ 919-920, און חלק א, סימן ז, פרק ג, עמ׳ 64: נישט מצמצם זיין אין א זמן.\n\nחלק א, סימן לד, פרק ב, עמ׳ 468: מוצאי שבת.\n\nדער ספר ווייזט אן אויפן פראבלעם אבער געבט נישט קיין כלל אויף וועלכער זייט צו רונדן. אז מען רונדעט אלעמאל לחומרא איז וואס די עפ האט אויסגעקליבן.</string>
+    <string name="help_alerts">וויאזוי די דערמאנונגען ארבעטן</string>
+    <string name="help_alerts_rest_title">ווען קומט נישט קיין דערמאנונג?</string>
+    <string name="help_alerts_rest">שבת און יום טוב, פון ליכט צינדן ביז הבדלה. א דערמאנונג וואס פאלט אויס דעמאלט קומט נישט, און די קומענדיגע קומט נאך הבדלה. עס קומט אויך נישט אין א טאג וואס האט נישט דעם זמן, אדער ווען דער זמן איז אויסגעלאשן.</string>
+    <string name="help_alerts_omer_title">וויאזוי קומט די דערמאנונג פון ספירת העומר?</string>
+    <string name="help_alerts_omer">יעדע נאכט פון ספירה, צאת הכוכבים אדער אזויפיל שפעטער ווי איר קלויבט אויס, מיט דעם טאג וואס מען ציילט. מוצאי שבת און מוצאי יום טוב קומט עס נאך הבדלה, און די נעכט פון שבת און יום טוב קומט עס נישט.</string>
+    <string name="help_alerts_change_title">וואס אויב איך פאר ערגעץ אדער טויש א שיטה?</string>
+    <string name="help_alerts_change">די דערמאנונגען גייען לויט דעם ארט און די שיטות וואס די עפ האט יעצט, און טוישן זיך גלייך ווען איר טוישט זיי. א דערמאנונג וואס איר האט געשטעלט לויט אן אנדערע שיטה בלייבט אזוי. די עפ זעט וואו איר זענט נאר ווען זי איז אפן, דערפאר עפנט זי ווען איר קומט אן.</string>
+    <string name="help_alerts_missing_title">א דערמאנונג איז נישט געקומען. פארוואס?</string>
+    <string name="help_alerts_missing">קוקט אז ביי “ערלויבן דערמאנונגען” אויפן בלאט פון די דערמאנונגען זאל זיין א צייכן. געוויסע פאונס שטעלן אפ אן עפ וואס מען האט נישט געעפנט א לאנגע צייט, אדער לייגן זי שלאפן צו שפארן די בעטערי. די שורות אונטער דעם עפענען די סעטינגס פון פאון דערפאר. אויב איר שטעלט אפ די עפ מיט “Force stop”, קומט גארנישט ביז איר עפנט זי נאכאמאל.</string>
     <string name="help_chanukah">ווען מען צינדט חנוכה ליכט</string>
     <string name="help_chanukah_app_title">וואס ווייזט די עפ?</string>
     <string name="help_chanukah_app">צאת הכוכבים, לויט די שיטה וואס איר האט אויסגעקליבן דערפאר, חוץ אויב איר קלויבט אן אנדערע צייט אין סעטינגס, אונטער זמנים. עס ווערט גערונדעט שפעטער, און ווער עס קלויבט שקיעה זעט דערפאר דעם מינוט נאך די שקיעה אויף די רשימה.</string>
@@ -177,4 +186,35 @@
     <string name="luach_report_ai_end">אלעס גייט צו דער קאמפאני פון יענעם AI.</string>
     <string name="luach_report_prompt_app">אן אומזיסטע עפ מיט אן אפענעם קאד פאר זמנים און דעם אידישן קאלענדאר</string>
     <string name="luach_report_prompt_end">רעדט צו מיר אין דער שפראך וואס איך שרייב. אויב איך האב נישט געזאגט, פרעגט מיר וועלכער דאטום, וועלכע שטאט און וועלכער זמן. זאגט מיר נישט וואס די הלכה איז. דאס פרעג איך מיין רב.</string>
+
+    <!-- Alerts before a zman, and what each says -->
+    <string name="alerts">דערמאנונגען</string>
+    <string name="alerts_silent">שבת און יום טוב קומען נישט קיין דערמאנונגען.</string>
+    <string name="alerts_on">%1$s אן</string>
+    <string name="alert_new">נייע דערמאנונג</string>
+    <string name="alert_edit">טוישן די דערמאנונג</string>
+    <string name="alert_delete">אויסמעקן די דערמאנונג?</string>
+    <string name="alert_is_off">די דערמאנונג איז אויסגעלאשן. אז איר סעיווט, איז זי נאכאמאל אן.</string>
+    <string name="alert_at_the_time">פונקטליך צום זמן</string>
+    <string name="alert_after_tzeis">%1$s נאך צאת</string>
+    <string name="alert_next">קומענדיגע: %1$s</string>
+    <string name="alert_none_coming">דאס קומענדיגע יאר קומט נישט קיין דערמאנונג</string>
+    <string name="alert_zman_off">דער זמן איז אויסגעלאשן, ממילא קומט נישט קיין דערמאנונג</string>
+    <string name="alert_pick_shita">דער זמן איז אויסגעלאשן אין אייער רשימה. קלויבט אויס א שיטה פאר די דערמאנונג.</string>
+    <string name="alert_zman">זמן</string>
+    <string name="alert_shita">לויט וועלכע שיטה</string>
+    <string name="alert_your_shita">אייער שיטה</string>
+    <string name="alert_your_shita_note">%1$s. אויב איר טוישט עס, טוישט זיך די דערמאנונג אויך</string>
+    <string name="alert_another_shita">אן אנדערע שיטה</string>
+    <string name="alert_another_shita_note">נאר פאר די איינע דערמאנונג</string>
+    <string name="alert_how_long_omer">וויפיל נאך צאת</string>
+    <string name="alert_will_ring">עס וועט קומען</string>
+    <string name="alert_allow">ערלויבן דערמאנונגען</string>
+    <string name="alert_not_allowed">דער פאון לאזט זיי נישט ווייזן</string>
+    <string name="alert_exact">ערלויבן דערמאנונגען פונקטליך אויפן מינוט</string>
+    <string name="alert_exact_note">ביז דעמאלט קענען זיי קומען ביז 10 מינוט פריער</string>
+    <string name="alert_for_zman">דערמאנט מיך פריער</string>
+    <string name="alert_before">%1$s פריער</string>
+    <string name="alert_zman_at">%1$s %2$s</string>
+    <string name="alert_omer_day">%1$s, טאג %2$s</string>
 </resources>

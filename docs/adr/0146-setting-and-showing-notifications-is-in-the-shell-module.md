@@ -1,6 +1,6 @@
 # 0146. Setting and showing notifications is in the shell module
 
-- Status: Accepted
+- Status: Accepted, amended by [0148](0148-alerts-before-a-zman.md)
 - Date: 2026-12-28
 - Amends: [0040](0040-iphone-platform.md),
   [0110](0110-location-and-phone-services-in-the-shared-modules.md),

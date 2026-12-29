@@ -14,9 +14,6 @@ android {
         versionCode = 1
         versionName = "0.1.1"
     }
-
-    // `shell` can show notifications and this app shows none, so it does not ask for the permission.
-    lint { disable += "NotificationPermission" }
 }
 
 dependencies {

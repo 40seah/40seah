@@ -5,6 +5,15 @@ import app.fortyseah.design.parts.ListRow
 import app.fortyseah.design.parts.Section
 import app.fortyseah.design.parts.TitledNote
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.help_alerts
+import app.fortyseah.luach.ui.res.help_alerts_change
+import app.fortyseah.luach.ui.res.help_alerts_change_title
+import app.fortyseah.luach.ui.res.help_alerts_missing
+import app.fortyseah.luach.ui.res.help_alerts_missing_title
+import app.fortyseah.luach.ui.res.help_alerts_omer
+import app.fortyseah.luach.ui.res.help_alerts_omer_title
+import app.fortyseah.luach.ui.res.help_alerts_rest
+import app.fortyseah.luach.ui.res.help_alerts_rest_title
 import app.fortyseah.luach.ui.res.help_chanukah
 import app.fortyseah.luach.ui.res.help_chanukah_app
 import app.fortyseah.luach.ui.res.help_chanukah_app_title
@@ -30,7 +39,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import app.fortyseah.shell.res.Res as ShellRes
 
-/** A subject of Help: its questions, each with its answer, the sources last. */
+/** A subject of Help: its questions, each with its answer, any sources last. */
 enum class HelpTopic(
     internal val title: StringResource,
     internal vararg val answers: Pair<StringResource, StringResource>,
@@ -42,6 +51,13 @@ enum class HelpTopic(
         Res.string.help_rounding_passed_title to Res.string.help_rounding_passed,
         Res.string.help_rounding_last_minute_title to Res.string.help_rounding_last_minute,
         ShellRes.string.settings_sources to Res.string.help_rounding_sources,
+    ),
+    ALERTS(
+        Res.string.help_alerts,
+        Res.string.help_alerts_rest_title to Res.string.help_alerts_rest,
+        Res.string.help_alerts_omer_title to Res.string.help_alerts_omer,
+        Res.string.help_alerts_change_title to Res.string.help_alerts_change,
+        Res.string.help_alerts_missing_title to Res.string.help_alerts_missing,
     ),
     CHANUKAH(
         Res.string.help_chanukah,

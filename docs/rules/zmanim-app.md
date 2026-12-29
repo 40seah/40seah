@@ -1,7 +1,7 @@
 # The zmanim app's own rules
 
-Source: ADRs 0126, 0127, 0132, 0133, 0135 and 0139, PRIVACY.md "Zmanim & Jewish Calendar". `SharedModulesTest`,
-`PermissionsTest`, `LuachPaletteTest` and `ZmanNamesTest` check part of this.
+Source: ADRs 0126, 0127, 0132, 0133, 0135, 0139, 0148 and 0149, PRIVACY.md "Zmanim & Jewish Calendar".
+`SharedModulesTest`, `PermissionsTest`, `LuachPaletteTest` and `ZmanNamesTest` check part of this.
 
 Zmanim & Jewish Calendar, "Zmanim" under its icon, shows the zmanim of a day and the Hebrew calendar. Its user is "he" in
 code comments, documents and texts.
@@ -21,6 +21,8 @@ code comments, documents and texts.
 - Whose shitos he goes by is `ShitosKeeper`'s to say (ADR 0135). Every list of times takes its `clock` and `shitos`.
 - Everything on Today, the cards of its banner, which one leads and each tile's fact, is in what `HalachicClock.today`
   gives, and a zman's sheet in `zmanSheet` (ADR 0139). A new card or tile starts there, with its case in `TodayTest`.
+- When an alert rings is what `HalachicClock.rings` gives, for the page, New alert and the phone's alarms, and none is
+  on Shabbos or Yom Tov (ADR 0148).
 - No time is made up. A time the day does not have says why, and where the sun does not set or rise the page sends him
   to a rav (ADRs 0127 and 0132).
 - The app tells and does not rule: Help gives its sources, and a shita the library warns of is shown with that warning
@@ -33,6 +35,8 @@ code comments, documents and texts.
   (ADRs 0132 and 0139).
 - Its colors are `luachPalette` and, on the banner, `SkyColors`, never 40seah's. A new one has to pass
   `LuachPaletteTest`.
+- A row's time stays at the end of its row, and a long name wraps beside it: `valueAtEnd`, or `titleWraps` on a
+  `RowFrame`.
 - What he does to a tile with his finger, a screen reader can do by name.
 - Nothing has to be discreet. Its label, its icon and what shows on a locked phone may say what it is for.
 
@@ -40,6 +44,7 @@ code comments, documents and texts.
 
 - It cannot send anything. It has no `INTERNET` permission, and the manifest takes it out even if a library asks for it.
   Nothing that needs a network goes in.
-- It asks for approximate location and nothing else. Another permission needs the owner's word first.
+- It asks for approximate location and, for his alerts, to notify, to ring at the exact minute and to start after a
+  restart (ADR 0148). Another permission needs the owner's word first.
 - It is neither backed up nor copied to a new phone.
 - PRIVACY.md has its whole policy in a section of its own, which changes with what the app does.

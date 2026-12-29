@@ -61,6 +61,7 @@ import app.fortyseah.luach.ui.LuachSetting
 import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.model.arranged
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tile_added
@@ -130,6 +131,8 @@ internal fun TodayTab(
     PullDown(
         stringResource(Res.string.today_options),
         strip = {
+            val alerts = stringResource(Res.string.alerts)
+            IconAction(LineIcon.BELL, alerts, { model.pages.push(LuachPage.Card.ALERTS) }, filled = true)
             Spacer(Modifier.weight(1f))
             IconToggle(LineIcon.LIGHT, stringResource(Res.string.today_stay_on), staysOn) { staysOn = it }
             ShareAction(model, today, place)
@@ -224,7 +227,7 @@ private fun arranging(
                 before.none { it.tile == tile } -> Res.string.tile_added
                 else -> Res.string.tile_pinned
             }
-        todays.drop(tile, on, page())
+        todays.put(todays.dropped(tile, on, page()))
         last = Arranged(said, tile, before)
     }
 }
@@ -273,8 +276,8 @@ private fun TilesTitle(onAdd: () -> Unit) =
     }
 
 /**
- * His tiles in the order they stand in, which [onPage] keeps. A few moments after the app opens, what has passed glides
- * to the foot.
+ * His tiles in the order they stand in, which [onPage] keeps while he holds one and the others make way for it. A few
+ * moments after the app opens, what has passed glides to the foot.
  */
 @Composable
 private fun Tiles(
@@ -299,9 +302,20 @@ private fun Tiles(
     val arranged =
         remember(today, settled, model.revision) { today.tiles.arranged(todays.tiles, todays.rearranges, settled) }
     var tiles by onPage
-    // Nothing moves under his finger.
+    // Nothing but what he moves himself moves under his finger.
     if (tiles.isEmpty() || (drag.held == null && !page.isScrollInProgress)) tiles = arranged
-    TileGrid(tiles, { it.placed.tile.key }, look.size, ::isWide) { shown, modifier ->
+    val held = drag.held?.let(Tile::of)
+    val over = drag.over as? Drop.On
+    val standing =
+        remember(tiles, held, over) {
+            if (held == null || over == null) {
+                tiles
+            } else {
+                val kept = todays.dropped(held, over, tiles.map { it.placed.tile })
+                tiles.arranged(kept, todays.rearranges, settled)
+            }
+        }
+    TileGrid(standing, { it.placed.tile.key }, look.size, ::isWide, drag) { shown, modifier ->
         val tile = shown.placed.tile
         val at = tiles.indexOf(shown)
         val moves =

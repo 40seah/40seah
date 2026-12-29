@@ -25,6 +25,7 @@
     <string name="about_license">פריי און אפענער קאד, אונטער דעם GPL-3.0 לייסענס. די נעמען פון ערטער קומען פון GeoNames (geonames.org), אונטער CC BY 4.0.</string>
 
     <!-- What the phone must allow for reminders -->
+    <string name="how_long_before">וויפיל פריער</string>
     <string name="notif_keep">זיי זאלן ווייטער קומען אויב איך עפן נישט די עפ פאר א ווייל</string>
     <string name="notif_keep_how">אויפן קומענדיגן בלאט, לעשט אויס דעם סוויטש פאר עפס וואס מען נוצט נישט.</string>
     <string name="notif_never_sleeping">סאמסונג: לייגט עס צו צו “Never sleeping apps”</string>

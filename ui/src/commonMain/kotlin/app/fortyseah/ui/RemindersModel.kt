@@ -43,8 +43,8 @@ class RemindersModel internal constructor(
             BackupReminders.PAUSED.takeIf { pausesWhenUnused == true },
         )
 
-    /** Whether a reminder about something over at [ends] may show now: not once it is, nor on Shabbos or Yom Tov. */
-    fun mayRemind(ends: Instant): Boolean = core.now() < ends && calendar.snapshot()?.resting != true
+    /** Whether a reminder may show now: not on Shabbos or Yom Tov. */
+    fun mayRemind(): Boolean = calendar.snapshot()?.resting != true
 
     /** When to ask her to open the app, by the phone's clock, where [which] may stop reminders; none with no place. */
     fun backups(which: Set<BackupReminders>): List<LocalDateTime> {

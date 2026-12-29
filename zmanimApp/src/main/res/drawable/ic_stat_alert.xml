@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The notification icon: the app icon's clock, which the phone colors, without the sun's rays, too fine at this size. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="660"
+    android:viewportHeight="660">
+    <group
+        android:translateX="-182"
+        android:translateY="-176">
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M212 506 A300 300 0 1 0 812 506 A300 300 0 1 0 212 506 Z M257.7 413 L307.9 413 L307.9 505.1
+                A43.7 43.7 0 0 0 351.6 548.8 A43.7 43.7 0 0 0 395.4 505.1 L395.4 491.1 A27.9 27.9 0 0 0 367.5
+                463.2 L354.4 459.5 L348.9 422.3 Q367.5 413 384.2 413 A52.1 52.1 0 0 1 436.3 465.1 L436.3 533.9
+                A65.1 65.1 0 0 1 371.2 599 L332.1 599 A65.1 65.1 0 0 1 267 533.9 L267 450.2 L254 450.2 Z M475.4
+                590 L549.9 590 L549.9 776 L516.4 776 L510.8 642.1 L466.1 642.1 Z M667.8 413 L751.5 413 L751.5
+                541.3 L772 599 L736.7 599 L727.4 552.5 Q723.6 593.4 695.7 599 L654.8 599 L654.8 554.4 Q703.2
+                554.4 712.5 509.7 L712.5 465.1 L660.4 465.1 Z M466 310 A46 46 0 1 0 558 310 A46 46 0 1 0 466 310
+                Z M510.3 474 L590.1 381.7 A15 15 0 0 1 613.7 400.2 L543.4 499.9 A32 32 0 1 1 510.3 474 Z" />
+    </group>
+</vector>

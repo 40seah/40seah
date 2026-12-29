@@ -19,6 +19,8 @@ import app.fortyseah.design.parts.MainButton
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.parts.inView
+import app.fortyseah.design.res.delete
+import app.fortyseah.design.res.save
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LocalPalette
@@ -35,10 +37,8 @@ import app.fortyseah.ui.model.fillColors
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.delete_note
 import app.fortyseah.ui.res.delete_title
-import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_earlier
 import app.fortyseah.ui.res.entry_now
-import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.hint_counting
 import app.fortyseah.ui.res.hint_needs_time
 import app.fortyseah.ui.res.hint_paused
@@ -55,6 +55,7 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 import kotlin.time.Instant
 import kotlin.time.TimeSource
+import app.fortyseah.design.res.Res as DesignRes
 
 /** While [running], reports the time passed to [onTick] about ten times a second, for an auto-save countdown. */
 @Composable
@@ -189,7 +190,7 @@ internal fun CountdownArea(
             }
         if (hint != null) Hint(hint, align = TextAlign.Center)
         val colors = p.fillColors(draft.type)
-        val save = stringResource(if (draft.editing != null) Res.string.entry_save else Res.string.submit)
+        val save = stringResource(if (draft.editing != null) DesignRes.string.save else Res.string.submit)
         if (answers.any()) {
             AnswerButtons(answers, colors)
         } else {
@@ -205,7 +206,7 @@ internal fun CountdownArea(
             )
         }
         draft.editing?.let { stored ->
-            val delete = stringResource(Res.string.entry_delete)
+            val delete = stringResource(DesignRes.string.delete)
             val ask =
                 askFirst<StoredEntry>(
                     stringResource(Res.string.delete_title),

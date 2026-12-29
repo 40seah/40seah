@@ -1,8 +1,6 @@
 package app.fortyseah.android
 
 import android.app.Notification
-import android.app.PendingIntent
-import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import app.fortyseah.design.phone.AndroidDisplay
@@ -33,10 +31,8 @@ import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
-import kotlin.time.Instant
 
 /**
  * What the phone is given of the synthetic samples' reminders. The names that an update has to find again on her phone
@@ -85,12 +81,6 @@ class ReminderDeliveryTest : PhoneTest() {
 
     /** As the phone writes it. */
     private val ScheduledReminder.at get() = reminder.at.toEpochMilliseconds()
-
-    private fun codes() =
-        context
-            .getSharedPreferences("alarms", Context.MODE_PRIVATE)
-            .getStringSet("codes", emptySet())
-            .orEmpty()
 
     private fun reminderAlarms() = alarms(SHOW)
 
@@ -156,25 +146,10 @@ class ReminderDeliveryTest : PhoneTest() {
         assertNull(notification.actions)
     }
 
-    /** Has [alarm] go off as an alarm or a button that the version before an update left on her phone. */
-    private fun goOffFromBefore(alarm: Intent) {
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        goOff(PendingIntent.getBroadcast(context, SYNTHETIC, alarm.putExtra("id", SYNTHETIC), flags))
-    }
-
     @Test
     fun aReminderThatIsOverShowsNothing() {
-        fun goOffEnding(ends: Instant) =
-            goOffFromBefore(
-                Intent(show)
-                    .putExtra("text", "Synthetic")
-                    .putExtra("public", "Reminder")
-                    .putExtra("ends", ends.toEpochMilliseconds()),
-            )
-        goOffEnding(Clock.System.now() - 1.hours)
-        assertEquals(emptyList(), showing())
-        goOffEnding(Clock.System.now() + 1.hours)
-        assertEquals(SYNTHETIC, showing().single().id)
+        assertShowsOnlyUntilItIsOver(show)
+        assertEquals(0, showing().single().notification.timeoutAfter, "it stays until she closes it")
     }
 
     @Test
@@ -217,8 +192,5 @@ class ReminderDeliveryTest : PhoneTest() {
 
     private companion object {
         const val SHOW = "app.fortyseah.action.SHOW_REMINDER"
-
-        /** The code of a reminder that no schedule has. */
-        const val SYNTHETIC = 2
     }
 }

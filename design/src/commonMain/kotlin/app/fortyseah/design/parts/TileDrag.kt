@@ -21,9 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -43,6 +41,7 @@ import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInRoot
@@ -50,6 +49,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.round
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.zIndex
 import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LineIcon
@@ -63,7 +64,7 @@ import app.fortyseah.design.theme.motion
 
 /** Where a held tile is let go. */
 sealed interface Drop {
-    /** On the tile with this [key], to take its place. */
+    /** In the place where the tile with this [key] stood when it was lifted. */
     data class On(
         val key: String,
     ) : Drop
@@ -73,7 +74,10 @@ sealed interface Drop {
     data object Remove : Drop
 }
 
-/** The tile held, if any, and what is under the finger. Compose has no grid whose items are dragged (ADR 0139). */
+/**
+ * The tile held, if any, and where it would land: the others make way for it at once, in the order the drop gives.
+ * Compose has no grid whose items are dragged (ADR 0149).
+ */
 @Stable
 class TileDrag internal constructor(
     private val feel: HapticFeedback,
@@ -83,47 +87,49 @@ class TileDrag internal constructor(
     private val reach: Float,
     private val onDrop: (String, Drop) -> Unit,
 ) {
-    private val places = mutableMapOf<Drop, LayoutCoordinates>()
+    /** The pin and the bin, where they are drawn. */
+    private val targets = mutableMapOf<Drop, LayoutCoordinates>()
 
     /** Each tile where it is drawn, which for the one held is under the finger and not in its place. */
     private val drawn = mutableMapOf<String, LayoutCoordinates>()
 
+    /** The grid as it is drawn, and as it will stand once its tiles have glided. */
+    internal var grid: LayoutCoordinates? = null
+    internal var gridAhead: LayoutCoordinates? = null
+
+    /** The place of each tile in [gridAhead]. */
+    internal val places = mutableMapOf<String, LayoutCoordinates>()
+
+    /** The keys of the tiles as they stand now, and as they stood when one was lifted. */
+    internal var order = emptyList<String>()
+    private var stood = emptyList<String>()
+
     /** The key of the tile held. */
     var held: String? by mutableStateOf(null)
+        private set
+
+    /** What the tile held would be dropped on; null while it would go back to where it was lifted from. */
+    var over: Drop? by mutableStateOf(null)
         private set
 
     /** Where the finger is in the window, and where on the tile it took hold. */
     private var finger by mutableStateOf(Offset.Zero)
     private var grip = Offset.Zero
 
+    /** Where on the grid the finger was at the last [look]. */
+    private var lookedAt: Offset? = null
+
     /** How many fingers are on the page. */
     internal var fingers = 0
 
     private var liftedAt = Offset.Zero
-    private var hasMoved by mutableStateOf(false)
-
-    /** Raised as the page scrolls under a finger that rests. */
-    private var frames by mutableIntStateOf(0)
-
-    /** What the tile held would be dropped on. */
-    val over: Drop? by derivedStateOf {
-        val at = finger
-        frames
-        held?.let { key ->
-            places.entries
-                .filter { (drop, place) -> drop != Drop.On(key) && place.isAttached && at in place.boundsInRoot() }
-                .filter { (drop, _) -> hasMoved || drop is Drop.On }
-                // The places to drop on lie over the page, so they come first.
-                .minByOrNull { it.key is Drop.On }
-                ?.key
-        }
-    }
+    private var hasMoved = false
 
     internal fun placed(
         drop: Drop,
         at: LayoutCoordinates,
     ) {
-        places[drop] = at
+        targets[drop] = at
     }
 
     internal fun drawn(
@@ -133,6 +139,40 @@ class TileDrag internal constructor(
         drawn[key] = at
     }
 
+    /**
+     * Sees what the finger is over. A tile makes way once the finger comes onto it from elsewhere, and not when it
+     * glides under one that rests, or the two would change places without end.
+     */
+    internal fun look() {
+        val key = held ?: return
+        val target = targets.entries.firstOrNull { (_, at) -> at.isAttached && finger in at.boundsInRoot() }?.key
+        if (hasMoved && target != null) {
+            over = target
+            lookedAt = null
+            return
+        }
+        val at = grid?.takeIf { it.isAttached }?.let { finger - it.positionInRoot() }
+        val tile = at?.let(::tileAt)
+        val isNew = tile != null && tile != key && tile != lookedAt?.let(::tileAt)
+        over =
+            if (isNew) {
+                stood.getOrNull(order.indexOf(tile))?.takeIf { it != key }?.let(Drop::On)
+            } else {
+                over as? Drop.On
+            }
+        lookedAt = at
+    }
+
+    /** The tile whose place is [at] a point of the grid, wherever it is on its way there. */
+    private fun tileAt(at: Offset): String? =
+        gridAhead?.let { grid ->
+            order.firstOrNull { key ->
+                places[key]?.takeIf { it.isAttached }?.let {
+                    Rect(grid.localPositionOf(it, Offset.Zero), it.size.toSize()).contains(at)
+                } == true
+            }
+        }
+
     /** Only by the one finger on the page: another that rests on it could still open something. */
     internal fun lift(
         key: String,
@@ -140,6 +180,8 @@ class TileDrag internal constructor(
     ) {
         if (held != null || fingers > 1) return
         held = key
+        stood = order
+        lookedAt = null
         grip = at
         drawn[key]?.let { liftedAt = it.localToRoot(at) }
         hasMoved = false
@@ -157,24 +199,22 @@ class TileDrag internal constructor(
         if ((finger - liftedAt).getDistance() > reach) hasMoved = true
     }
 
-    internal fun scrolled() {
-        frames++
-    }
-
-    /** How far the tile held is from its place on the page. */
-    internal fun offset(): Offset =
-        held?.let { places[Drop.On(it)] }?.takeIf { it.isAttached }?.let { finger - it.positionInRoot() - grip }
-            ?: Offset.Zero
+    /** How far the tile held is drawn from its [place] on the page. */
+    internal fun offset(place: LayoutCoordinates): IntOffset = (finger - place.positionInRoot() - grip).round()
 
     internal fun drop(key: String) {
         if (key != held) return
+        // The finger may have moved since the last frame looked.
+        look()
         val on = over
-        held = null
+        letGo(key)
         if (on != null) onDrop(key, on)
     }
 
     internal fun letGo(key: String) {
-        if (key == held) held = null
+        if (key != held) return
+        held = null
+        over = null
     }
 
     /** How far the page scrolls for a finger at the edge of [page]: less than nothing at its top. */
@@ -183,7 +223,7 @@ class TileDrag internal constructor(
         edge: Float,
     ): Float =
         when {
-            !hasMoved || over is Drop.Pin || over is Drop.Remove -> 0f
+            !hasMoved || over == Drop.Pin || over == Drop.Remove -> 0f
             finger.y < page.top + edge -> -(page.top + edge - finger.y).coerceAtMost(edge) / edge
             finger.y > page.bottom - edge -> (finger.y - page.bottom + edge).coerceAtMost(edge) / edge
             else -> 0f
@@ -208,15 +248,18 @@ fun Modifier.heldBy(
     shape: Shape,
     onTap: Pair<String, () -> Unit>?,
 ): Modifier =
-    onPlaced { drag.placed(Drop.On(key), it) }
-        .zIndex(if (drag.held == key) 1f else 0f)
-        .graphicsLayer {
+    zIndex(if (drag.held == key) 1f else 0f)
+        .layout { measurable, constraints ->
+            val tile = measurable.measure(constraints)
+            layout(tile.width, tile.height) {
+                // Placed again whenever its place moves, so it keeps to the finger as that glides or the page scrolls.
+                val place = coordinates.takeIf { drag.held == key && !isLookingAhead }
+                tile.place(place?.let(drag::offset) ?: IntOffset.Zero)
+            }
+        }.graphicsLayer {
             this.shape = shape
             clip = true
             if (drag.held == key) {
-                val offset = drag.offset()
-                translationX = offset.x
-                translationY = offset.y
                 scaleX = LIFTED
                 scaleY = LIFTED
             }
@@ -249,8 +292,8 @@ fun Modifier.scrollsFor(
         val edge = with(LocalDensity.current) { Sizes.ScrollEdge.toPx() }
         LaunchedEffect(drag.held) {
             while (drag.held != null) {
-                withFrameNanos {}
-                drag.scrolled()
+                // Within the frame and before it is laid out, so that the tiles stand in the order it goes by.
+                withFrameNanos { drag.look() }
                 val pull = drag.pull(bounds, edge)
                 if (pull != 0f) page.scrollBy(pull * edge * PULL_A_FRAME)
             }

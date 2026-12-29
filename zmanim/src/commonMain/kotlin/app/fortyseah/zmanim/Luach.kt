@@ -167,8 +167,8 @@ enum class LuachZman(
 
     val shitos: List<Shita> = shitos.toList()
 
-    /** The shita of a time that has one alone: a switch among the settings, where more open a card; else null. */
-    val only: Shita? get() = shitos.singleOrNull()
+    /** A switch among the settings, where a time with more shitos opens a card. */
+    override val only: Shita? get() = shitos.singleOrNull()
 }
 
 /** How a shita is measured, for its label. */

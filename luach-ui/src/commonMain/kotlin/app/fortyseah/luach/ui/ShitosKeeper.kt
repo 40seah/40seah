@@ -5,8 +5,10 @@ import app.fortyseah.places.Place
 import app.fortyseah.store.PhoneSetting
 import app.fortyseah.store.Store
 import app.fortyseah.store.StoredSettings
+import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.ChanukahLighting
+import app.fortyseah.zmanim.DayZman
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.Shita
@@ -64,12 +66,27 @@ class ShitosKeeper(
 
     /** The choice of the zman with this zmanim table [key], as it stands. */
     internal fun choice(key: String): ZmanChoice =
-        if (key == CalendarTime.NIGHTFALL.key) {
-            ZmanChoice(Zman.NIGHTFALL, (rules.nightfall as TwilightRule.ByShita).shita, canBeOff = false)
-        } else {
-            val zman = ZmanimTable.zmanOf(key)
-            ZmanChoice(zman, shitos.getValue(zman).firstOrNull(), canBeOff = zman !in preset.shitos)
+        checkNotNull(choice(if (key == CalendarTime.NIGHTFALL.key) Zman.NIGHTFALL else ZmanimTable.zmanOf(key)))
+
+    /** The choice of [zman]; null for one that has no shitos. */
+    internal fun choice(zman: DayZman): ZmanChoice? =
+        when (zman) {
+            Zman.NIGHTFALL -> {
+                ZmanChoice(zman, (rules.nightfall as TwilightRule.ByShita).shita, canBeOff = false)
+            }
+
+            is Zman -> {
+                null
+            }
+
+            is LuachZman -> {
+                ZmanChoice(zman, shitos.getValue(zman).firstOrNull(), canBeOff = zman !in preset.shitos)
+            }
         }
+
+    /** Whether an alert is [of] a zman by his own shita while that zman is off. */
+    internal fun isOff(of: AlertOf): Boolean =
+        of is AlertOf.OfZman && of.shita == null && choice(of.zman)?.let { it.chosen == null } == true
 
     /** Whether the zman with this [key] is on and comes every day. */
     internal fun isDaily(key: String): Boolean =

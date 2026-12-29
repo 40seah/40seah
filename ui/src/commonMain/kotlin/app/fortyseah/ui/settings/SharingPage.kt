@@ -26,11 +26,11 @@ import app.fortyseah.design.parts.askFirst
 import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.ok
+import app.fortyseah.design.res.save
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.lead_1h
 import app.fortyseah.ui.res.sharing_check_connection
 import app.fortyseah.ui.res.sharing_different
@@ -203,7 +203,7 @@ fun SyncServerChoices(
     }
     LineField(own, stringResource(Res.string.sharing_server_own)) { own = it }
     MainButton(
-        stringResource(Res.string.entry_save),
+        stringResource(DesignRes.string.save),
         { use(own.trim()) },
         enabled = own.isNotBlank() && !trying,
         afterFields = true,

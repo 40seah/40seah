@@ -1,11 +1,15 @@
 package app.fortyseah.luach.ui
 
+import androidx.compose.ui.geometry.Offset
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.res.add
 import app.fortyseah.design.res.remove
+import app.fortyseah.design.res.save
 import app.fortyseah.diagnostics.res.settings_advanced
 import app.fortyseah.luach.ui.model.pinned
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.alert_for_zman
+import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.card_next
 import app.fortyseah.luach.ui.res.card_over
 import app.fortyseah.luach.ui.res.kiddush_levana
@@ -20,6 +24,7 @@ import app.fortyseah.luach.ui.res.tile_coming_day
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_move_down
 import app.fortyseah.luach.ui.res.tile_over
+import app.fortyseah.luach.ui.res.tile_parsha
 import app.fortyseah.luach.ui.res.tile_pin
 import app.fortyseah.luach.ui.res.tile_pinned
 import app.fortyseah.luach.ui.res.tile_removed
@@ -32,6 +37,7 @@ import app.fortyseah.luach.ui.res.tiles_fade
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.res.today_share
 import app.fortyseah.luach.ui.res.today_stay_on
+import app.fortyseah.luach.ui.res.today_your_zmanim
 import app.fortyseah.luach.ui.res.undo
 import app.fortyseah.luach.ui.res.zman_may_lead
 import app.fortyseah.luach.ui.res.zman_short_bein_hashmashos
@@ -40,12 +46,15 @@ import app.fortyseah.luach.ui.res.zman_short_plag
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.keepsScreenOn
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.tromso
+import app.fortyseah.zmanim.Alert
+import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.PlacedTile
@@ -62,6 +71,8 @@ import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -189,6 +200,182 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertEquals(listOf<Tile>(LuachZman.LATEST_SHEMA), pinned())
             val order = listOf("Plag", "Shkiah", "Shema", "Tzeis")
             assertEquals(order, inOrder(*order.sorted().toTypedArray()))
+        }
+
+    /** Where each of [names] stands on the page. */
+    private fun AppScene.places(names: Collection<String>) = names.associateWith { down(it) to across(it) }
+
+    /** His tiles in [size], what has passed at the foot already and the pull-down's hint gone, for [act] to hold. */
+    private fun onSettledToday(
+        size: TileSize = TileSize.LARGE,
+        act: AppScene.() -> Unit,
+    ) {
+        model.todays.size = size
+        onToday {
+            repeat(2) { after(seconds = 3.0) }
+            act()
+        }
+    }
+
+    /** What he sees while he holds one is what he gets, and the tile lands in the place left open. */
+    @Test
+    fun whileHeHoldsATileOverAnotherTheOthersAlreadyStandAsTheDropLeavesThem() =
+        TileSize.entries.forEach { size ->
+            onSettledToday(size) {
+                for ((tile, target) in listOf("Plag" to "Tzeis", "Tzeis" to "Shkiah")) {
+                    val others = TILES - tile
+                    val before = places(others)
+                    val place = down(target) to across(target)
+                    var held = before
+                    holding(tile, { waits.advance(HELD) }) {
+                        moveTo(middle(target))
+                        held = places(others)
+                        assertNotEquals(before, held, "$size: nothing moved aside for $tile")
+                    }
+                    assertEquals(held, places(others), "$size: after $tile was dropped")
+                    assertEquals(place, down(tile) to across(tile), "$size: $tile is where $target was")
+                }
+            }
+        }
+
+    /** His finger is over the open place then, or where the tile that made way has gone: neither moves anything. */
+    @Test
+    fun aFingerThatRestsOrMovesWithinOnePlaceLeavesTheOthersWhereTheyAre() {
+        model.todays.put(StartingToday.TILES.take(3) + PlacedTile(Widget.PARSHA) + StartingToday.TILES.drop(3))
+        TileSize.entries.forEach { size ->
+            onSettledToday(size) {
+                val parsha = string(Res.string.tile_parsha)
+                for ((tile, target) in listOf(
+                    "Plag" to "Tzeis",
+                    "Plag" to parsha,
+                    "Tzeis" to parsha,
+                    parsha to "Tzeis",
+                )) {
+                    val others = TILES + parsha - tile
+                    holding(tile, { waits.advance(HELD) }) {
+                        moveTo(middle(target))
+                        val moved = places(others)
+                        for (step in listOf(0f, 1f, -1f, 3f)) {
+                            moveTo(at + Offset(step, step))
+                            assertEquals(moved, places(others), "$size: $tile over $target, by $step")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun aTileBroughtBackToWhereItWasLiftedFromChangesNothing() =
+        onSettledToday {
+            val before = model.todays.tiles
+            val stood = places(TILES)
+            holding("Plag", { waits.advance(HELD) }) {
+                val from = at
+                moveTo(middle("Tzeis"))
+                moveTo(from)
+                assertEquals(stood - "Plag", places(TILES - "Plag"))
+            }
+            assertEquals(before, model.todays.tiles)
+            assertEquals(stood, places(TILES))
+            assertFalse(string(Res.string.tile_stays) in texts(), "${texts()}")
+        }
+
+    @Test
+    fun overThePinAndTheBinTheOthersStandAsBeforeHeLiftedIt() =
+        onSettledToday {
+            val others = TILES - "Plag"
+            for (over in listOf(Res.string.tile_pin, DesignRes.string.remove).map(::string)) {
+                model.todays.put(StartingToday.TILES)
+                render()
+                val stood = places(others)
+                holding("Plag", { waits.advance(HELD) }) {
+                    moveTo(middle("Tzeis"))
+                    moveTo(middle(over))
+                    assertEquals(stood, places(others), over)
+                }
+            }
+        }
+
+    @Test
+    fun aTileLetGoWhereNoTileIsLandsInTheOpenPlace() =
+        onSettledToday {
+            val place = down("Tzeis") to across("Tzeis")
+            holding("Plag", { waits.advance(HELD) }) {
+                moveTo(middle("Tzeis"))
+                moveTo(middle(string(Res.string.today_your_zmanim)))
+            }
+            assertEquals(place, down("Plag") to across("Plag"))
+        }
+
+    @Test
+    fun aFingerThatMovesAndLiftsAtOnceDropsTheTileWhereItLifted() =
+        onSettledToday {
+            val place = down("Tzeis") to across("Tzeis")
+            holding("Plag", { waits.advance(HELD) }) { moveTo(middle("Tzeis"), frames = 0) }
+            assertEquals(place, down("Plag") to across("Plag"))
+        }
+
+    /** Shkiah is still on its way out of the second place, and Tzeis on its way in, when his finger comes there. */
+    @Test
+    fun aTileOnItsWayCountsWhereItIsGoing() =
+        onSettledToday {
+            val second = middle("Shkiah")
+            holding("Plag", { waits.advance(HELD) }) {
+                moveTo(middle("Tzeis"), frames = 2)
+                moveTo(second)
+            }
+            assertEquals(listOf("Shkiah", "Plag", "Tzeis"), inOrder("Plag", "Shkiah", "Tzeis"))
+        }
+
+    /** At 12:30 chatzos is over and Shkiah is on the banner, which would leave the tiles. */
+    @Test
+    fun aZmanThatPassesWhileHeHoldsATileMovesNothing() {
+        val app = TestApp()
+        val model = app.openAt()
+        onToday(model) {
+            repeat(2) { after(seconds = 3.0) }
+            val others = TILES - "Tzeis"
+            holding("Tzeis", { waits.advance(HELD) }) {
+                moveTo(middle("Shkiah"))
+                val moved = places(others)
+                app.clock.advance(70.minutes)
+                after(seconds = 70.0)
+                assertEquals(moved, places(others))
+            }
+            assertEquals("Shkiah", leads())
+            assertEquals(1, texts().count { it == "Shkiah" }, "the page goes on once he lets go")
+        }
+    }
+
+    /** The tiles pass under his finger at the page's edge, and the last one it meets makes way. */
+    @Test
+    fun aPageThatScrollsUnderARestingFingerComesToRestToo() =
+        onSettledToday(TileSize.LIST) {
+            val others = TILES - "Plag"
+            holding("Plag", { waits.advance(HELD) }) {
+                moveTo(Offset(EDGE, TestWindow.PHONE.height - PAST_THE_TABS))
+                repeat(3) { render() }
+                val moved = places(others)
+                render()
+                assertEquals(moved, places(others))
+                assertTrue(pageScroll() > 0f, "it scrolled")
+            }
+            assertEquals("Plag", inOrder(*TILES.toTypedArray()).last())
+        }
+
+    @Test
+    fun theHeldTileKeepsUnderHisFingerWhileTheOthersGlide() =
+        onSettledToday {
+            holding("Plag", { waits.advance(HELD) }) {
+                val grip = at - middle("Plag")
+                moveTo(middle("Tzeis"), frames = 2)
+                repeat(FRAMES_OF_A_GLIDE) {
+                    render(frames = 1)
+                    val off = at - middle("Plag") - grip
+                    assertTrue(off.getDistance() < 1f, "$off from his finger in frame $it")
+                }
+            }
         }
 
     /** They rise at the foot of the page, where his finger may be already. */
@@ -331,6 +518,60 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             assertEquals(2, texts().count { it == "Chatzos" }, "on the banner, and on the next zman's own tile")
             assertFalse(string(Res.string.zman_short_plag) in texts(), "${texts()}")
         }
+    }
+
+    @Test
+    fun theBellInThePullDownOpensAlerts() =
+        onToday {
+            tapInPullDown(string(Res.string.today_options), string(Res.string.alerts))
+            assertEquals(LuachPage.Card.ALERTS, model.pages.pages.last())
+        }
+
+    @Test
+    fun aZmansSheetOpensANewAlertForIt() {
+        model.openZman = Zman.SUNRISE to brooklyn.dateOf(model.now())
+        onToday {
+            tap(string(Res.string.alert_for_zman))
+            val page = assertIs<LuachPage.OfAlert>(model.pages.pages.last())
+            assertTrue(page.isNew)
+            assertEquals(AlertOf.OfZman(Zman.SUNRISE), page.alert.of)
+            assertNull(model.openZman, "the sheet does not lie over it")
+            scrollToFoot()
+            tap(string(DesignRes.string.save))
+            assertEquals(
+                LuachPage.Card.ALERTS,
+                model.pages.pages.last(),
+                "where he sees it, and if the phone allows it",
+            )
+            goBack()
+            assertEquals<LuachPage>(LuachPage.Home(LuachTab.TODAY), model.pages.pages.last())
+        }
+    }
+
+    @Test
+    fun aZmanWithAnAlertSaysHowLongBeforeAndOpensItAndWithTwoOpensAlerts() {
+        fun alert(
+            id: String,
+            minutes: Int,
+            isOn: Boolean = true,
+        ) = Alert(id, AlertOf.OfZman(Zman.SUNSET), minutes, isOn).also(model.alerts::save)
+
+        fun opens(
+            said: String,
+            page: LuachPage,
+        ) {
+            model.openZman = Zman.SUNSET to brooklyn.dateOf(model.now())
+            onToday {
+                assertTrue(said in texts(), "${texts()}")
+                tap(string(Res.string.alert_for_zman))
+                assertEquals(page, model.pages.pages.last())
+            }
+        }
+        model.alerts.save(Alert("shema", AlertOf.OfZman(LuachZman.LATEST_SHEMA), 35))
+        opens("20 minutes before", LuachPage.OfAlert(alert("a", 20), isNew = false))
+        opens("20 minutes before · Off", LuachPage.OfAlert(alert("a", 20, isOn = false), isNew = false))
+        alert("b", 5)
+        opens("20 minutes before · Off\n5 minutes before", LuachPage.Card.ALERTS)
     }
 
     @Test
@@ -490,5 +731,13 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         /** A little over the time Android asks for before a touch is a hold. */
         val HELD = 600.milliseconds
         const val WIDER_THAN_A_PAGE = 10_000
+        const val FRAMES_OF_A_GLIDE = 20
+
+        /** In px: clear of the pin and the bin, and over the bar of tabs. */
+        const val EDGE = 30f
+        const val PAST_THE_TABS = 100f
+
+        /** Of the tiles he starts with, those still ahead at 11:20 and the first of those that passed. */
+        val TILES = listOf("Plag", "Shkiah", "Tzeis", "Tefillah")
     }
 }

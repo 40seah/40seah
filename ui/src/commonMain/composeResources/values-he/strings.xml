@@ -232,7 +232,6 @@
     <string name="past_already">כבר נשמרו</string>
     <string name="past_went">כן</string>
     <string name="past_not_yet">עדיין לא</string>
-    <string name="past_save">שמירה</string>
     <string name="past_count">%1$s נשמרו</string>
     <string name="settings_auto_save">שמירה אוטומטית</string>
     <string name="auto_save_off">כבוי</string>
@@ -597,7 +596,6 @@
     <string name="notif_onah">תחילת עונה</string>
     <string name="notif_onah_note">כולל התזכורת לבדיקה שאחרי העונה.</string>
     <string name="notif_mikvah">ליל טבילה</string>
-    <string name="notif_lead">כמה זמן לפני</string>
     <string name="notif_mikvah_lead">כמה זמן לפני צאת הכוכבים</string>
     <string name="notif_allow">אישור תזכורות</string>
     <string name="notif_locked">כשהטלפון נעול, כל התראה מציגה רק "תזכורת", "שבת" או "יום טוב".</string>
@@ -649,8 +647,6 @@
     <string name="entry_today">היום</string>
     <string name="entry_last_night">אתמול בלילה</string>
     <string name="entry_edit_title">עריכת רישום</string>
-    <string name="entry_save">שמירה</string>
-    <string name="entry_delete">מחיקה</string>
     <string name="delete_title">למחוק את הרישום?</string>
     <string name="delete_note">אפשר לשחזר אותו מתוך "נמחקו לאחרונה" בהגדרות.</string>
     <string name="sharing_title">שיתוף עם בן הזוג</string>

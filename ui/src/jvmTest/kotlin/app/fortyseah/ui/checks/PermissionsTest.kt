@@ -9,11 +9,15 @@ class PermissionsTest {
     private val manifest = SourceScan.file("zmanimApp/src/main/AndroidManifest.xml").readText()
 
     @Test
-    fun theZmanimAppMayOnlyAskWhatCityHeIsIn() {
+    fun theZmanimAppAsksOnlyForItsCityAndItsAlerts() {
         val named = Regex("""<uses-permission[^>]*>""").findAll(manifest).map { it.value }
         val (removed, asked) = named.partition { "tools:node=\"remove\"" in it }
-        assertTrue("android.permission.ACCESS_COARSE_LOCATION" in asked.single())
-        assertTrue("android.permission.INTERNET" in removed.single())
+
+        fun names(tags: List<String>) = tags.map { it.substringAfter("android.permission.").substringBefore('"') }
+        val alerts = listOf("POST_NOTIFICATIONS", "USE_EXACT_ALARM", "SCHEDULE_EXACT_ALARM", "RECEIVE_BOOT_COMPLETED")
+        assertEquals(listOf("ACCESS_COARSE_LOCATION") + alerts, names(asked))
+        assertTrue("android:maxSdkVersion=\"32\"" in asked.single { ".SCHEDULE_EXACT_ALARM" in it })
+        assertEquals(listOf("INTERNET"), names(removed))
     }
 
     @Test

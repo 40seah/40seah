@@ -21,7 +21,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlin.time.Instant
 
 /**
  * Holds the database and the screens' model for the app's whole life, so turning the phone keeps an entry that is
@@ -45,7 +44,7 @@ class FortySeahApplication :
 
     override val alarms by lazy { PhoneAlarms(this, REMINDERS) }
 
-    override fun mayShow(until: Instant): Boolean = model.reminders.mayRemind(until)
+    override fun mayShow(): Boolean = model.reminders.mayRemind()
 
     override suspend fun channelName(): String = reminderChannelName()
 

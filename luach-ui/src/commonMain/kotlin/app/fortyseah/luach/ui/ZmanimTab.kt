@@ -162,5 +162,6 @@ internal fun DayRow(
     mark,
     note = open?.let { openText(it, day.place.timeZone) } ?: timeNote(row.at, day.date, day.place, day.sun),
     isOver = open != null,
+    valueAtEnd = true,
     onClick,
 )

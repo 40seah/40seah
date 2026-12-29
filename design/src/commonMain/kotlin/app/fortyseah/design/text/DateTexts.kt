@@ -39,6 +39,7 @@ import kotlinx.datetime.format.char
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -109,6 +110,17 @@ fun timeText(
     instant: Instant,
     tz: TimeZone,
 ): String = timeText(instant.toLocalDateTime(tz).time)
+
+/** The clock time of [instant] in [tz] with no screen open, on the clock the phone is set to: "4:12 PM" or "16:12". */
+suspend fun clockTime(
+    instant: Instant,
+    tz: TimeZone,
+    uses24HourClock: Boolean,
+): String {
+    val time = instant.toLocalDateTime(tz).time
+    val clock = clockText(time, uses24HourClock)
+    return if (uses24HourClock) clock else getString(time.amOrPm, clock)
+}
 
 /** [time] as "16:29" or "4:29", which [amOrPm] marks. The one place a time is built. */
 fun clockText(

@@ -7,6 +7,7 @@ import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
+import app.fortyseah.design.res.delete
 import app.fortyseah.design.res.ok
 import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.design.text.shortDateText
@@ -54,7 +55,6 @@ import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.delete_title
-import app.fortyseah.ui.res.entry_delete
 import app.fortyseah.ui.res.entry_location
 import app.fortyseah.ui.res.location_off_note
 import app.fortyseah.ui.res.place_search
@@ -461,7 +461,7 @@ class ConfirmationTest : ScreenshotTests() {
         model.bedikos.checkOff(BedikahSlot.OfDay(1))
         val id = model.waiting.id
         model.entry.editConfirming()
-        val delete = string(Res.string.entry_delete)
+        val delete = string(DesignRes.string.delete)
         drawingApp(model) {
             tap(delete)
             assertTrue(string(Res.string.delete_title) in texts())
@@ -483,7 +483,7 @@ class ConfirmationTest : ScreenshotTests() {
                 keep(listOf(typeName(EntryType.BEDIKAH), dateTimeText(now, brooklyn.timeZone), placeLabel(brooklyn)))
             }
         drawingApp(model) {
-            tap(string(Res.string.entry_delete))
+            tap(string(DesignRes.string.delete))
             assertTrue(saved in texts().windowed(3), "${texts()}")
         }
     }
@@ -497,7 +497,7 @@ class ConfirmationTest : ScreenshotTests() {
         val day = composed { keep -> keep(shortDateText(missed.date)) }
         drawingApp(model) {
             val before = texts().count { time in it }
-            tap(string(Res.string.entry_delete))
+            tap(string(DesignRes.string.delete))
             assertTrue(texts().any { day in it }, "${texts()}")
             assertEquals(before, texts().count { time in it }, "${texts()}")
         }

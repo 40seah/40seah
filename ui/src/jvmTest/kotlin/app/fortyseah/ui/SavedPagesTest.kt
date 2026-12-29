@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.design.res.save
 import app.fortyseah.design.text.shortDateText
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.composed
@@ -9,7 +10,6 @@ import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.past_add
 import app.fortyseah.ui.res.past_not_yet
-import app.fortyseah.ui.res.past_save
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toJavaLocalDate
 import java.time.format.DateTimeFormatter
@@ -18,6 +18,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** Each page under the one on top is shown again where it was left: on Back, after the lock, after recreation. */
 class SavedPagesTest {
@@ -89,7 +90,7 @@ class SavedPagesTest {
             listOf(
                 Res.string.past_add,
                 Res.string.past_not_yet,
-                Res.string.past_save,
+                DesignRes.string.save,
             ).map(::string)
         val rows = composed { keep -> keep(listOf(first, added).map { shortDateText(it) }) }
         val (saved, unsaved) = rows

@@ -46,6 +46,7 @@ import app.fortyseah.design.res.Res
 import app.fortyseah.design.res.back
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.two_parts
+import app.fortyseah.design.theme.CapFontScale
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.Sizes
@@ -264,24 +265,43 @@ fun ToggleRow(
     enabled: Boolean = true,
     note: String? = null,
 ) {
-    val p = LocalPalette.current
     RowFrame(
         label,
         Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
         detail = note,
         enabled = enabled,
-    ) {
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            enabled = enabled,
-            colors =
-                SwitchDefaults.colors(
-                    checkedTrackColor = color(p.text),
-                    checkedThumbColor = color(p.background),
-                ),
-        )
-    }
+    ) { RowSwitch(checked, enabled = enabled) }
+}
+
+/** An on-off setting that a tap opens: only the switch turns it, which a screen reader calls [switchName]. */
+@Composable
+fun OpenToggleRow(
+    label: String,
+    note: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    switchName: String,
+    onClick: () -> Unit,
+) = ListRow(label, detail = note, onClick = onClick, opens = false) {
+    RowSwitch(checked, Modifier.semantics { contentDescription = switchName }, onChange)
+}
+
+@Composable
+private fun RowSwitch(
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    onChange: ((Boolean) -> Unit)? = null,
+    enabled: Boolean = true,
+) {
+    val p = LocalPalette.current
+    Switch(
+        checked,
+        onChange,
+        modifier,
+        enabled = enabled,
+        colors =
+            SwitchDefaults.colors(checkedTrackColor = color(p.text), checkedThumbColor = color(p.background)),
+    )
 }
 
 /**
@@ -351,20 +371,49 @@ fun Stepper(
     canUp: Boolean,
     onDown: () -> Unit,
     onUp: () -> Unit,
+) = Stepper(canDown, canUp, onDown, onUp) {
+    Text(
+        value,
+        style = MaterialTheme.typography.headlineMedium,
+        color = color(LocalPalette.current.text),
+        modifier = Modifier.padding(horizontal = Space.Section),
+    )
+}
+
+/**
+ * As [Stepper], for a value of words, which wrap or step down in size rather than push + off a small phone, and which a
+ * screen reader says as they change. It does not grow with the phone's text, as its own buttons would cut off − and +.
+ */
+@Composable
+fun WordsStepper(
+    value: String,
+    canDown: Boolean,
+    canUp: Boolean,
+    onDown: () -> Unit,
+    onUp: () -> Unit,
+) = CapFontScale(1f) {
+    Stepper(canDown, canUp, onDown, onUp) {
+        val ink = color(LocalPalette.current.text)
+        val style = MaterialTheme.typography.headlineMedium
+        WholeWords(value, style, ink, Modifier.weight(1f, fill = false).padding(horizontal = Space.Large).sayChanges())
+    }
+}
+
+@Composable
+private fun Stepper(
+    canDown: Boolean,
+    canUp: Boolean,
+    onDown: () -> Unit,
+    onUp: () -> Unit,
+    value: @Composable RowScope.() -> Unit,
 ) {
-    val p = LocalPalette.current
     Row(
         Modifier.fillMaxWidth().padding(vertical = Space.Medium),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
         StepButton(up = false, canDown, onDown)
-        Text(
-            value,
-            style = MaterialTheme.typography.headlineMedium,
-            color = color(p.text),
-            modifier = Modifier.padding(horizontal = Space.Section),
-        )
+        value()
         StepButton(up = true, canUp, onUp)
     }
 }

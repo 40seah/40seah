@@ -106,11 +106,14 @@ private val PLAIN_DEGREES = mapOf(ZmanimRes.string.zmanim_rule_degrees to "%1\$s
 
 /** Draws [content] with this app's words for the zmanim in the language on screen. */
 @Composable
-internal fun OwnZmanNames(content: @Composable () -> Unit) {
-    val english = appLanguageOf(LocalLocale.current.language) == ENGLISH
-    val words = PLAIN_DEGREES + if (english) ZMAN_NAMES.mapValues { it.value.english } + ENGLISH_DETAILS else emptyMap()
-    CompositionLocalProvider(LocalZmanNames provides words, content)
-}
+internal fun OwnZmanNames(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalZmanNames provides ownZmanNames(LocalLocale.current.language), content)
+
+/** This app's words for the zmanim in the [language] of a code, current or old. */
+internal fun ownZmanNames(language: String): Map<StringResource, String> =
+    if (appLanguageOf(language) == ENGLISH) ENGLISH_WORDS else PLAIN_DEGREES
+
+private val ENGLISH_WORDS = PLAIN_DEGREES + ZMAN_NAMES.mapValues { it.value.english } + ENGLISH_DETAILS
 
 /** The name of the zman [title] is the shared text of, in its short form if it has one. */
 @Composable

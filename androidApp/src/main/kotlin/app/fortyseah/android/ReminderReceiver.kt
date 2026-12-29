@@ -2,6 +2,7 @@ package app.fortyseah.android
 
 import app.fortyseah.shell.AlarmReceiver
 import app.fortyseah.shell.AlarmStyle
+import app.fortyseah.shell.toFront
 
 /** What Android wakes for a reminder, and for what the manifest lists. */
 class ReminderReceiver : AlarmReceiver()
@@ -16,5 +17,7 @@ internal val REMINDERS =
         channel = "reminders",
         icon = R.drawable.ic_stat_reminder,
         color = R.color.notification,
-        open = { it.toFront() },
+        isPrivate = true,
+        leavesWhenOver = false,
+        open = { it.toFront(MainActivity::class.java) },
     )
