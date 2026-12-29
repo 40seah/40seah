@@ -7,7 +7,6 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.OnahWindow
-import kotlin.time.Instant
 
 /** The times of the onahs, where the user is now or at a place given. */
 internal class OnahWindows(
@@ -42,15 +41,3 @@ internal class OnahWindows(
         const val ONAH_ENDS = 2
     }
 }
-
-/**
- * Whether [here] at [hereAt] comes before [there] at [thereAt] on another clock, neither a fallback: the case to ask
- * a rav (ADRs 0082, 0084). Clocks compare by UTC offset: two zones on one clock are one.
- */
-internal fun soonerOnAnotherClock(
-    hereAt: Place,
-    here: Instant,
-    thereAt: Place,
-    there: Instant,
-    approximate: Boolean,
-): Boolean = !approximate && here < there && hereAt.timeZone.offsetAt(here) != thereAt.timeZone.offsetAt(here)

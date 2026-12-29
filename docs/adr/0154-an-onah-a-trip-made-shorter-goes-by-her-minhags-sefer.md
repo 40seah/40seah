@@ -1,6 +1,6 @@
 # 0154. An onah a trip made shorter goes by her minhag's sefer
 
-- Status: Accepted
+- Status: Accepted, amended by [0163](0163-an-onah-after-a-trip-is-a-setting.md)
 - Date: 2026-12-29
 - Amends: [0082](0082-the-open-cycle-follows-where-she-is-now.md) and
   [0091](0091-one-location-and-every-entry-confirmed.md) (the caution on the seven clean days is to go, on Today and in

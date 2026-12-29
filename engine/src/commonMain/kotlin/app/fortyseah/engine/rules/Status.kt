@@ -53,7 +53,7 @@ data class Status(
     val separatedBy: SeparatedBy?,
     /** When the latest onah before now ended: the permitted ring counts down from it. */
     val lastOnahEnd: Instant?,
-    /** The onah in effect now, if any. */
+    /** The onah in effect now, if any; of several, the one that ends last. */
     val onah: VesesOnah?,
     /** The next onah to begin after [at], within the look-ahead. */
     val nextOnah: VesesOnah?,

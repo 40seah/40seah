@@ -43,17 +43,10 @@ enum class Caution(
     private val with: FlagKind? = null,
     /** It is about mikvah night itself. */
     val onMikvahNight: Boolean = false,
-    /** Said that night only once its flag's time has come. */
-    val onlyWhenFlaggedTonight: Boolean = false,
 ) {
     MIKVAH_EARLY(FlagKind.MIKVAH_EARLY),
     HEFSEK_NOT_CLEAN(FlagKind.HEFSEK_NOT_CLEAN),
     HEFSEK_TOO_EARLY(FlagKind.HEFSEK_TOO_EARLY),
-    SEVEN_DAYS_END_SOONER_HERE(
-        FlagKind.SEVEN_DAYS_END_SOONER_HERE,
-        onMikvahNight = true,
-        onlyWhenFlaggedTonight = true,
-    ),
     MOVED_ONTO_DAY_31(
         FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH,
         with = FlagKind.DAY_31_ON_MIKVAH_NIGHT,
@@ -72,7 +65,7 @@ enum class Caution(
     MISSING_ENTRIES(FlagKind.MISSING_ENTRIES),
     ;
 
-    internal fun calledFor(flags: List<Flag>): Boolean {
+    private fun calledFor(flags: List<Flag>): Boolean {
         val kinds = flags.map { it.kind }
         return flag in kinds && (with == null || with in kinds)
     }
@@ -81,14 +74,8 @@ enum class Caution(
         /** The first caution, in this order, that [flags] call for. */
         fun of(flags: List<Flag>): Caution? = entries.firstOrNull { it.calledFor(flags) }
 
-        /** The first caution about mikvah night at [night] that [flags] call for. */
-        fun aboutTonight(
-            flags: List<Flag>,
-            night: Instant,
-        ): Caution? =
-            entries.firstOrNull { c ->
-                c.onMikvahNight && c.calledFor(flags.filter { !c.onlyWhenFlaggedTonight || it.at == night })
-            }
+        /** The first caution about mikvah night that [flags] call for. */
+        fun aboutTonight(flags: List<Flag>): Caution? = entries.firstOrNull { it.onMikvahNight && it.calledFor(flags) }
     }
 }
 
@@ -220,6 +207,7 @@ sealed interface StatusLine {
         val reason: OnahReason?,
     ) : StatusLine
 
+    /** The next onah begins today, by day or at night ([onah]). */
     data class NextOnahToday(
         val onah: Onah,
         val start: Instant,
@@ -351,7 +339,7 @@ internal fun todayView(
 
         PeriodKind.PERMITTED -> {
             val next = status.nextOnah
-            val onahDate = next?.slot?.startDate
+            val onahDate = next?.beginsIn?.startDate
             when {
                 status.separatedBy == SeparatedBy.ONAH -> {
                     ring = Ring.Solid(Tone.ONAH)
@@ -382,10 +370,10 @@ internal fun todayView(
                     val days = today.daysUntil(onahDate)
                     ring = Ring.Countdown(fractionRemaining(from, next.start, now))
                     if (days <= 0) {
-                        lines += StatusLine.NextOnahToday(next.slot.onah, next.told.start, onahDate)
+                        lines += StatusLine.NextOnahToday(next.beginsIn.onah, next.told.start, onahDate)
                     } else {
                         permittedDays = days
-                        lines += StatusLine.NextOnah(next.slot.onah, onahDate)
+                        lines += StatusLine.NextOnah(next.beginsIn.onah, onahDate)
                     }
                 }
             }
@@ -418,8 +406,7 @@ internal fun todayView(
     // The pending shailah; day 1 or 7 she is asked about, until she answers, as mikvah night and preparing for it wait
     // on it, and on mikvah night with a caution about that night, both; preparing; a caution; else the bedikah.
     val caution = Caution.of(status.warnings)
-    val tonight =
-        cycle?.mikvahNight?.takeIf { status.mikvahTonight }?.let { Caution.aboutTonight(status.warnings, it) }
+    val tonight = if (status.mikvahTonight) Caution.aboutTonight(status.warnings) else null
     val preparation = cycle?.preparationOn(today)
     val missing = status.missingBedikah
     when {

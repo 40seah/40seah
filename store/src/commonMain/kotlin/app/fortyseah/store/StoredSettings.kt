@@ -307,8 +307,9 @@ open class StoredSettings(
 private fun Settings.toRecord() =
     SettingRecord(key, recordJson.parseToJsonElement(value_), scope, hlc, device_id, deleted)
 
+/** A place as a setting's value holds it. */
 @Serializable
-private class StoredPlace(
+class StoredPlace(
     val lat: Double,
     val lng: Double,
     val tz: String,

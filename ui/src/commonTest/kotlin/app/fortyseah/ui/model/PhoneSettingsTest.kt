@@ -25,7 +25,7 @@ class PhoneSettingsTest {
                 "app-lock calendar-strip-hinted zmanim-strip-hinted " +
                     "terms-hinted zmanim-all-times past-periods-offer notifications-asked reminders-came " +
                     "never-sleeping setup-done asked last-opened old-shailahs-before notifications " +
-                    "whats-new-seen to-confirm auto-save-seconds entry-days calendar-hebrew " +
+                    "whats-new-seen to-confirm auto-save-seconds entry-days places-left calendar-hebrew " +
                     "calendar-other-dates calendar-holidays location-asked stayed-in-zone home-place last-place place-lookup"
             ).split(' ')
         assertEquals(released, PHONE_KEYS)

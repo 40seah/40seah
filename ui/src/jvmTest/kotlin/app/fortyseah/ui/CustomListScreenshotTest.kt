@@ -35,6 +35,7 @@ class CustomListScreenshotTest : ScreenshotTests() {
     /** Rules whose options each take a sentence to tell apart, the longest page first, for the sweep of windows. */
     private val explained =
         listOf(
+            "vestos.onah-after-travel",
             "vestos.kavua-after-changes",
             "vestos.vest-kavua",
             "vestos.outside-her-cycles",

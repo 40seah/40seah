@@ -11,6 +11,7 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.rules.PlaceLeft
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
@@ -102,8 +103,6 @@ data class Today(
     val nursing: Boolean,
     /** The mikvah she entered ahead for tonight, while its nightfall is still ahead. */
     val mikvahEnteredId: String?,
-    /** The period in progress calls for [Caution.SEVEN_DAYS_END_SOONER_HERE], even when [view] shows something else. */
-    val sevenDaysEndSooner: Boolean,
 )
 
 /** The nights a mikvah entered at the snapshot's moment can be of. */
@@ -167,6 +166,7 @@ class Snapshot internal constructor(
     saved: List<Entry>,
     private val settings: HalachicSettings,
     val place: Place,
+    private val left: List<PlaceLeft>,
     val now: Instant,
     private val clock: HalachicClock,
 ) {
@@ -215,7 +215,6 @@ class Snapshot internal constructor(
                     ?.let { BedikahBeforeMikvah(bedikahDeadline(it.date), it.madeUp) },
             nursing = status.nursing,
             mikvahEnteredId = current.waiting?.id.takeIf { entered != null },
-            sevenDaysEndSooner = Caution.SEVEN_DAYS_END_SOONER_HERE.calledFor(status.warnings),
         )
     }
 
@@ -446,7 +445,7 @@ class Snapshot internal constructor(
         val view = if (date == dayInProgress) today.view else viewAt(zmanim.midday, ahead)
         // One timeline serves both: the cycles from the first entry on, and the onahs of the days either side.
         val from = minOf(cardDates.values.minOrNull() ?: date, date.plusDays(-1))
-        val run = Engine.computeTimeline(entries, settings, place, from, date.plusDays(1), clock)
+        val run = run(from..date.plusDays(1), entries)
         val ofDay = current.all.filter { cardDates[it.id] == date }.sortedBy { it.at }
         val standing =
             when {
@@ -563,7 +562,7 @@ class Snapshot internal constructor(
     ): List<Pair<EntryType, Instant>> {
         fun upTo(t: Instant) = entries.filter { it.at <= t }
         val justAfter = start + Estimates.MOMENT
-        val after = Engine.status(upTo(justAfter), settings, place, justAfter, clock).next
+        val after = statusAt(justAfter, upTo(justAfter)).next
         if (after !is NextEntry.Hefsek) return emptyList()
         val hefsek = Estimates.beforeDeadline(after.earliestDeadline)
         if (fitsOnly && hefsek >= limit) return emptyList()
@@ -593,7 +592,13 @@ class Snapshot internal constructor(
     private fun viewAt(
         at: Instant,
         with: List<Entry>,
-    ): TodayView = todayView(Engine.status(with, settings, place, at, clock), at)
+    ): TodayView = todayView(statusAt(at, with), at)
+
+    /** Where things stand at [at] from [with]. */
+    private fun statusAt(
+        at: Instant,
+        with: List<Entry>,
+    ): Status = Engine.status(with, settings, place, at, left, clock)
 
     /** The entries with the next steps on time, for the days ahead: see [projectedEntries]. */
     private val projected: List<Entry> by lazy { projectedEntries() ?: entries }
@@ -671,7 +676,7 @@ class Snapshot internal constructor(
         hefsekAt: Instant,
     ): Instant? {
         val hefsek = estimate(EntryType.HEFSEK, hefsekAt)
-        val after = Engine.status(before + hefsek, settings, place, hefsekAt + Estimates.MOMENT, clock)
+        val after = statusAt(hefsekAt + Estimates.MOMENT, before + hefsek)
         return (after.next as? NextEntry.Mikvah)?.night?.let(Estimates::intoNight)
     }
 
@@ -687,7 +692,7 @@ class Snapshot internal constructor(
     private fun run(
         days: ClosedRange<LocalDate>,
         with: List<Entry>,
-    ): Timeline = Engine.computeTimeline(with, settings, place, days.start, days.endInclusive, clock)
+    ): Timeline = Engine.computeTimeline(with, settings, place, days.start, days.endInclusive, left, clock)
 
     /** One run over all her entries. */
     private val whole: Timeline by lazy { run(entries.firstDate(place, date)..date, entries) }

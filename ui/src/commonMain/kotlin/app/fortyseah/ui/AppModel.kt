@@ -12,6 +12,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.shell.Changelogs
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.Offer
+import app.fortyseah.ui.model.PhoneValue
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.zmanim.ui.place.LocationKeeper
@@ -93,6 +94,7 @@ class AppModel(
         saves.forget()
         updateCheck.forget()
         store.settings.remove(Flag.PAST_PERIODS_OFFER)
+        store.settings.remove(PhoneValue.PLACES_LEFT)
         settings.startRemindersOver()
     }
 
@@ -113,14 +115,11 @@ class AppModel(
 
         override val keepsPicked: Boolean get() = false
 
-        /** Whether the seven days end sooner than where the hefsek was made at [to], and not at [from]. */
-        override fun cautions(
+        override fun moved(
             from: Place,
             to: Place,
-        ): Boolean {
-            val now = clock.now()
-            val soonerAt = { place: Place -> calendar.snapshotOf(place, now).today.sevenDaysEndSooner }
-            return soonerAt(to) && !soonerAt(from)
+        ) {
+            if (tellsOfMoves) calendar.left(from, to)
         }
 
         override fun arrivedLate(place: Place) = entry.cityArrivedLate(place)

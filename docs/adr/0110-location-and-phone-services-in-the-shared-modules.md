@@ -1,8 +1,9 @@
 # 0110. Location and what an app asks of the phone are shared
 
 - Status: Accepted, amended by [0112](0112-the-month-calendar-in-a-module-of-its-own.md),
-  [0132](0132-the-zmanim-app.md) and
-  [0146](0146-setting-and-showing-notifications-is-in-the-shell-module.md)
+  [0132](0132-the-zmanim-app.md),
+  [0146](0146-setting-and-showing-notifications-is-in-the-shell-module.md) and
+  [0163](0163-an-onah-after-a-trip-is-a-setting.md)
 - Date: 2026-12-26
 - Amends: [0039](0039-shared-modules-for-a-zmanim-app.md),
   [0040](0040-iphone-platform.md),

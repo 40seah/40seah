@@ -55,7 +55,6 @@
     <string name="status_caution_hefsek_too_early">A [hefsek](hefsek) before the earliest day does not count</string>
     <string name="status_caution_hefsek_not_clean">A [bedikah](bedikah) on the day of the hefsek was not clean · another [hefsek](hefsek) is needed</string>
     <string name="status_caution_hefsek_late">The [hefsek](hefsek) was after sunset · it counts only for the next day</string>
-    <string name="status_caution_seven_days_end_sooner_here">The [seven clean days](seven_clean_days) end sooner here than where the [hefsek](hefsek) was · ask your [rav](rav)</string>
     <string name="status_caution_hefsek_again">Another [hefsek](hefsek) · the [seven clean days](seven_clean_days) count from the latest</string>
     <string name="status_caution_bein_hashmashos">The [sighting](sighting) was during [bein hashmashos](bein_hashmashos) · it counts as a night sighting</string>
     <string name="status_caution_onah_on_mikvah_night">The [Or Zarua](or_zarua) onah falls on [mikvah night](mikvah_night) · ask your [rav](rav)</string>
@@ -134,7 +133,6 @@
     <!-- Calendar and day card -->
     <string name="day_entries">Entries</string>
     <string name="day_times">Times</string>
-    <string name="onah_sooner_here">An [onah](onah) begins sooner here than where your latest [period](sighting) began · ask your [rav](rav)</string>
     <string name="times_approximate">Approximate here: the sun does not reach every position.</string>
     <string name="day_counts">Day %1$s since the sighting on %2$s</string>
     <string name="day_intervals">Past intervals, newest first: %1$s days</string>
@@ -146,6 +144,8 @@
     <string name="why_haflagah_onahs">[Haflagah](haflagah): %1$s onahs from the [hefsek](hefsek) after the [sighting](sighting) on %2$s</string>
     <string name="why_or_zarua">[Or Zarua](or_zarua), the onah before · %1$s</string>
     <string name="why_bedikah_onah">[The onah before](bedikah_onah), as bedikos found blood that long before her periods · %1$s</string>
+    <string name="why_begins_by_place">Begins when it does in %1$s, because of a trip</string>
+    <string name="why_ends_by_place">Lasts until it has ended in %1$s too, because of a trip</string>
     <string name="why_earlier_entry">an earlier entry</string>
     <string name="calendar_key_niddah">Niddah</string>
     <string name="calendar_key_seven_days">Seven clean days</string>
@@ -428,6 +428,16 @@
     <string name="rule_time_twelve_hours_short">Twelve-hour minimum</string>
     <string name="option_kept">Kept</string>
     <string name="option_not_kept">Not kept</string>
+    <string name="rule_vestos_onah_after_travel">An onah and a trip to another time zone</string>
+    <string name="rule_vestos_onah_after_travel_short">Travel</string>
+    <string name="option_only_where_she_is">By the place where you are</string>
+    <string name="option_only_where_she_is_short">Where you are</string>
+    <string name="option_ended_in_both_places">An onah in which you travel lasts until it has ended in both places</string>
+    <string name="option_ended_in_both_places_short">Ended in both places</string>
+    <string name="option_ended_in_both_kavua_and_beinonis">An onah in which you travel lasts until it has ended in both places, only for a vest kavua and onah beinonis</string>
+    <string name="option_ended_in_both_kavua_and_beinonis_short">Kavua and beinonis only</string>
+    <string name="option_cut_short_or_interval">An onah that the trip cut short lasts until it has ended in both places, and haflagah also goes by where the last sighting was</string>
+    <string name="option_cut_short_or_interval_short">Cut short, and haflagah</string>
     <string name="rule_vestos_bein_hashmashos_onset">A sighting between sunset and nightfall</string>
     <string name="rule_vestos_bein_hashmashos_onset_short">Sunset to nightfall</string>
     <string name="option_night_only">A night sighting</string>

@@ -575,6 +575,7 @@ class SnapshotTest {
                     brooklyn,
                     days.start,
                     days.endInclusive,
+                    left = emptyList(),
                     clock,
                 )
             for (day in days) assertEquals(dayTints(day, alone, brooklyn.timeZone, now), snapshot.tints(day), "$day")

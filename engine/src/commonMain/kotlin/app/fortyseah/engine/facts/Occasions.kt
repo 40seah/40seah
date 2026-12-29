@@ -57,7 +57,7 @@ sealed interface Occasion {
         override val ends: Instant,
     ) : Occasion
 
-    /** The [onah] begins at [at] while she is permitted. */
+    /** An onah begins at [at], by day or at night ([onah]), while she is permitted. */
     data class OnahStart(
         val onah: Onah,
         override val at: Instant,
@@ -139,7 +139,7 @@ internal fun occasions(
     if (status.vestosPausedBy == null) {
         ahead.onahsWhilePermitted
             .filter { it.end > now }
-            .forEach { out += Occasion.OnahStart(it.slot.onah, it.told.start, it.end) }
+            .forEach { out += Occasion.OnahStart(it.beginsIn.onah, it.told.start, it.end) }
     }
     timeline.cycles.forEach { cycle ->
         cycle.sevenDays

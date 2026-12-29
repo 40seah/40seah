@@ -10,6 +10,7 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
+import app.fortyseah.engine.rules.PlaceLeft
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
@@ -44,7 +45,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 14
+    const val RULES_NUMBER: Int = 15
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -56,8 +57,8 @@ object Engine {
     const val LOOK_BACK_DAYS: Int = 45
 
     /**
-     * Projected onahs and the open cycle take [place]'s times, and entries and closed cycles where she was (ADR 0082).
-     * A [clock] the caller keeps (matching [settings]) lets its cached zmanim serve the next run.
+     * Projected onahs and the open cycle go by [place], with [left] for the onah of a trip ([PlaceLeft]), and entries
+     * and closed cycles by where she was (ADR 0082). A [clock] kept by the caller, matching [settings], saves work.
      */
     @EngineOnly
     fun computeTimeline(
@@ -66,8 +67,9 @@ object Engine {
         place: Place,
         from: LocalDate,
         to: LocalDate,
+        left: List<PlaceLeft>,
         clock: HalachicClock = HalachicClock(settings.time),
-    ): Timeline = TimelineCalculator(settings, place, clock).compute(entries, from, to)
+    ): Timeline = TimelineCalculator(settings, place, left, clock).compute(entries, from, to)
 
     /**
      * What the engine works out for [entries] at [place] at [now], one item a line, for a tester's problem report (ADR
@@ -78,6 +80,7 @@ object Engine {
         settings: HalachicSettings,
         place: Place,
         now: Instant,
+        left: List<PlaceLeft>,
     ): String {
         val today = place.dateOf(now)
         val first = entries.firstDate(place, today)
@@ -85,8 +88,8 @@ object Engine {
         val clock = HalachicClock(settings.time)
         val current = EntriesNow(entries, settings, place, now, clock)
         val timeline =
-            computeTimeline(current.counted, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), clock)
-        val status = status(current.counted, settings, place, now, clock)
+            computeTimeline(current.counted, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), left, clock)
+        val status = status(current.counted, settings, place, now, left, clock)
         // Every list in Timeline, so a new one is added here too.
         val items =
             listOf(
@@ -117,7 +120,8 @@ object Engine {
         place: Place,
         now: Instant,
         clock: HalachicClock = HalachicClock(settings.time),
-    ): Snapshot = Snapshot(entries, settings, place, now, clock)
+        left: List<PlaceLeft> = emptyList(),
+    ): Snapshot = Snapshot(entries, settings, place, left, now, clock)
 
     /** Where things stand at [now] at [place], and what the button offers next. [clock] as for [computeTimeline]. */
     @EngineOnly
@@ -126,6 +130,7 @@ object Engine {
         settings: HalachicSettings,
         place: Place,
         now: Instant,
+        left: List<PlaceLeft>,
         clock: HalachicClock = HalachicClock(settings.time),
     ): Status {
         val today = place.dateOf(now)
@@ -136,6 +141,7 @@ object Engine {
                 place,
                 today.plusDays(-LOOK_BACK_DAYS),
                 today.plusDays(LOOK_AHEAD_DAYS),
+                left,
                 clock,
             )
         return status(timeline, settings, place, now, clock)
@@ -208,8 +214,9 @@ object Engine {
             niddahDay = niddahDay,
             sevenDaysDay = sevenDaysDay,
             separatedBy = timeline.separatedBy(now),
-            lastOnahEnd = timeline.onahs.lastOrNull { it.end <= now }?.end,
-            onah = timeline.onahs.firstOrNull { now >= it.start && now < it.end },
+            lastOnahEnd = timeline.onahs.filter { it.end <= now }.maxOfOrNull { it.end },
+            // Where two overlap, the one that ends last: until then she is separated.
+            onah = timeline.onahs.filter { now >= it.start && now < it.end }.maxByOrNull { it.end },
             nextOnah = nextOnah,
             next = next,
             mikvahTonight = mikvahTonight,
