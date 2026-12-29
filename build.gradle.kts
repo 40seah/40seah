@@ -24,20 +24,20 @@ allprojects {
     }
 }
 
-// The check before every push (the .githooks pre-push hook runs it): style and the JVM tests. CI adds lint, the
-// license check, the app builds and the iOS tests. `./gradlew quick` also runs each module's own `quick`.
+// Style and the JVM tests, with each module's own `quick`. `docker/dev.sh ci`, for before a push, adds lint, the license
+// check and the app builds.
 tasks.register("quick") {
     group = "verification"
-    description = "Style and JVM tests: the fast check before a push."
+    description = "Style and JVM tests: the fast check."
     dependsOn(allprojects.map { "${it.path.trimEnd(':')}:ktlintCheck" })
     dependsOn(":tools:placelist:test", ":store:verifyCommonMainFortyseahDatabaseMigration")
 }
 
 val kotlinTest = libs.kotlin.test
 
-// Tests that need an Android phone share `PhoneTest`, a folder of :testkit's that each compiles for itself: :testkit has no
-// Android build of its own.
-val phoneTests = rootDir.resolve("testkit/src/phoneTest/kotlin")
+// Tests that need an Android phone share `PhoneTest`, a folder of :testing's that each compiles for itself: :testing has
+// no Android build of its own.
+val phoneTests = rootDir.resolve("testing/src/phoneTest/kotlin")
 val phoneTestRunner = "androidx.test.runner.AndroidJUnitRunner"
 val phoneTestLibraries = listOf(libs.kotlin.test.junit, libs.androidx.test.runner)
 
@@ -46,9 +46,9 @@ val changelogFolders = mapOf(":ui" to rootDir, ":luach-ui" to rootDir.resolve("z
 val calculators = providers.gradleProperty("fortyseah.calculators").get().split(',')
 subprojects {
     // Every Kotlin Multiplatform module builds for the desktop JVM and the iPhone. Its tests use kotlin.test and the
-    // shared fixtures in :testkit (ADR 0024), and its JVM tests run in `quick`.
+    // shared fixtures in :testing (ADR 0159), and its JVM tests run in `quick`.
     pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
-        val usesTestkit = path != ":testkit"
+        val usesFixtures = path != ":testing"
         tasks.register("quick") {
             group = "verification"
             description = "This module's JVM tests, for the project's quick check."
@@ -84,7 +84,7 @@ subprojects {
             sourceSets.named("commonTest") {
                 dependencies {
                     implementation(kotlinTest)
-                    if (usesTestkit) implementation(project(":testkit"))
+                    if (usesFixtures) implementation(project(":testing"))
                 }
             }
         }
@@ -100,7 +100,7 @@ subprojects {
                     sourceSets.named("androidDeviceTest") {
                         kotlin.srcDir(phoneTests)
                         dependencies {
-                            implementation(project(":testkit"))
+                            implementation(project(":testing"))
                             phoneTestLibraries.forEach { implementation(it) }
                         }
                     }
@@ -145,6 +145,11 @@ subprojects {
                         .withType<com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget>()
                         .configureEach { androidResources { enable = true } }
                     sourceSets.named("jvmTest") { dependencies { implementation(project(":screenkit")) } }
+                }
+                // An app's screen tests spend most of their time drawing on one thread. Four processes take about 3 GB
+                // in all, and Gradle runs fewer on a machine with fewer processors.
+                if (changelogs != null) {
+                    tasks.withType<Test>().named { it == "jvmTest" }.configureEach { maxParallelForks = 4 }
                 }
             }
         }
@@ -201,7 +206,7 @@ subprojects {
 
         dependencies {
             phoneTestLibraries.forEach { "androidTestImplementation"(it) }
-            "androidTestImplementation"(project(":testkit"))
+            "androidTestImplementation"(project(":testing"))
         }
 
         // CI's debug builds are named for their pull request and run (0.1.0+pr71.57), or before one exists for their

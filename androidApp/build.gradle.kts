@@ -27,4 +27,5 @@ dependencies {
     implementation(libs.androidx.camera.compose)
     // Installs the baseline profile (gradle/baseline) on phones whose store does not, such as F-Droid.
     implementation(libs.androidx.profileinstaller)
+    androidTestImplementation(project(":testkit"))
 }

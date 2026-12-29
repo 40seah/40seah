@@ -5,10 +5,10 @@ AGENTS.md of its modules links; what is here, and in the other files of `docs/ru
 
 | | Modules | Its own rules |
 |---|---|---|
-| 40seah, the calendar for the laws of family purity | `engine`, `data`, `ui`, `androidApp`, `iosApp`, `desktopApp`, `relay`, and `docs/presets` | `docs/rules/40seah.md` |
+| 40seah, the calendar for the laws of family purity | `engine`, `data`, `ui`, `androidApp`, `iosApp`, `desktopApp`, `relay`, `docs/presets`, and for tests `testkit` | `docs/rules/40seah.md` |
 | The zmanim app, Zmanim & Jewish Calendar | `luach-ui`, `zmanimApp` | `docs/rules/zmanim-app.md` |
-| Both | `places`, `zmanim`, `store`, `design`, `calendar-ui`, `zmanim-ui`, `diagnostics`, `shell`, and for tests `screenkit` | `docs/rules/shared-modules.md` |
-| Both, and may know 40seah's types | `testkit`, the fixtures of every module's tests, and `tools/placelist`, which builds the city list | `docs/rules/tests.md`, and the tool's README |
+| Both | `places`, `zmanim`, `store`, `design`, `calendar-ui`, `zmanim-ui`, `diagnostics`, `shell`, and for tests `testing` and `screenkit` | `docs/rules/shared-modules.md` |
+| Both, and may know 40seah's types | `tools/placelist`, which builds the city list | the tool's README |
 
 > **Hard rule: no boilerplate, always DRY.** No pull request merges with a repeated block, a pasted-and-edited
 > copy, a hand-built version of a shared piece, a wrapper that adds nothing, or an unused import. Every review
@@ -66,8 +66,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) first; everything there applies to you. 
 - Branch from `develop` and open pull requests against `develop`, or from and against an app's own branch, such as
   `zmanim-app`, while it has one. Never push or merge to `main`.
 - Run Gradle and the app only through `docker/dev.sh`, never on the host, except the iPhone app, which builds on a
-  Mac (README.md). Run `docker/dev.sh quick` before pushing, and push finished work in one push: every push starts
-  a CI run.
+  Mac (README.md). Run `docker/dev.sh ci` before pushing, as the pre-push hook does, and push finished work in one
+  push: every push starts a CI run.
 - Before calling a pull request ready, have it reviewed against the
   [review checklist](CONTRIBUTING.md#review-checklist) by reviewers who see only the diff and the repository, not
   the author's reasoning: follow the `review-pr` skill, which runs one for each kind of fault side by side, and fix
