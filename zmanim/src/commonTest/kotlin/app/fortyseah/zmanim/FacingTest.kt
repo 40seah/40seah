@@ -39,7 +39,7 @@ class FacingTest {
 
     @Test
     fun whichMarkStartsLargeIsNotByTheLine() {
-        for (place in listOf(TestPlaces.brooklyn, TestPlaces.fairbanks, TestPlaces.melbourne, johannesburg)) {
+        for (place in listOf(TestPlaces.brooklyn, vancouver, TestPlaces.melbourne, johannesburg)) {
             assertEquals(place.facing(byTheMap).large, place.facing(shortest).large, place.label)
         }
     }
@@ -79,6 +79,8 @@ class FacingTest {
     }
 
     private companion object {
+        /** From here the shortest way sets out almost straight north. */
+        val vancouver = Place(49.2827, -123.1207, "America/Vancouver", label = "Vancouver, BC")
         val buenosAires = Place(-34.6037, -58.3816, "America/Argentina/Buenos_Aires", label = "Buenos Aires")
         val johannesburg = Place(-26.2041, 28.0473, "Africa/Johannesburg", label = "Johannesburg")
     }
