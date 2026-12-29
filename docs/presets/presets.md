@@ -989,6 +989,21 @@ line on it.
 
 ## Vest kavua
 
+### `vestos.vest-kavua`: Whether a vest kavua is kept
+
+- `chassidish`: Kept (`KEPT`) **(ADR 0152)**
+  - Who holds it: The sources of the next row
+  - Who holds otherwise: None found. Not kept (`NOT_KEPT`): the owner's decision of 29 December 2026, for Custom alone
+- `general-ashkenazi`: Kept (`KEPT`) **(ADR 0152)**
+  - Who holds it: The sources of the next row
+  - Who holds otherwise: as Chassidish
+- `chabad`: Kept (`KEPT`) **(ADR 0152)**
+  - Who holds it: The sources of the next row
+  - Who holds otherwise: as Chassidish
+- `shulchan-aruch`: Kept (`KEPT`) **(ADR 0152)**
+  - Who holds it: The sources of the next row
+  - Who holds otherwise: as Chassidish
+
 ### Fixed in code: What sets a vest kavua
 
 - `chassidish`: The app sets it by itself: a date by three periods, an interval by four, all in one onah (`FixedRules.kavuaTimes`) **(owner's decision until it becomes a setting, ADR 0152)**

@@ -290,6 +290,8 @@
     <string name="option_full_rules_short">Every rule</string>
     <string name="option_like_a_second_day">A second day’s lighter rules</string>
     <string name="option_like_a_second_day_short">Lighter rules</string>
+    <string name="rule_vestos_vest_kavua">Whether a vest kavua is kept. Every minhag here keeps it; without it, each sighting keeps only its own vestos</string>
+    <string name="rule_vestos_vest_kavua_short">Vest kavua</string>
     <string name="rule_vestos_kavua_uprooting">What uproots a vest kavua</string>
     <string name="rule_vestos_kavua_uprooting_short">What uproots it</string>
     <string name="option_needs_bedikah">A pass counts only with a bedikah during the onah</string>

@@ -90,6 +90,7 @@ class SettingsTest {
                 "vestos.outside-her-cycles" to "kept",
                 "vestos.missing-30th" to "both-and-next-30th",
                 "vestos.kavua-past-a-short-month" to "full",
+                "vestos.vest-kavua" to "kept",
                 "vestos.beside-kavua" to "stray-kept",
                 "vestos.kavua-uprooting" to "needs-bedikah",
                 "vestos.kavua-after-changes" to "comes-back",

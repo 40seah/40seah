@@ -176,6 +176,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -884,6 +885,8 @@ data class VestosRules(
     val monthsAfterBirth: MonthsAfterBirth,
     val afterMiscarriage: AfterMiscarriage,
     val yomHachodeshAfterNewFlow: YomHachodeshAfterNewFlow,
+    /** Whether any vest kavua is set, as in every preset: without one, each flow keeps only its own vestos. */
+    val vestKavua: Kept,
     val besideKavua: BesideKavua,
     val bedikahBlood: BedikahBlood,
     val beinonisInEarlyPregnancy: EarlyPregnancyBeinonis,

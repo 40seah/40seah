@@ -21,6 +21,7 @@ import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -80,6 +81,19 @@ class KavuaTest {
         // Onah beinonis is not kept with it (Code of Jewish Family Purity, p. 79).
         assertEquals(listOf("day of 2027-04-21"), t.vestSlots())
         assertEquals(listOf("kavua-haflagah28"), t.kinds("day of 2027-04-21"))
+    }
+
+    @Test
+    fun withNoVestKavuaKeptEachPeriodKeepsOnlyItsOwnVestos() {
+        fun History.onahs(settings: HalachicSettings) = timeline("2027-01-01", "2027-08-01", settings).onahs
+        val kept = Presets.custom()
+        val notKept = customVestos { it.copy(vestKavua = Kept.NOT_KEPT) }
+        // Of an interval, a weekday, an interval that steps and a date.
+        listOf(every28Days(), everyFourWeeks(times = 3), byDay(longerIntervals), onThe10th(0, 1, 2)).forEach { h ->
+            val countingNone = History().apply { entries += h.entries.map { it.copy(countsForKavua = false) } }
+            assertEquals(countingNone.onahs(kept), h.onahs(notKept))
+            assertNotEquals(h.onahs(kept), h.onahs(notKept))
+        }
     }
 
     @Test

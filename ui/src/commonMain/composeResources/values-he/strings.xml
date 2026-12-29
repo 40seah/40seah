@@ -286,6 +286,8 @@
     <string name="option_full_rules_short">כל הדינים</string>
     <string name="option_like_a_second_day">הדינים הקלים של היום השני</string>
     <string name="option_like_a_second_day_short">הדינים הקלים</string>
+    <string name="rule_vestos_vest_kavua">האם חוששים לווסת קבוע. בכל המנהגים כאן חוששים לו; בלעדיו חוששים רק לווסתות של כל ראייה לעצמה</string>
+    <string name="rule_vestos_vest_kavua_short">וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting">מה עוקר וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting_short">מה עוקר</string>
     <string name="option_needs_bedikah">עונה שעברה נחשבת רק אם בדקה בתוך העונה</string>

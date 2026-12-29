@@ -282,6 +282,8 @@
     <string name="option_full_rules_short">אלע דינים</string>
     <string name="option_like_a_second_day">די גרינגערע דינים פון א צווייטן טאג</string>
     <string name="option_like_a_second_day_short">די גרינגערע דינים</string>
+    <string name="rule_vestos_vest_kavua">צי מען היט אפ א וסת קבוע. ביי אלע מנהגים דא היט מען עס אפ; אן דעם היט מען אפ נאר די וסתות פון יעדער ראיה אליין</string>
+    <string name="rule_vestos_vest_kavua_short">וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting">וואס רייסט אפ א וסת קבוע</string>
     <string name="rule_vestos_kavua_uprooting_short">וואס רייסט אפ</string>
     <string name="option_needs_bedikah">א מאל ציילט נאר מיט א בדיקה אין דער עונה</string>

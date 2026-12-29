@@ -36,6 +36,9 @@ the app, and the page, the questions and all behind them go.
   month with no 30th, it goes by `vestos.kavua-past-a-short-month`, as a date of every month does.
 - **A date that steps past the end of the month is a setting too,** `vestos.step-past-the-month`: it goes on into the
   next month, only lechumra from there on (BB 29:5; SSH 189:7:3), or it ends there (TK 24:91).
+- **Custom can leave it out,** by `vestos.vest-kavua`: with `NOT_KEPT` the app sets no vest kavua, and each period keeps
+  only its own vestos and onah beinonis. The owner decided it on 29 December 2026. Every preset has `KEPT`, as no sefer
+  read for this holds otherwise, and the rule's page says that every minhag keeps it.
 - **The rest is fixed in code,** as no preset differs. All of it is in `docs/presets/presets.md`, with who holds what.
 - **A period on a vest kavua she had is not the first of a pattern that steps, of a weekday or of every second month,**
   not even lechumra (Shach 189:18, 24 and 26; SSH 189:7; TK 24:77, 24:81 and 24:89). Of an interval that steps it is the

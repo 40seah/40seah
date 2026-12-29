@@ -7,6 +7,7 @@ import app.fortyseah.engine.rules.KavuaAfterChanges
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.KavuaUprooting
+import app.fortyseah.engine.rules.Kept
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.StepPastTheMonth
@@ -31,6 +32,7 @@ internal class KavuaFinder(
 ) {
     /** Every vest kavua that was set, oldest first: each pattern found, by itself (ADR 0152). */
     fun find(): List<SetKavua> {
+        if (ves.vestKavua == Kept.NOT_KEPT) return emptyList()
         if (record.sources.isEmpty() && record.findings.isEmpty()) return emptyList()
         val kavuaSources = record.sources.filter { it.countsForKavua }
         // With sightings in the months after a birth, which set a vest kavua only lechumra by the setting.
