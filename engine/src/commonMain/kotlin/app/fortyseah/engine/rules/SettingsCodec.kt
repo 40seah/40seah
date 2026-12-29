@@ -129,8 +129,7 @@ object SettingsCodec {
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
             }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY, { own ->
-                // Also once it stands, so that a rule he answered still counts as his.
-                MissedBedikahDay.RECOUNT.takeIf { own == it || own.withinDays != null }
+                MissedBedikahDay.RECOUNT.takeIf { own.withinDays != null }
             }),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
@@ -346,12 +345,12 @@ object SettingsCodec {
      */
     fun rows(settings: HalachicSettings): Map<String, String?> {
         if (!settings.isEditable) return mapOf(PRESET to settings.preset.key)
-        val base = encode(Presets.of(settings.base))
+        val base = Presets.of(settings.base)
         // A rule her rav answered has no row of Custom's: his answer is stored apart, so taking it back leaves the base.
-        val answered = rules.filter { it.answered(settings) != null }.map { it.key }.toSet()
-        return encode(settings).mapValues { (key, value) ->
-            value.takeIf { key == PRESET || key == BASE || (key !in answered && base[key] != value) }
-        }
+        val his = withRavAnswers(base, settings.ravAnswers)
+        val notHers =
+            rules.filter { it.answered(settings) != null || it.value(settings) in listOf(it.value(base), it.value(his)) }
+        return encode(settings) + notHers.associate { it.key to null }
     }
 
     /** The rules whose value in [settings] is not the one in [other]. */

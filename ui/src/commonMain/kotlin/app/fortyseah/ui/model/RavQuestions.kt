@@ -15,7 +15,9 @@ fun changedByRav(
     settings: HalachicSettings,
 ): Boolean {
     val rule = SettingsCodec.ruleFor(question) ?: return false
-    return rule.answered(settings)?.let { it != rule.value(Presets.of(settings.base)) } == true
+    val base = Presets.of(settings.base)
+    val his = rule.value(SettingsCodec.withRavAnswers(base, settings.ravAnswers))
+    return his != rule.value(base) && his == rule.value(settings)
 }
 
 /** Whether her rav's answer, not Custom's page, sets this rule for [settings]. */

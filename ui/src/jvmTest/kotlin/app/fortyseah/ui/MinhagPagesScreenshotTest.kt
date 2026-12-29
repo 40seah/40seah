@@ -1,17 +1,21 @@
 package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.res.increase
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.descriptionsOf
 import app.fortyseah.screenkit.middleOf
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.presetTitle
+import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.MinhagGroup
 import kotlin.test.Test
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** The pages a minhag is picked on, and what the app says before a switch. */
 class MinhagPagesScreenshotTest : ScreenshotTests() {
@@ -68,5 +72,8 @@ class MinhagPagesScreenshotTest : ScreenshotTests() {
                 val tap = middleOf(rtl, page) { string(presetTitle(minhag)) in textsOf(it) }
                 lightAndDark("minhag-$name-$language", rtl, tap = tap, content = page)
             }
+            val time = shown(Card.Zman(CalendarTime.CANDLE_LIGHTING.key), customWaits)
+            val more = middleOf(rtl, time) { string(DesignRes.string.increase) in descriptionsOf(it) }
+            lightAndDark("minhag-asks-time-$language", rtl, tap = more, content = time)
         }
 }

@@ -75,10 +75,8 @@ class MinhagChangeTest : ScreenshotTests() {
         assertTrue(rule in SettingsCodec.unlike(general, sephardi))
         assertFalse(rule in MinhagChange(general, sephardi).rules)
         // In a Custom of her own it may count again, by a rule she changed.
-        val hers =
-            customSeparation(
-                PresetId.GENERAL_ASHKENAZI,
-            ) { it.copy(vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES) }
+        val moves = VestOnahOnMikvahNight.MOVES
+        val hers = customSeparation(PresetId.GENERAL_ASHKENAZI) { it.copy(vestOnahOnMikvahNight = moves) }
         assertTrue(rule in MinhagChange(hers, sephardi).rules)
     }
 

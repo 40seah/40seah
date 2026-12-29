@@ -2,12 +2,14 @@ package app.fortyseah.ui.model
 
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.MissingBedikah
+import app.fortyseah.engine.rules.OrZaruaBeforeBeinonis
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.testing.askedEachTime
+import app.fortyseah.testing.customVestos
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,7 +34,12 @@ class RavQuestionsTest {
         assertFalse(changedByRav(day29, answered("never")), "the preset's own value")
         // Asked each time the stricter side stands, which is not Chassidish's own but is General Ashkenazi's.
         assertTrue(changedByRav(day29, askedEachTime(day29)))
+        val always = customVestos { it.copy(orZaruaBeforeBeinonis = OrZaruaBeforeBeinonis.ALWAYS) }
+        assertFalse(changedByRav(day29, askedEachTime(day29, always)), "a stricter value of her own")
         assertFalse(changedByRav(day29, askedEachTime(day29, PresetId.GENERAL_ASHKENAZI)))
+        val missed = RavQuestion.MISSED_BEDIKAH_DAY
+        assertTrue(changedByRav(missed, askedEachTime(missed, PresetId.MORDECHAI_ELIYAHU)))
+        assertFalse(changedByRav(missed, askedEachTime(missed, PresetId.GENERAL_ASHKENAZI)))
         val months = RavQuestion.MONTHS_AFTER_A_BIRTH
         assertFalse(changedByRav(months, SettingsCodec.withRavAnswers(chassidish, mapOf(months to RAV_NOTED))))
     }

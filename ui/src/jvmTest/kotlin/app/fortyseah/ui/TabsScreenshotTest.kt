@@ -227,7 +227,6 @@ class TabsScreenshotTest : ScreenshotTests() {
         missedBedikahShots(suffix, rtl)
         dayEntryShots(suffix, rtl)
         model.settings.choosePreset(PresetId.CUSTOM)
-        model.pages.open(CardKind.CUSTOM)
         themed("settings-rule-$suffix", rtl) {
             SettingCard(Card.Rule("separation.mikvah-night-after-rest-day"), model, platform)
         }

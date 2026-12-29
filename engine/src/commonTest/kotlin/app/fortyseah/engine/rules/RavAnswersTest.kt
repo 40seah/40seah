@@ -2,6 +2,7 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.testing.History
 import app.fortyseah.testing.askedEachTime
+import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
 import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
@@ -170,5 +171,10 @@ class RavAnswersTest {
         val each = askedEachTime(RavQuestion.ONAH_BEFORE_BEINONIS, always)
         assertEquals(OrZaruaBeforeBeinonis.ALWAYS, each.vestos.orZaruaBeforeBeinonis)
         assertEquals("always", SettingsCodec.rows(each)["vestos.onah-before-beinonis"])
+        // Also where the stricter side is what he would have changed another minhag's rule to.
+        val recount =
+            customSeparation(PresetId.GENERAL_ASHKENAZI) { it.copy(missedBedikahDay = MissedBedikahDay.RECOUNT) }
+        val asked = askedEachTime(RavQuestion.MISSED_BEDIKAH_DAY, recount)
+        assertEquals("recount", SettingsCodec.rows(asked)["separation.missed-bedikah-day"])
     }
 }

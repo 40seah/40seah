@@ -52,13 +52,10 @@ class SettingsModel internal constructor(
     }
 
     /** Whether Custom has rules she changed, in use or waiting for her to go back to it. */
-    fun keepsCustomRules(): Boolean =
-        store.settings.storedRules().let { rows ->
-            SettingsCodec.rules.any {
-                it.key in
-                    rows
-            }
-        }
+    fun keepsCustomRules(): Boolean {
+        val rows = store.settings.storedRules()
+        return SettingsCodec.rules.any { it.key in rows }
+    }
 
     /** Picks a preset: her settings are what [afterChoosing] says. */
     fun choosePreset(id: PresetId) {
