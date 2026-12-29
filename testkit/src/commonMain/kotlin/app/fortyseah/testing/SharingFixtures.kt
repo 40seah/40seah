@@ -25,7 +25,6 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SirugVest
 import app.fortyseah.store.ChangeRecord
 import app.fortyseah.store.SettingScope
-import app.fortyseah.store.db.FortyseahDatabase
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.serialization.json.JsonElement
@@ -314,8 +313,7 @@ class SharingTestPhone(
     var room: Int? = null
 
     private val driver =
-        WatchedDriver(emptyDriver()) { room?.let { room = if (it > 0) it - 1 else throw PhoneFull() } }
-            .also { FortyseahDatabase.Schema.create(it) }
+        WatchedDriver(freshDriver()) { room?.let { room = if (it > 0) it - 1 else throw PhoneFull() } }
     val lock = TestKeyLock()
 
     /** What an app opened on it shares with; [sharing] is for a test that opens none. */

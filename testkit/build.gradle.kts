@@ -1,4 +1,4 @@
-// The fixtures every module's tests share (ADR 0024); nothing here ships.
+// 40seah's own fixtures, for the tests of its modules (ADRs 0024 and 0159); nothing here ships.
 plugins {
     alias(libs.plugins.kotlin.multiplatform)
 }
@@ -8,14 +8,9 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            api(project(":testing"))
             api(project(":data"))
             implementation(libs.kotlinx.coroutines.core)
-        }
-        iosMain.dependencies {
-            implementation(libs.sqldelight.native.driver)
-        }
-        jvmMain.dependencies {
-            implementation(libs.sqldelight.sqlite.driver)
         }
     }
 }

@@ -7,6 +7,7 @@ import app.fortyseah.store.Store
 import app.fortyseah.store.db.FortyseahDatabase
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.emptyDriver
+import app.fortyseah.testing.freshDriver
 import app.fortyseah.testing.freshStore
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -59,8 +60,7 @@ class MigrationTest {
 
     @Test
     fun aDatabaseFromANewerAppIsRefused() {
-        val driver = emptyDriver()
-        FortyseahDatabase.Schema.create(driver)
+        val driver = freshDriver()
         driver.execute(null, "INSERT INTO meta(key, value) VALUES ('schema_version', '99')", 0)
         assertFailsWith<IllegalStateException> { LocalStore(driver) }
     }
@@ -73,11 +73,7 @@ class MigrationTest {
         assertEquals(36, store.deviceId.length)
     }
 
-    private fun freshObjects(): List<String> =
-        emptyDriver()
-            .also {
-                FortyseahDatabase.Schema.create(it)
-            }.let { objects(it) }
+    private fun freshObjects(): List<String> = objects(freshDriver())
 
     /** Tables and indexes, with their SQL, whitespace-normalized. */
     private fun objects(driver: SqlDriver): List<String> =

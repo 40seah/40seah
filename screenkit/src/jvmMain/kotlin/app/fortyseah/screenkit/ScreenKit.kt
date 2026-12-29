@@ -216,8 +216,8 @@ private fun scene(
     }
 
 /**
- * Images go to the module's build/screenshots (Gradle runs a module's tests in its folder), which CI uploads. Each
- * test starts in English; Hebrew is drawn on the 24 hour clock, as phones in Israel show it. [palette] is the app's.
+ * Images go to the module's build/screenshots, which CI uploads when a test fails. Each test starts in English; Hebrew
+ * is drawn on the 24 hour clock, as phones in Israel show it. [palette] is the app's.
  */
 @OptIn(ExperimentalComposeUiApi::class)
 abstract class ScreenshotTests(

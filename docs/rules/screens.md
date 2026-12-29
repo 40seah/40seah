@@ -55,6 +55,6 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
 
 ## Before you call it done
 
-- `docker/dev.sh quick` passes.
+- `docker/dev.sh ci` passes.
 - A visible change is seen in English, Hebrew and Yiddish, light and dark: use the `see-the-app` skill, or
   `docker/dev.sh screenshots`.

@@ -4,7 +4,8 @@
   amended by [0110](0110-location-and-phone-services-in-the-shared-modules.md),
   amended by [0112](0112-the-month-calendar-in-a-module-of-its-own.md),
   amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md),
-  amended by [0132](0132-the-zmanim-app.md)
+  amended by [0132](0132-the-zmanim-app.md),
+  amended by [0159](0159-the-checks-run-before-a-push-and-shared-fixtures-stand-alone.md)
 - Date: 2026-12-14
 
 ## Context

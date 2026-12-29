@@ -1,5 +1,6 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.testing.chabadClock
 import app.fortyseah.zmanim.Dawn
 import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.TimeRules
@@ -118,15 +119,7 @@ class SettingsTest {
 
     @Test
     fun theChabadPresetHasTheBaalHaTanyasTimes() {
-        assertEquals(
-            TimeRules(
-                TwilightRule.DegreesBelowHorizon(6.0),
-                18,
-                Dawn.DEGREES_16_9,
-                havdalah = TwilightRule.DegreesBelowHorizon(8.5),
-            ),
-            Presets.of(PresetId.CHABAD).time,
-        )
+        assertEquals(chabadClock.rules, Presets.of(PresetId.CHABAD).time)
         // Every other minhag counts by Chassidish's, but for the Sephardi dawn.
         val chassidish = Presets.of(PresetId.CHASSIDISH).time
         (PresetId.bases - PresetId.CHABAD - sephardi.toSet()).forEach {

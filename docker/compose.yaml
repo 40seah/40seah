@@ -22,6 +22,8 @@ services:
     # with swap keeps it from swapping, which would freeze the machine just as well.
     mem_limit: 16g
     memswap_limit: 16g
+    # All worktrees' containers, for a limit on them together (docker/README.md).
+    cgroup_parent: fortyseah.slice
     command: sleep infinity
     working_dir: ${WORKTREE}
     environment:
@@ -29,8 +31,8 @@ services:
       WORKTREE: ${WORKTREE}
       PYTHONDONTWRITEBYTECODE: "1"
       # Every container reaches the others' Gradle daemons, so each keeps its own registry of them.
-      # An idle daemon and its Kotlin daemon hold up to 7 GB, for three hours unless told otherwise; this is 15 minutes.
-      GRADLE_OPTS: -Dorg.gradle.daemon.registry.base=/state/gradle-daemon -Dorg.gradle.daemon.idletimeout=900000
+      # An idle daemon and its Kotlin daemon hold up to 7 GB, for three hours unless told otherwise; this is one minute.
+      GRADLE_OPTS: -Dorg.gradle.daemon.registry.base=/state/gradle-daemon -Dorg.gradle.daemon.idletimeout=60000
     # Emptied on every start, so the emulator's run files never outlive the emulator they describe.
     tmpfs: /run/phone
     volumes:
