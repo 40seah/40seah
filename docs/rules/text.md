@@ -19,7 +19,7 @@ part of this.
   hashmashos" (ADR 0066) and משיכיר (ADR 0126). It is written once, and a shared screen asks `zmanName` for it, as an
   app may have names of its own (ADR 0132).
 - Use common parlance for halachic terms, in the words people use (ADR 0066). A day's learning has the names of the
-  library it is from (`readingText`, ADR 0154).
+  library it is from (`readingText`, ADR 0155).
 - Hebrew follows the modern spelling without nekudos (ראייה, and a vav doubled after a prefix).
 - Yiddish, its halachic terms included, follows `docs/rules/yiddish.md`. Read it before writing any Yiddish.
 - Text is plain and short, in the voice of the existing strings. No exclamation marks, no emoji.

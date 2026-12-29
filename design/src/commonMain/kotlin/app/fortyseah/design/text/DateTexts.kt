@@ -295,7 +295,7 @@ private fun writesHebrew(): Boolean = stringResource(Res.string.hebrew_numerals)
 @Composable
 fun holidayText(day: CalendarDay): String? = dateLineOrNull(day.names(writesHebrew()))
 
-/** The [day]'s piece of the [limud] by its library's names (ADR 0154); null before its cycle began. */
+/** The [day]'s piece of the [limud] by its library's names (ADR 0155); null before its cycle began. */
 @Composable
 fun readingText(
     day: CalendarDay,

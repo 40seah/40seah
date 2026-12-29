@@ -12,7 +12,7 @@ ktlint-cli = "1.8.0"
 licensee = "1.14.1"
 # Zmanim and the Hebrew calendar (Kotlin Multiplatform port of KosherJava, LGPL-2.1).
 kosherkotlin = "5.0.0"
-# Daily learning that KosherKotlin does not have: a Kotlin port of hebcal-learning (BSD-2-Clause, ADR 0154).
+# Daily learning that KosherKotlin does not have: a Kotlin port of hebcal-learning (BSD-2-Clause, ADR 0155).
 limudim = "0.1.0"
 kotlinx-datetime = "0.9.1"
 # Test-only reference for the KosherKotlin comparison suite: the KosherJava release KosherKotlin ports (ADR 0105).

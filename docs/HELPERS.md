@@ -1400,7 +1400,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Limud.kt`
 
-- `Limud`: what many learn together, a piece a day: the dapim from KosherKotlin, the rest from limudim (ADR 0154). A new
+- `Limud`: what many learn together, a piece a day: the dapim from KosherKotlin, the rest from limudim (ADR 0155). A new
   one is one entry, with how its piece is read, and its name, `tile_` and its key. `CalendarDay.reading` has the day's.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Today.kt` _(selected)_
