@@ -36,8 +36,9 @@ Source: CONTRIBUTING.md "One design", docs/HELPERS.md "Design pieces", ADRs 0014
   weeks, whose text `WeekLines` sizes, never under its normal size (ADR 0113).
 - Motion: never import `tween`, `spring` or `keyframes` in a screen. Take the spec from
   `MaterialTheme.motionScheme` and pass it through `motion`, so it stops when the phone asks for less motion.
-  What a held gesture moves takes `underFinger`, and a back stack is drawn with `PageStack`, whose pages
-  stop for less motion themselves (ADR 0099). Nothing animates without end (ADR 0037).
+  What a held gesture moves takes `underFinger`, a drawing that plays through once takes `playing` and stands still for
+  less motion, and a back stack is drawn with `PageStack`, whose pages stop for it themselves (ADR 0099). Nothing
+  animates without end (ADR 0037).
 - A piece that is missing is added to `parts/` or `theme/` in the lowest module that can hold it, with the screen
   that first uses it, and listed in docs/HELPERS.md in the same change. Never write it inside a screen first.
 

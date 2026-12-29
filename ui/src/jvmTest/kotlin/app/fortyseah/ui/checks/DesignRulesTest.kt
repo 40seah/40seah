@@ -16,7 +16,6 @@ class DesignRulesTest {
     /** Drawings, whose numbers are their geometry, not the layout's. */
     private val drawings =
         setOf(
-            "extras/Celebration.kt", // the confetti
             "extras/MikvahPool.kt", // the pool
             "parts/RoundButton.kt", // the button and its ring
         )
@@ -43,7 +42,7 @@ class DesignRulesTest {
             ).joinToString("|"),
         )
 
-    /** Timings of their own; screens take theirs from the theme, and drawings keep their own. */
+    /** Timings of their own; screens take theirs from the theme, and a drawing its clock from `playing`. */
     private val ownMotion = Regex("""^import androidx\.compose\.animation\.core\.(tween|spring|keyframes)$""")
 
     /** Each file under [roots] outside [skip], with how many lines match [rule]; comments and strings left out. */
@@ -80,7 +79,7 @@ class DesignRulesTest {
 
     @Test
     fun screensUseTheSharedPieces() {
-        val wrong = hits(ownPiece, skip = ::shared) + hits(ownMotion) { shared(it) || it in drawings }
+        val wrong = hits(ownPiece, skip = ::shared) + hits(ownMotion, skip = ::shared)
         assertTrue(
             wrong.isEmpty(),
             "Use press, the buttons, rows, sheets and bars in parts/ and the theme's motion instead of building " +
@@ -120,7 +119,7 @@ class DesignRulesTest {
     /** Adding a file to the exemptions is a change to this number, which a reviewer sees. */
     @Test
     fun theExemptionsAreFew() {
-        assertEquals(3, drawings.size)
+        assertEquals(2, drawings.size)
         assertTrue(
             drawings.all { path -> SourceScan.screenFolders.any { File(it, path).isFile } },
             "a listed file is gone: take it off the list",

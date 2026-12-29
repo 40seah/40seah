@@ -43,12 +43,15 @@ import app.fortyseah.luach.ui.res.zman_may_lead
 import app.fortyseah.luach.ui.res.zman_short_bein_hashmashos
 import app.fortyseah.luach.ui.res.zman_short_nightfall
 import app.fortyseah.luach.ui.res.zman_short_plag
+import app.fortyseah.luach.ui.theme.SkyLight
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
+import app.fortyseah.screenkit.drawingApp
 import app.fortyseah.screenkit.keepsScreenOn
+import app.fortyseah.screenkit.pixelsOf
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces.brooklyn
@@ -637,6 +640,58 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         }
     }
 
+    /** How far across the page its last gold is, in px: the sun, unless a zman past it is lit. */
+    private fun AppScene.sun(): Int = pixels { page -> page.pixelsOf(SkyLight.SUN).maxOf { it.x } }
+
+    /** At 11:20 what is still ahead, from chatzos on, stands past the middle of the page and is not lit. */
+    @Test
+    fun theSunComesAcrossAsTheAppOpensAndStandsInItsPlaceAsHeComesBackToThePage() {
+        val app = TestApp()
+        val model = app.openAt()
+        onToday(model) {
+            render()
+            val there = sun()
+            assertTrue(there < TestWindow.PHONE.width / 2, "$there")
+            model.selectTab(LuachTab.ZMANIM)
+            render()
+            model.selectTab(LuachTab.TODAY)
+            render(frames = 1)
+            assertEquals(there, sun())
+            model.leaveApp()
+            app.clock.advance(1.minutes)
+            model.returnToApp()
+            render(frames = 1)
+            assertTrue(sun() < there / 2, "it starts again from the horizon: ${sun()} of $there")
+        }
+    }
+
+    @Test
+    fun withLessMotionTheSunIsInItsPlaceAtOnce() {
+        val app = TestApp().apply { phone.reduceMotion = true }
+        val model = app.openAt()
+        drawingApp(content = { LuachApp(model) }) {
+            render(frames = 0)
+            val first = sun()
+            render()
+            assertEquals(sun(), first)
+        }
+    }
+
+    @Test
+    fun whereAnotherPictureLeadsTheSkyOpensOnceHeGoesToTheArc() =
+        onToday(TestApp("2027-01-21T18:40").openAt()) {
+            act(string(Res.string.kiddush_levana_last), "Chatzos halaylah")
+
+            fun besideTheMoon() =
+                pixels { page ->
+                    val edge = page.pixelsOf(SkyLight.MOON).maxBy { it.x }
+                    page.getColor(edge.x + IN_THE_GLOW, edge.y)
+                }
+            val glowing = besideTheMoon()
+            render()
+            assertNotEquals(besideTheMoon(), glowing, "it had come to rest before he saw it")
+        }
+
     @Test
     fun theScreenStaysOnOnlyUntilHeLeavesThePage() =
         onToday {
@@ -702,13 +757,13 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         val levana = string(Res.string.kiddush_levana)
         onToday(app.openAt()) {
             assertFalse(levana in texts(), "${texts()}")
-            after(seconds = 1.6)
+            after(seconds = 3.6)
             assertTrue(levana in texts(), "${texts()}")
             after(seconds = 4.0)
             assertFalse(levana in texts(), "it goes once it was read")
         }
         onToday(app.open()) {
-            after(seconds = 1.6)
+            after(seconds = 3.6)
             assertFalse(levana in texts(), "${texts()}")
         }
     }
@@ -736,6 +791,9 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
         /** In px: clear of the pin and the bin, and over the bar of tabs. */
         const val EDGE = 30f
         const val PAST_THE_TABS = 100f
+
+        /** In px from the moon's edge, where its glow is still strong. */
+        const val IN_THE_GLOW = 6
 
         /** Of the tiles he starts with, those still ahead at 11:20 and the first of those that passed. */
         val TILES = listOf("Plag", "Shkiah", "Tzeis", "Tefillah")

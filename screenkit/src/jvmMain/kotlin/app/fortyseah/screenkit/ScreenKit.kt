@@ -408,7 +408,10 @@ fun string(
     vararg args: Any,
 ): String = runBlocking { if (args.isEmpty()) getString(key) else getString(key, *args) }
 
-/** Two seconds of frames at 60 a second, enough for all the app's motion but the celebration; [runOn] stops sooner. */
+/**
+ * Two seconds of frames at 60 a second, enough for all motion but the celebration and the sky's opening; [runOn] stops
+ * once nothing moves.
+ */
 const val SETTLING_FRAMES = 120
 
 /** Frames into a page's slide, well before its end. */

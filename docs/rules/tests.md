@@ -18,10 +18,10 @@ Source: CONTRIBUTING.md "Before you start", docs/HELPERS.md "Test fixtures", ADR
 - Never create an `ImageComposeScene` of your own; the helpers in `:screenkit` close theirs, and
   `DesignRulesTest.onlyScreenkitOpensAScene` checks it. Close every frame `render` or `runOn` hands you, with `use` or
   `usePixels`: unclosed ones once filled the machine's memory.
-- Never wait in real time. `settle` or `SETTLING_FRAMES` runs all motion but the celebration to its end, but not a
-  `delay`, which stands still on a scene's test clock. For one, pass an `UnconfinedTestDispatcher` of your own as
-  `waits` to `whileComposed` or `drawingApp`, move it with `advance`, then draw again. Do so before asserting that
-  something does not appear.
+- Never wait in real time. `settle` or `SETTLING_FRAMES` runs all motion but the celebration and the sky's opening to
+  its end, but not a `delay`, which stands still on a scene's test clock. For one, pass an `UnconfinedTestDispatcher` of
+  your own as `waits` to `whileComposed` or `drawingApp`, move it with `advance`, then draw again. Do so before
+  asserting that something does not appear.
 - Sweep only when the layout is what the test checks. Test what a screen does once, in one window.
 - See a new test fail before you trust it: run it without the fix or feature, or with the code it checks broken on
   purpose, and say in the pull request which you did.
