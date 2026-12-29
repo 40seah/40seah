@@ -1,0 +1,22 @@
+{
+  "name": "General Ashkenazi: a leap month is added to the 24 months after a birth",
+  "notes": "Synthetic. Periods by day on 1 Sivan, 1 Tammuz and 1 Av 5787 set a vest on the 1st. A pregnancy, then a birth on 5 Iyar 5788. Two full years end on 5 Iyar 5790, 25 months as 5790 has an Adar II (Shiurei Shevet Halevi pp. 38 to 39; Shach 184:18). So 1 Iyar, 4 May 2030, is not kept, and the first is 1 Sivan, 2 June 2030, with the onah before it. By 24 months, a leap month counted, they would end on 5 Nissan and 1 Iyar would be kept. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2030-04-01", "2030-06-05"],
+  "entries": [
+    { "type": "sighting", "at": "2027-06-06T10:00" },
+    { "type": "sighting", "at": "2027-07-06T10:00" },
+    { "type": "sighting", "at": "2027-08-04T10:00" },
+    { "type": "pregnancy", "at": "2027-08-20T12:00" },
+    { "type": "birth", "at": "2028-05-01T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2030-06-01": ["or-zarua"],
+      "day of 2030-06-02": ["kavua-hachodesh1"]
+    },
+    "onahsComplete": true,
+    "questions": []
+  }
+}

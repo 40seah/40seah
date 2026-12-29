@@ -55,9 +55,11 @@ import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.add
 import app.fortyseah.testing.at
 import app.fortyseah.testing.days147
+import app.fortyseah.testing.findings
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
+import app.fortyseah.testing.tenthsFromShevat
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.calendar.rememberTints
@@ -248,9 +250,18 @@ class TabsScreenshotTest : ScreenshotTests() {
         themed("settings-about-$suffix", rtl) { SettingCard(CardKind.ABOUT, model, versioned) }
         lightAndDark("settings-report-$suffix", rtl) { SettingCard(CardKind.REPORT, model, versioned) }
         // Shabbos noon: its status was sent on Friday and stays on the card until havdalah.
-        val onShabbos = runBlocking { recentNotifications(model(Instant.parse("2026-12-12T17:00:00Z")), false) }
-        assertTrue(onShabbos.earlier.isNotEmpty())
-        onSheet("notifications-$suffix", rtl) { NotificationList(onShabbos) }
+        val fourth = tenthsFromShevat(4).last()
+        val bedikahAlone =
+            sampleModel(fourth.at(12), history = findings(tenthsFromShevat(3)))
+                .apply { settings.choosePreset(PresetId.MORDECHAI_ELIYAHU) }
+        mapOf(
+            "notifications" to model(Instant.parse("2026-12-12T17:00:00Z")),
+            "notifications-bedikah-alone" to bedikahAlone,
+        ).forEach { (name, model) ->
+            val onShabbos = runBlocking { recentNotifications(model, false) }
+            assertTrue(onShabbos.earlier.isNotEmpty(), name)
+            onSheet("$name-$suffix", rtl) { NotificationList(onShabbos) }
+        }
         whatsNewShots(suffix, rtl)
         firstRunShots(suffix, rtl)
     }

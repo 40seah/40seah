@@ -1,0 +1,42 @@
+{
+  "name": "Chassidish: Rosh Chodesh on the 30th, the 1st and the 30th sets no vest",
+  "notes": "Synthetic. Periods by day on 30 Nissan 5787 (7 May), on 1 Sivan (6 June) and on 30 Sivan (5 July). They are three Rosh Chodesh in a row, but a vest kavua of Rosh Chodesh is set only by the 1st, the 30th and the 1st (Nitei Gavriel, Niddah 94:4 n. י, p. 851, with this example), so only the ordinary vestos of 30 Sivan are kept: day 30 on 3 August and day 31 on 4 August, each by night and by day; the haflagah of 30 days on 3 August and the longer one of 31 before it on 4 August, by day; and, as Tammuz has 29 days, the date on 29 Tammuz (3 August) and on 1 Av (4 August), by day. The date of 1 Sivan is kept on 1 Av too, as 1 Tammuz fell in the flow of 30 Sivan. Each has the onah before it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chassidish" },
+  "range": ["2027-07-28", "2027-08-10"],
+  "entries": [
+    { "type": "sighting", "at": "2027-05-07T10:00" },
+    { "type": "sighting", "at": "2027-06-06T10:00" },
+    { "type": "sighting", "at": "2027-07-05T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-08-02": [
+        "beinonis30",
+        "or-zarua",
+        "or-zarua"
+      ],
+      "day of 2027-08-03": [
+        "beinonis30",
+        "hachodesh-moved",
+        "haflagah30"
+      ],
+      "night of 2027-08-03": [
+        "beinonis31",
+        "or-zarua",
+        "or-zarua",
+        "or-zarua"
+      ],
+      "day of 2027-08-04": [
+        "beinonis31",
+        "hachodesh-carried",
+        "hachodesh-moved",
+        "haflagah31"
+      ]
+    },
+    "onahsComplete": true,
+    "kavuahs": [],
+    "kavuaSuggestions": [],
+    "questions": []
+  }
+}

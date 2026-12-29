@@ -22,18 +22,21 @@ import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.SightingAfterSunset
+import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestosRules
+import app.fortyseah.engine.rules.WithoutBedikah
+import app.fortyseah.engine.rules.YomTovForAVisitor
 import app.fortyseah.engine.rules.dayInDoubt
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.enteredAhead
-import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.fastsOn
+import app.fortyseah.engine.rules.hefsekDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.meantDate
-import app.fortyseah.engine.rules.recountsWithout
 import app.fortyseah.engine.rules.slot
 import app.fortyseah.engine.rules.tishaBavStays
+import app.fortyseah.engine.rules.withoutBedikahOn
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.DayBoundaries
 import app.fortyseah.zmanim.HalachicClock
@@ -105,6 +108,13 @@ internal class SeparationWalk(
     private var pendingBeforeMikvah: Instant? = null
     private var lastMikvahDate: LocalDate? = null
 
+    /**
+     * The mikvah of her last period since a birth or a miscarriage, not of a stain alone or in a pregnancy (TK 24:101);
+     * null where it was not entered.
+     */
+    private var periodsMikvahDate: LocalDate? = null
+    private var isPregnant = false
+
     /** Each hefsek's place of the mikvah that counted for it, as [mikvah] finds it. */
     val mikvahsAt: Map<String, Place>
         field = mutableMapOf()
@@ -120,12 +130,17 @@ internal class SeparationWalk(
 
             EntryType.BIRTH, EntryType.MISCARRIAGE -> {
                 flags += Flag(FlagKind.LIFE_EVENT, e.at, e.id)
-                record.birth(item)
                 sighting(item, setsVestos = false)
+                record.birth(item, periodsMikvahDate)
+                periodsMikvahDate = null
+                isPregnant = false
             }
 
             EntryType.PREGNANCY -> {
                 record.pregnancy(item, lastMikvahDate)
+                // Bleeding shortly before it was already in the pregnancy.
+                if (periodFrom?.let { isWeeksAfter(it, item) } == true) endPeriodWithNoMikvah()
+                isPregnant = true
             }
 
             EntryType.STOPPED_NURSING -> {
@@ -298,12 +313,20 @@ internal class SeparationWalk(
         isRestart: Boolean,
     ): LocalDate = sep.dayOf(item.moment, item.entry.type, isRestart)
 
+    /** The period still open, if there is one, is over: no mikvah of it was entered. */
+    private fun endPeriodWithNoMikvah() {
+        if (cycle != null && !isPregnant && record.isMoreThanAStain(checkNotNull(periodFrom))) periodsMikvahDate = null
+    }
+
     private fun startCycle(
         item: EntryMoment,
         isRestart: Boolean,
     ) {
         val e = item.entry
-        if (!isRestart || e.at >= checkNotNull(cycle?.sevenDaysEnd)) periodFrom = item.slot
+        if (!isRestart || e.at >= checkNotNull(cycle?.sevenDaysEnd)) {
+            endPeriodWithNoMikvah()
+            periodFrom = item.slot
+        }
         cycle?.let { cycles += it }
         val firstDay = firstDayOf(item, isRestart)
         val earliest = earliestHefsek(firstDay, isRestart)
@@ -327,11 +350,11 @@ internal class SeparationWalk(
     private fun hefsek(item: EntryMoment) {
         val e = item.entry
         val current = cycle
-        val day = item.moment.entryDate(EntryType.HEFSEK)
         if (state == PeriodKind.PERMITTED || current == null) {
             flags += Flag(FlagKind.HEFSEK_NOT_EXPECTED, e.at, e.id)
             return
         }
+        val day = clock.hefsekDate(item.moment, sep) { current.earliestHefsekDate }
         val tooEarly = day < current.earliestHefsekDate
         record.flows.last().hefsekMade(day, counts = !tooEarly)
         // A bedikah that day was not clean, and not before it: it was no hefsek, and she waits for another (ADR 0129).
@@ -346,8 +369,8 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.HEFSEK_TOO_EARLY, e.at, e.id)
             return
         }
-        if (item.moment.onah == Onah.NIGHT) {
-            // After the night began, at sunset: it is already the next Hebrew day.
+        if (day != meant) {
+            // After the night began, at sunset, and not counted for the day that ended.
             val asks = RavLine.HEFSEK_AFTER_SUNSET in openForRav
             flags += Flag(if (asks) FlagKind.HEFSEK_AFTER_SUNSET_ASK_RAV else FlagKind.HEFSEK_AFTER_SUNSET, e.at, e.id)
         }
@@ -372,13 +395,14 @@ internal class SeparationWalk(
                 first = first.plusDays(1)
             }
             last = first.plusDays(fixed.cleanDays - 1)
-            if (!sep.recountsWithout(last, first, bedikos.dates.values)) {
+            val missed = sep.withoutBedikahOn(last, first, bedikos.dates.values)
+            if (missed == WithoutBedikah.ADDS_A_DAY) {
                 while (last in bedikos.missedDays) {
                     skip(last, fixed.cleanDays)
                     last = last.plusDays(1)
                 }
             }
-            if (last !in bedikos.missedDays) break
+            if (missed == WithoutBedikah.NIGHT_STAYS || last !in bedikos.missedDays) break
             skip(last, fixed.cleanDays)
             first = last.plusDays(1)
         }
@@ -391,6 +415,11 @@ internal class SeparationWalk(
         val moves = mutableListOf<Flag>()
         while (evening < sevenDays.last().plusDays(MikvahNightOnahs.MAX_MOVE_DAYS)) {
             val (kind, questions) = mikvahNightMove(evening, timesAt, inItsTime = evening == sevenDays.last()) ?: break
+            val stays = staysForOneNight(kind, evening, timesAt)
+            if (stays != null) {
+                moves += stays.map { Flag.ask(it, e.at, e.id) }
+                break
+            }
             val at = clock.boundaries(evening, timesAt).nightfall
             moves += Flag(kind, at, e.id)
             // A question is raised from the hefsek, so it can be asked before mikvah night.
@@ -406,9 +435,13 @@ internal class SeparationWalk(
         }
         if (night.isApproximate) flags += Flag(FlagKind.APPROXIMATE_TIME, mikvahNight, e.id)
         // A visitor, her hefsek in Israel and mikvah night abroad or the other way, near Yom Tov that is kept on one
-        // side only.
+        // side only. The rule for the second night at home is for the first of them.
         val visitor = e.place.inIsrael != timesAt.inIsrael
-        if (visitor && listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)) {
+        val secondNightAtHome =
+            visitor && e.place.inIsrael && sep.yomTovForAVisitor == YomTovForAVisitor.SECOND_NIGHT_AT_HOME
+        if (visitor && !secondNightAtHome &&
+            listOf(nightDay.date, nightDay.date.plusDays(-1)).any(clock::yomTovOnOneSideOnly)
+        ) {
             flags += Flag.ask(RavQuestion.YOM_TOV_FOR_A_VISITOR, e.at, e.id)
         }
         val dayEnd = daySeven(sevenDays, timesAt)
@@ -439,7 +472,7 @@ internal class SeparationWalk(
                 mikvahNightDate = evening,
                 // Until the dawn after it, as its reminder runs (ADR 0067).
                 mikvahNightEnd = clock.boundaries(nightDay.date, timesAt).dawn,
-                preparation = preparation(night.date, timesAt),
+                preparation = preparation(night.date, timesAt, secondNightAtHome),
             )
         state = PeriodKind.SEVEN_DAYS
         begin(PeriodKind.SEVEN_DAYS, e.at, Reason.FromEntry(e.id, e.type))
@@ -487,6 +520,22 @@ internal class SeparationWalk(
         }
     }
 
+    /**
+     * Where mikvah night moves for a vest's onah, as [kind] says, but one night only (TK 24:109): the questions whose
+     * stricter side has it stay on [evening], none when it stays by its own rules, or null when it moves.
+     */
+    private fun staysForOneNight(
+        kind: FlagKind,
+        evening: LocalDate,
+        place: Place,
+    ): List<RavQuestion>? {
+        val forOnah = kind != FlagKind.MIKVAH_NIGHT_MOVED
+        if (!forOnah || sep.vestOnahOnMikvahNight != VestOnahOnMikvahNight.MOVES_ONE_NIGHT) return null
+        val next = evening.plusDays(1)
+        val fridayNight = clock.calendarDayOfNightAfter(next, place).isShabbos
+        return if (fridayNight) emptyList() else mikvahNightMove(next, place, inItsTime = false)?.second
+    }
+
     /** The notes and questions about a mikvah night [cycle]'s hefsek set, which a later hefsek or a sighting cancelled. */
     private fun dropMikvahNightQuestions(cycle: Cycle) {
         // Each note about the night is at or after the end of the seven days, the first evening it could have been.
@@ -501,6 +550,7 @@ internal class SeparationWalk(
     private fun preparation(
         evening: LocalDate,
         place: Place,
+        secondNightAtHome: Boolean,
     ): MikvahPreparation? {
         val night = clock.calendarDayOfNightAfter(evening, place)
         val holy = if (night.isRestDay) night.takeUnless { it.isYomKippur } else clock.restDayEndingOn(evening, place)
@@ -509,7 +559,12 @@ internal class SeparationWalk(
         if (holy == null || (after && sep.mikvahNightAfterRestDay == MikvahNightAfterRestDay.PREPARE_THAT_NIGHT)) {
             return null
         }
-        return MikvahPreparation(clock.weekdayBy(evening, place), yomTov = holy.isYomTov, after = after)
+        return MikvahPreparation(
+            clock.weekdayBy(evening, place),
+            yomTov = holy.isYomTov,
+            after = after,
+            thatNight = secondNightAtHome && !after && !night.isShabbos && clock.yomTovOnOneSideOnly(night.date),
+        )
     }
 
     /** The deadline of [earliest] at [at], or of the day after when the sighting at [start] came later than it. */
@@ -551,11 +606,12 @@ internal class SeparationWalk(
             flags += Flag(FlagKind.MIKVAH_EARLY, e.at, e.id)
         }
         if (!counts) return
-        entryDays[e.id] = EntryDay(item.moment.entryDate(EntryType.MIKVAH), Onah.NIGHT)
+        entryDays[e.id] = EntryDay(item.moment.meantDate(EntryType.MIKVAH), Onah.NIGHT)
         current.hefsekId?.let { mikvahsAt[it] = e.place }
         if (current.pendingShailahIds.isNotEmpty()) flags += Flag(FlagKind.MIKVAH_WITH_SHAILAH_PENDING, e.at, e.id)
         pendingBeforeMikvah = null
         lastMikvahDate = item.slot.dayDate
+        if (!isPregnant && record.isMoreThanAStain(checkNotNull(periodFrom))) periodsMikvahDate = lastMikvahDate
         cycles +=
             current.copy(
                 mikvahId = e.id,

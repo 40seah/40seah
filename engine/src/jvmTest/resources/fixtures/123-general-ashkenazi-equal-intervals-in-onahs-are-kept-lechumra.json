@@ -1,0 +1,39 @@
+{
+  "name": "General Ashkenazi: three equal intervals in onahs are kept lechumra",
+  "notes": "Synthetic. Periods by day, by night, by day and by night, each in the 58th onah from the one before, both counted: 3 January by day, the night after 31 January, 1 March by day and the night after 29 March. In days they are 30, 29 and 30, so no vest kavua is set in days, but one in onahs is kept lechumra (Shiurei Shevet Halevi 189:13 n. א, pp. 118 to 119): the 58th onah, 27 April by day. Beside it are the ordinary vestos of 21 Adar II by night: onah beinonis and the haflagah of 30 days on 28 April, 21 Nissan, which is the yom hachodesh too, each with the onah before it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-04-22", "2027-05-10"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-31T22:00" },
+    { "type": "sighting", "at": "2027-03-01T10:00" },
+    { "type": "sighting", "at": "2027-03-29T22:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-04-26": [
+        "or-zarua"
+      ],
+      "day of 2027-04-27": [
+        "kavua-equal-onahs",
+        "or-zarua",
+        "or-zarua",
+        "or-zarua"
+      ],
+      "night of 2027-04-27": [
+        "beinonis30",
+        "hachodesh",
+        "haflagah30"
+      ],
+      "day of 2027-04-28": [
+        "beinonis30"
+      ]
+    },
+    "kavuahs": [
+      "equal-onahs:58:0:night:1:lechumra"
+    ],
+    "kavuaSuggestions": [],
+    "questions": []
+  }
+}

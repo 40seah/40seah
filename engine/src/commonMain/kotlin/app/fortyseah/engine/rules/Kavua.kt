@@ -13,12 +13,20 @@ enum class KavuaKind(
      * after one period on it (Code of Jewish Family Purity, p. 81).
      */
     val simple: Boolean = false,
+    /** Kept only lechumra in every minhag that keeps it, with no question for her rav. */
+    val lechumra: Boolean = false,
 ) {
     /** The same interval between periods (189:2). */
     HAFLAGAH("haflagah", byInterval = true, simple = true),
 
+    /** The same number of onahs from one period to the next, by day and by night in turn ([VestosRules.equalOnahs]). */
+    EQUAL_ONAHS("equal-onahs", byInterval = true, simple = true, lechumra = true),
+
     /** The same day of the Hebrew month, in each month that has it (ADR 0076). */
     YOM_HACHODESH("hachodesh", simple = true),
+
+    /** Rosh Chodesh, on the 30th in one month and on the 1st in another ([VestosRules.roshChodeshVest]). */
+    ROSH_CHODESH("rosh-chodesh", simple = true),
 
     /** The same day of the week, a fixed number of weeks apart (189:6). */
     DAY_OF_WEEK("weekday"),
@@ -39,10 +47,11 @@ enum class KavuaKind(
  */
 data class KavuaPattern(
     val kind: KavuaKind,
+    /** Its onah, or of [KavuaKind.EQUAL_ONAHS] the one that set it. */
     val onah: Onah,
     /**
-     * The interval of the first match in days ([KavuaKind.HAFLAGAH], [KavuaKind.DILUG_HAFLAGAH]); the weeks apart
-     * ([KavuaKind.DAY_OF_WEEK]); or the day of the month of the first match.
+     * The first match's interval in days, or for [KavuaKind.EQUAL_ONAHS] in onahs; the weeks apart
+     * ([KavuaKind.DAY_OF_WEEK]); its day of the month, for the rest; or 0 for [KavuaKind.ROSH_CHODESH].
      */
     val value: Int,
     /** For dilug, the step each time; for sirug, the months apart; otherwise 0. */
@@ -52,14 +61,16 @@ data class KavuaPattern(
     /** An interval counted in onahs from the hefsek ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]), not in days. */
     val inOnahs: Boolean,
     /**
-     * The question for her rav by which it is kept only lechumra, if it is: its onahs are kept, it cancels no other
+     * The question for her rav by which it is kept only lechumra, if one is: its onahs are kept, it cancels no other
      * vest, and three misses uproot it (BB 10:9 n. יא).
      */
     val lechumraBy: RavQuestion? = null,
     /** Set by blood found on bedikahs, not by sightings (BB 10:7; TH 1, 8:37). */
     val fromFindings: Boolean = false,
+    /** Its onahs are not kept, and ask only for a bedikah in them ([FindingsSetAVest.BEDIKAH_THAT_DAY]). */
+    val bedikahAlone: Boolean = false,
 ) {
-    val lechumra: Boolean get() = lechumraBy != null
+    val lechumra: Boolean get() = kind.lechumra || lechumraBy != null
 
     /** Names this pattern in a stored [KavuaDecision]. Never changes meaning once released. */
     val key: String

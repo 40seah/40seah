@@ -1,0 +1,28 @@
+{
+  "name": "General Ashkenazi: a vest kavua of a date is kept at once after a miscarriage",
+  "notes": "Synthetic. Periods by day on 1 Sivan, 1 Tammuz and 1 Av 5787 set a vest on the 1st; her mikvah is on the night of 13 Av, and a miscarriage on 23 Elul, day 41 of the pregnancy. After a miscarriage there is no leniency, as she soon sees again (Shiurei Shevet Halevi p. 38). So 1 Cheshvan, 1 November, is kept with the onah before it, though no period has come. 1 Tishrei passed while she was niddah. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-10-08", "2027-11-20"],
+  "entries": [
+    { "type": "sighting", "at": "2027-06-06T10:00" },
+    { "type": "sighting", "at": "2027-07-06T10:00" },
+    { "type": "sighting", "at": "2027-08-04T10:00" },
+    { "type": "hefsek", "at": "2027-08-08T18:00" },
+    { "type": "mikvah", "at": "2027-08-15T22:30" },
+    { "type": "miscarriage", "at": "2027-09-25T10:00" },
+    { "type": "hefsek", "at": "2027-09-30T17:00" },
+    { "type": "mikvah", "at": "2027-10-07T21:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-10-31": [
+        "or-zarua"
+      ],
+      "day of 2027-11-01": [
+        "kavua-hachodesh1"
+      ]
+    },
+    "onahsComplete": true
+  }
+}

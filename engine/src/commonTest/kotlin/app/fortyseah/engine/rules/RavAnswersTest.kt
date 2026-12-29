@@ -62,19 +62,25 @@ class RavAnswersTest {
         assertEquals(chassidish, SettingsCodec.withRavAnswers(kept, emptyMap()).copy(vestos = chassidish.vestos))
     }
 
-    @Test
-    fun aNoticeWithNoRuleEndsWhenNoted() {
-        // A birth raises the question of the 24 Hebrew months (28); noted, it is not raised again.
-        val general = Presets.of(PresetId.GENERAL_ASHKENAZI)
-        val h = History().apply { add(EntryType.BIRTH, "2027-01-10T10:00") }
-        assertEquals(
-            listOf(RavQuestion.MONTHS_AFTER_A_BIRTH),
-            h.timeline("2027-01-10", "2027-01-10", general).ravQuestions(),
+    /** The questions that had only a notice before ADR 0150, with the way the app had then. */
+    private val withoutARuleThen =
+        mapOf(
+            RavQuestion.MONTHS_AFTER_A_BIRTH to "leap-month-counted",
+            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE to "kept-again",
+            RavQuestion.YOM_TOV_FOR_A_VISITOR to "where-she-is",
         )
-        assertNull(SettingsCodec.ruleFor(RavQuestion.MONTHS_AFTER_A_BIRTH))
-        val noted = SettingsCodec.withRavAnswers(general, mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to RAV_NOTED))
-        assertEquals(general.vestos, noted.vestos)
-        assertEquals(emptyList(), h.timeline("2027-01-10", "2027-01-10", noted).ravQuestions())
+
+    @Test
+    fun theAppsWayThatHeNotedStaysWhereTheQuestionHasARuleNow() {
+        // That way is no longer every minhag's.
+        for ((question, way) in withoutARuleThen) {
+            assertTrue(RAV_NOTED !in SettingsCodec.answersTo(question))
+            for (base in PresetId.bases) {
+                val noted = SettingsCodec.withRavAnswers(Presets.of(base), mapOf(question to RAV_NOTED))
+                assertEquals(way, SettingsCodec.ruleFor(question)!!.value(noted), "${base.key}, $question")
+                assertTrue(question !in noted.openForRav)
+            }
+        }
     }
 
     @Test
@@ -106,7 +112,7 @@ class RavAnswersTest {
 
     @Test
     fun askedEachTimeARuleWithAStricterSideKeepsItInEveryMinhagAndAnyOtherIsHerMinhags() {
-        // The side the app kept until he answered, of the rules that ADR 0147 gave a minhag another value for.
+        // The side the app kept until he answered, of the rules that ADRs 0147 and 0150 gave a minhag another value for.
         val stricter =
             mapOf(
                 RavQuestion.BEDIKAH_BEFORE_SUNRISE to "sunrise",
@@ -117,14 +123,19 @@ class RavAnswersTest {
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH to "lechumra",
                 RavQuestion.WEEKDAY_VEST to "three-periods",
                 RavQuestion.KAVUA_WITHIN_24_MONTHS to "lechumra",
-            )
+            ) + withoutARuleThen
         for (base in PresetId.bases) {
             for (rule in SettingsCodec.rules) {
                 val question = rule.question ?: continue
                 val own = rule.value(Presets.of(base))
                 // Stricter still: R. Mordechai Eliyahu's onah before day 30, and the later dawn of the Sephardim,
                 // from which a bedikah counts.
-                val stands = stricter[question].takeUnless { own == "always" || own == "seasonal-minutes-72" } ?: own
+                val stands =
+                    if (own == "recount-unless-checked-within-5-days") {
+                        "recount"
+                    } else {
+                        stricter[question].takeUnless { own == "always" || own == "seasonal-minutes-72" } ?: own
+                    }
                 assertEquals(stands, rule.value(askedEachTime(question, base)), "${base.key}, $question")
             }
         }

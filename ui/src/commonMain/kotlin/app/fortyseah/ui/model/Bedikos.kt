@@ -25,6 +25,8 @@ data class BedikahTick(
     val entry: StoredEntry? = null,
     /** When checked off after that day's sunset or before its bedikah may begin: a quiet hint, to fix the time. */
     val fact: BedikahFact? = null,
+    /** Done in its onah, not after it: that is all the onah asks for. */
+    val inOnah: Boolean = false,
 )
 
 /** One day of the seven days on the week page: its [number], 1 to 7, and its bedikos. */
@@ -43,8 +45,8 @@ data class BedikahDay(
 val DAY_SLOTS: List<BedikahSlot.OfDay> = BedikahTime.entries.map { it.slot }
 
 /**
- * [entries] are narrowed to the day, or to the time since the onah began; a slot listed twice takes them in turn. A
- * shailah holds its slot until answered OK. With [fact], a bedikah too late or too early for its day is marked.
+ * [entries] are narrowed to the day, or to the time since the onah or the night after day 7 began; a slot listed twice
+ * takes them in turn. A shailah holds its slot until answered OK. With [fact], one too late or too early is marked.
  */
 fun bedikahTicks(
     slots: List<BedikahSlot>,

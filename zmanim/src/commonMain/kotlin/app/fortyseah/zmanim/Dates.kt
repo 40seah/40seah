@@ -46,6 +46,10 @@ fun LocalDate.dayNumbered(number: Int): LocalDate = plusDays(number - 1)
 fun LocalDate.plusHebrewMonths(months: Int): LocalDate =
     JewishDate(this).apply { repeat(months) { plusMonths(1) } }.gregorianLocalDate
 
+/** The same Hebrew date [years] years later, the 29th in a month with no 30th; from an Adar, a leap year's Adar II. */
+fun LocalDate.plusHebrewYears(years: Int): LocalDate =
+    JewishDate(this).plusYears(years, useAdarAlephForLeapYear = false).gregorianLocalDate
+
 /**
  * The civil days from this one through [last] (this day alone by default) in [tz]: from the start of the first to
  * the start of the day after the last.

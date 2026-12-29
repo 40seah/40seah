@@ -19,6 +19,8 @@ import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notify_backup
 import app.fortyseah.ui.res.notify_bedikah
 import app.fortyseah.ui.res.notify_bedikah_after_onah
+import app.fortyseah.ui.res.notify_bedikah_in_onah
+import app.fortyseah.ui.res.notify_bedikah_in_part
 import app.fortyseah.ui.res.notify_bedikah_sunset
 import app.fortyseah.ui.res.notify_channel
 import app.fortyseah.ui.res.notify_done
@@ -30,6 +32,7 @@ import app.fortyseah.ui.res.notify_onah_night
 import app.fortyseah.ui.res.notify_permitted_shabbos
 import app.fortyseah.ui.res.notify_permitted_yomtov
 import app.fortyseah.ui.res.notify_prepare_mikvah
+import app.fortyseah.ui.res.notify_prepare_mikvah_that_night
 import app.fortyseah.ui.res.notify_public
 import app.fortyseah.ui.res.notify_separated_part
 import app.fortyseah.ui.res.notify_separated_shabbos
@@ -44,6 +47,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.getStringArray
 import kotlin.time.Instant
@@ -75,6 +79,16 @@ suspend fun reminderText(
     suspend fun there(time: String): String = city?.let { getString(Res.string.notify_time_in_city, time, it) } ?: time
 
     suspend fun time(at: Instant): String = there(clockTime(at, tz, uses24HourClock))
+
+    suspend fun fromTo(
+        text: StringResource,
+        span: OpenEndRange<Instant>,
+    ): String =
+        getString(
+            text,
+            dayAndTime(span.start, tz, uses24HourClock),
+            there(dayAndTime(span.endExclusive, tz, uses24HourClock)),
+        )
     val words =
         when (text) {
             is ReminderText.Hefsek -> {
@@ -91,6 +105,10 @@ suspend fun reminderText(
             is ReminderText.Bedikah -> {
                 val day = text.day?.toString()
                 when {
+                    text.inOnah -> {
+                        getString(Res.string.notify_bedikah_in_onah)
+                    }
+
                     day == null -> {
                         getString(Res.string.notify_bedikah_after_onah)
                     }
@@ -118,7 +136,9 @@ suspend fun reminderText(
                     when (val state = text.state) {
                         RestState.AllPermitted -> {
                             val yomTov = Res.string.notify_permitted_yomtov
+                            // Not all of it where part waits for a bedikah: that line says both.
                             getString(if (text.yomTov) yomTov else Res.string.notify_permitted_shabbos)
+                                .takeIf { text.bedikahIn == null }
                         }
 
                         RestState.AllSeparated -> {
@@ -128,21 +148,18 @@ suspend fun reminderText(
 
                         is RestState.SeparatedPart -> {
                             state.spans
-                                .map {
-                                    getString(
-                                        Res.string.notify_separated_part,
-                                        dayAndTime(it.start, tz, uses24HourClock),
-                                        there(dayAndTime(it.endExclusive, tz, uses24HourClock)),
-                                    )
-                                }.joinToString("\n")
+                                .map { fromTo(Res.string.notify_separated_part, it) }
+                                .joinToString("\n")
                         }
                     }
                 listOfNotNull(
                     status,
+                    text.bedikahIn?.let { fromTo(Res.string.notify_bedikah_in_part, it) },
                     if (text.hefsekDue) getString(Res.string.notify_hefsek_before_candles) else null,
                     text.mikvahNight?.let {
+                        val thatNight = Res.string.notify_prepare_mikvah_that_night
                         getString(
-                            Res.string.notify_prepare_mikvah,
+                            if (text.preparesThatNight) thatNight else Res.string.notify_prepare_mikvah,
                             there(dayAndTime(it, tz, uses24HourClock)),
                         )
                     },

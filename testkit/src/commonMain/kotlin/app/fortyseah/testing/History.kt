@@ -35,6 +35,7 @@ import app.fortyseah.zmanim.TwilightRule
 import app.fortyseah.zmanim.instantIn
 import app.fortyseah.zmanim.monthLength
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.plusHebrewMonths
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlin.time.Duration.Companion.minutes
@@ -211,12 +212,39 @@ fun sampleSeparation(
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
 
-/** Synthetic: a mikvah due on [night], after a sighting twelve days before it and a hefsek seven. */
-fun mikvahDue(night: LocalDate) =
-    History().apply {
-        sighting("${night.plusDays(-12)}T10:00")
-        hefsek("${night.plusDays(-7)}T15:00")
+/** Synthetic: a mikvah due on [night], after a sighting twelve days before it and a hefsek seven, at [place]. */
+fun mikvahDue(
+    night: LocalDate,
+    place: Place = TestPlaces.brooklyn,
+) = History(place).apply {
+    sighting("${night.plusDays(-12)}T10:00")
+    hefsek("${night.plusDays(-7)}T15:00")
+}
+
+/** Synthetic: a hefsek on 8 January 2027, day 1 the 9th and day 7 the 15th, with bedikos on the [checked] days. */
+fun sevenDaysCheckedOn(
+    vararg checked: String,
+    hefsekAt: String = "15:00",
+) = History().apply {
+    sighting("2027-01-03T10:00")
+    hefsek("2027-01-08T$hefsekAt")
+    checked.forEach { bedikah("${it}T09:00") }
+}
+
+/** Synthetic: blood on a bedikah on each of [dates] at [time], each followed by its hefsek and mikvah. */
+fun findings(
+    dates: List<LocalDate>,
+    time: String = "10:00",
+) = History().apply {
+    dates.forEach {
+        bloodOnBedikah("${it}T$time")
+        hefsek("${it.plusDays(5)}T13:00")
+        mikvah("${it.plusDays(12)}T23:30")
     }
+}
+
+/** The 10th of [months] months in a row from Shevat 5787, a leap year: 18 January 2027 and on. */
+fun tenthsFromShevat(months: Int): List<LocalDate> = List(months) { LocalDate(2027, 1, 18).plusHebrewMonths(it) }
 
 /** Synthetic: both bedikos on every day of the seven, lechatchilah (SA YD 196:4). */
 val EVERY_BEDIKAH = BedikahPlan(BedikahPlan.DAYS.associateWith { BedikahTime.entries.toSet() })

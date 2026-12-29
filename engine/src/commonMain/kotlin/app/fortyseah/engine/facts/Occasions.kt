@@ -79,12 +79,13 @@ sealed interface Occasion {
 
     /**
      * The bedikah after an onah, asked for from [at] until [ends]: as the onah ends, or from the start of the day
-     * [bestOn] where it is best made then.
+     * [bestOn] where it is best made then; or [inOnah], from its start, where it is all the onah asks for.
      */
     data class BedikahAfterOnah(
         override val at: Instant,
         override val ends: Instant,
         val bestOn: LocalDate? = null,
+        val inOnah: Boolean = false,
     ) : Occasion
 
     /** A Shabbos or Yom Tov from [at] to [ends], when no reminder goes; one note before it says where things stand. */
@@ -97,6 +98,10 @@ sealed interface Occasion {
         val hefsekDue: Boolean,
         /** When she can go to the mikvah, that night or once it [ends]: she prepares before candle lighting. */
         val mikvahNight: Instant?,
+        /** On [mikvahNight] itself instead ([MikvahPreparation.thatNight]). */
+        val preparesThatNight: Boolean = false,
+        /** An onah in it that asks only for a bedikah ([Timeline.checksAsked]). */
+        val bedikahIn: OpenEndRange<Instant>? = null,
     ) : Occasion {
         operator fun contains(instant: Instant): Boolean = instant >= at && instant < ends
     }
@@ -155,10 +160,10 @@ internal fun occasions(
             }
     }
     val restWindows = clock.restWindows(from, last, place)
-    ahead.onahsAwaitingBedikah
-        .map { it.bedikahAfter(restWindows) }
+    (ahead.onahsAwaitingBedikah.map { it.bedikahAfter(restWindows) } + ahead.checksAsked.map { it.bedikahIn() })
         .filterTo(out) { it.at > from.atStartOfDayIn(place.timeZone) }
     restWindows.forEach { window ->
+        val mikvah = timeline.cycles.firstOrNull { it.mikvahNightAhead && it.preparation?.date == window.eve }
         out +=
             Occasion.Rest(
                 window.start,
@@ -167,10 +172,9 @@ internal fun occasions(
                 state = restState(ahead, window),
                 hefsekDue = hefsekDueBefore(timeline, window),
                 mikvahNight =
-                    timeline.cycles
-                        .firstOrNull { it.mikvahNightAhead && it.preparation?.date == window.eve }
-                        ?.run { if (preparation?.after == true) window.end else mikvahNight }
-                        ?.roundedLater(),
+                    mikvah?.run { if (preparation?.after == true) window.end else mikvahNight }?.roundedLater(),
+                preparesThatNight = mikvah?.preparation?.thatNight == true,
+                bedikahIn = ahead.checksAsked.firstOrNull { it.start in window }?.told,
             )
     }
     return out
@@ -186,6 +190,10 @@ private fun VesesOnah.bedikahAfter(rests: List<RestWindow>): Occasion.BedikahAft
         best?.date,
     )
 }
+
+/** The bedikah this onah of [Timeline.checksAsked] asks for: by day, best in the morning. */
+private fun VesesOnah.bedikahIn() =
+    Occasion.BedikahAfterOnah(told.start, end, slot.dayDate.takeIf { slot.onah == Onah.DAY }, inOnah = true)
 
 /** Separated (any period but permitted, an onah, or a shailah) for none, all or part of [window]. */
 internal fun restState(

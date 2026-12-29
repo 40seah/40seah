@@ -1,6 +1,6 @@
 # 0105. KosherJava 3.1 is the zmanim reference
 
-- Status: Accepted
+- Status: Accepted, amended by [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md)
 - Date: 2026-12-26
 - Amends: [0009](0009-ci-and-ios-project.md) (a place's time zone is looked up at each use),
   [0010](0010-zmanim-reference-and-defaults.md), [0025](0025-built-ins-first.md),

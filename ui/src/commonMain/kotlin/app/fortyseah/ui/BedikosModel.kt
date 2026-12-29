@@ -102,6 +102,7 @@ class BedikosModel internal constructor(
         val open =
             when (slot) {
                 BedikahSlot.AfterOnah -> snapshot.today.afterOnah != null
+                BedikahSlot.BeforeMikvah -> snapshot.today.beforeMikvah?.made == false
                 is BedikahSlot.OfDay -> (day to slot) !in handledBedikos(store.entries.active(), snapshot)
             }
         if (!open) return
@@ -129,7 +130,7 @@ class BedikosModel internal constructor(
             )
     }
 
-    /** The choice of bedikah [slot]'s usual time on [day] once it is over; null for one done now, or after an onah. */
+    /** The choice of bedikah [slot]'s usual time on [day] once it is over; null for one done now, or of no day. */
     private fun usualOf(
         slot: BedikahSlot,
         day: LocalDate,

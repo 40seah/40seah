@@ -7,7 +7,6 @@ import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.facts.Action
-import app.fortyseah.engine.facts.BedikahAfterOnah
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.DayTints
 import app.fortyseah.engine.facts.MikvahNights
@@ -26,6 +25,7 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
+import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.bedikahTicks
 import app.fortyseah.ui.model.tintedGrid
 import app.fortyseah.zmanim.CalendarDay
@@ -57,7 +57,7 @@ data class TodayState(
     val dayName: DayName,
     val hebrewDate: HebrewLocalDate,
     val place: Place,
-    /** The bedikos to check off in the seven days, or the one after an onah; none otherwise. */
+    /** The bedikos to check off in the seven days, after an onah or before the mikvah; none otherwise. */
     val ticks: List<BedikahTick> = emptyList(),
     /** The [ticks] are of a day of the seven days, or it has none: the week page is open to her. */
     val inSevenDays: Boolean = false,
@@ -165,7 +165,7 @@ class CalendarModel internal constructor(
     fun today(now: Instant = core.now()): TodayState? {
         val snapshot = snapshot(now) ?: return null
         val today = snapshot.today
-        val ticks = ticksAt(today.afterOnah, today.sevenDay)
+        val ticks = ticksAt(snapshot, today.sevenDay)
         return TodayState(
             today.view,
             snapshot.dayInProgress,
@@ -174,23 +174,34 @@ class CalendarModel internal constructor(
             snapshot.place,
             ticks,
             inSevenDays = today.sevenDay != null,
-            endedDay = today.sevenDay?.takeIf { today.afterOnah == null && snapshot.bedikahOver(it.date) },
+            endedDay =
+                today.sevenDay?.takeIf { day ->
+                    snapshot.bedikahOver(day.date) && ticks.all { it.slot in DAY_SLOTS }
+                },
         )
     }
 
-    /** The bedikos to check off: those an onah calls for while it does, else those she keeps that day of the seven. */
+    /**
+     * The bedikos to check off: those an onah calls for while it does, else those she keeps on [sevenDay], or the one
+     * before the mikvah that makes up for it, to do or done since its sunset.
+     */
     @ModelWorkings
     internal fun ticksAt(
-        afterOnah: BedikahAfterOnah?,
+        snapshot: Snapshot,
         sevenDay: SevenDay?,
     ): List<BedikahTick> {
         val stored = store.entries.active()
-        if (afterOnah != null) {
+        snapshot.today.afterOnah?.let { afterOnah ->
             val since = stored.filter { it.at >= afterOnah.since }
             return bedikahTicks(List(afterOnah.count) { BedikahSlot.AfterOnah }, since)
+                .map { it.copy(inOnah = afterOnah.inOnah) }
         }
-        if (sevenDay == null) return emptyList()
-        return dayTicks(sevenDay, stored)
+        snapshot.today.beforeMikvah?.let { before ->
+            val ticks = bedikahTicks(listOf(BedikahSlot.BeforeMikvah), stored.filter { it.at >= before.since })
+            // One made in another slot leaves nothing to check off here.
+            if (!before.made || ticks.none { it.state == TickState.OPEN }) return ticks
+        }
+        return sevenDay?.let { dayTicks(it, stored) }.orEmpty()
     }
 
     /**

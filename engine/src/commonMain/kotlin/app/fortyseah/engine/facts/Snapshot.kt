@@ -21,6 +21,7 @@ import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.asksAboutBedikah
 import app.fortyseah.engine.rules.bedikahDate
 import app.fortyseah.engine.rules.bedikahDeadline
+import app.fortyseah.engine.rules.cycleAt
 import app.fortyseah.engine.rules.dayCounts
 import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.deadlines
@@ -72,10 +73,17 @@ data class SevenDay(
     val isToday: Boolean,
 )
 
-/** The [count] bedikos an onah calls for after it, from the entries since [since]. */
+/** The [count] bedikos an onah calls for after it, or [inOnah] where it asks for no more, from the entries since [since]. */
 data class BedikahAfterOnah(
     val count: Int,
     val since: Instant,
+    val inOnah: Boolean,
+)
+
+/** The bedikah before the mikvah, for day 7 missed: one [since] its sunset makes up for it, and one [made] has. */
+data class BedikahBeforeMikvah(
+    val since: Instant,
+    val made: Boolean,
 )
 
 /** What Today shows at the snapshot's moment. */
@@ -86,10 +94,12 @@ data class Today(
     val dayName: DayName,
     /** The Hebrew date, which changes at sunset. */
     val hebrewDate: HebrewLocalDate,
-    /** The bedikos an onah calls for now; when null, the day's own in the seven days ([sevenDay]). */
+    /** The bedikos an onah calls for now; when null, [beforeMikvah], or the day's own in the seven days ([sevenDay]). */
     val afterOnah: BedikahAfterOnah?,
     /** The bedikos of [Snapshot.bedikahDay], a day of the seven days, while she is reminded of any. */
     val sevenDay: SevenDay?,
+    /** The one before the mikvah, that night and the day after it, also once it is made. */
+    val beforeMikvah: BedikahBeforeMikvah?,
     /** In the 24 months after a birth, still counted as nursing. */
     val nursing: Boolean,
     /** The mikvah she entered ahead for tonight, while its nightfall is still ahead. */
@@ -196,8 +206,15 @@ class Snapshot internal constructor(
             kind = status.kind,
             dayName = dayName(now, place, clock),
             hebrewDate = clock.classify(now, place).hebrewDate,
-            afterOnah = status.bedikahNeeded?.let { BedikahAfterOnah(it.bedikos, it.start) },
+            afterOnah =
+                (status.bedikahNeeded ?: status.bedikahFirst)?.let {
+                    BedikahAfterOnah(it.bedikos, it.start, inOnah = it == status.bedikahFirst)
+                },
             sevenDay = sevenDaysNow?.takeUnless { settings.bedikos.keepsNone }?.let { sevenDay(it, bedikahDay) },
+            beforeMikvah =
+                status.missingBedikos
+                    .firstOrNull { it.checkFirst }
+                    ?.let { BedikahBeforeMikvah(bedikahDeadline(it.date), it.madeUp) },
             nursing = status.nursing,
             mikvahEnteredId = current.waiting?.id.takeIf { entered != null },
             sevenDaysEndSooner = Caution.SEVEN_DAYS_END_SOONER_HERE.calledFor(status.warnings),
@@ -232,7 +249,7 @@ class Snapshot internal constructor(
     val openShailahs: Set<String> by lazy { timeline.pendingShailahIds.toSet() }
 
     /** Whether she waited for a hefsek at [at]: a spot of then is only kept, and an answer of niddah begins nothing. */
-    fun awaitedHefsekAt(at: Instant): Boolean = reaching(at, timeline, entries).periodAt(at)?.kind == PeriodKind.NIDDAH
+    fun awaitedHefsekAt(at: Instant): Boolean = reaching(at).periodAt(at)?.kind == PeriodKind.NIDDAH
 
     val ravQuestions: List<RavQuestion> get() = status.ravQuestions
     val kavuahs: List<Kavua> get() = timeline.kavuahs
@@ -261,7 +278,10 @@ class Snapshot internal constructor(
         type: EntryType,
         at: Instant,
         where: Place,
-    ): LocalDate = clock.entryDate(type, at, where)
+    ): LocalDate =
+        clock.entryDate(type, at, where, settings.separation) {
+            reaching(at).cycleAt(at)?.earliestHefsekDate
+        }
 
     /** The civil date she most likely means by an entry of [type] at [at] in [where] ([HalachicClock.meantDate]). */
     fun meantDate(
@@ -275,7 +295,6 @@ class Snapshot internal constructor(
      * where it does not count. A bedikah outside the seven days is left out: that follows from her other entries.
      */
     val entryDays: Map<String, EntryDay?> by lazy {
-        val whole = run(entries.firstDate(place, date)..date, entries)
         // A sighting in the seven days or before the mikvah begins a cycle, but not another period.
         val from =
             whole.cycles
@@ -346,9 +365,11 @@ class Snapshot internal constructor(
             EntryType.PREGNANCY, EntryType.STOPPED_NURSING, EntryType.MISSED_BEDIKAH -> WhenWasIt.Known
         }
 
-    /** In the seven days, once the sunset of [bedikahDay] is past: a bedikah now would be too late for it. */
-    private fun timeOfBedikah() =
-        if (sevenDaysNow != null && bedikahOver(bedikahDay)) WhenWasIt.TimeOf(bedikahDay) else nowOrKnown()
+    /** In the seven days, once the sunset of [bedikahDay] is past: a bedikah now is too late for it, or makes up for it. */
+    private fun timeOfBedikah(): WhenWasIt {
+        val tooLate = sevenDaysNow != null && bedikahOver(bedikahDay) && today.beforeMikvah == null
+        return if (tooLate) WhenWasIt.TimeOf(bedikahDay) else nowOrKnown()
+    }
 
     private fun nowOrKnown() = if (restJustOver != null) WhenWasIt.NowOrEarlier else WhenWasIt.Known
 
@@ -419,7 +440,7 @@ class Snapshot internal constructor(
 
     /** The date whose card lists each entry, by id. */
     private val cardDates: Map<String, LocalDate> by lazy {
-        current.all.associate { it.id to clock.entryDate(it.type, it.at, it.place) }
+        current.all.associate { it.id to entryDate(it.type, it.at, it.place) }
     }
 
     /** A day's card: today's from what Today shows now, another's from the middle of its day. */
@@ -449,7 +470,7 @@ class Snapshot internal constructor(
             calendarDay = calendarDay(date),
             standing = standing,
             action = view.action,
-            onahs = onahsOn(date, run.onahs, tz) { cardDates[it] },
+            onahs = onahsOn(date, (run.onahs + run.checks).sortedBy { it.start }, tz) { cardDates[it] },
             entryIds = ofDay.map { it.id },
             zmanim = zmanim,
             counts = run.dayCounts(date, DAY_CARD_INTERVALS),
@@ -529,7 +550,10 @@ class Snapshot internal constructor(
         val answeredStatus = Engine.status(answeredTimeline, settings, place, now, clock)
         return AnswerPreview(
             todayView(answeredStatus, now, entered(answeredStatus)),
-            isSighting = reaching(shailah.at, answeredTimeline, answered).cycles.any { it.startEntryId == shailahId },
+            isSighting =
+                reaching(shailah.at, answeredTimeline) { run(place.dateOf(shailah.at)..near.endInclusive, answered) }
+                    .cycles
+                    .any { it.startEntryId == shailahId },
         )
     }
 
@@ -670,15 +694,15 @@ class Snapshot internal constructor(
         with: List<Entry>,
     ): Timeline = Engine.computeTimeline(with, settings, place, days.start, days.endInclusive, clock)
 
-    /** [nearby], the timeline around now [with] these entries, or one back to [at]: a shailah can be of any age. */
+    /** One run over all her entries. */
+    private val whole: Timeline by lazy { run(entries.firstDate(place, date)..date, entries) }
+
+    /** [nearby], the timeline around now, or where [at] is from before it an [older] one: a shailah can be of any age. */
     private fun reaching(
         at: Instant,
-        nearby: Timeline,
-        with: List<Entry>,
-    ): Timeline {
-        val from = place.dateOf(at)
-        return if (from >= near.start) nearby else run(from..near.endInclusive, with)
-    }
+        nearby: Timeline = timeline,
+        older: () -> Timeline = { whole },
+    ): Timeline = if (place.dateOf(at) >= near.start) nearby else older()
 
     private fun around(date: LocalDate): ClosedRange<LocalDate> {
         val month = date.yearMonth

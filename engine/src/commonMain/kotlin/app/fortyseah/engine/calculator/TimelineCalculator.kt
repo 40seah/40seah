@@ -11,10 +11,8 @@ import app.fortyseah.engine.rules.PendingShailah
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.rules.VestOnahOnMikvahNight
 import app.fortyseah.engine.rules.VestStart
 import app.fortyseah.engine.rules.asksAboutBedikah
-import app.fortyseah.engine.rules.entryDate
 import app.fortyseah.engine.rules.isBedikah
 import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.engine.rules.openForRav
@@ -133,22 +131,24 @@ internal class TimelineCalculator(
         val projection = VestosProjection(ves, fixed, flags, record, cycles, flows, months, beinonis)
         val vestos = projection.project(from, to, kavuahs)
         // A vest's own onah on the mikvah night still ahead, where that moves it: once more, with that night blocked.
-        if (blockedNights == null && sep.vestOnahOnMikvahNight == VestOnahOnMikvahNight.MOVES) {
+        if (blockedNights == null && sep.vestOnahOnMikvahNight.moves) {
             val blocked = onMikvahNight.blockedNights(cycles, projection, kavuahs)
             if (cycles.lastOrNull()?.mikvahNightSlot in blocked) return again(blocked, openFrom, mikvahPlaces)
         }
-        onMikvahNight.flag(cycles, vestos)
+        onMikvahNight.flag(cycles, vestos.onahs)
         bedikos.flagBeforeSunrise(cycles)
-        val onahs =
-            OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis, openForRav)
-                .build(onMikvahNight.withoutSetAside(cycles, vestos), rangeStart, rangeEnd)
+        val builder = OnahBuilder(ves, clock, place, windows, cycles, record, bedikahEntries, beinonis, openForRav)
+        val kept = onMikvahNight.withoutSetAside(cycles, vestos.onahs)
+        // A bedikah that alone is asked for on a day is asked for on an onah she keeps then too.
+        val withChecks = kept.mapValues { (slot, reasons) -> reasons + vestos.checks[slot].orEmpty() }
 
         val pendingShailahs =
             walk.pendingShailahs.map { pending(it, cycles) }
 
         return Timeline(
             periods = walk.periods.filter { it.start < rangeEnd && (it.end == null || it.end > rangeStart) },
-            onahs = onahs,
+            onahs = builder.build(withChecks, rangeStart, rangeEnd),
+            checks = builder.build(vestos.checks - kept.keys, rangeStart, rangeEnd),
             cycles =
                 cycles
                     .mapIndexed { i, c -> c.copy(mikvahHeld = mikvahHeld(c, cycleEnd(cycles, i), pendingShailahs)) }
@@ -184,7 +184,7 @@ internal class TimelineCalculator(
         val index = cycles.indexOfLast { shailah.id in it.pendingShailahIds && it.mikvahAt == null }
         val night = cycles.getOrNull(index)?.mikvahNight?.takeIf { it > shailah.at }
         val next = if (index < 0) null else cycles.getOrNull(index + 1)?.start
-        val date = clock.entryDate(shailah.type, shailah.at, shailah.place)
+        val date = clock.meantDate(shailah.type, shailah.at, shailah.place)
         return PendingShailah(shailah.id, shailah.at, date, until = listOfNotNull(night, next).minOrNull(), next)
     }
 

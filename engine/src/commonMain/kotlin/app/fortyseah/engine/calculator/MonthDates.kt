@@ -39,6 +39,20 @@ internal class MonthDates(
     fun dilugMonthDate(date: LocalDate): LocalDate? =
         sameDayInMonthsAfter(date).take(DILUG_MONTHS_SEARCHED).filterNotNull().firstOrNull()
 
+    /**
+     * The days of the Rosh Chodesh after the one [date] is on: the 30th, where the month has one, and the 1st. Null when
+     * [date] is not on one. KosherKotlin's own leaves out 1 Tishrei, which is Rosh Hashana.
+     */
+    fun nextRoshChodesh(date: LocalDate): List<LocalDate>? {
+        val first =
+            when (clock.hebrewDate(date).dayOfMonth) {
+                1 -> date
+                THIRTIETH -> nextMonthStart(date)
+                else -> return null
+            }
+        return listOfNotNull(dayOfMonth(first, THIRTIETH), nextMonthStart(first))
+    }
+
     /** The same day of the Hebrew month as [date] in each month after it, without end; null where a month lacks it. */
     fun sameDayInMonthsAfter(date: LocalDate): Sequence<LocalDate?> {
         val day = clock.hebrewDate(date).dayOfMonth
@@ -49,6 +63,9 @@ internal class MonthDates(
     fun monthDates(date: LocalDate): Sequence<LocalDate> = generateSequence(date, ::nextMonthDate)
 
     private companion object {
+        /** The day of a full month that is the first of two of Rosh Chodesh. */
+        const val THIRTIETH = 30
+
         /** The months a dilug of the date looks ahead: a stand-in, until it takes the very next month (ADR 0076). */
         const val DILUG_MONTHS_SEARCHED = 3
     }

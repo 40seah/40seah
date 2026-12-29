@@ -8,6 +8,7 @@ import app.fortyseah.zmanim.ZmanimPreset
 import app.fortyseah.zmanim.measure
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
+import app.fortyseah.zmanim.plusHebrewYears
 import kotlinx.datetime.LocalDate
 import kotlin.time.Duration.Companion.hours
 
@@ -138,9 +139,16 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
+                    first(),
                 ),
             vestos =
                 VestosRules(
+                    first(),
+                    first(),
+                    first(),
+                    first(),
+                    first(),
                     first(),
                     first(),
                     first(),
@@ -186,6 +194,21 @@ enum class Kept {
     NOT_KEPT,
 }
 
+/** Which three Rosh Chodesh in a row, on the 30th and on the 1st, set a vest kavua of Rosh Chodesh, on both its days. */
+enum class RoshChodeshVest {
+    EITHER_DAY,
+
+    /** Only the 1st, the 30th and the 1st: otherwise the 1st alone can be the cause. */
+    BETWEEN_TWO_FIRSTS,
+    NOT_KEPT,
+}
+
+/** Three equal intervals in onahs, by day and by night in turn, so not equal in days. */
+enum class EqualOnahs {
+    LECHUMRA,
+    NOT_KEPT,
+}
+
 /** The night of day 31 on mikvah night, when day 31 is the second day of onah beinonis. */
 enum class Day31OnMikvahNight {
     /** Kept like day 30: on mikvah night it goes by [SeparationRules.vestOnahOnMikvahNight]. */
@@ -197,6 +220,15 @@ enum class Day31OnMikvahNight {
     /** Mikvah night stays, with a note to ask a rav. */
     ASK_RAV,
     WAIVED,
+}
+
+/** The day a hefsek made after sunset counts for. */
+enum class HefsekAfterSunset {
+    /** The day that begins then. */
+    LATER_DAY,
+
+    /** The day that ended, after the fact, within 13.5 seasonal minutes after its sunset (TH 2, p. רפז). */
+    EARLIER_DAY_13_AND_A_HALF_MINUTES,
 }
 
 /** A mikvah night moved for an onah or a fast onto Yom Tov night: not in its time (BB 18 n. יב). */
@@ -254,6 +286,9 @@ enum class FindingsSetAVest {
     /** It sets a vest kavua like any other (TH 1, 8:37; THK 16:7). */
     FULL,
 
+    /** It asks for a bedikah on its day and no more: when that is clean she is permitted (DT p. כח). */
+    BEDIKAH_THAT_DAY,
+
     /** It sets no vest. */
     NO_VEST,
 }
@@ -300,13 +335,26 @@ enum class MikvahNightAfterRestDay {
     NEXT_NIGHT,
 }
 
+/** Which Yom Tov she prepares for mikvah night by, when it is kept in Israel or abroad only and she is a visitor. */
+enum class YomTovForAVisitor {
+    /** The one of where she is. */
+    WHERE_SHE_IS,
+
+    /** From Israel, she prepares abroad on the second night itself, at home and in private (YT 200 n. כז). */
+    SECOND_NIGHT_AT_HOME,
+}
+
 /** When mikvah night falls in a vest's own onah, or on the night of day 30. */
 enum class VestOnahOnMikvahNight(
     val note: FlagKind,
     val kavuaOnly: Boolean = false,
+    val moves: Boolean = false,
 ) {
     /** It moves to the next night without one, with a note. */
-    MOVES(FlagKind.VEST_ON_MIKVAH_NIGHT),
+    MOVES(FlagKind.VEST_ON_MIKVAH_NIGHT, moves = true),
+
+    /** As [MOVES], but one night only: where that is Friday night or would move it again, as [STAYS_APART] (TK 24:109). */
+    MOVES_ONE_NIGHT(FlagKind.VEST_ON_MIKVAH_NIGHT, moves = true),
 
     /** She immerses, and they stay apart that night. */
     STAYS_APART(FlagKind.VEST_ON_MIKVAH_NIGHT),
@@ -342,18 +390,23 @@ enum class BedikahFrom {
 enum class MissedBedikahDay(
     /** She is asked whether she checked; until she answers it is taken as done. */
     val asksHer: Boolean = true,
+    /** With a bedikah at most so many days before the night after the last day, missing that day changes nothing. */
+    val withinDays: Int?,
 ) {
     /** If she missed it, a day is added (BB 16:1 to 2). */
-    ADD_A_DAY,
+    ADD_A_DAY(withinDays = null),
 
     /** As [ADD_A_DAY], but day 7 only with a bedikah on a day between; if not, as [RECOUNT] (SSH 196:4:5 to 7). */
-    ADD_A_DAY_IF_CHECKED_BETWEEN,
+    ADD_A_DAY_IF_CHECKED_BETWEEN(withinDays = null),
 
     /** If she missed it, the seven days start again after it (TH 2, 13:5). */
-    RECOUNT,
+    RECOUNT(withinDays = null),
+
+    /** As [RECOUNT], but for day 7 [withinDays] of a bedikah: she checks that night, before the mikvah (DTH 14 n. א). */
+    RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS(withinDays = 5),
 
     /** A note to ask a rav. */
-    ASK_RAV(asksHer = false),
+    ASK_RAV(asksHer = false, withinDays = null),
 }
 
 /** A bedikah of a day of the seven clean days, by the [number] its check-off is saved under. */
@@ -441,11 +494,13 @@ enum class TishaBavPutOff {
 /** Rules for the niddah days, the hefsek, the seven days and the mikvah that the poskim differ on. */
 data class SeparationRules(
     val mikvahNightAfterRestDay: MikvahNightAfterRestDay,
+    val yomTovForAVisitor: YomTovForAVisitor,
     val vestOnahOnMikvahNight: VestOnahOnMikvahNight,
     /** The night of day 31 on mikvah night. */
     val day31OnMikvahNight: Day31OnMikvahNight,
     val tishaBavPutOff: TishaBavPutOff,
     val hefsekEarliestDay: HefsekEarliestDay,
+    val hefsekAfterSunset: HefsekAfterSunset,
     val sightingAfterSunset: SightingAfterSunset,
     val movedOntoYomTov: MovedOntoYomTov,
     val bedikahFrom: BedikahFrom,
@@ -533,7 +588,7 @@ enum class LongCycles(
     val cycles: Int?,
     /** The least days from day 30 that each of them began, all on one side; null where a day they pass decides. */
     val daysAway: Int?,
-    /** Held as a vest kavua is: by whole cycles from one period to the next, and on through a pause. */
+    /** Held as a vest kavua is: by whole cycles from one period to the next, and it waits while vestos are stopped. */
     val asAVestKavua: Boolean = false,
 ) {
     /** Always kept; only a vest kavua exempts. */
@@ -560,6 +615,15 @@ private const val IN_A_ROW = 3
 
 /** Two days or more from day 30, for [LongCycles] (DT p. סז). */
 private const val DAYS_FROM_DAY_30 = 2
+
+/** Whether what [LongCycles] set aside stays so across a pregnancy, a birth or a miscarriage. */
+enum class LongCyclesAfterAPause {
+    /** Onah beinonis is kept again, until her cycles set it aside anew. */
+    KEPT_AGAIN,
+
+    /** Onah beinonis stays set aside (DTH 7:95, Q&A 34; Am Mordechai 24, p. 130). */
+    STAYS_SET_ASIDE,
+}
 
 /** Which days of onah beinonis need a bedikah. */
 enum class BeinonisBedikahDays(
@@ -670,26 +734,51 @@ enum class PregnancyStops(
 
 /** Vestos after a birth. */
 enum class AfterBirth(
-    /** A sighting in its [months] counts as an irregular period, and sets no vest kavua. */
+    /** A sighting in its months counts as an irregular period, and sets no vest kavua. */
     val exempt: Boolean = false,
-    /** The Hebrew months after a birth that this option keeps apart; null when it keeps none. */
-    val months: Int?,
+    /** It keeps the [MonthsAfterBirth] apart from other times. */
+    val hasMonths: Boolean = true,
 ) {
     /** No full vest kavua for 24 months, a sighting then irregular; see [KavuaWithin24Months] for one kept lechumra. */
-    EXEMPT_24_MONTHS(exempt = true, months = NURSING_MONTHS),
+    EXEMPT_24_MONTHS(exempt = true),
 
     /** They resume with the first period after the birth. */
-    RESUME_WITH_FIRST_PERIOD(months = null),
+    RESUME_WITH_FIRST_PERIOD(hasMonths = false),
 
     /** As [EXEMPT_24_MONTHS] while she nurses; from a "stopped nursing" entry, ordinary vestos. */
-    WHILE_NURSING(exempt = true, months = NURSING_MONTHS),
+    WHILE_NURSING(exempt = true),
 
     /** For 24 months a vest kavua can be set that holds only within them; then her vest from before returns. */
-    KAVUA_WITHIN_24_MONTHS(months = NURSING_MONTHS),
+    KAVUA_WITHIN_24_MONTHS,
 }
 
-/** The 24 Hebrew months of nursing after a birth, for [AfterBirth] (SA 189:33). */
-private const val NURSING_MONTHS = 24
+/** The months of nursing after a birth, for [AfterBirth] (SA 189:33). */
+enum class MonthsAfterBirth(
+    /** The day they end, by the day of the birth. */
+    val end: (LocalDate) -> LocalDate,
+) {
+    /** 24 Hebrew months, a leap month one of them (NG Niddah 109:6; SAH 184 s.k. 24). */
+    LEAP_MONTH_COUNTED({ it.plusHebrewMonths(24) }),
+
+    /** Two full years, so 25 months where one of them is a leap month (Shach 184:18; SSH pp. 38 to 39). */
+    LEAP_MONTH_ADDED({ it.plusHebrewYears(2) }),
+}
+
+/** What of vestos she keeps after a miscarriage, until her next period. */
+enum class AfterMiscarriage(
+    /** After this many days, from the night of her last period's mikvah as day 1, it is like a birth ([AfterBirth]). */
+    private val likeABirthAfterDays: Int?,
+) {
+    /** One of a date or a weekday from before it, at once: she soon sees again (SSH p. 38; Heichalei Deah pp. 60 to 61). */
+    KAVUA_AT_ONCE(null),
+
+    /** The same, but after forty days it is like a birth (NG Niddah 112:5; TK 24:101). */
+    LIKE_A_BIRTH_AFTER_40_DAYS(40),
+    ;
+
+    /** Whether one on day [day] of the pregnancy is like a birth; not one on a day that is not known. */
+    fun isLikeABirth(day: Int?): Boolean = day != null && likeABirthAfterDays != null && day > likeABirthAfterDays
+}
 
 /** The date of an earlier flow, once a new flow has come. */
 enum class YomHachodeshAfterNewFlow {
@@ -769,6 +858,7 @@ data class VestosRules(
     val onahBeinonisSpan: VestSpan,
     val orZaruaBeforeBeinonis: OrZaruaBeforeBeinonis,
     val onahBeinonisLongCycles: LongCycles,
+    val longCyclesAfterAPause: LongCyclesAfterAPause,
     val beinonisBedikahDays: BeinonisBedikahDays,
     val beinonisBedikah: BeinonisBedikah,
     val reminderBedikahUntil: ReminderBedikahUntil,
@@ -779,12 +869,15 @@ data class VestosRules(
     val beinHashmashosSighting: BeinHashmashosSighting,
     val haflagahCount: HaflagahCount,
     val haflagahKept: HaflagahKept,
+    val equalOnahs: EqualOnahs,
     /** A yom hachodesh that fell during a later flow, carried a month. */
     val yomHachodeshDuringFlow: Kept,
     val yomHachodeshMissingDay: MissingMonthDay,
     val onahRestriction: OnahRestriction,
     val pregnancyStops: PregnancyStops,
     val afterBirth: AfterBirth,
+    val monthsAfterBirth: MonthsAfterBirth,
+    val afterMiscarriage: AfterMiscarriage,
     /** How a vest kavua is set; patterns it does not set by itself are always offered to accept or ignore. */
     val kavuaActivation: KavuaActivation,
     val yomHachodeshAfterNewFlow: YomHachodeshAfterNewFlow,
@@ -795,6 +888,7 @@ data class VestosRules(
     val kavuaUprooting: KavuaUprooting,
     val weekdayVest: WeekdayVest,
     val kavuaPastShortMonth: KavuaPastShortMonth,
+    val roshChodeshVest: RoshChodeshVest,
     val kavuaWithin24Months: KavuaWithin24Months,
     val findingsSetAVest: FindingsSetAVest,
     /** A yom hachodesh that comes sooner or later after a period than she has ever seen. */

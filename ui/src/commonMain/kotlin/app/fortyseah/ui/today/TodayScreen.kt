@@ -72,6 +72,7 @@ import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_ask_rav
+import app.fortyseah.ui.res.status_permitted_after_bedikah
 import app.fortyseah.ui.res.status_permitted_for
 import app.fortyseah.ui.res.terms_hint
 import app.fortyseah.ui.res.why
@@ -290,9 +291,15 @@ internal fun StatusWord(
             if (view.askRav) IconAction(LineIcon.QUESTION, stringResource(Res.string.status_ask_rav), onAskRav)
         }
         val days = view.permittedDays
-        if (permitted && days != null) {
+        val under =
+            when {
+                view.afterBedikah -> stringResource(Res.string.status_permitted_after_bedikah)
+                days != null -> pluralStringResource(Res.plurals.status_permitted_for, days, days.toString())
+                else -> null
+            }
+        if (under != null) {
             Text(
-                pluralStringResource(Res.plurals.status_permitted_for, days, days.toString()),
+                under,
                 style = MaterialTheme.typography.titleMedium,
                 color = ink,
                 textAlign = TextAlign.Center,
@@ -315,7 +322,7 @@ private fun whyPage(
         val lines = state.view.lines.map { statusText(it, state.place.timeZone) }
         val parts =
             listOf(lines.joinToString("\n")) +
-                onahs.map { onahName(it.onah) + "\n" + onahText(it, state.place.timeZone) } +
+                onahs.map { onahName(it) + "\n" + onahText(it, state.place.timeZone) } +
                 stringResource(term.about)
         Explanation(term.shownTitle, parts.filter { it.isNotEmpty() }.joinToString("\n\n"))
     }

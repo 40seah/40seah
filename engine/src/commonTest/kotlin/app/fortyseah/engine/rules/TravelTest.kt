@@ -1,23 +1,28 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.facts.Caution
+import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.places.Place
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
+import app.fortyseah.testing.at
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.flagKinds
+import app.fortyseah.testing.mikvahDue
 import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
@@ -189,6 +194,73 @@ class TravelTest {
         // At home the second day's night is Yom Tov: she prepares before it. Visiting, it is a weekday night after Yom Tov.
         assertEquals(false, home.preparation?.after)
         assertEquals(true, visiting.preparation?.after)
+    }
+
+    private fun Timeline.asksAsAVisitor() = RavQuestion.YOM_TOV_FOR_A_VISITOR in ravQuestions()
+
+    /** The night of the last day of Pesach 5787, a Thursday, is Yom Tov abroad only (YT 200 n. כז, pp. תרה to תרו). */
+    @Test
+    fun aWomanFromEretzYisraelPreparesAbroadOnTheSecondNightItselfForROvadiaYosef() {
+        val fromIsrael = mikvahDue(LocalDate(2027, 4, 28), TestPlaces.jerusalem)
+
+        fun abroad(preset: PresetId) = fromIsrael.timelineAt(TestPlaces.brooklyn, preset)
+        val beforeYomTov = MikvahPreparation(LocalDate(2027, 4, 27), yomTov = true)
+        val roy = abroad(PresetId.OVADIA_YOSEF)
+        assertEquals(beforeYomTov.copy(thatNight = true), roy.cycles.last().preparation)
+        assertFalse(roy.asksAsAVisitor())
+        // The note before Yom Tov names the night by either, and says when she prepares.
+        listOf(PresetId.OVADIA_YOSEF to true, PresetId.MORDECHAI_ELIYAHU to false).forEach { (preset, thatNight) ->
+            val eve = TestPlaces.brooklyn.at("2027-04-27T12:00")
+            val snapshot = fromIsrael.snapshot(eve, Presets.of(preset), TestPlaces.brooklyn)
+            val rest = snapshot.occasions(days = 1).filterIsInstance<Occasion.Rest>().first()
+            assertEquals(
+                abroad(preset)
+                    .cycles
+                    .last()
+                    .mikvahNight
+                    ?.roundedLater(),
+                assertNotNull(rest.mikvahNight),
+            )
+            assertEquals(thatNight, rest.preparesThatNight, preset.key)
+            assertTrue(
+                snapshot.today.view.lines
+                    .any { it is StatusLine.PrepareMikvah },
+                preset.key,
+            )
+        }
+        // Before Yom Tov, like the women there: Yom Tov Sheni Kehilchaso 3:31; Maamar Mordechai, Moadim 66:36.
+        listOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_ELIYAHU).forEach {
+            assertEquals(beforeYomTov, abroad(it).cycles.last().preparation, it.key)
+            assertFalse(abroad(it).asksAsAVisitor(), it.key)
+        }
+        // Her rav's answer that he settled it, from before the rule was a setting, keeps to where she is.
+        val noted =
+            SettingsCodec.withRavAnswers(
+                Presets.of(PresetId.OVADIA_YOSEF),
+                mapOf(RavQuestion.YOM_TOV_FOR_A_VISITOR to RAV_NOTED),
+            )
+        val asBefore =
+            fromIsrael.timeline(noted, LocalDate(2027, 4, 1), LocalDate(2027, 5, 1), TestPlaces.brooklyn)
+        assertEquals(beforeYomTov, asBefore.cycles.last().preparation)
+    }
+
+    @Test
+    fun aSecondNightOnShabbosAFirstNightAndAVisitToEretzYisraelArePreparedForAsWhereSheIs() {
+        // Shavuos 5787 is a Friday, and Shabbos abroad: no night to prepare on. The last days of Pesach's first night
+        // is Yom Tov in Eretz Yisrael too.
+        mapOf(LocalDate(2027, 6, 11) to LocalDate(2027, 6, 10), LocalDate(2027, 4, 27) to LocalDate(2027, 4, 27))
+            .forEach { (daySeven, eve) ->
+                val abroad =
+                    mikvahDue(daySeven, TestPlaces.jerusalem).timelineAt(TestPlaces.brooklyn, PresetId.OVADIA_YOSEF)
+                assertEquals(MikvahPreparation(eve, yomTov = true), abroad.cycles.last().preparation)
+                assertFalse(abroad.asksAsAVisitor())
+            }
+        // He writes of a visit abroad only.
+        val fromAbroad =
+            mikvahDue(LocalDate(2027, 4, 28))
+                .timelineAt(TestPlaces.jerusalem, PresetId.OVADIA_YOSEF)
+        assertNull(fromAbroad.cycles.last().preparation)
+        assertTrue(fromAbroad.asksAsAVisitor())
     }
 
     @Test

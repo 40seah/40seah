@@ -33,17 +33,15 @@ class RavQuestionsTest {
         val rme = askedEachTime(RavQuestion.MISSED_BEDIKAH_DAY, PresetId.MORDECHAI_ELIYAHU)
         val page = ravPage(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), rme)
         assertEquals(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), page.raised)
-        assertEquals(listOf(RavQuestion.FINDINGS_SET_A_VEST), page.others)
+        assertEquals(emptyList(), page.others)
+        assertEquals(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), ravPage(emptyList(), rme).others)
         assertEquals(mapOf(RavQuestion.MISSED_BEDIKAH_DAY to RAV_EACH_TIME), page.answered)
-        assertFalse(page.isEmpty)
     }
 
     @Test
-    fun aQuestionWithNoRuleIsListedOnlyOnceItIsRaised() {
-        // Chassidish leaves Yom Tov for a visitor to her rav, and no rule.
-        assertTrue(RavQuestion.YOM_TOV_FOR_A_VISITOR in chassidish.leftToRav)
-        assertTrue(ravPage(emptyList(), chassidish).isEmpty)
-        assertFalse(ravPage(listOf(RavQuestion.YOM_TOV_FOR_A_VISITOR), chassidish).isEmpty)
+    fun everyMinhagLeavesHerRavAQuestionSoThePageIsNeverBlank() {
+        assertEquals(listOf(RavQuestion.YOM_TOV_FOR_A_VISITOR), ravPage(emptyList(), chassidish).others)
+        PresetId.bases.forEach { assertTrue(ravPage(emptyList(), Presets.of(it)).others.isNotEmpty(), it.key) }
     }
 
     @Test

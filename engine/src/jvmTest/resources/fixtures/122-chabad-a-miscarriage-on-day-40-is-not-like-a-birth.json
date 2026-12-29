@@ -1,0 +1,25 @@
+{
+  "name": "Chabad: a miscarriage on day 40 of the pregnancy is not like a birth",
+  "notes": "Synthetic. The entries of fixture 120, but the miscarriage is a day sooner, on 22 Elul, day 40 from her mikvah. Only one after day 40 is like a birth (Taharah Kehalachah 24:101), so 1 Cheshvan, 1 November, is kept. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-10-08", "2027-11-20"],
+  "entries": [
+    { "type": "sighting", "at": "2027-06-06T10:00" },
+    { "type": "sighting", "at": "2027-07-06T10:00" },
+    { "type": "sighting", "at": "2027-08-04T10:00" },
+    { "type": "hefsek", "at": "2027-08-08T18:00" },
+    { "type": "mikvah", "at": "2027-08-15T22:30" },
+    { "type": "miscarriage", "at": "2027-09-24T10:00" },
+    { "type": "hefsek", "at": "2027-09-30T17:00" },
+    { "type": "mikvah", "at": "2027-10-07T21:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-11-01": [
+        "kavua-hachodesh1"
+      ]
+    },
+    "onahsComplete": true
+  }
+}

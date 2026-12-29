@@ -3,7 +3,7 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.enteredAhead
-import app.fortyseah.engine.rules.entryDate
+import app.fortyseah.engine.rules.meantDate
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.dayOfNightAfter
@@ -28,7 +28,7 @@ internal class EntriesNow(
     val all: List<Entry> =
         entries.map { e ->
             if (e.id !in ahead) return@map e
-            val night = clock.entryDate(e.type, e.at, e.place)
+            val night = clock.meantDate(e.type, e.at, e.place)
             val there = placeOfNight(e, night)
             e.copy(at = nightfall(night, there), place = there)
         }

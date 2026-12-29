@@ -1,0 +1,39 @@
+{
+  "name": "General Ashkenazi: three Rosh Chodesh in a row set a vest of Rosh Chodesh",
+  "notes": "Synthetic. Periods by day on 1 Nissan 5787 (8 April), on 30 Nissan, the first day of Rosh Chodesh Iyar (7 May), and on 1 Sivan (6 June). They are three Rosh Chodesh in a row and not one date, so a vest kavua of Rosh Chodesh is set, and she keeps both its days (Shiurei Shevet Halevi 189:6:4, p. 394, with this very example): 30 Sivan (5 July) and 1 Tammuz (6 July), and 1 Av alone (4 August), as Tammuz has 29 days; each with the onah before it, and nothing beside it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-07-01", "2027-08-10"],
+  "entries": [
+    { "type": "sighting", "at": "2027-04-08T10:00" },
+    { "type": "sighting", "at": "2027-05-07T10:00" },
+    { "type": "sighting", "at": "2027-06-06T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-07-04": [
+        "or-zarua"
+      ],
+      "day of 2027-07-05": [
+        "kavua-rosh-chodesh"
+      ],
+      "night of 2027-07-05": [
+        "or-zarua"
+      ],
+      "day of 2027-07-06": [
+        "kavua-rosh-chodesh"
+      ],
+      "night of 2027-08-03": [
+        "or-zarua"
+      ],
+      "day of 2027-08-04": [
+        "kavua-rosh-chodesh"
+      ]
+    },
+    "kavuahs": [
+      "rosh-chodesh:0:0:day:1"
+    ],
+    "kavuaSuggestions": [],
+    "questions": []
+  }
+}

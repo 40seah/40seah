@@ -44,10 +44,11 @@ internal class OnahBuilder(
             .mapNotNull { (slot, reasons) ->
                 val window = windows.of(slot)
                 if (window.start >= rangeEnd) return@mapNotNull null
-                // Only an onah that begins while she is permitted calls for one, and once a period begins, whether or
-                // not it counts for vestos, it no longer matters.
+                // Only an onah that begins while she is permitted calls for one, or her mikvah's where it asks for no
+                // more; once a period begins, whether or not it counts for vestos, it no longer matters.
+                val by = if (reasons.all(Reason::asksOnlyForABedikah)) window.end else window.start
                 val before = cycles.lastOrNull { it.start < window.start }
-                val permitted = before == null || before.mikvahAt?.let { it <= window.start } == true
+                val permitted = before == null || before.mikvahAt?.let { it <= by } == true
                 val asking =
                     if (permitted && cycles.none { it.start >= window.start }) {
                         reasons.mapNotNull { reason -> bedikahFor(slot, reason)?.let { reason to it } }
@@ -62,8 +63,8 @@ internal class OnahBuilder(
                     } else {
                         ONE_BEDIKAH
                     }
-                // An onah kept before a vest that is also a vest of its own lists that vest first.
-                val ordered = reasons.sortedBy { it is Reason.Before }
+                // An onah kept before a vest that is also a vest of its own lists that vest first; last what keeps none.
+                val ordered = reasons.sortedWith(compareBy({ it.asksOnlyForABedikah }, { it is Reason.Before }))
                 VesesOnah(
                     slot = slot,
                     hebrewDate = clock.hebrewDate(slot.dayDate),

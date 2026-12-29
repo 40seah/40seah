@@ -1,0 +1,28 @@
+{
+  "name": "Chassidish: a miscarriage after day 40 of the pregnancy is like a birth",
+  "notes": "Synthetic. The entries of fixture 120. Her last mikvah is on the night of 13 Av 5787, day 1, so 23 Elul is day 41, and for 24 months vestos stop as after a birth (Nitei Gavriel, Niddah 112:3 to 112:5). They end on 23 Elul 5789, so 1 Elul, 12 August 2029, is not kept, and 1 Tishrei, 10 September, is, with the onah before it. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chassidish" },
+  "range": ["2029-08-01", "2029-09-20"],
+  "entries": [
+    { "type": "sighting", "at": "2027-06-06T10:00" },
+    { "type": "sighting", "at": "2027-07-06T10:00" },
+    { "type": "sighting", "at": "2027-08-04T10:00" },
+    { "type": "hefsek", "at": "2027-08-08T18:00" },
+    { "type": "mikvah", "at": "2027-08-15T22:30" },
+    { "type": "miscarriage", "at": "2027-09-25T10:00" },
+    { "type": "hefsek", "at": "2027-09-30T17:00" },
+    { "type": "mikvah", "at": "2027-10-07T21:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2029-09-09": [
+        "or-zarua"
+      ],
+      "day of 2029-09-10": [
+        "kavua-hachodesh1"
+      ]
+    },
+    "onahsComplete": true
+  }
+}

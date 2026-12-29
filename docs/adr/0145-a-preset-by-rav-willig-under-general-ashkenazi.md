@@ -1,6 +1,6 @@
 # 0145. A preset by R. Mordechai Willig, under General Ashkenazi
 
-- Status: Accepted
+- Status: Accepted, amended by [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md)
 - Date: 2026-12-28
 - Amends: [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md) (General Ashkenazi has a child),
   [0026](0026-bedikah-check-offs-and-mikvah-night-moves.md) (a bedikah may be asked for the next morning),

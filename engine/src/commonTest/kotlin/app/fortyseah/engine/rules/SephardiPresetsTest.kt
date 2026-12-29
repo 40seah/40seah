@@ -1,8 +1,14 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.facts.Occasion
+import app.fortyseah.engine.facts.OnahReason
+import app.fortyseah.engine.facts.RestState
+import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.engine.facts.Tone
 import app.fortyseah.testing.History
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.customVestos
+import app.fortyseah.testing.findings
 import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
@@ -10,6 +16,7 @@ import app.fortyseah.testing.mikvahNightDate
 import app.fortyseah.testing.onah
 import app.fortyseah.testing.rulesUnlike
 import app.fortyseah.testing.slots
+import app.fortyseah.testing.tenthsFromShevat
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
 import app.fortyseah.zmanim.plusDays
@@ -43,10 +50,133 @@ class SephardiPresetsTest {
     }
 
     @Test
+    fun forRMordechaiEliyahuThreeFindingsAskOnlyForABedikahOnThatDay() {
+        // "צריכה לבדוק את עצמה כשיבוא שוב אותו היום, ואם תהיה נקיה תהא מותרת" (DT p. כח).
+        val h = findings(tenthsFromShevat(3))
+        val fourth = tenthsFromShevat(4).last()
+        val t = h.timeline("$fourth", "$fourth", rme)
+        assertEquals(emptyList(), t.slots())
+        assertEquals("day of $fourth" to true, t.checks.single().run { slot.toString() to bedikahMissing })
+        assertEquals(emptyList(), t.ravQuestions())
+        assertTrue(t.kavuahs.single().run { pattern.bedikahAlone && !cancelsOnahBeinonis })
+
+        fun lines(at: String) = h.todayView("${fourth}T$at", rme).lines
+        assertNull(h.status("${fourth}T10:00", rme).separatedBy)
+        assertTrue(StatusLine.BedikahFirst in lines("10:00"))
+        assertTrue(StatusLine.BedikahFirst !in lines("22:00"), "its onah is over")
+
+        // She is permitted only once it is clean, so no days are counted under the word.
+        fun word(at: String) = h.todayView("${fourth}T$at", rme).run { Triple(tone, afterBedikah, permittedDays) }
+        assertEquals(Triple(Tone.PERMITTED, true, null), word("10:00"))
+        assertFalse(word("22:00").second)
+        val snapshot = h.snapshot(h.at("${fourth.plusDays(-1)}T12:00"), rme)
+        val occasions = snapshot.occasions(days = 9)
+        val asked = occasions.filterIsInstance<Occasion.BedikahAfterOnah>().first()
+        assertEquals(
+            t.checks.single().run { Triple(told.start, end, true) },
+            Triple(asked.at, asked.ends, asked.inOnah),
+        )
+        // It is on Shabbos, so the note before that Shabbos has it, and the last days' of Pesach do not.
+        val rests = occasions.filterIsInstance<Occasion.Rest>()
+        assertEquals(RestState.AllPermitted to t.checks.single().told, rests.first().run { state to bedikahIn })
+        assertTrue(rests.size > 1 && rests.drop(1).all { it.bedikahIn == null })
+        assertEquals(listOf(true), snapshot.day(fourth).onahs.map { it.bedikahAlone })
+        // While a shailah waits, a clean bedikah would not make her permitted.
+        assertTrue(
+            StatusLine.BedikahFirst !in
+                findings(tenthsFromShevat(3)).run {
+                    shailah("${fourth}T09:00")
+                    todayView("${fourth}T10:00", rme).lines
+                },
+        )
+        // Clean, there is nothing more to ask.
+        h.bedikah("${fourth}T11:00")
+        assertTrue(StatusLine.BedikahFirst !in lines("12:00"))
+        assertEquals(null, h.snapshot(h.at("${fourth}T12:00"), rme).today.afterOnah)
+    }
+
+    @Test
+    fun aBedikahOnThatDayIsAskedOnlyOnceSheIsPermitted() {
+        val fourth = tenthsFromShevat(4).last()
+
+        fun asked(
+            findingsAt: String = "10:00",
+            at: String = findingsAt,
+            more: History.() -> Unit = {},
+        ) = findings(tenthsFromShevat(3), findingsAt).apply(more).run {
+            val snapshot = snapshot(at("${fourth}T$at"), rme)
+            val bedikah = snapshot.occasions(days = 1).filterIsInstance<Occasion.BedikahAfterOnah>().firstOrNull()
+            (snapshot.today.afterOnah != null) to bedikah?.takeIf { it.inOnah && it.at < at("${fourth}T23:59") }?.bestOn
+        }
+        // By day, best in the morning; by night, as the night begins.
+        assertEquals(true to fourth, asked())
+        assertEquals(true to null, asked("23:00"))
+        // Its day has not come, or a period came on it, and there is no more to find out.
+        assertEquals(false to fourth, asked(at = "06:00"))
+        assertEquals(false to null, asked { sighting("${fourth}T09:00") })
+        // The night of her mikvah, only once she has been to it.
+        val lastPeriod: History.() -> Unit = {
+            sighting("${fourth.plusDays(-12)}T09:00")
+            hefsek("${fourth.plusDays(-7)}T13:00")
+        }
+        assertEquals(false to null, asked("23:00", more = lastPeriod))
+        assertEquals(
+            true to null,
+            asked("23:00") {
+                lastPeriod()
+                mikvah("${fourth}T22:00")
+            },
+        )
+    }
+
+    @Test
+    fun aDayThatAsksOnlyForABedikahIsOnlyThatWhereNoOtherVestIsKept() {
+        // A period on 10 Nissan, with 10 Iyar its yom hachodesh: that onah is kept, and its own bedikah asked after it.
+        val h = findings(tenthsFromShevat(3))
+        val (_, _, _, fourth, fifth) = tenthsFromShevat(5)
+        h.sighting("${fourth}T10:00")
+        h.hefsek("${fourth.plusDays(5)}T13:00")
+        h.mikvah("${fourth.plusDays(12)}T23:30")
+        val t = h.timeline("$fifth", "$fifth", rme)
+        assertTrue("hachodesh" in t.kinds("day of $fifth"))
+        assertEquals(emptyList(), t.checks)
+    }
+
+    @Test
+    fun aBedikahOnThatDayIsAskedForTooWhereAnotherOnahIsKept() {
+        // The flow of the third finding begins that night, so 10 Nissan is the onah before its day 30.
+        val (_, _, third, fourth) = tenthsFromShevat(4)
+        val h = findings(tenthsFromShevat(3)).apply { sighting("${third}T22:00") }
+
+        fun onah() = h.timeline("$fourth", "$fourth", rme).onah("day of $fourth")!!
+        assertEquals(listOf("or-zarua", DATE_KAVUA), onah().kinds())
+        assertEquals(BedikahOnOnah.REQUIRED, onah().bedikah)
+        assertEquals(SeparatedBy.ONAH, h.status("${fourth}T10:00", rme).separatedBy)
+        // It names why she is apart: not the vest that asks only for a bedikah.
+        val times = h.todayView("${fourth}T10:00", rme).lines[1] as StatusLine.OnahTimes
+        assertEquals(OnahReason.OR_ZARUA, times.reason)
+        h.bedikah("${fourth}T11:00")
+        assertNotNull(onah().bedikahAt)
+        // The night before day 30 is her mikvah night, which that onah does not take, and the third finding's date.
+        val onMikvahNight =
+            findings(tenthsFromShevat(3), "23:00").apply {
+                sighting("${third.plusDays(1)}T10:00")
+                sighting("${fourth.plusDays(-12)}T09:00", countsForVestos = false)
+                hefsek("${fourth.plusDays(-7)}T13:00")
+                mikvah("${fourth}T22:00")
+            }
+        val t = onMikvahNight.timeline("$fourth", "${fourth.plusDays(1)}", rme)
+        assertEquals(listOf("night of $fourth"), t.checks.map { it.slot.toString() })
+        assertEquals(listOf("day of ${fourth.plusDays(1)}"), t.slots())
+    }
+
+    @Test
     fun theChildrenChangeOnlyTheirOverrides() {
         fun overrides(child: HalachicSettings) = child.rulesUnlike(root).keys
         assertEquals(
             setOf(
+                "separation.yom-tov-for-a-visitor",
+                "separation.hefsek-after-sunset",
                 "separation.vest-onah-on-mikvah-night",
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",
@@ -60,15 +190,18 @@ class SephardiPresetsTest {
         assertEquals(
             setOf(
                 "separation.hefsek-earliest-day",
+                "separation.missed-bedikah-day",
                 "separation.vest-onah-on-mikvah-night",
                 "vestos.onah-before-beinonis",
                 "vestos.long-cycles",
+                "vestos.long-cycles-after-a-pause",
                 "vestos.beinonis-bedikah",
                 "vestos.or-zarua-vestos",
                 "vestos.or-zarua-on-mikvah-night",
                 "vestos.during-the-onah",
                 "vestos.kavua-after-birth",
                 "vestos.bedikah-blood",
+                "vestos.findings-set-a-vest",
                 "vestos.beinonis-in-early-pregnancy",
             ),
             overrides(rme),
@@ -210,6 +343,47 @@ class SephardiPresetsTest {
             RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in
                 h.timeline(roy, LocalDate(2027, 1, 1), LocalDate(2027, 7, 31)).ravQuestions(),
         )
+    }
+
+    @Test
+    fun longCyclesSetWhileNursingEndInItToo() {
+        // Synthetic: by R. Ovadia Yosef her vestos go on after a birth. Three intervals of 36 set day 30 aside, and
+        // three of 28 bring it back.
+        val h = History().apply { add(EntryType.BIRTH, "2027-01-03T10:00") }
+        h.sightings("10:00", "2027-03-01", "2027-04-05", "2027-05-10", "2027-06-14")
+
+        fun day30After(date: String): Boolean {
+            val from = LocalDate.parse(date)
+            return h.timeline("$from", "${from.plusDays(35)}", roy).onahs.any { "beinonis30" in it.kinds() }
+        }
+        assertFalse(day30After("2027-06-14"))
+        h.sightings("10:00", "2027-07-11", "2027-08-07", "2027-09-03")
+        assertTrue(day30After("2027-09-03"))
+    }
+
+    @Test
+    fun forRMordechaiEliyahuLongCyclesLastThroughAPregnancyAndABirth() {
+        // Synthetic: three intervals of 35 or 36, then a pregnancy, a birth and a period after it. "האם נשאר לה דינה
+        // כבעלת וסת חצי קבוע לענין שפטורה לפרוש ביום עונה בינונית? ת: כן" (DTH 7:95, Q&A לד, p. 130).
+        val h = History().apply { sightings("10:00", "2027-01-01", "2027-02-05", "2027-03-12", "2027-04-16") }
+        h.add(EntryType.PREGNANCY, "2027-05-20T10:00")
+        // Bleeding twice in it, 16 days apart, is no cycle of hers.
+        h.sightings("10:00", "2027-06-10", "2027-06-25")
+        h.add(EntryType.BIRTH, "2027-12-20T10:00")
+        h.sighting("2028-02-10T10:00")
+
+        fun kept(settings: HalachicSettings) = h.timeline("2028-02-11", "2028-03-31", settings).onahs
+
+        fun ends(settings: HalachicSettings) =
+            settings.copy(vestos = settings.vestos.copy(longCyclesAfterAPause = LongCyclesAfterAPause.KEPT_AGAIN))
+        // He says so of day 30 alone, and of the rest that she starts anew (7:95), so its date is kept.
+        assertEquals(setOf("hachodesh"), kept(rme).flatMap { it.kinds() }.toSet())
+        assertTrue(kept(ends(rme)).flatMap { it.kinds() }.any { "beinonis" in it })
+        // Three cycles past day 31 since the birth, and only the haflagah is kept again.
+        h.sightings("10:00", "2028-03-16", "2028-04-21", "2028-05-25")
+        val after = h.timeline("2028-05-26", "2028-07-05", rme).onahs.flatMap { it.kinds() }
+        assertTrue(after.any { "haflagah35" in it } && after.none { "beinonis" in it || "hachodesh" in it }, "$after")
+        assertEquals(emptyList(), h.timeline("2027-01-01", "2028-03-31", rme).ravQuestions())
     }
 
     /**

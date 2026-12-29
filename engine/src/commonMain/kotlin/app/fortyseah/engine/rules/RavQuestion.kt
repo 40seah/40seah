@@ -86,7 +86,7 @@ enum class RavQuestion : LeftToRav {
     REMINDER_BEDIKAH,
 }
 
-/** Her rav's answer to a question with no rule of its own: she asked, and the app's way stands. */
+/** Her rav's answer to a question that has no rule of its own, or had none then: she asked, and the app's way stands. */
 const val RAV_NOTED = "noted"
 
 /** Her rav's answer that he is asked each time: the question is raised again, and its stricter side, if any, stands. */

@@ -16,6 +16,7 @@
     <string name="show_shailah">ווייזן די שאלה</string>
 
     <string name="status_permitted">מותר</string>
+    <string name="status_permitted_after_bedikah">אויב די בדיקה איז ריין</string>
     <plurals name="status_permitted_for">
         <item quantity="one">נאך איין טאג</item>
         <item quantity="other">נאך %1$s טעג</item>
@@ -43,7 +44,6 @@
     <string name="status_next_onah">קומענדיגע [עונה](onah) · %1$s</string>
     <string name="onah_when_day">%1$s בייטאג</string>
     <string name="status_shailah_pending">שאלה פון %1$s ווארט אויף א תשובה</string>
-    <string name="status_vestos_paused_miscarriage">[וסתות אפגעשטעלט](vestos_paused) · פרעגט א [רב](rav)</string>
     <string name="status_vestos_paused_pregnancy">[וסתות אפגעשטעלט](vestos_paused) ביי א הריון</string>
     <string name="status_vestos_paused_birth">[וסתות אפגעשטעלט](vestos_paused) ביז דער קומענדיגער ראיה</string>
     <string name="status_caution_mikvah_early">א [טבילה](mikvah) פאר [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>
@@ -250,6 +250,12 @@
     <!-- Rules -->
     <string name="rule_separation_mikvah_night_after_rest_day">ליל טבילה מוצאי שבת אדער יום טוב</string>
     <string name="rule_separation_mikvah_night_after_rest_day_short">נאך שבת אדער יום טוב</string>
+    <string name="rule_separation_yom_tov_for_a_visitor">יום טוב וואס מען האלט נאר אין ארץ ישראל אדער נאר אין חו״ל, אויף א באזוך</string>
+    <string name="rule_separation_yom_tov_for_a_visitor_short">יום טוב אויף א באזוך</string>
+    <string name="option_where_she_is">ווי מען האלט וואו איר זענט</string>
+    <string name="option_where_she_is_short">וואו איר זענט</string>
+    <string name="option_second_night_at_home">פון ארץ ישראל: אין חו״ל גרייט מען זיך צו ערשט די צווייטע נאכט, אינדערהיים, שטילערהייט</string>
+    <string name="option_second_night_at_home_short">די צווייטע נאכט</string>
     <string name="option_prepare_before">עס בלייבט; גרייט זיך צו פאר ליכט צינדן</string>
     <string name="option_prepare_before_short">זיך צוגרייטן פריער</string>
     <string name="option_next_night">אפשטופן צו דער קומענדיגער נאכט</string>
@@ -276,6 +282,8 @@
     <string name="rule_separation_vest_onah_on_mikvah_night_short">וסת ליל טבילה</string>
     <string name="option_moves">ליל טבילה ווערט אפגעשטופט צו א שפעטערע נאכט</string>
     <string name="option_moves_short">שפעטערע נאכט</string>
+    <string name="option_moves_one_night">ליל טבילה ווערט אפגעשטופט איין נאכט; אויב די קומענדיגע נאכט איז פרייטאג צו נאכט, אדער עס וואלט נאכאמאל געווארן אפגעשטופט, בלייבט עס און מען האלט זיך אפ דעם ליל טבילה</string>
+    <string name="option_moves_one_night_short">איין נאכט שפעטער</string>
     <string name="rule_separation_moved_onto_yom_tov">א ליל טבילה וואס איז אפגעשטופט געווארן אויף א יום טוב נאכט</string>
     <string name="rule_separation_moved_onto_yom_tov_short">אפגעשטופט אויף יום טוב</string>
     <string name="option_stays">ליל טבילה בלייבט</string>
@@ -307,14 +315,34 @@
     <string name="option_four_periods">פיר מאל</string>
     <string name="rule_vestos_kavua_past_a_short_month">א וסת קבוע אויף ל׳ וואס האט איבערגעשפרונגען א חודש אן ל׳</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">וסת קבוע אויף ל׳</string>
+    <string name="rule_vestos_rosh_chodesh">דריי ראיות אום ראש חודש, טייל אויף ל׳ און טייל אויף א׳</string>
+    <string name="rule_vestos_rosh_chodesh_short">ראש חודש</string>
+    <string name="option_either_day">א וסת קבוע, אויף וועלכן טאג ראש חודש זיי זענען געווען</string>
+    <string name="option_either_day_short">וסת קבוע</string>
+    <string name="option_between_two_firsts">א וסת קבוע נאר נאך א׳, ל׳ און א׳</string>
+    <string name="option_between_two_firsts_short">א׳, ל׳, א׳</string>
     <string name="option_lechumra">נאר לחומרא</string>
     <string name="option_lechumra_short">נאר לחומרא</string>
     <string name="option_full">א וסת קבוע ווי יעדער</string>
     <string name="option_full_short">ווי יעדער וסת קבוע</string>
+    <string name="option_bedikah_that_day">נאר א בדיקה אין יענעם טאג</string>
+    <string name="option_bedikah_that_day_short">נאר א בדיקה</string>
     <string name="option_months_in_a_row">ווערט באשטימט נאר מיט דריי חדשים נאכאנאנד וואס האבן א ל׳</string>
     <string name="option_months_in_a_row_short">חדשים נאכאנאנד</string>
     <string name="rule_vestos_kavua_within_24_months">א וסת קבוע פון ראיות אין די כ״ד חדשים נאך א לידה</string>
     <string name="rule_vestos_kavua_within_24_months_short">פון ראיות נאך א לידה</string>
+    <string name="rule_vestos_months_after_a_birth">די כ״ד חדשים נאך א לידה, ווען עס איז דא אין זיי א חודש העיבור</string>
+    <string name="rule_vestos_months_after_a_birth_short">חודש העיבור נאך א לידה</string>
+    <string name="option_leap_month_counted">דער חודש העיבור איז איינער פון די כ״ד</string>
+    <string name="option_leap_month_counted_short">פון די כ״ד</string>
+    <string name="option_leap_month_added">דער חודש העיבור קומט צו צו די כ״ד</string>
+    <string name="option_leap_month_added_short">קומט צו</string>
+    <string name="rule_vestos_after_a_miscarriage">א וסת קבוע נאך א הפלה</string>
+    <string name="rule_vestos_after_a_miscarriage_short">וסת קבוע נאך א הפלה</string>
+    <string name="option_kavua_at_once">א וסת פון א דאטום אדער פון א טאג אין דער וואך היט מען אפ גלייך, און אן אנדערן פון דער קומענדיגער ראיה</string>
+    <string name="option_kavua_at_once_short">מען היט אפ גלייך</string>
+    <string name="option_like_a_birth_after_40_days">ביז טאג 40 פון ליל טבילה היט מען אפ גלייך א וסת פון א דאטום אדער פון א טאג אין דער וואך, און אן אנדערן פון דער קומענדיגער ראיה; נאכדעם, ווי נאך א לידה</string>
+    <string name="option_like_a_birth_after_40_days_short">לויט טאג 40</string>
     <string name="option_no_kavua">מען שטעלט נישט קיין וסת אין זיי</string>
     <string name="option_no_kavua_short">קיין וסת קבוע</string>
     <string name="rule_vestos_findings_set_a_vest">בלוט אויף א בדיקה דריי מאל אויף איין טאג אדער הפלגה</string>
@@ -335,6 +363,8 @@
     <string name="type_missed_bedikah">א בדיקה וואס איז נישט געווען</string>
     <string name="option_recount">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, ציילט איר איבער</string>
     <string name="option_recount_short">מען ציילט איבער</string>
+    <string name="option_recount_unless_checked_within_5_days">מען פרעגט אייך; אויב איר זענט נישט בודק געווען, ציילט איר איבער. ביי טאג ז׳, אויב א בדיקה איז פארשריבן אין די פינף טעג פאר די קומענדיגע נאכט, זענט איר בודק יענע נאכט און ליל טבילה בלייבט</string>
+    <string name="option_recount_unless_checked_within_5_days_short">ציילן אדער בדיקה</string>
     <string name="option_degrees_19_8">19.8°, און וואו די זון גייט נישט אזוי טיף, דאס פריערע פון 16.1° און 90 מינוט פאר נץ החמה. א בדיקה ציילט נישט פאר 16.1°.</string>
     <string name="option_degrees_19_8_short">19.8°</string>
     <string name="option_degrees_16_9">16.9°, און וואו די זון גייט נישט אזוי טיף, דאס פריערע פון 16.1° און 72 מינוט פאר נץ החמה</string>
@@ -354,7 +384,6 @@
     <string name="status_ask_rav">א שאלה פארן רב</string>
     <string name="settings_rav">שאלות פארן רב</string>
     <string name="rav_open">צו פרעגן</string>
-    <string name="rav_none">יעצט איז נישטא קיין ענטפער צו סעיוון. ווען אייערע רעקארדס ברענגען אויף א שאלה וואס די עפ קען סעיוון איר ענטפער, וועט זי שטיין דא.</string>
     <string name="rav_answered">דעם רב׳ס תשובות</string>
     <string name="rav_note">ביז דער רב ענטפערט, האלט די עפ ווי עס איז יעצט. פרעגט אים, און קלויבט אויס וואס ער האט געזאגט.</string>
     <string name="rav_changed">געטוישט לויט דעם רב׳ס תשובה</string>
@@ -371,9 +400,6 @@
     <string name="missing_bedikah_moves">אויב נישט, רוקט זיך ליל טבילה.</string>
     <string name="missing_bedikah_recount">אויב נישט, הייבן זיך די זיבן ריינע טעג אן פון דאס ניי.</string>
     <string name="rav_question_next_thirtieth">דער קומענדיגער ל׳, נאך מער ווי איין חודש אן ל׳</string>
-    <string name="rav_question_long_cycles_after_a_pause">לאנגע אדער קורצע וועגן, נאך א הריון, לידה אדער מפלה</string>
-    <string name="rav_question_months_after_a_birth">די כ״ד חדשים נאך א לידה, מיט א חודש העיבור מיטגערעכנט</string>
-    <string name="rav_question_yom_tov_for_a_visitor">יום טוב וואס מען האלט נאר אין ארץ ישראל אדער נאר אין חו״ל</string>
     <string name="rav_answer_each_time">דער רב וויל מען זאל אים פרעגן יעדעס מאל</string>
     <string name="rav_other">אנדערע שאלות</string>
     <string name="kavua_in_doubt">א ספק: מען היט אויך אפ די עונה בינונית</string>
@@ -436,6 +462,12 @@
     <string name="rule_vestos_long_cycles_short">לענג פון וועג</string>
     <string name="option_always_kept">שטענדיג; נאר א וסת קבוע עוקר׳ט עס</string>
     <string name="option_always_kept_short">שטענדיג</string>
+    <string name="rule_vestos_long_cycles_after_a_pause">לאנגע אדער קורצע וועגן, נאך א הריון, לידה אדער הפלה</string>
+    <string name="rule_vestos_long_cycles_after_a_pause_short">וועגן נאך א לידה</string>
+    <string name="option_kept_again">מען היט נאכאמאל אפ די עונה בינונית</string>
+    <string name="option_kept_again_short">היט נאכאמאל אפ</string>
+    <string name="option_stays_set_aside">מען היט נאכאלץ נישט אפ די עונה בינונית</string>
+    <string name="option_stays_set_aside_short">נאכאלץ נישט</string>
     <string name="option_after_three_long">נישט נאך דריי וועגן לענגער ווי ל״א טעג</string>
     <string name="option_after_three_long_short">ביז דריי לענגער ווי ל״א</string>
     <string name="option_two_days_away">נישט נאך דריי וועגן צוויי טעג אדער מער ווייט פון טאג ל׳</string>
@@ -474,6 +506,8 @@
     <string name="option_onahs_from_end_of_flow_short">אין עונות, פונעם הפסק טהרה</string>
     <string name="rule_vestos_longer_interval">א לענגערע הפלגה נאך א קורצערע</string>
     <string name="rule_vestos_longer_interval_short">לענגערע הפלגה</string>
+    <string name="rule_vestos_equal_onahs">דריי הפלגות גלייך אין עונות, נישט אין טעג</string>
+    <string name="rule_vestos_equal_onahs_short">גלייך אין עונות</string>
     <string name="option_until_passed">מען היט אפ ביז עס קומט א הפלגה וואס איז אזוי לאנג אדער לענגער</string>
     <string name="option_until_passed_short">ביז אזוי לאנג אדער לענגער</string>
     <string name="option_at_most_three_shorter">מען היט אפ ביז דריי קורצערע הפלגות</string>
@@ -500,6 +534,10 @@
     <string name="option_resume_with_first_period_short">ווי געווענליך</string>
     <string name="rule_separation_hefsek_earliest_day">דער פריסטער טאג פאר א הפסק טהרה</string>
     <string name="rule_separation_hefsek_earliest_day_short">פריסטער טאג פאר הפסק טהרה</string>
+    <string name="rule_separation_hefsek_after_sunset">דער טאג וואס א הפסק טהרה נאך שקיעה ציילט זיך פאר</string>
+    <string name="rule_separation_hefsek_after_sunset_short">הפסק נאך שקיעה</string>
+    <string name="option_earlier_day_13_and_a_half_minutes">דער טאג פריער, ביז 13.5 מינוט זמניות נאך שקיעה</string>
+    <string name="option_earlier_day_13_and_a_half_minutes_short">ביז 13.5 מינוט</string>
     <string name="option_day_5">טאג ה׳ פון דער ראיה</string>
     <string name="option_day_5_short">טאג ה׳</string>
     <string name="option_day_4">טאג ד׳ פון דער ראיה</string>
@@ -578,6 +616,7 @@
     <string name="notify_separated_shabbos">אפגעשיידט גאנץ שבת</string>
     <string name="notify_separated_yomtov">אפגעשיידט גאנץ יום טוב</string>
     <string name="notify_separated_part">אפגעשיידט פון %1$s ביז %2$s</string>
+    <string name="notify_bedikah_in_part">מותר, אבער פון %1$s ביז %2$s, נאר אויב די בדיקה איז ריין</string>
     <string name="notify_hefsek_before_candles">הפסק טהרה פאר ליכט צינדן</string>
     <string name="yomtov">יום טוב</string>
     <string name="motzei_yom_tov">מוצאי יום טוב</string>
@@ -721,12 +760,16 @@
     <string name="why_yom_hachodesh_carried">[יום החודש](yom_hachodesh): די [ראיה](sighting) %1$s, נאכאמאל געהאלטן ווייל דער דאטום איז געפאלן בעת א שפעטערער ראיה</string>
     <string name="why_kavua">[וסת קבוע](vest_kavua): %1$s</string>
     <string name="status_bedikah_needed">מ׳דארף א בדיקה נאך דער עונה</string>
+    <string name="status_bedikah_first">מ׳דארף א בדיקה אין דער עונה</string>
+    <string name="onah_bedikah_alone">נאר א בדיקה</string>
     <string name="status_bedikah_best_on">מ׳דארף א בדיקה נאך דער עונה · מען קען שוין יעצט, בעסער %1$s, בייטאג</string>
     <string name="status_kavua_suggested">א סדר קען זיין א וסת קבוע · זעהט אין סעטינגס</string>
     <string name="kavua_line">%1$s · %2$s</string>
     <string name="kavua_haflagah">יעדע %1$s טעג</string>
     <string name="kavua_haflagah_onahs">יעדע %1$s עונות</string>
+    <string name="kavua_day_and_night">לסירוגין בייטאג און ביינאכט</string>
     <string name="kavua_hachodesh">טאג %1$s פון יעדן אידישן חודש</string>
+    <string name="kavua_rosh_chodesh">יעדן ראש חודש, ביידע טעג ווען עס זענען דא צוויי</string>
     <string name="kavua_weekday">דער זעלבער וואכנטאג יעדע %1$s וואכן</string>
     <string name="kavua_sirug">טאג %1$s פון יעדן צווייטן אידישן חודש</string>
     <string name="kavua_dilug_haflagah">הפלגות פון %1$s טעג, טוישן זיך מיט %2$s יעדעס מאל</string>
@@ -751,14 +794,19 @@
     <string name="entry_counts_explain">אויסלעשן נאר אויב דער רב האט געזאגט, למשל ווען זי זעהט בלוט פון א מעדיצינישער סיבה.</string>
     <string name="status_prepare_shabbos">ליל טבילה איז שבת: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="status_prepare_yomtov">ליל טבילה איז יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
+    <string name="status_prepare_second_night">ליל טבילה איז די צווייטע נאכט יום טוב: גרייט זיך צו ערשט יענע נאכט, אינדערהיים, שטילערהייט, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="slot_morning">אינדערפרי</string>
     <string name="morning_bedikah">בדיקה אינדערפרי</string>
     <string name="slot_before_sunset">פאר שקיעה</string>
     <string name="slot_after_onah">נאך דער עונה</string>
+    <string name="slot_in_onah">אין דער עונה</string>
+    <string name="slot_before_mikvah">פאר די טבילה</string>
     <string name="notif_bedikah_lead">בדיקה פאר שקיעה</string>
     <string name="notify_bedikah_sunset">בדיקה פאר שקיעה, %2$s · טאג %1$s פון 7</string>
     <string name="notify_bedikah_after_onah">בדיקה נאך דער עונה</string>
+    <string name="notify_bedikah_in_onah">בדיקה אין דער עונה</string>
     <string name="notify_prepare_mikvah">ליל טבילה: %1$s. גרייט זיך צו פאר ליכט צינדן און זעהט נאך די מקוה׳ס שעות.</string>
+    <string name="notify_prepare_mikvah_that_night">ליל טבילה: %1$s. גרייט זיך צו ערשט יענע נאכט, אינדערהיים, שטילערהייט, און זעהט נאך די מקוה׳ס שעות.</string>
     <string name="notify_done">געטון</string>
     <string name="bedikah_week">די וואך</string>
     <string name="bedikah_week_day">טאג %1$s · %2$s</string>
@@ -776,6 +824,7 @@
     <string name="status_prepare_after_yomtov">ליל טבילה איז מוצאי יום טוב: גרייט זיך צו פאר ליכט צינדן, און זעהט נאך די מקוה׳ס שעות</string>
     <string name="status_bedikah_missing">קיין בדיקה נישט פארשריבן אויף טאג %1$s פון 7</string>
     <string name="status_for_rav">%1$s · פרעגט א רב</string>
+    <string name="status_check_before_mikvah">%1$s · זייט בודק פאר די טבילה</string>
     <string name="bedikah_after_sunset">%1$s · נאך שקיעה</string>
     <string name="source_label">מקור</string>
     <string name="source_missing_30th">געזעהן אום ל׳, און דער חודש דערנאך איז חסר</string>
@@ -799,6 +848,8 @@
     <string name="source_mikvah_night_onah">ליל טבילה אויף אן עונה</string>
     <string name="source_mikvah_night_onah_ruling">ווען דעם וסת׳ס אייגענע עונה, די עונת אור זרוע פאר איר, אדער די נאכט פון טאג ל׳ אדער ל״א פאלט אויף ליל טבילה, טובל׳ט זי די קומענדיגע נאכט וואס האט נישט אזא עונה. ווען נאר די נאכט פון טאג ל׳ שטופט עס אפ, נאך א ראיה וואס האט זיך אנגעהויבן בייטאג, שרייבט די עפ צו פרעגן א רב. אזוי איז חסידיש אויפגעשטעלט; ביי אייגענע קען ליל טבילה בלייבן און מען האלט זיך אפ יענע נאכט. אן אפגעשטופטע ליל טבילה מעג פאלן פרייטאג צו נאכט אדער יום טוב צו נאכט, ווייל זי האט נישט געקענט טובל זיין פריער; זי גרייט זיך צו פאר ליכט צינדן.</string>
     <string name="source_mikvah_night_onah_citation">בנה ביתך יח, ה; יא, יג; יח, הערה טו (טאג ל׳ נאך א ראיה בייטאג); נטעי גבריאל, נדה צא, ח און פרק צב (אור זרוע, און טאג ל״א); חוות דעת קפד, ביאורים יג; סדרי טהרה קפד, ס״ק יד; בינת אדם; חתם סופר יו״ד קע, קעט; חכמת אדם קח, ז. כנסת יחזקאל לג איז מתיר צו טובל זיין יענע נאכט. פרייטאג צו נאכט: בנה ביתך יח, ד און הערה יא*; רמ״א יו״ד קצז, ב. יום טוב צו נאכט: נטעי גבריאל, יום טוב לב, טו; בנה ביתך יח, הערה יב, שרייבט צו פרעגן א רב.</string>
+    <string name="source_mikvah_night_onah_moves_one_night_ruling">ווען דעם וסת׳ס אייגענע עונה, אדער די נאכט פון טאג ל׳, פאלט אויף ליל טבילה, ווערט ליל טבילה אפגעשטופט נאר איין נאכט. אויב די קומענדיגע נאכט איז פרייטאג צו נאכט, אדער עס וואלט נאכאמאל געווארן אפגעשטופט, טובל׳ט זי אין צייט און מען האלט זיך אפ דעם ליל טבילה. אזוי איז חב״ד אויפגעשטעלט.</string>
+    <string name="source_mikvah_night_onah_moves_one_night_citation">טהרה כהלכה כד, קט.</string>
     <string name="source_during_the_onah">וואס איז אסור אין אן עונה</string>
     <string name="source_during_the_onah_affection_a_stringency_ruling">אין אן עונה, און אויך אין דער עונת אור זרוע ביי די וואס האלטן זי, איז אסור תשמיש, מען שלאפט נישט אין איין בעט, און מען היט זיך פון שחוק וקלות ראש. חיבוק ונישוק איז נישט אסור, אבער ווער עס איז זיך מחמיר דערין, תבוא עליו ברכה. די איבעריגע הרחקות פון די נדה טעג דארף מען נישט.</string>
     <string name="source_during_the_onah_affection_a_stringency_citation">בנה ביתך יא, א. חיבוק ונישוק א חומרא, און איין בעט: קיצור דיני טהרה ט, ב; שו״ע הרב יו״ד קפד, ס״ק ו; ש״ך קפד, ו. אסור: ט״ז קפד, ג. מותר: בית יוסף.</string>
@@ -839,7 +890,7 @@
     <string name="term_or_zarua">די [עונה](onah) פאר א וסת עונה, וואס מען היט אויך אפ, לויטן אור זרוע (א ראשון). אויב די וסת איז ביים טאג, היט מען אויך אפ די נאכט פארדעם. צי מען היט עס אפ, און פאר וועלכע וסתות, גייט לויט אייער [מנהג](minhag).</string>
     <string name="term_bedikah_onah">ווען ביי [בדיקות](bedikah) האט מען געפונען בלוט א געוויסע צייט פאר די וסת, דריי מאל, היטן טייל פוסקים אויך אפ די [עונה](onah) אזוי פיל פאר יעדן וסת. די עפ ווייזט עס נאר ווען אייער [מנהג](minhag) היט עס אפ.</string>
     <string name="term_bein_hashmashos">די צייט נאך שקיעה, ווען ס׳איז א ספק צי ס׳איז נאך טאג אדער שוין נאכט. וועלכע מינוטן רעכענען זיך בין השמשות, גייט לויט אייער [מנהג](minhag). ווען [זי האט געזעהן](sighting) דעמאלט, ווערט עס גערעכנט ווי ביינאכט; וואו דער מנהג לאזט עס איבער פארן רב, זאגט די עפ צו פרעגן א [רב](rav).</string>
-    <string name="term_vestos_paused">נאך א לידה אדער א הפלה, און ביי א הריון פון ווען אייער מנהג זאגט, הערט די עפ אויף צו רעכענען [וסתות](vestos) ביז דער קומענדיגער [ראיה](sighting). נאך א הפלה פרעגט א [רב](rav) וואס אפצוהיטן ביז דעמאלט.</string>
+    <string name="term_vestos_paused">נאך א לידה אדער א הפלה, און ביי א הריון פון ווען אייער מנהג זאגט, הערט די עפ אויף צו רעכענען [וסתות](vestos) ביז דער קומענדיגער [ראיה](sighting). לויט אייער מנהג קען א וסת קבוע פון א דאטום אדער פון א טאג אין דער וואך זיך אנהייבן פריער.</string>
     <string name="term_zmanim">די הלכה׳דיגע צייטן פון טאג, ווי [עלות השחר](dawn), שקיעה און [צאת הכוכבים](nightfall), לויט אייער ארט. דער קאלענדאר רעכנט לויט זיי די [עונות](onah), דעם [הפסק טהרה](hefsek) און [ליל טבילה](mikvah_night).</string>
     <string name="term_nightfall">ווען דריי שטערן ווייזן זיך ארויס, דער אנהייב פון נאכט על פי הלכה. [ליל טבילה](mikvah_night) און דער סוף פון [די זיבן ריינע טעג](seven_clean_days) רעכענען זיך דערפון. ווי לאנג נאך שקיעה, גייט לויט אייער [מנהג](minhag); מען קען עס טוישן אין די סעטינגס, אונטער זמנים.</string>
     <string name="term_candle_lighting">די צייט ווען מען צינדט ליכט שבת און יום טוב, פאר שקיעה. אום די ערבים מאכט מען פאר דעם [הפסק טהרה](hefsek), און אויך די הכנה צו [טבילה](mikvah).</string>
@@ -936,7 +987,7 @@
     <string name="how_to_pregnancy">פארשרייבן א הריון אדער א לידה</string>
     <string name="how_to_pregnancy_1">דריקט "מער…" און קלויבט "הריון", "לידה" אדער "הפלה"</string>
     <string name="how_to_pregnancy_2">קוקט איבער דעם טאג און די צייט, און דריקט "סעיוו"</string>
-    <string name="how_to_pregnancy_note">נאך א לידה אדער א הפלה הערט די עפ אויף צו רעכענען [וסתות](vestos); ביי א הריון הערט עס אויף ווען אייער מנהג זאגט. עס הייבט זיך צוריק אן מיט דער קומענדיגער ראיה. נאך א הפלה פרעגט דעם [רב](rav) וואס מען דארף אפהיטן ביז דעמאלט.</string>
+    <string name="how_to_pregnancy_note">נאך א לידה אדער א הפלה הערט די עפ אויף צו רעכענען [וסתות](vestos); ביי א הריון הערט עס אויף ווען אייער מנהג זאגט. עס הייבט זיך צוריק אן מיט דער קומענדיגער ראיה. לויט אייער מנהג קען א וסת קבוע פון א דאטום אדער פון א טאג אין דער וואך זיך אנהייבן פריער.</string>
 
     <string name="how_to_calendar">וואס מען זעהט אינעם קאלענדאר</string>
     <string name="how_to_colors">קאלירן</string>

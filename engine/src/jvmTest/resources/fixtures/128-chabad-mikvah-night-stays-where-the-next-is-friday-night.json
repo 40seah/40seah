@@ -1,0 +1,27 @@
+{
+  "name": "Chabad: mikvah night in the onah of her vest, before Friday night",
+  "notes": "Synthetic. The date of the period of the night of 26 January, 19 Shevat, comes again on Thursday night 25 February 2027, 19 Adar I. A flow a rav said sets no vestos puts mikvah night there. It is not postponed to Friday night: she immerses, and they stay apart that night (Taharah Kehalachah 24:109, p. 664). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-02-19", "2027-02-28"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T22:00" },
+    { "type": "sighting", "at": "2027-01-26T22:00" },
+    { "type": "hefsek", "at": "2027-02-03T16:00" },
+    { "type": "mikvah", "at": "2027-02-10T20:30" },
+    { "type": "sighting", "at": "2027-02-12T10:00", "countsForVestos": false },
+    { "type": "hefsek", "at": "2027-02-18T16:00" }
+  ],
+  "expect": {
+    "mikvahNight": "2027-02-25",
+    "onahs": {
+      "night of 2027-02-25": [
+        "hachodesh"
+      ]
+    },
+    "flags": [
+      "vest-on-mikvah-night"
+    ],
+    "questions": []
+  }
+}

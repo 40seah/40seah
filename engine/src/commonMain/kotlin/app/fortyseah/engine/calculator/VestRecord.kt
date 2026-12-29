@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.FindingsSetAVest
 import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.KavuaWithin24Months
+import app.fortyseah.engine.rules.MonthsAfterBirth
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.VestosPause
@@ -16,8 +17,6 @@ import app.fortyseah.places.Place
 import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.dayNumberOn
-import app.fortyseah.zmanim.plusHebrewMonths
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlin.time.Instant
@@ -27,11 +26,12 @@ internal class Flow(
     val start: OnahSlot,
     /** Where the period it is in began: bleeding again before its seven clean days are over is still of it. */
     val period: OnahSlot,
-    /** A birth or miscarriage began it. */
-    val ofBirth: Boolean,
     /** The first day a hefsek could end it. */
     private val earliestHefsek: LocalDate,
 ) {
+    /** Of a birth or a miscarriage, which began it or came in it. */
+    var ofBirth: Boolean = false
+
     /** The day of the hefsek that ended it, also one that did not count for the period. */
     var hefsek: LocalDate? = null
         private set
@@ -91,7 +91,7 @@ internal class Pause(
 ) : Stretch(from) {
     /**
      * After a birth, the end of its months: vestos stay stopped until the first period after it, but a vest kavua
-     * of a date is expected again from it (Code of Jewish Family Purity, p. 75).
+     * of a date or a weekday is expected again from it (Code of Jewish Family Purity, p. 75).
      */
     var exemptUntil: OnahSlot? = null
 
@@ -101,8 +101,24 @@ internal class Pause(
      */
     var kavuaUntil: OnahSlot? = null
 
-    /** From when a vest kavua of a date is expected again, if not from the first period after it. */
+    /** From when a vest kavua of a date or a weekday is expected again, if not from the first period after it. */
     val datesFrom: OnahSlot? get() = exemptUntil ?: kavuaUntil
+
+    /** Where one of a date or a weekday is kept all the same: from a miscarriage, until another pregnancy stops it. */
+    private val datesKept = mutableListOf<Stretch>()
+
+    fun keepDates(from: OnahSlot) {
+        datesKept += Stretch(from)
+    }
+
+    /** From [from], or sooner where a pregnancy was to stop them sooner. */
+    fun stopDates(from: OnahSlot) {
+        datesKept.lastOrNull()?.run { until = until?.coerceAtMost(from) ?: from }
+    }
+
+    /** Whether a vest kavua of a date or a weekday is stopped on [slot]. */
+    fun stopsDatesOn(slot: OnahSlot): Boolean =
+        slot in this && datesFrom.let { it == null || slot < it } && datesKept.none { slot in it }
 }
 
 /** The flow before the [j]th source, unless a pause comes between; blood on a bedikah is counted from none. */
@@ -179,9 +195,16 @@ internal class VestRecord(
 
     fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
 
-    /** A birth or a miscarriage: vestos stop from it, and its months are counted by the setting. */
-    fun birth(item: EntryMoment) {
+    /**
+     * A birth or a miscarriage, in the flow in progress: vestos stop from it, and the months after it are counted by the
+     * setting. A miscarriage is on a day of the pregnancy counted from [mikvahDay], that of her last period, if known.
+     */
+    fun birth(
+        item: EntryMoment,
+        mikvahDay: LocalDate?,
+    ) {
         val e = item.entry
+        flows.last().ofBirth = true
         // A pregnancy that has not stopped them yet never will.
         openPause?.takeIf { it.from > item.slot }?.let(pauses::remove)
         // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
@@ -192,21 +215,25 @@ internal class VestRecord(
             paused = paused?.copy(by = e.type)
         }
         awaitingResume = true
-        // The months after a birth: exempt, or a vest kavua set in them ends with them.
-        val months = ves.afterBirth.months
-        if (e.type == EntryType.BIRTH && months != null) {
-            // Only where they reach a leap year's Adar does the leap month matter. Adar I is just before
-            // Adar II, so an Adar II up to a month past them stands for either; one in the birth's month not.
-            val leap =
-                (1..months + 1).any {
-                    clock.hebrewDate(item.slot.dayDate.plusHebrewMonths(it)).month == HebrewMonth.ADAR_II
-                }
-            if (leap) flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, e.at, e.id)
-            val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(months), item.slot.onah)
-            if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
-            nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
-            if (ves.afterBirth == AfterBirth.KAVUA_WITHIN_24_MONTHS) pauses.last().kavuaUntil = end
+        val pause = pauses.last()
+        pause.stopDates(item.slot)
+        if (e.type == EntryType.BIRTH || ves.afterMiscarriage.isLikeABirth(mikvahDay?.dayNumberOn(item.slot.dayDate))) {
+            if (ves.afterBirth.hasMonths) nursingMonths(item)
+        } else if (pause.datesFrom == null) {
+            // Within the months after a birth, they go on (NG Niddah 112:6).
+            pause.keepDates(item.slot)
         }
+    }
+
+    /** The months after the birth [item] is: exempt, or a vest kavua set in them ends with them. */
+    private fun nursingMonths(item: EntryMoment) {
+        // Its question is only of a leap month, with which the two ways end them in different months.
+        val ends = MonthsAfterBirth.entries.map { clock.hebrewDate(it.end(item.slot.dayDate)).month }
+        if (ends.distinct().size > 1) flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, item.entry.at, item.entry.id)
+        val end = OnahSlot(ves.monthsAfterBirth.end(item.slot.dayDate), item.slot.onah)
+        if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
+        nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
+        if (ves.afterBirth == AfterBirth.KAVUA_WITHIN_24_MONTHS) pauses.last().kavuaUntil = end
     }
 
     /** A pregnancy: vestos stop from it, or by the setting from some time after [lastMikvahDate]. */
@@ -216,7 +243,9 @@ internal class VestRecord(
     ) {
         // By the setting, from some months or days after the last mikvah, or from the entry if later.
         val from = ves.pregnancyStops.from?.let { from -> lastMikvahDate?.let { OnahSlot(from(it), Onah.NIGHT) } }
-        pause(item, maxOf(item.slot, from ?: item.slot))
+        val stopsFrom = maxOf(item.slot, from ?: item.slot)
+        openPause?.stopDates(stopsFrom)
+        pause(item, stopsFrom)
         pregnancies += item.slot
     }
 
@@ -242,14 +271,17 @@ internal class VestRecord(
         }
     }
 
+    /** Whether the period begun at [period] was one: a birth, a miscarriage or a flow that set vestos, not a stain alone. */
+    fun isMoreThanAStain(period: OnahSlot): Boolean =
+        flows.any { it.ofBirth && it.period == period } || sources.any { !it.keptOnce && it.flow.period == period }
+
     /** [onset] begins another flow, in the period begun at [period], which a hefsek could end from [earliestHefsek]. */
     fun beginFlow(
         onset: EntryMoment,
         period: OnahSlot,
         earliestHefsek: LocalDate,
     ) {
-        val type = onset.entry.type
-        flows += Flow(onset.slot, period, type == EntryType.BIRTH || type == EntryType.MISCARRIAGE, earliestHefsek)
+        flows += Flow(onset.slot, period, earliestHefsek)
     }
 
     /** Sets vestos from [onset], the start of the bleeding of the flow in progress, unless it sets none. */
@@ -343,9 +375,7 @@ internal class VestRecord(
                     keptOnce = false,
                     place = e.place,
                     lechumraBy =
-                        RavQuestion.FINDINGS_SET_A_VEST.takeIf {
-                            ves.findingsSetAVest == FindingsSetAVest.LECHUMRA
-                        },
+                        RavQuestion.FINDINGS_SET_A_VEST.takeIf { ves.findingsSetAVest != FindingsSetAVest.FULL },
                     fromFindings = true,
                 )
         }

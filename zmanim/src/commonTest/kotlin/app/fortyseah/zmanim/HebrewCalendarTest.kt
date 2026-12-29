@@ -64,6 +64,19 @@ class HebrewCalendarTest {
     }
 
     @Test
+    fun aDayYearsLaterIsTheSameHebrewDate() {
+        fun twoYearsAfter(
+            month: HebrewMonth,
+            day: Int,
+        ) = zmanim.hebrewDate(JewishDate(5785, month, day).gregorianLocalDate.plusHebrewYears(2))
+        // 5787 is a leap year, and 5785 and 5786 are not. An Adar becomes Adar II.
+        assertEquals(HebrewLocalDate(5787, HebrewMonth.ADAR_II, 14), twoYearsAfter(HebrewMonth.ADAR, 14))
+        assertEquals(HebrewLocalDate(5787, HebrewMonth.NISSAN, 1), twoYearsAfter(HebrewMonth.NISSAN, 1))
+        // A 30th stays one where that month has it, whatever the months between have.
+        assertEquals(HebrewLocalDate(5787, HebrewMonth.KISLEV, 30), twoYearsAfter(HebrewMonth.KISLEV, 30))
+    }
+
+    @Test
     fun hebrewNumeralsOfDaysAndYears() {
         val days = mapOf(1 to "א׳", 10 to "י׳", 11 to "י״א", 15 to "ט״ו", 16 to "ט״ז", 29 to "כ״ט", 30 to "ל׳")
         days.forEach { (day, letters) -> assertEquals(letters, hebrewNumeral(day)) }

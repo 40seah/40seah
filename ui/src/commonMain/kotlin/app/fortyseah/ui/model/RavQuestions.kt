@@ -15,14 +15,9 @@ data class RavPage(
     val raised: List<RavQuestion>,
     val others: List<RavQuestion>,
     val answered: Map<RavQuestion, String>,
-) {
-    val isEmpty get() = raised.isEmpty() && others.isEmpty() && answered.isEmpty()
-}
+)
 
-/**
- * Lists the questions [raised] now, then every rule [settings] leave to her rav not yet answered; a question with no
- * rule of its own is listed only when it is raised.
- */
+/** Lists the questions [raised] now, then every rule [settings] leave to her rav not yet answered. */
 fun ravPage(
     raised: List<RavQuestion>,
     settings: HalachicSettings,

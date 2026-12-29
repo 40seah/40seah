@@ -46,7 +46,6 @@ class PresetTableTest {
         val generalAshkenazi =
             setOf(
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
-                RavQuestion.MONTHS_AFTER_A_BIRTH,
                 RavLine.HEFSEK_AFTER_SUNSET,
                 RavLine.ONAH_BEGINS_SOONER,
             )
@@ -70,20 +69,17 @@ class PresetTableTest {
                 PresetId.MORDECHAI_WILLIG to generalAshkenazi,
                 PresetId.CHABAD to
                     setOf(
-                        RavQuestion.MOVED_ONTO_YOM_TOV,
                         RavQuestion.YOM_TOV_FOR_A_VISITOR,
                         RavLine.ONAH_BEGINS_SOONER,
                         RavLine.STEPPING_PATTERNS,
                     ),
                 PresetId.SHULCHAN_ARUCH to shulchanAruch,
                 PresetId.OVADIA_YOSEF to
-                    shulchanAruch + RavQuestion.LONG_CYCLES_AFTER_A_PAUSE + RavLine.HEFSEK_AFTER_SUNSET,
+                    shulchanAruch + RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
                 PresetId.MORDECHAI_ELIYAHU to
                     setOf(
                         RavQuestion.SIGHTING_AFTER_SUNSET,
-                        RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
                         RavQuestion.MISSED_BEDIKAH_DAY,
-                        RavQuestion.FINDINGS_SET_A_VEST,
                     ),
             ),
             PresetId.bases.associateWith { Presets.table.leftToRav(it) },

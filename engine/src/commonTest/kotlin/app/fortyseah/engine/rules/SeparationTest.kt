@@ -1,5 +1,7 @@
 package app.fortyseah.engine.rules
 
+import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
@@ -15,6 +17,7 @@ import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.testing.sevenDaysCheckedOn
 import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.sunset
 import app.fortyseah.zmanim.Dawn
@@ -33,6 +36,7 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 /** Niddah days, hefsek, the seven days and the mikvah. Sunday 3 January 2027 starts most histories. */
 class SeparationTest {
@@ -55,6 +59,10 @@ class SeparationTest {
     private val fromSunrise = customSeparation { it.copy(bedikahFrom = BedikahFrom.SUNRISE) }
 
     private fun Timeline.kinds() = periods.map { it.kind }
+
+    private fun Timeline.dayOne() = cycles.single().sevenDays.first()
+
+    private fun Timeline.lastOfSeven() = cycles.single().sevenDays.last()
 
     @Test
     fun aWholeCycleRunsNiddahSevenDaysBeforeMikvahAndPermitted() {
@@ -124,10 +132,7 @@ class SeparationTest {
             assertEquals(emptyList(), t.flagKinds(), preset.key)
             assertEquals(
                 LocalDate(2027, 1, 9),
-                t.cycles
-                    .single()
-                    .sevenDays
-                    .first(),
+                t.dayOne(),
                 preset.key,
             )
         }
@@ -141,7 +146,6 @@ class SeparationTest {
                 PresetId.CHASSIDISH,
                 PresetId.GENERAL_ASHKENAZI,
                 PresetId.MORDECHAI_WILLIG,
-                PresetId.OVADIA_YOSEF,
             )
         val h = History()
         h.sighting("2027-01-03T10:00")
@@ -152,13 +156,47 @@ class SeparationTest {
             assertEquals(listOf(flag), t.flagKinds(), preset.key)
             assertEquals(
                 LocalDate(2027, 1, 9),
-                t.cycles
-                    .single()
-                    .sevenDays
-                    .first(),
+                t.dayOne(),
                 preset.key,
             )
         }
+    }
+
+    @Test
+    fun forROvadiaYosefAHefsekJustAfterSunsetCountsForTheDayThatEnded() {
+        // TH 2, p. רפז: up to 13.5 seasonal minutes, "שתספור שבעה נקיים החל מיום המחרת". Synthetic.
+        val roy = Presets.of(PresetId.OVADIA_YOSEF)
+        val thursday = LocalDate(2027, 1, 7)
+        val last = checkNotNull(startingClock.threeQuartersOfAMilAfterSunset(thursday, brooklyn))
+
+        fun madeAt(
+            at: Instant,
+            settings: HalachicSettings = roy,
+        ): Timeline {
+            val h = History().apply { sighting("2027-01-03T10:00") }
+            h.entries += Entry("h", EntryType.HEFSEK, at, brooklyn)
+            val snapshot = Engine.snapshot(h.entries, settings, brooklyn, at)
+            val t = h.timeline("2027-01-01", "2027-01-20", settings)
+            val counts = t.cycles.single().hefsekDate
+            if (counts != null) assertEquals(counts, snapshot.entryDate(EntryType.HEFSEK, at, brooklyn), "$at")
+            return t
+        }
+
+        for (at in listOf(sunset(thursday) + 1.minutes, last)) {
+            val counted = madeAt(at)
+            assertEquals(LocalDate(2027, 1, 8), counted.dayOne(), "$at")
+            assertEquals(emptyList(), counted.flagKinds(), "$at")
+        }
+        val late = madeAt(last + 1.seconds)
+        assertEquals(LocalDate(2027, 1, 9), late.dayOne())
+        assertEquals(listOf(FlagKind.HEFSEK_AFTER_SUNSET), late.flagKinds(), "with nothing to ask")
+        assertEquals(LocalDate(2027, 1, 9), madeAt(last, Presets.of(PresetId.SHULCHAN_ARUCH)).dayOne())
+        // Of the day before the earliest it would be too early, though a little later it is of the earliest: so it is.
+        val onTheEarliest = madeAt(sunset(LocalDate(2027, 1, 5)) + 5.minutes)
+        assertEquals(LocalDate(2027, 1, 7), onTheEarliest.dayOne())
+        assertEquals(listOf(FlagKind.HEFSEK_AFTER_SUNSET), onTheEarliest.flagKinds())
+        val tooEarly = madeAt(sunset(LocalDate(2027, 1, 4)) + 5.minutes)
+        assertEquals(listOf(FlagKind.HEFSEK_TOO_EARLY), tooEarly.flagKinds())
     }
 
     @Test
@@ -312,10 +350,7 @@ class SeparationTest {
         val t = h.timeline("2027-10-01", "2027-10-20")
         assertEquals(
             LocalDate(2027, 10, 15),
-            t.cycles
-                .single()
-                .sevenDays
-                .last(),
+            t.lastOfSeven(),
         )
         // Tevilah in its time is done on Yom Tov (YD 197:2): no flag, and she prepares on Friday, its eve.
         assertTrue(t.flagKinds().none { it.name.startsWith("MIKVAH_NIGHT") })
@@ -424,20 +459,14 @@ class SeparationTest {
             LocalDate(2027, 1, 15),
             h
                 .timeline("2027-01-01", "2027-01-31")
-                .cycles
-                .single()
-                .sevenDays
-                .last(),
+                .lastOfSeven(),
         )
         h.bedikah("2027-01-14T15:00")
         assertEquals(
             LocalDate(2027, 1, 14),
             h
                 .timeline("2027-01-01", "2027-01-31")
-                .cycles
-                .single()
-                .sevenDays
-                .last(),
+                .lastOfSeven(),
         )
         // The days between with no bedikah are said until mikvah night, the latest first.
         assertEquals(
@@ -616,10 +645,7 @@ class SeparationTest {
             LocalDate(2027, 1, 9),
             h
                 .timeline("2027-01-01", "2027-01-31", fromSunrise)
-                .cycles
-                .single()
-                .sevenDays
-                .first(),
+                .dayOne(),
         )
         assertEquals(
             MissingBedikah(
@@ -693,10 +719,7 @@ class SeparationTest {
         h.entries -= estimate
         assertEquals(
             LocalDate(2027, 1, 8),
-            withEstimate.cycles
-                .single()
-                .sevenDays
-                .first(),
+            withEstimate.dayOne(),
         )
         // Day 1 then counts as missed, and the new day 7, 15 January, has only a bedikah after sunset: Today names it.
         h.bedikah("2027-01-09T09:00")
@@ -756,6 +779,80 @@ class SeparationTest {
             }
         val recount = h.timeline(Presets.of(PresetId.OVADIA_YOSEF), LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
         assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 15)).toList(), recount.cycles.single().sevenDays)
+    }
+
+    /** R. Mordechai Eliyahu's, for a woman reminded of day 7 alone, as a day between is said after it. */
+    private val rme =
+        Presets.of(PresetId.MORDECHAI_ELIYAHU).copy(bedikos = BedikahPlan(mapOf(7 to setOf(BedikahTime.MORNING))))
+
+    private fun lastDayOf(h: History) = h.timeline("2027-01-01", "2027-01-31", rme).lastOfSeven()
+
+    /** "כיון שלא עבר בין בדיקה לבדיקה יותר מחמישה ימים": DTH 14, question א, p. 191 [187]. */
+    @Test
+    fun forRMordechaiEliyahuAMissedDaySevenIsMadeUpThatNightWhenSheCheckedWithinFiveDays() {
+        val h = sevenDaysCheckedOn("2027-01-09", "2027-01-11")
+
+        fun missing(at: String) = h.status(at, rme).missingBedikah
+        val checkFirst = MissingBedikah(7, asked = false, LocalDate(2027, 1, 15), checkFirst = true)
+        assertEquals(checkFirst, missing("2027-01-15T20:00"))
+        assertTrue(StatusLine.BedikahMissing(checkFirst) in h.todayView("2027-01-15T20:00", rme).lines)
+        // It outranks a caution for the whole cycle, of a hefsek after sunset, which put day 7 a day later.
+        val cautioned =
+            sevenDaysCheckedOn(
+                "2027-01-10",
+                "2027-01-12",
+                hefsekAt = "19:00",
+            ).todayView("2027-01-17T12:00", rme)
+        assertTrue(cautioned.lines.any { it is StatusLine.BedikahMissing && it.missing.checkFirst }, "$cautioned")
+        // She has not made it by the end of the day after: more than he permits, so she asks.
+        assertEquals(checkFirst.copy(checkFirst = false, forRav = true), missing("2027-01-16T20:00"))
+        // Said or not, mikvah night stays.
+        h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
+        assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))
+        assertEquals(checkFirst, missing("2027-01-15T20:00"))
+        // Made that night, before midnight or after it, nothing is missing.
+        listOf("2027-01-15T19:00", "2027-01-16T01:00").forEach { night ->
+            val made = h.bedikah(night)
+            assertNull(missing("2027-01-16T02:00"), night)
+            assertEquals(LocalDate(2027, 1, 15), lastDayOf(h))
+            h.entries -= made
+        }
+    }
+
+    @Test
+    fun theCheckBeforeTheMikvahIsSaidBeforeADayOneCountedAsMissedAndBesideACautionAboutTheNight() {
+        // Synthetic: day 1's bedikah came before dawn, so the seven days began a day later, and day 7 is the 16th.
+        val early = sevenDaysCheckedOn("2027-01-10", "2027-01-12").apply { bedikah("2027-01-09T03:00") }
+        val dayOneToo =
+            rme.copy(bedikos = BedikahPlan(listOf(1, 7).associateWith { setOf(BedikahTime.MORNING) }))
+        assertEquals(
+            MissingBedikah(7, asked = false, LocalDate(2027, 1, 16), checkFirst = true),
+            early.status("2027-01-16T20:00", dayOneToo).missingBedikah,
+        )
+        // Tisha B'Av 5789 is put off to the night after Shabbos, 21 July 2029; by this option mikvah night stays.
+        val stays = rme.copy(separation = rme.separation.copy(tishaBavPutOff = TishaBavPutOff.ASK_RAV))
+        val fast =
+            History().apply {
+                sighting("2029-07-09T10:00")
+                hefsek("2029-07-14T15:00")
+                listOf("2029-07-15", "2029-07-17").forEach { bedikah("${it}T09:00") }
+            }
+        val (first, second) = fast.todayView("2029-07-21T22:00", stays).lines
+        assertTrue((first as StatusLine.BedikahMissing).missing.checkFirst)
+        assertTrue((second as StatusLine.Cautioned).caution.onMikvahNight)
+    }
+
+    @Test
+    fun forRMordechaiEliyahuTheSevenDaysStartAgainAfterALongerGapOrAMissedDayOne() {
+        val sixDays = sevenDaysCheckedOn("2027-01-09", "2027-01-10")
+        assertEquals(
+            MissingBedikah(7, asked = true, LocalDate(2027, 1, 15), startsAgain = true),
+            sixDays.status("2027-01-15T20:00", rme).missingBedikah,
+        )
+        sixDays.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
+        assertEquals(LocalDate(2027, 1, 22), lastDayOf(sixDays))
+        val dayOne = sevenDaysCheckedOn("2027-01-11").apply { add(EntryType.MISSED_BEDIKAH, "2027-01-09T12:00") }
+        assertEquals(LocalDate(2027, 1, 16), lastDayOf(dayOne))
     }
 
     @Test
@@ -1031,10 +1128,7 @@ class SeparationTest {
         val t = h.timeline("2027-01-01", "2027-01-20")
         assertEquals(
             LocalDate(2027, 1, 16),
-            t.cycles
-                .single()
-                .sevenDays
-                .last(),
+            t.lastOfSeven(),
         )
         assertEquals("hefsek-3", t.cycles.single().hefsekId)
         assertTrue(FlagKind.HEFSEK_AGAIN in t.flagKinds())
@@ -1099,10 +1193,7 @@ class SeparationTest {
         val whole = sampleSeparation().timeline("2026-11-29", "2027-02-28")
         assertEquals(
             LocalDate(2026, 12, 4),
-            whole.cycles
-                .single()
-                .sevenDays
-                .first(),
+            whole.dayOne(),
         )
         // Also one of the very minute of the hefsek.
         for (failed in listOf("2026-12-03T15:00", "2026-12-03T16:00", "2026-12-03T21:00", "2026-12-04T01:00")) {

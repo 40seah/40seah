@@ -573,15 +573,17 @@ beside its own.
 - `answerName`: a shailah's answer as a choice.
 - `answerState`: a shailah's state on a line of its own, that it waits or its answer.
 - `shailahState`: what a shailah is about with that state, under it on the day card.
-- `onahName`: "Night onah" or "Day onah".
+- `onahName`: "Night onah" or "Day onah", and for an `OnahDetail` whether it asks only for a bedikah.
 - `onahWhen`: a day already in words with its onah, "Wednesday night".
 - `onahOf`: a date's onah by its weekday, "Wednesday night", and the night after Shabbos "Motzei Shabbos".
-- `slotName`: a bedikah's place in the day: "Morning", "Before sunset" or "After onah".
+- `slotName`: a bedikah's place in the day: "Morning", "Before sunset", "After onah" or "Before
+  the mikvah", and for a tick also "During onah".
 - `nightName`, `nightText`: a mikvah's night as she calls it, "Tonight" or "Last night", alone or with its date; null
   for any other night.
 - `askedDayLines`: a day or a mikvah's night the entry screen asks about, and the date to stand under it: "Friday" or
   "Friday night" over "Dec 11", and while they are, "Today", "Tonight" or "Last night" over "Fri, Dec 11".
 - `kavuaText`: a kavua pattern in words.
+- `askedOnly`: that a pattern is kept only lechumra, or asks only for a bedikah; null for a vest kavua in full.
 - `entryDateText`: when an entry is, "Thu, Dec 17, 3:10 AM"; its day alone for a type with no time of its own, and
   "Thursday night, Dec 17" for a mikvah.
 - `textInPlace`: a text and the city its time or day is for, "4:29 PM · Brooklyn, NY": the one way a card names a city;
@@ -794,7 +796,8 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `EntryModel`: the entry on the entry screen, from the press that opens it to its save. It holds the draft, edits,
   ticks and saves it, and keeps its page on the back stack exactly while it is open.
-- `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored.
+- `EntryDraft`: an entry being made, always with a place. `editing` is the saved entry it changes, as stored. `kinds`
+  and `slots` are what a shailah and a bedikah of its moment can be.
 - `asked`: what to ask her about when a new entry was (`WhenWasIt`); while it asks, nothing saves the draft. `saveOn`
   and `saveNow` are her answers that save it, of one of the days or at the press; `pickDate` and `pickClock` answer too.
 - `types`, `hidden`: the type chips the draft offers, leaving out the types not offered now unless the entry is one.
@@ -1275,8 +1278,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   evening on which a Hebrew day's night begins.
 - `dayNumberOn`, `dayNumbered`: the number a date has in a count that starts with this day as day 1, and the date
   that has a number. Halacha counts both days: count forward with these, never with a +1 or -1 of your own.
-- `plusHebrewMonths`: the same Hebrew day some Hebrew months later, a 30th on the 29th once a month had none. Halacha
-  never counts civil months.
+- `plusHebrewMonths`, `plusHebrewYears`: the same Hebrew day some Hebrew months later, a 30th on the 29th once a month
+  had none, or some full years later. Halacha never counts civil months.
 - `civilDays`: the span of one or more civil days. For the start of one day, use `atStartOfDayIn` from
   kotlinx-datetime.
 - `hebrewMonthDays`: the civil days of the Hebrew month a date falls in.
@@ -1302,6 +1305,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   whether a date is Yom Tov in Israel or abroad but not both; `weekdayBy`, the last weekday up to a date; `restTimeOn`,
   the `RestTime` when candles are lit before sunset on a date, or Shabbos or Yom Tov ends on it; `sunDay`, below.
 - `dawnForTheDay`: dawn for what has to be done by day, the later one where the rules have the earlier (ADR 0147).
+- `threeQuartersOfAMilAfterSunset`: the end of 13.5 seasonal minutes after sunset; null where the sun does not set.
 - `DayBoundaries`: a day's times, `havdalah` among them, each filled in where the sun gives none, with `midday` and
   `rabbeinuTamBeinHashmashos`; `isBeinHashmashos` and `isRabbeinuTamBeinHashmashos`.
 
@@ -1373,6 +1377,7 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
 
 - `library`, `TZEIS_SHITOS`, `ShitaList`: every shita KosherKotlin has for a luach time, but chatzos, and for tzeis, the
   common ones and the others. `LibraryShitosTest` checks that none is missing.
+- `THREE_QUARTERS_OF_A_MIL`: tzeis 13.5 seasonal minutes after sunset, which `HalachicClock` reads too.
 - `Authority`: whose shita a time is, where the library tells it by a name.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/ZmanimPreset.kt`
@@ -1463,6 +1468,8 @@ keep the exact moment.
   on a `HalachicClock`.
 - `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
+- `withoutBedikahOn`, `WithoutBedikah`, `madeUpFor`: what a missed day 1 or last day does to the seven days, by the
+  setting, and whether a later bedikah made up for that last day.
 - `keptOn`: the bedikos she is reminded of on a date (ADR 0103). The status, the occasions and the snapshot all go
   through it.
 - `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
@@ -1480,8 +1487,9 @@ keep the exact moment.
 - `dayInProgress`: the civil date of the day in progress at a moment: the calendar's at night, and by day the day's
   own, also where the sun sets after 12 AM (ADR 0123). Today, the day a bedikah counts for and a hefsek's deadline go
   by it.
-- `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek its Hebrew day, a mikvah the evening its
-  night began), and the one she most likely means by it (a late hefsek, the day it was late for).
+- `entryDate`, `meantDate`: the civil date an entry counts for (a hefsek the day `hefsekDate` gives, after sunset by
+  her minhag; a mikvah the evening its night began), and the one she most likely means by it (a late hefsek, the day it
+  was late for).
 - `periodAt`, `cycleAt`: the period in effect at an instant, and the latest cycle begun by it.
 - `sevenDaysOn`, `keepsSevenDaysOn`, `dayOfSevenOn`: the cycle whose seven days hold a date, until a sighting or the
   mikvah ends them, and a date's number in them.
@@ -1494,6 +1502,8 @@ keep the exact moment.
   what separates her at a moment. The calendar's tints, Today's ring and the Shabbos status all read it.
 - `onahsWhilePermitted`, `onahsAwaitingBedikah`, `bedikahMissing`: the onahs that separate her while permitted, and
   those that wait for their bedikah within one permitted period (Today and the reminders).
+- `checks`, `checksAsked`: the onahs that ask only for a bedikah in them and are not kept, and those with none in them
+  yet.
 - `DayCounts`, `dayCounts`: the day since the last period that set vestos, and the intervals before it.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/EntriesNow.kt`
@@ -1505,8 +1515,9 @@ keep the exact moment.
 
 - `Snapshot`: the engine's one answer about the entries at a place and moment (`Engine.snapshot`). Every screen,
   notification and card reads it and only formats it; a missing fact is added here, never worked out beside it.
-  - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now; `sevenDaysEndSooner`:
-    the caution after travel, even when Today shows something else in its place.
+  - `today`, `Today`: Today's view, the day's name and Hebrew date, and the bedikos due now, one before the mikvah
+    among them (`beforeMikvah`, `BedikahBeforeMikvah`, also once it is made); `sevenDaysEndSooner`: the caution after
+    travel, even when Today shows something else in its place.
   - `day`, `Day`: a day card's facts. `tints`: a day's calendar tints. `calendarDay`, `restTime`: what kind of day a date
     is, and when Shabbos or Yom Tov begins or ends on it. `occasions`: what reminders can be about.
   - `nextOnahBeinonis`: the next day whose day onah is onah beinonis, which the tour shows.
@@ -1570,7 +1581,8 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/facts/Occasions.kt` _(selected)_
 
 - `Occasion`: something a reminder can be about, with the moment it is about and when it is over.
-- `RestState`: where things stand over a whole Shabbos or Yom Tov, for its one notification.
+- `RestState`: where things stand over a whole Shabbos or Yom Tov, for its one notification; `Rest` also names a mikvah
+  night in it, and whether she prepares on that night itself.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/Entry.kt` _(selected)_
 
@@ -1592,8 +1604,8 @@ keep the exact moment.
 
 - `RavQuestion`: a question for her rav whose stricter side is a default (ADRs 0086, 0087), named on a rule as
   `Rule.question` or carried by a `STRICTER_DEFAULT` flag.
-- `RAV_NOTED`, `RAV_EACH_TIME`, `settled`: his answer to a question with no rule, that he is to be asked each time,
-  and the questions a set of answers settles.
+- `RAV_NOTED`, `RAV_EACH_TIME`, `settled`: his answer to a question that has no rule or had none then, that he is to be
+  asked each time, and the questions a set of answers settles.
 - `LeftToRav`: what a preset may leave to her rav: a `RavQuestion`, whose answer is saved, or a `RavLine`, which only a
   line says, as what to do depends on what happened to her (ADR 0147).
 - `openForRav`: what settings leave to her rav now, their preset's own cells (`HalachicSettings.leftToRav`) and the
@@ -1642,7 +1654,7 @@ keep the exact moment.
 
 - `MonthDates`: the same day of the Hebrew month in the months after a date, for the calculator's steps (ADR 0116):
   `dateNextMonth` (null where the month lacks it), `aroundMissingDate`, `nextMonthDate`, `dilugMonthDate`,
-  `sameDayInMonthsAfter` and `monthDates`.
+  `sameDayInMonthsAfter` and `monthDates`; and `nextRoshChodesh`, both its days.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/Flows.kt` _(selected)_
 
@@ -1661,6 +1673,7 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
 
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
+- `Pause.stopsDatesOn`: whether a pause stops a vest kavua of a date or a weekday on an onah.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 - `daysTo`, `onsetOf`, `onsetBefore`, `cycleAt`: the days from a source to an onah, where its period or the one before
   began, and the days from there. `cycleForKavuaAt`: the cycles that count three in a row.
@@ -1746,7 +1759,7 @@ keep the exact moment.
 - `date`: the civil date of an entry, where it was made.
 - `BedikahSlot`, `bedikahSlot`: which bedikah of the day an entry checks off, kept in its payload.
 - `slot`, `ofDay`: the slot a bedikah of the seven days is checked off in, and when in the day a slot's bedikah is, one
-  numbering; null for the one after an onah.
+  numbering; null for one of no day, after an onah or before the mikvah.
 
 ### `data/src/commonMain/kotlin/app/fortyseah/data/SettingsRepository.kt` _(selected)_
 
@@ -2122,7 +2135,10 @@ depends on it (root `build.gradle.kts`), and nothing else does, so it never ship
 - `add`: saves a `History` in a store.
 - `sampleSighting`, `sampleSeparation`, `sampleCycle`: the one sample history the screen tests share, in Brooklyn;
   the first two take another place.
-- `mikvahDue`: a history whose mikvah is due on a night, for what is asked on certain days.
+- `mikvahDue`: a history whose mikvah is due on a night, in Brooklyn or at another place, for what is asked on certain
+  days.
+- `sevenDaysCheckedOn`: seven days from 9 January 2027 with a bedikah on the days given, for what a missed one does.
+- `findings`, `tenthsFromShevat`: blood on a bedikah on each date given, and the 10ths a vest of a date takes them on.
 - `lateSunsetSeparation`: a hefsek and seven days in Fairbanks in June, where the sun sets after 12 AM.
 - `postponedSeparation`: a history whose mikvah night Yom Kippur puts off by a day.
 - `LocalDate.at`: a time of a day as an instant, in Brooklyn or at another place.

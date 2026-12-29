@@ -118,6 +118,13 @@ class GoldenFixtureTest {
                 assertEquals(onahs.keys, actual.keys, "the onahs in range")
             }
         }
+        expect["checks"]?.jsonObject?.let { checks ->
+            assertEquals(
+                checks.mapValues { (_, reasons) -> reasons.list() },
+                t.checks.associate { it.slot.toString() to it.kinds() },
+                "the onahs that ask only for a bedikah",
+            )
+        }
         expect["flags"]?.let { flags ->
             assertEquals(flags.list().map { it.uppercase().replace('-', '_') }, t.flags.map { it.kind.name }, "flags")
         }

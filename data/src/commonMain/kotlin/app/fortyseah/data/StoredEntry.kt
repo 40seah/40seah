@@ -161,16 +161,22 @@ sealed interface BedikahSlot {
         override val key: String = "after-onah"
     }
 
+    /** That makes up for the last of the seven days, missed. */
+    data object BeforeMikvah : BedikahSlot {
+        override val key: String = "before-mikvah"
+    }
+
     companion object {
         fun of(key: String): BedikahSlot? =
-            if (key == AfterOnah.key) AfterOnah else key.toIntOrNull()?.takeIf { it > 0 }?.let(::OfDay)
+            listOf(AfterOnah, BeforeMikvah).firstOrNull { it.key == key }
+                ?: key.toIntOrNull()?.takeIf { it > 0 }?.let(::OfDay)
     }
 }
 
 /** The slot a bedikah of the seven days is checked off in. */
 val BedikahTime.slot: BedikahSlot.OfDay get() = BedikahSlot.OfDay(number)
 
-/** When in the day this slot's bedikah is; null for the one after an onah, and for one this version does not know. */
+/** When in the day this slot's bedikah is; null for one of no day of the seven, or that this version does not know. */
 val BedikahSlot.ofDay: BedikahTime? get() = (this as? BedikahSlot.OfDay)?.let { BedikahTime.of(it.number) }
 
 /** Stored names of a shailah's answer. */

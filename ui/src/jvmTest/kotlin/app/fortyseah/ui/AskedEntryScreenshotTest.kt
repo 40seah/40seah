@@ -3,6 +3,7 @@ package app.fortyseah.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions.OnClick
 import androidx.compose.ui.semantics.getOrNull
+import app.fortyseah.data.BedikahSlot
 import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.motzei_shabbos
@@ -17,6 +18,7 @@ import app.fortyseah.design.text.weekdayText
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.WhenWasIt
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.SETTLING_FRAMES
 import app.fortyseah.screenkit.ScreenshotTests
@@ -32,6 +34,7 @@ import app.fortyseah.screenkit.texts
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.textsOf
 import app.fortyseah.screenkit.whileInWindow
+import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.london
@@ -41,6 +44,7 @@ import app.fortyseah.testing.postponedSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.testing.sevenDaysCheckedOn
 import app.fortyseah.ui.calendar.DayCardContent
 import app.fortyseah.ui.entry.SavedDialog
 import app.fortyseah.ui.res.Res
@@ -134,6 +138,19 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
     /** Bedikah picked on the entry screen, opened at [now] in the seven days. */
     private fun bedikahAt(now: String) =
         sampleModel(Instant.parse(now), history = sampleSeparation()).apply { enterBedikah() }
+
+    /** The night after day 7, missed, by R. Mordechai Eliyahu: its slots begin with the bedikah before the mikvah. */
+    private val beforeMikvah
+        get() =
+            sampleModel(
+                Instant.parse("2027-01-16T01:00:00Z"),
+                EVERY_BEDIKAH,
+                history = sevenDaysCheckedOn("2027-01-09", "2027-01-11"),
+            ).apply {
+                settings.choosePreset(PresetId.MORDECHAI_ELIYAHU)
+                enterBedikah()
+                entry.pickSlot(BedikahSlot.BeforeMikvah)
+            }
 
     private fun AppModel.enterBedikah() {
         entry.press(Action.SIGHTING)
@@ -529,6 +546,7 @@ class AskedEntryScreenshotTest : ScreenshotTests() {
                     "past-night" to pastNight,
                     "in-seven-days" to mikvahAt("2026-12-06T19:00:00Z").apply { entry.pause() },
                     "bedikah" to bedikahAtNight,
+                    "before-mikvah" to beforeMikvah,
                 ).plus(questions.mapValues { it.value.first })
                     .mapValues<_, _, @Composable () -> Unit> { (_, model) -> { EntryShot(model) } }
             return cards +

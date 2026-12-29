@@ -1,0 +1,30 @@
+{
+  "name": "Chabad: three equal intervals in onahs set a vest kavua though the first period was by night",
+  "notes": "Synthetic. A period by night, then three by day, each in onah 46 from the night after the hefsek before it: 3 January at 3 AM with a hefsek on 7 January, then 30 January, 26 February and 25 March, each with a hefsek four days later. The number of onahs is equal three times, and that sets the haflagah in full, whichever onah the first was in (Taharah Kehalachah 24:47, p. 624, by Shulchan Aruch Harav 189 s.k. 36). From the hefsek of 29 March onah 46 is 21 April by day. A vest kavua puts off onah beinonis, and nothing else is kept. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "chabad" },
+  "range": ["2027-04-05", "2027-04-30"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T03:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:00" },
+    { "type": "sighting", "at": "2027-01-30T10:00" },
+    { "type": "hefsek", "at": "2027-02-03T16:00" },
+    { "type": "sighting", "at": "2027-02-26T10:00" },
+    { "type": "hefsek", "at": "2027-03-02T16:00" },
+    { "type": "sighting", "at": "2027-03-25T10:00" },
+    { "type": "hefsek", "at": "2027-03-29T16:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-04-21": [
+        "kavua-haflagah46-onahs"
+      ]
+    },
+    "onahsComplete": true,
+    "kavuahs": [
+      "haflagah:46:0:day:1:onahs"
+    ],
+    "kavuaSuggestions": [],
+    "questions": []
+  }
+}

@@ -13,6 +13,7 @@ import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.WithoutBedikah
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.cycleAt
@@ -21,11 +22,12 @@ import app.fortyseah.engine.rules.dayOf
 import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
+import app.fortyseah.engine.rules.madeUpFor
 import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
-import app.fortyseah.engine.rules.recountsWithout
 import app.fortyseah.engine.rules.uncountedDays
+import app.fortyseah.engine.rules.withoutBedikahOn
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.EngineOnly
 import app.fortyseah.zmanim.HalachicClock
@@ -42,7 +44,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 11
+    const val RULES_NUMBER: Int = 12
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -90,6 +92,7 @@ object Engine {
             listOf(
                 "Period" to timeline.periods,
                 "Onah" to timeline.onahs,
+                "Bedikah alone" to timeline.checks,
                 "Cycle" to timeline.cycles,
                 "Flag" to timeline.flags,
                 "Vest kavua" to timeline.kavuahs,
@@ -211,7 +214,7 @@ object Engine {
             nextOnah = nextOnah,
             next = next,
             mikvahTonight = mikvahTonight,
-            vestosPausedBy = timeline.vestosPaused?.takeIf { it.from <= now }?.by,
+            vestosPausedBy = timeline.vestosPaused?.takeIf { it.from <= now && nextOnah == null }?.by,
             nursing = timeline.nursing?.contains(now) == true,
             bedikahNeeded =
                 timeline.onahsAwaitingBedikah
@@ -224,8 +227,9 @@ object Engine {
                             { it.start },
                         ),
                     ),
-            missingBedikah =
-                cycle?.takeIf { inCycle }?.let { missingBedikah(it, timeline, settings, moment.dayDate) },
+            bedikahFirst = timeline.checksAsked.firstOrNull { it.start <= now && now < it.end },
+            missingBedikos =
+                cycle?.takeIf { inCycle }?.let { missingBedikos(it, timeline, settings, moment.dayDate) }.orEmpty(),
             ravQuestions = timeline.ravQuestions(until = now),
             kavuaSuggestions = timeline.kavuaSuggestions,
             pendingShailah = timeline.waitingShailah(now),
@@ -233,38 +237,44 @@ object Engine {
         )
     }
 
-    /**
-     * A day of the seven before today with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33): the first
-     * she is asked about, then the latest counted as missed, for her rav, or between.
-     */
-    private fun missingBedikah(
+    /** The days of the seven before [today] with no bedikah in their time (Code of Jewish Family Purity, pp. 32-33). */
+    private fun missingBedikos(
         cycle: Cycle,
         timeline: Timeline,
         settings: HalachicSettings,
         today: LocalDate,
-    ): MissingBedikah? {
+    ): List<MissingBedikah> {
         val dates = timeline.bedikahDates.values
         val counted = dates.countedDays
         val uncounted = dates.uncountedDays
-        val missing =
-            cycle.bedikahDays
-                .filter { it < today && it !in counted }
-                // Raised where she is reminded of one, or one was recorded that does not count.
-                .filter { it in uncounted || cycle.keptOn(it, settings.bedikos).isNotEmpty() }
-                .map { date ->
-                    val missed = date in cycle.countedAsMissed
-                    // Where the count needs it: asked while none is recorded, by the setting; else said, or for her rav.
-                    val needed = cycle.countNeedsBedikah(date)
-                    val asks = settings.separation.missedBedikahDay.asksHer
-                    val asked = needed && asks && !missed && date !in uncounted
-                    val forRav =
-                        needed && !asked && (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.openForRav)
-                    val startsAgain =
-                        asked && settings.separation.recountsWithout(date, cycle.sevenDays.first(), dates)
-                    val number = cycle.bedikahDayNumber(date)
-                    MissingBedikah(number, asked, date, date in uncounted, missed, forRav, startsAgain)
-                }
-        return missing.firstOrNull { it.asked } ?: missing.lastOrNull { it.countedAsMissed }
-            ?: missing.lastOrNull { it.forRav } ?: missing.lastOrNull()
+        return cycle.bedikahDays
+            .filter { it < today && it !in counted }
+            // Raised where she is reminded of one, or one was recorded that does not count.
+            .filter { it in uncounted || cycle.keptOn(it, settings.bedikos).isNotEmpty() }
+            .map { date ->
+                val missed = date in cycle.countedAsMissed
+                // Where the count needs it: asked while none is recorded, by the setting; else said, or for her rav.
+                val needed = cycle.countNeedsBedikah(date)
+                val asks = settings.separation.missedBedikahDay.asksHer
+                val without = settings.separation.withoutBedikahOn(date, cycle.sevenDays.first(), dates)
+                val stays = needed && !missed && without == WithoutBedikah.NIGHT_STAYS
+                val asked = needed && asks && !missed && date !in uncounted && !stays
+                // That night or the day after it, and no later.
+                val checkFirst = stays && today == date.plusDays(1)
+                val forRav =
+                    needed && !asked && !checkFirst &&
+                        (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.openForRav)
+                MissingBedikah(
+                    cycle.bedikahDayNumber(date),
+                    asked,
+                    date,
+                    recorded = date in uncounted,
+                    countedAsMissed = missed,
+                    forRav = forRav,
+                    startsAgain = asked && without == WithoutBedikah.STARTS_AGAIN,
+                    checkFirst = checkFirst,
+                    madeUp = stays && dates.madeUpFor(date),
+                )
+            }
     }
 }

@@ -1,0 +1,21 @@
+{
+  "name": "R. Ovadia Yosef: a hefsek a few minutes after sunset",
+  "notes": "Synthetic. Sunset in Brooklyn on Thursday 7 January 2027 is at 4:44 PM, and 13.5 seasonal minutes of that short day end at 4:55 PM. A hefsek at 4:52 PM still counts for Thursday, so Friday is day 1, with no note (Taharas Habayis 2, p. 287). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "ovadia-yosef" },
+  "range": ["2027-01-03", "2027-01-15"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:52" }
+  ],
+  "expect": {
+    "cycles": [
+      {
+        "day1": "2027-01-08",
+        "day7": "2027-01-14"
+      }
+    ],
+    "mikvahNight": "2027-01-14",
+    "flags": []
+  }
+}

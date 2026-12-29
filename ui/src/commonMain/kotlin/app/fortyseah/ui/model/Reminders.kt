@@ -95,12 +95,13 @@ sealed interface ReminderText {
 
     /**
      * The bedikah [slot] on [day] of the seven days; the afternoon one goes before [sunset], which it names. The
-     * one after an onah has no day.
+     * one after an onah, or [inOnah], has no day.
      */
     data class Bedikah(
         val slot: BedikahSlot,
         val day: Int? = null,
         val sunset: Instant? = null,
+        val inOnah: Boolean = false,
     ) : ReminderText
 
     data class Mikvah(
@@ -114,6 +115,10 @@ sealed interface ReminderText {
         val hefsekDue: Boolean,
         /** When she can go to the mikvah, that night or once it ends: she prepares before candle lighting. */
         val mikvahNight: Instant? = null,
+        /** On [mikvahNight] itself instead. */
+        val preparesThatNight: Boolean = false,
+        /** An onah in it that asks only for a bedikah. */
+        val bedikahIn: OpenEndRange<Instant>? = null,
     ) : ReminderText
 }
 
@@ -306,14 +311,22 @@ object Reminders {
                                 Reminder(
                                     ReminderKind.ONAH,
                                     morning?.takeIf { at -> windows.none { at in it } } ?: o.at,
-                                    ReminderText.Bedikah(BedikahSlot.AfterOnah),
+                                    ReminderText.Bedikah(BedikahSlot.AfterOnah, inOnah = o.inOnah),
                                     o.ends,
                                 ),
                             )
                         }
 
                         is Occasion.Rest -> {
-                            val text = ReminderText.RestStatus(o.yomTov, o.state, o.hefsekDue, o.mikvahNight)
+                            val text =
+                                ReminderText.RestStatus(
+                                    o.yomTov,
+                                    o.state,
+                                    o.hefsekDue,
+                                    o.mikvahNight,
+                                    o.preparesThatNight,
+                                    o.bedikahIn,
+                                )
                             listOf(before(ReminderKind.REST_STATUS, o.at, text, o.ends)).filter { o.ends > now }
                         }
                     }

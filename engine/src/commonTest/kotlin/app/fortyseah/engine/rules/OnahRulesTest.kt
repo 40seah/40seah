@@ -410,13 +410,17 @@ class OnahRulesTest {
             it.copy(
                 outsideHerCycles = Kept.NOT_KEPT,
                 onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30_OR_BY_29,
+                longCyclesAfterAPause = LongCyclesAfterAPause.STAYS_SET_ASIDE,
             )
         }
 
     /** The vestos kept in the 40 days after a period on [date], after which nothing is entered. */
-    private fun History.keptAfter(date: String): Set<String> {
+    private fun History.keptAfter(
+        date: String,
+        settings: HalachicSettings = byHerCycles,
+    ): Set<String> {
         val from = LocalDate.parse(date)
-        val onahs = timeline("$from", "${from.plusDays(40)}", byHerCycles).onahs
+        val onahs = timeline("$from", "${from.plusDays(40)}", settings).onahs
         return onahs.flatMap { it.kinds() }.toSet() intersect setOf("beinonis30", "hachodesh")
     }
 
@@ -428,6 +432,39 @@ class OnahRulesTest {
         assertEquals(emptySet(), h.keptAfter("2027-07-01"))
         val all = h.timeline("2027-01-01", "2027-07-31", byHerCycles)
         assertFalse(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in all.ravQuestions())
+    }
+
+    @Test
+    fun whatHerCyclesSetEndsAtAPauseAloneWhereItIsKeptAgainAfterOne() {
+        // R. Willig's cycles over R. Ovadia Yosef's preset, which leaves the pause to her rav.
+        val roy = Presets.of(PresetId.OVADIA_YOSEF)
+        val overRoy =
+            customVestos(PresetId.OVADIA_YOSEF) {
+                it.copy(onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30_OR_BY_29)
+            }
+        assertEquals(LongCyclesAfterAPause.KEPT_AGAIN, roy.vestos.longCyclesAfterAPause)
+
+        fun History.asksOfAPause() =
+            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in timeline("2027-01-01", "2027-07-31", overRoy).ravQuestions()
+        // Bleeding again in the same period, and a period that sets no vest kavua.
+        val again = pastDay31().apply { hefsek("2027-05-12T15:00") }
+        again.sighting("2027-05-19T10:00")
+        val setsNone = pastDay31().apply { sighting("2027-05-25T10:00") }
+        setsNone.entries[4] = setsNone.entries[4].copy(countsForKavua = false)
+        for ((date, h) in listOf("2027-05-19" to again, "2027-05-25" to setsNone)) {
+            assertFalse("beinonis30" in h.keptAfter(date, overRoy), date)
+            assertFalse(h.asksOfAPause(), date)
+        }
+        val paused = pastDay31().apply { add(EntryType.MISCARRIAGE, "2027-05-20T10:00") }
+        paused.sighting("2027-07-01T10:00")
+        assertTrue("beinonis30" in paused.keptAfter("2027-07-01", overRoy))
+        assertTrue(paused.asksOfAPause())
+        // Noted, the way of the app when he answered: kept again, with nothing to ask.
+        val noted = SettingsCodec.withRavAnswers(overRoy, mapOf(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE to RAV_NOTED))
+        assertTrue("beinonis30" in paused.keptAfter("2027-07-01", noted))
+        assertFalse(
+            RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in paused.timeline("2027-01-01", "2027-07-31", noted).ravQuestions(),
+        )
     }
 
     @Test
@@ -789,6 +826,81 @@ class OnahRulesTest {
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH !in stays.flagKinds())
     }
 
+    private fun SeparationRules.movesOneNight() =
+        copy(
+            vestOnahOnMikvahNight = VestOnahOnMikvahNight.MOVES_ONE_NIGHT,
+            day31OnMikvahNight = Day31OnMikvahNight.WAIVED,
+        )
+
+    /** Mikvah night, with its notes, where a vest's onah moves it one night: day 30's night is 28 days after [onset]. */
+    private fun movedOneNight(
+        onset: String,
+        hefsekAfter: Int = 21,
+        settings: (SeparationRules) -> SeparationRules = { it },
+    ): Pair<LocalDate?, List<FlagKind>> {
+        val first = LocalDate.parse(onset)
+        val h = History().apply { sighting("${onset}T10:00").also { hefsek("${first.plusDays(hefsekAfter)}T15:00") } }
+        val oneNight =
+            customSeparation {
+                settings(it.movesOneNight().copy(movedOntoYomTov = MovedOntoYomTov.MOVES))
+            }
+        val t = h.timeline("${first.plusDays(21)}", "${first.plusDays(33)}", oneNight)
+        return t.mikvahNightDate() to t.flagKinds().filter { it == FlagKind.MIKVAH_NIGHT_MOVED || it in onahNotes }
+    }
+
+    @Test
+    fun aMikvahNightThatMovesOneNightStaysWhereTheNextNightWouldPutItOffFurther() {
+        // TK 24:109, p. תרסד: to the next night, but not to Friday night, nor where it would be put off again. Synthetic.
+        val moved = listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH)
+        val apart = listOf(FlagKind.VEST_ON_MIKVAH_NIGHT)
+        assertEquals(LocalDate(2027, 2, 1) to moved, movedOneNight("2027-01-03"), "Sunday night to Monday night")
+        assertEquals(LocalDate(2027, 2, 4) to apart, movedOneNight("2027-01-07"), "the next is Friday night")
+        assertEquals(LocalDate(2027, 10, 9) to apart, movedOneNight("2027-09-11"), "the next is Yom Kippur")
+        assertEquals(LocalDate(2027, 4, 20) to apart, movedOneNight("2027-03-23"), "the next is Yom Tov")
+        val ontoYomTov = movedOneNight("2027-03-23") { it.copy(movedOntoYomTov = MovedOntoYomTov.STAYS) }
+        assertEquals(LocalDate(2027, 4, 21) to moved, ontoYomTov, "where she may immerse on Yom Tov night")
+        val day31Kept = movedOneNight("2027-01-03") { it.copy(day31OnMikvahNight = Day31OnMikvahNight.KEPT) }
+        assertEquals(LocalDate(2027, 1, 31) to apart, day31Kept, "the next is in an onah too")
+        val offAFast = movedOneNight("2027-09-13", hefsekAfter = 20)
+        assertEquals(LocalDate(2027, 10, 12) to listOf(FlagKind.MIKVAH_NIGHT_MOVED) + moved, offAFast, "off Yom Kippur")
+    }
+
+    @Test
+    fun aChabadMikvahNightOnTheDateOfHerVestMovesOneNightButNotToFridayNight() {
+        // The date of her second flow, a Hebrew month on, is the mikvah night of a flow that is not hers. Synthetic.
+        fun mikvahNight(
+            second: String,
+            flow: String,
+            hefsek: String,
+        ): Timeline =
+            History()
+                .apply {
+                    sightings("22:00", "2027-01-03", second)
+                    hefsek("2027-02-03T16:00")
+                    mikvah("2027-02-10T20:30")
+                    sighting("${flow}T10:00", countsForVestos = false)
+                    hefsek("${hefsek}T16:00")
+                }.timeline("2027-02-15", "2027-03-05", Presets.of(PresetId.CHABAD))
+        val moved = mikvahNight("2027-01-29", flow = "2027-02-15", hefsek = "2027-02-21")
+        assertEquals(LocalDate(2027, 3, 1), moved.mikvahNightDate(), "Sunday night to Monday night")
+        assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), moved.flagKinds())
+        val stays = mikvahNight("2027-01-26", flow = "2027-02-12", hefsek = "2027-02-18")
+        assertEquals(LocalDate(2027, 2, 25), stays.mikvahNightDate(), "Thursday night")
+        assertEquals(listOf(FlagKind.VEST_ON_MIKVAH_NIGHT), stays.flagKinds())
+        assertEquals(listOf("hachodesh"), stays.kinds("night of 2027-02-25"), "and they stay apart")
+    }
+
+    @Test
+    fun whereOnlyAnAnswerOfHerRavKeepsTheNextNightFromHerHeIsAskedAheadOfIt() {
+        // The next night is Yom Tov, kept from her until he answers. Synthetic.
+        val h = History().apply { sighting("2027-03-23T10:00").also { hefsek("2027-04-13T15:00") } }
+        val asked =
+            askedEachTime(RavQuestion.MOVED_ONTO_YOM_TOV).run { copy(separation = separation.movesOneNight()) }
+        val t = h.timeline("2027-04-13", "2027-04-25", asked)
+        assertEquals(LocalDate(2027, 4, 20), t.mikvahNightDate())
+        assertEquals(listOf(RavQuestion.MOVED_ONTO_YOM_TOV), t.ravQuestions())
+    }
+
     @Test
     fun offTheNightOfDay30AfterADayOnsetChassidishAsksARav() {
         // BB 18 n. טו: after a day onset he says to ask whether she may immerse on the night of day 30. Synthetic: seen
@@ -996,25 +1108,22 @@ class OnahRulesTest {
     }
 
     @Test
-    fun theMonthsAfterABirthCountTheLeapMonthAndGeneralAshkenaziAsksTheRav() {
-        // Synthetic: a birth on 30 Tishrei 5787, a leap year. Its 24 months count Adar I and II and end on 29 Elul
-        // 5788, as Elul has no 30th.
-        val tishrei = LocalDate(2026, 10, 11)
-        assertEquals(LocalDate(2028, 9, 20), tishrei.plusHebrewMonths(24))
-
+    fun aLeapMonthInTheMonthsAfterABirthIsRaisedOnlyWhereHerRavIsAskedAboutItEachTime() {
         fun asks(
             birth: LocalDate,
-            preset: PresetId = PresetId.GENERAL_ASHKENAZI,
+            settings: HalachicSettings = askedEachTime(RavQuestion.MONTHS_AFTER_A_BIRTH, PresetId.GENERAL_ASHKENAZI),
         ) = History()
             .apply { add(EntryType.BIRTH, "${birth}T10:00") }
-            .timeline(Presets.of(preset), birth, birth)
+            .timeline(settings, birth, birth)
             .ravQuestions() == listOf(RavQuestion.MONTHS_AFTER_A_BIRTH)
+        // Synthetic: a birth on 30 Tishrei 5787, a leap year.
+        val tishrei = LocalDate(2026, 10, 11)
         assertTrue(asks(tishrei))
-        // The others' own sefarim count the leap month as one of the 24 (NG Niddah 109:6; SAH 184 s.k. 24).
-        val settled = PresetId.bases - setOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_WILLIG)
-        settled.forEach { assertFalse(asks(tishrei, it), it.key) }
+        PresetId.bases.forEach { assertFalse(asks(tishrei, Presets.of(it)), it.key) }
         // 1 Nissan 5787: the 24 months end in Nissan 5789 with no leap month in them, so no question.
         assertFalse(asks(LocalDate(2027, 4, 8)))
+        // 30 Kislev 5788: no leap month either, though 24 months count from the 29th once a month has no 30th.
+        assertFalse(asks(LocalDate(2027, 12, 30)))
         // 1 Nissan 5785: they reach Adar I 5787, a leap year's Adar. So do those from 1 Adar 5785, as month 24.
         assertTrue(asks(LocalDate(2025, 3, 30)))
         assertTrue(asks(LocalDate(2025, 3, 1)))
@@ -1022,19 +1131,230 @@ class OnahRulesTest {
         assertFalse(asks(LocalDate(2027, 3, 10)))
     }
 
+    /** Synthetic: a kavua on the 1st (1 Sivan, 1 Tammuz and 1 Av 5787). */
+    private fun kavuaOfThe1st() = History().apply { sightings("10:00", "2027-06-06", "2027-07-06", "2027-08-04") }
+
+    /** Then a pregnancy, and a birth on 5 Iyar 5788. */
+    private fun kavuaOfThe1stThenABirth() =
+        kavuaOfThe1st().apply {
+            add(EntryType.PREGNANCY, "2027-08-20T12:00")
+            add(EntryType.BIRTH, "2028-05-01T10:00")
+        }
+
+    /** Whether the kavua of the 1st is kept on 1 Cheshvan 5788. */
+    private fun History.keepsTheFirstOfCheshvan(preset: PresetId): Boolean =
+        "kavua-hachodesh1" in timeline("2027-11-01", "2027-11-01", Presets.of(preset)).kinds("day of 2027-11-01")
+
+    @Test
+    fun aKavuaOfADateIsKeptAtOnceAfterAMiscarriage() {
+        // No mikvah is entered, so how long the pregnancy was is not known (SSH p. 38; Heichalei Deah pp. 60 to 61).
+        val h = kavuaOfThe1st().apply { add(EntryType.PREGNANCY, "2027-08-20T12:00") }
+        PresetId.bases.forEach { assertFalse(h.keepsTheFirstOfCheshvan(it), "${it.key}, in the pregnancy") }
+        h.add(EntryType.MISCARRIAGE, "2027-10-10T10:00")
+        PresetId.bases.forEach { assertTrue(h.keepsTheFirstOfCheshvan(it), it.key) }
+        assertEquals(listOf("day of 2027-11-01"), h.timeline("2027-10-10", "2027-11-20").vestSlots(), "nothing else")
+        // Today names the onah before it, and does not say that vestos are paused.
+        val today = h.status("2027-10-28T12:00")
+        assertEquals("night of 2027-10-31", today.nextOnah?.slot.toString())
+        assertNull(today.vestosPausedBy)
+    }
+
+    @Test
+    fun aPregnancyWithNoPeriodSinceTheMiscarriageStopsAKavuaOfADateAgain() {
+        val h = kavuaOfThe1st().apply { add(EntryType.MISCARRIAGE, "2027-10-10T10:00") }
+        val kislev = "day of 2027-12-01"
+        assertEquals(listOf("kavua-hachodesh1"), h.timeline("2027-12-01", "2027-12-01").kinds(kislev))
+        h.add(EntryType.PREGNANCY, "2027-11-10T10:00")
+        // Entered once more, it stops them no later.
+        h.add(EntryType.PREGNANCY, "2027-12-05T10:00")
+        PresetId.bases.forEach {
+            assertTrue(h.keepsTheFirstOfCheshvan(it), it.key)
+            assertTrue(h.timeline("2027-12-01", "2027-12-01", Presets.of(it)).kinds(kislev).isEmpty(), it.key)
+        }
+    }
+
+    @Test
+    fun aMiscarriageInTheMonthsAfterABirthDoesNotEndThem() {
+        // NG Niddah 112:6: even before day 40.
+        val h = kavuaOfThe1stThenABirth().apply { add(EntryType.MISCARRIAGE, "2029-05-02T10:00") }
+        PresetId.bases.forEach {
+            val t = h.timeline("2029-05-02", "2030-04-05", Presets.of(it))
+            assertTrue(t.vestSlots().isEmpty(), "${it.key}: ${t.vestSlots()}")
+        }
+    }
+
+    /** A kavua of the 1st, whose last mikvah is on the night of 13 Av 5787 (16 August 2027), its day 1. */
+    private fun kavuaOfThe1stAndHerMikvah() =
+        kavuaOfThe1st().apply {
+            hefsek("2027-08-08T18:00")
+            mikvah("2027-08-15T22:30")
+        }
+
+    private val likeABirth = listOf(PresetId.CHASSIDISH, PresetId.CHABAD)
+
+    @Test
+    fun aMiscarriageAfterDay40IsLikeABirthForTheChassidishAndChabad() {
+        // NG Niddah 112:5; TK 24:101, counted from the night of the mikvah.
+        fun miscarriage(date: String) =
+            kavuaOfThe1stAndHerMikvah().apply { add(EntryType.MISCARRIAGE, "${date}T10:00") }
+        for (preset in PresetId.bases) {
+            assertTrue(miscarriage("2027-09-24").keepsTheFirstOfCheshvan(preset), "${preset.key}, on day 40")
+            val after = miscarriage("2027-09-25")
+            assertEquals(preset !in likeABirth, after.keepsTheFirstOfCheshvan(preset), "${preset.key}, on day 41")
+        }
+        for (preset in likeABirth.map(Presets::of)) {
+            // 24 months from 23 Elul 5787: 1 Elul 5789 is not kept, and 1 Tishrei is.
+            val h = miscarriage("2027-09-25")
+            assertEquals(listOf("day of 2029-09-10"), h.timeline("2029-08-01", "2029-09-30", preset).vestSlots())
+            // A period in them is irregular.
+            h.sighting("2028-01-02T10:00")
+            assertTrue("beinonis30" in h.timeline("2028-01-02", "2028-02-29", preset).kinds("day of 2028-01-31"))
+            h.sightings("10:00", "2028-01-22", "2028-02-11", "2028-03-02")
+            val set = h.timeline("2028-03-02", "2028-03-31", preset).kavuahs.filterNot { it.pattern.lechumra }
+            assertEquals(listOf(KavuaKind.YOM_HACHODESH), set.map { it.pattern.kind }, "only the one from before it")
+        }
+    }
+
+    @Test
+    fun theDaysToAMiscarriageCountFromTheMikvahOfHerLastPeriod() {
+        fun assertLikeABirth(
+            days: String,
+            h: History,
+        ) = likeABirth.forEach { preset ->
+            h.add(EntryType.MISCARRIAGE, "2027-10-03T10:00")
+            assertFalse(h.keepsTheFirstOfCheshvan(preset), "$days, ${preset.key}")
+        }
+        // Not from that of a stain after it (TK 24 n. 162).
+        val stain =
+            kavuaOfThe1stAndHerMikvah().apply {
+                shailah("2027-08-30T10:00", ShailahOutcome.NIDDAH)
+                hefsek("2027-09-03T18:00")
+                mikvah("2027-09-10T22:30")
+            }
+        assertLikeABirth("a stain", stain)
+        // Nor does a stain with no mikvah after it leave them unknown.
+        val stainAlone = kavuaOfThe1stAndHerMikvah().apply { shailah("2027-08-30T10:00", ShailahOutcome.NIDDAH) }
+        assertLikeABirth("a stain with no mikvah", stainAlone)
+        // Nor from one after bleeding in the pregnancy.
+        val bled =
+            kavuaOfThe1stAndHerMikvah().apply {
+                add(EntryType.PREGNANCY, "2027-09-12T12:00")
+                sighting("2027-09-14T10:00")
+                hefsek("2027-09-18T18:00")
+                mikvah("2027-09-26T22:30")
+            }
+        assertLikeABirth("bleeding in the pregnancy", bled)
+        // Nor does bleeding in it with no mikvah, also when it was entered only after that.
+        val bledSince =
+            kavuaOfThe1stAndHerMikvah().apply {
+                add(EntryType.PREGNANCY, "2027-09-12T12:00")
+                sighting("2027-09-14T10:00")
+            }
+        assertLikeABirth("bleeding with no mikvah", bledSince)
+        val enteredAfter =
+            kavuaOfThe1stAndHerMikvah().apply {
+                sighting("2027-09-14T10:00")
+                add(EntryType.PREGNANCY, "2027-09-17T12:00")
+            }
+        assertLikeABirth("bleeding just before it was entered", enteredAfter)
+    }
+
+    @Test
+    fun theDaysToAMiscarriageAreNotKnownWhereTheMikvahOfHerLastPeriodWasNotEntered() {
+        // A period on 10 September with no mikvah: from that of the one before it, it would be day 56.
+        val h = kavuaOfThe1stAndHerMikvah().apply { sighting("2027-09-10T10:00") }
+        val pregnant = kavuaOfThe1stAndHerMikvah().apply { sighting("2027-09-10T10:00") }
+        pregnant.add(EntryType.PREGNANCY, "2027-09-30T12:00")
+        // Two periods with none.
+        val two = kavuaOfThe1stAndHerMikvah().apply { sightings("10:00", "2027-08-31", "2027-09-24") }
+        listOf(h, pregnant, two).forEachIndexed { i, history ->
+            history.add(EntryType.MISCARRIAGE, "2027-10-10T10:00")
+            likeABirth.forEach { assertTrue(history.keepsTheFirstOfCheshvan(it), "$i, ${it.key}") }
+        }
+        // The bleeding of the miscarriage itself is no such period.
+        val itsOwn = kavuaOfThe1stAndHerMikvah().apply { sighting("2027-10-08T10:00") }
+        itsOwn.add(EntryType.MISCARRIAGE, "2027-10-10T10:00")
+        likeABirth.forEach { assertFalse(itsOwn.keepsTheFirstOfCheshvan(it), it.key) }
+    }
+
+    @Test
+    fun theDaysToAnotherMiscarriageCountFromTheMikvahAfterTheOneBefore() {
+        // The first, in a pregnancy, on day 40, with a stain the day before it or none; the second on day 44 from its
+        // mikvah, with no period between, its pregnancy entered or not.
+        for (stain in listOf(false, true)) {
+            for (pregnancy in listOf(false, true)) {
+                val h =
+                    kavuaOfThe1stAndHerMikvah().apply {
+                        add(EntryType.PREGNANCY, "2027-09-20T12:00")
+                        if (stain) shailah("2027-09-23T10:00", ShailahOutcome.NIDDAH)
+                        add(EntryType.MISCARRIAGE, "2027-09-24T10:00")
+                        hefsek("2027-09-30T17:00")
+                        mikvah("2027-10-07T21:00")
+                    }
+                val case = "stain $stain, pregnancy $pregnancy"
+                likeABirth.forEach { assertTrue(h.keepsTheFirstOfCheshvan(it), "$case, ${it.key}") }
+                if (pregnancy) h.add(EntryType.PREGNANCY, "2027-11-10T12:00")
+                h.add(EntryType.MISCARRIAGE, "2027-11-20T10:00")
+                likeABirth.forEach {
+                    val kept = h.timeline("2027-11-20", "2028-01-10", Presets.of(it)).vestSlots()
+                    assertEquals(emptyList(), kept, "$case, ${it.key}")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun bleedingOfABirthThatAStainBeganIsNoPeriodAfterIt() {
+        val h = kavuaOfThe1st().apply { add(EntryType.PREGNANCY, "2027-08-20T12:00") }
+        h.shailah("2028-04-30T10:00", ShailahOutcome.NIDDAH)
+        h.add(EntryType.BIRTH, "2028-05-01T10:00")
+        h.sighting("2028-05-03T10:00")
+        assertEquals(emptyList(), h.timeline("2028-05-03", "2028-07-10").vestSlots())
+    }
+
+    @Test
+    fun noDaysToAMiscarriageCountFromAMikvahBeforeABirth() {
+        // A birth, with no mikvah entered after it; a period on 1 Sivan 5790, a pregnancy, and a miscarriage.
+        val h = kavuaOfThe1stAndHerMikvah().apply { add(EntryType.BIRTH, "2028-05-01T10:00") }
+        h.sighting("2030-06-02T10:00")
+        h.add(EntryType.PREGNANCY, "2030-07-01T12:00")
+        h.add(EntryType.MISCARRIAGE, "2030-07-20T10:00")
+        likeABirth.forEach {
+            assertEquals(
+                listOf("day of 2030-07-31"),
+                h.timeline("2030-07-20", "2030-08-10", Presets.of(it)).vestSlots(),
+            )
+        }
+    }
+
     @Test
     fun aKavuaOfADateIsKeptAgainWhenThe24MonthsEnd() {
-        // A kavua on the 1st of the month (1 Sivan, 1 Tammuz and 1 Av 5787), then a pregnancy and a birth. With no
-        // mikvah entered, vestos stop from the pregnancy entry, so no date passes before it (pp. 75 to 76).
-        val h = History()
-        h.sightings("10:00", "2027-06-06", "2027-07-06", "2027-08-04")
-        h.add(EntryType.PREGNANCY, "2027-08-20T12:00")
-        h.add(EntryType.BIRTH, "2028-05-01T10:00")
+        // With no mikvah entered, vestos stop from the pregnancy entry, so no date passes before it (pp. 75 to 76).
         // The 24 Hebrew months end on 5 Nissan 5790 (8 April 2030): 1 Nissan is not kept, 1 Iyar is, with no period yet.
-        val t = h.timeline("2030-04-01", "2030-05-10")
+        val t = kavuaOfThe1stThenABirth().timeline("2030-04-01", "2030-05-10")
         assertEquals(listOf("kavua-hachodesh1"), t.kinds("day of 2030-05-04"))
         assertTrue(t.kinds("day of 2030-04-04").isEmpty())
         assertEquals(listOf("day of 2030-05-04"), t.vestSlots())
+    }
+
+    @Test
+    fun aLeapMonthIsAddedToThe24MonthsForRavWosnerAndIsOneOfThemForTheOthers() {
+        // Two full years end on 5 Iyar 5790, after 1 Iyar (SSH pp. 38 to 39; Shach 184:18). A leap month counted, the
+        // months end on 5 Nissan, before it (NG Niddah 109:6; SAH 184 s.k. 24).
+        val h = kavuaOfThe1stThenABirth()
+
+        fun firstKept(settings: HalachicSettings) = h.timeline("2030-04-01", "2030-06-10", settings).vestSlots().first()
+        val added = setOf(PresetId.GENERAL_ASHKENAZI, PresetId.MORDECHAI_WILLIG)
+        PresetId.bases.forEach {
+            val day = if (it in added) "day of 2030-06-02" else "day of 2030-05-04"
+            assertEquals(day, firstKept(Presets.of(it)), it.key)
+        }
+        // Her rav's answer from before the minhag's sefer was followed stays: the app's way of then.
+        for (answer in listOf(RAV_NOTED, RAV_EACH_TIME)) {
+            val general = Presets.of(PresetId.GENERAL_ASHKENAZI)
+            val answered = SettingsCodec.withRavAnswers(general, mapOf(RavQuestion.MONTHS_AFTER_A_BIRTH to answer))
+            assertEquals("day of 2030-05-04", firstKept(answered), answer)
+        }
     }
 
     @Test

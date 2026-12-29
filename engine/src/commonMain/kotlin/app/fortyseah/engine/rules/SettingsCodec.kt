@@ -32,14 +32,17 @@ class Rule internal constructor(
     private val write: (HalachicSettings, String) -> HalachicSettings,
     /** The question a minhag may leave to her rav, if any: there only his answer sets the rule (ADR 0087). */
     val question: RavQuestion? = null,
-    /** What stands in any minhag while he is to be asked each time: the stricter side, or null for the value it has. */
+    /**
+     * What stands in any minhag while he is to be asked each time, or where he noted the app's way before this rule was
+     * there: the stricter side, or the app's way of then; null for the value it has.
+     */
     private val whileAsked: (HalachicSettings) -> String? = { null },
 ) {
     fun value(settings: HalachicSettings): String = read(settings)
 
     /** The option her rav's answer in [settings] sets, or null where he gave none, or leaves the rule as it is. */
     fun answered(settings: HalachicSettings): String? =
-        settings.ravAnswers[question]?.let { if (it == RAV_EACH_TIME) whileAsked(settings) else it }
+        settings.ravAnswers[question]?.let { if (it == RAV_EACH_TIME || it == RAV_NOTED) whileAsked(settings) else it }
 
     /** [settings] with this rule set to [value]; throws [IllegalArgumentException] when it does not parse or fit. */
     fun with(
@@ -114,6 +117,9 @@ object SettingsCodec {
             hefsek.choice<HefsekEarliestDay>("hefsek-earliest-day", {
                 it.hefsekEarliestDay
             }, { r, v -> r.copy(hefsekEarliestDay = v) }),
+            hefsek.choice<HefsekAfterSunset>("hefsek-after-sunset", {
+                it.hefsekAfterSunset
+            }, { r, v -> r.copy(hefsekAfterSunset = v) }),
             hefsek.choice<SightingAfterSunset>("sighting-after-sunset", {
                 it.sightingAfterSunset
             }, { r, v -> r.copy(sightingAfterSunset = v) }, RavQuestion.SIGHTING_AFTER_SUNSET),
@@ -122,10 +128,17 @@ object SettingsCodec {
             }, { r, v -> r.copy(bedikahFrom = v) }, RavQuestion.BEDIKAH_BEFORE_SUNRISE, { BedikahFrom.SUNRISE }),
             hefsek.choice<MissedBedikahDay>("missed-bedikah-day", {
                 it.missedBedikahDay
-            }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY),
+            }, { r, v -> r.copy(missedBedikahDay = v) }, RavQuestion.MISSED_BEDIKAH_DAY, { own ->
+                MissedBedikahDay.RECOUNT.takeIf { own.withinDays != null }
+            }),
             sep.choice<MikvahNightAfterRestDay>("mikvah-night-after-rest-day", {
                 it.mikvahNightAfterRestDay
             }, { r, v -> r.copy(mikvahNightAfterRestDay = v) }),
+            sep.choice<YomTovForAVisitor>("yom-tov-for-a-visitor", {
+                it.yomTovForAVisitor
+            }, { r, v -> r.copy(yomTovForAVisitor = v) }, RavQuestion.YOM_TOV_FOR_A_VISITOR, {
+                YomTovForAVisitor.WHERE_SHE_IS
+            }),
             sep.choice<VestOnahOnMikvahNight>("vest-onah-on-mikvah-night", {
                 it.vestOnahOnMikvahNight
             }, { r, v -> r.copy(vestOnahOnMikvahNight = v) }),
@@ -174,6 +187,13 @@ object SettingsCodec {
             beinonis.choice<LongCycles>("long-cycles", {
                 it.onahBeinonisLongCycles
             }, { r, v -> r.copy(onahBeinonisLongCycles = v) }),
+            beinonis.choice<LongCyclesAfterAPause>(
+                "long-cycles-after-a-pause",
+                { it.longCyclesAfterAPause },
+                { r, v -> r.copy(longCyclesAfterAPause = v) },
+                RavQuestion.LONG_CYCLES_AFTER_A_PAUSE,
+                { LongCyclesAfterAPause.KEPT_AGAIN },
+            ),
             beinonis.choice<BeinonisBedikahDays>("beinonis-bedikah-days", {
                 it.beinonisBedikahDays
             }, { r, v -> r.copy(beinonisBedikahDays = v) }),
@@ -202,6 +222,7 @@ object SettingsCodec {
                 it.haflagahCount
             }, { r, v -> r.copy(haflagahCount = v) }),
             haflagah.choice<HaflagahKept>("longer-interval", { it.haflagahKept }, { r, v -> r.copy(haflagahKept = v) }),
+            haflagah.choice<EqualOnahs>("equal-onahs", { it.equalOnahs }, { r, v -> r.copy(equalOnahs = v) }),
             hachodesh.choice<KavuaPastShortMonth>(
                 "kavua-past-a-short-month",
                 { it.kavuaPastShortMonth },
@@ -209,6 +230,9 @@ object SettingsCodec {
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
                 { KavuaPastShortMonth.LECHUMRA },
             ),
+            hachodesh.choice<RoshChodeshVest>("rosh-chodesh", {
+                it.roshChodeshVest
+            }, { r, v -> r.copy(roshChodeshVest = v) }),
             hachodesh.choice<YomHachodeshAfterNewFlow>("yom-hachodesh-after-new-flow", {
                 it.yomHachodeshAfterNewFlow
             }, { r, v -> r.copy(yomHachodeshAfterNewFlow = v) }),
@@ -244,6 +268,18 @@ object SettingsCodec {
                 it.beinonisInEarlyPregnancy
             }, { r, v -> r.copy(beinonisInEarlyPregnancy = v) }),
             life.choice<AfterBirth>("kavua-after-birth", { it.afterBirth }, { r, v -> r.copy(afterBirth = v) }),
+            life.choice<MonthsAfterBirth>(
+                "months-after-a-birth",
+                { it.monthsAfterBirth },
+                { r, v -> r.copy(monthsAfterBirth = v) },
+                RavQuestion.MONTHS_AFTER_A_BIRTH,
+                { MonthsAfterBirth.LEAP_MONTH_COUNTED },
+            ),
+            life.choice<AfterMiscarriage>(
+                "after-a-miscarriage",
+                { it.afterMiscarriage },
+                { r, v -> r.copy(afterMiscarriage = v) },
+            ),
             life.choice<KavuaWithin24Months>(
                 "kavua-within-24-months",
                 { it.kavuaWithin24Months },
@@ -268,9 +304,12 @@ object SettingsCodec {
         return withValues(answered) { it.answered(answered) }
     }
 
-    /** The [answers] that still fit their question ([answersTo]): one that no longer does is left out. */
+    /**
+     * The [answers] that still fit their question ([answersTo]): one that no longer does is left out. That the app's way
+     * stands fits any, as its question may have had no rule then.
+     */
     fun fitting(answers: Map<RavQuestion, String>): Map<RavQuestion, String> =
-        answers.filter { (question, value) -> value in answersTo(question) }
+        answers.filter { (question, value) -> value == RAV_NOTED || value in answersTo(question) }
 
     /** What her rav may answer to [question]: an option of its rule, or that the app's way stands, or each time. */
     fun answersTo(question: RavQuestion): List<String> =

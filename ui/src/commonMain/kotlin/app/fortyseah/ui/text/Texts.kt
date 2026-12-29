@@ -31,6 +31,7 @@ import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.places.Place
+import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
@@ -38,6 +39,7 @@ import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.answer_waiting
 import app.fortyseah.ui.res.entry_last_night
 import app.fortyseah.ui.res.entry_today
+import app.fortyseah.ui.res.kavua_day_and_night
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
@@ -45,26 +47,32 @@ import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
 import app.fortyseah.ui.res.kavua_haflagah_onahs
 import app.fortyseah.ui.res.kavua_line
+import app.fortyseah.ui.res.kavua_rosh_chodesh
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
 import app.fortyseah.ui.res.motzei_yom_tov
+import app.fortyseah.ui.res.onah_bedikah_alone
 import app.fortyseah.ui.res.onah_when_day
 import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
 import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.slot_after_onah
+import app.fortyseah.ui.res.slot_before_mikvah
 import app.fortyseah.ui.res.slot_before_sunset
+import app.fortyseah.ui.res.slot_in_onah
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
 import app.fortyseah.ui.res.status_awaiting_hefsek
 import app.fortyseah.ui.res.status_bedikah_best_on
 import app.fortyseah.ui.res.status_bedikah_counted_as_missed
+import app.fortyseah.ui.res.status_bedikah_first
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_missing_asked
 import app.fortyseah.ui.res.status_bedikah_needed
 import app.fortyseah.ui.res.status_bedikah_not_in_time
 import app.fortyseah.ui.res.status_before_mikvah
+import app.fortyseah.ui.res.status_check_before_mikvah
 import app.fortyseah.ui.res.status_day_of_seven
 import app.fortyseah.ui.res.status_day_onah
 import app.fortyseah.ui.res.status_earliest_hefsek
@@ -84,11 +92,14 @@ import app.fortyseah.ui.res.status_onah_times
 import app.fortyseah.ui.res.status_onah_times_reason
 import app.fortyseah.ui.res.status_prepare_after_shabbos
 import app.fortyseah.ui.res.status_prepare_after_yomtov
+import app.fortyseah.ui.res.status_prepare_second_night
 import app.fortyseah.ui.res.status_prepare_shabbos
 import app.fortyseah.ui.res.status_prepare_yomtov
 import app.fortyseah.ui.res.status_separated_day
 import app.fortyseah.ui.res.status_seven_days_begin
 import app.fortyseah.ui.res.status_shailah_pending
+import app.fortyseah.ui.res.status_vestos_paused_birth
+import app.fortyseah.ui.res.status_vestos_paused_pregnancy
 import app.fortyseah.ui.res.type_bedikah
 import app.fortyseah.ui.res.type_birth
 import app.fortyseah.ui.res.type_hefsek
@@ -157,14 +168,22 @@ fun kindName(kind: ShailahKind): String =
         },
     )
 
-/** A bedikah's name: "Morning", "Before sunset" or "After onah". */
+/** A bedikah's name: "Morning", "Before sunset", "After onah" or "Before the mikvah". */
 @Composable
 fun slotName(slot: BedikahSlot): String =
-    when {
-        slot !is BedikahSlot.OfDay -> stringResource(Res.string.slot_after_onah)
-        slot == BedikahTime.BEFORE_SUNSET.slot -> stringResource(Res.string.slot_before_sunset)
-        else -> stringResource(Res.string.slot_morning)
-    }
+    stringResource(
+        when (slot) {
+            BedikahSlot.AfterOnah -> Res.string.slot_after_onah
+            BedikahSlot.BeforeMikvah -> Res.string.slot_before_mikvah
+            BedikahTime.BEFORE_SUNSET.slot -> Res.string.slot_before_sunset
+            is BedikahSlot.OfDay -> Res.string.slot_morning
+        },
+    )
+
+/** The name of the bedikah a tick is for: its slot's, or "During onah". */
+@Composable
+fun slotName(tick: BedikahTick): String =
+    if (tick.inOnah) stringResource(Res.string.slot_in_onah) else slotName(tick.slot)
 
 /** A shailah's answer as a choice: "Ask rav", "OK" or "Niddah". */
 @Composable
@@ -246,6 +265,7 @@ private val StatusLine.namesCity: Boolean
             is StatusLine.ShailahPending,
             is StatusLine.PredictionsPaused,
             StatusLine.BedikahNeeded,
+            StatusLine.BedikahFirst,
             is StatusLine.BedikahBestOn,
             is StatusLine.BedikahMissing,
             StatusLine.KavuaSuggested,
@@ -353,11 +373,21 @@ fun statusText(
         }
 
         is StatusLine.PredictionsPaused -> {
-            stringResource(textNamed("status_vestos_paused_${line.by.name.lowercase()}"))
+            stringResource(
+                if (line.by == EntryType.PREGNANCY) {
+                    Res.string.status_vestos_paused_pregnancy
+                } else {
+                    Res.string.status_vestos_paused_birth
+                },
+            )
         }
 
         StatusLine.BedikahNeeded -> {
             stringResource(Res.string.status_bedikah_needed)
+        }
+
+        StatusLine.BedikahFirst -> {
+            stringResource(Res.string.status_bedikah_first)
         }
 
         is StatusLine.BedikahBestOn -> {
@@ -372,6 +402,7 @@ fun statusText(
             val p = line.preparation
             stringResource(
                 when {
+                    p.thatNight -> Res.string.status_prepare_second_night
                     p.after && p.yomTov -> Res.string.status_prepare_after_yomtov
                     p.after -> Res.string.status_prepare_after_shabbos
                     p.yomTov -> Res.string.status_prepare_yomtov
@@ -390,7 +421,11 @@ fun statusText(
                     else -> Res.string.status_bedikah_missing
                 }
             val said = stringResource(text, missing.day)
-            if (missing.forRav) stringResource(Res.string.status_for_rav, said) else said
+            when {
+                missing.checkFirst -> stringResource(Res.string.status_check_before_mikvah, said)
+                missing.forRav -> stringResource(Res.string.status_for_rav, said)
+                else -> said
+            }
         }
 
         is StatusLine.Cautioned -> {
@@ -402,17 +437,22 @@ fun statusText(
 @Composable
 fun kavuaText(pattern: KavuaPattern): String {
     val step = if (pattern.step > 0) "+${pattern.step}" else "${pattern.step}"
+    val inTurn = pattern.kind == KavuaKind.EQUAL_ONAHS
     val what =
         when (pattern.kind) {
-            KavuaKind.HAFLAGAH -> {
+            KavuaKind.HAFLAGAH, KavuaKind.EQUAL_ONAHS -> {
                 stringResource(
-                    if (pattern.inOnahs) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah,
+                    if (pattern.inOnahs || inTurn) Res.string.kavua_haflagah_onahs else Res.string.kavua_haflagah,
                     pattern.value.toString(),
                 )
             }
 
             KavuaKind.YOM_HACHODESH -> {
                 stringResource(Res.string.kavua_hachodesh, pattern.value.toString())
+            }
+
+            KavuaKind.ROSH_CHODESH -> {
+                stringResource(Res.string.kavua_rosh_chodesh)
             }
 
             KavuaKind.DAY_OF_WEEK -> {
@@ -435,12 +475,30 @@ fun kavuaText(pattern: KavuaPattern): String {
                 stringResource(Res.string.kavua_dilug_hachodesh, pattern.value.toString(), step)
             }
         }
-    return stringResource(Res.string.kavua_line, onahName(pattern.onah), what)
+    val onah = if (inTurn) stringResource(Res.string.kavua_day_and_night) else onahName(pattern.onah)
+    return stringResource(Res.string.kavua_line, onah, what)
 }
 
 @Composable
 fun onahName(onah: Onah): String =
     stringResource(if (onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah)
+
+/** An onah's name on the day card and in Today's Why. */
+@Composable
+fun onahName(onah: OnahDetail): String {
+    val name = onahName(onah.onah)
+    if (!onah.bedikahAlone) return name
+    return stringResource(Res.string.kavua_line, name, stringResource(Res.string.onah_bedikah_alone))
+}
+
+/** How much a vest kavua that is not one in full asks for, on a line of its own; null for one in full. */
+@Composable
+fun askedOnly(pattern: KavuaPattern): String? =
+    when {
+        pattern.bedikahAlone -> stringResource(Res.string.onah_bedikah_alone).replaceFirstChar { it.titlecase() }
+        pattern.lechumra -> stringResource(Res.string.option_lechumra)
+        else -> null
+    }
 
 /** An onah's times and reasons for Today's Why, which names no city either. */
 @Composable
@@ -512,8 +570,7 @@ private fun whyText(line: WhyLine): String =
 
         is WhyLine.OfKavua -> {
             val text = kavuaWhy(line)
-            val lechumra = stringResource(Res.string.option_lechumra)
-            if (line.pattern.lechumra) stringResource(Res.string.kavua_line, text, lechumra) else text
+            askedOnly(line.pattern)?.let { stringResource(Res.string.kavua_line, text, it) } ?: text
         }
 
         is WhyLine.OrZarua -> {
@@ -525,7 +582,7 @@ private fun whyText(line: WhyLine): String =
         }
     }
 
-/** The why of a vest kavua's own onah, before any mark that it is kept only lechumra. */
+/** The why of a vest kavua's own onah, before what [askedOnly] adds. */
 @Composable
 private fun kavuaWhy(line: WhyLine.OfKavua): String {
     val p = line.pattern

@@ -96,7 +96,6 @@ import app.fortyseah.ui.res.minhag_rule_searched
 import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
-import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.past_count
 import app.fortyseah.ui.res.report_ai_end
 import app.fortyseah.ui.res.report_mail_end
@@ -112,6 +111,7 @@ import app.fortyseah.ui.res.settings_kavua_to_review
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
+import app.fortyseah.ui.text.askedOnly
 import app.fortyseah.ui.text.kavuaText
 import app.fortyseah.ui.tour.Tour
 import app.fortyseah.zmanim.CalendarTime
@@ -655,7 +655,7 @@ private fun KavuaChoices(model: AppModel) {
         val uprooted = kavua.uprootedBy(state.now)
         val labels =
             listOfNotNull(
-                stringResource(Res.string.option_lechumra).takeIf { pattern.lechumra },
+                askedOnly(pattern),
                 stringResource(Res.string.kavua_automatic).takeIf { kavua.automatic && !pattern.lechumra },
                 stringResource(Res.string.kavua_in_doubt).takeIf { kavua.inDoubt && !uprooted },
                 stringResource(Res.string.kavua_uprooted).takeIf { uprooted },

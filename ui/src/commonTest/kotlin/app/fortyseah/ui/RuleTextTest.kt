@@ -54,10 +54,9 @@ class RuleTextTest {
     }
 
     @Test
-    fun everyCautionPauseAndOnahReasonHasItsText() {
+    fun everyCautionAndOnahReasonHasItsText() {
         // Each is found by name, so a new entry with no text fails here rather than on Today.
         Caution.entries.forEach { assertNotNull(it.text) }
-        listOf("pregnancy", "birth", "miscarriage").forEach { textNamed("status_vestos_paused_$it") }
         OnahReason.entries.forEach { assertNotNull(it.text) }
     }
 
@@ -90,8 +89,15 @@ class RuleTextTest {
     }
 
     @Test
-    fun chabadHasOnlyWhatAnOnahForbidsUnderSources() {
-        assertEquals(listOf(Source.DURING_THE_ONAH), Source.entries.filter { it.shown(Presets.of(PresetId.CHABAD)) })
+    fun chabadHasOnlyWhatAnOnahForbidsAndItsOwnMikvahNightOnAnOnahUnderSources() {
+        val chabad = Presets.of(PresetId.CHABAD)
+        assertEquals(
+            setOf(Source.DURING_THE_ONAH, Source.MIKVAH_NIGHT_ONAH),
+            Source.entries
+                .filter {
+                    it.shown(chabad)
+                }.toSet(),
+        )
     }
 
     /** Custom from [base] with this source's rule set to [option]. */
