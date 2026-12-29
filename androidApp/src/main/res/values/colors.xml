@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFF7F4F1</color>
     <color name="window_background">#FFF7F5F2</color>
+    <!-- The app icon's violet, on a notification (ADR 0136). -->
+    <color name="notification">#FF433D60</color>
 </resources>

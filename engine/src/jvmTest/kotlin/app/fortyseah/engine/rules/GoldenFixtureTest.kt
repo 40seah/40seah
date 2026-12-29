@@ -1,16 +1,16 @@
 package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.place.Place
+import app.fortyseah.places.Place
+import app.fortyseah.testing.at
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toInstant
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.double
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -56,12 +56,13 @@ class GoldenFixtureTest {
                 Entry(
                     id = o["id"]?.jsonPrimitive?.content ?: "${i + 1}",
                     type = EntryType.valueOf(o.str("type").uppercase()),
-                    at = LocalDateTime.parse(o.str("at")).toInstant(place.timeZone),
+                    at = place.at(o.str("at")),
                     place = place,
                     outcome = ShailahOutcome.valueOf((o["outcome"]?.jsonPrimitive?.content ?: "pending").uppercase()),
                     countsForVestos = o["countsForVestos"]?.jsonPrimitive?.boolean ?: true,
                     countsForKavua = o["countsForKavua"]?.jsonPrimitive?.boolean ?: true,
                     aboutBedikah = o["aboutBedikah"]?.jsonPrimitive?.boolean ?: false,
+                    aboutSpotting = o["aboutSpotting"]?.jsonPrimitive?.boolean ?: false,
                 )
             }
         val decisions =
@@ -122,6 +123,10 @@ class GoldenFixtureTest {
         }
         expect["questions"]?.let { assertEquals(it.list(), t.ravQuestions().map { q -> q.name }, "questions") }
         expect["pendingShailahs"]?.let { assertEquals(it.list(), t.pendingShailahIds, "pending shailahs") }
+        expect["separatedBy"]?.jsonObject?.forEach { (time, by) ->
+            val at = place.at(time)
+            assertEquals(by.jsonPrimitive.contentOrNull?.uppercase(), t.separatedBy(at)?.name, "separated at $time")
+        }
         expect["kavuaSuggestions"]?.let {
             assertEquals(
                 it.list(),

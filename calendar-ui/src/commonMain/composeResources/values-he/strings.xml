@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew. Needs a review by a native speaker before release. -->
+<resources>
+    <string name="day_previous">היום הקודם</string>
+    <string name="day_next">היום הבא</string>
+    <string-array name="weekdays_calendar">
+        <item>ב</item>
+        <item>ג</item>
+        <item>ד</item>
+        <item>ה</item>
+        <item>ו</item>
+        <item>ש</item>
+        <item>א</item>
+    </string-array>
+    <string name="calendar_state_main">ראשי</string>
+    <string name="calendar_state_overlay">משני</string>
+    <string name="calendar_state_off">כבוי</string>
+    <string name="calendar_civil">חודשים לועזיים</string>
+    <string name="calendar_hebrew">חודשים עבריים</string>
+    <string name="calendar_other_dates">להציג גם את התאריך בלוח השני</string>
+    <string name="calendar_no_room">אין כאן מקום לחודש שלם. החזיקו את הטלפון זקוף, או הגדילו את חלון האפליקציה.</string>
+    <string name="calendar_options">אפשרויות לוח השנה</string>
+    <string name="calendar_holidays">חגים</string>
+    <string name="calendar_holidays_pictures">ציורים</string>
+    <string name="calendar_holidays_times">ציורים וזמנים</string>
+
+    <!-- Its name: a tab, or a card in Settings -->
+    <string name="tab_calendar">לוח שנה</string>
+</resources>

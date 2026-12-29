@@ -1,5 +1,6 @@
 package app.fortyseah.ui
 
+import app.fortyseah.calendar.ui.model.monthAt
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
@@ -9,10 +10,11 @@ import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.TwilightRule
-import app.fortyseah.engine.time.TwilightRule.DegreesBelowHorizon
+import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.ui.tour.TourCalendar
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.TwilightRule.DegreesBelowHorizon
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,7 +71,7 @@ class TourCalendarTest {
         fun lines() = today().view.lines
         toHefsekDay()
         assertEquals(Action.HEFSEK, today().view.action, name)
-        model.press(Action.HEFSEK)
+        model.entry.press(Action.HEFSEK)
         assertEquals(
             3.seconds,
             model.entry.draft
@@ -94,14 +96,14 @@ class TourCalendarTest {
         assertFalse(today().view.askRav, name)
         findOnah()
         val date = assertNotNull(onahDay, name)
-        val onah = assertNotNull(model.day(date, now), name).onahs.filter { it.why.isNotEmpty() }[onahWhy]
+        val onah = assertNotNull(model.calendar.day(date, now), name).onahs.filter { it.why.isNotEmpty() }[onahWhy]
         assertTrue(onah.onah == Onah.DAY && onah.why.any { it is WhyLine.OnahBeinonis }, name)
-        val month = assertNotNull(model.month(0, hebrew = false, now), name)
+        val month = assertNotNull(model.calendar.month(monthAt(brooklyn.dateOf(now), 0, hebrew = false), now), name)
         assertTrue(month.weeks.flatten().any { it.date == date }, "$name: $date is on the month's page")
         close()
     }
 
-    private fun TourCalendar.today() = checkNotNull(model.today(now))
+    private fun TourCalendar.today() = checkNotNull(model.calendar.today(now))
 
     private companion object {
         const val SEED = 40

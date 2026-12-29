@@ -1,6 +1,10 @@
 # 0039. Shared modules that a zmanim app can build on
 
-- Status: Accepted, amended by [0061](0061-each-module-tests-its-own-screens.md) and [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md)
+- Status: Accepted, amended by [0061](0061-each-module-tests-its-own-screens.md) and [0062](0062-the-app-s-tabs-in-material-s-navigation-suite.md), amended by [0107](0107-places-and-storage-in-modules-of-their-own.md),
+  amended by [0110](0110-location-and-phone-services-in-the-shared-modules.md),
+  amended by [0112](0112-the-month-calendar-in-a-module-of-its-own.md),
+  amended by [0115](0115-an-apps-frame-in-a-module-of-its-own.md),
+  amended by [0132](0132-the-zmanim-app.md)
 - Date: 2026-12-14
 
 ## Context

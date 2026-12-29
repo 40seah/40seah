@@ -3,9 +3,9 @@ package app.fortyseah.ui.model
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
-import app.fortyseah.engine.time.Onah
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.chassidishClock
+import app.fortyseah.zmanim.Onah
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.toLocalDateTime
 import kotlin.test.Test

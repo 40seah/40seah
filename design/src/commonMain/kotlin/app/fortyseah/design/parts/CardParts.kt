@@ -1,0 +1,370 @@
+package app.fortyseah.design.parts
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.movableContentOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import app.fortyseah.design.res.Res
+import app.fortyseah.design.res.back
+import app.fortyseah.design.res.cancel
+import app.fortyseah.design.res.two_parts
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
+import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.WholeWords
+import app.fortyseah.design.theme.color
+import org.jetbrains.compose.resources.stringResource
+
+/**
+ * A place gone into, such as a setting card or a list: a title with Back, a scrolling body, and a [bottom] row that
+ * scrolls after the body while the keyboard is open.
+ */
+@Composable
+fun CardPage(
+    title: String,
+    onBack: (() -> Unit)?,
+    bottom: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    PageFrame(top = { PageHeader(title, onBack) }, bottom) { content() }
+}
+
+/** The height a page's body shows at once, for what has to be seen whole; none outside a page. */
+internal val LocalPageHeight = compositionLocalOf { Dp.Infinity }
+
+/**
+ * What every page with a foot stands on: a [top] row, a scrolling body told whether it is roomy enough for a picture,
+ * and a [bottom] row, which scrolls after the body where [bottomScrolls] or the keyboard is open.
+ */
+@Composable
+internal fun PageFrame(
+    top: @Composable () -> Unit,
+    bottom: (@Composable () -> Unit)?,
+    bottomScrolls: Boolean = false,
+    content: @Composable ColumnScope.(roomy: Boolean) -> Unit,
+) {
+    val ime = WindowInsets.ime
+    val density = LocalDensity.current
+    // Compose's isImeVisible is Android's alone; the inset is on every platform. Derived, so the keyboard's slide
+    // recomposes the page only when it opens or closes.
+    val typing by remember(ime, density) { derivedStateOf { ime.getBottom(density) > 0 } }
+    // Movable, so what the bottom row remembers survives the move when the keyboard opens or closes.
+    val latestBottom by rememberUpdatedState(bottom)
+    val bottomRow = remember { movableContentOf { latestBottom?.invoke() } }
+    val pinned = !typing && !bottomScrolls
+    Column(Modifier.wholePage()) {
+        top()
+        BoxWithConstraints(Modifier.weight(1f)) {
+            // The picture, and as much again for the text, which larger letters fill both across and down.
+            val roomy = !typing && maxHeight >= Sizes.Picture * (1 + density.fontScale * density.fontScale)
+            CompositionLocalProvider(LocalPageHeight provides maxHeight) {
+                Column(Modifier.scrollingPage(minHeight = maxHeight)) {
+                    content(roomy)
+                    if (!pinned && bottom != null) Box(Modifier.padding(top = Space.Page)) { bottomRow() }
+                }
+            }
+        }
+        if (pinned && bottom != null) PageFoot(bottomRow)
+    }
+}
+
+/** The row pinned at the foot of a page, such as a step's button. */
+@Composable
+internal fun PageFoot(row: @Composable () -> Unit) =
+    Box(Modifier.fillMaxWidth().padding(horizontal = Space.Large, vertical = Space.Page)) { row() }
+
+/**
+ * The top row of a page: Back and a large [title] at the start, or on a [sheet] Close on a disc and a small centered
+ * title, or Back where it [closes] nothing. With no [onClose] the title stands alone; the phone's Back is the app's.
+ */
+@Composable
+fun PageHeader(
+    title: String,
+    onClose: (() -> Unit)?,
+    sheet: Boolean = false,
+    closes: Boolean = sheet,
+) {
+    val type = MaterialTheme.typography
+    HeaderRow(onClose, sheet, closes) {
+        Text(
+            title,
+            style = if (sheet) type.titleSmall else type.titleLarge,
+            color = color(LocalPalette.current.text),
+            textAlign = if (sheet) TextAlign.Center else null,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        if (sheet) Spacer(Modifier.width(Sizes.Touch))
+    }
+}
+
+/** The top row of a page: Back, or Close on a disc where it [closes], if there is an [onClose], then [content]. */
+@Composable
+internal fun HeaderRow(
+    onClose: (() -> Unit)?,
+    sheet: Boolean = false,
+    closes: Boolean = sheet,
+    content: @Composable RowScope.() -> Unit,
+) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = if (sheet) Sizes.Touch else Sizes.Row)
+            .then(if (sheet) Modifier else Modifier.padding(horizontal = Space.Tight)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        when {
+            onClose == null -> Spacer(Modifier.width(Space.Large))
+            closes -> IconAction(LineIcon.CLOSE, stringResource(Res.string.cancel), onClose, filled = true)
+            else -> IconAction(LineIcon.BACK, stringResource(Res.string.back), onClose)
+        }
+        content()
+    }
+}
+
+/**
+ * One option of a choice, in a [Section], with a radio button at the end; the whole row is the touch target. After it
+ * may come an [end] with a tap of its own, such as to remove the option.
+ */
+@Composable
+fun ChoiceRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    note: String? = null,
+    enabled: Boolean = true,
+    end: @Composable RowScope.() -> Unit = {},
+) {
+    val p = LocalPalette.current
+    RowFrame(
+        label,
+        Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
+        detail = note,
+        enabled = enabled,
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = null,
+            enabled = enabled,
+            colors = RadioButtonDefaults.colors(selectedColor = color(p.text), unselectedColor = color(p.textMuted)),
+        )
+        end()
+    }
+}
+
+/**
+ * One [ChoiceRow] per option in a [ChoiceSection], the [selected] one marked; each may have a muted [note] under
+ * its [label].
+ */
+@Composable
+fun <T> Choices(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    title: String? = null,
+    note: @Composable (T) -> String? = { null },
+    onPick: (T) -> Unit,
+) = ChoiceSection(title) { ChoiceRows(options, selected, label, note, onPick) }
+
+@Composable
+private fun <T> ChoiceRows(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    note: @Composable (T) -> String?,
+    onPick: (T) -> Unit,
+) = options.forEach { ChoiceRow(label(it), selected = it == selected, onClick = { onPick(it) }, note = note(it)) }
+
+/**
+ * The [ChoiceRow]s of each [group] in a [Section] under its heading, in the order the groups come up; those of none
+ * have no heading. Screen readers announce them all as one group.
+ */
+@Composable
+fun <T> GroupedChoices(
+    options: List<T>,
+    selected: T,
+    label: @Composable (T) -> String,
+    group: @Composable (T) -> String?,
+    note: @Composable (T) -> String? = { null },
+    onPick: (T) -> Unit,
+) = Column(Modifier.selectableGroup()) {
+    options.groupBy { group(it) }.forEach { (title, inside) ->
+        Section(title) { ChoiceRows(inside, selected, label, note, onPick) }
+    }
+}
+
+/** A switch alone in a card of its own and, while it is on, what belongs to it ([more]) under it. */
+@Composable
+fun SwitchCard(
+    label: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    note: String? = null,
+    more: @Composable () -> Unit = {},
+) {
+    Section(null) {
+        Column {
+            ToggleRow(label, checked, onChange, note = note)
+            if (checked) more()
+        }
+    }
+}
+
+/** A [Section] of [ChoiceRow]s, which screen readers announce as one group ("2 of 3"). */
+@Composable
+fun ChoiceSection(
+    title: String? = null,
+    choices: @Composable () -> Unit,
+) = Section(title, Modifier.selectableGroup(), choices)
+
+/** An on-off setting, in a [Section], with an optional muted [note] under it; the whole row toggles. */
+@Composable
+fun ToggleRow(
+    label: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+    enabled: Boolean = true,
+    note: String? = null,
+) {
+    val p = LocalPalette.current
+    RowFrame(
+        label,
+        Modifier.toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange),
+        detail = note,
+        enabled = enabled,
+    ) {
+        Switch(
+            checked = checked,
+            onCheckedChange = null,
+            enabled = enabled,
+            colors =
+                SwitchDefaults.colors(
+                    checkedTrackColor = color(p.text),
+                    checkedThumbColor = color(p.background),
+                ),
+        )
+    }
+}
+
+/**
+ * A [Section] of [rows], each with a check box under each of [columns], named once above them by [columnName]: for
+ * choices made by row and column alike. A screen reader names each box by its row and column.
+ */
+@Composable
+fun <R, C> CheckGrid(
+    rows: List<R>,
+    columns: List<C>,
+    rowName: @Composable (R) -> String,
+    columnName: @Composable (C) -> String,
+    checked: (R, C) -> Boolean,
+    onChange: (R, C, Boolean) -> Unit,
+) {
+    val p = LocalPalette.current
+    val cell = Modifier.width(Sizes.GridColumn)
+    Section(null) {
+        LineWithEnd(
+            Modifier.rowSpace(),
+            end = {
+                columns.forEach {
+                    WholeWords(
+                        columnName(it),
+                        MaterialTheme.typography.labelMedium,
+                        color(p.textMuted),
+                        cell.semantics { heading() },
+                    )
+                }
+            },
+        ) {}
+        rows.forEach { row ->
+            val title = rowName(row)
+            RowFrame(title) {
+                columns.forEach { column ->
+                    val on = checked(row, column)
+                    val name = stringResource(Res.string.two_parts, title, columnName(column))
+                    Box(
+                        cell.toggleable(on, role = Role.Checkbox) { onChange(row, column, it) }.semantics {
+                            contentDescription =
+                                name
+                        },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Checkbox(
+                            on,
+                            onCheckedChange = null,
+                            colors =
+                                CheckboxDefaults.colors(
+                                    checkedColor = color(p.text),
+                                    uncheckedColor = color(p.textMuted),
+                                    checkmarkColor = color(p.background),
+                                ),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A number with − and + buttons, for whole numbers and tenths of a degree alike. */
+@Composable
+fun Stepper(
+    value: String,
+    canDown: Boolean,
+    canUp: Boolean,
+    onDown: () -> Unit,
+    onUp: () -> Unit,
+) {
+    val p = LocalPalette.current
+    Row(
+        Modifier.fillMaxWidth().padding(vertical = Space.Medium),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+    ) {
+        StepButton(up = false, canDown, onDown)
+        Text(
+            value,
+            style = MaterialTheme.typography.headlineMedium,
+            color = color(p.text),
+            modifier = Modifier.padding(horizontal = Space.Section),
+        )
+        StepButton(up = true, canUp, onUp)
+    }
+}

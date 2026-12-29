@@ -1,11 +1,11 @@
 package app.fortyseah.ui.text
 
 import app.fortyseah.data.BedikahSlot
-import app.fortyseah.design.res.am
-import app.fortyseah.design.res.pm
+import app.fortyseah.design.res.weekday_time
 import app.fortyseah.design.res.weekdays
+import app.fortyseah.design.text.amOrPm
+import app.fortyseah.design.text.clockText
 import app.fortyseah.engine.facts.RestState
-import app.fortyseah.engine.time.Onah
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.NotificationPrefs
@@ -32,12 +32,13 @@ import app.fortyseah.ui.res.notify_separated_part
 import app.fortyseah.ui.res.notify_separated_shabbos
 import app.fortyseah.ui.res.notify_separated_yomtov
 import app.fortyseah.ui.res.notify_time_in_city
-import app.fortyseah.ui.res.weekday_time
 import app.fortyseah.ui.res.yomtov
+import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.ui.res.shabbos
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
@@ -59,7 +60,7 @@ data class NotificationText(
 }
 
 /**
- * Locked, a notification says only "Reminder", "Shabbat" or "Yom Tov"; with Hide notification details on, see
+ * Locked, a notification says only "Reminder", "Shabbos" or "Yom Tov"; with Hide notification details on, see
  * [notification]. Each time in the full words names the [city] it is for, if given.
  */
 suspend fun reminderText(
@@ -194,10 +195,10 @@ suspend fun scheduledReminders(
     uses24HourClock: Boolean,
     span: ReminderSpan,
 ): List<ScheduledReminder> {
-    val prefs = model.notificationPrefs()
+    val prefs = model.settings.notificationPrefs()
     val tz = model.reminderZone()
-    val city = model.place()?.label
-    return model.reminders(span).ahead.map { reminder ->
+    val city = model.calendar.place()?.label
+    return model.reminders.schedule(span).ahead.map { reminder ->
         // The day's bedikah names its day; the one after an onah needs none.
         val done =
             reminder.bedikahSlot?.let { slot ->
@@ -222,8 +223,8 @@ suspend fun backupReminders(
     which: Set<BackupReminders>,
 ): List<ScheduledBackup> {
     val words = getString(Res.string.notify_backup)
-    val text = model.notificationPrefs().notification(words, getString(Res.string.notify_public))
-    return model.backups(which).map { ScheduledBackup(it, text) }
+    val text = model.settings.notificationPrefs().notification(words, getString(Res.string.notify_public))
+    return model.reminders.backups(which).map { ScheduledBackup(it, text) }
 }
 
 /** A notification on Today's card, and the weekday and time it goes or went, such as "Friday 3:11 PM". */
@@ -251,8 +252,8 @@ suspend fun recentNotifications(
     uses24HourClock: Boolean,
 ): RecentNotifications {
     // As far ahead on an iPhone too: the card is about the coming days.
-    val schedule = model.reminders(ReminderSpan.ANDROID)
-    val settings = model.notificationPrefs()
+    val schedule = model.reminders.schedule(ReminderSpan.ANDROID)
+    val settings = model.settings.notificationPrefs()
     val prefs = settings.copy(discreet = false)
     val tz = model.reminderZone()
 
@@ -269,14 +270,14 @@ suspend fun recentNotifications(
 }
 
 /** The place's time zone, or the phone's with no place yet. */
-private fun AppModel.reminderZone(): TimeZone = place()?.timeZone ?: TimeZone.currentSystemDefault()
+private fun AppModel.reminderZone(): TimeZone = calendar.place()?.timeZone ?: TimeZoneContext.System.currentTimeZone()
 
 /** Done on a bedikah reminder: checks off the bedikah its [done] names, as the phone kept it. */
 fun AppModel.checkOffReminder(done: Map<*, *>) {
     // One left from before another phone's calendar came is not of that calendar.
     if (!canEdit) return
     val slot = (done[DONE_SLOT] as? String)?.let(BedikahSlot::of) ?: return
-    checkOff(slot, (done[DONE_DAY] as? String)?.let(LocalDate::parse))
+    bedikos.checkOff(slot, (done[DONE_DAY] as? String)?.let(LocalDate::parse))
 }
 
 private const val DONE_SLOT = "slot"
@@ -292,13 +293,11 @@ private suspend fun clockTime(
     instant: Instant,
     tz: TimeZone,
     uses24HourClock: Boolean,
-): String =
-    clockText(
-        instant.toLocalDateTime(tz).time,
-        is24Hour = uses24HourClock,
-        am = getString(DesignRes.string.am),
-        pm = getString(DesignRes.string.pm),
-    )
+): String {
+    val time = instant.toLocalDateTime(tz).time
+    val clock = clockText(time, uses24HourClock)
+    return if (uses24HourClock) clock else getString(time.amOrPm, clock)
+}
 
 /** "Friday 4:12 PM". */
 private suspend fun dayAndTime(
@@ -307,5 +306,5 @@ private suspend fun dayAndTime(
     uses24HourClock: Boolean,
 ): String {
     val weekday = getStringArray(DesignRes.array.weekdays)[instant.toLocalDateTime(tz).dayOfWeek.isoDayNumber - 1]
-    return getString(Res.string.weekday_time, weekday, clockTime(instant, tz, uses24HourClock))
+    return getString(DesignRes.string.weekday_time, weekday, clockTime(instant, tz, uses24HourClock))
 }

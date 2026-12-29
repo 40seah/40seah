@@ -13,22 +13,22 @@ import app.fortyseah.data.sync.Failure
 import app.fortyseah.data.sync.STANDARD_RELAY
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.SharingStatus
+import app.fortyseah.design.parts.ActionRow
+import app.fortyseah.design.parts.ChoiceRow
+import app.fortyseah.design.parts.ChoiceSection
+import app.fortyseah.design.parts.Choices
+import app.fortyseah.design.parts.LineField
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.MainButton
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.askFirst
+import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.ok
+import app.fortyseah.design.text.dateTimeText
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
-import app.fortyseah.ui.parts.ActionRow
-import app.fortyseah.ui.parts.ChoiceRow
-import app.fortyseah.ui.parts.ChoiceSection
-import app.fortyseah.ui.parts.Choices
-import app.fortyseah.ui.parts.LineField
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.MainButton
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.askFirst
-import app.fortyseah.ui.parts.sayChanges
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.lead_1h
@@ -53,11 +53,10 @@ import app.fortyseah.ui.res.sharing_stop_failed
 import app.fortyseah.ui.res.sharing_stop_hers
 import app.fortyseah.ui.res.sharing_stop_his
 import app.fortyseah.ui.res.sharing_stop_sharing
-import app.fortyseah.ui.text.dateTimeText
-import app.fortyseah.ui.text.minutesText
+import app.fortyseah.zmanim.ui.text.minutesText
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
@@ -70,18 +69,17 @@ import app.fortyseah.design.res.Res as DesignRes
 @Composable
 fun SharingPage(model: AppModel) {
     val sharing = model.sharing ?: return
-    LaunchedEffect(Unit) { model.syncNow() }
-    // Read again whenever a sync or a stop is done.
+    LaunchedEffect(Unit) { model.sync.syncNow() }
     val status = remember(model.revision) { sharing.status() }
     if (status.line == SharingLine.OFF) {
         Note(stringResource(Res.string.sharing_explain))
     } else {
         StatusCard(status)
         if (status.line == SharingLine.NOT_RECEIVED) {
-            MainButton(stringResource(DesignRes.string.ok), model::sawNotReceived, afterFields = true)
-        } else if (model.syncs) {
-            val now = stringResource(if (model.syncing) DesignRes.string.file_working else Res.string.sharing_now)
-            MainButton(now, model::syncNow, !model.syncing, afterFields = true)
+            MainButton(stringResource(DesignRes.string.ok), model.sync::sawNotReceived, afterFields = true)
+        } else if (model.sync.syncs) {
+            val now = stringResource(if (model.sync.syncing) DesignRes.string.file_working else Res.string.sharing_now)
+            MainButton(now, model.sync::syncNow, !model.sync.syncing, afterFields = true)
         }
     }
     // Every few seconds for two minutes, while the two may still be together: her answer to his code, then his receipt.
@@ -89,31 +87,32 @@ fun SharingPage(model: AppModel) {
         LaunchedEffect(Unit) {
             repeat((2.minutes / LOOK_EVERY).toInt()) {
                 delay(LOOK_EVERY)
-                model.sync()
+                model.sync.lookAgain()
             }
         }
     }
     val server = sharing.server
-    // Until either of them stops, his phone checks for changes.
-    val checked = sharing.goesOn
-    val open = { kind: CardKind -> { model.open(Card(kind)) } }
+    val open = { kind: CardKind -> { model.pages.open(kind) } }
     Section(null) {
-        if (!checked && !model.viewing) CardRow(CardKind.SHARE_AGREE, onClick = open(CardKind.SHARE_AGREE))
-        if (!sharing.on) CardRow(CardKind.SHARE_CODE, onClick = open(CardKind.SHARE_CODE))
-        if (checked && model.viewing && server.isNotEmpty()) {
+        listOf(
+            CardKind.SHARE_AGREE,
+            CardKind.SHARE_CODE,
+        ).filter(model::offers).forEach { CardRow(it, onClick = open(it)) }
+        if (model.offers(CardKind.SYNC_EVERY)) {
             CardRow(CardKind.SYNC_EVERY, everyText(sharing.every), onClick = open(CardKind.SYNC_EVERY))
         }
         CardRow(
             CardKind.SYNC_SERVER,
             detail = server.ifEmpty { STANDARD_RELAY },
-            onClick = open(CardKind.SYNC_SERVER).takeUnless { sharing.on },
+            onClick = open(CardKind.SYNC_SERVER).takeIf { model.offers(CardKind.SYNC_SERVER) },
         )
     }
     if (!sharing.on) return
     var stopFailed by remember { mutableStateOf(false) }
-    val stop = { stopFailed = !model.stopSharing() }
+    val stop = { stopFailed = !model.sync.stopSharing() }
     when {
-        checked -> {
+        // Until either of them stops, his phone checks for changes.
+        sharing.goesOn -> {
             Note(stringResource(Res.string.sharing_how_often, everyText(sharing.every)))
             if (model.viewing) {
                 AskedRow(Res.string.sharing_stop, Res.string.sharing_stop_his, stop)
@@ -124,7 +123,7 @@ fun SharingPage(model: AppModel) {
         }
 
         model.viewing -> {
-            ActionRow(stringResource(Res.string.sharing_remove_now), model::removeNow)
+            ActionRow(stringResource(Res.string.sharing_remove_now), model.sync::removeNow)
         }
 
         // He stopped, so there is nothing to ask her.
@@ -152,7 +151,7 @@ private fun AskedRow(
 internal fun StatusCard(status: SharingStatus) {
     @Composable
     fun Instant?.after(label: StringResource) =
-        this?.let { stringResource(label, dateTimeText(it, TimeZone.currentSystemDefault())) }
+        this?.let { stringResource(label, dateTimeText(it, TimeZoneContext.System.currentTimeZone())) }
     val under =
         listOfNotNull(
             when (status.why) {
@@ -229,7 +228,7 @@ fun SyncEveryChoices(
 @Composable
 private fun everyText(every: Duration): String =
     when {
-        every < 1.hours -> minutesText(every.inWholeMinutes.toInt())
+        every < 1.hours -> minutesText(every.inWholeMinutes)
         every == 1.hours -> stringResource(Res.string.lead_1h)
         else -> stringResource(Res.string.sharing_every_hours, every.inWholeHours.toString())
     }

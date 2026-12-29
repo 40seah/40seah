@@ -9,12 +9,12 @@ import app.fortyseah.data.LocalStore
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.rules.HalachicSettings
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Flag
 import app.fortyseah.ui.MadeUp
 import app.fortyseah.ui.Platform
+import app.fortyseah.ui.model.Flag
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.time.Clock
@@ -60,8 +60,8 @@ internal class TourCalendar(
             // Not the phone's own, which a made-up calendar never reaches.
             phone = null,
         ).apply {
-            chooseDefaultPlace(MadeUp.CITY)
-            setAutoSaveSeconds(COUNTDOWN_SECONDS)
+            locations.chooseDefaultPlace(MadeUp.CITY)
+            settings.setAutoSaveSeconds(COUNTDOWN_SECONDS)
             // Hints for a first look at the app, not at the tour.
             setFlag(Flag.TERMS_HINTED, true)
             setFlag(Flag.CALENDAR_STRIP_HINTED, true)
@@ -73,8 +73,8 @@ internal class TourCalendar(
 
     /** Records [action] now, with no page in between. */
     fun record(action: Action) {
-        model.press(action)
-        model.entry.submit()
+        model.entry.press(action)
+        model.entry.saveNow()
     }
 
     /** To the afternoon of the first day her minhag allows a hefsek. */
@@ -90,10 +90,10 @@ internal class TourCalendar(
 
     /** Finds the next onah beinonis, by day, which the calendar shades across its square. */
     fun findOnah() {
-        onahDay = model.nextOnahBeinonis(now)
+        onahDay = model.calendar.nextOnahBeinonis(now)
         val reasons =
             onahDay
-                ?.let { model.day(it, now) }
+                ?.let { model.calendar.day(it, now) }
                 ?.onahs
                 .orEmpty()
                 .filter { it.why.isNotEmpty() }
@@ -102,7 +102,7 @@ internal class TourCalendar(
 
     fun close() = driver.close()
 
-    private fun today() = model.today(now)!!
+    private fun today() = model.calendar.today(now)!!
 
     private inline fun <reified T : StatusLine> line(): T? = today().view.lines.firstNotNullOfOrNull { it as? T }
 
@@ -114,7 +114,7 @@ internal class TourCalendar(
     }
 
     private companion object {
-        /** A Sunday from which, by every minhag, no Shabbat or Yom Tov falls on the hefsek or on mikvah night. */
+        /** A Sunday from which, by every minhag, no Shabbos or Yom Tov falls on the hefsek or on mikvah night. */
         val SIGHTING = LocalDate(2027, 5, 2)
 
         val MORNING = LocalTime(10, 0)

@@ -6,12 +6,27 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.design.parts.Explained
+import app.fortyseah.design.parts.plainTerms
+import app.fortyseah.places.Place
+import app.fortyseah.screenkit.FRAME_NANOS
+import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.middle
+import app.fortyseah.screenkit.middleOf
+import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.nodesThatCan
+import app.fortyseah.screenkit.perform
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapText
+import app.fortyseah.screenkit.texts
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.ui.calendar.DayCardContent
-import app.fortyseah.ui.parts.Explained
-import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.onah_sooner_here
 import app.fortyseah.ui.res.status_permitted
@@ -24,6 +39,7 @@ import app.fortyseah.ui.text.onahReasons
 import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.onahTimes
 import app.fortyseah.ui.today.TodayScreen
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -37,7 +53,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
     private val model = sampleModel(now)
 
     /** The two months of days from the sample's today. */
-    private val days by lazy { (0..60).mapNotNull { model.day(LocalDate(2026, 12, 11).plusDays(it), now) } }
+    private val days by lazy { (0..60).mapNotNull { model.calendar.day(LocalDate(2026, 12, 11).plusDays(it), now) } }
 
     /** [day]'s card in the app's explanations. */
     private fun dayCard(day: DayState) =
@@ -46,13 +62,15 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
     /** Today in the app's explanations, its hint showing, telling [onOpen] when a card opens. */
     @Composable
     private fun Today(onOpen: () -> Unit = {}) {
-        val state = assertNotNull(model.today(now))
+        val state = assertNotNull(model.calendar.today(now))
         Explained(Term.glossary, onOpen) {
             TodayScreen(
                 state,
                 {},
+                onLine = { null },
+                card = {},
                 termsHint = true,
-                today = { model.day(LocalDate(2026, 12, 11)) },
+                today = { model.calendar.day(LocalDate(2026, 12, 11)) },
             )
         }
     }
@@ -82,7 +100,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
             val why = composed { keep -> keep(onahText(onah, day.place.timeZone)) }
             assertEquals(1 + onah.why.size, why.lines().size, "Today's Why: the times, then one line for each reason")
         }
-        val folded = textsDrawn(dayCard)
+        val folded = textsDrawn(content = dayCard)
         parts.forEach { (times, reasons) ->
             assertTrue(times in folded, "folded, the onah's row shows its times: $folded")
             assertTrue(plainTerms(reasons) !in folded, "folded, its reasons wait for a tap: $folded")
@@ -101,7 +119,7 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         lightAndDark("explanations-day-card-open-$suffix", rtl, tap = whys.first().middle()) { dayCard() }
         assertTrue(plainTerms(parts.first().second) in open, "open, the reasons show: $open")
         themed("explanations-terms-$suffix", rtl) {
-            Explained(Term.glossary, {}) { SettingCard(Card(CardKind.TERMS), model, NoPlatform) }
+            Explained(Term.glossary, {}) { SettingCard(CardKind.TERMS, model, NoPlatform) }
         }
     }
 
@@ -149,8 +167,8 @@ class ExplanationsScreenshotTest : ScreenshotTests() {
         val date = LocalDate(2026, 12, 28)
 
         fun shown(at: Place) =
-            sampleModel(now).apply { chooseDefaultPlace(at) }.let { model ->
-                textsDrawn(dayCard(assertNotNull(model.day(date, now))))
+            sampleModel(now).apply { locations.chooseDefaultPlace(at) }.let { model ->
+                textsDrawn(content = dayCard(assertNotNull(model.calendar.day(date, now))))
             }
         assertTrue(note in shown(TestPlaces.jerusalem))
         assertTrue(note !in shown(TestPlaces.brooklyn))

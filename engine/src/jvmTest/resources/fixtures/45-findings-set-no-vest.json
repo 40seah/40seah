@@ -1,6 +1,6 @@
 {
   "name": "With findings setting no vest, three bedikah findings on one date keep nothing",
-  "notes": "Synthetic. As fixture 35, by the option the app had before rav question 20 became a setting: no onah on 10 Nisan. Checked by hand.",
+  "notes": "Synthetic. As fixture 35, by the option the app had before it became a setting: no onah on 10 Nissan. Checked by hand.",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "settings": { "preset": "custom", "vestos.findings-set-a-vest": "no-vest" },
   "range": ["2027-04-17", "2027-04-17"],

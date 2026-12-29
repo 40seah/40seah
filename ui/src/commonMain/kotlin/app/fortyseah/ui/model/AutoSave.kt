@@ -16,6 +16,9 @@ data class AutoSave(
 ) {
     val running: Boolean get() = total != null && !paused && !saved
 
+    /** Stopped before it began to count, so nothing was paused that she saw. */
+    val neverRan: Boolean get() = total != null && paused && elapsed == Duration.ZERO
+
     /** Time left, or null when not counting. */
     val remaining: Duration? get() = if (running) (total!! - elapsed).coerceAtLeast(Duration.ZERO) else null
 
@@ -52,9 +55,6 @@ data class AutoSave(
 
         /** The choices on the auto-save card; 0 means off. */
         val CHOICES_SECONDS: List<Int> = listOf(5, 10, 20, 30, 0)
-
-        /** The settings key: whole seconds, 0 for off. A per-phone setting. */
-        const val SETTING_KEY: String = "auto-save-seconds"
 
         /**
          * The countdown for a setting of [seconds] (null when never set, 0 when off), scaled by the platform's

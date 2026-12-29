@@ -3,26 +3,41 @@ package app.fortyseah.ui.text
 import androidx.compose.runtime.Composable
 import app.fortyseah.data.BedikahSlot
 import app.fortyseah.data.ShailahKind
+import app.fortyseah.data.StoredEntry
 import app.fortyseah.data.slot
+import app.fortyseah.design.res.motzei_shabbos
+import app.fortyseah.design.res.night_of
+import app.fortyseah.design.res.tonight
+import app.fortyseah.design.res.two_parts
+import app.fortyseah.design.text.dateLineText
+import app.fortyseah.design.text.dateTimeText
+import app.fortyseah.design.text.dayMonthText
+import app.fortyseah.design.text.nightDateText
+import app.fortyseah.design.text.nightText
+import app.fortyseah.design.text.shortDateText
+import app.fortyseah.design.text.timeText
+import app.fortyseah.design.text.weekdayText
+import app.fortyseah.design.text.weekdayTimeText
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.DayName
+import app.fortyseah.engine.facts.MikvahNights
 import app.fortyseah.engine.facts.OnahDetail
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.WhyLine
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.KavuaKind
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.ShailahOutcome
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.ui.place.placeLabel
+import app.fortyseah.places.Place
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.answer_ask_rav
 import app.fortyseah.ui.res.answer_niddah
 import app.fortyseah.ui.res.answer_ok
 import app.fortyseah.ui.res.answer_waiting
+import app.fortyseah.ui.res.entry_last_night
+import app.fortyseah.ui.res.entry_today
 import app.fortyseah.ui.res.kavua_dilug_hachodesh
 import app.fortyseah.ui.res.kavua_dilug_haflagah
 import app.fortyseah.ui.res.kavua_dilug_haflagah_onahs
@@ -32,19 +47,18 @@ import app.fortyseah.ui.res.kavua_haflagah_onahs
 import app.fortyseah.ui.res.kavua_line
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
-import app.fortyseah.ui.res.motzei_shabbos
 import app.fortyseah.ui.res.motzei_yom_tov
 import app.fortyseah.ui.res.onah_when_day
-import app.fortyseah.ui.res.onah_when_night
 import app.fortyseah.ui.res.option_lechumra
-import app.fortyseah.ui.res.parshiyos
 import app.fortyseah.ui.res.shailah_kind_bedikah
 import app.fortyseah.ui.res.shailah_kind_other
-import app.fortyseah.ui.res.shailah_kind_stain
+import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.slot_after_onah
 import app.fortyseah.ui.res.slot_before_sunset
 import app.fortyseah.ui.res.slot_morning
 import app.fortyseah.ui.res.status_after_nightfall
+import app.fortyseah.ui.res.status_awaiting_hefsek
+import app.fortyseah.ui.res.status_bedikah_best_on
 import app.fortyseah.ui.res.status_bedikah_counted_as_missed
 import app.fortyseah.ui.res.status_bedikah_missing
 import app.fortyseah.ui.res.status_bedikah_missing_asked
@@ -58,8 +72,10 @@ import app.fortyseah.ui.res.status_for_rav
 import app.fortyseah.ui.res.status_hefsek_by
 import app.fortyseah.ui.res.status_hefsek_today
 import app.fortyseah.ui.res.status_kavua_suggested
+import app.fortyseah.ui.res.status_mikvah_entered
 import app.fortyseah.ui.res.status_mikvah_night
 import app.fortyseah.ui.res.status_mikvah_tonight
+import app.fortyseah.ui.res.status_next_hefsek
 import app.fortyseah.ui.res.status_next_onah
 import app.fortyseah.ui.res.status_next_onah_today
 import app.fortyseah.ui.res.status_next_onah_tonight
@@ -84,7 +100,6 @@ import app.fortyseah.ui.res.type_pregnancy
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
 import app.fortyseah.ui.res.type_stopped_nursing
-import app.fortyseah.ui.res.weekday_time
 import app.fortyseah.ui.res.why_bedikah_onah
 import app.fortyseah.ui.res.why_earlier_entry
 import app.fortyseah.ui.res.why_haflagah
@@ -103,15 +118,16 @@ import app.fortyseah.ui.res.why_yom_hachodesh_carried
 import app.fortyseah.ui.res.why_yom_hachodesh_moved
 import app.fortyseah.ui.res.yomtov
 import app.fortyseah.ui.settings.textNamed
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.ui.place.placeLabel
 import app.fortyseah.zmanim.ui.res.shabbos
-import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 @Composable
@@ -131,12 +147,12 @@ fun typeNameResource(type: EntryType): StringResource =
         EntryType.MISSED_BEDIKAH -> Res.string.type_missed_bedikah
     }
 
-/** What a shailah is about: "Stain". */
+/** What a shailah is about: "Spotting". */
 @Composable
 fun kindName(kind: ShailahKind): String =
     stringResource(
         when (kind) {
-            ShailahKind.STAIN -> Res.string.shailah_kind_stain
+            ShailahKind.SPOTTING -> Res.string.shailah_kind_spotting
             ShailahKind.BEDIKAH -> Res.string.shailah_kind_bedikah
             ShailahKind.OTHER -> Res.string.shailah_kind_other
         },
@@ -167,6 +183,20 @@ fun answerName(outcome: ShailahOutcome): String =
 fun answerState(outcome: ShailahOutcome): String =
     if (outcome == ShailahOutcome.PENDING) stringResource(Res.string.answer_waiting) else answerName(outcome)
 
+/** What a shailah is about, with its answer or that it [waits] for one: "Bedikah · Niddah". Null for any other entry. */
+@Composable
+internal fun shailahState(
+    entry: StoredEntry,
+    waits: Boolean,
+): String? {
+    if (entry.type != EntryType.SHAILAH) return null
+    val outcome = entry.shailahOutcome
+    return listOfNotNull(
+        entry.shailahKind?.let { kindName(it) },
+        if (waits || outcome != ShailahOutcome.PENDING) answerState(outcome) else null,
+    ).takeIf { it.isNotEmpty() }?.let { dateLineText(it) }
+}
+
 /**
  * [text] with the city its time or day is for: "4:29 PM · Brooklyn, NY", or its coordinates when it has no name and is
  * not the [current] place. On screen only, never in a notification.
@@ -178,17 +208,31 @@ fun textInPlace(
     current: Place? = null,
 ): String = dateLineText(text, placeLabel(place, current))
 
+/** When an [entry] of [day] is: its date and time, a mikvah's night, or its day alone where it has no time to show. */
+@Composable
+fun entryDateText(
+    entry: StoredEntry,
+    day: LocalDate,
+): String =
+    when {
+        entry.type.hasTime -> dateTimeText(entry.at, entry.place.timeZone)
+        entry.type == EntryType.MIKVAH -> nightDateText(day)
+        else -> shortDateText(day)
+    }
+
 /** Whether [this] line says a time, a day or a night, which depends on the city. */
 private val StatusLine.namesCity: Boolean
     get() =
         when (this) {
             is StatusLine.EarliestHefsek,
             StatusLine.HefsekToday,
+            is StatusLine.NextHefsek,
             is StatusLine.HefsekBy,
             StatusLine.SevenDaysBegin,
             is StatusLine.MikvahNight,
             StatusLine.MikvahTonight,
             is StatusLine.AfterNightfall,
+            is StatusLine.MikvahEntered,
             is StatusLine.OnahTimes,
             is StatusLine.NextOnahToday,
             is StatusLine.NextOnah,
@@ -196,12 +240,14 @@ private val StatusLine.namesCity: Boolean
             -> true
 
             is StatusLine.Separated,
+            StatusLine.AwaitingHefsek,
             is StatusLine.DayOfSeven,
             StatusLine.BeforeMikvah,
             is StatusLine.OnahNow,
-            StatusLine.ShailahPending,
+            is StatusLine.ShailahPending,
             StatusLine.PredictionsPaused,
             StatusLine.BedikahNeeded,
+            is StatusLine.BedikahBestOn,
             is StatusLine.BedikahMissing,
             StatusLine.KavuaSuggested,
             is StatusLine.Cautioned,
@@ -233,6 +279,14 @@ fun statusText(
             stringResource(Res.string.status_earliest_hefsek, shortDateText(line.date))
         }
 
+        StatusLine.AwaitingHefsek -> {
+            stringResource(Res.string.status_awaiting_hefsek)
+        }
+
+        is StatusLine.NextHefsek -> {
+            stringResource(Res.string.status_next_hefsek, shortDateText(line.date), timeText(line.deadline, tz))
+        }
+
         StatusLine.HefsekToday -> {
             stringResource(Res.string.status_hefsek_today)
         }
@@ -250,7 +304,7 @@ fun statusText(
         }
 
         is StatusLine.MikvahNight -> {
-            stringResource(Res.string.status_mikvah_night, shortDateText(line.night, tz))
+            stringResource(Res.string.status_mikvah_night, shortDateText(line.date))
         }
 
         StatusLine.MikvahTonight -> {
@@ -259,6 +313,10 @@ fun statusText(
 
         is StatusLine.AfterNightfall -> {
             stringResource(Res.string.status_after_nightfall, timeText(line.at, tz))
+        }
+
+        is StatusLine.MikvahEntered -> {
+            stringResource(Res.string.status_mikvah_entered, timeText(line.at, tz))
         }
 
         StatusLine.BeforeMikvah -> {
@@ -288,17 +346,11 @@ fun statusText(
         }
 
         is StatusLine.NextOnah -> {
-            val weekday = weekdayText(line.date.dayOfWeek)
-            val whenText =
-                stringResource(
-                    if (line.onah == Onah.NIGHT) Res.string.onah_when_night else Res.string.onah_when_day,
-                    weekday,
-                )
-            stringResource(Res.string.status_next_onah, whenText)
+            stringResource(Res.string.status_next_onah, onahOf(line.date, line.onah))
         }
 
-        StatusLine.ShailahPending -> {
-            stringResource(Res.string.status_shailah_pending)
+        is StatusLine.ShailahPending -> {
+            stringResource(Res.string.status_shailah_pending, dayMonthText(line.date))
         }
 
         StatusLine.PredictionsPaused -> {
@@ -307,6 +359,10 @@ fun statusText(
 
         StatusLine.BedikahNeeded -> {
             stringResource(Res.string.status_bedikah_needed)
+        }
+
+        is StatusLine.BedikahBestOn -> {
+            stringResource(Res.string.status_bedikah_best_on, shortDateText(line.date))
         }
 
         StatusLine.KavuaSuggested -> {
@@ -387,10 +443,6 @@ fun kavuaText(pattern: KavuaPattern): String {
 fun onahName(onah: Onah): String =
     stringResource(if (onah == Onah.NIGHT) Res.string.status_night_onah else Res.string.status_day_onah)
 
-/** A parsha's name; the library's list starts with NONE, which a named week never is. */
-@Composable
-fun parshaName(parsha: JewishCalendar.Parsha): String = stringArrayResource(Res.array.parshiyos)[parsha.ordinal - 1]
-
 /** An onah's times and reasons for Today's Why, which names no city either. */
 @Composable
 fun onahText(
@@ -427,7 +479,7 @@ private fun onahTime(
 ): String {
     val crossesMidnight = onah.start.toLocalDateTime(tz).date != onah.end.toLocalDateTime(tz).date
     if (!crossesMidnight) return timeText(at, tz)
-    return stringResource(Res.string.weekday_time, shortWeekdayText(at.toLocalDateTime(tz).dayOfWeek), timeText(at, tz))
+    return weekdayTimeText(at, tz)
 }
 
 @Composable
@@ -514,6 +566,60 @@ fun dayNameText(name: DayName): String =
         is DayName.Weekday -> weekdayText(name.day)
         DayName.Shabbos -> stringResource(ZmanimRes.string.shabbos)
         DayName.YomTov -> stringResource(Res.string.yomtov)
-        DayName.MotzeiShabbos -> stringResource(Res.string.motzei_shabbos)
+        DayName.MotzeiShabbos -> stringResource(DesignRes.string.motzei_shabbos)
         DayName.MotzeiYomTov -> stringResource(Res.string.motzei_yom_tov)
     }
+
+/** What she calls a mikvah's [night] by [nights], Tonight or Last night; null for any other. */
+@Composable
+fun nightName(
+    night: LocalDate,
+    nights: MikvahNights,
+): String? =
+    when (night) {
+        nights.tonight -> stringResource(DesignRes.string.tonight)
+        nights.lastNight -> stringResource(Res.string.entry_last_night)
+        else -> null
+    }
+
+/** An onah of a [day] already in words: "Wednesday night", "Sun, Nov 29 daytime". */
+@Composable
+fun onahWhen(
+    day: String,
+    onah: Onah,
+): String = stringResource(if (onah == Onah.NIGHT) DesignRes.string.night_of else Res.string.onah_when_day, day)
+
+/** An onah of [date] as people call it: "Wednesday night", and the night after Shabbos "Motzei Shabbos". */
+@Composable
+fun onahOf(
+    date: LocalDate,
+    onah: Onah,
+): String = if (onah == Onah.NIGHT) nightText(date) else onahWhen(weekdayText(date.dayOfWeek), onah)
+
+/**
+ * A day the entry screen asks about, or by [nights] a mikvah's night: its name, and the date to stand under it, whose
+ * weekday is left out where the name has it. "Today" is only the day an entry [madeNow] is of.
+ */
+@Composable
+fun askedDayLines(
+    date: LocalDate,
+    nights: MikvahNights?,
+    madeNow: LocalDate,
+): Pair<String, String> {
+    val near =
+        when {
+            nights != null -> nightName(date, nights)
+            date == madeNow -> stringResource(Res.string.entry_today)
+            else -> null
+        }
+    if (near != null) return near to shortDateText(date)
+    val name = if (nights == null) weekdayText(date.dayOfWeek) else onahOf(date, Onah.NIGHT)
+    return name to dayMonthText(date)
+}
+
+/** A mikvah's [night] by its [nightName] with its date; null for a night with no name. */
+@Composable
+fun nightText(
+    night: LocalDate,
+    nights: MikvahNights,
+): String? = nightName(night, nights)?.let { stringResource(DesignRes.string.two_parts, it, shortDateText(night)) }

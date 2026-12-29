@@ -3,6 +3,7 @@ package app.fortyseah.data.sync
 import app.fortyseah.data.JcaPhoneCrypto
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
+import app.fortyseah.data.replay
 import app.fortyseah.testing.AppStopped
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
@@ -375,7 +376,12 @@ class PairingTest {
             val own = couple.heHasHisOwn()
             val code = couple.hisSharing.newCode()
             couple.herSharing.share(code.text)
-            couple.sendByHand(number = 1, couple.hers.currentCalendar().map { it.withUnknownType() })
+            couple.sendByHand(
+                number = 1,
+                couple.hers.changeLog
+                    .current()
+                    .map { it.withUnknownType() },
+            )
             assertEquals(ShowResult.UPDATE_THIS, couple.hisSharing.lookForCalendar(code))
             assertEquals(listOf(own), couple.hisEntries())
         }
@@ -601,9 +607,9 @@ class PairingTest {
     fun aFullCalendarFits() =
         runTest {
             val fiveYears = fiveYears()
-            val text = fiveYears.currentCalendar().sumOf { it.contents.length }
+            val text = fiveYears.changeLog.current().sumOf { it.contents.length }
             assertTrue(text > SealedFile.MAX_BYTES, "$text")
-            couple.hers.changeLog.apply(fiveYears.changeLog.all())
+            couple.hers.replay(fiveYears.changeLog.all())
             couple.pair()
             couple.assertBothMatch()
         }

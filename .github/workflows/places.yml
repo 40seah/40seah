@@ -8,7 +8,7 @@ on:
     paths:
       - tools/placelist/**
       - "!tools/placelist/**/*.md"
-      - zmanim/src/commonMain/kotlin/app/fortyseah/engine/place/**
+      - places/src/commonMain/**
       - .github/workflows/places.yml
   workflow_dispatch:
 

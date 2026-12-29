@@ -5,9 +5,9 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import app.fortyseah.data.LocalStore
-import app.fortyseah.data.openDriver
 import app.fortyseah.diagnostics.DebugLog
-import app.fortyseah.engine.place.Place
+import app.fortyseah.places.Place
+import app.fortyseah.store.openDriver
 import app.fortyseah.ui.App
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.MadeUp
@@ -21,7 +21,7 @@ fun main() {
     val home = System.getProperty("user.home")
     DebugLog.start(File(home, ".fortyseah-desktop").path)
     val store = LocalStore(openDriver(File(home, ".fortyseah-desktop.db").absolutePath))
-    val model = AppModel(store).apply { chooseDefaultPlace(placeFromEnvironment()) }
+    val model = AppModel(store).apply { locations.chooseDefaultPlace(placeFromEnvironment()) }
     application {
         Window(
             onCloseRequest = ::exitApplication,

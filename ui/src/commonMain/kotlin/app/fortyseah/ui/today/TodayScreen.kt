@@ -28,6 +28,30 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.coerceIn
+import app.fortyseah.design.parts.ChipsBlock
+import app.fortyseah.design.parts.ExplainPage
+import app.fortyseah.design.parts.Explanation
+import app.fortyseah.design.parts.FillOrScroll
+import app.fortyseah.design.parts.Hint
+import app.fortyseah.design.parts.IconAction
+import app.fortyseah.design.parts.LineWithEnd
+import app.fortyseah.design.parts.LinkLine
+import app.fortyseah.design.parts.LocalExplainer
+import app.fortyseah.design.parts.OnOneLine
+import app.fortyseah.design.parts.holdOrTap
+import app.fortyseah.design.parts.press
+import app.fortyseah.design.parts.sayChanges
+import app.fortyseah.design.text.dateLineText
+import app.fortyseah.design.text.hebrewDateText
+import app.fortyseah.design.text.shortDateText
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.LineIconView
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
+import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.WholeWords
+import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.fadingColor
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
@@ -40,24 +64,11 @@ import app.fortyseah.ui.extras.Celebration
 import app.fortyseah.ui.extras.SecretCountdown
 import app.fortyseah.ui.extras.celebrationAllowed
 import app.fortyseah.ui.model.BedikahTick
-import app.fortyseah.ui.model.Offer
 import app.fortyseah.ui.model.tone
-import app.fortyseah.ui.parts.ChipsBlock
-import app.fortyseah.ui.parts.ExplainPage
-import app.fortyseah.ui.parts.Explanation
-import app.fortyseah.ui.parts.FillOrScroll
-import app.fortyseah.ui.parts.Hint
-import app.fortyseah.ui.parts.IconAction
-import app.fortyseah.ui.parts.LineWithEnd
-import app.fortyseah.ui.parts.LinkLine
-import app.fortyseah.ui.parts.LocalExplainer
 import app.fortyseah.ui.parts.RoundButton
-import app.fortyseah.ui.parts.holdOrTap
-import app.fortyseah.ui.parts.press
-import app.fortyseah.ui.parts.sayChanges
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_week
-import app.fortyseah.ui.res.change_location
+import app.fortyseah.ui.res.bedikah_week_day
 import app.fortyseah.ui.res.shailos_open
 import app.fortyseah.ui.res.show_day
 import app.fortyseah.ui.res.status_ask_rav
@@ -66,43 +77,34 @@ import app.fortyseah.ui.res.terms_hint
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.text.Term
-import app.fortyseah.ui.text.dateLineText
 import app.fortyseah.ui.text.dayNameText
-import app.fortyseah.ui.text.hebrewDateText
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.onahText
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.typeName
-import app.fortyseah.ui.theme.LineIcon
-import app.fortyseah.ui.theme.LineIconView
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Sizes
-import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.WholeWords
-import app.fortyseah.ui.theme.color
-import app.fortyseah.ui.theme.fadingColor
+import app.fortyseah.zmanim.ui.res.change_location
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /** The Today tab: the status, the round button that records an entry, and what comes next. */
 @Composable
 fun TodayScreen(
     state: TodayState,
     onPress: (Action) -> Unit,
+    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>?,
+    /** The one card under the date, an [OldShailahCard] or an [OfferCard], if any. */
+    card: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     openShailahs: Int = 0,
     onOpenShailahs: () -> Unit = {},
     onShowDay: (LocalDate) -> Unit = {},
-    onLine: (StatusLine) -> Pair<StringResource, () -> Unit>? = { null },
     onTick: (BedikahTick) -> Unit = {},
     onWeek: () -> Unit = {},
-    offer: Offer? = null,
-    onTakeOffer: (Offer) -> Unit = {},
-    onDismissOffer: (Offer) -> Unit = {},
     termsHint: Boolean = false,
     today: () -> DayState? = { null },
     notifications: (suspend () -> RecentNotifications)? = null,
@@ -141,7 +143,7 @@ fun TodayScreen(
                     if (syncDot != null) SyncIcon(syncDot, onOpenSharing)
                     if (notifications != null) NotificationsBell(notifications)
                 }
-                if (offer != null) OfferCard(offer, { onTakeOffer(offer) }, { onDismissOffer(offer) })
+                card()
             },
             above = {
                 StatusWord(state.view, explainer?.let { { it.open(whyPage(state, today)) } }, onAskRav)
@@ -205,7 +207,7 @@ private fun DateLine(
         dateLineText(dayNameText(state.dayName), hebrewDateText(state.hebrewDate)),
         style = MaterialTheme.typography.bodyMedium,
         color = color(LocalPalette.current.textMuted),
-        modifier = Modifier.heightIn(min = Sizes.Touch).wrapContentHeight(),
+        modifier = OnOneLine.heightIn(min = Sizes.Touch).wrapContentHeight(),
     )
 }
 
@@ -234,12 +236,16 @@ private fun StatusLines(
         )
     }
     if (onChangeLocation != null) {
-        val change = stringResource(Res.string.change_location)
+        val change = stringResource(ZmanimRes.string.change_location)
         LinkLine(textInPlace(change, state.place, current = state.place), onChangeLocation)
     }
     if (termsHint) Hint(stringResource(Res.string.terms_hint), align = TextAlign.Center)
     if (state.ticks.isNotEmpty()) {
-        ChipsBlock(null, choices = false, centered = true) {
+        val ended =
+            state.endedDay?.let {
+                stringResource(Res.string.bedikah_week_day, it.day.toString(), shortDateText(it.date))
+            }
+        ChipsBlock(ended, choices = false, centered = true) {
             state.ticks.forEach { BedikahChip(it) { onTick(it) } }
         }
     }

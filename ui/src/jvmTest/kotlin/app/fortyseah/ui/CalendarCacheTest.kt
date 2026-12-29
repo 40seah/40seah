@@ -1,17 +1,20 @@
 package app.fortyseah.ui
 
+import app.fortyseah.calendar.ui.model.monthAt
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.time.plusDays
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.freshStore
+import app.fortyseah.ui.model.Flag
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlin.test.Test
 import kotlin.test.assertNotEquals
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
@@ -20,9 +23,9 @@ import kotlin.time.Instant
  * weeks alone, wherever it falls in the engine's window, is checked in the engine (`SnapshotTest`).
  */
 class CalendarCacheTest {
-    private val clock = TestClock(Instant.parse("2026-12-13T04:00:00Z"))
+    private val clock = TestClock(Instant.parse("2026-12-14T04:00:00Z"))
     private val store = freshStore(clock)
-    private val model = AppModel(store, clock = clock).also { it.chooseDefaultPlace(brooklyn) }
+    private val model = AppModel(store, clock = clock).also { it.locations.chooseDefaultPlace(brooklyn) }
 
     init {
         // A synthetic history: two years of regular cycles, the last ended with a mikvah, so no hefsek is due.
@@ -46,11 +49,16 @@ class CalendarCacheTest {
     @Test
     fun aMonthIsWorkedOutOnceUntilSomethingChanges() {
         val now = clock.now()
-        val first = model.month(0, hebrew = false, now)
-        assertSame(first, model.month(0, hebrew = false, now))
+        val days = monthAt(brooklyn.dateOf(now), 0, hebrew = false)
+        val first = model.calendar.month(days, now)
+        assertSame(first, model.calendar.month(days, now))
+        val revision = model.revision
+        model.setFlag(Flag.TERMS_HINTED, true)
+        assertTrue(model.revision > revision, "screens read again")
+        assertSame(first, model.calendar.month(days, now), "a hint changes nothing in the calendar")
 
-        model.press(Action.SIGHTING)
+        model.entry.press(Action.SIGHTING)
         model.entry.submit()
-        assertNotEquals(first, model.month(0, hebrew = false, now))
+        assertNotEquals(first, model.calendar.month(days, now))
     }
 }

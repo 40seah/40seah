@@ -32,7 +32,7 @@ December 2026, they are given the home 0075 gives numbers no single option owns.
   number other than 0 or 1, the end of a range included, outside its companion, whose end it finds by its braces.
   `SourceScan.lineHits` gives it and `SharedModulesTest` their `path:line: hit` lines.
 - **Sources.** SA 189:1 for the count, and the second day's bedikah (11:1) beside its mikvah night (18:6), are cited
-  beside the code for the first time; with DT p. פד they wait for the rav's review.
+  beside the code for the first time, with DT p. פד.
 
 ## Consequences
 

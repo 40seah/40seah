@@ -1,9 +1,13 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.place.Place
+import app.fortyseah.places.Place
+import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
-/** What the user recorded. Only entries are stored; everything else is calculated from them. */
+/**
+ * What the user recorded. Only entries are stored, and everything else is calculated from them, but for what ADR 0124
+ * keeps.
+ */
 enum class EntryType {
     SIGHTING,
     HEFSEK,
@@ -22,8 +26,8 @@ enum class EntryType {
     STOPPED_NURSING,
 
     /**
-     * A question for a rav. Pending, it keeps her separated or holds its bedikah; [ShailahOutcome.NIDDAH] counts as a
-     * sighting at its time, and [ShailahOutcome.CONTINUE] about a bedikah counts as that bedikah.
+     * A question for a rav. Pending, it keeps her separated or holds its bedikah, but a spot from before a hefsek is
+     * only a record (ADR 0129). An answer counts as its [ShailahOutcome] says.
      */
     SHAILAH,
     ;
@@ -31,8 +35,8 @@ enum class EntryType {
     /** A hefsek or mikvah: of a day or a night, with no time of its own, so it has its own date ([entryDate]). */
     val isOfADay: Boolean get() = this == HEFSEK || this == MIKVAH
 
-    /** Her answer that she missed a day's bedikah is of that day, at no time to show: its moment only stands for it. */
-    val hasTime: Boolean get() = this != MISSED_BEDIKAH
+    /** It has a time of its own to show. Of a day, or as an answer that she missed one, its moment only stands for it. */
+    val hasTime: Boolean get() = !isOfADay && this != MISSED_BEDIKAH
 }
 
 /** The rav's answer to a [EntryType.SHAILAH], saved on the same entry. */
@@ -42,7 +46,10 @@ enum class ShailahOutcome {
     /** Nothing changes; the count carries on. */
     CONTINUE,
 
-    /** It counts as a sighting at the shailah's time: during the seven days, a new hefsek and seven days. */
+    /**
+     * It counts as a sighting at the shailah's time: during the seven days, a new hefsek and seven days. Before a hefsek
+     * it begins nothing; then, or on a hefsek's day, a bedikah not clean moves the hefsek on ([Cycle.failedTries]).
+     */
     NIDDAH,
 }
 
@@ -67,9 +74,17 @@ data class Entry(
     val countsForKavua: Boolean = true,
     /** Only read for [EntryType.SHAILAH]: about a bedikah. Answered OK it is that bedikah; niddah, [BedikahBlood]. */
     val aboutBedikah: Boolean = false,
+    /** Only read for [EntryType.SHAILAH]: about a spot or a stain. One from before a hefsek asks nothing. */
+    val aboutSpotting: Boolean = false,
     /** A hefsek or mikvah the app expects, for the days ahead: it shows nothing she has done or that time has passed. */
     val estimated: Boolean = false,
 )
+
+/** The civil date at [place] of the first of these, or [today] when there is none. */
+internal fun List<Entry>.firstDate(
+    place: Place,
+    today: LocalDate,
+): LocalDate = minOfOrNull { it.at }?.let(place::dateOf) ?: today
 
 /** A bedikah, or a shailah about one that the rav answered OK: either one checks a bedikah off. */
 val Entry.isBedikah: Boolean

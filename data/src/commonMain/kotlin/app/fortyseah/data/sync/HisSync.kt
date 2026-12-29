@@ -1,11 +1,11 @@
 package app.fortyseah.data.sync
 
-import app.fortyseah.data.ChangeRecord
 import app.fortyseah.data.RecordsFile
 import app.fortyseah.data.TIMES
-import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.recordJson
+import app.fortyseah.zmanim.validOrNull
 import kotlin.time.Duration.Companion.days
 
 // Showing her calendar, on his phone.
@@ -17,11 +17,15 @@ internal suspend fun SharingWork.syncHis() {
     val link = his?.link ?: return leave()
     val opened =
         withKeys(link) { keys ->
+            askForCalendar(keys.calendar)
+            ended(failure = null)
             // A receipt that does not get through stays due, but what he sees is up to date.
-            if (attempt { askForCalendar(keys.calendar) }) failureOf { sendReceipt(keys.receipt) }
+            failureOf { sendReceipt(keys.receipt) }
         }
-    // Without its key it still sees whether there is a file, so her stopping gets through in the end.
-    if (!opened) orFailed { if (ask(link.relay) { has(link.calendarBox) }) sawSameFile() else sawNoFile() }
+    if (opened) return
+    // Without its key it still sees whether there is a file, so her stopping gets through in the end. That is no
+    // success to say: a busy key store stays a failed try.
+    if (ask(link.relay) { has(link.calendarBox) }) sawSameFile() else sawNoFile()
 }
 
 private suspend fun SharingWork.askForCalendar(box: Box) {
@@ -112,7 +116,7 @@ private fun SharingWork.replaced(
     shown: Showing,
 ): Boolean {
     val first = !on
-    val nothingNew = calendar.records == store.currentCalendar()
+    val nothingNew = calendar.records == store.changeLog.current()
     var read = false
     try {
         store.replaceCalendar(calendar.records, calendar.syncFormatVersion) {
@@ -164,7 +168,7 @@ internal suspend fun SharingWork.sendReceipt(box: Box) {
         Receipt(
             shown.number,
             // Over the records read back, so that it tells what this phone really holds.
-            checksum = before?.checksum ?: store.currentCalendar().let { inBackground { checksum(it, crypto) } },
+            checksum = before?.checksum ?: store.changeLog.current().let { inBackground { checksum(it, crypto) } },
             takenAt = before?.takenAt ?: now(),
             Engine.RULES_NUMBER,
             state.everyMinutes,
@@ -185,10 +189,9 @@ internal suspend fun SharingWork.sendReceipt(box: Box) {
 
 internal suspend fun SharingWork.leave() {
     val link = (state.pairing as Showing).link
-    attempt {
-        ask(link.relay) { leaveNote(link.receiptBox, link.note) }
-        remove(endedThere = false, link.waitingNote(link.receiptBox, Note.STOPPED).copy(left = now()))
-    }
+    ask(link.relay) { leaveNote(link.receiptBox, link.note) }
+    remove(endedThere = false, link.waitingNote(link.receiptBox, Note.STOPPED).copy(left = now()))
+    ended(failure = null)
 }
 
 /** Removes her calendar from this phone. What the phone chose for sharing starts over, but for its server. */

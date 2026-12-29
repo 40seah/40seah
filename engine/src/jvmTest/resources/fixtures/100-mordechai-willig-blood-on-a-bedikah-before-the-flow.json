@@ -1,0 +1,22 @@
+{
+  "name": "R. Mordechai Willig: blood on a bedikah days before the flow sets no vest",
+  "notes": "Synthetic. The entries of fixture 84: blood on a bedikah on 27 January and the flow on 30 January. Only the flow sets vestos, the interval counted to it (Am Mordechai 23, p. 115). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-willig" },
+  "range": ["2027-02-10", "2027-03-05"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:00" },
+    { "type": "mikvah", "at": "2027-01-14T20:00" },
+    { "type": "shailah", "at": "2027-01-27T10:00", "aboutBedikah": true, "outcome": "niddah" },
+    { "type": "sighting", "at": "2027-01-30T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-02-26": ["haflagah28"],
+      "day of 2027-02-28": ["beinonis30"],
+      "day of 2027-03-01": ["hachodesh"]
+    },
+    "onahsComplete": true
+  }
+}

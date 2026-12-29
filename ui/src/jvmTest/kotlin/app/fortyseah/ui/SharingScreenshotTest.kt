@@ -8,13 +8,23 @@ import app.fortyseah.data.sync.Failure
 import app.fortyseah.data.sync.STANDARD_RELAY
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.SharingStatus
+import app.fortyseah.design.parts.scrollingPage
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.res.ok
 import app.fortyseah.design.res.two_parts
+import app.fortyseah.design.text.dateTimeText
+import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.shows
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
-import app.fortyseah.ui.parts.scrollingPage
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.sharing_different
@@ -36,10 +46,9 @@ import app.fortyseah.ui.res.sharing_stop_sharing
 import app.fortyseah.ui.res.sharing_title
 import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.StatusCard
-import app.fortyseah.ui.text.dateTimeText
 import app.fortyseah.ui.today.SyncIcon
 import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.jetbrains.compose.resources.StringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -91,10 +100,10 @@ class SharingScreenshotTest : ScreenshotTests() {
         pair()
         both.forEach { assertIcon(icon, it) }
         relay.down = true
-        herModel.stopSharing()
+        herModel.sync.stopSharing()
         assertIcon(iconWithDot, herModel)
         relay.down = false
-        herModel.syncNow()
+        herModel.sync.syncNow()
         assertIcon(null, herModel)
     }
 
@@ -103,7 +112,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         pair()
         both.forEach { model ->
             drawnStill(model) { tapIcon(icon) }
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), model.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), model.pages.stack.last())
         }
     }
 
@@ -115,11 +124,11 @@ class SharingScreenshotTest : ScreenshotTests() {
             drawnStill(model) {
                 assertEquals(listOf(icon), syncIcons())
                 relay.down = true
-                model.syncNow()
+                model.sync.syncNow()
                 render()
                 assertEquals(listOf(iconWithDot), syncIcons())
                 relay.down = false
-                model.syncNow()
+                model.sync.syncNow()
                 render()
                 assertEquals(listOf(icon), syncIcons())
             }
@@ -130,17 +139,13 @@ class SharingScreenshotTest : ScreenshotTests() {
     fun theDotIsDrawnInItsColor() =
         listOf(true, false).forEach { dot ->
             lightAndDark("sync-icon-${if (dot) "dot" else "plain"}", width = 48, height = 48, read = { p, pixels ->
-                val red =
-                    (0 until pixels.width * pixels.height).count {
-                        pixels.getColor(it % pixels.width, it / pixels.width) and 0xFFFFFF == p.problem
-                    }
-                assertEquals(dot, red > 0, "$red pixels of the dot")
+                assertEquals(dot, pixels.shows(p.problem))
             }) { SyncIcon(dot) {} }
         }
 
     private val at = couple.clock.now()
 
-    private fun time() = composed { keep -> keep(dateTimeText(at, TimeZone.currentSystemDefault())) }
+    private fun time() = composed { keep -> keep(dateTimeText(at, TimeZoneContext.System.currentTimeZone())) }
 
     /** Every line with what it says in English, and under it. */
     private fun lines(): List<Pair<SharingStatus, List<String>>> {
@@ -204,7 +209,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     /** Each page in each of its states, drawn whole at a large font size; at the largest, only the address breaks. */
     @Test
     fun thePagesFitInEveryLanguage() {
-        val page = { model: AppModel, kind: CardKind -> @Composable { SettingCard(Card(kind), model, NoPlatform) } }
+        val page = { model: AppModel, kind: CardKind -> @Composable { SettingCard(kind, model, NoPlatform) } }
         val draw = { name: String, content: @Composable () -> Unit ->
             inEveryLanguage { suffix, rtl ->
                 drawnWhole("sharing-$name-large-$suffix", TestWindow.PHONE, rtl, fontScale = 1.5f, content = content)
@@ -215,13 +220,13 @@ class SharingScreenshotTest : ScreenshotTests() {
         draw("server", page(herModel, CardKind.SYNC_SERVER))
         runBlocking { couple.shareTooLate(couple.anotherPhone()) }
         draw("not-received", page(herModel, CardKind.SHARING))
-        herModel.sawNotReceived()
+        herModel.sync.sawNotReceived()
         pairOnOwnServer()
         draw("hers", page(herModel, CardKind.SHARING))
         draw("his", page(hisModel, CardKind.SHARING))
         draw("every", page(hisModel, CardKind.SYNC_EVERY))
         relay.down = true
-        both.forEach { it.stopSharing() }
+        both.forEach { it.sync.stopSharing() }
         draw("ending", page(herModel, CardKind.SHARING))
         draw("removing", page(hisModel, CardKind.SHARING))
     }
@@ -281,11 +286,11 @@ class SharingScreenshotTest : ScreenshotTests() {
             held.complete(Unit)
             render()
             assertEquals(OWN_SERVER, herModel.shares.server)
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
             tap(string(Res.string.sharing_server))
             doubleTap(STANDARD_RELAY)
             assertEquals("", herModel.shares.server)
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
         }
 
     @Test
@@ -300,7 +305,7 @@ class SharingScreenshotTest : ScreenshotTests() {
             held.complete(Unit)
             render()
             assertEquals(OWN_SERVER, herModel.shares.server)
-            assertEquals(Page.Setting(Card(CardKind.SHARING)), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
         }
 
     @Test
@@ -343,7 +348,7 @@ class SharingScreenshotTest : ScreenshotTests() {
             )
             tap(string(Res.string.sharing_remove_now))
         }
-        assertEquals(SetupStep.WELCOME, hisModel.setup)
+        assertEquals(SetupStep.WELCOME, hisModel.setup.current)
     }
 
     private val checksOften by lazy { string(Res.string.sharing_how_often, "4 hours") }
@@ -352,7 +357,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     fun aCalendarOnItsWayOutIsNoLongerChecked() {
         pairOnOwnServer()
         relay.down = true
-        hisModel.stopSharing()
+        hisModel.sync.stopSharing()
         onPage(hisModel) {
             assertShows(
                 listOf(Res.string.sharing_now, Res.string.sharing_server, Res.string.sharing_remove_now),
@@ -365,7 +370,7 @@ class SharingScreenshotTest : ScreenshotTests() {
     @Test
     fun afterHeStoppedHerPageSaysSoUntilSheStopsToo() {
         pair()
-        hisModel.stopSharing()
+        hisModel.sync.stopSharing()
         onPage(herModel) {
             assertEquals(SharingLine.STOPPED_THERE, herModel.line)
             assertShows(
@@ -391,7 +396,7 @@ class SharingScreenshotTest : ScreenshotTests() {
             tap(string(DesignRes.string.ok))
             assertTrue("Both phones match" in texts(), "the first phone still shows it: ${texts()}")
         }
-        herModel.selectTab(Tab.Today)
+        herModel.pages.selectTab(Tab.Today)
         drawnStill(herModel) { assertEquals(listOf(icon), syncIcons()) }
     }
 
@@ -423,10 +428,10 @@ class SharingScreenshotTest : ScreenshotTests() {
     fun theServerCannotChangeWhileSharing() {
         val open = { model: AppModel ->
             onPage(model) { tap(string(Res.string.sharing_server)).let { texts() } }
-            model.pages.last()
+            model.pages.stack.last()
         }
-        val page = Page.Setting(Card(CardKind.SHARING))
-        assertEquals(Page.Setting(Card(CardKind.SYNC_SERVER)), open(herModel))
+        val page = Page.Setting(CardKind.SHARING)
+        assertEquals(Page.Setting(CardKind.SYNC_SERVER), open(herModel))
         pair()
         both.forEach { model ->
             assertEquals(page, open(model))
@@ -478,7 +483,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         pairOnOwnServer()
         both.forEach { model -> assertTrue(says("4 hours") in onPage(model) { texts() }) }
         hisModel.shares.every = 15.minutes
-        hisModel.syncNow()
+        hisModel.sync.syncNow()
         both.reversed().forEach { model -> assertTrue(says("15 minutes") in onPage(model) { texts() }) }
     }
 
@@ -488,7 +493,8 @@ class SharingScreenshotTest : ScreenshotTests() {
         listOf(herModel to true, cannot to false).forEach { (model, can) ->
             assertEquals(
                 can,
-                string(Res.string.sharing_title) in drawnStill(model.apply { selectTab(Tab.Settings) }) { texts() },
+                string(Res.string.sharing_title) in
+                    drawnStill(model.apply { pages.selectTab(Tab.Settings) }) { texts() },
             )
         }
     }
@@ -509,7 +515,7 @@ class SharingScreenshotTest : ScreenshotTests() {
         // On both, so that each has its dot.
         couple.sheAdds()
         relay.down = true
-        both.forEach { it.syncNow() }
+        both.forEach { it.sync.syncNow() }
         inEveryLanguage { suffix, rtl ->
             both.zip(listOf("hers", "his")).forEach { (model, whose) ->
                 val name = "today-synced-$whose"

@@ -1,0 +1,345 @@
+package app.fortyseah.engine.calculator
+
+import app.fortyseah.engine.rules.AfterBirth
+import app.fortyseah.engine.rules.BedikahBlood
+import app.fortyseah.engine.rules.BeinHashmashosSighting
+import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.engine.rules.FindingsSetAVest
+import app.fortyseah.engine.rules.Flag
+import app.fortyseah.engine.rules.FlagKind
+import app.fortyseah.engine.rules.KavuaWithin24Months
+import app.fortyseah.engine.rules.OnahSlot
+import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.VestosRules
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.dayNumberOn
+import app.fortyseah.zmanim.plusHebrewMonths
+import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlin.time.Instant
+
+/** A flow, which the vestos go by. A period can have more than one ([SeparationWalk.bleeding]). */
+internal class Flow(
+    val start: OnahSlot,
+    /** Where the period it is in began: bleeding again before its seven clean days are over is still of it. */
+    val period: OnahSlot,
+    /** A birth or miscarriage began it. */
+    val ofBirth: Boolean,
+    /** The first day a hefsek could end it. */
+    private val earliestHefsek: LocalDate,
+) {
+    /** The day of the hefsek that ended it, also one that did not count for the period. */
+    var hefsek: LocalDate? = null
+        private set
+
+    /** From its first onah through the day of its hefsek, or of the earliest one there could be. */
+    val onahs: ClosedRange<OnahSlot> get() = start..OnahSlot(hefsek ?: earliestHefsek, Onah.DAY)
+
+    /** A hefsek on [day] ends it: one that [counts] for the period, or not too early for this flow. */
+    fun hefsekMade(
+        day: LocalDate,
+        counts: Boolean,
+    ) {
+        if (counts || day >= earliestHefsek) hefsek = day
+    }
+}
+
+/** A period start that sets vestos. */
+internal class Source(
+    val id: String,
+    val at: Instant,
+    val slot: OnahSlot,
+    val origins: List<OnahSlot>,
+    /** Sources in one segment are counted together for haflagah; a pause starts a new segment. */
+    val segment: Int,
+    /** Looked at when finding a vest kavua. */
+    val countsForKavua: Boolean,
+    /** Seen while vestos are stopped: it counts only as an irregular period, whose own vestos are kept. */
+    val whileStopped: Boolean,
+    /** Which of [VestRecord.flows] it began. */
+    val flow: Flow,
+    /** Its own vestos are kept once, outside every pattern: blood on a bedikah, by [BedikahBlood]. */
+    val keptOnce: Boolean,
+    val place: Place,
+    /** It sets a vest kavua only lechumra, by the setting for this question. */
+    val lechumraBy: RavQuestion? = null,
+    /** Blood found on a bedikah, not a sighting. */
+    val fromFindings: Boolean = false,
+)
+
+/**
+ * Onah slots from [from] until [until], or on while [until] is null. Not Kotlin's `OpenEndRange`, which is
+ * fixed when made: a stretch is opened when it begins and closed later, when what ends it is entered.
+ */
+internal open class Stretch(
+    val from: OnahSlot,
+) {
+    var until: OnahSlot? = null
+
+    val isOpen: Boolean get() = until == null
+
+    operator fun contains(slot: OnahSlot): Boolean = slot >= from && until.let { it == null || slot < it }
+}
+
+/** A stretch in which vestos are stopped, for a pregnancy, a birth or a miscarriage. */
+internal class Pause(
+    from: OnahSlot,
+) : Stretch(from) {
+    /**
+     * After a birth, the end of its months: vestos stay stopped until the first period after it, but a vest kavua
+     * of a date is expected again from it (Code of Jewish Family Purity, p. 75).
+     */
+    var exemptUntil: OnahSlot? = null
+
+    /**
+     * After a birth, with [AfterBirth.KAVUA_WITHIN_24_MONTHS], the end of its months: a vest kavua set after the
+     * birth holds until then, and one set before the pregnancy waits until then.
+     */
+    var kavuaUntil: OnahSlot? = null
+
+    /** From when a vest kavua of a date is expected again, if not from the first period after it. */
+    val datesFrom: OnahSlot? get() = exemptUntil ?: kavuaUntil
+}
+
+/** The flow before the [j]th source, unless a pause comes between; blood on a bedikah is counted from none. */
+internal fun List<Source>.previousOf(j: Int): Source? =
+    subList(0, j).lastOrNull { !it.keptOnce }?.takeIf { it.segment == this[j].segment }
+
+/** The days from this source to [slot], both counted (p. 65). */
+internal fun Source.daysTo(slot: OnahSlot): Int = this.slot.dayDate.dayNumberOn(slot.dayDate)
+
+/** The interval in days from the source before the [j]th; null across a pause. */
+internal fun List<Source>.daysAt(j: Int): Int? = previousOf(j)?.daysTo(this[j].slot)
+
+/** The source that began the period [s] is in, which may have bled again since, or its first after a pause within it. */
+internal fun List<Source>.onsetOf(s: Source): Source =
+    first { !it.keptOnce && it.flow.period == s.flow.period && it.segment == s.segment }
+
+/** The [onsetOf] the period before the [j]th source's; null across a pause, and for bleeding again in the same period. */
+internal fun List<Source>.onsetBefore(j: Int): Source? =
+    previousOf(j)?.let(::onsetOf)?.takeIf { it.flow.period != this[j].flow.period }
+
+/** The days from [onsetBefore] to the [j]th source. */
+internal fun List<Source>.cycleAt(j: Int): Int? = onsetBefore(j)?.daysTo(this[j].slot)
+
+/** The [cycleAt] the [j]th source, where both its periods may set a vest kavua. */
+internal fun List<Source>.cycleForKavuaAt(j: Int): Int? =
+    onsetBefore(j)?.takeIf { it.countsForKavua && this[j].countsForKavua }?.daysTo(this[j].slot)
+
+/**
+ * What the entries give the vestos: the periods and findings that set them, and where a pregnancy or a birth stops
+ * them. The walk over the entries writes it, and what works out the vestos reads it.
+ */
+internal class VestRecord(
+    private val ves: VestosRules,
+    private val clock: HalachicClock,
+    private val windows: OnahWindows,
+    private val flags: MutableSet<Flag>,
+) {
+    /** From the latest birth to the end of its months or "stopped nursing", by [AfterBirth.WHILE_NURSING]. */
+    var nursing: OpenEndRange<OnahSlot>? = null
+        private set
+
+    /** Every flow so far, the one in progress last. */
+    val flows: List<Flow>
+        field = mutableListOf()
+    val sources: List<Source>
+        field = mutableListOf()
+    val pauses: List<Pause>
+        field = mutableListOf()
+    private var segment = 0
+    var pausedFromInstant: Instant? = null
+        private set
+    private var awaitingResume = false
+    val pregnancies: List<OnahSlot>
+        field = mutableListOf()
+
+    /** Each time a bedikah found blood, with the flow it was in. */
+    val bloodOnBedikah: List<Pair<Flow, EntryMoment>>
+        field = mutableListOf()
+
+    /** Blood found on a bedikah, for the vest kavua it sets by the setting (BB 10:7; TH 1, 8:37). */
+    val findings: List<Source>
+        field = mutableListOf()
+
+    /** The onah of the last period or finding entered: what comes after is known only if nothing more is entered. */
+    val known: OnahSlot get() = listOfNotNull(sources.lastOrNull(), findings.lastOrNull()).maxOf { it.slot }
+
+    /** The flows a vest kavua from [findings] meets: one that a finding began, or was in, is that finding's. */
+    val afterFindings: List<Source> get() = sources.filter { s -> findings.none { it.flow == s.flow } }
+
+    val kavuaAfterFindings: List<Source> get() = afterFindings.filter { it.countsForKavua }
+
+    /** The pause vestos are in now, while the entries are walked. */
+    private val openPause: Pause? get() = pauses.lastOrNull()?.takeIf { it.isOpen }
+
+    fun isPaused(slot: OnahSlot): Boolean = pauses.any { slot in it }
+
+    /** A birth or a miscarriage: vestos stop from it, and its months are counted by the setting. */
+    fun birth(item: EntryMoment) {
+        val e = item.entry
+        // No interval counts across it, even from a sighting in a pregnancy whose pause goes on.
+        if (openPause == null) pause(item, item.slot) else segment++
+        awaitingResume = true
+        // The months after a birth: exempt, or a vest kavua set in them ends with them.
+        val months = ves.afterBirth.months
+        if (e.type == EntryType.BIRTH && months != null) {
+            // Only where they reach a leap year's Adar does the leap month matter. Adar I is just before
+            // Adar II, so an Adar II up to a month past them stands for either; one in the birth's month not.
+            val leap =
+                (1..months + 1).any {
+                    clock.hebrewDate(item.slot.dayDate.plusHebrewMonths(it)).month == HebrewMonth.ADAR_II
+                }
+            if (leap) flags += Flag.ask(RavQuestion.MONTHS_AFTER_A_BIRTH, e.at, e.id)
+            val end = OnahSlot(item.slot.dayDate.plusHebrewMonths(months), item.slot.onah)
+            if (ves.afterBirth.exempt) pauses.last().exemptUntil = end
+            nursing = (item.slot..<end).takeIf { ves.afterBirth == AfterBirth.WHILE_NURSING }
+            if (ves.afterBirth == AfterBirth.KAVUA_WITHIN_24_MONTHS) pauses.last().kavuaUntil = end
+        }
+    }
+
+    /** A pregnancy: vestos stop from it, or by the setting from some time after [lastMikvahDate]. */
+    fun pregnancy(
+        item: EntryMoment,
+        lastMikvahDate: LocalDate?,
+    ) {
+        // By the setting, from some months or days after the last mikvah, or from the entry if later.
+        val from = ves.pregnancyStops.from?.let { from -> lastMikvahDate?.let { OnahSlot(from(it), Onah.NIGHT) } }
+        pause(item, maxOf(item.slot, from ?: item.slot))
+        pregnancies += item.slot
+    }
+
+    /** Ordinary vestos from here, within the months after a birth, by [AfterBirth.WHILE_NURSING] (TH 1, 2:8). */
+    fun stoppedNursing(item: EntryMoment) {
+        if (ves.afterBirth != AfterBirth.WHILE_NURSING) return
+        val pause = pauses.lastOrNull() ?: return
+        pause.exemptUntil?.let { if (item.slot >= pause.from && item.slot < it) pause.exemptUntil = item.slot }
+        nursing?.let { if (item.slot in it) nursing = it.start..<item.slot }
+    }
+
+    /** Pauses vestos from [from]: the entry's own onah, or later for a pregnancy counted in months or days. */
+    private fun pause(
+        item: EntryMoment,
+        from: OnahSlot,
+    ) {
+        if (openPause == null) {
+            pausedFromInstant =
+                if (from == item.slot) item.entry.at else windows.of(from).start
+            pauses += Pause(from)
+            segment++
+            flags += Flag(FlagKind.PREDICTIONS_PAUSED, item.entry.at, item.entry.id)
+        }
+    }
+
+    /** [onset] begins another flow, in the period begun at [period], which a hefsek could end from [earliestHefsek]. */
+    fun beginFlow(
+        onset: EntryMoment,
+        period: OnahSlot,
+        earliestHefsek: LocalDate,
+    ) {
+        val type = onset.entry.type
+        flows += Flow(onset.slot, period, type == EntryType.BIRTH || type == EntryType.MISCARRIAGE, earliestHefsek)
+    }
+
+    /** Sets vestos from [onset], the start of the bleeding of the flow in progress, unless it sets none. */
+    fun addSource(
+        onset: EntryMoment,
+        setsVestos: Boolean,
+    ) {
+        val e = onset.entry
+        if (!setsVestos || !e.countsForVestos) return
+        // By the setting, blood that bedikos found before the flow, in it.
+        val found =
+            bloodOnBedikah
+                .filter { (flow, item) ->
+                    ves.bedikahBlood.onceFlowFollows && flow == flows.last() && item.entry.countsForVestos
+                }.map { it.second }
+        val blood = found + onset
+        // With no clean day between, blood goes on from the blood before it, whose day alone is kept.
+        val onsets =
+            listOf(blood.first()) +
+                blood.zipWithNext().filter { (a, b) -> a.slot.dayDate.daysUntil(b.slot.dayDate) > 1 }.map { it.second }
+        onsets.dropLast(1).forEach { putSource(it, keptOnce = true) }
+        // Blood on a bedikah is kept once, outside every pattern.
+        putSource(
+            onsets.last(),
+            keptOnce = e.type == EntryType.SHAILAH && ves.bedikahBlood == BedikahBlood.KEEP_THAT_ONAH,
+        )
+    }
+
+    /** Adds the source [onset] is, [keptOnce] outside every pattern or not. */
+    private fun putSource(
+        onset: EntryMoment,
+        keptOnce: Boolean,
+    ) {
+        val e = onset.entry
+        val pause = openPause?.takeIf { onset.slot in it }
+        val stopped = pause != null && (!awaitingResume || pause.exemptUntil.let { it != null && onset.slot < it })
+        if (stopped) {
+            // Its vestos are kept, so they are not shown as paused.
+            pausedFromInstant = null
+        } else if (pause != null) {
+            // The first period after a birth or miscarriage resumes vestos; its interval from a sighting while
+            // they were stopped counts, as that one was an irregular period (Code of Jewish Family Purity, p. 75).
+            pause.until = onset.slot
+            pausedFromInstant = null
+            awaitingResume = false
+        }
+        val origins = mutableListOf(onset.slot)
+        // Bein hashmashos is night for vestos (Bneh Beisecha 9:2), unless the setting keeps both onahs.
+        if (onset.moment.isBeinHashmashos && ves.beinHashmashosSighting == BeinHashmashosSighting.BOTH_ONAHS) {
+            origins += if (onset.slot.onah == Onah.NIGHT) onset.slot.plusOnahs(-1) else onset.slot.plusOnahs(1)
+        }
+        // A sighting while vestos are stopped counts only as an irregular period (Code of Jewish Family Purity, p. 75).
+        val forKavua = !stopped && !keptOnce && e.countsForKavua
+        // In the months after a birth, by the setting, it may still set a vest kavua lechumra (BB 22 s.k. יב).
+        val lechumraAfterBirth =
+            RavQuestion.KAVUA_WITHIN_24_MONTHS.takeIf {
+                stopped && awaitingResume && !keptOnce && e.countsForKavua &&
+                    ves.kavuaWithin24Months == KavuaWithin24Months.LECHUMRA
+            }
+        sources +=
+            Source(
+                e.id,
+                e.at,
+                onset.slot,
+                origins,
+                segment,
+                forKavua,
+                stopped,
+                flows.last(),
+                keptOnce,
+                e.place,
+                lechumraAfterBirth,
+            )
+    }
+
+    /** Blood on a bedikah in the flow in progress: what its onah leads, and by the setting a finding. */
+    fun bedikahFoundBlood(item: EntryMoment) {
+        val e = item.entry
+        bloodOnBedikah += flows.last() to item
+        if (ves.bedikahBlood != BedikahBlood.AS_A_SIGHTING && ves.findingsSetAVest != FindingsSetAVest.NO_VEST) {
+            findings +=
+                Source(
+                    e.id,
+                    e.at,
+                    item.slot,
+                    listOf(item.slot),
+                    segment,
+                    countsForKavua = false,
+                    whileStopped = false,
+                    flow = flows.last(),
+                    keptOnce = false,
+                    place = e.place,
+                    lechumraBy =
+                        RavQuestion.FINDINGS_SET_A_VEST.takeIf {
+                            ves.findingsSetAVest == FindingsSetAVest.LECHUMRA
+                        },
+                    fromFindings = true,
+                )
+        }
+    }
+}

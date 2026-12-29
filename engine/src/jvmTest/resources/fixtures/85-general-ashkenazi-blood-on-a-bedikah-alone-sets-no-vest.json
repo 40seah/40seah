@@ -1,0 +1,17 @@
+{
+  "name": "General Ashkenazi: blood on a bedikah with no flow after it sets no vest",
+  "notes": "Synthetic. As fixture 84 with no flow after the bedikah of 27 January: nothing is kept from it (Shiurei Shevet Halevi 190:54:3). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-02-10", "2027-03-05"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T16:00" },
+    { "type": "mikvah", "at": "2027-01-14T20:00" },
+    { "type": "shailah", "at": "2027-01-27T10:00", "aboutBedikah": true, "outcome": "niddah" }
+  ],
+  "expect": {
+    "onahs": {},
+    "onahsComplete": true
+  }
+}

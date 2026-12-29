@@ -1,11 +1,20 @@
 package app.fortyseah.data
 
+import app.fortyseah.data.sync.replaceCalendar
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.Hlc
+import app.fortyseah.store.SettingRecord
+import app.fortyseah.store.Store
+import app.fortyseah.store.recordJson
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.jsonPrimitive
 
 /** Never holds a per-phone setting. Names its sync format, so an older app refuses a newer file. */
 object RecordsFile {
-    fun write(store: LocalStore): String = write(store.changeLog.all(), LocalStore.SYNC_FORMAT_VERSION)
+    fun write(store: LocalStore): String = write(store.changeLog.all(), Store.SYNC_FORMAT_VERSION)
 
     fun write(
         records: List<ChangeRecord>,
@@ -31,14 +40,33 @@ object RecordsFile {
             doc.records.map { ChangeRecord(it.table, it.rowId, Hlc.parse(it.hlc), it.deviceId, it.contents) }
     }
 
-    /** Replays a document into [store]: newer rows win, so restoring twice or onto a used phone is safe. */
+    /**
+     * Restores a document into [store], and gives the preset it was counted by, if known. A phone with no entry takes
+     * it whole, in place of what was set there; on any other the newer rows win, so twice is safe (ADR 0143).
+     */
     fun apply(
         store: LocalStore,
         text: String,
-    ) {
+    ): PresetId? {
         store.checkCanEdit()
         val (format, records) = read(text)
-        store.changeLog.apply(records, format)
+        val (presets, others) = records.partition { it.rowId == SettingsCodec.PRESET }
+        return store.transaction {
+            val (herPresets, herOthers) = store.changeLog.all().partition { it.rowId == SettingsCodec.PRESET }
+            if (herOthers.none { it.table == ChangeRecord.ENTRIES }) {
+                store.replaceCalendar(records, format) {}
+            } else {
+                // A calendar with no preset stored is counted as it always was, the one here and the one that comes.
+                val stays = herPresets.isEmpty()
+                if (presets.isEmpty() && store.settings.isStartingPreset()) {
+                    store.replaceCalendar(herOthers, Store.SYNC_FORMAT_VERSION) {}
+                }
+                store.replay(others + presets.filterNot { stays && it.hlc == Hlc.ZERO }, format)
+            }
+            val latest = presets.maxByOrNull { it.version } ?: return@transaction PresetId.UNSTORED
+            val row = recordJson.decodeFromString<SettingRecord>(latest.contents)
+            if (row.deleted) PresetId.UNSTORED else PresetId.ofOrNull(row.value.jsonPrimitive.content)
+        }
     }
 
     @Serializable

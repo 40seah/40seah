@@ -6,15 +6,20 @@ import app.fortyseah.engine.rules.Flag
 import app.fortyseah.engine.rules.FlagKind
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MissingBedikah
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
+import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.customSeparation
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedEarlier
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -84,7 +89,7 @@ class TodayViewTest {
         again.bedikah("2027-01-08T10:00")
         val night = again.todayView("2027-01-14T19:00", REMINDED).lines
         assertTrue(night.any { it is StatusLine.BedikahMissing && it.missing.asked }, "$night")
-        // Mikvah night moved onto the night of day 31, with day 31 left to the rav: a caution about that night, shown
+        // Mikvah night moved onto the night of day 31, with day 31 left to her rav: a caution about that night, shown
         // with day 1's question when that is open too.
         val day31 =
             customSeparation {
@@ -111,7 +116,7 @@ class TodayViewTest {
 
     @Test
     fun aQuestionForHerRavIsAMarkThatNeverHidesALine() {
-        // Synthetic: a night sighting in Shevat 5787, whose day 29 the stricter default keeps (rav question 11).
+        // Synthetic: a night sighting in Shevat 5787, whose day 29 the stricter default keeps.
         val h = History().apply { sighting("2027-01-09T21:00") }
         val hefsekDay = h.todayView("2027-01-14T10:00")
         assertTrue(hefsekDay.askRav)
@@ -152,7 +157,34 @@ class TodayViewTest {
     fun aPendingShailahTakesTheSecondLineAndTheButtonStaysOnTheNextEntry() {
         val v = sampleSeparation().apply { shailah("2026-12-05T10:00") }.todayView("2026-12-05T11:00")
         assertEquals(Action.MIKVAH, v.action)
-        assertEquals(listOf(StatusLine.DayOfSeven(2), StatusLine.ShailahPending), v.lines)
+        assertEquals(
+            listOf(StatusLine.DayOfSeven(2), StatusLine.ShailahPending("shailah-3", LocalDate(2026, 12, 5))),
+            v.lines,
+        )
+    }
+
+    @Test
+    fun aHefsekThatWasCancelledSaysWhyAndWhenTheNextIs() {
+        val history = sampleSeparation().apply { bloodOnBedikah("2026-12-03T21:00") }
+        val why = StatusLine.Cautioned(Caution.HEFSEK_NOT_CLEAN)
+        val evening = history.todayView("2026-12-03T21:30").lines
+        assertEquals(why, evening.first())
+        assertEquals(LocalDate(2026, 12, 4), assertIs<StatusLine.NextHefsek>(evening.last()).date)
+        // Before that first day's sunset too, when she is not yet said to be waiting.
+        val afternoon = sampleSeparation().apply { bloodOnBedikah("2026-12-03T15:15") }
+        assertEquals(
+            listOf(why, StatusLine.EarliestHefsek(LocalDate(2026, 12, 4))),
+            afternoon.todayView("2026-12-03T15:30").lines,
+        )
+        // Nor does one entered too early the day before hide it.
+        history.hefsek("2026-12-02T15:00")
+        assertEquals(evening, history.todayView("2026-12-03T21:30").lines)
+        val friday = history.todayView("2026-12-04T10:00").lines
+        assertEquals(why, friday.first())
+        assertIs<StatusLine.HefsekBy>(friday.last())
+        // Once the next one counts, nothing is left to say.
+        history.hefsek("2026-12-04T15:00")
+        assertTrue(history.todayView("2026-12-04T15:30").lines.none { it is StatusLine.Cautioned })
     }
 
     @Test
@@ -163,6 +195,14 @@ class TodayViewTest {
         val again = checkedThroughDay6().apply { hefsek("2026-12-05T15:00") }.todayView("2026-12-06T10:00")
         assertEquals(StatusLine.DayOfSeven(1), again.lines[0])
         assertEquals(StatusLine.Cautioned(Caution.HEFSEK_AGAIN), again.lines[1])
+        // With no hefsek that counts it is for her rav, and in place of why that hefsek was cancelled.
+        val cancelled =
+            sampleSeparation().apply {
+                bloodOnBedikah(
+                    "2026-12-03T21:00",
+                ).also { mikvah("2026-12-10T21:00") }
+            }
+        assertEquals(StatusLine.Cautioned(Caution.MIKVAH_EARLY), cancelled.todayView("2026-12-10T21:30").lines[1])
         // Once she is permitted the period's cautions are gone.
         val later =
             checkedThroughDay6()
@@ -188,7 +228,7 @@ class TodayViewTest {
         val moved = Flag(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH, at)
         assertEquals(Caution.MOVED_FOR_ONAH, Caution.of(listOf(moved)))
         assertEquals(Caution.MOVED_ONTO_DAY_31, Caution.of(listOf(moved, Flag(FlagKind.DAY_31_ON_MIKVAH_NIGHT, at))))
-        // A second hefsek after travel: the rav question comes before "another hefsek".
+        // A second hefsek after travel: the question for her rav comes before "another hefsek".
         assertEquals(Caution.SEVEN_DAYS_END_SOONER_HERE, Caution.of(soonerAfterTravel))
     }
 
@@ -209,7 +249,10 @@ class TodayViewTest {
         assertEquals(Action.SIGHTING, v.action)
         // The word says separated, so the line says why.
         assertEquals(Ring.Solid(Tone.SHAILAH_HELD), v.ring)
-        assertEquals(listOf(StatusLine.ShailahPending), v.lines)
+        assertEquals(
+            listOf<StatusLine>(StatusLine.ShailahPending(asked.entries.last().id, LocalDate(2026, 12, 15))),
+            v.lines,
+        )
     }
 
     @Test
@@ -258,9 +301,45 @@ class TodayViewTest {
     }
 
     @Test
-    fun afterSunsetTheHefsekIsTomorrow() {
-        val v = sampleSighting().todayView("2026-12-03T19:00")
-        assertEquals(listOf(StatusLine.Separated(6), StatusLine.EarliestHefsek(LocalDate(2026, 12, 4))), v.lines)
+    fun afterTheFirstDaysSunsetTheHefsekIsAwaited() {
+        val history = sampleSighting()
+        // Friday's hefsek is by candle lighting.
+        val friday = LocalDate(2026, 12, 4)
+        val lines =
+            listOf(
+                StatusLine.AwaitingHefsek,
+                StatusLine.NextHefsek(chassidishClock.hefsekDeadline(friday, brooklyn).roundedEarlier(), friday),
+            )
+        assertEquals(lines, history.todayView("2026-12-03T19:00").lines)
+        assertEquals(StatusLine.HefsekToday, history.todayView("2026-12-04T10:00").lines.first())
+        // A caution about anything but a bedikah that was not clean stands under it.
+        history.hefsek("2026-12-02T15:00")
+        assertEquals(
+            listOf(StatusLine.AwaitingHefsek, StatusLine.Cautioned(Caution.HEFSEK_TOO_EARLY)),
+            history.todayView("2026-12-03T19:00").lines,
+        )
+    }
+
+    @Test
+    fun aDayGoneByWithoutItsHefsekWasOneOfTheWait() {
+        // The hefsek on Sunday, Dec 6, looked at on the day after.
+        val history = sampleSeparation("2026-12-06T15:00")
+        val snapshot = history.snapshot(history.at("2026-12-07T12:00"))
+
+        fun standing(day: Int) = snapshot.day(LocalDate(2026, 12, day)).standing
+        assertIs<StatusLine.Separated>(standing(2))
+        listOf(3, 4, 5).forEach { assertEquals(StatusLine.AwaitingHefsek, standing(it), "Dec $it") }
+        assertEquals(StatusLine.HefsekToday, standing(6))
+    }
+
+    @Test
+    fun aDayWithAHefsekWasNoWaitWhereverSheIsNowAndWhateverCameAfterIt() {
+        val thursday = LocalDate(2026, 12, 3)
+        val history = sampleSeparation().apply { sighting("2026-12-03T16:00") }
+        assertEquals(StatusLine.HefsekToday, history.snapshot(history.at("2026-12-06T12:00")).day(thursday).standing)
+        // The sample's entries on a phone now in Jerusalem, where the sun had set before the hefsek.
+        val abroad = History(jerusalem).apply { entries += sampleSeparation().entries }
+        assertEquals(StatusLine.HefsekToday, abroad.snapshot(abroad.at("2026-12-06T12:00")).day(thursday).standing)
     }
 
     @Test

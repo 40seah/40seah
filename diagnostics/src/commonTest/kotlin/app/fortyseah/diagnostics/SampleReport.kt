@@ -3,7 +3,7 @@ package app.fortyseah.diagnostics
 import kotlin.time.Instant
 
 /** A made-up app that problems are reported about. */
-internal val sampleApp = ReportedApp("app", "1.2.3", "help@example.org", "https://example.org/issues")
+internal val sampleApp = ReportedApp("app", "1.2.3")
 
 /** A full report of [sampleApp], with [sections] and [log]. */
 internal fun sampleReport(

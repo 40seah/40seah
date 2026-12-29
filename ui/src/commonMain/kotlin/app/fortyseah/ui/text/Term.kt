@@ -1,10 +1,13 @@
 package app.fortyseah.ui.text
 
 import androidx.compose.runtime.Composable
-import app.fortyseah.ui.parts.ExplainPage
-import app.fortyseah.ui.parts.Explanation
-import app.fortyseah.ui.parts.Glossary
-import app.fortyseah.ui.parts.termWords
+import app.fortyseah.design.parts.ExplainPage
+import app.fortyseah.design.parts.Explanation
+import app.fortyseah.design.parts.Glossary
+import app.fortyseah.design.parts.termWords
+import app.fortyseah.design.res.zman_candle_lighting
+import app.fortyseah.design.res.zman_havdalah
+import app.fortyseah.design.res.zman_nightfall
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.calendar_key_niddah
 import app.fortyseah.ui.res.calendar_key_onah
@@ -17,25 +20,23 @@ import app.fortyseah.ui.res.group_yom_hachodesh
 import app.fortyseah.ui.res.reason_bedikah_onah
 import app.fortyseah.ui.res.settings_kavua
 import app.fortyseah.ui.res.settings_minhag
-import app.fortyseah.ui.res.shailah_kind_stain
+import app.fortyseah.ui.res.shailah_kind_spotting
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_predictions_paused
 import app.fortyseah.ui.res.status_separated
-import app.fortyseah.ui.res.tab_zmanim
 import app.fortyseah.ui.res.type_bedikah
 import app.fortyseah.ui.res.type_hefsek
 import app.fortyseah.ui.res.type_mikvah
 import app.fortyseah.ui.res.type_shailah
 import app.fortyseah.ui.res.type_sighting
 import app.fortyseah.ui.settings.textNamed
-import app.fortyseah.zmanim.ui.res.zman_candle_lighting
+import app.fortyseah.zmanim.ui.res.tab_zmanim
 import app.fortyseah.zmanim.ui.res.zman_dawn
 import app.fortyseah.zmanim.ui.res.zman_dawn_about
-import app.fortyseah.zmanim.ui.res.zman_havdalah
 import app.fortyseah.zmanim.ui.res.zman_midday
-import app.fortyseah.zmanim.ui.res.zman_nightfall
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.design.res.Res as DesignRes
 import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
 /**
@@ -56,7 +57,7 @@ enum class Term(
     MIKVAH(Res.string.type_mikvah),
     MIKVAH_NIGHT(Res.string.group_mikvah_night),
     SHAILAH(Res.string.type_shailah),
-    STAIN(Res.string.shailah_kind_stain),
+    SPOTTING(Res.string.shailah_kind_spotting),
     RAV,
     ONAH(Res.string.calendar_key_onah),
     VESTOS,
@@ -68,10 +69,10 @@ enum class Term(
     BEDIKAH_ONAH(Res.string.reason_bedikah_onah),
     BEIN_HASHMASHOS,
     VESTOS_PAUSED(Res.string.status_predictions_paused),
-    ZMANIM(Res.string.tab_zmanim),
-    NIGHTFALL(ZmanimRes.string.zman_nightfall),
-    CANDLE_LIGHTING(ZmanimRes.string.zman_candle_lighting),
-    HAVDALAH(ZmanimRes.string.zman_havdalah),
+    ZMANIM(ZmanimRes.string.tab_zmanim),
+    NIGHTFALL(DesignRes.string.zman_nightfall),
+    CANDLE_LIGHTING(DesignRes.string.zman_candle_lighting),
+    HAVDALAH(DesignRes.string.zman_havdalah),
     DAWN(ZmanimRes.string.zman_dawn, ZmanimRes.string.zman_dawn_about),
     MIDDAY(ZmanimRes.string.zman_midday),
     TISHA_BAV_POSTPONED,
@@ -91,7 +92,7 @@ enum class Term(
     val page get() = ExplainPage(key) { Explanation(shownTitle, stringResource(about)) }
 
     companion object {
-        /** 40seah's terms, for the app's [app.fortyseah.ui.parts.Explained]. */
+        /** 40seah's terms, for the app's [app.fortyseah.design.parts.Explained]. */
         val glossary = Glossary { key -> entries.firstOrNull { it.key == key }?.page }
     }
 }

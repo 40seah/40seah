@@ -1,5 +1,7 @@
 package app.fortyseah.ui
 
+import app.fortyseah.design.phone.IosDisplay
+import app.fortyseah.design.phone.openSettings
 import app.fortyseah.ui.model.BackupReminders
 import app.fortyseah.ui.model.ReminderSpan
 import app.fortyseah.ui.text.ScheduledNotification
@@ -120,7 +122,7 @@ internal object IosReminders {
             val now = model.now()
             // A trigger must be at least a moment away.
             val reminders =
-                scheduledReminders(model, phoneUses24HourClock(), ReminderSpan.IPHONE)
+                scheduledReminders(model, IosDisplay.uses24HourClock, ReminderSpan.IPHONE)
                     .filter { it.reminder.at - now >= 1.seconds }
                     .map {
                         val seconds = (it.reminder.at - now).toDouble(DurationUnit.SECONDS)
@@ -182,7 +184,7 @@ internal object IosReminders {
             }
         }
 
-    /** One for each lock-screen word ("Reminder", "Shabbat", "Yom Tov"), and for each with Done. */
+    /** One for each lock-screen word ("Reminder", "Shabbos", "Yom Tov"), and for each with Done. */
     private val ScheduledNotification.category: String
         get() = (if (done == null) "reminder:" else "bedikah:") + text.public
 
@@ -209,7 +211,7 @@ internal object IosReminders {
             center: UNUserNotificationCenter,
             openSettingsForNotification: UNNotification?,
         ) {
-            scope.launch { model.open(Card(CardKind.NOTIFICATIONS)) }
+            scope.launch { model.pages.open(CardKind.NOTIFICATIONS) }
         }
 
         /** Done on a bedikah reminder checks it off without opening the app. */
@@ -224,7 +226,7 @@ internal object IosReminders {
                 if (didReceiveNotificationResponse.actionIdentifier == DONE) {
                     model.checkOffReminder(request.content.userInfo)
                     center.removeDeliveredNotificationsWithIdentifiers(listOf(request.identifier))
-                    model.syncInBackground().finishedInBackground()
+                    model.sync.syncInBackground().finishedInBackground()
                     // Before iOS is told the work is done: it may suspend the app straight after.
                     planAhead().join()
                 }

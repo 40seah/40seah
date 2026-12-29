@@ -8,6 +8,7 @@ import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
+import app.fortyseah.ui.Card
 
 /** The questions page (ADR 0087): those [raised] now, the others still open for her preset, and his answers. */
 data class RavPage(
@@ -17,7 +18,7 @@ data class RavPage(
 )
 
 /**
- * Lists the questions [raised] now, then every rule [settings] leave to the rav not yet answered; a notice only is
+ * Lists the questions [raised] now, then every rule [settings] leave to her rav not yet answered; a notice only is
  * listed when it is raised.
  */
 fun ravPage(
@@ -25,7 +26,7 @@ fun ravPage(
     settings: HalachicSettings,
 ): RavPage {
     val answered = settings.ravAnswers
-    val others = RavQuestion.entries.filter { it in settings.awaitingRav && it !in raised && it !in answered }
+    val others = RavQuestion.entries.filter { it in settings.leftToRav && it !in raised && it !in answered }
     return RavPage(raised, others, answered)
 }
 
@@ -45,9 +46,13 @@ fun changedByRav(
     return answer in rule.options && answer != rule.value(Presets.of(settings.base))
 }
 
-/** Whether the rav, not Custom's page, sets this rule for [settings]: her preset leaves it to him, or he answered. */
+/** Whether her rav, not Custom's page, sets this rule for [settings]: her preset leaves it to him, or he answered. */
 fun Rule.setByRav(settings: HalachicSettings): Boolean =
-    question?.let { it in settings.awaitingRav || it in settings.ravAnswers } == true
+    question?.let { it in settings.leftToRav || it in settings.ravAnswers } == true
+
+/** The card to change this rule in, for [settings]: only Custom has one, and not for a rule [setByRav]. */
+fun Rule.ownCard(settings: HalachicSettings): Card? =
+    Card.Rule(key).takeIf { settings.isEditable && !setByRav(settings) }
 
 /** The day Today's [line] asks her whether she checked on, which a tap opens the question for; else null. */
 fun askedAbout(line: StatusLine): MissingBedikah? = (line as? StatusLine.BedikahMissing)?.missing?.takeIf { it.asked }

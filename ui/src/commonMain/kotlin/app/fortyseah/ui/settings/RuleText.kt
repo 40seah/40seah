@@ -1,14 +1,16 @@
 package app.fortyseah.ui.settings
 
 import androidx.compose.runtime.Composable
+import app.fortyseah.design.text.named
+import app.fortyseah.design.text.namedOrNull
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
-import app.fortyseah.ui.text.named
-import app.fortyseah.ui.text.namedOrNull
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.ui.model.title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -18,13 +20,19 @@ internal fun textNamed(name: String): StringResource = Res.allStringResources.na
 /** As [textNamed], or null where there is no string called [name]. */
 internal fun textNamedOrNull(name: String): StringResource? = Res.allStringResources.namedOrNull(name)
 
-/** The text called [name] as a row of the Custom list has room for it: `<name>_short`, or the full text without one. */
-private fun shortTextNamed(name: String): StringResource = textNamedOrNull("${name}_short") ?: textNamed(name)
+/** The text called [name] as a row of the Custom list has room for it: `<name>_short`, or the [full] text without one. */
+private fun shortTextNamed(
+    name: String,
+    full: StringResource,
+): StringResource = textNamedOrNull("${name}_short") ?: full
 
-fun ruleTitle(key: String): StringResource = textNamed("rule_$key")
+/** `rule_<key>`, but for dawn's: that is the time's own name, which is written once (ADR 0121). */
+fun ruleTitle(key: String): StringResource = if (key == DAWN_RULE) LuachZman.DAWN.title else textNamed("rule_$key")
+
+private const val DAWN_RULE = "time.dawn"
 
 /** A rule's name on the Custom list: `rule_<key>_short`, or [ruleTitle] where there is none. */
-fun shortRuleTitle(key: String): StringResource = shortTextNamed("rule_$key")
+fun shortRuleTitle(key: String): StringResource = shortTextNamed("rule_$key", ruleTitle(key))
 
 /** The heading of one topic of the Custom page: `group_<topic>`. */
 fun groupTitle(group: RuleGroup): StringResource = textNamed("group_${group.name.lowercase()}")
@@ -37,7 +45,7 @@ fun ravQuestionTitle(question: RavQuestion): StringResource =
 fun optionLabel(option: String): StringResource = textNamed("option_$option")
 
 /** An option's label on the Custom list: `option_<value>_short`, or [optionLabel] where there is none. */
-fun shortOptionLabel(option: String): StringResource = shortTextNamed("option_$option")
+fun shortOptionLabel(option: String): StringResource = shortTextNamed("option_$option", optionLabel(option))
 
 fun presetTitle(preset: PresetId): StringResource = textNamed("preset_${preset.key}")
 

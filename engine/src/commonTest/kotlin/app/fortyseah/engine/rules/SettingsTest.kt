@@ -1,8 +1,8 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.Dawn
-import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.TwilightRule
+import app.fortyseah.zmanim.Dawn
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.TwilightRule
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -83,11 +83,13 @@ class SettingsTest {
                 "vestos.longer-interval" to "until-passed",
                 "vestos.yom-hachodesh-after-new-flow" to "kept-once",
                 "vestos.yom-hachodesh-carried" to "kept",
+                "vestos.outside-her-cycles" to "kept",
                 "vestos.missing-30th" to "both-and-next-30th",
                 "vestos.kavua-past-a-short-month" to "lechumra",
                 "vestos.kavua-activation" to "automatic-simple",
                 "vestos.beside-kavua" to "stray-kept",
                 "vestos.kavua-uprooting" to "needs-bedikah",
+                "vestos.kavua-after-changes" to "comes-back",
                 "vestos.weekday-vest" to "three-periods",
                 "vestos.in-pregnancy" to "at-three-months",
                 "vestos.beinonis-in-early-pregnancy" to "day-30",
@@ -100,6 +102,23 @@ class SettingsTest {
             TimeRules(TwilightRule.MinutesAfterSunset(72), 18, Dawn.DEGREES_19_8),
             Presets.of(PresetId.CHASSIDISH).time,
         )
+    }
+
+    @Test
+    fun theChabadPresetHasTheBaalHaTanyasTimes() {
+        assertEquals(
+            TimeRules(
+                TwilightRule.DegreesBelowHorizon(6.0),
+                18,
+                Dawn.DEGREES_16_9,
+                havdalah = TwilightRule.DegreesBelowHorizon(8.5),
+            ),
+            Presets.of(PresetId.CHABAD).time,
+        )
+        // Every other minhag still counts by Chassidish's.
+        (PresetId.bases - PresetId.CHABAD).forEach {
+            assertEquals(Presets.of(PresetId.CHASSIDISH).time, Presets.of(it).time, it.key)
+        }
     }
 
     @Test
@@ -140,17 +159,13 @@ class SettingsTest {
     }
 
     @Test
-    fun aHiddenPresetIsAChoiceOnlyWhileInUse() {
-        assertTrue(PresetId.CUSTOM in PresetId.choices(PresetId.entries, PresetId.CUSTOM))
-        PresetId.bases.filterNot { it.offered }.forEach { hidden ->
-            assertFalse(hidden in PresetId.choices(PresetId.entries, PresetId.CUSTOM), hidden.key)
-            assertTrue(hidden in PresetId.choices(PresetId.bases, hidden), hidden.key)
-        }
-    }
-
-    @Test
-    fun chabadIsOffered() {
-        assertTrue(PresetId.CHABAD in PresetId.choices(PresetId.entries, PresetId.DEFAULT))
+    fun aGroupOpensWithItsGeneralPresetAndAChildIsInItsRootsGroup() {
+        assertEquals(
+            listOf(PresetId.GENERAL_ASHKENAZI, PresetId.SHULCHAN_ARUCH),
+            PresetId.bases.distinctBy { it.group },
+        )
+        PresetId.bases.forEach { preset -> preset.root?.let { assertEquals(it.group, preset.group, preset.key) } }
+        assertNull(PresetId.CUSTOM.group)
     }
 
     @Test
@@ -173,7 +188,7 @@ class SettingsTest {
         // The base is only shown, so an older app still reads a newer phone's Custom; Custom is never its own base.
         listOf("nusach-x", "custom").forEach { key ->
             val decoded = SettingsCodec.decode(mapOf(SettingsCodec.PRESET to "custom", SettingsCodec.BASE to key))
-            assertEquals(Presets.custom(PresetId.DEFAULT), decoded, key)
+            assertEquals(Presets.custom(PresetId.UNSTORED), decoded, key)
         }
     }
 

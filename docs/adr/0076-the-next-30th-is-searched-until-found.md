@@ -1,6 +1,6 @@
 # 0076. The next 30th is searched until it is found
 
-- Status: Accepted; amended by [0086](0086-open-rav-questions-take-the-stricter-side.md), which keeps a vest kavua
+- Status: Accepted; amended by [0086](0086-the-stricter-side-until-her-rav-answers.md), which keeps a vest kavua
   of the 30th past a month with no 30th only lechumra
 - Date: 2026-12-20
 - Amends: [0075](0075-halachic-numbers-are-named-outside-the-calculator.md)
@@ -41,7 +41,7 @@ owner asked on 20 December 2026 for this to be fixed as its own step.
   its results change. Only the date, the sirug, their patterns and the missing 30th use the search with no bound.
 - **The app's reading.** BB 10:5 n. ג speaks of one month of 29 days between (30 Nisan, then 30 Sivan), and says the
   matter is not clearly explained in the poskim. Reaching the next 30th past three such months, and a pattern of the
-  30th that skips months without it (as it already did past one or two), are the app's reading, for the rav's review.
+  30th that skips months without it (as it already did past one or two), are the app's reading.
 - **Tests.** `NextThirtiethTest` checks that Cheshvan, Kislev and Teves 5784 have 29 days, that the kavua of the 30th is
   kept on 30 Shevat and uprooted after 30 Nisan, that the date and the sirug are found through 30 Tishrei, and pins the
   dilug of the date as it was. Golden fixture `27-next-30th-four-months-on.json` keeps 30 Shevat, with its Or Zarua,

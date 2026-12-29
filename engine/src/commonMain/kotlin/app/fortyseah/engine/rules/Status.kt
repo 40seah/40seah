@@ -1,9 +1,9 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.time.EngineOnly
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.EngineOnly
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 
@@ -14,8 +14,8 @@ sealed interface NextEntry {
     data object Sighting : NextEntry
 
     /**
-     * Niddah: a hefsek, possible from [earliestDate] (by [earliestDeadline] that day). [nextDate] is the first day it
-     * can still be done; [deadlineToday] is set from the earliest date on, until that deadline passes.
+     * Niddah: a hefsek, possible from [earliestDate], its first deadline [earliestDeadline]. [nextDate] is the first
+     * day it can still be done; [deadlineToday] is set from the earliest date on, until that deadline passes.
      */
     data class Hefsek(
         val earliestDate: LocalDate,
@@ -37,6 +37,8 @@ sealed interface NextEntry {
 @EngineOnly
 data class Status(
     val kind: PeriodKind,
+    /** The day in progress ([HalachicClock.dayInProgress]). */
+    val today: LocalDate,
     val period: Period,
     /** The cycle in progress, or the last one when permitted. */
     val cycle: Cycle?,
@@ -56,6 +58,8 @@ data class Status(
     /** The next onah to begin after [at], within the look-ahead. */
     val nextOnah: VesesOnah?,
     val next: NextEntry,
+    /** Mikvah night is on [today]'s evening, or its nightfall, after 12 AM, is still ahead. */
+    val mikvahTonight: Boolean,
     /** Vestos are paused (pregnancy, birth, miscarriage). */
     val vestosPaused: Boolean,
     /** In the 24 months after a birth, under [AfterBirth.WHILE_NURSING], with no "stopped nursing" entered yet. */
@@ -67,7 +71,7 @@ data class Status(
     val bedikahNeeded: VesesOnah? = null,
     /** A day of the seven days with no bedikah that counts: day 1 or 7 first ([MissingBedikah]). */
     val missingBedikah: MissingBedikah? = null,
-    /** Open questions for her rav, from the notices up to now in the timeline's look-back (ADRs 0086, 0087). */
+    /** Questions for her rav, from the notices up to now in the timeline's look-back (ADRs 0086, 0087). */
     val ravQuestions: List<RavQuestion> = emptyList(),
     /** Patterns that look like a vest kavua, waiting for the user's answer. */
     val kavuaSuggestions: List<KavuaPattern> = emptyList(),
@@ -94,7 +98,7 @@ internal fun NextEntry.Hefsek.deadlines(
 
 /**
  * Day [day] of the seven days had no bedikah that counts: said and no more, unless the count needs it (ADR 0103).
- * Then she is [asked] whether she checked, if none is recorded (BB 16:1 to 2; rav question 16), or it is [forRav].
+ * Then she is [asked] whether she checked, if none is recorded (BB 16:1 to 2), or it is [forRav].
  */
 data class MissingBedikah(
     val day: Int,
@@ -106,4 +110,6 @@ data class MissingBedikah(
     val countedAsMissed: Boolean = false,
     /** The count needs one on this day, and what to do without it is for her rav. */
     val forRav: Boolean = false,
+    /** Where she is [asked]: without one the seven days start again; if not, mikvah night only moves. */
+    val startsAgain: Boolean = false,
 )

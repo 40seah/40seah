@@ -2,7 +2,7 @@ package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.rules.SeparatedBy
 import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.time.civilDays
+import app.fortyseah.zmanim.civilDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
@@ -21,6 +21,8 @@ data class Shade(
 data class DayTints(
     val shades: List<Shade>,
     val pending: List<ClosedFloatingPointRange<Float>>,
+    /** A bedikah of this day was answered niddah: a little ring, on any kind of day. */
+    val bedikahNotClean: Boolean = false,
 )
 
 /** [date]'s tints from [timeline]; with [now], the days ahead from [projection], which has the next steps on time. */
@@ -74,8 +76,8 @@ internal fun dayShades(
 }
 
 /**
- * Where a shailah waits on [date]: up to mikvah night in the seven days, or up to [now] when asked while permitted,
- * until it is answered.
+ * Where a shailah waits on [date]: up to mikvah night in the seven days, or up to [now] when asked while permitted or
+ * once she entered the mikvah, until it is answered.
  */
 private fun pendingSpans(
     date: LocalDate,

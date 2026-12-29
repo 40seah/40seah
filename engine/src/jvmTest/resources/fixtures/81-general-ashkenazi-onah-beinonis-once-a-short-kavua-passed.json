@@ -1,0 +1,25 @@
+{
+  "name": "General Ashkenazi: onah beinonis is kept once a vest kavua shorter than 30 days passed",
+  "notes": "Synthetic. As fixture 5: the kavua of 28 days is on 21 April, and once it passes with no sighting days 30 and 31 are kept in full (Shiurei Shevet Halevi 189:1:3). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2027-04-19", "2027-04-26"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "sighting", "at": "2027-01-30T10:00" },
+    { "type": "sighting", "at": "2027-02-26T10:00" },
+    { "type": "sighting", "at": "2027-03-25T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2027-04-20": ["or-zarua"],
+      "day of 2027-04-21": ["kavua-haflagah28"],
+      "night of 2027-04-22": ["beinonis30"],
+      "day of 2027-04-23": ["beinonis30"],
+      "night of 2027-04-23": ["beinonis31"],
+      "day of 2027-04-24": ["beinonis31"]
+    },
+    "onahsComplete": true,
+    "kavuahs": ["haflagah:28:0:day:1"]
+  }
+}

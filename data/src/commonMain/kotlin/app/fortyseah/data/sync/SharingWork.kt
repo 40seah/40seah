@@ -2,8 +2,8 @@ package app.fortyseah.data.sync
 
 import app.fortyseah.data.LocalStore
 import app.fortyseah.data.PhoneCrypto
-import app.fortyseah.data.recordJson
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.store.recordJson
+import app.fortyseah.zmanim.validOrNull
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlin.time.Clock
@@ -149,15 +149,10 @@ internal class SharingWork(
     fun Opened.receipt(): Receipt? =
         (this as? Opened.Content)?.let { validOrNull { recordJson.decodeFromString<Receipt>(it.text) } }
 
-    /** Whether [work] went well. The status says so if not. */
-    suspend fun attempt(work: suspend () -> Unit): Boolean = failureOf(work).also(::ended) == null
-
-    /** For a try that has an [attempt] in it: whatever goes wrong around that is a failed try too. */
-    suspend fun orFailed(work: suspend () -> Unit) {
-        failureOf(work)?.let(::ended)
-    }
-
-    /** What went wrong in [work], if anything did; only that it was cancelled is thrown. */
+    /**
+     * What went wrong in [work], if anything did; only that it was cancelled is thrown. Its kind is kept for a problem
+     * report, but the status says so only once the try has [ended] with it.
+     */
     suspend fun failureOf(work: suspend () -> Unit): Failure? =
         try {
             work()
@@ -167,6 +162,9 @@ internal class SharingWork(
         } catch (e: Exception) {
             keep(e)
         }
+
+    /** [failureOf] for a whole try of its own: the status says how it ended. */
+    suspend fun attempt(work: suspend () -> Unit): Failure? = failureOf(work).also(::ended)
 
     fun beginTry() = record { copy(lastFailure = null) }
 
@@ -226,8 +224,7 @@ internal class SharingWork(
         if (changed != state) store.shareState = changed
     }
 
-    inline fun <reified P : Pairing> change(crossinline change: P.() -> Pairing) =
-        update { (pairing as? P)?.let { copy(pairing = it.change()) } ?: this }
+    inline fun <reified P : Pairing> change(crossinline change: P.() -> Pairing) = update { changing(change) }
 
     fun now(): Long = clock.now().toEpochMilliseconds()
 

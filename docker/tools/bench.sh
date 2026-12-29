@@ -47,11 +47,11 @@ restart() {
   at=()
 }
 
-# signing <name>: a value of the debug signing config in androidApp/build.gradle.kts, the public debug key.
-signing() { sed -n "s/.*$1 = \(file(\)\?\"\([^\"]*\)\".*/\2/p" "$WORKTREE/androidApp/build.gradle.kts"; }
+# signing <name>: a value of the debug signing config in build.gradle.kts, the public debug key.
+signing() { sed -n "s/.*$1 = \(rootProject.file(\)\?\"\([^\"]*\)\".*/\2/p" "$WORKTREE/build.gradle.kts"; }
 build() {
   ./gradlew -q :androidApp:assembleDebug :androidApp:assembleRelease \
-    -Pandroid.injected.signing.store.file="$WORKTREE/androidApp/$(signing storeFile)" \
+    -Pandroid.injected.signing.store.file="$WORKTREE/$(signing storeFile)" \
     -Pandroid.injected.signing.store.password="$(signing storePassword)" \
     -Pandroid.injected.signing.key.alias="$(signing keyAlias)" \
     -Pandroid.injected.signing.key.password="$(signing keyPassword)"

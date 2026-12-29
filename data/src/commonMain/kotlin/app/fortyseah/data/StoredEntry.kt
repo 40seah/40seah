@@ -1,10 +1,11 @@
 package app.fortyseah.data
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.places.Place
+import app.fortyseah.store.Version
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -85,6 +86,7 @@ data class StoredEntry(
             countsForVestos = countsForVestos,
             countsForKavua = countsForKavua,
             aboutBedikah = shailahKind == ShailahKind.BEDIKAH,
+            aboutSpotting = shailahKind == ShailahKind.SPOTTING,
         )
 
     internal fun toRecord(): EntryRecord =
@@ -125,34 +127,24 @@ data class StoredEntry(
                 place = Place(r.lat, r.lng, r.tzId, r.placeLabel),
                 createdAt = Instant.fromEpochMilliseconds(r.createdEpoch),
                 updatedAt = Instant.fromEpochMilliseconds(r.updatedEpoch),
-                version = Version(Hlc.parse(r.hlc), r.deviceId),
+                version = Version.parse(r.hlc, r.deviceId),
                 authorRole = AuthorRole.of(r.authorRole),
                 payload = r.payload,
                 deleted = r.deleted,
             )
-
-        internal fun payloadWith(
-            payload: JsonObject,
-            key: String,
-            value: String?,
-        ): JsonObject = JsonObject(if (value == null) payload - key else payload + (key to JsonPrimitive(value)))
     }
 }
 
 /** Stored names never change meaning once released. */
 val EntryType.key: String get() = name.lowercase()
 
-/**
- * What a shailah is about, chosen on the entry screen. Only a label for the user: the engine treats every shailah
- * alike. Stored names never change meaning once released.
- */
-enum class ShailahKind {
-    STAIN,
-    BEDIKAH,
-    OTHER,
-    ;
-
-    val key: String get() = name.lowercase()
+/** What a shailah is about, chosen on the entry screen. Stored names never change meaning once released. */
+enum class ShailahKind(
+    val key: String,
+) {
+    SPOTTING("stain"),
+    BEDIKAH("bedikah"),
+    OTHER("other"),
 }
 
 /** Saved with the entry, so a check-off filled in later lands in its place. Stored names never change meaning. */
@@ -178,8 +170,8 @@ sealed interface BedikahSlot {
 /** The slot a bedikah of the seven days is checked off in. */
 val BedikahTime.slot: BedikahSlot.OfDay get() = BedikahSlot.OfDay(number)
 
-/** The time of the day this slot is for; null for one this version does not know. */
-val BedikahSlot.OfDay.time: BedikahTime? get() = BedikahTime.of(number)
+/** When in the day this slot's bedikah is; null for the one after an onah, and for one this version does not know. */
+val BedikahSlot.ofDay: BedikahTime? get() = (this as? BedikahSlot.OfDay)?.let { BedikahTime.of(it.number) }
 
 /** Stored names of a shailah's answer. */
 val ShailahOutcome.key: String get() = name.lowercase()

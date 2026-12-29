@@ -40,6 +40,16 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
+import app.fortyseah.design.parts.SoftOutline
+import app.fortyseah.design.parts.press
+import app.fortyseah.design.theme.CapFontScale
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
+import app.fortyseah.design.theme.WholeWords
+import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.fadingColor
+import app.fortyseah.design.theme.layoutIsRtl
+import app.fortyseah.design.theme.motion
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.tone
@@ -48,14 +58,6 @@ import app.fortyseah.ui.model.ringArcs
 import app.fortyseah.ui.model.tone
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.record_action
-import app.fortyseah.ui.theme.CapFontScale
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Sizes
-import app.fortyseah.ui.theme.WholeWords
-import app.fortyseah.ui.theme.color
-import app.fortyseah.ui.theme.fadingColor
-import app.fortyseah.ui.theme.layoutIsRtl
-import app.fortyseah.ui.theme.motion
 import org.jetbrains.compose.resources.stringResource
 
 /**

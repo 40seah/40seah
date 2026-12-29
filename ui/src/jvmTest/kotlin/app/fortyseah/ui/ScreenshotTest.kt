@@ -7,18 +7,24 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.semantics.SemanticsActions.OnClick
 import androidx.compose.ui.semantics.SemanticsProperties.HideFromAccessibility
-import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.fortyseah.data.StoredEntry
+import app.fortyseah.data.BedikahSlot
+import app.fortyseah.design.model.Palette
+import app.fortyseah.design.parts.plainTerms
+import app.fortyseah.design.res.motzei_shabbos
+import app.fortyseah.design.text.shortDateText
+import app.fortyseah.design.text.timeText
+import app.fortyseah.design.theme.LocalReduceMotion
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.facts.BedikahFact
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.DayName
 import app.fortyseah.engine.facts.OnahReason
+import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.TodayView
@@ -28,8 +34,26 @@ import app.fortyseah.engine.rules.BedikahDate
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MikvahPreparation
 import app.fortyseah.engine.rules.MissingBedikah
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.screenkit.FONT_SCALES
+import app.fortyseah.screenkit.FRAME_NANOS
+import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.assertContrast
+import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.layoutsOf
+import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.runOn
+import app.fortyseah.screenkit.scrollsUpAndDown
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.usePixels
+import app.fortyseah.screenkit.whereDrawn
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -38,40 +62,38 @@ import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.ui.calendar.DayCardContent
-import app.fortyseah.ui.entry.EntryScreen
-import app.fortyseah.ui.model.AutoSave
 import app.fortyseah.ui.model.BedikahDay
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
+import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Offer
-import app.fortyseah.ui.model.Palette
+import app.fortyseah.ui.model.Reminder
+import app.fortyseah.ui.model.ReminderKind
+import app.fortyseah.ui.model.ReminderText
 import app.fortyseah.ui.model.TickState
-import app.fortyseah.ui.model.assertContrast
 import app.fortyseah.ui.model.status
 import app.fortyseah.ui.parts.INNER_SHARE
 import app.fortyseah.ui.parts.RoundButton
-import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
-import app.fortyseah.ui.res.entry_save
 import app.fortyseah.ui.res.offer_dismiss
 import app.fortyseah.ui.res.offer_past_add
 import app.fortyseah.ui.res.offer_past_body
 import app.fortyseah.ui.res.offer_past_title
 import app.fortyseah.ui.res.record_action
 import app.fortyseah.ui.res.status_for_rav
-import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.text.onahTimes
-import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.text.reminderText
 import app.fortyseah.ui.text.statusText
-import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
-import app.fortyseah.ui.theme.LocalReduceMotion
-import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.today.BedikahWeekScreen
+import app.fortyseah.ui.today.OfferCard
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.plusDays
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
@@ -84,8 +106,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
+import app.fortyseah.design.res.Res as DesignRes
 
 /** The checks read ring pixels rather than compare whole images, which differ with each machine's fonts. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -124,11 +148,17 @@ class ScreenshotTest : ScreenshotTests() {
                         StatusLine.HefsekBy(Instant.parse("2026-12-10T21:29:00Z"), LocalDate(2026, 12, 10)),
                     ),
                 ),
+            "4b-awaiting-hefsek" to
+                TodayView(
+                    Action.HEFSEK,
+                    Ring.Segments(Tone.NIDDAH, 5, 5),
+                    listOf(StatusLine.AwaitingHefsek, StatusLine.NextHefsek(night, LocalDate(2026, 12, 11))),
+                ),
             "5-seven-days" to
                 TodayView(
                     Action.MIKVAH,
                     Ring.Segments(Tone.SEVEN_DAYS, 7, 3),
-                    listOf(StatusLine.DayOfSeven(3), StatusLine.MikvahNight(night, LocalDate(2026, 12, 17))),
+                    listOf(StatusLine.DayOfSeven(3), StatusLine.MikvahNight(LocalDate(2026, 12, 17))),
                 ),
             "6-mikvah-night" to
                 TodayView(
@@ -140,9 +170,11 @@ class ScreenshotTest : ScreenshotTests() {
                 TodayView(
                     Action.MIKVAH,
                     Ring.Segments(Tone.SEVEN_DAYS, 7, 2),
-                    listOf(StatusLine.DayOfSeven(2), StatusLine.ShailahPending),
+                    listOf(StatusLine.DayOfSeven(2), shailahPending),
                 ),
         )
+
+    private val shailahPending get() = StatusLine.ShailahPending("asked", LocalDate(2026, 12, 11))
 
     private fun today(view: TodayView) =
         TodayState(
@@ -157,14 +189,32 @@ class ScreenshotTest : ScreenshotTests() {
     private val longOnah = StatusLine.OnahTimes(night, night + (14 * 3600).seconds, OnahReason.BEDIKAH_ONAH)
     private val prepare = StatusLine.PrepareMikvah(MikvahPreparation(thursday, yomTov = false, after = true))
 
+    /** The night after Shabbos has its own name, and its day and the night before it are Shabbos's and Friday's. */
+    @Test
+    fun theNextOnahOnTheNightAfterShabbosIsMotzeiShabbos() =
+        inEveryLanguage { tag, _ ->
+            val shabbos = LocalDate(2026, 12, 26)
+
+            fun next(
+                onah: Onah,
+                date: LocalDate,
+            ) = composed { keep -> keep(plainTerms(statusText(StatusLine.NextOnah(onah, date), brooklyn.timeZone))) }
+            val motzei = string(DesignRes.string.motzei_shabbos)
+            assertTrue(next(Onah.NIGHT, shabbos).endsWith(" · $motzei"), "${next(Onah.NIGHT, shabbos)} in $tag")
+            listOf(next(Onah.DAY, shabbos), next(Onah.NIGHT, shabbos.plusDays(-1))).forEach {
+                assertFalse(motzei in it, "$it in $tag")
+            }
+        }
+
     /** Every line that says a time, a day or a night. */
     private val linesWithACity =
         listOf(
             StatusLine.EarliestHefsek(thursday),
+            StatusLine.NextHefsek(night, thursday),
             StatusLine.HefsekToday,
             StatusLine.HefsekBy(night, thursday),
             StatusLine.SevenDaysBegin,
-            StatusLine.MikvahNight(night, thursday),
+            StatusLine.MikvahNight(thursday),
             StatusLine.MikvahTonight,
             StatusLine.AfterNightfall(night, thursday),
             StatusLine.OnahTimes(night, night + (14 * 3600).seconds, reason = null),
@@ -178,12 +228,14 @@ class ScreenshotTest : ScreenshotTests() {
     private val linesWithNoCity =
         listOf(
             StatusLine.Separated(3),
+            StatusLine.AwaitingHefsek,
             StatusLine.DayOfSeven(3),
             StatusLine.BeforeMikvah,
             StatusLine.OnahNow(Onah.NIGHT),
-            StatusLine.ShailahPending,
+            shailahPending,
             StatusLine.PredictionsPaused,
             StatusLine.BedikahNeeded,
+            StatusLine.BedikahBestOn(thursday),
             StatusLine.KavuaSuggested,
             StatusLine.BedikahMissing(MissingBedikah(1, asked = true, thursday)),
             StatusLine.Cautioned(Caution.MIKVAH_EARLY),
@@ -198,7 +250,7 @@ class ScreenshotTest : ScreenshotTests() {
             }
             assertEquals(emptyList(), said(linesWithACity).filterNot { it.endsWith(" · $city") }, "no city in $tag")
             assertEquals(emptyList(), said(linesWithNoCity).filter { city in it }, "a city in $tag")
-            val entry = textsDrawn { Entry() }
+            val entry = textsDrawn { EntryShot(sampleModel(night).apply { entry.press(Action.SIGHTING) }) }
             assertTrue(entry.any { ", $city" in it }, "the entry screen's sunset in $tag: $entry")
         }
     }
@@ -221,7 +273,7 @@ class ScreenshotTest : ScreenshotTests() {
         val model = sampleModel(Instant.parse("2026-12-11T17:00:00Z"))
         val day =
             (0..60).firstNotNullOf { ahead ->
-                model.day(LocalDate(2026, 12, 11).plusDays(ahead))?.takeIf { it.onahs.isNotEmpty() }
+                model.calendar.day(LocalDate(2026, 12, 11).plusDays(ahead))?.takeIf { it.onahs.isNotEmpty() }
             }
         val mikvahDay = mikvahDay()
         inEveryLanguage { tag, _ ->
@@ -269,7 +321,7 @@ class ScreenshotTest : ScreenshotTests() {
         val week = listOf(BedikahDay(LocalDate(2026, 12, 6), 3, listOf(ticked), isToday = true))
         inEveryLanguage { tag, _ ->
             for (page in listOf<@Composable () -> Unit>({ TodayShot(today) }, { Week(week) })) {
-                val texts = textsDrawn(page)
+                val texts = textsDrawn(content = page)
                 assertTrue(texts.any { it.endsWith(" · ${jerusalem.label}") }, "in $tag: $texts")
             }
         }
@@ -282,7 +334,7 @@ class ScreenshotTest : ScreenshotTests() {
     fun aDeletedEntryNamesItsOwnCity() {
         val store = freshStore()
         store.entries.delete(store.entries.add(EntryType.SIGHTING, morning, jerusalem).id)
-        val model = AppModel(store, NoPlatform).also { it.chooseDefaultPlace(brooklyn) }
+        val model = AppModel(store, NoPlatform).also { it.locations.chooseDefaultPlace(brooklyn) }
         inEveryLanguage { tag, _ ->
             val texts = textsDrawn { Column { RecentlyDeleted(model) } }
             assertTrue(texts.any { it.endsWith(" · ${jerusalem.label}") }, "in $tag: $texts")
@@ -299,16 +351,65 @@ class ScreenshotTest : ScreenshotTests() {
         assertTrue("$day · ${brooklyn.label}" in texts, "$texts")
     }
 
+    @Test
+    fun aDeletedMikvahEnteredByDayShowsTheNightBeforeAsItsOwn() {
+        val store = freshStore()
+        val afternoon = Instant.parse("2026-12-06T19:00:00Z")
+        store.entries.delete(store.entries.add(EntryType.MIKVAH, afternoon, brooklyn).id)
+        store.entries.delete(store.entries.add(EntryType.MIKVAH, morning, brooklyn).id)
+        val texts = textsDrawn { Column { RecentlyDeleted(AppModel(store, NoPlatform)) } }
+        assertTrue("Motzei Shabbos, Dec 5 · ${brooklyn.label}" in texts, "$texts")
+    }
+
+    /** AM and PM as people say them, and never apart from their time. */
+    @Test
+    fun yiddishSaysAmAndPmOnScreenAndInAReminder() =
+        inLanguage("yi") { _, _ ->
+            val store = freshStore()
+            store.entries.delete(store.entries.add(EntryType.SIGHTING, morning, brooklyn).id)
+            val gone = textsDrawn { Column { RecentlyDeleted(AppModel(store, NoPlatform)) } }
+            assertTrue(gone.any { "9:05\u00A0AM" in it }, "$gone")
+            val night = morning + 12.hours
+            val apart =
+                ReminderText.RestStatus(
+                    false,
+                    RestState.SeparatedPart(listOf(morning..<night)),
+                    hefsekDue = false,
+                )
+            val reminder = Reminder(ReminderKind.REST_STATUS, morning, apart, night)
+            val said =
+                runBlocking { reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "ברוקלין").text }
+            assertTrue("9:05\u00A0AM" in said && "9:05\u00A0PM" in said, said)
+        }
+
+    @Test
+    fun aHefsekAndAMikvahShowNoTime() {
+        val deleted = freshStore()
+        val entries =
+            listOf(EntryType.HEFSEK, EntryType.MIKVAH).map { type ->
+                deleted.entries.delete(deleted.entries.add(type, morning, brooklyn).id)
+                saved.add(type, morning, brooklyn)
+            }
+        inEveryLanguage { tag, _ ->
+            val time = composed { keep -> keep(timeText(morning, brooklyn.timeZone)) }
+            val card = textsDrawn { DayCardContent(mikvahDay().copy(entries = entries), {}, {}, {}) }
+            val gone = textsDrawn { Column { RecentlyDeleted(AppModel(deleted, NoPlatform)) } }
+            assertEquals(2, card.count { it == brooklyn.label }, "each names its city alone in $tag: $card")
+            assertEquals(2, gone.count { it.endsWith(" · ${brooklyn.label}") }, "in $tag: $gone")
+            assertTrue((card + gone).none { time in it }, "in $tag: $card $gone")
+        }
+    }
+
     /** Thursday Dec 10 on the calendar, the mikvah night of the sample separation, looked at four days before. */
     private fun mikvahDay(): DayState {
         val clock = TestClock(Instant.parse("2026-12-06T13:00:00Z"))
         val store = freshStore(clock).also { it.add(sampleSeparation()) }
-        val model = AppModel(store, NoPlatform, clock).also { it.chooseDefaultPlace(brooklyn) }
-        return checkNotNull(model.day(LocalDate(2026, 12, 10), clock.now()))
+        val model = AppModel(store, NoPlatform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
+        return checkNotNull(model.calendar.day(LocalDate(2026, 12, 10), clock.now()))
     }
 
     /** The states whose lines are not the longest, with the link under them. */
-    private val cityStates = listOf("4-hefsek-day", "5-seven-days", "6-mikvah-night")
+    private val cityStates = listOf("4-hefsek-day", "4b-awaiting-hefsek", "5-seven-days", "6-mikvah-night")
 
     @Test
     fun theLinesNamingACityAreWholeAtEverySizeWithTheirLink() =
@@ -358,10 +459,15 @@ class ScreenshotTest : ScreenshotTests() {
     }
 
     @Test
-    fun hebrewTodayAndEntryLayOutRightToLeft() {
+    fun aBedikahBestOnTheNextDayInLightAndDark() =
+        inEveryLanguage { tag, rtl ->
+            lightAndDark("today-bedikah-best-on-$tag", rtl) { todays.getValue("bedikah-best-on")() }
+        }
+
+    @Test
+    fun hebrewAndYiddishTodayLayOutRightToLeft() {
         inLanguage("he") { tag, rtl ->
             themed("today-$tag-seven-days", rtl) { TodayShot(today(states.getValue("5-seven-days"))) }
-            themed("entry-$tag", rtl) { Entry() }
         }
         inLanguage("yi") { tag, rtl ->
             themed("today-$tag-permitted", rtl, dark = true) { TodayShot(today(states.getValue("1-permitted"))) }
@@ -379,11 +485,11 @@ class ScreenshotTest : ScreenshotTests() {
             )
         val state = today(states.getValue("1-permitted"))
         inEveryLanguage { tag, rtl ->
-            lightAndDark("today-offer-$tag", rtl) { TodayShot(state, offer = Offer.PAST_PERIODS) }
-            lightAndDark("today-reminders-off-$tag", rtl) { TodayShot(state, offer = Offer.REMINDERS_OFF) }
+            lightAndDark("today-offer-$tag", rtl) { TodayShot(state, card = offered(Offer.PAST_PERIODS)) }
+            lightAndDark("today-reminders-off-$tag", rtl) { TodayShot(state, card = offered(Offer.REMINDERS_OFF)) }
             val texts = offer.map(::string)
             val tops =
-                nodesDrawn(rtl, content = { TodayShot(state, offer = Offer.PAST_PERIODS) }) { node ->
+                nodesDrawn(rtl, content = { TodayShot(state, card = offered(Offer.PAST_PERIODS)) }) { node ->
                     textsOf(node).map { it to node.boundsInRoot }
                 }.toMap()
             texts.forEach { assertTrue(it in tops, "$it on Today in $tag") }
@@ -397,16 +503,26 @@ class ScreenshotTest : ScreenshotTests() {
         }
     }
 
-    /** Today plain, and as full as it gets: the offer, open shailos and the seven days' bedikos under the status. */
+    private fun offered(offer: Offer) = @Composable { OfferCard(offer, {}, {}) }
+
+    /**
+     * Today plain, with the longest line that names no city, and as full as it gets: the offer, open shailos and the
+     * seven days' bedikos under the status.
+     */
     private val todays: Map<String, @Composable () -> Unit> =
         mapOf(
             "plain" to { TodayShot(today(states.getValue("1-permitted"))) },
+            "bedikah-best-on" to {
+                val ticks = listOf(BedikahTick(BedikahSlot.AfterOnah, TickState.OPEN))
+                val view = states.getValue("2-onah").copy(lines = listOf(StatusLine.BedikahBestOn(thursday)))
+                TodayShot(today(view).copy(ticks = ticks))
+            },
             "full" to {
                 val ticks = DAY_SLOTS.map { BedikahTick(it, TickState.OPEN) }
                 TodayShot(
                     today(states.getValue("5-seven-days")).copy(ticks = ticks, inSevenDays = true),
                     2,
-                    offer = Offer.PAST_PERIODS,
+                    card = offered(Offer.PAST_PERIODS),
                 )
             },
         )
@@ -468,42 +584,6 @@ class ScreenshotTest : ScreenshotTests() {
             }
         }
 
-    @Test
-    fun entryScreenCountingDown() {
-        lightAndDark("entry") { Entry() }
-    }
-
-    @Test
-    fun theButtonSaysAloudWhatItShows() {
-        val saved = freshStore().entries.add(EntryType.MIKVAH, Instant.parse("2026-12-11T19:14:00Z"), brooklyn)
-        listOf(null to Res.string.submit, saved to Res.string.entry_save).forEach { (editing, word) ->
-            val said = nodesDrawn(content = { Entry(editing) }) { listOfNotNull(it.config.getOrNull(OnClick)?.label) }
-            assertTrue(string(word) in said, "$said")
-        }
-    }
-
-    @Composable
-    private fun Entry(editing: StoredEntry? = null) {
-        val at = Instant.parse("2026-12-11T19:14:00Z")
-        EntryScreen(
-            draft =
-                EntryDraft(
-                    EntryType.MIKVAH,
-                    at,
-                    brooklyn,
-                    AutoSave(10.seconds).advance(3.seconds),
-                    editing = editing,
-                ),
-            now = at,
-            currentPlace = brooklyn,
-            recentPlaces = emptyList(),
-            sunset = { _, _ -> Instant.parse("2026-12-11T21:29:00Z") },
-            entryDay = { _, _, _ -> LocalDate(2026, 12, 11) },
-            actions = NoEntryActions,
-            countdown = NoCountdownActions,
-        )
-    }
-
     /** Ring pixels: the first segment is full color, the last is track, and right to left mirrors them. */
     @Test
     fun ringFillsInTheReadingDirection() {
@@ -540,7 +620,7 @@ class ScreenshotTest : ScreenshotTests() {
                     // Just above and below the label, from a third of the face left of center to a third right of it.
                     for (x in -3..3) {
                         for (y in listOf(-1, 1)) {
-                            val lit = bitmap.at(FACE * x / 10, FACE * y / 10)
+                            val lit = bitmap.fromCenter(FACE * x / 10, FACE * y / 10)
                             val where = "$name label at ($x, $y) on #${p.background.toString(16)}"
                             assertContrast(where, p.status.onQuietSighting, lit, 4.5)
                         }
@@ -606,18 +686,15 @@ class ScreenshotTest : ScreenshotTests() {
         diameter: Float = FULL,
     ): Int {
         val a = Math.toRadians(deg - 90)
-        return at(radius * cos(a).toFloat(), radius * sin(a).toFloat(), diameter)
+        return fromCenter(radius * cos(a).toFloat(), radius * sin(a).toFloat(), diameter)
     }
 
     /** The pixel [dx] right of and [dy] below the center of a button [diameter] wide. */
-    private fun Bitmap.at(
+    private fun Bitmap.fromCenter(
         dx: Dp,
         dy: Dp,
         diameter: Float = FULL,
-    ): Int {
-        val c = diameter / 2f * SCALE
-        return getColor((c + dx.value * SCALE).toInt(), (c + dy.value * SCALE).toInt())
-    }
+    ): Int = at((diameter / 2).dp + dx, (diameter / 2).dp + dy)
 
     /** Whether every channel of [argb] is within [TOLERANCE] of [expected]'s. */
     private fun close(

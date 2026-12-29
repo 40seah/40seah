@@ -1,9 +1,7 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.plusDays
-import app.fortyseah.engine.time.plusHebrewMonths
+import app.fortyseah.engine.facts.Occasion
+import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.chassidishClock
@@ -13,9 +11,16 @@ import app.fortyseah.testing.flagKinds
 import app.fortyseah.testing.hebrewDay
 import app.fortyseah.testing.kinds
 import app.fortyseah.testing.mikvahNightDate
+import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.onah
+import app.fortyseah.testing.postponedSeparation
+import app.fortyseah.testing.startingClock
 import app.fortyseah.testing.thirtiethBeforeAShortMonth
 import app.fortyseah.testing.vestSlots
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.plusHebrewMonths
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,6 +37,42 @@ class OnahRulesTest {
 
     /** One sighting by day on 3 January 2027 (24 Teves); 24 Shevat is 1 February, day 30. */
     private fun one() = History().apply { sighting("2027-01-03T10:00") }
+
+    /** The same, with its hefsek and mikvah. */
+    private fun oneCycle() = History().apply { cycle("2027-01-03T10:00") }
+
+    /** Then a period 20 days on, by day on 22 January, with its hefsek and mikvah. */
+    private fun twentyDaysApart() = one().apply { cycle("2027-01-22T10:00") }
+
+    /** Intervals of 36, 37 and 35 days, the last to 18 April. */
+    private fun pastDay31() =
+        History().apply { sightings("10:00", "2027-01-03", "2027-02-07", "2027-03-15", "2027-04-18") }
+
+    /** Intervals of 27, 28 and 26 days, the last to 22 March. */
+    private fun byDay29() =
+        History().apply { sightings("10:00", "2027-01-03", "2027-01-29", "2027-02-25", "2027-03-22") }
+
+    /** Whether the yom hachodesh of the period on [date] is kept, where one outside her cycles is or not by [rule]. */
+    private fun History.keepsTheDateOf(
+        date: String,
+        rule: Kept = Kept.NOT_KEPT,
+        blood: BedikahBlood = Presets.of(PresetId.CHASSIDISH).vestos.bedikahBlood,
+    ): Boolean {
+        val on = LocalDate.parse(date).plusHebrewMonths(1)
+        val settings = customVestos { it.copy(outsideHerCycles = rule, bedikahBlood = blood) }
+        return "hachodesh" in timeline("$on", "$on", settings).kinds("day of $on")
+    }
+
+    /** Day 30 alone, with its bedikah best made on day 31. */
+    private fun bestOnDay31(change: (VestosRules) -> VestosRules = { it }) =
+        customVestos {
+            change(
+                it.copy(
+                    onahBeinonisDays = BeinonisDays.DAY_30,
+                    beinonisBedikahDays = BeinonisBedikahDays.DAY_30_BEST_ON_31,
+                ),
+            )
+        }
 
     /** The notes on a mikvah night that falls in an onah. */
     private val onahNotes =
@@ -301,7 +342,7 @@ class OnahRulesTest {
     @Test
     fun onahBeinonisIsKeptHoweverLongTheCycles() {
         // Intervals of 36, 37 and 35 days: the Median Rule still applies with no vest kavua (p. 79).
-        val h = History().apply { sightings("10:00", "2027-01-03", "2027-02-07", "2027-03-15", "2027-04-18") }
+        val h = pastDay31()
 
         fun beinonis(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
             h.timeline("2027-05-01", "2027-05-31", settings).onahs.filter { o ->
@@ -314,6 +355,196 @@ class OnahRulesTest {
     }
 
     @Test
+    fun onahBeinonisMayBeSetAsideForPeriodsThatAlwaysComeByDay29() {
+        // Am Mordechai 24, pp. 129-130.
+        val h = byDay29()
+
+        fun day30(
+            option: LongCycles,
+            on: String,
+        ) = "beinonis30" in
+            h.timeline(on, on, customVestos { it.copy(onahBeinonisLongCycles = option) }).kinds("day of $on")
+        assertTrue(day30(LongCycles.AFTER_THREE_PAST_30, "2027-04-20"))
+        // One of 30 days does not end it; 30, 30 and 32 in a row do.
+        h.sighting("2027-04-20T10:00")
+        assertFalse(day30(LongCycles.AFTER_THREE_PAST_30_OR_BY_29, "2027-05-19"))
+        h.sightings("10:00", "2027-05-19", "2027-06-19")
+        assertTrue(day30(LongCycles.AFTER_THREE_PAST_30_OR_BY_29, "2027-07-18"))
+    }
+
+    @Test
+    fun aDateSoonerThanSheHasEverSeenIsKeptOrNotByTheSetting() {
+        // The date of 18 April, 11 Iyar, is day 31.
+        val h = pastDay31()
+        assertTrue(h.keepsTheDateOf("2027-04-18", Kept.KEPT))
+        assertFalse(h.keepsTheDateOf("2027-04-18"))
+        // Once she sees sooner, 27 days on, the date after it is kept.
+        h.sighting("2027-05-14T10:00")
+        assertTrue(h.keepsTheDateOf("2027-05-14"))
+    }
+
+    @Test
+    fun aDateLaterThanSheHasEverSeenIsNotKeptAfterThreeCycles() {
+        // The date of 25 February comes on day 31, after two of them; that of 22 March on day 30, after the third.
+        val h = byDay29()
+        assertTrue(one().apply { sightings("10:00", "2027-01-29", "2027-02-25") }.keepsTheDateOf("2027-02-25"))
+        assertTrue(h.keepsTheDateOf("2027-03-22", Kept.KEPT))
+        assertFalse(h.keepsTheDateOf("2027-03-22"))
+        // One period on day 34 is enough for the date after it, on day 31.
+        h.sighting("2027-04-24T10:00")
+        assertTrue(h.keepsTheDateOf("2027-04-24"))
+    }
+
+    @Test
+    fun oneCycleLongAgoStillCountsAmongHers() {
+        // 27 days, then 36, 37 and 35: the date of 14 May comes on day 30.
+        val h = one().apply { sightings("10:00", "2027-01-29", "2027-03-05", "2027-04-10", "2027-05-14") }
+        assertTrue(h.keepsTheDateOf("2027-05-14"))
+    }
+
+    /** Not the date of a vest that is not kavua, nor day 30, outside the cycles she has had. */
+    private val byHerCycles =
+        customVestos {
+            it.copy(
+                outsideHerCycles = Kept.NOT_KEPT,
+                onahBeinonisLongCycles = LongCycles.AFTER_THREE_PAST_30_OR_BY_29,
+            )
+        }
+
+    /** The vestos kept in the 40 days after a period on [date], after which nothing is entered. */
+    private fun History.keptAfter(date: String): Set<String> {
+        val from = LocalDate.parse(date)
+        val onahs = timeline("$from", "${from.plusDays(40)}", byHerCycles).onahs
+        return onahs.flatMap { it.kinds() }.toSet() intersect setOf("beinonis30", "hachodesh")
+    }
+
+    @Test
+    fun whatHerCyclesSetLastsThroughAPause() {
+        val h = pastDay31()
+        h.add(EntryType.MISCARRIAGE, "2027-05-20T10:00")
+        h.sighting("2027-07-01T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-07-01"))
+        val all = h.timeline("2027-01-01", "2027-07-31", byHerCycles)
+        assertFalse(RavQuestion.LONG_CYCLES_AFTER_A_PAUSE in all.ravQuestions())
+    }
+
+    @Test
+    fun cyclesWhileVestosAreStoppedSetNothing() {
+        // Intervals of 28 days, all in a pregnancy but the first period (Am Mordechai 24, p. 121).
+        val h = one().apply { add(EntryType.PREGNANCY, "2027-01-20T10:00") }
+        h.sightings("10:00", "2027-01-30", "2027-02-26", "2027-03-25", "2027-04-21", "2027-05-18")
+        h.add(EntryType.MISCARRIAGE, "2027-06-01T10:00")
+        h.sighting("2027-07-14T10:00")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-14"))
+    }
+
+    @Test
+    fun aCycleFromASightingWhileVestosAreStoppedIsNotCounted() {
+        // The months after the birth end on 13 December 2026: of the intervals of 36, 37 and 36 days, the first is from
+        // a sighting in them.
+        val h = History().apply { add(EntryType.BIRTH, "2025-01-03T10:00") }
+        h.sightings("10:00", "2026-11-20", "2026-12-25", "2027-01-30", "2027-03-06")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-03-06"))
+        h.sighting("2027-04-10T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-04-10"))
+    }
+
+    @Test
+    fun cyclesBeforeAPauseAreNotCountedWithThoseAfterIt() {
+        // As for a vest kavua: intervals of 36 and 36 days, a miscarriage, and two more of 36.
+        val h = one().apply { sightings("10:00", "2027-02-07", "2027-03-14") }
+        h.add(EntryType.MISCARRIAGE, "2027-04-01T10:00")
+        h.sightings("10:00", "2027-05-10", "2027-06-14", "2027-07-19")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-07-19"))
+        h.sighting("2027-08-23T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-08-23"))
+    }
+
+    @Test
+    fun whatHerCyclesSetEndsAfterThreeOffItThoughAPauseCameBetween() {
+        // Past day 31, then two of 28 days, a miscarriage, and one more: day 30 is kept again.
+        val h = pastDay31().apply { sightings("10:00", "2027-05-15", "2027-06-11") }
+        assertFalse("beinonis30" in h.keptAfter("2027-06-11"))
+        h.add(EntryType.MISCARRIAGE, "2027-06-20T10:00")
+        h.sighting("2027-08-01T10:00")
+        assertFalse("beinonis30" in h.keptAfter("2027-08-01"))
+        h.sighting("2027-08-28T10:00")
+        assertTrue("beinonis30" in h.keptAfter("2027-08-28"))
+    }
+
+    @Test
+    fun oneCycleOnItsSideStartsTheCountOffItAgain() {
+        // Past day 31, then two of 28 days, one of 36, and one of 28.
+        val h = pastDay31().apply { sightings("10:00", "2027-05-15", "2027-06-11", "2027-07-16", "2027-08-12") }
+        assertFalse("beinonis30" in h.keptAfter("2027-08-12"))
+    }
+
+    @Test
+    fun aPeriodThatSetsNoVestKavuaCountsForNoCycle() {
+        // Intervals of 36, 37 and 35 days, the second or the last period marked as setting none.
+        for (i in listOf(1, 3)) {
+            val h = pastDay31()
+            h.entries[i] = h.entries[i].copy(countsForKavua = false)
+            assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-04-18"), "$i")
+        }
+    }
+
+    @Test
+    fun whatHerCyclesSetWaitsInTheMonthsAfterABirth() {
+        // As a vest kavua does; nor do the cycles in them set any (Am Mordechai 24, p. 121).
+        val h = pastDay31()
+        h.add(EntryType.BIRTH, "2028-01-20T10:00")
+        h.sightings("10:00", "2028-04-02", "2028-05-08", "2028-06-13", "2028-07-19")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2028-07-19"))
+    }
+
+    @Test
+    fun bleedingAgainInTheCleanDaysCountsNeitherForHerCyclesNorAgainstThem() {
+        // Periods on 3 and 30 January and 27 February are two cycles, though the flows are 28, 12 and 18 days apart.
+        val h = one().apply { sightings("10:00", "2027-01-30", "2027-02-10", "2027-02-27") }
+        h.hefsek("2027-02-03T15:00")
+        assertEquals(setOf("beinonis30", "hachodesh"), h.keptAfter("2027-02-27"))
+        // The third, on day 28.
+        h.sighting("2027-03-26T10:00")
+        assertEquals(emptySet(), h.keptAfter("2027-03-26"))
+        // Three cycles of 35 days or more, then bleeding again on day 32 of the period.
+        val long = pastDay31().apply { hefsek("2027-05-12T15:00") }
+        long.sighting("2027-05-19T10:00")
+        assertEquals(emptySet(), long.keptAfter("2027-05-19"))
+        // Cycles of 35, 37 and 45 days, then bleeding again on day 12: its date is day 42 of the period, not day 31.
+        val within = one().apply { sightings("10:00", "2027-02-06", "2027-03-14", "2027-04-27") }
+        within.hefsek("2027-05-01T15:00")
+        within.sighting("2027-05-08T10:00")
+        assertEquals(setOf("hachodesh"), within.keptAfter("2027-05-08"))
+    }
+
+    @Test
+    fun aPeriodAfterTheSevenCleanDaysIsACycleWithNoMikvahEntered() {
+        // Days 26, 30, 31 and 28, the last 13 days after the seven clean days: its date comes on day 31.
+        val h = one().apply { sightings("10:00", "2027-01-28", "2027-02-26", "2027-03-28") }
+        h.hefsek("2027-04-04T13:00")
+        h.sighting("2027-04-24T10:00")
+        assertTrue(h.keepsTheDateOf("2027-04-24"))
+        // Days 27, 28 and 31. The seven clean days end as Yom Kippur begins, which puts mikvah night off, and she sees
+        // that day: its date comes on day 31.
+        val putOff = History().apply { sightings("10:00", "2027-07-05", "2027-07-31", "2027-08-27", "2027-09-26") }
+        putOff.hefsek("2027-10-03T13:00")
+        putOff.sighting("2027-10-11T10:00")
+        assertTrue(putOff.keepsTheDateOf("2027-10-11"))
+    }
+
+    @Test
+    fun bloodOnABedikahThatSetAVestCountsAmongHerCycles() {
+        // Intervals of 28, 29 and 28 days, and blood on day 24 before the last: its date comes on day 26.
+        val h = one().apply { sightings("10:00", "2027-01-30", "2027-02-27") }
+        h.hefsek("2027-03-03T13:00")
+        h.mikvah("2027-03-10T23:30")
+        h.bloodOnBedikah("2027-03-22T10:00")
+        h.sighting("2027-03-26T10:00")
+        assertTrue(h.keepsTheDateOf("2027-03-22", blood = BedikahBlood.WITH_THE_FLOW_AFTER))
+    }
+
+    @Test
     fun anOnahIsKeptInTheDaysAfterAPeriodBegan() {
         // Yom hachodesh of 3 January falls on 1 February, three days after a period on 29 January. She keeps it even
         // while niddah, to see whether it comes (p. 82).
@@ -323,10 +554,7 @@ class OnahRulesTest {
 
     @Test
     fun aBedikahIsNeededAfterTheOnahUntilRecorded() {
-        val h = History()
-        h.sighting("2027-01-03T10:00")
-        h.hefsek("2027-01-07T15:00")
-        h.mikvah("2027-01-14T21:00")
+        val h = oneCycle()
         val missing = h.status("2027-02-01T20:00").bedikahNeeded
         assertEquals("day of 2027-02-01", missing?.slot.toString())
         assertEquals(BedikahOnOnah.REQUIRED, missing?.bedikah)
@@ -337,10 +565,7 @@ class OnahRulesTest {
     @Test
     fun days30And31EachAskForABedikahOnceInTheirDayOnah() {
         // SAH 189 s.k. 1; she stays apart until it is done (SA 189:4; Bneh Beisecha 11:1, 11:12).
-        val h = History()
-        h.sighting("2027-01-03T10:00")
-        h.hefsek("2027-01-07T15:00")
-        h.mikvah("2027-01-14T21:00")
+        val h = oneCycle()
 
         fun bedikos(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
             h
@@ -363,14 +588,12 @@ class OnahRulesTest {
     @Test
     fun anIrregularVestAsksForABedikahReminderForADay() {
         // A haflagah of 20 days, from 3 and 22 January, falls on 10 February, apart from any day 30.
-        val h = History()
-        h.sighting("2027-01-03T10:00")
-        h.cycle("2027-01-22T10:00")
+        val h = twentyDaysApart()
         val onah = h.timeline("2027-02-05", "2027-02-15").onahs.single { "haflagah20" in it.kinds() }
         assertEquals(BedikahOnOnah.REMINDER_ONLY, onah.bedikah)
         assertTrue(onah.awaitsBedikah(onah.end))
         // With nothing felt the vest lapses (p. 69): by the stricter default, at the later of a day after and the end
-        // of the second onah after (rav question 30).
+        // of the second onah after.
         val until = assertNotNull(onah.bedikahAwaitedUntil)
         assertTrue(until >= onah.end + 1.days)
         assertFalse(onah.awaitsBedikah(until))
@@ -384,21 +607,80 @@ class OnahRulesTest {
     }
 
     @Test
-    fun aShailahAboutTheBedikahAnsweredOkIsTheBedikah() {
+    fun anIrregularVestMayAskForNoBedikah() {
+        // The haflagah of 20 above, and day 31, whose own reminder stays.
+        val settings =
+            customVestos {
+                it.copy(
+                    reminderBedikahUntil = ReminderBedikahUntil.NOT_ASKED,
+                    beinonisBedikahDays = BeinonisBedikahDays.DAY_30_AND_ASK_ON_31,
+                )
+            }
+        val onahs = twentyDaysApart().timeline(settings, LocalDate(2027, 2, 5), LocalDate(2027, 2, 28)).onahs
+        assertNull(onahs.single { "haflagah20" in it.kinds() }.bedikah)
+        assertEquals(BedikahOnOnah.REMINDER_ONLY, onahs.last { "beinonis31" in it.kinds() }.bedikah)
+    }
+
+    @Test
+    fun day30sBedikahMayBeBestOnDay31() {
+        // Day 30 is 1 February. One made sooner than day 31 is enough (Am Mordechai 24, p. 123).
+        val h = oneCycle()
+        val settings = bestOnDay31 { it.copy(reminderBedikahUntil = ReminderBedikahUntil.NOT_ASKED) }
+        val day31 = LocalDate(2027, 2, 2)
+        val morning = chassidishClock.boundaries(day31, brooklyn).sunrise
+
+        fun lines(now: String) = h.todayView(now, settings).lines
+        assertTrue(StatusLine.BedikahBestOn(day31) in lines("2027-02-01T20:00"))
+        assertTrue(StatusLine.BedikahNeeded in lines("2027-02-02T12:00"))
+        val asked = h.snapshot(h.at("2027-02-01T20:00"), settings).occasions(days = 2)
+        val bedikah = asked.filterIsInstance<Occasion.BedikahAfterOnah>().single()
+        assertEquals(morning.roundedLater() to day31, bedikah.at to bedikah.bestOn)
+        h.bedikah("2027-02-01T21:30")
+        assertNull(h.status("2027-02-01T22:00", settings).separatedBy)
+    }
+
+    @Test
+    fun afterANightOnsetDay30sBedikahIsBestTheDayAfterThatNight() {
+        val h = History().apply { cycle("2027-01-03T03:00") }
+        val settings =
+            bestOnDay31 {
+                it.copy(
+                    onahBeinonisSpan = VestSpan.SIGHTING_ONAH,
+                    reminderBedikahUntil = ReminderBedikahUntil.NOT_ASKED,
+                )
+            }
+        val onah = h.timeline("2027-02-01", "2027-02-02", settings).onah("night of 2027-01-31")
+        assertEquals(LocalDate(2027, 2, 2), onah?.bedikahBest?.date)
+    }
+
+    @Test
+    fun aBedikahThatAnotherVestAsksForTooIsAskedForAsTheOnahEnds() {
+        // The date, 24 Shevat, is day 30 too, and its reminder comes as the onah ends.
+        val onah = one().timeline("2027-02-01", "2027-02-01", bestOnDay31()).onah("day of 2027-02-01")!!
+        assertEquals(listOf("beinonis30", "hachodesh"), onah.kinds().filterNot { it == "or-zarua" }.sorted())
+        assertNull(onah.bedikahBest)
+    }
+
+    @Test
+    fun aBedikahDueAlreadyIsAskedForBeforeOneBestMadeLater() {
+        // A vest kavua of 29 days passes on 25 April with no bedikah, and then day 30, whose own is best on the 27th.
         val h = History()
-        h.sighting("2027-01-03T10:00")
-        h.hefsek("2027-01-07T15:00")
-        h.mikvah("2027-01-14T21:00")
+        listOf("2027-01-03", "2027-01-31", "2027-02-28", "2027-03-28").forEach { h.cycle("${it}T10:00") }
+        val settings = bestOnDay31 { it.copy(besideKavua = BesideKavua.STRAY_AND_BEINONIS_KEPT) }
+        assertNotNull(h.timeline("2027-04-26", "2027-04-26", settings).onah("day of 2027-04-26")?.bedikahBest)
+        assertTrue(StatusLine.BedikahNeeded in h.todayView("2027-04-26T21:00", settings).lines)
+    }
+
+    @Test
+    fun aShailahAboutTheBedikahAnsweredOkIsTheBedikah() {
+        val h = oneCycle()
         h.add(EntryType.SHAILAH, "2027-02-01T21:30", ShailahOutcome.CONTINUE, aboutBedikah = true)
         assertNull(h.status("2027-02-02T08:00").bedikahNeeded)
     }
 
     @Test
     fun anOnahAwaitingItsBedikahReachesIntoALaterRange() {
-        val h = History()
-        h.sighting("2027-01-03T10:00")
-        h.hefsek("2027-01-07T15:00")
-        h.mikvah("2027-01-14T21:00")
+        val h = oneCycle()
         // A range that starts after the onah of 1 February still has it, since she is separated until the bedikah.
         val held = h.timeline("2027-02-10", "2027-02-20").onahs.first()
         assertEquals("day of 2027-02-01", held.slot.toString())
@@ -412,10 +694,7 @@ class OnahRulesTest {
     @Test
     fun anOnahWhileSeparatedNeedsNoBedikahAfterIt() {
         // Onah beinonis on 1 February falls in the seven days of a later period.
-        val h = History()
-        h.sighting("2027-01-03T10:00")
-        h.hefsek("2027-01-07T15:00")
-        h.mikvah("2027-01-14T21:00")
+        val h = oneCycle()
         h.sighting("2027-01-27T10:00")
         h.hefsek("2027-01-31T15:00")
         val onah = h.timeline("2027-01-30", "2027-02-03").onahs.first { it.slot.toString() == "day of 2027-02-01" }
@@ -424,14 +703,11 @@ class OnahRulesTest {
 
     @Test
     fun mikvahNightOnYomKippurMovesToTheNextNight() {
-        // Yom Kippur 5788 is 11 October 2027; day 7 is 10 October (p. 49).
-        val h = History()
-        h.sighting("2027-09-28T10:00")
-        h.hefsek("2027-10-03T15:00")
+        val h = postponedSeparation()
         val moved = h.timeline("2027-10-01", "2027-10-15")
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED in moved.flagKinds())
         val night = moved.cycles.last().mikvahNight!!
-        val expected = HalachicClock().boundaries(LocalDate(2027, 10, 11), brooklyn).nightfall
+        val expected = nightfall(LocalDate(2027, 10, 11))
         assertEquals(expected, night)
         // Day 7 lasts until its nightfall; then the seven days are over, waiting for the moved night.
         assertEquals(7, h.status("2027-10-10T18:00").sevenDaysDay)
@@ -450,7 +726,7 @@ class OnahRulesTest {
 
         fun result(rule: OrZaruaOnMikvahNight) =
             h.timeline("2027-01-30", "2027-02-02", customVestos { it.copy(orZaruaOnMikvahNight = rule) })
-        // The Chassidish default keeps it like the vest (rav question 9): mikvah night moves, and the question is noted
+        // The Chassidish default keeps it like the vest: mikvah night moves, and the question is noted
         // from the hefsek on.
         val t = h.timeline("2027-01-24", "2027-02-02")
         assertTrue(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH in t.flagKinds())
@@ -468,7 +744,7 @@ class OnahRulesTest {
 
     @Test
     fun aMikvahNightMovedPastYomTovAndThenCancelledLeavesNoNoteOrQuestion() {
-        // Synthetic: as golden fixture 36, mikvah night moved past both nights of Sukkos (rav question 17).
+        // Synthetic: as golden fixture 36, mikvah night moved past both nights of Sukkos.
         val h = History()
         h.sighting("2027-09-16T10:00")
         h.hefsek("2027-10-07T15:00")
@@ -490,7 +766,7 @@ class OnahRulesTest {
 
         fun result(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
             h.timeline("2027-01-24", "2027-02-03", settings)
-        // Day 31 kept like day 30 (rav question 10): past both nights.
+        // Day 31 kept like day 30: past both nights.
         val moved = result()
         assertEquals(LocalDate(2027, 2, 2), moved.mikvahNightDate(), "past the night of day 31")
         assertEquals(listOf(FlagKind.MIKVAH_NIGHT_MOVED_FOR_ONAH), moved.onahNoteKinds())
@@ -534,8 +810,8 @@ class OnahRulesTest {
 
     @Test
     fun day31AloneKeepsEveryRuleOfOnahBeinonisByTheStricterDefault() {
-        // Onah beinonis on day 31 only; mikvah night falls on its night. With day 31's own question (10) left to the
-        // rav, only rav question 24 decides whether it moves.
+        // Onah beinonis on day 31 only; mikvah night falls on its night. With `DAY_31_ON_MIKVAH_NIGHT` left
+        // to her rav, only `DAY_31_ALONE` decides whether it moves.
         val h = History()
         h.sighting("2027-01-03T10:00")
         h.hefsek("2027-01-25T15:00")
@@ -591,7 +867,7 @@ class OnahRulesTest {
             "2027-10-20",
             customSeparation { it.copy(movedOntoYomTov = ontoYomTov, day31OnMikvahNight = day31) },
         )
-        // Rav question 17: past both nights of Yom Tov, outside Eretz Yisrael.
+        // Past both nights of Yom Tov, outside Eretz Yisrael.
         val t = h.timeline("2027-10-06", "2027-10-20")
         assertEquals(LocalDate(2027, 10, 17), t.mikvahNightDate())
         assertTrue(RavQuestion.MOVED_ONTO_YOM_TOV in t.ravQuestions())
@@ -673,15 +949,15 @@ class OnahRulesTest {
     @Test
     fun theMonthsAfterABirthCountTheLeapMonthAndAskTheRav() {
         // Synthetic: a birth on 30 Tishrei 5787, a leap year. Its 24 months count Adar I and II and end on 29 Elul
-        // 5788, as Elul has no 30th (rav question 28).
+        // 5788, as Elul has no 30th.
         val birth = LocalDate(2026, 10, 11)
         assertEquals(LocalDate(2028, 9, 20), birth.plusHebrewMonths(24))
         val h = History().apply { add(EntryType.BIRTH, "${birth}T10:00") }
         assertEquals(listOf(RavQuestion.MONTHS_AFTER_A_BIRTH), h.timeline("$birth", "$birth").ravQuestions())
-        // Synthetic: a birth on 1 Nisan 5787; its 24 months end in Nisan 5789 with no leap month in them: no question.
+        // Synthetic: a birth on 1 Nissan 5787; its 24 months end in Nissan 5789 with no leap month in them: no question.
         val noLeap = History().apply { add(EntryType.BIRTH, "2027-04-08T10:00") }
         assertEquals(emptyList(), noLeap.timeline("2027-04-08", "2027-04-08").ravQuestions())
-        // Synthetic: a birth on 1 Nisan 5785; the 24 months reach Adar I 5787, a leap year's Adar: the question stands.
+        // Synthetic: a birth on 1 Nissan 5785; the 24 months reach Adar I 5787, a leap year's Adar: the question stands.
         val toAdarI = History().apply { add(EntryType.BIRTH, "2025-03-30T10:00") }
         assertEquals(
             listOf(RavQuestion.MONTHS_AFTER_A_BIRTH),
@@ -727,9 +1003,8 @@ class OnahRulesTest {
     fun theOnahsRunFromSunriseToSunsetAndSunsetToSunrise() {
         // P. 63: "for this purpose, the day is considered from sunrise to sunset".
         val t = one().timeline("2027-01-31", "2027-02-01")
-        val clock = HalachicClock()
-        val eve = clock.boundaries(LocalDate(2027, 1, 31), brooklyn)
-        val day = clock.boundaries(LocalDate(2027, 2, 1), brooklyn)
+        val eve = startingClock.boundaries(LocalDate(2027, 1, 31), brooklyn)
+        val day = startingClock.boundaries(LocalDate(2027, 2, 1), brooklyn)
         val onah = t.onah("day of 2027-02-01")!!
         assertEquals(day.sunrise, onah.start)
         assertEquals(day.sunset, onah.end)

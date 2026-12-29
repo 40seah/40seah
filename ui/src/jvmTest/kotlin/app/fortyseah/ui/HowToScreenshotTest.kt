@@ -2,16 +2,26 @@ package app.fortyseah.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.SemanticsActions
+import app.fortyseah.design.parts.Explained
+import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.skip
 import app.fortyseah.engine.facts.Ring
 import app.fortyseah.engine.facts.StatusLine
+import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.shows
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.textsOf
 import app.fortyseah.testing.MemoryRelay
 import app.fortyseah.testing.SharingTestPhone
 import app.fortyseah.testing.TestClock
+import app.fortyseah.ui.calendar.TintKey
 import app.fortyseah.ui.model.Tint
+import app.fortyseah.ui.model.status
 import app.fortyseah.ui.model.tint
-import app.fortyseah.ui.parts.Explained
-import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.how_to_open_calendar
@@ -41,11 +51,7 @@ class HowToScreenshotTest : ScreenshotTests() {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
 
     /** A phone with every card the pages have a row to. */
-    private val phone =
-        object : Platform {
-            override val canPickFiles = true
-            override val backupName = "Google"
-        }
+    private val phone = ReminderPhone(canPickFiles = true, backupName = "Google")
 
     private fun modelOn(platform: Platform) = appOn(SharingTestPhone(clock) { MemoryRelay() }, clock, platform)
 
@@ -58,16 +64,15 @@ class HowToScreenshotTest : ScreenshotTests() {
         on: AppModel = model,
     ) = Explained(Term.glossary, {}) { SettingCard(card, on, on.platform) }
 
-    private fun pageOf(topic: HowTo) = Card(CardKind.HOW_TO_PAGE, howTo = topic)
-
     @Test
-    fun everyPageShowsItsStepsAndAWayToWhatItSpeaksOf() =
+    fun everyPageShowsItsStepsItsNoteAndAWayToWhatItSpeaksOf() =
         inEveryLanguage { language, rtl ->
             HowTo.entries.forEach { topic ->
-                val page = @Composable { Shown(pageOf(topic)) }
+                val page = @Composable { Shown(Card.Topic(topic)) }
                 lightAndDark("how-to-${topic.name.lowercase()}-$language", rtl, content = page)
-                val texts = textsDrawn(page)
-                val expected = topic.steps.flatMap { (step, detail) -> listOfNotNull(step, detail) } + topic.title
+                val texts = textsDrawn(content = page)
+                val steps = topic.steps.flatMap { (step, detail) -> listOf(step, detail) }
+                val expected = (steps + topic.title + topic.note).filterNotNull()
                 val missing = expected.map { plainTerms(string(it)) } - texts.toSet()
                 assertEquals(emptyList(), missing, "missing from $topic in $language")
                 val numbers = List(topic.steps.size) { "${it + 1}" }
@@ -80,14 +85,14 @@ class HowToScreenshotTest : ScreenshotTests() {
     @Test
     fun theListNamesEveryPageUnderItsHeading() =
         inEveryLanguage { language, rtl ->
-            val list = @Composable { Shown(Card(CardKind.HOW_TO)) }
+            val list = @Composable { Shown(CardKind.HOW_TO) }
             lightAndDark("how-to-list-$language", rtl, content = list)
             val named =
                 HowToGroup.entries.flatMap { g ->
                     listOf(g.title) +
                         HowTo.entries.filter { it.group == g }.map { it.title }
                 }
-            val texts = textsDrawn(list)
+            val texts = textsDrawn(content = list)
             assertEquals(named.map(::string), texts - string(Res.string.settings_how_to))
         }
 
@@ -96,17 +101,17 @@ class HowToScreenshotTest : ScreenshotTests() {
         wholeInEveryWindow(
             "how-to",
             mapOf(
-                "today" to { Shown(pageOf(HowTo.TODAY)) },
-                "calendar" to { Shown(pageOf(HowTo.CALENDAR)) },
-                "steps" to { Shown(pageOf(HowTo.NEW_PHONE)) },
+                "today" to { Shown(Card.Topic(HowTo.TODAY)) },
+                "calendar" to { Shown(Card.Topic(HowTo.CALENDAR)) },
+                "steps" to { Shown(Card.Topic(HowTo.NEW_PHONE)) },
             ),
         )
 
     @Test
     fun aPhoneThatCannotSaveAFileOrBackUpIsNotToldToMoveThatWay() {
         val title = string(HowTo.NEW_PHONE.title)
-        assertTrue(title in textsDrawn { Shown(Card(CardKind.HOW_TO)) })
-        assertTrue(title !in textsDrawn { Shown(Card(CardKind.HOW_TO), modelOn(NoPlatform)) })
+        assertTrue(title in textsDrawn { Shown(CardKind.HOW_TO) })
+        assertTrue(title !in textsDrawn { Shown(CardKind.HOW_TO, modelOn(NoPlatform)) })
     }
 
     @Test
@@ -125,9 +130,20 @@ class HowToScreenshotTest : ScreenshotTests() {
     fun thePictureOfTheCalendarShowsEveryColorTheKeyNames() {
         val cells = madeUpWeeks().flatten()
         assertEquals(21, cells.size)
-        assertEquals(Tint.entries.toSet(), cells.flatMap { it.shades }.map { it.tint }.toSet())
-        assertTrue(cells.any { it.pending.isNotEmpty() }, "and the hatch")
+        assertEquals(Tint.entries.toSet(), cells.flatMap { it.own.shades }.map { it.tint }.toSet())
+        assertTrue(cells.any { it.own.pending.isNotEmpty() }, "and the hatch")
+        assertTrue(cells.any { it.own.bedikahNotClean }, "and the ring")
         assertTrue(cells.none { it.isToday }, "a circle the key says nothing of")
+    }
+
+    @Test
+    fun theWaitForAHefsekHasItsLineInTheWeeksAndInTheKey() {
+        val drawn = mapOf<String, @Composable () -> Unit>("weeks" to { WeeksPicture() }, "key" to { TintKey() })
+        drawn.forEach { (name, content) ->
+            lightAndDark("awaiting-$name", content = content, read = { palette, image ->
+                assertTrue(image.shows(palette.status.awaitingHefsekOutline), "the line in the $name")
+            })
+        }
     }
 
     @Test
@@ -155,15 +171,15 @@ class HowToScreenshotTest : ScreenshotTests() {
 
     @Test
     fun aRowIsOneStopForAScreenReader() {
-        // The calendar's page also has a row for each color, and one for the hatch.
+        // The calendar's page also has a row for each color, one for the hatch and one for the ring.
         val rows =
             mapOf(
                 HowTo.ENTRY to HowTo.ENTRY.steps.size,
-                HowTo.CALENDAR to HowTo.CALENDAR.steps.size + Tint.entries.size + 1,
+                HowTo.CALENDAR to HowTo.CALENDAR.steps.size + Tint.entries.size + 2,
             )
         rows.forEach { (topic, count) ->
             val merged =
-                nodesDrawn(content = { Shown(pageOf(topic)) }) { node ->
+                nodesDrawn(content = { Shown(Card.Topic(topic)) }) { node ->
                     val row = node.config.isMergingSemanticsOfDescendants && SemanticsActions.OnClick !in node.config
                     if (row) listOf(node) else emptyList()
                 }
@@ -174,29 +190,29 @@ class HowToScreenshotTest : ScreenshotTests() {
     @Test
     fun aPageOpensTheCardsAndTheTabItSpeaksOf() =
         drawingApp(model) {
-            model.open(Card(CardKind.HOW_TO))
+            model.pages.open(CardKind.HOW_TO)
             render()
             tap(string(HowTo.FIX_ENTRY.title))
             tap(string(Res.string.settings_deleted))
-            assertEquals(Page.Setting(Card(CardKind.DELETED)), model.pages.last())
-            model.back()
+            assertEquals(Page.Setting(CardKind.DELETED), model.pages.stack.last())
+            model.pages.back()
             render()
             tap(string(Res.string.how_to_open_calendar))
-            assertEquals(Page.Home(Tab.Calendar), model.pages.last())
+            assertEquals(Page.Home(Tab.Calendar), model.pages.stack.last())
         }
 
     @Test
     fun helpOpensTheTourAndClosingItGoesBackToHelp() {
         val model = modelOn(ReminderPhone(memoryDriver = tourDriver))
         drawingApp(model) {
-            model.selectTab(Tab.Settings)
+            model.pages.selectTab(Tab.Settings)
             render()
             for (closed in listOf<AppScene.() -> Unit>({ tap(string(DesignRes.string.skip)) }, { pressBack() })) {
-                model.open(Card(CardKind.TOUR))
+                model.pages.open(CardKind.TOUR)
                 render()
                 assertTrue(string(Res.string.tour_today_title) in texts(), "${texts()}")
                 closed()
-                assertEquals(Page.Home(Tab.Settings), model.pages.last())
+                assertEquals(Page.Home(Tab.Settings), model.pages.stack.last())
                 render()
             }
         }

@@ -1,8 +1,9 @@
 package app.fortyseah.ui.model
 
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.data.StoredEntry
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.EntryType
+import app.fortyseah.places.Place
 import kotlin.math.roundToLong
 
 /** The type chips on the entry screen, in order. Shailah is a main type; the rest wait under More…. */
@@ -16,6 +17,9 @@ object EntryChoices {
             EntryType.MISCARRIAGE,
             EntryType.STOPPED_NURSING,
         )
+
+    /** What a shailah can be about in the niddah days before a hefsek, when a spot is only kept (ADR 0129). */
+    val beforeHefsek: List<ShailahKind> = listOf(ShailahKind.SPOTTING)
 
     /**
      * Places of earlier entries to offer on the location row, newest first and without repeats: two places

@@ -5,6 +5,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import app.fortyseah.design.parts.ChoiceDialog
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.askFirst
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
@@ -12,10 +16,6 @@ import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.model.answerInForce
 import app.fortyseah.ui.model.changedByRav
 import app.fortyseah.ui.model.ravPage
-import app.fortyseah.ui.parts.ChoiceDialog
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.askFirst
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.rav_answered
@@ -35,14 +35,14 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun RavQuestionsPage(model: AppModel) {
     val settings = model.rememberHalachic()
-    val page = remember(model.revision) { ravPage(model.ravQuestions(), settings) }
+    val page = remember(model.revision) { ravPage(model.calendar.ravQuestions(), settings) }
     var asking by remember { mutableStateOf<RavQuestion?>(null) }
     val takeBack =
         askFirst<RavQuestion>(
             stringResource(Res.string.rav_take_back_title),
             stringResource(Res.string.rav_take_back_confirm),
             { listOf(stringResource(Res.string.rav_take_back_text)) },
-        ) { model.answerRav(it, null) }
+        ) { model.settings.answerRav(it, null) }
     listOf(Res.string.rav_open to page.raised, Res.string.rav_other to page.others).forEach { (title, questions) ->
         if (questions.isNotEmpty()) {
             Section(stringResource(title)) {
@@ -65,7 +65,7 @@ internal fun RavQuestionsPage(model: AppModel) {
     asking?.let { q ->
         RavAnswerDialog(q, settings) { answer ->
             asking = null
-            answer?.let { model.answerRav(q, it) }
+            answer?.let { model.settings.answerRav(q, it) }
         }
     }
 }

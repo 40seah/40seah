@@ -1,21 +1,26 @@
 package app.fortyseah.engine.facts
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
+import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.bedikahDeadline
 import app.fortyseah.engine.rules.bedikahStart
+import app.fortyseah.engine.rules.cycleAt
 import app.fortyseah.engine.rules.deadlines
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.sevenDaysOn
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.RestWindow
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.RestWindow
+import app.fortyseah.zmanim.rounded
+import app.fortyseah.zmanim.roundedEarlier
+import app.fortyseah.zmanim.roundedLater
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 import kotlin.time.Instant
@@ -32,7 +37,10 @@ sealed interface RestState {
     ) : RestState
 }
 
-/** Something a reminder can be about: the moment it is about, [at], and when it is over, [ends]. */
+/**
+ * Something a reminder can be about: the moment it is about, [at], and when it is over, [ends]. [at] is to the minute,
+ * on its strict side (ADR 0126), but for [Rest]'s; [ends] is exact.
+ */
 sealed interface Occasion {
     val at: Instant
     val ends: Instant
@@ -40,9 +48,8 @@ sealed interface Occasion {
     /** A hefsek is due by [at]: sunset, or candle lighting before Shabbos or Yom Tov. */
     data class Hefsek(
         override val at: Instant,
-    ) : Occasion {
-        override val ends: Instant get() = at
-    }
+        override val ends: Instant,
+    ) : Occasion
 
     /** Mikvah night begins at [at], nightfall, and lasts until dawn. */
     data class Mikvah(
@@ -65,16 +72,19 @@ sealed interface Occasion {
         val date: LocalDate,
         val day: Int,
         override val at: Instant,
+        override val ends: Instant,
         val from: Instant,
         val times: List<BedikahTime>,
-    ) : Occasion {
-        override val ends: Instant get() = at
-    }
+    ) : Occasion
 
-    /** An onah that calls for a bedikah after it ends at [at]; it is asked for until [ends]. */
+    /**
+     * The bedikah after an onah, asked for from [at] until [ends]: as the onah ends, or from the start of the day
+     * [bestOn] where it is best made then.
+     */
     data class BedikahAfterOnah(
         override val at: Instant,
         override val ends: Instant,
+        val bestOn: LocalDate? = null,
     ) : Occasion
 
     /** A Shabbos or Yom Tov from [at] to [ends], when no reminder goes; one note before it says where things stand. */
@@ -85,7 +95,7 @@ sealed interface Occasion {
         val state: RestState,
         /** A hefsek is due before candle lighting. */
         val hefsekDue: Boolean,
-        /** Mikvah night falls inside it or right after it, then: she prepares before candle lighting. */
+        /** When she can go to the mikvah, that night or once it [ends]: she prepares before candle lighting. */
         val mikvahNight: Instant?,
     ) : Occasion {
         operator fun contains(instant: Instant): Boolean = instant >= at && instant < ends
@@ -93,11 +103,12 @@ sealed interface Occasion {
 }
 
 /**
- * The occasions from [from] to [last] at [place], from [timeline] and the [status] now. A hefsek recorded, a
- * mikvah, or an onah past drops out.
+ * The occasions from [from] to [last] at [place], from [timeline] and the [status] now, and from [ahead], which has a
+ * mikvah entered ahead too. A hefsek or mikvah recorded, or an onah past, drops out.
  */
 internal fun occasions(
     timeline: Timeline,
+    ahead: Timeline,
     status: Status,
     place: Place,
     clock: HalachicClock,
@@ -113,15 +124,17 @@ internal fun occasions(
             .deadlines(clock, place)
             .takeWhile { (date, _) ->
                 date <= last
-            }.forEach { out += Occasion.Hefsek(it.second) }
+            }.forEach { (_, deadline) -> out += Occasion.Hefsek(deadline.roundedEarlier(), deadline) }
     }
-    // Not while a shailah of these seven days waits: mikvah night holds only if the answer is OK.
-    val heldByShailah = status.cycle?.mikvahNightHeld == true
-    if (next is NextEntry.Mikvah && !heldByShailah) out += Occasion.Mikvah(next.night, next.until)
+    // Not while a shailah waits: mikvah night holds only if the answer is OK.
+    val held = status.cycle?.mikvahHeld == true
+    if (next is NextEntry.Mikvah && !held && ahead === timeline) {
+        out += Occasion.Mikvah(next.night.roundedLater(), next.until)
+    }
     if (!status.vestosPaused) {
-        timeline.onahsWhilePermitted
+        ahead.onahsWhilePermitted
             .filter { it.end > now }
-            .forEach { out += Occasion.OnahStart(it.slot.onah, it.start, it.end) }
+            .forEach { out += Occasion.OnahStart(it.slot.onah, it.told.start, it.end) }
     }
     timeline.cycles.forEach { cycle ->
         cycle.sevenDays
@@ -129,37 +142,49 @@ internal fun occasions(
             .filter { it in from..last && timeline.sevenDaysOn(it) == cycle }
             .forEach {
                 val times = cycle.keptOn(it, settings.bedikos).ifEmpty { return@forEach }
+                val deadline = clock.bedikahDeadline(it, place)
                 out +=
                     Occasion.BedikahDay(
                         it,
                         cycle.bedikahDayNumber(it),
-                        clock.bedikahDeadline(it, place),
+                        deadline.roundedEarlier(),
+                        deadline,
                         clock.bedikahStart(it, place, settings.separation.bedikahFrom),
                         times,
                     )
             }
     }
-    timeline.onahsAwaitingBedikah
-        .filter { it.end > from.atStartOfDayIn(place.timeZone) }
-        .forEach { out += Occasion.BedikahAfterOnah(it.end, it.bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE) }
-    clock.restWindows(from, last, place).forEach { window ->
+    val restWindows = clock.restWindows(from, last, place)
+    ahead.onahsAwaitingBedikah
+        .map { it.bedikahAfter(restWindows) }
+        .filterTo(out) { it.at > from.atStartOfDayIn(place.timeZone) }
+    restWindows.forEach { window ->
         out +=
             Occasion.Rest(
                 window.start,
                 window.end,
-                yomTov = window.days.any { it.yomTov != null },
-                state = restState(timeline, window),
+                yomTov = window.days.any { it.isYomTov },
+                state = restState(ahead, window),
                 hefsekDue = hefsekDueBefore(timeline, window),
                 mikvahNight =
                     timeline.cycles
-                        .filter { it.mikvahNightAhead }
-                        .firstOrNull { c ->
-                            c.mikvahNight?.let { it in window } == true ||
-                                c.preparation?.date == window.eve
-                        }?.mikvahNight,
+                        .firstOrNull { it.mikvahNightAhead && it.preparation?.date == window.eve }
+                        ?.run { if (preparation?.after == true) window.end else mikvahNight }
+                        ?.roundedLater(),
             )
     }
     return out
+}
+
+/** The bedikah after this onah; the day it is best on in one of [rests], asked for before it, or else after it. */
+private fun VesesOnah.bedikahAfter(rests: List<RestWindow>): Occasion.BedikahAfterOnah {
+    val best = bedikahBest?.takeIf { day -> rests.none { day.from in it } }
+    val rest = rests.firstOrNull { bedikahBest != null && end in it }
+    return Occasion.BedikahAfterOnah(
+        (best?.from ?: rest?.end ?: end).roundedLater(),
+        bedikahAwaitedUntil ?: Instant.DISTANT_FUTURE,
+        best?.date,
+    )
 }
 
 /** Separated (any period but permitted, an onah, or a shailah) for none, all or part of [window]. */
@@ -173,18 +198,20 @@ internal fun restState(
             .filterNot { it.isEmpty() }
             .joinTouching({ it.start }, { it.endExclusive }) { span, end -> span.start..<end }
     if (spans.isEmpty()) return RestState.AllPermitted
-    return if (spans.singleOrNull() == window.span) RestState.AllSeparated else RestState.SeparatedPart(spans)
+    if (spans.singleOrNull() == window.span) return RestState.AllSeparated
+    return RestState.SeparatedPart(spans.map { it.rounded() })
 }
 
 /**
- * A hefsek can be done on [window]'s eve and has not been, as things stood then: the note before it keeps saying so
- * during the window, while the hefsek reminders follow how things stand now.
+ * A hefsek could be done on [window]'s eve and was not tried: the note before it keeps saying so during the window,
+ * while the hefsek reminders follow how things stand now.
  */
 private fun hefsekDueBefore(
     timeline: Timeline,
     window: RestWindow,
 ): Boolean {
     if (timeline.periodAt(window.start)?.kind != PeriodKind.NIDDAH) return false
-    val cycle = timeline.cycles.lastOrNull { it.start < window.start } ?: return false
+    val cycle = timeline.cycleAt(window.start) ?: return false
+    if (cycle.failedTries.any { it.day == window.eve }) return false
     return cycle.earliestHefsekDate <= window.eve
 }

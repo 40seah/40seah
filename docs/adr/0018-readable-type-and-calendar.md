@@ -1,6 +1,6 @@
 # 0018. Readable type and calendar: a 12 sp floor, tested gray text, and the second date under the day number
 
-- Status: Accepted, amended by [0064](0064-pages-scroll-where-the-room-is-short.md)
+- Status: Accepted, amended by [0064](0064-pages-scroll-where-the-room-is-short.md), [0125](0125-the-wait-for-a-hefsek-is-an-outline.md)
 - Date: 2026-12-13
 
 ## Context

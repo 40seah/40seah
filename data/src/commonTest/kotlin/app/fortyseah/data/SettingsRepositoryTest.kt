@@ -1,6 +1,5 @@
 package app.fortyseah.data
 
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.KavuaActivation
@@ -12,32 +11,60 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RAV_NOTED
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.CalendarTime
-import app.fortyseah.engine.time.LuachZman
-import app.fortyseah.engine.time.TwilightRule
-import app.fortyseah.engine.time.ZmanimTable
-import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.store.recordJson
 import app.fortyseah.testing.days147
 import app.fortyseah.testing.freshStore
-import app.fortyseah.testing.startingShitos
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.TwilightRule
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class SettingsRepositoryTest {
     private val store = freshStore()
     private val settings = store.settings
+    private val nightfall = CalendarSetting(CalendarTime.NIGHTFALL.key)
+    private val bedikos = CalendarSetting(SettingsRepository.BEDIKOS)
+    private val preset = CalendarSetting(SettingsCodec.PRESET)
 
     @Test
-    fun startsAtChassidish() {
+    fun aPhoneWithNoPresetStoredStaysOnChassidish() {
         assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
+    }
+
+    @Test
+    fun theLuachListStartsWithDawnAt16Point1DegreesAndMiddayAlone() {
+        val on = settings.shitos().mapValues { (_, shitos) -> shitos.map { it.key } }.filterValues { it.isNotEmpty() }
+        assertEquals(mapOf(LuachZman.DAWN to listOf("16.1-degrees"), LuachZman.MIDDAY to listOf("chatzos")), on)
+    }
+
+    @Test
+    fun theLuachListOffersTwoDawnsAndMiddayAlone() =
+        assertEquals(
+            mapOf("dawn" to listOf("16.1-degrees", "72-minutes"), "midday" to listOf("chatzos")),
+            OFFERED_SHITOS.entries.associate { (zman, shitos) -> zman.key to shitos.map { it.key } },
+        )
+
+    @Test
+    fun aNewPhoneStartsOnGeneralAshkenaziUntilShePicks() {
+        settings.startOnNewPhonesPreset()
+        assertEquals(Presets.of(PresetId.GENERAL_ASHKENAZI), settings.halachic())
+        settings.saveHalachic(Presets.of(PresetId.CHABAD))
+        settings.startOnNewPhonesPreset()
+        assertEquals(Presets.of(PresetId.CHABAD), settings.halachic())
     }
 
     @Test
     fun aStoredStandardAshkenaziLoadsAsChassidish() {
         // The preset Chassidish replaced (ADR 0028): kept on a phone, with no migration.
-        settings.put(SettingsCodec.PRESET, JsonPrimitive("standard-ashkenazi"))
+        settings.put(preset, JsonPrimitive("standard-ashkenazi"))
         assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
     }
 
@@ -51,7 +78,7 @@ class SettingsRepositoryTest {
             }
         settings.saveHalachic(custom)
         assertEquals(custom, settings.halachic())
-        assertEquals(PresetId.CUSTOM.key, settings[SettingsCodec.PRESET]?.let { (it as JsonPrimitive).content })
+        assertEquals(PresetId.CUSTOM.key, settings[preset]?.let { (it as JsonPrimitive).content })
         // The preset, its base and the one rule that differs from the base.
         assertEquals(3L, store.changeLog.size())
     }
@@ -66,21 +93,12 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun perPhoneSettingsAreStoredButNotLogged() {
-        settings.put("shabbos-mode", JsonPrimitive(true))
-        assertEquals(JsonPrimitive(true), settings["shabbos-mode"])
-        assertEquals(0, store.changeLog.size())
-        assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf("shabbos-mode"))
-        assertEquals(SettingScope.SHARED, SettingsRepository.scopeOf(SettingsCodec.PRESET))
-    }
-
-    @Test
     fun removingASettingBringsBackItsDefault() {
         settings.saveHalachic(Presets.custom())
-        settings.remove(SettingsCodec.PRESET)
-        assertNull(settings[SettingsCodec.PRESET])
+        settings.remove(preset)
+        assertNull(settings[preset])
         assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
-        settings.remove(SettingsCodec.PRESET)
+        settings.remove(preset)
         assertEquals(3L, store.changeLog.size())
     }
 
@@ -97,19 +115,48 @@ class SettingsRepositoryTest {
         assertEquals(rules, settings.halachic().time)
         // The preset, its base and the two times, logged so they back up and sync.
         assertEquals(5L, store.changeLog.size())
-        CalendarTime.entries.forEach { assertEquals(SettingScope.SHARED, SettingsRepository.scopeOf(it.key)) }
         settings.saveHalachic(Presets.custom())
-        assertNull(settings[CalendarTime.NIGHTFALL.key])
+        assertNull(settings[nightfall])
         assertEquals(Presets.custom().time, settings.halachic().time)
+    }
+
+    @Test
+    fun customFromAMinhagWithItsOwnTimesKeepsOnlyHerChangesToThem() {
+        val chabad = Presets.custom(PresetId.CHABAD)
+        settings.saveHalachic(chabad)
+        assertEquals(chabad, settings.halachic())
+        assertTrue(CalendarTime.entries.all { settings.all()[it.key] == null })
+        // The app's starting nightfall is a change like any other here.
+        val hers = chabad.copy(time = chabad.time.copy(nightfall = TimeRules().nightfall))
+        settings.saveHalachic(hers)
+        assertEquals(hers, settings.halachic())
+        assertNotNull(settings[nightfall])
     }
 
     @Test
     fun aNamedPresetAlwaysCountsByItsOwnTimes() {
         // A row left by another phone, as a sync could merge it, never changes what a named preset means.
-        settings.put(CalendarTime.NIGHTFALL.key, JsonPrimitive("minutes:50"))
+        settings.put(nightfall, JsonPrimitive("minutes:50"))
         assertEquals(Presets.of(PresetId.CHASSIDISH), settings.halachic())
-        settings.put(SettingsCodec.PRESET, JsonPrimitive("custom"))
+        settings.put(preset, JsonPrimitive("custom"))
         assertEquals(TwilightRule.MinutesAfterSunset(50), settings.halachic().time.nightfall)
+    }
+
+    @Test
+    fun theKeptRulesFollowEveryWriteAndNothingThatFailed() {
+        val kept = settings.halachic()
+        assertSame(kept, settings.halachic(), "read once until something is saved")
+        val custom = herOwnCustom()
+        assertFailsWith<UnsupportedOperationException> {
+            store.transaction {
+                settings.saveHalachic(custom)
+                assertEquals(custom, settings.halachic(), "read as just written")
+                throw UnsupportedOperationException("Synthetic")
+            }
+        }
+        assertEquals(kept, settings.halachic())
+        settings.saveHalachic(custom)
+        assertEquals(custom, settings.halachic())
     }
 
     @Test
@@ -142,19 +189,6 @@ class SettingsRepositoryTest {
                 time = it.time.copy(candleLightingMinutes = 40),
             )
         }
-
-    @Test
-    fun theLuachListStaysOnThePhone() {
-        val dawn = LuachZman.DAWN
-        assertEquals(dawn.starting, settings.shitos().getValue(dawn))
-        settings.saveShitos(dawn, dawn.shitos)
-        settings.saveShitos(LuachZman.MIDDAY, emptyList())
-        assertEquals(mapOf(dawn to dawn.shitos, LuachZman.MIDDAY to emptyList()), settings.shitos())
-        assertEquals(0L, store.changeLog.size())
-        assertEquals(SettingScope.DEVICE, SettingsRepository.scopeOf(ZmanimTable.key(dawn)))
-        settings.resetShitos()
-        assertEquals(startingShitos, settings.shitos())
-    }
 
     @Test
     fun kavuaDecisionsAreSharedRowsThatRoundTrip() {
@@ -205,36 +239,24 @@ class SettingsRepositoryTest {
         assertEquals(
             """{"1":[1],"7":[2]}""",
             store.db.settingsQueries
-                .byKey(SettingsRepository.BEDIKOS_KEY)
+                .byKey(SettingsRepository.BEDIKOS)
                 .executeAsOne()
                 .value_,
         )
         // Days or times this version does not know are skipped; a row it cannot read at all is none.
-        settings.put(SettingsRepository.BEDIKOS_KEY, JsonPrimitive("every"))
+        settings.put(bedikos, JsonPrimitive("every"))
         assertEquals(BedikahPlan.NONE, settings.bedikahPlan())
-        settings.put(SettingsRepository.BEDIKOS_KEY, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1]}"""))
+        settings.put(bedikos, recordJson.parseToJsonElement("""{"1":[1,3],"9":[1]}"""))
         assertEquals(BedikahPlan(mapOf(1 to setOf(BedikahTime.MORNING))), settings.bedikahPlan())
     }
 
     @Test
-    fun placesAndKavuaDecisionsKeepTheirStoredForm() {
+    fun kavuaDecisionsKeepTheirStoredForm() {
         fun stored(key: String) =
             store.db.settingsQueries
                 .byKey(key)
                 .executeAsOne()
                 .value_
-
-        // The text these values are stored as. An earlier version's elevation is ignored (see below).
-        settings.putPlace("home-place", brooklyn)
-        assertEquals(
-            """{"lat":40.6501,"lng":-73.9496,"tz":"America/New_York","label":"Brooklyn, NY"}""",
-            stored("home-place"),
-        )
-        assertEquals(brooklyn, settings.place("home-place"))
-        val unnamed = Place(1e-7, 100.0, "Asia/Bangkok")
-        settings.putPlace("last-place", unnamed)
-        assertEquals("""{"lat":1.0E-7,"lng":100.0,"tz":"Asia/Bangkok"}""", stored("last-place"))
-        assertEquals(unnamed, settings.place("last-place"))
 
         settings.decideKavua("a", KavuaDecision("a", KavuaChoice.ACCEPTED, cancelsOnahBeinonis = false))
         settings.decideKavua("b", KavuaDecision("b", KavuaChoice.IGNORED))
@@ -243,20 +265,11 @@ class SettingsRepositoryTest {
     }
 
     @Test
-    fun aValueThisVersionCannotReadIsSkipped() {
+    fun aKavuaDecisionThisVersionCannotReadIsSkipped() {
         fun put(
             key: String,
             json: String,
-        ) = settings.put(key, recordJson.parseToJsonElement(json))
-
-        // An elevation, from an earlier version, is ignored.
-        put("home-place", """{"lat":40.0,"lng":-74.0,"tz":"America/New_York","elevation":58.5}""")
-        assertEquals(Place(40.0, -74.0, "America/New_York"), settings.place("home-place"))
-        put("home-place", """{"lat":95.0,"lng":-74.0,"tz":"America/New_York"}""")
-        assertNull(settings.place("home-place"))
-        put("home-place", """"Brooklyn"""")
-        assertNull(settings.place("home-place"))
-        assertNull(settings.place("never-set"))
+        ) = settings.put(CalendarSetting(key), recordJson.parseToJsonElement(json))
 
         put("kavua.a", """{"choice":"postponed"}""")
         put("kavua.b", """{"cancels-onah-beinonis":true}""")

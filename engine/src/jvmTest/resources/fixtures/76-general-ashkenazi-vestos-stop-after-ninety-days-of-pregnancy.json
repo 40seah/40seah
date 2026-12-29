@@ -1,0 +1,21 @@
+{
+  "name": "General Ashkenazi: vestos stop ninety full days after the last mikvah night",
+  "notes": "Synthetic. The last mikvah night was the night of 2 September 2024, so 1 December is the ninetieth day and vestos stop from its evening (Shiurei Shevet Halevi 189:33:1). Day 30 from 2 November is 1 December and is kept; day 31 and 1 Kislev, both 2 December, are not. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "general-ashkenazi" },
+  "range": ["2024-11-29", "2024-12-05"],
+  "entries": [
+    { "type": "sighting", "at": "2024-08-22T10:00" },
+    { "type": "hefsek", "at": "2024-08-26T13:00" },
+    { "type": "mikvah", "at": "2024-09-02T21:30" },
+    { "type": "pregnancy", "at": "2024-10-01T10:00" },
+    { "type": "sighting", "at": "2024-11-02T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "night of 2024-11-30": ["beinonis30"],
+      "day of 2024-12-01": ["beinonis30"]
+    },
+    "onahsComplete": true
+  }
+}

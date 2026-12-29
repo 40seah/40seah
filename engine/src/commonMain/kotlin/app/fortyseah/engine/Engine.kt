@@ -1,31 +1,35 @@
 package app.fortyseah.engine
 
+import app.fortyseah.engine.calculator.TimelineCalculator
+import app.fortyseah.engine.facts.EntriesNow
 import app.fortyseah.engine.facts.Snapshot
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahOnOnah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
-import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
-import app.fortyseah.engine.rules.TimelineCalculator
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
+import app.fortyseah.engine.rules.cycleAt
+import app.fortyseah.engine.rules.dayInProgress
 import app.fortyseah.engine.rules.dayOf
+import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
+import app.fortyseah.engine.rules.recountsWithout
 import app.fortyseah.engine.rules.uncountedDays
-import app.fortyseah.engine.time.EngineOnly
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.dayNumberOn
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.EngineOnly
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.dayNumberOn
+import app.fortyseah.zmanim.eveningBefore
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.time.Instant
@@ -36,7 +40,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 2
+    const val RULES_NUMBER: Int = 10
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -72,11 +76,13 @@ object Engine {
         now: Instant,
     ): String {
         val today = place.dateOf(now)
-        val first = entries.minOfOrNull { it.at }?.let(place::dateOf) ?: today
+        val first = entries.firstDate(place, today)
         // A clock of its own, as the app's is not shared across threads; both runs use it, so zmanim are worked out once.
         val clock = HalachicClock(settings.time)
-        val timeline = computeTimeline(entries, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), clock)
-        val status = status(entries, settings, place, now, clock)
+        val current = EntriesNow(entries, settings, place, now, clock)
+        val timeline =
+            computeTimeline(current.counted, settings, place, first, today.plusDays(REPORT_AHEAD_DAYS), clock)
+        val status = status(current.counted, settings, place, now, clock)
         // Every list in Timeline, so a new one is added here too.
         val items =
             listOf(
@@ -89,9 +95,15 @@ object Engine {
                 "Pending shailah" to timeline.pendingShailahs,
                 "Vest start" to timeline.vestStarts,
                 "Bedikah" to timeline.bedikahDates.entries,
+                "Entry day" to timeline.entryDays.entries,
             ).flatMap { (name, list) -> list.map { "$name: $it" } }
-        val paused = listOf("Vestos paused from: ${timeline.vestosPausedFrom}", "Nursing: ${timeline.nursing}")
-        return (listOf("Now: $now", "Rules: $settings", "Status: $status") + paused + items).joinToString("\n")
+        val apart =
+            listOf(
+                "Vestos paused from: ${timeline.vestosPausedFrom}",
+                "Nursing: ${timeline.nursing}",
+                "Mikvah entered ahead: ${current.waiting?.at}",
+            )
+        return (listOf("Now: $now", "Rules: $settings", "Status: $status") + apart + items).joinToString("\n")
     }
 
     /** Everything the app shows about [entries] at [place] at [now]. [clock] as for [computeTimeline]. */
@@ -134,8 +146,8 @@ object Engine {
         clock: HalachicClock,
     ): Status {
         val period = timeline.periodAt(now)!!
-        val cycle = timeline.cycles.lastOrNull { it.start <= now }
-        val today = place.dateOf(now)
+        val cycle = timeline.cycleAt(now)
+        val today = clock.dayInProgress(now, place)
         val moment = clock.classify(now, place)
         val inCycle = period.kind != PeriodKind.PERMITTED && cycle != null
         // The days before the hefsek count as the cycle's first day did; every other day, and a bedikah's, at sunset.
@@ -161,8 +173,10 @@ object Engine {
                 }
 
                 period.kind == PeriodKind.NIDDAH -> {
-                    // From [day] on; after its deadline (sunset, or candle lighting), the day after.
-                    val first = maxOf(cycle.earliestHefsekDate, day)
+                    // From [day] on, but not on the day of a bedikah that was not clean (ADR 0129); after its deadline
+                    // (sunset, or candle lighting), the day after.
+                    val lastTry = cycle.failedTries.lastOrNull { it.at <= now }?.day
+                    val first = listOfNotNull(cycle.earliestHefsekDate, day, lastTry?.plusDays(1)).max()
                     val deadline = clock.hefsekDeadline(first, place).takeIf { now < it }
                     NextEntry.Hefsek(
                         earliestDate = cycle.earliestHefsekDate,
@@ -178,8 +192,13 @@ object Engine {
                 }
             }
         val nextOnah = timeline.onahs.firstOrNull { it.start > now }
+        val mikvahTonight =
+            cycle?.mikvahNight?.let { night ->
+                cycle.isMikvahNight(today) || (now < night && cycle.isMikvahNight(today.eveningBefore()))
+            } == true
         return Status(
             kind = period.kind,
+            today = today,
             period = period,
             cycle = cycle,
             niddahDay = niddahDay,
@@ -189,24 +208,32 @@ object Engine {
             onah = timeline.onahs.firstOrNull { now >= it.start && now < it.end },
             nextOnah = nextOnah,
             next = next,
+            mikvahTonight = mikvahTonight,
             vestosPaused = timeline.vestosPausedFrom != null && timeline.vestosPausedFrom <= now,
             nursing = timeline.nursing?.contains(now) == true,
             bedikahNeeded =
                 timeline.onahsAwaitingBedikah
                     .filter { it.awaitsBedikah(now) && timeline.periodAt(it.start) == period }
-                    .maxWithOrNull(compareBy({ it.bedikah == BedikahOnOnah.REQUIRED }, { it.start })),
+                    // One due already before one best made later.
+                    .maxWithOrNull(
+                        compareBy(
+                            { it.bedikah == BedikahOnOnah.REQUIRED },
+                            { it.bedikahAskedFrom <= now },
+                            { it.start },
+                        ),
+                    ),
             missingBedikah =
                 cycle?.takeIf { inCycle }?.let { missingBedikah(it, timeline, settings, moment.dayDate) },
             ravQuestions = timeline.ravQuestions(until = now),
             kavuaSuggestions = timeline.kavuaSuggestions,
-            pendingShailah = timeline.pendingShailahs.lastOrNull(),
+            pendingShailah = timeline.waitingShailah(now),
             warnings = if (inCycle) timeline.flags.filter { it.at >= (cycle.hefsekAt ?: cycle.start) } else emptyList(),
         )
     }
 
     /**
      * A day of the seven before today with no bedikah in its time (Code of Jewish Family Purity, pp. 32-33): the first
-     * she is asked about, then the latest counted as missed, for the rav, or between.
+     * she is asked about, then the latest counted as missed, for her rav, or between.
      */
     private fun missingBedikah(
         cycle: Cycle,
@@ -224,33 +251,17 @@ object Engine {
                 .filter { it in uncounted || cycle.keptOn(it, settings.bedikos).isNotEmpty() }
                 .map { date ->
                     val missed = date in cycle.countedAsMissed
-                    // Where the count needs it: asked while none is recorded; one that does not count is for the rav.
+                    // Where the count needs it: asked while none is recorded; one that does not count is for her rav.
                     val needed = cycle.countNeedsBedikah(date)
                     val asks = settings.separation.missedBedikahDay.asksHer
                     val asked = needed && asks && !missed && date !in uncounted
                     val forRav = needed && !asked
-                    MissingBedikah(cycle.bedikahDayNumber(date), asked, date, date in uncounted, missed, forRav)
+                    val startsAgain =
+                        asked && settings.separation.recountsWithout(date, cycle.sevenDays.first(), dates)
+                    val number = cycle.bedikahDayNumber(date)
+                    MissingBedikah(number, asked, date, date in uncounted, missed, forRav, startsAgain)
                 }
         return missing.firstOrNull { it.asked } ?: missing.lastOrNull { it.countedAsMissed }
             ?: missing.lastOrNull { it.forRav } ?: missing.lastOrNull()
-    }
-
-    /**
-     * What [status] would be if the shailah [shailahId] were answered [outcome]: the answer sheet shows it, such as
-     * "Mikvah night moves to Monday", before the answer is saved.
-     */
-    @EngineOnly
-    fun previewShailah(
-        entries: List<Entry>,
-        settings: HalachicSettings,
-        place: Place,
-        now: Instant,
-        shailahId: String,
-        outcome: ShailahOutcome,
-        clock: HalachicClock = HalachicClock(settings.time),
-    ): Status {
-        require(entries.any { it.id == shailahId && it.type == EntryType.SHAILAH }) { "No shailah $shailahId" }
-        val answered = entries.map { if (it.id == shailahId) it.copy(outcome = outcome) else it }
-        return status(answered, settings, place, now, clock)
     }
 }

@@ -2,16 +2,17 @@ package app.fortyseah.engine.rules
 
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.StatusLine
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
 import app.fortyseah.testing.History
 import app.fortyseah.testing.REMINDED
 import app.fortyseah.testing.TestPlaces
 import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.flagKinds
+import app.fortyseah.testing.nightfall
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,7 +31,7 @@ class TravelTest {
     private fun History.timelineAt(where: Place): Timeline =
         timeline(from = LocalDate(2026, 11, 25), to = LocalDate(2027, 12, 31), where = where)
 
-    private fun nightfall(place: Place) = chassidishClock.boundaries(mikvahEvening, place).nightfall
+    private fun nightfall(place: Place) = nightfall(mikvahEvening, place)
 
     private fun Timeline.soonerFlags() = flags.filter { it.kind == FlagKind.SEVEN_DAYS_END_SOONER_HERE }
 
@@ -49,6 +50,47 @@ class TravelTest {
             chassidishClock.hefsekDeadline(cycle.earliestHefsekDate, TestPlaces.jerusalem),
             cycle.earliestHefsekDeadline,
         )
+    }
+
+    /** The sample's sighting, entered in Jerusalem, in the history of a woman now in Brooklyn. */
+    private fun sightingInJerusalem() =
+        History().apply {
+            add(EntryType.SIGHTING, Instant.parse("2026-11-29T08:00:00Z"), where = TestPlaces.jerusalem)
+        }
+
+    /** The sample's hefsek is on its first day, in its time where it was made. */
+    @Test
+    fun aHefsekInItsTimeWasNeverAwaitedWhereverSheSawOrIsNow() {
+        fun assertNoWait(timeline: Timeline) =
+            assertTrue(timeline.separatedSpans.none { it.by == SeparatedBy.AWAITING_HEFSEK })
+        assertNoWait(sampleSeparation().timelineAt(TestPlaces.jerusalem))
+        val seenInJerusalem = sightingInJerusalem().apply { hefsek("2026-12-03T15:00") }
+        assertNoWait(seenInJerusalem.timelineAt(TestPlaces.brooklyn))
+        assertNoWait(seenInJerusalem.apply { mikvah("2026-12-10T20:00") }.timelineAt(TestPlaces.brooklyn))
+    }
+
+    @Test
+    fun theDaysAheadAwaitNoHefsekThatIsStillInTimeWhereSheIs() {
+        val history = sightingInJerusalem()
+        val thursday = history.snapshot(history.at("2026-12-01T12:00")).tints(LocalDate(2026, 12, 3))
+        assertTrue(thursday.shades.none { it.by == SeparatedBy.AWAITING_HEFSEK }, "${thursday.shades}")
+    }
+
+    /** The first day for it went by in Jerusalem, and the hefsek was made there the day after. */
+    @Test
+    fun aWaitBeginsAtTheDeadlineWhereTheHefsekWasMade() {
+        val history =
+            sampleSighting().apply {
+                add(EntryType.HEFSEK, Instant.parse("2026-12-04T11:00:00Z"), where = TestPlaces.jerusalem)
+                add(EntryType.MIKVAH, Instant.parse("2026-12-11T18:00:00Z"), where = TestPlaces.jerusalem)
+            }
+        val wait =
+            history
+                .timelineAt(
+                    TestPlaces.brooklyn,
+                ).separatedSpans
+                .single { it.by == SeparatedBy.AWAITING_HEFSEK }
+        assertEquals(chassidishClock.hefsekDeadline(LocalDate(2026, 12, 3), TestPlaces.jerusalem), wait.start)
     }
 
     @Test

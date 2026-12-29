@@ -5,37 +5,30 @@
     <string name="cancel">קענסל</string>
     <string name="ok">גוט</string>
     <string name="back">צוריק</string>
+    <string name="clear">אויסמעקן</string>
+    <string name="remove">אראפנעמען</string>
+    <string name="add">צולייגן</string>
     <string name="skip">איבערשפרינגען</string>
+    <string name="show">ווייזן</string>
+    <string name="hide">באהאלטן</string>
     <string name="step_of">%1$s פון %2$s</string>
     <string name="increase">מער</string>
     <string name="decrease">ווייניגער</string>
     <string name="tab_today">היינט</string>
+    <string name="tonight">היינט ביינאכט</string>
+    <string name="day_number">טאג %1$s</string>
     <string name="go_to_date">גיין צו א דאטום</string>
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
     <string name="hebrew_numerals">true</string>
-    <string name="am">אינדערפרי</string>
-    <string name="pm">נאכמיטאג</string>
+    <!-- Held left to right, or the letters would stand before the time. -->
+    <string name="am">\u2066%1$s\u00A0AM\u2069</string>
+    <string name="pm">\u2066%1$s\u00A0PM\u2069</string>
+    <string name="value_passed">שוין אדורך</string>
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
-    <string name="date_short">%1$s, %3$s %2$s</string>
+    <string name="date_day_month">%2$s %1$s</string>
     <string name="two_parts">%1$s, %2$s</string>
-    <string name="adar_one">אדר א׳</string>
-    <string-array name="hebrew_months">
-        <item>ניסן</item>
-        <item>אייר</item>
-        <item>סיון</item>
-        <item>תמוז</item>
-        <item>אב</item>
-        <item>אלול</item>
-        <item>תשרי</item>
-        <item>חשון</item>
-        <item>כסלו</item>
-        <item>טבת</item>
-        <item>שבט</item>
-        <item>אדר</item>
-        <item>אדר ב׳</item>
-    </string-array>
     <string-array name="weekdays">
         <item>מאנטאג</item>
         <item>דינסטאג</item>
@@ -85,10 +78,22 @@
     <string name="month_year">%1$s %2$s</string>
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
+    <string name="weekday_time">%1$s %2$s</string>
+    <string name="night_of">%1$s ביינאכט</string>
+    <string name="motzei_shabbos">מוצאי שבת</string>
+
+    <!-- The times the calendar counts by, and when Shabbos or Yom Tov ends -->
+    <string name="zman_nightfall">צאת הכוכבים</string>
+    <string name="zman_candle_lighting">ליכט צינדן</string>
+    <string name="zman_havdalah">הבדלה</string>
 
     <string name="value_on">אן</string>
     <string name="value_off">אויס</string>
     <string name="file_working">ארבעט…</string>
-    <string name="file_saved">אפגעהיטן.</string>
-    <string name="file_not_saved">דער פייל איז נישט אפגעהיטן געווארן.</string>
+    <string name="file_saved">געסעיווט.</string>
+    <string name="file_not_saved">דער פייל איז נישט געסעיווט געווארן.</string>
+
+    <!-- A first run’s steps -->
+    <string name="setup_continue">ווייטער</string>
+    <string name="setup_later_in_settings">איר קענט דאס טוישן שפעטער אין סעטינגס.</string>
 </resources>

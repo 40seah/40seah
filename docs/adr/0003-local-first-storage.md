@@ -1,6 +1,6 @@
 # 0003. Local-first storage that keeps only user entries
 
-- Status: Accepted
+- Status: Accepted; amended by [0124](0124-an-update-says-which-entries-count-for-another-day.md)
 - Date: 2026-12-11
 
 ## Context

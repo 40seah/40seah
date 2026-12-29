@@ -16,7 +16,7 @@ NOON = 1835456400  # 2028-02-29 12:00 in Brooklyn
 # One run of `dumpsys gfxinfo`, the lines frames() reads.
 RUN = ("Total frames rendered: 211\nJanky frames: 10 (4.74%)\n50th percentile: 9ms\n90th percentile: 23ms\n"
        "95th percentile: 32ms\n99th percentile: 97ms\n")
-SCHEMA = ROOT / "data/src/commonMain/sqldelight/app/fortyseah/data/db"
+SCHEMA = ROOT / "store/src/commonMain/sqldelight/app/fortyseah/store/db"
 
 
 def app_database(path):

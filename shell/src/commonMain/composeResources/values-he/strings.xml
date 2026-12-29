@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hebrew. Needs a review by a native speaker before release. -->
+<resources>
+    <string name="tab_settings">הגדרות</string>
+    <string name="whats_new">מה חדש</string>
+    <string name="whats_new_in">מה חדש בגרסה %1$s</string>
+    <string name="whats_new_beta">זו גרסת בטא של האפליקציה, ודברים עשויים להשתנות.</string>
+    <string name="whats_new_all">כל השינויים ב־GitHub</string>
+    <string name="language_system">שפת הטלפון</string>
+    <string name="lang_en">English</string>
+    <string name="lang_he">עברית</string>
+    <string name="lang_yi">ייִדיש</string>
+    <string name="settings_search">חיפוש בהגדרות</string>
+    <string name="settings_search_none">לא נמצאו הגדרות</string>
+
+    <!-- Settings that every app has, and About -->
+    <string name="settings_language">שפה</string>
+    <string name="settings_replace">החלפה</string>
+    <string name="section_help">עזרה</string>
+    <string name="settings_sources">מקורות</string>
+    <string name="settings_about">אודות</string>
+    <string name="about_version">גרסה</string>
+    <string name="about_source">קוד המקור ב־GitHub</string>
+    <string name="about_privacy">מדיניות פרטיות</string>
+    <string name="about_license">חינמי וקוד פתוח ברישיון GPL-3.0. שמות המקומות מ־GeoNames (geonames.org), ברישיון CC BY 4.0.</string>
+</resources>

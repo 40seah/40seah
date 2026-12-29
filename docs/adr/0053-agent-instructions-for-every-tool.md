@@ -1,6 +1,7 @@
 # 0053. Agent instructions that every coding tool reads
 
-- Status: Accepted
+- Status: Accepted; amended by [0119](0119-a-reviewer-for-each-kind-of-fault.md),
+  amended by [0137](0137-the-agent-files-are-for-two-apps.md)
 - Date: 2026-12-16
 
 ## Context

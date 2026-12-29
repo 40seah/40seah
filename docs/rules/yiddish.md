@@ -1,7 +1,7 @@
 # Yiddish
 
 Source: ADRs 0066 and 0089. Read this before you write or change a single Yiddish word: a string in any `values-yi`
-file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`.
+file, either app's `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`. Both apps go by this one list.
 
 ## How to write it
 
@@ -11,7 +11,7 @@ file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`.
   קענסל, מאוד. Never coin or revive a Yiddish word for it.
 - Unpointed spelling: no פּ, אָ, ײַ or ִ. The one exception is the language's own name, ייִדיש, in the language
   picker.
-- Speak to her as איר, with the plural command: קלייבט, שטעלט, דריקט, היט אפ. Never the singular קלייב or שטעל.
+- Speak to the user as איר, with the plural command: קלויבט, שטעלט, דריקט, סעיווט. Never the singular קלויב or שטעל.
 - Genders: דער דאטום (plural דאטומס), די רעקארד, דער נומער, דער פייל, די עפ (plural עפס), דער פאון (plural פאונס).
 - When a word you need is not below and you are not sure people say it, write the spoken word, list it in the pull
   request for the owner to check, and add the owner's choice to the table in the same change.
@@ -19,7 +19,7 @@ file, `CHANGELOG.yi.md` or `iosApp/iosApp/yi.lproj`.
 ## Words
 
 Each word, halachic term and spelling has one row. `StringsTest.noYiddishTextUsesAWordTheRulesForbid` reads the
-Never column and fails when a Yiddish string or `CHANGELOG.yi.md` has one of its words at the start of a word. A
+Never column and fails when a Yiddish string or changelog of either app has one of its words at the start of a word. A
 Never word followed by its sense in brackets is wrong only in that sense, so reviewers check it, not the test.
 
 | Write | Never |
@@ -31,11 +31,13 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | אפגעשטופט, אפשטופן (a mikvah night or a Tisha B'Av put off) | אפגעלייגט, אריבער |
 | פלעק (a stain) | |
 | נץ החמה, ליכט צינדן | |
+| חצות היום, חצות הלילה (the names of the two times) | חצות בייטאג, חצות ביינאכט |
 | אידיש, אידישע (the language, the calendar) | העברעיש, יידיש |
 | בודק געווען, זענט איר בודק געווען? | געבדקט, געבודקט |
 | וועג (her cycle, in plain text) | ציקל |
 | סדר, סדרים (a pattern of vestos) | מוסטער |
 | האלט (a vest kavua in effect) | אין קראפט |
+| סעיוו (the button), סעיוון, סעיווט, געסעיווט (an entry, a file) | אפהיטן (to save), היט אפ (to save), אפגעהיטן (saved) |
 | סעטינגס | איינשטעלונגען |
 | סעטינגס (a preset's or rule's values) | ווערטן |
 | נומער (a value typed in) | ווערט (a value) |
@@ -49,14 +51,17 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | אדוואנסט | פארגעשריטן |
 | קענסל | אנולירן |
 | איבערשפרינגען | איבערהיפּן |
+| קלויבט, אויסקלויבן, אויסגעקליבן | קלייב, אויסקלייב |
 | טוישן (a record), געטוישט | רעדאקטירן, געביטן |
 | דאטא | דאטן |
 | קאנעקשן | פארבינדונג |
 | ספליט סקרין | צעטיילט |
 | סי לעוועל | ים־שפיגל |
 | טעסט ווערסיע | פרובירונג |
-| אינדערפרי / נאכמיטאג (AM / PM, a morning slot) | פארמיטאג, פרימארגן |
+| אינדערפרי (a morning slot) | פארמיטאג, פרימארגן |
+| AM, PM (beside a clock time) | אינדערפרי (beside a clock time), נאכמיטאג (beside a clock time) |
 | פארנאכט | אוונט |
+| ביינאכט (at night) | ביי נאכט |
 | מער פונקטליך, פונקטליכע | גענוי |
 | געוויזן (an option offered) | אנגעבאטן |
 | אוועקגעסוויפט (a notification) | אוועקגעווישט |
@@ -79,3 +84,14 @@ Never word followed by its sense in brackets is wrong only in that sense, so rev
 | קאמערע | |
 | פאון (the phone, plural פאונס) | טעלעפאן, טעלעפאנען, פאונען |
 | וואו | ווו |
+| רונדן, גערונדעט (a time, to the minute) | |
+| סעקונדעס | |
+| אינדערוואכן (on a weekday) | |
+| געגנט (the area around a city) | |
+| אויסגעלאשן (off) | אפגעלאשן |
+| אנגעצינדן (a screen kept on) | |
+| היים (the home page) | היים בלאט |
+| האלט אן (press and hold) | האלט צו (press and hold) |
+| דער פריערדיגער טאג | דער טאג פאר דעם, דעם טאג פאר דעם |
+| ענדיגט זיך (Shabbos, Yom Tov, a fast) | גייט אויס, גייען אויס |
+| אדורך, אדורכגיין (a time that has passed) | פארביי (a time that has passed) |

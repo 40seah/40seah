@@ -3,12 +3,13 @@
 - Status: Accepted (parts extended by ADR 0017; the preset is Chassidish since [0028](0028-chassidish-preset.md)); most
   rules are fixed in code since [0031](0031-booklet-rules-fixed-in-code.md); the button no longer opens a pending
   shailah since [0034](0034-outside-review-engine-fixes.md); the open cycle follows where she is now since
-  [0082](0082-the-open-cycle-follows-where-she-is-now.md)
+  [0082](0082-the-open-cycle-follows-where-she-is-now.md); amended by
+  [0129](0129-a-question-before-a-hefsek-is-kept-and-a-bedikah-not-clean-moves-it.md)
 - Date: 2026-12-12
 
 ## Context
 
-M2 builds the engine that turns entries into niddah days, the seven days, mikvah night and onahs. The spec leaves many rules as questions for a rav, and the MVP must not wait on them. Users also need a way to record a shailah, such as a questionable bedikah, and its answer.
+M2 builds the engine that turns entries into niddah days, the seven days, mikvah night and onahs. The spec leaves many rules open where poskim differ, and the MVP needs a default for each. Users also need a way to record a shailah, such as a questionable bedikah, and its answer.
 
 ## Decision
 
@@ -18,7 +19,7 @@ M2 builds the engine that turns entries into niddah days, the seven days, mikvah
 - Several vestos on one onah merge into one onah with a list of reasons. Each reason names its entries, so the day card can explain it.
 - The engine flags cases instead of deciding them: bein hashmashos sightings, a late or early hefsek, an early mikvah, mikvah night on Yom Tov, Yom Kippur or Tisha B'Av, an onah on mikvah night, missing entries, pregnancy, birth and miscarriage, and pending shailahs.
 - A shailah is an entry whose answer is saved on the same row: pending, continue, or niddah. While it is pending, the count goes on, the button opens the shailah, and the calendar can mark the time until mikvah night as pending. A "niddah" answer counts as a sighting at the shailah's time.
-- Working defaults, each a setting, to be confirmed by a rav:
+- Working defaults, each a setting:
   - Onah beinonis is the sighting's onah on day 30 (the sighting day is day 1), plus day 31. Day 31 gets no or zarua of its own.
   - Haflagah is counted in days from period start to period start, in the same onah. A shorter interval does not uproot a longer one, which stays until a period passes it.
   - Yom hachodesh is kept for each sighting, even if another period comes first. After a sighting on the 30th, when next month has no 30th, it moves to the 1st of the following month.

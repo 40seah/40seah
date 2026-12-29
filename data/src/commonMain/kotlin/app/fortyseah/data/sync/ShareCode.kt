@@ -2,7 +2,7 @@ package app.fortyseah.data.sync
 
 import app.fortyseah.data.NewerDataException
 import app.fortyseah.data.PhoneCrypto
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.zmanim.validOrNull
 import kotlin.io.encoding.Base64
 
 internal val base64Url = Base64.UrlSafe.withPadding(Base64.PaddingOption.ABSENT)

@@ -1,49 +1,62 @@
 package app.fortyseah.ui.settings
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import app.fortyseah.engine.place.PlaceLookup
+import app.fortyseah.calendar.ui.CalendarChoices
+import app.fortyseah.calendar.ui.calendarName
+import app.fortyseah.data.OFFERED_SHITOS
+import app.fortyseah.design.parts.ActionRow
+import app.fortyseah.design.parts.CardPage
+import app.fortyseah.design.parts.Choices
+import app.fortyseah.design.parts.GroupedChoices
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.QuietButton
+import app.fortyseah.design.parts.RowFrame
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.SectionTitle
+import app.fortyseah.design.parts.ToggleRow
+import app.fortyseah.design.parts.askFirst
+import app.fortyseah.design.text.dateLineOrNull
+import app.fortyseah.design.text.named
+import app.fortyseah.design.text.onOff
+import app.fortyseah.design.text.title
+import app.fortyseah.diagnostics.AdvancedSection
+import app.fortyseah.diagnostics.FullReport
+import app.fortyseah.diagnostics.ReportPage
+import app.fortyseah.diagnostics.ReportTexts
+import app.fortyseah.diagnostics.ReportedApp
+import app.fortyseah.diagnostics.reportPrompt
+import app.fortyseah.engine.rules.BesideKavua
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.KavuaChoice
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Rule
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.CalendarTime
-import app.fortyseah.engine.time.TimeRules
+import app.fortyseah.places.PlaceLookup
+import app.fortyseah.shell.LanguageChoices
+import app.fortyseah.shell.SettingsPage
+import app.fortyseah.shell.languageName
+import app.fortyseah.shell.res.section_help
+import app.fortyseah.shell.res.settings_replace
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
-import app.fortyseah.ui.Flag
 import app.fortyseah.ui.Platform
-import app.fortyseah.ui.REPOSITORY
-import app.fortyseah.ui.diagnostics.AdvancedSection
-import app.fortyseah.ui.diagnostics.ReportPage
-import app.fortyseah.ui.extras.AboutChoices
+import app.fortyseah.ui.extras.AboutCard
 import app.fortyseah.ui.model.AutoSave
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.model.editedFromBase
+import app.fortyseah.ui.model.hasOwnTimes
+import app.fortyseah.ui.model.ownCard
 import app.fortyseah.ui.model.setByRav
 import app.fortyseah.ui.model.timesDiffer
-import app.fortyseah.ui.model.title
-import app.fortyseah.ui.parts.ActionRow
-import app.fortyseah.ui.parts.CardPage
-import app.fortyseah.ui.parts.Choices
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.PageTitle
-import app.fortyseah.ui.parts.QuietButton
-import app.fortyseah.ui.parts.RowFrame
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.SwitchCard
 import app.fortyseah.ui.parts.TestingNotice
-import app.fortyseah.ui.parts.ToggleRow
-import app.fortyseah.ui.parts.askFirst
-import app.fortyseah.ui.parts.scrollingPage
-import app.fortyseah.ui.place.PlaceSearch
+import app.fortyseah.ui.rememberCalendarView
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
@@ -53,9 +66,6 @@ import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.res.auto_save_explain
 import app.fortyseah.ui.res.auto_save_off
 import app.fortyseah.ui.res.auto_save_seconds
-import app.fortyseah.ui.res.calendar_civil
-import app.fortyseah.ui.res.calendar_hebrew
-import app.fortyseah.ui.res.calendar_other_dates
 import app.fortyseah.ui.res.custom_base
 import app.fortyseah.ui.res.custom_base_note
 import app.fortyseah.ui.res.custom_based_on
@@ -67,6 +77,7 @@ import app.fortyseah.ui.res.group_times
 import app.fortyseah.ui.res.kavua_accept
 import app.fortyseah.ui.res.kavua_automatic
 import app.fortyseah.ui.res.kavua_cancels_beinonis
+import app.fortyseah.ui.res.kavua_cancels_beinonis_from_day_30
 import app.fortyseah.ui.res.kavua_explain
 import app.fortyseah.ui.res.kavua_ignore
 import app.fortyseah.ui.res.kavua_in_doubt
@@ -75,43 +86,40 @@ import app.fortyseah.ui.res.kavua_none
 import app.fortyseah.ui.res.kavua_stop
 import app.fortyseah.ui.res.kavua_suggested
 import app.fortyseah.ui.res.kavua_uprooted
-import app.fortyseah.ui.res.lang_en
-import app.fortyseah.ui.res.lang_he
-import app.fortyseah.ui.res.lang_yi
-import app.fortyseah.ui.res.language_system
 import app.fortyseah.ui.res.lookup_offline
 import app.fortyseah.ui.res.lookup_offline_note
 import app.fortyseah.ui.res.lookup_phone_note
-import app.fortyseah.ui.res.minhag_times_confirm
+import app.fortyseah.ui.res.minhag_rule_searched
 import app.fortyseah.ui.res.minhag_times_line
 import app.fortyseah.ui.res.minhag_times_text
 import app.fortyseah.ui.res.minhag_times_title
 import app.fortyseah.ui.res.option_lechumra
 import app.fortyseah.ui.res.past_count
-import app.fortyseah.ui.res.report_prompt
+import app.fortyseah.ui.res.report_ai_end
+import app.fortyseah.ui.res.report_mail_end
+import app.fortyseah.ui.res.report_prompt_app
+import app.fortyseah.ui.res.report_prompt_end
 import app.fortyseah.ui.res.section_general
 import app.fortyseah.ui.res.section_halacha
-import app.fortyseah.ui.res.section_help
 import app.fortyseah.ui.res.section_places
 import app.fortyseah.ui.res.section_privacy
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.res.settings_custom
 import app.fortyseah.ui.res.settings_kavua_to_review
-import app.fortyseah.ui.res.tab_settings
 import app.fortyseah.ui.res.zman_custom_confirm
 import app.fortyseah.ui.res.zman_custom_text
 import app.fortyseah.ui.res.zman_custom_title
-import app.fortyseah.ui.text.APP_LANGUAGES
 import app.fortyseah.ui.text.kavuaText
-import app.fortyseah.ui.text.measureText
-import app.fortyseah.ui.text.named
-import app.fortyseah.ui.text.onOff
 import app.fortyseah.ui.tour.Tour
-import app.fortyseah.ui.zmanim.CalendarTimeRows
-import app.fortyseah.ui.zmanim.ZmanimCard
-import app.fortyseah.ui.zmanim.ZmanimSettingsPage
-import app.fortyseah.ui.zmanim.zmanimCardTitle
+import app.fortyseah.zmanim.CalendarTime
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.ui.CalendarTimeRows
+import app.fortyseah.zmanim.ui.ZmanimCard
+import app.fortyseah.zmanim.ui.ZmanimSettingsPage
+import app.fortyseah.zmanim.ui.text.measureText
+import app.fortyseah.zmanim.ui.text.title
 import org.jetbrains.compose.resources.stringResource
+import app.fortyseah.shell.res.Res as ShellRes
 
 /** The Settings tab: one row per setting, each opening its own card. */
 @Composable
@@ -121,12 +129,8 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val revision = model.revision
-    Column(
-        modifier
-            .scrollingPage(),
-    ) {
-        PageTitle(stringResource(Res.string.tab_settings))
-        val open = { kind: CardKind -> { model.open(Card(kind)) } }
+    SettingsPage({ model.settingsFound(it) }, model.pages::open, modifier) {
+        val open = { kind: CardKind -> { model.pages.open(kind) } }
 
         @Composable
         fun Opens(
@@ -139,26 +143,25 @@ fun SettingsScreen(
             if (model.offers(CardKind.LANGUAGE)) {
                 CardRow(CardKind.LANGUAGE, languageName(platform.language), onClick = open(CardKind.LANGUAGE))
             }
-            val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
-            Opens(CardKind.CALENDAR, calendarName(hebrew))
-            Opens(CardKind.AUTO_SAVE, autoSaveText(model.autoSaveSeconds()))
+            Opens(CardKind.CALENDAR, calendarName(model.rememberCalendarView().hebrew))
+            Opens(CardKind.AUTO_SAVE, autoSaveText(model.settings.autoSaveSeconds()))
             Opens(CardKind.BEDIKOS, onOff(!model.rememberHalachic().bedikos.keepsNone))
         }
         Section(stringResource(Res.string.section_halacha)) {
             PresetRow(model, open(CardKind.MINHAG))
             Opens(CardKind.ZMANIM)
-            val review = remember(revision) { model.kavuahs().suggestions.size }
+            val review = remember(revision) { model.calendar.kavuahs().suggestions }.size
             Opens(
                 CardKind.KAVUA,
                 stringResource(Res.string.settings_kavua_to_review, review.toString()).takeIf { review > 0 },
             )
-            val asks = remember(revision) { model.ravQuestions().size }
+            val asks = remember(revision) { model.calendar.ravQuestions().size }
             Opens(CardKind.RAV, asks.toString().takeIf { asks > 0 })
             PastPeriodsRow(model, open(CardKind.PAST_PERIODS))
         }
         Section(stringResource(Res.string.section_places)) {
             LocationRow(model, open(CardKind.WHERE))
-            Opens(CardKind.PLACE_LOOKUP, lookupName(model.placeLookup(), platform))
+            Opens(CardKind.PLACE_LOOKUP, model.lookupName(model.locations.placeLookup))
         }
         Section(stringResource(Res.string.section_reminders)) {
             val prefs = model.rememberNotificationPrefs()
@@ -177,7 +180,7 @@ fun SettingsScreen(
             if (model.offers(CardKind.EXPORT)) Opens(CardKind.EXPORT)
             if (model.offers(CardKind.DELETED)) Opens(CardKind.DELETED)
         }
-        Section(stringResource(Res.string.section_help)) {
+        Section(stringResource(ShellRes.string.section_help)) {
             Opens(CardKind.HOW_TO)
             if (model.offers(CardKind.TOUR)) Opens(CardKind.TOUR)
             Opens(CardKind.SOURCES)
@@ -195,7 +198,7 @@ internal fun CardRow(
     value: String? = null,
     detail: String? = null,
     onClick: (() -> Unit)?,
-) = ListRow(cardTitle(Card(kind)), icon = kind.icon, detail = detail, value = value, onClick = onClick)
+) = ListRow(stringResource(kind.title), icon = kind.icon, detail = detail, value = value, onClick = onClick)
 
 /** The rules row, naming the preset; [onClick] opens it. */
 @Composable
@@ -214,36 +217,9 @@ private fun PastPeriodsRow(
     onClick: () -> Unit,
 ) = CardRow(
     CardKind.PAST_PERIODS,
-    stringResource(Res.string.past_count, remember(model.revision) { model.sightingCount() }.toString()),
+    stringResource(Res.string.past_count, remember(model.revision) { model.records.sightingCount() }.toString()),
     onClick = onClick,
 )
-
-/** A card's title: its own, or the rule's or topic's it opens. */
-@Composable
-fun cardTitle(card: Card): String =
-    when (card.kind) {
-        CardKind.RULE -> {
-            stringResource(shortRuleTitle(card.key.orEmpty()))
-        }
-
-        CardKind.SOURCE -> {
-            card.source?.let { stringResource(it.title) }.orEmpty()
-        }
-
-        CardKind.HOW_TO_PAGE -> {
-            card.howTo?.let { stringResource(it.title) }.orEmpty()
-        }
-
-        CardKind.ZMAN -> {
-            zmanimCardTitle(card.key.orEmpty())?.let { stringResource(it) }.orEmpty()
-        }
-
-        else -> {
-            card.kind.title
-                ?.let { stringResource(it) }
-                .orEmpty()
-        }
-    }
 
 /** The card on top, drawn over the tabs. */
 @Composable
@@ -252,13 +228,13 @@ fun SettingCard(
     model: AppModel,
     platform: Platform,
 ) {
-    val back = { model.closeCard(card) }
+    val back = { model.pages.closeCard(card) }
     // Past periods has its own Save button, an entry's place its own title, the tour its steps: each draws its page.
-    if (card.kind == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
-    if (card.kind == CardKind.ENTRY_PLACE) return EntryPlacePage(model, platform, onBack = back)
-    if (card.kind == CardKind.TOUR) return Tour(model, onClose = back)
-    CardPage(cardTitle(card), back) {
-        when (card.kind) {
+    if (card == CardKind.PAST_PERIODS) return PastPeriodsCard(model, onBack = back, onDone = back)
+    if (card == CardKind.ENTRY_PLACE) return EntryPlacePage(model, onBack = back)
+    if (card == CardKind.TOUR) return Tour(model, onClose = back)
+    CardPage(stringResource(card.title), back) {
+        when (card) {
             CardKind.LANGUAGE -> {
                 LanguageChoices(platform)
             }
@@ -267,41 +243,46 @@ fun SettingCard(
                 MinhagCard(model)
             }
 
+            is Card.SearchedRule -> {
+                MinhagCard(model, card.key)
+            }
+
             CardKind.CUSTOM -> {
                 CustomPage(model)
             }
 
-            CardKind.RULE -> {
-                card.key?.let { RuleEditor(model, it) }
+            is Card.Rule -> {
+                RuleEditor(model, card.key)
             }
 
             CardKind.ZMANIM -> {
                 ZmanimSettingsPage(
                     model.rememberHalachic().time,
+                    OFFERED_SHITOS,
                     model.rememberShitos(),
-                    onOpen = { model.open(Card(CardKind.ZMAN, it)) },
-                    onShitos = model::setShitos,
-                    onResetList = model::resetShitos,
+                    onOpen = { model.pages.open(Card.Zman(it)) },
+                    onShitos = model.settings::setShitos,
+                    onResetList = model.settings::resetShitos,
                 )
             }
 
-            CardKind.ZMAN -> {
-                card.key?.let { ZmanCard(model, it) }
+            is Card.Zman -> {
+                ZmanCard(model, card.key)
             }
 
             CardKind.WHERE -> {
-                WhereChoices(model, platform) {
-                    model.chooseDefaultPlace(it)
+                WhereChoices(model) {
+                    model.locations.chooseDefaultPlace(it)
                     back()
                 }
             }
 
             CardKind.PLACE_LOOKUP -> {
-                PlaceLookupChoices(model, platform)
+                PlaceLookupChoices(model)
             }
 
             CardKind.CALENDAR -> {
-                CalendarChoices(model)
+                CalendarChoices(model.rememberCalendarView(), model.settings::changeCalendarView)
             }
 
             CardKind.AUTO_SAVE -> {
@@ -368,16 +349,16 @@ fun SettingCard(
                 HowToList(model)
             }
 
-            CardKind.HOW_TO_PAGE -> {
-                card.howTo?.let { HowToPage(model, it) }
+            is Card.Topic -> {
+                HowToPage(model, card.howTo)
             }
 
             CardKind.SOURCES -> {
                 SourcesList(model)
             }
 
-            CardKind.SOURCE -> {
-                card.source?.let { SourceCard(model, it) }
+            is Card.Ruling -> {
+                SourceCard(model, card.source)
             }
 
             CardKind.TERMS -> {
@@ -389,50 +370,46 @@ fun SettingCard(
             }
 
             CardKind.ABOUT -> {
-                AboutChoices(platform) { model.open(Card(CardKind.REPORT)) }
+                AboutCard(platform) { model.pages.open(CardKind.REPORT) }
             }
 
             CardKind.REPORT -> {
                 ReportPage(
-                    model.reportedApp,
-                    stringResource(Res.string.report_prompt, REPOSITORY),
-                    platform.canPickFiles,
-                    model::report,
-                    platform::saveFile,
+                    model.records.reportedApp,
+                    reportTexts(model.records.reportedApp),
+                    FullReport(model.records::report, platform::saveFile).takeIf { platform.canPickFiles },
                 )
             }
 
             CardKind.ZMANIM_CITY -> {
-                PlaceSearch(
-                    search = model::search,
-                    onPick = {
-                        model.zmanimPlace = it
-                        back()
-                    },
-                )
+                // Read once, so the way back does not come in as the page slides away after the first pick.
+                val another = remember { model.zmanimPlace != null }
+                WhereChoices(model, showsAnotherCity = another) {
+                    model.showZmanimAt(it)
+                    back()
+                }
             }
         }
     }
 }
 
-/** The app's languages, each named in itself; null is the phone's own. */
-private val LANGUAGES =
-    listOf(null to Res.string.language_system) +
-        APP_LANGUAGES.zip(listOf(Res.string.lang_en, Res.string.lang_he, Res.string.lang_yi))
+/** What Report a problem says of 40seah. */
+@Composable
+private fun reportTexts(app: ReportedApp) =
+    ReportTexts(
+        stringResource(Res.string.report_mail_end),
+        stringResource(Res.string.report_ai_end),
+        reportPrompt(
+            app,
+            stringResource(Res.string.report_prompt_app),
+            tag = "v0.1.3",
+            stringResource(Res.string.report_prompt_end),
+        ),
+    )
 
 @Composable
-fun languageName(tag: String?): String =
-    stringResource(LANGUAGES.firstOrNull { it.first == tag }?.second ?: Res.string.language_system)
-
-@Composable
-private fun calendarName(hebrew: Boolean): String =
-    stringResource(if (hebrew) Res.string.calendar_hebrew else Res.string.calendar_civil)
-
-@Composable
-private fun lookupName(
-    lookup: PlaceLookup,
-    platform: Platform,
-): String = platform.phoneLookupName.takeIf { lookup == PlaceLookup.PHONE } ?: stringResource(Res.string.lookup_offline)
+private fun AppModel.lookupName(lookup: PlaceLookup): String =
+    locations.phone.phoneLookupName.takeIf { lookup == PlaceLookup.PHONE } ?: stringResource(Res.string.lookup_offline)
 
 @Composable
 private fun autoSaveText(seconds: Int): String =
@@ -442,25 +419,29 @@ private fun autoSaveText(seconds: Int): String =
         stringResource(Res.string.auto_save_seconds, seconds.toString())
     }
 
-/** The language card: the phone's language, or English, Hebrew or Yiddish, each named in itself. */
+/**
+ * The Minhag card: the [MinhagChoices] and, under Custom, a row to its page, the only one with the rules. Under a named
+ * preset it says where the rule searched for ([rule]) is changed, to her who can change it.
+ */
 @Composable
-fun LanguageChoices(platform: Platform) {
-    Choices(LANGUAGES.map { it.first }, platform.language, { languageName(it) }, onPick = platform::chooseLanguage)
-}
-
-/** The Minhag card: the [MinhagChoices] and, under Custom, a row to its page, the only one with the rules. */
-@Composable
-private fun MinhagCard(model: AppModel) {
-    val custom = { model.open(Card(CardKind.CUSTOM)) }
+private fun MinhagCard(
+    model: AppModel,
+    rule: String? = null,
+) {
+    val custom = { model.pages.open(CardKind.CUSTOM) }
+    val editable = model.rememberHalachic().isEditable
+    if (rule != null && !editable && model.canEdit) {
+        Note(stringResource(Res.string.minhag_rule_searched, stringResource(ruleTitle(rule))))
+    }
     MinhagChoices(model, custom)
-    if (model.rememberHalachic().isEditable) {
+    if (editable) {
         Section(null) { ListRow(stringResource(Res.string.settings_custom), onClick = custom) }
     }
 }
 
 /**
- * The testing notice and the presets offered (ADR 0048), [onCustom] called once she picks Custom. A named preset with
- * other times first lists the times it replaces and asks (ADR 0042).
+ * The testing notice and the presets under their groups (ADR 0143), [onCustom] called once she picks Custom. A named
+ * preset with other times, when she set some herself, first lists those it replaces and asks (ADR 0042).
  */
 @Composable
 fun MinhagChoices(
@@ -472,30 +453,45 @@ fun MinhagChoices(
     val replace =
         askFirst<PresetId>(
             stringResource(Res.string.minhag_times_title),
-            stringResource(Res.string.minhag_times_confirm),
+            stringResource(ShellRes.string.settings_replace),
             { preset ->
-                listOf(stringResource(Res.string.minhag_times_text, presetName(preset))) +
+                listOf(stringResource(Res.string.minhag_times_text)) +
                     timeChanges(settings.time, Presets.of(preset).time)
             },
-            onConfirm = model::choosePreset,
+            onConfirm = model.settings::choosePreset,
         )
-    Choices(
-        PresetId.choices(PresetId.entries, settings.preset),
+    PresetChoices(
+        PresetId.entries,
         settings.preset,
-        { presetName(it) },
         note = { preset ->
             stringResource(Res.string.custom_based_on, presetName(settings.base))
                 .takeIf { preset == PresetId.CUSTOM && settings.isEditable }
         },
     ) { preset ->
-        if (preset != PresetId.CUSTOM && timesDiffer(Presets.of(preset).time, settings.time)) {
+        if (preset != PresetId.CUSTOM && settings.hasOwnTimes && timesDiffer(Presets.of(preset).time, settings.time)) {
             replace(preset)
         } else {
-            model.choosePreset(preset)
+            model.settings.choosePreset(preset)
             if (preset == PresetId.CUSTOM && !model.refused) onCustom()
         }
     }
 }
+
+/** The [presets], each under its group's heading; Custom has none. */
+@Composable
+private fun PresetChoices(
+    presets: List<PresetId>,
+    selected: PresetId,
+    note: @Composable (PresetId) -> String? = { null },
+    onPick: (PresetId) -> Unit,
+) = GroupedChoices(
+    presets,
+    selected,
+    { presetName(it) },
+    { preset -> preset.group?.let { stringResource(it.title) } },
+    note,
+    onPick,
+)
 
 /**
  * Custom's page: the named preset it starts from, then every rule under its topic, each opening its own card, and a
@@ -509,21 +505,16 @@ private fun CustomPage(model: AppModel) {
             stringResource(Res.string.custom_reset_title),
             stringResource(Res.string.custom_reset_confirm),
             { listOf(stringResource(Res.string.custom_reset_text, presetName(it))) },
-            onConfirm = model::startCustomFrom,
+            onConfirm = model.settings::startCustomFrom,
         )
     val changed = settings.editedFromBase()
-    Choices(
-        PresetId.choices(PresetId.bases, settings.base),
-        settings.base,
-        { presetName(it) },
-        title = stringResource(Res.string.custom_base),
-        onPick = { base ->
-            if (base != settings.base) {
-                if (changed) restart(base) else model.startCustomFrom(base)
-            }
-        },
-    )
+    SectionTitle(stringResource(Res.string.custom_base))
     Note(stringResource(Res.string.custom_base_note))
+    PresetChoices(PresetId.bases, settings.base) { base ->
+        if (base != settings.base) {
+            if (changed) restart(base) else model.settings.startCustomFrom(base)
+        }
+    }
     RuleSections(model, settings)
     ActionRow(stringResource(Res.string.custom_reset, presetName(settings.base))) { restart(settings.base) }
 }
@@ -538,9 +529,9 @@ private fun RuleSections(
     settings: HalachicSettings,
 ) {
     Section(stringResource(Res.string.group_times)) {
-        CalendarTimeRows(settings.time) { model.open(Card(CardKind.ZMAN, it)) }
+        CalendarTimeRows(settings.time) { model.pages.open(Card.Zman(it)) }
     }
-    // A rule this preset leaves to the rav, or that he answered, is changed only on the questions page (ADR 0087).
+    // A rule this preset leaves to her rav, or that he answered, is changed only on the questions page (ADR 0087).
     SettingsCodec.rules.filter { !it.setByRav(settings) }.groupBy { it.group }.forEach { (group, rules) ->
         Section(stringResource(groupTitle(group))) { rules.forEach { RuleRow(model, settings, it, short = true) } }
     }
@@ -548,7 +539,7 @@ private fun RuleSections(
 
 /**
  * A rule with its value in [settings], marked when her rav's answer set it; under Custom it opens the rule's card,
- * unless an open question for the rav sets it. The Custom list, under its topics' headings, shows it [short].
+ * unless a question for her rav sets it. The Custom list, under its topics' headings, shows it [short].
  */
 @Composable
 internal fun RuleRow(
@@ -560,7 +551,7 @@ internal fun RuleRow(
     stringResource(if (short) shortRuleTitle(rule.key) else ruleTitle(rule.key)),
     detail = ravChangedMark(rule.question, settings),
     value = stringResource(rule.value(settings).let { if (short) shortOptionLabel(it) else optionLabel(it) }),
-    onClick = { model.open(Card(CardKind.RULE, rule.key)) }.takeIf { settings.isEditable && !rule.setByRav(settings) },
+    onClick = rule.ownCard(settings)?.let { { model.pages.open(it) } },
 )
 
 /** A line for each of the calendar's times that [to] changes from [from]: "Nightfall: 50 minutes instead of 72". */
@@ -593,17 +584,18 @@ private fun ZmanCard(
             stringResource(Res.string.zman_custom_title),
             stringResource(Res.string.zman_custom_confirm),
             { listOf(stringResource(Res.string.zman_custom_text, presetName(settings.preset))) },
-            onConfirm = model::setCalendarTimes,
+            onConfirm = model.settings::setCalendarTimes,
         )
     ZmanimCard(
         key,
         settings.time,
+        OFFERED_SHITOS,
         model.rememberShitos(),
-        model.ownPlace(),
+        model.locations.place,
         model.now(),
         CalendarTime.of(key)?.let { stringResource(Res.allStringResources.named(it.key + ".note")) },
-        onRules = if (settings.isEditable) model::setCalendarTimes else makeCustom,
-        onShitos = model::setShitos,
+        onRules = if (settings.isEditable) model.settings::setCalendarTimes else makeCustom,
+        onShitos = model.settings::setShitos,
     )
 }
 
@@ -618,7 +610,7 @@ private fun RuleEditor(
     // The texts are compared, not their keys: a short name may repeat the full one in some languages.
     val name = stringResource(ruleTitle(key))
     if (name != stringResource(shortRuleTitle(key))) Note(name)
-    Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.setRule(key, it) }
+    Choices(rule.options, rule.value(settings), { stringResource(optionLabel(it)) }) { model.settings.setRule(key, it) }
     RuleSourceRow(model, key)
 }
 
@@ -628,8 +620,13 @@ private fun RuleEditor(
  */
 @Composable
 private fun KavuaChoices(model: AppModel) {
-    val state = remember(model.revision) { model.kavuahs() }
+    val state = remember(model.revision) { model.calendar.kavuahs() }
     Note(stringResource(Res.string.kavua_explain))
+    val cancelsText =
+        when (model.rememberHalachic().vestos.besideKavua) {
+            BesideKavua.STRAY_AND_BEINONIS_KEPT -> Res.string.kavua_cancels_beinonis_from_day_30
+            BesideKavua.STRAY_KEPT, BesideKavua.KAVUA_ONLY -> Res.string.kavua_cancels_beinonis
+        }
     if (state.suggestions.isEmpty() && state.kavuahs.isEmpty()) Note(stringResource(Res.string.kavua_none))
     if (state.suggestions.isNotEmpty()) {
         Section(stringResource(Res.string.kavua_suggested)) {
@@ -637,17 +634,17 @@ private fun KavuaChoices(model: AppModel) {
                 RowFrame(kavuaText(pattern), trailing = {
                     Row {
                         QuietButton(stringResource(Res.string.kavua_accept), {
-                            model.decideKavua(pattern, KavuaChoice.ACCEPTED)
+                            model.settings.decideKavua(pattern, KavuaChoice.ACCEPTED)
                         })
                         QuietButton(stringResource(Res.string.kavua_ignore), {
-                            model.decideKavua(pattern, KavuaChoice.IGNORED)
+                            model.settings.decideKavua(pattern, KavuaChoice.IGNORED)
                         })
                     }
                 })
             }
         }
     }
-    // One kept lechumra that gave way to the same vest kavua in full is shown as that one.
+    // One that gave way to another vest kavua of the same days is shown as that one.
     state.kavuahs.filterNot { it.gaveWay }.forEachIndexed { i, kavua ->
         val pattern = kavua.pattern
         val uprooted = kavua.uprootedBy(state.now)
@@ -661,18 +658,18 @@ private fun KavuaChoices(model: AppModel) {
         // One card for each vest kavua in effect: what it is, its onah beinonis switch, and Stop; one kept lechumra
         // until the rav answers has neither, as it cancels nothing and is kept whatever she decides.
         Section(stringResource(Res.string.kavua_in_effect).takeIf { i == 0 }) {
-            ListRow(kavuaText(pattern), detail = labels.joinToString(" · ").ifEmpty { null })
+            ListRow(kavuaText(pattern), detail = dateLineOrNull(labels))
             if (!pattern.lechumra) {
                 if (!uprooted) {
                     ToggleRow(
-                        stringResource(Res.string.kavua_cancels_beinonis),
+                        stringResource(cancelsText),
                         kavua.cancelsOnahBeinonis,
-                        { model.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
+                        { model.settings.decideKavua(pattern, KavuaChoice.ACCEPTED, it) },
                     )
                 }
                 ListRow(
                     stringResource(Res.string.kavua_stop),
-                    onClick = { model.decideKavua(pattern, KavuaChoice.IGNORED) },
+                    onClick = { model.settings.decideKavua(pattern, KavuaChoice.IGNORED) },
                     opens = false,
                 )
             }
@@ -682,15 +679,11 @@ private fun KavuaChoices(model: AppModel) {
 
 /** The place lookup card: the city list in the app, or the phone's own lookup. */
 @Composable
-private fun PlaceLookupChoices(
-    model: AppModel,
-    platform: Platform,
-) {
-    val lookup = remember(model.revision) { model.placeLookup() }
+private fun PlaceLookupChoices(model: AppModel) {
     Choices(
-        listOfNotNull(PlaceLookup.OFFLINE, PlaceLookup.PHONE.takeIf { platform.phoneLookupName != null }),
-        lookup,
-        { lookupName(it, platform) },
+        listOfNotNull(PlaceLookup.OFFLINE, PlaceLookup.PHONE.takeIf { model.locations.phone.phoneLookupName != null }),
+        model.locations.placeLookup,
+        { model.lookupName(it) },
         note = {
             stringResource(
                 when (it) {
@@ -699,23 +692,14 @@ private fun PlaceLookupChoices(
                 },
             )
         },
-        onPick = model::setPlaceLookup,
+        onPick = { model.locations.placeLookup = it },
     )
 }
 
 /** The auto-save card: the countdown before a new entry saves itself, or off. */
 @Composable
 private fun AutoSaveChoices(model: AppModel) {
-    val current = remember(model.revision) { model.autoSaveSeconds() }
+    val current = remember(model.revision) { model.settings.autoSaveSeconds() }
     Note(stringResource(Res.string.auto_save_explain))
-    Choices(AutoSave.CHOICES_SECONDS, current, { autoSaveText(it) }, onPick = model::setAutoSaveSeconds)
-}
-
-/** The Calendar card: civil or Hebrew months, and whether each square also shows the other calendar's date. */
-@Composable
-private fun CalendarChoices(model: AppModel) {
-    val hebrew = model.rememberFlag(Flag.HEBREW_CALENDAR)
-    val other = model.rememberFlag(Flag.OTHER_DATES)
-    Choices(listOf(false, true), hebrew, { calendarName(it) }, onPick = { model.setFlag(Flag.HEBREW_CALENDAR, it) })
-    SwitchCard(stringResource(Res.string.calendar_other_dates), other, { model.setFlag(Flag.OTHER_DATES, it) })
+    Choices(AutoSave.CHOICES_SECONDS, current, { autoSaveText(it) }, onPick = model.settings::setAutoSaveSeconds)
 }

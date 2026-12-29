@@ -1,6 +1,6 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.Onah
+import app.fortyseah.zmanim.Onah
 import kotlin.time.Instant
 
 /** The kinds of vest kavua the engine looks for (Shulchan Aruch YD 189). */
@@ -52,8 +52,8 @@ data class KavuaPattern(
     /** An interval counted in onahs from the hefsek ([HaflagahCount.ONAHS_FROM_END_OF_FLOW]), not in days. */
     val inOnahs: Boolean,
     /**
-     * The open question by which it is kept only lechumra, if it is: its onahs are kept, it cancels no other vest, and
-     * three misses uproot it (BB 10:9 n. יא).
+     * The question for her rav by which it is kept only lechumra, if it is: its onahs are kept, it cancels no other
+     * vest, and three misses uproot it (BB 10:9 n. יא).
      */
     val lechumraBy: RavQuestion? = null,
     /** Set by blood found on bedikahs, not by sightings (BB 10:7; TH 1, 8:37). */
@@ -80,8 +80,8 @@ enum class KavuaChoice {
 }
 
 /**
- * The user's decision on one pattern, stored with the settings so it backs up and syncs. [cancelsOnahBeinonis]
- * null means yes: with a vest kavua, onah beinonis is not kept (Code of Jewish Family Purity, p. 79).
+ * The user's decision on one pattern, backed up and synced. [cancelsOnahBeinonis] null means yes: onah beinonis is not
+ * kept with a vest kavua (Code of Jewish Family Purity, p. 79), but as far as [BesideKavua] keeps it all the same.
  */
 data class KavuaDecision(
     val key: String,
@@ -94,18 +94,18 @@ data class Kavua(
     val pattern: KavuaPattern,
     /** Set by itself, with no decision from the user. */
     val automatic: Boolean,
-    /** While it is in effect, onah beinonis is not kept. */
+    /** While it is in effect, onah beinonis is not kept, but as far as [BesideKavua] keeps it all the same. */
     val cancelsOnahBeinonis: Boolean,
     /** The sighting that completed the pattern. */
     val setAt: Instant,
     /**
-     * When it was set aside, having passed enough times with no sighting; null while in effect. It can be later than
-     * the last entry: the onah that would be its last miss, if no period is entered.
+     * When it was set aside, having passed enough times with no sighting or, by [KavuaAfterChanges], after enough
+     * periods not on it; null while in effect. It can be later than the last entry: the onah that would be its last miss.
      */
     val uprootedFrom: Instant?,
-    /** A pass with no bedikah since its last period on it leaves it in doubt: onah beinonis is kept too (question 8). */
+    /** A pass with no bedikah since its last period on it leaves it in doubt: onah beinonis is kept too. */
     val inDoubt: Boolean = false,
-    /** Kept only lechumra, it gave way to the same vest kavua in full, not to passes with no period. */
+    /** It gave way to another vest kavua of the same days, not to passes with no period. */
     val gaveWay: Boolean = false,
 ) {
     /** Whether it no longer applies at [now]. */

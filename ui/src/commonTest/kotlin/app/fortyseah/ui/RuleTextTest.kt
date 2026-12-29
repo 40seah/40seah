@@ -1,5 +1,7 @@
 package app.fortyseah.ui
 
+import app.fortyseah.design.text.named
+import app.fortyseah.design.text.namedOrNull
 import app.fortyseah.engine.facts.Caution
 import app.fortyseah.engine.facts.OnahReason
 import app.fortyseah.engine.rules.PresetId
@@ -7,7 +9,6 @@ import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.RuleGroup
 import app.fortyseah.engine.rules.SettingsCodec
-import app.fortyseah.engine.time.CalendarTime
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.settings.Source
@@ -19,9 +20,8 @@ import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.shortOptionLabel
 import app.fortyseah.ui.settings.shortRuleTitle
 import app.fortyseah.ui.settings.textNamed
-import app.fortyseah.ui.text.named
-import app.fortyseah.ui.text.namedOrNull
 import app.fortyseah.ui.text.text
+import app.fortyseah.zmanim.CalendarTime
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -30,14 +30,16 @@ class RuleTextTest {
     @Test
     fun everyRuleAndOptionHasItsText() {
         SettingsCodec.rules.forEach { card ->
-            assertEquals("rule_" + card.key.replace('.', '_').replace('-', '_'), ruleTitle(card.key).key)
+            val rule = "rule_" + card.key.replace('.', '_').replace('-', '_')
+            // Dawn's is the time's own name.
+            assertEquals(if (rule == "rule_time_dawn") "zman_dawn" else rule, ruleTitle(card.key).key)
             card.options.forEach { option ->
                 assertEquals("option_" + option.replace('-', '_'), optionLabel(option).key)
             }
         }
         RuleGroup.entries.forEach { assertEquals("group_" + it.name.lowercase(), groupTitle(it).key) }
         PresetId.entries.forEach { assertEquals("preset_" + it.key.replace('-', '_'), presetTitle(it).key) }
-        // Each question for the rav has a title, its rule's or its own, for its page and dialog.
+        // Each question for her rav has a title, its rule's or its own, for its page and dialog.
         RavQuestion.entries.forEach { assertNotNull(ravQuestionTitle(it)) }
         // Each of the calendar's times says, on its card, what the calendar counts from it.
         CalendarTime.entries.forEach { Res.allStringResources.named(it.key + ".note") }
@@ -69,7 +71,8 @@ class RuleTextTest {
             rule.options.forEach {
                 val own = Res.allStringResources.namedOrNull("${source.title.key}_${it}_ruling") != null
                 val expected = if (own || it == chassidish) 2 else 0
-                assertEquals(expected, source.notes(source.withOption(PresetId.DEFAULT, it)).size, "${source.rule} $it")
+                val notes = source.notes(source.withOption(PresetId.UNSTORED, it))
+                assertEquals(expected, notes.size, "${source.rule} $it")
             }
         }
     }

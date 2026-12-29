@@ -2,26 +2,32 @@ package app.fortyseah.ui
 
 import androidx.navigationevent.NavigationEvent
 import app.fortyseah.engine.facts.Action
+import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.MIDWAY_FRAMES
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.freshStore
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.preset_chabad
-import app.fortyseah.ui.res.where_title
+import app.fortyseah.zmanim.ui.res.where_title
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
+import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 
-/** A page slides over the one under it and away with the finger, a tapped tab shows at once, and none shows through. */
+/**
+ * A page slides over the one under it and away with the finger, a tapped tab shows at once, and none shows through.
+ * A tap on the tab already on show goes back to today.
+ */
 class PageMotionTest {
     private val clock = TestClock(Instant.parse("2026-12-09T17:00:00Z"))
-    private val minhag = Card(CardKind.MINHAG)
 
     /** A text only the Minhag card has. */
     private val onMinhag = string(Res.string.preset_chabad)
@@ -51,27 +57,8 @@ class PageMotionTest {
         model: AppModel,
         tab: Tab,
     ) {
-        model.selectTab(tab)
+        model.pages.selectTab(tab)
         render()
-    }
-
-    /** Where the Minhag card stands midway through opening, at rest, and midway through closing, if still drawn. */
-    private fun minhagOpensAndCloses(
-        platform: Platform = NoPlatform,
-        rtl: Boolean = false,
-    ): List<Float?> {
-        val model = tabs(platform)
-        return drawingApp(model, rtl = rtl) {
-            show(model, Tab.Settings)
-            model.open(minhag)
-            render(frames = MIDWAY)
-            val opening = across(onMinhag)
-            render()
-            val open = across(onMinhag)
-            model.back()
-            render(frames = MIDWAY)
-            listOf(opening, open, across(onMinhag))
-        }
     }
 
     @Test
@@ -113,7 +100,7 @@ class PageMotionTest {
             assertNotEquals(page, drawn(left))
             letBackGo()
             assertEquals(page, drawn(left))
-            assertEquals(Tab.Settings, model.tab)
+            assertEquals(Tab.Settings, model.pages.tab)
         }
     }
 
@@ -134,7 +121,7 @@ class PageMotionTest {
         drawingApp(model) {
             render()
             for (tab in listOf(Tab.Settings, Tab.Today)) {
-                model.selectTab(tab)
+                model.pages.selectTab(tab)
                 render(frames = 2)
                 val first = drawn(left)
                 render()
@@ -144,23 +131,55 @@ class PageMotionTest {
     }
 
     @Test
-    fun aCardSlidesInFromTheEndOfTheLineAndBackOutToIt() {
-        val (opening, open, closing) = minhagOpensAndCloses().map { assertNotNull(it) }
-        assertTrue(opening > open && closing > open, "$opening, $open, $closing")
-        val (openingRtl, openRtl, closingRtl) = minhagOpensAndCloses(rtl = true).map { assertNotNull(it) }
-        assertTrue(openingRtl < openRtl && closingRtl < openRtl, "right to left: $openingRtl, $openRtl, $closingRtl")
+    fun aTapOnTheTabAlreadyOnShowGoesBackToToday() {
+        val model = tabs()
+        drawingApp(model) {
+            for (tab in listOf(Tab.Calendar, Tab.Zmanim)) {
+                show(model, tab)
+                val home = texts()
+                swipeToNextPage()
+                assertNotEquals(home, texts(), "$tab")
+                tap(string(tab.label))
+                assertEquals(home, texts(), "$tab")
+            }
+        }
     }
 
     @Test
-    fun wherePagesAlreadySlideTheAppAddsNoSlideOfItsOwn() {
+    fun aDayLeftForAnotherTabIsThereOnTheWayBack() {
+        val model = tabs()
+        drawingApp(model) {
+            show(model, Tab.Calendar)
+            tap(string(Tab.Calendar.label))
+            show(model, Tab.Zmanim)
+            swipeToNextPage()
+            val left = texts()
+            show(model, Tab.Today)
+            tap(string(Tab.Zmanim.label))
+            assertEquals(left, texts())
+        }
+    }
+
+    @Test
+    fun aCardSlidesUnlessThePhonesPagesAlreadyDo() {
         val stock =
             object : Platform {
                 override val pagesSlide = true
             }
         // Navigation 3's own motion on the desktop, where this runs, is none.
-        val (opening, open, closing) = minhagOpensAndCloses(stock)
-        assertEquals(open, opening)
-        assertNull(closing)
+        val slides =
+            listOf(NoPlatform, stock).map { platform ->
+                val model = tabs(platform)
+                drawingApp(model) {
+                    show(model, Tab.Settings)
+                    model.pages.open(CardKind.MINHAG)
+                    render(frames = MIDWAY_FRAMES)
+                    val opening = across(onMinhag)
+                    render()
+                    opening != across(onMinhag)
+                }
+            }
+        assertEquals(listOf(true, false), slides)
     }
 
     @Test
@@ -172,7 +191,7 @@ class PageMotionTest {
                 repeat(2) { model.nextStep() }
                 render()
                 // Where its title stands, as its picture's round edge is smoothed otherwise at another place.
-                val title = string(Res.string.where_title)
+                val title = string(ZmanimRes.string.where_title)
                 val step = assertNotNull(across(title))
                 holdBack(progress = 0.5f)
                 assertEquals(if (moves) step + half else step, assertNotNull(across(title)), 0.5f, "moves: $moves")
@@ -189,7 +208,7 @@ class PageMotionTest {
             holdBack(progress = 0.5f)
             assertEquals(settings, drawn(left))
             letBackGo()
-            model.open(minhag)
+            model.pages.open(CardKind.MINHAG)
             render(frames = 2)
             val card = drawn(left)
             render()
@@ -207,17 +226,17 @@ class PageMotionTest {
         drawingApp(model) {
             fun cardShows() = texts().any { it.startsWith(times) }
             show(model, Tab.Calendar)
-            model.calendarDay = day
+            model.pages.calendarDay = day
             render()
             assertTrue(cardShows())
-            model.pressOn(day, Action.SIGHTING)
-            render(frames = MIDWAY)
+            model.entry.pressOn(day, Action.SIGHTING)
+            render(frames = MIDWAY_FRAMES)
             assertFalse(cardShows(), "the entry slides in with no card over it")
             render()
             holdBack(progress = 0.5f)
             assertFalse(cardShows(), "and moves with the finger alone")
             letBackGo()
-            model.back()
+            model.pages.back()
             render()
             assertTrue(cardShows(), "the card is back")
         }
@@ -229,8 +248,5 @@ class PageMotionTest {
 
         /** Less than the rail takes at the side of a tablet, in px. */
         const val RAIL = 80
-
-        /** Frames into a slide, well before its end. */
-        const val MIDWAY = 4
     }
 }

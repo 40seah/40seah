@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.contentDescription
@@ -13,18 +12,37 @@ import androidx.compose.ui.unit.Density
 import app.fortyseah.data.sync.ShareResult
 import app.fortyseah.data.sync.SharingLine
 import app.fortyseah.data.sync.ShowResult
-import app.fortyseah.data.sync.currentCalendar
+import app.fortyseah.design.model.Progress
+import app.fortyseah.design.parts.CardPage
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
+import app.fortyseah.design.res.setup_continue
+import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.LARGEST_FONT
+import app.fortyseah.screenkit.SETTLING_FRAMES
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.advance
+import app.fortyseah.screenkit.descriptionsOf
+import app.fortyseah.screenkit.keepsScreenOn
+import app.fortyseah.screenkit.middleOf
+import app.fortyseah.screenkit.nodeNamed
+import app.fortyseah.screenkit.nodeShowing
+import app.fortyseah.screenkit.nodesDrawn
+import app.fortyseah.screenkit.scrollToFoot
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapText
+import app.fortyseah.screenkit.textsDrawn
+import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.MemoryRelay.Call
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.inANewerFormat
-import app.fortyseah.ui.model.Progress
-import app.fortyseah.ui.parts.CardPage
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.how_to_sharing_1_detail
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.sharing_agree
 import app.fortyseah.ui.res.sharing_agreement
 import app.fortyseah.ui.res.sharing_code
@@ -47,7 +65,6 @@ import app.fortyseah.ui.res.welcome_start
 import app.fortyseah.ui.settings.CodeScanner
 import app.fortyseah.ui.settings.LOOK_EVERY
 import app.fortyseah.ui.settings.SettingCard
-import app.fortyseah.ui.settings.cardTitle
 import app.fortyseah.ui.setup.FirstRun
 import com.google.zxing.common.BitMatrix
 import com.google.zxing.qrcode.decoder.Decoder
@@ -55,6 +72,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.Color
 import kotlin.test.Test
@@ -74,8 +92,8 @@ class PairingScreenshotTest : ScreenshotTests() {
     /** A phone whose camera sees the codes that [sees] gives, at once; with none it stays open. Null refuses it. */
     private class CameraPhone(
         override val canScan: Boolean = true,
-        override val canPickFiles: Boolean = true,
-    ) : ReminderPhone(notificationsAllowed = false, canChooseLanguage = true) {
+        canPickFiles: Boolean = true,
+    ) : ReminderPhone(notificationsAllowed = false, canChooseLanguage = true, canPickFiles = canPickFiles) {
         var opened = 0
         var sees: () -> List<String>? = { emptyList() }
         var seesNow: (String) -> Unit = {}
@@ -124,8 +142,6 @@ class PairingScreenshotTest : ScreenshotTests() {
         act: AppScene.() -> T,
     ): T = drawnStill(model.apply { openSharing(kind) }, waits, act)
 
-    private fun page(kind: CardKind) = Page.Setting(Card(kind))
-
     /** Time passes on both phones, long enough at a step for one look at the server. */
     private fun AppScene.pass(time: Duration) =
         repeat((time / LOOK_EVERY).toInt()) {
@@ -169,24 +185,23 @@ class PairingScreenshotTest : ScreenshotTests() {
     private fun AppScene.tapOn(vararg texts: StringResource) = texts.forEach { tap(string(it)) }
 
     /** She shares with the phone whose [code] this is, wherever her app is. */
-    private fun sheScans(code: String) = runBlocking { herModel.share(code) }
+    private fun sheScans(code: String) = runBlocking { herModel.sync.share(code) }
 
     @Test
     fun theCodeOnScreenReadsBack() =
         inEveryLanguage { language, rtl ->
             lightAndDark("pairing-code-$language", rtl, frames = SETTLING_FRAMES, read = { _, pixels ->
                 assertEquals(ShareResult.SHARED, sheScans(codeIn(pixels)))
-            }) { SettingCard(Card(CardKind.SHARE_CODE), hisModel, hisPlatform) }
+            }) { SettingCard(CardKind.SHARE_CODE, hisModel, hisPlatform) }
         }
 
     @Test
     fun theScreenStaysOnWhileTheCodeShows() {
         val stays =
             nodesDrawn(content = {
-                SettingCard(Card(CardKind.SHARE_CODE), hisModel, hisPlatform)
+                SettingCard(CardKind.SHARE_CODE, hisModel, hisPlatform)
             }, frames = SETTLING_FRAMES) { node ->
-                val named = string(Res.string.sharing_code) in descriptionsOf(node)
-                node.layoutInfo.getModifierInfo().filter { named && it.modifier == Modifier.keepScreenOn() }
+                listOf(node).filter { string(Res.string.sharing_code) in descriptionsOf(it) && it.keepsScreenOn() }
             }
         assertEquals(1, stays.size)
     }
@@ -197,7 +212,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             tapOn(Res.string.sharing_share)
             assertTrue(string(Res.string.sharing_agreement) in texts())
             tapOn(DesignRes.string.cancel)
-            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
             tapOn(Res.string.sharing_share)
             assertEquals(emptyList(), relay.calls)
             assertEquals(0, camera.opened)
@@ -214,7 +229,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         camera.sees = { listOf(code) }
         onPage(herModel) {
             tapOn(Res.string.sharing_share, Res.string.sharing_agree)
-            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
             assertTrue("Sent, waiting for the other phone" in texts(), "${texts()}")
         }
     }
@@ -229,9 +244,8 @@ class PairingScreenshotTest : ScreenshotTests() {
             assertFalse(isOff(cancel) || working in texts())
             tapOn(Res.string.sharing_agree)
             assertTrue(isOff(cancel) && working in texts(), "${texts()}")
-            pressBack()
-            render()
-            assertEquals(page(CardKind.SHARING), herModel.pages.last(), "Back still leaves")
+            goBack()
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last(), "Back still leaves")
             held.complete(Unit)
         }
     }
@@ -247,7 +261,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             held.complete(Unit)
             render()
             assertTrue(herModel.shares.on)
-            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
         }
     }
 
@@ -262,7 +276,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             lockAndUnlock()
             held.complete(Unit)
             render()
-            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
             assertTrue(string(Res.string.sharing_stop_sharing) in texts(), "${texts()}")
         }
     }
@@ -286,7 +300,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             onPage(herModel, CardKind.SHARE_AGREE) {
                 val before = texts()
                 tapOn(Res.string.sharing_agree)
-                assertEquals(page(CardKind.SHARE_AGREE), herModel.pages.last())
+                assertEquals(Page.Setting(CardKind.SHARE_AGREE), herModel.pages.stack.last())
                 assertFalse(couple.herSharing.on)
                 assertFalse(isOff(string(Res.string.sharing_agree)), "she can try again")
                 texts() - before.toSet()
@@ -359,7 +373,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         relay.after = { relay.down = it == Call.PUT }
         onPage(herModel, CardKind.SHARE_AGREE) {
             tapOn(Res.string.sharing_agree)
-            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
             assertTrue(
                 texts().flatMap { it.lines() }.containsAll(
                     listOf(
@@ -381,8 +395,7 @@ class PairingScreenshotTest : ScreenshotTests() {
         onPage(herModel, CardKind.SHARE_AGREE) {
             tapOn(Res.string.sharing_agree)
             assertTrue(isOff(string(Res.string.sharing_agree)))
-            pressBack()
-            render()
+            goBack()
             held.complete(Unit)
             render()
             assertFalse(herModel.shares.on)
@@ -396,7 +409,7 @@ class PairingScreenshotTest : ScreenshotTests() {
                 tapOn(Res.string.sharing_share, Res.string.sharing_agree)
                 close()
                 render()
-                assertEquals(page(CardKind.SHARING), herModel.pages.last())
+                assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
                 assertFalse(CAMERA in icons())
             }
             assertEquals(emptyList(), relay.calls)
@@ -427,12 +440,12 @@ class PairingScreenshotTest : ScreenshotTests() {
             // With text at its largest, a failure takes more lines than "working" in its place did.
             val large = Density(1f, LARGEST_FONT)
             whileComposed(width, height, large, content = {
-                SettingCard(Card(CardKind.SHARE_AGREE), herModel, camera)
+                SettingCard(CardKind.SHARE_AGREE, herModel, camera)
             }) {
                 var time = it.settle(0)
 
                 fun agree() {
-                    it.scrollPageBy(height * 10f)
+                    it.scrollToFoot()
                     time = it.tapText(string(Res.string.sharing_agree), it.settle(time))
                 }
                 camera.sees = { null }
@@ -549,17 +562,32 @@ class PairingScreenshotTest : ScreenshotTests() {
     }
 
     @Test
+    fun herLookGoesOnThoughWhatItFindsChangesThePage() {
+        val code = runBlocking { couple.hisSharing.newCode() }
+        sheScans(code.text)
+        onPage(herModel) {
+            assertEquals(ShowResult.SHOWN, runBlocking { couple.hisSharing.lookForCalendar(code) })
+            val held = relay.holdRequests(Call.HAS)
+            pass(LOOK_EVERY)
+            assertEquals(SharingLine.MATCHED, herModel.line, "his receipt is read, and the look is not over")
+            held.complete(Unit)
+            render()
+            assertEquals(couple.clock.now(), herModel.shares.status().tried)
+        }
+    }
+
+    @Test
     fun aDifferentPhoneIsAskedAboutFirst() {
         runBlocking { couple.pair() }
         onPage(herModel) {
             tapOn(Res.string.sharing_different)
             assertTrue("This ends sharing with the other phone." in texts())
             tapOn(DesignRes.string.cancel)
-            assertEquals(page(CardKind.SHARING), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), herModel.pages.stack.last())
             // The question's own button is on the layer on top.
             tapOn(Res.string.sharing_different, Res.string.sharing_different)
             assertFalse(string(Res.string.sharing_ends_other) in texts())
-            assertEquals(page(CardKind.SHARE_AGREE), herModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARE_AGREE), herModel.pages.stack.last())
         }
         assertEquals(SharingLine.MATCHED, herModel.line, "until its code is scanned")
     }
@@ -613,8 +641,7 @@ class PairingScreenshotTest : ScreenshotTests() {
             // He leaves while his phone reads her answer.
             val held = relay.holdRequests(Call.PAIRING)
             pass(3.seconds)
-            pressBack()
-            render()
+            goBack()
             relay.before = {}
             held.complete(Unit)
             pass(9.seconds)
@@ -632,19 +659,18 @@ class PairingScreenshotTest : ScreenshotTests() {
             tapOn(Res.string.sharing_show)
             assertTrue("This phone’s own calendar will be replaced by the one from the other phone." in texts())
             tapOn(DesignRes.string.cancel)
-            assertEquals(page(CardKind.SHARING), hisModel.pages.last())
+            assertEquals(Page.Setting(CardKind.SHARING), hisModel.pages.stack.last())
             tapOn(Res.string.sharing_show, Res.string.sharing_save_copy)
-            assertEquals(page(CardKind.EXPORT), hisModel.pages.last())
-            pressBack()
-            render()
+            assertEquals(Page.Setting(CardKind.EXPORT), hisModel.pages.stack.last())
+            goBack()
             assertFalse(showsCode())
             assertEquals(emptyList(), relay.calls)
             tapOn(Res.string.sharing_show_code)
             sheScans(code())
             assertEquals(listOf(own), couple.hisEntries(), "until hers comes")
             pass(3.seconds)
-            assertEquals(couple.hers.currentCalendar(), couple.his.currentCalendar())
-            assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), hisModel.pages.toList())
+            assertEquals(couple.hers.changeLog.current(), couple.his.changeLog.current())
+            assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), hisModel.pages.stack.toList())
         }
     }
 
@@ -713,9 +739,9 @@ class PairingScreenshotTest : ScreenshotTests() {
             sheScans(code())
             val held = relay.holdRequests(Call.PUT)
             pass(3.seconds)
-            assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), hisModel.pages.toList())
+            assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), hisModel.pages.stack.toList())
             held.complete(Unit)
-            runBlocking { herModel.sync() }
+            runBlocking { herModel.sync.sync() }
             assertEquals(SharingLine.MATCHED, herModel.line)
         }
 
@@ -752,13 +778,22 @@ class PairingScreenshotTest : ScreenshotTests() {
     private fun AppScene.toTheCode() {
         render()
         tapOn(Res.string.welcome_other_phone)
-        assertEquals(SetupStep.LANGUAGE to Progress(1, 3), newApp.setup!! to newApp.progress(newApp.setup!!))
-        tapOn(Res.string.setup_continue)
-        newApp.chooseDefaultPlace(brooklyn)
+        assertEquals(
+            SetupStep.LANGUAGE to Progress(1, 3),
+            newApp.setup.current!! to newApp.setup.progress(newApp.setup.current!!),
+        )
+        tapOn(DesignRes.string.setup_continue)
+        newApp.locations.chooseDefaultPlace(brooklyn)
         render()
-        assertEquals(SetupStep.WHERE to Progress(2, 3), newApp.setup!! to newApp.progress(newApp.setup!!))
-        tapOn(Res.string.setup_continue)
-        assertEquals(SetupStep.CODE to Progress(3, 3), newApp.setup!! to newApp.progress(newApp.setup!!))
+        assertEquals(
+            SetupStep.WHERE to Progress(2, 3),
+            newApp.setup.current!! to newApp.setup.progress(newApp.setup.current!!),
+        )
+        tapOn(DesignRes.string.setup_continue)
+        assertEquals(
+            SetupStep.CODE to Progress(3, 3),
+            newApp.setup.current!! to newApp.setup.progress(newApp.setup.current!!),
+        )
     }
 
     @Test
@@ -771,9 +806,9 @@ class PairingScreenshotTest : ScreenshotTests() {
             assertEquals(1, planned)
             pass(3.seconds)
         }
-        assertNull(newApp.setup)
-        assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), newApp.pages.toList())
-        assertEquals(herModel.today()?.view, newApp.today()?.view)
+        assertNull(newApp.setup.current)
+        assertEquals<List<Page>>(listOf(Page.Home(Tab.Today)), newApp.pages.stack.toList())
+        assertEquals(herModel.calendar.today()?.view, newApp.calendar.today()?.view)
         assertEquals(0, hisPlatform.askedForReminders)
         assertNull(newApp.offer())
         assertFalse(newApp.flag(Flag.PAST_PERIODS_OFFER))
@@ -785,22 +820,25 @@ class PairingScreenshotTest : ScreenshotTests() {
         hisPlatform.memoryDriver = tourDriver
         drawingApp(newApp, waits = waits) {
             toTheCode()
-            assertEquals(listOf(SetupStep.WELCOME, SetupStep.CODE), newApp.setupSteps)
+            assertEquals(listOf(SetupStep.WELCOME, SetupStep.CODE), newApp.setup.stack)
             val code = code()
             assertFalse(pressBack())
             render()
-            assertEquals(SetupStep.WELCOME, newApp.setup)
+            assertEquals(SetupStep.WELCOME, newApp.setup.current)
             sheScans(code)
             pass(9.seconds)
-            tapOn(Res.string.welcome_start, Res.string.setup_continue)
-            assertEquals(SetupStep.MINHAG to Progress(2, 4), newApp.setup!! to newApp.progress(newApp.setup!!))
-            tapOn(Res.string.setup_continue, Res.string.setup_continue)
-            assertEquals(SetupStep.REMINDERS, newApp.setup)
+            tapOn(Res.string.welcome_start, DesignRes.string.setup_continue)
+            assertEquals(
+                SetupStep.MINHAG to Progress(2, 4),
+                newApp.setup.current!! to newApp.setup.progress(newApp.setup.current!!),
+            )
+            tapOn(DesignRes.string.setup_continue, DesignRes.string.setup_continue)
+            assertEquals(SetupStep.REMINDERS, newApp.setup.current)
         }
         newApp.nextStep()
-        assertEquals(listOf(SetupStep.FINISH), newApp.setupSteps)
-        newApp.endSetup(SetupStep.FINISH)
-        assertNull(newApp.setup)
+        assertEquals(listOf(SetupStep.FINISH), newApp.setup.stack)
+        newApp.setup.endSetup(SetupStep.FINISH)
+        assertNull(newApp.setup.current)
         assertFalse(newApp.viewing)
         assertTrue(newApp.flag(Flag.PAST_PERIODS_OFFER))
     }
@@ -812,15 +850,14 @@ class PairingScreenshotTest : ScreenshotTests() {
             couple.pair(hisModel.shares)
             couple.herSharing.stop()
         }
-        hisModel.syncNow()
+        hisModel.sync.syncNow()
         drawingApp(hisModel, waits = waits) {
             render()
-            assertEquals(SetupStep.WELCOME, hisModel.setup)
+            assertEquals(SetupStep.WELCOME, hisModel.setup.current)
             assertTrue(ended in texts(), "${texts()}")
             tapOn(Res.string.welcome_start)
-            pressBack()
-            render()
-            assertEquals(SetupStep.WELCOME, hisModel.setup)
+            goBack()
+            assertEquals(SetupStep.WELCOME, hisModel.setup.current)
             assertFalse(ended in texts())
         }
     }
@@ -840,12 +877,13 @@ class PairingScreenshotTest : ScreenshotTests() {
         val fresh = appOn(couple.anotherPhone(), couple.clock, hisPlatform, setUp = false)
         val without = CameraPhone(canScan = false)
         val card = { kind: CardKind, model: AppModel, on: Platform ->
-            @Composable { SettingCard(Card(kind), model, on) }
+            @Composable { SettingCard(kind, model, on) }
         }
         val pages: Map<String, @Composable () -> Unit> =
             mapOf(
                 "agree" to card(CardKind.SHARE_AGREE, herModel, camera),
-                "scan" to { CardPage(cardTitle(Card(CardKind.SHARE_AGREE)), {}) { CodeScanner(camera, {}, {}, {}) } },
+                "scan" to
+                    { CardPage(stringResource(CardKind.SHARE_AGREE.title), {}) { CodeScanner(camera, {}, {}, {}) } },
                 "no-camera" to card(CardKind.SHARE_AGREE, herModel, without),
                 "replace" to card(CardKind.SHARE_CODE, hisModel, hisPlatform),
                 "card-code" to card(CardKind.SHARE_CODE, setUpModel(), hisPlatform),

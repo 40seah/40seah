@@ -1,0 +1,17 @@
+{
+  "name": "A spot before the hefsek waits for no answer",
+  "notes": "Synthetic. A sighting on Sunday 29 November 2026, a spot on Wednesday 2 December and a hefsek on Thursday. The spot is not answered and holds nothing; one in the seven days, on Sunday 6 December, waits (ADR 0129).",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2026-11-29", "2026-12-12"],
+  "entries": [
+    { "type": "sighting", "at": "2026-11-29T10:00" },
+    { "type": "shailah", "at": "2026-12-02T10:00", "aboutSpotting": true },
+    { "type": "hefsek", "at": "2026-12-03T15:00" },
+    { "type": "shailah", "at": "2026-12-06T10:00", "aboutSpotting": true }
+  ],
+  "expect": {
+    "cycles": [{ "earliestHefsek": "2026-12-03", "day1": "2026-12-04", "day7": "2026-12-10", "restart": false }],
+    "flags": ["shailah_pending"],
+    "pendingShailahs": ["4"]
+  }
+}

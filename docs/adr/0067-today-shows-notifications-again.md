@@ -1,6 +1,6 @@
 # 0067. Today shows the notifications again
 
-- Status: Accepted
+- Status: Accepted, amended by [0120](0120-a-mikvah-may-be-entered-before-its-night.md)
 - Date: 2026-12-18
 
 ## Context

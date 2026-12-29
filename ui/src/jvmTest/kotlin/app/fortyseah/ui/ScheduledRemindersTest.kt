@@ -1,18 +1,20 @@
 package app.fortyseah.ui
 
 import app.fortyseah.engine.facts.RestState
-import app.fortyseah.engine.place.Place
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
+import app.fortyseah.screenkit.string
 import app.fortyseah.testing.EVERY_BEDIKAH
 import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.add
+import app.fortyseah.testing.at
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
 import app.fortyseah.ui.model.BackupReminders
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.Reminder
 import app.fortyseah.ui.model.ReminderKind
@@ -29,9 +31,8 @@ import app.fortyseah.ui.text.checkOffReminder
 import app.fortyseah.ui.text.recentNotifications
 import app.fortyseah.ui.text.reminderText
 import app.fortyseah.ui.text.scheduledReminders
+import app.fortyseah.zmanim.plusDays
 import kotlinx.coroutines.runBlocking
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toInstant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -45,14 +46,16 @@ import kotlin.time.Instant
 class ScheduledRemindersTest {
     private val clock = TestClock(Instant.parse("2026-12-06T13:00:00Z"))
     private val store = freshStore(clock)
-    private val model = AppModel(store, NoPlatform, clock).also { it.chooseDefaultPlace(brooklyn) }
+    private val model = AppModel(store, NoPlatform, clock).also { it.locations.chooseDefaultPlace(brooklyn) }
 
     private suspend fun schedule() = scheduledReminders(model, uses24HourClock = false, ReminderSpan.ANDROID)
 
     /** A separation on record, with notification details hidden behind [words]. */
     private fun hideDetails(words: String) {
         store.add(sampleSeparation())
-        model.setNotificationPrefs(model.notificationPrefs().copy(discreet = true, discreetText = words))
+        model.settings.setNotificationPrefs(
+            model.settings.notificationPrefs().copy(discreet = true, discreetText = words),
+        )
     }
 
     @Test
@@ -60,7 +63,7 @@ class ScheduledRemindersTest {
         runBlocking {
             store.add(sampleSeparation())
             store.settings.saveBedikahPlan(EVERY_BEDIKAH)
-            model.setNotificationPrefs(everyReminderOn)
+            model.settings.setNotificationPrefs(everyReminderOn)
             val scheduled = schedule()
             val bedikah = scheduled.first { it.reminder.bedikahSlot != null }
             assertNull(scheduled.first { it.reminder.bedikahSlot == null }.done)
@@ -101,8 +104,8 @@ class ScheduledRemindersTest {
         store.settings.saveBedikahPlan(EVERY_BEDIKAH)
         clock.time = history.entries.last().at
         val model = AppModel(store, NoPlatform, clock)
-        model.chooseDefaultPlace(place)
-        model.setNotificationPrefs(prefs)
+        model.locations.chooseDefaultPlace(place)
+        model.settings.setNotificationPrefs(prefs)
         return scheduledReminders(model, false, ReminderSpan.IPHONE) to recentNotifications(model, false)
     }
 
@@ -132,7 +135,7 @@ class ScheduledRemindersTest {
             val status = ReminderText.RestStatus(false, RestState.SeparatedPart(listOf(span)), hefsekDue = false)
             val reminder = Reminder(ReminderKind.REST_STATUS, span.start, status, span.endExclusive)
             val text = reminderText(reminder, NotificationPrefs(), brooklyn.timeZone, false, "Brooklyn")
-            assertEquals("Apart from Friday 4:12 PM to Shabbat 7:15 AM - Brooklyn", text.text)
+            assertEquals("Apart from Friday 4:12\u00A0PM to Shabbos 7:15\u00A0AM - Brooklyn", text.text)
         }
 
     @Test
@@ -206,8 +209,8 @@ class ScheduledRemindersTest {
             at: String,
             ends: String = "2027-02-01T12:00",
         ): Boolean {
-            clock.time = LocalDateTime.parse(at).toInstant(brooklyn.timeZone)
-            return model.mayRemind(LocalDateTime.parse(ends).toInstant(brooklyn.timeZone))
+            clock.time = brooklyn.at(at)
+            return model.reminders.mayRemind(brooklyn.at(ends))
         }
         assertTrue(mayRemind("2027-01-07T12:00"))
         assertFalse(mayRemind("2027-01-07T12:00", ends = "2027-01-07T12:00"), "what it is about is over")
@@ -221,24 +224,24 @@ class ScheduledRemindersTest {
 
     @Test
     fun aPhoneNeedsABackupOnlyForWhatMayStopItsReminders() {
-        assertEquals(emptySet(), model.backupsNeeded(pausesWhenUnused = null, hasNeverSleepingList = false))
-        assertEquals(emptySet(), model.backupsNeeded(pausesWhenUnused = false, hasNeverSleepingList = false))
-        assertEquals(setOf(BackupReminders.PAUSED), model.backupsNeeded(true, hasNeverSleepingList = false))
-        assertEquals(setOf(BackupReminders.SAMSUNG), model.backupsNeeded(false, hasNeverSleepingList = true))
+        assertEquals(emptySet(), model.reminders.backupsNeeded(pausesWhenUnused = null, hasNeverSleepingList = false))
+        assertEquals(emptySet(), model.reminders.backupsNeeded(pausesWhenUnused = false, hasNeverSleepingList = false))
+        assertEquals(setOf(BackupReminders.PAUSED), model.reminders.backupsNeeded(true, hasNeverSleepingList = false))
+        assertEquals(setOf(BackupReminders.SAMSUNG), model.reminders.backupsNeeded(false, hasNeverSleepingList = true))
         model.setFlag(Flag.NEVER_SLEEPING, true)
-        assertEquals(setOf(BackupReminders.PAUSED), model.backupsNeeded(true, hasNeverSleepingList = true))
+        assertEquals(setOf(BackupReminders.PAUSED), model.reminders.backupsNeeded(true, hasNeverSleepingList = true))
     }
 
     @Test
     fun theFirstLineIsTheTitle() {
-        val text = NotificationText("Shabbat\nApart from 4 PM\nHefsek before candles", "Shabbat")
-        assertEquals("Shabbat", text.title)
+        val text = NotificationText("Shabbos\nApart from 4 PM\nHefsek before candles", "Shabbos")
+        assertEquals("Shabbos", text.title)
         assertEquals("Apart from 4 PM Hefsek before candles", text.body)
         assertEquals("", NotificationText("Reminder", "Reminder").body)
     }
 
     private companion object {
         /** A clock time in English. */
-        val TIME = Regex("\\d{1,2}:\\d{2} [AP]M")
+        val TIME = Regex("\\d{1,2}:\\d{2}\\u00A0[AP]M")
     }
 }

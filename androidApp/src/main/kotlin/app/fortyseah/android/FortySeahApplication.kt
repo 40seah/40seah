@@ -2,8 +2,8 @@ package app.fortyseah.android
 
 import android.app.Application
 import app.fortyseah.data.LocalStore
-import app.fortyseah.data.openDriver
 import app.fortyseah.diagnostics.DebugLog
+import app.fortyseah.store.openDriver
 import app.fortyseah.ui.AppModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

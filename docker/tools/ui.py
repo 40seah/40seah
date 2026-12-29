@@ -12,8 +12,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import NamedTuple
 
-APP_ID = "app.fortyseah"
-MODULES = ("ui", "design", "zmanim-ui", "diagnostics")
+MODULES = ("ui", "design", "calendar-ui", "zmanim-ui", "diagnostics", "shell", "luach-ui")
 VALUES_DIR = {"en": "values", "he": "values-he", "yi": "values-yi"}
 LANG_OF_LOCALE = {"iw": "he", "he": "he", "ji": "yi", "yi": "yi"}
 PLACEHOLDER = re.compile(r"%(\d+\$)?[sd]")
@@ -98,7 +97,7 @@ def screen_nodes() -> list[Node]:
 
 def target(args: list[str]) -> Node:
     root = Path(os.environ["WORKTREE"])
-    lang = app_lang(adb("shell", "cmd", "locale", "get-app-locales", APP_ID))
+    lang = app_lang(adb("shell", "cmd", "locale", "get-app-locales", os.environ["APP_ID"]))
     return find(screen_nodes(), resolve(args[0], load_strings(root, lang)), int(args[1]) if len(args) > 1 else 0)
 
 

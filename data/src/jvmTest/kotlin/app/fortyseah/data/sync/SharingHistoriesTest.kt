@@ -539,7 +539,11 @@ private class History(
             }
 
             else -> {
-                "the calendars differ".takeIf { her.store.currentCalendar() != viewer.phone.store.currentCalendar() }
+                "the calendars differ".takeIf {
+                    her.store.changeLog.current() !=
+                        viewer.phone.store.changeLog
+                            .current()
+                }
             }
         }
     }

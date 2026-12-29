@@ -1,20 +1,31 @@
 package app.fortyseah.ui
 
 import app.fortyseah.data.slot
+import app.fortyseah.design.res.day_number
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
+import app.fortyseah.engine.rules.PresetId
+import app.fortyseah.engine.rules.Presets
+import app.fortyseah.screenkit.AppScene
+import app.fortyseah.screenkit.composed
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.testing.EVERY_BEDIKAH
+import app.fortyseah.testing.History
 import app.fortyseah.testing.days147
 import app.fortyseah.ui.model.ReminderKind
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.bedikos_day
 import app.fortyseah.ui.res.bedikos_keep
 import app.fortyseah.ui.res.bedikos_leave_out
 import app.fortyseah.ui.res.bedikos_required
+import app.fortyseah.ui.res.missing_bedikah_moves
+import app.fortyseah.ui.res.missing_bedikah_recount
+import app.fortyseah.ui.res.morning_bedikah
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.section_reminders
 import app.fortyseah.ui.text.slotName
+import app.fortyseah.ui.today.MissingBedikahDialog
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -29,12 +40,13 @@ class BedikosCardTest {
     private val notifications = string(ReminderKind.BEDIKAH.title)
     private val required = string(Res.string.bedikos_required)
 
-    /** The card of [model] on screen while [act] works it. */
+    /** The [card] of [model] on screen while [act] works it. */
     private fun onCard(
         model: AppModel,
+        card: CardKind = CardKind.BEDIKOS,
         act: AppScene.() -> Unit,
     ) {
-        model.open(Card(CardKind.BEDIKOS))
+        model.pages.open(card)
         drawnStill(model, act = act)
     }
 
@@ -44,7 +56,7 @@ class BedikosCardTest {
         time: BedikahTime,
     ) {
         val slot = composed { keep -> keep(slotName(time.slot)) }
-        tapIcon(string(DesignRes.string.two_parts, string(Res.string.bedikos_day, "$day"), slot))
+        tapIcon(string(DesignRes.string.two_parts, string(DesignRes.string.day_number, "$day"), slot))
     }
 
     @Test
@@ -53,18 +65,18 @@ class BedikosCardTest {
         onCard(model) {
             assertFalse(notifications in texts())
             tap(reminders)
-            assertEquals(BedikahPlan.START, model.halachic().bedikos)
+            assertEquals(BedikahPlan.START, model.settings.halachic().bedikos)
             assertEquals(setOf(1, 7), BedikahPlan.START.times.keys)
             // The phone's own reminders are a second switch, still off.
-            assertFalse(model.notificationPrefs().on(ReminderKind.BEDIKAH))
+            assertFalse(model.settings.notificationPrefs().on(ReminderKind.BEDIKAH))
             tap(notifications)
-            assertTrue(model.notificationPrefs().on(ReminderKind.BEDIKAH))
+            assertTrue(model.settings.notificationPrefs().on(ReminderKind.BEDIKAH))
             tap(reminders)
-            assertEquals(BedikahPlan.NONE, model.halachic().bedikos)
+            assertEquals(BedikahPlan.NONE, model.settings.halachic().bedikos)
             assertFalse(notifications in texts())
             // Turned on again, the phone's start off again.
             tap(reminders)
-            assertFalse(model.notificationPrefs().on(ReminderKind.BEDIKAH))
+            assertFalse(model.settings.notificationPrefs().on(ReminderKind.BEDIKAH))
         }
     }
 
@@ -73,7 +85,7 @@ class BedikosCardTest {
         val model = sampleModel(now, days147())
         onCard(model) {
             repeat(2) { tap(reminders) }
-            assertEquals(days147(), model.halachic().bedikos)
+            assertEquals(days147(), model.settings.halachic().bedikos)
         }
     }
 
@@ -88,12 +100,22 @@ class BedikosCardTest {
         }
 
     @Test
+    fun theNotificationsPageHasTheMorningTimeWhereABedikahIsBestThen() =
+        listOf(PresetId.CHASSIDISH to false, PresetId.MORDECHAI_WILLIG to true).forEach { (preset, shown) ->
+            val model = sampleModel(now)
+            model.settings.choosePreset(preset)
+            onCard(model, CardKind.NOTIFICATIONS) {
+                assertEquals(shown, string(Res.string.morning_bedikah) in texts(), "$preset")
+            }
+        }
+
+    @Test
     fun aSwitchNotShownDoesNotCountAsAReminderOn() {
         val model = sampleModel(now)
-        model.setNotificationPrefs(everyReminderOff.turned(ReminderKind.BEDIKAH, true))
-        assertTrue(model.notificationPrefs().allOff)
-        model.remindOfBedikos(BedikahPlan.START)
-        assertFalse(model.notificationPrefs().allOff)
+        model.settings.setNotificationPrefs(everyReminderOff.turned(ReminderKind.BEDIKAH, true))
+        assertTrue(model.settings.notificationPrefs().allOff)
+        model.settings.remindOfBedikos(BedikahPlan.START)
+        assertFalse(model.settings.notificationPrefs().allOff)
     }
 
     @Test
@@ -106,10 +128,21 @@ class BedikosCardTest {
             tick(1, BedikahTime.BEFORE_SUNSET)
             assertTrue(required in texts())
             tap(string(Res.string.bedikos_keep))
-            assertEquals(listOf(BedikahTime.BEFORE_SUNSET), model.halachic().bedikos.on(1))
+            assertEquals(
+                listOf(BedikahTime.BEFORE_SUNSET),
+                model.settings
+                    .halachic()
+                    .bedikos
+                    .on(1),
+            )
             tick(1, BedikahTime.BEFORE_SUNSET)
             tap(string(Res.string.bedikos_leave_out))
-            assertFalse(1 in model.halachic().bedikos.times)
+            assertFalse(
+                1 in
+                    model.settings
+                        .halachic()
+                        .bedikos.times,
+            )
             // A day between is left out with no word, and so is day 1 once it is out.
             BedikahTime.entries.forEach { tick(4, it) }
             assertFalse(required in texts())
@@ -124,6 +157,37 @@ class BedikosCardTest {
             assertFalse(required in texts())
             assertFalse(notifications in texts())
         }
-        assertEquals(BedikahPlan.NONE, model.halachic().bedikos)
+        assertEquals(BedikahPlan.NONE, model.settings.halachic().bedikos)
+    }
+
+    @Test
+    fun theMissedBedikahQuestionSaysWhatFollowsForThatDay() {
+        // Synthetic: under General Ashkenazi, day 1 missed only moves mikvah night, and day 7 starts the count again.
+        val general = Presets.of(PresetId.GENERAL_ASHKENAZI).copy(bedikos = EVERY_BEDIKAH)
+        val moves = string(Res.string.missing_bedikah_moves)
+        val again = string(Res.string.missing_bedikah_recount)
+        val h =
+            History().apply {
+                sighting("2027-01-03T10:00")
+                hefsek("2027-01-07T15:00")
+            }
+
+        fun checkSays(
+            says: String,
+            now: String,
+        ) {
+            val asked = checkNotNull(h.status(now, general).missingBedikah)
+            val said = textsDrawn { MissingBedikahDialog(asked, general.separation) {} }
+            assertEquals(
+                listOf(says),
+                listOf(moves, again).filter { line ->
+                    said.any { line in it }
+                },
+                "day ${asked.day}",
+            )
+        }
+        checkSays(moves, "2027-01-09T12:00")
+        h.bedikah("2027-01-08T09:00")
+        checkSays(again, "2027-01-15T12:00")
     }
 }

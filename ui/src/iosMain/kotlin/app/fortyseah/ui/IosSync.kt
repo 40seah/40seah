@@ -36,7 +36,7 @@ internal object IosSync {
             checkNotNull(task)
             // First, so that there is a next one even if iOS ends this one.
             planAhead()
-            val sync = model.syncInBackground()
+            val sync = model.sync.syncInBackground()
             task.expirationHandler = { sync.cancel() }
             sync.invokeOnCompletion { task.setTaskCompletedWithSuccess(it == null) }
         }

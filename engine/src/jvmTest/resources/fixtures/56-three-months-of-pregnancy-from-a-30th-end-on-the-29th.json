@@ -1,0 +1,17 @@
+{
+  "name": "Three months of pregnancy from a mikvah night of the 30th end on the 29th, though that month has a 30th",
+  "notes": "Synthetic. The last mikvah night was 30 Av 5784, so vestos stop from the night of 29 Cheshvan 5785 (29 November 2024) (ADR 0105). No onah of 29 Cheshvan is kept, though the last sighting was on 29 Tishrei. Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "range": ["2024-11-30", "2024-12-03"],
+  "entries": [
+    { "type": "sighting", "at": "2024-08-22T10:00" },
+    { "type": "hefsek", "at": "2024-08-26T13:00" },
+    { "type": "mikvah", "at": "2024-09-02T21:30" },
+    { "type": "pregnancy", "at": "2024-10-01T10:00" },
+    { "type": "sighting", "at": "2024-10-31T10:00" }
+  ],
+  "expect": {
+    "onahs": {},
+    "onahsComplete": true
+  }
+}

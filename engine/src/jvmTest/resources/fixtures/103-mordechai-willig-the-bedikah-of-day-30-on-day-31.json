@@ -1,0 +1,20 @@
+{
+  "name": "R. Mordechai Willig: separated from day 30 until a bedikah on day 31",
+  "notes": "Synthetic. Day 30 of 3 January is 1 February. She is separated after its onah until the bedikah on day 31 (Am Mordechai 24, p. 123). Checked by hand.",
+  "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
+  "settings": { "preset": "mordechai-willig" },
+  "range": ["2027-02-01", "2027-03-15"],
+  "entries": [
+    { "type": "sighting", "at": "2027-01-03T10:00" },
+    { "type": "hefsek", "at": "2027-01-07T15:00" },
+    { "type": "mikvah", "at": "2027-01-14T21:00" },
+    { "type": "bedikah", "at": "2027-02-02T10:00" }
+  ],
+  "expect": {
+    "onahs": {
+      "day of 2027-02-01": ["beinonis30", "hachodesh"]
+    },
+    "onahsComplete": true,
+    "separatedBy": { "2027-02-01T12:00": "onah", "2027-02-01T20:00": "onah", "2027-02-02T11:00": null }
+  }
+}

@@ -10,17 +10,20 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.ImeAction
+import app.fortyseah.design.parts.MainButton
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.QuietButton
+import app.fortyseah.design.parts.SaveFileButton
+import app.fortyseah.design.parts.SecretField
+import app.fortyseah.design.parts.SectionTitle
 import app.fortyseah.design.res.file_working
+import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.ui.AppModel
+import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.ImportResult
-import app.fortyseah.ui.Platform
+import app.fortyseah.ui.PhoneFiles
 import app.fortyseah.ui.model.NewPassphrase
-import app.fortyseah.ui.parts.MainButton
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.QuietButton
-import app.fortyseah.ui.parts.SaveFileButton
-import app.fortyseah.ui.parts.SecretField
-import app.fortyseah.ui.parts.SectionTitle
+import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.export_explain
 import app.fortyseah.ui.res.export_mismatch
@@ -30,6 +33,7 @@ import app.fortyseah.ui.res.export_save
 import app.fortyseah.ui.res.export_short
 import app.fortyseah.ui.res.import_choose
 import app.fortyseah.ui.res.import_done
+import app.fortyseah.ui.res.import_done_minhag
 import app.fortyseah.ui.res.import_explain
 import app.fortyseah.ui.res.import_not_file
 import app.fortyseah.ui.res.import_restore
@@ -48,7 +52,7 @@ import app.fortyseah.design.res.Res as DesignRes
 @Composable
 fun ExportChoices(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneFiles,
 ) {
     val passphrase = remember { TextFieldState() }
     val repeat = remember { TextFieldState() }
@@ -71,7 +75,7 @@ fun ExportChoices(
     )
     SaveFileButton(
         stringResource(Res.string.export_save),
-        { model.exportName() to model.exportFile(typed.passphrase) },
+        { model.records.exportName() to model.records.exportFile(typed.passphrase) },
         platform::saveFile,
         enabled = typed.ready,
     ) {
@@ -87,7 +91,7 @@ fun ExportChoices(
 @Composable
 private fun RestoreFromFile(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneFiles,
 ) {
     val scope = rememberCoroutineScope()
     // The chosen file is not kept across a turn of the phone: choosing it again is quick.
@@ -106,9 +110,9 @@ private fun RestoreFromFile(
             val bytes = file ?: return@MainButton
             working = true
             scope.launch {
-                result = model.importFile(bytes, passphrase.text.toString())
+                result = model.records.importFile(bytes, passphrase.text.toString())
                 working = false
-                if (result == ImportResult.DONE) {
+                if (result?.restored == true) {
                     file = null
                     passphrase.clearText()
                 }
@@ -116,12 +120,18 @@ private fun RestoreFromFile(
         }, enabled = passphrase.text.isNotEmpty() && !working, afterFields = true)
     }
     if (working) Note(stringResource(DesignRes.string.file_working))
-    result?.let { Note(stringResource(importText(it))) }
+    result?.let {
+        val preset = model.rememberHalachic().preset
+        // Custom's name in the list says what it is too, which does not fit in a sentence.
+        val name = if (preset == PresetId.CUSTOM) stringResource(CardKind.CUSTOM.title) else presetName(preset)
+        Note(stringResource(importText(it), name))
+    }
 }
 
 private fun importText(result: ImportResult): StringResource =
     when (result) {
         ImportResult.DONE -> Res.string.import_done
+        ImportResult.DONE_WITH_ANOTHER_MINHAG -> Res.string.import_done_minhag
         ImportResult.WRONG_PASSPHRASE -> Res.string.import_wrong
         ImportResult.NOT_A_FILE -> Res.string.import_not_file
         ImportResult.TOO_NEW -> Res.string.import_too_new

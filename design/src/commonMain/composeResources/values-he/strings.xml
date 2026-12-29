@@ -5,37 +5,29 @@
     <string name="cancel">ביטול</string>
     <string name="ok">אישור</string>
     <string name="back">חזרה</string>
+    <string name="clear">ניקוי</string>
+    <string name="remove">הסרה</string>
+    <string name="add">הוספה</string>
     <string name="skip">דילוג</string>
+    <string name="show">הצגה</string>
+    <string name="hide">הסתרה</string>
     <string name="step_of">%1$s מתוך %2$s</string>
     <string name="increase">הגדלה</string>
     <string name="decrease">הקטנה</string>
     <string name="tab_today">היום</string>
+    <string name="tonight">הלילה</string>
+    <string name="day_number">יום %1$s</string>
     <string name="go_to_date">מעבר לתאריך</string>
 
     <!-- Dates and times. hebrew_numerals is a switch read by the code, not shown. -->
     <string name="hebrew_numerals">true</string>
-    <string name="am">לפנה״צ</string>
-    <string name="pm">אחה״צ</string>
+    <string name="am">%1$s\u00A0לפנה״צ</string>
+    <string name="pm">%1$s\u00A0אחה״צ</string>
+    <string name="value_passed">עבר</string>
     <string name="date_line">%1$s · %2$s</string>
     <string name="hebrew_date">%1$s %2$s</string>
-    <string name="date_short">%1$s, %3$s ב%2$s</string>
+    <string name="date_day_month">%2$s ב%1$s</string>
     <string name="two_parts">%1$s, %2$s</string>
-    <string name="adar_one">אדר א׳</string>
-    <string-array name="hebrew_months">
-        <item>ניסן</item>
-        <item>אייר</item>
-        <item>סיון</item>
-        <item>תמוז</item>
-        <item>אב</item>
-        <item>אלול</item>
-        <item>תשרי</item>
-        <item>חשון</item>
-        <item>כסלו</item>
-        <item>טבת</item>
-        <item>שבט</item>
-        <item>אדר</item>
-        <item>אדר ב׳</item>
-    </string-array>
     <string-array name="weekdays">
         <item>יום שני</item>
         <item>יום שלישי</item>
@@ -85,10 +77,23 @@
     <string name="month_year">%1$s %2$s</string>
     <string name="months_span">%1$s – %2$s %3$s</string>
     <string name="span_two">%1$s – %2$s</string>
+    <string name="weekday_time">%1$s %2$s</string>
+    <string name="night_of">%1$s בלילה</string>
+    <string name="motzei_shabbos">מוצאי שבת</string>
+
+    <!-- The times the calendar counts by, and when Shabbos or Yom Tov ends -->
+    <!-- KosherKotlin's names (ZmanType), but for Havdalah, which it has none for (ADR 0121) -->
+    <string name="zman_nightfall">צאת הכוכבים</string>
+    <string name="zman_candle_lighting">הדלקת נרות</string>
+    <string name="zman_havdalah">הבדלה</string>
 
     <string name="value_on">מופעל</string>
     <string name="value_off">כבוי</string>
     <string name="file_working">מעבד…</string>
     <string name="file_saved">נשמר.</string>
     <string name="file_not_saved">הקובץ לא נשמר.</string>
+
+    <!-- A first run’s steps -->
+    <string name="setup_continue">המשך</string>
+    <string name="setup_later_in_settings">אפשר לשנות זאת אחר כך בהגדרות.</string>
 </resources>

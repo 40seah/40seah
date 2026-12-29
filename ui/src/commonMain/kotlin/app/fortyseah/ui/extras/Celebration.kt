@@ -17,13 +17,13 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.translate
+import app.fortyseah.design.parts.FloatingNote
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.LocalReduceMotion
+import app.fortyseah.design.theme.color
 import app.fortyseah.ui.model.status
-import app.fortyseah.ui.parts.FloatingNote
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.celebration
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.LocalReduceMotion
-import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI

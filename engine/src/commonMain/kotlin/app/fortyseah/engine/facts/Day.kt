@@ -3,8 +3,8 @@ package app.fortyseah.engine.facts
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.VesesOnah
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.civilDays
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.civilDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.time.Instant
@@ -63,7 +63,7 @@ sealed interface WhyLine {
     ) : WhyLine
 }
 
-/** An onah on the day card, with its exact times and every reason for it. */
+/** An onah on the day card, with every reason for it and its times to the minute, on their strict side (ADR 0126). */
 data class OnahDetail(
     val onah: Onah,
     val start: Instant,
@@ -136,8 +136,8 @@ internal fun onahsOn(
         }.map {
             OnahDetail(
                 it.slot.onah,
-                it.start,
-                it.end,
+                it.told.start,
+                it.told.endExclusive,
                 whyLines(it, entryDate),
                 it.isApproximate,
                 it.startsSoonerHere,

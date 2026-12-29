@@ -1,8 +1,8 @@
 package app.fortyseah.engine.rules
 
-import app.fortyseah.engine.time.Dawn
-import app.fortyseah.engine.time.TimeRules
-import app.fortyseah.engine.time.validOrNull
+import app.fortyseah.zmanim.Dawn
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.validOrNull
 
 /**
  * The topics of the Custom page, each a heading over its rules, in the order the page lists them. Its times are in
@@ -30,7 +30,7 @@ class Rule internal constructor(
     val options: List<String>,
     private val read: (HalachicSettings) -> String,
     private val write: (HalachicSettings, String) -> HalachicSettings,
-    /** The open question its default awaits: set only by her rav's answer, and off the Custom page (ADR 0087). */
+    /** The question it leaves to her rav, if any: set only by his answer, and off the Custom page (ADR 0087). */
     val question: RavQuestion? = null,
 ) {
     fun value(settings: HalachicSettings): String = read(settings)
@@ -187,6 +187,9 @@ object SettingsCodec {
             hachodesh.choice<Kept>("yom-hachodesh-carried", {
                 it.yomHachodeshDuringFlow
             }, { r, v -> r.copy(yomHachodeshDuringFlow = v) }),
+            hachodesh.choice<Kept>("outside-her-cycles", {
+                it.outsideHerCycles
+            }, { r, v -> r.copy(outsideHerCycles = v) }),
             hachodesh.choice<MissingMonthDay>("missing-30th", {
                 it.yomHachodeshMissingDay
             }, { r, v -> r.copy(yomHachodeshMissingDay = v) }),
@@ -200,6 +203,9 @@ object SettingsCodec {
                 { r, v -> r.copy(kavuaUprooting = v) },
                 RavQuestion.UPROOTING_WITHOUT_BEDIKAH,
             ),
+            ves.choice<KavuaAfterChanges>("kavua-after-changes", {
+                it.kavuaAfterChanges
+            }, { r, v -> r.copy(kavuaAfterChanges = v) }),
             ves.choice<WeekdayVest>("weekday-vest", {
                 it.weekdayVest
             }, { r, v -> r.copy(weekdayVest = v) }, RavQuestion.WEEKDAY_VEST),
@@ -293,11 +299,11 @@ object SettingsCodec {
      * value that does not parse or is out of range throws [IllegalArgumentException].
      */
     fun decode(values: Map<String, String>): HalachicSettings {
-        val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.DEFAULT
+        val preset = values[PRESET]?.let { PresetId.of(it) } ?: PresetId.UNSTORED
         if (preset != PresetId.CUSTOM) return Presets.of(preset)
-        // A base this version does not know falls back to the default, and the rules she did not edit take its
+        // A base this version does not know falls back as if none were stored, and the rules she did not edit take its
         // values. An unknown preset still throws: its rules cannot be guessed.
-        val base = values[BASE]?.let(PresetId::ofOrNull)?.takeIf { it in PresetId.bases } ?: PresetId.DEFAULT
+        val base = values[BASE]?.let(PresetId::ofOrNull)?.takeIf { it in PresetId.bases } ?: PresetId.UNSTORED
         return withValues(Presets.custom(base)) { values[it.key] }
     }
 }

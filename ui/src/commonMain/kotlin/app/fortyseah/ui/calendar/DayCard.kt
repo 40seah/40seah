@@ -1,69 +1,47 @@
 package app.fortyseah.ui.calendar
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import app.fortyseah.calendar.ui.DayFrame
+import app.fortyseah.design.parts.BottomSheet
+import app.fortyseah.design.parts.FoldingRow
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.RowsCard
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.text.shortDateText
+import app.fortyseah.design.text.timeText
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.engine.facts.Action
-import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.ui.DayState
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.TickState
-import app.fortyseah.ui.model.keyRows
 import app.fortyseah.ui.model.status
-import app.fortyseah.ui.parts.BottomSheet
-import app.fortyseah.ui.parts.DetailText
-import app.fortyseah.ui.parts.FoldingRow
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Note
 import app.fortyseah.ui.parts.RoundButton
-import app.fortyseah.ui.parts.RowsCard
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.pagePadding
-import app.fortyseah.ui.place.placeLabel
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.bedikah_not_checked
 import app.fortyseah.ui.res.day_bedikos
 import app.fortyseah.ui.res.day_counts
 import app.fortyseah.ui.res.day_entries
 import app.fortyseah.ui.res.day_intervals
-import app.fortyseah.ui.res.day_next
-import app.fortyseah.ui.res.day_previous
 import app.fortyseah.ui.res.day_times
 import app.fortyseah.ui.res.entry_mikvah_shailah_open
 import app.fortyseah.ui.res.onah_sooner_here
 import app.fortyseah.ui.res.times_approximate
 import app.fortyseah.ui.res.why
-import app.fortyseah.ui.text.answerState
-import app.fortyseah.ui.text.dayTitleText
 import app.fortyseah.ui.text.onahName
 import app.fortyseah.ui.text.onahReasons
 import app.fortyseah.ui.text.onahTimes
-import app.fortyseah.ui.text.shortDateText
+import app.fortyseah.ui.text.shailahState
 import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.text.textInPlace
-import app.fortyseah.ui.text.timeText
 import app.fortyseah.ui.text.typeName
-import app.fortyseah.ui.theme.Sizes
-import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.layoutIsRtl
-import app.fortyseah.ui.theme.swipeToMove
 import app.fortyseah.ui.today.tickValue
-import app.fortyseah.ui.zmanim.ZmanRows
+import app.fortyseah.zmanim.ui.ZmanRows
+import app.fortyseah.zmanim.ui.model.keyRows
+import app.fortyseah.zmanim.ui.place.placeLabel
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -91,38 +69,11 @@ internal fun DayCardContent(
     onOpenEntry: (String) -> Unit,
     onTick: (BedikahTick) -> Unit = {},
 ) {
-    val rtl = layoutIsRtl()
-    val previous = stringResource(Res.string.day_previous)
-    val next = stringResource(Res.string.day_next)
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .swipeToMove(day.date, rtl, onMove)
-            .semantics {
-                customActions =
-                    listOf(
-                        CustomAccessibilityAction(previous) {
-                            onMove(-1)
-                            true
-                        },
-                        CustomAccessibilityAction(next) {
-                            onMove(1)
-                            true
-                        },
-                    )
-            }.pagePadding(),
-        verticalArrangement = Arrangement.spacedBy(Space.Large),
-    ) {
-        Row(Modifier.padding(horizontal = Space.Tight), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.Tight)) {
-                Text(
-                    dayTitleText(day.date, day.hebrewDate),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.semantics { heading() },
-                )
-                day.status?.let { DetailText(statusText(it, day.place)) }
-            }
+    DayFrame(
+        day.calendarDay,
+        onMove,
+        status = day.status?.let { statusText(it, day.place) },
+        button = {
             if (!day.isFuture) {
                 val label = typeName(day.action.type)
                 RoundButton(
@@ -133,7 +84,8 @@ internal fun DayCardContent(
                     diameter = Sizes.SmallRoundButton,
                 )
             }
-        }
+        },
+    ) {
         if (day.onahs.isNotEmpty()) {
             val why = stringResource(Res.string.why)
             RowsCard {
@@ -153,10 +105,10 @@ internal fun DayCardContent(
             if (day.entries.isNotEmpty()) {
                 Section(stringResource(Res.string.day_entries)) {
                     day.entries.forEach { e ->
-                        // Tapping an entry opens it to change or delete. A shailah says whether it was answered.
+                        // Tapping an entry opens it to change or delete.
                         ListRow(
                             typeName(e.type),
-                            detail = if (e.type == EntryType.SHAILAH) answerState(e.shailahOutcome) else null,
+                            detail = shailahState(e, waits = e.id in day.openShailahs),
                             value =
                                 if (e.type.hasTime) {
                                     textInPlace(timeText(e.at, e.place.timeZone), e.place)
@@ -174,8 +126,8 @@ internal fun DayCardContent(
                         ListRow(
                             slotName(tick.slot),
                             value = tickValue(tick) ?: stringResource(Res.string.bedikah_not_checked),
-                            // A day ahead cannot be checked off yet.
-                            onClick = { onTick(tick) }.takeUnless { day.isFuture && tick.state == TickState.OPEN },
+                            // One that may not begin yet cannot be checked off.
+                            onClick = { onTick(tick) }.takeUnless { day.bedikosAhead && tick.state == TickState.OPEN },
                         )
                     }
                 }

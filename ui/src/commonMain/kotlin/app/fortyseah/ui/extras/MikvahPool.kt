@@ -16,7 +16,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -28,70 +27,40 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.sayChanges
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.LocalReduceMotion
+import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.color
+import app.fortyseah.design.theme.motion
+import app.fortyseah.shell.AboutChoices
+import app.fortyseah.shell.PhoneApp
 import app.fortyseah.ui.CardKind
-import app.fortyseah.ui.Platform
-import app.fortyseah.ui.REPOSITORY
-import app.fortyseah.ui.model.WhatsNew
-import app.fortyseah.ui.model.release
+import app.fortyseah.ui.changelogs
 import app.fortyseah.ui.model.status
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.linkOpener
-import app.fortyseah.ui.parts.sayChanges
-import app.fortyseah.ui.repositoryFile
 import app.fortyseah.ui.res.Res
-import app.fortyseah.ui.res.about_license
-import app.fortyseah.ui.res.about_privacy
-import app.fortyseah.ui.res.about_source
-import app.fortyseah.ui.res.about_version
 import app.fortyseah.ui.res.pool_count
 import app.fortyseah.ui.res.pool_full
-import app.fortyseah.ui.res.whats_new
 import app.fortyseah.ui.settings.CardRow
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.LocalReduceMotion
-import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
-import app.fortyseah.ui.theme.motion
-import app.fortyseah.ui.today.WhatsNewSheet
 import org.jetbrains.compose.resources.stringResource
 
 /** The seah of water a mikvah needs, and the taps on the version that fill the pool. */
 const val SEAH = 40
 
-private val LINKS =
-    listOf(
-        Res.string.about_source to REPOSITORY,
-        Res.string.about_privacy to repositoryFile("PRIVACY.md"),
-    )
-
-/**
- * About, whose [onReport] opens Report a problem. Each tap on the version pours one seah into a small pool; at [SEAH] it
- * ripples. Nothing is kept.
- */
+/** About, with a small pool that each tap on the version pours one seah into; at [SEAH] it ripples. Nothing is kept. */
 @Composable
-fun AboutChoices(
-    platform: Platform,
+fun AboutCard(
+    platform: PhoneApp,
     onReport: () -> Unit,
 ) {
     var seah by remember { mutableIntStateOf(0) }
-    var whatsNew by remember { mutableStateOf(false) }
-    val open = linkOpener()
-    Section(null) {
-        ListRow(
-            stringResource(Res.string.about_version),
-            value = platform.appVersion,
-            onClick = { if (seah < SEAH) seah++ },
-            opens = false,
-        )
-        if (platform.release.isNotEmpty()) ListRow(stringResource(Res.string.whats_new), onClick = { whatsNew = true })
-        CardRow(CardKind.REPORT, onClick = onReport)
-        LINKS.forEach { (title, url) -> ListRow(stringResource(title), onClick = { val _ = open(url) }) }
-    }
-    Note(stringResource(Res.string.about_license))
-    if (seah > 0) MikvahPool(seah)
-    if (whatsNew) WhatsNewSheet(WhatsNew(platform.release)) { whatsNew = false }
+    AboutChoices(
+        platform,
+        changelogs,
+        report = { CardRow(CardKind.REPORT, onClick = onReport) },
+        onVersion = { if (seah < SEAH) seah++ },
+    ) { if (seah > 0) MikvahPool(seah) }
 }
 
 /** A pool [seah] fortieths full, with its count below, or a ripple and the full line at [SEAH]. */

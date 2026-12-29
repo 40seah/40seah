@@ -1,8 +1,10 @@
 # 0028. Chassidish replaces Standard Ashkenazi as the preset
 
 - Status: Accepted; the settings it adds are fixed in code by [0031](0031-booklet-rules-fixed-in-code.md);
-  amended by [0041](0041-presets-as-layers-bneh-beisecha.md), with the sources in
-  [docs/presets/chassidish.md](../presets/chassidish.md)
+  amended by [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md) and
+  [0041](0041-presets-as-layers-bneh-beisecha.md), with the sources in
+  [docs/presets/chassidish.md](../presets/chassidish.md), and by
+  [0145](0145-a-preset-by-rav-willig-under-general-ashkenazi.md), which makes whether a vest kavua comes back a setting
 - Date: 2026-12-13
 
 ## Context
@@ -21,10 +23,9 @@ differed, and seven behaviours were missing or differed.
   backup or export that holds it loads with no migration. The earlier values stay in git history and in the onah
   research, so a non-chassidic preset can come back later as a preset of its own.
 - **Six values change** (booklet pages): or zarua before day 31 on (p. 79; the booklet gives day 31 as the view of
-  "some" and "many" authorities, so this is for the rav to confirm); yom hachodesh that fell during a later flow is
-  carried a month (pp. 85 and 91); the onah restricts affection as well as relations (p. 63); vestos stop in
-  pregnancy from three months (p. 75); after a birth there are none for 24 months (p. 75); and no vest kavua is set
-  within 24 months of a birth (p. 75).
+  "some" and "many" authorities); yom hachodesh that fell during a later flow is carried a month (pp. 85 and 91); the
+  onah restricts affection as well as relations (p. 63); vestos stop in pregnancy from three months (p. 75); after a
+  birth there are none for 24 months (p. 75); and no vest kavua is set within 24 months of a birth (p. 75).
 - **Seven behaviours**, four of them new settings:
   1. A sighting while vestos are stopped (pregnancy from three months, the 24 months after a birth) counts "only as
      an irregular period" (p. 75): niddah as usual, its own onah beinonis, haflagah and yom hachodesh, never toward
@@ -52,13 +53,11 @@ differed, and seven behaviours were missing or differed.
      its third date passes. `Kavua.uprootedFrom` says when, so the Vest kavua card shows it uprooted only once that
      time has passed. A fix, with no setting.
 - **Where the source is credited.** This record is the one home for the source, with the page for each value;
-  `Presets.chassidish` points here. Nothing in the app names the booklet or a reviewer until the owner and the rav
-  agree on the wording. The booklet's title says what the app is for, so it is never shown on a locked phone, in a
-  notification or in a file name.
+  `Presets.chassidish` points here. Nothing in the app names the booklet or a reviewer until the wording is agreed. The
+  booklet's title says what the app is for, so it is never shown on a locked phone, in a notification or in a file name.
 - **Test cases** are the booklet's own worked examples as golden fixtures 09 to 19 (Appendix A, examples 1 to 5;
-  Appendix B, examples 1 to 3; the sample chart, with the hefsek after and before the monthly date), with unit tests
-  for the rules it states without a history. The rav's review of these fixtures is the acceptance test for the
-  preset.
+  Appendix B, examples 1 to 3; the sample chart, with the hefsek after and before the monthly date), with unit tests for
+  the rules it states without a history.
 
 ## Consequences
 
@@ -69,10 +68,7 @@ differed, and seven behaviours were missing or differed.
 - `SettingsTest.theChassidishDefaultsAreUnchangedByThisRelease` lists every value of the preset, so no default
   moves without the test, and the pull request, saying so.
 - Rules 3, 6 and 7 change the vestos of a history that already has a vest kavua.
-- Open for the rav: or zarua before day 31; whether a sighting while vestos are stopped brings onah beinonis (it
-  does here, as the cautious reading); whether a flag is enough for equal intervals in mixed onahs; whether "no
-  hefsek yet" is the right test for a flow that has not stopped; rules 6 and 7 as read from Appendix B; whether
-  dates in the first three months of a pregnancy count as misses of a kavua of a date (they do here, as before:
-  only dates once vestos stop are skipped); and how he wishes to be credited.
+- A sighting while vestos are stopped brings onah beinonis, as the cautious reading. Dates in the first three months of
+  a pregnancy count as misses of a kavua of a date, as before: only dates once vestos stop are skipped.
 - Followers of Shulchan Aruch Harav are sent to a rav for the interval count (p. 65); they need a preset of their
   own later.

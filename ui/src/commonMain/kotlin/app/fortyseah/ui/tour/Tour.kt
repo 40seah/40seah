@@ -28,25 +28,31 @@ import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventDispatcherOwner
 import androidx.navigationevent.compose.rememberNavigationEventState
+import app.fortyseah.design.parts.Explained
+import app.fortyseah.design.parts.FillOrScroll
+import app.fortyseah.design.parts.IconAction
+import app.fortyseah.design.parts.MainButton
+import app.fortyseah.design.parts.Showcase
+import app.fortyseah.design.parts.ShowcaseState
+import app.fortyseah.design.parts.StepPager
+import app.fortyseah.design.parts.StepTitle
+import app.fortyseah.design.parts.pageSides
+import app.fortyseah.design.parts.rememberPastDoubleTap
+import app.fortyseah.design.parts.rememberShowcase
+import app.fortyseah.design.parts.scrollingPage
+import app.fortyseah.design.parts.wholePage
+import app.fortyseah.design.res.setup_continue
+import app.fortyseah.design.text.shortDateText
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.LocalReduceMotion
+import app.fortyseah.design.theme.Sizes
+import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.motion
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.ui.AppModel
 import app.fortyseah.ui.AppPages
-import app.fortyseah.ui.parts.Explained
-import app.fortyseah.ui.parts.FillOrScroll
-import app.fortyseah.ui.parts.IconAction
-import app.fortyseah.ui.parts.MainButton
-import app.fortyseah.ui.parts.Showcase
-import app.fortyseah.ui.parts.ShowcaseState
-import app.fortyseah.ui.parts.StepPager
-import app.fortyseah.ui.parts.StepTitle
-import app.fortyseah.ui.parts.pageSides
-import app.fortyseah.ui.parts.rememberPastDoubleTap
-import app.fortyseah.ui.parts.rememberShowcase
-import app.fortyseah.ui.parts.scrollingPage
-import app.fortyseah.ui.parts.wholePage
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.record_action
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.submit
 import app.fortyseah.ui.res.tour_again
@@ -62,13 +68,7 @@ import app.fortyseah.ui.res.tour_words_line
 import app.fortyseah.ui.res.tour_words_title
 import app.fortyseah.ui.res.why
 import app.fortyseah.ui.text.Term
-import app.fortyseah.ui.text.shortDateText
 import app.fortyseah.ui.text.typeName
-import app.fortyseah.ui.theme.LineIcon
-import app.fortyseah.ui.theme.LocalReduceMotion
-import app.fortyseah.ui.theme.Sizes
-import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.motion
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -76,6 +76,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import app.fortyseah.design.res.Res as DesignRes
 
 /** What the finger looks for on a [TourPage], by the names a screen reader says. */
 internal class TourNames(
@@ -95,6 +96,8 @@ internal enum class TourPage(
     val line: StringResource,
     val start: TourCalendar.() -> Unit,
     val play: suspend ShowcaseState.(TourCalendar, TourNames) -> Unit,
+    /** It shows a whole month, which needs a phone's height (ADR 0113). */
+    val hasMonth: Boolean = false,
 ) {
     TODAY(
         Res.string.tour_today_title,
@@ -146,8 +149,8 @@ internal enum class TourPage(
         start = {
             throughTheMikvah()
             // Not selectTab, which debug mode's log notes as hers.
-            onahDay?.let(model::showDay)
-            model.calendarDay = null
+            onahDay?.let(model.pages::showDay)
+            model.pages.calendarDay = null
         },
         play = { calendar, names ->
             rest(LOOK)
@@ -159,13 +162,14 @@ internal enum class TourPage(
             closeOn(Term.ONAH_BEINONIS.key)
             rest(LOOK)
         },
+        hasMonth = true,
     ),
     WORDS(
         Res.string.tour_words_title,
         Res.string.tour_words_line,
         start = {
             throughTheMikvah()
-            onahDay?.let(model::showDay)
+            onahDay?.let(model.pages::showDay)
         },
         play = { calendar, names ->
             closeOn(names.why, calendar.onahWhy)
@@ -175,6 +179,7 @@ internal enum class TourPage(
             tap(Term.ONAH_BEINONIS.key)
             wide()
         },
+        hasMonth = true,
     ),
 }
 
@@ -208,7 +213,7 @@ internal fun Tour(
     val driver = model.platform.memoryDriver ?: return
     val open =
         remember {
-            model.minhagRules().let { rules ->
+            model.settings.minhagRules().let { rules ->
                 { TourCalendar(driver(), rules, model.platform.pagesSlide) }
             }
         }
@@ -232,7 +237,7 @@ internal fun Tour(
         onSkip = pastDoubleTap(onClose).takeUnless { last },
         bottom = {
             MainButton(
-                stringResource(if (last) Res.string.setup_done else Res.string.setup_continue),
+                stringResource(if (last) Res.string.setup_done else DesignRes.string.setup_continue),
                 pastDoubleTap { if (last) onClose() else go(at + 1) },
             )
         },
@@ -301,7 +306,7 @@ internal fun TourPicture(
         }
     }
     Box(contentAlignment = Alignment.BottomEnd) {
-        Showcase(state) {
+        Showcase(state, phoneTall = page.hasMonth) {
             // The phone's Back is the tour's, never the picture's.
             CompositionLocalProvider(
                 LocalNavigationEventDispatcherOwner provides rememberNavigationEventDispatcherOwner(parent = null),

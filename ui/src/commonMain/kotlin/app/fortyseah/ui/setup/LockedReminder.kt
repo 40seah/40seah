@@ -9,22 +9,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import app.fortyseah.design.parts.RowFrame
+import app.fortyseah.design.parts.RowsCard
+import app.fortyseah.design.parts.sunken
+import app.fortyseah.design.text.timeText
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.OneLine
+import app.fortyseah.design.theme.Sizes
+import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.color
 import app.fortyseah.ui.parts.AppMark
-import app.fortyseah.ui.parts.RowFrame
-import app.fortyseah.ui.parts.RowsCard
-import app.fortyseah.ui.parts.sunken
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notify_public
-import app.fortyseah.ui.text.timeText
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.OneLine
-import app.fortyseah.ui.theme.Sizes
-import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
 import kotlinx.datetime.LocalTime
 import org.jetbrains.compose.resources.stringResource
 
-/** A locked phone with a reminder, as it really shows. Silent to a screen reader: the page's note says the same. */
+/** A locked phone with a reminder, by the app's icon. Silent to a screen reader: the page's note says the same. */
 @Composable
 internal fun LockedReminder() {
     val p = LocalPalette.current

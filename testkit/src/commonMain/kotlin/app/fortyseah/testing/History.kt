@@ -1,10 +1,11 @@
 package app.fortyseah.testing
 
 import app.fortyseah.data.LocalStore
+import app.fortyseah.data.ShailahKind
 import app.fortyseah.engine.Engine
+import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.facts.TodayView
-import app.fortyseah.engine.place.Place
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
 import app.fortyseah.engine.rules.Entry
@@ -19,17 +20,21 @@ import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.Reason
 import app.fortyseah.engine.rules.SeparationRules
+import app.fortyseah.engine.rules.SettingsCodec
 import app.fortyseah.engine.rules.ShailahOutcome
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.VesesOnah
 import app.fortyseah.engine.rules.VestosRules
-import app.fortyseah.engine.time.HalachicClock
-import app.fortyseah.engine.time.monthLength
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.TimeRules
+import app.fortyseah.zmanim.TwilightRule
+import app.fortyseah.zmanim.instantIn
+import app.fortyseah.zmanim.monthLength
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.toInstant
+import kotlinx.datetime.atTime
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
@@ -39,7 +44,7 @@ class History(
 ) {
     val entries = mutableListOf<Entry>()
 
-    fun at(localDateTime: String): Instant = LocalDateTime.parse(localDateTime).toInstant(place.timeZone)
+    fun at(localDateTime: String): Instant = place.at(localDateTime)
 
     /** The user's answers to suggested kavua patterns, passed to every calculation. */
     val kavuaDecisions = mutableListOf<KavuaDecision>()
@@ -50,7 +55,8 @@ class History(
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
         aboutBedikah: Boolean = false,
-    ): Entry = add(type, at(localDateTime), outcome, countsForVestos, aboutBedikah)
+        aboutSpotting: Boolean = false,
+    ): Entry = add(type, at(localDateTime), outcome, countsForVestos, aboutBedikah, aboutSpotting)
 
     /** An entry at [at], recorded [where] she was: by default this history's place. */
     fun add(
@@ -59,6 +65,7 @@ class History(
         outcome: ShailahOutcome = ShailahOutcome.PENDING,
         countsForVestos: Boolean = true,
         aboutBedikah: Boolean = false,
+        aboutSpotting: Boolean = false,
         where: Place = place,
     ): Entry {
         val entry =
@@ -70,6 +77,7 @@ class History(
                 outcome = outcome,
                 countsForVestos = countsForVestos,
                 aboutBedikah = aboutBedikah,
+                aboutSpotting = aboutSpotting,
             )
         entries += entry
         return entry
@@ -84,12 +92,17 @@ class History(
     fun sightingAfterSunset(
         date: LocalDate,
         minutes: Int,
-    ) = add(EntryType.SIGHTING, testClock.boundaries(date, place).sunset + minutes.minutes)
+    ) = add(EntryType.SIGHTING, sunset(date, place) + minutes.minutes)
 
     /** Sightings at the same local time on each of [dates] ("2027-01-03"). */
     fun sightings(
         time: String,
         vararg dates: String,
+    ) = sightings(time, dates.map(LocalDate::parse))
+
+    fun sightings(
+        time: String,
+        dates: List<LocalDate>,
     ) = dates.forEach { sighting("${it}T$time") }
 
     /** Answers a suggested pattern, as the user does with her rav. */
@@ -107,6 +120,12 @@ class History(
 
     /** Blood found on a bedikah: a shailah about it, answered niddah. */
     fun bloodOnBedikah(t: String) = add(EntryType.SHAILAH, t, ShailahOutcome.NIDDAH, aboutBedikah = true)
+
+    /** A spot or a stain: a shailah about it, waiting for its answer unless given one. */
+    fun spotting(
+        t: String,
+        outcome: ShailahOutcome = ShailahOutcome.PENDING,
+    ) = add(EntryType.SHAILAH, t, outcome, aboutSpotting = true)
 
     fun mikvah(t: String) = add(EntryType.MIKVAH, t)
 
@@ -168,11 +187,17 @@ class History(
         )
 }
 
-/** Saves [history] in this store as she would enter it: the type, time, place and outcome of each entry. */
+/** Saves [history] in this store as she would enter it: the type, time and place of each entry, and a shailah's own. */
 fun LocalStore.add(history: History) =
     history.entries.forEach {
-        require(it.countsForVestos && !it.aboutBedikah) { "add() saves only the type, time, place and outcome" }
-        entries.add(it.type, it.at, it.place, outcome = it.outcome)
+        require(it.countsForVestos) { "add() saves no sighting that counts for no vest" }
+        val kind =
+            when {
+                it.aboutBedikah -> ShailahKind.BEDIKAH
+                it.aboutSpotting -> ShailahKind.SPOTTING
+                else -> null
+            }
+        entries.add(it.type, it.at, it.place, kind = kind, outcome = it.outcome)
     }
 
 /** The synthetic sample, in Brooklyn by default: a sighting on Sunday 2026-11-29 at 10 AM, by day. */
@@ -184,6 +209,13 @@ fun sampleSeparation(
     place: Place = TestPlaces.brooklyn,
 ) = sampleSighting(place).apply { hefsek(hefsekAt) }
 
+/** Synthetic: a mikvah due on [night], after a sighting twelve days before it and a hefsek seven. */
+fun mikvahDue(night: LocalDate) =
+    History().apply {
+        sighting("${night.plusDays(-12)}T10:00")
+        hefsek("${night.plusDays(-7)}T15:00")
+    }
+
 /** Synthetic: both bedikos on every day of the seven, lechatchilah (SA YD 196:4). */
 val EVERY_BEDIKAH = BedikahPlan(BedikahPlan.DAYS.associateWith { BedikahTime.entries.toSet() })
 
@@ -193,13 +225,80 @@ val REMINDED = Presets.of(PresetId.CHASSIDISH).copy(bedikos = EVERY_BEDIKAH)
 /** Synthetic: days 1, 4 and 7 at [time], as a rav may tell a woman with sensitive skin (ADR 0088). */
 fun days147(time: BedikahTime = BedikahTime.MORNING) = BedikahPlan(listOf(1, 4, 7).associateWith { setOf(time) })
 
+/**
+ * Synthetic: day 7 is Sunday 2027-10-10, the eve of Yom Kippur 5788, so mikvah night is postponed to Monday the 11th
+ * (Code of Jewish Family Purity, p. 49).
+ */
+fun postponedSeparation() = mikvahDue(LocalDate(2027, 10, 10))
+
+/**
+ * Synthetic: Fairbanks in June 2026, where the sun sets at about 12:45 AM. The hefsek is on Monday the 15th, so the
+ * seven days run from Tuesday the 16th to Monday the 22nd, whose nightfall is at about 2 AM.
+ */
+fun lateSunsetSeparation() =
+    History(TestPlaces.fairbanks).apply {
+        sighting("2026-06-10T10:00")
+        hefsek("2026-06-15T23:00")
+    }
+
 /** The sample separation, then mikvah on Thursday Dec 10 at 8 PM. */
 fun sampleCycle() = sampleSeparation().apply { mikvah("2026-12-10T20:00") }
 
-private val testClock = HalachicClock()
+/** [hour]:[minute] on this date at [place]. */
+fun LocalDate.at(
+    hour: Int,
+    minute: Int = 0,
+    place: Place = TestPlaces.brooklyn,
+): Instant = atTime(hour, minute).instantIn(place.timeZone)
+
+/** When the one mikvah night of the two weeks from [now] begins, by this store's entries with [settings] at [place]. */
+fun LocalStore.mikvahNightStart(
+    settings: HalachicSettings,
+    place: Place,
+    now: Instant,
+): Instant =
+    Engine
+        .snapshot(entries.forEngine(), settings, place, now)
+        .occasions(days = 14)
+        .filterIsInstance<Occasion.Mikvah>()
+        .single()
+        .at
+
+/** A clock by the starting rules, for a test that works a time or a date out itself. */
+val startingClock = HalachicClock()
 
 /** A clock with the Chassidish preset's times, for a test that works one out itself. */
 val chassidishClock = HalachicClock(Presets.of(PresetId.CHASSIDISH).time)
+
+/** A clock with the Chabad preset's times: nightfall at 6°, Shabbos ending at 8.5° and dawn at 16.9°. */
+val chabadClock = HalachicClock(Presets.of(PresetId.CHABAD).time)
+
+/** A clock with nightfall at 8.5°. */
+val degreesClock = HalachicClock(TimeRules(nightfall = TwilightRule.DegreesBelowHorizon(8.5)))
+
+/** When the Shabbos or Yom Tov whose daytime is [date] ends at [place]. */
+fun HalachicClock.restEnd(
+    date: LocalDate,
+    place: Place = TestPlaces.brooklyn,
+): Instant = restWindows(date, date, place).single().end
+
+/** The Shabbos and Yom Tov occasions of the next [days]. */
+fun Snapshot.rests(days: Int = 7): List<Occasion.Rest> = occasions(days).filterIsInstance<Occasion.Rest>()
+
+/** Sunset on [date] at [place], to the second; the app's screens say it to the minute. */
+fun sunset(
+    date: LocalDate,
+    place: Place = TestPlaces.brooklyn,
+): Instant = startingClock.boundaries(date, place).sunset
+
+/** Nightfall of the evening of [date] at [place], 72 minutes after sunset, by [chassidishClock]. */
+fun nightfall(
+    date: LocalDate,
+    place: Place = TestPlaces.brooklyn,
+): Instant = chassidishClock.boundaries(date, place).nightfall
+
+/** The mikvah of [night] entered before it, which the app saves at its nightfall. */
+fun History.mikvahAhead(night: LocalDate) = apply { add(EntryType.MIKVAH, nightfall(night)) }
 
 /** The first civil date from [from] on whose daytime is day [day] of a Hebrew month. */
 fun hebrewDay(
@@ -207,30 +306,37 @@ fun hebrewDay(
     from: LocalDate,
 ): LocalDate {
     var d = from
-    while (testClock.hebrewDate(d).dayOfMonth != day) d = d.plusDays(1)
+    while (startingClock.hebrewDate(d).dayOfMonth != day) d = d.plusDays(1)
     return d
 }
 
 /** The first 30th of a Hebrew month from [from] on that is followed by a month of 29 days. */
 fun thirtiethBeforeAShortMonth(from: LocalDate): LocalDate {
     var d = hebrewDay(30, from)
-    while (testClock.hebrewDate(d.plusDays(1)).monthLength == 30) d = hebrewDay(30, d.plusDays(1))
+    while (startingClock.hebrewDate(d.plusDays(1)).monthLength == 30) d = hebrewDay(30, d.plusDays(1))
     return d
 }
 
 /** Custom settings: [base], Chassidish unless given, with the vestos rules changed by [change]. */
 fun customVestos(
-    base: PresetId = PresetId.DEFAULT,
+    base: PresetId = PresetId.UNSTORED,
     change: (VestosRules) -> VestosRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(vestos = change(it.vestos)) }
 
-/** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them (rav question 8). */
+/** The rules of these settings that [other]'s have another value for, by key, as they are stored. */
+fun HalachicSettings.rulesUnlike(other: HalachicSettings): Map<String, String> {
+    val theirs = SettingsCodec.encode(other)
+    return (SettingsCodec.encode(this) - SettingsCodec.PRESET - SettingsCodec.BASE)
+        .filter { (key, value) -> theirs[key] != value }
+}
+
+/** These settings with a vest kavua uprooted by its onahs passing alone, with no bedikah in them. */
 fun HalachicSettings.uprootedByPasses(): HalachicSettings =
     copy(vestos = vestos.copy(kavuaUprooting = KavuaUprooting.BY_ITSELF))
 
 /** Custom settings: [base], Chassidish unless given, with the separation rules changed by [change]. */
 fun customSeparation(
-    base: PresetId = PresetId.DEFAULT,
+    base: PresetId = PresetId.UNSTORED,
     change: (SeparationRules) -> SeparationRules,
 ): HalachicSettings = Presets.custom(base).let { it.copy(separation = change(it.separation)) }
 

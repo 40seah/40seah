@@ -4,8 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,7 +14,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
@@ -24,21 +21,24 @@ import app.fortyseah.data.sync.RelayUnreachable
 import app.fortyseah.data.sync.ShareResult
 import app.fortyseah.data.sync.ShowResult
 import app.fortyseah.data.sync.ShownCode
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.MainButton
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.QrCode
+import app.fortyseah.design.parts.QuietButton
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.codeSquare
+import app.fortyseah.design.parts.inView
+import app.fortyseah.design.parts.sayChanges
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Space
+import app.fortyseah.design.theme.color
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Card
 import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.Page
-import app.fortyseah.ui.Platform
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.MainButton
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.QrCode
-import app.fortyseah.ui.parts.QuietButton
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.codeSquare
-import app.fortyseah.ui.parts.sayChanges
+import app.fortyseah.ui.PhoneScanner
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.how_to_sharing_1_detail
 import app.fortyseah.ui.res.sharing_agree
@@ -64,9 +64,6 @@ import app.fortyseah.ui.res.sharing_status_too_big
 import app.fortyseah.ui.res.sharing_unreachable
 import app.fortyseah.ui.res.sharing_update_both_first
 import app.fortyseah.ui.res.sharing_update_new_code
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.Space
-import app.fortyseah.ui.theme.color
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -83,7 +80,7 @@ internal val LOOK_EVERY = 3.seconds
 @Composable
 internal fun ShareAgreement(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneScanner,
     onDone: () -> Unit,
 ) {
     if (!platform.canScan) return Note(stringResource(Res.string.sharing_no_camera))
@@ -97,7 +94,7 @@ internal fun ShareAgreement(
         // Stopped with this page, as by the app lock: the Sharing page says whether it was sent or sharing is off.
         var says: StringResource? = null
         try {
-            says = model.share(code).failure
+            says = model.sync.share(code).failure
         } finally {
             busy = false
             failed = says
@@ -107,7 +104,7 @@ internal fun ShareAgreement(
     if (scanning) {
         return CodeScanner(platform, onRead = { code ->
             // The first code ends it, though the camera may see more, or one as its closed page slides away.
-            if (scanning && model.pages.last() == Page.Setting(Card(CardKind.SHARE_AGREE))) {
+            if (scanning && model.pages.stack.last() == Page.Setting(CardKind.SHARE_AGREE)) {
                 scanning = false
                 busy = true
                 scope.launch { share(code) }
@@ -126,7 +123,7 @@ internal fun ShareAgreement(
 /** What the camera sees, until it reads the code on the other phone, and how to show that code. */
 @Composable
 internal fun CodeScanner(
-    platform: Platform,
+    platform: PhoneScanner,
     onRead: (String) -> Unit,
     onFailed: (refused: Boolean) -> Unit,
     onClose: () -> Unit,
@@ -159,7 +156,7 @@ internal fun ShareCodePage(
         if (model.offers(CardKind.EXPORT)) {
             Section(null) {
                 ListRow(stringResource(Res.string.sharing_save_copy), onClick = {
-                    model.open(Card(CardKind.EXPORT))
+                    model.pages.open(CardKind.EXPORT)
                 })
             }
         }
@@ -186,18 +183,6 @@ private fun Agreement(
 @Composable
 private fun Says(text: StringResource?) {
     if (text != null) key(text) { Note(stringResource(text), Modifier.sayChanges().inView()) }
-}
-
-/** Scrolls the page to this as it appears, as large text above may leave it no room. */
-@Composable
-private fun Modifier.inView(): Modifier {
-    val place = remember { BringIntoViewRequester() }
-    LaunchedEffect(Unit) {
-        // A frame on, as until then it has no place.
-        withFrameNanos { }
-        place.bringIntoView()
-    }
-    return bringIntoViewRequester(place)
 }
 
 /** What one phone holds up to the other, drawn by [square] and seen whole, over the [hint] that says how. */
@@ -229,7 +214,7 @@ internal fun CodeToScan(model: AppModel) {
             launch { delay(shown.until - model.now()).also { this@LaunchedEffect.cancel() } }
             do {
                 delay(LOOK_EVERY)
-                result = model.lookForCalendar(shown)
+                result = model.sync.lookForCalendar(shown)
                 failed = result.failure
                 // A phone that failed for a moment can still use its code.
                 val waits = result == ShowResult.NOTHING_YET || result == ShowResult.PHONE_FAILED

@@ -1,10 +1,10 @@
 package app.fortyseah.ui
 
-import app.fortyseah.engine.place.Place
+import app.fortyseah.places.Place
+import app.fortyseah.zmanim.instantIn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
-import kotlinx.datetime.toInstant
 import kotlin.time.Instant
 
 /** Where and when made-up entries are: the tour's, those in How to's pictures, and the desktop app's city. */
@@ -17,5 +17,5 @@ object MadeUp {
     internal fun at(
         date: LocalDate,
         time: LocalTime,
-    ): Instant = date.atTime(time).toInstant(CITY.timeZone)
+    ): Instant = date.atTime(time).instantIn(CITY.timeZone)
 }

@@ -2,14 +2,19 @@ package app.fortyseah.engine.facts
 
 import app.fortyseah.engine.Engine
 import app.fortyseah.engine.rules.Entry
+import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.SeparatedBy
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.chassidishClock
 import app.fortyseah.testing.sampleCycle
 import app.fortyseah.testing.sampleSeparation
 import app.fortyseah.testing.sampleSighting
+import app.fortyseah.zmanim.civilDays
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.toLocalDateTime
@@ -49,6 +54,53 @@ class TintsTest {
     }
 
     @Test
+    fun fromTheFirstHefseksDeadlineTheDaysAwaitItUntilItIsMade() {
+        // Made on Sunday, Dec 6: the first day for it was Thursday, Dec 3, until sunset.
+        val timeline = timeline(sampleSeparation("2026-12-06T15:00").entries)
+
+        fun shades(day: Int) = dayShades(LocalDate(2026, 12, day), timeline, tz)
+        assertEquals(listOf(Shade(0f, 1f, SeparatedBy.NIDDAH)), shades(2))
+        val first = shades(3)
+        assertEquals(listOf(SeparatedBy.NIDDAH, SeparatedBy.AWAITING_HEFSEK), first.map { it.by })
+        val (start, end) = LocalDate(2026, 12, 3).civilDays(tz)
+        val deadline = chassidishClock.hefsekDeadline(LocalDate(2026, 12, 3), brooklyn)
+        assertEquals(clip(deadline, null, start, end), first[1].start..first[1].end)
+        assertEquals(first[0].end, first[1].start)
+        assertEquals(listOf(Shade(0f, 1f, SeparatedBy.AWAITING_HEFSEK)), shades(5))
+        assertEquals(listOf(SeparatedBy.AWAITING_HEFSEK, SeparatedBy.SEVEN_DAYS), shades(6).map { it.by })
+    }
+
+    @Test
+    fun aHefsekInItsTimeOnTheFirstDayIsNeverAwaited() {
+        val days = LocalDate(2026, 11, 29)..LocalDate(2026, 12, 12)
+        val timeline = timeline(entries, days)
+        val shades = days.flatMap { dayShades(it, timeline, tz) }
+        assertTrue(shades.isNotEmpty() && shades.none { it.by == SeparatedBy.AWAITING_HEFSEK })
+    }
+
+    @Test
+    fun aSightingInTheSevenDaysAwaitsAHefsekFromThatDaysDeadline() {
+        val restarted = timeline(sampleSeparation().apply { sighting("2026-12-06T10:00") }.entries)
+        val day = dayShades(LocalDate(2026, 12, 6), restarted, tz)
+        assertEquals(
+            listOf(SeparatedBy.SEVEN_DAYS, SeparatedBy.NIDDAH, SeparatedBy.AWAITING_HEFSEK),
+            day.map { it.by },
+        )
+    }
+
+    @Test
+    fun aSightingPastItsDaysDeadlineAwaitsAHefsekFromTheNextDays() {
+        // Friday, Dec 4, after candle lighting and before sunset: the next deadline is Shabbos's sunset.
+        val late = timeline(sampleSeparation().apply { sighting("2026-12-04T16:20") }.entries)
+        val friday = dayShades(LocalDate(2026, 12, 4), late, tz)
+        assertEquals(listOf(SeparatedBy.SEVEN_DAYS, SeparatedBy.NIDDAH), friday.map { it.by })
+        assertEquals(
+            chassidishClock.hefsekDeadline(LocalDate(2026, 12, 5), brooklyn),
+            late.separatedSpans.single { it.by == SeparatedBy.AWAITING_HEFSEK }.start,
+        )
+    }
+
+    @Test
     fun afterTheMikvahTheDaysAreUnshadedUntilAnOnah() {
         assertTrue(dayShades(LocalDate(2026, 12, 14), timeline(entries), tz).isEmpty())
         // Onah beinonis: day 30 from the sighting is Monday 2026-12-28, day onah.
@@ -62,6 +114,35 @@ class TintsTest {
         assertTrue(dayTints(LocalDate(2026, 12, 15), timeline, tz, now).pending.isNotEmpty())
         assertTrue(dayTints(LocalDate(2026, 12, 16), timeline, tz, now).pending.single().endInclusive < 1f, "up to now")
         assertTrue(dayTints(LocalDate(2026, 12, 17), timeline, tz, now).pending.isEmpty())
+    }
+
+    @Test
+    fun theRingIsOnTheDayWhoseCardListsTheBedikah() {
+        // At 1 AM on Friday, a try of Thursday for the hefsek, but an entry of Friday.
+        val history = sampleSighting().apply { bloodOnBedikah("2026-12-04T01:00") }
+        val snapshot = history.snapshot(history.at("2026-12-04T09:00"))
+        for (day in 3..5) {
+            val date = LocalDate(2026, 12, day)
+            assertEquals(snapshot.day(date).entryIds.any(), snapshot.tints(date).bedikahNotClean, "$date")
+        }
+    }
+
+    /** Synthetic: a cycle with its hefsek on the second day for it, and a question on most kinds of days. */
+    @Test
+    fun aBedikahAnsweredNiddahHasARing() {
+        val history =
+            sampleSeparation("2026-12-05T15:00").apply {
+                bloodOnBedikah("2026-12-04T15:00")
+                add(EntryType.SHAILAH, "2026-12-07T09:00", ShailahOutcome.CONTINUE, aboutBedikah = true)
+                bloodOnBedikah("2026-12-08T09:00")
+                spotting("2026-12-09T09:00", ShailahOutcome.NIDDAH)
+                add(EntryType.SHAILAH, "2026-12-10T09:00", aboutBedikah = true)
+                hefsek("2026-12-13T15:00")
+                mikvah("2026-12-20T20:00")
+                bloodOnBedikah("2026-12-28T09:00")
+            }
+        val snapshot = history.snapshot(history.at("2027-01-02T12:00"))
+        assertEquals(listOf(4, 8, 28), (1..31).filter { snapshot.tints(LocalDate(2026, 12, it)).bedikahNotClean })
     }
 
     @Test
@@ -145,9 +226,9 @@ class TintsTest {
             SeparatedBy.NIDDAH !in tints(LocalDate(2026, 12, 15)) &&
                 SeparatedBy.SEVEN_DAYS !in tints(LocalDate(2026, 12, 15)),
         )
-        // Without a projection the open niddah runs on.
+        // Without a projection the wait for a hefsek runs on.
         assertEquals(
-            setOf(SeparatedBy.NIDDAH),
+            setOf(SeparatedBy.AWAITING_HEFSEK),
             dayShades(LocalDate(2026, 12, 15), actual, tz, now).map { it.by }.toSet(),
         )
     }

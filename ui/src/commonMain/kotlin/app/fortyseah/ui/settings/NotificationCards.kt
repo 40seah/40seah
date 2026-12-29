@@ -8,22 +8,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import app.fortyseah.design.parts.Chip
+import app.fortyseah.design.parts.ChipsBlock
+import app.fortyseah.design.parts.LineField
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.RowFrame
+import app.fortyseah.design.parts.Section
+import app.fortyseah.design.parts.SwitchCard
+import app.fortyseah.design.parts.ToggleRow
+import app.fortyseah.design.text.onOff
+import app.fortyseah.design.theme.LineIcon
+import app.fortyseah.design.theme.LineIconView
+import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.color
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Flag
-import app.fortyseah.ui.Platform
+import app.fortyseah.ui.CardKind
+import app.fortyseah.ui.PhoneReminders
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.NotificationPrefs
 import app.fortyseah.ui.model.ReminderKind
-import app.fortyseah.ui.parts.Chip
-import app.fortyseah.ui.parts.ChipsBlock
-import app.fortyseah.ui.parts.LineField
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.RowFrame
-import app.fortyseah.ui.parts.Section
-import app.fortyseah.ui.parts.SwitchCard
-import app.fortyseah.ui.parts.ToggleRow
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.rememberFromPhone
+import app.fortyseah.ui.rememberHalachic
 import app.fortyseah.ui.rememberNotificationPrefs
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.discreet_explain
@@ -42,11 +49,6 @@ import app.fortyseah.ui.res.notif_never_sleeping
 import app.fortyseah.ui.res.notif_never_sleeping_added
 import app.fortyseah.ui.res.notif_onah_note
 import app.fortyseah.ui.res.shabbos_explain
-import app.fortyseah.ui.text.onOff
-import app.fortyseah.ui.theme.LineIcon
-import app.fortyseah.ui.theme.LineIconView
-import app.fortyseah.ui.theme.LocalPalette
-import app.fortyseah.ui.theme.color
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.hours
@@ -56,16 +58,20 @@ import kotlin.time.Duration.Companion.minutes
 @Composable
 fun NotificationChoices(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneReminders,
 ) {
     val prefs = model.rememberNotificationPrefs()
+    val rules = model.rememberHalachic().vestos
     ReminderPermissions(model, platform)
-    // The status before Shabbos and Yom Tov and the bedikos have cards of their own; a hefsek only she does.
-    val hers = setOfNotNull(ReminderKind.HEFSEK.takeIf { model.viewing })
-    (ReminderKind.entries - ReminderKind.REST_STATUS - ReminderKind.BEDIKAH - hers).forEach { kind ->
-        // The bedikah after an onah is hers, so only her phone reminds of it.
-        val note = Res.string.notif_onah_note.takeIf { kind == ReminderKind.ONAH && !model.viewing }
-        ReminderSwitch(kind, prefs, model::setNotificationPrefs, note)
+    ReminderKind.entries.filter { it.card == CardKind.NOTIFICATIONS && model.offers(it) }.forEach { kind ->
+        // The bedikah after an onah is hers, so only her phone reminds of it: in the morning, where that is best.
+        val bedikahToo = kind == ReminderKind.ONAH && !model.viewing
+        val note = Res.string.notif_onah_note.takeIf { bedikahToo }
+        ReminderSwitch(kind, prefs, model.settings::setNotificationPrefs, note) {
+            if (bedikahToo && rules.beinonisBedikahDays.bestTheNextDay) {
+                MorningBedikahTime(prefs, model.settings::setNotificationPrefs)
+            }
+        }
     }
 }
 
@@ -76,7 +82,7 @@ fun NotificationChoices(
 @Composable
 fun ReminderPermissions(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneReminders,
 ) {
     Section(null) {
         val allowed = model.rememberNotificationsAllowed(platform)
@@ -100,7 +106,7 @@ fun ReminderPermissions(
 
 /** Whether the phone lets reminders come. */
 @Composable
-internal fun AppModel.rememberNotificationsAllowed(platform: Platform): Boolean =
+internal fun AppModel.rememberNotificationsAllowed(platform: PhoneReminders): Boolean =
     rememberFromPhone { platform.notificationsAllowed == true }
 
 /** Something for the phone to allow: a tap opens where, told [how]; once [done], a check and no tap. */
@@ -153,7 +159,7 @@ private val LEADS =
 fun ShabbosChoices(model: AppModel) {
     val prefs = model.rememberNotificationPrefs()
     Note(stringResource(Res.string.shabbos_explain))
-    ReminderSwitch(ReminderKind.REST_STATUS, prefs, model::setNotificationPrefs)
+    ReminderSwitch(ReminderKind.REST_STATUS, prefs, model.settings::setNotificationPrefs)
 }
 
 /** The Hide notification details card: the user's own words, or "Reminder", for every notification, even unlocked. */
@@ -163,12 +169,12 @@ fun DiscreetChoices(model: AppModel) {
     var text by remember { mutableStateOf(prefs.discreetText) }
     Note(stringResource(Res.string.discreet_explain))
     SwitchCard(stringResource(Res.string.discreet_on), prefs.discreet, {
-        model.setNotificationPrefs(prefs.copy(discreet = it, discreetText = text))
+        model.settings.setNotificationPrefs(prefs.copy(discreet = it, discreetText = text))
     })
     if (prefs.discreet) {
         LineField(text, stringResource(Res.string.discreet_text)) {
             text = it.take(MAX_WORDING)
-            model.setNotificationPrefs(prefs.copy(discreetText = text))
+            model.settings.setNotificationPrefs(prefs.copy(discreetText = text))
         }
     }
 }

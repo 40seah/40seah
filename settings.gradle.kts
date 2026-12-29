@@ -51,15 +51,21 @@ dependencyResolutionManagement {
     }
 }
 
+include(":places")
 include(":zmanim")
+include(":store")
 include(":engine")
 include(":data")
 include(":testkit")
 include(":screenkit")
 include(":design")
+include(":calendar-ui")
 include(":zmanim-ui")
 include(":diagnostics")
+include(":shell")
 include(":ui")
+include(":luach-ui")
 include(":androidApp")
+include(":zmanimApp")
 include(":desktopApp")
 include(":tools:placelist")

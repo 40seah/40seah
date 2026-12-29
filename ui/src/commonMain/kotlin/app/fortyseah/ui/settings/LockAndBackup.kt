@@ -6,15 +6,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import app.fortyseah.design.parts.ListRow
+import app.fortyseah.design.parts.Note
+import app.fortyseah.design.parts.OutlineButton
+import app.fortyseah.design.parts.SwitchCard
+import app.fortyseah.design.parts.wholePage
+import app.fortyseah.design.text.dateTimeText
+import app.fortyseah.design.text.shortDateText
 import app.fortyseah.ui.AppModel
-import app.fortyseah.ui.Flag
-import app.fortyseah.ui.Platform
+import app.fortyseah.ui.PhoneBackup
+import app.fortyseah.ui.PhoneLock
 import app.fortyseah.ui.model.BackupRecord
-import app.fortyseah.ui.parts.ListRow
-import app.fortyseah.ui.parts.Note
-import app.fortyseah.ui.parts.OutlineButton
-import app.fortyseah.ui.parts.SwitchCard
-import app.fortyseah.ui.parts.wholePage
+import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.rememberFlag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.app_lock_explain
@@ -28,9 +31,7 @@ import app.fortyseah.ui.res.backup_open
 import app.fortyseah.ui.res.backup_overdue
 import app.fortyseah.ui.res.backup_phone_choices
 import app.fortyseah.ui.res.lock_unlock
-import app.fortyseah.ui.text.dateTimeText
-import app.fortyseah.ui.text.shortDateText
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -39,7 +40,7 @@ import org.jetbrains.compose.resources.stringResource
  */
 @Composable
 fun LockScreen(
-    platform: Platform,
+    platform: PhoneLock,
     onUnlocked: () -> Unit,
 ) {
     val ask = { platform.authenticate { if (it) onUnlocked() } }
@@ -53,7 +54,7 @@ fun LockScreen(
 @Composable
 fun AppLockChoices(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneLock,
 ) {
     val on = model.rememberFlag(Flag.APP_LOCK)
     Note(stringResource(Res.string.app_lock_explain))
@@ -70,7 +71,7 @@ fun AppLockChoices(
 @Composable
 fun BackupChoices(
     model: AppModel,
-    platform: Platform,
+    platform: PhoneBackup,
 ) {
     val name = platform.backupName ?: return
     Note(stringResource(Res.string.backup_explain))
@@ -101,6 +102,6 @@ fun backupLastText(
     short: Boolean,
 ): String {
     val last = record.last ?: return stringResource(Res.string.backup_not_yet)
-    val zone = TimeZone.currentSystemDefault()
+    val zone = TimeZoneContext.System.currentTimeZone()
     return stringResource(Res.string.backup_last, if (short) shortDateText(last, zone) else dateTimeText(last, zone))
 }

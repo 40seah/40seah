@@ -1,6 +1,7 @@
 # 0061. Each module tests its own screens, with drawing support in :screenkit
 
-- Status: Accepted
+- Status: Accepted,
+  amended by [0133](0133-ci-builds-two-apps-each-by-its-own-files.md)
 - Date: 2026-12-17
 - Amends: [0014](0014-screens-theme-and-languages.md), [0039](0039-shared-modules-for-a-zmanim-app.md)
 

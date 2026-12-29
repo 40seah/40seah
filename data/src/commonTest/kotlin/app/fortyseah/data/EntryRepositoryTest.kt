@@ -5,17 +5,22 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.engine.rules.ShailahOutcome
+import app.fortyseah.store.ChangeRecord
+import app.fortyseah.store.recordJson
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.noteOnAnswer
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -87,6 +92,37 @@ class EntryRepositoryTest {
     }
 
     @Test
+    fun anEditOfEverythingIsOneRecord() {
+        val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-12-06T18:00:00Z"), brooklyn)
+        val edited =
+            entries.edit(
+                e.id,
+                type = EntryType.SHAILAH,
+                at = Instant.parse("2026-12-06T19:00:00Z"),
+                place = jerusalem,
+                note = "day 2",
+                kind = ShailahKind.BEDIKAH,
+                slot = BedikahSlot.OfDay(1),
+                outcome = ShailahOutcome.CONTINUE,
+                countsForVestos = false,
+                countsForKavua = false,
+            )
+        val expected =
+            mapOf(
+                "note" to "day 2",
+                "kind" to "bedikah",
+                "slot" to "1",
+                "outcome" to "continue",
+                "ignore-vestos" to "true",
+                "ignore-kavua" to "true",
+            )
+        assertEquals(expected, edited.payload.mapValues { it.value.jsonPrimitive.content })
+        assertEquals(EntryType.SHAILAH to jerusalem, edited.type to edited.place)
+        assertEquals(edited, entries.get(e.id))
+        assertEquals(2, store.changeLog.size())
+    }
+
+    @Test
     fun anEditThatChangesNothingLogsNothing() {
         val e = entries.add(EntryType.MIKVAH, Instant.parse("2026-12-10T23:00:00Z"), brooklyn)
         assertEquals(e, entries.edit(e.id, at = e.at))
@@ -124,15 +160,15 @@ class EntryRepositoryTest {
         assertEquals(ShailahOutcome.PENDING, s.shailahOutcome)
         assertNull(s.payload["outcome"])
 
-        val answered = entries.answerShailah(s.id, ShailahOutcome.NIDDAH)
+        val answered = entries.edit(s.id, outcome = ShailahOutcome.NIDDAH)
         assertEquals(ShailahOutcome.NIDDAH, entries.get(s.id)!!.shailahOutcome)
         assertEquals("bedikah day 2", answered.note)
         assertEquals(ShailahOutcome.NIDDAH, entries.forEngine().single().outcome)
 
-        entries.answerShailah(s.id, ShailahOutcome.CONTINUE)
+        entries.edit(s.id, outcome = ShailahOutcome.CONTINUE)
         assertEquals(ShailahOutcome.CONTINUE, entries.get(s.id)!!.shailahOutcome)
 
-        entries.answerShailah(s.id, ShailahOutcome.PENDING)
+        entries.edit(s.id, outcome = ShailahOutcome.PENDING)
         assertNull(entries.get(s.id)!!.payload["outcome"])
         assertEquals(4, store.changeLog.size())
     }
@@ -140,13 +176,13 @@ class EntryRepositoryTest {
     @Test
     fun onlyAShailahTakesAnAnswer() {
         val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-12-06T18:00:00Z"), brooklyn)
-        assertFailsWith<IllegalArgumentException> { entries.answerShailah(e.id, ShailahOutcome.NIDDAH) }
+        assertEquals(e, entries.edit(e.id, kind = ShailahKind.SPOTTING, outcome = ShailahOutcome.NIDDAH))
     }
 
     @Test
     fun changingAShailahToAnotherTypeDropsItsAnswer() {
         val s = entries.add(EntryType.SHAILAH, Instant.parse("2026-12-06T18:00:00Z"), brooklyn)
-        entries.answerShailah(s.id, ShailahOutcome.NIDDAH)
+        entries.edit(s.id, outcome = ShailahOutcome.NIDDAH)
         val changed = entries.edit(s.id, type = EntryType.SIGHTING)
         assertEquals(ShailahOutcome.PENDING, changed.shailahOutcome)
     }
@@ -158,16 +194,18 @@ class EntryRepositoryTest {
                 EntryType.SHAILAH,
                 Instant.parse("2026-12-06T18:00:00Z"),
                 brooklyn,
-                kind = ShailahKind.STAIN,
+                kind = ShailahKind.SPOTTING,
             )
-        assertEquals(ShailahKind.STAIN, s.shailahKind)
+        assertEquals(ShailahKind.SPOTTING, s.shailahKind)
         assertEquals(ShailahOutcome.PENDING, s.shailahOutcome)
 
-        val answered = entries.answerShailah(s.id, ShailahOutcome.CONTINUE, note = "Rabbi K., by phone")
+        store.noteOnAnswer(s.id, "Rabbi K., by phone")
+        val answered = entries.edit(s.id, outcome = ShailahOutcome.CONTINUE)
         assertEquals("Rabbi K., by phone", answered.answerNote)
-        assertEquals(ShailahKind.STAIN, answered.shailahKind)
-        // A blank note is no note.
-        assertNull(entries.answerShailah(s.id, ShailahOutcome.CONTINUE, note = " ").answerNote)
+        assertEquals(ShailahKind.SPOTTING, answered.shailahKind)
+        // Its one note takes the place of both.
+        val noted = entries.edit(s.id, note = "Rabbi K.")
+        assertEquals("Rabbi K." to null, noted.note to noted.answerNote)
 
         // Names from a newer version read as no kind and no answer, so the shailah stays open.
         val newer = s.copy(payload = JsonObject(mapOf("kind" to JsonPrimitive("x"), "outcome" to JsonPrimitive("y"))))
@@ -179,6 +217,19 @@ class EntryRepositoryTest {
         assertEquals(ShailahKind.OTHER, entries.edit(s.id, kind = ShailahKind.OTHER).shailahKind)
         val sighting = entries.edit(s.id, type = EntryType.SIGHTING)
         assertTrue(StoredEntry.SHAILAH_KEYS.none { it in sighting.payload })
+    }
+
+    @Test
+    fun spottingIsStillSavedAsAStain() {
+        val at = Instant.parse("2026-12-06T18:00:00Z")
+        val spot = entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.SPOTTING)
+        assertEquals(JsonPrimitive("stain"), spot.toRecord().payload["kind"])
+        assertTrue(spot.toEngineEntry().aboutSpotting)
+        // An older entry with no kind is not one, nor is one about a bedikah.
+        assertFalse(entries.add(EntryType.SHAILAH, at, brooklyn).toEngineEntry().aboutSpotting)
+        assertFalse(
+            entries.add(EntryType.SHAILAH, at, brooklyn, kind = ShailahKind.BEDIKAH).toEngineEntry().aboutSpotting,
+        )
     }
 
     @Test
@@ -213,7 +264,7 @@ class EntryRepositoryTest {
                 EntryType.SIGHTING,
                 s.at,
                 brooklyn,
-                kind = ShailahKind.STAIN,
+                kind = ShailahKind.SPOTTING,
                 outcome = ShailahOutcome.NIDDAH,
             )
         assertTrue(e.payload.isEmpty())
@@ -249,11 +300,11 @@ class EntryRepositoryTest {
     fun aSightingCanBeMarkedAsNotCountingForVestosOrKavua() {
         val e = entries.add(EntryType.SIGHTING, Instant.parse("2026-11-30T15:00:00Z"), brooklyn)
         assertTrue(e.toEngineEntry().countsForVestos && e.toEngineEntry().countsForKavua)
-        entries.setCounts(e.id, forVestos = false, forKavua = true)
+        entries.edit(e.id, countsForVestos = false, countsForKavua = true)
         val off = entries.forEngine().single()
         assertEquals(false, off.countsForVestos)
         assertEquals(true, off.countsForKavua)
-        entries.setCounts(e.id, forVestos = true, forKavua = true)
+        entries.edit(e.id, countsForVestos = true, countsForKavua = true)
         assertTrue(entries.get(e.id)!!.payload.isEmpty(), "only \"does not count\" is stored")
     }
 

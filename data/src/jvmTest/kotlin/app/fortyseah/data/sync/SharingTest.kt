@@ -1,10 +1,10 @@
 package app.fortyseah.data.sync
 
 import app.fortyseah.data.JcaPhoneCrypto
-import app.fortyseah.data.LocalStore
 import app.fortyseah.data.RecordsFile
-import app.fortyseah.data.recordJson
 import app.fortyseah.engine.Engine
+import app.fortyseah.store.Store
+import app.fortyseah.store.recordJson
 import app.fortyseah.testing.AppStopped
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.DELETED_ENTRY
@@ -52,7 +52,7 @@ class SharingTest {
             val text = assertIs<Opened.Content>(couple.opened(couple.keys().calendar)).text
             val file = recordJson.decodeFromString<CalendarFile>(text)
             val (_, records) = RecordsFile.read(file.records)
-            assertEquals(couple.hers.currentCalendar(), records)
+            assertEquals(couple.hers.changeLog.current(), records)
             for (never in listOf(DELETED_ENTRY, "first wording", "synthetic-place", "Melbourne")) {
                 assertFalse(never in text, never)
             }
@@ -74,10 +74,10 @@ class SharingTest {
                 couple.sheAdds()
                 couple.bothSync()
             }
-            val shown = couple.his.currentCalendar()
+            val shown = couple.his.changeLog.current()
             relay.files.putAll(first)
             couple.hisSharing.sync()
-            assertEquals(shown, couple.his.currentCalendar())
+            assertEquals(shown, couple.his.changeLog.current())
             assertEquals(SharingLine.CHECK_FAILED to true, his.lineAndDot)
             assertEquals(3, couple.showing.number)
         }
@@ -204,7 +204,7 @@ class SharingTest {
         couple.paired {
             val box = couple.keys().calendar
             val good = relay.files.getValue(box.name)
-            val records = couple.hers.currentCalendar()
+            val records = couple.hers.changeLog.current()
             val bad =
                 mapOf<String, () -> Unit>(
                     "cut" to { relay.files[box.name] = good.copyOf(good.size - 1) },
@@ -226,7 +226,7 @@ class SharingTest {
             for ((name, put) in bad) {
                 put()
                 couple.hisSharing.sync()
-                assertEquals(records, couple.his.currentCalendar(), name)
+                assertEquals(records, couple.his.changeLog.current(), name)
                 assertEquals(SharingLine.UPDATE_THIS to true, his.lineAndDot, name)
                 assertEquals(Call.GET, asked { couple.hisSharing.sync() }.first(), "$name is asked for again")
                 assertEquals(SharingLine.UPDATE_THIS, his.line, name)
@@ -273,14 +273,14 @@ class SharingTest {
     @Test
     fun aForgottenFileIsPutBack() =
         couple.paired {
-            val before = couple.his.currentCalendar()
+            val before = couple.his.changeLog.current()
             relay.forget(couple.sending.link.calendarBox)
             couple.herSharing.sync(look = false)
             couple.hisSharing.sync()
             assertEquals(SharingLine.NO_CHANGES, his.line)
             couple.herSharing.sync()
             couple.assertBothMatch()
-            assertEquals(before, couple.his.currentCalendar())
+            assertEquals(before, couple.his.changeLog.current())
         }
 
     @Test
@@ -422,7 +422,7 @@ class SharingTest {
     fun aFullPhoneIsAFailedTry() =
         couple.paired {
             couple.sheAdds()
-            val before = couple.his.currentCalendar()
+            val before = couple.his.changeLog.current()
             // Full from the first write, and with room for a few: what failed cannot be saved, and then it can.
             couple.herPhone.room = 0
             couple.herSharing.sync()
@@ -435,7 +435,7 @@ class SharingTest {
             for (room in 0..5) {
                 couple.hisPhone.room = room
                 couple.hisSharing.sync()
-                assertEquals(before, couple.his.currentCalendar())
+                assertEquals(before, couple.his.changeLog.current())
                 assertEquals(SharingLine.CHECK_FAILED to true, his.lineAndDot, "room for $room")
                 assertTrue(couple.hisSharing.reportLines().any { "PhoneFull" in it }, "room for $room")
             }
@@ -690,11 +690,14 @@ class SharingTest {
     @Test
     fun aFieldHisAppDoesNotKnowStillMatches() =
         runTest {
-            val newer = couple.hers.currentCalendar().map { it.withUnknownField() }
-            couple.hers.replaceCalendar(newer, LocalStore.SYNC_FORMAT_VERSION) {}
+            val newer =
+                couple.hers.changeLog
+                    .current()
+                    .map { it.withUnknownField() }
+            couple.hers.replaceCalendar(newer, Store.SYNC_FORMAT_VERSION) {}
             couple.pair()
             couple.assertBothMatch()
-            assertEquals(newer, couple.his.currentCalendar())
+            assertEquals(newer, couple.his.changeLog.current())
         }
 
     @Test
@@ -842,7 +845,10 @@ class SharingTest {
             assertEquals(240.minutes to 1.days, couple.hisSharing.plan().every to couple.herSharing.plan().every)
             val taken = couple.sending.receipt?.takenAt
             clock.advance(5.minutes)
+            var saves = 0
+            couple.hisPhone.store.onSaved = { saves++ }
             couple.hisSharing.every = 15.minutes
+            assertEquals(1, saves, "one write")
             assertEquals(15.minutes, couple.hisSharing.plan().every)
             assertTrue(couple.hisSharing.plan().soon)
             couple.bothSync()

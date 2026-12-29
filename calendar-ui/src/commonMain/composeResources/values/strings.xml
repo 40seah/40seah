@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The text of the month calendar, in English. Hebrew is in values-he and Yiddish in values-yi, both right to left; the
+  build adds a copy under Android's old codes for them, values-iw and values-ji.
+-->
+<resources>
+    <string name="day_previous">Previous day</string>
+    <string name="day_next">Next day</string>
+    <string-array name="weekdays_calendar">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <string name="calendar_state_main">main</string>
+    <string name="calendar_state_overlay">overlay</string>
+    <string name="calendar_state_off">off</string>
+    <string name="calendar_civil">Gregorian months</string>
+    <string name="calendar_hebrew">Hebrew months</string>
+    <string name="calendar_other_dates">Show the other calendar’s dates too</string>
+    <string name="calendar_no_room">A whole month does not fit here. Turn the phone upright, or make the app’s window bigger.</string>
+    <string name="calendar_options">Calendar options</string>
+    <string name="calendar_holidays">Holidays</string>
+    <string name="calendar_holidays_pictures">pictures</string>
+    <string name="calendar_holidays_times">pictures and times</string>
+
+    <!-- Its name: a tab, or a card in Settings -->
+    <string name="tab_calendar">Calendar</string>
+</resources>

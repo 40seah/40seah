@@ -1,6 +1,6 @@
 # 0012. Storage: four tables, a hybrid logical clock and a change log
 
-- Status: Accepted; `elevation_m` is removed by [0031](0031-booklet-rules-fixed-in-code.md), amended by [0102](0102-her-calendar-on-his-phone-read-only.md)
+- Status: Accepted; `elevation_m` is removed by [0031](0031-booklet-rules-fixed-in-code.md), amended by [0102](0102-her-calendar-on-his-phone-read-only.md), amended by [0107](0107-places-and-storage-in-modules-of-their-own.md), amended by [0117](0117-the-store-says-when-it-saved.md), amended by [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md)
 - Date: 2026-12-12
 
 ## Context

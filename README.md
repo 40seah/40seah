@@ -1,7 +1,7 @@
 # 40seah
 
 A private, local-first calendar for the laws of family purity. It shows at a glance whether a couple is
-apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbat and Yom Tov on the phone.
+apart or permitted and what comes next, and works out zmanim, Hebrew dates, Shabbos and Yom Tov on the phone.
 
 - **Private by design:** no accounts, no sign-in, no analytics. Entries stay on the phone unless you choose to share,
   back up or export them, or, as a tester, save a full report. See the [privacy policy](PRIVACY.md).
@@ -27,14 +27,20 @@ Apple Inc., registered in the U.S. and other countries.</sub>
 
 | Module | What it is |
 | --- | --- |
-| `zmanim` | Pure Kotlin zmanim, Hebrew dates and the offline city list. Shared with a zmanim app to come, so no niddah rule or text goes in it (ADR 0039). |
+| `places` | Pure Kotlin places, with the offline city list's file and search. Shared with the zmanim app, so no niddah rule or text goes in it (ADRs 0039, 0107). |
+| `zmanim` | Pure Kotlin zmanim, Hebrew dates and the groups of minhagim, built on `places`. Shared like `places`. |
+| `store` | The phone's database in SQLite (SQLDelight): its tables, the change log that backup and sync replay, and the settings. Shared like `places`. |
 | `engine` | Pure Kotlin halachic engine, built on `zmanim`. No platform code, so it is tested on any machine. |
-| `data` | Local storage in SQLite (SQLDelight): the user's entries and settings, and the change log that backup and sync replay. |
-| `design` | The design system in Compose Multiplatform: the theme, the shared pieces, and date and time text. Shared like `zmanim`. |
-| `zmanim-ui` | The zmanim page, place search and the city list file. Shared like `zmanim`. |
-| `diagnostics` | Reporting a problem: the page, and for testers debug mode, its log and a full report they save. Shared like `zmanim`. |
-| `ui` | 40seah's own screens, built on `design` and `zmanim-ui` and used by every app below. |
+| `data` | What 40seah keeps in the `store`: the user's entries and minhag, with export and partner sharing. |
+| `design` | The design system in Compose Multiplatform: the theme, the shared pieces, date and time text, and the phone's display settings and language. Shared like `places`. |
+| `calendar-ui` | The month calendar, with Hebrew months, holidays and their times, its settings and the frame of a day's card. Shared like `places`. |
+| `zmanim-ui` | The zmanim page, the user's place (finding, keeping and picking it) and the city list file. Shared like `places`. |
+| `diagnostics` | Reporting a problem: the page, and for testers debug mode, its log and a full report they save. Shared like `places`. |
+| `shell` | An app's frame apart from its features: its theme, how its pages move, its back stack, the clock its screens are drawn by, What's new, Settings' frame with its search, the language card and the app's version. Shared like `places`. |
+| `ui` | 40seah's own screens, built on `design`, `calendar-ui`, `zmanim-ui`, `diagnostics` and `shell` and used by every 40seah app below. |
 | `androidApp` | The Android app (`app.fortyseah`). A thin wrapper that shows the `ui` screens. |
+| `luach-ui` | The screens of the zmanim app, Zmanim & Jewish Calendar, built on the shared modules alone (ADR 0132). |
+| `zmanimApp` | That app for Android (`app.fortyseah.zmanim`), as thin as `androidApp`. Not released yet. |
 | `desktopApp` | A desktop window showing the same screens, for quick checks on a Linux machine. Not released. |
 | `testkit` | Fixtures shared by every module's tests: places, a test clock and an empty store. Not shipped. |
 | `screenkit` | What screen tests share to draw off screen, 40seah's and the zmanim app's. Not shipped. |
@@ -64,7 +70,8 @@ To see the app, `docker/dev.sh shot <name>` saves a screenshot to `build/docker/
 
 To install on your own phone, build the debug APK with `docker/dev.sh gradle :androidApp:assembleDebug` and
 install `androidApp/build/outputs/apk/debug/androidApp-debug.apk` with `adb install`. Every CI run also attaches
-the debug APK as a downloadable artifact, `40seah-debug-<run>`. Its version in Settings › About reads
+the debug APK as a downloadable artifact, `40seah-debug-<run>`. The zmanim app is `:zmanimApp:assembleDebug`, and
+`zmanim-debug-<run>` in CI. The version in Settings › About reads
 `0.1.0+<run>.<commit>`, so you can see which build a phone has.
 
 ## Building for iOS
@@ -102,13 +109,13 @@ For each upload:
 App Store screenshots are 1206 × 2622, as the iPhone 18 Pro simulator saves them (Cmd-S), with no alpha channel:
 `magick shot.png -alpha off shot.png`.
 
-The app icon, `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, is Android's placeholder ring drawn
-at 1024 px with no transparency. To draw it again, from the repository root, with ImageMagick
-(`brew install imagemagick`):
+The app icon, `iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png`, is Android's, drawn at 1024 px with no
+transparency (ADR 0134). After a change to `androidApp/src/main/res/drawable/ic_launcher_*.xml`, draw it again, on
+Linux with ImageMagick:
 
 ```sh
-magick -size 1024x1024 xc:'#F7F4F1' -fill none -stroke '#6E6A86' -strokewidth 85.33 \
-  -draw "circle 512,512 768,512" -alpha off -depth 8 -define png:color-type=2 -strip \
+docker/dev.sh gradle :ui:jvmTest --tests "*LauncherIconTest" --rerun
+magick ui/build/screenshots/app-icon.png -alpha off -strip \
   iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/AppIcon.png
 ```
 

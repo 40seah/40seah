@@ -10,15 +10,16 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Two phones compare [Engine.RULES_NUMBER] to tell that they may answer differently, so it must go up with every
- * answer that changes: engine/AGENTS.md says when.
+ * Two phones, and a phone after an update, compare [Engine.RULES_NUMBER] to tell that answers may differ, so it must
+ * go up with every answer that changes: engine/AGENTS.md says when.
  */
 class RulesNumberTest {
     /** Each preset and golden fixture, with a digest of the answers it holds. */
     private val digests =
         PresetId.entries.associate { id ->
-            val rules = SettingsCodec.encode(Presets.of(id)).map { (key, value) -> "$key=$value" }
-            "preset/${id.key}" to sha256(rules.sorted().joinToString("\n"))
+            val preset = Presets.of(id)
+            val rules = SettingsCodec.encode(preset).map { (key, value) -> "$key=$value" }
+            "preset/${id.key}" to sha256((rules.sorted() + "${preset.time}").joinToString("\n"))
         } +
             goldenFixtures().associate { file ->
                 val fixture = Json.parseToJsonElement(file.readText()).jsonObject

@@ -6,8 +6,7 @@ import app.fortyseah.engine.facts.Occasion
 import app.fortyseah.engine.facts.RestState
 import app.fortyseah.engine.facts.Snapshot
 import app.fortyseah.engine.rules.BedikahTime
-import app.fortyseah.engine.time.Onah
-import app.fortyseah.engine.time.plusDays
+import app.fortyseah.ui.CardKind
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.notif_bedikah_lead
 import app.fortyseah.ui.res.notif_hefsek
@@ -18,12 +17,14 @@ import app.fortyseah.ui.res.notif_onah
 import app.fortyseah.ui.res.settings_notifications
 import app.fortyseah.ui.res.shabbos_lead
 import app.fortyseah.ui.res.shabbos_status
+import app.fortyseah.zmanim.Onah
+import app.fortyseah.zmanim.instantIn
+import app.fortyseah.zmanim.plusDays
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
-import kotlinx.datetime.toInstant
 import org.jetbrains.compose.resources.StringResource
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -32,7 +33,7 @@ import kotlin.time.Instant
 
 /**
  * [key] and [leadKey] name it in the stored settings. A bedikah's lead is before sunset; the others go at clock
- * times.
+ * times. [card] has its switch.
  */
 enum class ReminderKind(
     val key: String,
@@ -41,6 +42,7 @@ enum class ReminderKind(
     val title: StringResource,
     val leadTitle: StringResource,
     val startsOn: Boolean = true,
+    val card: CardKind = CardKind.NOTIFICATIONS,
 ) {
     HEFSEK("hefsek", "hefsek-lead", 1.hours, Res.string.notif_hefsek, Res.string.notif_lead),
 
@@ -55,13 +57,21 @@ enum class ReminderKind(
         Res.string.settings_notifications,
         Res.string.notif_bedikah_lead,
         startsOn = false,
+        card = CardKind.BEDIKOS,
     ),
 
     /** "Afternoon of day 7": this long before nightfall. */
     MIKVAH("mikvah", "mikvah-lead", 3.hours, Res.string.notif_mikvah, Res.string.notif_mikvah_lead),
 
     /** The one status notification before Shabbos or Yom Tov. */
-    REST_STATUS("rest-status", "rest-lead", 1.hours, Res.string.shabbos_status, Res.string.shabbos_lead),
+    REST_STATUS(
+        "rest-status",
+        "rest-lead",
+        1.hours,
+        Res.string.shabbos_status,
+        Res.string.shabbos_lead,
+        card = CardKind.SHABBOS,
+    ),
     ;
 
     companion object {
@@ -100,7 +110,7 @@ sealed interface ReminderText {
         val state: RestState,
         /** A hefsek is due before candle lighting. */
         val hefsekDue: Boolean,
-        /** Mikvah night falls inside it or right after it, then: she prepares before candle lighting. */
+        /** When she can go to the mikvah, that night or once it ends: she prepares before candle lighting. */
         val mikvahNight: Instant? = null,
     ) : ReminderText
 }
@@ -205,11 +215,20 @@ data class NotificationPrefs(
         start: Instant,
         tz: TimeZone,
     ): Instant =
-        if (time == BedikahTime.BEFORE_SUNSET) {
+        if (time ==
+            BedikahTime.BEFORE_SUNSET
+        ) {
             sunset - lead(ReminderKind.BEDIKAH)
         } else {
-            maxOf(LocalDateTime(date, bedikahTime).toInstant(tz), start)
+            morningBedikahAt(date, start, tz)
         }
+
+    /** Her [bedikahTime] on [date], but not before [start]. */
+    fun morningBedikahAt(
+        date: LocalDate,
+        start: Instant,
+        tz: TimeZone,
+    ): Instant = maxOf(LocalDateTime(date, bedikahTime).instantIn(tz), start)
 
     companion object {
         val DEFAULT_LEADS: Map<ReminderKind, Duration> =
@@ -244,7 +263,7 @@ object Reminders {
             kind: ReminderKind,
             at: Instant,
             text: ReminderText,
-            ends: Instant = at,
+            ends: Instant,
             exact: Boolean = false,
         ) = Reminder(kind, at - prefs.lead(kind), text, ends, exact)
 
@@ -253,11 +272,11 @@ object Reminders {
                 .flatMap { o ->
                     when (o) {
                         is Occasion.Hefsek -> {
-                            listOf(before(ReminderKind.HEFSEK, o.at, ReminderText.Hefsek(o.at), exact = true))
+                            listOf(before(ReminderKind.HEFSEK, o.at, ReminderText.Hefsek(o.at), o.ends, exact = true))
                         }
 
                         is Occasion.Mikvah -> {
-                            listOf(before(ReminderKind.MIKVAH, o.at, ReminderText.Mikvah(o.at), ends = o.ends))
+                            listOf(before(ReminderKind.MIKVAH, o.at, ReminderText.Mikvah(o.at), o.ends))
                         }
 
                         is Occasion.OnahStart -> {
@@ -272,17 +291,19 @@ object Reminders {
                                     ReminderKind.BEDIKAH,
                                     at,
                                     ReminderText.Bedikah(time.slot, o.day, sunset),
-                                    o.at,
+                                    o.ends,
                                     bedikahDay = o.date,
                                 )
                             }
                         }
 
                         is Occasion.BedikahAfterOnah -> {
+                            // Her morning time, unless it is after candle lighting, when no reminder comes.
+                            val morning = o.bestOn?.let { prefs.morningBedikahAt(it, o.at, tz) }
                             listOf(
                                 Reminder(
                                     ReminderKind.ONAH,
-                                    o.at,
+                                    morning?.takeIf { at -> windows.none { at in it } } ?: o.at,
                                     ReminderText.Bedikah(BedikahSlot.AfterOnah),
                                     o.ends,
                                 ),
@@ -291,7 +312,7 @@ object Reminders {
 
                         is Occasion.Rest -> {
                             val text = ReminderText.RestStatus(o.yomTov, o.state, o.hefsekDue, o.mikvahNight)
-                            listOf(before(ReminderKind.REST_STATUS, o.at, text, ends = o.ends)).filter { o.ends > now }
+                            listOf(before(ReminderKind.REST_STATUS, o.at, text, o.ends)).filter { o.ends > now }
                         }
                     }
                 }.filter { prefs.on(it.kind) && (hers || it.bedikahSlot == null) }

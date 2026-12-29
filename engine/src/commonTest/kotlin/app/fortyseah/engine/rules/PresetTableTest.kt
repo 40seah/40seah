@@ -30,11 +30,11 @@ class PresetTableTest {
     }
 
     @Test
-    fun aCellLeavesARuleToTheRavOnlyWhereTheRuleNamesItsQuestion() {
-        // A cell's "awaiting the rav" raises its question (ADR 0087): its rule must name one, and a rule that names one
-        // must be left to the rav by some preset, unless every root finds it moot.
+    fun aCellLeavesARuleToHerRavOnlyWhereTheRuleNamesItsQuestion() {
+        // A cell's "left to her rav" raises its question (ADR 0087): its rule must name one, and a rule that names one
+        // must be left to her rav by some preset, unless every root finds it moot.
         val rows = Presets.table.topics.flatMap { it.rows }
-        rows.filter { row -> row.cells.values.any { PresetTable.AWAITING_RAV in it.value } }.forEach { row ->
+        rows.filter { row -> row.cells.values.any { PresetTable.LEFT_TO_HER_RAV in it.value } }.forEach { row ->
             assertNotNull(row.rule?.question, row.label)
         }
         rows.mapNotNull { it.rule }.filter { it.question != null }.forEach { rule ->
@@ -47,7 +47,7 @@ class PresetTableTest {
                             ?.value
                             .orEmpty()
                 }
-            assertTrue(moot || PresetId.bases.any { rule.question in Presets.table.awaitingRav(it) }, rule.key)
+            assertTrue(moot || PresetId.bases.any { rule.question in Presets.table.leftToRav(it) }, rule.key)
         }
     }
 
@@ -72,7 +72,8 @@ class PresetTableTest {
 
     @Test
     fun aRuleTheAppLacksIsRefused() {
-        val table = edited("### `vestos.long-cycles`: Long cycles") { it.replace("long-cycles", "longer-cycles") }
+        val table =
+            edited("### `vestos.long-cycles`: Long or short cycles") { it.replace("long-cycles", "longer-cycles") }
         assertFailsWith<IllegalArgumentException> { PresetTable.parse(table) }
     }
 

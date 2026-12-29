@@ -12,22 +12,43 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import app.fortyseah.calendar.ui.res.calendar_no_room
 import app.fortyseah.data.RecordsFile
+import app.fortyseah.design.parts.SHOWCASE
+import app.fortyseah.design.parts.plainTerms
+import app.fortyseah.design.res.setup_continue
 import app.fortyseah.design.res.skip
+import app.fortyseah.design.theme.LocalReduceMotion
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.diagnostics.DebugLog
 import app.fortyseah.engine.facts.StatusLine
 import app.fortyseah.engine.facts.Tone
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
+import app.fortyseah.screenkit.FONT_SCALES
+import app.fortyseah.screenkit.FRAME_NANOS
+import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.TestWindow
+import app.fortyseah.screenkit.doubleTapOn
+import app.fortyseah.screenkit.heard
+import app.fortyseah.screenkit.nodeNamed
+import app.fortyseah.screenkit.placedNodes
+import app.fortyseah.screenkit.playUntil
+import app.fortyseah.screenkit.pressBack
+import app.fortyseah.screenkit.settle
+import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tagged
+import app.fortyseah.screenkit.tapOn
+import app.fortyseah.screenkit.tapText
+import app.fortyseah.screenkit.texts
+import app.fortyseah.screenkit.textsOf
+import app.fortyseah.screenkit.whileComposed
 import app.fortyseah.testing.add
 import app.fortyseah.testing.freshStore
 import app.fortyseah.testing.sampleCycle
-import app.fortyseah.ui.parts.SHOWCASE
-import app.fortyseah.ui.parts.plainTerms
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.reason_onah_beinonis
-import app.fortyseah.ui.res.setup_continue
 import app.fortyseah.ui.res.setup_done
 import app.fortyseah.ui.res.status_permitted
 import app.fortyseah.ui.res.status_seven_days_begin
@@ -36,13 +57,10 @@ import app.fortyseah.ui.res.term_onah_beinonis
 import app.fortyseah.ui.res.tour_again
 import app.fortyseah.ui.res.tour_pause
 import app.fortyseah.ui.res.tour_play
-import app.fortyseah.ui.theme.LocalReduceMotion
-import app.fortyseah.ui.theme.Sizes
 import app.fortyseah.ui.tour.Tour
 import app.fortyseah.ui.tour.TourCalendar
 import app.fortyseah.ui.tour.TourPage
 import app.fortyseah.ui.tour.TourPicture
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.jetbrains.compose.resources.StringResource
 import kotlin.io.path.createTempDirectory
 import kotlin.test.Test
@@ -53,6 +71,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.nanoseconds
 import kotlin.time.Duration.Companion.seconds
+import app.fortyseah.calendar.ui.res.Res as CalendarRes
 import app.fortyseah.design.res.Res as DesignRes
 
 /** The tour's four pages: what each plays, that it ends, and what takes her through them. */
@@ -82,7 +101,7 @@ class TourTest : ScreenshotTests() {
             rtl: Boolean = false,
             then: (ImageComposeScene) -> T,
         ): T =
-            whileComposed(width, height, density, rtl, waits = UnconfinedTestDispatcher(), content = {
+            whileComposed(width, height, density, rtl, content = {
                 Content()
             }, then = then)
     }
@@ -111,7 +130,7 @@ class TourTest : ScreenshotTests() {
         name: String,
     ) {
         val model = played.model
-        val today = assertNotNull(model.today(played.calendar.now)).view
+        val today = assertNotNull(model.calendar.today(played.calendar.now)).view
         assertNull(model.entry.draft, name)
         when (page) {
             TourPage.TODAY -> {
@@ -125,7 +144,7 @@ class TourTest : ScreenshotTests() {
             }
 
             TourPage.CALENDAR -> {
-                assertEquals(played.calendar.onahDay, model.calendarDay, name)
+                assertEquals(played.calendar.onahDay, model.pages.calendarDay, name)
                 val reason = plainTerms(string(Res.string.reason_onah_beinonis))
                 assertTrue(texts.any { reason.lowercase() in it.lowercase() }, "$name: $reason in $texts")
             }
@@ -176,6 +195,18 @@ class TourTest : ScreenshotTests() {
                 assertTrue(first.positionInRoot.y in 0f..250f, "$lessMotion: at ${first.positionInRoot}")
             }
         }
+
+    @Test
+    fun inTheLowestPictureTheCalendarPlaysToItsEnd() {
+        val floor = Sizes.ShowcaseFloor.value.toInt()
+        FONT_SCALES.forEach { fontScale ->
+            val played = Played(TourPage.CALENDAR)
+            played.drawn(floor, floor, Density(1f, fontScale)) { scene ->
+                scene.playUntil(played) { scene.offers(Res.string.tour_again) }
+                assertAtItsEnd(TourPage.CALENDAR, played, scene.texts(), "at $fontScale")
+            }
+        }
+    }
 
     @Test
     fun theFingerTapsAWordThatShowsInTheLowestPictureAtTheLargestText() {
@@ -256,7 +287,7 @@ class TourTest : ScreenshotTests() {
     }
 
     private fun AppModel.entriesOf(type: EntryType) =
-        day(today(now())!!.date, now())!!.entries.count { it.type == type }
+        calendar.day(calendar.today(now())!!.date, now())!!.entries.count { it.type == type }
 
     @Test
     fun aPageComesBackAfreshAndEachTimeOpensOneCalendar() {
@@ -274,7 +305,7 @@ class TourTest : ScreenshotTests() {
         whileComposed(content = { Tour(counting, {}) }) { scene ->
             var time = scene.playUntil(0L) { scene.offers(Res.string.tour_again) }
             assertEquals(1, opened)
-            time = scene.tapText(string(Res.string.setup_continue), time)
+            time = scene.tapText(string(DesignRes.string.setup_continue), time)
             assertEquals(2, opened)
             scene.pressBack(time)
             assertEquals(3, opened)
@@ -322,13 +353,13 @@ class TourTest : ScreenshotTests() {
             titles.dropLast(1).forEach {
                 assertEquals(it, shown())
                 assertTrue(offers(DesignRes.string.skip))
-                press(Res.string.setup_continue)
+                press(DesignRes.string.setup_continue)
             }
             assertEquals(titles.last(), shown())
             assertFalse(offers(DesignRes.string.skip), "the last page has nothing left to skip")
             time = pressBack(time)
             assertEquals(titles[2], shown())
-            press(Res.string.setup_continue)
+            press(DesignRes.string.setup_continue)
             assertFalse(left())
             press(Res.string.setup_done)
             assertTrue(left())
@@ -361,7 +392,7 @@ class TourTest : ScreenshotTests() {
         DebugLog.start(folder.toString())
         DebugLog.turn(true)
         try {
-            whileComposed(waits = UnconfinedTestDispatcher(), content = { Tour(hers, {}) }) { scene ->
+            whileComposed(content = { Tour(hers, {}) }) { scene ->
                 var time = 0L
                 TourPage.entries.forEach { page ->
                     if (page == TourPage.RECORD) {
@@ -373,7 +404,8 @@ class TourTest : ScreenshotTests() {
                         }
                     }
                     time = scene.playUntil(time) { scene.offers(Res.string.tour_again) }
-                    if (page != TourPage.entries.last()) time = scene.tapText(string(Res.string.setup_continue), time)
+                    val last = page == TourPage.entries.last()
+                    if (!last) time = scene.tapText(string(DesignRes.string.setup_continue), time)
                 }
             }
             assertEquals(before, kept())
@@ -436,7 +468,8 @@ class TourTest : ScreenshotTests() {
         ) { name, _, _, scene ->
             val frame = scene.frame().size
             assertTrue(frame.height >= Sizes.ShowcaseFloor.value, "$name has a picture $frame")
-            assertTrue(scene.offers(Res.string.setup_continue) || scene.offers(Res.string.setup_done), name)
+            assertTrue(scene.offers(DesignRes.string.setup_continue) || scene.offers(Res.string.setup_done), name)
             assertTrue(scene.offers(Res.string.tour_pause), "$name has its button")
+            assertFalse(string(CalendarRes.string.calendar_no_room) in scene.texts(), "$name has a whole month")
         }
 }
