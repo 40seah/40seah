@@ -358,13 +358,13 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 ### `design/src/commonMain/kotlin/app/fortyseah/design/parts/CardParts.kt`
 
 - `CardPage`: the page of a place gone into, such as a setting card, the open-shailos list or the week of bedikos,
-  with its title and Back, a scrolling body and an optional pinned bottom, which scrolls after the body while the
-  keyboard is open.
+  with its title and Back, an optional `end` in the top corner, such as a question mark, a scrolling body and an
+  optional pinned bottom, which scrolls after the body while the keyboard is open.
 - `PageFrame`, `HeaderRow`, `PageFoot`: what `CardPage`, `StepPage` and `SheetPage` stand on: a top row, a scrolling
   body and a row at the foot, the top row itself, Back or Close with what each page puts after it, and the row at the
   foot itself.
 - `LocalPageHeight`: how much a page's body shows at once, for what has to be seen whole, such as `QrCode`.
-- `PageHeader`: the top row of a page, Back and a large title, or on a sheet Close and a small centered title, or
+- `PageHeader`: the top row of a page, Back, a large title and its `end`, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
   Back goes back one page.
@@ -476,8 +476,8 @@ its page.
 
 ## Text
 
-All on-screen text comes from the resource files, in English, Hebrew and Yiddish. Build text with these, never by
-hand.
+All on-screen text comes from the resource files, in the languages `docs/rules/text.md` says. Build text with these,
+never by hand.
 
 A text lives in the lowest module that shows it, once (`StringsTest`). A file that shows another module's text
 imports that module's `Res` under an alias, `DesignRes`, `CalendarRes`, `ZmanimRes`, `DiagnosticsRes` or `ShellRes`,
@@ -621,7 +621,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/RuleText.kt`
 
-- `textNamed`, `textNamedOrNull`: a string by its name, for the names built from a key below and for `Source`'s; or
+- `textNamed`, `textNamedOrNull`: a string by its name, for the names built from a key below and for Mekoros's; or
   null where there is none.
 - `ruleTitle`: a rule's title.
 - `groupTitle`: a topic's heading.
@@ -759,8 +759,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/Card.kt`
 
 - `Card`, `title`, `under`: a setting card, which `PagesModel.open` opens.
-- `Rule`, `SearchedRule`, `Zman`, `Ruling`, `Topic`: the cards that show a rule, a time, a ruling or a page of the FAQ,
-  each with what it shows.
+- `Rule`, `SearchedRule`, `Zman`, `Topic`: the cards that show a rule, a time or a page of the FAQ, each with what it
+  shows.
+- `MekorosGroup`, `MekorosMinhag`, `MekorosTopic`, `Halacha`: the pages of Help, Mekoros: a group's minhagim, a minhag,
+  a topic's halachos and a halacha (ADR 0158).
+- `mekoros`: the page of Mekoros that a card's question mark opens. A card with sources of its own gets a line here.
 - `CardKind`, `icon`: every other card, one of each, with the icon on its Settings row, or the card that has its row.
   `AppModel.offers` says whether this phone can open one.
 
@@ -870,15 +873,12 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `RavQuestionsPage`: the questions for her rav and his answers (ADR 0087); its lists come from `ravPage`.
 - `ravChangedMark`: "Changed by your rav's answer", where his answer changed a question's rule.
 
-### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/Sources.kt` _(selected)_
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/MekorosPages.kt`
 
-- `Source`, `ofRule`: a ruling under Help, Mekoros, with its title, the ruling, its source and the rule that sets
-  it (on Custom's page, or by her rav's answer for a rule left to him). A new source is one entry here, naming
-  its rule, and its three `source_<name>` strings.
-- `shown`, `notes`: whether a source has its text under the settings, and that text, as the rule's value has it; an
-  option with its own `source_<name>_<option>_ruling` and `_citation` has it under every preset. The plain text is
-  Chassidish's, shown only where Chassidish's own value is in force: other presets, edits and rav answers get none.
-- `SourceCard`: a source's card, ending with its rule's row, in full.
+- `MekorosFront`, `MekorosGroupPage`, `MekorosMinhagPage`, `MekorosTopicPage`, `HalachaPage`: the pages of Help, Mekoros
+  (ADR 0158). A new rule or preset is on them with no change here. A text is one entry in `mekoros.xml`, in English and
+  Hebrew: `mekoros_<rule>_what`, `_<preset>` or `_other`, or `mekoros_minhag_<preset>`.
+- `MekorosMark`: the question mark at the top of a settings page, where `Card.mekoros` has a page for it.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/settings/HowTo.kt`
 
@@ -886,6 +886,7 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   to. A new page is one entry and its strings, found by name (ADR 0096).
 - `HowToList`, `HowToPage`: the list of the pages, and one page.
 - `ShownRow`: a row that only tells something, read aloud as one, such as a step or what a color means.
+- `TermsList`: Help, Terms: every term, each opening its explanation.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/MadeUp.kt`
 
@@ -975,6 +976,11 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 
 - `timesDiffer`, `hasOwnTimes`, `editedFromBase`: whether the calendar's times differ, whether she set any herself, and
   whether Custom has her own edits, all leaving out her rav's answers.
+
+### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Mekoros.kt`
+
+- `psakim`, `Psak`, `Holder`: the rulings on a halacha, each with the minhagim that hold it, read from the presets, and
+  which one is hers.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/model/Bedikos.kt` _(selected)_
 
@@ -1093,8 +1099,10 @@ color, add it to the enum's entry, never to a `when` somewhere else.
 - `MinhagChoices`: the testing notice and the presets to pick from, asking before her times are replaced; the Minhag
   card and the first run's Minhag step show the same.
 - `CardRow`: the row to a setting's card, with the card's own title and icon.
-- `RuleRow`: a rule with its value, opening its card under Custom; Custom's page shows it `short`, a source's card in
-  full.
+- `CardRows`: such rows, each opening its card, in a section of their own or beside other rows.
+- `FullRuleName`: a rule's full name under a page titled with its short one, where it says more.
+- `RulesByTopic`, `RuleRow`: rules under their topics' headings, and one with its value, both in their short names, on
+  Custom's page and on a minhag's page of Mekoros.
 
 ### `ui/src/commonMain/kotlin/app/fortyseah/ui/calendar/DayCard.kt` _(selected)_
 
@@ -1648,8 +1656,8 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/PresetTable.kt` _(selected)_
 
 - `PresetTable`: every preset's rulings with their sources, parsed from docs/presets/presets.md (ADR 0083).
-  `cell` gives a preset's own cell or its root's, `values` a preset's value of every rule, and `leftToRav` the
-  questions and lines its cells leave to her rav.
+  `cell` gives a preset's own cell or its root's, `ruledBy` whose ruling that is or that it is moot, `values` a
+  preset's value of every rule, and `leftToRav` the questions and lines its cells leave to her rav.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/rules/FixedRules.kt`
 
@@ -2403,6 +2411,7 @@ The drawing support every module's screen tests share, 40seah's and the zmanim a
 
 - `tourDriver`: opens the tour's database in memory, as a real phone does; give it to a `ReminderPhone` for the tour.
 - `lockAfterAway`: locks the app as she would, by leaving it long enough.
+- `textsOn`, `assertShown`: every text on a setting card's page, and a check that it shows some.
 - `nextStep`: goes on from the setup question on screen, as its button does.
 - `pastFirstRun`: a model with every setup question answered, in Brooklyn unless it has a place, so the tabs show.
 - `startedLater`: the app as it starts on a phone in use a minute after the last save, as after an update.

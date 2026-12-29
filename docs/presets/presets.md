@@ -17,6 +17,10 @@ is written once.
 - **"Left to her rav" is read.** A cell whose value says so leaves its rule to her own rav for that preset: the app
   tells her to ask him and hides the rule from Custom (ADR 0087). In a "Fixed in code" row it leaves to him what the
   row's heading names in brackets, a `RavQuestion` or a `RavLine` (ADR 0147). Write the words only to mean that.
+- **"As the root" is read** where a child's cell opens with it: the ruling is its root's, and Mekoros in the app says so
+  and shows the root's source (ADR 0158). A child that rules the same from its own sefer says what it rules first.
+- **"Moot" is read** in a value that does nothing in that preset, where another rule decides or the case never comes. Its
+  option is only there for Custom to start from, and Mekoros says that another rule decides (ADR 0158).
 - **The preset files are views of it.** One file per preset, named by its key (`chassidish.md` and the rest), is
   written from this file by `docker/dev.sh gradle :ui:presetDocs`. `PresetDocsTest` fails until they match it.
 - **A "Fixed in code" row** is a ruling kept in the engine rather than as a setting: one nobody disputes (ADR 0075),
@@ -275,19 +279,19 @@ Where DT and DTH differ, the preset follows DT unless the owner decided otherwis
 
 ### `vestos.long-cycles-after-a-pause`: Long or short cycles, after a pregnancy, birth or miscarriage
 
-- `chassidish`: Kept again (`KEPT_AGAIN`), the app's stricter side; it matters only on Custom, as nothing sets onah beinonis aside here
+- `chassidish`: Kept again (`KEPT_AGAIN`), the app's stricter side; moot, as nothing sets onah beinonis aside here
   - Who holds it: as `vestos.long-cycles`: always kept
   - Who holds otherwise: Set aside still (`STAYS_SET_ASIDE`): RME
-- `general-ashkenazi`: As Chassidish (`KEPT_AGAIN`)
+- `general-ashkenazi`: As Chassidish (`KEPT_AGAIN`); moot
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish; R. Mordechai Willig
-- `chabad`: As Chassidish (`KEPT_AGAIN`)
+- `chabad`: As Chassidish (`KEPT_AGAIN`); moot
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 - `mordechai-willig`: Set aside still: the exemption is held as a vest kavua is (`STAYS_SET_ASIDE`) **(inferred, ADR 0147)**
   - Who holds it: as for `vestos.long-cycles`: AM p. קל [129] ("יש דין וסת קבוע")
   - Who holds otherwise: Kept again: ROY's cell below, the app's stricter side
-- `shulchan-aruch`: As Chassidish (`KEPT_AGAIN`)
+- `shulchan-aruch`: As Chassidish (`KEPT_AGAIN`); moot
   - Who holds it: as Chassidish
   - Who holds otherwise: as Chassidish
 - `ovadia-yosef`: Kept again, so she keeps day 30 until her cycles set it aside anew (`KEPT_AGAIN`): the stricter side, left to her rav **(owner's decision, ADR 0086)**
@@ -870,7 +874,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 - `ovadia-yosef`: Not carried (`NOT_KEPT`) **(owner's decision 2; inferred)**
   - Who holds it: as above: only the last flow's date, once
   - Who holds otherwise: Carried a month: BB 8:3
-- `mordechai-eliyahu`: Not carried (`NOT_KEPT`) **(inherited, not found)**
+- `mordechai-eliyahu`: As the root (`NOT_KEPT`): not carried **(inherited, not found)**
   - Who holds it: Not addressed in DT, DTH or KDH (searched again on the sefarim, December 2026: DT pp. סו to עב, DTH 7:11 to 7:35 with the Q&A, KDH 155 with notes; DT p. סז [76], p. סט [78] and DTH 7:16, 7:20 say only that a date that passes without a sighting is gone; KDH 155:10 n. יד, p. תר [622], says only which day of a long flow counts)
   - Who holds otherwise: Carried a month: BB 8:3
 
@@ -939,7 +943,7 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
 - `shulchan-aruch`: The 1st, Rosh Chodesh (`FIRST_OF_FOLLOWING_MONTH`) **(owner's decision of 28 December 2026)**
   - Who holds it: Toras Hataharah p. צא [607124:105]. Not addressed by the Mechaber or the BY (not found). The Bach on the Tur 189, p. נד [149282:89], where she saw on Rosh Chodesh Nissan and on the first day of Rosh Chodesh Iyar (the 30th), with a 29-day Iyar: the 29th as day thirty ("פשיטא דחוששת ליום כ"ט באייר שהוא יום שלשים לראייתה") and, if she did not see then, Rosh Chodesh Sivan, the 1st ("דחוששת לר"ח סיון אע"פ שהוא יום ל"א לראיית יום ראשון דראש חודש ... שמא יום ראש חודש הוא הגורם ראייתה"). Chosen as he and RME rule: DTH 7:11 Q&A ד, p. 103 [642878:101] ("ואפילו אם יחול ראש חודש בא' בחודש חוששת ליום זה")
   - Who holds otherwise: No date that month: R. Ben Zion Abba Shaul in Avnei Shoham 189:6, pp. רמז and רמט [608248:290 and 292]; Minchas Shaul 11:5, p. שכז [629877:360]. The 29th, the 1st and the next 30th: BB 10:5
-- `ovadia-yosef`: The 1st, Rosh Chodesh (`FIRST_OF_FOLLOWING_MONTH`) **(owner's decision 4)**
+- `ovadia-yosef`: As the root (`FIRST_OF_FOLLOWING_MONTH`): the 1st, Rosh Chodesh **(owner's decision 4)**
   - Who holds it: Not found in his sefarim (searched YT 189, pos 213 to 220, where "בחודש חסר" appears only for onah beinonis; THK 16, pos 233 to 239; TH 1; grep חודש חסר, "ל' לחודש"). Taken from RME DTH 7:11 Q&A ד, p. 103 [101]
   - Who holds otherwise: The 29th, the 1st and the next 30th: BB 10:5
 - `mordechai-eliyahu`: The 1st, Rosh Chodesh (`FIRST_OF_FOLLOWING_MONTH`), the same as the root, which takes it from him
@@ -1102,10 +1106,10 @@ line on it.
 - `shulchan-aruch`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
   - Who holds it: SA 189:6, p. סו [89], with Shach 189:14; the fourth: Avnei Shoham 189:6, p. רמה [608248:288], and Minchas Shaul ch. 11, p. שלג [629877:366] ("ואין לחוש רק להפלגה")
   - Who holds otherwise: Both kept lechumra from the fourth: Chochmas Adam, and Sidrei Taharah s.k. 31, in Toras Hataharah p. צח [607124:112]. Kept lechumra at three (`THREE_PERIODS`): the Chabad cell
-- `ovadia-yosef`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
+- `ovadia-yosef`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`), as the root **(ADR 0147)**
   - Who holds it: THK 16:5, p. רלה [643051:234] ("הרי קבעה לה וסת השבוע"), and a haflagah by three equal intervals, p. רלו [235]. What a fourth on the weekday does he does not say: as the root
   - Who holds otherwise: as the root
-- `mordechai-eliyahu`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
+- `mordechai-eliyahu`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`), as the root **(ADR 0147)**
   - Who holds it: DT p. עד [83] ("וסת זה דיניו שווים לוסת החודש, ונקבע הוא בג' ראיות רצופות"; the fourth: "וסת השבוע הופך אחרי 4 פעמים גם לוסת ההפלגה", and when it then changes she asks a chacham); DTH 7:42 to 7:44, p. 113 [642878:111]
   - Who holds otherwise: as the root
 
@@ -1123,7 +1127,7 @@ line on it.
 - `shulchan-aruch`: As Chassidish (`THREE_PERIODS_IN_FULL`) **(ADR 0152)**
   - Who holds it: SA 189:9 and 189:12, p. ע [147781:93], with Shach 189:22 to 23 and 189:26 (three, by all views)
   - Who holds otherwise: as Chassidish
-- `mordechai-eliyahu`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0152)**
+- `mordechai-eliyahu`: A vest kavua like any other (`THREE_PERIODS_IN_FULL`), as the root **(ADR 0152)**
   - Who holds it: DT p. עח [161506:87]
   - Who holds otherwise: as the root
 
@@ -1141,7 +1145,7 @@ line on it.
 - `shulchan-aruch`: As Chassidish (`LECHUMRA`) **(ADR 0152)**
   - Who holds it: Badei Hashulchan 189, in אוצר הלכה (Otzar Halacha, on hilchos niddah), p. רסג [602349:316], reads SA 189:7 so ("שמלשון השו"ע שכתב שחוששת כן לעולם משמע כדעת הפרי דעה שהוסת לא נעקר בסוף החודש"); the `mordechai-eliyahu` cell
   - Who holds otherwise: as Chassidish
-- `mordechai-eliyahu`: As the root (`LECHUMRA`): she keeps the 1st, and so on. Whether the other vestos are kept beside it he does not say; they are, the stricter side **(ADR 0152)**
+- `mordechai-eliyahu`: She keeps the 1st, and so on (`LECHUMRA`), as the root. Whether the other vestos are kept beside it he does not say; they are, the stricter side **(ADR 0152)**
   - Who holds it: DTH 7, תשובות ותוספות 15, p. 114 [642878:112] ("עליה לחוש לא' תשרי וכן הלאה")
   - Who holds otherwise: as the root
 
@@ -1277,7 +1281,7 @@ that finds nothing does not uproot it, even three times (same page: "אף אם �
 - `shulchan-aruch`: Day 30 only (`DAY_30`)
   - Who holds it: SA 189:1, p. סד [87] ("חוששת ליום שלשים לראייתה": day 30 from her last sighting, for every woman without a vest kavua; the exemption of 189:33 starts only after three months); nothing on day 60 or 90 in SA 189 or 184, or in the BY on the pregnant woman (Tur 189, p. עט [149282:114]) (OCR search)
   - Who holds otherwise: Days 60 and 90 too, until three months: RME DT p. פד ("ממשיכה"); DTH 7:85 ("וטוב")
-- `ovadia-yosef`: Day 30 only (`DAY_30`)
+- `ovadia-yosef`: As the root (`DAY_30`): day 30 only
   - Who holds it: Not mentioned; the root
   - Who holds otherwise: Days 60 and 90: RME DT p. פד [93]
 - `mordechai-eliyahu`: Days 60 and 90 too (`DAYS_60_AND_90`)
@@ -1474,7 +1478,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `ovadia-yosef`: The day before, after the fact, up to 13.5 seasonal minutes after sunset; after that, the day after, with nothing to ask (`EARLIER_DAY_13_AND_A_HALF_MINUTES`) **(ADR 0150)**
   - Who holds it: TH 2, p. רפז [655321:315] ("שכל ששכחה לבדוק קודם שקיעה, ובדקה לאחר שקיעה בתוך שלש עשרה דקות וחצי, והפסיקה בטהרה, יש להקל שתספור שבעה נקיים החל מיום המחרת"; the minutes are "זמניות", same page), and p. רפח [316]. Three quarters of a mil of 18 minutes: KosherKotlin's `tzais13Point5MinutesZmanis`
   - Who holds otherwise: The day after: SA (the root) and RME. R. Moshe Feinstein in Be'er Moshe 2:61, up to 15 minutes after the fact (TH 2, p. רפח [316])
-- `mordechai-eliyahu`: As the root (`LATER_DAY`)
+- `mordechai-eliyahu`: The day after (`LATER_DAY`), as the root
   - Who holds it: DT pp. קכז, קל, קלא [136, 139, 140]
   - Who holds otherwise: Up to 6 minutes after sunset, after the fact, reported by word of mouth from him: Orot HaTaharah p. 281 [198570:322]
 
@@ -1513,7 +1517,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `shulchan-aruch`: From dawn (`DAWN`), lechatchilah too **(ADR 0147)**
   - Who holds it: TH 2, 13:5 note, p. שיט [655321:347]: she need not wait for sunrise. SA 196:4, p. קסד [187], says only "אחת שחרית"
   - Who holds otherwise: as Chassidish
-- `mordechai-eliyahu`: As the root (`DAWN`) **(ADR 0147)**
+- `mordechai-eliyahu`: From dawn (`DAWN`), as the root **(ADR 0147)**
   - Who holds it: DT p. קלד [143]: the morning bedikah is when she gets up; he names no sunrise
   - Who holds otherwise: as Chassidish
 

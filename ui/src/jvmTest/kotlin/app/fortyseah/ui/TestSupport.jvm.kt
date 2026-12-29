@@ -14,6 +14,7 @@ import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.drawingApp
+import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.type
 import app.fortyseah.store.openDriver
 import app.fortyseah.testing.History
@@ -27,6 +28,7 @@ import app.fortyseah.ui.entry.EntryActions
 import app.fortyseah.ui.entry.EntryScreen
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.model.PastPeriod
+import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.text.RecentNotifications
 import app.fortyseah.ui.today.TodayScreen
 import app.fortyseah.zmanim.Onah
@@ -38,6 +40,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlin.coroutines.CoroutineContext
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
@@ -56,6 +59,18 @@ fun AppModel.lockAfterAway(clock: TestClock) {
     returnToApp()
     assertTrue(locked)
 }
+
+/** Checks that the page of [card] shows each of [names]. */
+fun AppModel.assertShown(
+    names: List<String>,
+    card: Card,
+) = assertEquals(emptyList(), names - textsOn(card).toSet(), "missing on $card")
+
+/** Every text on the page of [card], on [platform]. */
+fun AppModel.textsOn(
+    card: Card,
+    platform: Platform = NoPlatform,
+): List<String> = textsDrawn { SettingCard(card, this, platform) }
 
 /** Goes on from the setup question on screen, if there is one, as its button does. */
 fun AppModel.nextStep() {

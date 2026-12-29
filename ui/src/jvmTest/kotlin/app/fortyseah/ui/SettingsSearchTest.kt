@@ -11,7 +11,6 @@ import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.composed
 import app.fortyseah.screenkit.string
-import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.shell.SettingsPage
 import app.fortyseah.testing.Couple
 import app.fortyseah.testing.EVERY_BEDIKAH
@@ -29,7 +28,6 @@ import app.fortyseah.ui.res.settings_how_to
 import app.fortyseah.ui.res.settings_shabbos
 import app.fortyseah.ui.res.settings_sources
 import app.fortyseah.ui.res.sharing_title
-import app.fortyseah.ui.settings.SettingCard
 import app.fortyseah.ui.settings.groupTitle
 import app.fortyseah.ui.settings.ruleTitle
 import app.fortyseah.ui.settings.searchableSettings
@@ -112,7 +110,7 @@ class SettingsSearchTest : ScreenshotTests() {
                     .filterNot { it.card in setOf(CardKind.WHERE, CardKind.TOUR) }
                     .filter { setting ->
                         val title = string(setting.title)
-                        textsDrawn { SettingCard(setting.card, model, phone) }.none { title in it }
+                        model.textsOn(setting.card, phone).none { title in it }
                     }.map { it.title.key }
             assertEquals(emptyList(), missing, "under $preset")
         }
@@ -225,7 +223,7 @@ class SettingsSearchTest : ScreenshotTests() {
         assertEquals(emptyList(), notHis.map(::string).filter { it in his.titles() }, "his has them")
         val rule = his.searchableSettings().first { it.card is Card.SearchedRule }
         val note = string(Res.string.minhag_rule_searched, string(rule.title))
-        assertFalse(note in textsDrawn { SettingCard(rule.card, his, phone) }, "he cannot change it")
+        assertFalse(note in his.textsOn(rule.card, phone), "he cannot change it")
     }
 
     @Test

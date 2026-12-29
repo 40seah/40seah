@@ -1,6 +1,6 @@
 # 0151. Help's pages are named FAQ and Mekoros
 
-- Status: Accepted
+- Status: Accepted, amended by [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md)
 - Date: 2026-12-29
 - Amends: [0096](0096-help-shows-how-to-use-the-app.md), [0135](0135-whose-shitos-he-goes-by.md)
 

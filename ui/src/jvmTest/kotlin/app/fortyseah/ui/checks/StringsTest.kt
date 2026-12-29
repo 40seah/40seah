@@ -16,7 +16,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import app.fortyseah.design.text.ENGLISH as ENGLISH_CODE
 
-/** Every text exists in English, Hebrew and Yiddish, in one module, in ADR 0066's words. */
+/** Every text exists in English and Hebrew, and all but those of Mekoros in Yiddish, in one module, in ADR 0066's words. */
 class StringsTest {
     /** Every resource file of [language] in every module with text, strings.xml and any others beside it. */
     private fun files(language: String): List<File> =
@@ -27,33 +27,54 @@ class StringsTest {
         }
 
     /** All of [language]'s text, every file joined. */
-    private fun text(language: String): String = files(language).joinToString("\n") { it.readText() }
+    private fun text(language: String): String = text(files(language))
+
+    private fun text(files: List<File>): String = files.joinToString("\n") { it.readText() }
+
+    /** The English files [language] has to have too: Mekoros has no Yiddish, as the build shows its Hebrew there. */
+    private fun translatedTo(language: String): List<File> =
+        files(ENGLISH).filterNot { language == YIDDISH && it.name == MEKOROS }
 
     /** Each file's path without its language folder, the same in every language. */
-    private fun names(language: String): List<String> =
-        files(language).map { SourceScan.path(it).replace("/$language/", "/") }
+    private fun names(files: List<File>): List<String> =
+        files.map { SourceScan.path(it).replace("/${it.parentFile.name}/", "/") }
 
-    /** Each text of [language] with its key, a plural's or a list's items together, in file order. */
-    private fun entries(language: String): List<Pair<String, String>> =
+    /** Each text of [files] with its key, a plural's or a list's items together, in file order. */
+    private fun entries(files: List<File>): List<Pair<String, String>> =
         Regex("""<(string|plurals|string-array) name="([^"]+)">([\s\S]*?)</\1>""")
-            .findAll(text(language))
+            .findAll(text(files))
             .map { it.groupValues[2] to it.groupValues[3] }
             .toList()
 
-    private fun keys(language: String): List<String> = entries(language).map { it.first }
+    private fun entries(language: String): List<Pair<String, String>> = entries(files(language))
+
+    private fun keys(files: List<File>): List<String> = entries(files).map { it.first }
+
+    private fun keys(language: String): List<String> = keys(files(language))
 
     private fun texts(language: String): Map<String, String> = entries(language).toMap()
 
     @Test
     fun theSameFilesInEveryLanguage() {
-        val english = names(ENGLISH)
-        TRANSLATIONS.forEach { assertEquals(english, names(it), it) }
+        TRANSLATIONS.forEach { assertEquals(names(translatedTo(it)), names(files(it)), it) }
     }
 
     @Test
     fun theSameKeysInEveryLanguage() {
-        val english = keys(ENGLISH).toSet()
-        TRANSLATIONS.forEach { assertEquals(english, keys(it).toSet(), it) }
+        TRANSLATIONS.forEach { language ->
+            val english = keys(translatedTo(language)).toSet()
+            assertEquals(english, keys(language).toSet(), language)
+        }
+    }
+
+    /** One written in strings.xml would need a Yiddish text, and one in Yiddish would replace the Hebrew (ADR 0158). */
+    @Test
+    fun everyMekorosTextIsInItsOwnFileAndNoneInYiddish() {
+        val (mekoros, others) = files(ENGLISH).partition { it.name == MEKOROS }
+        assertEquals(1, mekoros.size)
+        assertTrue(keys(mekoros).all { it.startsWith("mekoros_") })
+        assertEquals(emptyList(), keys(others).filter { it.startsWith("mekoros_") })
+        assertTrue(files(YIDDISH).none { it.name == MEKOROS })
     }
 
     @Test
@@ -204,6 +225,7 @@ class StringsTest {
         const val ENGLISH = "values"
         const val HEBREW = "values-he"
         const val YIDDISH = "values-yi"
+        const val MEKOROS = "mekoros.xml"
         val TRANSLATIONS = listOf(HEBREW, YIDDISH)
     }
 }
