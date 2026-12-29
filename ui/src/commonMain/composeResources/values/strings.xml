@@ -314,6 +314,12 @@
     <string name="option_four_periods">Four periods</string>
     <string name="rule_vestos_kavua_past_a_short_month">A vest kavua on the 30th past a month with no 30th</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">Vest kavua on a 30th</string>
+    <string name="rule_vestos_rosh_chodesh">Three periods on Rosh Chodesh, some on the 30th and some on the 1st</string>
+    <string name="rule_vestos_rosh_chodesh_short">Rosh Chodesh</string>
+    <string name="option_either_day">A vest kavua, whichever day of Rosh Chodesh each was on</string>
+    <string name="option_either_day_short">Vest kavua</string>
+    <string name="option_between_two_firsts">A vest kavua only after the 1st, the 30th and the 1st</string>
+    <string name="option_between_two_firsts_short">1st, 30th, 1st</string>
     <string name="option_lechumra">Kept only lechumra</string>
     <string name="option_lechumra_short">Only lechumra</string>
     <string name="option_full">A vest kavua like any other</string>
@@ -748,6 +754,7 @@
     <string name="kavua_haflagah_onahs">every %1$s onahs</string>
     <string name="kavua_equal_onahs">every %1$s onahs, by day and by night in turn</string>
     <string name="kavua_hachodesh">day %1$s of each Hebrew month</string>
+    <string name="kavua_rosh_chodesh">every Rosh Chodesh, both days when there are two</string>
     <string name="kavua_weekday">the same weekday every %1$s weeks</string>
     <string name="kavua_sirug">day %1$s of every second Hebrew month</string>
     <string name="kavua_dilug_haflagah">intervals from %1$s days, changing by %2$s each time</string>

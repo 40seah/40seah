@@ -213,6 +213,9 @@ object SettingsCodec {
                 RavQuestion.THIRTIETH_PAST_A_SHORT_MONTH,
                 { KavuaPastShortMonth.LECHUMRA },
             ),
+            hachodesh.choice<RoshChodeshVest>("rosh-chodesh", {
+                it.roshChodeshVest
+            }, { r, v -> r.copy(roshChodeshVest = v) }),
             hachodesh.choice<YomHachodeshAfterNewFlow>("yom-hachodesh-after-new-flow", {
                 it.yomHachodeshAfterNewFlow
             }, { r, v -> r.copy(yomHachodeshAfterNewFlow = v) }),

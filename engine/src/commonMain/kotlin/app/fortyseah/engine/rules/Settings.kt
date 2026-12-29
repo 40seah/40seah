@@ -176,6 +176,7 @@ object Presets {
                     first(),
                     first(),
                     first(),
+                    first(),
                 ),
             onahTimes = OnahTimes(first(), first()),
             fixed = FixedRules.SHARED,
@@ -187,6 +188,15 @@ object Presets {
 /** Whether a rule that some keep and others do not is kept. */
 enum class Kept {
     KEPT,
+    NOT_KEPT,
+}
+
+/** Which three Rosh Chodesh in a row, on the 30th and on the 1st, set a vest kavua of Rosh Chodesh, on both its days. */
+enum class RoshChodeshVest {
+    EITHER_DAY,
+
+    /** Only the 1st, the 30th and the 1st: otherwise the 1st alone can be the cause. */
+    BETWEEN_TWO_FIRSTS,
     NOT_KEPT,
 }
 
@@ -828,6 +838,7 @@ data class VestosRules(
     val kavuaUprooting: KavuaUprooting,
     val weekdayVest: WeekdayVest,
     val kavuaPastShortMonth: KavuaPastShortMonth,
+    val roshChodeshVest: RoshChodeshVest,
     val kavuaWithin24Months: KavuaWithin24Months,
     val findingsSetAVest: FindingsSetAVest,
     /** A yom hachodesh that comes sooner or later after a period than she has ever seen. */

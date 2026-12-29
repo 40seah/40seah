@@ -28,6 +28,7 @@ class GeneralAshkenaziPresetTest {
                 "separation.moved-onto-yom-tov" to "moves",
                 "vestos.months-after-a-birth" to "leap-month-added",
                 "vestos.equal-onahs" to "kept",
+                "vestos.rosh-chodesh" to "either-day",
                 "vestos.after-a-miscarriage" to "kavua-at-once",
             ),
             general.rulesUnlike(Presets.of(PresetId.CHASSIDISH)),

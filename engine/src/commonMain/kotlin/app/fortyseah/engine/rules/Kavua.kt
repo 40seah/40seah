@@ -25,6 +25,9 @@ enum class KavuaKind(
     /** The same day of the Hebrew month, in each month that has it (ADR 0076). */
     YOM_HACHODESH("hachodesh", simple = true),
 
+    /** Rosh Chodesh, on the 30th in one month and on the 1st in another ([VestosRules.roshChodeshVest]). */
+    ROSH_CHODESH("rosh-chodesh", simple = true),
+
     /** The same day of the week, a fixed number of weeks apart (189:6). */
     DAY_OF_WEEK("weekday"),
 
@@ -47,8 +50,8 @@ data class KavuaPattern(
     /** Its onah, or of [KavuaKind.EQUAL_ONAHS] the one that set it. */
     val onah: Onah,
     /**
-     * The interval of the first match in days ([KavuaKind.HAFLAGAH], [KavuaKind.DILUG_HAFLAGAH]) or in onahs
-     * ([KavuaKind.EQUAL_ONAHS]); the weeks apart ([KavuaKind.DAY_OF_WEEK]); or the day of the month of the first match.
+     * The first match's interval in days, or for [KavuaKind.EQUAL_ONAHS] in onahs; the weeks apart
+     * ([KavuaKind.DAY_OF_WEEK]); its day of the month, for the rest; or 0 for [KavuaKind.ROSH_CHODESH].
      */
     val value: Int,
     /** For dilug, the step each time; for sirug, the months apart; otherwise 0. */

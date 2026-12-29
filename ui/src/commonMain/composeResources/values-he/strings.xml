@@ -310,6 +310,12 @@
     <string name="option_four_periods">ארבע ראיות</string>
     <string name="rule_vestos_kavua_past_a_short_month">וסת קבוע ביום ל׳, אחרי חודש שאין בו ל׳</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">וסת קבוע ביום ל׳</string>
+    <string name="rule_vestos_rosh_chodesh">שלוש ראיות בראש חודש, חלקן ביום ל׳ וחלקן בא׳ בחודש</string>
+    <string name="rule_vestos_rosh_chodesh_short">ראש חודש</string>
+    <string name="option_either_day">וסת קבוע, בכל אחד מימי ראש חודש</string>
+    <string name="option_either_day_short">וסת קבוע</string>
+    <string name="option_between_two_firsts">וסת קבוע רק אחרי א׳, ל׳ וא׳ בחודש</string>
+    <string name="option_between_two_firsts_short">א׳, ל׳, א׳</string>
     <string name="option_lechumra">רק לחומרא</string>
     <string name="option_lechumra_short">רק לחומרא</string>
     <string name="option_full">וסת קבוע ככל וסת</string>
@@ -744,6 +750,7 @@
     <string name="kavua_haflagah_onahs">כל %1$s עונות</string>
     <string name="kavua_equal_onahs">כל %1$s עונות, פעם ביום ופעם בלילה</string>
     <string name="kavua_hachodesh">יום %1$s בכל חודש עברי</string>
+    <string name="kavua_rosh_chodesh">כל ראש חודש, בשני הימים כשיש שניים</string>
     <string name="kavua_weekday">אותו יום בשבוע כל %1$s שבועות</string>
     <string name="kavua_sirug">יום %1$s לחודש העברי, כל חודשיים</string>
     <string name="kavua_dilug_haflagah">הפלגות מ־%1$s ימים, משתנות ב־%2$s בכל פעם</string>

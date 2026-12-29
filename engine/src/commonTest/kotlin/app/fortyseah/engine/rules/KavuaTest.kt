@@ -909,4 +909,112 @@ class KavuaTest {
         waited.on(date(36, 2))
         assertTrue(waited.isGoneOn(date(36, 2), kavuaWaitsAfterABirth))
     }
+
+    // 1 Nissan 5787 is 8 April 2027; Nissan and Sivan have 30 days, Iyar and Tammuz 29.
+    private val roshChodeshNissan = LocalDate(2027, 4, 8)
+    private val thirtiethOfNissan = LocalDate(2027, 5, 7)
+    private val roshChodeshSivan = LocalDate(2027, 6, 6)
+
+    private fun byDay(vararg dates: LocalDate) = History().apply { sightings("10:00", dates.toList()) }
+
+    private fun Timeline.keptForRoshChodesh() = onahs.filter { "kavua-rosh-chodesh" in it.kinds() }.map { "${it.slot}" }
+
+    @Test
+    fun threeRoshChodeshInARowOnThe30thAndOnThe1stSetAVestOfRoshChodeshOnBothItsDays() {
+        // "ראתה א' ניסן ול' ניסן וא' סיון, קבעה וסת לר"ח לחוש לב' ימי ר"ח" (SSH 189:6:4, p. שצד); DTH 7:39, p. 112.
+        (PresetId.bases - PresetId.CHABAD).forEach {
+            val t =
+                byDay(roshChodeshNissan, thirtiethOfNissan, roshChodeshSivan)
+                    .timeline("2027-06-07", "2027-09-30", Presets.of(it))
+            assertEquals(listOf("rosh-chodesh"), t.kavuahs.map { k -> k.pattern.kind.key }, it.key)
+            // 30 Sivan and 1 Tammuz; 1 Av alone, after a month of 29 days; 30 Av and 1 Elul.
+            val kept = listOf("2027-07-05", "2027-07-06", "2027-08-04", "2027-09-02", "2027-09-03")
+            assertEquals(kept.map { day -> "day of $day" }, t.keptForRoshChodesh(), it.key)
+            assertTrue(t.kavuahs.single().cancelsOnahBeinonis && t.kavuaSuggestions.isEmpty(), it.key)
+        }
+        // "אף אחד לא הביאו" (TK 24:35 n. 69).
+        val chabad =
+            byDay(roshChodeshNissan, thirtiethOfNissan, roshChodeshSivan)
+                .timeline("2027-06-07", "2027-09-30", Presets.of(PresetId.CHABAD))
+        assertTrue(chabad.kavuahs.isEmpty() && chabad.kavuaSuggestions.isEmpty())
+    }
+
+    @Test
+    fun roshChodeshSetsAVestFromWhicheverOfItsDaysCameFirst() {
+        // "אע"פ שבחודש אחד ר"ח בא' בחודש ובחודש אחר הוא גם בל' בחודש" (DT p. עג): 30 Nissan, 1 Sivan, 30 Sivan.
+        fun keptBy(preset: PresetId) =
+            byDay(thirtiethOfNissan, roshChodeshSivan, LocalDate(2027, 7, 5))
+                .timeline("2027-07-06", "2027-08-10", Presets.of(preset))
+                .keptForRoshChodesh()
+        // Seen on the first of its two days, the second is not kept.
+        assertEquals(listOf("day of 2027-08-04"), keptBy(PresetId.MORDECHAI_ELIYAHU))
+        // "דוקא בראיית א' ל' א'" (NG 94:4 n. י).
+        assertEquals(emptyList(), keptBy(PresetId.CHASSIDISH))
+    }
+
+    @Test
+    fun noVestOfRoshChodeshIsSetByTheEvesOfItNorByOneDateNorInTwoOnahs() {
+        fun kinds(h: History) =
+            h
+                .timeline("2027-07-07", "2027-08-10", Presets.of(PresetId.MORDECHAI_ELIYAHU))
+                .let { t -> (t.kavuahs.map { it.pattern } + t.kavuaSuggestions).map { it.kind.key } }
+        // "בל' ניסן, כ"ט אייר, ל' סיון, האם קבעה וסת? לא קבעה לה וסת" (DTH 7:39 n. יא, p. 112).
+        assertEquals(emptyList(), kinds(byDay(thirtiethOfNissan, LocalDate(2027, 6, 5), LocalDate(2027, 7, 5))))
+        // Three in a row: from 5 Nissan the count has not begun.
+        assertEquals(emptyList(), kinds(byDay(LocalDate(2027, 4, 12), roshChodeshSivan, LocalDate(2027, 7, 5))))
+        // The 1st each time is the vest of that date alone: "וסת החודש" (there).
+        val firsts = byDay(roshChodeshNissan, LocalDate(2027, 5, 8), roshChodeshSivan, LocalDate(2027, 7, 6))
+        assertEquals(listOf("hachodesh"), kinds(firsts))
+        val twoOnahs =
+            byDay(roshChodeshNissan, thirtiethOfNissan).apply { sighting("2027-06-05T22:00") }
+        assertEquals(emptyList(), kinds(twoOnahs))
+    }
+
+    @Test
+    fun aRoshChodeshOfTwoDaysThatPassesIsOnePass() {
+        val rules = Presets.of(PresetId.MORDECHAI_ELIYAHU).uprootedByPasses()
+        val h = byDay(roshChodeshNissan, thirtiethOfNissan, roshChodeshSivan)
+        // Tammuz of two days, Av of one, Elul of two: the third pass ends with 1 Elul.
+        val t = h.timeline("2027-06-07", "2027-10-10", rules)
+        assertEquals("day of 2027-09-03", t.keptForRoshChodesh().last())
+        assertNotNull(t.kavuahs.single().uprootedFrom)
+        // A period on either day begins the count of passes again.
+        h.sighting("2027-09-02T10:00")
+        val seen = h.timeline("2027-09-03", "2027-10-10", rules)
+        assertEquals(listOf("day of 2027-10-02"), seen.keptForRoshChodesh())
+        // The first of its days still in a flow that came between, with the hefsek on it: not a pass.
+        val inAFlow = byDay(roshChodeshNissan, thirtiethOfNissan, roshChodeshSivan, LocalDate(2027, 6, 28))
+        inAFlow.hefsek("2027-07-05T17:00")
+        assertEquals(
+            "day of 2027-10-02",
+            inAFlow.timeline("2027-07-06", "2027-10-10", rules).keptForRoshChodesh().last(),
+        )
+    }
+
+    @Test
+    fun aPeriodOnTheFirstOfItsTwoDaysIsOnTheVestOfRoshChodeshAndNoChange() {
+        // By R. Mordechai Willig three changes end a vest kavua: two came, and then 30 Av.
+        val h = byDay(roshChodeshNissan, thirtiethOfNissan, roshChodeshSivan)
+        h.sightings("10:00", "2027-07-20", "2027-08-17", "2027-09-02")
+        val t = h.timeline("2027-09-03", "2027-10-10", Presets.of(PresetId.MORDECHAI_WILLIG))
+        assertEquals(listOf("day of 2027-10-02"), t.keptForRoshChodesh())
+    }
+
+    @Test
+    fun aRoshChodeshOfTwoDaysCountsAsAPassOnlyWithABedikahOnBoth() {
+        // General Ashkenazi asks for a bedikah in the onah for a pass to count.
+        val h = byDay(roshChodeshNissan, thirtiethOfNissan, roshChodeshSivan)
+        listOf("2027-07-05", "2027-07-06", "2027-08-04", "2027-09-02").forEach { h.bedikah("${it}T12:00") }
+        h.bedikah("2027-10-20T12:00")
+
+        fun isSetAside() =
+            h
+                .timeline("2027-06-07", "2027-11-30", ashkenazi)
+                .kavuahs
+                .single()
+                .uprootedBy(h.at("2027-10-20T12:00"))
+        assertFalse(isSetAside())
+        h.bedikah("2027-09-03T12:00")
+        assertTrue(isSetAside())
+    }
 }

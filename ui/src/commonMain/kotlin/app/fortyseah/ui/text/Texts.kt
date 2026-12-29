@@ -46,6 +46,7 @@ import app.fortyseah.ui.res.kavua_hachodesh
 import app.fortyseah.ui.res.kavua_haflagah
 import app.fortyseah.ui.res.kavua_haflagah_onahs
 import app.fortyseah.ui.res.kavua_line
+import app.fortyseah.ui.res.kavua_rosh_chodesh
 import app.fortyseah.ui.res.kavua_sirug
 import app.fortyseah.ui.res.kavua_weekday
 import app.fortyseah.ui.res.motzei_yom_tov
@@ -426,6 +427,10 @@ fun kavuaText(pattern: KavuaPattern): String {
 
             KavuaKind.YOM_HACHODESH -> {
                 stringResource(Res.string.kavua_hachodesh, pattern.value.toString())
+            }
+
+            KavuaKind.ROSH_CHODESH -> {
+                stringResource(Res.string.kavua_rosh_chodesh)
             }
 
             KavuaKind.DAY_OF_WEEK -> {

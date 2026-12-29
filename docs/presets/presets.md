@@ -895,6 +895,24 @@ pp. קעו to קעח [199, 201], rules: "אם בעלה בעיר מצוה לטב�
   - Who holds it: Avnei Shoham 189:6, pp. רמח to רמט [608248:291 to 292], is not sure that the 30th can become a vest kavua at all
   - Who holds otherwise: A vest kavua like any other (`FULL`): as Chassidish
 
+### `vestos.rosh-chodesh`: Three periods on Rosh Chodesh, some on the 30th and some on the 1st
+
+- `chassidish`: A vest kavua of Rosh Chodesh, on both its days where it has two, set only by the 1st, the 30th and the 1st (`BETWEEN_TWO_FIRSTS`) **(ADR 0148)**
+  - Who holds it: NG Niddah 94:4, pp. תתנא to תתנג [52834:307 to 309] ("ראתה א' ניסן ובל' ניסן ... וכ"ש אם ראתה גם בר"ח סיון דקבעה לה וסת וצריכה לחוש לשני ימי ראש חודש"), its first opinion, from the Bach, whose words in n. י put onah beinonis off for it; n. י: "דוקא בראיית א' ל' א', אבל אם ראתה ל' ניסן א' סיון א' תמוז לא קובעת וסת". BB does not rule on it
+  - Who holds otherwise: No vest kavua (`NOT_KEPT`): NG's second opinion there ("כיון שיום ל' אינו נקרא ר"ח"), from SA 189:12, the Tehillah LeDovid and the Shaarei Tohar (n. יא). Whichever of its days each was on (`EITHER_DAY`): as General Ashkenazi
+- `general-ashkenazi`: A vest kavua of Rosh Chodesh, on both its days where it has two, whichever of them each period was on (`EITHER_DAY`) **(ADR 0148)**
+  - Who holds it: SSH 189:6:4, p. שצד [50386:401] ("כגון ראתה א' ניסן ול' ניסן וא' סיון, קבעה וסת לר"ח לחוש לב' ימי ר"ח"); 189:6 n. ד, p. קיב [119] ("דשם ר"ח גורם"), and on Taz s.k. 17, p. קכא [128], from the Bach
+  - Who holds otherwise: No vest kavua (`NOT_KEPT`): as Chabad. Only the 1st, the 30th and the 1st (`BETWEEN_TWO_FIRSTS`): as Chassidish
+- `chabad`: No vest kavua (`NOT_KEPT`) **(ADR 0148)**
+  - Who holds it: TK 24:35, pp. תריד to תרטו [26966:256 to 257]: by the Tzemach Tzedek a sighting on the 30th has no date in a month without one, and the vest of Rosh Chodesh stands only among the other poskim; n. 69 there, of the Bach: "ש"שום אחד מהאחרונים לא הזכיר כדברי הב"ח כלל"" (from the Sugah Bashoshanim), "שדברי הב"ח הם חידוש גדול ואף אחד לא הביאו" (from the Tehillah LeDovid)
+  - Who holds otherwise: A vest kavua: the Bach, and Shevet Halevi (TK there, n. 70)
+- `shulchan-aruch`: A vest kavua of Rosh Chodesh, on both its days where it has two, whichever of them each period was on (`EITHER_DAY`) **(ADR 0148)**
+  - Who holds it: Minchas Shaul 11:6, p. שכז [629877:360] ("ראתה ביום א' אב שהוא ר"ח אב, ל' אב שהוא ר"ח אלול, וא' תשרי שהוא ר"ח תשרי, כתב הב"ח שבאופן זה קבעה וסת לר"ח, וחוששת כל ר"ח, בין חסר ובין מלא, וכן כתוב בספר שיעורי שבט הלוי בדעת השו"ע"); whichever of its days: RME, below
+  - Who holds otherwise: as General Ashkenazi
+- `mordechai-eliyahu`: The same as the root (`EITHER_DAY`) **(ADR 0148)**
+  - Who holds it: DT p. עג [161506:82] and DTH 7:39, p. 112 [642878:110] ("אשה שראתה בראש חודש שלשה חדשים רצופים, קבעה וסת לראש חודש, אף על פי שבחודש אחד ראש חודש בא' בחודש, ובחודש אחר הוא גם בל' בחודש"); n. יא there: on 30 Nissan, 29 Iyar and 30 Sivan none is set, and on the 1st each time the vest is of that date
+  - Who holds otherwise: as General Ashkenazi
+
 ### `vestos.missing-30th`: A sighting on the 30th, then a 29-day month
 
 - `chassidish`: The 29th, the 1st, and the next 30th (`BOTH_AND_NEXT_30TH`)

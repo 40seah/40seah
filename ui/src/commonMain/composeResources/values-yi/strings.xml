@@ -306,6 +306,12 @@
     <string name="option_four_periods">פיר מאל</string>
     <string name="rule_vestos_kavua_past_a_short_month">א וסת קבוע אויף ל׳ וואס האט איבערגעשפרונגען א חודש אן ל׳</string>
     <string name="rule_vestos_kavua_past_a_short_month_short">וסת קבוע אויף ל׳</string>
+    <string name="rule_vestos_rosh_chodesh">דריי ראיות אום ראש חודש, טייל אויף ל׳ און טייל אויף א׳</string>
+    <string name="rule_vestos_rosh_chodesh_short">ראש חודש</string>
+    <string name="option_either_day">א וסת קבוע, אויף וועלכן טאג ראש חודש זיי זענען געווען</string>
+    <string name="option_either_day_short">וסת קבוע</string>
+    <string name="option_between_two_firsts">א וסת קבוע נאר נאך א׳, ל׳ און א׳</string>
+    <string name="option_between_two_firsts_short">א׳, ל׳, א׳</string>
     <string name="option_lechumra">נאר לחומרא</string>
     <string name="option_lechumra_short">נאר לחומרא</string>
     <string name="option_full">א וסת קבוע ווי יעדער</string>
@@ -740,6 +746,7 @@
     <string name="kavua_haflagah_onahs">יעדע %1$s עונות</string>
     <string name="kavua_equal_onahs">יעדע %1$s עונות, איין מאל בייטאג און איין מאל ביינאכט</string>
     <string name="kavua_hachodesh">טאג %1$s פון יעדן אידישן חודש</string>
+    <string name="kavua_rosh_chodesh">יעדן ראש חודש, ביידע טעג ווען עס זענען דא צוויי</string>
     <string name="kavua_weekday">דער זעלבער וואכנטאג יעדע %1$s וואכן</string>
     <string name="kavua_sirug">טאג %1$s פון יעדן צווייטן אידישן חודש</string>
     <string name="kavua_dilug_haflagah">הפלגות פון %1$s טעג, טוישן זיך מיט %2$s יעדעס מאל</string>

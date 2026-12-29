@@ -6,6 +6,7 @@ import app.fortyseah.engine.rules.KavuaPastShortMonth
 import app.fortyseah.engine.rules.KavuaPattern
 import app.fortyseah.engine.rules.Kept
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.RoshChodeshVest
 import app.fortyseah.engine.rules.VestosRules
 import app.fortyseah.zmanim.HalachicClock
 import kotlinx.datetime.DateTimeUnit
@@ -141,21 +142,14 @@ internal class KavuaPatterns(
             like: Source,
         ): Source? = byDay[date]?.firstOrNull { it.slot.onah == like.slot.onah && it.segment == like.segment }
 
-        /** Records [kind] from each chain that [next] makes, [m] long, from its first period only; lechumra by the chain. */
-        fun chains(
-            kind: KavuaKind,
-            step: Int,
-            lechumraBy: (List<Source>) -> RavQuestion? = { null },
-            next: (Source) -> Source?,
-        ) {
+        fun dayOfMonth(s: Source): Int = clock.hebrewDate(s.slot.dayDate).dayOfMonth
+
+        /** Each chain of periods that [next] makes, [m] long, from its first period only. */
+        fun chains(next: (Source) -> Source?): List<List<Source>> {
             val following = ks.associateWith(next)
-            val continued = following.values.toSet()
-            for (a in ks) {
-                if (a in continued) continue
-                val chain = generateSequence(a) { following[it] }.take(m).toList()
-                val day = clock.hebrewDate(a.slot.dayDate).dayOfMonth
-                if (chain.size == m) record(kind, day, step, chain, lechumraBy(chain))
-            }
+            return (ks - following.values.toSet())
+                .map { first -> generateSequence(first) { following[it] }.take(m).toList() }
+                .filter { it.size == m }
         }
 
         // Past a month that has no such day, kept only lechumra by the setting.
@@ -167,16 +161,25 @@ internal class KavuaPatterns(
 
         // Day of the month: the same day in each next month that has it, or by the setting in the very next alone; a
         // period on another day between changes nothing (Code of Jewish Family Purity, pp. 71 and 82; ADR 0076).
-        chains(KavuaKind.YOM_HACHODESH, 0, ::pastAShortMonth) { s ->
+        chains { s ->
             val next =
                 when (ves.kavuaPastShortMonth) {
                     KavuaPastShortMonth.MONTHS_IN_A_ROW -> months.dateNextMonth(s.slot.dayDate)
                     KavuaPastShortMonth.LECHUMRA, KavuaPastShortMonth.FULL -> months.nextMonthDate(s.slot.dayDate)
                 }
             next?.let { periodOn(it, like = s) }
+        }.forEach { record(KavuaKind.YOM_HACHODESH, dayOfMonth(it.first()), 0, it, pastAShortMonth(it)) }
+        // Rosh Chodesh, not one date: on the 30th in one month and on the 1st in another (SSH 189:6:4; DTH 7:39).
+        if (ves.roshChodeshVest != RoshChodeshVest.NOT_KEPT) {
+            chains { s -> months.nextRoshChodesh(s.slot.dayDate)?.firstNotNullOfOrNull { periodOn(it, like = s) } }
+                .filter { set ->
+                    val days = set.map(::dayOfMonth)
+                    days.distinct().size > 1 &&
+                        (ves.roshChodeshVest == RoshChodeshVest.EITHER_DAY || (days.first() == 1 && days.last() == 1))
+                }.forEach { record(KavuaKind.ROSH_CHODESH, 0, 0, it) }
         }
         // Sirug: the same day every few months, with no period on it in the months between.
-        chains(KavuaKind.SIRUG, fixed.sirugMonths) { s ->
+        chains { s ->
             val dates =
                 months
                     .monthDates(s.slot.dayDate)
@@ -184,16 +187,16 @@ internal class KavuaPatterns(
                     .take(fixed.sirugMonths)
                     .toList()
             periodOn(dates.last(), like = s)?.takeIf { dates.dropLast(1).none { it in byDay } }
-        }
+        }.forEach { record(KavuaKind.SIRUG, dayOfMonth(it.first()), fixed.sirugMonths, it) }
 
         // Day of the month that steps, in consecutive months.
         var stepRun = 0
         var stepStart = 0
         var step = 0
         for (j in ks.indices) {
-            val day = clock.hebrewDate(ks[j].slot.dayDate).dayOfMonth
+            val day = dayOfMonth(ks[j])
             val prev = ks.getOrNull(j - 1)?.takeIf { it.segment == ks[j].segment }
-            val prevDay = prev?.let { clock.hebrewDate(it.slot.dayDate).dayOfMonth }
+            val prevDay = prev?.let(::dayOfMonth)
             val sameDayNext = prev?.let { months.dilugMonthDate(it.slot.dayDate) }
             val nextMonth = sameDayNext?.let { clock.hebrewDate(it) }
             val here = clock.hebrewDate(ks[j].slot.dayDate)
@@ -218,7 +221,7 @@ internal class KavuaPatterns(
             }
             if (stepRun >= m) {
                 val set = ks.subList(stepStart, stepStart + m)
-                record(KavuaKind.DILUG_YOM_HACHODESH, clock.hebrewDate(set.first().slot.dayDate).dayOfMonth, step, set)
+                record(KavuaKind.DILUG_YOM_HACHODESH, dayOfMonth(set.first()), step, set)
             }
         }
 

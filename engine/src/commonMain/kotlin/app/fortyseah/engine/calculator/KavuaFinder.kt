@@ -178,18 +178,19 @@ internal class KavuaFinder(
         fun comesBack(at: OnahSlot): Boolean = p.kind.simple && replacedAt.none { it <= at }
 
         /**
-         * Counts a miss of [onah]; with enough of them, sets the kavua aside after it and says so. By the setting, a pass
-         * counts only with a bedikah during it, and one without is noted for her to say.
+         * Counts one miss of its onah, or of both [onahs] of one Rosh Chodesh, and with enough sets it aside after them.
+         * By the setting, a pass with no bedikah during it does not count, and is noted for her to say.
          */
-        fun miss(onah: OnahSlot) {
+        fun miss(onahs: List<OnahSlot>) {
             // A pass she may have seen on, unchecked, starts the count of passes again, the stricter side.
-            if (!checked(onah)) {
-                k.passedUnchecked(onah)
+            val unchecked = onahs.filterNot(::checked)
+            if (unchecked.isNotEmpty()) {
+                unchecked.forEach(k::passedUnchecked)
                 misses = 0
                 return
             }
             if (++misses < fixed.uprootingMisses) return
-            k.setAside(onah.plusOnahs(1))
+            k.setAside(onahs.last().plusOnahs(1))
             misses = 0
         }
 
@@ -227,7 +228,7 @@ internal class KavuaFinder(
                     // the first after a pause, it is neither on it nor off it.
                     val onIt = kavuaSources.onsetBefore(j)?.let { k.after(it, expected) }?.let { s.slot == it }
                     // Missed when its onah passed. A period before that, even on its day, never reached it (p. 82).
-                    if (k.uprootedAt == null && due != null && s.slot > due) miss(due)
+                    if (k.uprootedAt == null && due != null && s.slot > due) miss(listOf(due))
                     when {
                         keeps -> {
                             hit(s.slot)
@@ -265,11 +266,11 @@ internal class KavuaFinder(
                 val horizon = listOfNotNull(record.known, record.pauses.lastOrNull()?.datesFrom).max().dayDate
                 repeat(MAX_REPEATS) {
                     val prev = slot
-                    val nextDate = nextExpected(p, slot.dayDate) ?: return
-                    slot = OnahSlot(nextDate, p.onah)
-                    val on = kavuaSources.any { it.slot == slot }
+                    val due = nextExpected(p, slot.dayDate)?.map { OnahSlot(it, p.onah) } ?: return
+                    slot = due.last()
+                    val on = due.firstOrNull { d -> kavuaSources.any { it.slot == d } }
                     for (s in periods) {
-                        if (s.slot > prev && s.slot < slot && !k.waitsAt(s.slot) &&
+                        if (s.slot > prev && s.slot < slot && s.slot !in due && !k.waitsAt(s.slot) &&
                             change(s.slot)
                         ) {
                             return
@@ -279,7 +280,7 @@ internal class KavuaFinder(
                         k.uprootedAt != null -> {
                             // Nothing after the last entry can bring it back.
                             if (slot > record.known) return
-                            if (on && comesBack(slot)) hit(slot) else return@repeat
+                            if (on != null && comesBack(on)) hit(on) else return@repeat
                         }
 
                         // Nothing on it counts while it waits for the months after a birth to end (DT p. 94).
@@ -287,26 +288,27 @@ internal class KavuaFinder(
                             sinceDue = 0
                         }
 
-                        on -> {
-                            hit(slot)
+                        on != null -> {
+                            hit(on)
                         }
 
                         // Not tested while vestos are stopped (SA 189:34), nor while she was still niddah from a
                         // period that came early, when such a date is carried (p. 91).
-                        k.datesPausedAt(slot) -> {
+                        due.any(k::datesPausedAt) -> {
                             sinceDue = 0
                         }
 
-                        flows.duringLaterFlow(slot, after = k.setSlot) -> {}
+                        due.any { flows.duringLaterFlow(it, after = k.setSlot) } -> {}
 
                         // She keeps the onah of the miss that sets it aside: at once on its first date after the
                         // months after a birth (DT p. 94).
                         else -> {
                             if (k.waitsAt(prev)) misses = fixed.uprootingMisses - 1
-                            miss(slot)
+                            miss(due)
                         }
                     }
-                    k.repeatOn(slot)
+                    // Seen on the first of the two days of Rosh Chodesh, she has no other that month.
+                    due.filter { on == null || it <= on }.forEach(k::repeatOn)
                     if (slot.dayDate > horizon.plusDays(REPEAT_AHEAD_DAYS)) return
                 }
             }
@@ -333,27 +335,34 @@ internal class KavuaFinder(
         return bedikahEntries.any { b -> windows.of(onah, b.place).let { w -> b.at in w.start..<w.end } }
     }
 
-    /** The next date a calendar pattern expects after [date], the last one it expected or the one that set it. */
+    /**
+     * The next date a calendar pattern expects after [date], the last one it expected or the one that set it; of Rosh
+     * Chodesh, both its days where it has two.
+     */
     private fun nextExpected(
         p: KavuaPattern,
         date: LocalDate,
-    ): LocalDate? =
+    ): List<LocalDate>? =
         when (p.kind) {
             KavuaKind.YOM_HACHODESH -> {
-                months.nextMonthDate(date)
+                listOf(months.nextMonthDate(date))
+            }
+
+            KavuaKind.ROSH_CHODESH -> {
+                months.nextRoshChodesh(date)
             }
 
             KavuaKind.SIRUG -> {
-                months.monthDates(date).elementAt(p.step)
+                listOf(months.monthDates(date).elementAt(p.step))
             }
 
             KavuaKind.DAY_OF_WEEK -> {
-                date.plus(p.value, DateTimeUnit.WEEK)
+                listOf(date.plus(p.value, DateTimeUnit.WEEK))
             }
 
             // A stepping date carries on past the end of the month into the next.
             KavuaKind.DILUG_YOM_HACHODESH -> {
-                months.dilugMonthDate(date)?.plusDays(p.step)
+                months.dilugMonthDate(date)?.let { listOf(it.plusDays(p.step)) }
             }
 
             KavuaKind.HAFLAGAH, KavuaKind.EQUAL_ONAHS, KavuaKind.DILUG_HAFLAGAH -> {
