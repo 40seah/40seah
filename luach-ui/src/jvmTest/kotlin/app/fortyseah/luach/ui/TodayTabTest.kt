@@ -12,6 +12,7 @@ import app.fortyseah.luach.ui.res.alert_for_zman
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.card_next
 import app.fortyseah.luach.ui.res.card_over
+import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.kiddush_levana
 import app.fortyseah.luach.ui.res.kiddush_levana_last
 import app.fortyseah.luach.ui.res.omer_count
@@ -35,6 +36,7 @@ import app.fortyseah.luach.ui.res.tile_size_small
 import app.fortyseah.luach.ui.res.tile_stays
 import app.fortyseah.luach.ui.res.tiles_fade
 import app.fortyseah.luach.ui.res.tiles_learning
+import app.fortyseah.luach.ui.res.tiles_tools
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.res.today_share
 import app.fortyseah.luach.ui.res.today_stay_on
@@ -482,10 +484,11 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     fun allTheLearningIsOfferedAtFirst() =
         onToday {
             tap(string(DesignRes.string.add))
+            val offered = texts().takeLastWhile { it != string(Res.string.tiles_learning) }
             assertEquals(
                 listOf("Daf Yomi", "Daf Yomi Yerushalmi", "Amud Yomi (Dirshu)", "Mishna Yomis") +
                     listOf("Rambam, one perek a day", "Rambam, three perakim a day"),
-                texts().takeLastWhile { it != string(Res.string.tiles_learning) },
+                offered.takeWhile { it != string(Res.string.tiles_tools) },
             )
         }
 

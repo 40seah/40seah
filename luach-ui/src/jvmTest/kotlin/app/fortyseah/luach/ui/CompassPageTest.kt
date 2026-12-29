@@ -11,6 +11,7 @@ import app.fortyseah.luach.ui.res.compass_none
 import app.fortyseah.luach.ui.res.compass_right
 import app.fortyseah.luach.ui.res.compass_rough
 import app.fortyseah.luach.ui.res.compass_yerushalayim
+import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
@@ -105,10 +106,10 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
     fun thePhonesCompassIsReadOnlyWhileThePageIsOpenAndTheAppInFront() =
         onCompass { model ->
             assertTrue(compass.isRead)
-            model.inFront = false
+            model.leaveApp()
             render()
             assertFalse(compass.isRead, "behind another app")
-            model.inFront = true
+            model.returnToApp()
             render()
             assertTrue(compass.isRead)
             goBack()
