@@ -15,8 +15,10 @@ import kotlinx.cinterop.value
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import platform.posix.AF_INET
+import platform.posix.POLLIN
 import platform.posix.SIGPIPE
 import platform.posix.SIG_IGN
 import platform.posix.SOCK_STREAM
@@ -25,6 +27,8 @@ import platform.posix.bind
 import platform.posix.close
 import platform.posix.getsockname
 import platform.posix.listen
+import platform.posix.poll
+import platform.posix.pollfd
 import platform.posix.read
 import platform.posix.signal
 import platform.posix.sockaddr_in
@@ -65,22 +69,36 @@ internal class LocalServer(
     private val listener = socket(AF_INET, SOCK_STREAM, 0)
     val address = "http://127.0.0.1:${listen()}"
 
-    init {
-        // Or writing to a connection the phone closed would end the test's process.
-        signal(SIGPIPE, SIG_IGN)
+    private val serving =
         CoroutineScope(Dispatchers.IO).launch {
-            while (true) {
+            while (isActive) {
+                if (!hasCaller()) continue
                 val socket = accept(listener, null, null)
                 if (socket < 0) break
                 serve(socket)
                 close(socket)
             }
         }
+
+    init {
+        // Or writing to a connection the phone closed would end the test's process.
+        signal(SIGPIPE, SIG_IGN)
+        // Not in [stop]: the next test's listener may get its number, and a loop still running would take the callers.
+        serving.invokeOnCompletion { close(listener) }
     }
 
-    fun stop() {
-        close(listener)
-    }
+    fun stop() = serving.cancel()
+
+    /** Waits for one only briefly, so that the loop sees when it is to stop. */
+    private fun hasCaller(): Boolean =
+        memScoped {
+            val asked =
+                alloc<pollfd> {
+                    fd = listener
+                    events = POLLIN.convert()
+                }
+            poll(asked.ptr, 1u, 50) > 0
+        }
 
     /** On a free port, which it gives. */
     private fun listen(): Int =
