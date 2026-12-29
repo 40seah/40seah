@@ -1104,10 +1104,10 @@ line on it.
 - `shulchan-aruch`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
   - Who holds it: SA 189:6, p. סו [89], with Shach 189:14; the fourth: Avnei Shoham 189:6, p. רמה [608248:288], and Minchas Shaul ch. 11, p. שלג [629877:366] ("ואין לחוש רק להפלגה")
   - Who holds otherwise: Both kept lechumra from the fourth: Chochmas Adam, and Sidrei Taharah s.k. 31, in Toras Hataharah p. צח [607124:112]. Kept lechumra at three (`THREE_PERIODS`): the Chabad cell
-- `ovadia-yosef`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
+- `ovadia-yosef`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`), as the root **(ADR 0147)**
   - Who holds it: THK 16:5, p. רלה [643051:234] ("הרי קבעה לה וסת השבוע"), and a haflagah by three equal intervals, p. רלו [235]. What a fourth on the weekday does he does not say: as the root
   - Who holds otherwise: as the root
-- `mordechai-eliyahu`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0147)**
+- `mordechai-eliyahu`: Three periods on one weekday, a fixed number of weeks apart, make it a vest kavua, and from the fourth it is a fixed interval instead (`THREE_PERIODS_IN_FULL`), as the root **(ADR 0147)**
   - Who holds it: DT p. עד [83] ("וסת זה דיניו שווים לוסת החודש, ונקבע הוא בג' ראיות רצופות"; the fourth: "וסת השבוע הופך אחרי 4 פעמים גם לוסת ההפלגה", and when it then changes she asks a chacham); DTH 7:42 to 7:44, p. 113 [642878:111]
   - Who holds otherwise: as the root
 
@@ -1125,7 +1125,7 @@ line on it.
 - `shulchan-aruch`: As Chassidish (`THREE_PERIODS_IN_FULL`) **(ADR 0152)**
   - Who holds it: SA 189:9 and 189:12, p. ע [147781:93], with Shach 189:22 to 23 and 189:26 (three, by all views)
   - Who holds otherwise: as Chassidish
-- `mordechai-eliyahu`: As the root (`THREE_PERIODS_IN_FULL`) **(ADR 0152)**
+- `mordechai-eliyahu`: A vest kavua like any other (`THREE_PERIODS_IN_FULL`), as the root **(ADR 0152)**
   - Who holds it: DT p. עח [161506:87]
   - Who holds otherwise: as the root
 
@@ -1143,7 +1143,7 @@ line on it.
 - `shulchan-aruch`: As Chassidish (`LECHUMRA`) **(ADR 0152)**
   - Who holds it: Badei Hashulchan 189, in אוצר הלכה (Otzar Halacha, on hilchos niddah), p. רסג [602349:316], reads SA 189:7 so ("שמלשון השו"ע שכתב שחוששת כן לעולם משמע כדעת הפרי דעה שהוסת לא נעקר בסוף החודש"); the `mordechai-eliyahu` cell
   - Who holds otherwise: as Chassidish
-- `mordechai-eliyahu`: As the root (`LECHUMRA`): she keeps the 1st, and so on. Whether the other vestos are kept beside it he does not say; they are, the stricter side **(ADR 0152)**
+- `mordechai-eliyahu`: She keeps the 1st, and so on (`LECHUMRA`), as the root. Whether the other vestos are kept beside it he does not say; they are, the stricter side **(ADR 0152)**
   - Who holds it: DTH 7, תשובות ותוספות 15, p. 114 [642878:112] ("עליה לחוש לא' תשרי וכן הלאה")
   - Who holds otherwise: as the root
 
@@ -1476,7 +1476,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `ovadia-yosef`: The day before, after the fact, up to 13.5 seasonal minutes after sunset; after that, the day after, with nothing to ask (`EARLIER_DAY_13_AND_A_HALF_MINUTES`) **(ADR 0150)**
   - Who holds it: TH 2, p. רפז [655321:315] ("שכל ששכחה לבדוק קודם שקיעה, ובדקה לאחר שקיעה בתוך שלש עשרה דקות וחצי, והפסיקה בטהרה, יש להקל שתספור שבעה נקיים החל מיום המחרת"; the minutes are "זמניות", same page), and p. רפח [316]. Three quarters of a mil of 18 minutes: KosherKotlin's `tzais13Point5MinutesZmanis`
   - Who holds otherwise: The day after: SA (the root) and RME. R. Moshe Feinstein in Be'er Moshe 2:61, up to 15 minutes after the fact (TH 2, p. רפח [316])
-- `mordechai-eliyahu`: As the root (`LATER_DAY`)
+- `mordechai-eliyahu`: The day after (`LATER_DAY`), as the root
   - Who holds it: DT pp. קכז, קל, קלא [136, 139, 140]
   - Who holds otherwise: Up to 6 minutes after sunset, after the fact, reported by word of mouth from him: Orot HaTaharah p. 281 [198570:322]
 
@@ -1515,7 +1515,7 @@ period, so a flow more than 7 days later does not add its own vestos.
 - `shulchan-aruch`: From dawn (`DAWN`), lechatchilah too **(ADR 0147)**
   - Who holds it: TH 2, 13:5 note, p. שיט [655321:347]: she need not wait for sunrise. SA 196:4, p. קסד [187], says only "אחת שחרית"
   - Who holds otherwise: as Chassidish
-- `mordechai-eliyahu`: As the root (`DAWN`) **(ADR 0147)**
+- `mordechai-eliyahu`: From dawn (`DAWN`), as the root **(ADR 0147)**
   - Who holds it: DT p. קלד [143]: the morning bedikah is when she gets up; he names no sunrise
   - Who holds otherwise: as Chassidish
 
