@@ -531,6 +531,10 @@ class ScreenshotTest : ScreenshotTests() {
                 val view = states.getValue("6-mikvah-night").run { copy(lines = listOf(checkFirst, lines.last())) }
                 TodayShot(today(view).copy(ticks = ticks, inSevenDays = true))
             },
+            "bedikah-before-mikvah-done" to {
+                val ticks = listOf(ticked.copy(slot = BedikahSlot.BeforeMikvah))
+                TodayShot(today(states.getValue("6-mikvah-night")).copy(ticks = ticks, inSevenDays = true))
+            },
             "bedikah-best-on" to {
                 val ticks = listOf(BedikahTick(BedikahSlot.AfterOnah, TickState.OPEN))
                 val view = states.getValue("2-onah").copy(lines = listOf(StatusLine.BedikahBestOn(thursday)))

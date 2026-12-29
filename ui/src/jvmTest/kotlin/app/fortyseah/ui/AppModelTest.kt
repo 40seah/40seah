@@ -1171,28 +1171,39 @@ class AppModelTest {
         assertTrue(StatusLine.BedikahFirst !in lines() && todayTicks().isEmpty())
     }
 
+    /** Synthetic, under R. Mordechai Eliyahu: day 7 is 15 January 2027, with bedikos on days 1 and 3 alone. */
+    private fun daySevenMissed() {
+        model.settings.choosePreset(PresetId.MORDECHAI_ELIYAHU)
+        store.add(sevenDaysCheckedOn("2027-01-09", "2027-01-11"))
+        now = brooklyn.at("2027-01-15T20:00")
+    }
+
+    private val offeredBeforeMikvah = listOf(BedikahSlot.BeforeMikvah, BedikahSlot.AfterOnah)
+
+    private fun slotsAndSlot() = assertNotNull(model.entry.draft).run { slots to slot }
+
+    /** A new entry of [type] on the entry screen, about a bedikah. */
+    private fun enterAboutABedikah(type: EntryType) {
+        model.entry.press(Action.MIKVAH)
+        model.entry.pickType(type)
+        if (type == EntryType.SHAILAH) model.entry.pickKind(ShailahKind.BEDIKAH)
+    }
+
     @Test
     fun aLastDayMissedIsMadeUpByOneBedikahBeforeTheMikvahSavedAsOfNow() {
-        // Synthetic, under R. Mordechai Eliyahu: day 7 is 15 January 2027, with bedikos on days 1 and 3 alone.
-        model.settings.choosePreset(PresetId.MORDECHAI_ELIYAHU)
-        val history = sevenDaysCheckedOn("2027-01-09", "2027-01-11")
-        store.add(history)
+        daySevenMissed()
         val open = BedikahTick(BedikahSlot.BeforeMikvah, TickState.OPEN)
         // The day after it too, when it is no day of the seven.
         listOf("2027-01-16T10:00", "2027-01-15T20:00").forEach { at ->
-            now = history.at(at)
+            now = brooklyn.at(at)
             assertEquals(listOf(open), todayTicks(), at)
         }
         val texts = textsDrawn { TodayShot(assertNotNull(model.calendar.today(now))) }
         assertTrue("Before the mikvah" in texts && texts.none { it.startsWith("Day 7") }, "$texts")
         // On the entry screen it is a bedikah of now too, with no time of day 7 to give.
-        model.entry.press(Action.MIKVAH)
-        model.entry.pickType(EntryType.BEDIKAH)
+        enterAboutABedikah(EntryType.BEDIKAH)
         assertEquals(now to WhenWasIt.Known, assertNotNull(model.entry.draft).run { at to asked })
-        val offered = listOf(BedikahSlot.BeforeMikvah, BedikahSlot.AfterOnah)
-
-        fun slotsAndSlot() = assertNotNull(model.entry.draft).run { slots to slot }
-        assertEquals(offered to null, slotsAndSlot())
+        assertEquals(offeredBeforeMikvah to null, slotsAndSlot())
         // Moved to day 7 itself, it is one of that day's again.
         model.entry.pickSlot(BedikahSlot.BeforeMikvah)
         model.entry.pickClock(LocalTime(10, 0))
@@ -1203,46 +1214,54 @@ class AppModelTest {
         assertEquals(TickState.DONE, made.state)
         assertEquals(now to BedikahSlot.BeforeMikvah, assertNotNull(made.entry).run { at to bedikahSlot })
         assertTrue(todayLines().none { it is StatusLine.BedikahMissing })
-        model.entry.openEntry(assertNotNull(made.entry).id)
-        assertEquals(offered to offered.first(), slotsAndSlot())
-        val chips = textsDrawn { EntryShot(model) }
-        assertTrue("Before the mikvah" in chips && "Morning" !in chips, "$chips")
-        // Moved to day 7 itself, it keeps the slot it was saved in, and shows it.
-        model.entry.pickClock(LocalTime(10, 0))
-        assertEquals(DAY_SLOTS + offered.reversed() to offered.first(), slotsAndSlot())
-        model.entry.cancel()
-        // It shows until the end of the day after, by night and by day, and a shailah can be about it.
-        listOf("2027-01-16T01:00", "2027-01-16T10:00").forEach { at ->
-            now = history.at(at)
-            assertEquals(TickState.DONE, todayTicks().single().state, at)
-            model.entry.press(Action.MIKVAH)
-            model.entry.pickType(EntryType.SHAILAH)
-            model.entry.pickKind(ShailahKind.BEDIKAH)
-            assertEquals(offered to null, slotsAndSlot(), at)
-            model.entry.cancel()
-        }
         // Once is enough: Done again saves nothing.
         val saved = store.entries.active()
         model.bedikos.checkOff(BedikahSlot.BeforeMikvah)
         assertEquals(saved, store.entries.active())
-        now = history.at("2027-01-16T20:00")
+    }
+
+    @Test
+    fun theBedikahBeforeTheMikvahShowsUntilTheEndOfTheDayAfterAndAShailahCanBeAboutIt() {
+        daySevenMissed()
+        model.bedikos.checkOff(BedikahSlot.BeforeMikvah)
+        listOf("2027-01-15T21:00", "2027-01-16T01:00", "2027-01-16T10:00").forEach { at ->
+            now = brooklyn.at(at)
+            assertEquals(TickState.DONE, todayTicks().single().state, at)
+            enterAboutABedikah(EntryType.SHAILAH)
+            assertEquals(offeredBeforeMikvah to null, slotsAndSlot(), at)
+            model.entry.cancel()
+        }
+        now = brooklyn.at("2027-01-16T20:00")
         assertEquals(emptyList(), todayTicks())
-        // One recorded in another slot makes up for it too, and leaves nothing to check off.
-        store.entries.delete(assertNotNull(made.entry).id)
-        val another =
-            store.entries.add(
-                EntryType.BEDIKAH,
-                history.at("2027-01-15T21:00"),
-                brooklyn,
-                slot = BedikahSlot.AfterOnah,
-            )
-        now = history.at("2027-01-16T10:00")
+    }
+
+    @Test
+    fun oneMadeInAnotherSlotMakesUpForDaySevenAndTheNextIsSavedOnlyInASlotThePageOffers() {
+        daySevenMissed()
+        store.entries.add(EntryType.BEDIKAH, now, brooklyn, slot = BedikahSlot.AfterOnah)
+        now = brooklyn.at("2027-01-15T21:00")
+        enterAboutABedikah(EntryType.BEDIKAH)
+        model.entry.submit()
+        assertEquals(EntryType.BEDIKAH to null, model.waiting.run { type to bedikahSlot })
+        now = brooklyn.at("2027-01-16T10:00")
         assertEquals(emptyList(), todayTicks())
-        // A slot picked for it that its new time has no more gives way to the one it was saved in.
-        model.entry.openEntry(another.id)
-        model.entry.pickSlot(BedikahSlot.BeforeMikvah)
-        model.entry.pickClock(LocalTime(10, 0))
-        assertEquals(DAY_SLOTS + BedikahSlot.AfterOnah to BedikahSlot.AfterOnah, slotsAndSlot())
+    }
+
+    @Test
+    fun aSavedBedikahMovedToAnotherTimeShowsTheSlotItStaysSavedIn() {
+        daySevenMissed()
+        listOf(BedikahSlot.BeforeMikvah, BedikahSlot.AfterOnah).forEach { slot ->
+            val saved = store.entries.add(EntryType.BEDIKAH, now, brooklyn, slot = slot)
+            model.entry.openEntry(saved.id)
+            assertEquals(offeredBeforeMikvah to slot, slotsAndSlot())
+            val chips = textsDrawn { EntryShot(model) }
+            assertTrue("Before the mikvah" in chips && "Morning" !in chips, "$chips")
+            model.entry.pickSlot(BedikahSlot.BeforeMikvah)
+            model.entry.pickClock(LocalTime(10, 0))
+            assertEquals((DAY_SLOTS + BedikahSlot.AfterOnah + slot).distinct() to slot, slotsAndSlot())
+            model.entry.cancel()
+            store.entries.delete(saved.id)
+        }
     }
 
     @Test

@@ -74,7 +74,7 @@ data class Status(
     val bedikahNeeded: VesesOnah? = null,
     /** The onah in effect that asks only for a bedikah, with none in it yet ([Timeline.checksAsked]). */
     val bedikahFirst: VesesOnah? = null,
-    /** The days of the seven before [today] with no bedikah that counts, one made up for since among them. */
+    /** The days of the seven before the Hebrew day now that have no bedikah that counts, also one made up for since. */
     val missingBedikos: List<MissingBedikah> = emptyList(),
     /** Questions for her rav, from the notices up to now in the timeline's look-back (ADRs 0086, 0087). */
     val ravQuestions: List<RavQuestion> = emptyList(),

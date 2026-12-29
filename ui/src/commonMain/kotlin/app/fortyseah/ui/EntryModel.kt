@@ -528,7 +528,7 @@ class EntryModel internal constructor(
         val then = calendar.snapshotOf(d.place, d.at)
         return calendar
             .ticksAt(then, then.sevenDayInProgress)
-            .firstOrNull { it.state == TickState.OPEN }
+            .firstOrNull { it.state == TickState.OPEN && it.slot in d.slots }
             ?.slot
     }
 
