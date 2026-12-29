@@ -1,0 +1,163 @@
+package app.fortyseah.zmanim
+
+import app.fortyseah.places.Place
+import kotlinx.datetime.LocalDate
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Instant
+
+/** What an alert is of. */
+sealed interface AlertOf {
+    /** By [shita], or by the user's own where it is null. */
+    data class OfZman(
+        val zman: DayZman,
+        val shita: Shita? = null,
+    ) : AlertOf
+
+    /** The counting of the Omer. */
+    data object OfOmer : AlertOf
+}
+
+/** An alert the user set, for every day that has what it is [of]. */
+data class Alert(
+    val id: String,
+    val of: AlertOf,
+    /** Before the zman, or for the Omer after nightfall. */
+    val minutes: Int,
+    val isOn: Boolean = true,
+) {
+    companion object {
+        /** What can be chosen (the owner, 28 December 2026). */
+        val MINUTES: IntProgression = 0..120 step 5
+
+        /** What a new one starts with. */
+        const val FIRST_MINUTES = 20
+    }
+}
+
+/** One time an [alert] rings. */
+data class Ring(
+    val alert: Alert,
+    val at: Instant,
+    /** The minute shown for the zman, or for nightfall of the Omer's night. */
+    val told: Instant,
+    /** When it may no longer show. */
+    val until: Instant,
+    /** Null where the zman has one way to work it out, and for the Omer. */
+    val shita: Shita?,
+    /** What is counted that night, for the Omer's alone. */
+    val omer: Omer?,
+)
+
+/**
+ * Every ring of [alert] after [from], in order, up to [DAYS_AHEAD] days on, by this clock and the user's [shitos]. It
+ * has none on Shabbos and Yom Tov, and gives them also for an alert that is off.
+ */
+fun HalachicClock.rings(
+    alert: Alert,
+    from: Instant,
+    place: Place,
+    shitos: Map<LuachZman, List<Shita>>,
+): Sequence<Ring> {
+    val own = (alert.of as? AlertOf.OfZman)?.let { of -> (of.zman as? LuachZman)?.let { it to of.shita } }
+    val chosen = own?.let { (zman, shita) -> shita?.let { shitos + (zman to listOf(it)) } } ?: shitos
+    val calculator = AlertCalculator(ZmanTimes(this, place, from, chosen), dawnOf(shitos))
+    val first = place.dateOf(from).eveningBefore()
+    return (first..first.plusDays(DAYS_AHEAD))
+        .asSequence()
+        .mapNotNull { calculator.ringOn(it, alert) }
+        .filter { it.at > from }
+}
+
+/** The rings of the [alerts] that are on, after [from] and before [until], in order. */
+fun HalachicClock.rings(
+    alerts: List<Alert>,
+    from: Instant,
+    until: Instant,
+    place: Place,
+    shitos: Map<LuachZman, List<Shita>>,
+): List<Ring> =
+    alerts
+        .filter { it.isOn }
+        .flatMap { alert -> rings(alert, from, place, shitos).takeWhile { it.at < until } }
+        .sortedBy { it.at }
+
+/** Over a year: the Omer or the chametz of Erev Pesach can be 13 Hebrew months away. */
+private const val DAYS_AHEAD = 400
+
+/** How long an alert at the zman itself may show. */
+private val AT_THE_TIME = 5.minutes
+
+private class AlertCalculator(
+    private val times: ZmanTimes,
+    private val alos: Shita,
+) {
+    private val clock = times.clock
+    private val place = times.place
+
+    /** The ring for the zman of [date], or the count of the night that begins on it. */
+    fun ringOn(
+        date: LocalDate,
+        alert: Alert,
+    ): Ring? =
+        when (val of = alert.of) {
+            is AlertOf.OfZman -> ofZman(date, alert, of)
+            AlertOf.OfOmer -> ofOmer(date, alert)
+        }?.outsideOfRest()
+
+    private fun ofZman(
+        date: LocalDate,
+        alert: Alert,
+        of: AlertOf.OfZman,
+    ): Ring? {
+        if (!times.isReached(of.zman, date)) return null
+        val at =
+            if (of.shita == null) {
+                times.timeOf(of.zman, date)
+            } else {
+                times.timesOf(of.zman, date, listOf(of.shita))[of.shita]
+            }
+        return at?.let {
+            val until = if (alert.minutes == 0) it + AT_THE_TIME else it
+            Ring(alert, it - alert.minutes.minutes, it, until, of.shita ?: times.shitaOf(of.zman), omer = null)
+        }
+    }
+
+    private fun ofOmer(
+        evening: LocalDate,
+        alert: Alert,
+    ): Ring? {
+        val counted = clock.omerCountedOn(evening, place, alos) ?: return null
+        val nightfall = counted.from?.takeIf { times.isReached(Zman.NIGHTFALL, evening) } ?: return null
+        val day = evening.dayOfNightAfter()
+        val until = counted.until ?: times.timeOf(Zman.SUNRISE, day) ?: return null
+        val at = nightfall + alert.minutes.minutes
+        return Ring(
+            alert,
+            at = times.timeOf(Zman.HAVDALAH, evening)?.coerceAtLeast(at) ?: at,
+            told = nightfall,
+            until = until,
+            shita = null,
+            omer = clock.calendarDay(day, place).omer,
+        )
+    }
+
+    /** This ring, over by the minute after the next candle lighting; null on Shabbos and Yom Tov, or once it is over. */
+    private fun Ring.outsideOfRest(): Ring? {
+        val date = place.dateOf(at)
+        val rest =
+            clock
+                .restWindows(date.eveningBefore(), date.dayOfNightAfter(), place)
+                .map(::shown)
+                .firstOrNull { at < it.endExclusive } ?: return takeIf { at < until }
+        val last = rest.start + 1.minutes
+        return copy(until = minOf(until, last)).takeIf { at < it.until }
+    }
+
+    /** When [window] begins and ends by the times the app shows, which where the sun never sets are not the window's. */
+    private fun shown(window: RestWindow): OpenEndRange<Instant> {
+        val told = window.span.rounded()
+        val lit = times.timeOf(Zman.CANDLE_LIGHTING, window.eve) ?: told.start
+        val over = times.timeOf(Zman.HAVDALAH, window.last) ?: told.endExclusive
+        return lit..<over
+    }
+}
