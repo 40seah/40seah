@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
@@ -85,6 +86,8 @@ private fun Pages(
     now: Instant,
 ) {
     val place = model.locations.place ?: return
+    val byHeight = remember(model.revision) { model.shitos.byHeight }
+    LaunchedEffect(place, byHeight) { if (byHeight) model.learnHeight(place) }
     val open = model.pages.pages.last()
     TabFrame(LuachTab.entries, model.tab, model::selectTab, showTabs = open is LuachPage.Home) { modifier ->
         PageStack(model.pages.pages, onBack = model::back, isTab = { it is LuachPage.Home }) { page ->
@@ -139,7 +142,7 @@ private fun SheetOf(
     now: Instant,
 ) {
     val sheet = remember(zman, date, model.revision, place, now) { model.zmanSheet(zman, date, place, now) }
-    ZmanSheetPage(sheet, place, model.shitos.rules, { model.openZman = null }) {
+    ZmanSheetPage(sheet, place, model.shitos.clock, { model.openZman = null }) {
         Section(null) {
             AlertsOfZman(model, zman)
             if (zman in TileGroup.DAY_ZMANIM) {

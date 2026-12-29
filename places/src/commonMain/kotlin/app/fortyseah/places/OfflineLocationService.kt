@@ -18,4 +18,10 @@ class OfflineLocationService(
         latitude: Double,
         longitude: Double,
     ): String? = index.timeZoneAt(latitude, longitude)
+
+    /** [PlaceIndex.heightAt]. */
+    fun heightAt(
+        latitude: Double,
+        longitude: Double,
+    ): Int? = index.heightAt(latitude, longitude)
 }

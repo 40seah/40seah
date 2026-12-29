@@ -489,7 +489,7 @@ private class TodayCalculator(
     /** The first netz that is still to come. */
     private fun sunriseToTheSecond(): SunriseToTheSecond? =
         listOf(date, date.dayOfNightAfter())
-            .mapNotNull { times.sun(it).times.sunrise }
+            .mapNotNull { times.sun(it).times.seenSunrise }
             .firstOrNull { it > now }
             ?.let { SunriseToTheSecond(it, isOfAnotherDay = times.isOfAnotherDay(it)) }
 

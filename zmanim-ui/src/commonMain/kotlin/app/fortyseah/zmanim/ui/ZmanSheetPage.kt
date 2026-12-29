@@ -18,9 +18,9 @@ import app.fortyseah.design.text.shortDateText
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.places.Place
+import app.fortyseah.zmanim.HalachicClock
 import app.fortyseah.zmanim.LuachZman
 import app.fortyseah.zmanim.ShitaTime
-import app.fortyseah.zmanim.TimeRules
 import app.fortyseah.zmanim.ZmanSheet
 import app.fortyseah.zmanim.ZmanState
 import app.fortyseah.zmanim.ui.model.howOf
@@ -56,14 +56,14 @@ import kotlin.time.Duration
 fun ZmanSheetPage(
     sheet: ZmanSheet,
     place: Place,
-    rules: TimeRules,
+    clock: HalachicClock,
     onClose: () -> Unit,
     options: @Composable () -> Unit,
 ) = BottomSheet(onClose, zmanName(sheet.mine.zman.title)) {
     val zman = sheet.mine.zman
     Note(dateLineText(listOfNotNull(shortDateText(sheet.mine.date), sheet.mine.change?.let { changeText(it) })))
     if (zman is LuachZman && zman.only == null) Note(aboutText(zman))
-    RowsCard { Shitos(sheet, place, rules) }
+    RowsCard { Shitos(sheet, place, clock) }
     options()
 }
 
@@ -83,7 +83,7 @@ private fun changeText(change: Duration): String? {
 private fun Shitos(
     sheet: ZmanSheet,
     place: Place,
-    rules: TimeRules,
+    clock: HalachicClock,
 ) {
     var earlier by rememberSaveable { mutableStateOf(false) }
 
@@ -93,7 +93,7 @@ private fun Shitos(
         isNext: Boolean = false,
     ) = ShitaRow(time, sheet.mine.date, place, isNext)
     if (earlier) sheet.earlier.forEach { Row(it) }
-    OwnRow(sheet, place, rules, earlier) { earlier = it }
+    OwnRow(sheet, place, clock, earlier) { earlier = it }
     if (sheet.passed.isNotEmpty()) {
         SkippedRows(stringResource(Res.string.zman_passed_shitos, sheet.passed.size.toString())) {
             sheet.passed.forEach { Row(it) }
@@ -117,13 +117,13 @@ fun OtherShitos(
 private fun OwnRow(
     sheet: ZmanSheet,
     place: Place,
-    rules: TimeRules,
+    clock: HalachicClock,
     earlier: Boolean,
     onEarlier: (Boolean) -> Unit,
 ) {
     val mine = sheet.mine
     val shita = mine.shita
-    val how = if (mine.isReached) howOf(mine.zman, shita, rules) else null
+    val how = if (mine.isReached) howOf(mine.zman, shita, clock, place) else null
     // One of several is named as they are; a zman with a single way says how it is found.
     val label =
         when {

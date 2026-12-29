@@ -11,7 +11,8 @@
   an early period, one return and a reminder bedikah settings, and by
   [0152](0152-the-app-sets-every-vest-kavua-by-itself.md), where every vest kavua is set by itself
   and Custom can leave it out, and by
-  [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md)
+  [0156](0156-netz-and-shkiah-as-seen-from-a-height.md), where the zmanim app reads the heights the city list kept,
+  and by [0158](0158-mekoros-has-a-page-for-each-halacha-and-minhag.md), where Mekoros has a page for each halacha
 - Date: 2026-12-14
 
 ## Context

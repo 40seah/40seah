@@ -46,6 +46,7 @@ import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
+import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.testing.at
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CalendarTime
@@ -54,6 +55,7 @@ import app.fortyseah.zmanim.MinhagGroup
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.ui.model.title
+import app.fortyseah.zmanim.ui.place.BundledPlaces
 import app.fortyseah.zmanim.ui.res.location_allow
 import app.fortyseah.zmanim.ui.res.place_use_current
 import app.fortyseah.zmanim.ui.res.sun_no_time
@@ -67,9 +69,12 @@ import app.fortyseah.zmanim.ui.res.where_title
 import app.fortyseah.zmanim.ui.res.zman_all_shitos
 import app.fortyseah.zmanim.ui.res.zman_latest_eating_chametz_about
 import app.fortyseah.zmanim.ui.res.zman_yours
+import app.fortyseah.zmanim.ui.res.zmanim_from_height
 import app.fortyseah.zmanim.ui.res.zmanim_options
+import app.fortyseah.zmanim.ui.res.zmanim_sea_level
 import app.fortyseah.zmanim.ui.text.title
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.StringResource
@@ -549,6 +554,59 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         val model = app.openAt()
         model.pages.push(LuachPage.Card.ABOUT)
         onScreen(model) { assertTrue(string(Res.string.about_learning) in texts(), "${texts()}") }
+    }
+
+    /** Read once a process, off the screen's thread; from there on a page reads a height from it by itself. */
+    private fun readTheCityList() = runBlocking { BundledPlaces.service() }
+
+    @Test
+    fun inATownOnAMountainHePicksWhetherNetzAndShkiahGoByItsHeight() {
+        readTheCityList()
+        val model = app.openAt(tzfat)
+        model.pages.push(LuachPage.Card.ZMANIM)
+        val bySea = string(ZmanimRes.string.zmanim_sea_level)
+        val byHeight = string(ZmanimRes.string.zmanim_from_height, "779")
+        onScreen(model) {
+            assertTrue(isChosen(bySea), "${texts()}")
+            scrollToFoot()
+            tap(byHeight)
+            assertTrue(isChosen(byHeight))
+        }
+        val shown = onScreen(model) { texts() }
+        assertTrue("18 minutes before shkiah · At sea level" in shown, "$shown")
+        val times = shown.filter { "Shkiah: " in it }
+        assertEquals(2, times.toSet().size, "each choice has its own times: $times")
+        assertTrue(app.open().shitos.byHeight)
+        model.pickPlace(brooklyn)
+        onScreen(model) { assertFalse(bySea in texts(), "there is nothing to pick there: ${texts()}") }
+    }
+
+    @Test
+    fun whileHeGoesByTheHeightTheNextTownsIsReadAsHeComesThere() {
+        readTheCityList()
+        val model = app.openAt(tzfat).apply { shitos.byHeight = true }
+        onScreen(model) {
+            assertNotNull(model.shitos.clock.heightOf(tzfat))
+            model.pickPlace(jerusalem)
+            render()
+            assertNotNull(model.shitos.clock.heightOf(jerusalem))
+        }
+    }
+
+    @Test
+    fun byHeightATimeSomeMinutesFromShkiahSaysThatItIsBySeaLevel() {
+        val model = TestApp("2026-12-11T08:00").openAt(tzfat).apply { goBy("120-minutes") }
+
+        fun lines() = onScreen(model.onZmanim()) { texts().filter { "before shkiah" in it || "after shkiah" in it } }
+        val level = lines()
+        assertTrue(level.any { "before" in it } && level.any { "after" in it }, "$level")
+        assertTrue(level.none { "sea level" in it }, "$level")
+        model.goByHeightOf(tzfat)
+        val high = lines()
+        assertEquals(level.map { it.replace("shkiah", "shkiah · At sea level") }, high)
+        model.openZman = Zman.SUNSET to LocalDate(2026, 12, 11)
+        val seen = string(ZmanimRes.string.zmanim_from_height, "779")
+        onScreen(model) { assertEquals(2, texts().count { it == seen }, "shkiah and its sheet: ${texts()}") }
     }
 
     @Test

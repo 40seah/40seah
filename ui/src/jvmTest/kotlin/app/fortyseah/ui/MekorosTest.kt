@@ -165,9 +165,13 @@ class MekorosTest : ScreenshotTests() {
         }
         PresetId.bases.forEach { preset ->
             val settings = Presets.of(preset)
-            val rules =
-                SettingsCodec.rules.flatMap { listOf(shortRuleTitle(it.key), shortOptionLabel(it.value(settings))) }
-            val shown = listOf(textNamed("mekoros_minhag_${preset.key}")) + rules + RuleGroup.entries.map(::groupTitle)
+            val rules = SettingsCodec.rules.map { shortRuleTitle(it.key) }
+            val values =
+                SettingsCodec.rules
+                    .filter { Presets.table.ruledBy(it, preset) != null }
+                    .map { shortOptionLabel(it.value(settings)) }
+            val follows = textNamed("mekoros_minhag_${preset.key}")
+            val shown = rules + values + follows + RuleGroup.entries.map(::groupTitle)
             model.assertShown(shown.map { string(it) }, Card.MekorosMinhag(preset))
         }
         RuleGroup.entries.forEach { topic ->
