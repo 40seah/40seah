@@ -3,6 +3,7 @@ package app.fortyseah.zmanim.ui.place
 import app.fortyseah.places.PlaceLookup
 import app.fortyseah.testing.TestPlaces.boston
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
 import app.fortyseah.testing.TestPlaces.london
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -68,13 +69,29 @@ class LocationKeeperTest {
     }
 
     @Test
-    fun aMoveOnTheSameClockIsToldOnlyWithACaution() {
+    fun onlyAMoveThePhoneFindsOnAnotherClockIsToldToHer() {
         locations.foundPlace(brooklyn)
         locations.foundPlace(boston)
-        assertNull(locations.travel)
-        rules.cautionsAt = brooklyn
+        assertNull(locations.travel, "one clock")
+        locations.chooseDefaultPlace(london)
+        assertNull(locations.travel, "her own choice")
+        phone.timeZone = london.timeZone
+        locations.foundPlace(jerusalem)
+        phone.timeZone = jerusalem.timeZone
+        locations.foundPlace(jerusalem)
+        assertEquals(Travel.Moved(jerusalem), locations.travel)
+    }
+
+    @Test
+    fun theAppHearsOfEveryMoveFoundOrPickedButNotOfAFirstPlace() {
         locations.foundPlace(brooklyn)
-        assertEquals(Travel.Moved(brooklyn, cautioned = true), locations.travel)
+        locations.foundPlace(brooklyn)
+        assertEquals(emptyList(), rules.moves)
+        locations.foundPlace(boston)
+        phone.locationAllowed = false
+        locations.chooseDefaultPlace(boston)
+        locations.chooseDefaultPlace(london)
+        assertEquals(listOf(brooklyn to boston, boston to london), rules.moves)
     }
 
     @Test

@@ -67,6 +67,7 @@ class SettingsTest {
                 "separation.tisha-bav-put-off" to "moves",
                 "time.onah-edges" to "sunrise-and-sunset",
                 "time.twelve-hours" to "not-kept",
+                "vestos.onah-after-travel" to "ended-in-both-places",
                 "time.dawn" to "degrees-19-8",
                 "vestos.bein-hashmashos-onset" to "night-only",
                 "vestos.bedikah-blood" to "no-vest",

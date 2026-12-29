@@ -145,7 +145,7 @@ fun ByteArray.inANewerFormat(): ByteArray = byteArrayOf(2) + drop(1)
 
 /** All that the engine works out from this store at [now] in Brooklyn, as text. */
 fun LocalStore.workings(now: Instant): String =
-    Engine.workings(entries.forEngine(), settings.halachic(), TestPlaces.brooklyn, now)
+    Engine.workings(entries.forEngine(), settings.halachic(), TestPlaces.brooklyn, now, left = emptyList())
 
 /** The app was closed here: nothing it was about to do is done. An [Error], so that no code takes it for a failure. */
 class AppStopped : Error("Synthetic")

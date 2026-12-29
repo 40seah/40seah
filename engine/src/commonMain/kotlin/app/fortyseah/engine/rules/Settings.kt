@@ -38,9 +38,6 @@ data class HalachicSettings(
         require(base != PresetId.CUSTOM) { "Custom starts from a named preset" }
     }
 
-    /** What its base leaves to her rav ([PresetTable.leftToRav]). */
-    val leftToRav: Set<RavLine> get() = Presets.table.leftToRav(base)
-
     /** Only Custom can be edited; a named preset is fixed so that it means the same on every phone. */
     val isEditable: Boolean get() = preset == PresetId.CUSTOM
 }
@@ -142,6 +139,7 @@ object Presets {
                 ),
             vestos =
                 VestosRules(
+                    first(),
                     first(),
                     first(),
                     first(),
@@ -877,6 +875,23 @@ enum class EarlyPregnancyBeinonis(
     DAYS_60_AND_90(60, 90),
 }
 
+/** By whose times an onah ends after a trip to another clock: also those of the place she left, where they end later. */
+enum class OnahAfterTravel(
+    /** The onah in which she travels goes on until it has ended in the place she left too. */
+    val untilEndedInBoth: Boolean = true,
+    /** Only of a vest kavua and of onah beinonis. */
+    val onlyKavuaAndBeinonis: Boolean = false,
+    /** Only where it had begun in the new place before she came, so the trip cut it short. */
+    val onlyCutShort: Boolean = false,
+    /** An interval's onah goes by the place of the sighting it is counted from too, whenever she traveled. */
+    val intervalsByBoth: Boolean = false,
+) {
+    ONLY_WHERE_SHE_IS(untilEndedInBoth = false),
+    ENDED_IN_BOTH_PLACES,
+    ENDED_IN_BOTH_KAVUA_AND_BEINONIS(onlyKavuaAndBeinonis = true),
+    CUT_SHORT_OR_INTERVAL(onlyCutShort = true, intervalsByBoth = true),
+}
+
 /** Rules for vestos: the onahs on which a period is expected. */
 data class VestosRules(
     val onahBeinonisDays: BeinonisDays,
@@ -920,6 +935,7 @@ data class VestosRules(
     /** A yom hachodesh that comes sooner or later after a period than she has ever seen. */
     val outsideHerCycles: Kept,
     val kavuaAfterChanges: KavuaAfterChanges,
+    val onahAfterTravel: OnahAfterTravel,
 )
 
 /** Where an onah's separation begins and ends. */

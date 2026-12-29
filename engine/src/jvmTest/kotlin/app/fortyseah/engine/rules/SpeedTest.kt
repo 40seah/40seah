@@ -41,6 +41,7 @@ class SpeedTest {
                     h.place,
                     LocalDate(2026, 12, 1),
                     LocalDate(2027, 2, 28),
+                    left = emptyList(),
                 )
             }
         }

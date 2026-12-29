@@ -3,7 +3,6 @@ package app.fortyseah.engine.rules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 /** docs/presets/presets.md, built in as [PRESET_TABLE]: every preset's values, and what the table may not hold. */
@@ -29,42 +28,15 @@ class PresetTableTest {
         return PRESET_TABLE.filterIndexed { i, _ -> i !in cell..cell + 2 }
     }
 
+    /** Every minhag has an answer of its own to every question (ADR 0162). */
     @Test
-    fun oneRowNamesEachLineAndOnlySuchARowLeavesOneToHerRav() {
-        // So no rule is left to him: every minhag has an answer to each (ADR 0162).
-        val rows = Presets.table.topics.flatMap { it.rows }
-        assertEquals(RavLine.entries, rows.mapNotNull { it.leaves })
-        rows.filter { row -> row.cells.values.any { PresetTable.LEFT_TO_HER_RAV in it.value } }.forEach { row ->
-            assertNotNull(row.leaves, row.label)
-        }
-    }
-
-    @Test
-    fun onlyATripLeavesAnythingToHerRavInAnyPreset() {
-        // Where the app does not follow her minhag's own sefer yet (ADR 0154). A child leaves what its root does, but
-        // in a cell of its own.
-        val onah = setOf(RavLine.ONAH_BEGINS_SOONER)
-        val both = onah + RavLine.SEVEN_DAYS_END_SOONER
-        assertEquals(
-            mapOf(
-                PresetId.CHASSIDISH to onah,
-                PresetId.GENERAL_ASHKENAZI to onah,
-                PresetId.MORDECHAI_WILLIG to onah,
-                PresetId.CHABAD to onah,
-                PresetId.SHULCHAN_ARUCH to both,
-                PresetId.OVADIA_YOSEF to both,
-                PresetId.MORDECHAI_ELIYAHU to emptySet(),
-            ),
-            PresetId.bases.associateWith { Presets.table.leftToRav(it) },
-        )
-    }
-
-    @Test
-    fun aFixedRowThatNamesNoLineTheAppHasIsRefused() {
-        val heading = PRESET_TABLE.single { it.endsWith(" (`onah-begins-sooner`)") }
-        assertFailsWith<IllegalArgumentException> {
-            PresetTable.parse(edited(heading) { it.replace("onah-begins-sooner", "onah-begins-later") })
-        }
+    fun noPresetLeavesARulingToHerRav() {
+        val values =
+            Presets.table.topics
+                .flatMap { it.rows }
+                .flatMap { it.cells.values }
+                .map { it.value }
+        assertEquals(emptyList(), values.filter { "to her rav" in it })
     }
 
     @Test

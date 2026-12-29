@@ -50,7 +50,6 @@
     <string name="status_caution_hefsek_too_early">א [הפסק טהרה](hefsek) פארן ערשטן מעגלעכן טאג ציילט נישט</string>
     <string name="status_caution_hefsek_not_clean">א [בדיקה](bedikah) אינעם טאג פון הפסק טהרה איז נישט געווען ריין · מען דארף א נייעם [הפסק טהרה](hefsek)</string>
     <string name="status_caution_hefsek_late">דער [הפסק טהרה](hefsek) איז געווען נאך שקיעה · ער ציילט נאר פארן קומענדיגן טאג</string>
-    <string name="status_caution_seven_days_end_sooner_here">[די זיבן ריינע טעג](seven_clean_days) ענדיגן זיך דא פריער ווי וואו דער [הפסק טהרה](hefsek) איז געווען · פרעגט א [רב](rav)</string>
     <string name="status_caution_hefsek_again">נאך א [הפסק טהרה](hefsek) · [די זיבן ריינע טעג](seven_clean_days) ציילן זיך פונעם לעצטן</string>
     <string name="status_caution_bein_hashmashos">[זי האט געזעהן](sighting) אין [בין השמשות](bein_hashmashos) · עס ווערט גערעכנט ווי ביינאכט</string>
     <string name="status_caution_onah_on_mikvah_night">די עונת [אור זרוע](or_zarua) פאלט אויף [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>
@@ -125,7 +124,6 @@
 
     <string name="day_entries">רעקארדס</string>
     <string name="day_times">זמנים</string>
-    <string name="onah_sooner_here">אן [עונה](onah) הייבט זיך דא אן פריער ווי וואו אייער לעצטע [ראיה](sighting) האט זיך אנגעהויבן · פרעגט א [רב](rav)</string>
     <string name="times_approximate">די זמנים דא זענען אומגעפער: די זון דערגרייכט נישט יעדע פאזיציע.</string>
     <string name="day_counts">טאג %1$s פון דער ראיה %2$s</string>
     <string name="day_intervals">פריערדיגע הפלגות, די לעצטע ערשט: %1$s טעג</string>
@@ -137,6 +135,8 @@
     <string name="why_haflagah_onahs">[הפלגה](haflagah): %1$s עונות פונעם [הפסק טהרה](hefsek) נאך דער [ראיה](sighting) %2$s</string>
     <string name="why_or_zarua">[אור זרוע](or_zarua), די עונה פריער · %1$s</string>
     <string name="why_bedikah_onah">[די עונה פריער](bedikah_onah), ווייל בדיקות האבן געפונען בלוט אזוי פיל צייט פאר די ראיות · %1$s</string>
+    <string name="why_begins_by_place">הייבט זיך אן ווען זי הייבט זיך אן אין %1$s, צוליב א נסיעה</string>
+    <string name="why_ends_by_place">האלט אן ביז זי האט זיך געענדיגט אויך אין %1$s, צוליב א נסיעה</string>
     <string name="why_earlier_entry">א פריערדיגע רעקארד</string>
     <string name="calendar_key_niddah">נדה</string>
     <string name="calendar_key_seven_days">די זיבן ריינע טעג</string>
@@ -420,6 +420,16 @@
     <string name="rule_time_twelve_hours_short">עונה פון צוועלף שעה</string>
     <string name="option_kept">מען היט אפ</string>
     <string name="option_not_kept">מען היט נישט אפ</string>
+    <string name="rule_vestos_onah_after_travel">אן עונה און א נסיעה צו אן אנדערן טיים זאון</string>
+    <string name="rule_vestos_onah_after_travel_short">נסיעה</string>
+    <string name="option_only_where_she_is">לויט וואו איר זענט</string>
+    <string name="option_only_where_she_is_short">וואו איר זענט</string>
+    <string name="option_ended_in_both_places">ווען מען פארט אינמיטן אן עונה, האלט זי אן ביז זי האט זיך געענדיגט אין ביידע פלעצער</string>
+    <string name="option_ended_in_both_places_short">ביז סוף אין ביידע פלעצער</string>
+    <string name="option_ended_in_both_kavua_and_beinonis">ווען מען פארט אינמיטן אן עונה פון א וסת קבוע אדער עונה בינונית, האלט זי אן ביז זי האט זיך געענדיגט אין ביידע פלעצער</string>
+    <string name="option_ended_in_both_kavua_and_beinonis_short">נאר קבוע און בינונית</string>
+    <string name="option_cut_short_or_interval">אן עונה וואס איז געווארן קירצער צוליב די נסיעה האלט אן ביז זי האט זיך געענדיגט אין ביידע פלעצער, און הפלגה גייט אויך לויט וואו די לעצטע ראיה איז געווען</string>
+    <string name="option_cut_short_or_interval_short">אויב קירצער, און הפלגה</string>
     <string name="rule_vestos_bein_hashmashos_onset">א ראיה צווישן שקיעה און צאת הכוכבים</string>
     <string name="rule_vestos_bein_hashmashos_onset_short">א ראיה בין השמשות</string>
     <string name="option_night_only">א ראיה ביינאכט</string>

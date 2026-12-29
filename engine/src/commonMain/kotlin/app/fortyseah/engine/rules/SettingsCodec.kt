@@ -153,6 +153,9 @@ object SettingsCodec {
             }, { r, v -> r.copy(tishaBavPutOff = v) }, RavQuestion.TISHA_BAV_PUT_OFF),
             onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
             onahTimes.choice<Kept>("twelve-hours", { it.twelveHours }, { r, v -> r.copy(twelveHours = v) }),
+            onah.choice<OnahAfterTravel>("onah-after-travel", {
+                it.onahAfterTravel
+            }, { r, v -> r.copy(onahAfterTravel = v) }),
             zmanim.choice<Dawn>(
                 "dawn",
                 { it.dawn },

@@ -181,6 +181,7 @@ class SephardiPresetsTest {
             setOf(
                 "separation.yom-tov-for-a-visitor",
                 "separation.hefsek-after-sunset",
+                "vestos.onah-after-travel",
                 "vestos.long-cycles",
                 "vestos.yom-hachodesh-after-new-flow",
                 "vestos.during-the-onah",
@@ -194,6 +195,7 @@ class SephardiPresetsTest {
             setOf(
                 "separation.hefsek-earliest-day",
                 "separation.missed-bedikah-day",
+                "vestos.onah-after-travel",
                 "vestos.onah-before-beinonis",
                 "vestos.long-cycles",
                 "vestos.long-cycles-after-a-pause",

@@ -55,7 +55,6 @@ import app.fortyseah.ui.today.MissingBedikahDialog
 import app.fortyseah.ui.today.OfferCard
 import app.fortyseah.ui.today.OldShailahCard
 import app.fortyseah.ui.today.TodayScreen
-import app.fortyseah.ui.today.TravelCaution
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.ui.ZmanimScreen
 import app.fortyseah.zmanim.ui.place.CheckTravel
@@ -182,7 +181,6 @@ private fun WaitingWindow(
     model.locations.travel?.let { travel ->
         return TravelDialog(
             travel,
-            caution = { TravelCaution(it) },
             onUpdate = { model.pages.open(CardKind.WHERE) },
             onStayed = model.locations::stayedInPlace,
             onSeen = model.locations::sawTravel,

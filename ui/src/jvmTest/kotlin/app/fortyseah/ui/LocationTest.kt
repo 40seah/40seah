@@ -8,8 +8,6 @@ import app.fortyseah.design.parts.plainTerms
 import app.fortyseah.design.res.ok
 import app.fortyseah.engine.facts.Action
 import app.fortyseah.engine.rules.EntryType
-import app.fortyseah.engine.rules.PresetId
-import app.fortyseah.engine.rules.Presets
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.LARGEST_FONT
@@ -29,7 +27,6 @@ import app.fortyseah.screenkit.tapText
 import app.fortyseah.screenkit.textsDrawn
 import app.fortyseah.screenkit.topmost
 import app.fortyseah.screenkit.whileComposed
-import app.fortyseah.testing.History
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.helsinki
@@ -46,13 +43,11 @@ import app.fortyseah.ui.entry.ShailahListScreen
 import app.fortyseah.ui.model.Flag
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.saved_title
-import app.fortyseah.ui.res.status_caution_seven_days_end_sooner_here
 import app.fortyseah.ui.res.type_sighting
 import app.fortyseah.ui.settings.RecentlyDeleted
 import app.fortyseah.ui.settings.WhereChoices
 import app.fortyseah.ui.text.statusText
 import app.fortyseah.ui.today.BedikahWeekScreen
-import app.fortyseah.ui.today.TravelCaution
 import app.fortyseah.zmanim.ui.place.Location
 import app.fortyseah.zmanim.ui.place.LocationSource
 import app.fortyseah.zmanim.ui.place.PlaceSetting
@@ -95,9 +90,7 @@ import app.fortyseah.zmanim.ui.res.Res as ZmanimRes
 @OptIn(ExperimentalCoroutinesApi::class)
 class LocationTest : ScreenshotTests() {
     private val clock = TestClock()
-
-    // General Sephardi, one of those who leave seven days that end sooner after travel to her rav.
-    private val store = freshStore(clock).also { it.settings.saveHalachic(Presets.of(PresetId.SHULCHAN_ARUCH)) }
+    private val store = freshStore(clock)
     private val platform = LocationPhone()
 
     private fun model() = AppModel(store, platform, clock)
@@ -465,31 +458,19 @@ class LocationTest : ScreenshotTests() {
     }
 
     @Test
-    fun aCityFromSettingsShowsOnlyACautionThatIsNew() {
+    fun aCityShePickedIsNotToldBackToHer() {
         val model = inSevenDays()
-        model.locations.chooseDefaultPlace(miami)
-        assertNull(model.locations.travel, "the seven days end later there")
-        model.locations.chooseDefaultPlace(jerusalem)
-        assertEquals(Travel.Moved(jerusalem, cautioned = true), model.locations.travel)
-        model.locations.sawTravel()
         model.locations.chooseDefaultPlace(london)
-        assertNull(model.locations.travel, "the caution stood already, and she knows where she is")
-    }
-
-    @Test
-    fun aCorrectedOrSavedEntryThatMovesHerShowsANewCaution() {
-        val model = inSevenDays()
+        assertNull(model.locations.travel, "in Settings")
         model.bedikos.checkOff(BedikahSlot.OfDay(1))
         model.saves.correctPlace(jerusalem)
-        assertEquals(Travel.Moved(jerusalem, cautioned = true), model.locations.travel, "corrected in the window")
-        model.locations.sawTravel()
-        model.locations.chooseDefaultPlace(brooklyn)
+        assertNull(model.locations.travel, "in the window about her entry")
+        assertEquals(jerusalem, model.locations.place)
+        // The phone then finds the city she chose.
+        platform.locationAllowed = true
+        platform.timeZone = jerusalem.timeZone
+        model.locations.foundPlace(jerusalem)
         assertNull(model.locations.travel)
-        model.entry.press(Action.SIGHTING)
-        model.entry.pickType(EntryType.BEDIKAH)
-        model.entry.pickPlace(jerusalem)
-        model.entry.submit()
-        assertEquals(Travel.Moved(jerusalem, cautioned = true), model.locations.travel, "picked on the entry screen")
     }
 
     @Test
@@ -557,9 +538,9 @@ class LocationTest : ScreenshotTests() {
     fun thePhonesPlaceOnAnotherClockIsToldOnce() {
         val model = inLondon()
         model.locations.foundPlace(london)
-        assertEquals(Travel.Moved(london, cautioned = false), model.locations.travel)
+        assertEquals(Travel.Moved(london), model.locations.travel)
         model.locations.checkTravel()
-        assertEquals(Travel.Moved(london, cautioned = false), model.locations.travel, "it waits to be read")
+        assertEquals(Travel.Moved(london), model.locations.travel, "it waits to be read")
         model.locations.sawTravel()
         assertNull(model.locations.travel)
         model.locations.foundPlace(london)
@@ -582,20 +563,16 @@ class LocationTest : ScreenshotTests() {
 
     @Test
     fun aPlaceFoundOnTheWayAndLeftUnreadIsReplacedByWhereSheIs() {
-        val model = inSevenDays()
+        val model = model().pastFirstRun()
         model.locations.foundPlace(london)
-        assertEquals(Travel.Moved(london, cautioned = true), model.locations.travel)
+        assertEquals(Travel.Moved(london), model.locations.travel)
         model.locations.foundPlace(jerusalem)
-        assertEquals(
-            Travel.Moved(jerusalem, cautioned = true),
-            model.locations.travel,
-            "sooner than in Brooklyn, not than in London",
-        )
+        assertEquals(Travel.Moved(jerusalem), model.locations.travel)
         model.locations.foundPlace(brooklyn)
         assertNull(model.locations.travel, "she is where she was")
     }
 
-    /** Day 3 of the seven days, in Brooklyn, no bedikah recorded: Today asks about it in place of any caution. */
+    /** Day 3 of the seven days, in Brooklyn, no bedikah recorded. */
     private fun inSevenDays(): AppModel {
         clock.time = Instant.parse("2026-12-06T13:00:00Z")
         store.add(sampleSeparation())
@@ -603,39 +580,18 @@ class LocationTest : ScreenshotTests() {
     }
 
     @Test
-    fun travelThatEndsTheSevenDaysSoonerAsksARavAndDropsTheGreeting() {
-        val model = inSevenDays()
-        val caution = plainTerms(string(Res.string.status_caution_seven_days_end_sooner_here))
+    fun theGreetingSaysWhereHerTimesNowAreFor() {
+        val model = model().pastFirstRun()
         val greeting = string(ZmanimRes.string.moved_title, jerusalem.label!!)
         val follows = string(ZmanimRes.string.moved_plain, jerusalem.label!!)
         model.locations.foundPlace(jerusalem)
-        assertEquals(Travel.Moved(jerusalem, cautioned = true), model.locations.travel)
         drawingApp(model) {
-            assertTrue(follows in texts() && caution in texts(), "${texts()}")
-            assertFalse(greeting in texts())
+            assertTrue(greeting in texts() && follows in texts(), "${texts()}")
             render()
             tap(string(DesignRes.string.ok))
             assertFalse(follows in texts())
         }
-        // From Jerusalem to London nothing new is raised: the caution stood already.
-        model.locations.foundPlace(london)
-        assertEquals(Travel.Moved(london, cautioned = false), model.locations.travel)
-        drawingApp(model) {
-            assertTrue(string(ZmanimRes.string.moved_title, london.label!!) in texts(), "${texts()}")
-            assertTrue(string(ZmanimRes.string.moved_plain, london.label!!) in texts())
-        }
-    }
-
-    @Test
-    fun aCityChosenFromTheQuestionSpeaksOnlyOfARav() {
-        val model = inSevenDays()
-        assertEquals(Travel.Ask(jerusalem.timeZone, brooklyn), model.onReturnIn(jerusalem.timeZone))
-        model.locations.chooseDefaultPlace(jerusalem)
-        assertEquals(Travel.Moved(jerusalem, cautioned = true), model.locations.travel)
-        // The phone then finds the city she chose: the same window, still unread.
-        platform.locationAllowed = true
-        model.locations.foundPlace(jerusalem)
-        assertEquals(Travel.Moved(jerusalem, cautioned = true), model.locations.travel)
+        assertNull(model.locations.travel)
     }
 
     @Test
@@ -674,7 +630,7 @@ class LocationTest : ScreenshotTests() {
             render()
             assertFalse(string(ZmanimRes.string.where_title) in texts())
         }
-        assertEquals(Travel.Moved(london, cautioned = false), model.locations.travel)
+        assertEquals(Travel.Moved(london), model.locations.travel)
     }
 
     /** What she taps with [row] on "Where are you?" is still picked, once found, after the screen is recreated. */
@@ -745,7 +701,7 @@ class LocationTest : ScreenshotTests() {
         assertNull(model.locations.travel)
         assertNull(model.onReturnIn(jerusalem.timeZone), "the zone is remembered")
         model.locations.foundPlace(jerusalem)
-        assertEquals(Travel.Moved(jerusalem, cautioned = true), model.locations.travel, "a later fix replaces it")
+        assertEquals(Travel.Moved(jerusalem), model.locations.travel, "a later fix replaces it")
     }
 
     @Test
@@ -756,8 +712,7 @@ class LocationTest : ScreenshotTests() {
                 render()
             }
         assertEquals(Location(london, LocationSource.PHONE), model.locations.location)
-        assertEquals(Travel.Moved(london, cautioned = true), model.locations.travel)
-        model.locations.sawTravel()
+        assertNull(model.locations.travel)
         assertNull(model.onReturnIn(jerusalem.timeZone), "the zone is remembered")
     }
 
@@ -765,7 +720,7 @@ class LocationTest : ScreenshotTests() {
     fun aStopOnTheWayIsAskedAboutWhenTheWaitEnds() {
         platform.locationAllowed = true
         platform.timeZone = jerusalem.timeZone
-        val model = inSevenDays()
+        val model = model().pastFirstRun()
         val waits = UnconfinedTestDispatcher()
         drawingApp(model, waits = waits) {
             model.locations.foundPlace(london)
@@ -775,7 +730,7 @@ class LocationTest : ScreenshotTests() {
             render()
             assertEquals(Travel.Ask(jerusalem.timeZone, london), model.locations.travel)
             tap(string(ZmanimRes.string.travel_still, london.label!!))
-            assertEquals(Travel.Moved(london, cautioned = true), model.locations.travel, "sooner than in Brooklyn")
+            assertNull(model.locations.travel)
         }
     }
 
@@ -783,7 +738,7 @@ class LocationTest : ScreenshotTests() {
     fun aStopReportedAfterTheWaitIsAskedAboutAtOnce() {
         platform.locationAllowed = true
         platform.timeZone = brooklyn.timeZone
-        val model = inSevenDays()
+        val model = model().pastFirstRun()
         model.locations.foundPlace(brooklyn)
         val waits = UnconfinedTestDispatcher()
         drawingApp(model, waits = waits) {
@@ -861,17 +816,13 @@ class LocationTest : ScreenshotTests() {
     @Test
     fun aStopLeftUnreadIsAskedAboutOnTheNextReturn() {
         platform.timeZone = london.timeZone
-        val model = inSevenDays()
+        val model = model().pastFirstRun()
         model.locations.foundPlace(london)
-        assertEquals(Travel.Moved(london, cautioned = true), model.locations.travel)
+        assertEquals(Travel.Moved(london), model.locations.travel)
         assertEquals(Travel.Ask(jerusalem.timeZone, london), model.onReturnIn(jerusalem.timeZone))
         model.locations.stayedInPlace()
-        assertEquals(Travel.Moved(london, cautioned = true), model.locations.travel)
-        assertEquals(
-            Travel.Moved(london, cautioned = true),
-            model.onReturnIn(jerusalem.timeZone),
-            "it waits to be read",
-        )
+        assertNull(model.locations.travel)
+        assertNull(model.onReturnIn(jerusalem.timeZone))
     }
 
     @Test
@@ -900,24 +851,6 @@ class LocationTest : ScreenshotTests() {
             assertFailsWith<IllegalStateException> { model.arrival() }
             assertEquals(brooklyn, kept())
         }
-    }
-
-    @Test
-    fun theCautionShowsWhenTheClocksPartOnlyLaterInTheSevenDays() {
-        // One clock until Los Angeles leaves summer time on 1 November; day 7 is the 3rd.
-        val phoenix = Place(33.4484, -112.0740, "America/Phoenix", label = "Phoenix")
-        val synthetic =
-            History(losAngeles).apply {
-                sighting("2026-10-22T10:00")
-                hefsek("2026-10-27T15:00")
-            }
-        clock.time = synthetic.at("2026-10-29T10:00")
-        platform.timeZone = phoenix.timeZone
-        store.add(synthetic)
-        val model = model().pastFirstRun()
-        model.locations.chooseDefaultPlace(losAngeles)
-        model.locations.foundPlace(phoenix)
-        assertEquals(Travel.Moved(phoenix, cautioned = true), model.locations.travel)
     }
 
     @Test
@@ -1055,8 +988,7 @@ class LocationTest : ScreenshotTests() {
     private val windows =
         mapOf(
             "ask" to ask,
-            "moved" to Travel.Moved(london, cautioned = false),
-            "ask-rav" to Travel.Moved(jerusalem, cautioned = true),
+            "moved" to Travel.Moved(london),
         )
 
     @Test
@@ -1084,7 +1016,7 @@ class LocationTest : ScreenshotTests() {
             },
             "recently deleted" to { Column { RecentlyDeleted(model) } },
             "the question" to { Shown(Travel.Ask(london.timeZone, unnamed)) },
-            "the greeting" to { Shown(Travel.Moved(unnamed, cautioned = false)) },
+            "the greeting" to { Shown(Travel.Moved(unnamed)) },
         ).forEach { (where, page) -> named(where, textsDrawn(content = page)) }
         model.entry.openEntry(bedikah.id)
         drawingApp(model) { named("the entry screen", texts()) }
@@ -1098,7 +1030,7 @@ class LocationTest : ScreenshotTests() {
             for ((name, travel) in windows) {
                 // Drawn once the window has faded in.
                 lightAndDark("travel-$name-$suffix", rtl, frames = SETTLING_FRAMES, read = { palette, bitmap ->
-                    assertEquals(name != "moved", bitmap.shows(palette.warning), "$name in $suffix")
+                    assertEquals(name == "ask", bitmap.shows(palette.warning), "$name in $suffix")
                 }) { Shown(travel) }
             }
         }
@@ -1121,7 +1053,6 @@ class LocationTest : ScreenshotTests() {
         val dialog = @Composable {
             TravelDialog(
                 ask,
-                caution = {},
                 onUpdate = {},
                 onStayed = { stayed = true },
                 onSeen = {},
@@ -1138,8 +1069,7 @@ class LocationTest : ScreenshotTests() {
     }
 
     @Composable
-    private fun Shown(travel: Travel) =
-        TravelDialog(travel, { TravelCaution(it) }, onUpdate = {}, onStayed = {}, onSeen = {})
+    private fun Shown(travel: Travel) = TravelDialog(travel, onUpdate = {}, onStayed = {}, onSeen = {})
 
     @Test
     fun theFirstRunIsNotInterruptedToAskWhereSheIs() {

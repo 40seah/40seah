@@ -19,12 +19,17 @@ import app.fortyseah.engine.rules.DayCounts
 import app.fortyseah.engine.rules.Entry
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
+import app.fortyseah.engine.rules.PlaceLeft
 import app.fortyseah.engine.rules.RavQuestion
+import app.fortyseah.engine.rules.afterMove
 import app.fortyseah.places.Place
 import app.fortyseah.ui.model.BedikahTick
 import app.fortyseah.ui.model.DAY_SLOTS
+import app.fortyseah.ui.model.PhoneValue
+import app.fortyseah.ui.model.PlacesLeftCodec
 import app.fortyseah.ui.model.TickState
 import app.fortyseah.ui.model.bedikahTicks
+import app.fortyseah.ui.model.read
 import app.fortyseah.ui.model.tintedGrid
 import app.fortyseah.zmanim.CalendarDay
 import app.fortyseah.zmanim.DayBoundaries
@@ -110,7 +115,7 @@ class CalendarModel internal constructor(
     @ModelWorkings
     internal fun snapshot(at: Instant = core.now()): Snapshot? {
         val place = place() ?: return null
-        val key = SnapshotKey(store.entries.forEngine(), place, settings.halachic(), at)
+        val key = SnapshotKey(store.entries.forEngine(), place, placesLeft(), settings.halachic(), at)
         snapshotKept?.takeIf { it.first == key }?.let { return it.second }
         return snapshotOf(place, at).also { snapshotKept = key to it }
     }
@@ -123,12 +128,13 @@ class CalendarModel internal constructor(
         entries: List<Entry> = store.entries.forEngine(),
     ): Snapshot {
         val rules = settings.halachic()
-        return Engine.snapshot(entries, rules, place, at, halachicClock(rules))
+        return Engine.snapshot(entries, rules, place, at, halachicClock(rules), placesLeft())
     }
 
     private data class SnapshotKey(
         val entries: List<Entry>,
         val place: Place,
+        val left: List<PlaceLeft>,
         val settings: HalachicSettings,
         val at: Instant,
     )
@@ -136,9 +142,10 @@ class CalendarModel internal constructor(
     private var snapshotKept: Pair<SnapshotKey, Snapshot>? = null
 
     /** Where the calendar's times are worked out for: here, or while another's is shown, by its latest entry so far. */
-    fun place(): Place? = theirPlace() ?: locations.place
+    fun place(): Place? = theirPlaces().lastOrNull()?.second ?: locations.place
 
-    private fun theirPlace(): Place? =
+    /** While another's calendar is shown, where she was at each of its entries so far, in order; none otherwise. */
+    private fun theirPlaces(): List<Pair<Instant, Place>> =
         if (core.viewing) {
             // A mikvah entered ahead says where she was when she saved it, not at its nightfall.
             store.entries
@@ -146,11 +153,25 @@ class CalendarModel internal constructor(
                 .map { (if (it.type == EntryType.MIKVAH) minOf(it.at, it.updatedAt) else it.at) to it.place }
                 .filter { (then, _) -> then <= core.now() }
                 .sortedBy { (then, _) -> then }
-                .lastOrNull()
-                ?.second
         } else {
-            null
+            emptyList()
         }
+
+    /** The places left on the way to [place]: kept as this phone moved, or by another's entries, as [place] is. */
+    internal fun placesLeft(): List<PlaceLeft> =
+        if (core.viewing) {
+            theirPlaces().zipWithNext().fold(emptyList()) { left, (before, now) ->
+                left.afterMove(from = before.second, to = now.second, at = now.first)
+            }
+        } else {
+            store.settings.read(PhoneValue.PLACES_LEFT, PlacesLeftCodec::decode).orEmpty()
+        }
+
+    /** This phone moved from [from] to [to]: the places left are kept, as an onah of that trip can go by them. */
+    internal fun left(
+        from: Place,
+        to: Place,
+    ) = store.settings.put(PhoneValue.PLACES_LEFT, PlacesLeftCodec.encode(placesLeft().afterMove(from, to, core.now())))
 
     /** The Today screen at [now], or null with no place to work out times for. */
     fun today(now: Instant = core.now()): TodayState? {

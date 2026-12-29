@@ -52,3 +52,10 @@ data class Place(
 internal val LATITUDES = -90.0..90.0
 
 internal val LONGITUDES = -180.0..180.0
+
+/** Whether clocks in [zone] show another time at [now] than clocks at [place] do. */
+fun onAnotherClock(
+    zone: TimeZone,
+    place: Place,
+    now: Instant,
+): Boolean = zone.offsetAt(now) != place.timeZone.offsetAt(now)
