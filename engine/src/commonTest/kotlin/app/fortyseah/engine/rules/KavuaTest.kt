@@ -180,6 +180,15 @@ class KavuaTest {
     }
 
     @Test
+    fun withinThe24MonthsAWeekdayVestStaysBesideTheIntervalItsFourthPeriodSets() {
+        // Both are kept only lechumra then (BB 22 s.k. יב), so neither gives way to the other.
+        val h = everyFourWeeks().apply { add(EntryType.BIRTH, "2026-11-01T10:00") }
+        val kept = h.timeline("2027-04-01", "2027-04-30").kavuahs
+        assertEquals(setOf(KavuaKind.DAY_OF_WEEK, KavuaKind.HAFLAGAH), kept.map { it.pattern.kind }.toSet())
+        assertTrue(kept.all { it.pattern.lechumra && !it.gaveWay }, "$kept")
+    }
+
+    @Test
     fun bloodOnABedikahThreeTimesOnOneDateSetsAVestKavuaInFull() {
         // Synthetic: blood on a bedikah on 10 Shevat, 10 Adar I and 10 Adar II 5787 (BB 10:7, "כמו בראיה גמורה").
         val first = LocalDate(2027, 1, 18)
