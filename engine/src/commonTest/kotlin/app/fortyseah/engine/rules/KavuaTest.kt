@@ -13,6 +13,7 @@ import app.fortyseah.testing.onah
 import app.fortyseah.testing.tenthsFromShevat
 import app.fortyseah.testing.uprootedByPasses
 import app.fortyseah.testing.vestSlots
+import app.fortyseah.zmanim.Onah
 import app.fortyseah.zmanim.plusDays
 import app.fortyseah.zmanim.plusHebrewMonths
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewMonth
@@ -324,6 +325,22 @@ class KavuaTest {
     }
 
     @Test
+    fun forChabadAnIntervalThatStepsDownToTheFirstOnahAfterTheHefsekIsKeptThen() {
+        // By night, 35, 25 and 15 days apart, each with its hefsek on the fifth day: 61, 41 and 21 onahs, so 1 is next.
+        val dates = listOf(35, 25, 15).runningFold(LocalDate(2027, 1, 3)) { date, days -> date.plusDays(days) }
+        val h =
+            History().apply {
+                dates.forEach {
+                    sighting("${it}T20:00")
+                    hefsek("${it.plusDays(5)}T16:00")
+                }
+            }
+        val t = h.timeline("${dates.last()}", "${dates.last().plusDays(20)}", Presets.of(PresetId.CHABAD))
+        val kept = t.onahs.filter { onah -> onah.reasons.any { it is Reason.Kavua } }
+        assertEquals(listOf(OnahSlot(dates.last().plusDays(6), Onah.NIGHT)), kept.map { it.slot })
+    }
+
+    @Test
     fun forChabadAnIntervalOfOnahsThatStepsIsKeptLechumraAndThenInFull() {
         val chabad = Presets.of(PresetId.CHABAD)
 
@@ -507,7 +524,7 @@ class KavuaTest {
         val fixed = every28Days().apply { sighting("2026-12-07T10:00") }
         assertEquals(mapOf(KavuaKind.HAFLAGAH to false), fixed.standing("2027-03-26T10:00"))
         // From 30 January they are the first three, a step kept lechumra until the fourth shows that it is the interval.
-        val h = History().apply { sightings("10:00", "2027-01-30", "2027-02-26", "2027-03-25") }
+        val h = byDay(LocalDate(2027, 1, 30), LocalDate(2027, 2, 26), LocalDate(2027, 3, 25))
         assertEquals(mapOf(KavuaKind.DILUG_YOM_HACHODESH to true), h.standing("2027-03-26T10:00"))
         h.sighting("2027-04-21T10:00")
         assertEquals(mapOf(KavuaKind.HAFLAGAH to false), h.standing("2027-04-22T10:00"))
