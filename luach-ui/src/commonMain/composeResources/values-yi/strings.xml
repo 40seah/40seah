@@ -93,7 +93,6 @@
     <string name="tile_add_none">אלעס איז שוין אויף אייער בלאט.</string>
     <string name="tile_add_off">אויסגעלאשן. קלויבט א שיטה עס אנצוצינדן.</string>
     <string name="tiles_learning">לערנען</string>
-    <string name="tiles_tools">טולס</string>
     <string name="tile_pin">האלטן אויבן</string>
     <string name="tile_follow">לויטן טאג</string>
     <string name="tile_move_up">רוקן ארויף</string>
@@ -161,7 +160,6 @@
     <string name="compass">קאמפאס</string>
     <string name="compass_mizrach">מזרח</string>
     <string name="compass_yerushalayim_mark">ירושלים</string>
-    <string name="compass_makom_hamikdash">מקום המקדש</string>
     <string name="compass_n">צ</string>
     <string name="compass_e">מז</string>
     <string name="compass_s">ד</string>

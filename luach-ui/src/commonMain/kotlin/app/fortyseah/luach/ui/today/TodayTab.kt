@@ -62,6 +62,7 @@ import app.fortyseah.luach.ui.LuachTab
 import app.fortyseah.luach.ui.model.arranged
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alerts
+import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.settings_place
 import app.fortyseah.luach.ui.res.tab_luach
 import app.fortyseah.luach.ui.res.tile_added
@@ -86,7 +87,6 @@ import app.fortyseah.luach.ui.text.tileName
 import app.fortyseah.places.Place
 import app.fortyseah.shell.rememberHint
 import app.fortyseah.zmanim.CardLevel
-import app.fortyseah.zmanim.Facing
 import app.fortyseah.zmanim.KiddushLevana
 import app.fortyseah.zmanim.NextZman
 import app.fortyseah.zmanim.PlacedTile
@@ -108,7 +108,7 @@ import app.fortyseah.design.res.Res as DesignRes
 
 /**
  * The Today tab at [place]: the date over the banner, and his tiles under it, which he holds to move, pin or remove.
- * Its pull-down shares the day's times and keeps the screen on.
+ * Its pull-down opens the alerts and the compass, keeps the screen on and shares the day's times.
  */
 @Composable
 internal fun TodayTab(
@@ -134,6 +134,8 @@ internal fun TodayTab(
         strip = {
             val alerts = stringResource(Res.string.alerts)
             IconAction(LineIcon.BELL, alerts, { model.pages.push(LuachPage.Card.ALERTS) }, filled = true)
+            val compass = stringResource(Res.string.compass)
+            IconAction(LineIcon.COMPASS, compass, { model.pages.push(LuachPage.Card.COMPASS) }, filled = true)
             Spacer(Modifier.weight(1f))
             IconToggle(LineIcon.LIGHT, stringResource(Res.string.today_stay_on), staysOn) { staysOn = it }
             ShareAction(model, today, place)
@@ -172,7 +174,7 @@ internal fun TodayTab(
     if (adding) AddTileSheet(model, onClose = { adding = false }) { arrange(it, Drop.Pin) }
 }
 
-/** What a tap on [fact] opens, by its name: a zman's sheet, the compass, or the nights of Kiddush Levana on Luach. */
+/** What a tap on [fact] opens, by its name: a zman's sheet, or the nights of Kiddush Levana on the Luach tab. */
 @Composable
 private fun LuachModel.opens(fact: TileFact): Pair<String, () -> Unit>? =
     when (fact) {
@@ -183,10 +185,6 @@ private fun LuachModel.opens(fact: TileFact): Pair<String, () -> Unit>? =
 
         is NextZman -> {
             opens(fact.zman)
-        }
-
-        is Facing -> {
-            stringResource(DesignRes.string.show) to { pages.push(LuachPage.Card.COMPASS) }
         }
 
         is KiddushLevana -> {

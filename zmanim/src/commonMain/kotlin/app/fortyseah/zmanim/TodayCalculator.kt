@@ -460,10 +460,6 @@ private class TodayCalculator(
             Widget.OMER -> {
                 omer() ?: OmerToCome(firstOmer().eveningBefore())
             }
-
-            Widget.COMPASS -> {
-                place.facing(choices.facing)
-            }
         } ?: noTime().takeIf { tile is Widget }
 
     private fun noTime() = NoTime(times.sun(date).kind)

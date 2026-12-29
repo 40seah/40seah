@@ -15,6 +15,7 @@ import app.fortyseah.luach.ui.res.compass_rough
 import app.fortyseah.luach.ui.res.compass_unknown
 import app.fortyseah.luach.ui.res.compass_waiting
 import app.fortyseah.luach.ui.res.compass_yerushalayim
+import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
@@ -26,6 +27,7 @@ import app.fortyseah.screenkit.pixelsOf
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.shows
 import app.fortyseah.screenkit.string
+import app.fortyseah.screenkit.tapInPullDown
 import app.fortyseah.screenkit.usePixels
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
@@ -131,6 +133,13 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
+    fun aHairWestOfNorthIsToldAsZeroDegrees() =
+        // Yerushalayim is at 359.99 degrees from here.
+        onCompass(Place(-10.0, 35.24, "Africa/Dar_es_Salaam", label = "South of Yerushalayim")) {
+            assertEquals(listOf("North · 0°"), directions("Yerushalayim"))
+        }
+
+    @Test
     fun untilThePhoneSaysWhichWayItPointsThePageSaysItIsWaiting() {
         app.phone.compass =
             object : PhoneCompass {
@@ -203,10 +212,10 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
         }
 
     @Test
-    fun itOpensFromSettings() {
-        val model = app.openAt().apply { selectTab(LuachTab.SETTINGS) }
+    fun itOpensFromTheIconInTodaysPullDown() {
+        val model = app.openAt()
         onScreen(model) {
-            tap(string(Res.string.compass))
+            tapInPullDown(string(Res.string.today_options), string(Res.string.compass))
             assertEquals(LuachPage.Card.COMPASS, model.pages.pages.last())
         }
     }

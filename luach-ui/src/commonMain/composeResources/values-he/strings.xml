@@ -97,7 +97,6 @@
     <string name="tile_add_none">הכול כבר בדף שלכם.</string>
     <string name="tile_add_off">כבוי. בחרו שיטה כדי להפעיל.</string>
     <string name="tiles_learning">לימוד</string>
-    <string name="tiles_tools">כלים</string>
     <string name="tile_pin">הצמדה למעלה</string>
     <string name="tile_follow">לפי היום</string>
     <string name="tile_move_up">העברה למעלה</string>
@@ -165,7 +164,6 @@
     <string name="compass">מצפן</string>
     <string name="compass_mizrach">מזרח</string>
     <string name="compass_yerushalayim_mark">ירושלים</string>
-    <string name="compass_makom_hamikdash">מקום המקדש</string>
     <string name="compass_n">צ</string>
     <string name="compass_e">מז</string>
     <string name="compass_s">ד</string>

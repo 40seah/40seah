@@ -302,7 +302,7 @@ class LuachModel(
         shitos.clock.today(
             now,
             place,
-            TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen, shitos.facing),
+            TodayChoices(shitos.shitos, shitos.chanukah, todays.mayLead, todays.tiles, seen),
         )
 
     /** Where any zman of a civil date stands at [now] in [place]. */

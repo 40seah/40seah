@@ -97,7 +97,6 @@
     <string name="tile_add_none">Everything is on your page.</string>
     <string name="tile_add_off">Off. Pick a shita to turn it on.</string>
     <string name="tiles_learning">Learning</string>
-    <string name="tiles_tools">Tools</string>
     <string name="tile_pin">Pin to the top</string>
     <string name="tile_follow">Follow the day</string>
     <string name="tile_move_up">Move up</string>
@@ -165,7 +164,6 @@
     <string name="compass">Compass</string>
     <string name="compass_mizrach">Mizrach</string>
     <string name="compass_yerushalayim_mark">Yerushalayim</string>
-    <string name="compass_makom_hamikdash">Makom Hamikdash</string>
     <string name="compass_n">N</string>
     <string name="compass_e">E</string>
     <string name="compass_s">S</string>

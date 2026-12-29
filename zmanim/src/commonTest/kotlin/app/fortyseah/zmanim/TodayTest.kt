@@ -33,7 +33,6 @@ class TodayTest {
             StartingToday.MAY_LEAD,
             StartingToday.TILES,
             seen = emptySet(),
-            facing = FacingChoice(),
         )
     private val tanya = ZmanimPreset.BAAL_HATANYA
 
@@ -65,13 +64,6 @@ class TodayTest {
         tiles.map { it.fact }.filterIsInstance<ZmanFact>().firstOrNull {
             it.zman == zman
         }
-
-    @Test
-    fun theCompassTileSaysWhichWayHeFacesByHisChoice() {
-        val byTheGlobe = FacingChoice(Line.SHORTEST, Mark.YERUSHALAYIM)
-        val fact = today("2026-12-29T08:10", tile(Widget.COMPASS).copy(facing = byTheGlobe)).fact<Facing>()
-        assertEquals(brooklyn.facing(byTheGlobe), fact)
-    }
 
     // The spec's own moments.
 

@@ -29,7 +29,7 @@ what most people do and lets the user choose another.
   by the map, so a change of the line does not turn the marks around.
 - **In Eretz Yisroel there is one mark,** Yerushalayim, and nothing to choose. **In Yerushalayim and right beside it
   there is none:** a phone's place is known to about two kilometers, so an arrow to the Makom Hamikdash could be wrong.
-  The page says so, and the tile says only "Makom Hamikdash". That is within 7 kilometers of the middle of the city
+  The page says so. That is within 7 kilometers of the middle of the city
   (31.782, 35.222). Ma'ale Adummim and Mevasseret Tzion are outside it as the city list has them, though their near sides
   are within it for one who goes by his phone's place. A direction is to the Dome of the Rock (31.778, 35.2354), where
   the Even HaShesiyah is held to be; no sefer is cited for the point.
@@ -39,8 +39,8 @@ what most people do and lets the user choose another.
   while the page is open and in front, needs no permission, and nothing of it is kept. It is the way the top of the
   screen points, and once the phone is held up, the way its back does, since the top is then at the sky. Without one,
   the dial stands with north at its top and the directions are still told in degrees.
-- **It is a page,** opened from its tile on Today or from Settings. The tile tells the direction in words and degrees,
-  with no arrow, since one that stands still would point the wrong way. No tile is there at first.
+- **It is a page, opened from an icon in Today's pull-down** and nowhere else: the owner wanted no tile on Today and no
+  row in Settings (29 December 2026). What it goes by is chosen on the page itself.
 - **Help has every shita with its source.**
 
 ## Consequences

@@ -92,7 +92,6 @@ internal fun SettingsTab(
         val alertsOn = if (on == 0) onOff(false) else stringResource(Res.string.alerts_on, "$on")
         Opens(LuachPage.Card.ALERTS, Res.string.alerts, LineIcon.BELL, alertsOn)
         Opens(LuachPage.Card.PLACE, Res.string.settings_place, LineIcon.PIN, place)
-        Opens(LuachPage.Card.COMPASS, Res.string.compass, LineIcon.COMPASS, value = null)
         val size = tileSizeName(remember(model.revision) { model.todays.size })
         Opens(LuachPage.Card.HOME_PAGE, Res.string.settings_home, LineIcon.TODAY, size)
         Opens(LuachPage.Card.CALENDAR, CalendarRes.string.tab_calendar, LineIcon.CALENDAR, calendarName(hebrew))

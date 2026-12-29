@@ -14,7 +14,6 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.allStringResources
 import app.fortyseah.luach.ui.res.card_from_date
 import app.fortyseah.luach.ui.res.card_until
-import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.day_mincha
 import app.fortyseah.luach.ui.res.day_shacharis
 import app.fortyseah.luach.ui.res.day_shema
@@ -122,7 +121,6 @@ internal fun tileName(
         Widget.MOLAD -> stringResource(Res.string.tile_molad)
         Widget.KIDDUSH_LEVANA -> stringResource(Res.string.kiddush_levana)
         Widget.OMER -> stringResource(Res.string.omer_count)
-        Widget.COMPASS -> stringResource(Res.string.compass)
         is Limud -> stringResource(Res.allStringResources.named("tile_${tile.key}"))
     }
 

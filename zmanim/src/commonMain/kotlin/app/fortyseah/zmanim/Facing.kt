@@ -39,7 +39,7 @@ data class Facing(
     val yerushalayim: Double?,
     /** The mark to show large; in Eretz Yisroel there is only Yerushalayim. */
     val large: Mark,
-) : TileFact {
+) {
     /** What there is to point out here, the [large] mark first. */
     val marks: List<Mark>
         get() =

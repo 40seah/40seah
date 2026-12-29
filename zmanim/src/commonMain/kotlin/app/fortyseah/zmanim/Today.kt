@@ -17,7 +17,6 @@ data class TodayChoices(
     val tiles: List<PlacedTile>,
     /** The [BannerCard.coming] of each card the user was shown. */
     val seen: Set<String>,
-    val facing: FacingChoice,
 )
 
 /** Everything the zmanim app's Today shows at one moment: [HalachicClock.today]'s answer (ADR 0139). */

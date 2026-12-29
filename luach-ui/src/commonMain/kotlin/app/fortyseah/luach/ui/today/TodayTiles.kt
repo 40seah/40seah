@@ -47,15 +47,12 @@ import app.fortyseah.design.theme.color
 import app.fortyseah.design.theme.layoutIsRtl
 import app.fortyseah.luach.ui.TileShows
 import app.fortyseah.luach.ui.res.Res
-import app.fortyseah.luach.ui.res.compass_makom_hamikdash
 import app.fortyseah.luach.ui.res.omer_begins
 import app.fortyseah.luach.ui.res.tile_coming_day
 import app.fortyseah.luach.ui.res.tile_molad_of
 import app.fortyseah.luach.ui.res.tile_over
 import app.fortyseah.luach.ui.res.tile_stays
-import app.fortyseah.luach.ui.text.directionText
 import app.fortyseah.luach.ui.text.fromText
-import app.fortyseah.luach.ui.text.markName
 import app.fortyseah.luach.ui.text.moladText
 import app.fortyseah.luach.ui.text.nightsLeftText
 import app.fortyseah.luach.ui.text.omerText
@@ -69,7 +66,6 @@ import app.fortyseah.zmanim.DailyReading
 import app.fortyseah.zmanim.DayBar
 import app.fortyseah.zmanim.DayTefillah
 import app.fortyseah.zmanim.DayZman
-import app.fortyseah.zmanim.Facing
 import app.fortyseah.zmanim.KiddushLevana
 import app.fortyseah.zmanim.Limud
 import app.fortyseah.zmanim.LuachZman
@@ -214,15 +210,6 @@ private fun textOf(
             TileText(name, readingText(fact.day, fact.limud) ?: timeOrDash(null, tz), isUnderName = true)
         }
 
-        is Facing -> {
-            val shown = fact.marks.firstOrNull()
-            TileText(
-                name,
-                shown?.let { markName(it) } ?: stringResource(Res.string.compass_makom_hamikdash),
-                shown?.let { directionText(fact, it) },
-            )
-        }
-
         is NoTime -> {
             TileText(name, timeOrDash(null, tz), noTimeText(fact.sun))
         }
@@ -365,8 +352,6 @@ internal val TileKind.icon: LineIcon
             Widget.PARSHA -> LineIcon.TORAH
 
             Widget.OMER -> LineIcon.CALENDAR
-
-            Widget.COMPASS -> LineIcon.COMPASS
 
             is Limud -> LineIcon.BOOK
 
