@@ -44,7 +44,7 @@
     <string name="onah_when_day">%1$s בייטאג</string>
     <string name="status_shailah_pending">שאלה פון %1$s ווארט אויף א תשובה</string>
     <string name="status_vestos_paused_miscarriage">[וסתות אפגעשטעלט](vestos_paused) · פרעגט א [רב](rav)</string>
-    <string name="status_vestos_paused_pregnancy">[וסתות אפגעשטעלט](vestos_paused) ביים הריון</string>
+    <string name="status_vestos_paused_pregnancy">[וסתות אפגעשטעלט](vestos_paused) ביי א הריון</string>
     <string name="status_vestos_paused_birth">[וסתות אפגעשטעלט](vestos_paused) ביז דער קומענדיגער ראיה</string>
     <string name="status_caution_mikvah_early">א [טבילה](mikvah) פאר [ליל טבילה](mikvah_night) · פרעגט א [רב](rav)</string>
     <string name="status_caution_hefsek_too_early">א [הפסק טהרה](hefsek) פארן ערשטן מעגלעכן טאג ציילט נישט</string>

@@ -140,20 +140,24 @@ object SettingsCodec {
             }, { r, v -> r.copy(tishaBavPutOff = v) }, RavQuestion.TISHA_BAV_PUT_OFF),
             onahTimes.choice<OnahEdges>("onah-edges", { it.edges }, { r, v -> r.copy(edges = v) }),
             onahTimes.choice<Kept>("twelve-hours", { it.twelveHours }, { r, v -> r.copy(twelveHours = v) }),
-            zmanim.choice<Dawn>("dawn", {
-                it.dawn
-            }, { r, v -> r.copy(dawn = v) }, RavQuestion.EARLY_DAWN, { Dawn.DEGREES_19_8 }),
+            zmanim.choice<Dawn>(
+                "dawn",
+                { it.dawn },
+                { r, v -> r.copy(dawn = v) },
+                RavQuestion.EARLY_DAWN,
+                { Dawn.DEGREES_19_8 },
+            ),
             onah.choice<BeinHashmashosSighting>("bein-hashmashos-onset", {
                 it.beinHashmashosSighting
             }, { r, v -> r.copy(beinHashmashosSighting = v) }),
             onah.choice<BedikahBlood>("bedikah-blood", { it.bedikahBlood }, { r, v -> r.copy(bedikahBlood = v) }),
-            onah.choice<FindingsSetAVest>("findings-set-a-vest", {
-                it.findingsSetAVest
-            }, { r, v ->
-                r.copy(
-                    findingsSetAVest = v,
-                )
-            }, RavQuestion.FINDINGS_SET_A_VEST, { FindingsSetAVest.LECHUMRA }),
+            onah.choice<FindingsSetAVest>(
+                "findings-set-a-vest",
+                { it.findingsSetAVest },
+                { r, v -> r.copy(findingsSetAVest = v) },
+                RavQuestion.FINDINGS_SET_A_VEST,
+                { FindingsSetAVest.LECHUMRA },
+            ),
             onah.choice<OnahRestriction>("during-the-onah", {
                 it.onahRestriction
             }, { r, v -> r.copy(onahRestriction = v) }),

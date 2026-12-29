@@ -59,11 +59,11 @@ always follow the sefer, also where it is the more lenient side. Each ruling, wi
 - **A weekday vest gives way to the interval at its fourth period,** also where three kept it only lechumra: the sefarim
   that ADR 0086 read as keeping both say so (BB 30:2; TK 24:78). A weekday vest kept lechumra from sightings in the 24
   months after a birth does not, as the interval is kept only lechumra too: both are kept.
-- **The lines say the ruling.** A hefsek after sunset does not count for that day, and a sighting in bein hashmashos
+- **The lines say the ruling.** A hefsek after sunset counts only for the next day, and a sighting in bein hashmashos
   counts as a night sighting. Each such flag has a twin ending in `_ASK_RAV` for the minhagim that leave it open. Where
   Today has two to choose from, a hefsek that did not count at all comes first, then a line that asks, then one that
-  only tells. Vestos paused says for what (`StatusLine.PredictionsPaused.by`): a
-  pregnancy, a birth or a miscarriage, and only the last still says to ask.
+  only tells. Vestos paused says for what (`StatusLine.PredictionsPaused.by`): a pregnancy, a birth or a miscarriage,
+  and only the last still says to ask.
 - **Patterns of a vest kavua are hers to accept.** The page says to ask a rav first only for Chabad, whose sefarim do so
   for a pattern that moves by steps or comes every second month (KDT 8:16).
 - **His answers stay in force** over the new rulings (ADR 0087). Where he said to ask him each time, the question is
