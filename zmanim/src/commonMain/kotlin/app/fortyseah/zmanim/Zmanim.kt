@@ -1,14 +1,6 @@
 package app.fortyseah.zmanim
 
 import app.fortyseah.places.Place
-import io.github.jewnix.limudim.DailyRambam3Event
-import io.github.jewnix.limudim.DailyRambamEvent
-import io.github.jewnix.limudim.DirshuAmudYomiEvent
-import io.github.jewnix.limudim.Locale
-import io.github.jewnix.limudim.MishnaYomiEvent
-import io.github.jewnix.limudim.MishnaYomiIndex
-import io.github.jewnix.limudim.dailyRambam1
-import io.github.jewnix.limudim.dailyRambam3
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.HebrewLocalDate
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishCalendar
 import io.github.kdroidfilter.kosherkotlin.hebrewcalendar.JewishDate
@@ -116,26 +108,11 @@ data class CalendarDay(
         return listOf(text.formatYomTov(jewish), text.formatRoshChodesh(jewish)).filter(String::isNotEmpty)
     }
 
-    /**
-     * The day's piece of the [limud], in English or [inHebrew]; null before its cycle began. The dapim are KosherKotlin's,
-     * which says "No Daf Today" of the Yerushalmi on Yom Kippur and Tisha B'Av; the rest are limudim's (ADR 0154).
-     */
+    /** The day's piece of the [limud], in English or [inHebrew]; null before its cycle began. */
     fun reading(
         limud: Limud,
         inHebrew: Boolean,
-    ): String? {
-        val locale = if (inHebrew) Locale.HE else Locale.ASHKENAZI
-        return validOrNull {
-            when (limud) {
-                Limud.DAF_YOMI_BAVLI -> jewish.dafYomiBavli?.let(libraryText(inHebrew)::formatDafYomiBavli)
-                Limud.DAF_YOMI_YERUSHALMI -> libraryText(inHebrew).formatDafYomiYerushalmi(jewish.dafYomiYerushalmi)
-                Limud.AMUD_YOMI -> DirshuAmudYomiEvent(date).renderBrief(locale)
-                Limud.MISHNA_YOMIS -> MishnaYomiEvent(date, MISHNAYOS.lookup(date)).render(locale)
-                Limud.RAMBAM_ONE_PEREK -> DailyRambamEvent(date, dailyRambam1(date)).render(locale)
-                Limud.RAMBAM_THREE_PERAKIM -> DailyRambam3Event(date, dailyRambam3(date)).render(locale)
-            }
-        }
-    }
+    ): String? = validOrNull { limud.pieceOf(jewish, inHebrew) }
 
     /**
      * Whether candles are lit today before sunset: on a weekday, or on Yom Tov before Shabbos. After Shabbos, or from
@@ -163,6 +140,3 @@ data class Omer(
 
     val days: Int get() = day % DateTimeUnit.WEEK.days
 }
-
-/** The whole Mishna by its days, made once and only for who learns it. */
-private val MISHNAYOS by lazy { MishnaYomiIndex() }

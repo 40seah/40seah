@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-29
-- Amends: [0139](0139-the-zmanim-apps-today.md)
+- Amends: [0066](0066-common-parlance-for-halachic-terms.md), [0139](0139-the-zmanim-apps-today.md)
 
 ## Context
 
@@ -19,14 +19,17 @@ perek or by three a day. KosherKotlin has none of these.
 - **One question for all of them.** `CalendarDay.reading` answers for each `Limud`, the dapim too, in place of a
   function for each daf. It has nothing before a cycle began.
 - **Each `Limud` is a tile itself,** so what is learned is listed once. The dapim keep the keys phones have stored.
-- **The names are the library's,** English in its Ashkenazi spelling ("Sukkah 37b"). It has the parts of the Rambam in
-  English words only ("Vows 6"), and they stay so.
-- **The learning moves on at nightfall,** with the Hebrew day, as the daf's tile does.
+- **The names are the library's, as Hebcal has them,** by the owner's decision, in place of common parlance (ADR 0066).
+  In English a masechta is in Hebcal's Ashkenazi spelling where it has one ("Sukkah 37b"), and a part of the Rambam is
+  translated ("Vows 6").
+- **The learning moves on at nightfall,** with the Hebrew day, as the daf's tile did. Until 12 AM the tile now has the
+  mark of a coming day, the daf's too, as ADR 0139 has it for every tile.
 - **No tile is there at first.** The user adds one from the sheet's Learning group.
 - **Hebcal is credited in About,** and the license's text ships inside the app (`META-INF/limudim-kotlin/LICENSE`), as the
   license asks.
 
 ## Consequences
 
-`HebrewCalendarTest` holds one day of each to Hebcal's. 40seah shows none of this. A schedule Hebcal corrects comes with
-an update of the library. Another cycle that limudim gains is one more `Limud`.
+`HebrewCalendarTest` holds one day of each to Hebcal's. 40seah shows none of this, and its release has none of the
+library: the build leaves out what it does not call. A schedule Hebcal corrects comes with an update of the library.
+Another cycle that limudim gains is one more `Limud`.

@@ -10,6 +10,7 @@ import app.fortyseah.design.res.skip
 import app.fortyseah.design.res.tab_today
 import app.fortyseah.design.text.zmanName
 import app.fortyseah.luach.ui.res.Res
+import app.fortyseah.luach.ui.res.about_learning
 import app.fortyseah.luach.ui.res.chanukah_candles
 import app.fortyseah.luach.ui.res.chanukah_sunset
 import app.fortyseah.luach.ui.res.help_chanukah
@@ -541,6 +542,13 @@ class LuachAppTest : ScreenshotTests(::luachPalette) {
         onScreen(model) { assertTrue("120 minutes after shkiah · Only l’chumra" in texts(), "${texts()}") }
         model.pages.push(LuachPage.Card.ZMANIM)
         onScreen(model) { assertTrue("120 minutes · Only l’chumra · Changed" in texts(), "${texts()}") }
+    }
+
+    @Test
+    fun aboutSaysWhoseSchedulesTheLearningGoesBy() {
+        val model = app.openAt()
+        model.pages.push(LuachPage.Card.ABOUT)
+        onScreen(model) { assertTrue(string(Res.string.about_learning) in texts(), "${texts()}") }
     }
 
     @Test

@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import app.fortyseah.design.parts.TileSize
 import app.fortyseah.design.parts.scrollingPage
@@ -16,6 +17,7 @@ import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.tile_follow
 import app.fortyseah.luach.ui.res.tile_pin
+import app.fortyseah.luach.ui.res.tile_rambam_3
 import app.fortyseah.luach.ui.res.today_options
 import app.fortyseah.luach.ui.res.today_share
 import app.fortyseah.luach.ui.res.today_stay_on
@@ -26,10 +28,13 @@ import app.fortyseah.screenkit.TestWindow
 import app.fortyseah.screenkit.advance
 import app.fortyseah.screenkit.finger
 import app.fortyseah.screenkit.nodeNamed
+import app.fortyseah.screenkit.nodeShowing
 import app.fortyseah.screenkit.nodesThatCan
 import app.fortyseah.screenkit.perform
 import app.fortyseah.screenkit.performNamed
 import app.fortyseah.screenkit.scrollPageBy
+import app.fortyseah.screenkit.scrollToFoot
+import app.fortyseah.screenkit.scrollers
 import app.fortyseah.screenkit.settle
 import app.fortyseah.screenkit.string
 import app.fortyseah.screenkit.tapOn
@@ -98,12 +103,6 @@ class TodayScreenshotTest : LuachScreenshots() {
             TileSize.entries.associate { size ->
                 size.key to named(everything(size, TileShows.FULL_NAME)) { TodayTab(it, brooklyn, it.now(), Modifier) }
             } +
-                mapOf(
-                    "long-learning" to
-                        named(model(LONG_LEARNING).apply { todays.put(Limud.entries.reversed().map(::PlacedTile)) }) {
-                            TodayTab(it, brooklyn, it.now(), Modifier)
-                        },
-                ) +
                 listOf(LuachPage.Card.HOME_PAGE, LuachPage.Card.ADVANCED).associate { card ->
                     "$card".lowercase() to named(model()) { CardOf(card, it, brooklyn, it.now()) }
                 },
@@ -171,6 +170,24 @@ class TodayScreenshotTest : LuachScreenshots() {
                 }
 
                 whole("add") { risen(it, it.tapText(string(DesignRes.string.add), it.settle(0))) }
+                whole("add-learning") {
+                    val risen = risen(it, it.tapText(string(DesignRes.string.add), it.settle(0)))
+                    // The page under the sheet is larger, so the sheet's own list is asked to scroll.
+                    val last = it.nodeShowing(string(Res.string.tile_rambam_3))
+                    val _ =
+                        last
+                            .scrollers(SemanticsProperties.VerticalScrollAxisRange)
+                            .first()
+                            .config[SemanticsActions.ScrollBy]
+                            .action!!
+                            .invoke(0f, Float.MAX_VALUE)
+                    it.settle(risen)
+                }
+                whole("learning", model(LONG_LEARNING).apply { todays.put(Limud.entries.map(::PlacedTile)) }) {
+                    val opened = it.settle(0)
+                    it.scrollToFoot()
+                    it.settle(opened)
+                }
 
                 fun sheet(
                     name: String,

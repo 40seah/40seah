@@ -426,7 +426,7 @@ private class TodayCalculator(
             }
 
             is Limud -> {
-                DailyReading(day, tile)
+                DailyReading(day, tile, isOfAnotherDay = times.isOfAnotherDay(day.date))
             }
 
             Widget.NEXT_ZMAN -> {

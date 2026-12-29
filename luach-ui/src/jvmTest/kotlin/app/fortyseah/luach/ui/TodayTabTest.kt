@@ -474,7 +474,7 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             tap(string(DesignRes.string.add))
             assertEquals(
                 listOf("Daf Yomi", "Daf Yomi Yerushalmi", "Amud Yomi (Dirshu)", "Mishna Yomis") +
-                    listOf("Rambam, one perek", "Rambam, three perakim"),
+                    listOf("Rambam, one perek a day", "Rambam, three perakim a day"),
                 texts().takeLastWhile { it != string(Res.string.tiles_learning) },
             )
         }
@@ -487,14 +487,18 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
     }
 
     @Test
-    fun aLongPieceHasTheWholeTileUnderItsName() {
+    fun aPieceHasTheWholeTileUnderItsNameHoweverLongItIs() {
         val model = TestApp(LONG_LEARNING).openAt()
         model.todays.put(listOf(PlacedTile(Limud.RAMBAM_THREE_PERAKIM), PlacedTile(Limud.RAMBAM_ONE_PEREK)))
         onToday(model) {
-            val long = texts().single { it.startsWith("Second Tithes and Fourth Year's Fruit 11, ") }
-            assertEquals(across("Rambam, three perakim"), across(long))
-            assertTrue(down(long)!! > down("Rambam, three perakim")!!)
-            assertTrue(across("Sacrificial Procedure 4")!! > across("Rambam, one perek")!!)
+            for ((name, piece) in listOf(
+                "Rambam, three perakim a day" to "Second Tithes",
+                "Rambam, one perek a day" to "Sacrificial",
+            )) {
+                val whole = texts().single { it.startsWith(piece) }
+                assertEquals(across(name), across(whole))
+                assertTrue(down(whole)!! > down(name)!!)
+            }
         }
     }
 

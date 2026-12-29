@@ -10,6 +10,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -192,7 +193,7 @@ class HebrewCalendarTest {
     }
 
     @Test
-    fun dafYomiHasTheLibrarysNamesAndNoneBeforeItBegan() {
+    fun dafYomiHasTheLibrarysNames() {
         // KosherKotlin's own: a cycle of the Bavli began on 5 January 2020, of the Yerushalmi on 14 November 2022.
         val berachos = abroad(LocalDate(2020, 1, 5))
         assertEquals("Berachos 2", berachos.reading(Limud.DAF_YOMI_BAVLI, inHebrew = false))
@@ -204,8 +205,6 @@ class HebrewCalendarTest {
             "No Daf Today",
             abroad(LocalDate(2026, 9, 21)).reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = false),
         )
-        assertNull(abroad(LocalDate(1923, 9, 10)).reading(Limud.DAF_YOMI_BAVLI, inHebrew = false))
-        assertNull(abroad(LocalDate(1980, 2, 1)).reading(Limud.DAF_YOMI_YERUSHALMI, inHebrew = false))
     }
 
     @Test
@@ -223,11 +222,25 @@ class HebrewCalendarTest {
 
     @Test
     fun learningBeforeItsCycleBeganIsNone() {
-        val day = abroad(LocalDate(1920, 1, 1))
-        Limud.entries.forEach { assertNull(day.reading(it, inHebrew = false), "$it") }
+        for ((limud, first) in FIRST_DAYS) {
+            assertNull(abroad(first.eveningBefore()).reading(limud, inHebrew = false), "$limud")
+            assertNotNull(abroad(first).reading(limud, inHebrew = false), "$limud")
+        }
+        assertEquals(Limud.entries.toSet(), FIRST_DAYS.keys)
     }
 
     private companion object {
         val OTHER_THAN_THE_DAF = Limud.entries - Limud.DAF_YOMI_BAVLI - Limud.DAF_YOMI_YERUSHALMI
+
+        /** The first day anyone learned each. */
+        val FIRST_DAYS =
+            mapOf(
+                Limud.DAF_YOMI_BAVLI to LocalDate(1923, 9, 11),
+                Limud.DAF_YOMI_YERUSHALMI to LocalDate(1980, 2, 2),
+                Limud.AMUD_YOMI to LocalDate(2023, 10, 16),
+                Limud.MISHNA_YOMIS to LocalDate(1947, 5, 20),
+                Limud.RAMBAM_ONE_PEREK to LocalDate(1984, 4, 29),
+                Limud.RAMBAM_THREE_PERAKIM to LocalDate(1984, 4, 29),
+            )
     }
 }

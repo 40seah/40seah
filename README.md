@@ -128,6 +128,9 @@ All work branches off `develop`, and pull requests target `develop`. `main` rece
 The city list in the app is built from [GeoNames](https://www.geonames.org/) data under
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [`tools/placelist`](tools/placelist/README.md).
 
+The daily learning in the zmanim app, but for the daf, goes by [Hebcal](https://www.hebcal.com/)'s schedules, through
+[limudim-kotlin](https://github.com/jewnix/limudim-kotlin) under the BSD 2-Clause license.
+
 ## License
 
 GNU General Public License v3.0. See [LICENSE](LICENSE). Contributions need a contributor license agreement;

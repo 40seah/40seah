@@ -207,7 +207,7 @@ private fun textOf(
         }
 
         is DailyReading -> {
-            TileText(name, readingText(fact.day, fact.limud) ?: timeOrDash(null, tz))
+            TileText(name, readingText(fact.day, fact.limud) ?: timeOrDash(null, tz), isUnderName = true)
         }
 
         is NoTime -> {

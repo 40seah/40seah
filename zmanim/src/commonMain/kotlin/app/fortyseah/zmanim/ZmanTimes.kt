@@ -145,7 +145,10 @@ internal class ZmanTimes(
     }
 
     /** Whether [at] is on a coming civil day. */
-    fun isOfAnotherDay(at: Instant): Boolean = place.dateOf(at) > civilDate
+    fun isOfAnotherDay(at: Instant): Boolean = isOfAnotherDay(place.dateOf(at))
+
+    /** Whether [date] is a coming civil day. */
+    fun isOfAnotherDay(date: LocalDate): Boolean = date > civilDate
 
     /** How long [at] is from now, before or after, by the minutes of the clock. */
     fun away(at: Instant): Duration = (at - minute).absoluteValue
