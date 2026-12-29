@@ -11,7 +11,6 @@ import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.Kavua
 import app.fortyseah.engine.rules.KavuaPattern
-import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.NextEntry
 import app.fortyseah.engine.rules.PeriodKind
 import app.fortyseah.engine.rules.RavQuestion
@@ -93,7 +92,7 @@ data class Today(
     val afterOnah: BedikahAfterOnah?,
     /** The bedikos of [Snapshot.bedikahDay], a day of the seven days, while she is reminded of any. */
     val sevenDay: SevenDay?,
-    /** A bedikah now makes up for the last of them, missed ([MissingBedikah.checkFirst]). */
+    /** A bedikah now makes up for the last of them, missed (`MissingBedikah.checkFirst`). */
     val checksBeforeMikvah: Boolean,
     /** In the 24 months after a birth, still counted as nursing. */
     val nursing: Boolean,
