@@ -14,6 +14,7 @@ import app.fortyseah.engine.rules.RavQuestion
 import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.WithoutBedikah
+import app.fortyseah.engine.rules.askedEachTime
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.cycleAt
@@ -23,7 +24,6 @@ import app.fortyseah.engine.rules.firstDate
 import app.fortyseah.engine.rules.hefsekDeadline
 import app.fortyseah.engine.rules.keptOn
 import app.fortyseah.engine.rules.madeUpFor
-import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
 import app.fortyseah.engine.rules.uncountedDays
@@ -44,7 +44,7 @@ object Engine {
      * The version of the app's answers: two phones with the same number answer alike. It goes up by one in each change
      * that makes the app answer differently; `RulesNumberTest` fails when it does not.
      */
-    const val RULES_NUMBER: Int = 13
+    const val RULES_NUMBER: Int = 14
 
     /** How far ahead [status] looks for the next onah. */
     const val LOOK_AHEAD_DAYS: Int = 62
@@ -256,12 +256,14 @@ object Engine {
                 val asks = settings.separation.missedBedikahDay.asksHer
                 val without = settings.separation.withoutBedikahOn(date, cycle.sevenDays.first(), dates)
                 val stays = needed && !missed && without == WithoutBedikah.NIGHT_STAYS
-                val asked = needed && asks && !missed && date !in uncounted && !stays
-                // That night or the day after it, and no later.
+                val madeUp = stays && dates.madeUpFor(date)
+                // That night or the day after it; once that is over, she is asked as about any other.
                 val checkFirst = stays && today == date.plusDays(1)
+                val asked = needed && asks && !missed && date !in uncounted && !checkFirst && !madeUp
                 val forRav =
                     needed && !asked && !checkFirst &&
-                        (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.openForRav)
+                        (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.askedEachTime)
+                val startsAgain = asked && without != WithoutBedikah.ADDS_A_DAY
                 MissingBedikah(
                     cycle.bedikahDayNumber(date),
                     asked,
@@ -269,9 +271,12 @@ object Engine {
                     recorded = date in uncounted,
                     countedAsMissed = missed,
                     forRav = forRav,
-                    startsAgain = asked && without == WithoutBedikah.STARTS_AGAIN,
+                    startsAgain = startsAgain,
+                    byOtherDays =
+                        settings.separation.missedBedikahDay.byOtherDays && cycle.bedikahDayNumber(date) != 1 &&
+                            if (missed) date < cycle.sevenDays.first() else startsAgain,
                     checkFirst = checkFirst,
-                    madeUp = stays && dates.madeUpFor(date),
+                    madeUp = madeUp,
                 )
             }
     }

@@ -5,6 +5,7 @@ import app.fortyseah.design.res.day_number
 import app.fortyseah.design.res.two_parts
 import app.fortyseah.engine.rules.BedikahPlan
 import app.fortyseah.engine.rules.BedikahTime
+import app.fortyseah.engine.rules.HalachicSettings
 import app.fortyseah.engine.rules.PresetId
 import app.fortyseah.engine.rules.Presets
 import app.fortyseah.screenkit.AppScene
@@ -21,6 +22,7 @@ import app.fortyseah.ui.res.bedikos_leave_out
 import app.fortyseah.ui.res.bedikos_required
 import app.fortyseah.ui.res.missing_bedikah_moves
 import app.fortyseah.ui.res.missing_bedikah_recount
+import app.fortyseah.ui.res.missing_bedikah_recount_by_other_days
 import app.fortyseah.ui.res.morning_bedikah
 import app.fortyseah.ui.res.notif_allow
 import app.fortyseah.ui.res.section_reminders
@@ -162,10 +164,12 @@ class BedikosCardTest {
 
     @Test
     fun theMissedBedikahQuestionSaysWhatFollowsForThatDay() {
-        // Synthetic: under General Ashkenazi, day 1 missed only moves mikvah night, and day 7 starts the count again.
+        // Synthetic: under General Ashkenazi, day 1 missed only moves mikvah night, and day 7 starts the count again but
+        // for a bedikah on a day between; under Chabad it starts again whatever she did between.
         val general = Presets.of(PresetId.GENERAL_ASHKENAZI).copy(bedikos = EVERY_BEDIKAH)
         val moves = string(Res.string.missing_bedikah_moves)
         val again = string(Res.string.missing_bedikah_recount)
+        val byOtherDays = string(Res.string.missing_bedikah_recount_by_other_days)
         val h =
             History().apply {
                 sighting("2027-01-03T10:00")
@@ -175,12 +179,13 @@ class BedikosCardTest {
         fun checkSays(
             says: String,
             now: String,
+            settings: HalachicSettings = general,
         ) {
-            val asked = checkNotNull(h.status(now, general).missingBedikah)
-            val said = textsDrawn { MissingBedikahDialog(asked, general.separation) {} }
+            val asked = checkNotNull(h.status(now, settings).missingBedikah)
+            val said = textsDrawn { MissingBedikahDialog(asked, settings.separation) {} }
             assertEquals(
                 listOf(says),
-                listOf(moves, again).filter { line ->
+                listOf(moves, again, byOtherDays).filter { line ->
                     said.any { line in it }
                 },
                 "day ${asked.day}",
@@ -188,6 +193,8 @@ class BedikosCardTest {
         }
         checkSays(moves, "2027-01-09T12:00")
         h.bedikah("2027-01-08T09:00")
-        checkSays(again, "2027-01-15T12:00")
+        checkSays(byOtherDays, "2027-01-15T12:00")
+        val chabad = Presets.of(PresetId.CHABAD).copy(bedikos = EVERY_BEDIKAH)
+        checkSays(again, "2027-01-15T12:00", chabad)
     }
 }

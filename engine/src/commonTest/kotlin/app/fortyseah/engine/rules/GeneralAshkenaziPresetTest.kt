@@ -14,7 +14,6 @@ class GeneralAshkenaziPresetTest {
             mapOf(
                 "separation.vest-onah-on-mikvah-night" to "stays-apart",
                 "separation.sighting-after-sunset" to "later-day",
-                "separation.missed-bedikah-day" to "add-a-day-if-checked-between",
                 "separation.day-31-on-mikvah-night" to "kept-after-night-onset",
                 "vestos.bedikah-blood" to "with-the-flow-after",
                 "vestos.beinonis-bedikah-days" to "day-30-and-ask-on-31",
@@ -24,7 +23,6 @@ class GeneralAshkenaziPresetTest {
                 "vestos.or-zarua-on-mikvah-night" to "waived-after-bedikah",
                 "vestos.missing-30th" to "first-of-following-month",
                 "vestos.onah-before-beinonis" to "after-night-onset",
-                "vestos.kavua-past-a-short-month" to "lechumra",
                 "separation.moved-onto-yom-tov" to "moves",
                 "vestos.months-after-a-birth" to "leap-month-added",
                 "vestos.equal-onahs" to "lechumra",

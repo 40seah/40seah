@@ -26,12 +26,12 @@ class PresetTable private constructor(
 
     /**
      * A rule's row, or one of a ruling fixed in code when [rule] is null; [cells] holds only the cells written, and
-     * [leaves] is what a cell of it may leave to her rav: its rule's question, or what the heading of a fixed row names.
+     * [leaves] is what a cell of it may leave to her rav: what the heading of a fixed row names.
      */
     class Row(
         val label: String,
         val rule: Rule?,
-        val leaves: LeftToRav?,
+        val leaves: RavLine?,
         val cells: Map<PresetId, Cell>,
     )
 
@@ -65,9 +65,9 @@ class PresetTable private constructor(
     }
 
     /** What [preset]'s cells leave to her rav ([LEFT_TO_HER_RAV]). */
-    fun leftToRav(preset: PresetId): Set<LeftToRav> = left.getValue(preset)
+    fun leftToRav(preset: PresetId): Set<RavLine> = left.getValue(preset)
 
-    private val left: Map<PresetId, Set<LeftToRav>> by lazy {
+    private val left: Map<PresetId, Set<RavLine>> by lazy {
         PresetId.entries.associateWith { preset ->
             rows
                 .filter { row -> cell(row, preset)?.value?.contains(LEFT_TO_HER_RAV) == true }
@@ -94,7 +94,7 @@ class PresetTable private constructor(
         private const val HOLDS = "  - Who holds it:"
         private const val OTHERWISE = "  - Who holds otherwise:"
 
-        /** A cell's words for a ruling left to her rav, the stricter side kept meanwhile where it is a question. */
+        /** A cell's words for a ruling left to her rav. */
         internal const val LEFT_TO_HER_RAV = "left to her rav"
 
         /** How a child's cell opens that has no ruling of its own, only a note, such as of a search that found none. */
@@ -112,9 +112,9 @@ class PresetTable private constructor(
         private fun preset(key: String): PresetId =
             PresetId.of(key).also { require(it != PresetId.CUSTOM) { "Custom has no column" } }
 
-        /** The question or the line a fixed row names by [key]. */
-        private fun leftToRav(key: String): LeftToRav =
-            requireNotNull((RavQuestion.entries + RavLine.entries).find { SettingsCodec.optionKey(it.name) == key }) {
+        /** The line a fixed row names by [key]. */
+        private fun leftToRav(key: String): RavLine =
+            requireNotNull(RavLine.entries.find { SettingsCodec.optionKey(it.name) == key }) {
                 "Nothing is left to her rav as $key"
             }
 
@@ -180,7 +180,7 @@ class PresetTable private constructor(
             val fixed = fixedRow.matchEntire(line)
             val label = (keyed?.groupValues?.get(2) ?: fixed?.groupValues?.get(1)) ?: return null
             val named = fixed?.run { groupValues[2] }.orEmpty()
-            val leaves = rule?.question ?: named.ifEmpty { null }?.let(::leftToRav)
+            val leaves = named.ifEmpty { null }?.let(::leftToRav)
             at++
             val cells = generateSequence { cell(rule) }.toList()
             require(cells.isNotEmpty()) { "No cells: $line" }

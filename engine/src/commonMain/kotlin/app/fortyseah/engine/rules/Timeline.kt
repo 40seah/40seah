@@ -99,7 +99,7 @@ fun HalachicClock.missedBedikahDates(entries: List<Entry>): Set<LocalDate> =
         .map { meantDate(it.type, it.at, it.place) }
         .toSet()
 
-/** The questions for her rav that the notices raise, each once, up to [until]. */
+/** The questions her rav is to be asked each time that the notices raise, each once, up to [until]. */
 fun Timeline.ravQuestions(until: Instant = Instant.DISTANT_FUTURE): List<RavQuestion> =
     flags.filter { it.at <= until }.mapNotNull { it.question }.distinct()
 
@@ -199,8 +199,8 @@ internal fun HalachicClock.bedikahDates(
         .associate { it.id to bedikahDate(it.at, it.place, from) }
 
 /**
- * Whether the day of a sighting at [moment] is a question for a rav: with [SightingAfterSunset.EARLIER_DAY], in
- * Rabbeinu Tam's bein hashmashos or any on a guessed time; else in all of bein hashmashos.
+ * Whether the day of a sighting at [moment] is in doubt, so that the later one counts: in all of bein hashmashos, or
+ * with [SightingAfterSunset.EARLIER_DAY], in Rabbeinu Tam's or any on a guessed time.
  */
 @EngineOnly
 fun SeparationRules.dayInDoubt(moment: HalachicMoment): Boolean =
@@ -215,7 +215,7 @@ enum class WithoutBedikah {
     ADDS_A_DAY,
     STARTS_AGAIN,
 
-    /** Nothing: mikvah night stays, and she checks before it. */
+    /** Mikvah night stays, and she checks before it; if she says she did not, they start again. */
     NIGHT_STAYS,
 }
 
@@ -252,10 +252,10 @@ fun SeparationRules.withoutBedikahOn(
     }
 }
 
-/** She checked after [date], a last day she missed, before the night after it was over or on the day after. */
+/** She checked after [date], a last day she missed, in the night after it or on the day after, until its sunset. */
 @EngineOnly
 fun Collection<BedikahDate>.madeUpFor(date: LocalDate): Boolean =
-    any { it.date == date.plusDays(1) || (it.date == date && it.afterSunset) }
+    any { it.date == (if (it.afterSunset) date else date.plusDays(1)) }
 
 /** A Tisha B'Av put off from Shabbos keeps mikvah night, with a note, by the setting (DT p. קעא). */
 @EngineOnly
@@ -269,7 +269,7 @@ fun SeparationRules.fastsOn(night: CalendarDay): Boolean =
 
 /**
  * The Hebrew day [moment] counts as in the days before the hefsek of a cycle begun by [type]: after a first
- * sighting, the day before until the bein hashmashos [dayInDoubt] asks about (BB 14:3); else from sunset (BB 14:4).
+ * sighting, the day before until the bein hashmashos [dayInDoubt] tells (BB 14:3); else from sunset (BB 14:4).
  */
 @EngineOnly
 fun SeparationRules.dayOf(
@@ -598,9 +598,6 @@ enum class FlagKind {
     /** A sighting in the bein hashmashos that [dayInDoubt] tells, which counts as the night. */
     BEIN_HASHMASHOS_SIGHTING,
 
-    /** The same, counted as the night until her rav says (BB 14:3 n. ז). */
-    BEIN_HASHMASHOS_SIGHTING_ASK_RAV,
-
     /** A hefsek before the minimum days; the seven days do not start from it. */
     HEFSEK_TOO_EARLY,
 
@@ -609,9 +606,6 @@ enum class FlagKind {
 
     /** A hefsek after sunset: it does not count for the day that ended, but for the next. */
     HEFSEK_AFTER_SUNSET,
-
-    /** The same, unless her rav lets it count for the day that ended ([RavLine.HEFSEK_AFTER_SUNSET]). */
-    HEFSEK_AFTER_SUNSET_ASK_RAV,
 
     /** A hefsek with no sighting before it. It changes nothing. */
     HEFSEK_NOT_EXPECTED,
@@ -652,9 +646,6 @@ enum class FlagKind {
     /** Mikvah night moved off a vest's own onah or the night of day 30 (Bneh Beisecha 18:5). */
     MIKVAH_NIGHT_MOVED_FOR_ONAH,
 
-    /** The same, off the night of day 30 alone after a day onset ([RavLine.DAY_30_AFTER_A_DAY_ONSET]). */
-    MIKVAH_NIGHT_MOVED_FOR_ONAH_ASK_RAV,
-
     /** A sighting long after a period began with no hefsek or mikvah entered; it starts a new period. */
     MISSING_ENTRIES,
 
@@ -676,7 +667,7 @@ enum class FlagKind {
     /** Mikvah night fell on Yom Kippur or Tisha B'Av, or after Shabbos or Yom Tov, and was moved to the next night. */
     MIKVAH_NIGHT_MOVED,
 
-    /** The app took the stricter side of a question for her rav, [Flag.question]: ask your rav (ADR 0086). */
+    /** A question her rav is to be asked each time, [Flag.question], decided something (ADR 0162). */
     STRICTER_DEFAULT,
 }
 
@@ -688,7 +679,7 @@ data class Flag(
     val question: RavQuestion? = null,
 ) {
     companion object {
-        /** A notice that the stricter side of [question] decided something, raised at [at] by [entryId]. */
+        /** A notice that [question], which her rav is asked each time, decided something, raised at [at] by [entryId]. */
         fun ask(
             question: RavQuestion,
             at: Instant,

@@ -76,7 +76,7 @@ data class Status(
     val bedikahFirst: VesesOnah? = null,
     /** The days of the seven before the Hebrew day now that have no bedikah that counts, also one made up for since. */
     val missingBedikos: List<MissingBedikah> = emptyList(),
-    /** Questions for her rav, from the notices up to now in the timeline's look-back (ADRs 0086, 0087). */
+    /** What her rav is to be asked each time, from the notices up to now in the timeline's look-back (ADR 0162). */
     val ravQuestions: List<RavQuestion> = emptyList(),
     /**
      * The latest shailah waiting for the rav's answer. She is separated meanwhile, even when permitted (Code of
@@ -127,6 +127,8 @@ data class MissingBedikah(
     val forRav: Boolean = false,
     /** Where she is [asked]: without one the seven days start again; if not, mikvah night only moves. */
     val startsAgain: Boolean = false,
+    /** The seven days start again without one on day 7, but for a bedikah of another day: she is told to enter it. */
+    val byOtherDays: Boolean = false,
     /** Mikvah night stays without one, and she checks before it ([WithoutBedikah.NIGHT_STAYS]). */
     val checkFirst: Boolean = false,
     /** One made since makes up for it, so nothing is missing. */

@@ -5,7 +5,6 @@ import app.fortyseah.engine.rules.BeinonisBedikah
 import app.fortyseah.engine.rules.BestBedikah
 import app.fortyseah.engine.rules.Cycle
 import app.fortyseah.engine.rules.Entry
-import app.fortyseah.engine.rules.LeftToRav
 import app.fortyseah.engine.rules.ONE_BEDIKAH
 import app.fortyseah.engine.rules.OnahSlot
 import app.fortyseah.engine.rules.RavLine
@@ -31,7 +30,7 @@ internal class OnahBuilder(
     private val record: VestRecord,
     private val bedikahEntries: List<Entry>,
     private val beinonis: BeinonisCount,
-    private val openForRav: Set<LeftToRav>,
+    private val leftToRav: Set<RavLine>,
 ) {
     /** The onahs of [found] that reach the range, each with its times, its reasons and the bedikah it asks for. */
     fun build(
@@ -72,7 +71,7 @@ internal class OnahBuilder(
                     end = window.end,
                     reasons = ordered,
                     isApproximate = window.isApproximate,
-                    startsSoonerHere = RavLine.ONAH_BEGINS_SOONER in openForRav && startsSoonerHere(slot, window),
+                    startsSoonerHere = RavLine.ONAH_BEGINS_SOONER in leftToRav && startsSoonerHere(slot, window),
                     bedikah = bedikah,
                     bedikos = bedikos,
                     bedikahAt =

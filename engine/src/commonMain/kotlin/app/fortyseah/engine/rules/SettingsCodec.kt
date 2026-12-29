@@ -30,7 +30,7 @@ class Rule internal constructor(
     val options: List<String>,
     private val read: (HalachicSettings) -> String,
     private val write: (HalachicSettings, String) -> HalachicSettings,
-    /** The question a minhag may leave to her rav, if any: there only his answer sets the rule (ADR 0087). */
+    /** The question an earlier version left to her rav, if any: his answer still sets the rule (ADR 0162). */
     val question: RavQuestion? = null,
     /**
      * What stands in any minhag while he is to be asked each time, or where he noted the app's way before this rule was
@@ -291,7 +291,7 @@ object SettingsCodec {
             ),
         )
 
-    /** The rule whose default awaits [question], if it has one. */
+    /** The rule her rav's answer to [question] sets, if it has one. */
     fun ruleFor(question: RavQuestion): Rule? = rules.firstOrNull { it.question == question }
 
     /**

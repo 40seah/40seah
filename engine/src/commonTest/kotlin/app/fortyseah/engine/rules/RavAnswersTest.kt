@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** Her rav's answers to the questions left to him (ADR 0087). Synthetic histories. */
+/** Her rav's answers to the questions once left to him (ADRs 0087 and 0162). Synthetic histories. */
 class RavAnswersTest {
     private val chassidish = Presets.of(PresetId.CHASSIDISH)
     private val generalSephardi = Presets.of(PresetId.SHULCHAN_ARUCH)
@@ -27,8 +27,8 @@ class RavAnswersTest {
     }
 
     @Test
-    fun anAnswerSetsItsRuleOverANamedPresetAndEndsItsNotice() {
-        // Synthetic: seen ten minutes after sunset. No Sephardi sefer says which day it counts for.
+    fun anAnswerSetsItsRuleOverANamedPresetAndOnlyEachTimeRaisesTheQuestion() {
+        // Synthetic: seen ten minutes after sunset.
         val seen = LocalDate(2027, 1, 3)
         val h = History().apply { sightingAfterSunset(seen, 10) }
 
@@ -37,13 +37,13 @@ class RavAnswersTest {
 
         fun earliestHefsek(settings: HalachicSettings) =
             h.timeline(settings, seen, seen.plusDays(7)).run { cycles.single().earliestHefsekDate to ravQuestions() }
+        assertEquals(LocalDate(2027, 1, 7) to emptyList(), earliestHefsek(generalSephardi))
         val question = listOf(RavQuestion.SIGHTING_AFTER_SUNSET)
-        assertEquals(LocalDate(2027, 1, 7) to question, earliestHefsek(generalSephardi))
+        assertEquals(LocalDate(2027, 1, 7) to question, earliestHefsek(answered(RAV_EACH_TIME)))
         val earlier = answered("earlier-day")
         assertEquals(PresetId.SHULCHAN_ARUCH, earlier.preset)
         assertEquals(SightingAfterSunset.EARLIER_DAY, earlier.separation.sightingAfterSunset)
         assertEquals(LocalDate(2027, 1, 6) to emptyList(), earliestHefsek(earlier))
-        // Kept: the stricter side stands, and only the notice ends.
         val kept = answered("later-day")
         assertEquals(generalSephardi.separation, kept.separation)
         assertEquals(LocalDate(2027, 1, 7) to emptyList(), earliestHefsek(kept))
@@ -51,8 +51,7 @@ class RavAnswersTest {
 
     @Test
     fun hisAnswerStaysWhereTheMinhagNowRulesOnItsOwn() {
-        // The question is settled in the Chassidish preset now; an answer she entered before still sets its rule.
-        assertTrue(RavQuestion.ONAH_BEFORE_BEINONIS !in chassidish.leftToRav)
+        // An answer she entered while the question was open still sets its rule.
         val kept =
             SettingsCodec.withRavAnswers(
                 chassidish,
@@ -78,13 +77,13 @@ class RavAnswersTest {
             for (base in PresetId.bases) {
                 val noted = SettingsCodec.withRavAnswers(Presets.of(base), mapOf(question to RAV_NOTED))
                 assertEquals(way, SettingsCodec.ruleFor(question)!!.value(noted), "${base.key}, $question")
-                assertTrue(question !in noted.openForRav)
+                assertTrue(question !in noted.askedEachTime)
             }
         }
     }
 
     @Test
-    fun anAnswerThatNoLongerFitsIsLeftOutSoTheQuestionIsRaisedAgain() {
+    fun anAnswerThatNoLongerFitsIsLeftOut() {
         val odd = SettingsCodec.withRavAnswers(chassidish, mapOf(RavQuestion.EARLY_DAWN to "no-such-option"))
         assertEquals(chassidish.time, odd.time)
         assertEquals(emptyMap(), odd.ravAnswers)
@@ -105,7 +104,7 @@ class RavAnswersTest {
             h.timeline("2027-01-09", "2027-03-31", eachTime).ravQuestions(),
         )
         assertEquals(emptyList(), h.timeline("2027-01-09", "2027-03-31").ravQuestions())
-        // Where the minhag still leaves it to him, its own value stands.
+        // Of a rule with no stricter side, the minhag's own value stands.
         val open = askedEachTime(RavQuestion.SIGHTING_AFTER_SUNSET, PresetId.SHULCHAN_ARUCH)
         assertEquals(generalSephardi.separation, open.separation)
     }

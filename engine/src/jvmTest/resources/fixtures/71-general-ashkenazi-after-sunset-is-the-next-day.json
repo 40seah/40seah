@@ -1,6 +1,6 @@
 {
   "name": "General Ashkenazi: a sighting just after sunset counts from the next day, and a bedikah from dawn",
-  "notes": "Synthetic. Sunset is 4:40 PM on 3 January, so day 1 of the five is 4 January, with a note to ask a rav, and the hefsek may be made on the 8th, a day later than for Chassidish. Day 1's bedikah at 7:00 AM is after dawn and before sunrise, and counts (Shiurei Shevet Halevi 196:11 and 196:4).",
+  "notes": "Synthetic. Sunset is 4:40 PM on 3 January, so day 1 of the five is 4 January, and the hefsek may be made on the 8th, a day later than for Chassidish. Day 1's bedikah at 7:00 AM is after dawn and before sunrise, and counts (Shiurei Shevet Halevi 196:11 and 196:4).",
   "place": { "lat": 40.6501, "lng": -73.9496, "tz": "America/New_York", "label": "Brooklyn, NY" },
   "settings": { "preset": "general-ashkenazi" },
   "range": ["2027-01-03", "2027-01-16"],

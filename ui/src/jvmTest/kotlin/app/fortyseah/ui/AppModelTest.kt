@@ -182,17 +182,19 @@ class AppModelTest {
     }
 
     @Test
-    fun herRavsAnswerEndsItsQuestionAndCanBeTakenBack() {
-        // Synthetic: a sighting a few minutes after sunset counts for the next day until he answers.
+    fun herRavsAnswerEndsItsQuestionAndTakenBackAsksNothing() {
+        // Synthetic: a sighting a few minutes after sunset.
         model.settings.choosePreset(PresetId.SHULCHAN_ARUCH)
         store.add(History(brooklyn).apply { sighting("2026-11-29T16:45") })
         now = Instant.parse("2026-11-30T15:00:00Z")
-        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
+        assertEquals(emptyList(), model.calendar.ravQuestions(now))
+        model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, RAV_EACH_TIME)
+        assertEquals(listOf(RavQuestion.SIGHTING_AFTER_SUNSET), model.calendar.ravQuestions(now))
         model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, "earlier-day")
-        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET !in model.calendar.ravQuestions(now))
+        assertEquals(emptyList(), model.calendar.ravQuestions(now))
         assertEquals(PresetId.SHULCHAN_ARUCH, model.settings.halachic().preset)
         model.settings.answerRav(RavQuestion.SIGHTING_AFTER_SUNSET, null)
-        assertTrue(RavQuestion.SIGHTING_AFTER_SUNSET in model.calendar.ravQuestions(now))
+        assertEquals(emptyList(), model.calendar.ravQuestions(now))
     }
 
     @Test
