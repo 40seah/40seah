@@ -27,12 +27,13 @@ import app.fortyseah.design.parts.Note
 import app.fortyseah.design.parts.QrCode
 import app.fortyseah.design.parts.QuietButton
 import app.fortyseah.design.parts.Section
-import app.fortyseah.design.parts.codeSquare
 import app.fortyseah.design.parts.inView
 import app.fortyseah.design.parts.sayChanges
+import app.fortyseah.design.parts.wholeSquare
 import app.fortyseah.design.res.cancel
 import app.fortyseah.design.res.file_working
 import app.fortyseah.design.theme.LocalPalette
+import app.fortyseah.design.theme.Sizes
 import app.fortyseah.design.theme.Space
 import app.fortyseah.design.theme.color
 import app.fortyseah.ui.AppModel
@@ -132,7 +133,7 @@ internal fun CodeScanner(
         platform.CodeCamera(
             onRead,
             onFailed,
-            it.background(color(LocalPalette.current.surfaceMuted)).codeSquare(),
+            it.background(color(LocalPalette.current.surfaceMuted)).wholeSquare(Sizes.QrCode),
         )
     }
     Note(stringResource(Res.string.how_to_sharing_1_detail))

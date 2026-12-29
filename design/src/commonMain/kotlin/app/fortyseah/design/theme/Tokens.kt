@@ -218,8 +218,9 @@ object Sizes {
     /** How far below a calendar tint its faint shadow falls. */
     val TintDrop = 2.dp
 
-    /** The compass's dial, at the most. */
+    /** The compass's dial, at the most, and how thick its arrow is. */
     val Dial = 300.dp
+    val Needle = 5.dp
 
     /** The app icon's tile on Welcome. */
     val AppMark = 96.dp

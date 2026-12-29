@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import app.fortyseah.design.parts.CardPage
+import app.fortyseah.luach.ui.model.pinned
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.alert_zman
 import app.fortyseah.luach.ui.res.zmanim_passed
@@ -21,14 +22,20 @@ import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.fairbanks
 import app.fortyseah.testing.TestPlaces.helsinki
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.melbourne
 import app.fortyseah.testing.TestPlaces.nearThePole
+import app.fortyseah.testing.TestPlaces.oppositeYerushalayim
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.DayZman
+import app.fortyseah.zmanim.Line
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Mark
+import app.fortyseah.zmanim.StartingToday
+import app.fortyseah.zmanim.Widget
 import app.fortyseah.zmanim.Zman
 import app.fortyseah.zmanim.ZmanimTable
 import app.fortyseah.zmanim.common
@@ -80,6 +87,11 @@ class LuachScreenshotTest : LuachScreenshots() {
             val sheet = erevShabbosOnAMountain().apply { openZman = Zman.SUNSET to LocalDate(2027, 1, 1) }
             app("sheet-height-$suffix", rtl, sheet)
             app("compass-turned-$suffix", rtl, turned(), height = WHOLE_PAGE)
+            app("compass-to-mizrach-$suffix", rtl, turned(90f, isRough = false), height = WHOLE_PAGE)
+            // From here Yerushalayim is the large mark, and the other stands where the dial has a letter.
+            app("compass-from-melbourne-$suffix", rtl, turned(0f, melbourne), height = WHOLE_PAGE)
+            app("compass-not-known-$suffix", rtl, compassTile(oppositeYerushalayim))
+            app("compass-tile-$suffix", rtl, compassTile(brooklyn))
             app("compass-in-eretz-yisroel-$suffix", rtl, model(LuachPage.Card.COMPASS, place = tzfat))
             app("compass-in-yerushalayim-$suffix", rtl, model(LuachPage.Card.COMPASS, place = jerusalem))
             app("place-of-the-phone-$suffix", rtl, model(LuachPage.Card.PLACE, followsPhone = true))
@@ -92,12 +104,23 @@ class LuachScreenshotTest : LuachScreenshots() {
             app("setup-answer-$suffix", rtl, answered())
         }
 
-    /** The compass of a phone that points northeast and says it may be off. */
-    private fun turned() =
-        TestApp()
-            .apply { phone.compass = TestCompass().apply { turnTo(45f, isRough = true) } }
-            .openAt()
-            .apply { pages.push(LuachPage.Card.COMPASS) }
+    /** The compass of a phone in [place] that points to so many [degrees] and may say that it [isRough]. */
+    private fun turned(
+        degrees: Float = 45f,
+        place: Place = brooklyn,
+        isRough: Boolean = true,
+    ) = TestApp()
+        .apply { phone.compass = TestCompass().apply { turnTo(degrees, isRough) } }
+        .openAt(place)
+        .apply { pages.push(LuachPage.Card.COMPASS) }
+
+    /** Today with the compass among the pinned tiles, where Yerushalayim is the large mark but for Brooklyn. */
+    private fun compassTile(place: Place) =
+        TestApp().openAt(place).apply {
+            todays.put(StartingToday.TILES.pinned(Widget.COMPASS))
+            shitos.facingLine = Line.SHORTEST
+            shitos.facingLarge = Mark.YERUSHALAYIM.takeIf { place != brooklyn }
+        }
 
     /** Alerts with one of each kind, some asking for the phone's leave, and the page of a new one and of an old one. */
     private fun alertPages(): Map<String, LuachModel> {

@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-29
+- Amends: [0139](0139-the-zmanim-apps-today.md)
 
 ## Context
 
@@ -20,17 +21,23 @@ what most people do and lets the user choose another.
 ## Decision
 
 - **Two marks abroad, one of them large.** West of Eretz Yisroel mizrach starts large, with a smaller mark for
-  Yerushalayim. Elsewhere, and where Yerushalayim is almost straight north, Yerushalayim starts large. The user can
-  change the large mark (`compass-large`).
+  Yerushalayim. Elsewhere, and where Yerushalayim is almost straight north (within 22.5 degrees, as from Johannesburg),
+  Yerushalayim starts large. It is mizrach also where Yerushalayim is almost straight south, as from Kyiv. The 22.5
+  degrees are the app's own; no sefer is cited for them. The large mark goes by the place he is in until the user picks
+  one for everywhere (`compass-large`), and again when he picks "By your place".
 - **Yerushalayim starts by the map,** and can go by the shortest way (`compass-line`). Which mark starts large is always
   by the map, so a change of the line does not turn the marks around.
-- **In Eretz Yisroel there is one mark,** Yerushalayim, and nothing to choose. **In Yerushalayim there is none:** a phone's
-  place is known to about two kilometers, so an arrow to the Makom Hamikdash could be wrong. The page says so.
+- **In Eretz Yisroel there is one mark,** Yerushalayim, and nothing to choose. **In Yerushalayim and right beside it
+  there is none:** a phone's place is known to about two kilometers, so an arrow to the Makom Hamikdash could be wrong.
+  The page says so. That is within 7 kilometers of the middle of the city (31.782, 35.222), which leaves out Ma'ale
+  Adummim and Mevasseret Tzion. A direction is to the Dome of the Rock (31.778, 35.2354), where the Even HaShesiyah is
+  held to be; no sefer is cited for the point.
 - **KosherKotlin works out both lines** (`getRhumbLineBearing`, `getGeodesicInitialBearing`), and `Place.facing` is the
-  one place that asks it. Nearly opposite Yerushalayim, where it has no answer, neither has the app.
+  one place that asks it. Nearly opposite Yerushalayim the shortest way has no answer, and the app says so.
 - **The phone's compass is an extra.** `PhoneCompass` gives which way the phone points, by true north. It is read only
-  while the page is open and in front, needs no permission, and nothing of it is kept. Without one, the dial stands with
-  north at its top and the directions are still told in degrees.
+  while the page is open and in front, needs no permission, and nothing of it is kept. It is the way the top of the
+  screen points, and once the phone is held up, the way its back does, since the top is then at the sky. Without one,
+  the dial stands with north at its top and the directions are still told in degrees.
 - **It is a page,** opened from its tile on Today or from Settings. The tile tells the direction in words and degrees,
   with no arrow, since one that stands still would point the wrong way. No tile is there at first.
 - **Help has every shita with its source.**

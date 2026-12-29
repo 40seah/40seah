@@ -219,7 +219,7 @@ private fun textOf(
             TileText(
                 name,
                 shown?.let { markName(it) } ?: stringResource(Res.string.compass_makom_hamikdash),
-                shown?.let { directionText(fact.degreesOf(it)) },
+                shown?.let { directionText(fact, it) },
             )
         }
 

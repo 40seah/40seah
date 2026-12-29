@@ -3,7 +3,7 @@ package app.fortyseah.luach.ui
 import app.fortyseah.places.Place
 import kotlinx.coroutines.flow.Flow
 
-/** Which way the top of the screen points: [degrees] from true north, clockwise. */
+/** Which way one looks who holds the phone, flat or up in front of him: [degrees] from true north, clockwise. */
 data class Heading(
     val degrees: Float,
     /** The phone says its compass is disturbed or not yet set. */

@@ -33,6 +33,7 @@ class TodayTest {
             StartingToday.MAY_LEAD,
             StartingToday.TILES,
             seen = emptySet(),
+            facing = FacingChoice(),
         )
     private val tanya = ZmanimPreset.BAAL_HATANYA
 

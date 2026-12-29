@@ -13,6 +13,8 @@ import app.fortyseah.luach.ui.res.alerts
 import app.fortyseah.luach.ui.res.card_next
 import app.fortyseah.luach.ui.res.card_over
 import app.fortyseah.luach.ui.res.compass
+import app.fortyseah.luach.ui.res.compass_makom_hamikdash
+import app.fortyseah.luach.ui.res.compass_unknown
 import app.fortyseah.luach.ui.res.kiddush_levana
 import app.fortyseah.luach.ui.res.kiddush_levana_last
 import app.fortyseah.luach.ui.res.omer_count
@@ -48,6 +50,7 @@ import app.fortyseah.luach.ui.res.zman_short_nightfall
 import app.fortyseah.luach.ui.res.zman_short_plag
 import app.fortyseah.luach.ui.theme.SkyLight
 import app.fortyseah.luach.ui.theme.luachPalette
+import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
 import app.fortyseah.screenkit.TestWindow
@@ -58,12 +61,16 @@ import app.fortyseah.screenkit.pixelsOf
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.EARLY_TZEIS
 import app.fortyseah.testing.TestPlaces.brooklyn
+import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.oppositeYerushalayim
 import app.fortyseah.testing.TestPlaces.tromso
 import app.fortyseah.zmanim.Alert
 import app.fortyseah.zmanim.AlertOf
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.Limud
+import app.fortyseah.zmanim.Line
 import app.fortyseah.zmanim.LuachZman
+import app.fortyseah.zmanim.Mark
 import app.fortyseah.zmanim.PlacedTile
 import app.fortyseah.zmanim.StartingToday
 import app.fortyseah.zmanim.SunriseToTheSecond
@@ -160,6 +167,29 @@ class TodayTabTest : ScreenshotTests(::luachPalette) {
             tap(string(Res.string.compass))
             assertEquals(LuachPage.Card.COMPASS, model.pages.pages.last())
         }
+    }
+
+    @Test
+    fun theCompassTileTellsOnlyWhatIsKnownThere() {
+        fun tileAt(
+            place: Place,
+            pick: ShitosKeeper.() -> Unit = {},
+        ): List<String> {
+            val there = TestApp().openAt(place)
+            there.todays.put(StartingToday.TILES.pinned(Widget.COMPASS))
+            there.shitos.pick()
+            return onScreen(there) { texts() }
+        }
+        assertTrue(string(Res.string.compass_makom_hamikdash) in tileAt(jerusalem))
+        val unknown =
+            tileAt(oppositeYerushalayim) {
+                facingLine = Line.SHORTEST
+                facingLarge = Mark.YERUSHALAYIM
+            }
+        assertTrue("Yerushalayim" in unknown && string(Res.string.compass_unknown) in unknown, "$unknown")
+        // Yerushalayim is at 359.99 degrees from here.
+        val north = tileAt(Place(-10.0, 35.24, "Africa/Dar_es_Salaam", label = "South of Yerushalayim"))
+        assertTrue("North · 0°" in north, "$north")
     }
 
     @Test

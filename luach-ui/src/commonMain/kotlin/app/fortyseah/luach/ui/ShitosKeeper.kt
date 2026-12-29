@@ -156,6 +156,6 @@ class ShitosKeeper(
     val facing: FacingChoice get() = FacingChoice(facingLine, facingLarge)
     var facingLine: Line by settings.choice(LuachSetting.FACING_LINE, Line.entries, FacingChoice().line) { it.key }
 
-    /** Null until he picks one, and it is then by his place. */
+    /** Null while it goes by his place, as at first. */
     var facingLarge: Mark? by settings.choice(LuachSetting.FACING_LARGE, Mark.entries, null) { it?.key.orEmpty() }
 }

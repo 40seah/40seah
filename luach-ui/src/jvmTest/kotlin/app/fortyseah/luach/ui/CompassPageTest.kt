@@ -1,30 +1,39 @@
 package app.fortyseah.luach.ui
 
+import androidx.compose.ui.geometry.Offset
 import app.fortyseah.luach.ui.res.Res
 import app.fortyseah.luach.ui.res.compass
 import app.fortyseah.luach.ui.res.compass_ahead
 import app.fortyseah.luach.ui.res.compass_eretz_yisroel
 import app.fortyseah.luach.ui.res.compass_large
+import app.fortyseah.luach.ui.res.compass_large_by_place
 import app.fortyseah.luach.ui.res.compass_line
 import app.fortyseah.luach.ui.res.compass_line_shortest
 import app.fortyseah.luach.ui.res.compass_none
 import app.fortyseah.luach.ui.res.compass_right
 import app.fortyseah.luach.ui.res.compass_rough
+import app.fortyseah.luach.ui.res.compass_unknown
+import app.fortyseah.luach.ui.res.compass_waiting
 import app.fortyseah.luach.ui.res.compass_yerushalayim
 import app.fortyseah.luach.ui.theme.luachPalette
 import app.fortyseah.places.Place
 import app.fortyseah.screenkit.AppScene
 import app.fortyseah.screenkit.ScreenshotTests
+import app.fortyseah.screenkit.pixelsOf
 import app.fortyseah.screenkit.string
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.TestPlaces.jerusalem
+import app.fortyseah.testing.TestPlaces.melbourne
+import app.fortyseah.testing.TestPlaces.oppositeYerushalayim
 import app.fortyseah.testing.TestPlaces.tzfat
 import app.fortyseah.zmanim.FacingChoice
 import app.fortyseah.zmanim.Line
 import app.fortyseah.zmanim.Mark
+import kotlinx.coroutines.flow.emptyFlow
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** The compass on screen: what it points out in each place, and what it says of the phone's own. */
@@ -53,6 +62,59 @@ class CompassPageTest : ScreenshotTests(::luachPalette) {
             render()
             assertTrue(string(Res.string.compass_ahead, "Mizrach") in texts(), "${texts()}")
         }
+
+    @Test
+    fun theDialTurnsUnderThePhone() =
+        onCompass {
+            // Only the arrow moves of what is drawn in the accent's color.
+            fun arrow() =
+                pixels { page ->
+                    val ink = page.pixelsOf(luachPalette(dark = false).accent).toList()
+                    Offset(ink.map { it.x }.average().toFloat(), ink.map { it.y }.average().toFloat())
+                }
+            val toTheRight = arrow()
+            compass.turnTo(90f)
+            render()
+            val ahead = arrow()
+            compass.turnTo(180f)
+            render()
+            val toTheLeft = arrow()
+            assertTrue(toTheLeft.x < ahead.x && ahead.x < toTheRight.x, "$toTheLeft, $ahead, $toTheRight")
+            assertTrue(ahead.y < toTheLeft.y && ahead.y < toTheRight.y, "$toTheLeft, $ahead, $toTheRight")
+        }
+
+    @Test
+    fun theLargeMarkGoesByHisPlaceUntilHePicksOneAndAgainWhenHeSaysSo() {
+        onCompass {
+            tap(string(Res.string.compass_large_by_place))
+            assertNull(it.shitos.facingLarge)
+            scrollToFoot()
+            tap("Yerushalayim")
+            assertEquals(Mark.YERUSHALAYIM, it.shitos.facingLarge)
+            assertTrue(texts().indexOf("Yerushalayim") < texts().indexOf("Mizrach"), "${texts()}")
+            tap(string(Res.string.compass_large_by_place))
+            assertNull(it.shitos.facingLarge)
+        }
+        onCompass(melbourne) {
+            assertTrue(texts().indexOf("Yerushalayim") < texts().indexOf("Mizrach"), "${texts()}")
+        }
+    }
+
+    @Test
+    fun nearlyOppositeYerushalayimTheShortestWayIsToldAsNotKnown() =
+        onCompass(oppositeYerushalayim) {
+            tap(string(Res.string.compass_line_shortest))
+            assertEquals(listOf(string(Res.string.compass_unknown)), directions("Yerushalayim"))
+        }
+
+    @Test
+    fun untilThePhoneSaysWhichWayItPointsThePageSaysItIsWaiting() {
+        app.phone.compass =
+            object : PhoneCompass {
+                override fun headings(place: Place) = emptyFlow<Heading>()
+            }
+        onCompass { assertTrue(string(Res.string.compass_waiting) in texts(), "${texts()}") }
+    }
 
     @Test
     fun heCanGoByTheShortestWayAndHaveYerushalayimLarge() {

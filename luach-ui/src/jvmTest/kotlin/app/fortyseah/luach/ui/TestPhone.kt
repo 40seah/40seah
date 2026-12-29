@@ -77,10 +77,8 @@ internal class TestPhone : LuachPhone {
 }
 
 /** A phone's compass that points where a test turns it, and knows whether anyone reads it. */
-internal class TestCompass(
-    degrees: Float = 0f,
-) : PhoneCompass {
-    private val heading = MutableStateFlow(Heading(degrees, isRough = false))
+internal class TestCompass : PhoneCompass {
+    private val heading = MutableStateFlow(Heading(0f, isRough = false))
     val isRead get() = heading.subscriptionCount.value > 0
 
     fun turnTo(

@@ -16,7 +16,7 @@ data class Palette(
     val onAccent: Int,
     /** The accent as text on the page or a card, such as an offer's action: lighter on the dark page, so it reads. */
     val accentText: Int,
-    /** The triangle beside the title of a window she has to act on. */
+    /** The triangle beside the title of a window she has to act on; in a drawing, what stands out beside the accent. */
     val warning: Int,
     /** The ground of a card with something to act on, its outline and its text. */
     val caution: Int,
@@ -25,7 +25,7 @@ data class Palette(
     /** A step's picture and the parts of its bar still to come, and what is drawn on it and the parts done. */
     val picture: Int,
     val onPicture: Int,
-    /** The dot on an icon when something is wrong, such as a phone that does not sync. */
+    /** The dot on an icon when something is wrong, such as a phone that does not sync, and a compass's north. */
     val problem: Int,
     /** Whether a shadow takes the color of what casts it; on the dark page color would glow, so it stays black. */
     val tintedShadows: Boolean,

@@ -17,6 +17,8 @@ class DialTest {
     fun aMarkIsOnTheSideThePhoneLeavesItOn() {
         assertEquals(Side.AHEAD, sideOf(90.0, 100f))
         assertEquals(Side.AHEAD, sideOf(5.0, 355f))
+        assertEquals(Side.RIGHT, sideOf(90.0, 79f), "a little off is not ahead")
+        assertEquals(Side.LEFT, sideOf(90.0, 101f), "nor on the other side")
         assertEquals(Side.RIGHT, sideOf(90.0, 0f))
         assertEquals(Side.LEFT, sideOf(90.0, 180f))
         assertEquals(Side.BEHIND, sideOf(90.0, 270f))

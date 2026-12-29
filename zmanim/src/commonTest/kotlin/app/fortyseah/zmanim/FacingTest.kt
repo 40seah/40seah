@@ -30,16 +30,17 @@ class FacingTest {
 
     @Test
     fun mizrachStartsLargeOnlyWestOfEretzYisroel() {
-        val west = listOf(TestPlaces.brooklyn, TestPlaces.london, TestPlaces.helsinki, buenosAires)
-        for (place in west) assertEquals(Mark.MIZRACH, place.facing(byTheMap).large, place.label)
-        for (place in listOf(TestPlaces.melbourne, TestPlaces.pagoPago, johannesburg)) {
+        val west = listOf(TestPlaces.brooklyn, TestPlaces.london, TestPlaces.helsinki, TestPlaces.buenosAires)
+        for (place in west + luanda) assertEquals(Mark.MIZRACH, place.facing(byTheMap).large, place.label)
+        // From Windhoek Yerushalayim is almost straight north, and from Luanda, 27 degrees, no longer.
+        for (place in listOf(TestPlaces.melbourne, TestPlaces.pagoPago, TestPlaces.johannesburg, windhoek)) {
             assertEquals(Mark.YERUSHALAYIM, place.facing(byTheMap).large, place.label)
         }
     }
 
     @Test
     fun whichMarkStartsLargeIsNotByTheLine() {
-        for (place in listOf(TestPlaces.brooklyn, vancouver, TestPlaces.melbourne, johannesburg)) {
+        for (place in TestPlaces.run { listOf(brooklyn, vancouver, melbourne, johannesburg) }) {
             assertEquals(place.facing(byTheMap).large, place.facing(shortest).large, place.label)
         }
     }
@@ -65,10 +66,25 @@ class FacingTest {
     }
 
     @Test
+    fun yerushalayimIsTheCityAndNotTheTownsAroundIt() {
+        val city =
+            mapOf("Gilo" to (31.7300 to 35.1906), "Neve Yaakov" to (31.8405 to 35.2430)) +
+                mapOf("Ramot" to (31.8167 to 35.2000), "Kiryat Menachem" to (31.7580 to 35.1650))
+        val towns =
+            mapOf("Ma'ale Adummim" to (31.7774 to 35.2987), "Mevasseret Tzion" to (31.8019 to 35.1507)) +
+                mapOf("Adam" to (31.8333 to 35.2667), "Beis Lechem" to (31.7049 to 35.2038))
+
+        fun Pair<Double, Double>.facing() = Place(first, second, "Asia/Jerusalem").facing(byTheMap)
+        for ((name, at) in city) assertEquals(Whereabouts.YERUSHALAYIM, at.facing().whereabouts, name)
+        for ((name, at) in towns) assertEquals(Whereabouts.ERETZ_YISROEL, at.facing().whereabouts, name)
+        val fromTheEast = assertNotNull(towns.getValue("Ma'ale Adummim").facing().yerushalayim)
+        assertEquals(CompassPoint.WEST, compassPoint(fromTheEast))
+    }
+
+    @Test
     fun nearlyOppositeYerushalayimTheShortestWayIsNotKnown() {
-        val opposite = Place(-31.778, -144.765, "Pacific/Tahiti", label = "In the South Pacific")
-        assertNull(opposite.facing(shortest).yerushalayim)
-        assertNotNull(opposite.facing(byTheMap).yerushalayim)
+        assertNull(TestPlaces.oppositeYerushalayim.facing(shortest).yerushalayim)
+        assertNotNull(TestPlaces.oppositeYerushalayim.facing(byTheMap).yerushalayim)
     }
 
     @Test
@@ -76,12 +92,11 @@ class FacingTest {
         val named = mapOf(0.0 to "NORTH", 22.0 to "NORTH", 23.0 to "NORTHEAST", 96.0 to "EAST", 338.0 to "NORTH")
         for ((degrees, name) in named) assertEquals(CompassPoint.valueOf(name), compassPoint(degrees), "$degrees")
         assertEquals(CompassPoint.NORTH, compassPoint(359.9))
+        assertEquals(CompassPoint.WEST, compassPoint(-90.0))
     }
 
     private companion object {
-        /** From here the shortest way sets out almost straight north. */
-        val vancouver = Place(49.2827, -123.1207, "America/Vancouver", label = "Vancouver, BC")
-        val buenosAires = Place(-34.6037, -58.3816, "America/Argentina/Buenos_Aires", label = "Buenos Aires")
-        val johannesburg = Place(-26.2041, 28.0473, "Africa/Johannesburg", label = "Johannesburg")
+        val luanda = Place(-8.8390, 13.2894, "Africa/Luanda", label = "Luanda")
+        val windhoek = Place(-22.5609, 17.0658, "Africa/Windhoek", label = "Windhoek")
     }
 }

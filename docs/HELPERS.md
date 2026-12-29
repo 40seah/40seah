@@ -54,7 +54,7 @@ A value or piece that is missing is added here, once.
   - `RoundButton`, `SmallRoundButton`, `PictureRoundButton`, `RingWidth`, `RingInset`, `StatusMark`: the round
     buttons, the one in a picture under Help, their ring, and Today's check.
   - `Picture`, `PictureIcon`, `ProgressBar`: a step's soft shape, the icon in it, and the bar over it.
-  - `Dial`: the widest the compass is drawn.
+  - `Dial`, `Needle`: the widest the compass is drawn, and how thick its arrow is.
   - `QrCode`: the widest a QR code is drawn, with its margin, or the camera's picture that one is read from.
   - `DatePicker`: how wide Material's date picker always is, so a narrower window draws it smaller.
   - `ClockWindow`: the shortest window with room for the clock `TimeDialog` shows.
@@ -217,7 +217,6 @@ set a font size, or an opacity on text: muted text uses the palette's `textMuted
 
 - `QrCode`: a text as a QR code for another phone's camera, black on white in either theme, with a name for a screen
   reader.
-- `codeSquare`: the square it is drawn in, whole on its page, or the camera's picture that one is read from.
 - `qrModules`, `QrModules`: its squares, worked out on each phone by what that phone has.
 - `readQrCode`: what a QR code in a camera's picture says, on Android; the iPhone's camera reads one by itself.
 
@@ -363,7 +362,9 @@ The app's frame, as Material's navigation suite places it for the window (ADR 00
 - `PageFrame`, `HeaderRow`, `PageFoot`: what `CardPage`, `StepPage` and `SheetPage` stand on: a top row, a scrolling
   body and a row at the foot, the top row itself, Back or Close with what each page puts after it, and the row at the
   foot itself.
-- `LocalPageHeight`: how much a page's body shows at once, for what has to be seen whole, such as `QrCode`.
+- `LocalPageHeight`: how much a page's body shows at once, for what has to be seen whole.
+- `wholeSquare`: a square as wide as there is room, up to the most given, and whole on its page: a QR code, the
+  camera's picture that one is read from, and the compass.
 - `PageHeader`: the top row of a page, Back, a large title and its `end`, or on a sheet Close and a small centered title, or
   Back where it `closes` nothing (a page inside a sheet). The phone's Back goes through the app's back stack, which
   closes the page as its Back or Close does (ADR 0065); inside a sheet it closes the whole sheet, while the header's
@@ -656,7 +657,7 @@ These are for a notification's wording, outside any screen, and for Today's noti
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/CompassTexts.kt`
 
 - `markName`: what the compass points out, Yerushalayim or mizrach.
-- `directionText`: "Southeast · 127°", or that the direction is not known.
+- `directionText`: where a mark is from a place, "Southeast · 127°", or that it is not known.
 
 ### `luach-ui/src/commonMain/kotlin/app/fortyseah/luach/ui/text/AlertTexts.kt`
 
@@ -1068,8 +1069,9 @@ color, add it to the enum's entry, never to a `when` somewhere else.
   - `accent`, `onAccent`: the theme's main color and the text on it.
   - `picture`, `onPicture`: a step's picture and what is drawn on it, and its bar's parts to come and done.
   - `accentText`: the accent as text on the page or a card, lighter on the dark page so it reads.
-  - `problem`: the dot on an icon when something is wrong.
-  - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`.
+  - `problem`: the dot on an icon when something is wrong, and a compass's north.
+  - `warning`: the triangle beside the title of a window she has to act on, such as `TravelDialog`, and in
+    a drawing what stands out beside the accent.
   - `shadowUnder`: the color of a shadow under a fill, the fill itself on the light page and black on the dark.
   - `sheen`: how much lighter a calendar tint is at its top: some on the light page, none on the dark.
 
@@ -1423,7 +1425,8 @@ The Zmanim settings page (ADR 0042). It only shows: the app that hosts it saves 
   there is to point out, `marks`, and the direction of each, `degreesOf`.
 - `Line`, `Mark`, `Whereabouts`: how Yerushalayim's direction is worked out, what the compass points out, and whether a
   place is abroad, in Eretz Yisroel or in Yerushalayim.
-- `CompassPoint`, `compassPoint`: the nearest of the eight directions, for so many degrees.
+- `CompassPoint`, `compassPoint`: the eight directions, each with its `degrees`, and the nearest one to so many degrees.
+- `FULL_CIRCLE`: the degrees of a full turn.
 
 ### `zmanim/src/commonMain/kotlin/app/fortyseah/zmanim/Limud.kt`
 
@@ -2124,6 +2127,8 @@ The `:testing` module holds the fixtures every module's tests share, of either a
 - `naryanMar`: farther north, its last sunrise before the midnight sun is before 12 AM.
 - `longyearbyen`: farther north, more than 8.5° dark all day in December.
 - `oslo`: its June nightfall is after 12 AM.
+- `vancouver`, `buenosAires`, `johannesburg`, `oppositeYerushalayim`: for which way Yerushalayim is, such as almost
+  straight north, or not known by the shortest way.
 - `kemi`: its sun stays up for a single day in some years.
 - `nearThePole`: where no one lives, more than 16.1° dark all day in December.
 - `pagoPago`: farthest west of Yerushalayim, where the month's first night can be its first time of Kiddush Levana.

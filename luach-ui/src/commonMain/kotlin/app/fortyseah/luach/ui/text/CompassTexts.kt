@@ -8,6 +8,8 @@ import app.fortyseah.luach.ui.res.allStringResources
 import app.fortyseah.luach.ui.res.compass_mizrach
 import app.fortyseah.luach.ui.res.compass_unknown
 import app.fortyseah.luach.ui.res.compass_yerushalayim_mark
+import app.fortyseah.zmanim.FULL_CIRCLE
+import app.fortyseah.zmanim.Facing
 import app.fortyseah.zmanim.Mark
 import app.fortyseah.zmanim.Measure
 import app.fortyseah.zmanim.compassPoint
@@ -19,13 +21,16 @@ import kotlin.math.roundToInt
 internal fun markName(mark: Mark): String =
     stringResource(if (mark == Mark.MIZRACH) Res.string.compass_mizrach else Res.string.compass_yerushalayim_mark)
 
-/** "Southeast · 127°", or that the direction is not known. */
+/** Where the [mark] is from here, "Southeast · 127°", or that it is not known. */
 @Composable
-internal fun directionText(degrees: Double?): String {
-    if (degrees == null) return stringResource(Res.string.compass_unknown)
-    val point = stringResource(Res.allStringResources.named("compass_${compassPoint(degrees).name.lowercase()}"))
+internal fun directionText(
+    facing: Facing,
+    mark: Mark,
+): String {
+    val degrees = facing.degreesOf(mark) ?: return stringResource(Res.string.compass_unknown)
     // As told, 359.6 degrees is 0 and not 360.
-    return dateLineText(point, measureText(Measure.Degrees((degrees.roundToInt() % FULL_CIRCLE).toDouble())))
+    val told = measureText(Measure.Degrees(degrees.roundToInt().mod(FULL_CIRCLE.toInt()).toDouble()))
+    val point = stringResource(Res.allStringResources.named("compass_${compassPoint(degrees).name.lowercase()}"))
+    // In Hebrew and Yiddish mizrach is also the word for east.
+    return if (point == markName(mark)) told else dateLineText(point, told)
 }
-
-private const val FULL_CIRCLE = 360
