@@ -216,7 +216,7 @@ enum class WithoutBedikah {
  * her [bedikos] count for.
  */
 @EngineOnly
-fun SeparationRules.without(
+fun SeparationRules.withoutBedikahOn(
     date: LocalDate,
     first: LocalDate,
     bedikos: Collection<BedikahDate>,

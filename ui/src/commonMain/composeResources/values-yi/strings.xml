@@ -461,7 +461,7 @@
     <string name="rule_vestos_long_cycles_short">לענג פון וועג</string>
     <string name="option_always_kept">שטענדיג; נאר א וסת קבוע עוקר׳ט עס</string>
     <string name="option_always_kept_short">שטענדיג</string>
-    <string name="rule_vestos_long_cycles_after_a_pause">לאנגע אדער קורצע וועגן, נאך א הריון, לידה אדער מפלה</string>
+    <string name="rule_vestos_long_cycles_after_a_pause">לאנגע אדער קורצע וועגן, נאך א הריון, לידה אדער הפלה</string>
     <string name="rule_vestos_long_cycles_after_a_pause_short">וועגן נאך א לידה</string>
     <string name="option_kept_again">מען היט נאכאמאל אפ די עונה בינונית</string>
     <string name="option_kept_again_short">היט נאכאמאל אפ</string>

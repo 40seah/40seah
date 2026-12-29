@@ -27,7 +27,7 @@ import app.fortyseah.engine.rules.openForRav
 import app.fortyseah.engine.rules.periodAt
 import app.fortyseah.engine.rules.ravQuestions
 import app.fortyseah.engine.rules.uncountedDays
-import app.fortyseah.engine.rules.without
+import app.fortyseah.engine.rules.withoutBedikahOn
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.EngineOnly
 import app.fortyseah.zmanim.HalachicClock
@@ -260,7 +260,7 @@ object Engine {
                     // Where the count needs it: asked while none is recorded, by the setting; else said, or for her rav.
                     val needed = cycle.countNeedsBedikah(date)
                     val asks = settings.separation.missedBedikahDay.asksHer
-                    val without = settings.separation.without(date, cycle.sevenDays.first(), dates)
+                    val without = settings.separation.withoutBedikahOn(date, cycle.sevenDays.first(), dates)
                     val stays = needed && !missed && without == WithoutBedikah.NIGHT_STAYS
                     val asked = needed && asks && !missed && date !in uncounted && !stays
                     // That night or the day after it, and no later.

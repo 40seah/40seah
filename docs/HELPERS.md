@@ -1466,6 +1466,8 @@ keep the exact moment.
   on a `HalachicClock`.
 - `countNeedsBedikah`, `Cycle.bedikahDays`, `Cycle.bedikahDayNumber`: whether the count hangs on a day's bedikah, the
   days her bedikos are for (the seven and any counted as missed), and the number each is known by.
+- `withoutBedikahOn`, `WithoutBedikah`, `madeUpFor`: what a missed day 1 or last day does to the seven days, by the
+  setting, and whether a later bedikah made up for that last day.
 - `keptOn`: the bedikos she is reminded of on a date (ADR 0103). The status, the occasions and the snapshot all go
   through it.
 - `BedikahDate`, `bedikahDate`, `bedikahDates`, `countedDays`, `uncountedDays`, `bedikahDeadline`: the day of the
@@ -1648,7 +1650,7 @@ keep the exact moment.
 
 - `MonthDates`: the same day of the Hebrew month in the months after a date, for the calculator's steps (ADR 0116):
   `dateNextMonth` (null where the month lacks it), `aroundMissingDate`, `nextMonthDate`, `dilugMonthDate`,
-  `sameDayInMonthsAfter` and `monthDates`.
+  `sameDayInMonthsAfter` and `monthDates`; and `nextRoshChodesh`, both its days.
 
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/Flows.kt` _(selected)_
 
@@ -1667,6 +1669,7 @@ keep the exact moment.
 ### `engine/src/commonMain/kotlin/app/fortyseah/engine/calculator/VestRecord.kt` _(selected)_
 
 - `flows`, `beginFlow`, `Flow.hefsekMade`: the flows the vestos go by (`Flow`), as a period can have more than one.
+- `Pause.stopsDatesOn`: whether a pause stops a vest kavua of a date on an onah.
 - `previousOf`, `daysAt`: the flow before a period unless a pause comes between, and the interval in days from it.
 - `daysTo`, `onsetOf`, `onsetBefore`, `cycleAt`: the days from a source to an onah, where its period or the one before
   began, and the days from there. `cycleForKavuaAt`: the cycles that count three in a row.
