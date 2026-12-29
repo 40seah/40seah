@@ -14,7 +14,7 @@ import zoneinfo
 from pathlib import Path
 
 ROOT = Path(os.environ["WORKTREE"])
-FIXTURES = ROOT / "testkit/src/commonMain/kotlin/app/fortyseah/testing/Fixtures.kt"
+FIXTURES = ROOT / "testing/src/commonMain/kotlin/app/fortyseah/testing/Fixtures.kt"
 METHODS = [
     "app.fortyseah.engine.Engine.computeTimeline",
     "app.fortyseah.engine.Engine.status",
@@ -26,7 +26,7 @@ BEDIKOS = (("1", 8), ("2", 15))
 
 
 def brooklyn():
-    """The tests' Brooklyn (TestPlaces in testkit), where the made-up history is: lat, lng, zone, label."""
+    """The tests' Brooklyn (TestPlaces in testing), where the made-up history is: lat, lng, zone, label."""
     m = re.search(r'val brooklyn = Place\(([-\d.]+), ([-\d.]+), "([^"]+)", label = "([^"]+)"\)', FIXTURES.read_text())
     if not m:
         sys.exit("bench.py: TestPlaces.brooklyn is not in Fixtures.kt as it was; update brooklyn()")

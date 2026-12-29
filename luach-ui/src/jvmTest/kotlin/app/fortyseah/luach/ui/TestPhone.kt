@@ -23,7 +23,7 @@ import app.fortyseah.screenkit.startingALine
 import app.fortyseah.testing.TestClock
 import app.fortyseah.testing.TestPlaces.brooklyn
 import app.fortyseah.testing.at
-import app.fortyseah.testing.freshStore
+import app.fortyseah.testing.emptyStore
 import app.fortyseah.zmanim.Authority
 import app.fortyseah.zmanim.CalendarTime
 import app.fortyseah.zmanim.DayZman
@@ -78,7 +78,7 @@ internal class TestApp(
 ) {
     val phone = TestPhone()
     val clock = TestClock(brooklyn.at(now))
-    private val store = freshStore(clock)
+    private val store = emptyStore(clock)
 
     fun open(onSaved: () -> Unit = {}) = LuachModel(store, clock, onSaved).also { it.phone = phone }
 

@@ -21,6 +21,9 @@ kotlin {
     }
 }
 
+// Not while 40seah's screens are drawn: together they come close to all the memory a worktree's container has.
+tasks.named("jvmTest") { mustRunAfter(":ui:jvmTest") }
+
 compose.resources {
     packageOfResClass = "app.fortyseah.luach.ui.res"
     publicResClass = false
