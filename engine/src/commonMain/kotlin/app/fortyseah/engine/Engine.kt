@@ -16,6 +16,9 @@ import app.fortyseah.engine.rules.Status
 import app.fortyseah.engine.rules.Timeline
 import app.fortyseah.engine.rules.WithoutBedikah
 import app.fortyseah.engine.rules.askedEachTime
+import app.fortyseah.engine.rules.bedikahDate
+import app.fortyseah.engine.rules.bedikahDeadline
+import app.fortyseah.engine.rules.bedikahEnd
 import app.fortyseah.engine.rules.countNeedsBedikah
 import app.fortyseah.engine.rules.countedDays
 import app.fortyseah.engine.rules.cycleAt
@@ -32,9 +35,11 @@ import app.fortyseah.engine.rules.withoutBedikahOn
 import app.fortyseah.places.Place
 import app.fortyseah.zmanim.EngineOnly
 import app.fortyseah.zmanim.HalachicClock
+import app.fortyseah.zmanim.HalachicMoment
 import app.fortyseah.zmanim.dayNumberOn
 import app.fortyseah.zmanim.eveningBefore
 import app.fortyseah.zmanim.plusDays
+import app.fortyseah.zmanim.roundedEarlier
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import kotlin.time.Instant
@@ -102,6 +107,7 @@ object Engine {
                 "Pending shailah" to timeline.pendingShailahs,
                 "Vest start" to timeline.vestStarts,
                 "Bedikah" to timeline.bedikahDates.entries,
+                "Day 1" to timeline.firstDays,
                 "Entry day" to timeline.entryDays.entries,
             ).flatMap { (name, list) -> list.map { "$name: $it" } }
         val apart =
@@ -235,25 +241,27 @@ object Engine {
                     ),
             bedikahFirst = timeline.checksAsked.firstOrNull { it.start <= now && now < it.end },
             missingBedikos =
-                cycle?.takeIf { inCycle }?.let { missingBedikos(it, timeline, settings, moment.dayDate) }.orEmpty(),
+                cycle?.takeIf { inCycle }?.let { missingBedikos(it, timeline, settings, moment, clock) }.orEmpty(),
             ravQuestions = timeline.ravQuestions(until = now),
             pendingShailah = timeline.waitingShailah(now),
             warnings = if (inCycle) timeline.flags.filter { it.at >= (cycle.hefsekAt ?: cycle.start) } else emptyList(),
         )
     }
 
-    /** The days of the seven before [today] with no bedikah in their time (Code of Jewish Family Purity, pp. 32-33). */
+    /** The days of the seven with no bedikah in their time, once that is over at [moment] (CJFP pp. 32-33). */
     private fun missingBedikos(
         cycle: Cycle,
         timeline: Timeline,
         settings: HalachicSettings,
-        today: LocalDate,
+        moment: HalachicMoment,
+        clock: HalachicClock,
     ): List<MissingBedikah> {
+        val now = clock.bedikahDate(moment.instant, moment.place, settings.separation, timeline.firstDays)
         val dates = timeline.bedikahDates.values
         val counted = dates.countedDays
         val uncounted = dates.uncountedDays
         return cycle.bedikahDays
-            .filter { it < today && it !in counted }
+            .filter { now.isPast(it) && it !in counted }
             // Raised where she is reminded of one, or one was recorded that does not count.
             .filter { it in uncounted || cycle.keptOn(it, settings.bedikos).isNotEmpty() }
             .map { date ->
@@ -265,12 +273,13 @@ object Engine {
                 val stays = needed && !missed && without == WithoutBedikah.NIGHT_STAYS
                 val madeUp = stays && dates.madeUpFor(date)
                 // That night or the day after it; once that is over, she is asked as about any other.
-                val checkFirst = stays && today == date.plusDays(1)
+                val checkFirst = stays && moment.dayDate == date.plusDays(1)
                 val asked = needed && asks && !missed && date !in uncounted && !checkFirst && !madeUp
                 val forRav =
                     needed && !asked && !checkFirst &&
                         (!asks || RavQuestion.MISSED_BEDIKAH_DAY in settings.askedEachTime)
                 val startsAgain = asked && without != WithoutBedikah.ADDS_A_DAY
+                val until = clock.bedikahEnd(date, moment.place, settings.separation, timeline.firstDays)
                 MissingBedikah(
                     cycle.bedikahDayNumber(date),
                     asked,
@@ -284,6 +293,7 @@ object Engine {
                             if (missed) date < cycle.sevenDays.first() else startsAgain,
                     checkFirst = checkFirst,
                     madeUp = madeUp,
+                    countedUntil = until.takeIf { it > clock.bedikahDeadline(date, moment.place) }?.roundedEarlier(),
                 )
             }
     }

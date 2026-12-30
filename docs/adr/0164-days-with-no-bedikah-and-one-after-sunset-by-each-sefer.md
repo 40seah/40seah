@@ -2,11 +2,11 @@
 
 - Status: Accepted
 - Date: 2026-12-29
-- Amends: [0147](0147-each-minhag-follows-its-own-sefer.md) and
-  [0150](0150-the-rulings-that-needed-a-calculation-of-their-own.md) (that a day 7 missed starts the seven days again for
+- Amends: [0086](0086-the-stricter-side-until-her-rav-answers.md) (that a day 7 missed starts the seven days again for
   Chabad and the Sephardi presets), [0162](0162-the-app-answers-for-each-minhag-and-leaves-no-rule-to-her-rav.md) (when
-  a missed day 7 adds a day for Chassidish) and [0143](0143-minhagim-in-groups-and-a-general-ashkenazi-one.md) (that
-  General Ashkenazi has the Chassidish answer on it)
+  a missed day 7 adds a day for Chassidish), [0074](0074-one-source-of-truth-for-every-calculation.md) (that a bedikah
+  counts only before its day's sunset) and [0128](0128-the-app-asks-when-it-was.md) (that one checked off after sunset is
+  saved at its usual time)
 
 ## Context
 
@@ -33,23 +33,31 @@ bedikos of the seven clean days the app was not as they rule. Each ruling, with 
 
   | Minhag | Value | Source |
   |---|---|---|
-  | General Sephardi | In bein hashmashos, 13.5 seasonal minutes after sunset (`COUNTS_FOR_13_AND_A_HALF_MINUTES`) | Pischei Taharah 196:5, p. תפ; Toras Hataharah p. רסג |
-  | R. Ovadia Yosef | Up to about an hour after sunset (`COUNTS_FOR_AN_HOUR`) | THK 13:37, p. קצו; TH 2, p. שלא |
-  | The others | Too late, as it was (`TOO_LATE`) | |
+  | General Sephardi | From day 2 on, in bein hashmashos, 13.5 seasonal minutes after sunset (`COUNTS_FROM_DAY_2_FOR_13_AND_A_HALF_MINUTES`) | Pischei Taharah 196:5, p. תפ; Toras Hataharah pp. רנה, רסג |
+  | R. Ovadia Yosef | On every day, up to about an hour after sunset (`COUNTS_FOR_AN_HOUR`) | THK 13:37, p. קצו; TH 2, p. שלא |
+  | The others | Too late, as it was (`TOO_LATE`) | Their cells: a bedikah the count needs has to be before sunset, and where their sefarim are lenient after the fact it is by a condition, such as a chacham's ruling or that she has immersed |
 
   - The bein hashmashos is the one a hefsek after sunset goes by (ADR 0150).
+  - **Not on day 1 for General Sephardi.** Both sefarim are lenient on a day 7 where day 1 was checked in its time, and
+    Toras Hataharah brings that bein hashmashos does not serve for day 1. R. Ovadia Yosef's ruling is on every day.
+    `Timeline.firstDays` has each day that stood as day 1, also one she missed.
   - R. Ovadia Yosef writes "about an hour". It is a seasonal hour, as his minutes for the hefsek are seasonal (TH 2, p.
     רפז).
 - **The deadline she is told stays sunset.** `bedikahDeadline`, the reminders and the usual time of a bedikah do not
-  move. `bedikahDate` alone reads the new rule, and `BedikahDate.tooLate` was `afterSunset`. While a bedikah still
-  counts, one she taps is saved at that moment and she is not asked when it was. The question about a missed day says
-  until when one counts.
+  move. In the engine `bedikahEnd` alone reads the new rule, and `BedikahDate.tooLate` was `afterSunset`. While a bedikah
+  still counts, one she taps is saved at that moment and she is not asked when it was.
+- **A day is raised as having no bedikah only once none can count for it,** and not from its sunset. The question then says
+  the time until which one counted (`MissingBedikah.countedUntil`).
+- **A bedikah that counts outweighs her answer that she missed the day,** in every minhag: she can answer, and check after
+  all while it is still time.
+- **A bedikah is of the day before only until the next day's may begin,** so in the far north, where the sun is back within
+  the hour, none is taken from the new day.
 - **Where her rav is to be asked each time about a missed bedikah,** the minhag's own answer stands until he answers,
   as it did for Chassidish.
 - `HalachicClock.seasonalMinutesAfterSunset` takes the place of `threeQuartersOfAMilAfterSunset`, and the minutes stand
   on the options.
 
-`SeparationTest`, `SephardiPresetsTest`, `BedikosCardTest` and the golden fixtures 42 and 150 to 155 test it.
+`SeparationTest`, `SephardiPresetsTest`, `BedikosCardTest` and the golden fixtures 42 and 150 to 157 test it.
 
 ## Consequences
 

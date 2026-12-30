@@ -2,7 +2,7 @@ preset/general-ashkenazi 16 0b17a6ce342dd2e54c9dc67a7095bc53dc43419d442293f13866
 preset/chassidish 16 2b05bb4eff9a62647fe3c8bb287c918802209af510f84d36b19aa6e9866ed0b0
 preset/chabad 16 9e3e40c39ed5a610c3e6209ac0639e222028f1921678504fc1bfb200810d3fb1
 preset/mordechai-willig 16 5a82932bc17cf928e66adcc75502ae42d07873f7363596909ea92cccad76ff48
-preset/shulchan-aruch 16 5f99874bd704be75c14678c3090a639c9af7b9d6ae170984e2199737f2e01b02
+preset/shulchan-aruch 16 90b46ece57f0a6c04d8882a93a39e6f6d1b46015bcda82396af540edf87bc96a
 preset/ovadia-yosef 16 69455724c54aab675791d5417f7a8cb5fe8551746ccf4dc69e57ff0384472769
 preset/mordechai-eliyahu 16 4ad8aa994163403cface002dab2a41a6a819cf6951abf131fe665a58ab6ad4b4
 preset/custom 16 499851d20f025ac9660abe9b2d0acf4e989c979602edcc83f9ce0c85415f2425
@@ -161,3 +161,5 @@ fixture/152-general-ashkenazi-day-seven-made-up-for-after-more-than-five-days 16
 fixture/153-general-sephardi-a-bedikah-in-bein-hashmashos-of-day-seven 16 3b53a386285b37fbb69e3a8af1d9ff96ae515d820d90891b164d99f8cfa4dc95
 fixture/154-ovadia-yosef-a-bedikah-within-an-hour-after-sunset-of-day-seven 16 a01728b8481ae0851db455620ec98b1ea299da588577075ca46b56b925f403bb
 fixture/155-general-sephardi-a-bedikah-after-bein-hashmashos-of-day-seven-is-too-late 16 3f2a694d831a7cc215cb6ca508c0eb7c8920528f45c970dcc3ba876f23fb0085
+fixture/156-custom-recount-a-missed-day-seven-starts-again-whatever-was-between 16 b7348b69d1242bf36ec787b54b50eca973ffb3ac492c272ba6f158e9820af5cf
+fixture/157-general-sephardi-a-bedikah-of-day-one-in-bein-hashmashos-is-too-late 16 055d0b9ced3bdbb04f7c575c66bcb48d612e84f71cd950293bdfee79a017a526

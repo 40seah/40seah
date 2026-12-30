@@ -356,10 +356,10 @@
     <string name="rule_separation_bedikah_after_sunset_short">Bedikah after sunset</string>
     <string name="option_too_late">Too late to count</string>
     <string name="option_too_late_short">Too late</string>
-    <string name="option_counts_for_13_and_a_half_minutes">Counts after the fact, up to 13.5 seasonal minutes after sunset</string>
-    <string name="option_counts_for_13_and_a_half_minutes_short">13.5 minutes</string>
+    <string name="option_counts_from_day_2_for_13_and_a_half_minutes">Counts after the fact from day 2 on, up to 13.5 seasonal minutes after sunset</string>
+    <string name="option_counts_from_day_2_for_13_and_a_half_minutes_short">Up to 13.5 min</string>
     <string name="option_counts_for_an_hour">Counts after the fact, up to a seasonal hour after sunset</string>
-    <string name="option_counts_for_an_hour_short">1 hour</string>
+    <string name="option_counts_for_an_hour_short">Up to 1 hour</string>
     <string name="option_sunrise">From sunrise</string>
     <string name="option_dawn">From dawn</string>
     <string name="rule_separation_missed_bedikah_day">Day 1 or 7 with no bedikah</string>
@@ -369,7 +369,7 @@
     <string name="option_add_a_day_if_checked_between">You are asked; if you missed it, a day is added. For day 7 with none entered on a day between, you count again</string>
     <string name="option_add_a_day_if_checked_between_short">Adds 1 day or 7</string>
     <string name="option_add_a_day_at_most_5_days_between">You are asked; if you missed it, a day is added. For day 7, if more than five days in a row had none entered, you count again</string>
-    <string name="option_add_a_day_at_most_5_days_between_short">1 day, 5-day limit</string>
+    <string name="option_add_a_day_at_most_5_days_between_short">7 more if 6 missed</string>
     <string name="status_bedikah_missing_asked">No bedikah recorded on day %1$s · did you check?</string>
     <string name="bedikah_before_sunrise">%1$s · before sunrise</string>
     <string name="bedikah_before_dawn">%1$s · before dawn</string>
@@ -410,8 +410,8 @@
     <string name="missing_bedikah_note">No bedikah is recorded for that day. Until you answer, the app takes it as done.</string>
     <string name="missing_bedikah_from_sunrise">Answer yes only for a bedikah between sunrise and sunset.</string>
     <string name="missing_bedikah_from_dawn">Answer yes only for a bedikah between dawn and sunset.</string>
-    <string name="missing_bedikah_counts_for_13_and_a_half_minutes">One up to 13.5 seasonal minutes after sunset counts too.</string>
-    <string name="missing_bedikah_counts_for_an_hour">One up to a seasonal hour after sunset counts too.</string>
+    <string name="missing_bedikah_from_sunrise_until">Answer yes only for a bedikah from sunrise until %1$s.</string>
+    <string name="missing_bedikah_from_dawn_until">Answer yes only for a bedikah from dawn until %1$s.</string>
     <string name="missing_bedikah_moves">If you missed it, mikvah night moves.</string>
     <string name="missing_bedikah_recount">If you missed it, the seven clean days start again.</string>
     <string name="missing_bedikah_recount_by_other_days">If you missed it, the seven clean days start again, going by the bedikos entered. If you made one on another day and did not enter it, enter it first, as it may change this.</string>
@@ -562,7 +562,7 @@
     <string name="rule_separation_hefsek_after_sunset">The day a hefsek after sunset counts for</string>
     <string name="rule_separation_hefsek_after_sunset_short">Hefsek after sunset</string>
     <string name="option_earlier_day_13_and_a_half_minutes">The day before, up to 13.5 seasonal minutes after sunset</string>
-    <string name="option_earlier_day_13_and_a_half_minutes_short">13.5 minutes</string>
+    <string name="option_earlier_day_13_and_a_half_minutes_short">Up to 13.5 min</string>
     <string name="option_day_5">Day 5 from the sighting</string>
     <string name="option_day_5_short">Day 5</string>
     <string name="option_day_4">Day 4 from the sighting</string>

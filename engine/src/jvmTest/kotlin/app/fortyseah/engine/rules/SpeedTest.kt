@@ -32,8 +32,15 @@ class SpeedTest {
             n++
         }
 
-        // The second counts every cycle she has had for each date.
-        for (preset in listOf(PresetId.CHASSIDISH, PresetId.MORDECHAI_WILLIG)) {
+        // The second counts every cycle she has had for each date, and by the others a bedikah may count after sunset.
+        val presets =
+            listOf(
+                PresetId.CHASSIDISH,
+                PresetId.MORDECHAI_WILLIG,
+                PresetId.SHULCHAN_ARUCH,
+                PresetId.OVADIA_YOSEF,
+            )
+        for (preset in presets) {
             assertQuick("$preset, 5 years, ${h.entries.size} entries ($n cycles)") {
                 Engine.computeTimeline(
                     h.entries,

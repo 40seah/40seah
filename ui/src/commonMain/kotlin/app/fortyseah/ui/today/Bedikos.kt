@@ -12,7 +12,6 @@ import app.fortyseah.design.text.timeText
 import app.fortyseah.design.theme.LineIcon
 import app.fortyseah.design.theme.LocalPalette
 import app.fortyseah.design.theme.color
-import app.fortyseah.engine.rules.BedikahAfterSunset
 import app.fortyseah.engine.rules.EntryType
 import app.fortyseah.engine.rules.MissingBedikah
 import app.fortyseah.engine.rules.SeparationRules
@@ -38,6 +37,7 @@ import app.fortyseah.ui.text.slotName
 import app.fortyseah.ui.text.textInPlace
 import app.fortyseah.ui.text.typeName
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -134,12 +134,13 @@ fun BedikahWeekScreen(
 
 /**
  * Asks whether she checked on a day of the seven days with no bedikah recorded; null when she does not answer. Its
- * note says when a bedikah counts and what a missed one does, by [rules].
+ * note says when a bedikah counts, by [rules], on the clock of [tz], and what a missed one does.
  */
 @Composable
 fun MissingBedikahDialog(
     missing: MissingBedikah,
     rules: SeparationRules,
+    tz: TimeZone,
     onDone: (Boolean?) -> Unit,
 ) = ChoiceDialog<Boolean?>(
     stringResource(Res.string.missing_bedikah_title, missing.day),
@@ -149,12 +150,12 @@ fun MissingBedikahDialog(
     ),
     null,
     note =
-        listOfNotNull(
+        listOf(
             stringResource(Res.string.missing_bedikah_note),
-            stringResource(textNamed("missing_bedikah_from_${rules.bedikahFrom.name.lowercase()}")),
-            rules.bedikahAfterSunset
-                .takeUnless { it == BedikahAfterSunset.TOO_LATE }
-                ?.let { stringResource(textNamed("missing_bedikah_${it.name.lowercase()}")) },
+            "missing_bedikah_from_${rules.bedikahFrom.name.lowercase()}".let { from ->
+                missing.countedUntil?.let { stringResource(textNamed("${from}_until"), timeText(it, tz)) }
+                    ?: stringResource(textNamed(from))
+            },
             stringResource(
                 when {
                     !missing.startsAgain -> Res.string.missing_bedikah_moves

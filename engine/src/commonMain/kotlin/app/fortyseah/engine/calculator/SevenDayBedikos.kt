@@ -22,42 +22,60 @@ internal class SevenDayBedikos(
     private val sep: SeparationRules,
     private val entries: List<Entry>,
     /** The onah of the latest entry she made, estimates left out. */
-    entered: OnahSlot?,
+    private val entered: OnahSlot?,
     private val flags: MutableSet<Flag>,
 ) {
+    /** Each day taken as day 1 so far ([startOn]). */
+    val firstDays: Set<LocalDate> get() = taken
+    private val taken = mutableSetOf<LocalDate>()
+
     /** Each bedikah entry's day, by [SeparationRules]. */
-    val dates: Map<String, BedikahDate> = clock.bedikahDates(entries, sep)
+    var dates: Map<String, BedikahDate> = clock.bedikahDates(entries, sep, firstDays)
+        private set
+
+    private var countedDays: Set<LocalDate> = dates.values.countedDays
 
     /**
      * Days already over (an entry was made on a later Hebrew day) whose recorded bedikos all count for no day, too
      * early or late, where [SeparationRules.missedBedikahDay] asks her: missed too, but no night that stays moves.
      */
-    val overUncounted: Set<LocalDate> =
-        if (sep.missedBedikahDay.asksHer) {
-            val over = entered?.dayDate
-            dates.values.uncountedDays.filterTo(mutableSetOf()) { over != null && it < over }
+    var overUncounted: Set<LocalDate> = uncountedBefore(entered?.dayDate)
+        private set
+
+    private val answeredMissed: Set<LocalDate> =
+        if (sep.missedBedikahDay.asksHer) clock.missedBedikahDates(entries) else emptySet()
+
+    private fun uncountedBefore(over: LocalDate?): Set<LocalDate> =
+        if (over != null && sep.missedBedikahDay.asksHer) {
+            dates.values.uncountedDays.filterTo(mutableSetOf()) { it < over }
         } else {
             emptySet()
         }
 
-    /** Days of the seven days she said she did not check on, where the setting asks her. */
-    val saidMissed: Set<LocalDate> =
-        if (sep.missedBedikahDay.asksHer) clock.missedBedikahDates(entries) else emptySet()
+    /** Whether she said she did not check on [date], where the setting asks her, and made none that counts since. */
+    fun saidMissed(date: LocalDate): Boolean = date in answeredMissed && date !in countedDays
 
-    /** The days that count as missed: [saidMissed] and [overUncounted]. */
-    val missedDays: Set<LocalDate> = saidMissed + overUncounted
+    /** Whether [date] counts as missed: [saidMissed] or [overUncounted]. */
+    fun isMissed(date: LocalDate): Boolean = date in overUncounted || saidMissed(date)
+
+    /** Takes [date] as day 1, whose bedikah can end sooner ([app.fortyseah.engine.rules.bedikahEnd]). */
+    fun startOn(date: LocalDate) {
+        if (!taken.add(date) || sep.bedikahAfterSunset.run { dayOneMinutes == seasonalMinutes }) return
+        dates += clock.bedikahDates(entries.filter { dates[it.id]?.date == date }, sep, firstDays)
+        countedDays = dates.values.countedDays
+        overUncounted = uncountedBefore(entered?.dayDate)
+    }
 
     /** A bedikah of the seven days after dawn but before sunrise, which counts for no day by the setting. */
     fun flagBeforeSunrise(cycles: List<Cycle>) {
         if (sep.bedikahFrom != BedikahFrom.SUNRISE) return
-        val fromDawn = clock.bedikahDates(entries, sep.copy(bedikahFrom = BedikahFrom.DAWN))
+        val fromDawn = clock.bedikahDates(entries, sep.copy(bedikahFrom = BedikahFrom.DAWN), firstDays)
         // Only where the day has no bedikah that counts, and the count needs one: then the question changes it.
-        val counted = dates.values.countedDays
         for (e in entries) {
             val fromSunrise = dates[e.id] ?: continue
             // Not for a count a sighting cancelled. It is recorded, so raised whatever she ticks.
             val needed = cycles.any { !it.endedBySighting && it.countNeedsBedikah(fromSunrise.date) }
-            if (!needed || fromSunrise.date in counted || fromSunrise.tooEarly == null) continue
+            if (!needed || fromSunrise.date in countedDays || fromSunrise.tooEarly == null) continue
             if (fromDawn.getValue(e.id).tooEarly == null) {
                 flags += Flag.ask(RavQuestion.BEDIKAH_BEFORE_SUNRISE, e.at, e.id)
             }

@@ -291,14 +291,25 @@ class TabsScreenshotTest : ScreenshotTests() {
         }
     }
 
-    /** The question about a missed day 7, at its longest: the seven days start again but for a bedikah of another day. */
+    /**
+     * The question about a missed day 7, at its longest: by a minhag that counts a bedikah for a while after sunset, and
+     * the seven days start again but for a bedikah of another day.
+     */
     private fun missedBedikahShots(
         suffix: String,
         rtl: Boolean,
     ) {
         val missing =
-            MissingBedikah(7, asked = true, LocalDate(2027, 1, 14), startsAgain = true, byOtherDays = true)
-        val dialog = @Composable { MissingBedikahDialog(missing, Presets.of(PresetId.GENERAL_ASHKENAZI).separation) {} }
+            MissingBedikah(
+                7,
+                asked = true,
+                LocalDate(2027, 1, 14),
+                startsAgain = true,
+                byOtherDays = true,
+                countedUntil = LocalDate(2027, 1, 14).at(17, 38),
+            )
+        val rules = Presets.of(PresetId.OVADIA_YOSEF).separation
+        val dialog = @Composable { MissingBedikahDialog(missing, rules, brooklyn.timeZone) {} }
         val opened = { scene: ImageComposeScene -> scene.settle(0) }
         drawnWhole("missed-bedikah-large-$suffix", TestWindow.TINY, rtl, LARGEST_FONT, open = opened, content = dialog)
         lightAndDark("missed-bedikah-$suffix", rtl, frames = SETTLING_FRAMES, content = dialog)

@@ -70,7 +70,7 @@ fun HalachicClock.hefsekDate(
 ): LocalDate {
     val meant = moment.meantDate(EntryType.HEFSEK)
     if (meant == moment.dayDate) return meant
-    val until = sep.hefsekAfterSunset.seasonalMinutes?.let { seasonalMinutesAfterSunset(it, meant, moment.place) }
+    val until = afterSunset(sep.hefsekAfterSunset.seasonalMinutes, meant, moment.place)
     val countsForMeant = until != null && moment.instant <= until && earliest().let { it == null || meant >= it }
     return if (countsForMeant) meant else moment.dayDate
 }
@@ -115,6 +115,13 @@ fun HalachicClock.meantDate(
 fun HalachicMoment.meantDate(type: EntryType): LocalDate =
     if (type == EntryType.HEFSEK) slot.startDate else dayDate.eveningBefore()
 
+/** The moment so many [seasonalMinutes] after the sunset of [date]; null for none, or where the sun does not set. */
+private fun HalachicClock.afterSunset(
+    seasonalMinutes: Double?,
+    date: LocalDate,
+    place: Place,
+): Instant? = seasonalMinutes?.let { seasonalMinutesAfterSunset(it, date, place) }
+
 /** The day of the seven days a bedikah is for, and whether it came after that day's sunset and too late to count. */
 data class BedikahDate(
     val date: LocalDate,
@@ -124,6 +131,9 @@ data class BedikahDate(
 ) {
     /** Neither too late nor before the day's bedikah may begin. */
     val counts: Boolean get() = !tooLate && tooEarly == null
+
+    /** Whether one made at the moment of this one is too late to count for [day]. */
+    fun isPast(day: LocalDate): Boolean = day < date || (day == date && tooLate)
 }
 
 /** A day's bedikah is done by its sunset (Shulchan Aruch, Yoreh De'ah 196:4). */
@@ -133,30 +143,41 @@ fun HalachicClock.bedikahDeadline(
     place: Place,
 ): Instant = boundaries(date, place).sunset
 
-/** Until when a bedikah of [date] at [place] counts, after the fact too, by [after]: its deadline or a while more. */
-private fun HalachicClock.bedikahEnd(
+/**
+ * Until when a bedikah of [date] at [place] counts, after the fact too, by [sep]: its deadline or a while more, which
+ * some give to no day 1. [firstDays] are the days that stood as day 1.
+ */
+@EngineOnly
+fun HalachicClock.bedikahEnd(
     date: LocalDate,
     place: Place,
-    after: BedikahAfterSunset,
-): Instant = after.seasonalMinutes?.let { seasonalMinutesAfterSunset(it, date, place) } ?: bedikahDeadline(date, place)
+    sep: SeparationRules,
+    firstDays: Set<LocalDate>,
+): Instant {
+    val minutes = sep.bedikahAfterSunset.run { if (date in firstDays) dayOneMinutes else seasonalMinutes }
+    return afterSunset(minutes, date, place) ?: bedikahDeadline(date, place)
+}
 
 /**
- * A bedikah at [at] is for the [dayInProgress], or the day before while it still counts for that one after 12 AM. By
- * [sep] it counts from sunrise or dawn until [bedikahEnd].
+ * A bedikah at [at] is for the [dayInProgress], or before that day's may begin, for the day before while it still
+ * counts for it. By [sep] it counts from sunrise or dawn until [bedikahEnd].
  */
 @EngineOnly
 fun HalachicClock.bedikahDate(
     at: Instant,
     place: Place,
     sep: SeparationRules,
+    firstDays: Set<LocalDate>,
 ): BedikahDate {
-    val now = dayInProgress(at, place)
-    val date = now.plusDays(-1).takeIf { at < bedikahEnd(it, place, sep.bedikahAfterSunset) } ?: now
-    return BedikahDate(
-        date,
-        tooLate = at >= bedikahEnd(date, place, sep.bedikahAfterSunset),
-        tooEarly = sep.bedikahFrom.takeIf { at < bedikahStart(date, place, it) },
-    )
+    val date = dayInProgress(at, place)
+    val dayBefore = date.plusDays(-1)
+    val tooEarly = at < bedikahStart(date, place, sep.bedikahFrom)
+    if (tooEarly && at < bedikahEnd(dayBefore, place, sep, firstDays)) {
+        return BedikahDate(dayBefore, tooLate = false, tooEarly = null)
+    }
+    // Its sunset first: it is kept from one bedikah to the next, and the while after it is not.
+    val tooLate = at >= bedikahDeadline(date, place) && at >= bedikahEnd(date, place, sep, firstDays)
+    return BedikahDate(date, tooLate, sep.bedikahFrom.takeIf { tooEarly })
 }
 
 /** When a bedikah of [date] at [place] may begin, by [from]: sunrise or dawn. */
@@ -204,10 +225,11 @@ val Collection<BedikahDate>.uncountedDays: Set<LocalDate> get() = mapTo(mutableS
 internal fun HalachicClock.bedikahDates(
     entries: List<Entry>,
     sep: SeparationRules,
+    firstDays: Set<LocalDate>,
 ): Map<String, BedikahDate> =
     entries
         .filter { it.isBedikah || it.asksAboutBedikah(ShailahOutcome.PENDING) }
-        .associate { it.id to bedikahDate(it.at, it.place, sep) }
+        .associate { it.id to bedikahDate(it.at, it.place, sep, firstDays) }
 
 /**
  * Whether the day of a sighting at [moment] is in doubt, so that the later one counts: in all of bein hashmashos, or
@@ -246,14 +268,11 @@ fun SeparationRules.withoutBedikahOn(
             WithoutBedikah.ADDS_A_DAY
         }
 
-        MissedBedikahDay.ADD_A_DAY_IF_CHECKED_BETWEEN -> {
-            if (date == first || between.isNotEmpty()) WithoutBedikah.ADDS_A_DAY else WithoutBedikah.STARTS_AGAIN
-        }
-
-        MissedBedikahDay.ADD_A_DAY_AT_MOST_5_DAYS_BETWEEN -> {
+        MissedBedikahDay.ADD_A_DAY_IF_CHECKED_BETWEEN, MissedBedikahDay.ADD_A_DAY_AT_MOST_5_DAYS_BETWEEN -> {
             // The next bedikah is on the day after [date] at the soonest.
-            val since = date.plusDays(-checkNotNull(missedBedikahDay.daysBetween))
-            if (date == first || between.any { it >= since }) WithoutBedikah.ADDS_A_DAY else WithoutBedikah.STARTS_AGAIN
+            val since = missedBedikahDay.daysBetween?.let { date.plusDays(-it) }
+            val joins = date == first || between.any { since == null || it >= since }
+            if (joins) WithoutBedikah.ADDS_A_DAY else WithoutBedikah.STARTS_AGAIN
         }
 
         MissedBedikahDay.RECOUNT, MissedBedikahDay.RECOUNT_UNLESS_CHECKED_WITHIN_5_DAYS, MissedBedikahDay.ASK_RAV -> {
@@ -269,7 +288,7 @@ fun SeparationRules.withoutBedikahOn(
     }
 }
 
-/** She checked after [date], a last day she missed, in the night after it or on the day after, until its sunset. */
+/** She checked after [date], a last day she missed, in the night after it or on the day after, while one counts. */
 @EngineOnly
 fun Collection<BedikahDate>.madeUpFor(date: LocalDate): Boolean =
     any { it.date == (if (it.tooLate) date else date.plusDays(1)) }
@@ -760,6 +779,8 @@ data class Timeline(
     val vestStarts: List<VestStart> = emptyList(),
     /** Each bedikah entry's day, by id, whatever the range ([bedikahDates]). */
     val bedikahDates: Map<String, BedikahDate> = emptyMap(),
+    /** Each day that stood as day 1 of seven days, also one she missed, whatever the range. */
+    val firstDays: Set<LocalDate> = emptySet(),
     /**
      * What each hefsek, mikvah and entry that counts as a sighting counts for, by id, whatever the range; null where it
      * does not count.

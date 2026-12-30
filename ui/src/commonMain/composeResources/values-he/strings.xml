@@ -352,8 +352,8 @@
     <string name="rule_separation_bedikah_after_sunset_short">בדיקה אחרי השקיעה</string>
     <string name="option_too_late">מאוחרת מדי ואינה עולה</string>
     <string name="option_too_late_short">מאוחרת מדי</string>
-    <string name="option_counts_for_13_and_a_half_minutes">עולה בדיעבד, עד 13.5 דקות זמניות אחרי השקיעה</string>
-    <string name="option_counts_for_13_and_a_half_minutes_short">עד 13.5 דקות</string>
+    <string name="option_counts_from_day_2_for_13_and_a_half_minutes">עולה בדיעבד מיום ב׳ והלאה, עד 13.5 דקות זמניות אחרי השקיעה</string>
+    <string name="option_counts_from_day_2_for_13_and_a_half_minutes_short">עד 13.5 דקות</string>
     <string name="option_counts_for_an_hour">עולה בדיעבד, עד שעה זמנית אחרי השקיעה</string>
     <string name="option_counts_for_an_hour_short">עד שעה</string>
     <string name="option_sunrise">מהנץ החמה</string>
@@ -365,7 +365,7 @@
     <string name="option_add_a_day_if_checked_between">שואלים אותך; אם לא בדקת, מוסיפים יום. ביום ז׳, אם לא נרשמה בדיקה בימים שבינתיים, חוזרים וסופרים</string>
     <string name="option_add_a_day_if_checked_between_short">יום נוסף או 7</string>
     <string name="option_add_a_day_at_most_5_days_between">שואלים אותך; אם לא בדקת, מוסיפים יום. ביום ז׳, אם עברו יותר מחמישה ימים רצופים בלי בדיקה רשומה, חוזרים וסופרים</string>
-    <string name="option_add_a_day_at_most_5_days_between_short">יום נוסף, עד 5 ימים</string>
+    <string name="option_add_a_day_at_most_5_days_between_short">עוד 7 אם חסרו 6</string>
     <string name="status_bedikah_missing_asked">לא נרשמה בדיקה ביום %1$s · האם בדקת?</string>
     <string name="bedikah_before_sunrise">%1$s · לפני הנץ החמה</string>
     <string name="bedikah_before_dawn">%1$s · לפני עלות השחר</string>
@@ -406,8 +406,8 @@
     <string name="missing_bedikah_note">לא נרשמה בדיקה ביום זה. עד שתענו, האפליקציה מניחה שהבדיקה נעשתה.</string>
     <string name="missing_bedikah_from_sunrise">ענו "כן" רק על בדיקה שנעשתה בין הנץ החמה לשקיעה.</string>
     <string name="missing_bedikah_from_dawn">ענו "כן" רק על בדיקה שנעשתה בין עלות השחר לשקיעה.</string>
-    <string name="missing_bedikah_counts_for_13_and_a_half_minutes">גם בדיקה עד 13.5 דקות זמניות אחרי השקיעה עולה.</string>
-    <string name="missing_bedikah_counts_for_an_hour">גם בדיקה עד שעה זמנית אחרי השקיעה עולה.</string>
+    <string name="missing_bedikah_from_sunrise_until">ענו "כן" רק על בדיקה שנעשתה מהנץ החמה עד %1$s.</string>
+    <string name="missing_bedikah_from_dawn_until">ענו "כן" רק על בדיקה שנעשתה מעלות השחר עד %1$s.</string>
     <string name="missing_bedikah_moves">אם לא נעשתה בדיקה, ליל הטבילה נדחה.</string>
     <string name="missing_bedikah_recount">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש.</string>
     <string name="missing_bedikah_recount_by_other_days">אם לא נעשתה בדיקה, ספירת שבעה נקיים מתחילה מחדש, לפי הבדיקות שנרשמו. אם נעשתה בדיקה ביום אחר ולא נרשמה, רשמו אותה קודם, כי היא עשויה לשנות זאת.</string>

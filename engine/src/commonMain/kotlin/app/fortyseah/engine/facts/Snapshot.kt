@@ -180,7 +180,7 @@ class Snapshot internal constructor(
 
     /** A bedikah made now, for the day in progress. */
     private val bedikahNow: BedikahDate by lazy {
-        clock.bedikahDate(now, place, settings.separation)
+        clock.bedikahDate(now, place, settings.separation, timeline.firstDays)
     }
 
     /** The day a bedikah checked off now is of: the one in progress, or the day before until its bedikah may begin. */
@@ -258,8 +258,7 @@ class Snapshot internal constructor(
     fun bedikahDeadline(date: LocalDate): Instant = clock.bedikahDeadline(date, place)
 
     /** Whether it is too late now for a bedikah of [date] to count, by her minhag: at its sunset, or some time after it. */
-    fun bedikahOver(date: LocalDate): Boolean =
-        date < bedikahNow.date || (date == bedikahNow.date && bedikahNow.tooLate)
+    fun bedikahOver(date: LocalDate): Boolean = bedikahNow.isPast(date)
 
     /** The day the bedikah entry [entryId] is for; null for an entry that is no bedikah. */
     fun bedikahDayOf(entryId: String): LocalDate? = timeline.bedikahDates[entryId]?.date

@@ -1420,6 +1420,29 @@ class AppModelTest {
     }
 
     @Test
+    fun aBedikahThatStillCountsAfterSunsetIsSavedAtItsOwnTime() {
+        // Synthetic: ten minutes after the sunset of Tuesday Dec 8, day 5, which both Sephardi presets still count.
+        store.add(sampleSeparation())
+        val tuesday = LocalDate(2026, 12, 8)
+        now = model.calendar.sunset(tuesday, brooklyn) + 10.minutes
+        for (preset in listOf(PresetId.SHULCHAN_ARUCH, PresetId.OVADIA_YOSEF)) {
+            model.settings.choosePreset(preset)
+            // The count line is of Wednesday already, so Today says which day the bedikos are of.
+            assertEquals(tuesday, assertNotNull(model.calendar.today(now)).endedDay?.date, preset.key)
+            model.bedikos.checkOff(BedikahSlot.OfDay(2), tuesday)
+            assertEquals(now, model.waiting.at, preset.key)
+            store.entries.delete(model.waiting.id)
+            model.bedikos.askAboutBedikah(model.bedikos.bedikahDays(now).last())
+            assertEquals(Known to now, model.entry.draft?.run { asked to at }, preset.key)
+            model.entry.cancel()
+            model.entry.press(Action.SIGHTING)
+            model.entry.pickType(EntryType.BEDIKAH)
+            assertEquals(Known to now, model.entry.draft?.run { asked to at }, preset.key)
+            model.entry.cancel()
+        }
+    }
+
+    @Test
     fun aBedikahCheckedOffAtNightMovesNothingInAnyPreset() {
         // Synthetic: day 1 is Monday Dec 7 and day 7 Sunday Dec 13.
         val separated = sampleSeparation("2026-12-06T15:00")

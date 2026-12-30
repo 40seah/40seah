@@ -188,7 +188,7 @@ class CalendarModel internal constructor(
             inSevenDays = today.sevenDay != null,
             endedDay =
                 today.sevenDay?.takeIf { day ->
-                    snapshot.bedikahOver(day.date) && ticks.all { it.slot in DAY_SLOTS }
+                    now >= snapshot.bedikahDeadline(day.date) && ticks.all { it.slot in DAY_SLOTS }
                 },
         )
     }

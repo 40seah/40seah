@@ -65,6 +65,10 @@ class SeparationTest {
 
     private fun Timeline.lastOfSeven() = cycles.single().sevenDays.last()
 
+    /** The seven days of this history's one cycle, which is in January 2027. */
+    private fun History.sevenDays(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
+        timeline("2027-01-01", "2027-01-31", settings).cycles.single().sevenDays
+
     @Test
     fun aWholeCycleRunsNiddahSevenDaysBeforeMikvahAndPermitted() {
         val h = History()
@@ -441,7 +445,7 @@ class SeparationTest {
             h.status("2027-01-10T12:00", REMINDED).missingBedikah,
         )
         assertEquals(
-            MissingBedikah(2, asked = false, LocalDate(2027, 1, 9)),
+            MissingBedikah(2, asked = false, LocalDate(2027, 1, 9), countedUntil = h.at("2027-01-09T16:57")),
             h
                 .status(
                     "2027-01-10T12:00",
@@ -519,7 +523,7 @@ class SeparationTest {
     }
 
     @Test
-    fun aBedikahAfterSunsetCountsForNoDay() {
+    fun aBedikahAfterSunsetCountsForNoDayUnderTheChassidishPreset() {
         // Synthetic. Checked off on day 6 at 5:05 PM, after its sunset: too late for day 6, and not day 7's either.
         val h =
             History().apply {
@@ -569,13 +573,7 @@ class SeparationTest {
         val night = earlyDayOne("03:00")
         PresetId.bases.map { Presets.of(it).copy(bedikos = EVERY_BEDIKAH) }.forEach { settings ->
             assertNull(h.status("2027-01-08T12:00", settings).missingBedikah, settings.preset.key)
-            val day1 =
-                h
-                    .timeline(settings, LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
-                    .cycles
-                    .single()
-                    .sevenDays
-            assertEquals(LocalDate(2027, 1, 8), day1.first(), settings.preset.key)
+            assertEquals(LocalDate(2027, 1, 8), h.sevenDays(settings).first(), settings.preset.key)
             val missing = assertNotNull(night.status("2027-01-09T12:00", settings).missingBedikah, settings.preset.key)
             assertEquals(1, missing.day)
         }
@@ -683,35 +681,28 @@ class SeparationTest {
                 sighting("2027-01-03T10:00")
                 hefsek("2027-01-07T15:00")
             }
-
-        fun days(settings: HalachicSettings = Presets.of(PresetId.CHASSIDISH)) =
-            h
-                .timeline(settings, LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
-                .cycles
-                .single()
-                .sevenDays
         // She says she missed day 1: the count starts a day later (BB 16:1).
         h.add(EntryType.MISSED_BEDIKAH, "2027-01-08T12:00")
-        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 15)).toList(), days())
+        assertEquals((LocalDate(2027, 1, 9)..LocalDate(2027, 1, 15)).toList(), h.sevenDays())
         // And day 7, with none between: seven new days (BB 16, Shaar Habayis s.k. ד*, p. קצח).
         h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T12:00")
         val anew = (LocalDate(2027, 1, 16)..LocalDate(2027, 1, 22)).toList()
-        assertEquals(anew, days())
+        assertEquals(anew, h.sevenDays())
         // With one between, one more day, its last (BB 16:2).
         h.bedikah("2027-01-11T09:00")
         // The missed day 7 is made up for by 16 January, and is not one of the seven.
         val oneMore = (LocalDate(2027, 1, 9)..LocalDate(2027, 1, 14)).toList() + LocalDate(2027, 1, 16)
-        assertEquals(oneMore, days())
+        assertEquals(oneMore, h.sevenDays())
         // So the day she makes it up on is day 7 of 7, not day 8.
         assertEquals(7, h.status("2027-01-16T12:00").sevenDaysDay)
         // The same by Chabad (TK 17:11), the Sephardi presets (Pischei Taharah, pp. תפב to תפג) and R. Ovadia (THK 13:40).
         listOf(PresetId.CHABAD, PresetId.SHULCHAN_ARUCH, PresetId.OVADIA_YOSEF).forEach {
-            assertEquals(oneMore, days(Presets.of(it)), it.key)
+            assertEquals(oneMore, h.sevenDays(Presets.of(it)), it.key)
         }
         // By the stricter option of Custom a missed day 7 starts the seven days again whatever was between.
-        assertEquals(anew, days(customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.RECOUNT) }))
+        assertEquals(anew, h.sevenDays(customSeparation { it.copy(missedBedikahDay = MissedBedikahDay.RECOUNT) }))
         // By the lenient option her answer changes nothing.
-        assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 14)).toList(), days(askRav))
+        assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 14)).toList(), h.sevenDays(askRav))
     }
 
     @Test
@@ -727,11 +718,7 @@ class SeparationTest {
         ): List<LocalDate> {
             val h = sevenDaysCheckedOn("${day(1)}", "${day(between)}", "${day(next)}")
             (7..<next).forEach { h.add(EntryType.MISSED_BEDIKAH, "${day(it)}T12:00") }
-            return h
-                .timeline(settings, LocalDate(2027, 1, 1), LocalDate(2027, 1, 31))
-                .cycles
-                .single()
-                .sevenDays
+            return h.sevenDays(settings)
         }
 
         fun joined(next: Int) = (day(1)..day(6)).toList() + day(next)
@@ -767,8 +754,8 @@ class SeparationTest {
                 after?.let { startingClock.seasonalMinutesAfterSunset(it, daySeven, brooklyn)!! } ?: sunset(daySeven)
             for ((at, counts) in listOf(end - 1.seconds to true, end to false)) {
                 val h = sevenDaysCheckedOn("2027-01-09")
-                h.entries += Entry("late", EntryType.BEDIKAH, at, brooklyn)
-                val date = h.timeline("2027-01-01", "2027-01-31", settings).bedikahDates.getValue("late")
+                val late = h.add(EntryType.BEDIKAH, at)
+                val date = h.timeline("2027-01-01", "2027-01-31", settings).bedikahDates.getValue(late.id)
                 assertEquals(BedikahDate(daySeven, tooLate = !counts, tooEarly = null), date, "${preset.key} at $at")
                 // What she is told when she taps it then goes by the same.
                 val snapshot = Engine.snapshot(h.entries, settings, brooklyn, at)
@@ -778,11 +765,70 @@ class SeparationTest {
     }
 
     @Test
+    fun aBedikahOfDayOneAfterSunsetCountsOnlyWhereHerSeferSaysSoOfEveryDay() {
+        // Synthetic: day 1, 9 January 2027, checked in bein hashmashos alone, and day 7 by day. Toras Hataharah p. רסג
+        // is lenient on day 7 where day 1 was checked in its time; THK 13:37 is on every day.
+        val dayOne = LocalDate(2027, 1, 9)
+        val h = sevenDaysCheckedOn("2027-01-15").apply { add(EntryType.BEDIKAH, sunset(dayOne) + 5.minutes) }
+        val firstDays = PresetId.bases.filter { h.sevenDays(Presets.of(it)).first() == dayOne }
+        assertEquals(listOf(PresetId.OVADIA_YOSEF), firstDays)
+        // The day after is day 1 then, and one in its bein hashmashos counts for it no more than for the first.
+        h.add(EntryType.BEDIKAH, sunset(dayOne.plusDays(1)) + 5.minutes)
+        assertEquals(dayOne.plusDays(2), h.sevenDays(Presets.of(PresetId.SHULCHAN_ARUCH)).first())
+    }
+
+    @Test
+    fun noDayIsAskedAboutWhileItsBedikahStillCounts() {
+        // Synthetic: day 7, 15 January 2027, with none so far.
+        val daySeven = LocalDate(2027, 1, 15)
+        val h = sevenDaysCheckedOn("2027-01-09")
+        for ((preset, minutes) in mapOf(PresetId.SHULCHAN_ARUCH to 13.5, PresetId.OVADIA_YOSEF to 60.0)) {
+            val settings = Presets.of(preset).copy(bedikos = EVERY_BEDIKAH)
+            val end = startingClock.seasonalMinutesAfterSunset(minutes, daySeven, brooklyn)!!
+
+            fun asked(at: Instant) = h.status(at, settings).missingBedikos.lastOrNull { it.date == daySeven }
+            assertNull(asked(sunset(daySeven) + 2.minutes), preset.key)
+            assertNull(asked(end - 1.seconds), preset.key)
+            val until = assertNotNull(asked(end), preset.key).countedUntil
+            assertTrue(until != null && until <= end && until > end - 1.minutes, preset.key)
+        }
+        val asked = h.status(sunset(daySeven), REMINDED).missingBedikos.last()
+        assertEquals(daySeven to null, asked.date to asked.countedUntil)
+    }
+
+    @Test
+    fun aBedikahThatCountsOutweighsHerAnswerThatSheMissedTheDay() {
+        // Synthetic: she says that afternoon that she missed day 7, then checks in its time.
+        val h = sevenDaysCheckedOn("2027-01-09", "2027-01-12")
+        h.add(EntryType.MISSED_BEDIKAH, "2027-01-15T14:00")
+        val dayAdded = PresetId.bases.filter { h.sevenDays(Presets.of(it)).last() != LocalDate(2027, 1, 15) }
+        assertTrue(dayAdded.isNotEmpty())
+        h.bedikah("2027-01-15T15:00")
+        for (preset in dayAdded) {
+            assertEquals(LocalDate(2027, 1, 15), h.sevenDays(Presets.of(preset)).last(), preset.key)
+        }
+    }
+
+    @Test
+    fun noBedikahAfterTheNextDaysMayBeginIsOfTheDayBeforeIt() {
+        // Synthetic. In Naryan-Mar the sun rises for 28 May 2026 before 12 AM, well within an hour of its setting.
+        val h =
+            History(TestPlaces.naryanMar).apply {
+                sighting("2026-05-19T10:00")
+                hefsek("2026-05-24T15:00")
+            }
+        val early = h.bedikah("2026-05-28T00:10")
+        val dates = h.timeline("2026-05-15", "2026-06-10", Presets.of(PresetId.OVADIA_YOSEF)).bedikahDates
+        assertEquals(BedikahDate(LocalDate(2026, 5, 28), tooLate = false, tooEarly = null), dates[early.id])
+    }
+
+    @Test
     fun aBedikahAfterMidnightThatStillCountsIsOfTheDayBeforeIt() {
         // Synthetic. In Fairbanks the sun sets on 17 June 2026 at about 12:45 AM.
         val h = lateSunsetSeparation()
         val late = h.bedikah("2026-06-18T01:10")
-        val dates = h.timeline("2026-06-01", "2026-06-30", Presets.of(PresetId.OVADIA_YOSEF)).bedikahDates
+        val anHour = customSeparation { it.copy(bedikahAfterSunset = BedikahAfterSunset.COUNTS_FOR_AN_HOUR) }
+        val dates = h.timeline("2026-06-01", "2026-06-30", anHour).bedikahDates
         assertEquals(BedikahDate(LocalDate(2026, 6, 17), tooLate = false, tooEarly = null), dates[late.id])
     }
 
@@ -977,13 +1023,8 @@ class SeparationTest {
             MissingBedikah(3, asked = false, LocalDate(2027, 1, 10)),
             h.status("2027-01-15T12:00", REMINDED).missingBedikah,
         )
-        val days =
-            h
-                .timeline("2027-01-01", "2027-01-31")
-                .cycles
-                .single()
-                .sevenDays
-        assertEquals((LocalDate(2027, 1, 8)..LocalDate(2027, 1, 13)).toList() + LocalDate(2027, 1, 15), days)
+        val days = (LocalDate(2027, 1, 8)..LocalDate(2027, 1, 13)).toList() + LocalDate(2027, 1, 15)
+        assertEquals(days, h.sevenDays())
         assertEquals(
             MissingBedikah(3, asked = false, LocalDate(2027, 1, 10)),
             h.status("2027-01-11T12:00", REMINDED).missingBedikah,
