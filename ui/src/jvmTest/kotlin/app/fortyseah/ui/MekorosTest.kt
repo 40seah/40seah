@@ -69,7 +69,7 @@ class MekorosTest : ScreenshotTests() {
 
     @Test
     fun aValueOfHersNoMinhagHasIsStillShown() {
-        val kavua = SettingsCodec.rule("vestos.vest-kavua")
+        val kavua = SettingsCodec.rule(undisputed.key)
         val (option, holders) = psakim(kavua, kavua.with(Presets.custom(), "kavua-not-kept")).single { it.isHers }
         assertEquals("kavua-not-kept", option)
         assertEquals(emptyList(), holders)
@@ -77,9 +77,9 @@ class MekorosTest : ScreenshotTests() {
         assertTrue(model.settings.setRule(kavua.key, option))
         model.assertShown(
             listOf(string(Res.string.mekoros_yours, string(optionLabel(option))), string(Res.string.settings_custom)),
-            Card.Halacha(kavua.key),
+            undisputed,
         )
-        lightAndDark("mekoros-custom") { SettingCard(Card.Halacha(kavua.key), model, NoPlatform) }
+        lightAndDark("mekoros-custom") { SettingCard(undisputed, model, NoPlatform) }
     }
 
     @Test
@@ -118,7 +118,7 @@ class MekorosTest : ScreenshotTests() {
             val ruled = holders.count { it.ruledBy != null }
             assertTrue(ruled < holders.size)
             assertEquals(ruled, texts().count { it == string(Res.string.mekoros_source) })
-            val source = string(textNamed("mekoros_vestos_kavua_within_24_months_ovadia_yosef"))
+            val source = string(checkNotNull(mekorosText(afterABirth.key, PresetId.OVADIA_YOSEF.key)))
             assertTrue(source !in texts())
             tap(string(presetTitle(PresetId.OVADIA_YOSEF)))
             assertTrue(source in texts())

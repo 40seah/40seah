@@ -9,6 +9,7 @@ import app.fortyseah.screenkit.string
 import app.fortyseah.ui.res.Res
 import app.fortyseah.ui.res.allStringResources
 import app.fortyseah.ui.settings.mekorosText
+import app.fortyseah.ui.settings.shortRuleTitle
 import app.fortyseah.ui.settings.textNamed
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -81,6 +82,17 @@ class MekorosTextTest : ScreenshotTests() {
         }
     }
 
+    /** A name of a page that the list does not have sends her nowhere. */
+    @Test
+    fun aHalachaNamesAnotherAsTheListDoes() =
+        listOf("en", "he").forEach { language ->
+            val names = shownIn(language).mapValues { (_, text) -> POINTER.findAll(text).map { it.groupValues[1] }.toSet() }
+            inLanguage(language) { _, _ ->
+                val listed = SettingsCodec.rules.map { string(shortRuleTitle(it.key)) }.toSet()
+                assertEquals(emptyMap(), names.mapValues { it.value - listed }.filterValues { it.isNotEmpty() }, language)
+            }
+        }
+
     /** Hebrew, then a colon or the like, then Hebrew or a number is drawn as one Hebrew line, the second part first. */
     @Test
     fun anEnglishTextKeepsAPageBeforeItsQuote() {
@@ -97,5 +109,11 @@ class MekorosTextTest : ScreenshotTests() {
                 it.destructured.toList()
             }.toList()
 
-    private fun quotes(text: String): List<String> = Regex("“[^”]*”").findAll(text).map { it.value }.toList()
+    private fun quotes(text: String): List<String> =
+        Regex("“[^”]*”").findAll(text.replace(POINTER, "")).map { it.value }.toList()
+
+    private companion object {
+        /** Where a text names another halacha, by its short name. */
+        val POINTER = Regex("(?:see|ראו) “([^”]*)”")
+    }
 }
